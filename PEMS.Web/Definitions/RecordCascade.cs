@@ -31,10 +31,10 @@ public static class RecordCascade
                 (1, "links" or "linksTo" or "lookup") => RecordSql.IsName(Str(part.First().Value)),
                 (1, "children") => Str(part["children"]) is { Length: > 0 and <= 80 } entity && char.IsAsciiLetter(entity[0])
                     && entity.All(char.IsAsciiLetterOrDigit),
-                (2, _) => RecordSql.IsTypeKey(Str(part["recordType"])) && RecordSql.IsName(Str(part["parent"])),
+                (2, _) => RecordSql.IsTypeKey(Str(part["model"])) && RecordSql.IsName(Str(part["parent"])),
                 _ => false,
             };
-            if (!ok) errors.WrongType(at, "A part is { links: field }, { linksTo: field }, { children: entity }, { recordType, parent } or { lookup: field }.");
+            if (!ok) errors.WrongType(at, "A part is { links: field }, { linksTo: field }, { children: entity }, { model, parent } or { lookup: field }.");
         }
     }
 
@@ -66,15 +66,15 @@ public static class RecordCascade
         return statements;
     }
 
-    /// <summary>The lookups of other types that the cascade itself empties (<c>{ recordType, parent }</c>): the "in use" check leaves them out.</summary>
+    /// <summary>The lookups of other types that the cascade itself empties (<c>{ model, parent }</c>): the "in use" check leaves them out.</summary>
     public static IReadOnlySet<(string Type, string Field)> Covered(JsonArray cascade)
-        => cascade.OfType<JsonObject>().Where(p => p["recordType"] is not null).Select(p => (Str(p["recordType"]) ?? "", Str(p["parent"]) ?? "")).ToHashSet();
+        => cascade.OfType<JsonObject>().Where(p => p["model"] is not null).Select(p => (Str(p["model"]) ?? "", Str(p["parent"]) ?? "")).ToHashSet();
 
     /// <summary>Whether a row of another model points to the row <paramref name="id"/> through a lookup that is not in <paramref name="except"/>.</summary>
-    internal static async Task<bool> InUseAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id,
+    internal static async Task<bool> InUseAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, int id,
         IReadOnlySet<(string Type, string Field)> except, CancellationToken ct)
     {
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        var registry = services.GetRequiredService<RecordModelRegistry>();
         var pointing = await registry.ModelsAsync(ct);
         foreach (var other in pointing)
             foreach (var f in other.Fields.Where(f => f.Type == "lookup" && f.Target == type.Key && !except.Contains((other.Key, f.Name))))
@@ -87,15 +87,15 @@ public static class RecordCascade
 
     /// <summary>Runs the parts that come before the record's own row: the link and side-row statements, and the rows of the child models (each with its audit
     /// row and rollups). False when a part is not set up or a child row is in use (the caller rolls back).</summary>
-    internal static async Task<bool> BeforeAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, JsonArray cascade, string? userName,
+    internal static async Task<bool> BeforeAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, int id, JsonArray cascade, string? userName,
         CancellationToken ct)
     {
         if (Statements(type.Adopt is null ? null : ModelAdoptions.TableOf(type.Key), cascade) is not { } statements) return false;
         foreach (var sql in statements) await RecordDb.ExecuteAsync(db, sql, [id], ct);
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
-        foreach (var part in cascade.OfType<JsonObject>().Where(p => p["recordType"] is not null))
+        var registry = services.GetRequiredService<RecordModelRegistry>();
+        foreach (var part in cascade.OfType<JsonObject>().Where(p => p["model"] is not null))
         {
-            if (await registry.GetAsync(Str(part["recordType"]), ct) is not { } child || child.Field(Str(part["parent"])) is not { Type: "lookup" } parent
+            if (await registry.GetAsync(Str(part["model"]), ct) is not { } child || child.Field(Str(part["parent"])) is not { Type: "lookup" } parent
                 || parent.Target != type.Key)
                 return false;
             var rows = await RecordDb.RowsAsync(db,
@@ -114,10 +114,10 @@ public static class RecordCascade
 
     /// <summary>Runs the parts that come after the record's own row: the row each named lookup of the deleted record pointed to. False when such a row is still
     /// in use.</summary>
-    internal static async Task<bool> AfterAsync(IServiceProvider services, PEMSDbContext db, RecordType type, IReadOnlyDictionary<string, object?> deleted,
+    internal static async Task<bool> AfterAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, IReadOnlyDictionary<string, object?> deleted,
         JsonArray cascade, string? userName, CancellationToken ct)
     {
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        var registry = services.GetRequiredService<RecordModelRegistry>();
         foreach (var name in cascade.OfType<JsonObject>().Select(p => Str(p["lookup"])).OfType<string>())
         {
             if (type.Field(name) is not { Type: "lookup", Target: { } targetKey } || await registry.GetAsync(targetKey, ct) is not { } target

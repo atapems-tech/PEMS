@@ -27,7 +27,7 @@ public sealed class RecordAuditTests
             { "slug": "payload-json", "type": "text", "maxLength": 200, "title": { "fa": "داده", "en": "Payload" } } ] }
         """;
 
-    private static RecordType Adopted(string slug)
+    private static RecordModel Adopted(string slug)
     {
         var type = ModelRecords.Parse("auditqa", slug, Kpi);
         ModelAdoptions.Set(type.Key, new AdoptedTable("[dbo].[KpiTargets]", new Dictionary<string, string>

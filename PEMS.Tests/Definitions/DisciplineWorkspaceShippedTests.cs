@@ -88,7 +88,7 @@ public sealed class DisciplineWorkspaceShippedTests
     {
         var payload = Payload(source);
         Assert.Null(payload["permission"]);
-        Assert.Equal((options, "documents.mdb", field), ((string?)payload["parameters"]!["recordType"], (string?)payload["parameters"]!["model"], (string?)payload["parameters"]!["field"]));
+        Assert.Equal((options, "documents.mdb", field), ((string?)payload["parameters"]!["model"], (string?)payload["parameters"]!["fieldOf"], (string?)payload["parameters"]!["field"]));
         var model = ShippedDefinitions.ContainerPayload("model", "documents.mdb");
         Assert.Contains("read", model["access"]!["everyone"]!.AsArray().Select(r => (string?)r));
         Assert.Equal("model", (string?)model["fields"]!.AsArray().Single(f => (string?)f!["slug"] == field)!["labelWith"]);

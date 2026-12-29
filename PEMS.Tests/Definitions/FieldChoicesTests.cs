@@ -24,7 +24,7 @@ public sealed class FieldChoicesTests
           "transitions": [ { "slug": "close", "from": "open", "to": "closed", "title": { "fa": "بستن", "en": "Close" } } ] }
         """;
 
-    private static readonly RecordType Type = ModelRecords.Parse("shop", "item", Item);
+    private static readonly RecordModel Type = ModelRecords.Parse("shop", "item", Item);
 
     private static IReadOnlyList<DefinitionFieldError> Check(string payload) => new ModelDefinitionKind().Validate(payload, new DefinitionLimits());
 

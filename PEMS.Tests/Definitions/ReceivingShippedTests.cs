@@ -99,7 +99,7 @@ public sealed class ReceivingShippedTests
     {
         var p = Parameters("warehouse.order-line", "irn-po-lines");
         Assert.Equal(p["counts"]!.ToJsonString(), Parameters("warehouse.order-line", "purchase-order-receiving")["counts"]!.ToJsonString());
-        var counts = ((JsonArray)p["counts"]!).OfType<JsonObject>().Where(c => (string)c["recordType"]! == "warehouse.irn-line").ToList();
+        var counts = ((JsonArray)p["counts"]!).OfType<JsonObject>().Where(c => (string)c["model"]! == "warehouse.irn-line").ToList();
         var random = new Random(7);
         string[] states = ["Draft", "Submitted", "PendingApproval", "Closed", "Cancelled"];
         for (var round = 0; round < 200; round++)
@@ -146,20 +146,20 @@ public sealed class ReceivingShippedTests
 
     // ------------------------------------------------------------------ the two words of a count this unit added
 
-    private static RecordType Line() => ModelRecords.Parse("wq", "line", """
+    private static RecordModel Line() => ModelRecords.Parse("wq", "line", """
         { "model": { "module": "wq", "slug": "line" }, "fields": [ { "slug": "order", "type": "lookup", "target": "wq.order" }, { "slug": "delivery", "type": "number" }, { "slug": "points", "type": "decimal" } ] }
         """);
 
     [Fact]
     public void A_running_total_sums_the_rows_before_each_row_of_the_same_group()
     {
-        var count = JsonNode.Parse("""{ "name": "used", "recordType": "wq.line", "parent": "order", "on": "order", "measure": "running", "field": "points", "where": { "delivery": 7 }, "everyRow": true }""")!.AsObject();
+        var count = JsonNode.Parse("""{ "name": "used", "model": "wq.line", "parent": "order", "on": "order", "measure": "running", "field": "points", "where": { "delivery": 7 }, "everyRow": true }""")!.AsObject();
         var sql = RecordReadColumns.CountSql(Line(), count, [3, 5], [], null, []);
         Assert.StartsWith("SELECT [id] AS [k], COALESCE(SUM([points]) OVER (PARTITION BY [order] ORDER BY [id] ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING), 0) AS [v] FROM ", sql);
         Assert.Contains("[order] IN (", sql);
         Assert.DoesNotContain("GROUP BY", sql);
 
-        var types = new Dictionary<string, RecordType> { ["wq.line"] = Line() };
+        var types = new Dictionary<string, RecordModel> { ["wq.line"] = Line() };
         var parameters = new JsonObject { ["counts"] = new JsonArray(count.DeepClone()) };
         Assert.Empty(RecordReadColumns.Problems("s", parameters, Line(), types));
         var other = ModelRecords.Parse("wq", "order", """{ "model": { "module": "wq", "slug": "order" }, "fields": [ { "slug": "order", "type": "number" } ] }""");
@@ -174,11 +174,11 @@ public sealed class ReceivingShippedTests
     [Fact]
     public void Parent_id_counts_the_row_a_field_points_to()
     {
-        var count = JsonNode.Parse("""{ "name": "big", "recordType": "wq.line", "parent": "id", "on": "order", "where": { "points": { "gt": 3 } }, "everyRow": true }""")!.AsObject();
+        var count = JsonNode.Parse("""{ "name": "big", "model": "wq.line", "parent": "id", "on": "order", "where": { "points": { "gt": 3 } }, "everyRow": true }""")!.AsObject();
         var sql = RecordReadColumns.CountSql(Line(), count, [3], [], null, []);
         Assert.StartsWith("SELECT [id] AS [k], COUNT(*) AS [v] FROM ", sql);
         Assert.EndsWith("GROUP BY [id];", sql);
-        Assert.Empty(RecordReadColumns.Problems("s", new JsonObject { ["counts"] = new JsonArray(count.DeepClone()) }, Line(), new Dictionary<string, RecordType> { ["wq.line"] = Line() }));
+        Assert.Empty(RecordReadColumns.Problems("s", new JsonObject { ["counts"] = new JsonArray(count.DeepClone()) }, Line(), new Dictionary<string, RecordModel> { ["wq.line"] = Line() }));
         var errors = new List<DefinitionFieldError>();
         count.Remove("on");
         RecordReadColumns.Check(new JsonObject { ["counts"] = new JsonArray(count.DeepClone()) }, ["order"], errors);

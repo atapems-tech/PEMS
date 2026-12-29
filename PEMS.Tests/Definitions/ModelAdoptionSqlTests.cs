@@ -81,7 +81,7 @@ public sealed class ModelAdoptionSqlTests
             .AddScoped(_ => PemsDbContextFactory.CreateSqlServerOrThrow())
             .AddSingleton<IDefinitionStore>(new Store(new PublishedDefinition(SlugKinds.Model, key, "core", 1, definition, "h-kpi", """{ "fa": "هدف شاخص", "en": "KPI target" }""")))
             .AddSingleton<IDefinitionAccess>(new Access())
-            .AddScoped<RecordTypeRegistry>()
+            .AddScoped<RecordModelRegistry>()
             .AddScoped<PEMS.Application.Interfaces.IRichTextSanitizerService, PEMS.Persistence.Services.RichTextSanitizerService>()
             .BuildServiceProvider();
         var scopes = services.GetRequiredService<IServiceScopeFactory>();
@@ -92,7 +92,7 @@ public sealed class ModelAdoptionSqlTests
         try
         {
             var created = await new RecordCreateAction(scopes).ExecuteAsync(new ActionInvocation(new Dictionary<string, string?> { ["key"] = kpiKey, ["target"] = "12.345", ["warn"] = null }, "en", ["Tester"], "tester",
-                new JsonObject { ["recordType"] = key, ["map"] = new JsonObject { ["key"] = "key", ["target"] = "target", ["warn"] = "warn" } }), CancellationToken.None);
+                new JsonObject { ["model"] = key, ["map"] = new JsonObject { ["key"] = "key", ["target"] = "target", ["warn"] = "warn" } }), CancellationToken.None);
             Assert.True(created.Ok);
             id = int.Parse(created.Returned!["id"]!, CultureInfo.InvariantCulture);
             var row = await db.Set<KpiTarget>().AsNoTracking().SingleAsync(k => k.KpiTargetId == id);
@@ -101,7 +101,7 @@ public sealed class ModelAdoptionSqlTests
             Assert.Null(row.ModifiedDate);
 
             var updated = await new RecordUpdateAction(scopes).ExecuteAsync(new ActionInvocation(new Dictionary<string, string?> { ["id"] = id.Value.ToString(CultureInfo.InvariantCulture), ["target"] = "15.678" }, "en", ["Tester"], "tester",
-                new JsonObject { ["recordType"] = key, ["map"] = new JsonObject { ["target"] = "target" } }), CancellationToken.None);
+                new JsonObject { ["model"] = key, ["map"] = new JsonObject { ["target"] = "target" } }), CancellationToken.None);
             Assert.True(updated.Ok);
             row = await db.Set<KpiTarget>().AsNoTracking().SingleAsync(k => k.KpiTargetId == id);
             Assert.Equal((15.678m, "tester", kpiKey), (row.TargetValue, row.ModifiedBy, row.KpiKey));
@@ -135,7 +135,7 @@ public sealed class ModelAdoptionSqlTests
             .AddScoped(_ => PemsDbContextFactory.CreateSqlServerOrThrow())
             .AddSingleton<IDefinitionStore>(new Store(new PublishedDefinition(SlugKinds.Model, key, "core", 1, Kpi, "h-kpi", """{ "fa": "هدف شاخص", "en": "KPI target" }""")))
             .AddSingleton<IDefinitionAccess>(new Access())
-            .AddScoped<RecordTypeRegistry>()
+            .AddScoped<RecordModelRegistry>()
             .AddScoped<PEMS.Application.Interfaces.IRichTextSanitizerService, PEMS.Persistence.Services.RichTextSanitizerService>()
             .BuildServiceProvider();
         var scopes = services.GetRequiredService<IServiceScopeFactory>();
@@ -146,12 +146,12 @@ public sealed class ModelAdoptionSqlTests
         try
         {
             var created = await new RecordCreateAction(scopes).ExecuteAsync(new ActionInvocation(new Dictionary<string, string?> { ["key"] = kpiKey, ["target"] = "1", ["warn"] = null }, "en", ["Tester"], null,
-                new JsonObject { ["recordType"] = key, ["map"] = new JsonObject { ["key"] = "key", ["target"] = "target", ["warn"] = "warn" } }), CancellationToken.None);
+                new JsonObject { ["model"] = key, ["map"] = new JsonObject { ["key"] = "key", ["target"] = "target", ["warn"] = "warn" } }), CancellationToken.None);
             Assert.True(created.Ok);
             id = int.Parse(created.Returned!["id"]!, CultureInfo.InvariantCulture);
             Assert.Equal(PEMS.Application.Common.ActorName.System, (await db.Set<KpiTarget>().AsNoTracking().SingleAsync(k => k.KpiTargetId == id)).CreatedBy);
             var updated = await new RecordUpdateAction(scopes).ExecuteAsync(new ActionInvocation(new Dictionary<string, string?> { ["id"] = id.Value.ToString(CultureInfo.InvariantCulture), ["target"] = "2" }, "en", ["Tester"], null,
-                new JsonObject { ["recordType"] = key, ["map"] = new JsonObject { ["target"] = "target" } }), CancellationToken.None);
+                new JsonObject { ["model"] = key, ["map"] = new JsonObject { ["target"] = "target" } }), CancellationToken.None);
             Assert.True(updated.Ok);
             Assert.Equal(PEMS.Application.Common.ActorName.System, (await db.Set<KpiTarget>().AsNoTracking().SingleAsync(k => k.KpiTargetId == id)).ModifiedBy);
             var entityKey = id.Value.ToString(CultureInfo.InvariantCulture);
@@ -181,7 +181,7 @@ public sealed class ModelAdoptionSqlTests
                 new PublishedDefinition(SlugKinds.Model, Slug.Address(module, "kpi"), "core", 1, Kpi, "h-kpi", """{ "fa": "هدف شاخص", "en": "KPI target" }"""),
                 new PublishedDefinition(SlugKinds.Model, Slug.Address(module, "kpiv"), "core", 1, versionedPayload, "h-kpiv", """{ "fa": "هدف شاخص", "en": "KPI target" }""")))
             .AddSingleton<IDefinitionAccess>(new Access())
-            .AddScoped<RecordTypeRegistry>()
+            .AddScoped<RecordModelRegistry>()
             .AddScoped<PEMS.Application.Interfaces.IRichTextSanitizerService, PEMS.Persistence.Services.RichTextSanitizerService>()
             .BuildServiceProvider();
         await using var db = PemsDbContextFactory.CreateSqlServerOrThrow();
@@ -199,7 +199,7 @@ public sealed class ModelAdoptionSqlTests
             using var scope = services.CreateScope();
             Dictionary<string, object?> Current() => new(StringComparer.Ordinal) { ["key"] = kpiKey, ["target"] = 10m, ["warn"] = null };
             async Task<string> VersionNow() => Convert.ToHexString((await db.Set<KpiTarget>().AsNoTracking().SingleAsync(k => k.KpiTargetId == id)).RowVersion!);
-            async Task<ActionOutcome?> Update(RecordType type, decimal target, string? version)
+            async Task<ActionOutcome?> Update(RecordModel type, decimal target, string? version)
                 => await RecordWrites.UpdateAsync(scope.ServiceProvider, scope.ServiceProvider.GetRequiredService<PEMS.Persistence.Context.PEMSDbContext>(), type, id, Current(),
                     new Dictionary<string, object?>(StringComparer.Ordinal) { ["target"] = target }, "tester", CancellationToken.None, null, version);
 

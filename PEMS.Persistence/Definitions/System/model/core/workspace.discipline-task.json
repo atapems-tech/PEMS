@@ -142,7 +142,7 @@
           {
             "as": "task",
             "handler": "record.update",
-            "recordType": "workspace.discipline-task",
+            "model": "workspace.discipline-task",
             "permission": "DisciplineWorkspace.Edit",
             "map": { "status": "status", "completedDate": "completed-date" },
             "values": { "status": "literal:Completed", "completedDate": "literal:$now" }
@@ -156,7 +156,7 @@
           {
             "as": "task",
             "handler": "record.update",
-            "recordType": "workspace.discipline-task",
+            "model": "workspace.discipline-task",
             "permission": "DisciplineWorkspace.Edit",
             "map": { "status": "status" },
             "values": { "status": "literal:InProgress" }
@@ -170,7 +170,7 @@
           {
             "as": "task",
             "handler": "record.update",
-            "recordType": "workspace.discipline-task",
+            "model": "workspace.discipline-task",
             "permission": "DisciplineWorkspace.Edit",
             "map": { "status": "status" },
             "values": { "status": "literal:Open" }

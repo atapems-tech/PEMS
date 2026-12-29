@@ -7,12 +7,12 @@ namespace PEMS.Application.Definitions;
 public static class StepShapes
 {
     private const string Steps = "steps", Handler = "handler", Parameters = "parameters", Values = "values", Compute = "compute", First = "first";
-    private const string RecordType = "recordType", Id = "id", Posted = "field:id", Read = "record.read";
+    private const string RecordModel = "model", Id = "id", Posted = "field:id", Read = "record.read";
 
     // what a step says itself, whatever its handler reads
     private static readonly string[] Own = ["as", Handler, "when", "writes", Parameters, Values, "afterRefusal"];
 
-    // the handlers that work on rows of one model: without a recordType, the model the step stands in
+    // the handlers that work on rows of one model: without a model, the model the step stands in
     private static readonly string[] OnModel =
     [
         "record.create", "record.create-rows", "record.createFrom", "record.delete", "record.merge", "record.number", Read, "record.save",
@@ -30,7 +30,7 @@ public static class StepShapes
         var whole = (JsonObject)payload.DeepClone();
         SetShapes.WriteOut(whole);
         var fields = new ModelFieldLines(payload);
-        var model = Word(fields.Named()[RecordType]);
+        var model = Word(fields.Named()[RecordModel]);
         foreach (var step in StepsOf(whole).ToList())
         {
             WriteOut(step, model);
@@ -65,7 +65,7 @@ public static class StepShapes
             Put(declared ? parameters : values, parameter, value);
         }
         if (parameters[First] is JsonArray names && ModelFieldLines.NameList(names, n => n) is { } columns) parameters[First] = columns;
-        if (model is not null && OnModel.Contains(handler) && !parameters.ContainsKey(RecordType)) parameters[RecordType] = model;
+        if (model is not null && OnModel.Contains(handler) && !parameters.ContainsKey(RecordModel)) parameters[RecordModel] = model;
         if (OnOne.Contains(handler) && !values.ContainsKey(Id) && !(handler == Read && parameters.ContainsKey("match"))) values[Id] = Posted;
         if (parameters.Count > 0 && parameters.Parent is null) step[Parameters] = parameters;
         if (values.Count > 0 && values.Parent is null) step[Values] = values;

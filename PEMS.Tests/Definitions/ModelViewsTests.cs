@@ -324,12 +324,12 @@ public sealed class ModelViewsTests
     public void The_view_rows_are_the_model_grid_with_the_paths_the_view_shows()
     {
         var grid = (JsonObject)JsonNode.Parse("""
-            { "recordType": "desk.ticket", "fields": [ "title", "assigned-team", "status" ], "sort": [ "-created-at" ],
+            { "model": "desk.ticket", "fields": [ "title", "assigned-team", "status" ], "sort": [ "-created-at" ],
               "lookups": [ { "name": "assigned-team_label", "field": "assigned-team", "label": "name" } ] }
             """)!;
         var parameters = ModelViews.GridParameters(grid, """[ "assigned-team.code", "assigned-team.code", "assigned-team.lead.name", "Bad Path" ]""");
 
-        Assert.Equal("desk.ticket", parameters["recordType"]);
+        Assert.Equal("desk.ticket", parameters["model"]);
         Assert.Equal("""["-created-at"]""", parameters["sort"]);
         var lookups = (JsonArray)JsonNode.Parse(parameters["lookups"]!)!;
         Assert.Equal(["assigned-team_label", "assigned-team.code"], lookups.Select(l => (string?)l!["name"]));   // one more label column, once; a longer path is not read
@@ -367,19 +367,19 @@ public sealed class ModelViewsTests
         var provider = new ModelViewProvider(null!);
         Assert.Equal("model-view", provider.Key);
         Assert.Empty(provider.ValidateParameters(JsonNode.Parse("""
-            { "recordType": "desk.ticket", "view": "calendar", "date": "planned-start", "end": "planned-finish", "subtitle": "assigned-team.name", "paths": [ "assigned-team.name" ],
+            { "model": "desk.ticket", "view": "calendar", "date": "planned-start", "end": "planned-finish", "subtitle": "assigned-team.name", "paths": [ "assigned-team.name" ],
               "flags": { "overdue": "is-overdue", "conflict": { "overlap": "assigned-employee", "start": "planned-start", "end": "planned-finish" } }, "window": { "from": "-90d", "to": "+365d" } }
             """) as JsonObject));
         var errors = provider.ValidateParameters(JsonNode.Parse("""
-            { "recordType": "desk-ticket", "view": "map", "date": "Planned Start", "paths": "x", "flags": { "conflict": { "overlap": "e" } }, "window": { "from": "+5d", "to": "-5d" } }
+            { "model": "desk-ticket", "view": "map", "date": "Planned Start", "paths": "x", "flags": { "conflict": { "overlap": "e" } }, "window": { "from": "+5d", "to": "-5d" } }
             """) as JsonObject);
-        Assert.Equal(["/recordType", "/view", "/date", "/paths", "/flags/conflict", "/window"], errors.Select(e => e.Pointer));
+        Assert.Equal(["/model", "/view", "/date", "/paths", "/flags/conflict", "/window"], errors.Select(e => e.Pointer));
 
         var move = new WorkflowMoveAction(null!);
         Assert.Equal("workflow.move", move.Key);
         Assert.Null(move.AllowedRoles);
-        Assert.Empty(move.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket" }""") as JsonObject));
-        Assert.Equal("/recordType", Assert.Single(move.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk-ticket" }""") as JsonObject)).Pointer);   // a record type keeps RecordWorkflow
+        Assert.Empty(move.ValidateParameters(JsonNode.Parse("""{ "model": "desk.ticket" }""") as JsonObject));
+        Assert.Equal("/model", Assert.Single(move.ValidateParameters(JsonNode.Parse("""{ "model": "desk-ticket" }""") as JsonObject)).Pointer);   // a model keeps RecordWorkflow
     }
 
     [Fact]
@@ -401,7 +401,7 @@ public sealed class ModelViewsTests
         """;
 
     private static JsonObject DayMove() => JsonNode.Parse("""
-        { "recordType": "desk.ticket", "start": "planned-start", "end": "planned-finish", "mode": "day" }
+        { "model": "desk.ticket", "start": "planned-start", "end": "planned-finish", "mode": "day" }
         """)!.AsObject();
 
     [Fact]
@@ -409,12 +409,12 @@ public sealed class ModelViewsTests
     {
         var action = new ViewMoveAction(null!);
         Assert.Empty(action.ValidateParameters(DayMove()));
-        Assert.Empty(action.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket", "lane": "assigned-team", "mode": "lane" }""")!.AsObject()));
-        var errors = action.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket", "mode": "range", "phaseGuard": {} }""")!.AsObject())
+        Assert.Empty(action.ValidateParameters(JsonNode.Parse("""{ "model": "desk.ticket", "lane": "assigned-team", "mode": "lane" }""")!.AsObject()));
+        var errors = action.ValidateParameters(JsonNode.Parse("""{ "model": "desk.ticket", "mode": "range", "phaseGuard": {} }""")!.AsObject())
             .Select(e => e.Pointer).ToList();
         Assert.Contains("/mode", errors);
         Assert.Contains("/phaseGuard", errors);
-        Assert.Contains("/lane", action.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket", "mode": "lane" }""")!.AsObject()).Select(e => e.Pointer));
+        Assert.Contains("/lane", action.ValidateParameters(JsonNode.Parse("""{ "model": "desk.ticket", "mode": "lane" }""")!.AsObject()).Select(e => e.Pointer));
         Assert.Equal(ScreenViews.MoveHandler, action.Key);
 
         var services = new ServiceCollection();

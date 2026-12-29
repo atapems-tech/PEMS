@@ -7,7 +7,7 @@
 
 - a parameter of the handler stands on the step itself, without `parameters`; the parameter `values` is written `compute` there, because `values` are what the
 step is given;
-- a step on the rows of the model it stands in names no `recordType`;
+- a step on the rows of the model it stands in names no `model`;
 - the `map` of a write may be a list of names: a name in camel case stands for the field of that name;
 - in `values`, `"field": ["reason"]` is `"reason": "field:reason"` and `"step:v": ["note"]` is `"note": "step:v.note"`;
 - `"first": ["code", { "text": "name" }]` of rows.read takes the column `code` under its own name;
@@ -31,7 +31,7 @@ from stage_shapes import name_list
 
 STEP = {"as", "handler", "when", "writes", "parameters", "values", "afterRefusal"}   # what a step says itself, whatever its handler reads
 ID, COMPUTE, POSTED, READ, FIRST = "id", "compute", "field:id", "record.read", "first"
-# the handlers that work on rows of one model: without a recordType, the model the step stands in
+# the handlers that work on rows of one model: without a model, the model the step stands in
 ON_MODEL = {"record.create", "record.create-rows", "record.createFrom", "record.delete", "record.merge", "record.number", "record.read", "record.save",
     "record.toggle", "record.update",
             "record.update-where", "workflow.cancel", "workflow.start", "workflow.transition"}
@@ -64,7 +64,7 @@ def whole_step(step: dict, record: str | None) -> dict:
     if isinstance(parameters.get(FIRST), list):
         parameters[FIRST] = name_list(parameters[FIRST], str)
     if record and handler in ON_MODEL:
-        parameters.setdefault("recordType", record)
+        parameters.setdefault("model", record)
     if handler in ON_ONE and not (handler == READ and "match" in parameters):
         values.setdefault(ID, POSTED)
     return out | ({"parameters": parameters} if parameters else {}) | ({"values": values} if values else {})
@@ -125,8 +125,8 @@ def short_step(step: dict, record: str | None) -> dict:
     declared = inputs(handler)
     parameters, values = dict(full.get("parameters") or {}), dict(full.get("values") or {})
     out = {k: v for k, v in full.items() if k not in ("parameters", "values")}
-    if record and handler in ON_MODEL and parameters.get("recordType") == record:
-        parameters.pop("recordType")
+    if record and handler in ON_MODEL and parameters.get("model") == record:
+        parameters.pop("model")
     if handler in ON_ONE and values.get(ID) == POSTED and not (handler == READ and "match" in parameters):
         values.pop(ID)
     if isinstance(parameters.get(FIRST), dict):
@@ -139,7 +139,7 @@ def short_step(step: dict, record: str | None) -> dict:
         out["parameters"] = parameters
     if values:
         out["values"] = short_values(values)
-    last = {name: i for i, name in enumerate(["as", "handler", "when", "recordType", ID, "writes"])}
+    last = {name: i for i, name in enumerate(["as", "handler", "when", "model", ID, "writes"])}
     out = {k: out[k] for k in sorted(out, key=lambda k: last.get(k, 50 if k != "values" else 99))}
     return out if ms.same(whole_step(out, record), full) and size(out) < size(step) else step
 

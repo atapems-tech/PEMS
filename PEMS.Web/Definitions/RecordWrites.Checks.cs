@@ -9,7 +9,7 @@ namespace PEMS.Web.Definitions;
 /// <summary>What a row must meet before it is written: its links, its required fields, its rules, its unique values.</summary>
 public static partial class RecordWrites
 {
-    private static async Task<ActionOutcome?> StatusGuardAsync(IServiceProvider services, RecordType type, IReadOnlyDictionary<string, object?> current,
+    private static async Task<ActionOutcome?> StatusGuardAsync(IServiceProvider services, RecordModel type, IReadOnlyDictionary<string, object?> current,
         Dictionary<string, object?> changes, CancellationToken ct)
     {
         if (ModelFlow.StatusField(type) is not { } statusField || await ModelFlows.ForAsync(services, type, ct) is not { } flow) return null;
@@ -36,7 +36,7 @@ public static partial class RecordWrites
 
     /// <summary>The <see cref="LookupsExist"/> step: each lookup of <paramref name="row"/> that requires an active row and changed from
     /// <paramref name="current"/> (null on create) is read from its target (<see cref="RecordFields.RowAsync"/>, as the rules' lookups).</summary>
-    private static async Task<ActionOutcome?> LookupsExistAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? parameters,
+    private static async Task<ActionOutcome?> LookupsExistAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject? parameters,
         IReadOnlyDictionary<string, object?> row,
         IReadOnlyDictionary<string, object?>? current, CancellationToken ct)
     {
@@ -45,7 +45,7 @@ public static partial class RecordWrites
             var value = row[field.Name];
             var old = current?.GetValueOrDefault(field.Name);
             if (LookupProblem(field, value, old, null) is null) continue;   // nothing to read: not set, or unchanged
-            var target = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(field.Target, ct);
+            var target = await services.GetRequiredService<RecordModelRegistry>().GetAsync(field.Target, ct);
             var targetRow = target is not null && RecordLookups.Id(value) is { } targetId ? await RecordFields.RowAsync(db, target, targetId, ct) : null;
             if (LookupProblem(field, value, old, targetRow) is { } problem) return Refusal(parameters, field.Name, problem);
         }
@@ -64,7 +64,7 @@ public static partial class RecordWrites
         if (field.MustExist is not { } mustExist || newValue is null or "" || RecordWriteAction.Same(newValue, oldValue)) return null;
         var own = mustExist["message"] as JsonObject;
         var message = Str(own?["en"]) is { } en && Str(own?["fa"]) is { } fa ? Msg(en, fa) : NoSuchRow(field);
-        if (RecordLookups.Id(newValue) is not { } id || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(field.Target, ct) is not { } target)
+        if (RecordLookups.Id(newValue) is not { } id || await services.GetRequiredService<RecordModelRegistry>().GetAsync(field.Target, ct) is not { } target)
             return message;
         return Holds(await RecordFields.RowAsync(db, target, id, ct), mustExist) ? null : message;
     }
@@ -77,7 +77,7 @@ public static partial class RecordWrites
 
     /// <summary>The required fields (of the model and of the action) that have no value; refused on the form field that carries it, else for the
     /// form.</summary>
-    public static ActionOutcome? CheckRequired(RecordType type, JsonObject? parameters, IReadOnlyDictionary<string, object?> row, bool onlyMapped)
+    public static ActionOutcome? CheckRequired(RecordModel type, JsonObject? parameters, IReadOnlyDictionary<string, object?> row, bool onlyMapped)
     {
         // a numbered field is filled by the engine at insert, so it is not required of the form (this comment once cut the statement off)
         var named = EntityJson.Names(parameters?["required"]).ToHashSet(StringComparer.Ordinal);
@@ -104,7 +104,7 @@ public static partial class RecordWrites
 
     /// <summary>Works out the computed fields into <paramref name="row"/>; a refusal when one does not fit its field (a definition error, reported on the
     /// form).</summary>
-    internal static async Task<ActionOutcome?> ComputeAsync(IServiceProvider services, PEMSDbContext db, RecordType type, Dictionary<string, object?> row,
+    internal static async Task<ActionOutcome?> ComputeAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, Dictionary<string, object?> row,
         string? userName, CancellationToken ct)
     {
         var settings = await ComputedSettings.ReadAsync(services, db, type, row, ct);   // computed fields that read settings
@@ -113,7 +113,7 @@ public static partial class RecordWrites
             : null;
     }
 
-    private static async Task<ActionOutcome?> RulesAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? parameters,
+    private static async Task<ActionOutcome?> RulesAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject? parameters,
         IReadOnlyDictionary<string, object?> row, int? id, string? userName, CancellationToken ct,
         IReadOnlyDictionary<string, object?>? stored = null)
         => Refusal(parameters, await RecordRules.CheckAsync(services, db, type, row, id, userName, ct, stored,
@@ -138,7 +138,7 @@ public static partial class RecordWrites
 
     /// <summary>The question "does another row hold these values in these fields" (text compared trimmed and without case), under the rule's where, leaving out
     /// the row itself.</summary>
-    public static (string Sql, List<object?> Parameters) UniqueSql(RecordType type, IReadOnlyList<string> fields, IReadOnlyList<object?> values,
+    public static (string Sql, List<object?> Parameters) UniqueSql(RecordModel type, IReadOnlyList<string> fields, IReadOnlyList<object?> values,
         JsonObject? where, int? self, string? userName)
     {
         var parameterValues = new List<object?>();
@@ -160,7 +160,7 @@ public static partial class RecordWrites
 
     /// <summary>The unique fields of the model, its unique rules and the action's: no other row may have the same values (text compared trimmed and without
     /// case).</summary>
-    internal static async Task<ActionOutcome?> CheckUniqueAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? parameters,
+    internal static async Task<ActionOutcome?> CheckUniqueAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject? parameters,
         IReadOnlyDictionary<string, object?> row,
         int? self, string? userName, CancellationToken ct, IReadOnlyDictionary<string, object?>? before = null)
     {
@@ -196,7 +196,8 @@ public static partial class RecordWrites
 
     /// <summary>Whether another row holds the values of a unique rule: in the lists of a list rule, else in one of the rule's
     /// <see cref="UniqueOrders"/>.</summary>
-    private static async Task<bool> TakenAsync(PEMSDbContext db, RecordType type, IReadOnlyList<string> fields, IReadOnlyList<object?> values, JsonObject? rule,
+    private static async Task<bool> TakenAsync(PEMSDbContext db, RecordModel type, IReadOnlyList<string> fields, IReadOnlyList<object?> values,
+        JsonObject? rule,
         int? self, string? userName, CancellationToken ct)
     {
         if (RecordListUnique.Is(rule)) return await RecordListUnique.TakenAsync(db, type, rule!, values[0], self, userName, ct);

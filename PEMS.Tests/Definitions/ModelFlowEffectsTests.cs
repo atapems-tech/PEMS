@@ -37,15 +37,15 @@ public sealed class ModelFlowEffectsTests
                              "values": { "title": "'Calibration ' + record.tag", "due-date": "record['next-due']" } } ] } ] }
         """;
 
-    private static RecordType Instrument() => ModelRecords.Parse("lab", "instrument", InstrumentPayload);
-    private static RecordType WorkOrder() => ModelRecords.Parse("work", "work-order", WorkOrderPayload);
+    private static RecordModel Instrument() => ModelRecords.Parse("lab", "instrument", InstrumentPayload);
+    private static RecordModel WorkOrder() => ModelRecords.Parse("work", "work-order", WorkOrderPayload);
     private static FlowEffect Effect(string json = Workflow) => ModelFlow.Parse("lab.instrument", json)!.Transitions.Single().Effects.Single();
 
     [Fact]
     public void values_must_name_fields_of_the_target_and_compile()
     {
         Assert.Empty(SlugWorkflowShape.Validate(JsonNode.Parse(Workflow)!.AsObject()));
-        var targets = new Dictionary<string, RecordType> { ["work.work-order"] = WorkOrder() };
+        var targets = new Dictionary<string, RecordModel> { ["work.work-order"] = WorkOrder() };
         Assert.Empty(SlugWorkflowShape.ValuesAgainstTargets(JsonNode.Parse(Workflow)!.AsObject(), targets));
 
         var unknown = Workflow.Replace("\"due-date\": \"record['next-due']\"", "\"deadline\": \"record['next-due']\"", StringComparison.Ordinal);
@@ -80,7 +80,7 @@ public sealed class ModelFlowEffectsTests
     [InlineData("""{ "kind": "create-record", "model": "work.work-order", "each": { "model": "work.job" } }""", "/transitions/0/effects/0/each/model")]
     public void Create_record_names_a_model_and_its_lookup_back_to_this_one(string effect, string? pointer)
     {
-        var models = new Dictionary<string, RecordType> { ["work.work-order"] = WorkOrder() };
+        var models = new Dictionary<string, RecordModel> { ["work.work-order"] = WorkOrder() };
         Assert.Equal(pointer, SlugWorkflowShape.CreateRecordsAgainstModels(WithEffect(effect), Instrument(), models).SingleOrDefault()?.Pointer);
     }
 

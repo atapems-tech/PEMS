@@ -39,7 +39,7 @@ public static class RecordOrderBy
     }
 
     /// <summary>The ORDER BY parts of the entries, in their order.</summary>
-    public static List<string> Sql(RecordType type, string? parameter, IReadOnlySet<string> hidden)
+    public static List<string> Sql(RecordModel type, string? parameter, IReadOnlySet<string> hidden)
     {
         var order = new List<string>();
         foreach (var entry in (JsonNode.Parse(parameter ?? "[]") as JsonArray ?? []).OfType<JsonObject>())
@@ -51,13 +51,13 @@ public static class RecordOrderBy
 
     /// <summary>Whether one expression reads fields of the type and has a database form; asks no column, so a draft of an adopted model passes before its table
     /// is known.</summary>
-    internal static void Check(RecordType type, string expression) => Translate(expression, n => ("[c]", Field(type, n).Type == "bool"));
+    internal static void Check(RecordModel type, string expression) => Translate(expression, n => ("[c]", Field(type, n).Type == "bool"));
 
-    private static RecordField Field(RecordType type, string name) => RecordFields.Of(type, name)
+    private static RecordField Field(RecordModel type, string name) => RecordFields.Of(type, name)
         ?? throw new GridQueryException($"'{name}' is not a field of {type.Key}.");
 
     /// <summary>The SQL of one expression over the columns of the row (a condition is 1 or 0); null when it reads a field hidden from the reader.</summary>
-    internal static string? Value(RecordType type, string expression, IReadOnlySet<string> hidden)
+    internal static string? Value(RecordModel type, string expression, IReadOnlySet<string> hidden)
     {
         var (sql, names) = Translate(expression, n => RecordFields.InExpression(type, Field(type, n).Name)!.Value);
         return names.Any(hidden.Contains) ? null : sql;

@@ -147,7 +147,7 @@
             {
               "key": "erm-action-state",
               "list": "erm-action-state",
-              "recordType": "erm.action-state",
+              "model": "erm.action-state",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "display-order"],
@@ -161,7 +161,7 @@
             {
               "key": "erm-appetite-level",
               "list": "erm-appetite-level",
-              "recordType": "erm.appetite-level",
+              "model": "erm.appetite-level",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "display-order"],
@@ -175,7 +175,7 @@
             {
               "key": "erm-assessment-kind",
               "list": "erm-assessment-kind",
-              "recordType": "erm.assessment-kind",
+              "model": "erm.assessment-kind",
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
@@ -186,7 +186,7 @@
             {
               "key": "erm-audit-kind",
               "list": "erm-audit-kind",
-              "recordType": "erm.audit-kind",
+              "model": "erm.audit-kind",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "display-order"],
@@ -199,7 +199,7 @@
             {
               "key": "erm-audit-result",
               "list": "erm-audit-result",
-              "recordType": "erm.audit-result",
+              "model": "erm.audit-result",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "display-order"],
@@ -215,7 +215,7 @@
             {
               "key": "erm-checklist",
               "list": "erm-checklist",
-              "recordType": "erm.checklist-item",
+              "model": "erm.checklist-item",
               "keyField": "record-key",
               "owner": "application",
               "columns": ["key", "sort-order", "area", "area-fa", "question", "question-fa", "guide", "guide-fa"],
@@ -365,7 +365,7 @@
             {
               "key": "erm-control-type",
               "list": "erm-control-type",
-              "recordType": "erm.control-type",
+              "model": "erm.control-type",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "display-order"],
@@ -378,7 +378,7 @@
             {
               "key": "erm-criteria-default",
               "list": "erm-criteria-default",
-              "recordType": "erm.criteria",
+              "model": "erm.criteria",
               "keyField": "record-key",
               "owner": "application",
               "rows": [
@@ -391,7 +391,7 @@
             {
               "key": "erm-declaration-result",
               "list": "erm-declaration-result",
-              "recordType": "erm.declaration-result",
+              "model": "erm.declaration-result",
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
@@ -402,7 +402,7 @@
             {
               "key": "erm-dimension",
               "list": "erm-dimension",
-              "recordType": "erm.dimension",
+              "model": "erm.dimension",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "display-order"],
@@ -418,7 +418,7 @@
             {
               "key": "erm-direction",
               "list": "erm-direction",
-              "recordType": "erm.direction",
+              "model": "erm.direction",
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
@@ -429,7 +429,7 @@
             {
               "key": "erm-entry-type",
               "list": "erm-entry-type",
-              "recordType": "erm.entry-type",
+              "model": "erm.entry-type",
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
@@ -440,7 +440,7 @@
             {
               "key": "erm-finding-class",
               "list": "erm-finding-class",
-              "recordType": "erm.finding-class",
+              "model": "erm.finding-class",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "display-order"],
@@ -454,7 +454,7 @@
             {
               "key": "erm-kri-state",
               "list": "erm-kri-state",
-              "recordType": "erm.kri-state",
+              "model": "erm.kri-state",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "display-order"],
@@ -469,7 +469,7 @@
             {
               "key": "erm-level",
               "list": "erm-level",
-              "recordType": "erm.level",
+              "model": "erm.level",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "display-order"],
@@ -478,7 +478,7 @@
             {
               "key": "erm-maturity-criteria",
               "list": "erm-maturity-criteria",
-              "recordType": "maturity.criterion",
+              "model": "maturity.criterion",
               "keyField": "record-key",
               "owner": "application",
               "columns": ["key", "process", "sub-process", "level", "criterion", "criterion-fa"],
@@ -714,7 +714,7 @@
             {
               "key": "erm-origin",
               "list": "erm-origin",
-              "recordType": "erm.origin",
+              "model": "erm.origin",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "display-order"],
@@ -730,7 +730,7 @@
             {
               "key": "erm-period",
               "list": "erm-period",
-              "recordType": "erm.period",
+              "model": "erm.period",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "display-order"],
@@ -744,7 +744,7 @@
             {
               "key": "erm-report-validity",
               "list": "erm-report-validity",
-              "recordType": "erm.report-validity",
+              "model": "erm.report-validity",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "display-order"],
@@ -757,7 +757,7 @@
             {
               "key": "erm-risk-indicators",
               "list": "erm-risk-indicators",
-              "recordType": "indicators.indicator",
+              "model": "indicators.indicator",
               "owner": "application",
               "columns": ["key", "process", "name", "name-fa", "formula", "uom", "direction-choice", "period-choice", "source-choice", "approval-choice"],
               "rows": [
@@ -850,7 +850,7 @@
             {
               "key": "erm-sample-1-appetite",
               "list": "erm-sample-1-appetite",
-              "recordType": "erm.appetite",
+              "model": "erm.appetite",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -874,7 +874,7 @@
             {
               "key": "erm-sample-1-body",
               "list": "erm-sample-1-body",
-              "recordType": "erm.body",
+              "model": "erm.body",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -886,7 +886,7 @@
             {
               "key": "erm-sample-1-criteria",
               "list": "erm-sample-1-criteria",
-              "recordType": "erm.criteria",
+              "model": "erm.criteria",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -895,7 +895,7 @@
             {
               "key": "erm-sample-1-unit",
               "list": "erm-sample-1-unit",
-              "recordType": "erm.unit",
+              "model": "erm.unit",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -910,7 +910,7 @@
             {
               "key": "erm-sample-2-rbs",
               "list": "erm-sample-2-rbs",
-              "recordType": "erm.rbs",
+              "model": "erm.rbs",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -925,7 +925,7 @@
             {
               "key": "erm-sample-3-rbs-child",
               "list": "erm-sample-3-rbs-child",
-              "recordType": "erm.rbs",
+              "model": "erm.rbs",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -940,7 +940,7 @@
             {
               "key": "erm-sample-4-entry",
               "list": "erm-sample-4-entry",
-              "recordType": "erm.entry",
+              "model": "erm.entry",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -1040,7 +1040,7 @@
             {
               "key": "erm-sample-5-action",
               "list": "erm-sample-5-action",
-              "recordType": "erm.action",
+              "model": "erm.action",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -1064,7 +1064,7 @@
             {
               "key": "erm-sample-5-assessment",
               "list": "erm-sample-5-assessment",
-              "recordType": "erm.assessment",
+              "model": "erm.assessment",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -1080,7 +1080,7 @@
             {
               "key": "erm-sample-5-audit",
               "list": "erm-sample-5-audit",
-              "recordType": "erm.audit",
+              "model": "erm.audit",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -1089,7 +1089,7 @@
             {
               "key": "erm-sample-5-control",
               "list": "erm-sample-5-control",
-              "recordType": "erm.control",
+              "model": "erm.control",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -1113,7 +1113,7 @@
             {
               "key": "erm-sample-5-event",
               "list": "erm-sample-5-event",
-              "recordType": "erm.event",
+              "model": "erm.event",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -1136,7 +1136,7 @@
             {
               "key": "erm-sample-5-kri",
               "list": "erm-sample-5-kri",
-              "recordType": "erm.kri",
+              "model": "erm.kri",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -1178,7 +1178,7 @@
             {
               "key": "erm-sample-6-finding",
               "list": "erm-sample-6-finding",
-              "recordType": "erm.finding",
+              "model": "erm.finding",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -1192,7 +1192,7 @@
             {
               "key": "erm-sample-6-kri-value",
               "list": "erm-sample-6-kri-value",
-              "recordType": "erm.kri-value",
+              "model": "erm.kri-value",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -1206,7 +1206,7 @@
             {
               "key": "erm-strategy",
               "list": "erm-strategy",
-              "recordType": "erm.strategy",
+              "model": "erm.strategy",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "display-order"],
@@ -1229,7 +1229,7 @@
           "use": "help.articles-of-a-module",
           "ensure": [
             {
-              "recordType": "help.category",
+              "model": "help.category",
               "key": "erm",
               "values": { "name": "Enterprise risk", "name-fa": "ریسک سازمانی", "icon": "bi-shield-exclamation", "display-order": 900 }
             }

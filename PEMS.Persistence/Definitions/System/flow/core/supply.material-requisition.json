@@ -78,7 +78,7 @@
             "message": { "en": "The requisition goes back only when the buyer returns its demand.", "fa": "MR فقط با برگشت‌دادن مورد آن در کارتابل تدارکات برمی‌گردد." },
             "counts": {
               "live": {
-                "recordType": "supply.demand",
+                "model": "supply.demand",
                 "match": { "source-requisition": "id" },
                 "where": { "source-type": "MaterialRequisition", "status": { "in": ["Open", "Accepted"] } }
               }

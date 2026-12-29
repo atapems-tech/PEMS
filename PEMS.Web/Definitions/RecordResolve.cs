@@ -68,7 +68,7 @@ public static class RecordResolve
     }
 
     /// <summary>The invocation with every resolved id posted under its entry's name; or the refusal of the first text that names no row.</summary>
-    public static async Task<(ActionOutcome? Refusal, ActionInvocation Invocation)> ApplyAsync(IServiceProvider services, PEMSDbContext db, RecordType type,
+    public static async Task<(ActionOutcome? Refusal, ActionInvocation Invocation)> ApplyAsync(IServiceProvider services, PEMSDbContext db, RecordModel type,
         JsonObject p, ActionInvocation invocation,
         IReadOnlyDictionary<string, object?>? current, CancellationToken ct)
     {
@@ -141,7 +141,7 @@ public static class RecordAuditNote
             return value.Length <= max ? value : value[..max];
         });
 
-    public static Task WriteAsync(PEMSDbContext db, RecordType type, JsonObject p, int id, ActionInvocation invocation, CancellationToken ct)
+    public static Task WriteAsync(PEMSDbContext db, RecordModel type, JsonObject p, int id, ActionInvocation invocation, CancellationToken ct)
     {
         if (p[Parameter] is not JsonObject o || Str(o["action"]) is not { } action || Str(o["text"]) is not { } text)
             return Task.CompletedTask;

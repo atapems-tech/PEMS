@@ -28,7 +28,7 @@ public sealed class ModelBasisTests
         var stage = JsonNode.Parse(actions["reg-import-stage"].PayloadJson)!.AsObject();
         Assert.Equal("record.import.stage", (string?)stage["handler"]);
         Assert.Equal("reg-import-stage", (string?)stage["parameters"]!["profile"]);   // the profile a staged batch is stored under
-        Assert.Equal("desk.ticket", (string?)stage["parameters"]!["recordType"]);
+        Assert.Equal("desk.ticket", (string?)stage["parameters"]!["model"]);
         Assert.Equal("reg/imports", (string?)stage["parameters"]!["folder"]);
         Assert.Equal("/p/staged-import-review?batchId={id}&import=reg-import", (string?)stage["parameters"]!["redirect"]);
         Assert.Equal("Done", (string?)stage["success"]!["en"]);
@@ -74,7 +74,7 @@ public sealed class ModelBasisTests
         foreach (var verb in new[] { "stage", "commit", "discard", "reject", "template", "errors" })
         {
             var action = ShippedDefinitions.Payload("action", import + "-" + verb);
-            Assert.Equal(model, (string?)action["parameters"]!["recordType"]);
+            Assert.Equal(model, (string?)action["parameters"]!["model"]);
             Assert.Equal(import + "-stage", (string?)action["parameters"]!["profile"]);
         }
     }

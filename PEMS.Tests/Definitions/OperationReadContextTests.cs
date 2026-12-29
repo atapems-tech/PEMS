@@ -30,7 +30,7 @@ public sealed class OperationReadContextTests
 
     private static Dictionary<string, string?> Parameters() => new()
     {
-        ["model"] = "ReadContextTest", ["action"] = "Who", ["args"] = """{ "employeeId": "context:employeeId", "userId": "context:userId" }"""
+        ["service"] = "ReadContextTest", ["action"] = "Who", ["args"] = """{ "employeeId": "context:employeeId", "userId": "context:userId" }"""
     };
 
     private static async Task<(OperationReader Reader, int UserId)> SetupAsync()
@@ -70,7 +70,7 @@ public sealed class OperationReadContextTests
     {
         var errors = new OperationReader(null!, Operations).Validate(new System.Text.Json.Nodes.JsonObject
         {
-            ["model"] = "ReadContextTest", ["action"] = "Who", ["args"] = new System.Text.Json.Nodes.JsonObject { ["employeeId"] = "context:employeeId", ["userId"] = "context:userId" }
+            ["service"] = "ReadContextTest", ["action"] = "Who", ["args"] = new System.Text.Json.Nodes.JsonObject { ["employeeId"] = "context:employeeId", ["userId"] = "context:userId" }
         });
 
         Assert.Empty(errors);

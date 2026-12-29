@@ -6,7 +6,7 @@ namespace PEMS.Web.Definitions;
 public static partial class StagedImportClassifier
 {
     /// <summary><c>{ field, from, cases: { text: result }, blank, else }</c> maps another field's text; <c>{ field, copy }</c> copies another field.</summary>
-    private static void Derive(RecordType target, JsonObject rule, Dictionary<string, object?> mapped,
+    private static void Derive(RecordModel target, JsonObject rule, Dictionary<string, object?> mapped,
         IReadOnlyDictionary<string, IReadOnlyList<ChildRow>> groups, List<string> written,
         List<Message> messages, string? userName, string sheet)
     {

@@ -30,7 +30,7 @@
         "title": { "en": "Overall level", "fa": "سطح کلی" },
         "min": 1,
         "max": 5,
-        "rollup": { "recordType": "maturity.row", "parent": "assessment", "measure": "min", "field": "current-level", "where": { "is-active": true } },
+        "rollup": { "model": "maturity.row", "parent": "assessment", "measure": "min", "field": "current-level", "where": { "is-active": true } },
         "help": {
           "en": "Lowest current level of the assessment's sub-process rows; kept by the system.",
           "fa": "کمترین سطح فعلی ردیف‌های زیرفرآیند این ارزیابی؛ سامانه آن را نگه می‌دارد."
@@ -86,8 +86,8 @@
               {
                 "as": "rows",
                 "handler": "record.createFrom",
-                "recordType": "maturity.row",
-                "source": { "recordType": "maturity.criterion", "where": { "is-active": true, "level": 1 }, "match": { "process": "process" }, "order": "sub-process" },
+                "model": "maturity.row",
+                "source": { "model": "maturity.criterion", "where": { "is-active": true, "level": 1 }, "match": { "process": "process" }, "order": "sub-process" },
                 "map": ["sub-process"],
                 "parent": "assessment",
                 "defaults": { "current-level": 1 },

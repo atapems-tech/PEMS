@@ -17,11 +17,11 @@ public sealed class EngineGapsWave2bTests
     public void A_grid_field_may_be_an_object_with_hidden_and_a_search_may_name_a_looked_up_property()
     {
         var grid = new RecordGridProvider(null!);
-        var errors = grid.ValidateParameters(J("""{ "recordType": "desk.request", "fields": [ "title", "assignee", { "name": "helper", "hidden": true } ], "search": [ "title", "assignee.first-name" ], "searchParam": "q" }"""));
+        var errors = grid.ValidateParameters(J("""{ "model": "desk.request", "fields": [ "title", "assignee", { "name": "helper", "hidden": true } ], "search": [ "title", "assignee.first-name" ], "searchParam": "q" }"""));
         Assert.DoesNotContain(errors, e => e.Pointer is "/fields" or "/search" or "/searchParam");
         Assert.Equal(["helper"], EntityJsonHidden("""[ "title", { "name": "helper", "hidden": true }, { "name": "shown" } ]"""));
-        Assert.Contains("/search", grid.ValidateParameters(J("""{ "recordType": "desk.request", "fields": [ "title" ], "search": [ "other.first-name" ] }""")).Select(e => e.Pointer));
-        Assert.Contains("/searchParam", grid.ValidateParameters(J("""{ "recordType": "desk.request", "fields": [ "title" ], "searchParam": "a b" }""")).Select(e => e.Pointer));
+        Assert.Contains("/search", grid.ValidateParameters(J("""{ "model": "desk.request", "fields": [ "title" ], "search": [ "other.first-name" ] }""")).Select(e => e.Pointer));
+        Assert.Contains("/searchParam", grid.ValidateParameters(J("""{ "model": "desk.request", "fields": [ "title" ], "searchParam": "a b" }""")).Select(e => e.Pointer));
     }
 
     private static IReadOnlyList<string> EntityJsonHidden(string json)
@@ -70,7 +70,7 @@ public sealed class EngineGapsWave2bTests
         var child = ModelRecords.Parse("desk", "child", """{ "fields": [ { "slug": "parent", "type": "lookup", "target": "desk.parent", "title": { "en": "Parent", "fa": "والد" } } ] }""");
         var rules = RecordRowAccess.Parse(JsonNode.Parse("""[ { "roles": [ "Staff" ], "from": "parent" } ]"""));
         Assert.Equal("parent", Assert.Single(rules!).From);
-        var bound = child with { RowAccess = rules, RowBound = new RowAccessBound(new HashSet<string>(), new Dictionary<string, AdoptedTable?>()) { Targets = new Dictionary<string, RecordType> { ["desk.parent"] = parent } } };
+        var bound = child with { RowAccess = rules, RowBound = new RowAccessBound(new HashSet<string>(), new Dictionary<string, AdoptedTable?>()) { Targets = new Dictionary<string, RecordModel> { ["desk.parent"] = parent } } };
         var parameters = new List<object?>();
         var sql = RecordRowAccess.Condition(bound, ["Staff"], "ali", v => { parameters.Add(v); return "@p" + (parameters.Count - 1); });
         Assert.Contains("[parent] IN (SELECT", sql, StringComparison.Ordinal);

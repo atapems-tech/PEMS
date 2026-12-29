@@ -34,7 +34,7 @@ public class SourceShapesTests
     public void A_source_of_measures_is_an_aggregate_of_the_model()
     {
         var count = Source(Shop(""" "order-count": { "title": { "en": "Count", "fa": "شمار" }, "measures": [ { "name": "n" } ] } """), "order-count");
-        Assert.Equal(("record-aggregate", "shop.order"), ((string?)count["provider"], (string?)count["parameters"]!["recordType"]));
+        Assert.Equal(("record-aggregate", "shop.order"), ((string?)count["provider"], (string?)count["parameters"]!["model"]));
         Assert.Null(count["parameters"]!["fields"]);   // the fields are asked for the rows of a model only
     }
 }

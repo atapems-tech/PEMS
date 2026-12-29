@@ -30,7 +30,7 @@
             "choose": "bulkAction",
             "actions": { "{change}": "{action}" },
             "pass": { "{input}": "value" },
-            "label": { "recordType": "tasks.item", "field": "item-key" },
+            "label": { "model": "tasks.item", "field": "item-key" },
             "result": {
               "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
               "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"

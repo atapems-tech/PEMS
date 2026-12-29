@@ -137,7 +137,7 @@
             "permission": "StoreRequisition.View",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "warehouse.material-item",
+            "model": "warehouse.material-item",
             "label": "{material-code} - {description}",
             "order": "material-code",
             "where": { "is-stock-item": true }

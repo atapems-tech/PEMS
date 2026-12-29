@@ -11,7 +11,7 @@ public sealed class CartableModelsShippedTests
 {
     private static readonly DateTime Now = new(2026, 12, 23, 9, 0, 0);
 
-    private static RecordType Type(string slug) => ModelRecords.Parse("correspondence", slug, ShippedDefinitions.Payload("model", "correspondence." + slug));
+    private static RecordModel Type(string slug) => ModelRecords.Parse("correspondence", slug, ShippedDefinitions.Payload("model", "correspondence." + slug));
 
     private static Dictionary<string, object?> Rule(params (string Key, object? Value)[] changed)
     {
@@ -134,6 +134,6 @@ public sealed class CartableModelsShippedTests
         }
         Assert.Empty(Check("""{ "subordinate": "refer-to" }"""));
         Assert.Contains("unknown-field", Check("""{ "subordinate": "nope" }"""));
-        Assert.Contains("wrong-type", Check("""{ "subordinate": "refer-to", "recordType": "correspondence.tag" }"""));
+        Assert.Contains("wrong-type", Check("""{ "subordinate": "refer-to", "model": "correspondence.tag" }"""));
     }
 }

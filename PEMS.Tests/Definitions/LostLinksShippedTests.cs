@@ -34,7 +34,7 @@ public sealed class LostLinksShippedTests
     /// <summary>A parameter an address hands over: <c>&amp;import=mrs-import</c>.</summary>
     private static readonly Regex Given = new(@"[?&](\w+)=([A-Za-z0-9][A-Za-z0-9._-]*)", RegexOptions.Compiled);
     /// <summary>Properties that never hold the key of a source or an action.</summary>
-    private static readonly HashSet<string> NoKey = new(StringComparer.Ordinal) { "recordType", "model", "slug", "field", "name", "id", "key", "type", "kind", "value" };
+    private static readonly HashSet<string> NoKey = new(StringComparer.Ordinal) { "model", "service", "slug", "field", "name", "id", "key", "type", "kind", "value" };
 
     private static string KindOf(string prefix) => prefix switch { "f" => "form", "a" => "action", _ => "data-source" };
 

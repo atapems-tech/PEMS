@@ -26,7 +26,7 @@ public static class ModelOpenAccess
 
     /// <summary>The permission a step <paramref name="transition"/> of the model needs: <c>m.x.{transition}</c>, or none when everyone takes steps (the flow's
     /// roles and candidates still decide).</summary>
-    public static string? StepPermission(RecordType type, string transition, bool required = false)
+    public static string? StepPermission(RecordModel type, string transition, bool required = false)
     {
         if (type.Everyone.Contains(Steps) && !required) return null;
         RecordSql.IsModelKey(type.Key, out var module, out var model);
@@ -150,7 +150,7 @@ public static class ModelLabelWith
             "labelWith is model, on a lookup with its targetLabel: the label and the choices are read with the model's read right.");
 
     /// <summary>Whether a reader of the model may read <paramref name="names"/> of the row <paramref name="field"/> points to.</summary>
-    public static bool Covers(RecordField? field, RecordType target, IReadOnlyCollection<string> names)
+    public static bool Covers(RecordField? field, RecordModel target, IReadOnlyCollection<string> names)
         => field is { Type: "lookup", LabelByModel: true, TargetLabel: { } own } && field.Target == target.Key && names.Count > 0
             && names.All(RecordLookups.Names(own).Contains)
            && (!target.Fixed || names.All(n => target.FixedLabels.Contains(n.Split('.')[0])));

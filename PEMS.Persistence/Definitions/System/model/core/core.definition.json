@@ -158,7 +158,7 @@
           "success": { "en": "The definition was created as a draft-free first version; publish it to use it.", "fa": "تعریف ایجاد شد؛ برای استفاده منتشرش کنید." },
           "redirect": "/p/definition-workbench",
           "handler": "operation.invoke",
-          "model": "Definition",
+          "service": "Definition",
           "action": "Create",
           "args": {
             "kind": "field:kind",
@@ -216,7 +216,7 @@
         "title": { "en": "Publish", "fa": "انتشار" },
         "submitLabel": { "en": "Publish", "fa": "انتشار" },
         "permission": "Definitions.Approve",
-        "load": { "model": "Designer", "action": "PublishSummary", "args": { "reference": "param:ref", "culture": "context:culture" } },
+        "load": { "service": "Designer", "action": "PublishSummary", "args": { "reference": "param:ref", "culture": "context:culture" } },
         "name": { "en": "Publish a draft", "fa": "انتشار یک پیش‌نویس" },
         "description": {
           "en": "What the draft changes, in sentences, before it is published (designer pages)",
@@ -251,7 +251,7 @@
         "title": { "en": "Take it out, or bring it back", "fa": "برداشتن یا بازگرداندن" },
         "submitLabel": { "en": "Take out or bring back", "fa": "برداشتن یا بازگرداندن" },
         "permission": "Definitions.Edit",
-        "load": { "model": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "param:list", "slug": "param:slug" } },
+        "load": { "service": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "param:list", "slug": "param:slug" } },
         "name": { "en": "Take an item out", "fa": "برداشتن یک مورد" },
         "description": {
           "en": "Take a field, a status or a step out of a draft, or bring a published one back (designer pages)",
@@ -264,7 +264,7 @@
           "success": { "en": "Saved in the draft.", "fa": "در پیش‌نویس ذخیره شد." },
           "redirect": "/p/{back}?key={module}.{model}&module={module}",
           "handler": "operation.invoke",
-          "model": "Designer",
+          "service": "Designer",
           "action": "RemoveItem",
           "args": { "reference": "field:ref", "list": "field:list", "slug": "field:self", "actor": "context:userName" }
         },
@@ -292,12 +292,12 @@
         "submitLabel": { "en": "Set", "fa": "تنظیم" },
         "permission": "Definitions.Edit",
         "warnOnLeave": true,
-        "load": { "model": "Designer", "action": "Value", "args": { "reference": "param:ref", "pointer": "param:pointer" } },
+        "load": { "service": "Designer", "action": "Value", "args": { "reference": "param:ref", "pointer": "param:pointer" } },
         "save": {
           "success": { "en": "The value was set in the draft.", "fa": "مقدار در پیش‌نویس تنظیم شد." },
           "redirect": "/p/definition-editor?ref={ref}&pointer={back}",
           "handler": "operation.invoke",
-          "model": "Designer",
+          "service": "Designer",
           "action": "SetScalar",
           "args": { "reference": "field:ref", "pointer": "field:pointer", "value": "field:text", "type": "field:type", "actor": "context:userName" }
         },
@@ -330,12 +330,12 @@
         "submitLabel": { "en": "Set", "fa": "تنظیم" },
         "permission": "Definitions.Edit",
         "warnOnLeave": true,
-        "load": { "model": "Designer", "action": "Value", "args": { "reference": "param:ref", "pointer": "param:pointer" } },
+        "load": { "service": "Designer", "action": "Value", "args": { "reference": "param:ref", "pointer": "param:pointer" } },
         "save": {
           "success": { "en": "The text was set in the draft.", "fa": "متن در پیش‌نویس تنظیم شد." },
           "redirect": "/p/definition-editor?ref={ref}&pointer={back}",
           "handler": "operation.invoke",
-          "model": "Designer",
+          "service": "Designer",
           "action": "SetText",
           "args": { "reference": "field:ref", "pointer": "field:pointer", "textEn": "field:textEn", "textFa": "field:textFa", "actor": "context:userName" }
         },
@@ -366,13 +366,13 @@
         "submitLabel": { "en": "Save the draft", "fa": "ذخیره پیش‌نویس" },
         "permission": "Definitions.Edit",
         "warnOnLeave": true,
-        "load": { "model": "Definition", "action": "Draft", "args": { "reference": "param:ref" } },
+        "load": { "service": "Definition", "action": "Draft", "args": { "reference": "param:ref" } },
         "save": {
           "title": { "en": "Save the JSON draft", "fa": "ذخیره JSON پیش‌نویس" },
           "success": { "en": "The draft was saved.", "fa": "پیش‌نویس ذخیره شد." },
           "redirect": "/p/definition-editor?ref={ref}&pointer=%2F",
           "handler": "operation.invoke",
-          "model": "Definition",
+          "service": "Definition",
           "action": "SaveDraft",
           "args": {
             "kind": "field:kind",
@@ -416,13 +416,13 @@
         "submitLabel": { "en": "Set", "fa": "تنظیم" },
         "permission": "Definitions.Edit",
         "warnOnLeave": true,
-        "load": { "model": "Designer", "action": "Value", "args": { "reference": "param:ref", "pointer": "param:pointer" } },
+        "load": { "service": "Designer", "action": "Value", "args": { "reference": "param:ref", "pointer": "param:pointer" } },
         "save": {
           "title": { "en": "Set a value of the draft", "fa": "تنظیم مقدار پیش‌نویس" },
           "success": { "en": "The value was set in the draft.", "fa": "مقدار در پیش‌نویس تنظیم شد." },
           "redirect": "/p/definition-editor?ref={ref}&pointer={back}",
           "handler": "operation.invoke",
-          "model": "Designer",
+          "service": "Designer",
           "action": "SetValue",
           "args": { "reference": "field:ref", "pointer": "field:pointer", "valueJson": "field:value", "actor": "context:userName" }
         },
@@ -476,7 +476,7 @@
           "success": { "en": "The part was saved in the draft.", "fa": "بخش در پیش‌نویس ذخیره شد." },
           "redirect": "/p/definition-editor?ref={ref}&pointer={back}",
           "handler": "operation.invoke",
-          "model": "Designer",
+          "service": "Designer",
           "action": "SavePart",
           "args": { "reference": "field:ref", "pointer": "field:pointer", "valuesJson": "fields:part-", "actor": "context:userName" }
         },
@@ -491,7 +491,7 @@
         "submitLabel": { "en": "Create", "fa": "ساختن" },
         "permission": "Definitions.Create",
         "warnOnLeave": true,
-        "load": { "model": "Designer", "action": "ModuleValues", "args": { "module": "param:module" } },
+        "load": { "service": "Designer", "action": "ModuleValues", "args": { "module": "param:module" } },
         "description": { "en": "Create a module (module page)", "fa": "ساخت یک ماژول (صفحه‌ی ماژول)" },
         "actionKey": "designer-create-module",
         "save": {
@@ -499,7 +499,7 @@
           "success": { "en": "The module was created as a draft.", "fa": "ماژول به‌صورت پیش‌نویس ساخته شد." },
           "redirect": "/p/designer-module?module={slug}",
           "handler": "operation.invoke",
-          "model": "Designer",
+          "service": "Designer",
           "action": "CreateModule",
           "args": {
             "slug": "field:slug",
@@ -540,7 +540,7 @@
         "submitLabel": { "en": "Create", "fa": "ساختن" },
         "permission": "Definitions.Create",
         "warnOnLeave": true,
-        "load": { "model": "Designer", "action": "ModuleValues", "args": { "module": "param:module" } },
+        "load": { "service": "Designer", "action": "ModuleValues", "args": { "module": "param:module" } },
         "name": { "en": "Create a model in a module", "fa": "ساخت مدل در ماژول" },
         "description": { "en": "Create a model in a module (module page)", "fa": "ساخت یک مدل در ماژول (صفحه‌ی ماژول)" },
         "actionKey": "designer-create-model",
@@ -549,7 +549,7 @@
           "success": { "en": "The model was created as a draft; add its fields.", "fa": "مدل به‌صورت پیش‌نویس ساخته شد؛ فیلدهایش را بیفزایید." },
           "redirect": "/p/designer-model?key={module}.{slug}&module={module}",
           "handler": "operation.invoke",
-          "model": "Designer",
+          "service": "Designer",
           "action": "CreateModel",
           "args": { "module": "field:module", "slug": "field:slug", "titleEn": "field:titleEn", "titleFa": "field:titleFa", "actor": "context:userName" }
         },
@@ -576,7 +576,7 @@
         "submitLabel": { "en": "Save in the draft", "fa": "ذخیره در پیش‌نویس" },
         "permission": "Definitions.Edit",
         "warnOnLeave": true,
-        "load": { "model": "Designer", "action": "ModuleValues", "args": { "module": "param:module" } },
+        "load": { "service": "Designer", "action": "ModuleValues", "args": { "module": "param:module" } },
         "description": { "en": "The name, enabled flag, menu order and licence key of a module (module page)", "fa": "نام، روشن بودن، ترتیب منو و کلید مجوز یک ماژول (صفحه‌ی ماژول)" },
         "actionKey": "designer-save-module",
         "save": {
@@ -585,7 +585,7 @@
           "success": { "en": "The settings were saved in the draft of the module.", "fa": "تنظیمات در پیش‌نویس ماژول ذخیره شد." },
           "redirect": "/p/designer-module?module={module}",
           "handler": "operation.invoke",
-          "model": "Designer",
+          "service": "Designer",
           "action": "SaveModule",
           "args": {
             "module": "field:module",
@@ -623,7 +623,7 @@
         "submitLabel": { "en": "Save", "fa": "ذخیره" },
         "permission": "Definitions.Edit",
         "warnOnLeave": true,
-        "load": { "model": "Designer", "action": "ModuleRights", "args": { "module": "param:module", "permission": "param:permission", "culture": "context:culture" } },
+        "load": { "service": "Designer", "action": "ModuleRights", "args": { "module": "param:module", "permission": "param:permission", "culture": "context:culture" } },
         "description": { "en": "Choose the roles that get a right of the module (module page)", "fa": "انتخاب نقش‌هایی که یک حق ماژول را می‌گیرند (صفحه‌ی ماژول)" },
         "actionKey": "designer-save-right",
         "save": {
@@ -632,7 +632,7 @@
           "success": { "en": "Saved in the draft; it counts once the module is published.", "fa": "در پیش‌نویس ذخیره شد؛ با انتشار ماژول اثر می‌کند." },
           "redirect": "/p/designer-module?module={module}",
           "handler": "operation.invoke",
-          "model": "Designer",
+          "service": "Designer",
           "action": "SaveRight",
           "args": { "module": "field:module", "permission": "field:permission", "roles": "field:roles", "actor": "context:userName" }
         },
@@ -658,7 +658,7 @@
         "actionKey": "designer-save-model-choice",
         "permission": "Definitions.Edit",
         "warnOnLeave": true,
-        "load": { "model": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "literal:choices", "slug": "param:slug", "item": "param:item" } },
+        "load": { "service": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "literal:choices", "slug": "param:slug", "item": "param:item" } },
         "name": { "en": "Choice of a model field", "fa": "گزینه‌ی فیلد مدل" },
         "description": { "en": "Add or rename a choice of a model field (model designer)", "fa": "افزودن یا تغییر نام گزینه‌ی یک فیلد مدل (طراح مدل)" },
         "edit": { "title": { "en": "Rename a choice", "fa": "تغییر نام گزینه" }, "fields": { "slug": { "slugFrozenWhen": "values.published == 'true'" } }, "actionKey": null },
@@ -705,7 +705,7 @@
         "actionKey": "designer-save-model-field",
         "permission": "Definitions.Edit",
         "warnOnLeave": true,
-        "load": { "model": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "literal:fields", "slug": "param:slug", "culture": "context:culture" } },
+        "load": { "service": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "literal:fields", "slug": "param:slug", "culture": "context:culture" } },
         "sections": [
           {
             "key": "more",
@@ -900,7 +900,7 @@
         "submitLabel": { "en": "Save", "fa": "ذخیره" },
         "permission": "Definitions.Edit",
         "warnOnLeave": true,
-        "load": { "model": "Designer", "action": "Line", "args": { "row": "param:row" } },
+        "load": { "service": "Designer", "action": "Line", "args": { "row": "param:row" } },
         "name": { "en": "Column or form field", "fa": "ستون یا فیلد فرم" },
         "description": {
           "en": "The heading and width of a column, or the label and width of a form field (model designer)",
@@ -913,7 +913,7 @@
           "success": { "en": "Saved in the draft.", "fa": "در پیش‌نویس ذخیره شد." },
           "redirect": "/p/designer-model?key={module}.{model}&module={module}&part={part}&view={view}",
           "handler": "operation.invoke",
-          "model": "Designer",
+          "service": "Designer",
           "action": "SaveLine",
           "args": { "row": "field:row", "titleEn": "field:titleEn", "titleFa": "field:titleFa", "width": "field:width", "wide": "field:wide", "actor": "context:userName" }
         },
@@ -962,7 +962,7 @@
           "description": { "en": "Whether a published field may get a type; changes nothing", "fa": "آیا فیلد منتشرشده می‌تواند نوعی را بگیرد؛ چیزی را تغییر نمی‌دهد" },
           "redirect": "/f/designer-field-type-values?ref={ref}&field={field}&to={to}&target={target}",
           "handler": "operation.invoke",
-          "model": "Designer",
+          "service": "Designer",
           "action": "CheckTypeChange",
           "args": { "reference": "field:ref", "field": "field:field", "to": "field:to", "target": "field:target" }
         },
@@ -992,7 +992,7 @@
         "title": { "en": "What it means for the data", "fa": "اثر آن بر داده‌ها" },
         "submitLabel": { "en": "Change the type in the draft", "fa": "تغییر نوع در پیش‌نویس" },
         "permission": "Definitions.Edit",
-        "load": { "model": "Designer", "action": "TypeChange", "args": { "reference": "param:ref", "field": "param:field", "to": "param:to", "target": "param:target" } },
+        "load": { "service": "Designer", "action": "TypeChange", "args": { "reference": "param:ref", "field": "param:field", "to": "param:to", "target": "param:target" } },
         "name": { "en": "What a new type means for the data", "fa": "اثر نوع تازه بر داده‌ها" },
         "description": {
           "en": "The values that fit a new type and those that do not, and what to do with them (model designer)",
@@ -1005,7 +1005,7 @@
           "success": { "en": "The type was changed in the draft. The data is converted when you publish.", "fa": "نوع در پیش‌نویس تغییر کرد. داده‌ها هنگام انتشار تبدیل می‌شوند." },
           "redirect": "/p/designer-model?key={module}.{model}&module={module}",
           "handler": "operation.invoke",
-          "model": "Designer",
+          "service": "Designer",
           "action": "SaveTypeChange",
           "args": { "reference": "field:ref", "field": "field:field", "to": "field:to", "target": "field:target", "values": "field:values", "actor": "context:userName" }
         },
@@ -1056,7 +1056,7 @@
         "submitLabel": { "en": "Create", "fa": "ساختن" },
         "permission": "Definitions.Create",
         "warnOnLeave": true,
-        "load": { "model": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "literal:fields" } },
+        "load": { "service": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "literal:fields" } },
         "name": { "en": "Create the workflow of a model", "fa": "ساخت گردش‌کار مدل" },
         "description": { "en": "Create the one workflow of a model (workflow designer)", "fa": "ساخت تنها گردش‌کار یک مدل (طراح گردش‌کار)" },
         "actionKey": "designer-create-workflow",
@@ -1065,7 +1065,7 @@
           "success": { "en": "The workflow was created as a draft.", "fa": "گردش‌کار به‌صورت پیش‌نویس ساخته شد." },
           "redirect": "/p/designer-workflow?key={module}.{model}&module={module}",
           "handler": "operation.invoke",
-          "model": "Designer",
+          "service": "Designer",
           "action": "CreateWorkflow",
           "args": { "reference": "field:ref", "slug": "field:slug", "titleEn": "field:titleEn", "titleFa": "field:titleFa", "actor": "context:userName" }
         },
@@ -1095,7 +1095,7 @@
         "actionKey": "designer-save-workflow-status",
         "permission": "Definitions.Edit",
         "warnOnLeave": true,
-        "load": { "model": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "literal:statuses", "slug": "param:slug" } },
+        "load": { "service": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "literal:statuses", "slug": "param:slug" } },
         "sections": [{ "key": "advanced", "title": { "en": "Advanced", "fa": "پیشرفته" }, "fields": ["slug"], "presentation": "disclosure" }],
         "links": [
           {
@@ -1140,7 +1140,7 @@
         "permission": "Definitions.Edit",
         "warnOnLeave": true,
         "load": {
-          "model": "Designer",
+          "service": "Designer",
           "action": "SlugItem",
           "args": { "reference": "param:ref", "list": "literal:transitions", "slug": "param:slug", "culture": "context:culture" }
         },
@@ -1281,7 +1281,7 @@
         "submitLabel": { "en": "Add", "fa": "افزودن" },
         "permission": "Definitions.Edit",
         "warnOnLeave": true,
-        "load": { "model": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "literal:statuses" } },
+        "load": { "service": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "literal:statuses" } },
         "description": { "en": "A new status and the step that leads to it, in one form (workflow designer)", "fa": "وضعیت تازه و گامی که به آن می‌رسد، در یک فرم (طراح گردش‌کار)" },
         "actionKey": "designer-save-next-status",
         "save": {
@@ -1290,7 +1290,7 @@
           "success": { "en": "The status and its step were saved in the draft.", "fa": "وضعیت و گام آن در پیش‌نویس ذخیره شد." },
           "redirect": "/p/designer-workflow?key={module}.{model}&module={module}",
           "handler": "operation.invoke",
-          "model": "Designer",
+          "service": "Designer",
           "action": "SaveNextStatus",
           "args": {
             "reference": "field:ref",
@@ -1342,7 +1342,7 @@
         "submitLabel": { "en": "Add", "fa": "افزودن" },
         "permission": "Definitions.Edit",
         "warnOnLeave": true,
-        "load": { "model": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "literal:effects", "item": "param:item" } },
+        "load": { "service": "Designer", "action": "SlugItem", "args": { "reference": "param:ref", "list": "literal:effects", "item": "param:item" } },
         "name": { "en": "Effect of a transition", "fa": "اثر گذار" },
         "description": { "en": "Add an effect to a transition of a workflow (workflow designer)", "fa": "افزودن اثر به گذار یک گردش‌کار (طراح گردش‌کار)" },
         "actionKey": "designer-add-workflow-effect",
@@ -1352,7 +1352,7 @@
           "success": { "en": "The effect was added to the transition.", "fa": "اثر به گذار افزوده شد." },
           "redirect": "/p/designer-workflow-effects?key={module}.{model}&module={module}&transition={item}",
           "handler": "operation.invoke",
-          "model": "Designer",
+          "service": "Designer",
           "action": "AddWorkflowEffect",
           "args": {
             "reference": "field:ref",
@@ -1423,7 +1423,7 @@
         "success": { "en": "The draft was discarded.", "fa": "پیش‌نویس حذف شد." },
         "redirect": "/p/definition-workbench",
         "handler": "operation.invoke",
-        "model": "Definition",
+        "service": "Definition",
         "action": "DiscardDraft",
         "args": { "reference": "field:id", "actor": "context:userName" }
       },
@@ -1432,7 +1432,7 @@
         "success": { "en": "The draft was published.", "fa": "پیش‌نویس منتشر شد." },
         "redirect": "/p/definition-workbench",
         "handler": "operation.invoke",
-        "model": "Definition",
+        "service": "Definition",
         "action": "Publish",
         "args": { "reference": "field:id", "actor": "context:userName" }
       },
@@ -1441,7 +1441,7 @@
         "success": { "en": "The draft is valid.", "fa": "پیش‌نویس معتبر است." },
         "redirect": "/p/definition-workbench",
         "handler": "operation.invoke",
-        "model": "Definition",
+        "service": "Definition",
         "action": "Validate",
         "args": { "reference": "field:id", "actor": "context:userName" }
       },

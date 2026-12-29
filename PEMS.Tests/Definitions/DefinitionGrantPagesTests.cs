@@ -16,6 +16,6 @@ public sealed class DefinitionGrantPagesTests
         foreach (var url in new[] { "/d/definition-grants-grid", "/f/definition-grant-create", "/a/definition-grant-delete", "/d/definition-sod-grid" })
             Assert.Contains($"\"{url}\"", page);
         Assert.Equal("definition-grant-create", (string)Shipped("form", "definition-grant-create")["actionKey"]!);
-        Assert.Equal("core.definition-grant", (string)Shipped("action", "definition-grant-delete")["parameters"]!["recordType"]!);
+        Assert.Equal("core.definition-grant", (string)Shipped("action", "definition-grant-delete")["parameters"]!["model"]!);
     }
 }

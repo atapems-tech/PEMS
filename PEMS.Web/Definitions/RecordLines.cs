@@ -22,14 +22,14 @@ public static class RecordLines
     {
         if (parameters?[Parameter] is not { } node) return;
         const string at = "/" + Parameter;
-        if (Properties.Fit(node) is not { } lines || !RecordSql.IsName(Str(lines["from"])) || !RecordSql.IsTypeKey(Str(lines["recordType"]))
+        if (Properties.Fit(node) is not { } lines || !RecordSql.IsName(Str(lines["from"])) || !RecordSql.IsTypeKey(Str(lines["model"]))
             || !RecordSql.IsName(Str(lines["parent"])) || Str(lines["separator"]) is not { Length: >= 1 and <= MaxSeparator } separator
                 || separator.Trim().Length == 0
             || lines["cells"] is not JsonArray cells || cells.Count is < 1 or > MaxCells || cells.Any(c => !RecordSql.IsName(Str(c)))
                 || cells.Select(Str).Distinct().Count() != cells.Count
             || lines["values"] is not JsonObject values || values.Count is < 1 or > MaxValues)
         {
-            errors.WrongType(at, "lines is { from: posted text, recordType, parent, separator, cells: [names], find: { source, param, cell }, skip: "
+            errors.WrongType(at, "lines is { from: posted text, model, parent, separator, cells: [names], find: { source, param, cell }, skip: "
                 + "expression, values: { field: expression } }.");
             return;
         }
@@ -92,7 +92,7 @@ public static class RecordLines
 
     /// <summary>Writes the rows of the posted lines for the new record in <paramref name="created"/>, in the running transaction. Null when all were written,
     /// else the refusal.</summary>
-    internal static async Task<ActionOutcome?> WriteAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject parameters,
+    internal static async Task<ActionOutcome?> WriteAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject parameters,
         IReadOnlyDictionary<string, object?> created, ActionInvocation invocation,
         CancellationToken ct)
     {
@@ -103,7 +103,7 @@ public static class RecordLines
         if (rows.Count == 0) return null;
         if (rows.Count > MaxLines) return ActionOutcome.Refused(EngineText("record.atMostLinesTaken", MaxLines));
         if (RecordLookups.Id(created.GetValueOrDefault("id")) is not { } parentId) return notSetUp;
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(lines["recordType"]), ct) is not { } child
+        if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(Str(lines["model"]), ct) is not { } child
             || child.Field(Str(lines["parent"]) ?? "") is not { Type: "lookup" } parent || parent.Target != type.Key) return notSetUp;
         var find = lines["find"] as JsonObject;
         var none = new Dictionary<string, object?>(StringComparer.Ordinal);

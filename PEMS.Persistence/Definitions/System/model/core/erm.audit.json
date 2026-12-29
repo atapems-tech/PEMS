@@ -28,7 +28,7 @@
         "slug": "critical-findings",
         "type": "number",
         "title": { "fa": "یافته‌های بحرانی", "en": "Critical findings" },
-        "rollup": { "recordType": "erm.finding", "parent": "audit", "measure": "count", "where": { "is-active": true, "finding-class": "CRITICAL" } }
+        "rollup": { "model": "erm.finding", "parent": "audit", "measure": "count", "where": { "is-active": true, "finding-class": "CRITICAL" } }
       },
       {
         "slug": "immediate-action",
@@ -40,7 +40,7 @@
         "slug": "check-average",
         "type": "decimal",
         "title": { "fa": "میانگین چک‌لیست (۰ تا ۴)", "en": "Checklist average (0-4)" },
-        "rollup": { "recordType": "erm.audit-check", "parent": "audit", "measure": "avg", "field": "score", "where": { "is-active": true } }
+        "rollup": { "model": "erm.audit-check", "parent": "audit", "measure": "avg", "field": "score", "where": { "is-active": true } }
       },
       { "slug": "summary", "multiline": true },
       { "slug": "strengths", "multiline": true, "title": { "fa": "نقاط قوت", "en": "Strengths" } },
@@ -127,8 +127,8 @@
               {
                 "as": "checks",
                 "handler": "record.createFrom",
-                "recordType": "erm.audit-check",
-                "source": { "recordType": "erm.checklist-item", "where": { "is-active": true }, "order": "sort-order" },
+                "model": "erm.audit-check",
+                "source": { "model": "erm.checklist-item", "where": { "is-active": true }, "order": "sort-order" },
                 "parent": "audit",
                 "limit": 200,
                 "values": { "parentId": "step:row.id" },

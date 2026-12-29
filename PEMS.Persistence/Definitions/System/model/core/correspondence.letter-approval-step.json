@@ -60,7 +60,7 @@
         {
           "when": "values.approver != row.approver and counts.same > 0",
           "on": "update",
-          "counts": { "same": { "recordType": "correspondence.letter-approval-step", "match": { "letter": "letter", "approver": "approver" } } },
+          "counts": { "same": { "model": "correspondence.letter-approval-step", "match": { "letter": "letter", "approver": "approver" } } },
           "message": { "fa": "این کاربر قبلاً در زنجیره‌ی این نامه هست.", "en": "This user is already in the chain of the letter." }
         },
         {
@@ -91,7 +91,7 @@
         "counts": [
           {
             "name": "firstPending",
-            "recordType": "correspondence.letter-approval-step",
+            "model": "correspondence.letter-approval-step",
             "parent": "letter",
             "on": "letter",
             "measure": "min",

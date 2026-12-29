@@ -117,17 +117,17 @@
           "permission": "Production.Create",
           "steps": [
             { "as": "row", "handler": "record.read", "id": "field:productionInputId" },
-            { "as": "run", "handler": "record.read", "recordType": "production.run", "id": "step:row.run" },
+            { "as": "run", "handler": "record.read", "model": "production.run", "id": "step:row.run" },
             {
               "as": "before",
               "handler": "record.measure",
-              "measures": [{ "name": "count", "recordType": "warehouse.movement", "where": { "reference-type": "ProductionInput", "reference-id": "param:productionInputId" } }],
+              "measures": [{ "name": "count", "model": "warehouse.movement", "where": { "reference-type": "ProductionInput", "reference-id": "param:productionInputId" } }],
               "values": {}
             },
             {
               "as": "post",
               "handler": "record.post",
-              "recordType": "production.input",
+              "model": "production.input",
               "id": "field:productionInputId",
               "refuse": [
                 {

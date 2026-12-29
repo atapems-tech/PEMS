@@ -349,7 +349,7 @@
         },
         "permission": "Definitions.View",
         "provider": "operation",
-        "model": "Designer",
+        "service": "Designer",
         "action": "ReadOnlyParts",
         "args": { "reference": "param:ref", "pointer": "param:pointer", "culture": "context:culture" }
       },
@@ -358,7 +358,7 @@
         "description": { "en": "The fields every record has, as cards.", "fa": "فیلدهایی که هر رکورد دارد، به‌صورت کارت." },
         "permission": "Definitions.View",
         "provider": "operation",
-        "model": "Designer",
+        "service": "Designer",
         "action": "BasicFields",
         "args": { "culture": "context:culture" }
       },
@@ -367,7 +367,7 @@
         "description": { "en": "One row when a model takes its access from another (f.ref).", "fa": "یک ردیف وقتی مدلی دسترسی‌اش را از مدلی دیگر می‌گیرد (f.ref)." },
         "permission": "Definitions.View",
         "provider": "operation",
-        "model": "Designer",
+        "service": "Designer",
         "action": "AccessSource",
         "args": { "reference": "param:ref", "culture": "context:culture" }
       },
@@ -468,7 +468,7 @@
         "success": { "en": "The field was saved in the draft.", "fa": "فیلد در پیش‌نویس ذخیره شد." },
         "redirect": "/p/designer-model?key={module}.{model}&module={module}",
         "handler": "operation.invoke",
-        "model": "Designer",
+        "service": "Designer",
         "action": "SaveModelField",
         "args": {
           "reference": "field:ref",
@@ -499,7 +499,7 @@
         "success": { "en": "The field is shown in the draft.", "fa": "فیلد در پیش‌نویس نشان داده می‌شود." },
         "redirect": "/p/definition-workbench",
         "handler": "operation.invoke",
-        "model": "Designer",
+        "service": "Designer",
         "action": "AddLine",
         "args": { "reference": "field:reference", "pointer": "field:pointer", "field": "field:field", "actor": "context:userName" }
       },
@@ -509,7 +509,7 @@
         "success": { "en": "It is no longer shown in the draft; the field and its data stay.", "fa": "دیگر در پیش‌نویس نشان داده نمی‌شود؛ فیلد و داده‌هایش می‌مانند." },
         "redirect": "/p/definition-workbench",
         "handler": "operation.invoke",
-        "model": "Designer",
+        "service": "Designer",
         "action": "RemoveLine",
         "args": { "rowId": "field:rowId", "actor": "context:userName" }
       }

@@ -31,7 +31,7 @@ Verdicts: **covered** (reuse, nothing new), **partial** (reuse plus an addition 
 | Source part | PEMS today | Verdict | Issue |
 |---|---|---|---|
 | Umbrella procedure, policy, appetite document, process card | Help Center | new: neutral reference text here and as Help articles | this folder, `erm-procedure-*` |
-| Work instructions and forms of the source process | - | rewritten as neutral fa/en procedures; forms became record types and forms; no logo, name, code prefix or real data | this folder |
+| Work instructions and forms of the source process | - | rewritten as neutral fa/en procedures; forms became models and forms; no logo, name, code prefix or real data | this folder |
 | Risk committee charter, working-group instructions | Documents fit document control (DCC) | covered (as documents) + reference text | #971 |
 | Committee and working-group meetings, minutes | `Meeting` (platform entity) | covered: `erm-body-meeting` links a body to a platform meeting (`entity:Meeting`, in the catalog since SCRUM-1100) with the risk decisions | #971 |
 | Domain risk (MOC, work request, vendor, asset criticality, RCM/FMEA) | Exists | covered (different subject, untouched) | - |
@@ -54,7 +54,7 @@ All files are `PEMS.Persistence/Definitions/System/{kind}/core/erm-*.json` (appK
 | Part | Definitions |
 |---|---|
 | Permissions and roles | `permission-set/erm-access`: `Erm.View`, `Erm.Identify`, `Erm.Manage`, `Erm.Approve`, `Erm.Audit`, `Erm.Configure`; roles `Erm.RiskManager`, `Erm.RiskExpert`, `Erm.RiskOwner`, `Erm.Committee`, `Erm.Auditor` |
-| Value lists (17) | `erm-entry-type`, `-origin`, `-level`, `-strategy`, `-assessment-kind`, `-control-type`, `-action-state`, `-period`, `-direction`, `-appetite-level`, `-audit-kind`, `-audit-result`, `-finding-class`, `-report-validity`, `-declaration-result`, `-dimension`, `-kri-state` (record type + rows + options) |
+| Value lists (17) | `erm-entry-type`, `-origin`, `-level`, `-strategy`, `-assessment-kind`, `-control-type`, `-action-state`, `-period`, `-direction`, `-appetite-level`, `-audit-kind`, `-audit-result`, `-finding-class`, `-report-validity`, `-declaration-result`, `-dimension`, `-kri-state` (model + rows + options) |
 | Records (23) | `erm-unit`, `-rbs`, `-objective`, `-criteria`, `-appetite`, `-entry`, `-assessment`, `-control`, `-action`, `-kri`, `-kri-value`, `-event`, `-body`, `-programme`, `-quarterly`, `-report`, `-audit`, `-finding`, `-initiative`, `-checklist-item` (template), `-audit-check`, `-body-meeting`, `-report-line` (snapshot); each with a list read, options, create/edit forms and actions, activate/deactivate and a list page |
 | Computed and numbered | RPN = severity x probability; level from RPN with the thresholds of the newest active `erm-criteria` row (`settings`, SCRUM-1027; `reference-data/erm-criteria-default` ships 6 and 10, and the expression falls back to them); audit result class from the score; codes `RSK-`, `ACT-`, `EVT-`, `AUD-`, `RPT-` per Jalali year, `KRI-` |
 | Processes | `erm-identification`, `erm-approval` (the author cannot approve), `erm-audit`, `erm-event-review` |
@@ -68,7 +68,7 @@ All files are `PEMS.Persistence/Definitions/System/{kind}/core/erm-*.json` (appK
 | Dashboard | `erm-dashboard` (menu: first link): two heat maps, tiles for active risks, high risks, average RPN, actions in progress, their average progress, events and total loss; tables by level, type, strategy and action state, and by unit, actions by unit and events by risk with the unit name or risk code (aggregate `lookups`, SCRUM-1028) |
 | Dashboard reads | `erm-total-entries`, `-total-high`, `-total-actions-open`, `-total-events`; `erm-by-level`, `-by-unit`, `-by-type`, `-by-strategy`, `-actions-by-state`, `-actions-by-unit`, `-events-by-risk` (active rows only) |
 | Maturity (on the generic model) | `reference-data/erm-maturity-criteria`: 6 dimensions x 5 levels for `maturity-criterion`; assessments and rows are the generic `maturity-assessments` pages; `erm-initiative` (INI- per Jalali year) is the improvement roadmap |
-| Indicators (on the shared bank) | `reference-data/erm-risk-indicators`: ERM-01..07 as `indicators-indicator` rows, no targets (a list into another module's record type is applied after that module's lists, SCRUM-1039, and is hidden when `erm` is switched off); `erm-kri.indicatorId` links a KRI to a bank indicator |
+| Indicators (on the shared bank) | `reference-data/erm-risk-indicators`: ERM-01..07 as `indicators-indicator` rows, no targets (a list into another module's model is applied after that module's lists, SCRUM-1039, and is hidden when `erm` is switched off); `erm-kri.indicatorId` links a KRI to a bank indicator |
 | Exports | `erm-entry-export`, `erm-action-export`: xlsx of the register and the treatment actions for the monthly report, buttons on the dashboard |
 | Heat maps | `erm-matrix` (risks) and `erm-matrix-opportunity`: count and share per severity and probability (SCRUM-1009); on `erm-dashboard` as `def:entity-matrix` heat maps (SCRUM-1008), bands by severity x probability (10 and above danger, 6 to 9 warning), a cell opens the register filtered by it |
 | Row access (SCRUM-1005) | `erm-entry.rowAccess`: SystemAdmin and the risk manager, risk expert, committee and auditor roles see every risk; a risk owner sees only own risks (`owner` = the user); any other role sees none. It also applies to lookups, options and dashboard reads of the register |
@@ -84,7 +84,7 @@ All files are `PEMS.Persistence/Definitions/System/{kind}/core/erm-*.json` (appK
 | The level uses the newest active criteria row even before it is approved; deactivate a draft row until approval | a settings read that filters on the workflow state (not requested) |
 | Escalation of an overdue action to a manager (the reminder reaches the doer and follow-up owner today) | #61 notification designer |
 | Designed report layout (a printable monthly report page over the snapshot) | #59 report designer |
-| Import of a customer's own register and actions (staging, row report, idempotent) | generic staged import into record types, SCRUM-1197 (PR 1118, open, owned by another developer); ERM adds its import actions when it lands |
+| Import of a customer's own register and actions (staging, row report, idempotent) | generic staged import into models, SCRUM-1197 (PR 1118, open, owned by another developer); ERM adds its import actions when it lands |
 
 ## Rules for this folder / قواعد این پوشه
 

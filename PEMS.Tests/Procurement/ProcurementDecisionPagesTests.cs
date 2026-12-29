@@ -32,7 +32,7 @@ public class ProcurementDecisionPagesTests
         Assert.Equal("Vendors.Edit", (string)action["permission"]!);
         var steps = action["parameters"]!["steps"]!.AsArray();
         Assert.Equal(new[] { "record.read", "record.create", "record.update" }, steps.Select(s => (string)s!["handler"]!).ToArray());
-        Assert.Equal(new[] { "supply.vendor", "supply.vendor-qualification", "supply.vendor" }, steps.Select(s => (string)s!["parameters"]!["recordType"]!).ToArray());
+        Assert.Equal(new[] { "supply.vendor", "supply.vendor-qualification", "supply.vendor" }, steps.Select(s => (string)s!["parameters"]!["model"]!).ToArray());
         Assert.Equal("step:vendor.qualification-status", (string)steps[1]!["values"]!["previousStatus"]!);   // the history row keeps the status the vendor had
         Assert.Equal("context:employeeId", (string)steps[1]!["values"]!["changedBy"]!);
         Assert.Equal("qualification-notes", (string)steps[2]!["parameters"]!["map"]!["reason"]!);
@@ -68,7 +68,7 @@ public class ProcurementDecisionPagesTests
         var source = PEMS.Tests.TestSupport.ShippedDefinitions.Load("data-source", "vendor-qualification-history")["payload"]!;
         Assert.Equal("record", (string)source["provider"]!);
         Assert.Equal("Vendors.View", (string)source["permission"]!);
-        Assert.Equal("supply.vendor-qualification", (string)source["parameters"]!["recordType"]!);
+        Assert.Equal("supply.vendor-qualification", (string)source["parameters"]!["model"]!);
         Assert.Equal("param:id", (string)source["parameters"]!["where"]!["vendor"]!);
         Assert.Equal(new[] { "-change-date", "-id" }, source["parameters"]!["sort"]!.AsArray().Select(x => (string)x!).ToArray());
         foreach (var column in new[] { "index", "date", "from", "to", "effective", "expiry", "evidence" })   // the names the page binds

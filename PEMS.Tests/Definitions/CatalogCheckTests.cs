@@ -12,15 +12,15 @@ public class CatalogCheckTests
 
     [Fact]
     public void Declared_parameters_of_the_right_type_pass()
-        => Assert.Empty(Problems("""{ "recordType": "desk.ticket", "mode": "day", "start": "from", "end": "to" }"""));
+        => Assert.Empty(Problems("""{ "model": "desk.ticket", "mode": "day", "start": "from", "end": "to" }"""));
 
     [Fact]
     public void An_undeclared_name_and_a_wrong_type_are_told_at_their_place()
-        => Assert.Equal([("/mode", "wrong-type"), ("/colour", "unknown-property")], Problems("""{ "recordType": "desk.ticket", "mode": 3, "colour": "red" }"""));
+        => Assert.Equal([("/mode", "wrong-type"), ("/colour", "unknown-property")], Problems("""{ "model": "desk.ticket", "mode": 3, "colour": "red" }"""));
 
     [Fact]
     public void What_the_part_says_itself_is_not_told_twice()
-        => Assert.Equal([("/mode", "own")], Problems("""{ "recordType": "desk.ticket", "mode": 3 }""", new DefinitionFieldError("/mode", "own", "Def_Err_Type", "own words")));
+        => Assert.Equal([("/mode", "own")], Problems("""{ "model": "desk.ticket", "mode": 3 }""", new DefinitionFieldError("/mode", "own", "Def_Err_Type", "own words")));
 
     [Fact]
     public void The_words_and_the_limits_of_a_value_are_the_catalogs()

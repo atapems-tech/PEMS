@@ -53,7 +53,7 @@
             {
               "as": "q",
               "handler": "record.read",
-              "recordType": "assets.equipment",
+              "model": "assets.equipment",
               "id": "field:equipmentId",
               "match": { "id": "id" },
               "where": { "is-active": true },
@@ -189,7 +189,7 @@
           "equipment-criticality-equipment-total": {
             "title": { "en": "Active equipment, for the criticality counts", "fa": "تجهیزهای فعال، برای شمار بحرانیت" },
             "permission": "EquipmentCriticality.View",
-            "recordType": "assets.equipment",
+            "model": "assets.equipment",
             "byGrant": true,
             "where": { "is-active": true },
             "measures": [{ "name": "total", "fn": "count" }]

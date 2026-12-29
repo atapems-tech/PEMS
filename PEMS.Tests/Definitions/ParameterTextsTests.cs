@@ -13,7 +13,7 @@ public sealed partial class ParameterTextsTests
     [GeneratedRegex(@"""texts"":\s*""(?<field>[^""]*)""|choices\[(?:'|\\u0027)(?<field>[^'\\]*)")]
     private static partial Regex Named();
 
-    private static readonly RecordType Order = ModelRecords.Parse("shop", "order", """
+    private static readonly RecordModel Order = ModelRecords.Parse("shop", "order", """
         { "fields": [
             { "slug": "kind", "type": "text", "maxLength": 20, "title": { "fa": "نوع", "en": "Kind" }, "choices": [ { "slug": "cold-work", "value": "Cold Work", "title": { "fa": "کار سرد", "en": "Cold work" } } ] },
             { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "State" } } ],

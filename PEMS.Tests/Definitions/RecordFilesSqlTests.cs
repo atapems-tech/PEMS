@@ -24,7 +24,7 @@ public sealed class RecordFilesSqlTests
       "fields": [ { "slug": "title", "type": "text", "maxLength": 100 }, { "slug": "evidence", "type": "file" }, { "slug": "owner", "type": "user" } ],
       "rowAccess": [ { "roles": ["Staff"], "where": { "owner": "$user" } } ] }
     """;
-    private const string GridJson = """{ "kind": "grid", "provider": "record", "parameters": { "recordType": "desk.ticket", "fields": ["title", "evidence", "owner"] } }""";
+    private const string GridJson = """{ "kind": "grid", "provider": "record", "parameters": { "model": "desk.ticket", "fields": ["title", "evidence", "owner"] } }""";
 
     private sealed class Store(params (string Kind, string Key, string Payload)[] items) : IDefinitionStore
     {
@@ -66,7 +66,7 @@ public sealed class RecordFilesSqlTests
         services.AddScoped<PEMSDbContext>(_ => sql.NewContext());
         services.AddSingleton<IDefinitionStore>(store);
         services.AddSingleton<IDefinitionAccess>(access);
-        services.AddScoped<RecordTypeRegistry>();
+        services.AddScoped<RecordModelRegistry>();
         services.AddSingleton<IFileStorageService>(new Files());
         services.AddScoped(sp => new DataSourceExecutor(store, access, [new RecordGridProvider(sp.GetRequiredService<IServiceScopeFactory>())]));
         var scopes = services.BuildServiceProvider().GetRequiredService<IServiceScopeFactory>();

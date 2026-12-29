@@ -53,7 +53,7 @@ public class HelpAdminAuthorizationTests
             foreach (var (handler, parameters) in handlers)
             {
                 Assert.StartsWith("record.", handler);
-                Assert.Contains(parameters["recordType"]!.GetValue<string>(), Models);
+                Assert.Contains(parameters["model"]!.GetValue<string>(), Models);
                 Assert.Null(parameters["gate"]);
                 writes++;
             }

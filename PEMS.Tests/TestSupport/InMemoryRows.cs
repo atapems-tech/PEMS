@@ -30,7 +30,7 @@ public sealed partial class InMemoryRecordSteps
     {
         var rows = LabelledRows(db, p, given);
         foreach (var slug in (p["sort"] as JsonArray ?? []).Select(s => (string)s!).Reverse()) rows = rows.OrderBy(r => r.GetValueOrDefault(slug)).ToList();
-        var model = new Model(db, (string)p["recordType"]!);
+        var model = new Model(db, (string)p["model"]!);
         foreach (var asked in (p["computed"] as JsonArray ?? []).Where(c => c!["gate"] is not null))
             foreach (var row in rows) row[(string)asked!["name"]!] = await HoldsAsync(services, db, model, (string)asked["gate"]!, row, roles, default);
         return Named(p, rows);
@@ -40,7 +40,7 @@ public sealed partial class InMemoryRecordSteps
 
     private static List<Dictionary<string, object?>> LabelledRows(PEMSDbContext db, JsonObject p, IReadOnlyDictionary<string, string?> given)
     {
-        var model = new Model(db, (string)p["recordType"]!);
+        var model = new Model(db, (string)p["model"]!);
         if (RecordWhereLists.Resolve(p["where"] as JsonObject ?? [], given.GetValueOrDefault) is not { } where) return [];
         var rows = model.Rows(db).Select(model.Row).ToList();
         foreach (var path in where.Select(w => w.Key).Where(k => k.Contains('.')))   // a field of the row a lookup points to

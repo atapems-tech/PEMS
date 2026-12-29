@@ -20,7 +20,7 @@ public sealed class VdrServicesGoneShippedTests
 
         Assert.Equal("record", source["provider"]!.GetValue<string>());
         Assert.Equal("VDR.View", source["permission"]!.GetValue<string>());
-        Assert.Equal("correspondence.letter", parameters["recordType"]!.GetValue<string>());
+        Assert.Equal("correspondence.letter", parameters["model"]!.GetValue<string>());
         Assert.Equal("param:id", parameters["where"]!["related-document"]!.GetValue<string>());
         Assert.True(parameters["where"]!["is-active"]!.GetValue<bool>());
         Assert.Equal("VDR.View", parameters["permission"]!.GetValue<string>());   // every reader of the item sees what is related to it, as the operation let them
@@ -74,7 +74,7 @@ public sealed class VdrServicesGoneShippedTests
         Assert.Equal(new[] { "items", "overdue", "closed", "reviewed", "resub" }, new RecordMeasureAction(null!).ReturnedKeys(measure["parameters"]!.AsObject()));
         Assert.Equal("field:id", measure["values"]!["vendorId"]!.GetValue<string>());
         Assert.Equal("record.update", update["handler"]!.GetValue<string>());
-        Assert.Equal(("supply.vendor", "Vendors.Edit"), (update["parameters"]!["recordType"]!.GetValue<string>(), update["parameters"]!["permission"]!.GetValue<string>()));
+        Assert.Equal(("supply.vendor", "Vendors.Edit"), (update["parameters"]!["model"]!.GetValue<string>(), update["parameters"]!["permission"]!.GetValue<string>()));
         // every count the formula reads is a value of the step before
         foreach (var (name, source) in steps[1]!["values"]!.AsObject()) Assert.Equal("step:m." + name, source!.GetValue<string>());
     }

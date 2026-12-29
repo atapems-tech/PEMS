@@ -18,7 +18,7 @@ public sealed record GridSource(string Key, JsonObject? Read = null)
     public static implicit operator GridSource(string key) => new(key);
 
     /// <summary>The name a message says: the key, or the model that is read.</summary>
-    public string Name => Str(Read?["recordType"]) ?? Key;
+    public string Name => Str(Read?["model"]) ?? Key;
 
     /// <summary>The names of the request parameters <paramref name="json"/> asks (param:name, param.name).</summary>
     internal static IEnumerable<string> ParamsIn(string json) => Param.Matches(json).Select(m => m.Groups[1].Value);

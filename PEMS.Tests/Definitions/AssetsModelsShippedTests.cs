@@ -72,11 +72,11 @@ public sealed class AssetsModelsShippedTests
         var parameters = (JsonObject)payload["parameters"]!;
 
         Assert.Equal("record.save", payload["handler"]!.GetValue<string>());
-        Assert.Equal(model, parameters["recordType"]!.GetValue<string>());
+        Assert.Equal(model, parameters["model"]!.GetValue<string>());
         Assert.Equal(new[] { "mechanical-equipment" }, parameters["key"]!.AsArray().Select(k => k!.GetValue<string>()).ToArray());
         var rule = ShippedDefinitions.Payload("model", model)["rules"]![0]!;
         Assert.Equal("counts.other > 0", rule["when"]!.GetValue<string>());
-        Assert.Equal("assets." + other, rule["counts"]!["other"]!["recordType"]!.GetValue<string>());
+        Assert.Equal("assets." + other, rule["counts"]!["other"]!["model"]!.GetValue<string>());
         Assert.True(ShippedDefinitions.Exists("form", action), action);
     }
 
@@ -143,7 +143,7 @@ public sealed class AssetsModelsShippedTests
 
         Assert.Equal("record.create", payload["handler"]!.GetValue<string>());
         Assert.Equal("Inspection.Create", payload["permission"]!.GetValue<string>());
-        Assert.Equal("assets.inspection", payload["parameters"]!["recordType"]!.GetValue<string>());
+        Assert.Equal("assets.inspection", payload["parameters"]!["model"]!.GetValue<string>());
         Assert.True(equipment["required"]!.GetValue<bool>());
         Assert.True(equipment["mustExist"]!["where"]!["is-active"]!.GetValue<bool>());
     }
@@ -154,8 +154,8 @@ public sealed class AssetsModelsShippedTests
         foreach (var screen in new[] { "mechanical-equipments", "mechanical-equipment-passport", "equipment-passport" })
         {
             var text = ShippedDefinitions.Load("page", screen).ToJsonString();
-            Assert.DoesNotContain("\"model\":\"MechanicalEquipment\"", text);
-            Assert.DoesNotContain("\"model\":\"Inspection\"", text);
+            Assert.DoesNotContain("\"service\":\"MechanicalEquipment\"", text);
+            Assert.DoesNotContain("\"service\":\"Inspection\"", text);
             Assert.DoesNotContain("\"action\":\"Inspections\"", text);
         }
     }

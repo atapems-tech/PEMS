@@ -21,7 +21,7 @@ public class FormLoadDefinitionsTests
     public void An_edit_form_names_a_read_operation_that_exists_and_returns_its_fields(string form, string model, string action)
     {
         var load = Form(form)["load"]!.AsObject();
-        Assert.Equal(model, (string)load["model"]!);
+        Assert.Equal(model, (string)load["service"]!);
         Assert.Equal(action, (string)load["action"]!);
         var operations = PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly);
         var op = operations.Get(model, action);

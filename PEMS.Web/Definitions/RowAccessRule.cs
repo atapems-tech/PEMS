@@ -33,7 +33,7 @@ public sealed record RowAccessRule(IReadOnlyList<string> Roles, JsonObject? Wher
 public sealed record RowAccessBound(IReadOnlySet<string> Permissions, IReadOnlyDictionary<string, AdoptedTable?> Entities)
 {
     /// <summary>The models the lookups of a path or of a gate's <c>on</c> point to, by key, bound to the reader themselves.</summary>
-    public IReadOnlyDictionary<string, RecordType> Targets { get; init; } = new Dictionary<string, RecordType>(StringComparer.Ordinal);
+    public IReadOnlyDictionary<string, RecordModel> Targets { get; init; } = new Dictionary<string, RecordModel>(StringComparer.Ordinal);
 
     public IReadOnlyCollection<string> Roles { get; init; } = [];
 }
@@ -43,7 +43,7 @@ public sealed record RowAccessBound(IReadOnlySet<string> Permissions, IReadOnlyD
 public sealed record RowAccessGrant(string Field, string Source, string? Through);
 
 /// <summary>A grant bound to one user: the values the source granted, and the target type of a grant through a lookup (null when missing: no row).</summary>
-public sealed record RowAccessGranted(IReadOnlyList<string> Values, RecordType? Through);
+public sealed record RowAccessGranted(IReadOnlyList<string> Values, RecordModel? Through);
 
 /// <summary>A source of granted values for a row access grant, registered by name. It never widens a type that does not name it.</summary>
 public interface IRowGrantSource

@@ -47,7 +47,7 @@
             {
               "key": "indicators-sample-a-indicators",
               "list": "indicators-sample-a-indicators",
-              "recordType": "indicators.indicator",
+              "model": "indicators.indicator",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -82,7 +82,7 @@
             {
               "key": "indicators-sample-b-values",
               "list": "indicators-sample-b-values",
-              "recordType": "indicators.value",
+              "model": "indicators.value",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,

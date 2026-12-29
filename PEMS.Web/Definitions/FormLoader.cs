@@ -13,7 +13,7 @@ public sealed class FormLoader(OperationReader? operations = null, RecordFormLoa
     {
         var source = Source(actionParameters);
         if (source?["operation"] is JsonObject operation && operations is not null) return await ReadAsync(operations, operation, id, roles, ct);
-        return records is null || Str(source?["recordType"]) is null ? null : await records.LoadAsync(source!, id, roles, ct);
+        return records is null || Str(source?["model"]) is null ? null : await records.LoadAsync(source!, id, roles, ct);
     }
 
     // an operation-backed action (operation.invoke) names its source in "load"; a record action names it at the top
@@ -21,14 +21,14 @@ public sealed class FormLoader(OperationReader? operations = null, RecordFormLoa
 
     /// <summary>Whether the action says which record its form shows; without it the form opens with its start values.</summary>
     public static bool NamesRecord(JsonObject? actionParameters)
-        => Source(actionParameters) is { } source && (source["operation"] is JsonObject || Str(source["recordType"]) is not null);
+        => Source(actionParameters) is { } source && (source["operation"] is JsonObject || Str(source["model"]) is not null);
 
     private static async Task<IReadOnlyDictionary<string, string?>?> ReadAsync(OperationReader operations, JsonObject operation, string id,
         IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         var read = new Dictionary<string, string?>
         {
-            ["model"] = Str(operation["model"]),
+            ["service"] = Str(operation["service"]),
             ["action"] = Str(operation["action"]),
             ["args"] = (operation["args"] as JsonObject)?.ToJsonString(),
         };

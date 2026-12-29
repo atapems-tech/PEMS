@@ -32,7 +32,7 @@
           "on": "update",
           "when": "values['is-active'] == false and row['is-subtask'] != true and counts.others == 0",
           "message": { "fa": "حداقل یک نوع فعال غیر زیروظیفه لازم است.", "en": "At least one active non-subtask type is required." },
-          "counts": { "others": { "recordType": "tasks.type", "match": { "work-space": "work-space" }, "where": { "is-active": true, "is-subtask": false } } }
+          "counts": { "others": { "model": "tasks.type", "match": { "work-space": "work-space" }, "where": { "is-active": true, "is-subtask": false } } }
         }
       ]
     },

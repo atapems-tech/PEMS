@@ -33,7 +33,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters is null) { errors.Required("", "record.merge needs parameters."); return; }
-        if (!RecordSql.IsTypeKey(Str(parameters["recordType"]))) errors.Required("/recordType", "recordType is the model that is written.");
+        if (!RecordSql.IsTypeKey(Str(parameters["model"]))) errors.Required("/model", "model is the model that is written.");
         var known = RecordSets.Check(parameters["sets"], "/sets", errors);
         if (!known.Contains(Str(parameters["rows"]) ?? "")) errors.Required("/rows", "rows names the row set that is merged.");
         RecordSets.CheckExpression(parameters["lock"], "/lock", ["posted", "user"], errors);
@@ -113,8 +113,8 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
     {
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
-        if (invocation.Parameters is not { } spec || await registry.GetAsync(Str(spec["recordType"]), ct) is not { } type)
+        var registry = services.GetRequiredService<RecordModelRegistry>();
+        if (invocation.Parameters is not { } spec || await registry.GetAsync(Str(spec["model"]), ct) is not { } type)
             return ActionOutcome.NotSetUp;
         if (!await RecordAccess.CanReadAsync(services, type, invocation.Roles, ct)) return ActionOutcome.NotPermitted;
         var db = services.GetRequiredService<PEMSDbContext>();
@@ -129,7 +129,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
         return await run.LoggedAsync(log, logType, Attempts);
     }
 
-    private sealed class Run(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject spec, ActionInvocation invocation,
+    private sealed class Run(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject spec, ActionInvocation invocation,
         Dictionary<string, object?> head, IReadOnlyCollection<string> permissions, CancellationToken ct)
     {
         private readonly RecordRows _reader = new(services);
@@ -141,7 +141,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
         private object? Evaluate(JsonNode? expression, IReadOnlyCollection<string> allowed, ExpressionContext context)
             => RecordSets.Value(ExpressionCompiler.Compile(Str(expression)!, allowed.ToList()).Evaluate(context));
 
-        private ActionOutcome? Fill(JsonNode? values, RecordType target, IReadOnlyDictionary<string, object?> roots, Dictionary<string, object?> into,
+        private ActionOutcome? Fill(JsonNode? values, RecordModel target, IReadOnlyDictionary<string, object?> roots, Dictionary<string, object?> into,
             bool cut = true)
         {
             if (values is not JsonObject map || map.Count == 0) return null;
@@ -169,7 +169,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
 
         // ---- the log row
 
-        public async Task<ActionOutcome> LoggedAsync(JsonObject log, RecordType logType, int attempts)
+        public async Task<ActionOutcome> LoggedAsync(JsonObject log, RecordModel logType, int attempts)
         {
             var row = new Dictionary<string, object?>(StringComparer.Ordinal);
             if (Fill(log["key"], logType, head, row, cut: false) is { } keyRefused) return keyRefused;
@@ -204,7 +204,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
             return outcome;
         }
 
-        private async Task<ActionOutcome?> FirstAsync(JsonObject log, RecordType logType, string keyField, object key)
+        private async Task<ActionOutcome?> FirstAsync(JsonObject log, RecordModel logType, string keyField, object key)
         {
             var rows = await _reader.RowsAsync(logType.Key, logType.Fields.Select(f => f.Name).ToList(),
                 new JsonObject { [keyField] = JsonValue.Create(RecordSets.TextOf(key)) }, null, 1, null, ct);
@@ -216,7 +216,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
                 : EngineText("record.earlierRequestKeyDidNot"));
         }
 
-        private async Task<ActionOutcome?> WriteLogAsync(RecordType logType, int id, JsonNode? values, IReadOnlyDictionary<string, object?> roots)
+        private async Task<ActionOutcome?> WriteLogAsync(RecordModel logType, int id, JsonNode? values, IReadOnlyDictionary<string, object?> roots)
         {
             var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
             if (Fill(values, logType, roots, changes) is { } refused) return refused;
@@ -226,7 +226,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
 
         // ---- the merge
 
-        public sealed record LogRow(JsonObject Spec, RecordType Type, int Id, Dictionary<string, object?> Shown);
+        public sealed record LogRow(JsonObject Spec, RecordModel Type, int Id, Dictionary<string, object?> Shown);
 
         public Task<ActionOutcome> MergeAsync(LogRow? log) => RecordTransaction.RunAsync(db, async () =>
         {
@@ -345,7 +345,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
 
         private async Task<ActionOutcome?> ChildAsync(JsonObject child, Dictionary<string, object?> roots, Dictionary<string, object?>? saved, RecordSets sets)
         {
-            if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(child["model"]), ct) is not { } target
+            if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(Str(child["model"]), ct) is not { } target
                 || saved?.GetValueOrDefault("id") is not { } parent)
                 return ActionOutcome.NotSetUp;
             IEnumerable<Dictionary<string, object?>?> rows = [null];

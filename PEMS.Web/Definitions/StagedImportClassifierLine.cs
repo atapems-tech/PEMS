@@ -9,9 +9,9 @@ namespace PEMS.Web.Definitions;
 public static partial class StagedImportClassifier
 {
     /// <summary>What a profile says for every row of a file, read once, and the first line of each key of the file.</summary>
-    private sealed class Run(RecordType target, JsonObject p, Data data)
+    private sealed class Run(RecordModel target, JsonObject p, Data data)
     {
-        public RecordType Target => target;
+        public RecordModel Target => target;
         public JsonObject Profile => p;
         public Data Data => data;
         public JsonObject? Normalizers { get; } = p["normalizers"] as JsonObject;
@@ -45,10 +45,10 @@ public static partial class StagedImportClassifier
     /// <summary>What a message calls a field: its path in the row, and its title in English and in Persian.</summary>
     private readonly record struct FieldName(string Path, string En, string Fa);
 
-    private static FieldName NameOf(RecordType type, string field) => RecordFields.Of(type, field) is { } known
+    private static FieldName NameOf(RecordModel type, string field) => RecordFields.Of(type, field) is { } known
         ? new(field, known.Named("en"), known.Named("fa")) : new(field, field, field);
 
-    private static FieldName NameOf(RecordType type, string field, string group, int number)
+    private static FieldName NameOf(RecordModel type, string field, string group, int number)
     {
         var name = NameOf(type, field);
         return new($"{group}[{number}].{field}", $"{name.En} ({number})", $"{name.Fa} ({number})");

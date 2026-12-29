@@ -76,6 +76,6 @@ public sealed class AllRowsGuardTests
         Assert.Null(parameters["allRows"]);
         Assert.Equal(permission, (string?)parameters["permission"]);
         if (permission is null)   // under the row access of the model, which gives nobody a row without a right
-            Assert.Equal("none", (string?)ShippedDefinitions.Payload("model", (string)parameters["recordType"]!)["rowAccess"]!["default"]);
+            Assert.Equal("none", (string?)ShippedDefinitions.Payload("model", (string)parameters["model"]!)["rowAccess"]!["default"]);
     }
 }

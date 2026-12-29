@@ -80,11 +80,11 @@ public sealed class EngineGapsWave2cTests
     public void An_aggregate_checks_days_distinct_sort_and_limit()
     {
         var provider = new RecordAggregateProvider(null!);
-        var ok = provider.ValidateParameters(J("""{ "recordType": "wq.item", "groupBy": "vendor", "with": { "first": { "model": "wq.part", "match": { "item": "id" }, "pick": "min", "order": "no", "field": "issued" } }, "measures": [ { "name": "delay", "fn": "avg", "days": { "from": "planned", "to": "first" } }, { "name": "vendors", "fn": "countDistinct", "field": "vendor" } ], "sort": [ "-delay", "vendor" ], "limit": 10 }"""));
+        var ok = provider.ValidateParameters(J("""{ "model": "wq.item", "groupBy": "vendor", "with": { "first": { "model": "wq.part", "match": { "item": "id" }, "pick": "min", "order": "no", "field": "issued" } }, "measures": [ { "name": "delay", "fn": "avg", "days": { "from": "planned", "to": "first" } }, { "name": "vendors", "fn": "countDistinct", "field": "vendor" } ], "sort": [ "-delay", "vendor" ], "limit": 10 }"""));
         Assert.Empty(ok);
-        Assert.Contains("/measures/0/days", provider.ValidateParameters(J("""{ "recordType": "wq.item", "measures": [ { "name": "d", "fn": "count", "days": { "from": "a", "to": "b" } } ] }""")).Select(e => e.Pointer));
-        Assert.Contains("/limit", provider.ValidateParameters(J("""{ "recordType": "wq.item", "measures": [ { "name": "n", "fn": "count" } ], "limit": 0 }""")).Select(e => e.Pointer));
-        Assert.Contains("/sort", provider.ValidateParameters(J("""{ "recordType": "wq.item", "measures": [ { "name": "n", "fn": "count" } ], "sort": "n" }""")).Select(e => e.Pointer));
+        Assert.Contains("/measures/0/days", provider.ValidateParameters(J("""{ "model": "wq.item", "measures": [ { "name": "d", "fn": "count", "days": { "from": "a", "to": "b" } } ] }""")).Select(e => e.Pointer));
+        Assert.Contains("/limit", provider.ValidateParameters(J("""{ "model": "wq.item", "measures": [ { "name": "n", "fn": "count" } ], "limit": 0 }""")).Select(e => e.Pointer));
+        Assert.Contains("/sort", provider.ValidateParameters(J("""{ "model": "wq.item", "measures": [ { "name": "n", "fn": "count" } ], "sort": "n" }""")).Select(e => e.Pointer));
     }
 
     [Fact]

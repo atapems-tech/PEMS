@@ -24,7 +24,7 @@
         "lookups": { "equipmentTag": "equipment.tag-number", "manufacturer": "equipment.manufacturer", "model": "equipment.model" },
         "computed": [{ "use": "calibration-status" }]
       },
-      "last-maintenance": { "recordType": "work.maintenance-history", "parent": "equipment", "on": "equipment", "measure": "latest", "order": "execution-date", "everyRow": true }
+      "last-maintenance": { "model": "work.maintenance-history", "parent": "equipment", "on": "equipment", "measure": "latest", "order": "execution-date", "everyRow": true }
     },
     "menu": {
       "in": "sec.cmms",
@@ -402,7 +402,7 @@
             {
               "as": "cal",
               "handler": "record.create",
-              "recordType": "assets.calibration",
+              "model": "assets.calibration",
               "map": [
                 "calibrationDate",
                 "calibrationType",

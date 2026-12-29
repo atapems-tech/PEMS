@@ -18,7 +18,7 @@
       "database-update-pending": {
         "description": { "en": "Migrations not applied yet", "fa": "مهاجرت‌هایی که هنوز اعمال نشده‌اند" },
         "provider": "operation",
-        "model": "DatabaseUpdate",
+        "service": "DatabaseUpdate",
         "action": "Status",
         "path": "PendingMigrations"
       }

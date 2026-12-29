@@ -86,13 +86,13 @@
           {
             "as": "file",
             "handler": "record.read",
-            "recordType": "correspondence.letter-attachment",
+            "model": "correspondence.letter-attachment",
             "match": { "id": "attachmentId", "letter": "letterId" },
             "where": { "is-active": true },
             "missing": { "fa": "پیوست یافت نشد.", "en": "The attachment was not found." },
             "values": { "attachmentId": "field:attachmentId", "letterId": "field:letterId" }
           },
-          { "as": "off", "handler": "record.delete", "recordType": "correspondence.letter-attachment", "id": "field:attachmentId", "deactivate": true, "gate": "remove" }
+          { "as": "off", "handler": "record.delete", "model": "correspondence.letter-attachment", "id": "field:attachmentId", "deactivate": true, "gate": "remove" }
         ]
       }
     }

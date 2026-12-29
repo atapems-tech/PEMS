@@ -83,7 +83,7 @@ public sealed class RecordSimilarProvider(IServiceScopeFactory scopes) : TypedTe
         return $"({column} LIKE {param(first + "%")} OR {column} LIKE {param("%" + key + "%")} OR {whole} LIKE N'%' + {column} + N'%')";
     }
 
-    protected override void Narrow(RecordFilter filter, RecordType type, GridDataRequest request, string typed)
+    protected override void Narrow(RecordFilter filter, RecordModel type, GridDataRequest request, string typed)
     {
         if (request.Parameters.GetValueOrDefault("normalized") is { } stored)
             filter.Add(NarrowSql(RecordSql.Column(type, stored), SimilarNames.Key(typed), filter.Param));

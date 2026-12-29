@@ -28,7 +28,7 @@ public static class ModelFlowTimers
         return acted;
     }
 
-    private static Task<int> StepAsync(IServiceProvider services, RecordType type, IEnumerable<int> records, string step, CancellationToken ct)
+    private static Task<int> StepAsync(IServiceProvider services, RecordModel type, IEnumerable<int> records, string step, CancellationToken ct)
         => ScheduledRuns.EachAsync(services, $"flow-timer:{type.Key}:{step}", records,
             async id => (await ModelFlows.TakeAsSystemAsync(services, type, id, step, ct)).Ok ? 1 : 0, ct);
 
@@ -37,7 +37,7 @@ public static class ModelFlowTimers
         => !int.TryParse(setting, NumberStyles.None, CultureInfo.InvariantCulture, out var age) || age is < 1 or > 10000 ? null
             : timer.AgeUnit switch { "years" => now.AddYears(-Math.Min(age, 1000)), "months" => now.AddMonths(-age), _ => now.AddDays(-age) };
 
-    private static async Task<int> RowsAsync(IServiceProvider services, RecordType type, FlowTimer timer, DateTime now, CancellationToken ct)
+    private static async Task<int> RowsAsync(IServiceProvider services, RecordModel type, FlowTimer timer, DateTime now, CancellationToken ct)
     {
         if (Cutoff(timer, timer.AgeSetting is { } key ? services.GetService<IConfiguration>()?[key] : null, now) is not { } cutoff) return 0;
         var parameters = new List<object?>();

@@ -27,12 +27,12 @@
           {
             "when": "counts.items == 0",
             "message": { "fa": "ترانسمیتال بدون مدرک قابل صدور نیست.", "en": "A transmittal without documents cannot be sent." },
-            "counts": { "items": { "recordType": "documents.transmittal-item", "match": { "transmittal": "id" } } }
+            "counts": { "items": { "model": "documents.transmittal-item", "match": { "transmittal": "id" } } }
           },
           {
             "when": "counts.recipients == 0 and isEmpty(values['to-party'])",
             "message": { "fa": "ترانسمیتال باید حداقل یک گیرنده داشته باشد.", "en": "A transmittal needs at least one recipient." },
-            "counts": { "recipients": { "recordType": "documents.transmittal-recipient", "match": { "transmittal": "id" }, "where": { "is-active": true } } }
+            "counts": { "recipients": { "model": "documents.transmittal-recipient", "match": { "transmittal": "id" }, "where": { "is-active": true } } }
           }
         ],
         "effects": [

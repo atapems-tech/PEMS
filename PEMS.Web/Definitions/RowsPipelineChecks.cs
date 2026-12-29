@@ -170,7 +170,7 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
         if (stage["source"] is not null) errors.Overlap(place, "A source or a model (read) is read, not both.");
         if (node is not JsonObject written)
         {
-            errors.WrongType(place, "read is what a source of the provider record reads: { recordType, fields, where }.");
+            errors.WrongType(place, "read is what a source of the provider record reads: { model, fields, where }.");
             return;
         }
         if (written[RecordAccess.Permission] is not null) errors.Overlap($"{place}/{RecordAccess.Permission}", "A read takes the permission of its pipeline.");

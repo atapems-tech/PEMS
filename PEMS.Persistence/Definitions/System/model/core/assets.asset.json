@@ -11,7 +11,7 @@
       "failures": { "exists": { "model": "assets.asset", "match": { "equipment": "equipment" }, "where": { "id": "param:id" } }, "is-active": true },
       "criticality": {
         "name": "criticalityClass",
-        "recordType": "assets.equipment-criticality",
+        "model": "assets.equipment-criticality",
         "parent": "equipment",
         "on": "equipment",
         "measure": "latest",
@@ -29,7 +29,7 @@
         "counts": [{ "use": "criticality" }]
       },
       "last-maintenance": {
-        "recordType": "work.maintenance-history",
+        "model": "work.maintenance-history",
         "parent": "equipment",
         "on": "equipment",
         "measure": "latest",
@@ -118,7 +118,7 @@
             "counts": [
               {
                 "name": "openWorkOrderCount",
-                "recordType": "work.work-order",
+                "model": "work.work-order",
                 "parent": "equipment",
                 "on": "equipment",
                 "where": { "is-active": true, "status": { "notIn": ["Completed", "Closed"] } },
@@ -248,7 +248,7 @@
         "reads": {
           "asset-failures": {
             "title": { "en": "Failures of the asset", "fa": "خرابی‌های دارایی" },
-            "recordType": "reliability.failure-record",
+            "model": "reliability.failure-record",
             "fields": ["id", "failureDate", "mode-text", "cause-text", "downtime-hours"],
             "where": { "use": "failures" },
             "sort": ["-failure-date"],
@@ -281,7 +281,7 @@
               "counts": [
                 {
                   "name": "riskLevel",
-                  "recordType": "assets.equipment-criticality",
+                  "model": "assets.equipment-criticality",
                   "parent": "equipment",
                   "on": "equipment",
                   "measure": "latest",
@@ -291,7 +291,7 @@
                 },
                 {
                   "name": "openWorkOrders",
-                  "recordType": "work.work-order",
+                  "model": "work.work-order",
                   "parent": "equipment",
                   "on": "equipment",
                   "where": { "status": { "notIn": ["Completed", "Closed"] } },
@@ -299,7 +299,7 @@
                 },
                 {
                   "name": "laborCost",
-                  "recordType": "work.work-order-labor",
+                  "model": "work.work-order-labor",
                   "parent": "work-order.equipment",
                   "on": "equipment",
                   "measure": "sum",
@@ -309,7 +309,7 @@
                 },
                 {
                   "name": "spareCost",
-                  "recordType": "work.spare-usage",
+                  "model": "work.spare-usage",
                   "parent": "work-order.equipment",
                   "on": "equipment",
                   "measure": "sum",
@@ -326,7 +326,7 @@
           },
           "asset-inspections": {
             "title": { "en": "Inspections of the asset", "fa": "بازرسی‌های دارایی" },
-            "recordType": "assets.inspection",
+            "model": "assets.inspection",
             "fields": ["id", "inspectionType", "inspectionDate", "inspector", "result"],
             "where": { "use": "failures" },
             "sort": ["-inspection-date"],
@@ -334,7 +334,7 @@
           },
           "asset-work-orders": {
             "title": { "en": "Work orders of the asset", "fa": "دستورهای کار دارایی" },
-            "recordType": "work.work-order",
+            "model": "work.work-order",
             "fields": ["id", "work-order-number", "description", "status", "created-at"],
             "where": { "exists": { "model": "assets.asset", "match": { "equipment": "equipment" }, "where": { "id": "param:id" } } },
             "sort": ["-created-at"],

@@ -33,12 +33,12 @@ public sealed class ModelAggregateTests
           "transitions": [ { "slug": "close", "title": { "en": "Close", "fa": "بستن" }, "from": [ "open" ], "to": "closed" } ] }
         """;
 
-    private static RecordType Ticket() => ModelRecords.Parse("desk", "ticket", ModelPayload);
+    private static RecordModel Ticket() => ModelRecords.Parse("desk", "ticket", ModelPayload);
 
     private static IReadOnlyList<DefinitionFieldError> Check(string parameters) => new RecordAggregateProvider(null!).ValidateParameters((JsonObject)JsonNode.Parse(parameters)!);
 
     private static IReadOnlyList<string> Usage(string parameters)
-        => RecordSchemaApplier.Usage("data-source desk.ticket-summary", (JsonObject)JsonNode.Parse(parameters)!, new Dictionary<string, RecordType> { ["desk.ticket"] = Ticket() }).ToList();
+        => RecordSchemaApplier.Usage("data-source desk.ticket-summary", (JsonObject)JsonNode.Parse(parameters)!, new Dictionary<string, RecordModel> { ["desk.ticket"] = Ticket() }).ToList();
 
     private sealed class Store(params PublishedDefinition[] items) : IDefinitionStore
     {
@@ -61,7 +61,7 @@ public sealed class ModelAggregateTests
     public async Task A_model_aggregate_groups_by_a_choice_with_its_titles()
     {
         const string parameters = """
-            { "recordType": "desk.ticket", "groupBy": "priority",
+            { "model": "desk.ticket", "groupBy": "priority",
               "measures": [ { "name": "tickets", "fn": "count" }, { "name": "hours", "fn": "sum", "field": "hours" } ],
               "lookups": [ { "name": "priorityTitle", "field": "priority" } ] }
             """;
@@ -85,7 +85,7 @@ public sealed class ModelAggregateTests
     public async Task Grouping_by_status_shows_the_flow_status_title()
     {
         const string parameters = """
-            { "recordType": "desk.ticket", "groupBy": "stage", "measures": [ { "name": "tickets", "fn": "count" } ], "lookups": [ { "name": "stageTitle", "field": "stage" } ] }
+            { "model": "desk.ticket", "groupBy": "stage", "measures": [ { "name": "tickets", "fn": "count" } ], "lookups": [ { "name": "stageTitle", "field": "stage" } ] }
             """;
         Assert.Empty(Check(parameters));
         Assert.Empty(Usage(parameters));
@@ -102,33 +102,33 @@ public sealed class ModelAggregateTests
         Assert.Equal(["open", "closed", "gone"], none.Select(r => (string?)r["stageTitle"]));
     }
 
-    [Theory]   // SCRUM-1425: an expression reads the settings row of a model as of a record type
+    [Theory]   // SCRUM-1425: an expression reads the settings row of a model as of a model
     [InlineData("desk.limits", true)]
     [InlineData("desk-limits", true)]
     [InlineData("Desk Limits", false)]
     public void An_expression_measure_names_its_settings_model(string settings, bool good)
-        => Assert.Equal(good, Check($$$"""{ "recordType": "desk.ticket", "groupBy": "priority", "measures": [ { "name": "hours", "fn": "sum", "field": "hours" }, { "name": "part", "fn": "expr", "expr": "measures.hours / settings['full-week']", "settings": "{{{settings}}}" } ] }""").Count == 0);
+        => Assert.Equal(good, Check($$$"""{ "model": "desk.ticket", "groupBy": "priority", "measures": [ { "name": "hours", "fn": "sum", "field": "hours" }, { "name": "part", "fn": "expr", "expr": "measures.hours / settings['full-week']", "settings": "{{{settings}}}" } ] }""").Count == 0);
 
     [Fact]
     public void An_unknown_slug_in_groupBy_is_refused()
     {
         // the definition check refuses what is no name or slug at all, too many groups, the same group twice, and a lookup of a field that is not grouped
-        Assert.Contains(Check("""{ "recordType": "desk.ticket", "groupBy": "due date", "measures": [ { "name": "n", "fn": "count" } ] }"""), e => e.Pointer == "/groupBy");
-        Assert.Contains(Check("""{ "recordType": "desk.ticket", "groupBy": ["priority", "stage", "hours"], "measures": [ { "name": "n", "fn": "count" } ] }"""), e => e.Pointer == "/groupBy");
-        Assert.Contains(Check("""{ "recordType": "desk.ticket", "groupBy": ["priority", "priority"], "measures": [ { "name": "n", "fn": "count" } ] }"""), e => e.Pointer == "/groupBy");
-        Assert.Contains(Check("""{ "recordType": "desk.ticket", "groupBy": "priority", "measures": [ { "name": "n", "fn": "count" } ], "lookups": [ { "name": "t", "field": "stage" } ] }"""), e => e.Pointer == "/lookups/0");
-        Assert.Contains(Check("""{ "recordType": "desk.ticket", "groupBy": "priority", "measures": [ { "name": "priority", "fn": "count" } ] }"""), e => e.Pointer == "/measures/0/name");   // a measure may not hide the group
-        Assert.Contains(Check("""{ "recordType": "desk.ticket", "groupBy": "priority", "measures": [] }"""), e => e.Pointer == "/measures");
+        Assert.Contains(Check("""{ "model": "desk.ticket", "groupBy": "due date", "measures": [ { "name": "n", "fn": "count" } ] }"""), e => e.Pointer == "/groupBy");
+        Assert.Contains(Check("""{ "model": "desk.ticket", "groupBy": ["priority", "stage", "hours"], "measures": [ { "name": "n", "fn": "count" } ] }"""), e => e.Pointer == "/groupBy");
+        Assert.Contains(Check("""{ "model": "desk.ticket", "groupBy": ["priority", "priority"], "measures": [ { "name": "n", "fn": "count" } ] }"""), e => e.Pointer == "/groupBy");
+        Assert.Contains(Check("""{ "model": "desk.ticket", "groupBy": "priority", "measures": [ { "name": "n", "fn": "count" } ], "lookups": [ { "name": "t", "field": "stage" } ] }"""), e => e.Pointer == "/lookups/0");
+        Assert.Contains(Check("""{ "model": "desk.ticket", "groupBy": "priority", "measures": [ { "name": "priority", "fn": "count" } ] }"""), e => e.Pointer == "/measures/0/name");   // a measure may not hide the group
+        Assert.Contains(Check("""{ "model": "desk.ticket", "groupBy": "priority", "measures": [] }"""), e => e.Pointer == "/measures");
 
         // a well-formed slug that desk.ticket does not have is refused at start-up, by the usage check against the model
-        Assert.Equal(["data-source desk.ticket-summary: 'urgency' is not a field of the record type desk.ticket."],
-            Usage("""{ "recordType": "desk.ticket", "groupBy": "urgency", "measures": [ { "name": "n", "fn": "count" } ] }"""));
-        Assert.Equal(["data-source desk.ticket-summary: 'urgency' is not a field of the record type desk.ticket."],
-            Usage("""{ "recordType": "desk.ticket", "groupBy": ["priority", "urgency"], "measures": [ { "name": "n", "fn": "count" } ] }"""));
-        Assert.Single(Usage("""{ "recordType": "desk.ticket", "groupBy": "old-note", "measures": [ { "name": "n", "fn": "count" } ] }"""));   // a retired field groups nothing
-        Assert.Single(Usage("""{ "recordType": "desk.ticket", "groupBy": "isActive", "measures": [ { "name": "n", "fn": "count" } ] }"""));   // a model speaks slugs only
-        Assert.Empty(Usage("""{ "recordType": "desk.ticket", "groupBy": "is-active", "measures": [ { "name": "n", "fn": "count" } ] }"""));  // its system slugs group
-        Assert.Single(Usage("""{ "recordType": "desk.order", "groupBy": "priority", "measures": [ { "name": "n", "fn": "count" } ] }"""));  // a model that does not exist
+        Assert.Equal(["data-source desk.ticket-summary: 'urgency' is not a field of the model desk.ticket."],
+            Usage("""{ "model": "desk.ticket", "groupBy": "urgency", "measures": [ { "name": "n", "fn": "count" } ] }"""));
+        Assert.Equal(["data-source desk.ticket-summary: 'urgency' is not a field of the model desk.ticket."],
+            Usage("""{ "model": "desk.ticket", "groupBy": ["priority", "urgency"], "measures": [ { "name": "n", "fn": "count" } ] }"""));
+        Assert.Single(Usage("""{ "model": "desk.ticket", "groupBy": "old-note", "measures": [ { "name": "n", "fn": "count" } ] }"""));   // a retired field groups nothing
+        Assert.Single(Usage("""{ "model": "desk.ticket", "groupBy": "isActive", "measures": [ { "name": "n", "fn": "count" } ] }"""));   // a model speaks slugs only
+        Assert.Empty(Usage("""{ "model": "desk.ticket", "groupBy": "is-active", "measures": [ { "name": "n", "fn": "count" } ] }"""));  // its system slugs group
+        Assert.Single(Usage("""{ "model": "desk.order", "groupBy": "priority", "measures": [ { "name": "n", "fn": "count" } ] }"""));  // a model that does not exist
 
         // the query refuses the same names before any SQL is built: the model has no such field
         Assert.Null(Ticket().Field("urgency"));

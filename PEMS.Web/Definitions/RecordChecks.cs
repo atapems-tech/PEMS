@@ -72,13 +72,13 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
             if (fact["source"] is not null)
             {
                 RowsReadStep.CheckSource(fact, RowsReadStep.MaxRows, errors);
-                if (fact["recordType"] is not null) errors.WrongType(at + "/recordType", "A fact reads a record type or a source, not both.");
+                if (fact["model"] is not null) errors.WrongType(at + "/model", "A fact reads a model or a source, not both.");
                 continue;
             }
-            if (!RecordSql.IsTypeKey(Str(fact["recordType"])))
-                errors.Required(at + "/recordType", "A fact names the record type or model it reads (recordType), or a source.");
+            if (!RecordSql.IsTypeKey(Str(fact["model"])))
+                errors.Required(at + "/model", "A fact names the model it reads (model), or a source.");
             errors.ExpectWhere(fact["where"], at + "/where");
-            if (fact["order"] is { } order && !RecordSql.IsName(Str(order))) errors.WrongType(at + "/order", "order is a field of the record type.");
+            if (fact["order"] is { } order && !RecordSql.IsName(Str(order))) errors.WrongType(at + "/order", "order is a field of the model.");
         }
     }
 
@@ -188,8 +188,8 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
 
     private static readonly JsonSerializerOptions Plain = new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
-    private static async Task<RecordType?> ReaderAsync(IServiceProvider services, JsonObject? shape, GridDataRequest request, CancellationToken ct)
-        => await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(shape?["recordType"]), ct) is { } type
+    private static async Task<RecordModel?> ReaderAsync(IServiceProvider services, JsonObject? shape, GridDataRequest request, CancellationToken ct)
+        => await services.GetRequiredService<RecordModelRegistry>().GetAsync(Str(shape?["model"]), ct) is { } type
             ? await RecordAccess.ReaderAsync(services, type, ReadUnder(shape, Asked(request, "case")), request.Roles, ct) : null;
 
     public async Task<bool> MayAsync(GridDataRequest request, CancellationToken ct)
@@ -198,7 +198,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
         return await ReaderAsync(scope.ServiceProvider, await ShapeAsync(scope.ServiceProvider, request.Parameters, ct), request, ct) is not null;
     }
 
-    private static Dictionary<string, object?> Shown(RecordType type, IReadOnlyDictionary<string, object?> row)
+    private static Dictionary<string, object?> Shown(RecordModel type, IReadOnlyDictionary<string, object?> row)
     {
         var shown = RecordPosting.Shown(row);
         foreach (var field in type.Fields.Where(f => f.Type is "status" or "choice"))
@@ -227,8 +227,8 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
                 request.Culture, request.Roles, request.UserName, ct);
             return count ? (object)rows.Count : rows.FirstOrDefault();
         }
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(fact["recordType"]), ct) is not { } found)
-            throw new GridQueryException("A fact of the checks names an unknown record type.");
+        if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(Str(fact["model"]), ct) is not { } found)
+            throw new GridQueryException("A fact of the checks names an unknown model.");
         if (found.Fixed && !await RecordAccess.CanReadAsync(services, found, request.Roles, ct)) return count ? 0 : null;
         var (type, db, parameters) = (RecordAccess.EveryRow(found), services.GetRequiredService<PEMSDbContext>(), new List<object?>());
         var filter = new RecordFilter(type, parameters);
@@ -319,7 +319,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
     }
 
     // what the facts and the checks read: the record, the case, the facts and the user
-    private static async Task<Dictionary<string, object?>> RootsAsync(PEMSDbContext db, RecordType type, int id, Dictionary<string, object?> row,
+    private static async Task<Dictionary<string, object?>> RootsAsync(PEMSDbContext db, RecordModel type, int id, Dictionary<string, object?> row,
         GridDataRequest request, CancellationToken ct)
     {
         var user = await db.Users.AsNoTracking().Where(u => u.UserName == request.UserName).Select(u => new { u.EmployeeId, u.IsActive })

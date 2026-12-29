@@ -166,7 +166,7 @@
     },
     "sources": {
       "executive-projects": {
-        "recordType": "documents.item",
+        "model": "documents.item",
         "where": {
           "is-active": true,
           "project": "param:projectId?",
@@ -345,7 +345,7 @@
       "executive-documents": {
         "title": { "en": "Engineering documents in numbers", "fa": "مدارک مهندسی به عدد" },
         "description": { "en": "The active documents the reader may see, by management state", "fa": "مدارک فعالی که خواننده می‌بیند، به تفکیک وضعیت مدیریتی" },
-        "recordType": "documents.item",
+        "model": "documents.item",
         "where": {
           "is-active": true,
           "project": "param:projectId?",
@@ -366,7 +366,7 @@
         ]
       },
       "executive-completeness": {
-        "recordType": "documents.item",
+        "model": "documents.item",
         "where": {
           "is-active": true,
           "project": "param:projectId?",
@@ -390,7 +390,7 @@
         ]
       },
       "executive-disciplines": {
-        "recordType": "documents.item",
+        "model": "documents.item",
         "where": {
           "is-active": true,
           "project": "param:projectId?",
@@ -434,7 +434,7 @@
       },
       "executive-responses": {
         "title": { "en": "Client responses", "fa": "پاسخ‌های کارفرما" },
-        "recordType": "documents.item",
+        "model": "documents.item",
         "where": {
           "is-active": true,
           "project": "param:projectId?",
@@ -452,7 +452,7 @@
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
-            "recordType": "documents.revision",
+            "model": "documents.revision",
             "where": { "use": "revisions-of-my-disciplines" },
             "measures": [{ "name": "totalRevisions", "fn": "count" }, { "name": "issuedRevisions", "fn": "count", "where": { "issued-date": { "null": false } } }]
           }
@@ -471,7 +471,7 @@
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
-            "recordType": "documents.revision",
+            "model": "documents.revision",
             "where": { "use": "revisions-of-my-disciplines" },
             "groupBy": "document",
             "lookups": [
@@ -487,19 +487,19 @@
       },
       "executive-packages": {
         "title": { "en": "Procurement packages", "fa": "بسته‌های تدارکات" },
-        "recordType": "supply.procurement-package",
+        "model": "supply.procurement-package",
         "where": { "is-active": true, "project": "param:projectId?" },
         "measures": [{ "name": "packages", "fn": "count" }]
       },
       "executive-tenders": {
         "title": { "en": "Tenders of the packages", "fa": "مناقصه‌های بسته‌ها" },
-        "recordType": "supply.tender",
+        "model": "supply.tender",
         "where": { "package": { "inRows": { "model": "supply.procurement-package", "where": { "is-active": true, "project": "param:projectId?" } } } },
         "measures": [{ "name": "tenders", "fn": "count" }]
       },
       "executive-bids": {
         "title": { "en": "Bids of the packages", "fa": "پیشنهادهای بسته‌ها" },
-        "recordType": "supply.bid",
+        "model": "supply.bid",
         "where": {
           "tender": {
             "inRows": {
@@ -512,7 +512,7 @@
       },
       "executive-contracts": {
         "title": { "en": "Contracts of the packages", "fa": "قراردادهای بسته‌ها" },
-        "recordType": "supply.contract",
+        "model": "supply.contract",
         "where": {
           "id": {
             "inRows": {
@@ -526,7 +526,7 @@
       },
       "executive-ntps": {
         "title": { "en": "Notices to proceed of the packages", "fa": "ابلاغ‌های شروع کار بسته‌ها" },
-        "recordType": "supply.contract-ntp",
+        "model": "supply.contract-ntp",
         "where": {
           "contract": {
             "inRows": {
@@ -540,7 +540,7 @@
       },
       "executive-requisitions": {
         "title": { "en": "Material requisitions", "fa": "درخواست‌های مواد" },
-        "recordType": "supply.material-requisition",
+        "model": "supply.material-requisition",
         "where": { "is-active": true, "project-id": "param:projectId?" },
         "measures": [
           { "name": "materialRequisitions", "fn": "count" },
@@ -550,7 +550,7 @@
       },
       "executive-requisition-states": {
         "title": { "en": "Material requisitions by status", "fa": "درخواست‌های مواد به تفکیک وضعیت" },
-        "recordType": "supply.material-requisition",
+        "model": "supply.material-requisition",
         "where": { "is-active": true, "project-id": "param:projectId?" },
         "groupBy": "state",
         "sort": ["-number"],
@@ -558,13 +558,13 @@
       },
       "executive-orders": {
         "title": { "en": "Purchase orders", "fa": "سفارش‌های خرید" },
-        "recordType": "supply.purchase-order",
+        "model": "supply.purchase-order",
         "where": { "is-active": true, "project-id": "param:projectId?", "state": { "notIn": ["draft", "cancelled"] } },
         "measures": [{ "name": "purchaseOrders", "fn": "count" }]
       },
       "executive-order-value": {
         "title": { "en": "Value of the purchase orders by currency", "fa": "ارزش سفارش‌های خرید به تفکیک ارز" },
-        "recordType": "supply.purchase-order",
+        "model": "supply.purchase-order",
         "where": { "is-active": true, "project-id": "param:projectId?", "state": { "notIn": ["draft", "cancelled"] } },
         "groupBy": "currency",
         "sort": ["-amount"],
@@ -572,7 +572,7 @@
       },
       "executive-transmittals": {
         "title": { "en": "Transmittals", "fa": "ترنسمیتال‌ها" },
-        "recordType": "documents.transmittal",
+        "model": "documents.transmittal",
         "where": { "is-active": true, "project-id": "param:projectId?" },
         "measures": [{ "name": "total", "fn": "count" }, { "name": "sent", "fn": "count", "where": { "state": "sent" } }]
       },
@@ -585,7 +585,7 @@
       },
       "executive-work-orders": {
         "title": { "en": "Work orders in numbers", "fa": "دستورکارها به عدد" },
-        "recordType": "work.work-order",
+        "model": "work.work-order",
         "where": { "is-active": true },
         "measures": [
           { "name": "totalWorkOrders", "fn": "count" },
@@ -596,7 +596,7 @@
       },
       "executive-work-order-priorities": {
         "title": { "en": "Work orders by priority", "fa": "دستورکارها به تفکیک اولویت" },
-        "recordType": "work.work-order",
+        "model": "work.work-order",
         "where": { "is-active": true },
         "groupBy": "priority",
         "sort": ["-number"],
@@ -605,7 +605,7 @@
       "executive-equipment": {
         "title": { "en": "Number of equipment", "fa": "تعداد تجهیزات" },
         "description": { "en": "All equipment", "fa": "همه تجهیزات" },
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "openCounts": true,
         "measures": [{ "name": "equipment", "fn": "count" }]
       },
@@ -613,7 +613,7 @@
         "title": { "en": "Letters in numbers", "fa": "نامه‌ها به عدد" },
         "permission": "Correspondence.View",
         "parameters": {
-          "recordType": "correspondence.letter",
+          "model": "correspondence.letter",
           "permission": "Correspondence.View",
           "where": { "is-active": true, "project": "param:projectId?" },
           "measures": [
@@ -644,7 +644,7 @@
         "title": { "en": "Overdue referrals", "fa": "ارجاعات سررسیدگذشته" },
         "permission": "Correspondence.View",
         "parameters": {
-          "recordType": "correspondence.letter-referral",
+          "model": "correspondence.letter-referral",
           "permission": "Correspondence.View",
           "where": { "letter.is-active": true, "letter.project": "param:projectId?", "status": { "ne": "Completed" }, "due-date": { "null": false, "lt": "$now" } },
           "measures": [{ "name": "overdueReferrals", "fn": "count" }]
@@ -652,7 +652,7 @@
       },
       "executive-issued": {
         "title": { "en": "Revisions issued by month", "fa": "بازنگری‌های صادرشده در هر ماه" },
-        "recordType": "documents.revision",
+        "model": "documents.revision",
         "where": {
           "is-active": true,
           "document.is-active": true,
@@ -669,7 +669,7 @@
       },
       "executive-transmittal-months": {
         "title": { "en": "Transmittals by month", "fa": "ترنسمیتال‌ها در هر ماه" },
-        "recordType": "documents.transmittal",
+        "model": "documents.transmittal",
         "where": { "is-active": true, "project-id": "param:projectId?" },
         "groupBy": "transmittal-date",
         "bucket": "month",

@@ -734,14 +734,14 @@
             { "name": "documentTypeText", "expression": "row['document-type']", "texts": "documents.item.document-type" }
           ],
           "searchParam": "search",
-          "counts": [{ "name": "revisions", "recordType": "documents.revision", "parent": "document", "where": { "is-active": true } }],
+          "counts": [{ "name": "revisions", "model": "documents.revision", "parent": "document", "where": { "is-active": true } }],
           "as": { "documentType": "documentTypeText", "created": "created-at" }
         },
         "reads": {
           "eng-docs-disciplines": {
             "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
             "permission": "EngineeringDocuments.View",
-            "recordType": "organization.discipline",
+            "model": "organization.discipline",
             "fields": ["name"],
             "sort": ["name"],
             "where": { "is-active": true },
@@ -814,7 +814,7 @@
             "title": { "fa": "آخرین گام‌های گردش‌کار", "en": "The last workflow steps" },
             "permission": "EngineeringDocuments.View",
             "opensRows": true,
-            "recordType": "admin.workflow-history",
+            "model": "admin.workflow-history",
             "fields": [{ "use": "step-fields" }],
             "where": { "module": "documents", "model": "item", "transition": { "null": false } },
             "sort": ["-created-at", "-id"],
@@ -1052,7 +1052,7 @@
               "fa": "بازنگری‌های صادرشده مدارکی که فیلترها را می‌گذرانند، در هر یک از ۱۲ ماه اخیر"
             },
             "permission": "EngineeringDocuments.View",
-            "recordType": "documents.revision",
+            "model": "documents.revision",
             "groupBy": "issued-date",
             "bucket": "month",
             "months": 12,
@@ -1260,14 +1260,14 @@
             { "name": "approvedSignature", "from": "approved-by", "target": "organization.employee", "label": "signature", "labelAccess": "grid" }
           ],
           "counts": [
-            { "name": "idcPending", "recordType": "documents.idc-referral", "parent": "document", "where": { "status": "Pending" } },
-            { "name": "idcMine", "recordType": "documents.idc-referral", "parent": "document", "where": { "status": "Pending", "discipline": "$userDisciplines" } }
+            { "name": "idcPending", "model": "documents.idc-referral", "parent": "document", "where": { "status": "Pending" } },
+            { "name": "idcMine", "model": "documents.idc-referral", "parent": "document", "where": { "status": "Pending", "discipline": "$userDisciplines" } }
           ],
           "nearest": [
             {
               "name": "pidOf",
               "field": "document-no",
-              "recordType": "assets.equipment",
+              "model": "assets.equipment",
               "code": "pid-number",
               "list": "tag-number",
               "match": { "project": "project" },
@@ -1362,7 +1362,7 @@
               },
               {
                 "handler": "record.create-rows",
-                "recordType": "reliability.engineering-relationship",
+                "model": "reliability.engineering-relationship",
                 "id": "field:id",
                 "source": "eng-doc-alike",
                 "args": { "q": "param:text" },
@@ -1514,7 +1514,7 @@
           "counts": [
             {
               "name": "pendingClassifications",
-              "recordType": "ai.classification",
+              "model": "ai.classification",
               "parent": "document",
               "on": "id",
               "permission": "EngineeringDocuments.View",
@@ -1522,7 +1522,7 @@
             },
             {
               "name": "pendingTags",
-              "recordType": "documents.tag-link",
+              "model": "documents.tag-link",
               "parent": "document",
               "on": "id",
               "permission": "EngineeringDocuments.View",
@@ -1693,7 +1693,7 @@
           "ai-search-disciplines": {
             "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
             "permission": "EngineeringDocuments.View",
-            "recordType": "organization.discipline",
+            "model": "organization.discipline",
             "fields": ["name"],
             "computed": [{ "name": "value", "expression": "row.name" }],
             "as": { "disciplineId": "id" }
@@ -1760,7 +1760,7 @@
             "title": { "en": "Files whose AI findings hold the text", "fa": "فایل‌هایی که یافته‌های هوش مصنوعی آن‌ها متن را دارد" },
             "permission": "EngineeringDocuments.View",
             "opensRows": true,
-            "recordType": "ai.file",
+            "model": "ai.file",
             "fields": ["id", "document", "ai-summary", "ai-keywords", "ai-tags"],
             "where": {
               "document": { "null": false },
@@ -1812,7 +1812,7 @@
             "title": { "fa": "طبقه‌بندی‌های در انتظار بازبینی", "en": "Classifications waiting for the review" },
             "permission": "EngineeringDocuments.View",
             "opensRows": true,
-            "recordType": "ai.classification",
+            "model": "ai.classification",
             "where": { "review-status": "Draft" },
             "measures": [{ "name": "pendingClassification", "fn": "count" }]
           },
@@ -1820,7 +1820,7 @@
             "title": { "fa": "پیوندهای تگ در انتظار بازبینی", "en": "Tag links waiting for the review" },
             "permission": "EngineeringDocuments.View",
             "opensRows": true,
-            "recordType": "documents.tag-link",
+            "model": "documents.tag-link",
             "where": { "review-status": "Draft", "ai-proposed": true },
             "measures": [{ "name": "pendingTags", "fn": "count" }]
           },
@@ -1828,7 +1828,7 @@
             "title": { "fa": "نظرهای باز", "en": "Open comments" },
             "permission": "EngineeringDocuments.View",
             "opensRows": true,
-            "recordType": "vdr.comment",
+            "model": "vdr.comment",
             "where": { "action-status": { "notIn": ["Closed", "NoActionRequired"] } },
             "measures": [{ "name": "openComments", "fn": "count" }]
           },
@@ -1907,7 +1907,7 @@
               "unique": [{ "fields": ["document-no"], "message": { "en": "This document number is already in use.", "fa": "این شماره‌ی مدرک قبلاً استفاده شده است." } }],
               "seed": [
                 {
-                  "recordType": "documents.revision",
+                  "model": "documents.revision",
                   "parent": "document",
                   "values": { "revision-no": "00", "status": "Draft", "comment": "Initial Revision", "revision-date": "$now" }
                 }
@@ -1982,7 +1982,7 @@
             {
               "as": "letter",
               "handler": "record.read",
-              "recordType": "correspondence.letter",
+              "model": "correspondence.letter",
               "id": "field:incomingLetterId",
               "permission": "Document.RecordClientResponse",
               "match": { "id": "id" },
@@ -2059,7 +2059,7 @@
             "title": { "en": "Incoming letters a client response may name", "fa": "نامه‌های وارده‌ی قابل انتخاب برای پاسخ کارفرما" },
             "permission": "EngineeringDocuments.View",
             "opensRows": true,
-            "recordType": "correspondence.letter",
+            "model": "correspondence.letter",
             "fields": ["id", "letter-number", "subject", "letter-date"],
             "where": { "letter-type": "Incoming", "is-active": true, "$or": [{ "related-document": null }, { "related-document": "param:id" }] },
             "sort": ["-letter-date"],
@@ -2088,7 +2088,7 @@
           "title": { "en": "Set the action status of a comment", "fa": "وضعیت اقدام نظر" },
           "success": { "en": "The comment was updated.", "fa": "نظر به‌روز شد." },
           "redirect": "/p/eng-doc-details?id={documentId}",
-          "steps": [{ "handler": "record.update", "recordType": "vdr.comment", "id": "field:commentId", "writes": ["action-status"] }]
+          "steps": [{ "handler": "record.update", "model": "vdr.comment", "id": "field:commentId", "writes": ["action-status"] }]
         },
         "record": ["documentId", "commentId"],
         "fields": [
@@ -2114,7 +2114,7 @@
             {
               "as": "comment",
               "handler": "record.create",
-              "recordType": "vdr.comment",
+              "model": "vdr.comment",
               "id": "literal:",
               "defaults": { "action-status": "OpenComment" },
               "map": {
@@ -2164,12 +2164,12 @@
           "steps": [
             { "as": "rup", "handler": "file.upload", "field": "replyAttachment", "profile": "attachment", "folder": "engineering-comments/replies", "maxFileMb": 25 },
             { "use": "vdr.file-of-a-comment", "with": { "step": "ratt", "upload": "rup" } },
-            { "as": "c", "handler": "record.read", "recordType": "vdr.comment", "id": "field:commentId" },
-            { "handler": "record.update", "recordType": "vdr.comment", "id": "field:commentId", "writes": ["response-text"] },
+            { "as": "c", "handler": "record.read", "model": "vdr.comment", "id": "field:commentId" },
+            { "handler": "record.update", "model": "vdr.comment", "id": "field:commentId", "writes": ["response-text"] },
             {
               "handler": "record.update",
               "when": "not isEmpty(steps.ratt.id)",
-              "recordType": "vdr.comment",
+              "model": "vdr.comment",
               "id": "field:commentId",
               "values": { "replyAttachment": "step:ratt.id" },
               "map": ["replyAttachment"]
@@ -2177,7 +2177,7 @@
             {
               "handler": "record.update",
               "when": "steps.c['action-status'] == 'OpenComment' or steps.c['action-status'] == 'VendorResponsePending'",
-              "recordType": "vdr.comment",
+              "model": "vdr.comment",
               "id": "field:commentId",
               "values": { "actionStatus": "literal:Verified" },
               "map": ["actionStatus"]
@@ -2261,7 +2261,7 @@
             },
             {
               "handler": "record.create",
-              "recordType": "vdr.hold-cycle",
+              "model": "vdr.hold-cycle",
               "id": "literal:",
               "gate": "engHold",
               "values": { "document": "field:id", "holdBy": "context:employeeId", "responsibleDiscipline": "field:responsibleDisciplineId" },
@@ -2277,7 +2277,7 @@
             "permission": "EngineeringDocuments.View",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "organization.discipline",
+            "model": "organization.discipline",
             "label": "name"
           }
         },
@@ -2324,7 +2324,7 @@
             {
               "as": "asked",
               "handler": "record.read",
-              "recordType": "documents.idc-referral",
+              "model": "documents.idc-referral",
               "permission": "EngineeringDocuments.View",
               "match": { "document": "document", "discipline": "discipline" },
               "missing": { "fa": "دیسیپلین شما برای بازبینی IDC این مدرک ارجاع نشده است.", "en": "Your discipline was not asked to review this document (IDC)." },
@@ -2432,7 +2432,7 @@
               "handler": "record.create",
               "when": "steps.v.letter == 'yes'",
               "parameters": {
-                "recordType": "correspondence.letter",
+                "model": "correspondence.letter",
                 "defaults": { "priority": "Normal", "letter-date": "$now", "registered-by": "$userId" },
                 "map": ["state", "receiver", "subject", "body", "project", "discipline", { "type": "letter-type", "number": "letter-number", "document": "related-document" }]
               },
@@ -2454,7 +2454,7 @@
               "handler": "record.create",
               "when": "steps.v.letter == 'yes' and values.deliveryUnitType != 'InternalDCC'",
               "parameters": {
-                "recordType": "correspondence.letter-recipient",
+                "model": "correspondence.letter-recipient",
                 "defaults": { "type": "To", "is-read": false },
                 "map": ["letter", "department", { "receiver": "external-name" }]
               },
@@ -2468,7 +2468,7 @@
             "permission": "EngineeringDocuments.View",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "organization.department",
+            "model": "organization.department",
             "label": "name"
           }
         },
@@ -2529,7 +2529,7 @@
             {
               "as": "open",
               "handler": "record.read",
-              "recordType": "vdr.hold-cycle",
+              "model": "vdr.hold-cycle",
               "id": "field:id",
               "match": { "document": "id" },
               "where": { "release-date": { "null": true } },
@@ -2539,7 +2539,7 @@
             },
             {
               "handler": "record.update",
-              "recordType": "vdr.hold-cycle",
+              "model": "vdr.hold-cycle",
               "id": "step:open.id",
               "gate": "engRelease",
               "values": { "releaseReason": "field:reason", "releaseBy": "context:employeeId" },
@@ -2594,7 +2594,7 @@
             "opensRows": true,
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "organization.discipline",
+            "model": "organization.discipline",
             "value": "id",
             "label": "{name}",
             "order": "name",
@@ -2663,7 +2663,7 @@
               "as": "r",
               "handler": "record.read",
               "when": "not isEmpty(values.revisionId)",
-              "recordType": "documents.revision",
+              "model": "documents.revision",
               "id": "field:revisionId",
               "permission": "EngineeringDocuments.Edit",
               "match": { "id": "id", "document": "document" },
@@ -2674,7 +2674,7 @@
               "as": "o",
               "handler": "record.read",
               "when": "not isEmpty(values.revisionId)",
-              "recordType": "ai.file",
+              "model": "ai.file",
               "permission": "EngineeringDocuments.Edit",
               "match": { "revision": "revision" },
               "where": { "official": true, "is-active": true },
@@ -2692,7 +2692,7 @@
               "as": "row",
               "handler": "record.create",
               "parameters": {
-                "recordType": "ai.file",
+                "model": "ai.file",
                 "defaults": { "ai-status": "Pending" },
                 "map": [
                   "document",
@@ -2781,7 +2781,7 @@
             {
               "as": "f",
               "handler": "record.read",
-              "recordType": "ai.file",
+              "model": "ai.file",
               "id": "field:attachmentId",
               "match": { "id": "id" },
               "missing": { "en": "The file is not in the intake queue.", "fa": "فایل در صف دریافت نیست." },
@@ -2821,7 +2821,7 @@
               "as": "d",
               "handler": "record.read",
               "when": "not isEmpty(values.disciplineCode)",
-              "recordType": "organization.discipline",
+              "model": "organization.discipline",
               "match": { "code": "code" },
               "where": { "code": { "null": false } },
               "allRows": true,
@@ -2871,7 +2871,7 @@
             },
             {
               "handler": "record.update-where",
-              "recordType": "ai.file",
+              "model": "ai.file",
               "id": "field:attachmentId",
               "where": { "id": "param:id" },
               "set": { "routed-module": "values.targetModule", "routed-id": "values.made", "intake-stage": "'Routed'" },
@@ -2880,7 +2880,7 @@
             {
               "handler": "record.update-where",
               "when": "not isEmpty(steps.doc.id)",
-              "recordType": "ai.file",
+              "model": "ai.file",
               "id": "field:attachmentId",
               "where": { "id": "param:id" },
               "set": { "document": "values.doc" },
@@ -2888,7 +2888,7 @@
             },
             {
               "handler": "record.update-where",
-              "recordType": "ai.classification",
+              "model": "ai.classification",
               "id": "field:attachmentId",
               "where": { "file": "param:id", "review-status": "Draft" },
               "set": { "review-status": "'Approved'", "target-module": "values.targetModule", "document": "values.doc", "reviewed-by": "values.user", "reviewed-at": "now()" },
@@ -2900,7 +2900,7 @@
               "part": {
                 "handler": "record.create-rows",
                 "when": "not isEmpty(steps.m.made)",
-                "recordType": "reliability.engineering-relationship",
+                "model": "reliability.engineering-relationship",
                 "id": "field:attachmentId",
                 "source": "{source}",
                 "args": { "id": "param:id", "project": "param:project" },
@@ -2926,7 +2926,7 @@
             "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "organization.discipline",
+            "model": "organization.discipline",
             "value": "code",
             "label": "name",
             "byGrant": true
@@ -2980,7 +2980,7 @@
           },
           "intake-summary": {
             "title": { "en": "Summary of an intake file", "fa": "خلاصه فایل دریافتی" },
-            "recordType": "ai.file",
+            "model": "ai.file",
             "fields": ["id", "ai-summary"],
             "where": { "id": "param:id", "intake-stage": { "null": false } }
           },
@@ -2992,14 +2992,14 @@
           },
           "intake-project-vendor-documents": {
             "title": { "en": "Vendor documents of a project", "fa": "مدارک فروشنده پروژه" },
-            "recordType": "vdr.item",
+            "model": "vdr.item",
             "fields": ["id", "document-number"],
             "where": { "project": "param:project", "is-active": true },
             "sort": ["id"]
           },
           "intake-project-equipment": {
             "title": { "en": "Equipment of a project", "fa": "تجهیزات پروژه" },
-            "recordType": "assets.equipment",
+            "model": "assets.equipment",
             "fields": ["id", "tag-number"],
             "where": { "project": "param:project", "is-active": true },
             "sort": ["id"]
@@ -3116,7 +3116,7 @@
             "opensRows": true,
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "supply.material-requisition",
+            "model": "supply.material-requisition",
             "label": "mr-number",
             "activeOnly": false
           }
@@ -3478,7 +3478,7 @@
             "title": { "en": "The steps of the document workflow", "fa": "گام‌های گردش‌کار مدرک" },
             "permission": "EngineeringDocuments.View",
             "opensRows": true,
-            "recordType": "admin.workflow-history",
+            "model": "admin.workflow-history",
             "fields": [{ "use": "step-fields" }],
             "where": {
               "module": "documents",
@@ -3507,7 +3507,7 @@
             "title": { "en": "The answers of the disciplines in every round", "fa": "پاسخ دیسیپلین‌ها در همه‌ی دورها" },
             "permission": "EngineeringDocuments.View",
             "opensRows": true,
-            "recordType": "admin.workflow-vote",
+            "model": "admin.workflow-vote",
             "fields": ["id", "comment", "who", { "name": "record", "hidden": true }, { "name": "decision", "hidden": true }, { "name": "when", "hidden": true }],
             "where": {
               "module": "documents",
@@ -3529,7 +3529,7 @@
           "eng-doc-pins": {
             "title": { "en": "Pins of the viewer", "fa": "پین‌های نمایشگر" },
             "permission": "EngineeringDocuments.View",
-            "recordType": "vdr.comment",
+            "model": "vdr.comment",
             "fields": ["comment-no", "comment-text", "page-number", "pin-x", "pin-y", { "name": "created-at", "hidden": true }],
             "where": { "vdr-item": "param:id", "page-number": { "null": false } },
             "sort": ["created-at"],
@@ -3552,7 +3552,7 @@
             "sort": ["-created-at", "-id"],
             "limit": 1,
             "computed": [{ "name": "src", "expression": "'/Files/Preview/' + text(row.id)" }],
-            "recordType": "ai.file",
+            "model": "ai.file",
             "as": { "title": "file-name" }
           }
         },
@@ -3561,10 +3561,10 @@
             "title": { "en": "Pin a comment on the page", "fa": "پین نظر روی صفحه" },
             "success": { "en": "Comment added.", "fa": "نظر افزوده شد." },
             "steps": [
-              { "as": "file", "handler": "record.read", "recordType": "vdr.file", "id": "field:fileId" },
+              { "as": "file", "handler": "record.read", "model": "vdr.file", "id": "field:fileId" },
               {
                 "handler": "record.create",
-                "recordType": "vdr.comment",
+                "model": "vdr.comment",
                 "id": "literal:",
                 "gate": "engEdit",
                 "map": { "vdrItemId": "vdr-item", "note": "comment-text", "page": "page-number", "x": "pin-x", "y": "pin-y" },
@@ -3672,7 +3672,7 @@
             "counts": [
               {
                 "name": "aiStatus",
-                "recordType": "ai.file",
+                "model": "ai.file",
                 "parent": "document",
                 "on": "id",
                 "permission": "EngineeringDocuments.View",
@@ -4073,13 +4073,13 @@
             },
             "sort": ["id"],
             "lookups": { "disciplineName": "discipline.name", "vendorName": "vendor.name" },
-            "counts": [{ "name": "issues", "recordType": "documents.revision", "parent": "document", "where": { "is-active": true } }]
+            "counts": [{ "name": "issues", "model": "documents.revision", "parent": "document", "where": { "is-active": true } }]
           },
           "eng-doc-outcomes-steps": {
             "title": { "fa": "پایان دورهای تأیید", "en": "The ends of the approval runs" },
             "permission": "EngineeringDocuments.View",
             "opensRows": true,
-            "recordType": "admin.workflow-history",
+            "model": "admin.workflow-history",
             "fields": ["id", "record", "transition", "action"],
             "where": {
               "module": "documents",
@@ -4391,7 +4391,7 @@
         "opensRows": true,
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "supply.contract",
+        "model": "supply.contract",
         "label": "contract-no",
         "activeOnly": false
       },
@@ -4400,7 +4400,7 @@
         "permission": "EngineeringDocuments.View",
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "organization.discipline",
+        "model": "organization.discipline",
         "label": "name",
         "activeOnly": false
       },
@@ -4409,7 +4409,7 @@
         "permission": "EngineeringDocuments.View",
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "core.project",
+        "model": "core.project",
         "label": "project-name",
         "activeOnly": false
       }

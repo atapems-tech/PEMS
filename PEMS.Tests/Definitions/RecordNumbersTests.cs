@@ -179,7 +179,7 @@ public sealed class RecordNumbersTests
     {
         var handler = new RecordNumberAction(null!);
         Assert.Equal("record.number", handler.Key);
-        JsonObject P(string more) => JsonNode.Parse($$"""{ "recordType": "vdr.item" {{more}} }""")!.AsObject();
+        JsonObject P(string more) => JsonNode.Parse($$"""{ "model": "vdr.item" {{more}} }""")!.AsObject();
         Assert.Empty(handler.ValidateParameters(P("""
             , "into": ["document-number", "document-no"],
               "pattern": "{field:project.PlantCode}-{code:discipline}-{tail:mr.MRNumber:4:digits}-{counter:VdrDocument:VDRItem:{id}:3}-{field:revision-no:int}",

@@ -59,7 +59,7 @@ public static class RecordGates
     }
 
     /// <summary>The definition check of a model's <c>gates</c> and <c>conditions</c> against its fields.</summary>
-    public static void Validate(JsonNode? gates, JsonNode? conditions, RecordType type, List<DefinitionFieldError> errors)
+    public static void Validate(JsonNode? gates, JsonNode? conditions, RecordModel type, List<DefinitionFieldError> errors)
     {
         var conditionNames = new HashSet<string>(StringComparer.Ordinal);
         if (conditions is not null) ValidateConditions(conditions, gates, type, conditionNames, errors);
@@ -73,7 +73,7 @@ public static class RecordGates
         foreach (var (name, node) in g) ValidateGate(name, node, g, conditionNames, type, errors);
     }
 
-    private static void ValidateConditions(JsonNode conditions, JsonNode? gates, RecordType type, HashSet<string> conditionNames,
+    private static void ValidateConditions(JsonNode conditions, JsonNode? gates, RecordModel type, HashSet<string> conditionNames,
         List<DefinitionFieldError> errors)
     {
         if (conditions is not JsonObject c || c.Count is 0 or > MaxGates)
@@ -89,7 +89,7 @@ public static class RecordGates
         if (gates is null) errors.Add(new("/conditions", "unused", "Def_Err_Type", "conditions are read by gates; the model has none."));
     }
 
-    private static void ValidateGate(string name, JsonNode? node, JsonObject g, HashSet<string> conditionNames, RecordType type,
+    private static void ValidateGate(string name, JsonNode? node, JsonObject g, HashSet<string> conditionNames, RecordModel type,
         List<DefinitionFieldError> errors)
     {
         var at = $"/gates/{name}";
@@ -136,7 +136,7 @@ public static class RecordGates
         }
     }
 
-    private static void ValidateAnyOf(JsonNode anyOf, string name, JsonObject g, RecordType type, string at, List<DefinitionFieldError> errors)
+    private static void ValidateAnyOf(JsonNode anyOf, string name, JsonObject g, RecordModel type, string at, List<DefinitionFieldError> errors)
     {
         if (anyOf is not JsonArray list || list.Count is 0 or > MaxAny)
             { errors.WrongType(at, $"anyOf is a list of 1 to {MaxAny} gates: a name, or {{ on, gate }}."); return; }
@@ -175,25 +175,25 @@ public static class RecordGates
     // ---------- what the bind of a type reads (RecordRowAccess.BindRulesAsync) ----------
 
     /// <summary>Every where of the model's gates and conditions.</summary>
-    public static IEnumerable<JsonObject?> Wheres(RecordType type)
+    public static IEnumerable<JsonObject?> Wheres(RecordModel type)
         => type.Gates is not { } set ? [] : set.Gates.Values.SelectMany(g => new[] { g.Where, g.Values }).Concat(set.Conditions.Values);
 
-    public static IEnumerable<string?> Permissions(RecordType type) => type.Gates?.Gates.Values.Select(g => g.Permission) ?? [];
+    public static IEnumerable<string?> Permissions(RecordModel type) => type.Gates?.Gates.Values.Select(g => g.Permission) ?? [];
 
     /// <summary>Whether a gate of the model asks a role (the bind then carries the reader's roles).</summary>
-    public static bool AsksRoles(RecordType type) => type.Gates?.Gates.Values.Any(g => g.Roles.Count > 0) == true;
+    public static bool AsksRoles(RecordModel type) => type.Gates?.Gates.Values.Any(g => g.Roles.Count > 0) == true;
 
-    private static bool RolesHold(RecordType type, RecordGate gate) => gate.Roles.Count == 0
+    private static bool RolesHold(RecordModel type, RecordGate gate) => gate.Roles.Count == 0
         || type.RowBound?.Roles.Any(r => gate.Roles.Contains(r, StringComparer.Ordinal)) == true;
 
     /// <summary>The lookups whose target models the gates ask (<c>on</c>).</summary>
-    public static IEnumerable<string> Lookups(RecordType type) => type.Gates?.Gates.Values.SelectMany(g => g.AnyOf).Select(a => a.On).OfType<string>() ?? [];
+    public static IEnumerable<string> Lookups(RecordModel type) => type.Gates?.Gates.Values.SelectMany(g => g.AnyOf).Select(a => a.On).OfType<string>() ?? [];
 
     // ---------- the SQL ----------
 
     /// <summary>The condition "the gate <paramref name="gateName"/> lets this row through" on the rows of <paramref name="type"/> (bound to the reader:
     /// <see cref="RecordRowAccess.BindAsync"/>). Pure, so it is tested without a database.</summary>
-    public static string Sql(RecordType type, string gateName, string? userName, Func<object?, string> param, int depth = 0)
+    public static string Sql(RecordModel type, string gateName, string? userName, Func<object?, string> param, int depth = 0)
     {
         if (depth > MaxDepth || type.Gates is not { } set || !set.Gates.TryGetValue(gateName, out var gate) || gate.Values is not null) return "1 = 0";
         if (gate.Permission is { } permission && type.RowBound?.Permissions.Contains(permission) != true) return "1 = 0";
@@ -219,7 +219,8 @@ public static class RecordGates
 
     /// <summary>The condition of a create gate (<c>values</c>) for the posted <paramref name="values"/> (record field to converted value): each exists is
     /// matched on the posted value of its own-side field; a missing value lets nothing through.</summary>
-    public static string ValuesSql(RecordType type, string gateName, IReadOnlyDictionary<string, object?> values, string? userName, Func<object?, string> param)
+    public static string ValuesSql(RecordModel type, string gateName, IReadOnlyDictionary<string, object?> values, string? userName, Func<object?,
+        string> param)
     {
         if (type.Gates is not { } set || !set.Gates.TryGetValue(gateName, out var gate)) return "1 = 0";
         if (gate.Permission is { } permission && type.RowBound?.Permissions.Contains(permission) != true) return "1 = 0";
@@ -253,7 +254,7 @@ public static class RecordGates
     /// <summary>Whether the gate can let any row through for the user, no row read: false when it names a permission the user does not hold, or when every
     /// alternative of its <c>anyOf</c> is false in turn (fail closed). A row condition (<c>where</c>, <c>any</c>) cannot be told without a row, so it counts as
     /// possible.</summary>
-    public static bool Possible(RecordType type, string gateName, int depth = 0)
+    public static bool Possible(RecordModel type, string gateName, int depth = 0)
     {
         if (depth > MaxDepth || type.Gates is not { } set || !set.Gates.TryGetValue(gateName, out var gate)) return false;
         if (gate.Permission is { } permission && type.RowBound?.Permissions.Contains(permission) != true) return false;
@@ -267,22 +268,22 @@ public static class RecordGates
     }
 
     /// <summary>The refusal text of a gate: its <c>message</c>, else the engine's "You may not do this.".</summary>
-    public static TranslatableText MessageOf(RecordType type, string gateName)
+    public static TranslatableText MessageOf(RecordModel type, string gateName)
         => type.Gates?.Gates.GetValueOrDefault(gateName)?.Message?.Deserialize<TranslatableText>(PemsJson.Options) ?? RefusalTexts.NotPermitted;
 
     // ---------- the questions ----------
 
-    private static async Task<RecordType> BoundAsync(IServiceProvider services, RecordType type, IReadOnlyCollection<string> roles, CancellationToken ct)
+    private static async Task<RecordModel> BoundAsync(IServiceProvider services, RecordModel type, IReadOnlyCollection<string> roles, CancellationToken ct)
         => type.RowBound is not null ? type : await RecordRowAccess.BindAsync(services, type, roles, ct);
 
     /// <summary>Whether the gate lets the row <paramref name="id"/> through for the user.</summary>
-    internal static async Task<bool> AllowsAsync(IServiceProvider services, PEMSDbContext db, RecordType type, string gateName, int id,
+    internal static async Task<bool> AllowsAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, string gateName, int id,
         IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
         => (await AllowedAsync(services, db, type, gateName, [id], roles, userName, ct)).Contains(id);
 
     /// <summary>The rows of <paramref name="ids"/> the gate lets through for the user (the answer of a grid's gate column, and of
     /// <see cref="AllowsAsync"/>).</summary>
-    internal static async Task<IReadOnlySet<int>> AllowedAsync(IServiceProvider services, PEMSDbContext db, RecordType type, string gateName,
+    internal static async Task<IReadOnlySet<int>> AllowedAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, string gateName,
         IReadOnlyCollection<int> ids, IReadOnlyCollection<string> roles,
         string? userName, CancellationToken ct)
     {
@@ -302,7 +303,7 @@ public static class RecordGates
     }
 
     /// <summary>Whether a create gate lets the posted values through for the user.</summary>
-    internal static async Task<bool> AllowsValuesAsync(IServiceProvider services, PEMSDbContext db, RecordType type, string gateName,
+    internal static async Task<bool> AllowsValuesAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, string gateName,
         IReadOnlyDictionary<string, object?> values, IReadOnlyCollection<string> roles,
         string? userName, CancellationToken ct)
     {
@@ -314,12 +315,12 @@ public static class RecordGates
     }
 
     /// <summary>Whether the gate lets the row through for somebody: a user in every role and with every permission its model's gates name.</summary>
-    internal static async Task<bool> LetsOthersAsync(IServiceProvider services, PEMSDbContext db, RecordType type, string gateName, int id,
+    internal static async Task<bool> LetsOthersAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, string gateName, int id,
         ActionInvocation invocation, CancellationToken ct)
         => await AllowsAsync(services, db, Held(await BoundAsync(services, type, invocation.Roles, ct)), gateName, id, invocation.Roles,
             invocation.UserName, ct);
 
-    private static RecordType Held(RecordType type) => type.RowBound is not { } bound ? type : type with
+    private static RecordModel Held(RecordModel type) => type.RowBound is not { } bound ? type : type with
     {
         RowBound = bound with
         {
@@ -339,7 +340,7 @@ public static class RecordGates
 
     /// <summary>The gate an action names (<c>"gate"</c>) for the row <paramref name="id"/>: null when it names none or the gate lets the row through, else the
     /// gate's refusal, kept as the gate says (<see cref="RecordGateRefusals"/>).</summary>
-    internal static async Task<ActionOutcome?> RefusalAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? parameters, int id,
+    internal static async Task<ActionOutcome?> RefusalAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject? parameters, int id,
         ActionInvocation invocation, CancellationToken ct)
     {
         if (Str(parameters?["gate"]) is not { } gate || await AllowsAsync(services, db, type, gate, id, invocation.Roles, invocation.UserName, ct)) return null;
@@ -349,7 +350,7 @@ public static class RecordGates
 
     /// <summary>The gate a create names (<c>"gate"</c>) for the values it is about to write: null when it names none or the gate lets them through, else the
     /// gate's refusal.</summary>
-    internal static async Task<ActionOutcome?> RefusalAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? parameters,
+    internal static async Task<ActionOutcome?> RefusalAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject? parameters,
         IReadOnlyDictionary<string, object?> values, ActionInvocation invocation,
         CancellationToken ct)
         => Str(parameters?["gate"]) is not { } gate || await AllowsValuesAsync(services, db, type, gate, values, invocation.Roles, invocation.UserName, ct)

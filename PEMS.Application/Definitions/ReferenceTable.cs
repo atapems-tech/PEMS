@@ -38,7 +38,7 @@ public sealed record ReferenceTable(string Entity, string? Key, IReadOnlyList<st
     {
         if (list["table"] is not { } node) yield break;
         if (node is not JsonObject table || Str(table["entity"]) is null) { yield return ("/table", "table is an object that names its entity."); yield break; }
-        if (list["recordType"] is not null) yield return ("/table", "A list writes to a table or to a recordType, not both.");
+        if (list["model"] is not null) yield return ("/table", "A list writes to a table or to a model, not both.");
         foreach (var p in table) if (!Inputs.Contains(p.Key)) yield return ("/table/" + p.Key, $"'{p.Key}' is not an input of table.");
         if ((table["key"] is null) == (table["matchBy"] is null))
             yield return ("/table", "table names its key property or the values it is matched by (matchBy), not both or neither.");

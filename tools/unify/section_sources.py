@@ -92,7 +92,7 @@ class Model:
         """What a source over the rows of the model asks when it says nothing else: the model, and for its rows every field."""
         if self.record is None:
             return {}
-        rows = {"recordType": self.record} if provider == "record" or (provider or "").startswith("record-") else {}
+        rows = {"model": self.record} if provider == "record" or (provider or "").startswith("record-") else {}
         return rows | {"fields": [*self.fields, "is-active"]} if provider == "record" else rows
 
     def names(self, key: str, rows: dict | None) -> dict:
@@ -114,7 +114,7 @@ class Model:
     def own_rows(self, url) -> dict | None:
         """What the source of an address asks, when it reads rows of the model; else None."""
         asked = self.sources.get(re.split("[?$/]", url[3:])[0]) if isinstance(url, str) and url.startswith("/d/") else None
-        return asked if asked and self.record and asked.get("recordType") == self.record else None
+        return asked if asked and self.record and asked.get("model") == self.record else None
 
     def names_at(self, url) -> dict | None:
         """The names besides the fields that the rows of an address give, when they are rows of the model; else None."""
@@ -220,17 +220,17 @@ class Model:
         names = write.get("map")
         if not isinstance(names, list) or ALL in names:
             return write
-        return {**write, "map": stage_shapes.name_list(names, lambda n: self.slug_of(n, write.get("recordType", self.record)))}
+        return {**write, "map": stage_shapes.name_list(names, lambda n: self.slug_of(n, write.get("model", self.record)))}
 
     def with_names(self, asked: dict, provider: str | None) -> dict:
         """What a source reads, written out: a name in camel case in `fields` reads its field under that name (`as`), and `as` itself and
         the `columns` of a join or a union may be a list of names."""
         if isinstance(asked.get("as"), list):
-            asked = {**asked, "as": stage_shapes.name_list(asked["as"], lambda n: self.slug_of(n, asked.get("recordType")))}
+            asked = {**asked, "as": stage_shapes.name_list(asked["as"], lambda n: self.slug_of(n, asked.get("model")))}
         out = dict(asked)
         if provider == "record" and isinstance(asked.get("fields"), list):
             name_of = lambda f: f.get("name") if isinstance(f, dict) else f   # noqa: E731
-            slugs = {n: self.slug_of(n, asked.get("recordType")) for n in map(name_of, asked["fields"]) if n}
+            slugs = {n: self.slug_of(n, asked.get("model")) for n in map(name_of, asked["fields"]) if n}
             if second := {n: slug for n, slug in slugs.items() if n != slug}:
                 out["as"] = {**second, **(asked.get("as") or {})}
             read = {}
@@ -323,7 +323,7 @@ def own_names(handler: str | None, asked: list[Asked]) -> dict:
 def with_asked(m: Model, handler: str | None, parameters: dict, asked: list[Asked]) -> dict:
     """The parameters of a write with its map written out."""
     own = own_names(handler, asked)
-    if not own or parameters.get("recordType") != m.record or not saves_asked(handler, parameters):
+    if not own or parameters.get("model") != m.record or not saves_asked(handler, parameters):
         return m.with_map(parameters)
     said = m.with_map({**parameters, "map": [n for n in parameters.get("map") or [] if n != ALL]})["map"]
     return {**parameters, "map": over(own, said)}
@@ -335,7 +335,7 @@ def step(m: Model, s, asked: list[Asked]):
     if not isinstance(s, dict):
         return s
     if m.record and s.get("handler") in ON_ROWS:
-        s = {**s, "parameters": over({"recordType": m.record}, s.get("parameters") or {})}
+        s = {**s, "parameters": over({"model": m.record}, s.get("parameters") or {})}
     if "writes" not in s:
         parameters = with_asked(m, s.get("handler"), s.get("parameters") or {}, asked)
         return {**s, "parameters": parameters} if parameters else s
@@ -355,7 +355,7 @@ def action(m: Model, entry: dict, names: dict | None = None, asked: list[Asked] 
     if handler:
         payload["handler"] = handler
         if handler.startswith("record."):
-            parameters = over({"recordType": m.record}, parameters)
+            parameters = over({"model": m.record}, parameters)
     if handler == EXPORT and isinstance(parameters.get("columns"), list):
         parameters["columns"] = [line(c, lambda n: m.export_column(n, names or {}), "field") for c in parameters["columns"]]
     parameters = with_asked(m, handler, parameters, asked)

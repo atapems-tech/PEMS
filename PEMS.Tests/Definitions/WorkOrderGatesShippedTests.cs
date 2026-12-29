@@ -72,8 +72,8 @@ internal static class WorkOrderMatrix
 /// <summary>SCRUM-1501: the gates of the shipped work order beside the rule they replace, for every part, stage, set of rights and reason: nobody may do more or less than before, and a refusal is kept with the same code.</summary>
 public class WorkOrderGatesTableTests
 {
-    private static readonly RecordType Order = ModelRecords.Parse("work", "work-order", ShippedDefinitions.Payload("model", "work.work-order").ToJsonString());
-    private static readonly RecordType Change = ModelRecords.Parse("work", "order-change", ShippedDefinitions.Payload("model", "work.order-change").ToJsonString());
+    private static readonly RecordModel Order = ModelRecords.Parse("work", "work-order", ShippedDefinitions.Payload("model", "work.work-order").ToJsonString());
+    private static readonly RecordModel Change = ModelRecords.Parse("work", "order-change", ShippedDefinitions.Payload("model", "work.order-change").ToJsonString());
     private static readonly string[] Rights = ["WorkOrder.Edit", "WorkOrder.Plan", "WorkOrder.Assign", "WorkOrder.CorrectActuals", "WorkOrder.Reopen"];
 
     /// <summary>The deny rules of the step every change of a part begins with, as the shipped actions have it.</summary>

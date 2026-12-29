@@ -155,7 +155,7 @@ public sealed class DesignerStudioPagesTests : IDisposable
         var operations = OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly);
         foreach (var call in new[] { payload["load"], action["parameters"] }.OfType<JsonNode>())
         {
-            var operation = operations.Get((string)call["model"]!, (string)call["action"]!);
+            var operation = operations.Get((string)call["service"]!, (string)call["action"]!);
             Assert.NotNull(operation);
             var given = (JsonObject)call["args"]!;
             var takes = operation!.Method.GetParameters().ToDictionary(p => p.Name!);

@@ -105,7 +105,7 @@ public sealed class FormLoadTests
 
     private static string Html(IActionResult result) => System.Net.WebUtility.HtmlDecode(((RenderedPage)((ViewResult)result).Model!).Html);
 
-    private const string ById = """{"model":"FormLoadTest","action":"One"}""";
+    private const string ById = """{"service":"FormLoadTest","action":"One"}""";
 
     [Fact]
     public async Task The_form_is_filled_from_the_operation_with_the_id_of_the_address()
@@ -133,7 +133,7 @@ public sealed class FormLoadTests
     [Fact]
     public async Task The_arguments_may_come_from_the_query_and_a_link_can_still_override_a_loaded_value()
     {
-        var host = Host("""{"model":"FormLoadTest","action":"ByCode","args":{"code":"param:code"}}""", "?code=P-1&title=From%20the%20link");
+        var host = Host("""{"service":"FormLoadTest","action":"ByCode","args":{"code":"param:code"}}""", "?code=P-1&title=From%20the%20link");
 
         var html = Html(await host.Index("item-edit", "1", CancellationToken.None));
 
@@ -147,20 +147,20 @@ public sealed class FormLoadTests
         var reader = new OperationReader(null!, Operations);
         string Form(string load) => """{"id":"f","title":{"en":"F","fa":"F"},"submitLabel":{"en":"S","fa":"S"},"actionKey":"a","fields":[{"name":"x","label":{"en":"X","fa":"X"},"kind":"text"}],"load":""" + load + "}";
 
-        Assert.Empty(new FormDefinitionPart(reader).Validate(Form("""{"model":"FormLoadTest","action":"One"}"""), new()));
-        Assert.Contains(new FormDefinitionPart(reader).Validate(Form("""{"model":"FormLoadTest","action":"Nope"}"""), new()), e => e.Pointer.StartsWith("/load"));
-        Assert.Contains(new FormDefinitionPart(reader).Validate(Form("""{"model":"FormLoadTest","action":"One","args":{"wrong":"param:id"}}"""), new()), e => e.Pointer.StartsWith("/load"));
-        Assert.Contains(new FormDefinitionPart().Validate(Form("""{"model":"","action":""}"""), new()), e => e.Pointer == "/load");
+        Assert.Empty(new FormDefinitionPart(reader).Validate(Form("""{"service":"FormLoadTest","action":"One"}"""), new()));
+        Assert.Contains(new FormDefinitionPart(reader).Validate(Form("""{"service":"FormLoadTest","action":"Nope"}"""), new()), e => e.Pointer.StartsWith("/load"));
+        Assert.Contains(new FormDefinitionPart(reader).Validate(Form("""{"service":"FormLoadTest","action":"One","args":{"wrong":"param:id"}}"""), new()), e => e.Pointer.StartsWith("/load"));
+        Assert.Contains(new FormDefinitionPart().Validate(Form("""{"service":"","action":""}"""), new()), e => e.Pointer == "/load");
     }
 
-    /// <summary>SCRUM-1250 (wave 2): load.source names a grid data source; its arguments become the source's parameters, and it stands alone (no model or action).</summary>
+    /// <summary>SCRUM-1250 (wave 2): load.source names a grid data source; its arguments become the source's parameters, and it stands alone (no service or action).</summary>
     [Fact]
     public void A_load_may_name_a_data_source()
     {
         string Form(string load) => """{"id":"f","title":{"en":"F","fa":"F"},"submitLabel":{"en":"S","fa":"S"},"actionKey":"a","fields":[{"name":"x","label":{"en":"X","fa":"X"},"kind":"text"}],"load":""" + load + "}";
         Assert.DoesNotContain(new FormDefinitionPart().Validate(Form("""{"source":"some-rows"}"""), new()), e => e.Pointer.StartsWith("/load"));
         Assert.Contains(new FormDefinitionPart().Validate(Form("""{"source":"Not A Key"}"""), new()), e => e.Pointer == "/load/source");
-        Assert.Contains(new FormDefinitionPart().Validate(Form("""{"source":"some-rows","model":"m","action":"q"}"""), new()), e => e.Pointer == "/load/source");
+        Assert.Contains(new FormDefinitionPart().Validate(Form("""{"source":"some-rows","service":"m","action":"q"}"""), new()), e => e.Pointer == "/load/source");
         var given = new Dictionary<string, string?> { ["id"] = "7", ["key"] = "AB", ["blank"] = " " };
         Assert.Equal([new("f.id", "7")], FormSourceLoad.Query(null, given));
         Assert.Equal([new("f.space", "AB"), new("f.kind", "fixed")],

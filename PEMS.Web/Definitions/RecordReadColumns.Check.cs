@@ -57,8 +57,8 @@ public static partial class RecordReadColumns
                 + "(not the row's id).");
         errors.ExpectOnly(c, CountProperties, at, "a property of a count");
         RecordAccess.CheckPermission(c[RecordAccess.Permission], at + "/permission", errors);
-        if (!RecordSql.IsTypeKey(Str(c["recordType"])))
-            errors.Required(at + "/recordType", "A count names the child record type or model it totals (recordType).");
+        if (!RecordSql.IsTypeKey(Str(c["model"])))
+            errors.Required(at + "/model", "A count names the child model it totals (model).");
         var measure = c["measure"] is null ? "count" : Str(c["measure"]);
         var field = Str(c["field"]);
         var parent = Str(c["parent"]);
@@ -79,7 +79,7 @@ public static partial class RecordReadColumns
                 + "row below it.");
         if (c[RecordThreads.Key] is { } thread && (!IsYesNo(thread) || measure != "count" || CatalogInputs.Of("count.thread").Unknown(c).Any()))
             errors.WrongType(at + "/thread",
-                "thread is true or false, on a count with only name, recordType (the type of the rows) and parent: the rows of the thread of the row the "
+                "thread is true or false, on a count with only name, model (the type of the rows) and parent: the rows of the thread of the row the "
                 + "reader may see.");
         if (c["order"] is { } order && (measure is not ("latest" or "list") || !RecordSql.IsName(Str(order))))
             errors.WrongType(at + "/order", "order names the child field that picks the newest row of a latest, or sorts a list.");
@@ -156,16 +156,16 @@ public static partial class RecordReadColumns
 
     /// <summary>The start check of the counts of a source over <paramref name="parent"/>: the child exists, its parent field points to this model, and the
     /// named fields are its fields.</summary>
-    public static IEnumerable<string> Problems(string what, JsonObject parameters, RecordType parent, IReadOnlyDictionary<string, RecordType> types)
+    public static IEnumerable<string> Problems(string what, JsonObject parameters, RecordModel parent, IReadOnlyDictionary<string, RecordModel> types)
     {
         foreach (var n in (parameters[RecordNearest.Property] as JsonArray ?? []).OfType<JsonObject>())
             foreach (var problem in RecordNearest.Problems($"{what}: the nearest column '{Str(n["name"])}'", n, types)) yield return problem;
         foreach (var c in (parameters["counts"] as JsonArray ?? []).OfType<JsonObject>())
         {
             var at = $"{what}: the count '{Str(c["name"])}'";
-            if (!types.TryGetValue(Str(c["recordType"]) ?? "", out var child))
+            if (!types.TryGetValue(Str(c["model"]) ?? "", out var child))
             {
-                yield return $"{at}: the record type '{Str(c["recordType"])}' does not exist.";
+                yield return $"{at}: the model '{Str(c["recordModel"])}' does not exist.";
                 continue;
             }
             // With "on" the child's parent field may also be a plain number field (a record of any kind named by number, with the kind in "where"); without it,

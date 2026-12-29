@@ -78,7 +78,7 @@ public sealed class CriticalityRaceSqlTests
             .AddSingleton(catalog)
             .AddSingleton<IDefinitionStore>(store)
             .AddSingleton<IDefinitionAccess>(access)
-            .AddScoped<RecordTypeRegistry>()
+            .AddScoped<RecordModelRegistry>()
             .AddScoped<IRichTextSanitizerService, RichTextSanitizerService>()
             .BuildServiceProvider();
         await using (var db = sql.NewTables())

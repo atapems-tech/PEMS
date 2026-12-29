@@ -14,9 +14,9 @@ public sealed class RecordRollupTests
 
     private const string Rollups = """
         ,
-        { "slug": "item-count", "type": "number", "rollup": { "recordType": "audit.item", "parent": "audit-id", "measure": "count", "where": { "is-active": true } }, "title": { "fa": "تعداد ردیف", "en": "Lines" } },
-        { "slug": "total", "type": "decimal", "rollup": { "recordType": "audit.item", "parent": "audit-id", "measure": "sum", "field": "amount" }, "title": { "fa": "جمع", "en": "Total" } },
-        { "slug": "average", "type": "decimal", "rollup": { "recordType": "audit.item", "parent": "audit-id", "measure": "avg", "field": "amount" }, "title": { "fa": "میانگین", "en": "Average" } }
+        { "slug": "item-count", "type": "number", "rollup": { "model": "audit.item", "parent": "audit-id", "measure": "count", "where": { "is-active": true } }, "title": { "fa": "تعداد ردیف", "en": "Lines" } },
+        { "slug": "total", "type": "decimal", "rollup": { "model": "audit.item", "parent": "audit-id", "measure": "sum", "field": "amount" }, "title": { "fa": "جمع", "en": "Total" } },
+        { "slug": "average", "type": "decimal", "rollup": { "model": "audit.item", "parent": "audit-id", "measure": "avg", "field": "amount" }, "title": { "fa": "میانگین", "en": "Average" } }
         """;
 
     private const string Item = """
@@ -28,11 +28,11 @@ public sealed class RecordRollupTests
 
     private static IReadOnlyList<DefinitionFieldError> Validate(string fields) => new ModelDefinitionKind().Validate(Audit(fields), new DefinitionLimits());
 
-    private static Dictionary<string, RecordType> Types(string item = Item)
+    private static Dictionary<string, RecordModel> Types(string item = Item)
     {
         var audit = ModelRecords.Parse("audit", "audit", Audit(Rollups));
         var child = ModelRecords.Parse("audit", "item", item);
-        return new Dictionary<string, RecordType>(StringComparer.Ordinal) { [audit.Key] = audit, [child.Key] = child };
+        return new Dictionary<string, RecordModel>(StringComparer.Ordinal) { [audit.Key] = audit, [child.Key] = child };
     }
 
     [Fact]
@@ -41,7 +41,7 @@ public sealed class RecordRollupTests
         Assert.Empty(Validate(Rollups));
         var audit = ModelRecords.Parse("audit", "audit", Audit(Rollups));
         var count = audit.Field("item-count")!.Rollup!;
-        Assert.Equal(("audit.item", "audit-id", "count", (string?)null), (count.RecordType, count.Parent, count.Measure, count.Field));
+        Assert.Equal(("audit.item", "audit-id", "count", (string?)null), (count.RecordModel, count.Parent, count.Measure, count.Field));
         Assert.True(count.Where!["is-active"]!.GetValue<bool>());
         Assert.Equal("amount", audit.Field("total")!.Rollup!.Field);
         Assert.Null(audit.Field("title")!.Rollup);
@@ -49,19 +49,19 @@ public sealed class RecordRollupTests
     }
 
     [Theory]
-    [InlineData("""{ "slug": "n", "type": "text", "rollup": { "recordType": "audit.item", "parent": "audit-id", "measure": "count" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup")]
-    [InlineData("""{ "slug": "n", "type": "number", "rollup": { "parent": "audit-id", "measure": "count" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup/recordType")]
-    [InlineData("""{ "slug": "n", "type": "number", "rollup": { "recordType": "audit.item", "measure": "count" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup/parent")]
-    [InlineData("""{ "slug": "n", "type": "number", "rollup": { "recordType": "audit.item", "parent": "audit-id", "measure": "median", "field": "amount" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup/measure")]
-    [InlineData("""{ "slug": "n", "type": "number", "rollup": { "recordType": "audit.item", "parent": "audit-id", "measure": "sum" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup/field")]
-    [InlineData("""{ "slug": "n", "type": "number", "rollup": { "recordType": "audit.item", "parent": "audit-id", "measure": "count", "field": "amount" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup/field")]
-    [InlineData("""{ "slug": "n", "type": "number", "rollup": { "recordType": "audit.item", "parent": "audit-id", "measure": "count", "where": [] }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup/where")]
-    [InlineData("""{ "slug": "n", "type": "number", "rollup": { "recordType": "audit.item", "parent": "audit-id", "measure": "count", "sql": "x" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup/sql")]
-    [InlineData("""{ "slug": "n", "type": "number", "rollup": { "recordType": "audit.item", "parent": "audit-id", "measure": "latest" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup/field")]
-    [InlineData("""{ "slug": "n", "type": "number", "rollup": { "recordType": "audit.item", "parent": "audit-id", "measure": "max", "field": "amount", "order": "note" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup/order")]
-    [InlineData("""{ "slug": "n", "type": "number", "rollup": { "recordType": "audit.item", "parent": "audit-id", "measure": "latest", "field": "amount", "order": "x;y" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup/order")]
-    [InlineData("""{ "slug": "n", "type": "number", "required": true, "rollup": { "recordType": "audit.item", "parent": "audit-id", "measure": "count" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup")]
-    [InlineData("""{ "slug": "n", "type": "number", "formula": "1", "rollup": { "recordType": "audit.item", "parent": "audit-id", "measure": "count" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup")]
+    [InlineData("""{ "slug": "n", "type": "text", "rollup": { "model": "audit.item", "parent": "audit-id", "measure": "count" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup")]
+    [InlineData("""{ "slug": "n", "type": "number", "rollup": { "parent": "audit-id", "measure": "count" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup/model")]
+    [InlineData("""{ "slug": "n", "type": "number", "rollup": { "model": "audit.item", "measure": "count" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup/parent")]
+    [InlineData("""{ "slug": "n", "type": "number", "rollup": { "model": "audit.item", "parent": "audit-id", "measure": "median", "field": "amount" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup/measure")]
+    [InlineData("""{ "slug": "n", "type": "number", "rollup": { "model": "audit.item", "parent": "audit-id", "measure": "sum" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup/field")]
+    [InlineData("""{ "slug": "n", "type": "number", "rollup": { "model": "audit.item", "parent": "audit-id", "measure": "count", "field": "amount" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup/field")]
+    [InlineData("""{ "slug": "n", "type": "number", "rollup": { "model": "audit.item", "parent": "audit-id", "measure": "count", "where": [] }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup/where")]
+    [InlineData("""{ "slug": "n", "type": "number", "rollup": { "model": "audit.item", "parent": "audit-id", "measure": "count", "sql": "x" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup/sql")]
+    [InlineData("""{ "slug": "n", "type": "number", "rollup": { "model": "audit.item", "parent": "audit-id", "measure": "latest" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup/field")]
+    [InlineData("""{ "slug": "n", "type": "number", "rollup": { "model": "audit.item", "parent": "audit-id", "measure": "max", "field": "amount", "order": "note" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup/order")]
+    [InlineData("""{ "slug": "n", "type": "number", "rollup": { "model": "audit.item", "parent": "audit-id", "measure": "latest", "field": "amount", "order": "x;y" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup/order")]
+    [InlineData("""{ "slug": "n", "type": "number", "required": true, "rollup": { "model": "audit.item", "parent": "audit-id", "measure": "count" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup")]
+    [InlineData("""{ "slug": "n", "type": "number", "formula": "1", "rollup": { "model": "audit.item", "parent": "audit-id", "measure": "count" }, "title": { "fa": "ن", "en": "N" } }""", "/fields/1/rollup")]
     public void A_bad_rollup_is_refused_at_its_pointer(string field, string pointer)
         => Assert.Contains(Validate("," + field), e => e.Pointer == pointer);
 
@@ -70,7 +70,7 @@ public sealed class RecordRollupTests
     {
         var types = Types();
         var audit = types["audit.audit"];
-        Assert.Contains(RecordRollups.Problems(audit, new Dictionary<string, RecordType> { ["audit.audit"] = audit }), p => p.Contains("'audit.item' does not exist", StringComparison.Ordinal));
+        Assert.Contains(RecordRollups.Problems(audit, new Dictionary<string, RecordModel> { ["audit.audit"] = audit }), p => p.Contains("'audit.item' does not exist", StringComparison.Ordinal));
         var wrongTarget = Types(Item.Replace("\"target\": \"audit.audit\"", "\"target\": \"audit.other\"", StringComparison.Ordinal));
         Assert.Contains(RecordRollups.Problems(audit, wrongTarget), p => p.Contains("'audit-id' is not a lookup", StringComparison.Ordinal));
         var textAmount = Types(Item.Replace("\"slug\": \"amount\", \"type\": \"decimal\"", "\"slug\": \"amount\", \"type\": \"text\"", StringComparison.Ordinal));
@@ -97,8 +97,8 @@ public sealed class RecordRollupTests
 
     private const string Latest = """
         ,
-        { "slug": "last-amount", "type": "decimal", "rollup": { "recordType": "audit.item", "parent": "audit-id", "measure": "latest", "field": "amount", "order": "note", "where": { "is-active": true } }, "title": { "fa": "آخرین مبلغ", "en": "Last amount" } },
-        { "slug": "newest-amount", "type": "decimal", "rollup": { "recordType": "audit.item", "parent": "audit-id", "measure": "latest", "field": "amount" }, "title": { "fa": "جدیدترین مبلغ", "en": "Newest amount" } }
+        { "slug": "last-amount", "type": "decimal", "rollup": { "model": "audit.item", "parent": "audit-id", "measure": "latest", "field": "amount", "order": "note", "where": { "is-active": true } }, "title": { "fa": "آخرین مبلغ", "en": "Last amount" } },
+        { "slug": "newest-amount", "type": "decimal", "rollup": { "model": "audit.item", "parent": "audit-id", "measure": "latest", "field": "amount" }, "title": { "fa": "جدیدترین مبلغ", "en": "Newest amount" } }
         """;
 
     [Fact]
@@ -110,7 +110,7 @@ public sealed class RecordRollupTests
         Assert.Equal(("latest", (string?)"amount", (string?)"note"), (latest.Measure, latest.Field, latest.Order));
         Assert.Null(audit.Field("newest-amount")!.Rollup!.Order);
         var child = ModelRecords.Parse("audit", "item", Item);
-        var types = new Dictionary<string, RecordType>(StringComparer.Ordinal) { [audit.Key] = audit, [child.Key] = child };
+        var types = new Dictionary<string, RecordModel>(StringComparer.Ordinal) { [audit.Key] = audit, [child.Key] = child };
         Assert.Empty(RecordRollups.Problems(audit, types));
 
         var parameters = new List<object?>();
@@ -122,7 +122,7 @@ public sealed class RecordRollupTests
         Assert.Contains("ORDER BY c.[id] DESC)", RecordRollups.RefreshSql(audit, audit.Field("newest-amount")!, child, [], null, null), StringComparison.Ordinal);
 
         var badOrder = ModelRecords.Parse("audit", "audit", Audit(Latest.Replace("\"order\": \"note\"", "\"order\": \"missing\"", StringComparison.Ordinal)));
-        Assert.Contains(RecordRollups.Problems(badOrder, new Dictionary<string, RecordType>(StringComparer.Ordinal) { [badOrder.Key] = badOrder, [child.Key] = child }),
+        Assert.Contains(RecordRollups.Problems(badOrder, new Dictionary<string, RecordModel>(StringComparer.Ordinal) { [badOrder.Key] = badOrder, [child.Key] = child }),
             p => p.Contains("'missing' of order is not a field", StringComparison.Ordinal));
     }
 

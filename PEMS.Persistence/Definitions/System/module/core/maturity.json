@@ -51,7 +51,7 @@
             {
               "key": "maturity-sample-a-assessments",
               "list": "maturity-sample-a-assessments",
-              "recordType": "maturity.assessment",
+              "model": "maturity.assessment",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -73,7 +73,7 @@
             {
               "key": "maturity-sample-b-rows",
               "list": "maturity-sample-b-rows",
-              "recordType": "maturity.row",
+              "model": "maturity.row",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,

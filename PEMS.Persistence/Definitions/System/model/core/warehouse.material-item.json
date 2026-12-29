@@ -172,7 +172,7 @@
           "counts": [
             {
               "name": "onHandSum",
-              "recordType": "warehouse.stock",
+              "model": "warehouse.stock",
               "parent": "material-item",
               "on": "id",
               "measure": "sum",
@@ -181,7 +181,7 @@
             },
             {
               "name": "reservedSum",
-              "recordType": "warehouse.stock",
+              "model": "warehouse.stock",
               "parent": "material-item",
               "on": "id",
               "measure": "sum",
@@ -190,7 +190,7 @@
             },
             {
               "name": "lowRows",
-              "recordType": "warehouse.stock",
+              "model": "warehouse.stock",
               "parent": "material-item",
               "on": "id",
               "where": { "is-active": true, "$expr": "row['reorder-point'] != null && row['on-hand-quantity'] - row['reserved-quantity'] <= row['reorder-point']" }
@@ -207,7 +207,7 @@
           "material-item-categories-filter": {
             "title": { "en": "Material categories", "fa": "دسته‌بندی مواد" },
             "permission": "MaterialItem.View",
-            "recordType": "warehouse.material-category",
+            "model": "warehouse.material-category",
             "fields": ["name"],
             "sort": ["name"],
             "where": { "is-active": true },
@@ -258,7 +258,7 @@
             "permission": "MaterialItem.View",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "warehouse.material-category",
+            "model": "warehouse.material-category",
             "label": "name"
           },
           "material-item-disciplines": {
@@ -266,7 +266,7 @@
             "permission": "MaterialItem.View",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "organization.discipline",
+            "model": "organization.discipline",
             "label": "name"
           },
           "material-item-uoms": {
@@ -274,7 +274,7 @@
             "permission": "MaterialItem.View",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "warehouse.unit",
+            "model": "warehouse.unit",
             "label": "code"
           },
           "material-item-vendors": {
@@ -282,7 +282,7 @@
             "permission": "MaterialItem.View",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "supply.vendor",
+            "model": "supply.vendor",
             "label": "name",
             "activeOnly": false
           }

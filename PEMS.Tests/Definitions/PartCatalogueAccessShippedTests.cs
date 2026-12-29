@@ -19,7 +19,7 @@ public sealed class PartCatalogueAccessShippedTests
 
     private static readonly string[] Models = Files.Where(f => Path.GetFileName(Path.GetDirectoryName(Path.GetDirectoryName(f))) == "model").Select(f => Path.GetFileNameWithoutExtension(f)).Where(k => k.StartsWith("part-catalogue.", StringComparison.Ordinal) && k != "part-catalogue.limits").Distinct().ToArray();
 
-    private static RecordType Type(string key) => ModelRecords.Parse("part-catalogue", key["part-catalogue.".Length..], ShippedDefinitions.Payload("model", key).ToJsonString());
+    private static RecordModel Type(string key) => ModelRecords.Parse("part-catalogue", key["part-catalogue.".Length..], ShippedDefinitions.Payload("model", key).ToJsonString());
 
     private sealed class Grants(params (string Role, string Permission)[] grants) : IDefinitionAccess
     {
@@ -76,7 +76,7 @@ public sealed class PartCatalogueAccessShippedTests
         => ShippedDefinitions.Members(Path.GetFileName(Path.GetDirectoryName(Path.GetDirectoryName(file)))!, Path.GetFileNameWithoutExtension(file))["actions"] as JsonObject ?? [];
 
     /// <summary>The right of the model a write step asks.</summary>
-    private static IEnumerable<string?> Asked(RecordType type, string handler) => handler switch
+    private static IEnumerable<string?> Asked(RecordModel type, string handler) => handler switch
     {
         "record.create" or "record.import" => [type.CreatePermission],
         "record.save" => [type.CreatePermission, type.EditPermission],
@@ -101,7 +101,7 @@ public sealed class PartCatalogueAccessShippedTests
                 if (payload["permission"]?.GetValue<string>() != right) problems.Add($"{key} asks {payload["permission"]} and not {right}");
                 var steps = payload["parameters"]?["steps"] is JsonArray list ? list.OfType<JsonObject>() : [payload];
                 foreach (var step in steps)
-                    if (step["parameters"]?["recordType"]?.GetValue<string>() is { } model && model.StartsWith("part-catalogue.", StringComparison.Ordinal))
+                    if (step["parameters"]?["model"]?.GetValue<string>() is { } model && model.StartsWith("part-catalogue.", StringComparison.Ordinal))
                         problems.AddRange(Asked(Type(model), step["handler"]!.GetValue<string>()).OfType<string>().Select(p => $"{key} asks {p}, which no role holds"));
             }
         Assert.Equal(25, actions);
@@ -113,7 +113,7 @@ public sealed class PartCatalogueAccessShippedTests
     {
         var used = Files.SelectMany(f => Actions(f).Select(a => a.Value!["payload"]!.AsObject()))
             .SelectMany(p => p["parameters"]?["steps"] is JsonArray list ? list.OfType<JsonObject>() : [p])
-            .Select(s => (Model: s["parameters"]?["recordType"]?.GetValue<string>() ?? "", Handler: s["handler"]!.GetValue<string>())).ToHashSet();
+            .Select(s => (Model: s["parameters"]?["model"]?.GetValue<string>() ?? "", Handler: s["handler"]!.GetValue<string>())).ToHashSet();
         bool Uses(string model, params string[] handlers) => handlers.Any(h => used.Contains((model, h)));
         foreach (var model in Models)
         {

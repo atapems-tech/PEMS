@@ -40,7 +40,7 @@ public sealed class ShippedPackageWorld
     /// <summary>The keys of the responsibilities the reference rows of a module add.</summary>
     private static IEnumerable<string> Responsibilities(JsonNode? node) => node switch
     {
-        JsonObject o => (o["recordType"] is JsonValue type && type.ToString() == "part-catalogue.responsibility" && o["rows"] is JsonArray rows
+        JsonObject o => (o["model"] is JsonValue type && type.ToString() == "part-catalogue.responsibility" && o["rows"] is JsonArray rows
             ? rows.Select(r => r?["values"]?["responsibility-key"]?.ToString()).OfType<string>() : []).Concat(o.SelectMany(p => Responsibilities(p.Value))),
         JsonArray a => a.SelectMany(Responsibilities),
         _ => [],
@@ -54,7 +54,7 @@ public sealed class ShippedPackageWorld
         var store = new DefinitionStore(db, _cache);
         var registry = new PemsComponentRegistry();
         var kinds = ShippedKinds.Build(registry, new ComponentManifestCatalog(registry));
-        var services = new ServiceCollection().AddSingleton(new RecordTypeRegistry(store)).BuildServiceProvider();
+        var services = new ServiceCollection().AddSingleton(new RecordModelRegistry(store)).BuildServiceProvider();
         var definitions = new DefinitionService(db, kinds, new DefinitionLimits(), store, null, null,
             [new ScreenFieldsCheck(db), new EntityFlowCheck(), new ModelFlowCutoverCheck(), new ModelFlowKeyedCheck(db, services), .. ModelChecks(store)]);
         var derived = new DerivedDefinitions(store);

@@ -49,7 +49,7 @@ public sealed class FieldTypeChanges(IServiceProvider services, PEMSDbContext db
     }
 
     private async Task<bool> SeesEveryValueAsync(string key, string field)
-        => await new RecordTypeRegistry(store).GetAsync(key, CancellationToken.None) is { } records && records.Field(field) is { ReadRoles: null }
+        => await new RecordModelRegistry(store).GetAsync(key, CancellationToken.None) is { } records && records.Field(field) is { ReadRoles: null }
             && await RecordAccess.CanReadAsync(services, records, user.Roles, CancellationToken.None)
             && RecordRowAccess.Condition(await RecordRowAccess.BindAsync(services, records, user.Roles, CancellationToken.None), user.Roles, null,
                 _ => "@none") is null;

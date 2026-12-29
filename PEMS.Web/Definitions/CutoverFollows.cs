@@ -8,7 +8,7 @@ namespace PEMS.Web.Definitions;
 // nowhere.
 
 /// <summary>The parsed <c>legacy.follows</c> (see the file comment).</summary>
-public sealed record CutoverFollows(IReadOnlyDictionary<string, string> Where, string RecordType, string Match, string Voter,
+public sealed record CutoverFollows(IReadOnlyDictionary<string, string> Where, string RecordModel, string Match, string Voter,
     IReadOnlyDictionary<string, string> Voters, string Decision, string Approve,
     string Reject, string? At)
 {
@@ -18,7 +18,7 @@ public sealed record CutoverFollows(IReadOnlyDictionary<string, string> Where, s
         static IReadOnlyDictionary<string, string> Texts(JsonNode? map)
             => (map as JsonObject ?? []).Where(p => Str(p.Value) is not null).ToDictionary(p => p.Key, p => Str(p.Value)!, StringComparer.Ordinal);
         string Name(string input) => Str(votes[input]) ?? "";
-        return new(Texts(follows["where"]), Name("recordType"), Name("match"), Name("voter"), Texts(votes["voters"]), Name("decision"), Name("approve"),
+        return new(Texts(follows["where"]), Name("model"), Name("match"), Name("voter"), Texts(votes["voters"]), Name("decision"), Name("approve"),
             Name("reject"), Str(votes["at"]));
     }
 
@@ -26,8 +26,8 @@ public sealed record CutoverFollows(IReadOnlyDictionary<string, string> Where, s
     {
         DefinitionFieldError Missing(string at, string text) => new("/legacy/follows" + at, "required", "Def_Err_Required", text);
         if (Where.Count == 0) yield return Missing("/where", "where says by the fields of the record which records run.");
-        if (Voters.Count == 0 || new[] { RecordType, Match, Voter, Decision, Approve, Reject }.Any(n => n.Length == 0))
-            yield return Missing("/votes", "votes is { recordType, match, voter, voters, decision, approve, reject, at }.");
+        if (Voters.Count == 0 || new[] { RecordModel, Match, Voter, Decision, Approve, Reject }.Any(n => n.Length == 0))
+            yield return Missing("/votes", "votes is { model, match, voter, voters, decision, approve, reject, at }.");
         if (flow.Of is null || flow.Initial?.Vote is null) yield return Missing("", "follows is of a flow beside a record whose first status has a vote.");
         if (cancelled is null) yield return Missing("", "legacy.cancelled is the status of a run the record has left behind.");
     }

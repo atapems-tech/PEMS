@@ -12,11 +12,11 @@
     "model": { "module": "supply", "slug": "vendor", "titleField": "name" },
     "shared": {
       "counts": [
-        { "name": "contracts", "recordType": "supply.contract", "parent": "vendor", "on": "id" },
-        { "name": "vdrItems", "recordType": "vdr.item", "parent": "vendor", "on": "id", "everyRow": true },
+        { "name": "contracts", "model": "supply.contract", "parent": "vendor", "on": "id" },
+        { "name": "vdrItems", "model": "vdr.item", "parent": "vendor", "on": "id", "everyRow": true },
         {
           "name": "overdueVdrItems",
-          "recordType": "vdr.item",
+          "model": "vdr.item",
           "parent": "vendor",
           "on": "id",
           "everyRow": true,
@@ -204,10 +204,10 @@
               "as": "m",
               "handler": "record.measure",
               "measures": [
-                { "name": "items", "recordType": "vdr.item", "where": { "vendor": "param:vendorId", "is-active": true } },
+                { "name": "items", "model": "vdr.item", "where": { "vendor": "param:vendorId", "is-active": true } },
                 {
                   "name": "overdue",
-                  "recordType": "vdr.item",
+                  "model": "vdr.item",
                   "where": {
                     "vendor": "param:vendorId",
                     "is-active": true,
@@ -216,9 +216,9 @@
                     "notExists": { "model": "vdr.submission", "match": { "vdr-item": "id" } }
                   }
                 },
-                { "name": "closed", "recordType": "vdr.item", "where": { "vendor": "param:vendorId", "is-active": true, "workflow-status": "Closed" } },
-                { "name": "reviewed", "recordType": "vdr.submission", "where": { "use": "submissions", "review-category": { "null": false, "ne": "" } } },
-                { "name": "resub", "recordType": "vdr.submission", "where": { "use": "submissions", "review-category": { "in": ["CO", "RE"] } } }
+                { "name": "closed", "model": "vdr.item", "where": { "vendor": "param:vendorId", "is-active": true, "workflow-status": "Closed" } },
+                { "name": "reviewed", "model": "vdr.submission", "where": { "use": "submissions", "review-category": { "null": false, "ne": "" } } },
+                { "name": "resub", "model": "vdr.submission", "where": { "use": "submissions", "review-category": { "in": ["CO", "RE"] } } }
               ],
               "values": { "vendorId": "field:id" }
             },
@@ -268,7 +268,7 @@
             {
               "as": "history",
               "handler": "record.create",
-              "recordType": "supply.vendor-qualification",
+              "model": "supply.vendor-qualification",
               "writes": ["new-status", "category", "effective-date", "expiry-date", "evidence-reference", "reason"],
               "gate": "record",
               "deny": [

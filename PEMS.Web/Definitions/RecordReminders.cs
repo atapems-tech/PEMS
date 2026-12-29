@@ -72,7 +72,7 @@ public static partial class RecordReminders
     private static TranslatableText? Text(JsonNode? n) => n is JsonObject t && Str(t["en"]) is { } en ? Msg(en, Str(t["fa"]) ?? en) : null;
 
     /// <summary>The definition check of <c>reminders</c>; <paramref name="type"/> is the model parsed from the same payload.</summary>
-    public static void Validate(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
+    public static void Validate(JsonNode? node, RecordModel type, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
         if (node is not JsonArray a || a.Count is 0 || a.Count > MaxReminders)
@@ -83,7 +83,7 @@ public static partial class RecordReminders
             else errors.WrongType($"/reminders/{i}", "A reminder is an object { name, when, to, title, message, url, where }.");
     }
 
-    private static void CheckReminder(JsonObject o, string at, HashSet<string> names, RecordType type, List<DefinitionFieldError> errors)
+    private static void CheckReminder(JsonObject o, string at, HashSet<string> names, RecordModel type, List<DefinitionFieldError> errors)
     {
         errors.ExpectOnly(o, Properties, at, "a property of a reminder");
         if (Str(o["name"]) is not { } name || !RecordSql.IsName(name))
@@ -91,12 +91,12 @@ public static partial class RecordReminders
         else if (!names.Add(name)) errors.Duplicate($"{at}/name", $"The reminder '{name}' is declared twice.");
         CheckTime(o, at, type, errors);
         if (o["to"] is not JsonArray to || to.Count is 0 || to.Count > MaxRecipients)
-            errors.Required($"{at}/to", $"to lists 1 to {MaxRecipients} user fields of the record type.");
+            errors.Required($"{at}/to", $"to lists 1 to {MaxRecipients} user fields of the model.");
         else
             for (var j = 0; j < to.Count; j++)
                 if (Str(to[j]) is not { } f || !IsPerson(type, f))
                     errors.UnknownField($"{at}/to/{j}",
-                        "A reminder goes to the person of a user field of the record type, or of a number field that holds a user id.");
+                        "A reminder goes to the person of a user field of the model, or of a number field that holds a user id.");
         foreach (var k in new[] { "title", "message" })
             if (o[k] is null) errors.Required($"{at}/{k}", $"A reminder has a {k} in fa and en.");
             else DataSourceDefinitionPart.CheckLabel(o[k], $"{at}/{k}", errors);
@@ -108,23 +108,23 @@ public static partial class RecordReminders
         foreach (var k in new[] { "title", "message", "url" })
             foreach (var n in Placeholders(o[k]).Where(x => k == "url" || (o[MessageValues.Property] as JsonObject)?.ContainsKey(x) != true))
                 if (!(n.Split('.') is [var lookup, _] ? type.Field(lookup) is { Type: "lookup" } l && RecordSql.IsModel(l.Target) : type.Readable(n)))
-                    errors.UnknownField($"{at}/{k}", $"'{{{n}}}' is not a field of the record type.");
+                    errors.UnknownField($"{at}/{k}", $"'{{{n}}}' is not a field of the model.");
         if (o["where"] is null) return;
         if (o["where"] is not JsonObject where) { errors.WrongType($"{at}/where", "where is an object: field to value."); return; }
         if (!RecordFilter.IsWhere(where)) errors.WrongType($"{at}/where", RecordFilter.WhereShape);
         foreach (var n in RecordWhere.FieldNames(where))
-            if (!type.Readable(n)) errors.UnknownField($"{at}/where/{n}", $"'{n}' is not a field of the record type.");
+            if (!type.Readable(n)) errors.UnknownField($"{at}/where/{n}", $"'{n}' is not a field of the model.");
     }
 
     // when a reminder is sent: daily at a time, or once at a time of the record
-    private static void CheckTime(JsonObject o, string at, RecordType type, List<DefinitionFieldError> errors)
+    private static void CheckTime(JsonObject o, string at, RecordModel type, List<DefinitionFieldError> errors)
     {
         // at and stamp come together, two date-time fields of the model
         if (o["at"] is not null || o["stamp"] is not null)
             foreach (var k in new[] { "at", "stamp" })
                 if (type.Field(Str(o[k])) is not { Type: "datetime" })
                     errors.UnknownField($"{at}/{k}",
-                        "at (the time to remind) and stamp (when it was sent) are date-time fields of the record type and come together.");
+                        "at (the time to remind) and stamp (when it was sent) are date-time fields of the model and come together.");
         if (o["daily"] is { } daily && !IsYesNo(daily) && !(Str(daily) is { Length: > 0 and <= 100 } setting
                 && setting.All(c => char.IsAsciiLetterOrDigit(c) || c is ':' or '_'))) errors.WrongType($"{at}/daily",
                     "daily is true, false or the name of an app setting.");
@@ -135,7 +135,7 @@ public static partial class RecordReminders
             errors.Add(new($"{at}/when", "invalid-expression", "Def_Err_Type", "when is an expression over values, true for a row that needs the reminder."));
     }
 
-    private static bool IsPerson(RecordType type, string name) => name.Split('.') is [var lookup, var there]
+    private static bool IsPerson(RecordModel type, string name) => name.Split('.') is [var lookup, var there]
         ? type.Field(lookup) is { Type: "lookup" } l && RecordSql.IsModel(l.Target) && RecordSql.IsName(there)
         : type.Field(name) is { } f && (f.Type is "user" or "number" || f.Type == "lookup"
             && OldTargets.TableOf(f.Target) is EmployeeEntity or "ApplicationUser");
@@ -215,12 +215,12 @@ public static partial class RecordReminders
         });
 
     /// <summary>The related type of the notifications of a reminder (one active per row and person).</summary>
-    public static string RelatedType(RecordType type, RecordReminder reminder) => $"record:{type.Key}:{reminder.Name}";
+    public static string RelatedType(RecordModel type, RecordReminder reminder) => $"record:{type.Key}:{reminder.Name}";
 
     /// <summary>The times of day the daily reminders run at: <paramref name="setting"/> and the own <c>time</c> of a reminder.</summary>
     public static async Task<IReadOnlyList<TimeSpan>> TimesAsync(IServiceProvider services, TimeSpan setting, CancellationToken ct)
     {
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        var registry = services.GetRequiredService<RecordModelRegistry>();
         var types = await registry.ModelsAsync(ct);
         return [.. types.SelectMany(t => t.Reminders ?? []).Select(r => r.Time).OfType<TimeSpan>().Append(setting).Distinct()];
     }
@@ -236,9 +236,9 @@ public static partial class RecordReminders
 
     /// <summary>The same run for the reminders <paramref name="wanted"/> keeps.</summary>
     public static async Task<int> RunAsync(IServiceProvider services, DateTime now, CultureInfo culture, bool timed,
-        Func<RecordType, RecordReminder, bool> wanted, CancellationToken ct)
+        Func<RecordModel, RecordReminder, bool> wanted, CancellationToken ct)
     {
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        var registry = services.GetRequiredService<RecordModelRegistry>();
         var sent = 0;
         // the models [m].[x] that declare reminders too
         foreach (var type in await registry.ModelsAsync(ct))
@@ -256,7 +256,8 @@ public static partial class RecordReminders
 
     /// <summary>Sends one reminder for every row it reads, <see cref="ScheduledRuns.Batch"/> rows at a time by their id, so a row that stays in the condition
     /// keeps no other one waiting.</summary>
-    private static async IAsyncEnumerable<int> SendAsync(IServiceProvider services, RecordType type, RecordReminder reminder, DateTime now, CultureInfo culture,
+    private static async IAsyncEnumerable<int> SendAsync(IServiceProvider services, RecordModel type, RecordReminder reminder, DateTime now,
+        CultureInfo culture,
         [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)
     {
         var parameters = new List<object?>();
@@ -286,7 +287,7 @@ public static partial class RecordReminders
 
     /// <summary>A row is told to all its people and, with a time of its own, stamped in one transaction, so a run that stops sends none of them
     /// twice.</summary>
-    private static async Task<int> SendAsync(IServiceProvider services, RecordType type, RecordReminder reminder, List<Dictionary<string, object?>> rows,
+    private static async Task<int> SendAsync(IServiceProvider services, RecordModel type, RecordReminder reminder, List<Dictionary<string, object?>> rows,
         DateTime now, CultureInfo culture, CancellationToken ct)
     {
         var db = services.GetRequiredService<PEMSDbContext>();

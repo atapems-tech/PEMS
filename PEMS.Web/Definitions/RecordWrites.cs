@@ -19,7 +19,7 @@ public static partial class RecordWrites
 
     /// <summary>The steps of a create, in the engine's order; <see cref="History"/> (the start in the workflow history) only for a model with a
     /// workflow.</summary>
-    public static IReadOnlyList<string> CreateSteps(RecordType type, bool hasFlow)
+    public static IReadOnlyList<string> CreateSteps(RecordModel type, bool hasFlow)
     {
         string[] start = hasFlow ? [History] : [];
         return [Defaults, .. Formats(type, Scheme), .. Formats(type, Next), InitialStatus, .. Formats(type, Html), .. Formats(type, Codec),
@@ -29,10 +29,10 @@ public static partial class RecordWrites
 
     /// <summary>The steps of an update, in the engine's order: required is checked for the changed fields only, and so are the lookups that require an active
     /// row.</summary>
-    public static IReadOnlyList<string> UpdateSteps(RecordType type) => [StatusGuard, .. Formats(type, Html), .. Formats(type, Codec),
+    public static IReadOnlyList<string> UpdateSteps(RecordModel type) => [StatusGuard, .. Formats(type, Html), .. Formats(type, Codec),
             RequiredChangedOnly, .. Integrity(type), Compute, Rules, Unique, .. Formats(type, Rank), Update, Rollups, .. Formats(type, Index)];
 
-    private static string[] Formats(RecordType type, string step) => step switch
+    private static string[] Formats(RecordModel type, string step) => step switch
     {
         // or a field cleaned on every write
         Html when type.Fields.Any(f => RecordHtml.IsHtml(f.Format) || f.Sanitize is not null) => [Html],
@@ -45,7 +45,7 @@ public static partial class RecordWrites
         _ => [],
     };
 
-    private static string[] Integrity(RecordType type) => type.Fields.Any(f => f.RequireActive || f.MustExist is not null) ? [LookupsExist] : [];
+    private static string[] Integrity(RecordModel type) => type.Fields.Any(f => f.RequireActive || f.MustExist is not null) ? [LookupsExist] : [];
 
     /// <summary>The steps after a workflow moved a record's status: the computed fields and the rollups follow; no save rule is checked (a move never ran
     /// them).</summary>
@@ -54,7 +54,7 @@ public static partial class RecordWrites
     /// <summary>Creates one row (<paramref name="row"/>: the posted values; on success it also holds the new <c>id</c> and the number of a numbered field) with
     /// every step of <see cref="CreateSteps"/>. A model with a workflow starts in its initial status and writes the row and its start in the history in one
     /// transaction (the caller's, else its own).</summary>
-    public static async Task<ActionOutcome?> CreateAsync(IServiceProvider services, PEMSDbContext db, RecordType type, Dictionary<string, object?> row,
+    public static async Task<ActionOutcome?> CreateAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, Dictionary<string, object?> row,
         string? userName, IReadOnlyCollection<string> roles,
         Func<ActionOutcome?>? gate, CancellationToken ct, JsonObject? parameters = null)
     {
@@ -66,7 +66,7 @@ public static partial class RecordWrites
 
     /// <summary>The steps of <see cref="CreateSteps"/> for one row, in a transaction the caller holds when the type has a workflow
     /// (<paramref name="flow"/>).</summary>
-    internal static async Task<ActionOutcome?> CreateRowAsync(IServiceProvider services, PEMSDbContext db, RecordType type, Dictionary<string, object?> row,
+    internal static async Task<ActionOutcome?> CreateRowAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, Dictionary<string, object?> row,
         string? userName, IReadOnlyCollection<string> roles,
         Func<ActionOutcome?>? gate, ModelFlow? flow, JsonObject? parameters, bool rollups, CancellationToken ct)
     {
@@ -110,7 +110,7 @@ public static partial class RecordWrites
         return null;
     }
 
-    private static async Task<ActionOutcome?> LinkedAsync(RecordType type, IReadOnlyDictionary<string, object?> written, Func<Task<ActionOutcome?>> write)
+    private static async Task<ActionOutcome?> LinkedAsync(RecordModel type, IReadOnlyDictionary<string, object?> written, Func<Task<ActionOutcome?>> write)
     {
         try { return await write(); }
         catch (Microsoft.Data.SqlClient.SqlException e) when (e.Number == 547 && RecordSideRows.Any(type, written))
@@ -120,7 +120,7 @@ public static partial class RecordWrites
     }
 
     /// <summary>The <see cref="Index"/> step: the knowledge-base entry of the written row (best effort, never a refusal).</summary>
-    private static ActionOutcome? Indexed(IServiceProvider services, PEMSDbContext db, RecordType type, IReadOnlyDictionary<string, object?> row)
+    private static ActionOutcome? Indexed(IServiceProvider services, PEMSDbContext db, RecordModel type, IReadOnlyDictionary<string, object?> row)
     {
         RecordIndex.Apply(services, db, type, row);   // queued, never awaited: a background service makes the entry after the commit
         return null;
@@ -128,7 +128,7 @@ public static partial class RecordWrites
 
     /// <summary>Changes the row <paramref name="id"/> (<paramref name="current"/>: its stored values; <paramref name="changes"/>: the fields the write sets,
     /// the computed fields are added) with every step of <see cref="UpdateSteps"/>.</summary>
-    public static async Task<ActionOutcome?> UpdateAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id,
+    public static async Task<ActionOutcome?> UpdateAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, int id,
         IReadOnlyDictionary<string, object?> current, Dictionary<string, object?> changes,
         string? userName, CancellationToken ct, JsonObject? parameters = null, string? expectedVersion = null)
     {
@@ -165,7 +165,7 @@ public static partial class RecordWrites
     private static bool Same(IReadOnlyDictionary<string, object?> one, IReadOnlyDictionary<string, object?> other, string field)
         => RecordWriteAction.Same(one.GetValueOrDefault(field), other.GetValueOrDefault(field));
 
-    private static async Task<ActionOutcome?> WriteChangesAsync(PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> current,
+    private static async Task<ActionOutcome?> WriteChangesAsync(PEMSDbContext db, RecordModel type, int id, IReadOnlyDictionary<string, object?> current,
         Dictionary<string, object?> changes, string? userName,
         JsonObject? parameters, string? expectedVersion, CancellationToken ct)
     {
@@ -183,7 +183,7 @@ public static partial class RecordWrites
         return expectedVersion is null ? type.NotFound() : ActionOutcome.Refused(stale);
     }
 
-    private static void KeepSameLinks(RecordType type, int id, IReadOnlyDictionary<string, object?> current, Dictionary<string, object?> changes)
+    private static void KeepSameLinks(RecordModel type, int id, IReadOnlyDictionary<string, object?> current, Dictionary<string, object?> changes)
     {
         foreach (var (slug, links) in type.Adopt?.Links ?? new Dictionary<string, AdoptedLinks>())
         {
@@ -196,7 +196,7 @@ public static partial class RecordWrites
 
     /// <summary>The steps of <see cref="AfterStatusMoveSteps"/> after a workflow wrote a record's new status (<paramref name="before"/> and
     /// <paramref name="after"/>: the row before and after the move). Null when done, else the refusal of a computed value that does not fit.</summary>
-    public static async Task<ActionOutcome?> AfterStatusMoveAsync(IServiceProvider services, PEMSDbContext db, RecordType type,
+    public static async Task<ActionOutcome?> AfterStatusMoveAsync(IServiceProvider services, PEMSDbContext db, RecordModel type,
         IReadOnlyDictionary<string, object?> before, Dictionary<string, object?> after,
         string? userName, CancellationToken ct)
     {
@@ -219,7 +219,7 @@ public static partial class RecordWrites
     }
 
     /// <summary>The defaults for what the post left empty: the action's own (<c>defaults</c>), then the model's, then each field's.</summary>
-    internal static ActionOutcome? ApplyDefaults(RecordType type, JsonObject? parameters, Dictionary<string, object?> row, string? userName,
+    internal static ActionOutcome? ApplyDefaults(RecordModel type, JsonObject? parameters, Dictionary<string, object?> row, string? userName,
         int? employee = null, int? userId = null, string? fullName = null)
     {
         bool Empty(string name) => row.GetValueOrDefault(name) is null or "";
@@ -234,7 +234,7 @@ public static partial class RecordWrites
         return null;
     }
 
-    private static async Task<ActionOutcome?> ApplyDefaultsAsync(PEMSDbContext db, RecordType type, JsonObject? parameters, Dictionary<string, object?> row,
+    private static async Task<ActionOutcome?> ApplyDefaultsAsync(PEMSDbContext db, RecordModel type, JsonObject? parameters, Dictionary<string, object?> row,
         string? userName, CancellationToken ct)
     {
         var employee = AsksEmployee(type, parameters) ? await ModelFlowActors.EmployeeOfAsync(db, userName, ct) : null;
@@ -260,7 +260,7 @@ public static partial class RecordWrites
 
     /// <summary>Whether a default of the create (the action's, the model's or a field's) is <c>"$employee"</c>, so the employee of the user is read once, and
     /// only then.</summary>
-    public static bool AsksEmployee(RecordType type, JsonObject? parameters)
+    public static bool AsksEmployee(RecordModel type, JsonObject? parameters)
         => Asks(DefaultsOf(parameters), RecordValues.EmployeeDefault)
             || type.Fields.Any(f => Str(f.Default) == RecordValues.EmployeeDefault);
 
@@ -271,7 +271,7 @@ public static partial class RecordWrites
     /// <summary>A converted default, or null when it does not fit (the definition check reports it).</summary>
     internal static object? Fitting(object? value) => value is EntityJson.NotConvertible ? null : value;
 
-    private static async Task<ActionOutcome?> SetInitialAsync(IServiceProvider services, PEMSDbContext db, ModelFlow? flow, RecordType type,
+    private static async Task<ActionOutcome?> SetInitialAsync(IServiceProvider services, PEMSDbContext db, ModelFlow? flow, RecordModel type,
         Dictionary<string, object?> row, string? userName, CancellationToken ct)
     {
         if (flow is null) return null;
@@ -279,7 +279,7 @@ public static partial class RecordWrites
         return flow.Rows is null ? null : await ModelFlowRows.SetInitialAsync(services, db, flow, type, row, userName, ct);
     }
 
-    private static Task<ActionOutcome?> HistoryAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordType type,
+    private static Task<ActionOutcome?> HistoryAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordModel type,
         Dictionary<string, object?> row, string? userName,
         IReadOnlyCollection<string> roles, CancellationToken ct)
         => ModelFlows.StartedAsync(services, db, flow, type, row,

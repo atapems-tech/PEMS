@@ -59,10 +59,10 @@ public sealed class RecordChecksTests
     {
         JsonObject[] facts =
         [
-            Json("""{ "as": "rule", "recordType": "shop.rule" }"""),
-            Json("""{ "as": "held", "recordType": "shop.held", "where": { "kind": "param:facts.rule.kind" } }"""),
+            Json("""{ "as": "rule", "model": "shop.rule" }"""),
+            Json("""{ "as": "held", "model": "shop.held", "where": { "kind": "param:facts.rule.kind" } }"""),
             Json("""{ "as": "waiting", "source": "order-tasks" }"""),
-            Json("""{ "as": "heldBack", "recordType": "shop.held" }""")
+            Json("""{ "as": "heldBack", "model": "shop.held" }""")
         ];
         var needed = RecordChecksProvider.Needed(facts, JsonNode.Parse("""[ { "pass": "facts.held > 0" } ]"""), null);
         Assert.Equal(new[] { "held", "rule" }, needed.OrderBy(n => n).ToArray());
@@ -82,8 +82,8 @@ public sealed class RecordChecksTests
     }
 
     [Theory]
-    [InlineData("""{ "recordType": "shop.order" }""", "/checks")]
-    [InlineData("""{ "recordType": "shop.order", "checks": [ { "name": { "en": "A", "fa": "ا" }, "pass": "other.x == 1", "failed": { "en": "No", "fa": "نه" } } ] }""", "/checks/0/pass")]
+    [InlineData("""{ "model": "shop.order" }""", "/checks")]
+    [InlineData("""{ "model": "shop.order", "checks": [ { "name": { "en": "A", "fa": "ا" }, "pass": "other.x == 1", "failed": { "en": "No", "fa": "نه" } } ] }""", "/checks/0/pass")]
     [InlineData("""{ "list": "order-checks", "summary": { "colour": "red" } }""", "/summary/colour")]
     [InlineData("""{ "list": "order-checks", "colour": "red" }""", "/colour")]
     public void An_unknown_input_or_a_wrong_expression_is_refused(string parameters, string pointer)

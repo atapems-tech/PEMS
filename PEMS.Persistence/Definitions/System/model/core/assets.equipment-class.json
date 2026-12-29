@@ -242,7 +242,7 @@
       "class-pm-template-rows": {
         "title": { "en": "PM templates per class", "fa": "قالب‌های PM هر کلاس" },
         "parameters": {
-          "recordType": "maintenance.pm-template",
+          "model": "maintenance.pm-template",
           "fields": ["equipment-class", "code", "name", "triggerType", "intervalDays"],
           "permission": "Reliability.View",
           "where": { "is-active": true, "equipment-class": { "null": false } },
@@ -259,7 +259,7 @@
       "class-job-plan-rows": {
         "title": { "en": "Job plans per class", "fa": "برنامه‌های کار هر کلاس" },
         "parameters": {
-          "recordType": "work.job-plan",
+          "model": "work.job-plan",
           "fields": ["equipment-class", "jobPlanNumber", "title"],
           "permission": "Reliability.View",
           "where": { "is-active": true, "equipment-class": { "null": false } },
@@ -394,15 +394,15 @@
       },
       "activity-names": {
         "title": { "en": "Activities with their group", "fa": "فعالیت‌ها با گروه‌شان" },
-        "recordType": "maintenance.activity",
+        "model": "maintenance.activity",
         "fields": ["code", "name", { "name": "group", "hidden": true }],
         "where": { "is-active": true },
         "lookups": { "maintenanceGroupName": "group.name" }
       },
-      "failure-mode-names": { "title": { "en": "Failure modes", "fa": "مدهای خرابی" }, "recordType": "maintenance.failure-mode", "fields": ["code", "name"], "where": { "is-active": true } },
+      "failure-mode-names": { "title": { "en": "Failure modes", "fa": "مدهای خرابی" }, "model": "maintenance.failure-mode", "fields": ["code", "name"], "where": { "is-active": true } },
       "standard-names": {
         "title": { "en": "Standard references", "fa": "مراجع استاندارد" },
-        "recordType": "maintenance.standard-reference",
+        "model": "maintenance.standard-reference",
         "fields": ["code", "title"],
         "asStored": true,
         "as": { "standardReferenceId": "id" }

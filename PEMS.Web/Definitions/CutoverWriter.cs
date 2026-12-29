@@ -7,7 +7,7 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>What a cut-over writes for the model <paramref name="modelKey"/>, in the name of <paramref name="actor"/>: one place for the cut-over of an entity
 /// and that of a record workflow.</summary>
-public class CutoverWriter(PEMSDbContext db, RecordType type, string modelKey, string actor)
+public class CutoverWriter(PEMSDbContext db, RecordModel type, string modelKey, string actor)
 {
     private const string LedgerSelect = "SELECT COUNT(*) FROM [admin].[schema-ledger] WHERE [module] = @p0 AND [model] = @p1 AND [change] = @p2;";
 
@@ -28,7 +28,7 @@ public class CutoverWriter(PEMSDbContext db, RecordType type, string modelKey, s
         """;
 
     protected PEMSDbContext Db => db;
-    protected RecordType Type => type;
+    protected RecordModel Type => type;
 
     public string Module => RecordSql.IsModelKey(modelKey, out var module, out _) ? module : "";
     public string Model => RecordSql.IsModelKey(modelKey, out _, out var model) ? model : "";

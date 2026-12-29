@@ -12,7 +12,7 @@ public static partial class ModelFlows
 {
     /// <summary>A new record starts in the initial status, whatever was posted for the status field (unless the flow keeps a given start,
     /// <see cref="ModelFlow.StartGiven"/>).</summary>
-    public static void SetInitial(ModelFlow flow, RecordType type, Dictionary<string, object?> row)
+    public static void SetInitial(ModelFlow flow, RecordModel type, Dictionary<string, object?> row)
     {
         if (ModelFlow.StatusField(type) is { } field && StartOf(flow, row.GetValueOrDefault(field.Name)) is { } start) row[field.Name] = start.Slug;
     }
@@ -23,7 +23,7 @@ public static partial class ModelFlows
 
     /// <summary>The start of a new record <paramref name="row"/> (its <c>id</c> given) in the history (no transition, from nothing to the initial
     /// status).</summary>
-    public static async Task<ActionOutcome?> StartedAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordType type,
+    public static async Task<ActionOutcome?> StartedAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordModel type,
         Dictionary<string, object?> row, ActionInvocation invocation,
         CancellationToken ct)
     {
@@ -43,7 +43,7 @@ public static partial class ModelFlows
 
     /// <summary>The record <paramref name="row"/> enters <paramref name="status"/>, leaving <paramref name="left"/> (null on create), with
     /// <paramref name="initiator"/> the flow initiator's employee (<see cref="ModelFlowActors.EnterAsync"/>).</summary>
-    public static async Task<ActionOutcome?> EnterAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordType type,
+    public static async Task<ActionOutcome?> EnterAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordModel type,
         Dictionary<string, object?> row, string? left, string status,
         int? initiator, ActionInvocation invocation, CancellationToken ct, FlowTransition? by = null, int? also = null)
         => await ModelFlowActors.EnterAsync(flow, left, status,
@@ -52,7 +52,7 @@ public static partial class ModelFlows
 
     /// <summary>Starts the flow <paramref name="type"/> is read for beside the record (<see cref="FlowPlace"/>), or starts it again after its end; the refusal,
     /// or null.</summary>
-    public static async Task<ActionOutcome?> StartBesideAsync(IServiceProvider services, RecordType type, int id, ActionInvocation invocation,
+    public static async Task<ActionOutcome?> StartBesideAsync(IServiceProvider services, RecordModel type, int id, ActionInvocation invocation,
         CancellationToken ct)
     {
         if (type.Beside is null || await ForAsync(services, type, ct) is not { } flow) return NotSetUp();
@@ -71,13 +71,13 @@ public static partial class ModelFlows
 
     /// <summary>Takes <paramref name="transitionSlug"/> on the record as the system (a timer): no role, permission or candidate check, the move, effects,
     /// history and entry in one transaction, from the status the record is in.</summary>
-    public static Task<ActionOutcome> TakeAsSystemAsync(IServiceProvider services, RecordType type, int id, string transitionSlug, CancellationToken ct)
+    public static Task<ActionOutcome> TakeAsSystemAsync(IServiceProvider services, RecordModel type, int id, string transitionSlug, CancellationToken ct)
         => TakeUnaskedAsync(services, type, id, transitionSlug, null,
             new ActionInvocation(new Dictionary<string, string?>(), "fa", [], ModelFlowTimers.SystemUser), ct);
 
     /// <summary>The same in the name of the user of <paramref name="invocation"/>, for a caller that asked its own right
     /// (<see cref="WorkflowCancelAction"/>).</summary>
-    public static async Task<ActionOutcome> TakeUnaskedAsync(IServiceProvider services, RecordType type, int id, string transitionSlug, string? comment,
+    public static async Task<ActionOutcome> TakeUnaskedAsync(IServiceProvider services, RecordModel type, int id, string transitionSlug, string? comment,
         ActionInvocation invocation, CancellationToken ct)
     {
         if (await ForAsync(services, type, ct) is not { } flow || ModelFlow.StatusField(type) is not { } field) return NotSetUp();

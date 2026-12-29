@@ -28,7 +28,7 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
 
     /// <summary>A lookup the profile names without a model field: <c>{ entity,... }</c> (the entity the key of the row stands for); the field of the model when
     /// it has one.</summary>
-    public static RecordField? FieldOf(RecordType type, string name, JsonObject? spec)
+    public static RecordField? FieldOf(RecordModel type, string name, JsonObject? spec)
         => type.Field(name) ?? (Str(spec?["entity"]) is { Length: > 0 } entity
             ? new RecordField(name, "lookup", Target: OldTargets.Model(ModelTargets.Platform + entity))
                 { TargetLabel = (Str(spec?["label"]) ?? Str(spec?["name"])) is { } label ? OldTargets.Label(entity, label) : null }

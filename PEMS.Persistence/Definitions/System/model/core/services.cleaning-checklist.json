@@ -42,8 +42,8 @@
               {
                 "as": "items",
                 "handler": "record.createFrom",
-                "recordType": "services.cleaning-checklist-line",
-                "source": { "recordType": "services.cleaning-item", "order": "display-order" },
+                "model": "services.cleaning-checklist-line",
+                "source": { "model": "services.cleaning-item", "order": "display-order" },
                 "map": { "id": "item", "display-order": "item-order" },
                 "parent": "checklist",
                 "values": { "parentId": "step:head.id" }

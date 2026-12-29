@@ -80,8 +80,8 @@
           "sort": ["path"],
           "lookups": [{ "name": "parentCode", "field": "parent", "label": "code" }, { "name": "path", "field": "id", "label": "code", "path": true }],
           "counts": [
-            { "name": "equipmentCount", "recordType": "assets.equipment", "parent": "functional-location", "where": { "is-active": true } },
-            { "name": "assetCount", "recordType": "assets.asset", "parent": "functional-location", "where": { "is-active": true } }
+            { "name": "equipmentCount", "model": "assets.equipment", "parent": "functional-location", "where": { "is-active": true } },
+            { "name": "assetCount", "model": "assets.asset", "parent": "functional-location", "where": { "is-active": true } }
           ]
         }
       }

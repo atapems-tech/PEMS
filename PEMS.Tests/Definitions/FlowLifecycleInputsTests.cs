@@ -32,7 +32,7 @@ public sealed class FlowLifecycleInputsTests
             { "slug": "old-open", "title": { "en": "Open", "fa": "باز کردن" }, "from": [ "new" ], "to": "old-open", "lifecycle": "legacy" } ] }
         """;
 
-    private static RecordType Type => ModelRecords.Parse("desk", "ticket", Ticket);
+    private static RecordModel Type => ModelRecords.Parse("desk", "ticket", Ticket);
     private static ModelFlow Parsed(string json = Flow) => ModelFlow.Parse("desk.ticket", json)!;
     private static JsonObject Obj(string json) => JsonNode.Parse(json)!.AsObject();
 
@@ -102,7 +102,7 @@ public sealed class FlowLifecycleInputsTests
     public void Update_where_changes_the_rows_or_removes_them_one_of_the_two()
     {
         var step = new RecordUpdateWhereAction(null!);
-        IReadOnlyList<DefinitionFieldError> Check(string more) => step.ValidateParameters(Obj($$"""{ "recordType": "desk.line", "where": { "ticket": "param:id" }{{more}} }"""));
+        IReadOnlyList<DefinitionFieldError> Check(string more) => step.ValidateParameters(Obj($$"""{ "model": "desk.line", "where": { "ticket": "param:id" }{{more}} }"""));
         Assert.Empty(Check(""", "delete": true"""));
         Assert.Empty(Check(""", "set": { "note": "'x'" }"""));
         Assert.Contains(Check(""), e => e.Pointer == "/set");

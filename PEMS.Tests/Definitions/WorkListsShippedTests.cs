@@ -87,10 +87,10 @@ public sealed class WorkListsShippedTests
     [InlineData("WorkRequest.View", false)]
     public async Task The_named_permission_opens_the_options_and_the_model_stays_closed_to_its_holder(string held, bool may)
     {
-        var services = new ServiceCollection().AddSingleton<IDefinitionAccess>(new Holds(held)).AddSingleton(new RecordTypeRegistry(new Store(
+        var services = new ServiceCollection().AddSingleton<IDefinitionAccess>(new Holds(held)).AddSingleton(new RecordModelRegistry(new Store(
             new PublishedDefinition("model", "maintenance.failure-mode", "core", 1, ShippedDefinitions.Payload("model", "maintenance.failure-mode").ToJsonString(), "h")))).BuildServiceProvider();
-        var asked = new Dictionary<string, string?> { ["recordType"] = "maintenance.failure-mode", ["permission"] = (string?)Parameters("work-request-failure-modes")["permission"] };
-        static string? Condition(RecordType type) => RecordRowAccess.Condition(type, ["Requester"], "ali", _ => "@p0");
+        var asked = new Dictionary<string, string?> { ["model"] = "maintenance.failure-mode", ["permission"] = (string?)Parameters("work-request-failure-modes")["permission"] };
+        static string? Condition(RecordModel type) => RecordRowAccess.Condition(type, ["Requester"], "ali", _ => "@p0");
 
         var (type, open) = await RecordAccess.ReadGateAsync(services, asked, ["Requester"], default);
         Assert.Equal(may, open);
@@ -162,7 +162,7 @@ public sealed class WorkListsShippedTests
         var disciplines = Parameters("work-request-disciplines");
         var request = ShippedDefinitions.Payload("model", "work.work-request");
         var field = request["fields"]!.AsArray().Single(f => (string?)f!["slug"] == (string?)disciplines["field"])!;
-        Assert.Equal(("organization.discipline", "work.work-request", "name"), ((string?)disciplines["recordType"], (string?)disciplines["model"], (string?)disciplines["label"]));
+        Assert.Equal(("organization.discipline", "work.work-request", "name"), ((string?)disciplines["model"], (string?)disciplines["model"], (string?)disciplines["label"]));
         Assert.Equal(("organization.discipline", "name", "model"), ((string?)field["target"], (string?)field["targetLabel"], (string?)field["labelWith"]));
         Assert.Contains("read", request["everyone"]!.AsArray().Select(e => (string?)e));
         Assert.Equal("none", (string?)request["rowAccess"]!["default"]);   // reading the model opens no row
@@ -174,7 +174,7 @@ public sealed class WorkListsShippedTests
     public void A_status_history_reads_the_changes_of_one_record_newest_first(string source, string model, string parent, string permission, string columns)
     {
         var p = Parameters(source);
-        Assert.Equal((model, permission), ((string?)p["recordType"], (string?)Payload(source)["permission"]));
+        Assert.Equal((model, permission), ((string?)p["model"], (string?)Payload(source)["permission"]));
         Assert.Empty(new RecordGridProvider(null!).ValidateParameters(p));
         Assert.Equal("param:id", (string?)p["where"]![parent]);
         Assert.Equal("-changed-date", (string?)p["sort"]![0]);

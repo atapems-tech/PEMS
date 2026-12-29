@@ -38,17 +38,17 @@ public sealed class RecordGatesTests
           "gates": { "manage": { "permission": "Space.Manage", "where": { "is-active": true } } } }
         """;
 
-    private static RecordType Bound(params string[] permissions)
+    private static RecordModel Bound(params string[] permissions)
     {
         var held = new HashSet<string>(permissions, StringComparer.Ordinal);
         var space = ModelRecords.Parse("wq", "space", Space) with { RowBound = new RowAccessBound(held, new Dictionary<string, AdoptedTable?>()) };
         return ModelRecords.Parse("wq", "item", Item) with
         {
-            RowBound = new RowAccessBound(held, new Dictionary<string, AdoptedTable?>()) { Targets = new Dictionary<string, RecordType> { ["wq.space"] = space } },
+            RowBound = new RowAccessBound(held, new Dictionary<string, AdoptedTable?>()) { Targets = new Dictionary<string, RecordModel> { ["wq.space"] = space } },
         };
     }
 
-    private static (string Sql, List<object?> Parameters) Sql(RecordType type, string gate, string? user = "sara")
+    private static (string Sql, List<object?> Parameters) Sql(RecordModel type, string gate, string? user = "sara")
     {
         var parameters = new List<object?>();
         return (RecordGates.Sql(type, gate, user, v => { parameters.Add(v); return "@p" + (parameters.Count - 1); }), parameters);
@@ -157,7 +157,7 @@ public sealed class RecordGatesTests
         RecordGates.Validate(root["gates"], root["conditions"], type, ok);
         Assert.Empty(ok);
 
-        static List<string> Check(RecordType type, string gates, string? conditions = null)
+        static List<string> Check(RecordModel type, string gates, string? conditions = null)
         {
             var errors = new List<DefinitionFieldError>();
             RecordGates.Validate(JsonNode.Parse(gates), conditions is null ? null : JsonNode.Parse(conditions), type, errors);
@@ -187,7 +187,7 @@ public sealed class RecordGatesTests
         Assert.Equal("rank", RecordRanks.Parse(JsonNode.Parse("""{ "scope": ["work-space"], "gate": "rank" }"""))!.GateName);
         Assert.Null(RecordRanks.Parse(JsonNode.Parse("""{ "scope": ["work-space"], "gate": { "exists": {} } }"""))!.GateName);
         var column = new List<DefinitionFieldError>();
-        RecordReadColumns.Check(JsonNode.Parse("""{ "recordType": "wq.item", "fields": ["title"], "computed": [ { "name": "canEdit", "gate": "edit" } ] }""")!.AsObject(), ["title"], column);
+        RecordReadColumns.Check(JsonNode.Parse("""{ "model": "wq.item", "fields": ["title"], "computed": [ { "name": "canEdit", "gate": "edit" } ] }""")!.AsObject(), ["title"], column);
         Assert.Empty(column);
     }
 }

@@ -12,7 +12,7 @@ public sealed class RecordAuditProviderTests
           "fields": [ { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" } } ] }
         """;
 
-    private static JsonObject Parameters(string more = "") => JsonNode.Parse($$"""{ "recordType": "help.article" {{more}} }""")!.AsObject();
+    private static JsonObject Parameters(string more = "") => JsonNode.Parse($$"""{ "model": "help.article" {{more}} }""")!.AsObject();
 
     [Fact]
     public void The_parameters_are_checked()
@@ -21,7 +21,7 @@ public sealed class RecordAuditProviderTests
         Assert.Equal("record-audit", provider.Key);
         Assert.Empty(provider.ValidateParameters(Parameters()));
         Assert.Empty(provider.ValidateParameters(Parameters(""", "also": ["HelpArticleTranslation"], "limit": 100, "roles": ["SystemAdmin", "HelpAuthor"]""")));
-        Assert.Contains(provider.ValidateParameters(JsonNode.Parse("{ }")!.AsObject()), e => e.Pointer == "/recordType");
+        Assert.Contains(provider.ValidateParameters(JsonNode.Parse("{ }")!.AsObject()), e => e.Pointer == "/model");
         Assert.Contains(provider.ValidateParameters(Parameters(""", "also": []""")), e => e.Pointer == "/also");
         Assert.Contains(provider.ValidateParameters(Parameters(""", "also": ["Help Article"]""")), e => e.Pointer == "/also");
         Assert.Contains(provider.ValidateParameters(Parameters(""", "also": ["A", "B", "C", "D", "E", "F"]""")), e => e.Pointer == "/also");
@@ -70,7 +70,7 @@ public sealed class RecordAuditProviderTests
     public async Task A_request_without_a_record_id_reads_nothing_before_any_service_is_asked(string? id)
     {
         var filters = id is null ? new List<GridFilter>() : [new GridFilter("id", "eq", id)];
-        var request = new GridDataRequest(new GridRequest(1, 20, [], filters, null), "en", [], "sara", new Dictionary<string, string?> { ["recordType"] = "help.article" });
+        var request = new GridDataRequest(new GridRequest(1, 20, [], filters, null), "en", [], "sara", new Dictionary<string, string?> { ["model"] = "help.article" });
         var (items, total) = await new RecordAuditProvider(null!).QueryAsync(request, CancellationToken.None);
         Assert.Empty(items);
         Assert.Equal(0, total);

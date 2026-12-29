@@ -12,7 +12,7 @@ namespace PEMS.Tests.Definitions;
 /// </summary>
 public sealed class ProductionServicesGoneShippedTests
 {
-    private static RecordType Type(string slug)
+    private static RecordModel Type(string slug)
         => ModelRecords.Parse("production", slug, ShippedDefinitions.Payload("model", "production." + slug).ToJsonString());
 
     private static Dictionary<string, JsonObject> Transitions(string flow)
@@ -38,7 +38,7 @@ public sealed class ProductionServicesGoneShippedTests
     [Fact]
     public void The_order_and_run_services_are_gone()
     {
-        var names = typeof(RecordType).Assembly.GetTypes().Concat(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly.GetTypes()).Select(t => t.Name).ToHashSet();
+        var names = typeof(RecordModel).Assembly.GetTypes().Concat(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly.GetTypes()).Select(t => t.Name).ToHashSet();
         foreach (var gone in new[] { "ProductionOrderService", "ProductionRunService", "IProductionOrderService", "IProductionRunService", "ProductionOrderDto", "ProductionRunDto", "ProductionDashboardDto",
                      "ProductionPlanningService", "ProductionRecipeService", "ProductionReads", "ProductionDowntimeService", "ProductionTargetService", "IProductionPlanningService", "IProductionRecipeService" })
             Assert.DoesNotContain(gone, names);

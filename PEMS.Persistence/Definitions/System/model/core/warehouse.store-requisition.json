@@ -74,7 +74,7 @@
         "as": "finish",
         "handler": "workflow.transition",
         "when": "steps.raise.finished == 'true'",
-        "recordType": "work.work-order",
+        "model": "work.work-order",
         "flow": "warehouse.warehouse-intake",
         "idle": "skip",
         "values": { "recordId": "field:workOrderId", "actionType": "literal:Complete", "comment": "step:raise.comment" }
@@ -357,7 +357,7 @@
             "title": { "en": "Supplying warehouses", "fa": "انبارهای تأمین‌کننده" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "warehouse.warehouse",
+            "model": "warehouse.warehouse",
             "permission": "StoreRequisition.View",
             "label": "{code} - {name}",
             "order": "code"
@@ -432,7 +432,7 @@
               "as": "order",
               "handler": "record.read",
               "when": "not isEmpty(values.workOrderNumber)",
-              "recordType": "work.work-order",
+              "model": "work.work-order",
               "permission": "StoreRequisition.Create",
               "match": { "work-order-number": "number" },
               "missing": { "fa": "دستور کاری با این شماره پیدا نشد.", "en": "There is no work order with this number." },
@@ -447,7 +447,7 @@
             "permission": "StoreRequisition.View",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "warehouse.warehouse",
+            "model": "warehouse.warehouse",
             "label": "code"
           }
         },

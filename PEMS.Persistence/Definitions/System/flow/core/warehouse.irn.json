@@ -17,7 +17,7 @@
         {
           "when": "counts.pending == 0",
           "message": { "fa": "رکورد Disposition این IRN پیدا نشد.", "en": "The disposition record of this IRN was not found." },
-          "counts": { "pending": { "recordType": "warehouse.irn-disposition", "match": { "irn": "id" }, "where": { "workflow-outcome": "Pending" } } }
+          "counts": { "pending": { "model": "warehouse.irn-disposition", "match": { "irn": "id" }, "where": { "workflow-outcome": "Pending" } } }
         }
       ],
       "received-movement": {
@@ -59,7 +59,7 @@
           {
             "when": "counts.received == 0",
             "message": { "fa": "IRN باید حداقل یک ردیف با مقدار دریافتی بزرگ‌تر از صفر داشته باشد.", "en": "The IRN needs at least one line with a received quantity above zero." },
-            "counts": { "received": { "recordType": "warehouse.irn-line", "match": { "irn": "id" }, "where": { "received-quantity": { "gt": 0 } } } }
+            "counts": { "received": { "model": "warehouse.irn-line", "match": { "irn": "id" }, "where": { "received-quantity": { "gt": 0 } } } }
           }
         ],
         "effects": { "use": "log" }
@@ -115,12 +115,12 @@
           {
             "when": "counts.lines == 0",
             "message": { "fa": "این رسید هیچ قلمی ندارد.", "en": "The receipt has no lines." },
-            "counts": { "lines": { "recordType": "warehouse.irn-line", "match": { "irn": "id" }, "where": { "is-active": true } } }
+            "counts": { "lines": { "model": "warehouse.irn-line", "match": { "irn": "id" }, "where": { "is-active": true } } }
           },
           {
             "when": "counts.inactive > 0",
             "message": { "fa": "باید برای همه‌ی خطوط این IRN، Disposition ثبت شود.", "en": "A disposition must be recorded for every line of this IRN." },
-            "counts": { "inactive": { "recordType": "warehouse.irn-line", "match": { "irn": "id" }, "where": { "is-active": false } } }
+            "counts": { "inactive": { "model": "warehouse.irn-line", "match": { "irn": "id" }, "where": { "is-active": false } } }
           }
         ],
         "effects": [
@@ -160,7 +160,7 @@
           {
             "when": "counts.lines == 0",
             "message": { "fa": "این رسید هیچ قلمی ندارد.", "en": "The receipt has no lines." },
-            "counts": { "lines": { "recordType": "warehouse.irn-line", "match": { "irn": "id" } } }
+            "counts": { "lines": { "model": "warehouse.irn-line", "match": { "irn": "id" } } }
           },
           {
             "when": "counts.unset > 0",
@@ -168,7 +168,7 @@
               "fa": "باید برای همه‌ی خطوط این IRN، Disposition ثبت شود؛ {counts.unset} خط هنوز ندارد.",
               "en": "A disposition must be recorded for every line of this IRN: {counts.unset} line(s) have none."
             },
-            "counts": { "unset": { "recordType": "warehouse.irn-line", "match": { "irn": "id" }, "where": { "accepted-quantity": null } } }
+            "counts": { "unset": { "model": "warehouse.irn-line", "match": { "irn": "id" }, "where": { "accepted-quantity": null } } }
           }
         ],
         "effects": [

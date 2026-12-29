@@ -28,7 +28,7 @@ public sealed class BrokenConditionsTests
             { "slug": "approve", "title": { "en": "Approve", "fa": "تأیید" }, "from": [ "approval" ], "to": "done" } ] }
         """;
 
-    private static readonly RecordType Type = ModelRecords.Parse("desk", "request", """
+    private static readonly RecordModel Type = ModelRecords.Parse("desk", "request", """
         { "fields": [
             { "slug": "title", "type": "text", "maxLength": 120, "title": { "fa": "عنوان", "en": "Title" } },
             { "slug": "stage", "type": "status", "title": { "fa": "مرحله", "en": "Stage" } } ] }
@@ -128,7 +128,7 @@ public sealed class BrokenConditionsTests
     public async Task A_posting_refuses_and_does_not_answer_with_the_text_of_another_reason()
     {
         var log = new Journal();
-        await using var services = new ServiceCollection().AddSingleton<ILoggerFactory>(log).AddScoped(_ => Db()).AddSingleton(new RecordTypeRegistry(new StubDefinitionStore())).BuildServiceProvider();
+        await using var services = new ServiceCollection().AddSingleton<ILoggerFactory>(log).AddScoped(_ => Db()).AddSingleton(new RecordModelRegistry(new StubDefinitionStore())).BuildServiceProvider();
         var spec = (JsonObject)JsonNode.Parse("""{ "refuse": [ { "when": "1 / 0 == 1", "message": { "fa": "موجودی کافی نیست", "en": "Not enough stock" } } ], "legs": [] }""")!;
 
         var outcome = await new RecordPostAction(services.GetRequiredService<IServiceScopeFactory>()).ExecuteAsync(Invocation(spec), default);

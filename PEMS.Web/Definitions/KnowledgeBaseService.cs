@@ -29,7 +29,7 @@ public sealed class KnowledgeBaseService(IServiceProvider services, PEMSDbContex
     public async Task<List<KnowledgeBaseSearchResultDto>> SearchAsync(KnowledgeBaseQuestion question, CancellationToken ct = default)
     {
         if (await EmbeddingAsync(question.Text) is not { } asked) return [];
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        var registry = services.GetRequiredService<RecordModelRegistry>();
         var near = new List<(int Entry, double Score)>();
         foreach (var kept in Keepers(await registry.ModelsAsync(ct))
             .Where(k => question.Types.Count == 0 || question.Types.Contains(k.Key)))
@@ -48,11 +48,11 @@ public sealed class KnowledgeBaseService(IServiceProvider services, PEMSDbContex
 
     /// <summary>The models behind each entry type: the one that keeps the entries (<c>index</c>) and the one whose search asks for them
     /// (<c>search.meaning</c>), often the same.</summary>
-    public static ILookup<string, RecordType> Keepers(IEnumerable<RecordType> types)
+    public static ILookup<string, RecordModel> Keepers(IEnumerable<RecordModel> types)
         => types.SelectMany(t => new[] { t.Index?.Type, t.Search?.Typed?.Meaning }.OfType<string>().Distinct(StringComparer.Ordinal).Select(name => (name, t)))
             .ToLookup(k => k.name, k => k.t, StringComparer.Ordinal);
 
-    private async Task<List<Dictionary<string, object?>>> FoundAsync(string entryType, IReadOnlyList<RecordType> keepers, RecordFinder finder,
+    private async Task<List<Dictionary<string, object?>>> FoundAsync(string entryType, IReadOnlyList<RecordModel> keepers, RecordFinder finder,
         CancellationToken ct)
     {
         try

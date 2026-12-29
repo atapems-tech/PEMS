@@ -27,7 +27,7 @@ public class ShortFormsTests
     {
         var written = O(form);
         var step = FormSteps.Whole(written, Order)["save"]!["steps"]!.AsArray().Single();
-        Same($$"""{ "as": "move", "handler": "workflow.transition", "parameters": { "recordType": "{{Model}}" }, "values": {{values}} }""", step);
+        Same($$"""{ "as": "move", "handler": "workflow.transition", "parameters": { "model": "{{Model}}" }, "values": {{values}} }""", step);
         Same(form, written);   // the stored form is not changed
     }
 
@@ -83,7 +83,7 @@ public class ShortFormsTests
         var steps = FormSteps.WholeAction(O(action), Order)["steps"]!.AsArray();
         var last = JsonNode.Parse(expected)!.AsArray();
         Assert.Equal(last.Count, steps.Count);
-        Same($$"""{ "as": "move", "handler": "workflow.transition", "parameters": { "recordType": "{{Model}}" }, "values": {{last[^1]!["values"]!.ToJsonString()}} }""", steps[^1]);
+        Same($$"""{ "as": "move", "handler": "workflow.transition", "parameters": { "model": "{{Model}}" }, "values": {{last[^1]!["values"]!.ToJsonString()}} }""", steps[^1]);
     }
 
     [Fact]
@@ -93,7 +93,7 @@ public class ShortFormsTests
     [Fact]
     public void What_else_the_step_says_belongs_to_the_step()
         => Same("""
-            { "as": "move", "handler": "workflow.transition", "parameters": { "recordType": "shop.order", "deny": [] }, "values": { "id": "field:id", "transition": "literal:close" } }
+            { "as": "move", "handler": "workflow.transition", "parameters": { "model": "shop.order", "deny": [] }, "values": { "id": "field:id", "transition": "literal:close" } }
             """, FormSteps.Whole(O("""{ "step": { "take": "close", "deny": [] }, "fields": [ "id" ] }"""), Order)["save"]!["steps"]![0]);
 
     [Fact]

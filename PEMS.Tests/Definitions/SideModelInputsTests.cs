@@ -19,7 +19,7 @@ public sealed class SideModelInputsTests
             { "slug": "sent-at", "type": "datetime", "title": { "fa": "ارسال", "en": "Sent" } } ] }
         """;
 
-    private static RecordType Type() => ModelRecords.Parse("wq", "item", Item);
+    private static RecordModel Type() => ModelRecords.Parse("wq", "item", Item);
 
     private static JsonObject Obj(string json) => JsonNode.Parse(json)!.AsObject();
 
@@ -33,14 +33,14 @@ public sealed class SideModelInputsTests
     [Fact]
     public void A_rule_may_be_for_the_delete()
     {
-        Assert.Empty(Rules("""[ { "on": "delete", "when": "counts.n > 0", "counts": { "n": { "recordType": "wq.item", "parent": "parent" } }, "message": { "fa": "زیرمجموعه دارد.", "en": "It has rows below." } } ]"""));
+        Assert.Empty(Rules("""[ { "on": "delete", "when": "counts.n > 0", "counts": { "n": { "model": "wq.item", "parent": "parent" } }, "message": { "fa": "زیرمجموعه دارد.", "en": "It has rows below." } } ]"""));
         Assert.NotEmpty(Rules("""[ { "on": "archive", "when": "values.title == 'x'", "message": { "fa": "بایگانی", "en": "Archive" } } ]"""));
     }
 
     [Fact]
     public void A_count_may_total_the_rows_below_and_count_different_values()
     {
-        var count = Obj("""{ "name": "n", "recordType": "wq.item", "parent": "parent", "field": "letter", "distinct": true, "tree": "parent" }""");
+        var count = Obj("""{ "name": "n", "model": "wq.item", "parent": "parent", "field": "letter", "distinct": true, "tree": "parent" }""");
         Assert.True(RecordReadColumns.Distinct(count));
         var parameters = new List<object?>();
         var sql = RecordReadColumns.CountSql(Type(), count, [3, 5], [], "sara", parameters, own: Type());
@@ -56,10 +56,10 @@ public sealed class SideModelInputsTests
         Assert.Contains("COUNT(DISTINCT ", RecordReadColumns.CountSql(Type(), count, [3], [], null, []), StringComparison.Ordinal);
         Assert.DoesNotContain("WITH", RecordReadColumns.CountSql(Type(), count, [3], [], null, []), StringComparison.Ordinal);
 
-        IReadOnlyList<DefinitionFieldError> Checked(string c) => new RecordGridProvider(null!).ValidateParameters(Obj($$"""{ "recordType": "wq.item", "fields": ["title"], "counts": [ {{c}} ] }"""));
-        Assert.Empty(Checked("""{ "name": "n", "recordType": "wq.item", "parent": "parent", "field": "letter", "distinct": true, "tree": "parent" }"""));
-        Assert.Contains(Checked("""{ "name": "n", "recordType": "wq.item", "parent": "parent", "distinct": true }"""), e => e.Pointer.EndsWith("/distinct", StringComparison.Ordinal));
-        Assert.Contains(Checked("""{ "name": "n", "recordType": "wq.item", "parent": "parent", "measure": "sum", "field": "letter", "tree": "parent" }"""), e => e.Pointer.EndsWith("/tree", StringComparison.Ordinal));
+        IReadOnlyList<DefinitionFieldError> Checked(string c) => new RecordGridProvider(null!).ValidateParameters(Obj($$"""{ "model": "wq.item", "fields": ["title"], "counts": [ {{c}} ] }"""));
+        Assert.Empty(Checked("""{ "name": "n", "model": "wq.item", "parent": "parent", "field": "letter", "distinct": true, "tree": "parent" }"""));
+        Assert.Contains(Checked("""{ "name": "n", "model": "wq.item", "parent": "parent", "distinct": true }"""), e => e.Pointer.EndsWith("/distinct", StringComparison.Ordinal));
+        Assert.Contains(Checked("""{ "name": "n", "model": "wq.item", "parent": "parent", "measure": "sum", "field": "letter", "tree": "parent" }"""), e => e.Pointer.EndsWith("/tree", StringComparison.Ordinal));
     }
 
     [Fact]

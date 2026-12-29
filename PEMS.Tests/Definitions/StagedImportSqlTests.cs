@@ -214,7 +214,7 @@ public sealed class StagedImportSqlTests
 }
 
 /// <summary>
-/// SCRUM-1305: a throwaway record type on the regression database for the heavy staged-import tests, with the shipped staged-import-batch and staged-import-row (their tables made or brought
+/// SCRUM-1305: a throwaway model on the regression database for the heavy staged-import tests, with the shipped staged-import-batch and staged-import-row (their tables made or brought
 /// up to the v2 fields), every definition open to the test user, and an in-memory file store.
 /// </summary>
 internal sealed class StagedImportSqlHarness : IAsyncDisposable
@@ -267,7 +267,7 @@ internal sealed class StagedImportSqlHarness : IAsyncDisposable
             .AddSingleton<IDefinitionAccess>(new Access(this))
             .AddSingleton<IFileStorageService>(new Files())
             .AddSingleton(EntityCatalog.Default())
-            .AddScoped<RecordTypeRegistry>();
+            .AddScoped<RecordModelRegistry>();
         foreach (var rowGrant in ShippedKinds.RowGrantSources()) services.AddSingleton(rowGrant);   // SCRUM-1310: who reads the staged batches and rows
         _provider = services.BuildServiceProvider();
     }
@@ -290,7 +290,7 @@ internal sealed class StagedImportSqlHarness : IAsyncDisposable
 
     /// <summary>The stage parameters of the throwaway target with <paramref name="properties"/> (JSON properties).</summary>
     public JsonObject Profile(string properties)
-        => JsonNode.Parse($$"""{ "recordType": "{{Target}}", "mappingVersion": "qa-v1", {{properties}} }""")!.AsObject();
+        => JsonNode.Parse($$"""{ "model": "{{Target}}", "mappingVersion": "qa-v1", {{properties}} }""")!.AsObject();
 
     public Task<ActionOutcome> RunAsync(IActionHandler handler, JsonObject parameters, params (string Name, string? Value)[] values)
         => RunAsync(handler, parameters, null, values);
@@ -323,7 +323,7 @@ internal sealed class StagedImportSqlHarness : IAsyncDisposable
             values.Select(v => (object)(v.Value ?? (object)DBNull.Value)).ToArray());
     }
 
-    private RecordType Type => ModelRecords.Parse(Module, "item", (string)_definitions.Single(d => d.Key == Target).PayloadJson);
+    private RecordModel Type => ModelRecords.Parse(Module, "item", (string)_definitions.Single(d => d.Key == Target).PayloadJson);
 
     public async Task ExecuteAsync(string sql)
     {

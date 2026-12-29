@@ -42,8 +42,8 @@
               {
                 "as": "items",
                 "handler": "record.createFrom",
-                "recordType": "services.pantry-checklist-line",
-                "source": { "recordType": "services.pantry-item", "order": "display-order" },
+                "model": "services.pantry-checklist-line",
+                "source": { "model": "services.pantry-item", "order": "display-order" },
                 "map": { "id": "item", "frequency": "frequency", "display-order": "item-order" },
                 "parent": "checklist",
                 "values": { "parentId": "step:head.id" }

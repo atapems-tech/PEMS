@@ -9,7 +9,7 @@ namespace PEMS.Web.Definitions;
 public static partial class ModelFlows
 {
     /// <summary>The entry into a status of a record on SQL.</summary>
-    public sealed class FlowEntry(IServiceProvider services, PEMSDbContext db, RecordType type, Dictionary<string, object?> row, RecordField statusField,
+    public sealed class FlowEntry(IServiceProvider services, PEMSDbContext db, RecordModel type, Dictionary<string, object?> row, RecordField statusField,
         int? initiator,
         ActionInvocation invocation) : IFlowEntry
     {

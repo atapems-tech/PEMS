@@ -51,14 +51,14 @@
         "title": { "en": "Numbering schemes", "fa": "الگوهای شماره‌گذاری" },
         "description": { "en": "Numbering schemes rows", "fa": "ردیف‌های الگوهای شماره‌گذاری" },
         "provider": "operation",
-        "model": "Numbering",
+        "service": "Numbering",
         "action": "Schemes"
       },
       "numbering-preview-rows": {
         "title": { "en": "Numbering preview", "fa": "پیش‌نمایش شماره‌گذاری" },
         "description": { "en": "Preview rows", "fa": "ردیف‌های پیش‌نمایش" },
         "provider": "operation",
-        "model": "Numbering",
+        "service": "Numbering",
         "action": "Preview",
         "args": {
           "documentType": "param:documentType",
@@ -130,7 +130,7 @@
           "title": { "en": "Save a numbering scheme", "fa": "ذخیره‌ی الگو" },
           "redirect": "/p/numbering",
           "handler": "operation.invoke",
-          "model": "Numbering",
+          "service": "Numbering",
           "action": "Save",
           "args": {
             "input": {
@@ -143,7 +143,7 @@
               "AllowManualEntry": "field:allowManualEntry"
             }
           },
-          "load": { "operation": { "model": "Numbering", "action": "SchemeOf", "args": { "documentType": "param:id" } } }
+          "load": { "operation": { "service": "Numbering", "action": "SchemeOf", "args": { "documentType": "param:id" } } }
         },
         "fields": [
           "pattern",

@@ -10,7 +10,7 @@ public static partial class RecordRowAccess
 {
     /// <summary>The definition check of <c>rowAccess</c>; <paramref name="type"/> is the model parsed from the same payload (its fields and system
     /// columns).</summary>
-    public static void Validate(JsonNode? node, RecordType type, List<DefinitionFieldError> errors, string root = "/rowAccess")
+    public static void Validate(JsonNode? node, RecordModel type, List<DefinitionFieldError> errors, string root = "/rowAccess")
     {
         if (node is null) return;
         if (node is JsonObject form)   // { "default": "none" | "all", "rules": [ ... ] }
@@ -38,11 +38,11 @@ public static partial class RecordRowAccess
         }
     }
 
-    private static void CheckCondition(string name, JsonNode? value, RecordType type, string at, List<DefinitionFieldError> errors)
+    private static void CheckCondition(string name, JsonNode? value, RecordModel type, string at, List<DefinitionFieldError> errors)
     {
         if (name == Exists) { ValidateExists(value, type, at, errors); return; }
         if (ValidateMore(name, value, type, at, errors)) return;   // $or, activeEmployee, a path
-        if (RecordFields.Of(type, name) is not { } field) { errors.UnknownField(at, $"'{name}' is not a field of the record type."); return; }
+        if (RecordFields.Of(type, name) is not { } field) { errors.UnknownField(at, $"'{name}' is not a field of the model."); return; }
         // a department id; A discipline id; A user or employee id
         if (Str(value) is UserDepartment or UserDisciplines or UserId or UserEmployee)
         {
@@ -88,7 +88,7 @@ public static partial class RecordRowAccess
 
     /// <summary>The check of one where at <paramref name="at"/> (a gate's, a condition's, a branch of a <c>$or</c>), by the check of the row access rules
     /// itself.</summary>
-    public static void ValidateWhere(JsonNode? where, RecordType type, string at, List<DefinitionFieldError> errors)
+    public static void ValidateWhere(JsonNode? where, RecordModel type, string at, List<DefinitionFieldError> errors)
     {
         if (where is not JsonObject w || w.Count == 0) { errors.WrongType(at, "A where is an object: field to value."); return; }
         const string inRule = "/rowAccess/0/where";
@@ -97,7 +97,7 @@ public static partial class RecordRowAccess
         errors.AddRange(found.Select(e => e with { Pointer = e.Pointer.StartsWith(inRule, StringComparison.Ordinal) ? at + e.Pointer[inRule.Length..] : at }));
     }
 
-    private static bool ValidateMore(string name, JsonNode? value, RecordType type, string at, List<DefinitionFieldError> errors)
+    private static bool ValidateMore(string name, JsonNode? value, RecordModel type, string at, List<DefinitionFieldError> errors)
     {
         if (name == Or)
         {
@@ -133,19 +133,19 @@ public static partial class RecordRowAccess
         return true;
     }
 
-    private static void ValidateGrant(JsonNode node, RecordType type, string at, List<DefinitionFieldError> errors)
+    private static void ValidateGrant(JsonNode node, RecordModel type, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject grant) { errors.WrongType(at, "grant is { field, source, through }."); return; }
         errors.ExpectOnly(grant, CatalogInputs.Of("rowAccess.grant"), at, "a property of grant");
         var granted = RecordFields.Of(type, Str(grant["field"]));
-        if (granted is null) errors.UnknownField($"{at}/field", "field is a field of the record type.");
+        if (granted is null) errors.UnknownField($"{at}/field", "field is a field of the model.");
         if (Str(grant["source"]) is not { Length: > 0 } source || !source.Split('.').All(Slug.IsValid))
             errors.Required($"{at}/source", "source names a grant source (lowercase slugs joined by dots).");
         if (grant["through"] is { } through && (!RecordSql.IsName(Str(through)) || granted is not { Type: "lookup" }))
             errors.WrongType($"{at}/through", "through names a field of the target of field, which is then a lookup.");
     }
 
-    private static void ValidateExists(JsonNode? node, RecordType type, string at, List<DefinitionFieldError> errors)
+    private static void ValidateExists(JsonNode? node, RecordModel type, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject e) { errors.WrongType(at, "exists is { model, match, user, where }."); return; }
         errors.ExpectOnly(e, CatalogInputs.Of("exists"), at, "a property of exists");
@@ -178,7 +178,7 @@ public static partial class RecordRowAccess
     private static bool AsksUserWord(JsonObject exists) => (exists["where"] as JsonObject ?? []).Any(w => Str(w.Value) is { } word && UserWords.Contains(word));
 
     /// <summary>The start check of the memberships of <paramref name="type"/>'s row access.</summary>
-    public static IEnumerable<string> Problems(RecordType type, IReadOnlyDictionary<string, RecordType> types)
+    public static IEnumerable<string> Problems(RecordModel type, IReadOnlyDictionary<string, RecordModel> types)
     {
         foreach (var rule in type.RowAccess ?? [])
         {

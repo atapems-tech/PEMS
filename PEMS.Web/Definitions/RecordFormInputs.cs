@@ -9,7 +9,7 @@ public static class RecordFormInputs
 {
     /// <summary>The upload parameters of a file field whose file comes in <paramref name="formField"/>; required only while creating (an edit keeps the stored
     /// file).</summary>
-    public static JsonObject UploadParameters(RecordType type, RecordField field, string formField, bool update)
+    public static JsonObject UploadParameters(RecordModel type, RecordField field, string formField, bool update)
     {
         var node = new JsonObject { ["slug"] = formField, ["required"] = field.Required && !update };
         if (field.Profile is { } profile) node["profile"] = profile;
@@ -20,7 +20,7 @@ public static class RecordFormInputs
 
     /// <summary>Stores the posted files of the mapped file fields of a model and gives the invocation with their keys in place (an edit without a file leaves
     /// the field out, so the row keeps it); the refusal of the upload otherwise.</summary>
-    public static async Task<(ActionOutcome? Refusal, ActionInvocation Invocation)> StoreFilesAsync(IServiceProvider services, RecordType type,
+    public static async Task<(ActionOutcome? Refusal, ActionInvocation Invocation)> StoreFilesAsync(IServiceProvider services, RecordModel type,
         ActionInvocation invocation, bool update, CancellationToken ct)
     {
         if (invocation.Parameters?["map"] is not JsonObject map) return (null, invocation);

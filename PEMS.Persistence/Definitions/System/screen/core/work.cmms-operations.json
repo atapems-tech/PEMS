@@ -89,7 +89,7 @@
         "reads": {
           "cmms-ops-pm": {
             "title": { "en": "PM compliance", "fa": "تطابق PM" },
-            "recordType": "work.work-order",
+            "model": "work.work-order",
             "where": { "maintenance-plan": { "null": false } },
             "measures": [
               { "name": "total", "fn": "count" },
@@ -126,7 +126,7 @@
           },
           "cmms-ops-type-summary": {
             "title": { "en": "Maintenance type summary", "fa": "خلاصه‌ی نوع تعمیرات" },
-            "recordType": "work.work-order",
+            "model": "work.work-order",
             "measures": [
               { "name": "total", "fn": "count" },
               { "name": "emergency", "fn": "count", "where": { "work-order-type": "Emergency" } },
@@ -142,7 +142,7 @@
           },
           "cmms-ops-wo-totals": {
             "title": { "en": "Work order totals", "fa": "جمع‌های دستورکارها" },
-            "recordType": "work.work-order",
+            "model": "work.work-order",
             "where": { "is-active": true },
             "measures": [
               { "name": "workOrderTotal", "fn": "count" },
@@ -153,7 +153,7 @@
           "cmms-ops-wr-totals": {
             "title": { "en": "Work request totals", "fa": "جمع‌های درخواست‌های کار" },
             "parameters": {
-              "recordType": "work.work-request",
+              "model": "work.work-request",
               "where": { "is-active": true },
               "measures": [
                 { "name": "workRequestTotal", "fn": "count" },

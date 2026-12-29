@@ -69,7 +69,7 @@ public static class WhereSql
 
     /// <summary>The reader's employee is active; the account belongs to no employee; or the employee is a selected candidate of the row's open flow task.
     /// Nobody fits without a reader.</summary>
-    public static string ReaderWord(RecordType type, string name, string? userName, Func<object?, string> param) => name switch
+    public static string ReaderWord(RecordModel type, string name, string? userName, Func<object?, string> param) => name switch
     {
         _ when userName is null => Never,
         RecordRowAccess.ActiveEmployee => "EXISTS (SELECT 1 FROM [AspNetUsers] a_au INNER JOIN [Employees] a_ae ON a_ae.[EmployeeId] = a_au.[EmployeeId] WHERE "
@@ -83,7 +83,7 @@ public static class WhereSql
     };
 
     /// <summary>The membership of an <c>exists</c> on rows of <paramref name="type"/> read from its own table (no alias).</summary>
-    public static string Membership(RecordType type, JsonObject? exists, string? userName, Func<object?, string> param,
+    public static string Membership(RecordModel type, JsonObject? exists, string? userName, Func<object?, string> param,
         Func<string, AdoptedTable?>? entity = null, Func<string, string?>? own = null)
     {
         if (exists is null || (exists["match"] is JsonObject given ? given.Count == 0 : exists["where"] is not JsonObject { Count: > 0 })) return Never;

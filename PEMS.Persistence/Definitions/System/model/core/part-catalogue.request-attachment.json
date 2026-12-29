@@ -117,12 +117,12 @@
           "success": { "en": "Attachment added.", "fa": "پیوست افزوده شد." },
           "redirect": "/f/pc-request-edit?id={id}",
           "steps": [
-            { "as": "req", "handler": "record.read", "recordType": "part-catalogue.request" },
+            { "as": "req", "handler": "record.read", "model": "part-catalogue.request" },
             {
               "as": "n",
               "handler": "record.measure",
               "id": "field:id",
-              "measures": [{ "name": "files", "recordType": "part-catalogue.request-attachment", "where": { "request": "param:id", "is-active": true } }]
+              "measures": [{ "name": "files", "model": "part-catalogue.request-attachment", "where": { "request": "param:id", "is-active": true } }]
             },
             {
               "as": "v",

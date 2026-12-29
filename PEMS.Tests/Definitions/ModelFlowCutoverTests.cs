@@ -68,7 +68,7 @@ public sealed class ModelFlowCutoverTests : IDisposable
 
     private static readonly ModelFlow Flow = ModelFlow.Parse("desk.request", FlowJson)!;
     private static readonly CutoverLegacy Map = CutoverLegacy.Of(JsonNode.Parse(FlowJson))!;
-    private static readonly RecordType Type = ModelRecords.Parse("desk", "request", ModelPayload);
+    private static readonly RecordModel Type = ModelRecords.Parse("desk", "request", ModelPayload);
 
     private readonly WorkflowVersion _v1, _v2;
     private readonly WorkflowStage _review, _head, _oldReview, _oldHead, _added;
@@ -114,7 +114,7 @@ public sealed class ModelFlowCutoverTests : IDisposable
         public List<(int Task, CarriedVote Vote)> Votes { get; } = [];
         public Task AddVoteAsync(int task, int id, string status, CarriedVote vote, CancellationToken ct) { Votes.Add((task, vote)); return Task.CompletedTask; }
         public Dictionary<int, Dictionary<string, object?>[]> Reviews { get; } = [];
-        public Task<IReadOnlyList<Dictionary<string, object?>>> ReviewsAsync(string recordType, string match, int id, CancellationToken ct)
+        public Task<IReadOnlyList<Dictionary<string, object?>>> ReviewsAsync(string recordModel, string match, int id, CancellationToken ct)
             => Task.FromResult<IReadOnlyList<Dictionary<string, object?>>>(Reviews.GetValueOrDefault(id) ?? []);
         public HashSet<int> WithTask { get; } = [];
         public Task<bool> HasTaskAsync(int id, CancellationToken ct) => Task.FromResult(WithTask.Contains(id));
@@ -128,11 +128,11 @@ public sealed class ModelFlowCutoverTests : IDisposable
     private static Dictionary<string, object?> Record(int id, string? stored, string? creator = "desk.requester")
         => new() { ["id"] = id, ["title"] = "Request " + id, ["stage"] = stored, ["created-by"] = creator };
 
-    private WorkflowInstance Instance(int record, string status, WorkflowStage? current, string recordType = "desk-request", int? initiator = 7)
+    private WorkflowInstance Instance(int record, string status, WorkflowStage? current, string recordModel = "desk-request", int? initiator = 7)
     {
         var instance = new WorkflowInstance
         {
-            WorkflowVersionId = _v2.WorkflowVersionId, Module = "Desk", BusinessObjectType = recordType, BusinessObjectId = record, Status = status, CurrentStageId = current?.WorkflowStageId,
+            WorkflowVersionId = _v2.WorkflowVersionId, Module = "Desk", BusinessObjectType = recordModel, BusinessObjectId = record, Status = status, CurrentStageId = current?.WorkflowStageId,
             InitiatedById = initiator, StartDate = Now,
         };
         Ctx.WorkflowInstances.Add(instance);
@@ -413,7 +413,7 @@ public sealed class ModelFlowCutoverTests : IDisposable
     [Fact]
     public async Task Instances_of_other_record_types_are_left_alone()
     {
-        var other = Instance(1, "Running", _review, recordType: "other-request");
+        var other = Instance(1, "Running", _review, recordModel: "other-request");
         History(other, null, _review, "Start", 7);
         var target = new Target(Record(1, "in-review"));
 

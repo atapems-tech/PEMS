@@ -11,7 +11,7 @@ public sealed class RecordLookupParameterTests
     public void A_grid_lookup_label_is_a_name()
     {
         static IReadOnlyList<DefinitionFieldError> Check(string label) => new RecordGridProvider(null!).ValidateParameters((JsonObject)JsonNode.Parse($$"""
-            { "recordType": "strategy.unit-plan", "fields": ["title", "department"], "lookups": [ { "name": "unit", "field": "department", "label": "{{label}}" } ] }
+            { "model": "strategy.unit-plan", "fields": ["title", "department"], "lookups": [ { "name": "unit", "field": "department", "label": "{{label}}" } ] }
             """)!);
         Assert.Empty(Check("name"));
         Assert.Contains(Check("name; DROP"), e => e.Pointer == "/lookups/0");

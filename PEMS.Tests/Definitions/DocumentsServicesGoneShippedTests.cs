@@ -10,7 +10,7 @@ namespace PEMS.Tests.Definitions;
 /// </summary>
 public sealed class DocumentsServicesGoneShippedTests
 {
-    private static RecordType Type(string slug)
+    private static RecordModel Type(string slug)
         => ModelRecords.Parse("documents", slug, ShippedDefinitions.Payload("model", "documents." + slug).ToJsonString());
 
     [Theory]
@@ -60,8 +60,8 @@ public sealed class DocumentsServicesGoneShippedTests
         foreach (var screen in new[] { "mdb", "transmittals", "transmittal-details" })
         {
             var text = ShippedDefinitions.Load("page", screen).ToJsonString();
-            Assert.DoesNotContain("\"model\":\"Mdb\"", text);
-            Assert.DoesNotContain("\"model\":\"Transmittal\"", text);
+            Assert.DoesNotContain("\"service\":\"Mdb\"", text);
+            Assert.DoesNotContain("\"service\":\"Transmittal\"", text);
             Assert.DoesNotContain("\"action\":\"MdbList\"", text);
         }
     }

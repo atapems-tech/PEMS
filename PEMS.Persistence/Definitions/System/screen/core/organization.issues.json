@@ -143,7 +143,7 @@
           "organization-blocked-rows": {
             "title": { "en": "Blocked requests", "fa": "درخواست‌های متوقف‌شده" },
             "roles": ["SystemAdmin"],
-            "recordType": "organization.blocked-request",
+            "model": "organization.blocked-request",
             "fields": ["id", "requestNumber", "requester", "reason", "submittedDate"],
             "where": { "is-active": true, "status": "OrgResolution" },
             "sort": ["submitted-date"],
@@ -162,7 +162,7 @@
           "organization-department-consistency-base": {
             "title": { "en": "Department consistency, all positions", "fa": "سازگاری دپارتمان، همه‌ی سمت‌ها" },
             "roles": ["SystemAdmin"],
-            "recordType": "organization.position",
+            "model": "organization.position",
             "fields": ["id", "title", "department"],
             "where": { "exists": { "use": "organization.held-now-by", "where": { "is-primary": true } } },
             "sort": ["id"],
@@ -170,7 +170,7 @@
             "counts": [
               {
                 "name": "employeeId",
-                "recordType": "organization.assignment",
+                "model": "organization.assignment",
                 "parent": "position",
                 "measure": "list",
                 "text": "{employee}",
@@ -178,7 +178,7 @@
               },
               {
                 "name": "employeeName",
-                "recordType": "organization.assignment",
+                "model": "organization.assignment",
                 "parent": "position",
                 "measure": "list",
                 "text": "{employee.first-name} {employee.last-name}",
@@ -186,7 +186,7 @@
               },
               {
                 "name": "employeeDepartment",
-                "recordType": "organization.assignment",
+                "model": "organization.assignment",
                 "parent": "position",
                 "measure": "list",
                 "text": "{employee.department.name}",
@@ -214,7 +214,7 @@
           "organization-legacy-positions-base": {
             "title": { "en": "Legacy positions, all", "fa": "سمت‌های قدیمی، پایه" },
             "roles": ["SystemAdmin"],
-            "recordType": "organization.employee",
+            "model": "organization.employee",
             "fields": ["id", "first-name", "last-name", "legacy-position"],
             "where": { "legacy-position": { "null": false } },
             "sort": ["id"],
@@ -222,7 +222,7 @@
             "counts": [
               {
                 "name": "primaryPositionId",
-                "recordType": "organization.assignment",
+                "model": "organization.assignment",
                 "parent": "employee",
                 "on": "id",
                 "measure": "list",
@@ -264,13 +264,13 @@
               { "name": "vacantPositions", "fn": "count", "where": { "notExists": { "use": "organization.held-now-by" } } },
               { "name": "activePositionsWithoutDepartment", "fn": "count", "where": { "department": null } }
             ],
-            "recordType": "organization.position"
+            "model": "organization.position"
           },
           "organization-readiness-employees-rows": {
             "title": { "en": "Organization readiness: employees", "fa": "آمادگی سازمان: کارکنان" },
             "provider": "record-aggregate",
             "roles": ["SystemAdmin"],
-            "recordType": "organization.employee",
+            "model": "organization.employee",
             "where": { "is-active": true },
             "measures": [
               { "name": "activeEmployees", "fn": "count" },

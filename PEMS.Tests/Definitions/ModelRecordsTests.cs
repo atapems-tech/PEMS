@@ -21,7 +21,7 @@ public sealed class ModelRecordsTests
             { "slug": "old-note", "type": "text", "retired": true, "title": { "fa": "یادداشت", "en": "Note" } } ] }
         """;
 
-    private static RecordType Model() => ModelRecords.Parse("survey", "question", Payload);
+    private static RecordModel Model() => ModelRecords.Parse("survey", "question", Payload);
 
     [Fact]
     public void A_model_is_read_as_a_record_type_with_its_slugs()
@@ -71,8 +71,8 @@ public sealed class ModelRecordsTests
     [Fact]
     public void A_data_source_and_an_action_may_name_a_model_and_its_slugs()
     {
-        Assert.Empty(new RecordGridProvider(null!).ValidateParameters(JsonNode.Parse("""{ "recordType": "survey.question", "fields": ["title", "due-date", "is-active"], "search": ["title"], "sort": ["-due-date"] }""")!.AsObject()));
-        Assert.Empty(new RecordSaveAction(null!).ValidateParameters(JsonNode.Parse("""{ "recordType": "survey.question", "map": { "title": "title", "due-date": "due-date" } }""")!.AsObject()));
+        Assert.Empty(new RecordGridProvider(null!).ValidateParameters(JsonNode.Parse("""{ "model": "survey.question", "fields": ["title", "due-date", "is-active"], "search": ["title"], "sort": ["-due-date"] }""")!.AsObject()));
+        Assert.Empty(new RecordSaveAction(null!).ValidateParameters(JsonNode.Parse("""{ "model": "survey.question", "map": { "title": "title", "due-date": "due-date" } }""")!.AsObject()));
         Assert.Equal("record.save", new RecordSaveAction(null!).Key);
     }
 

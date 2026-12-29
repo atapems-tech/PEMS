@@ -11,7 +11,7 @@ namespace PEMS.Tests.Definitions;
 /// </summary>
 public sealed class ContractOnDefinitionsShippedTests
 {
-    private static RecordType Type(string slug)
+    private static RecordModel Type(string slug)
         => ModelRecords.Parse("supply", slug, ShippedDefinitions.Payload("model", "supply." + slug).ToJsonString());
 
     private static Dictionary<string, JsonObject> Transitions()
@@ -41,7 +41,7 @@ public sealed class ContractOnDefinitionsShippedTests
     [Fact]
     public void The_contract_services_their_pages_and_their_rows_are_gone()
     {
-        var web = typeof(RecordType).Assembly;
+        var web = typeof(RecordModel).Assembly;
         var application = typeof(PEMS.Application.Interfaces.INumberingService).Assembly;
 
         foreach (var name in new[] { "ContractWorkflowService", "ContractApprovalAuthorityRuleService", "ContractService", "ContractPages", "ContractRow", "ContractHeadRow", "ContractCreateStep" })
@@ -81,7 +81,7 @@ public sealed class ContractOnDefinitionsShippedTests
         var transitions = Transitions();
 
         var pending = transitions["approve"]["guards"]![0]!["counts"]!["pending"]!;
-        Assert.Equal("supply.contract-review", pending["recordType"]!.GetValue<string>());
+        Assert.Equal("supply.contract-review", pending["model"]!.GetValue<string>());
         Assert.Equal("Pending", pending["where"]!["decision"]!.GetValue<string>());
         Assert.True(pending["where"]!["is-required"]!.GetValue<bool>());
         Assert.Equal(2, transitions["complete"]["guards"]!.AsArray().Count);
@@ -233,11 +233,11 @@ public sealed class ContractOnDefinitionsShippedTests
         foreach (var screen in new[] { "contract-details", "contract-approval-authority" })
         {
             var text = ShippedDefinitions.Load("page", screen).ToJsonString();
-            Assert.DoesNotContain("\"model\":\"Contract\"", text);
-            Assert.DoesNotContain("\"model\":\"ContractApprovalRule\"", text);
+            Assert.DoesNotContain("\"service\":\"Contract\"", text);
+            Assert.DoesNotContain("\"service\":\"ContractApprovalRule\"", text);
         }
         foreach (var key in new[] { "contract-approval-authority-create", "contract-approval-authority-edit" })
-            Assert.Equal("supply.contract-approval-rule", ShippedDefinitions.Load("action", key)["payload"]!["parameters"]!["recordType"]!.GetValue<string>());
+            Assert.Equal("supply.contract-approval-rule", ShippedDefinitions.Load("action", key)["payload"]!["parameters"]!["model"]!.GetValue<string>());
     }
 
     [Fact]
@@ -247,7 +247,7 @@ public sealed class ContractOnDefinitionsShippedTests
         var rules = payload["rules"]!["validation"]!.AsArray();
 
         Assert.Equal(3, rules.Count);   // the role is known, the range is in order, no second active rule with the same range and class
-        Assert.Equal("core.role", rules[0]!["counts"]!["role"]!["recordType"]!.GetValue<string>());
+        Assert.Equal("core.role", rules[0]!["counts"]!["role"]!["model"]!.GetValue<string>());
         Assert.Equal("SystemAdmin", payload["access"]!["rowAccess"]!["rules"]![0]!["roles"]![0]!.GetValue<string>());
         // a new row has no row access yet, so the model's own write right (held by the administrator only) guards the create
         var everyone = payload["access"]!["everyone"]!.AsArray().Select(v => v!.GetValue<string>());
@@ -284,17 +284,17 @@ public sealed class ContractOnDefinitionsShippedTests
     {
         Assert.DoesNotContain("\"provider\":\"operation\"", ShippedDefinitions.Members("model", "supply.contract").ToJsonString());
         var head = ShippedDefinitions.Payload("data-source", "contract-head")["parameters"]!;
-        Assert.Equal("supply.contract", head["recordType"]!.GetValue<string>());
+        Assert.Equal("supply.contract", head["model"]!.GetValue<string>());
         // the flags the page shows its commands by, the purchase order count and the tender the contract came from
         Assert.Equal(new[] { "canSubmit", "canDecide", "canSign", "canMarkEffective", "canComplete", "canTerminate", "canExecute" }, head["computed"]!.AsArray().Select(c => c!["name"]!.GetValue<string>()).Skip(1).ToArray());
-        Assert.Equal("supply.purchase-order", head["counts"]![0]!["recordType"]!.GetValue<string>());
-        Assert.All(head["counts"]!.AsArray().Skip(1), t => Assert.Equal(("supply.tender", "contract"), (t!["recordType"]!.GetValue<string>(), t["parent"]!.GetValue<string>())));
+        Assert.Equal("supply.purchase-order", head["counts"]![0]!["model"]!.GetValue<string>());
+        Assert.All(head["counts"]!.AsArray().Skip(1), t => Assert.Equal(("supply.tender", "contract"), (t!["model"]!.GetValue<string>(), t["parent"]!.GetValue<string>())));
         // a contract document: the contract is read, the document row is written, the editor event is kept
         var add = ShippedDefinitions.Payload("action", "contract-add-document")["parameters"]!["steps"]!.AsArray();
         Assert.Equal(new[] { "record.read", "record.create", "access.record" }, add.Select(s => s!["handler"]!.GetValue<string>()).ToArray());
         Assert.Equal("Contract", add[1]!["parameters"]!["defaults"]!["document-kind"]!.GetValue<string>());
         // the reviews and the revisions are lists of their models
-        Assert.Equal("supply.contract-review", ShippedDefinitions.Payload("data-source", "contract-reviews")["parameters"]!["recordType"]!.GetValue<string>());
+        Assert.Equal("supply.contract-review", ShippedDefinitions.Payload("data-source", "contract-reviews")["parameters"]!["model"]!.GetValue<string>());
         Assert.Equal("-revision-no", ShippedDefinitions.Payload("data-source", "contract-revisions")["parameters"]!["sort"]![0]!.GetValue<string>());
     }
 

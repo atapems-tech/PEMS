@@ -101,7 +101,7 @@
             {
               "key": "supply-codes",
               "list": "supply-codes",
-              "recordType": "supply.code",
+              "model": "supply.code",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "list-key", "code", "title", "title-fa", "sort-order"],
@@ -158,7 +158,7 @@
             {
               "key": "supply-deal-levels",
               "list": "supply-deal-levels",
-              "recordType": "supply.deal-level",
+              "model": "supply.deal-level",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "upper-limit", "min-quotations", "sealed-opening", "route", "route-fa", "lead-time-days", "sort-order"],
@@ -171,7 +171,7 @@
             {
               "key": "supply-indicators",
               "list": "supply-indicators",
-              "recordType": "indicators.indicator",
+              "model": "indicators.indicator",
               "owner": "application",
               "columns": ["key", "process", "name", "name-fa", "formula", "uom", "direction-choice", "period-choice", "source-choice", "approval-choice"],
               "rows": [
@@ -312,7 +312,7 @@
             {
               "key": "supply-progress-steps",
               "list": "supply-progress-steps",
-              "recordType": "supply.progress-step",
+              "model": "supply.progress-step",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "phase", "phase-fa", "phase-weight", "step-weight", "sort-order"],
@@ -355,7 +355,7 @@
             {
               "key": "supply-purchase-models",
               "list": "supply-purchase-models",
-              "recordType": "supply.purchase-model",
+              "model": "supply.purchase-model",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "documents", "documents-fa", "sort-order"],
@@ -378,7 +378,7 @@
             {
               "key": "supply-sample-plan",
               "list": "supply-sample-plan",
-              "recordType": "supply.annual-plan",
+              "model": "supply.annual-plan",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -398,7 +398,7 @@
             {
               "key": "supply-sample-plan-packages",
               "list": "supply-sample-plan-packages",
-              "recordType": "supply.plan-package",
+              "model": "supply.plan-package",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -444,7 +444,7 @@
             {
               "key": "supply-sample-routes",
               "list": "supply-sample-routes",
-              "recordType": "supply.purchase-route",
+              "model": "supply.purchase-route",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -463,13 +463,13 @@
         "payload": {
           "list": "supply-help",
           "owner": "platform",
-          "recordType": "help.article",
+          "model": "help.article",
           "keyField": "code",
           "retire": { "field": "is-published", "value": "false" },
           "defaults": { "is-published": "true" },
           "ensure": [
             {
-              "recordType": "help.category",
+              "model": "help.category",
               "key": "process-references",
               "values": { "name": "Process references", "name-fa": "مراجع فرآیندها", "icon": "bi-journal-text", "display-order": 900 }
             }

@@ -50,7 +50,7 @@
         "submitLabel": { "en": "Record", "fa": "ثبت" },
         "permission": "Inspection.Create",
         "warnOnLeave": true,
-        "step": { "take": "fail", "id": "lineItemId", "as": "failed", "when": "values.result != 'Acceptable'", "recordType": "quality.itp-line" },
+        "step": { "take": "fail", "id": "lineItemId", "as": "failed", "when": "values.result != 'Acceptable'", "model": "quality.itp-line" },
         "save": {
           "permission": "Inspection.Create",
           "success": {
@@ -59,8 +59,8 @@
           },
           "redirect": "/p/qc-itps",
           "steps": [
-            { "as": "line", "handler": "record.read", "recordType": "quality.itp-line", "id": "field:lineItemId" },
-            { "as": "plan", "handler": "record.read", "recordType": "quality.itp", "id": "step:line.itp" },
+            { "as": "line", "handler": "record.read", "model": "quality.itp-line", "id": "field:lineItemId" },
+            { "as": "plan", "handler": "record.read", "model": "quality.itp", "id": "step:line.itp" },
             {
               "as": "inspection",
               "handler": "record.create",
@@ -82,7 +82,7 @@
               "as": "passed",
               "handler": "workflow.transition",
               "when": "values.result == 'Acceptable'",
-              "recordType": "quality.itp-line",
+              "model": "quality.itp-line",
               "id": "field:lineItemId",
               "values": { "transition": "literal:pass" }
             }

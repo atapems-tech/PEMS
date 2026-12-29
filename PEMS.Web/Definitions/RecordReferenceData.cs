@@ -10,7 +10,7 @@ using PEMS.Persistence.Initialization;
 
 namespace PEMS.Web.Definitions;
 
-// Value lists and sample records of a module as reference data. A reference-data definition with "recordType" writes its rows into that model's table, by the
+// Value lists and sample records of a module as reference data. A reference-data definition with "model" writes its rows into that model's table, by the
 // same rule as the platform lists (ReferenceDataSync.Plan): the product's rows are inserted and, while nobody edited them, updated.
 
 // The seed inputs of a list that writes into a model (ReferenceDataPart.Options).
@@ -24,16 +24,16 @@ public static partial class RecordReferenceDataApplier
 
     /// <summary>A list that writes into a model of another module (its key does not start with the model's module prefix, as <c>erm-risk-indicators</c> writing
     /// into <c>indicators-indicator</c>) is applied after the lists of that module, so the option lists its rows name exist first.</summary>
-    public static bool IsForeign(string listKey, string recordTypeKey)
+    public static bool IsForeign(string listKey, string recordModelKey)
     {
         // a model's module
-        if (RecordSql.IsModelKey(recordTypeKey, out var module, out _)) return !listKey.StartsWith(module + "-", StringComparison.Ordinal);
-        var dash = recordTypeKey.IndexOf('-');
-        var prefix = dash > 0 ? recordTypeKey[..(dash + 1)] : recordTypeKey + "-";
+        if (RecordSql.IsModelKey(recordModelKey, out var module, out _)) return !listKey.StartsWith(module + "-", StringComparison.Ordinal);
+        var dash = recordModelKey.IndexOf('-');
+        var prefix = dash > 0 ? recordModelKey[..(dash + 1)] : recordModelKey + "-";
         return !listKey.StartsWith(prefix, StringComparison.Ordinal);
     }
 
-    private static string? Unfit(RecordType type, string? key, IReadOnlyList<ShippedRow> rows, SeedOptions options)
+    private static string? Unfit(RecordModel type, string? key, IReadOnlyList<ShippedRow> rows, SeedOptions options)
     {
         var named = rows.SelectMany(r => r.Values.Keys.Concat(r.Fill.Keys)).Concat(options.Defaults.Keys)
             .Concat(options.RetireField is null ? [] : [options.RetireField]);
@@ -49,7 +49,7 @@ public static partial class RecordReferenceDataApplier
         return null;
     }
 
-    private static async Task StepAsync(PEMSDbContext db, RecordType type, string key, string list, RowPlan step, ShippedRow? row,
+    private static async Task StepAsync(PEMSDbContext db, RecordModel type, string key, string list, RowPlan step, ShippedRow? row,
         IReadOnlyDictionary<string, string?> defaults, SeedOptions options,
         Dictionary<string, PEMS.Domain.Entities.ReferenceDataRowState> states, List<string> problems, CancellationToken ct)
     {
@@ -78,7 +78,7 @@ public static partial class RecordReferenceDataApplier
 
     /// <summary>The shipped values as the table stores them (a lookup by row key resolved to the target's Id), so a comparison never fails on "1" against
     /// "1.0".</summary>
-    private static async Task<IReadOnlyDictionary<string, string?>> CanonicalAsync(PEMSDbContext db, RecordTypeRegistry registry, RecordType type,
+    private static async Task<IReadOnlyDictionary<string, string?>> CanonicalAsync(PEMSDbContext db, RecordModelRegistry registry, RecordModel type,
         ShippedRow row, List<string> problems, string list, CancellationToken ct)
     {
         var values = new SortedDictionary<string, string?>(StringComparer.Ordinal);
@@ -108,7 +108,7 @@ public static partial class RecordReferenceDataApplier
         return values;
     }
 
-    private static IReadOnlyDictionary<string, string?> Clean(RecordType type, PEMS.Application.Interfaces.IRichTextSanitizerService? sanitizer,
+    private static IReadOnlyDictionary<string, string?> Clean(RecordModel type, PEMS.Application.Interfaces.IRichTextSanitizerService? sanitizer,
         IReadOnlyDictionary<string, string?> values)
     {
         if (sanitizer is null || !type.Fields.Any(f => f.Sanitize == "rich-text")) return values;
@@ -117,11 +117,11 @@ public static partial class RecordReferenceDataApplier
         return new SortedDictionary<string, string?>(bag.ToDictionary(v => v.Key, v => v.Value as string, StringComparer.Ordinal), StringComparer.Ordinal);
     }
 
-    private static async Task<IReadOnlyDictionary<string, string?>> CanonicalFillAsync(PEMSDbContext db, RecordTypeRegistry registry, RecordType type,
+    private static async Task<IReadOnlyDictionary<string, string?>> CanonicalFillAsync(PEMSDbContext db, RecordModelRegistry registry, RecordModel type,
         IReadOnlyDictionary<string, string?> fill, string key, List<string> problems, string list, CancellationToken ct)
         => fill.Count == 0 ? fill : await CanonicalAsync(db, registry, type, new ShippedRow(key, DataOwners.Platform, fill), problems, list, ct);
 
-    private static async Task<List<StoredRow>> StoredAsync(PEMSDbContext db, RecordTypeRegistry registry, RecordType type, string keyName, string list,
+    private static async Task<List<StoredRow>> StoredAsync(PEMSDbContext db, RecordModelRegistry registry, RecordModel type, string keyName, string list,
         IReadOnlyList<string> names, SeedOptions options, CancellationToken ct)
     {
         var flag = options.RetireField ?? "is-active";
@@ -142,14 +142,14 @@ public static partial class RecordReferenceDataApplier
 
     /// <summary>A row of <paramref name="ensure"/>'s model that must exist: added with its values when no row has its key; an existing one is never
     /// changed.</summary>
-    private static async Task EnsureAsync(PEMSDbContext db, RecordTypeRegistry registry, SeedEnsure ensure, List<string> problems, string list,
+    private static async Task EnsureAsync(PEMSDbContext db, RecordModelRegistry registry, SeedEnsure ensure, List<string> problems, string list,
         CancellationToken ct)
     {
-        var target = await registry.GetAsync(ensure.RecordType, ct);
+        var target = await registry.GetAsync(ensure.RecordModel, ct);
         if (target is null || KeyName(target, null) is not { } targetKey)
-            { problems.Add($"reference-data {list}: ensure {ensure.RecordType}: no such model or no unique field to key it by."); return; }
+            { problems.Add($"reference-data {list}: ensure {ensure.RecordModel}: no such model or no unique field to key it by."); return; }
         if (ensure.Values.Keys.FirstOrDefault(n => target.Field(n) is null || n == targetKey) is { } unknown)
-            { problems.Add($"reference-data {list}: ensure {ensure.RecordType}: '{unknown}' is not a field to set."); return; }
+            { problems.Add($"reference-data {list}: ensure {ensure.RecordModel}: '{unknown}' is not a field to set."); return; }
         if (await RecordDb.ScalarAsync(db,
             $"SELECT TOP (1) {RecordSql.Column(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {RecordSql.Column(target, targetKey)} = @p0;",
             [KeyValue(target, targetKey, ensure.Key)], ct) is not null) return;
@@ -166,7 +166,7 @@ public static partial class RecordReferenceDataApplier
         return shipped.Where(row => known.Add(string.Join('\u001f', identity.Select(c => row.Values.GetValueOrDefault(c))))).ToList();
     }
 
-    private static async Task<int> AddMissingAsync(PEMSDbContext db, RecordType type, IReadOnlyList<string> identity, IReadOnlyList<ShippedRow> shipped,
+    private static async Task<int> AddMissingAsync(PEMSDbContext db, RecordModel type, IReadOnlyList<string> identity, IReadOnlyList<ShippedRow> shipped,
         IReadOnlyDictionary<string, string?> defaults, CancellationToken ct)
     {
         var stored = await RecordDb.RowsAsync(db,
@@ -180,7 +180,7 @@ public static partial class RecordReferenceDataApplier
         return added;
     }
 
-    private static async Task<int> FillAsync(PEMSDbContext db, RecordType type, string keyName, ShippedRow row, CancellationToken ct)
+    private static async Task<int> FillAsync(PEMSDbContext db, RecordModel type, string keyName, ShippedRow row, CancellationToken ct)
     {
         var names = row.Fill.Keys.ToList();
         var stored = await RecordDb.RowsAsync(db,
@@ -195,7 +195,7 @@ public static partial class RecordReferenceDataApplier
 
     /// <summary>The name of the column that holds a row's key: <c>recordKey</c> for a model; for a model the unique field <paramref name="keyField"/> names,
     /// else its only unique field.</summary>
-    public static string? KeyName(RecordType type, string? keyField)
+    public static string? KeyName(RecordModel type, string? keyField)
     {
         if (keyField == "record-key") return keyField;
         var alone = type.AlwaysUnique.Select(r => r["fields"] is JsonArray { Count: 1 } one ? (string?)one[0] : null).ToList();
@@ -204,12 +204,12 @@ public static partial class RecordReferenceDataApplier
         return unique.Count == 1 ? unique[0] : null;
     }
 
-    private static object? KeyValue(RecordType type, string keyName, string key) => type.Field(keyName) is not null ? Value(type, keyName, key) : key;
+    private static object? KeyValue(RecordModel type, string keyName, string key) => type.Field(keyName) is not null ? Value(type, keyName, key) : key;
 
     // only the stamp columns the table has
-    private static string Audit(RecordType type) => ModelAdoptions.Stamp(type, "N'system'").TrimStart(',', ' ');
+    private static string Audit(RecordModel type) => ModelAdoptions.Stamp(type, "N'system'").TrimStart(',', ' ');
 
-    private static object? Value(RecordType type, string name, string? canonical)
+    private static object? Value(RecordModel type, string name, string? canonical)
         => RecordValues.TryConvert(RecordFields.Of(type, name)!, canonical, "system", out var v) ? v : null;
 
     /// <summary>A value as the text the comparison uses: dates as ISO text, numbers without trailing zeros, booleans in lower case.</summary>

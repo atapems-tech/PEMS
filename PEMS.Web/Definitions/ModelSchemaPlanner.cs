@@ -104,7 +104,7 @@ public static class ModelSchemaPlanner
             if (existing is not null && existing.Indexes.Contains(ModelSql.IndexName(index)) && !dropped.Contains(target)) continue;
             changes.Add(new SchemaChange("add-index", model.Module, model.Slug, target, ModelSql.CreateIndex(model, index)));
         }
-        // the unique index of record-key; a moved record table keeps its record type's UX_..._RecordKey
+        // the unique index of record-key; a moved record table keeps its model's UX_..._RecordKey
         if (existing is null || !existing.Indexes.Any(i => i == ModelSql.RecordKeyIndex || i.EndsWith("_RecordKey", StringComparison.OrdinalIgnoreCase)))
             changes.Add(new SchemaChange("add-index", model.Module, model.Slug, ModelSql.Table(model.Module, model.Slug) + " " + ModelSql.RecordKeyIndex,
                 ModelSql.CreateRecordKeyIndex(model)));

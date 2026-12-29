@@ -20,7 +20,7 @@ public static class EntityFlowCutoverRun
         var db = services.GetRequiredService<PEMSDbContext>();
         if (!db.Database.IsSqlServer()) return [];
         var store = services.GetRequiredService<IDefinitionStore>();
-        var registry = new RecordTypeRegistry(store);
+        var registry = new RecordModelRegistry(store);
         var problems = new List<string>();
         foreach (var published in await store.ListPublishedAsync(SlugKinds.Workflow, "core", ct))
         {
@@ -48,7 +48,7 @@ public static class EntityFlowCutoverRun
     }
 
     // one transaction per model, inside the context's execution strategy (a retry runs the whole body again, after the rollback)
-    private static async Task<List<string>> CutOverAsync(IServiceProvider services, PEMSDbContext db, RecordType type, ModelFlow flow,
+    private static async Task<List<string>> CutOverAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, ModelFlow flow,
         EntityFlowLegacy legacy, CancellationToken ct)
     {
         RecordSql.IsModelKey(type.Key, out var module, out var model);
@@ -83,7 +83,7 @@ public static class EntityFlowCutoverRun
     }
 
     /// <summary>The cut-over of one model, in the caller's transaction; what could not be carried is a line of <paramref name="report"/>.</summary>
-    private sealed class Run(IServiceProvider services, PEMSDbContext db, RecordType type, ModelFlow flow, EntityFlowLegacy legacy, List<string> report)
+    private sealed class Run(IServiceProvider services, PEMSDbContext db, RecordModel type, ModelFlow flow, EntityFlowLegacy legacy, List<string> report)
     {
         private readonly CutoverWriter _write = new(db, type, type.Key, Change);
 

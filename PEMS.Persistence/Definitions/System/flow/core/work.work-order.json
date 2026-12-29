@@ -116,8 +116,8 @@
             "fa": "یک بازبینی چند-دیسیپلینه‌ی باز وجود دارد؛ قبل از تکمیل همه‌ی دیسیپلین‌ها باید پاسخ دهند."
           },
           "counts": {
-            "referred": { "recordType": "work.discipline-referral", "parent": "work-order" },
-            "answered": { "recordType": "work.discipline-finding", "parent": "work-order" }
+            "referred": { "model": "work.discipline-referral", "parent": "work-order" },
+            "answered": { "model": "work.discipline-finding", "parent": "work-order" }
           }
         }
       ],

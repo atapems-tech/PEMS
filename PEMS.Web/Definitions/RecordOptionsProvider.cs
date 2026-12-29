@@ -5,7 +5,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>The options of a field from a model: <c>{ "kind": "provider", "provider": "record-options", "parameters": { "recordType":
+/// <summary>The options of a field from a model: <c>{ "kind": "provider", "provider": "record-options", "parameters": { "model":
 /// "tool-loans-tool-category", "value": "id", "label": "title", "activeOnly": true, "where": { } } }</c>.</summary>
 public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : DefinitionHandler("record-options"), IDataSourceProvider,
     IAccessGate<DataSourceRequest>
@@ -57,7 +57,7 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : Definit
 
     /// <summary>The read of the options: the columns the value and the label read (<paramref name="columns"/>, each a field or NULL for one hidden from the
     /// reader), the rows of <paramref name="filterSql"/>, in the order field's order, then the label's, then the id's.</summary>
-    public static string OptionsSql(RecordType type, IReadOnlyList<string> columns, string filterSql, IReadOnlyList<(string Column, bool Descending)> order,
+    public static string OptionsSql(RecordModel type, IReadOnlyList<string> columns, string filterSql, IReadOnlyList<(string Column, bool Descending)> order,
         IReadOnlyList<string> labelColumns, int limit = MaxOptions)
     {
         // the database takes a column once in an order
@@ -70,7 +70,7 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : Definit
     }
 
     /// <summary>The different values the rows of <paramref name="filter"/> hold in a field, in their order.</summary>
-    public static string DistinctSql(RecordType type, string field, RecordFilter filter, int limit)
+    public static string DistinctSql(RecordModel type, string field, RecordFilter filter, int limit)
     {
         var column = RecordSql.Column(type, field);
         filter.Add(column + " <> N''");   // an empty value (NULL too) is no word
@@ -101,7 +101,7 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : Definit
         // the option of one value, whatever the conditions of the source
         Task<IReadOnlyList<FieldOption>> OneAsync(string value)
         {
-            var one = request.Parameters.Where(p => p.Key is "recordType" or "value" or "label" or RecordAccess.Permission)
+            var one = request.Parameters.Where(p => p.Key is "model" or "value" or "label" or RecordAccess.Permission)
                 .ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
             one["activeOnly"] = "false";
             one["where"] = new JsonObject { [request.Parameters.GetValueOrDefault("value") ?? "id"] = value }.ToJsonString();
@@ -112,7 +112,7 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : Definit
     private static async Task<IReadOnlyList<FieldOption>> ReadAsync(IServiceProvider services, DataSourceRequest request, CancellationToken ct)
     {
         var (type, may) = await RecordChoicesOf.GateAsync(services, request.Parameters, request.Roles, ct);   // the gate MayAsync asks
-        if (type is null) throw new InvalidOperationException("unknown record type");
+        if (type is null) throw new InvalidOperationException("unknown model");
         if (!may) return [];
         var value = request.Parameters.GetValueOrDefault("value") ?? "id";
         var label = request.Parameters.GetValueOrDefault("label") ?? type.TitleField ?? "id";
@@ -155,7 +155,7 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : Definit
     }
 
     // the options of the read rows: a composed value or label from every field it reads, else the two columns
-    private static async Task<IReadOnlyList<FieldOption>> ReadRowsAsync(PEMSDbContext db, RecordType type, string value, string label,
+    private static async Task<IReadOnlyList<FieldOption>> ReadRowsAsync(PEMSDbContext db, RecordModel type, string value, string label,
         IReadOnlyDictionary<string, string> labels, string filterSql, List<object?> parameters, IReadOnlyList<(string Column, bool Descending)> order,
         int limit, CancellationToken ct)
     {

@@ -17,7 +17,7 @@ public sealed class WhereFoldersTests
 
     private static JsonObject J(string json) => JsonNode.Parse(json)!.AsObject();
 
-    private static RecordType Type() => ModelRecords.Parse("wf", "item", Item);
+    private static RecordModel Type() => ModelRecords.Parse("wf", "item", Item);
 
     private static Func<string, string?> Asked(params (string Name, string Value)[] values) => name => values.FirstOrDefault(v => v.Name == name).Value;
 

@@ -34,7 +34,7 @@ public sealed record FlowBeside(string Flow, IReadOnlyList<string> Statuses)
         && Statuses.Contains(place, StringComparer.Ordinal);
 
     /// <summary>Why the step of the record <paramref name="id"/> waits for the flow beside it; null when it does not.</summary>
-    public async Task<TranslatableText?> RefusalAsync(IServiceProvider services, RecordType type, int id, CancellationToken ct)
+    public async Task<TranslatableText?> RefusalAsync(IServiceProvider services, RecordModel type, int id, CancellationToken ct)
     {
         if (await FlowPlace.NamedAsync(services, type, Flow, ct) is not { Beside: not null } beside
             || await ModelFlows.ForAsync(services, beside, ct) is not { } flow) return ModelFlows.NotSetUpText;
@@ -62,7 +62,7 @@ public static class FlowPlace
         """;
 
     /// <summary>The record with its place in the flow; null when there is no such record.</summary>
-    public static async Task<Dictionary<string, object?>?> RowAsync(PEMSDbContext db, RecordType type, int id, CancellationToken ct)
+    public static async Task<Dictionary<string, object?>?> RowAsync(PEMSDbContext db, RecordModel type, int id, CancellationToken ct)
     {
         var row = await RecordFields.RowAsync(db, type, id, ct);
         if (row is not null && type.Beside is not null) row[Name] = (await ModelFlowActors.OpenTaskAsync(db, type, id, ct))?.Status;
@@ -70,13 +70,13 @@ public static class FlowPlace
     }
 
     /// <summary>Holds the record for the caller's transaction, so of two starts of one flow at the same moment the second waits and finds it running.</summary>
-    public static Task HoldAsync(PEMSDbContext db, RecordType type, int id, CancellationToken ct)
+    public static Task HoldAsync(PEMSDbContext db, RecordModel type, int id, CancellationToken ct)
         => RecordDb.ScalarAsync(db, $"SELECT {RecordSql.Column(type, "id")} FROM {RecordSql.Quoted(type.Key)} WITH (UPDLOCK) "
             + $"WHERE {RecordSql.Column(type, "id")} = @p0;", [id], ct);
 
     /// <summary>Moves the record from <paramref name="stored"/>, the place that was read (null: none yet), to <paramref name="to"/>; false when it left that
     /// place meanwhile.</summary>
-    public static async Task<bool> MoveAsync(PEMSDbContext db, RecordType type, RecordField field, int id, string? stored, string to, string? userName,
+    public static async Task<bool> MoveAsync(PEMSDbContext db, RecordModel type, RecordField field, int id, string? stored, string to, string? userName,
         CancellationToken ct)
     {
         if (type.Beside is { } flow)
@@ -101,17 +101,17 @@ public static class FlowPlace
 
     /// <summary>The model <paramref name="flowKey"/> moves: the type it stands beside, the model of its address, or the model whose status field names it; null
     /// when none is published.</summary>
-    public static async Task<RecordType?> TypeAsync(RecordTypeRegistry registry, string flowKey, string? payloadJson, CancellationToken ct)
+    public static async Task<RecordModel?> TypeAsync(RecordModelRegistry registry, string flowKey, string? payloadJson, CancellationToken ct)
     {
         if (Parent(payloadJson) is { } parent) return await registry.GetAsync(parent, ct) is { } beside ? beside with { Beside = flowKey } : null;
         return await registry.GetAsync(flowKey, ct);
     }
 
     /// <summary>Every type with a flow it runs by: the models with one for their status, and once more for each flow beside them.</summary>
-    public static async Task<IReadOnlyList<(RecordType Type, ModelFlow Flow)>> AllAsync(IServiceProvider services, CancellationToken ct)
+    public static async Task<IReadOnlyList<(RecordModel Type, ModelFlow Flow)>> AllAsync(IServiceProvider services, CancellationToken ct)
     {
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
-        var found = new List<(RecordType, ModelFlow)>();
+        var registry = services.GetRequiredService<RecordModelRegistry>();
+        var found = new List<(RecordModel, ModelFlow)>();
         foreach (var type in await registry.ModelsAsync(ct))
             if (await ModelFlows.ForAsync(services, type, ct) is { } flow) found.Add((type, flow));
         foreach (var published in await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync(SlugKinds.Workflow, "core", ct))
@@ -121,13 +121,13 @@ public static class FlowPlace
         return found;
     }
 
-    /// <summary>The model a step names (<c>recordType</c>), read for the flow beside it when the step names one (<c>flow</c>); null when either is
+    /// <summary>The model a step names (<c>model</c>), read for the flow beside it when the step names one (<c>flow</c>); null when either is
     /// unknown.</summary>
-    public static async Task<RecordType?> NamedAsync(IServiceProvider services, string? recordType, string? flow, CancellationToken ct)
-        => await services.GetRequiredService<RecordTypeRegistry>().GetAsync(recordType, ct) is { } type ? await NamedAsync(services, type, flow, ct) : null;
+    public static async Task<RecordModel?> NamedAsync(IServiceProvider services, string? recordModel, string? flow, CancellationToken ct)
+        => await services.GetRequiredService<RecordModelRegistry>().GetAsync(recordModel, ct) is { } type ? await NamedAsync(services, type, flow, ct) : null;
 
     /// <summary>The same for a type that was read already; it keeps what it is bound to.</summary>
-    public static async Task<RecordType?> NamedAsync(IServiceProvider services, RecordType type, string? flow, CancellationToken ct)
+    public static async Task<RecordModel?> NamedAsync(IServiceProvider services, RecordModel type, string? flow, CancellationToken ct)
     {
         if (flow is null || flow == type.FlowKey) return type;
         var beside = type with { Beside = flow };

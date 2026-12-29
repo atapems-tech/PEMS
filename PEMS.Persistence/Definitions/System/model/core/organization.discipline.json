@@ -116,8 +116,8 @@
             "search": ["code", "name", "description", "import-aliases"],
             "sort": ["-is-active", "name", "code"],
             "counts": [
-              { "name": "employeeCount", "recordType": "organization.employee", "parent": "discipline", "on": "id" },
-              { "name": "documentCount", "recordType": "documents.item", "parent": "discipline", "on": "id" }
+              { "name": "employeeCount", "model": "organization.employee", "parent": "discipline", "on": "id" },
+              { "name": "documentCount", "model": "documents.item", "parent": "discipline", "on": "id" }
             ],
             "permission": "DisciplineMaster.View",
             "as": { "disciplineId": "id" }

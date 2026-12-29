@@ -15,7 +15,7 @@ public sealed class AssetsEquipmentImportShippedTests
 {
     private static JsonObject Profile() => (JsonObject)ShippedDefinitions.Payload("action", "equipment-import-stage")["parameters"]!;
 
-    private static readonly RecordType Equipment = ModelRecords.Parse("assets", "equipment", ShippedDefinitions.Payload("model", "assets.equipment").ToJsonString());
+    private static readonly RecordModel Equipment = ModelRecords.Parse("assets", "equipment", ShippedDefinitions.Payload("model", "assets.equipment").ToJsonString());
 
     [Fact]
     public void The_shipped_profile_is_valid_and_its_actions_and_forms_exist()

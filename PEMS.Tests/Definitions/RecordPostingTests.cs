@@ -21,7 +21,7 @@ public sealed class RecordPostingTests
     private static JsonObject Posting(string action) => (JsonObject)Action(action)["parameters"]!;
 
     /// <summary>The fields of the shipped stock model on a table of its own (no adoption), so the SQL names need no database.</summary>
-    private static RecordType Type()
+    private static RecordModel Type()
     {
         var flat = Stock();
         flat.Remove("adopt");
@@ -58,8 +58,8 @@ public sealed class RecordPostingTests
         Assert.Contains(errors, e => e.Pointer == "/post/legs/0/extra");
         Assert.Contains(errors, e => e.Pointer == "/post/legs/0/add");   // a leg changes its balance row
         errors.Clear();
-        RecordPosting.Check(JsonNode.Parse("""{ "recordType": "shop.order", "legs": [ { "balance": "shop.stock", "key": { "item": "line.item" }, "add": { "on-hand": "1" } } ] }"""), "/post", errors, action: false);
-        Assert.Contains(errors, e => e.Pointer == "/post/recordType");   // the record of a flow effect is the flow's
+        RecordPosting.Check(JsonNode.Parse("""{ "model": "shop.order", "legs": [ { "balance": "shop.stock", "key": { "item": "line.item" }, "add": { "on-hand": "1" } } ] }"""), "/post", errors, action: false);
+        Assert.Contains(errors, e => e.Pointer == "/post/model");   // the record of a flow effect is the flow's
         Assert.Contains(errors, e => e.Pointer == "/post/legs/0/key/item");   // line is a root only with each
     }
 

@@ -25,9 +25,9 @@ public sealed class ModelGrantsTests
     /// <summary>Whether a clerk may read and write the model.</summary>
     private static async Task<bool> OpensAsync(bool permission, params DefinitionGrantRecord[] rows)
     {
-        await using var services = new ServiceCollection().AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("model", "shop.order", "core", 1, Model, "h"))).AddSingleton<RecordTypeRegistry>()
+        await using var services = new ServiceCollection().AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("model", "shop.order", "core", 1, Model, "h"))).AddSingleton<RecordModelRegistry>()
             .AddSingleton<IDefinitionAccess>(new PermissionDefinitionAccess(new FakePermissionService { AllowAll = permission }, new Grants(rows))).BuildServiceProvider();
-        var type = await services.GetRequiredService<RecordTypeRegistry>().GetAsync("shop.order", default);
+        var type = await services.GetRequiredService<RecordModelRegistry>().GetAsync("shop.order", default);
         Assert.NotNull(type);
         var reads = await RecordAccess.CanReadAsync(services, type, ["Clerk"], default);
         Assert.Equal(reads, await RecordAccess.CanWriteAsync(services, type, "Shop.Edit", ["Clerk"], default));

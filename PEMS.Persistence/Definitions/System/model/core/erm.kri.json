@@ -25,7 +25,7 @@
         "slug": "last-value",
         "type": "decimal",
         "title": { "fa": "آخرین مقدار", "en": "Latest value" },
-        "rollup": { "recordType": "erm.kri-value", "parent": "kri", "measure": "latest", "field": "value", "order": "period", "where": { "is-active": true, "verified": true } }
+        "rollup": { "model": "erm.kri-value", "parent": "kri", "measure": "latest", "field": "value", "order": "period", "where": { "is-active": true, "verified": true } }
       },
       {
         "slug": "kri-state",

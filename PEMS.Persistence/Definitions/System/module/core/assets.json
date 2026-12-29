@@ -105,7 +105,7 @@
         "payload": {
           "list": "assets-classification-rules",
           "owner": "platform",
-          "recordType": "assets.classification-rule",
+          "model": "assets.classification-rule",
           "keyField": "record-key",
           "columns": ["key", "tier", "equipment-type", "name-text", "class-code", "reason", "reason-fa", "display-order"],
           "rows": [

@@ -60,7 +60,7 @@
             "title": { "en": "RCM functional requirement choices", "fa": "گزینه‌های نیاز کارکردی" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "reliability.functional-requirement",
+            "model": "reliability.functional-requirement",
             "label": "{code} - {title}",
             "order": "code",
             "where": { "equipment-class": "param:equipmentClassId" }

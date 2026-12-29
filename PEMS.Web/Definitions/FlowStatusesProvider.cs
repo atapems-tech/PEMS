@@ -9,8 +9,8 @@ public sealed class FlowStatusesProvider(IServiceScopeFactory scopes) : Definiti
 {
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (!RecordSql.IsModelKey(Str(parameters?["recordType"]) ?? "", out _, out _))
-            errors.Required("/recordType", "recordType is the model the flow belongs to (module.model).");
+        if (!RecordSql.IsModelKey(Str(parameters?["model"]) ?? "", out _, out _))
+            errors.Required("/model", "model is the model the flow belongs to (module.model).");
     }
 
     public static IReadOnlyList<Dictionary<string, object?>> Rows(ModelFlow flow, bool responsibleOnly, string? culture)
@@ -26,7 +26,7 @@ public sealed class FlowStatusesProvider(IServiceScopeFactory scopes) : Definiti
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
-        var key = request.Parameters.GetValueOrDefault("recordType") ?? "";
+        var key = request.Parameters.GetValueOrDefault("model") ?? "";
         var published = await scope.ServiceProvider.GetRequiredService<IDefinitionStore>().ListPublishedAsync(SlugKinds.Workflow, "core", ct);
         if (published.FirstOrDefault(p => p.Key == key) is not { } definition || ModelFlow.Parse(definition.Key, definition.PayloadJson) is not { } flow)
             return ([], 0);

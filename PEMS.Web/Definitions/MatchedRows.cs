@@ -11,7 +11,7 @@ namespace PEMS.Web.Definitions;
 internal static class MatchedRows
 {
     /// <summary>At most <paramref name="top"/> rows with their id and <paramref name="fields"/> (a field hidden from the reader reads empty).</summary>
-    public static async Task<List<Dictionary<string, object?>>> ReadAsync(IServiceProvider services, GridDataRequest request, RecordType type,
+    public static async Task<List<Dictionary<string, object?>>> ReadAsync(IServiceProvider services, GridDataRequest request, RecordModel type,
         IReadOnlyList<string> fields, JsonObject? where, int top,
         CancellationToken ct, Action<RecordFilter>? narrow = null, bool allRows = false, string order = "")
     {
@@ -46,7 +46,7 @@ public abstract class TypedTextSource(IServiceScopeFactory scopes, string key)
     protected abstract string? Typed(GridDataRequest request, string? text);
 
     protected virtual int MaxRows => 500;
-    protected virtual void Narrow(RecordFilter filter, RecordType type, GridDataRequest request, string typed) { }
+    protected virtual void Narrow(RecordFilter filter, RecordModel type, GridDataRequest request, string typed) { }
     protected abstract List<Dictionary<string, object?>> Matches(GridDataRequest request, string typed, List<Dictionary<string, object?>> rows);
 
     protected static int Number(GridDataRequest request, string name, int fallback) => RecordLookups.Id(request.Parameters.GetValueOrDefault(name)) ?? fallback;

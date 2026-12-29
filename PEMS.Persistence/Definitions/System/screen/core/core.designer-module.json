@@ -221,7 +221,7 @@
         },
         "permission": "Definitions.View",
         "provider": "operation",
-        "model": "Designer",
+        "service": "Designer",
         "action": "ModuleParts",
         "args": { "module": "param:module", "kind": "param:kind", "culture": "context:culture" }
       },
@@ -233,7 +233,7 @@
         },
         "permission": "Definitions.View",
         "provider": "operation",
-        "model": "Designer",
+        "service": "Designer",
         "action": "ModuleRights",
         "args": { "module": "param:module", "culture": "context:culture" }
       }

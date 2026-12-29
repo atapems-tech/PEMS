@@ -86,7 +86,7 @@ internal sealed class SurfaceWorld : IDisposable
             .AddSingleton<IDefinitionAccess>(access)
             .AddSingleton(OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly))
             .AddSingleton<IDefinitionGrantStore>(new EfDefinitionGrantStore(Db))
-            .AddSingleton(sp => new RecordTypeRegistry(sp.GetRequiredService<IDefinitionStore>()))
+            .AddSingleton(sp => new RecordModelRegistry(sp.GetRequiredService<IDefinitionStore>()))
             .AddSingleton<PEMS.Application.Interfaces.IAccessControlService>(accessControl)
             .AddSingleton<PEMS.Application.Interfaces.IPermissionService>(permissions)
             .AddSingleton<PEMS.Application.Interfaces.INavigationMenuService>(new NavigationMenuService(Db, new MemoryCache(new MemoryCacheOptions())))

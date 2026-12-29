@@ -39,7 +39,7 @@
           "redirect": "/p/task-details?id={id}",
           "redirectBack": true,
           "steps": [
-            { "as": "item", "handler": "record.read", "recordType": "tasks.item" },
+            { "as": "item", "handler": "record.read", "model": "tasks.item" },
             {
               "handler": "record.save",
               "id": "literal:",

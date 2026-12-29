@@ -39,7 +39,7 @@
             {
               "as": "t",
               "handler": "record.read",
-              "recordType": "ai.extracted-tag",
+              "model": "ai.extracted-tag",
               "id": "field:extractedTagId",
               "permission": "AIExtraction.Approve",
               "match": { "id": "id" },
@@ -48,7 +48,7 @@
             {
               "as": "e",
               "handler": "record.read",
-              "recordType": "assets.equipment",
+              "model": "assets.equipment",
               "id": "field:equipmentId",
               "permission": "AIExtraction.Approve",
               "match": { "id": "id" },
@@ -65,7 +65,7 @@
             },
             {
               "handler": "record.update-where",
-              "recordType": "ai.extracted-tag",
+              "model": "ai.extracted-tag",
               "id": "field:extractedTagId",
               "permission": "AIExtraction.Approve",
               "where": { "id": "param:id" },

@@ -281,8 +281,8 @@
             "sort": ["-ai-processed-at"],
             "lookups": [{ "name": "documentNo", "field": "document", "label": "document-no", "labelAccess": "grid" }],
             "counts": [
-              { "name": "pendingTags", "recordType": "ai.extracted-tag", "parent": "file", "permission": "AIExtraction.View", "where": { "review-status": "Draft" } },
-              { "name": "pendingSpecs", "recordType": "ai.extracted-spec", "parent": "file", "permission": "AIExtraction.View", "where": { "review-status": "Draft" } }
+              { "name": "pendingTags", "model": "ai.extracted-tag", "parent": "file", "permission": "AIExtraction.View", "where": { "review-status": "Draft" } },
+              { "name": "pendingSpecs", "model": "ai.extracted-spec", "parent": "file", "permission": "AIExtraction.View", "where": { "review-status": "Draft" } }
             ],
             "computed": [{ "name": "confidence", "expression": "if(isEmpty(row['ai-confidence']), '-', text(round(row['ai-confidence'] * 100, 0)) + ' %')" }],
             "as": { "attachmentId": "id", "summary": "ai-summary" }
@@ -338,8 +338,8 @@
             "sort": ["-created-at"],
             "lookups": [{ "name": "projectName", "field": "project", "label": "project-name", "labelAccess": "grid" }],
             "counts": [
-              { "name": "predictedCategory", "recordType": "ai.classification", "parent": "file", "measure": "latest", "field": "category", "everyRow": true },
-              { "name": "suggestedModule", "recordType": "ai.classification", "parent": "file", "measure": "latest", "field": "target-module", "everyRow": true }
+              { "name": "predictedCategory", "model": "ai.classification", "parent": "file", "measure": "latest", "field": "category", "everyRow": true },
+              { "name": "suggestedModule", "model": "ai.classification", "parent": "file", "measure": "latest", "field": "target-module", "everyRow": true }
             ],
             "computed": [
               { "name": "confidence", "expression": "if(isEmpty(row['ai-confidence']), '', text(round(row['ai-confidence'] * 100, 0)) + ' %')" },
@@ -491,7 +491,7 @@
                   "as": "row",
                   "handler": "record.create",
                   "parameters": {
-                    "recordType": "ai.file",
+                    "model": "ai.file",
                     "map": {
                       "project": "project",
                       "key": "file-path",
@@ -609,7 +609,7 @@
               {
                 "as": "r",
                 "handler": "record.read",
-                "recordType": "ai.routing-rule",
+                "model": "ai.routing-rule",
                 "match": { "category": "category" },
                 "where": { "is-active": true },
                 "allRows": true,
@@ -620,8 +620,8 @@
                 "as": "m",
                 "handler": "record.measure",
                 "measures": [
-                  { "name": "high", "recordType": "ai.confidence-setting", "where": { "high": { "lte": "param:confidence" } } },
-                  { "name": "medium", "recordType": "ai.confidence-setting", "where": { "medium": { "lte": "param:confidence" } } }
+                  { "name": "high", "model": "ai.confidence-setting", "where": { "high": { "lte": "param:confidence" } } },
+                  { "name": "medium", "model": "ai.confidence-setting", "where": { "medium": { "lte": "param:confidence" } } }
                 ],
                 "values": { "confidence": "step:h.confidence" }
               },
@@ -653,7 +653,7 @@
               },
               {
                 "handler": "record.update-where",
-                "recordType": "ai.classification",
+                "model": "ai.classification",
                 "id": "field:id",
                 "where": { "file": "param:id", "review-status": "Draft" },
                 "delete": true,
@@ -661,7 +661,7 @@
               },
               {
                 "handler": "record.create-rows",
-                "recordType": "ai.classification",
+                "model": "ai.classification",
                 "id": "field:id",
                 "source": "intake-read-head",
                 "args": { "id": "param:id" },
@@ -745,7 +745,7 @@
             { "handler": "record.update-where", "id": "field:attachmentId", "where": { "id": "param:id" }, "set": { "intake-stage": "'Rejected'" } },
             {
               "handler": "record.update-where",
-              "recordType": "ai.classification",
+              "model": "ai.classification",
               "id": "field:attachmentId",
               "where": { "file": "param:id", "review-status": "Draft" },
               "set": { "review-status": "'Rejected'", "reviewed-by": "values.user", "reviewed-at": "now()" },
@@ -1140,10 +1140,10 @@
             "title": { "en": "Equipment by tag", "fa": "تجهیزات بر پایه تگ" },
             "permission": "TableExtraction.View",
             "opensRows": true,
-            "recordType": "assets.equipment",
+            "model": "assets.equipment",
             "fields": ["id", "tag-number"],
             "sort": ["id"],
-            "counts": [{ "name": "instruments", "recordType": "assets.instrument", "parent": "equipment", "on": "id", "permission": "TableExtraction.View", "everyRow": true }]
+            "counts": [{ "name": "instruments", "model": "assets.instrument", "parent": "equipment", "on": "id", "permission": "TableExtraction.View", "everyRow": true }]
           },
           "table-extraction-file": {
             "title": { "en": "File to read", "fa": "فایلی که خوانده می‌شود" },
@@ -1184,13 +1184,13 @@
               {
                 "as": "b",
                 "handler": "record.create",
-                "recordType": "ai.table-batch",
+                "model": "ai.table-batch",
                 "map": { "file": "file", "name": "file-name", "rows": "total-rows" },
                 "values": { "file": "field:attachmentId", "name": "step:f.file-name", "rows": "step:h.rows" }
               },
               {
                 "handler": "record.create-rows",
-                "recordType": "ai.table-row",
+                "model": "ai.table-row",
                 "id": "field:attachmentId",
                 "source": "table-extraction-staged-rows",
                 "args": { "id": "param:id", "mode": "param:mode" },
@@ -1416,7 +1416,7 @@
           },
           "intake-classification": {
             "title": { "en": "Latest AI classification of a file", "fa": "آخرین طبقه‌بندی هوش مصنوعی فایل" },
-            "recordType": "ai.classification",
+            "model": "ai.classification",
             "fields": [
               "id",
               "file",

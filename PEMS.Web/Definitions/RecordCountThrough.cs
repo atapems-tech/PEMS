@@ -11,13 +11,13 @@ public static class RecordCountThrough
     public static bool Fits(string? parent, string? measure) => Of(parent) is not null && measure is ("count" or "sum" or "min" or "max");
 
     /// <summary>The model between: the one the lookup of <paramref name="child"/> points to; null when the lookup is not one to a model.</summary>
-    public static async Task<RecordType?> BetweenAsync(RecordType child, string? parent, Func<string, Task<RecordType?>> type)
+    public static async Task<RecordModel?> BetweenAsync(RecordModel child, string? parent, Func<string, Task<RecordModel?>> type)
         => Of(parent) is { } path && child.Field(path.Lookup) is { Type: "lookup", Target: { } target } && RecordSql.IsModel(target) ? await type(target)
             : null;
 
     /// <summary>The read of the count: a row per id of <paramref name="ids"/> (every id without them) with child rows (<c>k</c> the id, <c>v</c> the value).
     /// The two tables are read as sub-selects, so a column of one never answers for a column of the same name of the other.</summary>
-    public static string Sql(RecordType child, RecordType between, string parent, string measure, string? field, string childFilter,
+    public static string Sql(RecordModel child, RecordModel between, string parent, string measure, string? field, string childFilter,
         IReadOnlyCollection<int>? ids, Func<object?, string> param)
     {
         var (lookup, key) = Of(parent)!.Value;

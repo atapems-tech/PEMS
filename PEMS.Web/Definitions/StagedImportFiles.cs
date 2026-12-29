@@ -191,7 +191,7 @@ public sealed class StagedImportTemplateAction(IServiceScopeFactory scopes) : St
     public const string XlsxType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
     private static readonly Regex FileName = new("^[A-Za-z0-9._ -]{1,80}$", RegexOptions.Compiled);
 
-    private static bool Standalone(JsonObject? p) => p is not null && p["recordType"] is null && p["profile"] is null;
+    private static bool Standalone(JsonObject? p) => p is not null && p["model"] is null && p["profile"] is null;
 
     protected override void CheckGiven(JsonObject parameters, List<DefinitionFieldError> errors)
     {
@@ -248,7 +248,7 @@ public sealed class StagedImportErrorsAction(IServiceScopeFactory scopes) : Stag
     }
 
     private static async Task<bool> MayReadAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
-        => await services.GetRequiredService<RecordTypeRegistry>().GetAsync(StagedImportStageAction.RowRecordType, ct) is not { } rowType
+        => await services.GetRequiredService<RecordModelRegistry>().GetAsync(StagedImportStageAction.RowRecordModel, ct) is not { } rowType
             || await RecordAccess.CanReadAsync(services, rowType, invocation.Roles, ct);
 
     public override async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
@@ -261,13 +261,13 @@ public sealed class StagedImportErrorsAction(IServiceScopeFactory scopes) : Stag
         var services = scope.ServiceProvider;
         var (target, profile, refusal, may) = await OpenAsync(services, invocation, ct);
         if (refusal is not null) return ActionOutcome.Refused(refusal);
-        if (!await HasTypesAsync(services.GetRequiredService<RecordTypeRegistry>(), ct, StagedImportStageAction.RowRecordType))
+        if (!await HasTypesAsync(services.GetRequiredService<RecordModelRegistry>(), ct, StagedImportStageAction.RowRecordModel))
             return ActionOutcome.Refused(NoTypes);
         if (!may || !await MayReadAsync(services, invocation, ct))
             return ActionOutcome.Refused(EngineText("stagedImport.youDoNotHavePermissionSee"));
         if ((await BatchAsync(services, p, target!, profile, batchId, ct)).Refusal is { } notThis) return ActionOutcome.Refused(notThis);
 
-        var staged = await StagedImportTable.OfAsync(services.GetRequiredService<RecordTypeRegistry>(), StagedImportStageAction.RowRecordType, ct);
+        var staged = await StagedImportTable.OfAsync(services.GetRequiredService<RecordModelRegistry>(), StagedImportStageAction.RowRecordModel, ct);
         var fields = Fields.Where(staged.Has).ToList();
         var rows = await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(),
             $"SELECT {staged.Columns(fields)} FROM {staged.Name} WHERE {staged["batch"]} = @p0 ORDER BY {staged["row-number"]}, {staged["id"]};",

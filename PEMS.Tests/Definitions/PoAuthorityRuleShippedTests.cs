@@ -19,7 +19,7 @@ public sealed class PoAuthorityRuleShippedTests
 
     private static JsonObject Flat() => ShippedDefinitions.Payload("model", Model);   // the flat payload the engines read
 
-    private static RecordType Type() => ModelRecords.Parse("supply", "po-authority-rule", Flat());
+    private static RecordModel Type() => ModelRecords.Parse("supply", "po-authority-rule", Flat());
 
     private static Dictionary<string, object?> Row(string? currency = "IRR", string? role = "PRC.Manager", decimal min = 0, decimal? max = 1000, bool active = true)
         => new() { ["level"] = 1, ["currency"] = currency, ["approver-role"] = role, ["min-amount"] = min, ["max-amount"] = max, ["is-active"] = active };
@@ -61,7 +61,7 @@ public sealed class PoAuthorityRuleShippedTests
             ["approver-role"] = "[ApproverRole]", ["description"] = "[Description]", ["is-active"] = "[IsActive]",
         }));
         var count = type.Rules!.Single(r => r.Counts.Count == 1).Counts[0];
-        Assert.Equal((Model, "currency"), (count.RecordType, count.Match!["currency"]!.GetValue<string>()));
+        Assert.Equal((Model, "currency"), (count.RecordModel, count.Match!["currency"]!.GetValue<string>()));
 
         async Task<(string Sql, List<object?> Parameters)> SqlAsync(Dictionary<string, object?> row)
         {
@@ -158,7 +158,7 @@ public sealed class PoAuthorityRuleShippedTests
         foreach (var (key, handler) in new[] { ("po-authority-create", "record.create"), ("po-authority-edit", "record.update"), ("po-authority-toggle", "record.toggle") })
         {
             Assert.Equal(handler, Action(key)["handler"]!.GetValue<string>());
-            Assert.Equal(Model, Action(key)["parameters"]!["recordType"]!.GetValue<string>());
+            Assert.Equal(Model, Action(key)["parameters"]!["model"]!.GetValue<string>());
         }
         // an unticked "active" on a new rule is an inactive rule, as the old save read it
         Assert.Equal("false", Action("po-authority-create")["parameters"]!["defaults"]!["is-active"]!.GetValue<string>());

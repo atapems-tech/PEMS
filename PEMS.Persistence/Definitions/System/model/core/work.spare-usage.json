@@ -98,7 +98,7 @@
             {
               "as": "item",
               "handler": "record.read",
-              "recordType": "warehouse.material-item",
+              "model": "warehouse.material-item",
               "id": "field:materialItemId",
               "permission": "WorkOrder.Edit",
               "missing": { "en": "The material item was not found or is inactive.", "fa": "قلم کالا پیدا نشد یا غیرفعال است." },
@@ -107,7 +107,7 @@
             {
               "as": "stock",
               "handler": "record.read",
-              "recordType": "warehouse.stock",
+              "model": "warehouse.stock",
               "permission": "WorkOrder.Edit",
               "match": { "material-item": "materialItemId" },
               "where": { "is-active": true },
@@ -228,7 +228,7 @@
             {
               "as": "issue",
               "handler": "record.read",
-              "recordType": "warehouse.movement",
+              "model": "warehouse.movement",
               "permission": "WorkOrder.Edit",
               "match": { "work-order": "workOrderId", "material-item": "material" },
               "where": { "transaction-type": "Issue", "reference-type": "WorkOrder" },

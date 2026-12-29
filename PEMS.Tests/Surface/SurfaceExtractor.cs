@@ -496,7 +496,7 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
     /// <summary>
     /// Every role the system knows once it has started (compared without case; the first spelling found is kept): the identity roles (the system roles, the roles the seeders, the role
     /// catalogue and the appliers created), the roles the permission sets name, the roles of the legacy grant tables, the roles of the workflow transitions and stages, the roles the action
-    /// handlers and data providers allow, the read and write roles of the record types and entities, <c>SystemAdmin</c>, and a user with no role (<see cref="Nothing"/>).
+    /// handlers and data providers allow, the read and write roles of the models and entities, <c>SystemAdmin</c>, and a user with no role (<see cref="Nothing"/>).
     /// </summary>
     public async Task<IReadOnlyList<string>> KnownRolesAsync(CancellationToken ct = default)
     {
@@ -530,7 +530,7 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
         foreach (var h in world.Handlers.Values) AddAll(h.AllowedRoles);
         foreach (var p in world.GridProviders) AddAll(p.AllowedRoles);
         foreach (var p in world.OptionsProviders) AddAll(p.AllowedRoles);
-        foreach (var t in await world.Services.GetRequiredService<RecordTypeRegistry>().ModelsAsync(ct)) { AddAll(t.ReadRoles); AddAll(t.WriteRoles); }
+        foreach (var t in await world.Services.GetRequiredService<RecordModelRegistry>().ModelsAsync(ct)) { AddAll(t.ReadRoles); AddAll(t.WriteRoles); }
         foreach (var e in world.Entities.Names.Select(world.Entities.Get).OfType<EntityRegistration>()) AddAll(e.WriteRoles);
         AddAll(world.Db.DefinitionGrants.Select(g => g.RoleName).ToList());
         return roles;
@@ -539,8 +539,8 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
     private async Task<JsonObject> RolesAsync(SortedDictionary<string, JsonObject> addresses, JsonObject menus, IReadOnlyList<(string Key, ModelFlow Flow)> flows, CancellationToken ct)
     {
         var result = new SortedDictionary<string, JsonNode?>(StringComparer.Ordinal);
-        var registry = world.Services.GetRequiredService<RecordTypeRegistry>();
-        var flowTypes = new List<(string Key, ModelFlow Flow, RecordType? Type)>();
+        var registry = world.Services.GetRequiredService<RecordModelRegistry>();
+        var flowTypes = new List<(string Key, ModelFlow Flow, RecordModel? Type)>();
         foreach (var (key, flow) in flows) flowTypes.Add((key, flow, await registry.GetAsync(flow.ModelKey, ct)));
         foreach (var role in await KnownRolesAsync(ct))
         {

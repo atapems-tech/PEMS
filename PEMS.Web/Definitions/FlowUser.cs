@@ -95,7 +95,7 @@ public sealed record FlowUser(string? Name, IReadOnlyCollection<string> Roles)
 
     /// <summary>The user for the rules of a flow step on the record <paramref name="id"/>: as <see cref="ForAsync"/>, and with <see cref="Steps"/> when a rule
     /// names them.</summary>
-    public static async Task<FlowUser> ForStepAsync(PEMSDbContext db, RecordType type, int? id, string? name, IReadOnlyCollection<string> roles,
+    public static async Task<FlowUser> ForStepAsync(PEMSDbContext db, RecordModel type, int? id, string? name, IReadOnlyCollection<string> roles,
         IReadOnlyCollection<string?> expressions, CancellationToken ct)
     {
         var user = await ForAsync(db, name, roles, expressions, ct);
@@ -110,7 +110,7 @@ public sealed record FlowUser(string? Name, IReadOnlyCollection<string> Roles)
         WHERE [module] = @p0 AND [model] = @p1 AND [employee] = @p2 AND (@p3 IS NULL OR [record] = @p3) AND [transition] IS NOT NULL;
         """;
 
-    public static async Task<IReadOnlyDictionary<int, IReadOnlyCollection<string>>> StepsAsync(PEMSDbContext db, RecordType type, int employee, int? id,
+    public static async Task<IReadOnlyDictionary<int, IReadOnlyCollection<string>>> StepsAsync(PEMSDbContext db, RecordModel type, int employee, int? id,
         CancellationToken ct)
     {
         RecordSql.IsModelKey(type.FlowKey, out var module, out var model);

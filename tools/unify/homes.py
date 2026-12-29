@@ -95,10 +95,10 @@ def place_of(file: dict, what: tuple[str, str]) -> dict | None:
 def shapes(entry: dict, whole: dict, own: str, home: dict):
     """The ways to write a moved entry, the shortest first: without the model when its rows are the home's, as it is, with its model, written out."""
     mine = home["key"] if home["kind"] == "model" else None
-    if entry.get("recordType") == mine:
-        yield {k: v for k, v in entry.items() if k != "recordType"}
+    if entry.get("model") == mine:
+        yield {k: v for k, v in entry.items() if k != "model"}
     yield entry
-    yield {**entry, "recordType": own}
+    yield {**entry, "model": own}
     yield {k: v for k, v in whole.items() if k not in ("version", "description")}
 
 

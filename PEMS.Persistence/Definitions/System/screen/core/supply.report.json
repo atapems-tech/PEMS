@@ -177,7 +177,7 @@
             "title": { "en": "Procurement report totals", "fa": "جمع‌های گزارش تدارکات" },
             "description": { "en": "The active packages that pass the filters: total, open and closed", "fa": "بسته‌های فعالی که فیلترها را می‌گذرانند: کل، باز و بسته" },
             "permission": "ProcurementPackage.View",
-            "recordType": "supply.procurement-package",
+            "model": "supply.procurement-package",
             "where": { "use": "asked-requisitions" },
             "measures": [
               { "name": "TotalPackages", "fn": "count" },
@@ -190,7 +190,7 @@
             "description": { "en": "The material requisitions of the packages that pass the filters", "fa": "درخواست‌های خرید بسته‌هایی که فیلترها را می‌گذرانند" },
             "permission": "ProcurementPackage.View",
             "parameters": {
-              "recordType": "supply.material-requisition",
+              "model": "supply.material-requisition",
               "permission": "ProcurementPackage.View",
               "where": { "use": "in-period" },
               "measures": [{ "name": "TotalMRs", "fn": "count" }]
@@ -201,7 +201,7 @@
             "description": { "en": "The quotations of the packages that pass the filters", "fa": "استعلام‌های بسته‌هایی که فیلترها را می‌گذرانند" },
             "permission": "ProcurementPackage.View",
             "parameters": {
-              "recordType": "supply.mr-quotation",
+              "model": "supply.mr-quotation",
               "permission": "ProcurementPackage.View",
               "where": { "use": "in-period" },
               "measures": [{ "name": "TotalMRQs", "fn": "count" }]
@@ -212,7 +212,7 @@
             "description": { "en": "The tenders of the packages that pass the filters", "fa": "مناقصه‌های بسته‌هایی که فیلترها را می‌گذرانند" },
             "permission": "ProcurementPackage.View",
             "parameters": {
-              "recordType": "supply.tender",
+              "model": "supply.tender",
               "permission": "ProcurementPackage.View",
               "where": { "use": "in-period" },
               "measures": [{ "name": "TotalTenders", "fn": "count" }]
@@ -223,7 +223,7 @@
             "description": { "en": "The bids of the tenders of the packages that pass the filters", "fa": "پیشنهادهای مناقصه‌های بسته‌هایی که فیلترها را می‌گذرانند" },
             "permission": "ProcurementPackage.View",
             "parameters": {
-              "recordType": "supply.bid",
+              "model": "supply.bid",
               "permission": "ProcurementPackage.View",
               "where": { "tender": { "inRows": { "model": "supply.tender", "where": { "use": "in-period" } } } },
               "measures": [{ "name": "TotalBids", "fn": "count" }]
@@ -234,7 +234,7 @@
             "description": { "en": "The contracts of the tenders of the packages that pass the filters", "fa": "قراردادهای مناقصه‌های بسته‌هایی که فیلترها را می‌گذرانند" },
             "permission": "ProcurementPackage.View",
             "parameters": {
-              "recordType": "supply.contract",
+              "model": "supply.contract",
               "permission": "ProcurementPackage.View",
               "where": { "id": { "inRows": { "model": "supply.tender", "take": "contract", "where": { "use": "in-period" } } } },
               "measures": [{ "name": "TotalContracts", "fn": "count" }]
@@ -248,7 +248,7 @@
             },
             "permission": "ProcurementPackage.View",
             "parameters": {
-              "recordType": "supply.purchase-order",
+              "model": "supply.purchase-order",
               "permission": "ProcurementPackage.View",
               "where": { "contract-id": { "inRows": { "model": "supply.tender", "take": "contract", "where": { "use": "in-period" } } } },
               "measures": [{ "name": "TotalPurchaseOrders", "fn": "count" }]
@@ -262,7 +262,7 @@
             },
             "permission": "ProcurementPackage.View",
             "parameters": {
-              "recordType": "supply.contract-ntp",
+              "model": "supply.contract-ntp",
               "permission": "ProcurementPackage.View",
               "where": { "contract": { "inRows": { "model": "supply.tender", "take": "contract", "where": { "use": "in-period" } } } },
               "measures": [{ "name": "TotalNTPsIssued", "fn": "count" }]
@@ -270,7 +270,7 @@
           },
           "report-procurement-chart-volume-by-month": {
             "permission": "ProcurementPackage.View",
-            "recordType": "supply.procurement-package",
+            "model": "supply.procurement-package",
             "where": { "use": "asked-requisitions" },
             "title": { "en": "Packages by month", "fa": "بسته‌ها در هر ماه" },
             "description": { "en": "The active packages created in each of the last 12 months", "fa": "بسته‌های فعال ایجادشده در هر یک از ۱۲ ماه اخیر" },
@@ -281,7 +281,7 @@
           },
           "report-procurement-chart-by-status": {
             "permission": "ProcurementPackage.View",
-            "recordType": "supply.procurement-package",
+            "model": "supply.procurement-package",
             "where": { "use": "asked-requisitions" },
             "title": { "en": "Packages by status", "fa": "بسته‌ها به تفکیک وضعیت" },
             "description": { "en": "The active packages by status", "fa": "بسته‌های فعال به تفکیک وضعیت" },
@@ -293,7 +293,7 @@
             "title": { "en": "Packages by discipline", "fa": "بسته‌ها به تفکیک رشته" },
             "description": { "en": "The active packages that have a discipline, by discipline", "fa": "بسته‌های فعال دارای رشته، به تفکیک رشته" },
             "permission": "ProcurementPackage.View",
-            "recordType": "supply.procurement-package",
+            "model": "supply.procurement-package",
             "groupBy": "discipline",
             "where": {
               "is-active": true,

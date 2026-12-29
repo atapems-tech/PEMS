@@ -31,7 +31,7 @@ public static class ModelSingletons
     /// <summary>For the address of a model: whether it is a singleton and, when it is, the id of its newest active row (null when there is none).</summary>
     public static async Task<(bool Singleton, int? Row)> NewestAsync(IServiceProvider services, string key, CancellationToken ct)
     {
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct) is not { Singleton: true } type) return (false, null);
+        if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(key, ct) is not { Singleton: true } type) return (false, null);
         var db = services.GetRequiredService<PEMSDbContext>();
         if (!db.Database.IsSqlServer()) return (true, null);   // no tables of models, so nobody has saved these settings
         var sql = $"SELECT TOP (1) {RecordSql.Column(type, "id")} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, "is-active")} = 1 ORDER BY "

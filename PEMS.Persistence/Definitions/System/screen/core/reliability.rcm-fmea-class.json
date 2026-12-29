@@ -261,7 +261,7 @@
       "rcm-item-modes": {
         "title": { "en": "Failure mode of each FMEA item of a class", "fa": "حالت خرابی هر ردیف FMEA یک کلاس" },
         "permission": "RCMFMEA.View",
-        "recordType": "reliability.fmea-item",
+        "model": "reliability.fmea-item",
         "fields": ["id", { "name": "failure-mode", "hidden": true }],
         "where": { "analysis.equipment-class": "param:id" },
         "sort": ["id"],

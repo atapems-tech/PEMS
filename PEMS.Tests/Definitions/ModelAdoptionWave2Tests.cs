@@ -108,10 +108,10 @@ public sealed class ModelAdoptionWave2Tests
         // the derived active switch is not offered
         Assert.Contains(ModelDerivedOff.Toggle, ModelDerivedOff.Of(JsonNode.Parse(Note(NoActive))!.AsObject()));
         // a toggle and a deactivating delete are refused at the start check; a hard delete is not
-        var types = new Dictionary<string, RecordType> { [type.Key] = type };
-        Assert.Contains("not-applicable", RecordSchemaApplier.NotApplicable("record.toggle", new JsonObject { ["recordType"] = type.Key }, types));
-        Assert.Contains("not-applicable", RecordSchemaApplier.NotApplicable("record.delete", new JsonObject { ["recordType"] = type.Key, ["deactivate"] = true }, types));
-        Assert.Null(RecordSchemaApplier.NotApplicable("record.delete", new JsonObject { ["recordType"] = type.Key }, types));
+        var types = new Dictionary<string, RecordModel> { [type.Key] = type };
+        Assert.Contains("not-applicable", RecordSchemaApplier.NotApplicable("record.toggle", new JsonObject { ["model"] = type.Key }, types));
+        Assert.Contains("not-applicable", RecordSchemaApplier.NotApplicable("record.delete", new JsonObject { ["model"] = type.Key, ["deactivate"] = true }, types));
+        Assert.Null(RecordSchemaApplier.NotApplicable("record.delete", new JsonObject { ["model"] = type.Key }, types));
         // the refusal a user reads has both languages
         Assert.Contains("active column", ModelAdoptions.NoActive.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")), StringComparison.Ordinal);
         Assert.Contains("ستون فعال", ModelAdoptions.NoActive.Resolve(System.Globalization.CultureInfo.GetCultureInfo("fa")), StringComparison.Ordinal);
@@ -143,7 +143,7 @@ public sealed class ModelAdoptionWave2Tests
             { "slug": "status", "type": "choice", "title": { "fa": "وضعیت", "en": "Status" }, "choices": [ { "slug": "under-review", "title": { "fa": "در بررسی", "en": "Under review" } } ] } ] }
         """;
 
-    private static (RecordType Type, AdoptedTable Table) Registered(string module = "w2vdr")
+    private static (RecordModel Type, AdoptedTable Table) Registered(string module = "w2vdr")
     {
         var type = ModelRecords.Parse(module, "item", Vendor);
         Assert.Empty(ModelAdoptions.Register(type, Model.Value));
@@ -245,7 +245,7 @@ public sealed class ModelAdoptionWave2Tests
             { "slug": "related", "type": "text", "title": { "fa": "مرتبط", "en": "Related" } } ] }
         """;
 
-    private static (RecordType Type, AdoptedTable Table) Papers()
+    private static (RecordModel Type, AdoptedTable Table) Papers()
     {
         var type = ModelRecords.Parse("w2help", "paper", Paper);
         Assert.Empty(ModelAdoptions.Register(type, Model.Value));

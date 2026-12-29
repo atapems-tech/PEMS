@@ -37,7 +37,7 @@ public sealed class ModelInboxTests
     private const int Me = 5;
     private static readonly DateTime Now = new(2026, 12, 12, 12, 0, 0);
     private static readonly ModelFlow Flow = ModelFlow.Parse("desk.request", Workflow)!;
-    private static readonly RecordType Type = ModelRecords.Parse("desk", "request", ModelPayload);
+    private static readonly RecordModel Type = ModelRecords.Parse("desk", "request", ModelPayload);
     private static readonly IReadOnlySet<string> AllOpen = new HashSet<string> { "submit", "cancel", "approve" };
 
     private static InboxRow Row(int id, string stage, int task, int? initiator = null, bool selected = false, DateTime? entered = null)

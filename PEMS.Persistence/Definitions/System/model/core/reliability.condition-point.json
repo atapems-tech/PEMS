@@ -16,7 +16,7 @@
         "fields": ["variableType", "tag", "unit", "alarm-low", "alarm-high", { "name": "equipmentId", "hidden": true }, { "name": "evaluationProfileId", "hidden": true }],
         "lookups": { "equipmentTagNumber": "equipment.tag-number", "evaluationProfileCode": "evaluation-profile.code" },
         "counts": [
-          { "name": "readingCount", "recordType": "reliability.condition-reading", "parent": "point", "on": "id" },
+          { "name": "readingCount", "model": "reliability.condition-reading", "parent": "point", "on": "id" },
           {
             "each": [
               { "name": "lastReadingDate", "field": "reading-date" },
@@ -27,7 +27,7 @@
             ],
             "part": {
               "name": "{name}",
-              "recordType": "reliability.condition-reading",
+              "model": "reliability.condition-reading",
               "parent": "point",
               "on": "id",
               "measure": "latest",
@@ -37,7 +37,7 @@
           },
           {
             "name": "cbmStrategyCount",
-            "recordType": "maintenance.strategy",
+            "model": "maintenance.strategy",
             "parent": "condition-point",
             "where": { "is-active": true },
             "permission": "Reliability.View"
@@ -168,7 +168,7 @@
           "condition-reading-total": {
             "title": { "en": "Number of readings", "fa": "شمار قرائت‌ها" },
             "permission": "Reliability.View",
-            "recordType": "reliability.condition-reading",
+            "model": "reliability.condition-reading",
             "measures": [{ "name": "readingCount", "fn": "count" }]
           }
         }
@@ -269,7 +269,7 @@
             {
               "as": "q",
               "handler": "record.read",
-              "recordType": "assets.equipment",
+              "model": "assets.equipment",
               "id": "field:equipmentId",
               "match": { "id": "id" },
               "where": { "is-active": true },
@@ -285,10 +285,10 @@
             "description": null,
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "assets.equipment",
+            "model": "assets.equipment",
             "permission": "Reliability.View",
             "label": "tag-number",
-            "model": "reliability.condition-point",
+            "fieldOf": "reliability.condition-point",
             "field": "equipment",
             "activeOnly": false
           }
@@ -318,7 +318,7 @@
               "as": "i",
               "handler": "record.read",
               "when": "not isEmpty(values.instrumentId)",
-              "recordType": "assets.instrument",
+              "model": "assets.instrument",
               "id": "field:instrumentId",
               "match": { "id": "id", "equipment": "equipment" },
               "missing": { "en": "The chosen instrument does not belong to this equipment.", "fa": "ابزار انتخاب‌شده متعلق به این تجهیز نیست." },
@@ -329,7 +329,7 @@
               "as": "f",
               "handler": "record.read",
               "when": "not isEmpty(steps.p['evaluation-profile'])",
-              "recordType": "maintenance.evaluation-profile",
+              "model": "maintenance.evaluation-profile",
               "id": "step:p.evaluation-profile",
               "permission": "Reliability.Edit"
             },
@@ -337,7 +337,7 @@
               "as": "l",
               "handler": "record.read",
               "when": "not isEmpty(steps.p['evaluation-profile'])",
-              "recordType": "maintenance.evaluation-limit",
+              "model": "maintenance.evaluation-limit",
               "match": { "evaluation-profile": "profile" },
               "where": {
                 "is-active": true,
@@ -373,7 +373,7 @@
               "as": "new",
               "handler": "record.create",
               "parameters": {
-                "recordType": "reliability.condition-reading",
+                "model": "reliability.condition-reading",
                 "gate": "record",
                 "map": [
                   "point",
@@ -443,7 +443,7 @@
             {
               "as": "r",
               "handler": "record.read",
-              "recordType": "reliability.condition-reading",
+              "model": "reliability.condition-reading",
               "id": "field:readingId",
               "missing": { "en": "The reading was not found.", "fa": "قرائت یافت نشد." },
               "permission": "Reliability.Edit"
@@ -473,7 +473,7 @@
               "as": "save",
               "handler": "record.update",
               "parameters": {
-                "recordType": "reliability.condition-reading",
+                "model": "reliability.condition-reading",
                 "gate": "markReview",
                 "map": { "status": "evaluation-status", "notes": "notes" },
                 "permission": "Reliability.Edit"
@@ -509,7 +509,7 @@
               "as": "f",
               "handler": "record.read",
               "when": "not isEmpty(values.evaluationProfileId)",
-              "recordType": "maintenance.evaluation-profile",
+              "model": "maintenance.evaluation-profile",
               "id": "field:evaluationProfileId",
               "match": { "id": "id" },
               "where": { "is-active": true },
@@ -547,7 +547,7 @@
             {
               "as": "s",
               "handler": "record.read",
-              "recordType": "maintenance.strategy",
+              "model": "maintenance.strategy",
               "match": { "equipment": "equipment", "condition-point": "point" },
               "where": { "is-active": true },
               "optional": true,
@@ -571,7 +571,7 @@
             {
               "as": "new",
               "handler": "record.create",
-              "recordType": "maintenance.strategy",
+              "model": "maintenance.strategy",
               "id": "literal:",
               "gate": "fromCondition",
               "map": {
@@ -611,7 +611,7 @@
             {
               "as": "reading",
               "handler": "record.read",
-              "recordType": "reliability.condition-reading",
+              "model": "reliability.condition-reading",
               "id": "field:conditionReadingId",
               "missing": { "en": "The related record was not found.", "fa": "رکورد مرتبط پیدا نشد." },
               "permission": "CMFinding.Create"
@@ -626,7 +626,7 @@
             {
               "as": "finding",
               "handler": "record.create",
-              "recordType": "reliability.finding",
+              "model": "reliability.finding",
               "gate": "create",
               "required": ["condition-reading"],
               "values": { "equipment": "step:point.equipment", "observedAt": "step:reading.reading-date", "condition": "step:reading.evaluation-status" },
@@ -769,7 +769,7 @@
             "title": { "en": "Open and linked findings", "fa": "یافته‌های باز و مرتبط" },
             "permission": "Reliability.View",
             "opensRows": true,
-            "recordType": "reliability.finding",
+            "model": "reliability.finding",
             "where": { "is-active": true },
             "measures": [
               { "name": "openFindingCount", "fn": "count", "where": { "status": "Open" } },
@@ -804,7 +804,7 @@
             "title": { "en": "Active strategies that follow a monitoring point", "fa": "استراتژی‌های فعالی که یک نقطه‌ی پایش را دنبال می‌کنند" },
             "permission": "Reliability.View",
             "opensRows": true,
-            "recordType": "maintenance.strategy",
+            "model": "maintenance.strategy",
             "where": { "is-active": true, "condition-point": { "null": false } },
             "fields": ["strategy-type", { "name": "condition-point", "hidden": true }],
             "as": { "pointId": "condition-point" }
@@ -813,7 +813,7 @@
             "title": { "en": "Maintenance plans with a due date", "fa": "برنامه‌های نگهداری دارای سررسید" },
             "permission": "Reliability.View",
             "opensRows": true,
-            "recordType": "work.pm-plan",
+            "model": "work.pm-plan",
             "where": { "is-active": true, "next-due-date": { "null": false }, "strategy": { "null": false } },
             "fields": ["nextDueDate", { "name": "equipment", "hidden": true }, { "name": "strategy", "hidden": true }],
             "sort": ["next-due-date"],
@@ -945,7 +945,7 @@
           "condition-reading-rows": {
             "title": { "en": "Readings of a monitoring point", "fa": "قرائت‌های یک نقطه‌ی پایش" },
             "permission": "Reliability.View",
-            "recordType": "reliability.condition-reading",
+            "model": "reliability.condition-reading",
             "fields": ["readingDate", "value", "evaluationStatus", "isAlarm", { "name": "point", "hidden": true }],
             "sort": ["reading-date"],
             "as": { "pointId": "point" }
@@ -1003,7 +1003,7 @@
         "permission": "Reliability.Edit",
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "assets.instrument",
+        "model": "assets.instrument",
         "label": "{equipment.tag-number} - {instrument-type} #{id}",
         "order": "instrument-type",
         "where": { "use": "of-the-asked-equipment" }
@@ -1013,7 +1013,7 @@
         "permission": "Reliability.Edit",
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "reliability.condition-reading",
+        "model": "reliability.condition-reading",
         "label": "{point.tag} - {reading-date} - {value} #{id}",
         "order": "-reading-date",
         "activeOnly": false
@@ -1023,9 +1023,9 @@
         "permission": "Reliability.Edit",
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "maintenance.evaluation-profile",
+        "model": "maintenance.evaluation-profile",
         "label": "code",
-        "model": "reliability.condition-point",
+        "fieldOf": "reliability.condition-point",
         "field": "evaluation-profile"
       },
       "condition-point-rows": {
@@ -1037,14 +1037,14 @@
         "title": { "en": "Failure causes", "fa": "علت‌های خرابی" },
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "maintenance.failure-cause",
+        "model": "maintenance.failure-cause",
         "label": "name"
       },
       "finding-failure-modes": {
         "title": { "en": "Failure modes", "fa": "حالت‌های خرابی" },
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "maintenance.failure-mode",
+        "model": "maintenance.failure-mode",
         "label": "name"
       }
     }

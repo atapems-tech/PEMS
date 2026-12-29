@@ -63,7 +63,7 @@
           "redirect": "/p/task-details?id={id}",
           "redirectBack": true,
           "steps": [
-            { "as": "item", "handler": "record.read", "recordType": "tasks.item" },
+            { "as": "item", "handler": "record.read", "model": "tasks.item" },
             {
               "as": "comment",
               "handler": "record.create",
@@ -87,7 +87,7 @@
             {
               "as": "watch",
               "handler": "record.save",
-              "recordType": "tasks.watcher",
+              "model": "tasks.watcher",
               "id": "literal:",
               "gate": "watch",
               "key": ["item", "employee"],

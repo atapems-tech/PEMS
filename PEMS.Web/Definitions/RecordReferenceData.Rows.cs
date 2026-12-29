@@ -12,7 +12,7 @@ namespace PEMS.Web.Definitions;
 /// <summary>Writing a shipped row: added, changed, retired, and the links of it to other rows.</summary>
 public static partial class RecordReferenceDataApplier
 {
-    private sealed record PendingLinks(RecordType Type, string KeyName, string Key, string List, IReadOnlyDictionary<string, IReadOnlyList<string>> Links);
+    private sealed record PendingLinks(RecordModel Type, string KeyName, string Key, string List, IReadOnlyDictionary<string, IReadOnlyList<string>> Links);
 
     private static async Task<int> LinkAsync(PEMSDbContext db, IReadOnlyList<PendingLinks> pending, List<string> problems, CancellationToken ct)
     {
@@ -46,7 +46,7 @@ public static partial class RecordReferenceDataApplier
 
     /// <summary>A row the product stopped shipping is switched off: the retire field set to the retire value, else the system column is-active
     /// cleared.</summary>
-    private static Task RetireAsync(PEMSDbContext db, RecordType type, string keyName, string key, SeedOptions options, CancellationToken ct)
+    private static Task RetireAsync(PEMSDbContext db, RecordModel type, string keyName, string key, SeedOptions options, CancellationToken ct)
     {
         if (options.RetireField is { } field)
             return UpdateAsync(db, type, keyName, key, new Dictionary<string, string?> { [field] = options.RetireValue }, ct);
@@ -55,7 +55,7 @@ public static partial class RecordReferenceDataApplier
             new Dictionary<string, object?>(StringComparer.Ordinal) { ["is-active"] = false }, "system", ct);
     }
 
-    private static async Task InsertAsync(PEMSDbContext db, RecordType type, string? keyName, ShippedRow row, IReadOnlyDictionary<string, string?>? extra,
+    private static async Task InsertAsync(PEMSDbContext db, RecordModel type, string? keyName, ShippedRow row, IReadOnlyDictionary<string, string?>? extra,
         CancellationToken ct)
     {
         var all = new SortedDictionary<string, string?>(StringComparer.Ordinal);
@@ -86,7 +86,7 @@ public static partial class RecordReferenceDataApplier
             parameters, ["id"], "system", ct);
     }
 
-    private static async Task UpdateAsync(PEMSDbContext db, RecordType type, string keyName, string key, IReadOnlyDictionary<string, string?> values,
+    private static async Task UpdateAsync(PEMSDbContext db, RecordModel type, string keyName, string key, IReadOnlyDictionary<string, string?> values,
         CancellationToken ct)
     {
         var parameters = new List<object?> { KeyValue(type, keyName, key) };

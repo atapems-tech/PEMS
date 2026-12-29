@@ -51,7 +51,7 @@
         {
           "when": "counts.live > 0",
           "message": { "en": "This contract already has a live NTP.", "fa": "برای این قرارداد قبلاً یک NTP فعال صادر شده است." },
-          "counts": { "live": { "recordType": "supply.contract-ntp", "match": { "contract": "contract" }, "where": { "status": { "notIn": ["Revoked"] } } } }
+          "counts": { "live": { "model": "supply.contract-ntp", "match": { "contract": "contract" }, "where": { "status": { "notIn": ["Revoked"] } } } }
         }
       ]
     },
@@ -92,7 +92,7 @@
           "success": { "en": "The NTP was issued.", "fa": "NTP صادر شد." },
           "redirect": "/p/contract-details?id={contractId}",
           "steps": [
-            { "as": "c", "handler": "record.read", "recordType": "supply.contract", "match": { "id": "contractId" } },
+            { "as": "c", "handler": "record.read", "model": "supply.contract", "match": { "id": "contractId" } },
             {
               "as": "state",
               "handler": "values.compute",

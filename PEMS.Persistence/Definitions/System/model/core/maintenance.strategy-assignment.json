@@ -11,14 +11,14 @@
   "payload": {
     "model": { "module": "maintenance", "slug": "strategy-assignment", "titleField": "status" },
     "shared": {
-      "counts": [{ "name": "planCount", "recordType": "work.pm-plan", "parent": "strategy-assignment", "where": { "is-active": true }, "everyRow": true }],
+      "counts": [{ "name": "planCount", "model": "work.pm-plan", "parent": "strategy-assignment", "where": { "is-active": true }, "everyRow": true }],
       "usable": {
         "permission": "MaintenanceStrategy.Approve",
-        "parameters": { "recordType": "maintenance.strategy", "permission": "MaintenanceStrategy.Approve", "where": { "is-active": true, "status": { "in": ["Approved", "Active"] } } }
+        "parameters": { "model": "maintenance.strategy", "permission": "MaintenanceStrategy.Approve", "where": { "is-active": true, "status": { "in": ["Approved", "Active"] } } }
       },
       "tag-row": {
         "parameters": {
-          "recordType": "assets.equipment",
+          "model": "assets.equipment",
           "fields": ["tagNumber", "name", "equipment-class", "functional-location"],
           "as": { "equipmentClassId": "equipment-class", "functionalLocationId": "functional-location", "equipmentId": "id" }
         }
@@ -26,7 +26,7 @@
       "place-choices": {
         "permission": "MaintenanceStrategy.Approve",
         "parameters": {
-          "recordType": "assets.functional-location",
+          "model": "assets.functional-location",
           "permission": "MaintenanceStrategy.Approve",
           "where": { "is-active": true },
           "measures": [{ "name": "rows", "fn": "count" }]
@@ -395,7 +395,7 @@
             "title": { "en": "Plants, areas and units", "fa": "مجتمع‌ها، ناحیه‌ها و واحدها" },
             "permission": "MaintenanceStrategy.Approve",
             "parameters": {
-              "recordType": "assets.functional-location",
+              "model": "assets.functional-location",
               "fields": ["plant", "area", "unit"],
               "permission": "MaintenanceStrategy.Approve",
               "as": { "functionalLocationId": "id" }
@@ -404,7 +404,7 @@
           "strategy-disciplines": {
             "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
             "permission": "MaintenanceStrategy.Approve",
-            "parameters": { "recordType": "organization.discipline", "fields": ["name", "isActive"], "permission": "MaintenanceStrategy.Approve", "as": { "disciplineId": "id" } }
+            "parameters": { "model": "organization.discipline", "fields": ["name", "isActive"], "permission": "MaintenanceStrategy.Approve", "as": { "disciplineId": "id" } }
           },
           "strategy-bulk-areas": {
             "use": "place-choices",
@@ -420,7 +420,7 @@
             "title": { "en": "Equipment types", "fa": "انواع تجهیز" },
             "permission": "MaintenanceStrategy.Approve",
             "parameters": {
-              "recordType": "assets.equipment",
+              "model": "assets.equipment",
               "permission": "MaintenanceStrategy.Approve",
               "groupBy": "equipment-type",
               "as": ["equipmentType"],
@@ -494,7 +494,7 @@
             {
               "as": "s",
               "handler": "record.read",
-              "recordType": "maintenance.strategy",
+              "model": "maintenance.strategy",
               "permission": "MaintenanceStrategy.Approve",
               "match": { "id": "strategyId" },
               "missing": { "en": "The strategy was not found.", "fa": "استراتژی یافت نشد." }
@@ -553,7 +553,7 @@
             {
               "handler": "record.create",
               "when": "steps.r.receive != '0'",
-              "recordType": "maintenance.strategy-history",
+              "model": "maintenance.strategy-history",
               "map": ["action", { "strategyKey": "strategy", "version": "version-number", "summary": "changes-summary" }],
               "values": { "strategyKey": "field:strategyId", "version": "step:s.version-number", "action": "literal:Assigned", "summary": "text:{r.receive} tag(s): {r.tags}" }
             },
@@ -699,7 +699,7 @@
             "title": { "en": "Criticality of the equipment of the page", "fa": "بحرانیت تجهیز صفحه" },
             "permission": "MaintenanceStrategy.View",
             "parameters": {
-              "recordType": "assets.equipment-criticality",
+              "model": "assets.equipment-criticality",
               "permission": "MaintenanceStrategy.View",
               "fields": ["criticality-class", { "name": "equipment", "hidden": true }],
               "where": { "equipment": "param:equipmentId", "is-active": true },
@@ -805,7 +805,7 @@
         "title": { "en": "The strategy that is assigned", "fa": "استراتژی مورد تخصیص" },
         "permission": "MaintenanceStrategy.Approve",
         "parameters": {
-          "recordType": "maintenance.strategy",
+          "model": "maintenance.strategy",
           "fields": ["familyId", "failure-mode", "strategyType", "equipment-class"],
           "permission": "MaintenanceStrategy.Approve",
           "where": { "id": "param:strategyId" },

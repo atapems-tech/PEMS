@@ -161,7 +161,7 @@ public sealed class EngineeringDocumentFlowShippedTests
         var steps = Steps("eng-doc-issue");
         var made = steps.Where(s => (string?)s["handler"] == "record.create").ToArray();
 
-        Assert.Equal(["correspondence.letter", "correspondence.letter-recipient"], made.Select(s => (string)s["parameters"]!["recordType"]!));
+        Assert.Equal(["correspondence.letter", "correspondence.letter-recipient"], made.Select(s => (string)s["parameters"]!["model"]!));
         Assert.All(made, s => Assert.StartsWith("steps.v.letter == 'yes'", (string)s["when"]!));
         Assert.Equal(3, steps[0]["parameters"]!["refuse"]!.AsArray().Count);   // the unit, the receiver and subject, the department
         Assert.True(Array.IndexOf(steps, steps.Single(s => (string?)s["handler"] == "workflow.transition")) < Array.IndexOf(steps, made[0]));   // no letter for a refused issue

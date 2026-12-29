@@ -20,7 +20,7 @@ public static partial class RecordLookups
 
     /// <summary>The lookup field a row's label comes through: the model's own <c>field</c>, or for a chained lookup one made of its <c>from</c> column and
     /// <c>target</c>.</summary>
-    public static RecordField? SourceOf(RecordType type, JsonObject lookup)
+    public static RecordField? SourceOf(RecordModel type, JsonObject lookup)
         => Str(lookup["from"]) is { } from
             ? new RecordField(from, "lookup", Target: Str(lookup["target"]))
             : type.Field(Str(lookup["field"]));
@@ -192,7 +192,7 @@ public static partial class RecordLookups
     };
 
     /// <summary>Adds the label columns of <paramref name="lookupsJson"/> (the JSON text of the lookups parameter) to <paramref name="rows"/>.</summary>
-    public static async Task ApplyAsync(IServiceProvider services, PEMSDbContext db, RecordType type, IReadOnlyList<Dictionary<string, object?>> rows,
+    public static async Task ApplyAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, IReadOnlyList<Dictionary<string, object?>> rows,
         string? lookupsJson,
         IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
     {
@@ -212,7 +212,7 @@ public static partial class RecordLookups
                 row[column] = id.ToString(CultureInfo.InvariantCulture);
     }
 
-    private static async Task ApplyOneAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject l,
+    private static async Task ApplyOneAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject l,
         IReadOnlyList<Dictionary<string, object?>> rows, IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
     {
         // a label two steps away
@@ -254,7 +254,7 @@ public static partial class RecordLookups
         IReadOnlyList<int> ids,
         IReadOnlyList<Dictionary<string, object?>> rows, IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
     {
-        var target = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(source.Target, ct);
+        var target = await services.GetRequiredService<RecordModelRegistry>().GetAsync(source.Target, ct);
         if (target is null || RecordFields.Of(target, label) is null) throw new GridQueryException($"The lookup '{column}' is not set up.");
         IReadOnlyList<string> asked = ModelLabelWith.Covers(source, target, [label]) ? [label] : RecordFieldGrants.LookupNames(l, target).ToList();
         var seen = await LookupTargets.SeenAsync(services, source, target, l, asked, roles, ct);

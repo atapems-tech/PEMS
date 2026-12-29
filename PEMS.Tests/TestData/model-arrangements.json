@@ -171,7 +171,7 @@
     "actions shop.order.create": {
       "version": 1,
       "title": { "fa": "سفارش تازه", "en": "New order" },
-      "payload": { "kind": "handler", "handler": "record.save", "parameters": { "recordType": "shop.order", "map": { "code": "code", "size": "size" } } },
+      "payload": { "kind": "handler", "handler": "record.save", "parameters": { "model": "shop.order", "map": { "code": "code", "size": "size" } } },
       "description": { "fa": "سفارش تازه", "en": "New order" },
       "at": "/form/shop.order.form"
     },
@@ -194,7 +194,7 @@
     "actions shop.order.receive": {
       "version": 1,
       "title": { "fa": "دریافت", "en": "Receive" },
-      "payload": { "kind": "handler", "handler": "record.update", "parameters": { "recordType": "shop.order", "map": { "due": "due" } } },
+      "payload": { "kind": "handler", "handler": "record.update", "parameters": { "model": "shop.order", "map": { "due": "due" } } },
       "description": { "fa": "دریافت", "en": "Receive" },
       "at": "/form/shop.order.receive"
     },

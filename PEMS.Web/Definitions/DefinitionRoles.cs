@@ -22,7 +22,7 @@ public static class DefinitionRoles
         if (node is not JsonArray list || list.Count is < 1 or > MaxRoles || Of(root)!.Count != list.Count)
             errors.WrongType("/" + Property, $"roles is a list of 1 to {MaxRoles} role names: only a user in one of them may use this part.");
         if (Str(root["kind"]) == ActionConventions.Kind)
-            errors.Unknown("/" + Property, "An action of kind convention takes its rights from its record type, not from roles.");
+            errors.Unknown("/" + Property, "An action of kind convention takes its rights from its model, not from roles.");
     }
 
     /// <summary>What a data source and an action (<paramref name="what"/>) are checked for first: the settings as they are read, the property names and the

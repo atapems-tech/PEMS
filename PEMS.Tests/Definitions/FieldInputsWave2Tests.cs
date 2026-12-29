@@ -22,7 +22,7 @@ public sealed class FieldInputsWave2Tests
             { "slug": "weight", "type": "number", "min": 0, "max": 10, "title": { "fa": "وزن", "en": "Weight" } } ] }
         """;
 
-    private static RecordType Type() => ModelRecords.Parse("wq", "status", Status);
+    private static RecordModel Type() => ModelRecords.Parse("wq", "status", Status);
 
     private static IReadOnlyList<NormalizeStep> Steps(string json) => FieldNormalize.Parse(JsonNode.Parse(json))!;
 

@@ -28,7 +28,7 @@ public sealed class SupplyDifferencesTests
         return row;
     }
 
-    private static RecordType Answer() => ModelRecords.Parse("wq", "answer", """
+    private static RecordModel Answer() => ModelRecords.Parse("wq", "answer", """
         { "model": { "module": "wq", "slug": "answer" }, "fields": [ { "slug": "question", "type": "lookup", "target": "wq.question" }, { "slug": "text", "type": "text", "multiline": true },
           { "slug": "answered-by", "type": "text" }, { "slug": "answered-at", "type": "datetime" } ] }
         """);
@@ -45,7 +45,7 @@ public sealed class SupplyDifferencesTests
     [Fact]
     public void A_list_text_shows_dates_as_dates_and_long_texts_whole()
     {
-        var count = Count("""{ "name": "answers", "recordType": "wq.answer", "parent": "question", "measure": "list", "text": "{answered-at} {answered-by}: {text}", "order": "answered-at", "separator": "\n", "everyRow": true }""");
+        var count = Count("""{ "name": "answers", "model": "wq.answer", "parent": "question", "measure": "list", "text": "{answered-at} {answered-by}: {text}", "order": "answered-at", "separator": "\n", "everyRow": true }""");
         Assert.Empty(Errors(count));
         var parameters = new List<object?>();
         var sql = RecordReadColumns.CountSql(Answer(), count, [3], [], null, parameters);

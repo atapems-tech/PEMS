@@ -18,7 +18,7 @@
           "provider": "record-options",
           "permission": "tasks.work-space.write",
           "parameters": {
-            "recordType": "organization.department",
+            "model": "organization.department",
             "label": "name",
             "activeOnly": false,
             "first": [{ "value": "", "label": { "fa": "بدون واحد مالک", "en": "No owner department" } }]
@@ -29,7 +29,7 @@
       },
       "open-tasks": {
         "name": "openItems",
-        "recordType": "tasks.item",
+        "model": "tasks.item",
         "parent": "work-space",
         "where": { "is-active": true, "status": { "notIn": ["completed", "cancelled"] } },
         "everyRow": true
@@ -144,7 +144,7 @@
           "fields": ["key", "name", "owner-department", "is-active"],
           "sort": ["key"],
           "lookups": { "department": "owner-department.name" },
-          "counts": [{ "name": "members", "recordType": "tasks.member", "parent": "work-space", "where": { "is-active": true }, "everyRow": true }, { "use": "open-tasks" }],
+          "counts": [{ "name": "members", "model": "tasks.member", "parent": "work-space", "where": { "is-active": true }, "everyRow": true }, { "use": "open-tasks" }],
           "as": { "active": "is-active" }
         }
       },
@@ -216,7 +216,7 @@
           },
           "sort": ["key"],
           "lookups": { "ownerDepartment": "owner-department.name" },
-          "counts": [{ "use": "open-tasks" }, { "name": "members", "recordType": "tasks.member", "parent": "work-space", "where": { "is-active": true }, "everyRow": true }],
+          "counts": [{ "use": "open-tasks" }, { "name": "members", "model": "tasks.member", "parent": "work-space", "where": { "is-active": true }, "everyRow": true }],
           "computed": [{ "name": "role", "gate": "lead", "texts": { "true": { "fa": "سرپرست", "en": "Lead" } } }]
         },
         "reads": {
@@ -311,10 +311,10 @@
           "fields": ["key", "name", "description"],
           "where": { "key": "param:key" },
           "counts": [
-            { "name": "sprintName", "recordType": "tasks.sprint", "parent": "work-space", "measure": "latest", "field": "name", "where": { "status": "active" } },
-            { "name": "sprintStart", "recordType": "tasks.sprint", "parent": "work-space", "measure": "latest", "field": "start-date", "where": { "status": "active" } },
-            { "name": "sprintEnd", "recordType": "tasks.sprint", "parent": "work-space", "measure": "latest", "field": "end-date", "where": { "status": "active" } },
-            { "name": "sprintGoal", "recordType": "tasks.sprint", "parent": "work-space", "measure": "latest", "field": "goal", "where": { "status": "active" } }
+            { "name": "sprintName", "model": "tasks.sprint", "parent": "work-space", "measure": "latest", "field": "name", "where": { "status": "active" } },
+            { "name": "sprintStart", "model": "tasks.sprint", "parent": "work-space", "measure": "latest", "field": "start-date", "where": { "status": "active" } },
+            { "name": "sprintEnd", "model": "tasks.sprint", "parent": "work-space", "measure": "latest", "field": "end-date", "where": { "status": "active" } },
+            { "name": "sprintGoal", "model": "tasks.sprint", "parent": "work-space", "measure": "latest", "field": "goal", "where": { "status": "active" } }
           ],
           "computed": [
             { "name": "role", "gate": "lead", "texts": { "true": { "fa": "سرپرست", "en": "Lead" } } },
@@ -363,56 +363,56 @@
           "unique": [{ "fields": ["key"], "message": { "fa": "این کلید قبلاً استفاده شده است.", "en": "This key is already used." } }],
           "seed": [
             {
-              "recordType": "tasks.status",
+              "model": "tasks.status",
               "parent": "work-space",
               "as": "todo",
               "values": { "name": "To Do", "name-fa": "برای انجام", "category": "ToDo", "sort-order": 1 }
             },
             {
-              "recordType": "tasks.status",
+              "model": "tasks.status",
               "parent": "work-space",
               "as": "doing",
               "values": { "name": "In Progress", "name-fa": "در حال انجام", "category": "InProgress", "sort-order": 2 }
             },
             {
-              "recordType": "tasks.status",
+              "model": "tasks.status",
               "parent": "work-space",
               "as": "review",
               "values": { "name": "In Review", "name-fa": "در حال بررسی", "category": "InProgress", "sort-order": 3 }
             },
             {
-              "recordType": "tasks.status",
+              "model": "tasks.status",
               "parent": "work-space",
               "as": "done",
               "values": { "name": "Done", "name-fa": "انجام‌شده", "category": "Done", "sort-order": 4 }
             },
             {
-              "recordType": "tasks.type",
+              "model": "tasks.type",
               "parent": "work-space",
               "values": { "name": "Task", "name-fa": "وظیفه", "icon": "bi-check2-square", "is-subtask": false, "sort-order": 1 }
             },
             {
-              "recordType": "tasks.type",
+              "model": "tasks.type",
               "parent": "work-space",
               "values": { "name": "Story", "name-fa": "داستان کاربر", "icon": "bi-bookmark", "is-subtask": false, "sort-order": 2 }
             },
             {
-              "recordType": "tasks.type",
+              "model": "tasks.type",
               "parent": "work-space",
               "values": { "name": "Bug", "name-fa": "اشکال", "icon": "bi-bug", "is-subtask": false, "sort-order": 3 }
             },
             {
-              "recordType": "tasks.type",
+              "model": "tasks.type",
               "parent": "work-space",
               "values": { "name": "Epic", "name-fa": "اپیک", "icon": "bi-lightning", "is-subtask": false, "sort-order": 4 }
             },
             {
-              "recordType": "tasks.type",
+              "model": "tasks.type",
               "parent": "work-space",
               "values": { "name": "Subtask", "name-fa": "زیروظیفه", "icon": "bi-diagram-2", "is-subtask": true, "sort-order": 5 }
             }
           ],
-          "seedPairs": { "recordType": "tasks.transition", "parent": "work-space", "of": ["todo", "doing", "review", "done"], "from": "from-status", "to": "to-status" },
+          "seedPairs": { "model": "tasks.transition", "parent": "work-space", "of": ["todo", "doing", "review", "done"], "from": "from-status", "to": "to-status" },
           "map": ["name", "nameFa", "description", "ownerDepartmentId", "isActive", "key"]
         },
         "fields": [
@@ -527,7 +527,7 @@
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
           "redirect": "/p/task-backlog?key={key}",
           "redirectBack": true,
-          "steps": [{ "handler": "rank.set-scope", "recordType": "tasks.item", "id": "field:id", "field": "rank", "scope": "sprint", "values": { "sprint": "field:sprintId" } }]
+          "steps": [{ "handler": "rank.set-scope", "model": "tasks.item", "id": "field:id", "field": "rank", "scope": "sprint", "values": { "sprint": "field:sprintId" } }]
         },
         "record": "id",
         "fields": [
@@ -624,7 +624,7 @@
             "title": { "en": "Transitions of a space", "fa": "گذارهای فضا" },
             "permission": "tasks.work-space.write",
             "read": {
-              "recordType": "tasks.status",
+              "model": "tasks.status",
               "fields": ["name", "sort-order"],
               "where": { "work-space": "param:id", "is-active": true },
               "sort": ["sort-order"]
@@ -634,7 +634,7 @@
               {
                 "join": {
                   "read": {
-                    "recordType": "tasks.status",
+                    "model": "tasks.status",
                     "fields": ["name", "sort-order"],
                     "where": { "work-space": "param:id", "is-active": true },
                     "sort": ["sort-order"]
@@ -646,7 +646,7 @@
               { "where": "row.from != row.to" },
               {
                 "join": {
-                  "read": { "recordType": "tasks.transition", "fields": ["from-status", "to-status"], "where": { "work-space": "param:id" } },
+                  "read": { "model": "tasks.transition", "fields": ["from-status", "to-status"], "where": { "work-space": "param:id" } },
                   "match": { "from": "from-status", "to": "to-status" },
                   "columns": { "transition": "id" }
                 }
@@ -747,7 +747,7 @@
           "task-board-cards": {
             "title": { "en": "Cards of the board", "fa": "کارت‌های بُرد" },
             "permission": "Task.View",
-            "recordType": "tasks.item",
+            "model": "tasks.item",
             "fields": [
               "item-key",
               "title",
@@ -773,7 +773,7 @@
             "counts": [
               {
                 "name": "targets",
-                "recordType": "tasks.transition",
+                "model": "tasks.transition",
                 "parent": "from-status",
                 "on": "work-item-status",
                 "measure": "list",
@@ -801,7 +801,7 @@
           "task-board-groups": {
             "title": { "en": "Columns of the board", "fa": "ستون‌های بُرد" },
             "permission": "Task.View",
-            "recordType": "tasks.status",
+            "model": "tasks.status",
             "fields": ["name", "category", "sort-order"],
             "where": { "work-space.key": "param:key", "is-active": true },
             "sort": ["sort-order"],
@@ -817,7 +817,7 @@
             "steps": [
               {
                 "handler": "workflow.transition",
-                "recordType": "tasks.item",
+                "model": "tasks.item",
                 "version": "rowVersion",
                 "stale": {
                   "fa": "شخص دیگری این وظیفه را تغییر داده است. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید.",

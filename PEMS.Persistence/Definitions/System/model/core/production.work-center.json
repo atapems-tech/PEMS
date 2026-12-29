@@ -96,7 +96,7 @@
             "description": { "en": "Dropdown choices of functional locations for work center assignment", "fa": "لیست انتخاب موقعیت‌های عملیاتی برای اتصال به مرکز کار" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "assets.functional-location",
+            "model": "assets.functional-location",
             "byGrant": true,
             "label": "{code} - {name}",
             "activeOnly": false,

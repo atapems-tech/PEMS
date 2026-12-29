@@ -148,7 +148,7 @@
           "counts": [
             {
               "name": "openPermits",
-              "recordType": "permits.permit",
+              "model": "permits.permit",
               "parent": "id",
               "on": "permit",
               "measure": "count",
@@ -188,7 +188,7 @@
             {
               "as": "permit",
               "handler": "record.read",
-              "recordType": "permits.permit",
+              "model": "permits.permit",
               "match": { "id": "rowId" },
               "where": { "is-active": true },
               "missing": { "fa": "Permit پیدا نشد.", "en": "The permit was not found." },

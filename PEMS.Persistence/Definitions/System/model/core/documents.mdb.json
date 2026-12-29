@@ -121,7 +121,7 @@
           "mdb-projects": {
             "title": { "en": "Projects", "fa": "پروژه‌ها" },
             "permission": "MDB.View",
-            "recordType": "core.project",
+            "model": "core.project",
             "fields": ["projectName"],
             "where": { "is-active": true },
             "as": { "projectId": "id" }
@@ -129,7 +129,7 @@
           "mdb-vendors": {
             "title": { "en": "Vendors", "fa": "فروشندگان" },
             "permission": "MDB.View",
-            "recordType": "supply.vendor",
+            "model": "supply.vendor",
             "fields": ["name"],
             "where": { "is-active": true },
             "as": { "vendorId": "id" }
@@ -243,7 +243,7 @@
               "as": "doc",
               "handler": "record.read",
               "when": "not isEmpty(values.documentId)",
-              "recordType": "documents.item",
+              "model": "documents.item",
               "id": "field:documentId",
               "missing": { "fa": "مدرک پیوندشده یافت نشد.", "en": "The linked document was not found." }
             },
@@ -251,7 +251,7 @@
               "as": "typed",
               "handler": "record.create",
               "when": "isEmpty(values.documentId) or not isEmpty(values.title)",
-              "recordType": "documents.mdb-document",
+              "model": "documents.mdb-document",
               "map": { "mdbId": "mdb", "documentId": "document" },
               "writes": ["part", "title", "dvd-volume-no", "is-not-applicable", "notes"]
             },
@@ -259,7 +259,7 @@
               "as": "linked",
               "handler": "record.create",
               "when": "not isEmpty(values.documentId) and isEmpty(values.title)",
-              "recordType": "documents.mdb-document",
+              "model": "documents.mdb-document",
               "map": { "mdbId": "mdb", "documentId": "document", "title": "title" },
               "values": { "title": "step:doc.title" },
               "writes": ["part", "dvd-volume-no", "is-not-applicable", "notes"]
@@ -276,7 +276,7 @@
             "permission": "MDB.View",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "documents.item",
+            "model": "documents.item",
             "value": "id",
             "label": "{document-no} - {title}",
             "order": "document-no",
@@ -313,9 +313,9 @@
             "title": { "en": "MDB purchase orders", "fa": "سفارش‌های خرید MDB" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "supply.purchase-order",
+            "model": "supply.purchase-order",
             "label": "po-number",
-            "model": "documents.mdb",
+            "fieldOf": "documents.mdb",
             "field": "po-id",
             "activeOnly": false
           }
@@ -426,18 +426,18 @@
         "title": { "en": "MDB equipment", "fa": "تجهیزات MDB" },
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "label": "tag-number",
-        "model": "documents.mdb",
+        "fieldOf": "documents.mdb",
         "field": "equipment-id"
       },
       "mdb-vendor-options": {
         "title": { "en": "MDB vendors", "fa": "وندورهای MDB" },
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "supply.vendor",
+        "model": "supply.vendor",
         "label": "name",
-        "model": "documents.mdb",
+        "fieldOf": "documents.mdb",
         "field": "vendor-id"
       }
     }

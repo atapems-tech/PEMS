@@ -224,7 +224,7 @@ public sealed class ModelFlowSeparationTests
     [Fact]
     public void Record_types_and_flows_without_the_new_properties_are_unchanged()
     {
-        // record type unchanged: the old workflow document is no model flow and still validates; a flow without the new properties reads as before (no separation, no start step)
+        // model unchanged: the old workflow document is no model flow and still validates; a flow without the new properties reads as before (no separation, no start step)
         const string old = """{ "module": "Desk", "context": "Review", "stages": [] }""";
         Assert.Null(ModelFlow.Parse("desk.ticket", old));
         Assert.False(SlugWorkflowShape.IsSlugShape(JsonNode.Parse(old)!.AsObject()));

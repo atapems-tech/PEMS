@@ -37,12 +37,12 @@ public sealed class ModelNumberingTokenTests
     {
         var services = new ServiceCollection()
             .AddSingleton<IDefinitionStore>(new Store(new PublishedDefinition(SlugKinds.Model, "desk.space", "core", 1, Space, "h-space")))
-            .AddScoped<RecordTypeRegistry>();
+            .AddScoped<RecordModelRegistry>();
         if (scheme is not null) services.AddSingleton(scheme);
         return services.BuildServiceProvider();
     }
 
-    private static RecordType Type() => ModelRecords.Parse("desk", "task", TaskModel);
+    private static RecordModel Type() => ModelRecords.Parse("desk", "task", TaskModel);
 
     [Fact]
     public void Prefix_fills_lookup_tokens()

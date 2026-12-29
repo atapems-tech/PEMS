@@ -62,7 +62,7 @@ public sealed class DocumentIntelligenceShippedTests
         foreach (var source in new[] { "eng-intel-count-classifications", "eng-intel-review-classifications" })
             Assert.Equal("EngineeringDocuments.View", (string?)Source(source)["parameters"]!["permission"]);
         foreach (var action in new[] { "eng-intel-approve-classification", "eng-intel-reject-classification" })
-            Assert.All(Steps(action).Where(s => (string?)s["parameters"]!["recordType"] == "ai.classification"), s => Assert.Equal((string?)Action(action)["permission"], (string?)s["parameters"]!["permission"]));
+            Assert.All(Steps(action).Where(s => (string?)s["parameters"]!["model"] == "ai.classification"), s => Assert.Equal((string?)Action(action)["permission"], (string?)s["parameters"]!["permission"]));
     }
 
     /// <summary>The review moves the stage of the AI review. The status of the document is moved by its flow alone.</summary>
@@ -71,7 +71,7 @@ public sealed class DocumentIntelligenceShippedTests
     [InlineData("eng-intel-approve-classification")]
     public void The_review_never_writes_the_status_of_the_document(string action)
     {
-        var fields = Steps(action).Where(s => (string?)s["parameters"]!["recordType"] == "documents.item" && s["parameters"]!["map"] is not null)
+        var fields = Steps(action).Where(s => (string?)s["parameters"]!["model"] == "documents.item" && s["parameters"]!["map"] is not null)
             .SelectMany(s => s["parameters"]!["map"]!.AsObject().Select(m => (string)m.Value!)).ToArray();
         Assert.Contains("ai-stage", fields);
         Assert.DoesNotContain("status", fields);
@@ -118,7 +118,7 @@ public sealed class DocumentIntelligenceShippedTests
     public void A_decision_on_a_classification_keeps_who_took_it(string action, string status)
     {
         var last = Steps(action)[^1];
-        Assert.Equal("ai.classification", (string?)last["parameters"]!["recordType"]);
+        Assert.Equal("ai.classification", (string?)last["parameters"]!["model"]);
         Assert.Equal(("literal:" + status, "context:userId"), ((string?)last["values"]!["status"], (string?)last["values"]!["by"]));
     }
 

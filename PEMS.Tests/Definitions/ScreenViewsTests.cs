@@ -106,12 +106,12 @@ public sealed class ScreenViewsTests
         Assert.Equal(new[] { "create", "edit" }, split.Rights);
         Assert.Equal("desk.ticket.edit", (string?)ScreenViews.MoveAction(split, view)!["permission"]);   // SCRUM-1302 G-CE: a model with split rights moves with m.x.edit
         Assert.Equal(("desk.ticket", "planned-start", "planned-finish", "assigned-team", "day"),
-            ((string?)move["parameters"]!["recordType"], (string?)move["parameters"]!["start"], (string?)move["parameters"]!["end"], (string?)move["parameters"]!["lane"], (string?)move["parameters"]!["mode"]));
+            ((string?)move["parameters"]!["model"], (string?)move["parameters"]!["start"], (string?)move["parameters"]!["end"], (string?)move["parameters"]!["lane"], (string?)move["parameters"]!["mode"]));
 
         // the model-view source of the screen
         var source = ScreenViews.Source(Info(), view);
         Assert.Equal(("grid", "model-view", "desk.ticket.read"), ((string?)source["kind"], (string?)source["provider"], (string?)source["permission"]));
-        Assert.Equal(("desk.ticket", "calendar"), ((string?)source["parameters"]!["recordType"], (string?)source["parameters"]!["view"]));
+        Assert.Equal(("desk.ticket", "calendar"), ((string?)source["parameters"]!["model"], (string?)source["parameters"]!["view"]));
         Assert.Equal("assigned-team", (string?)source["parameters"]!["flags"]!["conflict"]!["overlap"]);
         Assert.Equal("planned-start", (string?)source["parameters"]!["flags"]!["conflict"]!["start"]);   // the window of the view, unless the flag names its own
         Assert.Equal(["assigned-team.name"], ((JsonArray)source["parameters"]!["paths"]!).Select(p => (string?)p));
@@ -462,7 +462,7 @@ public sealed class ScreenViewsTests
         Assert.Equal("/a/desk-comment-pin", (string?)inputs["saveUrl"]);
         Assert.Equal("/a/desk.ticket.files", (string?)ScreenViews.Instance(Info(), "desk.ticket.files", SubmissionPreview())["inputs"]!["saveUrl"]);   // no save action: the derived pin save
         var derived = ScreenViews.MoveAction(Info(), SubmissionPreview())!;   // the action at the screen's key
-        Assert.Equal(("preview.pin", "desk.ticket.write", "desk.ticket"), ((string?)derived["handler"], (string?)derived["permission"], (string?)derived["parameters"]!["recordType"]));
+        Assert.Equal(("preview.pin", "desk.ticket.write", "desk.ticket"), ((string?)derived["handler"], (string?)derived["permission"], (string?)derived["parameters"]!["model"]));
         var split = ModelInfo.From(new PublishedDefinition("model", "desk.ticket", "core", 1, Ticket.Replace("{ \"titleField\"", "{ \"rights\": [\"create\", \"edit\"], \"titleField\"", StringComparison.Ordinal), "h2",
             """{ "en": "Ticket", "fa": "تیکت" }"""))!;
         Assert.Equal("desk.ticket.edit", (string?)ScreenViews.MoveAction(split, SubmissionPreview())!["permission"]);   // G-CE: owner-edit is m.x.edit with split rights

@@ -52,7 +52,7 @@
           "search": ["code", "name", "variable-type"],
           "sort": ["variable-type", "code"],
           "lookups": { "standardReference": "standard-reference.code", "equipmentClass": "equipment-class.name" },
-          "counts": [{ "name": "limitCount", "recordType": "maintenance.evaluation-limit", "parent": "evaluation-profile" }],
+          "counts": [{ "name": "limitCount", "model": "maintenance.evaluation-limit", "parent": "evaluation-profile" }],
           "asStored": true,
           "as": { "evaluationProfileId": "id" }
         }
@@ -94,14 +94,14 @@
             "title": { "en": "EquipmentClasses", "fa": "کلاس‌های تجهیز" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "assets.equipment-class",
+            "model": "assets.equipment-class",
             "label": "name"
           },
           "mmd-standards-choices": {
             "title": { "en": "Standards", "fa": "استانداردها" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "maintenance.standard-reference",
+            "model": "maintenance.standard-reference",
             "label": "code"
           }
         }

@@ -101,7 +101,7 @@
         "shop-order-grid": {
           "version": 1,
           "title": { "en": "shop-order-grid", "fa": "ع shop-order-grid" },
-          "payload": { "kind": "grid", "provider": "record", "parameters": { "recordType": "shop-order" } }
+          "payload": { "kind": "grid", "provider": "record", "parameters": { "model": "shop-order" } }
         }
       }
     }
@@ -162,7 +162,7 @@
         "shop-mixed": {
           "version": 1,
           "title": { "en": "shop-mixed", "fa": "ع shop-mixed" },
-          "payload": { "lists": [{ "key": "a", "recordType": "shop-order" }, { "key": "b", "recordType": "shop.line" }] }
+          "payload": { "lists": [{ "key": "a", "model": "shop-order" }, { "key": "b", "model": "shop.line" }] }
         }
       },
       "sources": {

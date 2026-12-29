@@ -15,9 +15,9 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : DefinitionHandler
     /// <summary>The gate the surface asks: the read right of the model the context names (the run checks the same, then the row access).</summary>
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
-        if (Str((invocation.Parameters?["context"] as JsonObject)?["recordType"]) is not { } key) return true;
+        if (Str((invocation.Parameters?["context"] as JsonObject)?["model"]) is not { } key) return true;
         using var scope = ActionScope.Open(scopes);
-        return await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct) is not { } type
+        return await scope.ServiceProvider.GetRequiredService<RecordModelRegistry>().GetAsync(key, ct) is not { } type
             || await RecordAccess.CanReadAsync(scope.ServiceProvider, type, invocation.Roles, ct);
     }
 
@@ -48,11 +48,11 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : DefinitionHandler
     {
         if (node is not JsonObject context)
         {
-            errors.Required("/context", "context is { recordType, match, where, text, missing, none }: the record whose text the answer is limited to.");
+            errors.Required("/context", "context is { model, match, where, text, missing, none }: the record whose text the answer is limited to.");
             return;
         }
-        if (!RecordSql.IsTypeKey(Str(context["recordType"])))
-            errors.Required("/context/recordType", "context.recordType is the key of a record type or the address of a model.");
+        if (!RecordSql.IsTypeKey(Str(context["model"])))
+            errors.Required("/context/model", "context.model is the key of a model or the address of a model.");
         if (context["match"] is not JsonObject { Count: 1 } match || !RecordSql.IsName(match.First().Key)
             || Str(match.First().Value) is not { Length: > 0 })
             errors.Required("/context/match", "context.match is one entry: a field of the record to the name of the posted value that finds it.");
@@ -129,7 +129,7 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : DefinitionHandler
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
         if (services.GetServices<IAiPart>().FirstOrDefault(part => part.Key == Str(p["part"])) is not { } named) return ActionOutcome.NotSetUp;
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(context["recordType"]), ct) is not { } type
+        if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(Str(context["model"]), ct) is not { } type
             || context["match"] is not JsonObject { Count: 1 } match) return ActionOutcome.NotSetUp;
         if (!await RecordAccess.CanReadAsync(services, type, invocation.Roles, ct)) return ActionOutcome.NotPermitted;
 
@@ -150,7 +150,7 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : DefinitionHandler
     }
 
     /// <summary>The one row the posted value finds, under the reader's row access and the where, without the fields hidden from the reader.</summary>
-    private static async Task<Dictionary<string, object?>?> RowAsync(IServiceProvider services, RecordType type, JsonObject match, JsonNode? where,
+    private static async Task<Dictionary<string, object?>?> RowAsync(IServiceProvider services, RecordModel type, JsonObject match, JsonNode? where,
         ActionInvocation invocation, CancellationToken ct)
     {
         type = await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct);

@@ -138,7 +138,7 @@ public sealed class RelationshipShippedTests
     {
         var parameters = Source(source)["parameters"]!;
 
-        Assert.Equal(model, (string?)parameters["recordType"]);
+        Assert.Equal(model, (string?)parameters["model"]);
         Assert.Equal("param:id", (string?)parameters["where"]!["equipment"]);
         Assert.True((bool)parameters["where"]!["is-active"]!);
     }

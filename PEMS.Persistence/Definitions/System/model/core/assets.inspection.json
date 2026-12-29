@@ -182,7 +182,7 @@
             "success": { "en": "The work request was created.", "fa": "Work Request ساخته شد." },
             "redirect": "/p/equipments",
             "handler": "record.create",
-            "recordType": "work.work-request",
+            "model": "work.work-request",
             "map": ["title", "description", "reportedCondition", { "equipmentId": "equipment" }],
             "required": ["title"],
             "defaults": { "requested-priority": "High" }

@@ -22,7 +22,7 @@ public sealed class MaterialRequisitionDefinitionTests
 
     private static JsonObject Section(string key, string section, string name) => (JsonObject)File("model", key)[section]![name]!["payload"]!;
 
-    private static RecordType Type(string key) => ModelRecords.Parse(key[..key.IndexOf('.')], key[(key.IndexOf('.') + 1)..], ShippedDefinitions.Payload("model", key));
+    private static RecordModel Type(string key) => ModelRecords.Parse(key[..key.IndexOf('.')], key[(key.IndexOf('.') + 1)..], ShippedDefinitions.Payload("model", key));
 
     // ---------------------------------------------------------------- the shipped models
 
@@ -91,7 +91,7 @@ public sealed class MaterialRequisitionDefinitionTests
         Assert.Equal(("workflow.start", "step:demand.id"), ((string)steps[2]["handler"]!, (string)steps[2]["values"]!["recordId"]!));
         var start = (JsonObject)steps[2]["parameters"]!;
         Assert.Empty(new WorkflowStartAction(null!).ValidateParameters(start));
-        Assert.Equal((Demand, ShippedFlows.PreProcurement), ((string)start["recordType"]!, (string)start["flow"]!));
+        Assert.Equal((Demand, ShippedFlows.PreProcurement), ((string)start["model"]!, (string)start["flow"]!));
         Assert.Equal(Demand, (string)File("flow", ShippedFlows.PreProcurement)["flow"]!["of"]!);
         var when = (string)steps[2]["when"]!;
         Assert.True(StepsAction.Runs(when, new Dictionary<string, string?> { ["status"] = "issue" }, new Dictionary<string, string?> { ["demand.id"] = "5" }));
@@ -109,10 +109,10 @@ public sealed class MaterialRequisitionDefinitionTests
             foreach (var (key, value) in given) parameters[key] = value;
             return [.. action.ValidateParameters(parameters).Select(e => e.Pointer)];
         }
-        Assert.Empty(Pointers(("recordType", Demand), ("flow", ShippedFlows.PreProcurement)));
-        Assert.Equal(["/flow"], Pointers(("recordType", Demand)));
-        Assert.Equal(["/flow"], Pointers(("recordType", Demand), ("flow", "pre procurement")));
-        Assert.Equal(["/objectType"], Pointers(("recordType", Demand), ("flow", ShippedFlows.PreProcurement), ("objectType", "ProcurementDemand")));
+        Assert.Empty(Pointers(("model", Demand), ("flow", ShippedFlows.PreProcurement)));
+        Assert.Equal(["/flow"], Pointers(("model", Demand)));
+        Assert.Equal(["/flow"], Pointers(("model", Demand), ("flow", "pre procurement")));
+        Assert.Equal(["/objectType"], Pointers(("model", Demand), ("flow", ShippedFlows.PreProcurement), ("objectType", "ProcurementDemand")));
     }
 
     [Fact]
@@ -121,7 +121,7 @@ public sealed class MaterialRequisitionDefinitionTests
         foreach (var (kind, key) in new[] { ("model", Requisition), ("model", Quotation) })
         {
             var text = File(kind, key).ToJsonString();
-            Assert.DoesNotContain("\"model\":\"MaterialRequisition\"", text, StringComparison.Ordinal);
+            Assert.DoesNotContain("\"service\":\"MaterialRequisition\"", text, StringComparison.Ordinal);
         }
         foreach (var key in new[] { "mr-grid", "mr-detail", "mr-items", "mr-quotations", "mr-letters", "mr-part-lookup", "mr-part-exact", "mrq-grid" }) Assert.True(ShippedDefinitions.Exists("data-source", key), key);
         Assert.DoesNotContain("operation", File("model", Quotation)["actions"]?.ToJsonString() ?? "", StringComparison.Ordinal);
@@ -138,12 +138,12 @@ public sealed class MaterialRequisitionDefinitionTests
         RecordLines.Check((JsonObject)Section(Requisition, "actions", "mr-create")["parameters"]!, errors);
         Assert.Empty(errors);
 
-        var bad = new JsonObject { ["lines"] = new JsonObject { ["from"] = "items", ["recordType"] = Item, ["parent"] = "requisition", ["separator"] = "|", ["cells"] = new JsonArray("a", "a"), ["values"] = new JsonObject { ["description"] = "line.a" } } };
+        var bad = new JsonObject { ["lines"] = new JsonObject { ["from"] = "items", ["model"] = Item, ["parent"] = "requisition", ["separator"] = "|", ["cells"] = new JsonArray("a", "a"), ["values"] = new JsonObject { ["description"] = "line.a" } } };
         RecordLines.Check(bad, errors);
         Assert.Single(errors);   // a cell named twice
 
         errors.Clear();
-        var wrong = new JsonObject { ["lines"] = new JsonObject { ["from"] = "items", ["recordType"] = Item, ["parent"] = "requisition", ["separator"] = "|", ["cells"] = new JsonArray("a"),
+        var wrong = new JsonObject { ["lines"] = new JsonObject { ["from"] = "items", ["model"] = Item, ["parent"] = "requisition", ["separator"] = "|", ["cells"] = new JsonArray("a"),
             ["find"] = new JsonObject { ["source"] = "some-source", ["param"] = "code", ["cell"] = "b" }, ["values"] = new JsonObject { ["description"] = "line.a +" } } };
         RecordLines.Check(wrong, errors);
         Assert.Equal(["/lines/find", "/lines/values/description"], errors.Select(e => e.Pointer).ToArray());

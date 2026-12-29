@@ -27,7 +27,7 @@ public sealed class RecordWhereTests
             { "slug": "owner-department", "type": "number", "title": { "fa": "واحد", "en": "Department" } } ] }
         """;
 
-    private static RecordType Type() => ModelRecords.Parse("wq", "item", Item);
+    private static RecordModel Type() => ModelRecords.Parse("wq", "item", Item);
 
     private static (string Sql, List<object?> Parameters) Read(string where, string? user = "sara", Action<RecordFilter>? setup = null)
     {
@@ -39,7 +39,7 @@ public sealed class RecordWhereTests
     }
 
     [Fact]
-    public void A_text_on_a_lookup_to_a_model_is_the_key_of_the_target_row()   // SCRUM-1425: as on a lookup to a record type
+    public void A_text_on_a_lookup_to_a_model_is_the_key_of_the_target_row()   // SCRUM-1425: as on a lookup to a model
     {
         var (sql, parameters) = Read("""{ "work-space": "STAFF", "title": "A" }""");
         Assert.Equal($" WHERE [work-space] = (SELECT TOP (1) [id] FROM {RecordSql.Quoted("wq.space")} WHERE [record-key] = @p0) AND [title] = @p1", sql);
@@ -125,7 +125,7 @@ public sealed class RecordWhereTests
     [Fact]
     public void A_path_filters_by_a_field_of_the_row_a_lookup_points_to()
     {
-        var targets = new Dictionary<string, RecordType> { ["work-space"] = ModelRecords.Parse("wq", "space", Space) };
+        var targets = new Dictionary<string, RecordModel> { ["work-space"] = ModelRecords.Parse("wq", "space", Space) };
         var (sql, parameters) = Read("""{ "work-space.owner-department": "$userDepartment", "work-space.key": { "ne": "OLD" } }""", setup: f => f.Targets = targets);
         Assert.Equal(" WHERE [work-space] IN (SELECT [id] FROM [wq].[space] WHERE [owner-department] IN (SELECT e.[DepartmentId] FROM [Employees] e INNER JOIN [AspNetUsers] u ON u.[EmployeeId] = e.[EmployeeId] WHERE u.[UserName] = @p0))"
             + " AND [work-space] IN (SELECT [id] FROM [wq].[space] WHERE ([key] IS NULL OR LOWER([key]) <> LOWER(@p1)))", sql);
@@ -166,7 +166,7 @@ public sealed class RecordWhereTests
     [Fact]
     public void An_existence_may_be_asked_of_the_row_a_lookup_points_to()
     {
-        var targets = new Dictionary<string, RecordType> { ["work-space"] = ModelRecords.Parse("wq", "space", Space) };
+        var targets = new Dictionary<string, RecordModel> { ["work-space"] = ModelRecords.Parse("wq", "space", Space) };
         const string Same = """{ "model": "wq.space", "match": { "owner-department": "owner-department" }, "where": { "id": 7 } }""";
         const string Asked = "EXISTS (SELECT 1 FROM [wq].[space] w_m WHERE w_m.[owner-department] = [wq].[space].[owner-department] AND w_m.[id] = @p0)";
         Assert.Equal($" WHERE [work-space] IN (SELECT [id] FROM [wq].[space] WHERE {Asked})", Read($$"""{ "work-space.exists": {{Same}} }""", setup: f => f.Targets = targets).Sql);
@@ -208,9 +208,9 @@ public sealed class RecordWhereTests
             { "title": "x", "work-space.key": "A", "$or": [ { "sprint": null }, { "due-date": "$today" } ], "exists": { "model": "wq.member", "match": { "work-space": "department" } } }
             """)!.AsObject();
         Assert.Equal(new[] { "title", "work-space", "sprint", "due-date", "department" }, RecordWhere.FieldNames(where));
-        var types = new Dictionary<string, RecordType> { ["wq.item"] = Type() };
-        Assert.Empty(RecordSchemaApplier.Usage("data-source x", new JsonObject { ["recordType"] = "wq.item", ["fields"] = new JsonArray("title"), ["where"] = where.DeepClone() }, types));
-        Assert.Contains(RecordSchemaApplier.Usage("data-source x", new JsonObject { ["recordType"] = "wq.item", ["where"] = JsonNode.Parse("""{ "$or": [ { "nope": 1 }, { "title": "a" } ] }""") }, types),
+        var types = new Dictionary<string, RecordModel> { ["wq.item"] = Type() };
+        Assert.Empty(RecordSchemaApplier.Usage("data-source x", new JsonObject { ["model"] = "wq.item", ["fields"] = new JsonArray("title"), ["where"] = where.DeepClone() }, types));
+        Assert.Contains(RecordSchemaApplier.Usage("data-source x", new JsonObject { ["model"] = "wq.item", ["where"] = JsonNode.Parse("""{ "$or": [ { "nope": 1 }, { "title": "a" } ] }""") }, types),
             p => p.Contains("'nope' is not a field", StringComparison.Ordinal));
     }
 
@@ -218,7 +218,7 @@ public sealed class RecordWhereTests
     public void The_grid_definition_refuses_a_where_of_the_wrong_shape()
     {
         var grid = new RecordGridProvider(null!);
-        JsonObject Parameters(string where) => new() { ["recordType"] = "wq.item", ["fields"] = new JsonArray("title"), ["where"] = JsonNode.Parse(where) };
+        JsonObject Parameters(string where) => new() { ["model"] = "wq.item", ["fields"] = new JsonArray("title"), ["where"] = JsonNode.Parse(where) };
         Assert.Empty(grid.ValidateParameters(Parameters("""{ "work-space": "param:id", "$or": [ { "sprint": null }, { "sprint": "param:s" } ] }""")));
         Assert.Contains(grid.ValidateParameters(Parameters("""{ "$or": [ { "sprint": null } ] }""")), e => e.Pointer == "/where");
     }

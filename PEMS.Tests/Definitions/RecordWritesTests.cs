@@ -18,7 +18,7 @@ public sealed class RecordWritesTests
             { "slug": "priority", "type": "number", "required": true, "title": { "fa": "اولویت", "en": "Priority" } } ] }
         """;
 
-    private static RecordType Type() => ModelRecords.Parse("desk", "ticket", Ticket);
+    private static RecordModel Type() => ModelRecords.Parse("desk", "ticket", Ticket);
 
     private static readonly JsonObject Parameters = new()
     {

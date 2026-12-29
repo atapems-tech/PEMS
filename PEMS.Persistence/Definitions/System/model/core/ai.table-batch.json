@@ -14,7 +14,7 @@
       "the-row": {
         "as": "r",
         "handler": "record.read",
-        "recordType": "ai.table-row",
+        "model": "ai.table-row",
         "id": "field:rowId",
         "permission": "TableExtraction.Approve",
         "missing": { "en": "The row was not found.", "fa": "ردیف پیدا نشد." }
@@ -51,14 +51,14 @@
           "label": { "column": "label" },
           "result": { "en": "{done} rows were confirmed and linked to their instrument.", "fa": "{done} ردیف تأیید و به ابزار دقیق وصل شد." },
           "partial": { "en": "{done} rows were confirmed. {failed} rows were not: {reasons}", "fa": "{done} ردیف تأیید شد. {failed} ردیف انجام نشد: {reasons}" },
-          "recordType": null
+          "model": null
         },
         "reads": {
           "table-extraction-chosen": {
             "title": { "en": "Chosen rows of the extracted table", "fa": "ردیف‌های انتخاب‌شده‌ی جدول" },
             "permission": "TableExtraction.Approve",
             "opensRows": true,
-            "recordType": "ai.table-row",
+            "model": "ai.table-row",
             "fields": ["id", "tag-number"],
             "where": { "id": { "in": "param:ids" } },
             "sort": ["id"],
@@ -104,7 +104,7 @@
             {
               "as": "e",
               "handler": "record.read",
-              "recordType": "assets.equipment",
+              "model": "assets.equipment",
               "id": "field:equipmentId",
               "permission": "TableExtraction.Approve",
               "missing": { "en": "The selected equipment was not found.", "fa": "تجهیز انتخاب‌شده پیدا نشد." }
@@ -112,7 +112,7 @@
             {
               "as": "i",
               "handler": "record.save",
-              "recordType": "assets.instrument",
+              "model": "assets.instrument",
               "key": ["equipment"],
               "onExisting": "keep",
               "map": { "equipment": "equipment", "type": "instrument-type" },
@@ -120,7 +120,7 @@
             },
             {
               "handler": "record.update-where",
-              "recordType": "assets.instrument",
+              "model": "assets.instrument",
               "id": "step:i.id",
               "permission": "TableExtraction.Approve",
               "where": { "id": "param:id" },
@@ -146,7 +146,7 @@
             {
               "handler": "record.create",
               "when": "not isEmpty(steps.r['tag-number'])",
-              "recordType": "assets.io-point",
+              "model": "assets.io-point",
               "values": {
                 "instrument": "step:i.id",
                 "tag": "step:r.tag-number",
@@ -159,7 +159,7 @@
             },
             {
               "handler": "record.update-where",
-              "recordType": "ai.table-row",
+              "model": "ai.table-row",
               "id": "field:rowId",
               "permission": "TableExtraction.Approve",
               "where": { "id": "param:id" },
@@ -183,7 +183,7 @@
             {
               "as": "e",
               "handler": "record.read",
-              "recordType": "assets.equipment",
+              "model": "assets.equipment",
               "permission": "TableExtraction.Approve",
               "match": { "tag-number": "tag" },
               "missing": { "en": "No equipment has this tag.", "fa": "هیچ تجهیزی با این تگ پیدا نشد." },
@@ -207,7 +207,7 @@
             { "use": "the-row", "permission": "TableExtraction.Create" },
             {
               "handler": "record.update-where",
-              "recordType": "ai.table-row",
+              "model": "ai.table-row",
               "id": "field:rowId",
               "permission": "TableExtraction.Create",
               "where": { "id": "param:id" },
@@ -260,23 +260,23 @@
             "opensRows": true,
             "fields": ["id", "file-name", "method", "totalRows", "created-at"],
             "counts": [
-              { "name": "unmatched", "recordType": "ai.table-row", "parent": "batch", "permission": "TableExtraction.View", "where": { "match-status": "Unmatched" } },
+              { "name": "unmatched", "model": "ai.table-row", "parent": "batch", "permission": "TableExtraction.View", "where": { "match-status": "Unmatched" } },
               {
                 "name": "matchedNoInstrument",
-                "recordType": "ai.table-row",
+                "model": "ai.table-row",
                 "parent": "batch",
                 "permission": "TableExtraction.View",
                 "where": { "match-status": "MatchedNoInstrument" }
               },
               {
                 "name": "matchedHasInstrument",
-                "recordType": "ai.table-row",
+                "model": "ai.table-row",
                 "parent": "batch",
                 "permission": "TableExtraction.View",
                 "where": { "match-status": "MatchedHasInstrument" }
               },
-              { "name": "confirmed", "recordType": "ai.table-row", "parent": "batch", "permission": "TableExtraction.View", "where": { "match-status": "Confirmed" } },
-              { "name": "rejected", "recordType": "ai.table-row", "parent": "batch", "permission": "TableExtraction.View", "where": { "match-status": "Rejected" } }
+              { "name": "confirmed", "model": "ai.table-row", "parent": "batch", "permission": "TableExtraction.View", "where": { "match-status": "Confirmed" } },
+              { "name": "rejected", "model": "ai.table-row", "parent": "batch", "permission": "TableExtraction.View", "where": { "match-status": "Rejected" } }
             ],
             "as": { "tableExtractionBatchId": "id", "sourceFileName": "file-name", "extractionMethod": "method", "createdDate": "created-at" }
           }

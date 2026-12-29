@@ -299,7 +299,7 @@ public class WorkOrderSpareShippedTests
         Assert.Equal(("action.steps", "WorkOrder.Edit"), ((string?)payload["handler"], (string?)payload["permission"]));
         Assert.Null(payload["parameters"]!["transaction"]);
         var steps = payload["parameters"]!["steps"]!.AsArray();
-        Assert.Equal(("actuals", "work.order-change"), ((string?)steps[0]!["parameters"]!["gate"], (string?)steps[^1]!["parameters"]!["recordType"]));
+        Assert.Equal(("actuals", "work.order-change"), ((string?)steps[0]!["parameters"]!["gate"], (string?)steps[^1]!["parameters"]!["model"]));
         foreach (var step in steps.Where(s => (string?)s!["handler"] == "record.read")) Assert.Empty(new RecordReadAction(null!).ValidateParameters((JsonObject)step!["parameters"]!));
         foreach (var step in steps.Where(s => (string?)s!["handler"] == "record.post")) Assert.Empty(new RecordPostAction(null!).ValidateParameters((JsonObject)step!["parameters"]!));
     }

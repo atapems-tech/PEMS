@@ -11,11 +11,11 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 /// <summary>A WHERE clause built from definition data and the grid request: names are checked against the model, values are parameters.</summary>
-public sealed class RecordFilter(RecordType type, Func<object?, string> param)
+public sealed class RecordFilter(RecordModel type, Func<object?, string> param)
 {
     private readonly List<string> _conditions = [];
 
-    public RecordFilter(RecordType type, List<object?> parameters) : this(type, v => RecordDb.Param(parameters, v)) { }
+    public RecordFilter(RecordModel type, List<object?> parameters) : this(type, v => RecordDb.Param(parameters, v)) { }
 
     /// <summary>The filter of an access rule or a gate: what cannot be read keeps no row (a list refuses it), and the models of its paths and memberships are
     /// those <paramref name="type"/> is bound to.</summary>
@@ -53,10 +53,10 @@ public sealed class RecordFilter(RecordType type, Func<object?, string> param)
 
     /// <summary>The target model of each lookup a path of the where goes through (<see cref="RecordWhere.PrepareAsync"/>); null for a where without
     /// paths.</summary>
-    public IReadOnlyDictionary<string, RecordType>? Targets { get; set; }
+    public IReadOnlyDictionary<string, RecordModel>? Targets { get; set; }
 
     /// <summary>The model a path goes on to through <paramref name="lookup"/>; null when it is no lookup to a model this filter may read.</summary>
-    internal RecordType? Target(string lookup)
+    internal RecordModel? Target(string lookup)
         => Access ? RecordRowAccess.BoundTarget(type, lookup) : type.Field(lookup) is { Type: "lookup" } ? Targets?.GetValueOrDefault(lookup) : null;
 
     /// <summary>Keeps the rows the <paramref name="where"/> of a definition keeps; <paramref name="parameter"/> gives the value of a parameter it
@@ -66,7 +66,7 @@ public sealed class RecordFilter(RecordType type, Func<object?, string> param)
 
     /// <summary>A filter of its own conditions over the same parameters: a group of <c>$or</c>, or (<paramref name="other"/>) the rows of the model a path
     /// points to.</summary>
-    internal RecordFilter Branch(RecordType? other = null) => new(other ?? type, param) { Access = Access, Targets = other is null ? Targets : null,
+    internal RecordFilter Branch(RecordModel? other = null) => new(other ?? type, param) { Access = Access, Targets = other is null ? Targets : null,
         RowsIn = RowsIn };
 
     /// <summary>The rows of other models the entries <c>inRows</c> of the where name (<see cref="RecordRowsIn"/>), looked up when the where was

@@ -11,7 +11,7 @@ public static partial class RecordWrites
 {
     /// <summary>Inserts one row and writes its new id (and the number of a numbered field left empty) back into <paramref name="row"/>. Never refuses
     /// (null).</summary>
-    internal static async Task<ActionOutcome?> InsertAsync(PEMSDbContext db, RecordType type, Dictionary<string, object?> row, string? userName,
+    internal static async Task<ActionOutcome?> InsertAsync(PEMSDbContext db, RecordModel type, Dictionary<string, object?> row, string? userName,
         CancellationToken ct,
         IReadOnlyDictionary<string, string>? tokens = null)
     {
@@ -50,7 +50,7 @@ public static partial class RecordWrites
     }
 
     // the columns of a new row and what each gets, without the numbered field; the first parameter is the name of the user
-    private static (List<string> Columns, List<string> Values) ColumnsOf(RecordType type, Dictionary<string, object?> row, RecordField? numbered,
+    private static (List<string> Columns, List<string> Values) ColumnsOf(RecordModel type, Dictionary<string, object?> row, RecordField? numbered,
         List<object?> parameters)
     {
         // Two fields may read one column (the text of a status and the flow over it): the column is named once, by the flow's status field, else by the first
@@ -81,7 +81,7 @@ public static partial class RecordWrites
 
     /// <summary>Inserts working rows of the engine (the lines of a staged file) in their order, many in one statement. They are no records of their own, so
     /// they have no number and no audit row; every row names the same fields.</summary>
-    internal static async Task InsertWorkRowsAsync(PEMSDbContext db, RecordType type, IReadOnlyList<Dictionary<string, object?>> rows, string? userName,
+    internal static async Task InsertWorkRowsAsync(PEMSDbContext db, RecordModel type, IReadOnlyList<Dictionary<string, object?>> rows, string? userName,
         CancellationToken ct)
     {
         if (rows.Count == 0) return;
@@ -99,7 +99,7 @@ public static partial class RecordWrites
     /// <summary>The number of a model's numbered field left empty. An active admin numbering scheme for the model key
     /// (<see cref="PEMS.Application.Interfaces.INumberingService.ResolveNumberAsync"/>, which answers empty when there is none) gives it.</summary>
     public static async Task<(ActionOutcome? Refusal, IReadOnlyDictionary<string, string>? Tokens)> NumberingAsync(IServiceProvider services, PEMSDbContext db,
-        RecordType type, JsonObject? parameters,
+        RecordModel type, JsonObject? parameters,
         Dictionary<string, object?> row, CancellationToken ct, string? userName = null)
     {
         if (type.Fields.FirstOrDefault(f => f.Numbering is not null && row.GetValueOrDefault(f.Name) is null or "") is not { } found) return (null, null);
@@ -133,21 +133,21 @@ public static partial class RecordWrites
         return (null, values);
     }
 
-    private static async Task<string> TokenAsync(IServiceProvider services, PEMSDbContext db, RecordType type, Dictionary<string, object?> row, string lookup,
+    private static async Task<string> TokenAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, Dictionary<string, object?> row, string lookup,
         string name, CancellationToken ct)
     {
         var field = type.Field(lookup);
         var id = RecordLookups.Id(row.GetValueOrDefault(lookup));
         // the id is the lookup's own value
         if (name == RecordNumbering.IdToken && field?.Type == "lookup") return id?.ToString(CultureInfo.InvariantCulture) ?? "";
-        if (field?.Target is not { } key || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct) is not { } target) return "";
+        if (field?.Target is not { } key || await services.GetRequiredService<RecordModelRegistry>().GetAsync(key, ct) is not { } target) return "";
         if (id is not { } targetId || RecordFields.Of(target, name) is null) return "";
         return (await RecordFields.RowAsync(db, target, targetId, ct))?.GetValueOrDefault(name) is { } value ? EntityJson.Show(value).Trim() : "";
     }
 
     /// <summary>The refusal of any write to a model that adopts a dbo table read only (<c>adopt.write</c> false) or, with a fixed access the caller did not
     /// pass; null for every other type.</summary>
-    public static ActionOutcome? ReadOnly(RecordType type)
+    public static ActionOutcome? ReadOnly(RecordModel type)
         => type.Adopt is { Write: false } || type is { Fixed: true, Admitted: false }
             ? ActionOutcome.Refused(EngineText("record.theseRecordsReadOnlyHere")) : null;
 
@@ -167,7 +167,7 @@ public static partial class RecordWrites
     /// <summary>Cleans the rich-text fields <paramref name="row"/> carries
     /// (<see cref="RecordHtml.Clean(PEMS.Application.Interfaces.IRichTextSanitizerService, IEnumerable{string}, IDictionary{string, object?})"/>), so the
     /// stored HTML is safe and an empty editor is empty for required.</summary>
-    private static ActionOutcome? CleanHtml(IServiceProvider services, RecordType type, Dictionary<string, object?> row)
+    private static ActionOutcome? CleanHtml(IServiceProvider services, RecordModel type, Dictionary<string, object?> row)
     {
         var sanitizer = services.GetRequiredService<PEMS.Application.Interfaces.IRichTextSanitizerService>();
         RecordHtml.Clean(sanitizer, type.Fields.Where(f => RecordHtml.IsHtml(f.Format)).Select(f => f.Name), row);
@@ -176,7 +176,7 @@ public static partial class RecordWrites
     }
 
     /// <summary>Never refuses (null).</summary>
-    private static async Task<ActionOutcome?> PlaceAsync(PEMSDbContext db, RecordType type, Dictionary<string, object?> row,
+    private static async Task<ActionOutcome?> PlaceAsync(PEMSDbContext db, RecordModel type, Dictionary<string, object?> row,
         IReadOnlyDictionary<string, object?>? current, CancellationToken ct)
     {
         foreach (var field in type.Fields.Where(f => f.Rank is not null))
@@ -197,7 +197,7 @@ public static partial class RecordWrites
         return null;
     }
 
-    private static async Task<int> UpdateRowAsync(PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> changes, string? userName,
+    private static async Task<int> UpdateRowAsync(PEMSDbContext db, RecordModel type, int id, IReadOnlyDictionary<string, object?> changes, string? userName,
         CancellationToken ct, byte[]? version = null)
     {
         // the record's own row, then its side rows and link rows, in one transaction
@@ -211,7 +211,7 @@ public static partial class RecordWrites
         }, _ => true, ct);
     }
 
-    private static Task<int> UpdateOwnRowAsync(PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> changes, string? userName,
+    private static Task<int> UpdateOwnRowAsync(PEMSDbContext db, RecordModel type, int id, IReadOnlyDictionary<string, object?> changes, string? userName,
         CancellationToken ct, byte[]? version = null)
     {
         var parameters = new List<object?> { PEMS.Application.Common.ActorName.Resolve(userName), id };
@@ -234,7 +234,7 @@ public static partial class RecordWrites
     }
 
     /// <summary>The rollups of the parents of <paramref name="rows"/>. Never refuses (null).</summary>
-    internal static async Task<ActionOutcome?> RollupsAsync(IServiceProvider services, PEMSDbContext db, RecordType type,
+    internal static async Task<ActionOutcome?> RollupsAsync(IServiceProvider services, PEMSDbContext db, RecordModel type,
         IReadOnlyList<IReadOnlyDictionary<string, object?>> rows, string? userName, CancellationToken ct)
     {
         await RecordRollups.RefreshAsync(services, db, type, rows, userName, ct);

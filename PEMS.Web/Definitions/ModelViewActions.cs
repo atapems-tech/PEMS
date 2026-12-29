@@ -17,7 +17,7 @@ public sealed class WorkflowMoveAction(IServiceScopeFactory scopes) : Definition
     {
         var to = invocation.Values.GetValueOrDefault("to")?.Trim();
         using var scope = ActionScope.Open(scopes);
-        var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(invocation.Parameters?["recordType"]), ct);
+        var type = await scope.ServiceProvider.GetRequiredService<RecordModelRegistry>().GetAsync(Str(invocation.Parameters?["model"]), ct);
         if (type is not { } || await ModelFlows.ForAsync(scope.ServiceProvider, type, ct) is not { } flow) return true;
         var leading = flow.Transitions.Where(t => !t.Retired && string.Equals(t.To, to, StringComparison.Ordinal)).ToList();
         if (leading.Count == 0) return true;
@@ -28,14 +28,14 @@ public sealed class WorkflowMoveAction(IServiceScopeFactory scopes) : Definition
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (!RecordSql.IsModelKey(Str(parameters?["recordType"]), out _, out _))
-            errors.Required("/recordType", "parameters.recordType is the address of a model (module.model) whose workflow the board moves.");
+        if (!RecordSql.IsModelKey(Str(parameters?["model"]), out _, out _))
+            errors.Required("/model", "parameters.model is the address of a model (module.model) whose workflow the board moves.");
     }
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
-        var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(invocation.Parameters?["recordType"]), ct);
+        var type = await scope.ServiceProvider.GetRequiredService<RecordModelRegistry>().GetAsync(Str(invocation.Parameters?["model"]), ct);
         if (type is null) return ActionOutcome.NotSetUp;
         return await ModelViews.WorkflowMoveAsync(scope.ServiceProvider, type, invocation, ct);
     }
@@ -44,7 +44,7 @@ public sealed class WorkflowMoveAction(IServiceScopeFactory scopes) : Definition
 /// <summary><c>view.move</c>, a field move of a screen's view (<see cref="ScreenViews.MoveAction"/>).</summary>
 public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAction(scopes, ScreenViews.MoveHandler)
 {
-    protected override string? PermissionOf(RecordType t) => t.EditPermission;
+    protected override string? PermissionOf(RecordModel t) => t.EditPermission;
     protected override bool NeedsMap => false;
 
     private static readonly CatalogInputs Known = CatalogInputs.Of("action:" + ScreenViews.MoveHandler);
@@ -73,7 +73,7 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
         return start is null ? ViewMove.Refused(ModelViews.NoSpan) : new ViewMove(start, start, null);
     }
 
-    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p,
+    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject p,
         ActionInvocation invocation, CancellationToken ct)
     {
         var mode = Str(p["mode"]);
@@ -117,7 +117,7 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
     // the fields a move writes; without an end the start alone moves
     private static (string? Start, string? End, string? Lane) MoveFields(JsonObject p) => (Str(p["start"]), Str(p["end"]) ?? Str(p["start"]), Str(p["lane"]));
 
-    private static bool IsSetUp(RecordType type, JsonObject p, string? mode)
+    private static bool IsSetUp(RecordModel type, JsonObject p, string? mode)
     {
         var (start, end, lane) = MoveFields(p);
         if (Known.Unknown(p).Any()) return false;
@@ -125,7 +125,7 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
     }
 
     // the write of a move that passed its checks
-    private static async Task<ActionOutcome> SaveMoveAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id,
+    private static async Task<ActionOutcome> SaveMoveAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, int id,
         Dictionary<string, object?> row, ViewMove? moved, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
         var (startField, endField, laneField) = MoveFields(p);
@@ -144,14 +144,14 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
             : RecordValues.Convert(field, invocation.Values.GetValueOrDefault("to"), invocation.UserName);
 }
 
-/// <summary><c>preview.pin</c>, the derived save of a comment pin of a preview (the action at the screen's key; <c>{ "recordType": "m.x", "file": {...},
+/// <summary><c>preview.pin</c>, the derived save of a comment pin of a preview (the action at the screen's key; <c>{ "model": "m.x", "file": {...},
 /// "pins": {...} }</c>, posts <c>{ id, fileId, page, x, y, note }</c>), in the order of the old pin saves.</summary>
 public sealed class PreviewPinAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "preview.pin";
 
-    private static async Task<RecordType?> OwnerAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
-        => await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(invocation.Parameters?["recordType"]), ct) is { } type ? type
+    private static async Task<RecordModel?> OwnerAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
+        => await services.GetRequiredService<RecordModelRegistry>().GetAsync(Str(invocation.Parameters?["model"]), ct) is { } type ? type
             : null;
 
     /// <summary>Owner-edit, the write right of the record the file belongs to, the run's first check.</summary>
@@ -164,8 +164,8 @@ public sealed class PreviewPinAction(IServiceScopeFactory scopes) : DefinitionHa
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (!RecordSql.IsModelKey(Str(parameters?["recordType"]), out _, out _))
-            errors.Required("/recordType", "parameters.recordType is the address of the model whose records own the files.");
+        if (!RecordSql.IsModelKey(Str(parameters?["model"]), out _, out _))
+            errors.Required("/model", "parameters.model is the address of the model whose records own the files.");
         var view = new JsonObject { ["kind"] = "preview", ["file"] = parameters?["file"]?.DeepClone(), ["pins"] = parameters?["pins"]?.DeepClone() };
         if (parameters?["pins"] is null) errors.Required("/pins", "pins is the pin model of the preview.");
         errors.AddRange(ScreenFields.Validate(new JsonObject { ["view"] = view }).Where(e => e.Pointer.StartsWith("/view/", StringComparison.Ordinal))
@@ -185,7 +185,7 @@ public sealed class PreviewPinAction(IServiceScopeFactory scopes) : DefinitionHa
             return ActionOutcome.Refused(ScreenViews.PinNotAllowed);
 
         var db = services.GetRequiredService<PEMSDbContext>();
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        var registry = services.GetRequiredService<RecordModelRegistry>();
         IReadOnlyDictionary<string, object?>? postedFile = null, previewed = null;
         int? ownerId = null;
         if (await registry.GetAsync(Str(file["model"]), ct) is { } fileType && RecordLookups.Id(values.GetValueOrDefault("fileId")) is { } fileId

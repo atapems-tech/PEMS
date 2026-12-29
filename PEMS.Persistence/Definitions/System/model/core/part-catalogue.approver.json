@@ -42,7 +42,7 @@
           "when": "counts.step == 0",
           "field": "step-key",
           "on": "create",
-          "counts": { "step": { "recordType": "part-catalogue.step", "match": { "step-key": "step-key" }, "where": { "approver-source": "AssignedPool" } } },
+          "counts": { "step": { "model": "part-catalogue.step", "match": { "step-key": "step-key" }, "where": { "approver-source": "AssignedPool" } } },
           "message": { "fa": "انتخاب نامعتبر است.", "en": "Invalid selection." }
         }
       ],

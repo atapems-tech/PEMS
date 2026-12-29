@@ -39,7 +39,7 @@ public static class RecordNumbers
     }
 
     /// <summary>The text of each path of <paramref name="parts"/> for <paramref name="row"/> (empty when there is none).</summary>
-    internal static async Task<Dictionary<string, string>> ValuesAsync(IServiceProvider services, PEMSDbContext db, RecordType type,
+    internal static async Task<Dictionary<string, string>> ValuesAsync(IServiceProvider services, PEMSDbContext db, RecordModel type,
         IReadOnlyDictionary<string, object?> row, IReadOnlyList<NumberPart> parts, CancellationToken ct)
     {
         var values = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -54,7 +54,7 @@ public static class RecordNumbers
             {
                 if (names.All(n => n == RecordNumbering.IdToken)) target = new Dictionary<string, object?> { [RecordNumbering.IdToken] = id };
                 // a number is worked out by the engine for the record, not shown to a reader: the writer's own rights are not asked
-                else if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(lookup.Target, ct) is { } model
+                else if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(lookup.Target, ct) is { } model
                     && names.All(n => n == RecordNumbering.IdToken || RecordFields.Of(model, n) is not null))
                     target = await RecordFields.RowAsync(db, model, id, ct);
                 if (target is not null && !target.ContainsKey(RecordNumbering.IdToken))
@@ -67,7 +67,7 @@ public static class RecordNumbers
 
     /// <summary>The number of <paramref name="row"/> by <paramref name="pattern"/>, or the refusal: a path of <paramref name="require"/> (path to its text)
     /// that is empty answers its text, in the order the definition lists them. Counters are asked last, so a refused number uses none.</summary>
-    internal static async Task<(string? Number, TranslatableText? Refusal)> ComposeAsync(IServiceProvider services, PEMSDbContext db, RecordType type,
+    internal static async Task<(string? Number, TranslatableText? Refusal)> ComposeAsync(IServiceProvider services, PEMSDbContext db, RecordModel type,
         IReadOnlyDictionary<string, object?> row, string pattern,
         JsonObject? require, CancellationToken ct, string? userName = null, string? field = null, int? self = null)
     {
@@ -77,7 +77,7 @@ public static class RecordNumbers
 
     /// <summary>The text of a <c>{user:department.code}</c> part: the field of the department of the employee of <paramref name="userName"/>, made a code
     /// (<see cref="NumberTokens.UserCode"/>).</summary>
-    internal static async Task<string?> UserCodeAsync(IServiceProvider services, PEMSDbContext db, RecordType type, NumberPart part, string? userName,
+    internal static async Task<string?> UserCodeAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, NumberPart part, string? userName,
         CancellationToken ct, IReadOnlyDictionary<string, object?>? row = null)
     {
         var (field, named) = NumberTokens.UserPath(part.Text);
@@ -92,14 +92,14 @@ public static class RecordNumbers
 
     private static async Task<string?> OfRowAsync(IServiceProvider services, PEMSDbContext db, string model, int id, string path, CancellationToken ct)
     {
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(model, ct) is not { } type
+        if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(model, ct) is not { } type
             || await RecordFields.RowAsync(db, type, id, ct) is not { } row) return null;
         if (path.Split('.') is not [var lookup, var field]) return row.GetValueOrDefault(path) is { } value ? EntityJson.Show(value) : null;
         return type.Field(lookup)?.Target is { } next && RecordLookups.Id(row.GetValueOrDefault(lookup)) is { } to
             ? await OfRowAsync(services, db, next, to, field, ct) : null;
     }
 
-    private static async Task<(string? Number, TranslatableText? Refusal)> ComposedAsync(IServiceProvider services, PEMSDbContext db, RecordType type,
+    private static async Task<(string? Number, TranslatableText? Refusal)> ComposedAsync(IServiceProvider services, PEMSDbContext db, RecordModel type,
         IReadOnlyDictionary<string, object?> row, string pattern,
         JsonObject? require, CancellationToken ct, string? userName, string? field, int? self)
     {
@@ -147,7 +147,7 @@ public static class RecordNumbers
     }
 
     // the message of the first required path that is empty; a path the pattern itself does not read (a lookup that must be set: "mr") is read into values
-    private static async Task<TranslatableText?> MissingAsync(IServiceProvider services, PEMSDbContext db, RecordType type,
+    private static async Task<TranslatableText?> MissingAsync(IServiceProvider services, PEMSDbContext db, RecordModel type,
         IReadOnlyDictionary<string, object?> row, Dictionary<string, string> values, JsonObject require, CancellationToken ct)
     {
         var unread = require.Select(r => r.Key).Where(p => !values.ContainsKey(p)).ToList();
@@ -195,7 +195,7 @@ public static class RecordNumbers
 
     /// <summary>The next number of the administrator's active scheme of the document type <paramref name="scheme"/> that no other row has in
     /// <paramref name="field"/>.</summary>
-    internal static async Task<string?> OfSchemeAsync(IServiceProvider services, PEMSDbContext db, RecordType type, string scheme, string field, int self,
+    internal static async Task<string?> OfSchemeAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, string scheme, string field, int self,
         string? userName, CancellationToken ct)
     {
         if (services.GetService<INumberingService>() is not { } numbering) return null;
@@ -216,7 +216,7 @@ public static class RecordNumbers
 
     /// <summary>True when another row already has <paramref name="number"/> in the numbered field: the field's own unique rule and the rules of the model on
     /// that field alone (with their <c>where</c>), or the whole table when none is declared.</summary>
-    internal static async Task<bool> TakenAsync(PEMSDbContext db, RecordType type, string field, string number, int? self, string? userName,
+    internal static async Task<bool> TakenAsync(PEMSDbContext db, RecordModel type, string field, string number, int? self, string? userName,
         CancellationToken ct)
     {
         var rules = type.AlwaysUnique.Where(u => EntityJson.Names(u["fields"]) is [var only] && only == field).Select(u => u["where"] as JsonObject)
@@ -230,7 +230,7 @@ public static class RecordNumbers
         return false;
     }
 
-    private static async Task<int> ExistingMaxAsync(PEMSDbContext db, RecordType type, string field, IReadOnlyList<NumberPart> parts, NumberPart counter,
+    private static async Task<int> ExistingMaxAsync(PEMSDbContext db, RecordModel type, string field, IReadOnlyList<NumberPart> parts, NumberPart counter,
         DateTime now, string? id,
         IReadOnlyDictionary<string, string?> values, IReadOnlyDictionary<NumberPart, string> resolved, CancellationToken ct)
     {
@@ -252,7 +252,7 @@ public static class RecordNumbers
 public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWriteAction(scopes, "record.number")
 {
     public const int MaxInto = 5, MaxRequire = 20;
-    protected override string? PermissionOf(RecordType t) => t.EditPermission;
+    protected override string? PermissionOf(RecordModel t) => t.EditPermission;
     protected override bool NeedsMap => false;
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
@@ -277,7 +277,7 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
 
     private static bool IsScheme(string? type) => type is { Length: > 0 and <= 100 } && type.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_');
 
-    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p,
+    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject p,
         ActionInvocation invocation, CancellationToken ct)
     {
         var into = EntityJson.Names(p["into"]);

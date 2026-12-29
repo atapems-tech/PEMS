@@ -71,7 +71,7 @@ public sealed partial class InMemoryRecordSteps
     }
 
     /// <summary>The row a create-record effect writes; the problem when it cannot be made.</summary>
-    private static TranslatableText? AddRow(PEMSDbContext db, RecordType of, int id, Dictionary<string, object?> row, FlowEffect effect, ActionInvocation invocation, FlowUser user, Dictionary<string, object?> step)
+    private static TranslatableText? AddRow(PEMSDbContext db, RecordModel of, int id, Dictionary<string, object?> row, FlowEffect effect, ActionInvocation invocation, FlowUser user, Dictionary<string, object?> step)
     {
         var target = new Model(db, effect.Model!);
         var (made, problem) = ModelFlows.NewRow(of, id, row, target.Kind, effect, invocation.UserName, invocation.Roles, user, invocation.Values, step);

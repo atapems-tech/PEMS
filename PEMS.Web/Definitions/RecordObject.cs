@@ -7,12 +7,12 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 // One record as ONE JSON object for a script of a page (a context drawer). A data source of kind provider: { "kind": "provider", "provider": "record-object",
-// "parameters": { "recordType": "help.article", "require": ["key"], request parameters that must not be blank (a blank one answers { found: false }) "where": {
+// "parameters": { "model": "help.article", "require": ["key"], request parameters that must not be blank (a blank one answers { found: false }) "where": {
 // "help-key": "param:key", "is-published": true }, the record where (param: values from the request) "sort": [ { "first": { "article-type": "Page" } },
 // "display-order" ], which row wins when several match: rows with the value first, then fields ("-field" = descending) "fields": { "code": "code", "title":
 // "title" }, JSON name to field (a text field with a Persian twin reads in the reader's language) "add": { "url": "/docs/article?code={code|url}",
 // "languageCode": "$language" }, JSON name to a text with {field} ({field|url} escaped), or "$language" "lists": { "related": { "linkedFrom": "related",
-// "where": { "is-published": true }, "fields": { "code": "code", "title": "title" } } }, "flags": { "hasVisual": { "recordType": "help.visual",
+// "where": { "is-published": true }, "fields": { "code": "code", "title": "title" } } }, "flags": { "hasVisual": { "model": "help.visual",
 // "parent": "article", "where": { "is-published": true } } }, "found": "found" } } It is served by GET /x/{key} (the file host).
 
 public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : DefinitionHandler(ProviderKey), IFileSource,
@@ -62,9 +62,9 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
             CheckMap(list["fields"], at + "/fields", true, errors);
             return true;
         }, "A list is { linkedFrom (a link-list field of the record), where, fields }.");
-        Each(parameters["flags"], "flags", (flag, _) => RecordSql.IsTypeKey(Str(flag["recordType"])) && RecordSql.IsName(Str(flag["parent"]))
+        Each(parameters["flags"], "flags", (flag, _) => RecordSql.IsTypeKey(Str(flag["model"])) && RecordSql.IsName(Str(flag["parent"]))
             && !CatalogInputs.Of("source:record-object.flag").Unknown(flag).Any() && (flag["where"] is not { } fw || RecordFilter.IsWhere(fw)),
-            "A flag is { recordType, parent, where }: a row of the child model points to the record.");
+            "A flag is { model, parent, where }: a row of the child model points to the record.");
         var all = new[] { "fields", "add", "lists", "flags" }.SelectMany(k => (parameters[k] as JsonObject)?.Select(p => p.Key) ?? [])
             .Append(Str(parameters["found"]) ?? "found").ToList();
         if (all.Count != all.Distinct(StringComparer.Ordinal).Count())
@@ -81,7 +81,7 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
     }
 
     /// <summary>The ORDER BY of the pick: rows with a <c>first</c> value before the others, then the sort fields, then the id.</summary>
-    public static string OrderSql(RecordType type, JsonArray? sort, RecordFilter filter, string? culture)
+    public static string OrderSql(RecordModel type, JsonArray? sort, RecordFilter filter, string? culture)
     {
         var order = new List<string>();
         foreach (var entry in sort ?? [])
@@ -125,7 +125,7 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
         return result;
     }
 
-    private static async Task<List<Dictionary<string, object?>>> RowsAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? where,
+    private static async Task<List<Dictionary<string, object?>>> RowsAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject? where,
         Func<string, string?> parameter, Func<RecordFilter, string> order, int top,
         IReadOnlyList<string> names, DataSourceRequest request, CancellationToken ct)
     {
@@ -151,8 +151,8 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
     /// <summary>The object of the request; null when the reader may not read the model.</summary>
     private static async Task<JsonObject?> ReadAsync(IServiceProvider services, JsonObject p, DataSourceRequest request, CancellationToken ct)
     {
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
-        if (await registry.GetAsync(Str(p["recordType"]), ct) is not { } type || !await RecordAccess.CanReadAsync(services, type, request.Roles, ct))
+        var registry = services.GetRequiredService<RecordModelRegistry>();
+        if (await registry.GetAsync(Str(p["model"]), ct) is not { } type || !await RecordAccess.CanReadAsync(services, type, request.Roles, ct))
             return null;
         type = await RecordRowAccess.BindAsync(services, type, request.Roles, ct);
         var foundName = Str(p["found"]) ?? "found";
@@ -178,7 +178,7 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
         foreach (var (name, node) in p["flags"] as JsonObject ?? [])
         {
             var flag = (JsonObject)node!;
-            result[name] = await registry.GetAsync(Str(flag["recordType"]), ct) is { } child
+            result[name] = await registry.GetAsync(Str(flag["model"]), ct) is { } child
                 && child.Field(Str(flag["parent"])) is { Type: "lookup" } parent && parent.Target == type.Key
                 && await RecordAccess.CanReadAsync(services, child, request.Roles, ct)
                 && await HasAsync(services, db, child, parent.Name, id, flag["where"] as JsonObject, Query, request, ct);
@@ -187,7 +187,7 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
     }
 
     // the rows a link-list field of the record points to: rows of this model, under their own row access and the list's where
-    private static async Task<JsonArray> ListAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, JsonObject list,
+    private static async Task<JsonArray> ListAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, int id, JsonObject list,
         Func<string, string?> query, DataSourceRequest request, CancellationToken ct)
     {
         var items = new JsonArray();
@@ -206,7 +206,7 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
         return items;
     }
 
-    private static async Task<bool> HasAsync(IServiceProvider services, PEMSDbContext db, RecordType child, string parent, int id, JsonObject? asked,
+    private static async Task<bool> HasAsync(IServiceProvider services, PEMSDbContext db, RecordModel child, string parent, int id, JsonObject? asked,
         Func<string, string?> query, DataSourceRequest request, CancellationToken ct)
     {
         child = await RecordRowAccess.BindAsync(services, child, request.Roles, ct);

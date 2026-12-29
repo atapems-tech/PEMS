@@ -118,9 +118,9 @@
             "when": "counts.unset == 0 and counts.positive == 0",
             "message": { "fa": "حداقل یک خط باید مقدار تأییدشده‌ی مثبت داشته باشد.", "en": "At least one line must have a positive approved quantity." },
             "counts": {
-              "unset": { "recordType": "warehouse.store-requisition-line", "match": { "store-requisition": "id" }, "where": { "is-active": true, "approved-quantity": null } },
+              "unset": { "model": "warehouse.store-requisition-line", "match": { "store-requisition": "id" }, "where": { "is-active": true, "approved-quantity": null } },
               "positive": {
-                "recordType": "warehouse.store-requisition-line",
+                "model": "warehouse.store-requisition-line",
                 "match": { "store-requisition": "id" },
                 "where": { "is-active": true, "approved-quantity": { "gt": 0 } }
               }

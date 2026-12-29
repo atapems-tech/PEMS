@@ -82,7 +82,7 @@
         },
         "permission": "Definitions.View",
         "provider": "operation",
-        "model": "Designer",
+        "service": "Designer",
         "action": "SlugItems",
         "args": { "reference": "param:ref", "list": "param:list", "item": "param:item" }
       }
@@ -94,7 +94,7 @@
         "success": { "en": "The choice was saved in the draft of the model.", "fa": "گزینه در پیش‌نویس مدل ذخیره شد." },
         "redirect": "/p/designer-model-choices?key={module}.{model}&module={module}&field={item}",
         "handler": "operation.invoke",
-        "model": "Designer",
+        "service": "Designer",
         "action": "SaveModelChoice",
         "args": {
           "reference": "field:ref",

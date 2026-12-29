@@ -112,14 +112,14 @@
           ]
         },
         "reads": {
-          "km-interview-workflow": { "title": { "fa": "گردش‌کار مصاحبه", "en": "Workflow of the interview" }, "provider": "model-workflow", "recordType": "km.interview" }
+          "km-interview-workflow": { "title": { "fa": "گردش‌کار مصاحبه", "en": "Workflow of the interview" }, "provider": "model-workflow", "model": "km.interview" }
         },
         "actions": {
           "km-interview-workflow-execute": {
             "title": { "fa": "اقدام گردش‌کار مصاحبه", "en": "Workflow action on the interview" },
             "success": { "fa": "اقدام ثبت شد.", "en": "Action recorded." },
             "handler": "workflow.transition",
-            "recordType": "km.interview"
+            "model": "km.interview"
           }
         }
       }

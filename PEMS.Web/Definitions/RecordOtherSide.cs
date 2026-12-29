@@ -34,7 +34,7 @@ public static class RecordOtherSide
 
     /// <summary>Fills the two columns of <paramref name="rows"/> and returns the type the lookups read with: <paramref name="type"/> with the other column as a
     /// lookup of the first field's target.</summary>
-    public static RecordType Apply(RecordType type, IReadOnlyList<Dictionary<string, object?>> rows, string? otherJson, Func<string, string?> parameter)
+    public static RecordModel Apply(RecordModel type, IReadOnlyList<Dictionary<string, object?>> rows, string? otherJson, Func<string, string?> parameter)
     {
         if (otherJson is null || JsonNode.Parse(otherJson) is not JsonObject other || Str(other["name"]) is not { } name) return type;
         var of = EntityJson.Names(other["of"]);

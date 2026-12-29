@@ -92,5 +92,11 @@
   ],
   "every-page-asks-for-sign-in": [
     {"with": {"public": "*", "title": "*"}, "word": "public"}
+  ],
+  "one-model-word": [
+    { "with": { "model": "^[A-Z][A-Za-z0-9]*$", "action": "*" }, "word": "model", "now": ["service"] },
+    { "with": { "recordType": "*" }, "word": "model", "now": ["fieldOf"] },
+    { "word": "recordTypes", "now": ["models"] },
+    { "word": "recordType", "now": ["model"], "notIn": "legacy" }
   ]
 }

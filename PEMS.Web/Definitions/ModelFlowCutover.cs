@@ -93,7 +93,7 @@ public interface ICutoverTarget
     /// <summary>Opens the task of the record's status, with the old stage's resolution state and details; returns its id.</summary>
     Task<int> OpenTaskAsync(int id, string status, DateTime enteredAtUtc, string? state, string? details, CancellationToken ct);
 
-    Task<IReadOnlyList<Dictionary<string, object?>>> ReviewsAsync(string recordType, string match, int id, CancellationToken ct);
+    Task<IReadOnlyList<Dictionary<string, object?>>> ReviewsAsync(string recordModel, string match, int id, CancellationToken ct);
 
     /// <summary>Whether the record has an open task of this flow.</summary>
     Task<bool> HasTaskAsync(int id, CancellationToken ct);

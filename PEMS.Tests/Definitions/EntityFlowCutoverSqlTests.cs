@@ -235,7 +235,7 @@ public sealed class EntityFlowCutoverSqlTests
         await db.Database.ExecuteSqlRawAsync("INSERT INTO [desk].[order-step] ([order], [state], [assigned-to]) VALUES ({0}, N'Done', {1}), ({0}, N'Active', {2}), ({3}, N'Active', NULL);", held, p.Deputy, p.Manager, nobody);
         var services = new ServiceCollection().AddSingleton(db).AddSingleton<IDefinitionStore>(new StubDefinitionStore(
             [new PublishedDefinition("workflow", "desk.order", "core", 1, flow, "w1"), new PublishedDefinition("model", "desk.order", "core", 1, order, "m1"), new PublishedDefinition("model", "desk.order-step", "core", 1, step, "m2")]))
-            .AddSingleton<RecordTypeRegistry>().BuildServiceProvider();
+            .AddSingleton<RecordModelRegistry>().BuildServiceProvider();
 
         await EntityFlowCutoverRun.ApplyAsync(services, default);
         await EntityFlowCutoverRun.ApplyAsync(services, default);   // a second run opens nothing

@@ -45,12 +45,12 @@ public sealed class VdrReportShippedTests
     public void The_bucket_and_months_inputs_are_checked()
     {
         const string measures = "\"measures\": [ { \"name\": \"n\", \"fn\": \"count\" } ]";
-        Assert.Empty(Check("{ \"recordType\": \"a.b\", \"groupBy\": \"d\", \"bucket\": \"month\", \"months\": 12, " + measures + " }"));
-        Assert.Contains(Check("{ \"recordType\": \"a.b\", \"groupBy\": \"d\", \"bucket\": \"week\", " + measures + " }"), e => e.Pointer == "/bucket");
-        Assert.Contains(Check("{ \"recordType\": \"a.b\", \"bucket\": \"month\", " + measures + " }"), e => e.Pointer == "/bucket");   // no group field
-        Assert.Contains(Check("{ \"recordType\": \"a.b\", \"groupBy\": [\"d\", \"e\"], \"bucket\": \"month\", " + measures + " }"), e => e.Pointer == "/bucket");
-        Assert.Contains(Check("{ \"recordType\": \"a.b\", \"groupBy\": \"d\", \"months\": 12, " + measures + " }"), e => e.Pointer == "/months");   // months needs the bucket
-        Assert.Contains(Check("{ \"recordType\": \"a.b\", \"groupBy\": \"d\", \"bucket\": \"month\", \"months\": 0, " + measures + " }"), e => e.Pointer == "/months");
+        Assert.Empty(Check("{ \"model\": \"a.b\", \"groupBy\": \"d\", \"bucket\": \"month\", \"months\": 12, " + measures + " }"));
+        Assert.Contains(Check("{ \"model\": \"a.b\", \"groupBy\": \"d\", \"bucket\": \"week\", " + measures + " }"), e => e.Pointer == "/bucket");
+        Assert.Contains(Check("{ \"model\": \"a.b\", \"bucket\": \"month\", " + measures + " }"), e => e.Pointer == "/bucket");   // no group field
+        Assert.Contains(Check("{ \"model\": \"a.b\", \"groupBy\": [\"d\", \"e\"], \"bucket\": \"month\", " + measures + " }"), e => e.Pointer == "/bucket");
+        Assert.Contains(Check("{ \"model\": \"a.b\", \"groupBy\": \"d\", \"months\": 12, " + measures + " }"), e => e.Pointer == "/months");   // months needs the bucket
+        Assert.Contains(Check("{ \"model\": \"a.b\", \"groupBy\": \"d\", \"bucket\": \"month\", \"months\": 0, " + measures + " }"), e => e.Pointer == "/months");
     }
 
     // ------------------------------------------------------------------ the report page
@@ -66,7 +66,7 @@ public sealed class VdrReportShippedTests
             Assert.Equal("record-aggregate", payload["provider"]!.GetValue<string>());
             Assert.Equal("VDR.View", payload["permission"]!.GetValue<string>());
             var parameters = payload["parameters"]!.AsObject();
-            Assert.Contains(parameters["recordType"]!.GetValue<string>(), new[] { "vdr.item", "vdr.submission" });
+            Assert.Contains(parameters["model"]!.GetValue<string>(), new[] { "vdr.item", "vdr.submission" });
             Assert.Empty(Check(parameters.ToJsonString()));
         }
         Assert.False(ShippedDefinitions.Exists("data-source", "report-vdr-grid"));

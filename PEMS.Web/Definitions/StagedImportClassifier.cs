@@ -31,7 +31,7 @@ public static partial class StagedImportClassifier
     /// <summary>What the stage loads before classifying: the context values (contextMap), lookup candidates by field, existing target rows by identity key, the
     /// user.</summary>
     public sealed record Data(IReadOnlyDictionary<string, object?>? Context = null, IReadOnlyDictionary<string, IReadOnlyList<LookupCandidate>>? Lookups = null,
-        IReadOnlyDictionary<string, ExistingTarget>? Existing = null, string? UserName = null, IReadOnlyDictionary<string, RecordType>? GroupTypes = null);
+        IReadOnlyDictionary<string, ExistingTarget>? Existing = null, string? UserName = null, IReadOnlyDictionary<string, RecordModel>? GroupTypes = null);
 
     /// <summary>A message on a row: the field it is about (or null), a code, its level (<see cref="Levels"/>) and its fa/en text.</summary>
     public sealed record Message(string? Field, string Code, string Level, TranslatableText Text);
@@ -104,7 +104,7 @@ public static partial class StagedImportClassifier
 
     /// <summary>A group without a model (<c>Type</c> null) is a bag of texts: its blocks are worked out by its own <c>derive</c> rules and written by the
     /// profile's <c>links</c>.</summary>
-    private sealed record GroupSpec(string Name, RecordType? Type, string? Link, bool Replace, IReadOnlyList<LookupSpec> Lookups, IReadOnlySet<string> Lenient,
+    private sealed record GroupSpec(string Name, RecordModel? Type, string? Link, bool Replace, IReadOnlyList<LookupSpec> Lookups, IReadOnlySet<string> Lenient,
         IReadOnlyList<JsonObject> Derive, bool Keyed, bool FromRepeat, JsonObject Spec);
 
     private static void Say(this List<Message> messages, string? field, string code, string level, TranslatableText text)
@@ -118,7 +118,7 @@ public static partial class StagedImportClassifier
 
     /// <summary>Classifies <paramref name="rows"/> for <paramref name="target"/> by the profile <paramref name="parameters"/> (the parameters of the
     /// <c>record.import.stage</c> action).</summary>
-    public static Result Classify(RecordType target, JsonObject parameters, IEnumerable<SourceRow> rows, Data? data = null)
+    public static Result Classify(RecordModel target, JsonObject parameters, IEnumerable<SourceRow> rows, Data? data = null)
     {
         var run = new Run(target, parameters, data ?? new Data());
         return new Result(rows.SelectMany(source => Pieces(source, run.SplitRule).Select(piece => new Line(run, source, piece).Classify())).ToList());
@@ -264,14 +264,14 @@ public static partial class StagedImportClassifier
         }).ToList();
     }
 
-    private static List<GroupSpec> GroupSpecs(JsonNode? node, IReadOnlyDictionary<string, RecordType>? types)
+    private static List<GroupSpec> GroupSpecs(JsonNode? node, IReadOnlyDictionary<string, RecordModel>? types)
         => (from entry in node as JsonObject ?? []
             let type = types?.GetValueOrDefault(entry.Key)
-            where entry.Value is JsonObject spec && (spec["recordType"] is null || type is not null)
+            where entry.Value is JsonObject spec && (spec["model"] is null || type is not null)
             let g = (JsonObject)entry.Value!
             select new GroupSpec(entry.Key, type, Str(g["link"]), On(g["replace"]), Lookups(g["lookups"]),
                 EntityJson.Names(g["lenient"]).ToHashSet(StringComparer.Ordinal),
-                Objects(g["derive"]).ToList(), g["recordType"] is null || g["key"] is not null || g["existing"] is not null, On(g["fromRepeat"]), g)).ToList();
+                Objects(g["derive"]).ToList(), g["model"] is null || g["key"] is not null || g["existing"] is not null, On(g["fromRepeat"]), g)).ToList();
 
     private static List<KeyPart> KeyParts(JsonNode? node)
         => node is not JsonArray a ? [] : a.Select(x => x switch

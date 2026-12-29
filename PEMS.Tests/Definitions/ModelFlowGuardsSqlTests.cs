@@ -34,7 +34,7 @@ public sealed class ModelFlowGuardsSqlTests
             { "slug": "issued", "title": { "en": "Issued", "fa": "صادرشده" }, "final": true } ],
           "transitions": [
             { "slug": "issue", "title": { "en": "Issue", "fa": "صدور" }, "from": [ "approved" ], "to": "issued",
-              "guards": [ { "when": "counts.holds > 0", "counts": { "holds": { "recordType": "docs.hold", "parent": "document", "where": { "is-active": true } } },
+              "guards": [ { "when": "counts.holds > 0", "counts": { "holds": { "model": "docs.hold", "parent": "document", "where": { "is-active": true } } },
                             "message": { "fa": "سند نگه‌داشت فعال دارد.", "en": "The document has an active hold." } } ] } ] }
         """;
 
@@ -60,7 +60,7 @@ public sealed class ModelFlowGuardsSqlTests
                 new PublishedDefinition(SlugKinds.Model, "docs.document", "core", 1, DocumentPayload, "m1"),
                 new PublishedDefinition(SlugKinds.Model, "docs.hold", "core", 1, HoldPayload, "m2")))
             .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
-            .AddSingleton(sp => new RecordTypeRegistry(sp.GetRequiredService<IDefinitionStore>()))
+            .AddSingleton(sp => new RecordModelRegistry(sp.GetRequiredService<IDefinitionStore>()))
             .BuildServiceProvider();
         var document = ModelRecords.Parse("docs", "document", DocumentPayload);
         var hold = ModelRecords.Parse("docs", "hold", HoldPayload);

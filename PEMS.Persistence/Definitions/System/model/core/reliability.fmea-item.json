@@ -68,7 +68,7 @@
             {
               "as": "mode",
               "handler": "record.read",
-              "recordType": "maintenance.failure-mode",
+              "model": "maintenance.failure-mode",
               "id": "field:failureModeId",
               "missing": { "en": "The failure mode was not found.", "fa": "Failure Mode یافت نشد." },
               "permission": "RCMFMEA.Edit"
@@ -76,7 +76,7 @@
             {
               "as": "analysis",
               "handler": "record.read",
-              "recordType": "reliability.fmea-analysis",
+              "model": "reliability.fmea-analysis",
               "id": "field:fmeaAnalysisId",
               "missing": { "en": "FMEA analysis not found.", "fa": "تحلیل FMEA یافت نشد." },
               "permission": "RCMFMEA.Edit"
@@ -111,7 +111,7 @@
               "as": "cause",
               "handler": "record.read",
               "when": "not isEmpty(steps.first.cause)",
-              "recordType": "maintenance.failure-cause",
+              "model": "maintenance.failure-cause",
               "id": "step:first.cause",
               "permission": "RCMFMEA.Edit"
             },
@@ -201,7 +201,7 @@
         "title": { "en": "RCM failure mode choices", "fa": "گزینه‌های حالت خرابی" },
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "maintenance.failure-mode",
+        "model": "maintenance.failure-mode",
         "label": "name",
         "where": { "equipment-class": "param:equipmentClassId" }
       },
@@ -209,7 +209,7 @@
         "title": { "en": "RCM functional failure choices", "fa": "گزینه‌های خرابی کارکردی" },
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "reliability.functional-failure",
+        "model": "reliability.functional-failure",
         "label": "title",
         "where": { "functional-requirement.equipment-class": "param:equipmentClassId" }
       }

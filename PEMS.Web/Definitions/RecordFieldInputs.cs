@@ -151,7 +151,7 @@ public static class FieldNormalize
     }
 
     /// <summary>The fields of <paramref name="row"/> that are cleaned as rich text on every write (<c>sanitize</c>), in place.</summary>
-    public static void Sanitize(IRichTextSanitizerService sanitizer, RecordType type, IDictionary<string, object?> row)
+    public static void Sanitize(IRichTextSanitizerService sanitizer, RecordModel type, IDictionary<string, object?> row)
     {
         foreach (var field in type.Fields.Where(f => f.Sanitize == RichText))
             if (row.TryGetValue(field.Name, out var value) && value is string text) row[field.Name] = sanitizer.Sanitize(text);
@@ -159,7 +159,7 @@ public static class FieldNormalize
 
     /// <summary>The SELECT that gives the next order number of <paramref name="field"/> among the rows with the scope values of <paramref name="row"/>, read
     /// under an update lock.</summary>
-    public static (string Sql, List<object?> Parameters) NextSql(RecordType type, RecordField field, IReadOnlyDictionary<string, object?> row)
+    public static (string Sql, List<object?> Parameters) NextSql(RecordModel type, RecordField field, IReadOnlyDictionary<string, object?> row)
     {
         var parameters = new List<object?>();
         var where = field.NextScope!.Select(s => RecordDb.Holds(RecordSql.Column(type, s), row.GetValueOrDefault(s), parameters)).ToList();
@@ -170,7 +170,7 @@ public static class FieldNormalize
 
     /// <summary>The <c>next</c> step of a create: each field with a <c>default.next</c> left empty gets the next number of its scope. Never refuses
     /// (null).</summary>
-    internal static async Task<ActionOutcome?> PlaceNextAsync(PEMSDbContext db, RecordType type, Dictionary<string, object?> row, CancellationToken ct)
+    internal static async Task<ActionOutcome?> PlaceNextAsync(PEMSDbContext db, RecordModel type, Dictionary<string, object?> row, CancellationToken ct)
     {
         foreach (var field in type.Fields.Where(f => f.NextScope is not null && row.GetValueOrDefault(f.Name) is null or ""))
         {
@@ -204,7 +204,7 @@ public static class FieldCodecs
 
     /// <summary>The encode step of a write: every field with a codec that <paramref name="row"/> carries as a text is replaced by its stored form; the first
     /// refusal stops the save on its form field.</summary>
-    internal static ActionOutcome? Encode(IServiceProvider services, RecordType type, JsonObject? parameters, Dictionary<string, object?> row)
+    internal static ActionOutcome? Encode(IServiceProvider services, RecordModel type, JsonObject? parameters, Dictionary<string, object?> row)
     {
         foreach (var field in type.Fields.Where(f => f.Codec is not null))
         {

@@ -27,7 +27,7 @@
             "when": "counts.role == 0",
             "field": "{discipline}",
             "message": { "en": "This role is not known in the system.", "fa": "این نقش در سیستم شناخته‌شده نیست." },
-            "counts": { "role": { "recordType": "core.role", "match": { "name": "{discipline}" } } }
+            "counts": { "role": { "model": "core.role", "match": { "name": "{discipline}" } } }
           }
         },
         {
@@ -50,7 +50,7 @@
             "en": "A contract is in review now. Change the roles when no contract is in review.",
             "fa": "اکنون قراردادی در حال بازبینی است. وقتی هیچ قراردادی در بازبینی نیست نقش‌ها را تغییر دهید."
           },
-          "counts": { "running": { "recordType": "supply.contract", "where": { "state": "under-review" } } }
+          "counts": { "running": { "model": "supply.contract", "where": { "state": "under-review" } } }
         }
       ]
     }

@@ -431,11 +431,11 @@
               "gate": "engCreate",
               "defaults": { "action-status": "OpenComment", "marks-revision-required": false, "raised-by": "$user" }
             },
-            { "as": "doc", "handler": "record.read", "recordType": "documents.item", "id": "field:documentId" },
+            { "as": "doc", "handler": "record.read", "model": "documents.item", "id": "field:documentId" },
             {
               "handler": "record.update",
               "when": "steps.doc['ai-stage'] != 'CommentOpen'",
-              "recordType": "documents.item",
+              "model": "documents.item",
               "id": "field:documentId",
               "gate": "aiStage",
               "map": { "stage": "ai-stage" },
@@ -495,7 +495,7 @@
           {
             "as": "sub",
             "handler": "record.read",
-            "recordType": "vdr.submission",
+            "model": "vdr.submission",
             "match": { "main-file": "fileId" },
             "missing": { "fa": "این فایل، فایل اصلی هیچ ارسالی نیست.", "en": "The file is not the main file of a submission." },
             "values": { "fileId": "field:fileId" }

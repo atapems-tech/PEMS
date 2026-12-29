@@ -21,7 +21,7 @@ public sealed class TasksMeetingAccessShippedTests
     [Fact]
     public void All_rows_needs_a_where_bound_by_a_parameter_or_the_user_so_it_never_reads_a_whole_model()
     {
-        Assert.Empty(Checked("""{ "recordType": "x.y" }"""));
+        Assert.Empty(Checked("""{ "model": "x.y" }"""));
         Assert.Empty(Checked("""{ "allRows": false }"""));
         Assert.Empty(Checked("""{ "allRows": true, "where": { "related-id": "param:relatedId" } }"""));
         Assert.Empty(Checked("""{ "allRows": true, "where": { "assigned-to": "$userEmployee", "is-active": true } }"""));

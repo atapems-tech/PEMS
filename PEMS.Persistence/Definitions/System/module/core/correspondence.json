@@ -159,14 +159,14 @@
         "title": { "en": "Disciplines (letter compose)", "fa": "دیسیپلین‌ها (نگارش نامه)" },
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "organization.discipline",
+        "model": "organization.discipline",
         "label": "name"
       },
       "letter-compose-employees-opts": {
         "title": { "en": "Employees (letter compose)", "fa": "کارکنان (نگارش نامه)" },
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "organization.employee",
+        "model": "organization.employee",
         "label": "{first-name} {last-name}",
         "order": ["last-name", "first-name"],
         "maxRows": 3000
@@ -175,7 +175,7 @@
         "title": { "en": "Projects (letter compose)", "fa": "پروژه‌ها (نگارش نامه)" },
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "core.project",
+        "model": "core.project",
         "label": "project-name"
       }
     }

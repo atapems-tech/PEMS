@@ -7,7 +7,7 @@ public static partial class StagedImportClassifier
 {
     /// <summary>The texts of one row as values of <paramref name="type"/>, for an import without a review. A field of <paramref name="lists"/> takes the one
     /// active row its text names; the messages say what did not fit.</summary>
-    public static (Dictionary<string, object?> Values, IReadOnlyList<Message> Problems) ValuesOf(RecordType type, IReadOnlyDictionary<string, string> texts,
+    public static (Dictionary<string, object?> Values, IReadOnlyList<Message> Problems) ValuesOf(RecordModel type, IReadOnlyDictionary<string, string> texts,
         IReadOnlyDictionary<string, IReadOnlyList<LookupCandidate>> lists, string? userName)
     {
         var messages = new List<Message>();

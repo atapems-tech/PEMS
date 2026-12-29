@@ -9,10 +9,10 @@ namespace PEMS.Web.Definitions;
 
 // The sources of record.createMany.
 
-/// <summary>The sources of <c>record.createMany</c>: the rows of a model (<c>recordType</c>) or the lines of a text (<c>lines</c>).</summary>
+/// <summary>The sources of <c>record.createMany</c>: the rows of a model (<c>model</c>) or the lines of a text (<c>lines</c>).</summary>
 public static class RecordCreateManySources
 {
-    public const string Property = "recordType";
+    public const string Property = "model";
     /// <summary><c>{state.stored}</c>, the value of a status or choice field as the table keeps it.</summary>
     public const string Stored = "stored";
     private const int Chunk = 1000;   // the ids of one read of the rows that are pointed to
@@ -22,7 +22,7 @@ public static class RecordCreateManySources
     public sealed record Read(IReadOnlyList<Dictionary<string, object?>> Rows,
         IReadOnlyDictionary<string, IReadOnlyDictionary<int, Dictionary<string, object?>>> Pointed);
 
-    /// <summary>Whether a source is the lines of a text (<c>lines</c> in place of <c>recordType</c>).</summary>
+    /// <summary>Whether a source is the lines of a text (<c>lines</c> in place of <c>model</c>).</summary>
     public static bool IsLines(JsonObject source) => source["lines"] is not null;
 
     /// <summary>The lines of a text that are not empty, trimmed, in their order.</summary>
@@ -38,7 +38,7 @@ public static class RecordCreateManySources
             if (!inputs.Contains(p.Key)) yield return DefinitionFieldError.Unknown($"{at}/{p.Key}", $"'{p.Key}' is not a property of this source.");
         if (lines ? string.IsNullOrWhiteSpace(Str(source["lines"])) : !RecordSql.IsTypeKey(Str(source[Property])))
             yield return new($"{at}/{Property}", "required", "Def_Err_Required",
-                "A source is recordType, the address of the model (module.model) whose rows are read, or lines, the name of a value whose text lines become "
+                "A source is model, the address of the model (module.model) whose rows are read, or lines, the name of a value whose text lines become "
                 + "rows.");
         if (source["where"] is { } where && !RecordFilter.IsWhere(where))
             yield return new($"{at}/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape);
@@ -100,14 +100,14 @@ public static class RecordCreateManySources
 
     /// <summary>The model of a source and the models its texts point to, as the reader sees them: under <paramref name="permission"/>, else each under its own
     /// read right and row access.</summary>
-    private static async Task<(RecordType? Type, IReadOnlyDictionary<string, RecordType> Targets, GateResult Gate)> TypesAsync(IServiceProvider services,
+    private static async Task<(RecordModel? Type, IReadOnlyDictionary<string, RecordModel> Targets, GateResult Gate)> TypesAsync(IServiceProvider services,
         JsonObject source, string? permission,
         IReadOnlyCollection<string> roles, CancellationToken ct)
     {
-        var targets = new Dictionary<string, RecordType>(StringComparer.Ordinal);
+        var targets = new Dictionary<string, RecordModel>(StringComparer.Ordinal);
         var notSetUp = GateResult.Stop(ActionOutcome.NotSetUp);
         var denied = GateResult.Deny(ActionOutcome.NotPermitted);
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        var registry = services.GetRequiredService<RecordModelRegistry>();
         if (await registry.GetAsync(Str(source[Property]), ct) is not { } type || source["map"] is not JsonObject map)
             return (null, targets, notSetUp);
         var (own, pointed) = Names(map);
@@ -129,7 +129,7 @@ public static class RecordCreateManySources
         CancellationToken ct)
         => (await TypesAsync(services, source, permission, roles, ct)).Gate;
 
-    private static string Select(RecordType type, IReadOnlyList<string> names, IReadOnlyCollection<string> roles)
+    private static string Select(RecordModel type, IReadOnlyList<string> names, IReadOnlyCollection<string> roles)
     {
         var hidden = type.HiddenFrom(roles);
         return string.Join(", ", names.Select(n => hidden.Contains(n) ? "NULL" : RecordSql.Column(type, n)));

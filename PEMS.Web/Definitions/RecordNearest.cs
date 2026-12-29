@@ -24,8 +24,8 @@ public static class RecordNearest
         errors.ExpectOnly(nearest, Properties, at, "a property of a nearest column");
         if (!fields.Contains(Str(nearest["field"]) ?? ""))
             errors.NotExposed(at + "/field", "field is one of the fields of the rows: the text that is compared.");
-        if (!RecordSql.IsTypeKey(Str(nearest["recordType"])))
-            errors.Required(at + "/recordType", "A nearest column names the record type or model it looks in (recordType).");
+        if (!RecordSql.IsTypeKey(Str(nearest["model"])))
+            errors.Required(at + "/model", "A nearest column names the model it looks in (model).");
         if (!RecordSql.IsName(Str(nearest["code"])))
             errors.Required(at + "/code", "A nearest column names the field of the other record that holds its number (code).");
         if (nearest["list"] is { } list && !RecordSql.IsName(Str(list)))
@@ -40,10 +40,10 @@ public static class RecordNearest
     }
 
     /// <summary>What an entry names that the models do not have.</summary>
-    public static IEnumerable<string> Problems(string at, JsonObject nearest, IReadOnlyDictionary<string, RecordType> types)
+    public static IEnumerable<string> Problems(string at, JsonObject nearest, IReadOnlyDictionary<string, RecordModel> types)
     {
-        if (!types.TryGetValue(Str(nearest["recordType"]) ?? "", out var other))
-            { yield return $"{at}: the record type '{Str(nearest["recordType"])}' does not exist."; yield break; }
+        if (!types.TryGetValue(Str(nearest["model"]) ?? "", out var other))
+            { yield return $"{at}: the model '{Str(nearest["recordModel"])}' does not exist."; yield break; }
         foreach (var name in (nearest["match"] as JsonObject ?? []).Select(m => m.Key).Append(Str(nearest["code"]) ?? "")
                      .Concat(nearest["list"] is { } list ? [Str(list) ?? ""] : Array.Empty<string>())
                          .Concat(RecordWhere.FieldNames(nearest["where"] as JsonObject)))
@@ -67,7 +67,7 @@ public static class RecordNearest
             string name = Str(column["name"])!, field = Str(column["field"])!, code = Str(column["code"])!;
             var list = Str(column["list"]);
             foreach (var row in rows) row[name] = null;
-            if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(column["recordType"]), ct) is not { } type
+            if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(Str(column["model"]), ct) is not { } type
                 || RecordFields.Of(type, code) is null || list is not null && RecordFields.Of(type, list) is null)
                 throw new GridQueryException($"The nearest column '{name}' is not set up.");
             if (type.Field(code)?.CanRead(roles) == false || list is not null && type.Field(list)?.CanRead(roles) == false

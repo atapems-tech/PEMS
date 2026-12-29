@@ -51,7 +51,7 @@ public sealed class ModuleContentsShippedTests
     {
         JsonObject o => o.SelectMany(p => ModelsOf(p.Value, p.Key)),
         JsonArray a => a.SelectMany(item => ModelsOf(item, name)),
-        JsonValue v when v.TryGetValue<string>(out var text) && (name is "model" or "recordType" or "target" || Slug.TryParseKey(SlugKinds.Model, text, out _, out _, out _)) => [text],
+        JsonValue v when v.TryGetValue<string>(out var text) && (name is "model" or "target" || Slug.TryParseKey(SlugKinds.Model, text, out _, out _, out _)) => [text],
         _ => [],
     };
 

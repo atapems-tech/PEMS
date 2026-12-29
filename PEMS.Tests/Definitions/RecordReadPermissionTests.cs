@@ -26,11 +26,11 @@ public sealed class RecordReadPermissionTests
 
     private static readonly IServiceProvider Services = new ServiceCollection()
         .AddSingleton<IDefinitionAccess>(new Grants(("Engineer", "MaterialRequisition.View"), ("Buyer", "PreProcurement.Edit"), ("Buyer", "PreProcurement.View"), ("Orders", "PurchaseOrder.Create")))
-        .AddSingleton<IDefinitionStore, Shipped>().AddSingleton<RecordTypeRegistry>().BuildServiceProvider();
+        .AddSingleton<IDefinitionStore, Shipped>().AddSingleton<RecordModelRegistry>().BuildServiceProvider();
 
     private static JsonObject Payload(string key) => ShippedDefinitions.Members("model", key);
-    private static RecordType Type(string key) => ModelRecords.Parse(key[..key.IndexOf('.')], key[(key.IndexOf('.') + 1)..], ShippedDefinitions.Payload("model", key).ToJsonString());
-    private static string? Rows(RecordType type, string role) => RecordRowAccess.Condition(type, [role], "sara", _ => "@p");
+    private static RecordModel Type(string key) => ModelRecords.Parse(key[..key.IndexOf('.')], key[(key.IndexOf('.') + 1)..], ShippedDefinitions.Payload("model", key).ToJsonString());
+    private static string? Rows(RecordModel type, string role) => RecordRowAccess.Condition(type, [role], "sara", _ => "@p");
 
     // ---------------------------------------------------------------- the engine
 
@@ -62,21 +62,21 @@ public sealed class RecordReadPermissionTests
         static JsonObject Obj(string json) => JsonNode.Parse(json)!.AsObject();
         foreach (var (good, bad) in new[] { ("Shop.Edit", "edit it"), ("Shop.View", ""), ("Shop.View|Shop.Edit", "Shop.View|") })
         {
-            Assert.DoesNotContain(new RecordReadAction(null!).ValidateParameters(Obj($$"""{ "recordType": "wq.line", "permission": "{{good}}" }""")), e => e.Pointer == "/permission");
-            Assert.Contains(new RecordReadAction(null!).ValidateParameters(Obj($$"""{ "recordType": "wq.line", "permission": "{{bad}}" }""")), e => e.Pointer == "/permission");
-            Assert.DoesNotContain(new RecordOptionsProvider(null!).ValidateParameters(Obj($$"""{ "recordType": "wq.line", "permission": "{{good}}" }""")), e => e.Pointer == "/permission");
-            Assert.Contains(new RecordOptionsProvider(null!).ValidateParameters(Obj($$"""{ "recordType": "wq.line", "permission": "{{bad}}" }""")), e => e.Pointer == "/permission");
-            var update = (string p) => new RecordUpdateAction(null!).ValidateParameters(Obj($$"""{ "recordType": "wq.line", "map": { "a": "b" }, "permission": "{{p}}" }"""));
+            Assert.DoesNotContain(new RecordReadAction(null!).ValidateParameters(Obj($$"""{ "model": "wq.line", "permission": "{{good}}" }""")), e => e.Pointer == "/permission");
+            Assert.Contains(new RecordReadAction(null!).ValidateParameters(Obj($$"""{ "model": "wq.line", "permission": "{{bad}}" }""")), e => e.Pointer == "/permission");
+            Assert.DoesNotContain(new RecordOptionsProvider(null!).ValidateParameters(Obj($$"""{ "model": "wq.line", "permission": "{{good}}" }""")), e => e.Pointer == "/permission");
+            Assert.Contains(new RecordOptionsProvider(null!).ValidateParameters(Obj($$"""{ "model": "wq.line", "permission": "{{bad}}" }""")), e => e.Pointer == "/permission");
+            var update = (string p) => new RecordUpdateAction(null!).ValidateParameters(Obj($$"""{ "model": "wq.line", "map": { "a": "b" }, "permission": "{{p}}" }"""));
             Assert.DoesNotContain(update(good), e => e.Pointer == "/permission");
             Assert.Contains(update(bad), e => e.Pointer == "/permission");
-            var delete = (string p) => new RecordDeleteAction(null!).ValidateParameters(Obj($$"""{ "recordType": "wq.line", "permission": "{{p}}" }"""));   // SCRUM-1350
+            var delete = (string p) => new RecordDeleteAction(null!).ValidateParameters(Obj($$"""{ "model": "wq.line", "permission": "{{p}}" }"""));   // SCRUM-1350
             Assert.DoesNotContain(delete(good), e => e.Pointer == "/permission");
             Assert.Contains(delete(bad), e => e.Pointer == "/permission");
-            Assert.Contains(new RecordUpdateWhereAction(null!).ValidateParameters(Obj($$"""{ "recordType": "wq.line", "where": { "a": 1 }, "set": { "b": "1" }, "permission": "{{bad}}" }""")), e => e.Pointer == "/permission");
+            Assert.Contains(new RecordUpdateWhereAction(null!).ValidateParameters(Obj($$"""{ "model": "wq.line", "where": { "a": 1 }, "set": { "b": "1" }, "permission": "{{bad}}" }""")), e => e.Pointer == "/permission");
             var counts = new List<DefinitionFieldError>();
-            RecordReadColumns.Check(Obj($$"""{ "counts": [ { "name": "n", "recordType": "wq.item", "parent": "line", "permission": "{{bad}}" } ] }"""), ["a"], counts);
+            RecordReadColumns.Check(Obj($$"""{ "counts": [ { "name": "n", "model": "wq.item", "parent": "line", "permission": "{{bad}}" } ] }"""), ["a"], counts);
             Assert.Equal("/counts/0/permission", Assert.Single(counts).Pointer);
-            var from = (string p) => new RecordCreateFromAction(null!).ValidateParameters(Obj($$"""{ "recordType": "wq.line", "map": { "a": "b" }, "source": { "recordType": "wq.item", "permission": "{{p}}" } }"""));
+            var from = (string p) => new RecordCreateFromAction(null!).ValidateParameters(Obj($$"""{ "model": "wq.line", "map": { "a": "b" }, "source": { "model": "wq.item", "permission": "{{p}}" } }"""));
             Assert.DoesNotContain(from(good), e => e.Pointer.StartsWith("/source", StringComparison.Ordinal));
             Assert.Contains(from(bad), e => e.Pointer == "/source/permission");
             var errors = new List<DefinitionFieldError>();
@@ -163,7 +163,7 @@ public sealed class RecordReadPermissionTests
         var named = new HashSet<string>(StringComparer.Ordinal);   // the permissions the steps of the action asked before this one: a step that names one refuses everybody else
         async Task Check(JsonObject part, string? permission, string where, string? type = null)
         {
-            type ??= (string?)part["recordType"];
+            type ??= (string?)part["model"];
             if (permission is null || type is null || !File.Exists(Path.Combine(folder, type + ".json")) || (bool?)part["everyRow"] == true) return;
             if (Rules(Payload(type)) is not { } rules || rules.Any(r => r != "roles" && ModuleOf(r) == ModuleOf(permission)))
             {
@@ -175,7 +175,7 @@ public sealed class RecordReadPermissionTests
             if (part["permission"] is null && Type(type).Grants.Any(g => g.Permission == permission)) { await Granted(part, type, permission, where); return; }
             Assert.True((string?)part["permission"] is { } reads && (reads == permission || named.Contains(reads)), $"{where} reads {type} without the permission {permission}.");
             permission = (string)part["permission"]!;
-            var services = new ServiceCollection().AddSingleton<IDefinitionAccess>(new Grants(("Reader", permission))).AddSingleton<IDefinitionStore, Shipped>().AddSingleton<RecordTypeRegistry>().BuildServiceProvider();
+            var services = new ServiceCollection().AddSingleton<IDefinitionAccess>(new Grants(("Reader", permission))).AddSingleton<IDefinitionStore, Shipped>().AddSingleton<RecordModelRegistry>().BuildServiceProvider();
             var bound = await RecordAccess.RowsForAsync(services, Type(type), null, ["Reader"], default);
             Assert.True(Rows(bound!, "Reader") == "1 = 0", $"A holder of {permission} reads {type} directly.");   // the list, the record, the options: no row
             Assert.Null(Rows((await RecordAccess.ReaderAsync(services, Type(type), permission, ["Reader"], default))!, "Reader"));   // the part: its rows
@@ -184,7 +184,7 @@ public sealed class RecordReadPermissionTests
         async Task Granted(JsonObject source, string type, string permission, string where)
         {
             static IServiceProvider Holds(params (string Role, string Permission)[] held)
-                => new ServiceCollection().AddSingleton<IDefinitionAccess>(new Grants(held)).AddSingleton<IDefinitionStore, Shipped>().AddSingleton<RecordTypeRegistry>().BuildServiceProvider();
+                => new ServiceCollection().AddSingleton<IDefinitionAccess>(new Grants(held)).AddSingleton<IDefinitionStore, Shipped>().AddSingleton<RecordModelRegistry>().BuildServiceProvider();
             var asked = source.ToDictionary(p => p.Key, p => p.Value is JsonValue v && v.TryGetValue<string>(out var text) ? text : p.Value?.ToJsonString(), StringComparer.Ordinal);
             Assert.True((await RecordFieldGrants.GateAsync(Holds(("Reader", permission)), asked, ["Reader"], default)).May, $"{where} reads more of {type} than the model grants to {permission}.");
             var other = await RecordFieldGrants.GateAsync(Holds(), asked, ["Reader"], default);
@@ -210,7 +210,7 @@ public sealed class RecordReadPermissionTests
                 if ((string)step["handler"]! == "record.createFrom")
                 {
                     await Check((JsonObject)parameters["source"]!, permission, key);
-                    await Lookups(parameters["source"]!["lookups"], (string?)parameters["source"]!["recordType"], permission, key);
+                    await Lookups(parameters["source"]!["lookups"], (string?)parameters["source"]!["model"], permission, key);
                 }
                 else if ((string)step["handler"]! is "record.read" or "record.update" or "record.update-where" or "workflow.start" or "workflow.transition") await Check(parameters, permission, key);
             }
@@ -221,7 +221,7 @@ public sealed class RecordReadPermissionTests
             var permission = (string?)source["payload"]!["permission"];
             named.Clear();
             await Check(parameters, permission, key);
-            await Lookups(parameters["lookups"], (string?)parameters["recordType"], permission, key);
+            await Lookups(parameters["lookups"], (string?)parameters["model"], permission, key);
             foreach (var count in (parameters["counts"] as JsonArray ?? []).OfType<JsonObject>()) await Check(count, permission, $"{key}, count {count["name"]}");
         }
         Assert.True(read > 0);
@@ -234,9 +234,9 @@ public sealed class RecordReadPermissionTests
     public async Task A_choice_shows_the_label_of_a_looked_up_row_to_who_may_read_it(string permission, bool shown)
     {
         var source = ShippedDefinitions.Payload("data-source", "team-maintenance-roles")["parameters"]!;
-        var holder = new ServiceCollection().AddSingleton<IDefinitionAccess>(new Grants(("Reader", permission))).AddSingleton<IDefinitionStore, Shipped>().AddSingleton<RecordTypeRegistry>().BuildServiceProvider();
+        var holder = new ServiceCollection().AddSingleton<IDefinitionAccess>(new Grants(("Reader", permission))).AddSingleton<IDefinitionStore, Shipped>().AddSingleton<RecordModelRegistry>().BuildServiceProvider();
         ShippedModels.Bound("organization.discipline");
-        var labels = await RecordOptionLabels.SqlAsync(holder, ShippedModels.Bound((string)source["recordType"]!), (string)source["label"]!, new HashSet<string>(), ["Reader"], "en", default);
+        var labels = await RecordOptionLabels.SqlAsync(holder, ShippedModels.Bound((string)source["model"]!), (string)source["label"]!, new HashSet<string>(), ["Reader"], "en", default);
         Assert.Equal(["name", "discipline.name"], labels.Keys);
         Assert.NotEqual(RecordOptionLabels.Unseen, labels["name"]);
         Assert.Equal(shown, labels["discipline.name"] != RecordOptionLabels.Unseen);
@@ -266,12 +266,12 @@ public sealed class RecordReadPermissionTests
 
         Assert.Equal(flow, (string)step["parameters"]!["flow"]!);
 
-        await using var services = new ServiceCollection().AddSingleton<IDefinitionStore, Shipped>().AddSingleton<RecordTypeRegistry>()
+        await using var services = new ServiceCollection().AddSingleton<IDefinitionStore, Shipped>().AddSingleton<RecordModelRegistry>()
             .AddSingleton<IDefinitionAccess>(new Grants(("Reader", permission)))
             .AddScoped(_ => new PEMSDbContext(new DbContextOptionsBuilder<PEMSDbContext>().UseSqlServer(new OneRowConnection()).Options)).BuildServiceProvider();
         using (var scope = services.CreateScope())   // the columns of the adopted model, as the start of the application resolves them
         {
-            var record = (await services.GetRequiredService<RecordTypeRegistry>().GetAsync((string)step["parameters"]!["recordType"]!, default))!;
+            var record = (await services.GetRequiredService<RecordModelRegistry>().GetAsync((string)step["parameters"]!["model"]!, default))!;
             Assert.Empty(ModelAdoptions.Register(record, scope.ServiceProvider.GetRequiredService<PEMSDbContext>().Model));
         }
         var start = new WorkflowStartAction(services.GetRequiredService<IServiceScopeFactory>());
@@ -300,7 +300,7 @@ public sealed class RecordReadPermissionTests
     public async Task The_contracts_of_the_order_form_are_read_under_the_right_to_make_an_order()
     {
         var p = Payload(Order)["sources"]!["po-contracts"]!["payload"]!["parameters"]!;
-        Assert.Equal(("supply.contract", "id", "contract-no", false), ((string)p["recordType"]!, (string)p["value"]!, (string)p["label"]!, (bool)p["activeOnly"]!));
+        Assert.Equal(("supply.contract", "id", "contract-no", false), ((string)p["model"]!, (string)p["value"]!, (string)p["label"]!, (bool)p["activeOnly"]!));
         Assert.Null(Rows((await RecordAccess.ReaderAsync(Services, Type("supply.contract"), (string)p["permission"]!, ["Orders"], default))!, "Orders"));
         Assert.Equal("1 = 0", Rows((await RecordAccess.RowsForAsync(Services, Type("supply.contract"), null, ["Orders"], default))!, "Orders"));
     }

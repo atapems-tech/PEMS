@@ -80,7 +80,7 @@ public sealed class PmPlanCreateShippedTests
     {
         var plan = Step(CreateSteps(), "plan");
         Assert.Equal("record.create", (string?)plan["handler"]);
-        Assert.Equal("work.pm-plan", (string?)plan["parameters"]!["recordType"]);
+        Assert.Equal("work.pm-plan", (string?)plan["parameters"]!["model"]);
         Assert.Equal("create", (string?)plan["parameters"]!["gate"]);
         Assert.Equal("step:a.equipment", (string?)plan["values"]!["equipment"]);
         Assert.Equal("step:a.strategy", (string?)plan["values"]!["strategy"]);
@@ -90,10 +90,10 @@ public sealed class PmPlanCreateShippedTests
         // the assignment and its strategy are rows of the read-only models, read under the right of the page (not under MaintenanceStrategy.View)
         foreach (var steps in new[] { CreateSteps(), FormSteps() })
         {
-            foreach (var (name, recordType) in new[] { ("a", "maintenance.strategy-assignment"), ("s", "maintenance.strategy") })
+            foreach (var (name, recordModel) in new[] { ("a", "maintenance.strategy-assignment"), ("s", "maintenance.strategy") })
             {
                 var read = Step(steps, name);
-                Assert.Equal(("record.read", recordType, "MaintenancePlan.Create"), ((string?)read["handler"], (string?)read["parameters"]!["recordType"], (string?)read["parameters"]!["permission"]));
+                Assert.Equal(("record.read", recordModel, "MaintenancePlan.Create"), ((string?)read["handler"], (string?)read["parameters"]!["model"], (string?)read["parameters"]!["permission"]));
                 Assert.NotNull(read["parameters"]!["missing"]!["fa"]);
             }
             Assert.Equal("step:a.strategy", (string?)Step(steps, "s")["values"]!["id"]);
@@ -281,7 +281,7 @@ public sealed class PmPlanCreateShippedTests
         var list = (JsonObject)source["parameters"]!;
         Assert.Equal("record", (string?)source["provider"]);
         Assert.Equal("MaintenancePlan.Create", (string?)source["permission"]);
-        Assert.Equal("maintenance.strategy-assignment", (string?)list["recordType"]);
+        Assert.Equal("maintenance.strategy-assignment", (string?)list["model"]);
         Assert.Equal("MaintenancePlan.Create", (string?)list["permission"]);   // read under the right of the source: the model does not name it
         Assert.Empty(new RecordGridProvider(null!).ValidateParameters(list));
 

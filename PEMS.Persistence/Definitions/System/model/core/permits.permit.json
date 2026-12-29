@@ -119,7 +119,7 @@
           "first": { "failed": "failed", "text": "text" }
         }
       ],
-      "read-of-the-gate": { "opensRows": true, "provider": "record-checks", "list": "permit-gate-checks", "when": "true", "summary": { "join": "؛ " }, "recordType": null }
+      "read-of-the-gate": { "opensRows": true, "provider": "record-checks", "list": "permit-gate-checks", "when": "true", "summary": { "join": "؛ " }, "model": null }
     },
     "menu": { "in": "sec.cmms", "order": 220, "key": "cmms.permit", "title": { "en": "Permits", "fa": "مجوزهای کار" }, "icon": "bi-shield-check", "page": "permits" },
     "storage": {
@@ -237,13 +237,13 @@
           "facts": [
             {
               "as": "high",
-              "recordType": "permits.simops-conflict",
+              "model": "permits.simops-conflict",
               "count": true,
               "where": { "$or": [{ "permit-a": "param:id" }, { "permit-b": "param:id" }], "is-active": true, "severity": "High", "state": { "in": ["potential", "confirmed"] } }
             },
             {
               "as": "other",
-              "recordType": "permits.simops-conflict",
+              "model": "permits.simops-conflict",
               "count": true,
               "where": {
                 "$or": [{ "permit-a": "param:id" }, { "permit-b": "param:id" }],
@@ -252,22 +252,22 @@
                 "state": { "in": ["potential", "confirmed"] }
               }
             },
-            { "as": "requirement", "recordType": "permits.execution-requirement", "where": { "permit-type": "param:record.permit-type", "is-active": true } },
+            { "as": "requirement", "model": "permits.execution-requirement", "where": { "permit-type": "param:record.permit-type", "is-active": true } },
             {
               "as": "points",
-              "recordType": "permits.isolation-point",
+              "model": "permits.isolation-point",
               "count": true,
               "where": { "permit": "param:id", "is-active": true, "state": { "ne": "cancelled" } }
             },
             {
               "as": "unverified",
-              "recordType": "permits.isolation-point",
+              "model": "permits.isolation-point",
               "count": true,
               "where": { "permit": "param:id", "is-active": true, "state": { "notIn": ["cancelled", "verified"] } }
             },
             {
               "as": "test",
-              "recordType": "permits.gas-test",
+              "model": "permits.gas-test",
               "where": { "permit": "param:id", "is-active": true, "state": { "ne": "invalidated" } },
               "order": "tested-at",
               "desc": true
@@ -363,7 +363,7 @@
         ],
         "width": 170,
         "args": { "id": "approval" },
-        "rows": { "permission": "Permit.View", "provider": "workflow-rows", "recordType": "permits.permit", "flow": "permits.permit-approval", "rows": "instance" }
+        "rows": { "permission": "Permit.View", "provider": "workflow-rows", "model": "permits.permit", "flow": "permits.permit-approval", "rows": "instance" }
       },
       "permit-approval-history": {
         "title": { "fa": "تاریخچه‌ی تأیید مجوز", "en": "Approval history of a permit" },
@@ -378,7 +378,7 @@
           { "key": "comment", "header": { "en": "Comment", "fa": "توضیح" }, "width": 280, "sortable": false, "filterable": false }
         ],
         "args": { "id": "approval-history", "idField": "actionDate" },
-        "rows": { "permission": "Permit.View", "provider": "workflow-rows", "recordType": "permits.permit", "flow": "permits.permit-approval", "rows": "history" }
+        "rows": { "permission": "Permit.View", "provider": "workflow-rows", "model": "permits.permit", "flow": "permits.permit-approval", "rows": "history" }
       },
       "permits": {
         "title": { "en": "Permits to Work", "fa": "مجوزهای کار" },
@@ -499,7 +499,7 @@
             "description": { "fa": "مرحله‌های تأیید مجوز که منتظر کاربر است", "en": "The approval steps of permits that wait for the user" },
             "permission": "Permit.View",
             "provider": "workflow-rows",
-            "recordType": "permits.permit",
+            "model": "permits.permit",
             "flow": "permits.permit-approval",
             "rows": "tasks"
           }
@@ -532,7 +532,7 @@
             {
               "as": "requester",
               "handler": "record.read",
-              "recordType": "organization.employee",
+              "model": "organization.employee",
               "match": { "id": "employee" },
               "where": { "is-active": true },
               "missing": { "fa": "کارمند درخواست‌دهنده نامعتبره.", "en": "The requesting employee is not valid." },
@@ -566,7 +566,7 @@
             "permission": "Permit.Create",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "work.work-order",
+            "model": "work.work-order",
             "label": "work-order-number",
             "order": "-created-at"
           },
@@ -576,7 +576,7 @@
             "opensRows": true,
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "assets.functional-location",
+            "model": "assets.functional-location",
             "value": "id",
             "label": "code",
             "path": { "own": true }
@@ -595,7 +595,7 @@
             "title": { "fa": "کارکنان فعال", "en": "Active employees" },
             "permission": "Permit.Create",
             "opensRows": true,
-            "recordType": "organization.employee",
+            "model": "organization.employee",
             "fields": ["id", { "name": "first-name", "hidden": true }],
             "where": { "is-active": true },
             "sort": ["first-name", "id"],
@@ -699,7 +699,7 @@
               "as": "blocked",
               "handler": "record.create",
               "when": "steps.gate.failed != '0'",
-              "recordType": "permits.gate-decision",
+              "model": "permits.gate-decision",
               "afterRefusal": true,
               "gate": "create",
               "defaults": { "result": "Blocked", "is-override": false },
@@ -1150,7 +1150,7 @@
             "list": "permit-gate-checks",
             "when": "true",
             "summary": { "join": "؛ " },
-            "recordType": null
+            "model": null
           },
           "permit-notices": {
             "title": { "fa": "یادآوری‌های اختیار مجوز", "en": "Authority notices of a permit" },
@@ -1158,7 +1158,7 @@
             "provider": "record-checks",
             "list": "permit-authority",
             "summary": { "line": "{case}: {details}" },
-            "recordType": null
+            "model": null
           },
           "permit-head-row": {
             "title": { "fa": "یک مجوز کار", "en": "One permit" },
@@ -1351,7 +1351,7 @@
         "facts": [
           {
             "as": "requirement",
-            "recordType": "permits.competency-requirement",
+            "model": "permits.competency-requirement",
             "where": { "permit-type": "param:record.permit-type", "action": "param:case.action", "is-active": true },
             "lookups": [
               { "name": "certificationName", "field": "certification", "label": "name", "labelAccess": "grid" },
@@ -1361,7 +1361,7 @@
           {
             "as": "certifications",
             "count": true,
-            "recordType": "organization.employee-certification",
+            "model": "organization.employee-certification",
             "where": {
               "employee": "param:user.employee",
               "certification": "param:facts.requirement.certification",
@@ -1372,7 +1372,7 @@
           {
             "as": "qualifications",
             "count": true,
-            "recordType": "organization.employee-qualification",
+            "model": "organization.employee-qualification",
             "where": {
               "employee": "param:user.employee",
               "qualification": "param:facts.requirement.qualification",
@@ -1381,16 +1381,16 @@
             }
           },
           { "as": "approval", "source": "permit-approval", "args": { "id": "param:id" } },
-          { "as": "isolated", "recordType": "permits.isolation-point", "count": true, "where": { "permit": "param:id", "is-active": true, "state": "isolated" } },
+          { "as": "isolated", "model": "permits.isolation-point", "count": true, "where": { "permit": "param:id", "is-active": true, "state": "isolated" } },
           {
             "as": "potential",
-            "recordType": "permits.simops-conflict",
+            "model": "permits.simops-conflict",
             "count": true,
             "where": { "$or": [{ "permit-a": "param:id" }, { "permit-b": "param:id" }], "is-active": true, "state": "potential" }
           },
           {
             "as": "confirmed",
-            "recordType": "permits.simops-conflict",
+            "model": "permits.simops-conflict",
             "count": true,
             "where": { "$or": [{ "permit-a": "param:id" }, { "permit-b": "param:id" }], "is-active": true, "state": "confirmed" }
           }
@@ -1524,7 +1524,7 @@
         "provider": "record-checks",
         "list": "permit-authority",
         "summary": { "check": "{name}: {detail}", "join": " | " },
-        "recordType": null
+        "model": null
       },
       "permit-simops-conflicts": {
         "title": { "fa": "تعارض‌های SIMOPS مجوز", "en": "SIMOPS conflicts of a permit" },

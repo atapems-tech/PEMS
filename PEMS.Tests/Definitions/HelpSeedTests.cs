@@ -13,10 +13,10 @@ public sealed class HelpSeedTests
 {
     private static readonly string[] Types = ["Module", "Page", "Field", "Action", "Workflow", "Faq", "Glossary", "Troubleshooting", "RoleGuide", "Concept", "DisciplineGuide", "StandardReference"];
 
-    private static IReadOnlyList<(string Key, JsonObject Payload)> Lists(string recordType)
+    private static IReadOnlyList<(string Key, JsonObject Payload)> Lists(string recordModel)
         => ShippedDefinitions.All("reference-data").Select(d => (d.Key, Payload: (JsonObject)JsonNode.Parse(d.PayloadJson)!))
             .SelectMany(d => d.Payload["lists"] is JsonArray inner ? inner.OfType<JsonObject>().Select(l => ((string)l["key"]!, l)) : [(d.Key, d.Payload)])
-            .Where(l => (string?)l.Item2["recordType"] == recordType).ToList();
+            .Where(l => (string?)l.Item2["model"] == recordModel).ToList();
 
     private static string? Text(JsonObject values, string name) => values[name] is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
 
@@ -82,15 +82,15 @@ public sealed class HelpSeedTests
     {
         static IReadOnlyList<DefinitionFieldError> Check(string json) => new ReferenceDataPart().Validate(json, new DefinitionLimits());
         const string row = """ "rows": [ { "key": "a", "values": { "x": "1" } } ] """;
-        Assert.Empty(Check("{ \"list\": \"l\", \"owner\": \"platform\", \"recordType\": \"m.x\", \"retire\": { \"field\": \"is-published\", \"value\": \"false\" }, \"defaults\": { \"on\": \"true\" }, \"addMissing\": [\"x\"]," + row + "}"));
-        Assert.Contains(Check("{ \"list\": \"l\", \"owner\": \"platform\", \"recordType\": \"m-x\", \"retire\": { \"field\": \"a\", \"value\": \"b\" }," + row + "}"), e => e.Pointer == "/retire");
-        Assert.Contains(Check("{ \"list\": \"l\", \"owner\": \"platform\", \"recordType\": \"m.x\", \"retire\": { \"field\": \"Bad Slug\", \"value\": \"b\" }," + row + "}"), e => e.Pointer == "/retire");
-        Assert.Contains(Check("{ \"list\": \"l\", \"owner\": \"platform\", \"recordType\": \"m.x\", \"ensure\": [ { \"recordType\": \"m.y\", \"key\": \"k\" } ]," + row + "}"), e => e.Pointer == "/ensure/0");
-        Assert.Contains(Check("{ \"list\": \"l\", \"owner\": \"platform\", \"recordType\": \"m.x\", \"addMissing\": []," + row + "}"), e => e.Pointer == "/addMissing");
-        Assert.Contains(Check("{ \"list\": \"l\", \"owner\": \"platform\", \"recordType\": \"m.x\", \"rows\": [ { \"key\": \"a\", \"values\": { \"x\": \"1\" }, \"links\": { \"related\": \"b\" } } ] }"), e => e.Pointer == "/rows/0/links");
-        Assert.Contains(Check("{ \"list\": \"l\", \"owner\": \"platform\", \"recordType\": \"m.x\", \"rows\": [ { \"key\": \"a\", \"values\": { \"x\": \"1\" }, \"fill\": { \"y\": { } } } ] }"), e => e.Pointer == "/rows/0/fill");
+        Assert.Empty(Check("{ \"list\": \"l\", \"owner\": \"platform\", \"model\": \"m.x\", \"retire\": { \"field\": \"is-published\", \"value\": \"false\" }, \"defaults\": { \"on\": \"true\" }, \"addMissing\": [\"x\"]," + row + "}"));
+        Assert.Contains(Check("{ \"list\": \"l\", \"owner\": \"platform\", \"model\": \"m-x\", \"retire\": { \"field\": \"a\", \"value\": \"b\" }," + row + "}"), e => e.Pointer == "/retire");
+        Assert.Contains(Check("{ \"list\": \"l\", \"owner\": \"platform\", \"model\": \"m.x\", \"retire\": { \"field\": \"Bad Slug\", \"value\": \"b\" }," + row + "}"), e => e.Pointer == "/retire");
+        Assert.Contains(Check("{ \"list\": \"l\", \"owner\": \"platform\", \"model\": \"m.x\", \"ensure\": [ { \"model\": \"m.y\", \"key\": \"k\" } ]," + row + "}"), e => e.Pointer == "/ensure/0");
+        Assert.Contains(Check("{ \"list\": \"l\", \"owner\": \"platform\", \"model\": \"m.x\", \"addMissing\": []," + row + "}"), e => e.Pointer == "/addMissing");
+        Assert.Contains(Check("{ \"list\": \"l\", \"owner\": \"platform\", \"model\": \"m.x\", \"rows\": [ { \"key\": \"a\", \"values\": { \"x\": \"1\" }, \"links\": { \"related\": \"b\" } } ] }"), e => e.Pointer == "/rows/0/links");
+        Assert.Contains(Check("{ \"list\": \"l\", \"owner\": \"platform\", \"model\": \"m.x\", \"rows\": [ { \"key\": \"a\", \"values\": { \"x\": \"1\" }, \"fill\": { \"y\": { } } } ] }"), e => e.Pointer == "/rows/0/fill");
 
-        var options = ReferenceDataPart.Options("{ \"retire\": { \"field\": \"f\", \"value\": \"false\" }, \"defaults\": { \"on\": true }, \"ensure\": [ { \"recordType\": \"m.c\", \"key\": \"k\", \"values\": { \"n\": \"N\" } } ] }");
+        var options = ReferenceDataPart.Options("{ \"retire\": { \"field\": \"f\", \"value\": \"false\" }, \"defaults\": { \"on\": true }, \"ensure\": [ { \"model\": \"m.c\", \"key\": \"k\", \"values\": { \"n\": \"N\" } } ] }");
         Assert.Equal(("f", "false"), (options.RetireField, options.RetireValue));
         Assert.Equal("true", options.Defaults["on"]);
         Assert.Equal("k", Assert.Single(options.Ensure).Key);

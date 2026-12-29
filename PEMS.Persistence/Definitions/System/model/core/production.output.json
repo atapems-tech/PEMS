@@ -134,12 +134,12 @@
           "redirect": "/p/production-run-details?id={productionRunId}",
           "permission": "Production.Create",
           "steps": [
-            { "as": "run", "handler": "record.read", "recordType": "production.run", "id": "field:productionRunId" },
+            { "as": "run", "handler": "record.read", "model": "production.run", "id": "field:productionRunId" },
             {
               "as": "made",
               "handler": "record.create",
               "when": "isEmpty(values.productionBatchId)",
-              "recordType": "production.batch",
+              "model": "production.batch",
               "id": "literal:",
               "gate": "create",
               "map": { "orderId": "order", "productionRunId": "run", "materialItemId": "material", "uomId": "uom" },
@@ -149,7 +149,7 @@
               "as": "given",
               "handler": "record.read",
               "when": "not isEmpty(values.productionBatchId)",
-              "recordType": "production.batch",
+              "model": "production.batch",
               "id": "field:productionBatchId"
             },
             {
@@ -196,17 +196,17 @@
           "permission": "Production.Create",
           "steps": [
             { "as": "row", "handler": "record.read", "id": "field:productionOutputId" },
-            { "as": "batch", "handler": "record.read", "recordType": "production.batch", "id": "step:row.batch" },
+            { "as": "batch", "handler": "record.read", "model": "production.batch", "id": "step:row.batch" },
             {
               "as": "before",
               "handler": "record.measure",
-              "measures": [{ "name": "count", "recordType": "warehouse.movement", "where": { "reference-type": "ProductionOutput", "reference-id": "param:productionOutputId" } }],
+              "measures": [{ "name": "count", "model": "warehouse.movement", "where": { "reference-type": "ProductionOutput", "reference-id": "param:productionOutputId" } }],
               "values": {}
             },
             {
               "as": "post",
               "handler": "record.post",
-              "recordType": "production.output",
+              "model": "production.output",
               "id": "field:productionOutputId",
               "refuse": [
                 {

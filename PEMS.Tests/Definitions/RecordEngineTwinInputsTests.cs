@@ -15,7 +15,7 @@ public class RecordEngineTwinInputsTests
     public void A_record_grid_takes_overlap_columns_over_its_fields()
     {
         static JsonObject Grid(string by) => P($$"""
-            { "recordType": "shop.visit", "fields": ["owner", "starts", "ends", "status"],
+            { "model": "shop.visit", "fields": ["owner", "starts", "ends", "status"],
               "overlaps": [ { "name": "inConflict", "by": "{{by}}", "start": "starts", "end": "ends", "except": { "status": ["cancelled"] }, "over": "all" } ] }
             """);
         Assert.Empty(new RecordGridProvider(null!).ValidateParameters(Grid("owner")));
@@ -35,7 +35,7 @@ public class RecordEngineTwinInputsTests
     [Fact]
     public void A_record_aggregate_gives_its_totals_as_rows_without_groups_only()
     {
-        const string Measures = """ "recordType": "shop.visit", "measures": [ { "name": "open", "fn": "count", "where": { "status": "open" }, "label": { "en": "Open", "fa": "باز" } } ], "measureRows": { "label": "name", "value": "count" } """;
+        const string Measures = """ "model": "shop.visit", "measures": [ { "name": "open", "fn": "count", "where": { "status": "open" }, "label": { "en": "Open", "fa": "باز" } } ], "measureRows": { "label": "name", "value": "count" } """;
         Assert.Empty(new RecordAggregateProvider(null!).ValidateParameters(P("{" + Measures + "}")));
         Assert.Contains("/measureRows", Pointers(new RecordAggregateProvider(null!).ValidateParameters(P("{ \"groupBy\": \"status\"," + Measures + "}"))));
     }
@@ -46,7 +46,7 @@ public class RecordEngineTwinInputsTests
     [InlineData("""{ "id": "param:id", "field": "owner", "suffix": { "en": "not eligible", "fa": "غیرمجاز" } }""", false)]
     public void Record_options_keep_the_value_a_stored_row_holds(string keep, bool good)
     {
-        var parameters = P("""{ "recordType": "shop.person" }""");
+        var parameters = P("""{ "model": "shop.person" }""");
         parameters["keepCurrent"] = JsonNode.Parse(keep);
         var errors = new RecordOptionsProvider(null!).ValidateParameters(parameters);
         Assert.Equal(good ? 0 : 1, Pointers(errors).Count(p => p == "/keepCurrent"));
@@ -66,7 +66,7 @@ public class RecordEngineTwinInputsTests
         Assert.True(Taken("code", "x", "pi"));
         Assert.True(Taken("aliases", "pipe work"));
         Assert.False(Taken("aliases", "pipe"));   // a part of an entry is not the entry
-        static IEnumerable<string> Errors(string rule) => Pointers(new RecordCreateAction(null!).ValidateParameters(P($$"""{ "recordType": "shop.visit", "map": { "a": "aliases" }, "unique": [ {{rule}} ] }""")));
+        static IEnumerable<string> Errors(string rule) => Pointers(new RecordCreateAction(null!).ValidateParameters(P($$"""{ "model": "shop.visit", "map": { "a": "aliases" }, "unique": [ {{rule}} ] }""")));
         Assert.Empty(Errors("""{ "fields": ["aliases"], "separator": ",", "against": ["code", "aliases"] }"""));
         Assert.Equal(["/unique/0/separator"], Errors("""{ "fields": ["aliases"], "separator": "," }"""));
     }
@@ -74,7 +74,7 @@ public class RecordEngineTwinInputsTests
     [Fact]
     public void A_switch_may_name_the_permission_its_row_is_found_under()
     {
-        Assert.Empty(new RecordToggleAction(null!).ValidateParameters(P("""{ "recordType": "shop.visit", "permission": "Shop.Edit" }""")));
-        Assert.Equal(["/permission"], Pointers(new RecordToggleAction(null!).ValidateParameters(P("""{ "recordType": "shop.visit", "permission": "edit" }"""))));
+        Assert.Empty(new RecordToggleAction(null!).ValidateParameters(P("""{ "model": "shop.visit", "permission": "Shop.Edit" }""")));
+        Assert.Equal(["/permission"], Pointers(new RecordToggleAction(null!).ValidateParameters(P("""{ "model": "shop.visit", "permission": "edit" }"""))));
     }
 }

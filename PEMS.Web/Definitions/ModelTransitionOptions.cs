@@ -15,8 +15,8 @@ public sealed class ModelTransitionOptionsProvider(IServiceScopeFactory scopes) 
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (!RecordSql.IsModelKey(Str(parameters?["recordType"]), out _, out _))
-            errors.Required("/recordType", "parameters.recordType is the address of a model (module.model) with a workflow.");
+        if (!RecordSql.IsModelKey(Str(parameters?["model"]), out _, out _))
+            errors.Required("/model", "parameters.model is the address of a model (module.model) with a workflow.");
     }
 
     /// <summary>The option of one step row of the workflow provider: the id of the status a rows flow goes to (the step name is <c>s{from}-s{to}</c>), else the

@@ -12,7 +12,7 @@ public sealed class RecordHelpersTests
             { "slug": "space", "type": "number", "title": { "fa": "فضا", "en": "Space" } } ] }
         """;
 
-    private static readonly RecordType Type = ModelRecords.Parse("wq", "note", Note);
+    private static readonly RecordModel Type = ModelRecords.Parse("wq", "note", Note);
 
     private static JsonObject Json(string text) => JsonNode.Parse(text)!.AsObject();
 

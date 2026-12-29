@@ -8,7 +8,7 @@ namespace PEMS.Web.Definitions;
 
 public abstract class RankAction(IServiceScopeFactory scopes, string key) : RecordWriteAction(scopes, key)
 {
-    protected override string? PermissionOf(RecordType t) => t.EditPermission;
+    protected override string? PermissionOf(RecordModel t) => t.EditPermission;
     protected override bool NeedsMap => false;
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
@@ -18,16 +18,16 @@ public abstract class RankAction(IServiceScopeFactory scopes, string key) : Reco
     }
 
     /// <summary>The rank field of the parameters and its rule, or null when the model has no such rank field (not set up).</summary>
-    protected static (RecordField Field, RankSpec Spec)? RankOf(RecordType type, JsonObject p)
+    protected static (RecordField Field, RankSpec Spec)? RankOf(RecordModel type, JsonObject p)
         => type.Fields.FirstOrDefault(f => f.Name == Str(p["field"])) is { Rank: { } spec } field ? (field, spec) : null;
 
     protected static ActionOutcome Refusal(RankRefusal refusal) => ActionOutcome.Refused(refusal.Message);
 
-    private static string Column(RecordType type, string name) => RecordSql.Column(type, name);
+    private static string Column(RecordModel type, string name) => RecordSql.Column(type, name);
 
     /// <summary>The rows of one or more scopes as ranked rows: those whose scope fields hold <paramref name="scopes"/>' values (each a row's scope values),
     /// plus the rows of <paramref name="ids"/>.</summary>
-    protected static async Task<List<RankedRow>> RowsAsync(PEMSDbContext db, RecordType type, RecordField field, RankSpec spec,
+    protected static async Task<List<RankedRow>> RowsAsync(PEMSDbContext db, RecordModel type, RecordField field, RankSpec spec,
         IEnumerable<IReadOnlyDictionary<string, object?>> scopeRows,
         IReadOnlyCollection<int> ids, CancellationToken ct)
     {
@@ -51,7 +51,7 @@ public abstract class RankAction(IServiceScopeFactory scopes, string key) : Reco
     }
 
     /// <summary>The gate of the row <paramref name="id"/>'s scope: the edit permission was checked before the run.</summary>
-    protected static async Task<bool> MayRankAsync(PEMSDbContext db, RecordType type, RankSpec spec, int id, string? userName, CancellationToken ct)
+    protected static async Task<bool> MayRankAsync(PEMSDbContext db, RecordModel type, RankSpec spec, int id, string? userName, CancellationToken ct)
     {
         if (spec.Gate is null && spec.GateName is null) return true;
         var parameters = new List<object?> { id };
@@ -66,7 +66,7 @@ public abstract class RankAction(IServiceScopeFactory scopes, string key) : Reco
     }
 
     /// <summary>The new ranks, in one transaction (with the stamps of the change).</summary>
-    protected static async Task WriteAsync(PEMSDbContext db, RecordType type, RecordField field, IReadOnlyList<RankWrite> writes, string? userName,
+    protected static async Task WriteAsync(PEMSDbContext db, RecordModel type, RecordField field, IReadOnlyList<RankWrite> writes, string? userName,
         CancellationToken ct)
     {
         if (writes.Count == 0) return;
@@ -82,7 +82,7 @@ public abstract class RankAction(IServiceScopeFactory scopes, string key) : Reco
     }
 
     /// <summary>The row of the posted id, when it exists and the user may see it.</summary>
-    protected static async Task<(int Id, Dictionary<string, object?> Row)?> VisibleAsync(PEMSDbContext db, RecordType type, ActionInvocation invocation,
+    protected static async Task<(int Id, Dictionary<string, object?> Row)?> VisibleAsync(PEMSDbContext db, RecordModel type, ActionInvocation invocation,
         CancellationToken ct)
         => Id(invocation) is { } id && await RecordFields.RowAsync(db, type, id, ct) is { } row
             && await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)
@@ -104,7 +104,7 @@ public sealed class RankDownAction(IServiceScopeFactory scopes) : RankStepAction
 /// <summary>The step of <see cref="RankUpAction"/> and <see cref="RankDownAction"/>.</summary>
 public abstract class RankStepAction(IServiceScopeFactory scopes, string key, bool up) : RankAction(scopes, key)
 {
-    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p,
+    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject p,
         ActionInvocation invocation, CancellationToken ct)
     {
         if (RankOf(type, p) is not { } rank) return ActionOutcome.NotSetUp;
@@ -136,7 +136,7 @@ public sealed class RankReorderAction(IServiceScopeFactory scopes) : RankAction(
         return ids;
     }
 
-    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p,
+    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject p,
         ActionInvocation invocation, CancellationToken ct)
     {
         if (RankOf(type, p) is not { } rank) return ActionOutcome.NotSetUp;
@@ -167,7 +167,7 @@ public sealed class RankSetScopeAction(IServiceScopeFactory scopes) : RankAction
         if (!Slug.IsValid(Str(parameters?["scope"]))) errors.Required("/scope", "scope is the slug of the scope field the row moves in (sprint).");
     }
 
-    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p,
+    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject p,
         ActionInvocation invocation, CancellationToken ct)
     {
         if (RankOf(type, p) is not { } rank || Str(p["scope"]) is not { } scopeName || !rank.Spec.Scope.Contains(scopeName)
@@ -183,7 +183,7 @@ public sealed class RankSetScopeAction(IServiceScopeFactory scopes) : RankAction
         var target = spec.Targets.GetValueOrDefault(scopeName);
         Dictionary<string, object?>? targetRow = null;
         if (target is not null && value is not null && scopeField.Target is { } targetKey
-            && await services.GetRequiredService<RecordTypeRegistry>().GetAsync(targetKey, ct) is { } targetType && RecordLookups.Id(value) is { } targetId)
+            && await services.GetRequiredService<RecordModelRegistry>().GetAsync(targetKey, ct) is { } targetType && RecordLookups.Id(value) is { } targetId)
             targetRow = await RecordFields.RowAsync(db, targetType, targetId, ct);
         var rows = may ? await RowsAsync(db, type, field, spec, [moved], [id], ct) : new List<RankedRow>();
         var outcome = RecordRanks.MoveScope(may, rows, id, RecordRanks.ScopeOf(spec, moved), RecordRanks.TargetHolds(target, value, targetRow, row), target);

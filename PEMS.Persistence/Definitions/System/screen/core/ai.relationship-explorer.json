@@ -50,7 +50,7 @@
       "link": {
         "union": {
           "when": "param.list == '{list}'",
-          "read": { "use": "node", "recordType": "{model}", "where": "{where}", "computed": [{ "name": "nodeType", "expression": "'{type}'" }] },
+          "read": { "use": "node", "model": "{model}", "where": "{where}", "computed": [{ "name": "nodeType", "expression": "'{type}'" }] },
           "columns": { "nodeId": "id", "nodeType": "nodeType", "label": "{label}", "subLabel": "{subLabel}" }
         }
       },
@@ -262,7 +262,7 @@
               "when": "param.list == 'contracts'",
               "read": {
                 "use": "node",
-                "recordType": "supply.purchase-order",
+                "model": "supply.purchase-order",
                 "where": { "exists": { "model": "vdr.item", "match": { "po": "id" }, "where": { "equipment": "row:equipmentId", "is-active": true } } }
               },
               "columns": { "linkedContract": "contract-id" }
@@ -271,35 +271,35 @@
           {
             "union": {
               "when": "param.list == 'contracts'",
-              "read": { "use": "node", "recordType": "supply.purchase-order", "where": { "id": "row:vdrOrder" } },
+              "read": { "use": "node", "model": "supply.purchase-order", "where": { "id": "row:vdrOrder" } },
               "columns": { "linkedContract": "contract-id" }
             }
           },
           {
             "union": {
               "when": "param.list in ['contracts', 'itps', 'kickoffs', 'ntps', 'purchase-orders']",
-              "read": { "use": "node", "recordType": "supply.tender", "where": { "package": "row:packageId" } },
+              "read": { "use": "node", "model": "supply.tender", "where": { "package": "row:packageId" } },
               "columns": { "linkedContract": "contract" }
             }
           },
           {
             "union": {
               "when": "param.list == 'quotations'",
-              "read": { "use": "node", "recordType": "supply.material-requisition", "where": { "id": "row:relatedRequisition" } },
+              "read": { "use": "node", "model": "supply.material-requisition", "where": { "id": "row:relatedRequisition" } },
               "columns": { "requisition": "id" }
             }
           },
           {
             "union": {
               "when": "param.list == 'quotations'",
-              "read": { "use": "node", "recordType": "supply.material-requisition", "where": { "equipment-tag": "row:tagNumber", "project-id": "row:projectId" } },
+              "read": { "use": "node", "model": "supply.material-requisition", "where": { "equipment-tag": "row:tagNumber", "project-id": "row:projectId" } },
               "columns": { "requisition": "id" }
             }
           },
           {
             "union": {
               "when": "param.list == 'vendors'",
-              "read": { "use": "node", "recordType": "supply.bid", "where": { "tender.package": "row:packageId" } },
+              "read": { "use": "node", "model": "supply.bid", "where": { "tender.package": "row:packageId" } },
               "columns": { "linkedVendor": "vendor" }
             }
           },
@@ -308,7 +308,7 @@
               "when": "param.list == 'equipment'",
               "read": {
                 "use": "node",
-                "recordType": "assets.equipment-tag",
+                "model": "assets.equipment-tag",
                 "where": { "exists": { "model": "documents.tag-link", "match": { "tag": "id" }, "where": { "document": "row:documentId", "review-status": "Approved" } } }
               },
               "columns": { "tagEquipment": "equipment" }
@@ -565,14 +565,14 @@
             "join": {
               "read": {
                 "use": "node",
-                "recordType": "assets.equipment",
+                "model": "assets.equipment",
                 "fields": ["id", "pid-number", "project"],
                 "where": { "id": "row:equipmentId" },
                 "nearest": [
                   {
                     "name": "ownDocument",
                     "field": "pid-number",
-                    "recordType": "documents.item",
+                    "model": "documents.item",
                     "code": "document-no",
                     "match": { "equipment": "id" },
                     "where": { "is-active": true },
@@ -581,14 +581,14 @@
                   {
                     "name": "projectDocument",
                     "field": "pid-number",
-                    "recordType": "documents.item",
+                    "model": "documents.item",
                     "code": "document-no",
                     "match": { "project": "project" },
                     "where": { "is-active": true },
                     "everyRow": true
                   }
                 ],
-                "counts": [{ "name": "documentCount", "recordType": "documents.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true }]
+                "counts": [{ "name": "documentCount", "model": "documents.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true }]
               },
               "columns": ["ownDocument", "projectDocument", "documentCount"]
             }
@@ -596,7 +596,7 @@
           { "compute": { "pid": "if(coalesce(row.documentCount, 0) > 0, row.ownDocument, row.projectDocument)" } },
           {
             "join": {
-              "read": { "use": "node", "recordType": "documents.item", "where": { "id": "row:pid" } },
+              "read": { "use": "node", "model": "documents.item", "where": { "id": "row:pid" } },
               "columns": { "nodeId": "id", "label": "document-no", "subLabel": "title" }
             }
           },
@@ -626,7 +626,7 @@
       },
       "relationship-equipment-rows": {
         "title": { "en": "Equipment with what the import wrote about its requisition and order", "fa": "تجهیزها با آنچه ورود اطلاعات درباره‌ی درخواست و سفارششان نوشته" },
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "byGrant": true,
         "fields": ["tagNumber", "name", "area", "related-mr", "mr-number-raw", "po-number-raw", "discipline"],
         "where": { "is-active": true, "project": "param:projectId?", "id": "param:equipmentId?" },
@@ -635,7 +635,7 @@
       },
       "relationship-free-document-rows": {
         "title": { "en": "Vendor documents of an order without an equipment", "fa": "مدارک فروشنده‌ی یک سفارش که به تجهیزی وصل نیستند" },
-        "recordType": "vdr.item",
+        "model": "vdr.item",
         "fields": [{ "name": "documentNumber", "hidden": true }, { "name": "po", "hidden": true }],
         "where": { "equipment": { "null": true }, "po": { "null": false } },
         "as": { "orderId": "po" }
@@ -645,7 +645,7 @@
         "source": "relationship-free-document-rows",
         "maxRows": 50000,
         "stages": [
-          { "join": { "read": { "recordType": "supply.purchase-order" }, "match": { "orderId": "id" }, "columns": { "orderNumber": "po-number" } } },
+          { "join": { "read": { "model": "supply.purchase-order" }, "match": { "orderId": "id" }, "columns": { "orderNumber": "po-number" } } },
           { "where": "not isEmpty(row.orderNumber)" },
           { "compute": { "numberKey": "lower(trim(row.orderNumber))" } }
         ]
@@ -660,7 +660,7 @@
           { "compute": { "numberKey": "lower(trim(row.mRNumberRaw))" } },
           {
             "join": {
-              "read": { "recordType": "supply.material-requisition", "computed": [{ "name": "numberKey", "expression": "lower(trim(row['mr-number']))" }] },
+              "read": { "model": "supply.material-requisition", "computed": [{ "name": "numberKey", "expression": "lower(trim(row['mr-number']))" }] },
               "match": { "numberKey": "numberKey" },
               "columns": { "targetId": "id", "label": "mr-number", "writtenTag": "equipment-tag" }
             }
@@ -715,7 +715,7 @@
       "relationship-ai-links": {
         "title": { "en": "The links the AI proposed from one record", "fa": "ارتباط‌هایی که هوش مصنوعی از یک رکورد پیشنهاد داده" },
         "use": "node",
-        "recordType": "reliability.engineering-relationship",
+        "model": "reliability.engineering-relationship",
         "fields": ["id", "target-type", "target-id"],
         "where": { "source-type": "param:sourceType", "source-id": "param:source", "ai-proposed": true }
       },
@@ -752,7 +752,7 @@
           { "limit": 500 },
           {
             "join": {
-              "read": { "use": "node", "recordType": "supply.vendor", "fields": ["id", "name"], "search": ["name"], "searchParam": "word", "limit": 1 },
+              "read": { "use": "node", "model": "supply.vendor", "fields": ["id", "name"], "search": ["name"], "searchParam": "word", "limit": 1 },
               "args": { "word": "row:word" },
               "columns": { "vendorId": "id" }
             }
@@ -769,8 +769,8 @@
         "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
         "maxRows": 50000,
         "stages": [
-          { "join": { "read": { "use": "node", "recordType": "assets.equipment", "where": { "tag-number": "row:tag" } }, "columns": { "tagEquipment": "id" } } },
-          { "join": { "read": { "use": "node", "recordType": "documents.item", "where": { "document-no": "row:tag" } }, "columns": { "tagDocument": "id" } } },
+          { "join": { "read": { "use": "node", "model": "assets.equipment", "where": { "tag-number": "row:tag" } }, "columns": { "tagEquipment": "id" } } },
+          { "join": { "read": { "use": "node", "model": "documents.item", "where": { "document-no": "row:tag" } }, "columns": { "tagDocument": "id" } } },
           { "compute": { "words": "if(isEmpty(row.tagEquipment) and isEmpty(row.tagDocument), row.text, null)" } },
           { "join": { "source": "relationship-word-vendor", "args": { "q": "row:words" }, "columns": { "wordVendor": "vendorId" } } },
           {
@@ -784,7 +784,7 @@
           },
           {
             "join": {
-              "read": { "use": "node", "recordType": "documents.item", "where": { "id": "row:startDocument" } },
+              "read": { "use": "node", "model": "documents.item", "where": { "id": "row:startDocument" } },
               "columns": {
                 "documentId": "id",
                 "documentNumber": "document-no",
@@ -800,7 +800,7 @@
           { "compute": { "startVdr": "if(isEmpty(row.documentId), row.startDocument, null)" } },
           {
             "join": {
-              "read": { "use": "node", "recordType": "vdr.item", "where": { "id": "row:startVdr" } },
+              "read": { "use": "node", "model": "vdr.item", "where": { "id": "row:startVdr" } },
               "columns": {
                 "vdrId": "id",
                 "vdrNumber": "document-number",
@@ -815,7 +815,7 @@
           { "compute": { "startEquipment": "coalesce(row.startEquipment, row.documentEquipment, row.vdrEquipment)" } },
           {
             "join": {
-              "read": { "use": "node", "recordType": "assets.equipment", "where": { "id": "row:startEquipment" } },
+              "read": { "use": "node", "model": "assets.equipment", "where": { "id": "row:startEquipment" } },
               "columns": {
                 "equipmentId": "id",
                 "tagNumber": "tag-number",
@@ -828,23 +828,23 @@
             }
           },
           {
-            "join": { "read": { "use": "node", "recordType": "supply.vendor", "where": { "id": "row:startVendor" } }, "columns": { "vendorId": "id", "vendorName": "name" } }
+            "join": { "read": { "use": "node", "model": "supply.vendor", "where": { "id": "row:startVendor" } }, "columns": { "vendorId": "id", "vendorName": "name" } }
           },
           {
             "join": {
-              "read": { "use": "node", "recordType": "supply.procurement-package", "where": { "id": "row:startPackage" } },
+              "read": { "use": "node", "model": "supply.procurement-package", "where": { "id": "row:startPackage" } },
               "columns": { "packageId": "id", "packageNumber": "package-number", "packageTitle": "title", "packageActive": "is-active" }
             }
           },
           {
             "join": {
-              "read": { "use": "node", "recordType": "supply.contract", "where": { "id": "row:startContract" } },
+              "read": { "use": "node", "model": "supply.contract", "where": { "id": "row:startContract" } },
               "columns": { "contractId": "id", "contractNumber": "contract-no", "contractVendor": "vendor" }
             }
           },
           {
             "join": {
-              "read": { "use": "node", "recordType": "supply.tender", "where": { "contract": "row:contractId" } },
+              "read": { "use": "node", "model": "supply.tender", "where": { "contract": "row:contractId" } },
               "columns": { "tenderId": "id", "tenderPackage": "package" }
             }
           },
@@ -885,17 +885,17 @@
           },
           {
             "join": {
-              "read": { "use": "node", "recordType": "documents.item", "where": { "id": "row:targetDocument" } },
+              "read": { "use": "node", "model": "documents.item", "where": { "id": "row:targetDocument" } },
               "columns": { "documentId": "id", "documentNumber": "document-no", "documentTitle": "title" }
             }
           },
           { "compute": { "targetVdr": "if(isEmpty(row.documentId), row.targetDocument, null)" } },
           {
-            "join": { "read": { "use": "node", "recordType": "vdr.item", "where": { "id": "row:targetVdr" } }, "columns": { "vdrId": "id", "vdrNumber": "document-number" } }
+            "join": { "read": { "use": "node", "model": "vdr.item", "where": { "id": "row:targetVdr" } }, "columns": { "vdrId": "id", "vdrNumber": "document-number" } }
           },
           {
             "join": {
-              "read": { "use": "node", "recordType": "assets.equipment", "where": { "id": "row:targetEquipment" } },
+              "read": { "use": "node", "model": "assets.equipment", "where": { "id": "row:targetEquipment" } },
               "columns": { "equipmentId": "id", "tagNumber": "tag-number" }
             }
           },
@@ -941,7 +941,7 @@
             "as": "unit",
             "handler": "record.read",
             "when": "steps.found.count == '0'",
-            "recordType": "assets.equipment",
+            "model": "assets.equipment",
             "id": "step:ref.unit",
             "match": { "id": "id" },
             "optional": true,
@@ -951,7 +951,7 @@
             "as": "mr",
             "handler": "record.read",
             "when": "steps.found.count == '0' and not isEmpty(steps.unit['related-mr'])",
-            "recordType": "supply.material-requisition",
+            "model": "supply.material-requisition",
             "id": "step:unit.related-mr",
             "optional": true,
             "permission": "Relationship.Approve",
@@ -961,7 +961,7 @@
             "as": "vdr",
             "handler": "record.read",
             "when": "steps.found.count == '0'",
-            "recordType": "vdr.item",
+            "model": "vdr.item",
             "id": "step:ref.unit",
             "match": { "equipment": "id" },
             "order": "id",
@@ -1000,7 +1000,7 @@
           {
             "handler": "record.update",
             "when": "steps.found.kind == 'MR'",
-            "recordType": "assets.equipment",
+            "model": "assets.equipment",
             "id": "step:found.equipment",
             "map": { "requisition": "related-mr" },
             "permission": "Relationship.Approve",
@@ -1009,7 +1009,7 @@
           {
             "handler": "record.update",
             "when": "steps.found.kind == 'VDR'",
-            "recordType": "vdr.item",
+            "model": "vdr.item",
             "id": "step:found.target",
             "gate": "link",
             "map": ["equipment"],

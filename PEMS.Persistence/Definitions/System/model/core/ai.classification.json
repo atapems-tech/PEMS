@@ -220,7 +220,7 @@
             {
               "as": "d",
               "handler": "record.read",
-              "recordType": "documents.item",
+              "model": "documents.item",
               "id": "step:c.document",
               "permission": "EngineeringDocuments.Approve",
               "missing": { "fa": "مدرک مرتبط یافت نشد.", "en": "The document of this classification was not found." }
@@ -229,7 +229,7 @@
               "as": "byCode",
               "handler": "record.read",
               "when": "values.applyDiscipline == 'true' and not isEmpty(steps.c['discipline-code'])",
-              "recordType": "organization.discipline",
+              "model": "organization.discipline",
               "permission": "EngineeringDocuments.Approve",
               "match": { "code": "code" },
               "optional": true,
@@ -239,7 +239,7 @@
               "as": "byName",
               "handler": "record.read",
               "when": "values.applyDiscipline == 'true' and not isEmpty(steps.c['discipline-code']) and steps.byCode.found != 'true'",
-              "recordType": "organization.discipline",
+              "model": "organization.discipline",
               "permission": "EngineeringDocuments.Approve",
               "match": { "name": "code" },
               "optional": true,
@@ -249,7 +249,7 @@
               "as": "m",
               "handler": "record.read",
               "when": "values.applyMR == 'true' and not isEmpty(steps.c['mr-number'])",
-              "recordType": "supply.material-requisition",
+              "model": "supply.material-requisition",
               "permission": "EngineeringDocuments.Approve",
               "match": { "mr-number": "number" },
               "optional": true,
@@ -292,14 +292,14 @@
                 "id": "step:d.id"
               },
               "parameters": {
-                "recordType": "documents.item",
+                "model": "documents.item",
                 "map": { "discipline": "discipline", "mr": "related-mr", "revision": "revision-no", "purpose": "issue-purpose", "type": "document-type", "stage": "ai-stage" }
               }
             },
             {
               "handler": "record.update",
               "when": "values.applyVendor == 'true' and not isEmpty(steps.c['vendor-name'])",
-              "recordType": "documents.item",
+              "model": "documents.item",
               "id": "step:d.id",
               "resolve": { "use": "vdr.vendor-by-name" },
               "map": { "vendorId": "vendor" },

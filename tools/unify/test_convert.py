@@ -190,7 +190,7 @@ class ConvertTests(unittest.TestCase):
     def test_a_table_beside_other_parts_goes_into_the_model_of_its_rows_and_the_page_names_it(self):
         model = doc("model", "shop.line",
             {"model": {"module": "shop", "slug": "line"}, "fields": [{"slug": "name", "type": "text", "title": T("Name", "نام")}]})
-        grid = {"version": 1, "title": T("Rows", "ردیف‌ها"), "payload": {"kind": "grid", "provider": "record", "parameters": {"recordType": "shop.line"}}}
+        grid = {"version": 1, "title": T("Rows", "ردیف‌ها"), "payload": {"kind": "grid", "provider": "record", "parameters": {"model": "shop.line"}}}
         table = {"id": "lines", "component": "data-grid", "tab": "rows", "settings": {"pageSize": 5},
                  "inputs": {"id": "order-lines", "url": "/d/shop-lines?f.order=eq:{{params.id|url}}", "columns": [{"key": "name", "width": 90}]}}
         page = {"version": 1, "title": T("Order", "سفارش"),
@@ -214,7 +214,7 @@ class ConvertTests(unittest.TestCase):
             {"model": {"module": "shop", "slug": "line"}, "fields": [{"slug": "name", "type": "text", "title": T("Name", "نام")}],
             "menu": {"in": "shop", "order": 1}})
         page = {"version": 1, "title": T("Lines", "ردیف‌ها"), "payload": {"layout": "list-page", "args": {"url": "/d/shop-lines-grid"}}}
-        grid = {"version": 1, "title": T("Rows", "ردیف‌ها"), "payload": {"kind": "grid", "provider": "record", "parameters": {"recordType": "shop.line"}}}
+        grid = {"version": 1, "title": T("Rows", "ردیف‌ها"), "payload": {"kind": "grid", "provider": "record", "parameters": {"model": "shop.line"}}}
         screen = doc("screen", "shop.lines",
             {"screen": {"module": "shop", "slug": "lines"}, "menu": {"in": "shop", "order": 2},
                                               "pages": {"shop-lines": page}, "sources": {"shop-lines-grid": grid}})
@@ -227,7 +227,7 @@ class ConvertTests(unittest.TestCase):
 
     def test_a_page_with_a_filter_beside_its_list_goes_to_the_model_of_the_list(self):
         def grid(record):
-            return {"version": 1, "title": T("Rows", "ردیف‌ها"), "payload": {"kind": "grid", "provider": "record", "parameters": {"recordType": record}}}
+            return {"version": 1, "title": T("Rows", "ردیف‌ها"), "payload": {"kind": "grid", "provider": "record", "parameters": {"model": record}}}
         def lines(url):
             return {"id": "lines", "component": "data-grid", "inputs": {"id": "lines", "url": url, "columns": [{"key": "name", "header": T("Name", "نام")}]}}
         def screen(*parts):
@@ -261,7 +261,7 @@ class ConvertTests(unittest.TestCase):
     def test_a_form_goes_to_the_one_model_it_saves_and_leaves_the_text_beside_it(self):
         def saves(*records):
             return {"version": 1, "title": T("Save", "ذخیره"), "payload": {"kind": "handler", "handler": "action.steps",
-                    "parameters": {"steps": [{"handler": "record.create", "parameters": {"recordType": r, "map": {"name": "name"}}} for r in records]}}}
+                    "parameters": {"steps": [{"handler": "record.create", "parameters": {"model": r, "map": {"name": "name"}}} for r in records]}}}
         form = {"version": 1, "title": T("Line", "ردیف"), "payload": {"id": "f", "fields": [{"name": "name"}]}}
         forms = {k: {**form, "payload": {**form["payload"], "actionKey": k}} for k in ("line-new", "both-new")}
         module = doc("module", "shop",

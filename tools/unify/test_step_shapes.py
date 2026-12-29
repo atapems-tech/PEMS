@@ -12,17 +12,17 @@ class StepShapes(unittest.TestCase):
         for written, expected in [
             ({"handler": "values.compute", "compute": {"b": "1 + 1"}, "values": {"a": "field:a"}},
             {"handler": "values.compute", "parameters": {"values": {"b": "1 + 1"}}, "values": {"a": "field:a"}}),
-            ({"handler": "record.read", "recordType": "shop.line", "match": {"order": "id"}},
-            {"handler": "record.read", "parameters": {"recordType": "shop.line", "match": {"order": "id"}}}),
+            ({"handler": "record.read", "model": "shop.line", "match": {"order": "id"}},
+            {"handler": "record.read", "parameters": {"model": "shop.line", "match": {"order": "id"}}}),
             ({"handler": "workflow.transition", "values": {"actionType": "literal:close"}},
-             {"handler": "workflow.transition", "parameters": {"recordType": OWN}, "values": {"id": "field:id", "actionType": "literal:close"}}),
-            ({"handler": "record.read", "recordType": "shop.line", "id": "step:made.id"},
-            {"handler": "record.read", "parameters": {"recordType": "shop.line"}, "values": {"id": "step:made.id"}}),
+             {"handler": "workflow.transition", "parameters": {"model": OWN}, "values": {"id": "field:id", "actionType": "literal:close"}}),
+            ({"handler": "record.read", "model": "shop.line", "id": "step:made.id"},
+            {"handler": "record.read", "parameters": {"model": "shop.line"}, "values": {"id": "step:made.id"}}),
             ({"handler": "record.attach", "id": "made"}, {"handler": "record.attach", "parameters": {"id": "made"}}),
             ({"handler": "rows.read", "source": "lines", "first": ["code", "at", {"text": "name"}]},
             {"handler": "rows.read", "parameters": {"source": "lines", "first": {"code": "code", "at": "at", "text": "name"}}}),
             ({"handler": "record.create", "map": {"a": "a"}, "parameters": {"map": {"b": "b"}}},
-            {"handler": "record.create", "parameters": {"recordType": OWN, "map": {"b": "b", "a": "a"}}}),
+            {"handler": "record.create", "parameters": {"model": OWN, "map": {"b": "b", "a": "a"}}}),
         ]:
             with self.subTest(written=written):
                 self.assertEqual(expected, ss.whole_step(written, OWN))
@@ -34,7 +34,7 @@ class StepShapes(unittest.TestCase):
             self.assertEqual(step, ss.whole_step(step, OWN))
 
     def test_a_step_is_written_short_and_gives_itself_back(self):
-        full = {"as": "x", "handler": "record.update", "parameters": {"recordType": OWN, "map": {"a": "b"}}, "values": {"id": "field:id", "a": "literal:1"}}
+        full = {"as": "x", "handler": "record.update", "parameters": {"model": OWN, "map": {"a": "b"}}, "values": {"id": "field:id", "a": "literal:1"}}
         self.assertEqual({"as": "x", "handler": "record.update", "map": {"a": "b"}, "values": {"a": "literal:1"}}, ss.short_step(full, OWN))
         self.assertEqual({"handler": "values.compute", "parameters": {"other": 1}},
             ss.short_step({"handler": "values.compute", "parameters": {"other": 1}}, OWN))
@@ -69,8 +69,8 @@ class StepShapes(unittest.TestCase):
         self.assertEqual(full, ss.set_shapes.short_set({"by": {"id": "demand.item"}}))
 
     def test_the_steps_of_a_form_are_short_too(self):
-        save = {"steps": [{"handler": "record.create", "parameters": {"recordType": OWN, "map": {"a": "a"}}},
-            {"handler": "workflow.cancel", "parameters": {"recordType": OWN, "flow": "shop.pay"}}]}
+        save = {"steps": [{"handler": "record.create", "parameters": {"model": OWN, "map": {"a": "a"}}},
+            {"handler": "workflow.cancel", "parameters": {"model": OWN, "flow": "shop.pay"}}]}
         doc = {"kind": "model", "key": OWN, "payload": {"model": {"module": "shop", "slug": "order"}, "fields": [], "form": {"order-new": {"save": save}}}}
         short = ss.short(doc)
         self.assertEqual([{"handler": "record.create", "map": {"a": "a"}}, {"handler": "workflow.cancel", "flow": "shop.pay"}],

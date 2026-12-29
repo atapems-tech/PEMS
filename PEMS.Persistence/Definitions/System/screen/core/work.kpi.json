@@ -12,7 +12,7 @@
       "cost-per-equipment": {
         "permission": "Reliability.View",
         "parameters": {
-          "recordType": "work.maintenance-history",
+          "model": "work.maintenance-history",
           "permission": "Reliability.View",
           "where": { "use": "history-of-the-period" },
           "groupBy": "equipment",
@@ -305,7 +305,7 @@
             "title": { "en": "Planned hours of the open work orders", "fa": "ساعت برنامه‌ای دستور کارهای باز" },
             "permission": "Reliability.View",
             "parameters": {
-              "recordType": "work.order-skill",
+              "model": "work.order-skill",
               "permission": "Reliability.View",
               "where": { "work-order": { "inRows": { "model": "work.work-order", "where": { "status": { "in": ["Open", "Assigned", "InProgress", "OnHold"] } } } } },
               "measures": [{ "name": "backlogHours", "fn": "sum", "field": "planned-hours" }]
@@ -315,7 +315,7 @@
             "title": { "en": "Open work orders", "fa": "دستور کارهای باز" },
             "permission": "Reliability.View",
             "parameters": {
-              "recordType": "work.work-order",
+              "model": "work.work-order",
               "permission": "Reliability.View",
               "fields": ["id", "createdAt", "dueDate"],
               "where": { "status": { "in": ["Open", "Assigned", "InProgress", "OnHold"] } }
@@ -407,7 +407,7 @@
             "title": { "en": "Maintenance cost by work order", "fa": "هزینه نگهداری به تفکیک دستور کار" },
             "permission": "Reliability.View",
             "parameters": {
-              "recordType": "work.maintenance-history",
+              "model": "work.maintenance-history",
               "permission": "Reliability.View",
               "where": { "use": "history-of-the-period" },
               "groupBy": "work-order",
@@ -439,7 +439,7 @@
             "title": { "en": "Functional location of the maintained equipment", "fa": "محل عملکردی تجهیزات نگهداری‌شده" },
             "permission": "Reliability.View",
             "parameters": {
-              "recordType": "assets.equipment",
+              "model": "assets.equipment",
               "permission": "Reliability.View",
               "fields": ["id", "functional-location"],
               "where": { "id": { "inRows": { "model": "work.maintenance-history", "take": "equipment", "where": { "use": "history-of-the-period" } } } },
@@ -475,7 +475,7 @@
             "title": { "en": "Maintenance cost of a period", "fa": "هزینه نگهداری یک بازه" },
             "permission": "Reliability.View",
             "parameters": {
-              "recordType": "work.maintenance-history",
+              "model": "work.maintenance-history",
               "permission": "Reliability.View",
               "where": { "use": "history-of-the-period" },
               "measures": [{ "name": "totalCost", "fn": "sum", "field": "cost" }]
@@ -647,7 +647,7 @@
             "title": { "en": "Labor cost of the maintenance of a period", "fa": "هزینه نیروی کار نگهداری یک بازه" },
             "permission": "Reliability.View",
             "parameters": {
-              "recordType": "work.work-order-labor",
+              "model": "work.work-order-labor",
               "permission": "Reliability.View",
               "where": { "is-active": true, "work-order": { "use": "closed-orders" } },
               "measures": [{ "name": "laborCost", "fn": "sum", "field": "labor-cost" }]
@@ -657,7 +657,7 @@
             "title": { "en": "Work orders maintained in a period", "fa": "دستور کارهای نگهداری‌شده در یک بازه" },
             "permission": "Reliability.View",
             "parameters": {
-              "recordType": "work.work-order",
+              "model": "work.work-order",
               "permission": "Reliability.View",
               "fields": ["id", "work-order-type", "contractorCost"],
               "where": { "id": { "use": "closed-orders" } },
@@ -668,7 +668,7 @@
             "title": { "en": "Material cost of the maintenance of a period", "fa": "هزینه مواد نگهداری یک بازه" },
             "permission": "Reliability.View",
             "parameters": {
-              "recordType": "work.spare-usage",
+              "model": "work.spare-usage",
               "permission": "Reliability.View",
               "where": { "is-active": true, "work-order": { "use": "closed-orders" } },
               "measures": [{ "name": "materialCost", "fn": "sum", "field": "total-cost" }]
@@ -678,7 +678,7 @@
             "title": { "en": "Work orders created in a period", "fa": "دستور کارهای ایجادشده در یک بازه" },
             "permission": "Reliability.View",
             "parameters": {
-              "recordType": "work.work-order",
+              "model": "work.work-order",
               "permission": "Reliability.View",
               "where": { "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
               "measures": [
@@ -694,7 +694,7 @@
             "title": { "en": "Preventive maintenance plans: active and overdue", "fa": "برنامه‌های PM: فعال و معوق" },
             "permission": "Reliability.View",
             "parameters": {
-              "recordType": "work.pm-plan",
+              "model": "work.pm-plan",
               "permission": "Reliability.View",
               "where": { "is-active": true, "next-due-date": { "null": false } },
               "measures": [{ "name": "plans", "fn": "count" }, { "name": "plansOverdue", "fn": "count", "where": { "next-due-date": { "lt": "$today" } } }]

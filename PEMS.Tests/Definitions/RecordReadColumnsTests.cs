@@ -19,18 +19,18 @@ public sealed class RecordReadColumnsTests
             { "slug": "state", "type": "text", "title": { "fa": "وضعیت", "en": "State" } } ] }
         """;
 
-    private static RecordType Type() => ModelRecords.Parse("wq", "item", Item);
+    private static RecordModel Type() => ModelRecords.Parse("wq", "item", Item);
 
     private static JsonObject Source(string more) => JsonNode.Parse($$"""
-        { "recordType": "wq.item", "fields": ["title", "due-date", "state", "parent"], "lookups": [ { "name": "parentTitle", "field": "parent", "label": "title" } ] {{more}} }
+        { "model": "wq.item", "fields": ["title", "due-date", "state", "parent"], "lookups": [ { "name": "parentTitle", "field": "parent", "label": "title" } ] {{more}} }
         """)!.AsObject();
 
     private static IReadOnlyList<PEMS.Application.Definitions.DefinitionFieldError> Checked(string more) => new RecordGridProvider(null!).ValidateParameters(Source(more));
 
     private static IReadOnlyList<PEMS.Application.Definitions.DefinitionFieldError> Full() => Checked("""
-            , "counts": [ { "name": "subtaskCount", "recordType": "wq.item", "parent": "parent", "where": { "is-active": true } },
-                          { "name": "points", "recordType": "wq.item", "parent": "parent", "measure": "sum", "field": "points" },
-                          { "name": "latestState", "recordType": "wq.item", "parent": "parent", "measure": "latest", "field": "state", "order": "due-date" } ],
+            , "counts": [ { "name": "subtaskCount", "model": "wq.item", "parent": "parent", "where": { "is-active": true } },
+                          { "name": "points", "model": "wq.item", "parent": "parent", "measure": "sum", "field": "points" },
+                          { "name": "latestState", "model": "wq.item", "parent": "parent", "measure": "latest", "field": "state", "order": "due-date" } ],
               "labels": [ { "name": "heading", "template": "{title} ({subtaskCount})" }, { "name": "under", "template": "{parentTitle} / {heading}" } ],
               "computed": [ { "name": "isOverdue", "expression": "row['due-date'] != null && row['due-date'] < today() && row.state != 'Done' && row.subtaskCount == 0", "sortable": false },
                             { "name": "mine", "expression": "hasRole('Planner') || hasPermission('Tasks.Manage') || row.assignee == user.employee" } ],
@@ -43,31 +43,31 @@ public sealed class RecordReadColumnsTests
         Assert.Empty(Checked(""));
         Assert.True(Full().Count == 0, string.Join(" | ", Full().Select(e => e.Pointer + ": " + e.Message)));
         Assert.Empty(Checked("""
-            , "counts": [ { "name": "subtaskCount", "recordType": "wq.item", "parent": "parent", "where": { "is-active": true } },
-                          { "name": "points", "recordType": "wq.item", "parent": "parent", "measure": "sum", "field": "points" },
-                          { "name": "latestState", "recordType": "wq.item", "parent": "parent", "measure": "latest", "field": "state", "order": "due-date" } ],
+            , "counts": [ { "name": "subtaskCount", "model": "wq.item", "parent": "parent", "where": { "is-active": true } },
+                          { "name": "points", "model": "wq.item", "parent": "parent", "measure": "sum", "field": "points" },
+                          { "name": "latestState", "model": "wq.item", "parent": "parent", "measure": "latest", "field": "state", "order": "due-date" } ],
               "labels": [ { "name": "heading", "template": "{title} ({subtaskCount})" }, { "name": "under", "template": "{parentTitle} / {heading}" } ],
               "computed": [ { "name": "isOverdue", "expression": "row['due-date'] != null && row['due-date'] < today() && row.state != 'Done' && row.subtaskCount == 0", "sortable": false },
                             { "name": "mine", "expression": "hasRole('Planner') || hasPermission('Tasks.Manage') || row.assignee == user.employee" } ],
               "limit": 20
             """));
         Assert.Equal(new[] { "subtaskCount", "heading", "isOverdue" }, RecordReadColumns.Added(Source("""
-            , "counts": [ { "name": "subtaskCount", "recordType": "wq.item", "parent": "parent" } ], "labels": [ { "name": "heading", "template": "{title}" } ], "computed": [ { "name": "isOverdue", "expression": "true" } ]
+            , "counts": [ { "name": "subtaskCount", "model": "wq.item", "parent": "parent" } ], "labels": [ { "name": "heading", "template": "{title}" } ], "computed": [ { "name": "isOverdue", "expression": "true" } ]
             """)));
     }
 
     [Theory]
-    [InlineData(""", "counts": [ { "name": "title", "recordType": "wq.item", "parent": "parent" } ]""", "/counts/0/name")]                       // clashes with a field
-    [InlineData(""", "counts": [ { "name": "parentTitle", "recordType": "wq.item", "parent": "parent" } ]""", "/counts/0/name")]                 // clashes with a lookup column
-    [InlineData(""", "counts": [ { "name": "n", "recordType": "wq.item", "parent": "parent" }, { "name": "n", "recordType": "wq.item", "parent": "parent" } ]""", "/counts/1/name")]
-    [InlineData(""", "counts": [ { "name": "n", "parent": "parent" } ]""", "/counts/0/recordType")]
-    [InlineData(""", "counts": [ { "name": "n", "recordType": "wq.item" } ]""", "/counts/0/parent")]
-    [InlineData(""", "counts": [ { "name": "n", "recordType": "wq.item", "parent": "parent", "measure": "max" } ]""", "/counts/0/field")]       // a measure without its field
-    [InlineData(""", "counts": [ { "name": "n", "recordType": "wq.item", "parent": "parent", "field": "points" } ]""", "/counts/0/field")]      // a count has none
-    [InlineData(""", "counts": [ { "name": "n", "recordType": "wq.item", "parent": "parent", "measure": "avg", "field": "points" } ]""", "/counts/0/measure")]
-    [InlineData(""", "counts": [ { "name": "n", "recordType": "wq.item", "parent": "parent", "order": "due-date" } ]""", "/counts/0/order")]    // only a latest has an order
-    [InlineData(""", "counts": [ { "name": "n", "recordType": "wq.item", "parent": "parent", "where": { "$or": [ { "a": 1 } ] } } ]""", "/counts/0/where")]
-    [InlineData(""", "counts": [ { "name": "n", "recordType": "wq.item", "parent": "parent", "group": "x" } ]""", "/counts/0/group")]
+    [InlineData(""", "counts": [ { "name": "title", "model": "wq.item", "parent": "parent" } ]""", "/counts/0/name")]                       // clashes with a field
+    [InlineData(""", "counts": [ { "name": "parentTitle", "model": "wq.item", "parent": "parent" } ]""", "/counts/0/name")]                 // clashes with a lookup column
+    [InlineData(""", "counts": [ { "name": "n", "model": "wq.item", "parent": "parent" }, { "name": "n", "model": "wq.item", "parent": "parent" } ]""", "/counts/1/name")]
+    [InlineData(""", "counts": [ { "name": "n", "parent": "parent" } ]""", "/counts/0/model")]
+    [InlineData(""", "counts": [ { "name": "n", "model": "wq.item" } ]""", "/counts/0/parent")]
+    [InlineData(""", "counts": [ { "name": "n", "model": "wq.item", "parent": "parent", "measure": "max" } ]""", "/counts/0/field")]       // a measure without its field
+    [InlineData(""", "counts": [ { "name": "n", "model": "wq.item", "parent": "parent", "field": "points" } ]""", "/counts/0/field")]      // a count has none
+    [InlineData(""", "counts": [ { "name": "n", "model": "wq.item", "parent": "parent", "measure": "avg", "field": "points" } ]""", "/counts/0/measure")]
+    [InlineData(""", "counts": [ { "name": "n", "model": "wq.item", "parent": "parent", "order": "due-date" } ]""", "/counts/0/order")]    // only a latest has an order
+    [InlineData(""", "counts": [ { "name": "n", "model": "wq.item", "parent": "parent", "where": { "$or": [ { "a": 1 } ] } } ]""", "/counts/0/where")]
+    [InlineData(""", "counts": [ { "name": "n", "model": "wq.item", "parent": "parent", "group": "x" } ]""", "/counts/0/group")]
     [InlineData(""", "counts": [ ]""", "/counts")]
     [InlineData(""", "labels": [ { "name": "heading", "template": "no placeholder" } ]""", "/labels/0/template")]
     [InlineData(""", "labels": [ { "name": "heading", "template": "{nope}" } ]""", "/labels/0/template")]                                        // not a column of the rows
@@ -80,39 +80,39 @@ public sealed class RecordReadColumnsTests
     [InlineData(""", "limit": 0""", "/limit")]
     [InlineData(""", "limit": 5001""", "/limit")]
     [InlineData(""", "limit": "20" """, "/limit")]
-    [InlineData(""", "sort": ["-n"], "limit": 20, "counts": [ { "name": "n", "recordType": "wq.item", "parent": "parent" } ]""", "/sort")]       // a source with a limit does not sort by an added column
+    [InlineData(""", "sort": ["-n"], "limit": 20, "counts": [ { "name": "n", "model": "wq.item", "parent": "parent" } ]""", "/sort")]       // a source with a limit does not sort by an added column
     public void A_wrong_read_time_input_is_refused_where_it_stands(string more, string pointer) => Assert.Contains(Checked(more), e => e.Pointer == pointer);
 
     [Fact]
     public void The_start_check_names_a_count_whose_child_does_not_fit()
     {
-        var types = new Dictionary<string, RecordType> { ["wq.item"] = Type() };
+        var types = new Dictionary<string, RecordModel> { ["wq.item"] = Type() };
         string[] Problems(string counts) => RecordSchemaApplier.Usage("data-source x", Source(", \"counts\": " + counts), types).ToArray();
-        Assert.Empty(Problems("""[ { "name": "n", "recordType": "wq.item", "parent": "parent", "measure": "latest", "field": "state", "order": "due-date", "where": { "state": "Open" } } ]"""));
-        Assert.Contains(Problems("""[ { "name": "n", "recordType": "wq.nope", "parent": "parent" } ]"""), p => p.Contains("the count 'n': the record type 'wq.nope' does not exist", StringComparison.Ordinal));
-        Assert.Contains(Problems("""[ { "name": "n", "recordType": "wq.item", "parent": "points" } ]"""), p => p.Contains("'points' is not a lookup of wq.item to wq.item", StringComparison.Ordinal));
-        Assert.Contains(Problems("""[ { "name": "n", "recordType": "wq.item", "parent": "parent", "measure": "sum", "field": "title" } ]"""), p => p.Contains("'title' is not a number or decimal field", StringComparison.Ordinal));
-        Assert.Contains(Problems("""[ { "name": "n", "recordType": "wq.item", "parent": "parent", "where": { "nope": 1 } } ]"""), p => p.Contains("'nope' of where is not a field of wq.item", StringComparison.Ordinal));
+        Assert.Empty(Problems("""[ { "name": "n", "model": "wq.item", "parent": "parent", "measure": "latest", "field": "state", "order": "due-date", "where": { "state": "Open" } } ]"""));
+        Assert.Contains(Problems("""[ { "name": "n", "model": "wq.nope", "parent": "parent" } ]"""), p => p.Contains("the count 'n': the model 'wq.nope' does not exist", StringComparison.Ordinal));
+        Assert.Contains(Problems("""[ { "name": "n", "model": "wq.item", "parent": "points" } ]"""), p => p.Contains("'points' is not a lookup of wq.item to wq.item", StringComparison.Ordinal));
+        Assert.Contains(Problems("""[ { "name": "n", "model": "wq.item", "parent": "parent", "measure": "sum", "field": "title" } ]"""), p => p.Contains("'title' is not a number or decimal field", StringComparison.Ordinal));
+        Assert.Contains(Problems("""[ { "name": "n", "model": "wq.item", "parent": "parent", "where": { "nope": 1 } } ]"""), p => p.Contains("'nope' of where is not a field of wq.item", StringComparison.Ordinal));
     }
 
     [Fact]
     public void A_count_is_one_grouped_read_for_the_ids_of_the_page_under_the_childs_where()
     {
         var p = new List<object?>();
-        var sql = RecordReadColumns.CountSql(Type(), JsonNode.Parse("""{ "name": "n", "recordType": "wq.item", "parent": "parent", "where": { "state": "Open" } }""")!.AsObject(), [3, 5, 8], [], "sara", p);
+        var sql = RecordReadColumns.CountSql(Type(), JsonNode.Parse("""{ "name": "n", "model": "wq.item", "parent": "parent", "where": { "state": "Open" } }""")!.AsObject(), [3, 5, 8], [], "sara", p);
         Assert.Equal("SELECT [parent] AS [k], COUNT(*) AS [v] FROM [wq].[item] WHERE [state] = @p0 AND [parent] IN (@p1, @p2, @p3) GROUP BY [parent];", sql);
         Assert.Equal(new object?[] { "Open", 3, 5, 8 }, p);
 
         p = [];
         Assert.Equal("SELECT [parent] AS [k], COALESCE(SUM([points]), 0) AS [v] FROM [wq].[item] WHERE [parent] IN (@p0) GROUP BY [parent];",
-            RecordReadColumns.CountSql(Type(), JsonNode.Parse("""{ "name": "n", "recordType": "wq.item", "parent": "parent", "measure": "sum", "field": "points" }""")!.AsObject(), [3], [], null, p));
+            RecordReadColumns.CountSql(Type(), JsonNode.Parse("""{ "name": "n", "model": "wq.item", "parent": "parent", "measure": "sum", "field": "points" }""")!.AsObject(), [3], [], null, p));
         p = [];
         Assert.Equal("SELECT [parent] AS [k], MAX([points]) AS [v] FROM [wq].[item] WHERE [parent] IN (@p0) GROUP BY [parent];",
-            RecordReadColumns.CountSql(Type(), JsonNode.Parse("""{ "name": "n", "recordType": "wq.item", "parent": "parent", "measure": "max", "field": "points" }""")!.AsObject(), [3], [], null, p));
+            RecordReadColumns.CountSql(Type(), JsonNode.Parse("""{ "name": "n", "model": "wq.item", "parent": "parent", "measure": "max", "field": "points" }""")!.AsObject(), [3], [], null, p));
         // latest: the field of the newest child row by order, then by id, one row per parent
         p = [];
         Assert.Equal("SELECT x.[k], x.[v] FROM (SELECT [parent] AS [k], [state] AS [v], ROW_NUMBER() OVER (PARTITION BY [parent] ORDER BY [due-date] DESC, [id] DESC) AS [n] FROM [wq].[item] WHERE [parent] IN (@p0, @p1)) x WHERE x.[n] = 1;",
-            RecordReadColumns.CountSql(Type(), JsonNode.Parse("""{ "name": "n", "recordType": "wq.item", "parent": "parent", "measure": "latest", "field": "state", "order": "due-date" }""")!.AsObject(), [3, 5], [], null, p));
+            RecordReadColumns.CountSql(Type(), JsonNode.Parse("""{ "name": "n", "model": "wq.item", "parent": "parent", "measure": "latest", "field": "state", "order": "due-date" }""")!.AsObject(), [3, 5], [], null, p));
     }
 
     private static List<Dictionary<string, object?>> Rows() =>

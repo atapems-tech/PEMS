@@ -56,7 +56,7 @@ public sealed class ModelAttachmentsSqlTests
             .AddScoped<PEMSDbContext>(_ => sql.NewContext())
             .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition(SlugKinds.Model, "desk.note", "core", 1, payload, "m1")))
             .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
-            .AddScoped<RecordTypeRegistry>()
+            .AddScoped<RecordModelRegistry>()
             .BuildServiceProvider();
         using var scope = services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
@@ -86,7 +86,7 @@ public sealed class ModelAttachmentsSqlTests
             .AddScoped<PEMSDbContext>(_ => sql.NewContext())
             .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition(SlugKinds.Model, "desk.ticket", "core", 1, Payload, "m1")))
             .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
-            .AddScoped<RecordTypeRegistry>()
+            .AddScoped<RecordModelRegistry>()
             .AddSingleton<IFileStorageService>(storage)
             .BuildServiceProvider();
         var scopes = services.GetRequiredService<IServiceScopeFactory>();
@@ -105,7 +105,7 @@ public sealed class ModelAttachmentsSqlTests
 
         var attach = new RecordAttachAction(new Accept(), scopes);
         ActionInvocation Upload(int id) => new(new Dictionary<string, string?> { ["recordId"] = id.ToString(CultureInfo.InvariantCulture), ["fileName"] = "plan.pdf" }, "en", ["Staff"], "hamid",
-            (JsonObject)JsonNode.Parse("""{ "recordType": "desk.ticket", "id": "recordId", "nameField": "fileName" }""")!,
+            (JsonObject)JsonNode.Parse("""{ "model": "desk.ticket", "id": "recordId", "nameField": "fileName" }""")!,
             Files: [new UploadedFile("file", "scan.pdf", "application/pdf", 3, () => new MemoryStream([1, 2, 3]))]);
 
         var added = await attach.ExecuteAsync(Upload(mine), default);
@@ -124,7 +124,7 @@ public sealed class ModelAttachmentsSqlTests
         }
 
         var provider = new RecordAttachmentsProvider(scopes);
-        var parameters = new Dictionary<string, string?> { ["recordType"] = "desk.ticket" };
+        var parameters = new Dictionary<string, string?> { ["model"] = "desk.ticket" };
         GridDataRequest List(int id, string user) => new(PEMS.Application.Grids.GridRequest.FromQuery([new KeyValuePair<string, string?>("f.id", id.ToString(CultureInfo.InvariantCulture))]), "en", ["Staff"], user, parameters);
         Assert.Equal(1, (await provider.QueryAsync(List(mine, "hamid"), default)).Total);
         Assert.Equal(0, (await provider.QueryAsync(List(mine, "sara"), default)).Total);   // sara does not see hamid's ticket, so not its files

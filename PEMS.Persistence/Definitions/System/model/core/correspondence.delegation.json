@@ -91,7 +91,7 @@
           "field": "delegate",
           "counts": {
             "same": {
-              "recordType": "correspondence.delegation",
+              "model": "correspondence.delegation",
               "match": { "delegator": "delegator", "delegate": "delegate" },
               "where": { "active": true, "from-date": { "lte": "param:to-date" }, "to-date": { "gte": "param:from-date" } }
             }
@@ -104,7 +104,7 @@
           "field": "delegate",
           "counts": {
             "back": {
-              "recordType": "correspondence.delegation",
+              "model": "correspondence.delegation",
               "match": { "delegator": "delegate", "delegate": "delegator" },
               "where": { "active": true, "from-date": { "lte": "param:to-date" }, "to-date": { "gte": "param:from-date" } }
             }

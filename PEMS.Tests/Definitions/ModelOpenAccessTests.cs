@@ -111,13 +111,13 @@ public sealed class ModelOpenAccessTests
 
         var info = ModelInfo.From(Model(Open))!;
         var options = ModelDefaults.TargetOptions(info.Field("project")!, info)["parameters"]!;
-        Assert.Equal(("core.project", "project-name"), ((string?)options["recordType"], (string?)options["label"]));
-        Assert.Equal(("desk.change", "project"), ((string?)options[RecordChoicesOf.Model], (string?)options[RecordChoicesOf.Field]));
+        Assert.Equal(("core.project", "project-name"), ((string?)options["model"], (string?)options["label"]));
+        Assert.Equal(("desk.change", "project"), ((string?)options[RecordChoicesOf.Of], (string?)options[RecordChoicesOf.Field]));
         var plain = ModelInfo.From(Model(Open.Replace(", \"labelWith\": \"model\"", "", StringComparison.Ordinal)))!;
-        Assert.Null(ModelDefaults.TargetOptions(plain.Field("project")!, plain)["parameters"]![RecordChoicesOf.Model]);
+        Assert.Null(ModelDefaults.TargetOptions(plain.Field("project")!, plain)["parameters"]![RecordChoicesOf.Of]);
     }
 
-    private static RecordType Target(string module, string slug) => ModelRecords.Parse(module, slug, """
+    private static RecordModel Target(string module, string slug) => ModelRecords.Parse(module, slug, """
         { "fields": [ { "slug": "project-name", "type": "text", "title": { "fa": "نام", "en": "Name" } }, { "slug": "client-name", "type": "text", "title": { "fa": "کارفرما", "en": "Client" } } ] }
         """);
 
@@ -125,7 +125,7 @@ public sealed class ModelOpenAccessTests
     public void The_options_source_takes_model_and_field_together()
     {
         var provider = new RecordOptionsProvider(null!);
-        JsonObject P(string extra) => JsonNode.Parse("""{ "recordType": "core.project", "label": "project-name" """ + extra + " }")!.AsObject();
+        JsonObject P(string extra) => JsonNode.Parse("""{ "model": "core.project", "label": "project-name" """ + extra + " }")!.AsObject();
         Assert.DoesNotContain(provider.ValidateParameters(P(""", "model": "desk.change", "field": "project" """)), e => e.Pointer == "/model");
         Assert.Contains(provider.ValidateParameters(P(""", "model": "desk.change" """)), e => e.Pointer == "/model");
         Assert.Contains(provider.ValidateParameters(P(""", "model": "change", "field": "project" """)), e => e.Pointer == "/model");

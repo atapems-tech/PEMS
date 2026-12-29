@@ -13,11 +13,11 @@ public sealed class RecordRows(IServiceProvider services) : IRecordRows
     private const int MaxRows = 5000;
     private const int MaxIn = 40;
 
-    private async Task<RecordType> TypeAsync(string recordType, CancellationToken ct)
-        => await services.GetRequiredService<RecordTypeRegistry>().GetAsync(recordType, ct)
-            ?? throw new InvalidOperationException($"The record type '{recordType}' is not defined.");
+    private async Task<RecordModel> TypeAsync(string recordModel, CancellationToken ct)
+        => await services.GetRequiredService<RecordModelRegistry>().GetAsync(recordModel, ct)
+            ?? throw new InvalidOperationException($"The model '{recordModel}' is not defined.");
 
-    private async Task<(string Sql, List<object?> Parameters)> FromAsync(RecordType type, JsonObject? where, CancellationToken ct,
+    private async Task<(string Sql, List<object?> Parameters)> FromAsync(RecordModel type, JsonObject? where, CancellationToken ct,
         (string Text, IReadOnlyCollection<string> Fields)? search = null)
     {
         var parameters = new List<object?>();
@@ -31,10 +31,10 @@ public sealed class RecordRows(IServiceProvider services) : IRecordRows
         return ($" FROM {RecordSql.Quoted(type.Key)}{filter.Sql}", parameters);
     }
 
-    public async Task<List<Dictionary<string, object?>>> RowsAsync(string recordType, IReadOnlyCollection<string> fields, JsonObject? where = null,
+    public async Task<List<Dictionary<string, object?>>> RowsAsync(string recordModel, IReadOnlyCollection<string> fields, JsonObject? where = null,
         string? sort = null, int take = 1000, (string Text, IReadOnlyCollection<string> Fields)? search = null, CancellationToken ct = default)
     {
-        var type = await TypeAsync(recordType, ct);
+        var type = await TypeAsync(recordModel, ct);
         var names = fields.Append("id").Distinct(StringComparer.Ordinal).ToList();
         if (RecordFields.Unknown(type, names.Concat(sort is null ? [] : [sort.TrimStart('-')])) is { } unknown)
             throw new InvalidOperationException($"'{unknown}' is not a field of {type.Key}.");
@@ -47,7 +47,7 @@ public sealed class RecordRows(IServiceProvider services) : IRecordRows
         return rows.Select(r => new Dictionary<string, object?>(r, StringComparer.OrdinalIgnoreCase)).ToList();
     }
 
-    public async Task<List<Dictionary<string, object?>>> RowsByAsync(string recordType, IReadOnlyCollection<string> fields, string field,
+    public async Task<List<Dictionary<string, object?>>> RowsByAsync(string recordModel, IReadOnlyCollection<string> fields, string field,
         IReadOnlyCollection<int> values, JsonObject? where = null, CancellationToken ct = default)
     {
         var result = new List<Dictionary<string, object?>>();
@@ -55,25 +55,25 @@ public sealed class RecordRows(IServiceProvider services) : IRecordRows
         {
             var asked = where is null ? new JsonObject() : (JsonObject)where.DeepClone();
             asked[field] = new JsonObject { ["in"] = new JsonArray(chunk.Select(v => (JsonNode?)JsonValue.Create(v)).ToArray()) };
-            result.AddRange(await RowsAsync(recordType, fields, asked, null, MaxRows, null, ct));
+            result.AddRange(await RowsAsync(recordModel, fields, asked, null, MaxRows, null, ct));
         }
         return result;
     }
 
-    public async Task<int> CountAsync(string recordType, JsonObject? where = null, CancellationToken ct = default)
+    public async Task<int> CountAsync(string recordModel, JsonObject? where = null, CancellationToken ct = default)
     {
-        var type = await TypeAsync(recordType, ct);
+        var type = await TypeAsync(recordModel, ct);
         var (from, parameters) = await FromAsync(type, where, ct);
         return await RecordDb.CountAsync(services.GetRequiredService<PEMSDbContext>(), "SELECT COUNT(*)" + from + ";", parameters, ct);
     }
 
-    public async Task<string?> UpdateAsync(string recordType, int id, IReadOnlyDictionary<string, object?> changes, string? userName = null,
+    public async Task<string?> UpdateAsync(string recordModel, int id, IReadOnlyDictionary<string, object?> changes, string? userName = null,
         CancellationToken ct = default)
     {
-        var type = await TypeAsync(recordType, ct);
+        var type = await TypeAsync(recordModel, ct);
         var db = services.GetRequiredService<PEMSDbContext>();
         userName ??= services.GetService<ICurrentUserService>()?.UserName;   // see RecordCreator: the audit actor of server code is the signed-in user
-        if (await RecordFields.RowAsync(db, type, id, ct) is not { } current) return $"The row {id} of '{recordType}' does not exist.";
+        if (await RecordFields.RowAsync(db, type, id, ct) is not { } current) return $"The row {id} of '{recordModel}' does not exist.";
         var refused = await RecordWrites.UpdateAsync(services, db, type, id, current, new Dictionary<string, object?>(changes, StringComparer.Ordinal),
             userName, ct);
         if (refused is null) return null;

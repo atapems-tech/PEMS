@@ -9,14 +9,14 @@ namespace PEMS.Tests.Definitions;
 /// <summary>SCRUM-1398: the shipped definitions read and write every table with a model through the record engine, by names the model has, and the moved writes keep the rules they had.</summary>
 public sealed class OneDataEngineShippedTests
 {
-    private static readonly Lazy<Dictionary<string, RecordType>> Models = new(() => ShippedDefinitions.All("model")
+    private static readonly Lazy<Dictionary<string, RecordModel>> Models = new(() => ShippedDefinitions.All("model")
         .ToDictionary(m => m.Key, m => ShippedModels.Bound(m.Key), StringComparer.Ordinal));
 
     private static void NoProblems(IEnumerable<string> problems) => Assert.True(!problems.Any(), string.Join("\n", problems));   // all of them, not the first five
 
     private static JsonObject Parameters(string action) => (JsonObject)ShippedDefinitions.Payload("action", action)["parameters"]!;
 
-    private static bool OnModel(JsonNode? parameters) => JsonText.Str(parameters?["recordType"])?.Contains('.') == true;
+    private static bool OnModel(JsonNode? parameters) => JsonText.Str(parameters?["model"])?.Contains('.') == true;
 
     [Fact]
     public void Every_source_of_records_names_a_shipped_model_and_its_fields()
@@ -71,7 +71,7 @@ public sealed class OneDataEngineShippedTests
     {
         var p = Parameters(action);
         Assert.Empty(new RecordCreateAction(null!).ValidateParameters(p));
-        Assert.Equal((model, "create"), ((string?)p["recordType"], (string?)p["gate"]));
+        Assert.Equal((model, "create"), ((string?)p["model"], (string?)p["gate"]));
         var asked = Models.Value[model].Fields.Where(f => f.Required).Select(f => f.Name).Concat(EntityJson.Names(p["required"]));   // of the model, and what this action adds
         Assert.Empty(required.Split(',', StringSplitOptions.RemoveEmptyEntries).Except(asked));
         var rules = (ShippedDefinitions.Payload("model", model)["unique"] as JsonArray ?? []).Where(r => r!["set"] is not { } set || (string?)set == (string?)p["rules"]).Concat(p["unique"] as JsonArray ?? []).ToList();   // the model's rules, then the action's
@@ -96,7 +96,7 @@ public sealed class OneDataEngineShippedTests
         Assert.All(sources.Where(s => !RecordCreateManySources.IsLines(s)), source =>
         {
             Assert.True((bool)source["where"]!["is-active"]!);
-            var type = Models.Value[(string)source["recordType"]!];
+            var type = Models.Value[(string)source["model"]!];
             var (own, pointed) = RecordCreateManySources.Names((JsonObject)source["map"]!);
             Assert.All(own, name => Assert.NotNull(RecordFields.Of(type, name)));
             Assert.All(pointed, lookup => Assert.All(lookup.Value, name => Assert.NotNull(RecordFields.Of(Models.Value[type.Field(lookup.Key)!.Target!], name))));

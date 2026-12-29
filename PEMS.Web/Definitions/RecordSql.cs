@@ -31,14 +31,14 @@ public static class RecordSql
 
     public static bool IsModel(string? key) => IsModelKey(key, out _, out _);
 
-    /// <summary>A key a data source or action may name as its <c>recordType</c>: a model key or the slug address of a model.</summary>
+    /// <summary>A key a data source or action may name as its <c>model</c>: a model key or the slug address of a model.</summary>
     public static bool IsTypeKey(string? key) => key is not null && (TypeKey.IsMatch(key) || IsModel(key));
 
     /// <summary>A name a definition may use for a field: a record field name (camel case) or a slug (a field of a model).</summary>
     public static bool IsName(string? name) => name is not null && (FieldName.IsMatch(name) || Slug.IsValid(name));
 
     /// <summary>The column of a field or a system column; anything else is refused.</summary>
-    public static string Column(RecordType type, string name)
+    public static string Column(RecordModel type, string name)
     {
         // resolved from the EF metadata at start; unresolved or unmapped is refused (fail closed)
         if (type.Adopt is not null)

@@ -41,9 +41,9 @@ public sealed class TasksInputsWave2cTests
     public void InactiveParam_and_versionAs_are_named_columns_of_the_grid()
     {
         var grid = new RecordGridProvider(null!);
-        var ok = grid.ValidateParameters(J("""{ "recordType": "desk.request", "fields": [ "title" ], "inactiveParam": "includeArchived", "versionAs": "rowVersion" }"""));
+        var ok = grid.ValidateParameters(J("""{ "model": "desk.request", "fields": [ "title" ], "inactiveParam": "includeArchived", "versionAs": "rowVersion" }"""));
         Assert.DoesNotContain(ok, e => e.Pointer is "/inactiveParam" or "/versionAs");
-        var bad = grid.ValidateParameters(J("""{ "recordType": "desk.request", "fields": [ "title" ], "inactiveParam": "a b", "versionAs": "x y" }""")).Select(e => e.Pointer).ToList();
+        var bad = grid.ValidateParameters(J("""{ "model": "desk.request", "fields": [ "title" ], "inactiveParam": "a b", "versionAs": "x y" }""")).Select(e => e.Pointer).ToList();
         Assert.Contains("/inactiveParam", bad);
         Assert.Contains("/versionAs", bad);
     }
@@ -52,10 +52,10 @@ public sealed class TasksInputsWave2cTests
     public void A_count_may_match_an_own_field_and_list_the_values_of_the_children()
     {
         var errors = new List<DefinitionFieldError>();
-        RecordReadColumns.Check(J("""{ "counts": [ { "name": "targets", "recordType": "desk.step", "parent": "fromState", "on": "state", "measure": "list", "field": "toState", "everyRow": true } ] }"""), ["title", "state"], errors);
+        RecordReadColumns.Check(J("""{ "counts": [ { "name": "targets", "model": "desk.step", "parent": "fromState", "on": "state", "measure": "list", "field": "toState", "everyRow": true } ] }"""), ["title", "state"], errors);
         Assert.Empty(errors);
         errors.Clear();
-        RecordReadColumns.Check(J("""{ "counts": [ { "name": "targets", "recordType": "desk.step", "parent": "fromState", "on": "missing", "measure": "list", "field": "toState" } ] }"""), ["title", "state"], errors);
+        RecordReadColumns.Check(J("""{ "counts": [ { "name": "targets", "model": "desk.step", "parent": "fromState", "on": "missing", "measure": "list", "field": "toState" } ] }"""), ["title", "state"], errors);
         Assert.NotEmpty(errors);
     }
 

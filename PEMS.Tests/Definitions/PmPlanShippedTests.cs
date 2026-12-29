@@ -13,7 +13,7 @@ namespace PEMS.Tests.Definitions;
 /// </summary>
 public sealed class PmPlanShippedTests
 {
-    private static RecordType Type() => ModelRecords.Parse("work", "pm-plan", ShippedDefinitions.Payload("model", "work.pm-plan"));
+    private static RecordModel Type() => ModelRecords.Parse("work", "pm-plan", ShippedDefinitions.Payload("model", "work.pm-plan"));
 
     private static JsonObject List() => (JsonObject)ShippedDefinitions.Payload("data-source", "maintenance-plan-list")["parameters"]!;
 
@@ -41,7 +41,7 @@ public sealed class PmPlanShippedTests
 
         Assert.Equal("record", (string?)source["provider"]);
         Assert.Equal("MaintenancePlan.View", (string?)source["permission"]);
-        Assert.Equal("work.pm-plan", (string?)list["recordType"]);
+        Assert.Equal("work.pm-plan", (string?)list["model"]);
         // the strategy type is read under the right of the list: a reader of the plans needs no MaintenanceStrategy.View
         var strategy = list["lookups"]!.AsArray().OfType<JsonObject>().Single(l => (string?)l["name"] == "strategyType");
         Assert.Equal(("strategy", "strategy-type", "grid"), ((string?)strategy["field"], (string?)strategy["label"], (string?)strategy["labelAccess"]));
@@ -126,7 +126,7 @@ public sealed class PmPlanShippedTests
         var action = ShippedDefinitions.Payload("action", "maintenance-plan-deactivate");
         Assert.Equal("record.delete", (string?)action["handler"]);
         Assert.Equal("MaintenancePlan.Edit", (string?)action["permission"]);
-        Assert.Equal("work.pm-plan", (string?)action["parameters"]!["recordType"]);
+        Assert.Equal("work.pm-plan", (string?)action["parameters"]!["model"]);
         Assert.True((bool)action["parameters"]!["deactivate"]!);
         Assert.Equal("edit", (string?)action["parameters"]!["gate"]);
         Assert.Equal("MaintenancePlan.Edit", (string?)ShippedDefinitions.Payload("model", "work.pm-plan")["gates"]!["edit"]!["permission"]);

@@ -45,7 +45,7 @@ public static partial class ModelDefaults
     /// <summary>An action of a handler; over the rows of the model unless <paramref name="parameters"/> says otherwise.</summary>
     private static JsonObject Handler(ModelInfo model, string handler, string? permission, JsonObject? parameters = null)
         => new() { ["kind"] = "handler", ["handler"] = handler, ["permission"] = permission, ["parameters"] = parameters
-            ?? new JsonObject { ["recordType"] = model.Key } };
+            ?? new JsonObject { ["model"] = model.Key } };
 
     /// <summary>The field that labels a row of the model: its title field, else the id.</summary>
     private static string LabelField(ModelInfo model)
@@ -53,7 +53,7 @@ public static partial class ModelDefaults
 
     private static JsonObject ActiveRows(ModelInfo model, IEnumerable<string> fields) => new()
     {
-        ["recordType"] = model.Key,
+        ["model"] = model.Key,
         ["fields"] = new JsonArray(fields.Where(n => n != "id").Distinct(StringComparer.Ordinal).Select(n => (JsonNode?)n).ToArray()),
         ["where"] = new JsonObject { ["is-active"] = true },
     };
@@ -78,7 +78,7 @@ public static partial class ModelDefaults
         var sort = list?.Sort is { } s && (model.Field(s.TrimStart('-')) ?? ModelInfo.SystemField(s.TrimStart('-'))) is not null ? s : "-created-at";
         return Source(model, new JsonObject
         {
-            ["recordType"] = model.Key,
+            ["model"] = model.Key,
             ["fields"] = new JsonArray(fields),
             ["search"] = new JsonArray(model.Fields.Where(f => f.Type == "text").Select(f => (JsonNode?)f.Slug).ToArray()),
             ["sort"] = new JsonArray((JsonNode?)sort),
@@ -90,7 +90,7 @@ public static partial class ModelDefaults
     /// label the model's title field, unless the model says others (<see cref="ModelInfo.Options"/>).</summary>
     public static JsonObject Options(ModelInfo model)
     {
-        var parameters = new JsonObject { ["recordType"] = model.Key };
+        var parameters = new JsonObject { ["model"] = model.Key };
         if (model.TitleField is { } title) parameters["label"] = title;
         foreach (var (name, said) in model.Options ?? []) parameters[name] = said?.DeepClone();
         return new JsonObject { ["kind"] = "provider", ["provider"] = "record-options", ["parameters"] = parameters };
@@ -102,14 +102,14 @@ public static partial class ModelDefaults
         => new()
         {
             ["kind"] = "provider", ["provider"] = "record-options",
-            ["parameters"] = new JsonObject { ["recordType"] = owner.Key, ["value"] = field.Slug, ["label"] = field.Slug,
+            ["parameters"] = new JsonObject { ["model"] = owner.Key, ["value"] = field.Slug, ["label"] = field.Slug,
                 [RecordOptionsProvider.Distinct] = true, ["activeOnly"] = false, [RecordOptionRows.Key] = 200 },
         };
 
     public static JsonObject TargetOptions(ModelFieldInfo field, ModelInfo owner)
     {
-        var parameters = new JsonObject { ["recordType"] = field.Target, ["label"] = RecordLookups.WithoutPaths(field.TargetLabel!) };
-        if (field.LabelByModel) { parameters[RecordChoicesOf.Model] = owner.Key; parameters[RecordChoicesOf.Field] = field.Slug; }
+        var parameters = new JsonObject { ["model"] = field.Target, ["label"] = RecordLookups.WithoutPaths(field.TargetLabel!) };
+        if (field.LabelByModel) { parameters[RecordChoicesOf.Of] = owner.Key; parameters[RecordChoicesOf.Field] = field.Slug; }
         return new JsonObject { ["kind"] = "provider", ["provider"] = "record-options", ["parameters"] = parameters };
     }
 
@@ -177,7 +177,7 @@ public static partial class ModelDefaults
 
     /// <summary>The data source <c>m.x.workflow</c> of the detail screen: the record's statuses, the transitions the user may take, and its history
     /// (<see cref="ModelWorkflowProvider"/>).</summary>
-    public static JsonObject WorkflowSource(ModelInfo model) => Source(model, new JsonObject { ["recordType"] = model.Key }, "model-workflow");
+    public static JsonObject WorkflowSource(ModelInfo model) => Source(model, new JsonObject { ["model"] = model.Key }, "model-workflow");
 
     /// <summary>The action <c>m.x.transition</c> the transition buttons post to (<c>workflow.transition</c>); it needs the read right, and each transition its
     /// own <c>m.x.{transition}</c>.</summary>

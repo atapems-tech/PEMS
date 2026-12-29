@@ -46,7 +46,7 @@ public sealed class InMemoryFlowBook : IRecordFlowPosition
     public void Cast(string model, int record, VoteSlot vote) => _votes[(model, record)][vote.Id - 1] = vote;
 
     /// <summary>The position as the engine reads it (<see cref="RecordFlowPosition"/>): the open step with its English name, whether the record started, and whether it is still under way.</summary>
-    public Task<RecordPosition?> ReadAsync(RecordType type, int id, CancellationToken ct)
+    public Task<RecordPosition?> ReadAsync(RecordModel type, int id, CancellationToken ct)
     {
         if (!ShippedDefinitions.Exists("workflow", type.Key)) return Task.FromResult<RecordPosition?>(null);
         var status = Flow(type.Key).Status(Status(type.Key, id));

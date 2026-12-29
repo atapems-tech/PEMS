@@ -169,14 +169,14 @@
             "title": { "en": "Disciplines", "fa": "رشته‌ها" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "organization.discipline",
+            "model": "organization.discipline",
             "label": "name"
           },
           "mmd-groups-choices": {
             "title": { "en": "Groups", "fa": "گروه‌های تعمیراتی" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "organization.maintenance-group",
+            "model": "organization.maintenance-group",
             "label": "name"
           }
         }

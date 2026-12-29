@@ -24,7 +24,7 @@
         {
           "when": "counts.mine >= 1",
           "field": "campaign",
-          "counts": { "mine": { "recordType": "survey.response", "match": { "campaign": "campaign", "respondent": "respondent" } } },
+          "counts": { "mine": { "model": "survey.response", "match": { "campaign": "campaign", "respondent": "respondent" } } },
           "message": { "fa": "به این دوره پاسخ داده‌اید؛ پاسخ خود را از فهرست باز کنید.", "en": "You have already answered this campaign; open your response from the list." }
         }
       ]
@@ -56,8 +56,8 @@
               {
                 "as": "answers",
                 "handler": "record.createFrom",
-                "recordType": "survey.answer",
-                "source": { "recordType": "survey.campaign-question", "match": { "campaign": "campaign" }, "order": "item-order" },
+                "model": "survey.answer",
+                "source": { "model": "survey.campaign-question", "match": { "campaign": "campaign" }, "order": "item-order" },
                 "map": ["campaign", "questionnaire", "item-order", "group-name", "group-name-fa", "kind", "scale-max", { "weight": "weight", "id": "question" }],
                 "parent": "response",
                 "defaults": { "respondent": "$user" },

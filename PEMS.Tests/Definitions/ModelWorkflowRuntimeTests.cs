@@ -51,7 +51,7 @@ public sealed class ModelWorkflowRuntimeTests
     [Theory]
     [InlineData("desk.ticket", """{ "module": "Desk", "context": "Review", "stages": [] }""")]   // the old workflow document stays with the platform
     [InlineData("desk.other", Workflow)]                                                           // a workflow names its own model
-    [InlineData("ticket", Workflow)]                                                               // a record type key is no model
+    [InlineData("ticket", Workflow)]                                                               // a model key is no model
     [InlineData("desk.ticket", "not json")]
     public void Anything_else_is_no_model_workflow(string key, string payload) => Assert.Null(ModelFlow.Parse(key, payload));
 

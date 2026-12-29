@@ -42,7 +42,7 @@ public static class RecordReadPick
     }
 
     /// <summary>The ORDER BY of <c>orderExpr</c>; null when the step has none.</summary>
-    public static string? Order(RecordType type, JsonObject p, bool desc)
+    public static string? Order(RecordModel type, JsonObject p, bool desc)
     {
         if (Str(p[OrderExpr]) is not { } source) return null;
         var (sql, _) = ExpressionCompiler.Compile(source, Roots).ToSql(
@@ -52,7 +52,7 @@ public static class RecordReadPick
 
     /// <summary>The question "does a row of the match hold other values than the picked row in the fields of agree": the number of such rows. Null when a field
     /// is unknown or a value does not fit.</summary>
-    public static (string Sql, List<object?> Parameters)? DiffersSql(RecordType type, JsonObject p, JsonObject? where,
+    public static (string Sql, List<object?> Parameters)? DiffersSql(RecordModel type, JsonObject p, JsonObject? where,
         IReadOnlyDictionary<string, string?> values, IReadOnlyDictionary<string, object?> picked,
         IReadOnlyCollection<string> roles, string? userName)
     {
@@ -70,7 +70,7 @@ public static class RecordReadPick
         return ($"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)}{filter.Sql};", parameters);
     }
 
-    private static RecordFilter? Matched(RecordType type, JsonObject p, JsonObject? where, IReadOnlyDictionary<string, string?> values,
+    private static RecordFilter? Matched(RecordModel type, JsonObject p, JsonObject? where, IReadOnlyDictionary<string, string?> values,
         IReadOnlyCollection<string> roles, string? userName, List<object?> parameters)
     {
         var filter = new RecordFilter(type, parameters);
@@ -80,7 +80,7 @@ public static class RecordReadPick
     }
 
     /// <summary>The refusal of a match whose rows do not agree with the picked row; null when they agree, or when the step does not ask.</summary>
-    public static async Task<ActionOutcome?> RefusalAsync(PEMSDbContext db, RecordType type, ActionInvocation invocation,
+    public static async Task<ActionOutcome?> RefusalAsync(PEMSDbContext db, RecordModel type, ActionInvocation invocation,
         IReadOnlyDictionary<string, object?> picked, CancellationToken ct)
     {
         if (invocation.Parameters is not { } p || p[Agree] is not JsonObject agree) return null;

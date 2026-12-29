@@ -87,7 +87,7 @@
           "counts": [
             {
               "name": "readings",
-              "recordType": "permits.gas-reading",
+              "model": "permits.gas-reading",
               "parent": "gas-test",
               "measure": "list",
               "text": "{parameter} {value} {unit} ({result})",
@@ -134,7 +134,7 @@
             {
               "as": "permit",
               "handler": "record.read",
-              "recordType": "permits.permit",
+              "model": "permits.permit",
               "match": { "id": "rowId" },
               "where": { "is-active": true },
               "missing": { "fa": "Permit پیدا نشد.", "en": "The permit was not found." },
@@ -169,7 +169,7 @@
             {
               "as": "rule",
               "handler": "record.read",
-              "recordType": "permits.gas-validity",
+              "model": "permits.gas-validity",
               "match": { "is-active": "active" },
               "where": { "$or": [{ "permit-type": "param:type" }, { "permit-type": { "null": true } }] },
               "order": "permit-type",
@@ -260,7 +260,7 @@
             "description": { "fa": "حد ویژه‌ی نوع مجوز، وگرنه حد عمومی", "en": "The limit of the permit type, else the general one" },
             "permission": "GasTest.Create",
             "opensRows": true,
-            "recordType": "permits.gas-limit",
+            "model": "permits.gas-limit",
             "fields": ["id", "min-value", "max-value", { "name": "permit-type", "hidden": true }],
             "where": { "parameter": "param:parameter", "is-active": true, "$or": [{ "permit-type": "param:type" }, { "permit-type": { "null": true } }] },
             "sort": ["-permit-type"],
@@ -315,7 +315,7 @@
         "as": "{name}Reading",
         "handler": "record.create",
         "parameters": {
-          "recordType": "permits.gas-reading",
+          "model": "permits.gas-reading",
           "gate": "create",
           "map": ["parameter", "value", "unit", "result", { "testId": "gas-test" }],
           "defaults": { "result": "Unknown" }

@@ -14,7 +14,7 @@ public sealed class StrategyPagesShippedTests
 
     private static JsonObject Payload(string key) => ShippedDefinitions.Payload("data-source", key);
     private static JsonObject Parameters(string key) => (JsonObject)Payload(key)["parameters"]!;
-    private static RecordType Type(string slug) => ModelRecords.Parse("maintenance", slug, ShippedDefinitions.Payload("model", "maintenance." + slug));
+    private static RecordModel Type(string slug) => ModelRecords.Parse("maintenance", slug, ShippedDefinitions.Payload("model", "maintenance." + slug));
 
     private static IEnumerable<JsonObject> Objects(JsonNode? node) => node switch
     {
@@ -54,7 +54,7 @@ public sealed class StrategyPagesShippedTests
         var given = Given(p);
         Assert.Empty(shown.Where(c => !given.Contains(c)));
         // a lookup reads through a lookup field of the model (a number is no way to another row)
-        var type = ((string)p["recordType"]!).Split('.') is var k ? ModelRecords.Parse(k[0], k[1], ShippedDefinitions.Payload("model", (string)p["recordType"]!)) : null;
+        var type = ((string)p["model"]!).Split('.') is var k ? ModelRecords.Parse(k[0], k[1], ShippedDefinitions.Payload("model", (string)p["model"]!)) : null;
         Assert.All((p["lookups"] as JsonArray ?? []).Where(l => l!["field"] is not null), l => Assert.Equal("lookup", type!.Field((string)l!["field"]!)?.Type));
         Assert.All(p["lookups"] as JsonArray ?? [], l => Assert.Equal("grid", (string?)l!["labelAccess"]));   // the names show to every reader of the page, as before
     }
@@ -193,7 +193,7 @@ public sealed class StrategyPagesShippedTests
         var payload = ShippedDefinitions.Payload("action", action);
         Assert.Equal(("action.steps", permission), ((string?)payload["handler"], (string?)payload["permission"]));
         var last = payload["parameters"]!["steps"]!.AsArray().Last()!;
-        Assert.Equal(("record.create", "maintenance.strategy-history"), ((string?)last["handler"], (string?)last["parameters"]!["recordType"]));
+        Assert.Equal(("record.create", "maintenance.strategy-history"), ((string?)last["handler"], (string?)last["parameters"]!["model"]));
         var type = Type("strategy-history");
         Assert.All(((JsonObject)last["parameters"]!["map"]!).Select(m => (string)m.Value!), f => Assert.NotNull(type.Field(f)));
         Assert.Equal(new[] { "$user", "$now", "$employee" }, new[] { "actor-name", "timestamp", "actor-employee" }.Select(f => (string?)type.Field(f)!.Default));
@@ -215,7 +215,7 @@ public sealed class StrategyPagesShippedTests
         Assert.Equal(("action.steps", permission), ((string?)payload["handler"], (string?)payload["permission"]));
         var steps = payload["parameters"]!["steps"]!.AsArray().Select(s => (JsonObject)s!).ToList();
         var gates = (JsonObject)ShippedDefinitions.Payload("model", "maintenance.strategy")["gates"]!;
-        var own = steps.Where(s => (string?)s["handler"] is "record.create" or "record.update" && (string?)s["parameters"]!["recordType"] == "maintenance.strategy").Select(s => (JsonObject)s["parameters"]!).ToList();
+        var own = steps.Where(s => (string?)s["handler"] is "record.create" or "record.update" && (string?)s["parameters"]!["model"] == "maintenance.strategy").Select(s => (JsonObject)s["parameters"]!).ToList();
         Assert.Equal(writes, string.Join(" ", own.Select(p => $"{(string?)p["gate"]}:{(string?)p["rules"]}")));
         Assert.All(own.Where(p => p["gate"] is not null), p => Assert.Equal(permission, (string?)gates[(string)p["gate"]!]!["permission"]));
         Assert.All(own.Where(p => p["gate"] is null), p => Assert.Equal(permission, (string?)p["permission"]));

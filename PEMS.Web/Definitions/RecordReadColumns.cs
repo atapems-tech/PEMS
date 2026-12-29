@@ -25,7 +25,7 @@ public static partial class RecordReadColumns
     /// <summary><c>"parent": "id"</c> with <c>on</c>: the row the field <c>on</c> points to itself, counted under the where (1 when it holds, else
     /// 0).</summary>
     private const string Itself = "id";
-    private static string ParentColumn(RecordType child, string parent) => parent == Itself ? RecordSql.Column(child, "id") : RecordSql.Column(child, parent);
+    private static string ParentColumn(RecordModel child, string parent) => parent == Itself ? RecordSql.Column(child, "id") : RecordSql.Column(child, parent);
     private static readonly CatalogInputs CountProperties = CatalogInputs.Of("count");
 
     /// <summary><c>"texts": { "Lead": { "fa": "...", "en": "..." } }</c> on a computed column: the text shown for a value of the expression, in the reader's
@@ -46,7 +46,7 @@ public static partial class RecordReadColumns
 
     internal static readonly Regex Slot = new(@"\{([A-Za-z_][A-Za-z0-9_-]*)\}", RegexOptions.Compiled);
 
-    private static RecordField? ParentField(RecordType child, string? named, IReadOnlyDictionary<string, RecordType> types)
+    private static RecordField? ParentField(RecordModel child, string? named, IReadOnlyDictionary<string, RecordModel> types)
     {
         if (RecordCountThrough.Of(named) is not { } path) return child.Field(named);
         return child.Field(path.Lookup) is { Type: "lookup", Target: { } middle } && types.TryGetValue(middle, out var between) ? between.Field(path.Field)
@@ -55,10 +55,10 @@ public static partial class RecordReadColumns
 
     /// <summary>The one read of a count for the parents <paramref name="ids"/>: a row per parent that has child rows (<c>k</c> the parent id, <c>v</c> the
     /// value), under the fixed where and the row access of the child.</summary>
-    public static string CountSql(RecordType child, JsonObject count, IReadOnlyCollection<int>? ids, IReadOnlyCollection<string> roles, string? userName,
+    public static string CountSql(RecordModel child, JsonObject count, IReadOnlyCollection<int>? ids, IReadOnlyCollection<string> roles, string? userName,
         List<object?> parameters,
-        IReadOnlyDictionary<string, RecordType>? targets = null, RecordType? between = null, RecordType? own = null,
-            IReadOnlyDictionary<string, RecordType>? models = null)
+        IReadOnlyDictionary<string, RecordModel>? targets = null, RecordModel? between = null, RecordModel? own = null,
+            IReadOnlyDictionary<string, RecordModel>? models = null)
     {
         var tree = own is null ? null : Str(count["tree"]);
         // the rows below each row, first so its parameters come first
@@ -103,7 +103,7 @@ public static partial class RecordReadColumns
     };
 
     // the field of the newest child row by order, then by id (as the stored rollup)
-    private static string LatestSql(RecordType child, JsonObject count, string parent, string? column, string from)
+    private static string LatestSql(RecordModel child, JsonObject count, string parent, string? column, string from)
     {
         var order = Str(count["order"]) is { } by ? RecordSql.Column(child, by) + " DESC, " : "";
         var newest = $"ROW_NUMBER() OVER (PARTITION BY {parent} ORDER BY {order}{RecordSql.Column(child, "id")} DESC)";
@@ -112,8 +112,8 @@ public static partial class RecordReadColumns
 
     // one composed text per child row, in the order of the child rows; the texts are worked out in an inner select: an aggregate cannot be over an expression
     // that holds a sub-select (a property of a looked-up row)
-    private static string TextsSql(RecordType child, JsonObject count, string text, string parent, string from, RecordFilter filter,
-        IReadOnlyDictionary<string, RecordType>? models)
+    private static string TextsSql(RecordModel child, JsonObject count, string text, string parent, string from, RecordFilter filter,
+        IReadOnlyDictionary<string, RecordModel>? models)
     {
         var by = Str(count["order"]) is { } order ? RecordSql.Column(child, order) : "NULL";
         var separator = filter.Param(Str(count["separator"]) ?? ", ");
@@ -122,7 +122,7 @@ public static partial class RecordReadColumns
             + $"FROM (SELECT {parent} AS [k], {composed} AS [v], {by} AS [o], {RecordSql.Column(child, "id")} AS [i] FROM {from}) x GROUP BY x.[k];";
     }
 
-    private static string TreeSql(RecordType own, string tree, IReadOnlyCollection<int> ids, IReadOnlyCollection<string> roles, string? userName,
+    private static string TreeSql(RecordModel own, string tree, IReadOnlyCollection<int> ids, IReadOnlyCollection<string> roles, string? userName,
         List<object?> parameters)
     {
         var filter = new RecordFilter(own, parameters);
@@ -195,7 +195,7 @@ public static partial class RecordReadColumns
     /// <summary>The FROM of a capped read: the first <paramref name="cap"/> rows under the fixed conditions (<paramref name="fixedSql"/>: row access and the
     /// fixed where) in the default order, as a table of the same name parts, so the user's filters, search, sort and paging (<paramref name="userSql"/>) work
     /// within them.</summary>
-    public static string CappedFrom(RecordType type, int cap, string fixedSql, string defaultOrder, string userSql)
+    public static string CappedFrom(RecordModel type, int cap, string fixedSql, string defaultOrder, string userSql)
         => $" FROM (SELECT TOP ({cap.ToString(CultureInfo.InvariantCulture)}) * FROM {RecordSql.Quoted(type.Key)}{fixedSql} ORDER BY {defaultOrder}) AS "
             + $"[capped]{userSql}";
 
@@ -213,7 +213,7 @@ public static partial class RecordReadColumns
         if (rows.Count == 0 || counts is null && sourced is null && nearest is null && labels is null && computed is null) return;
 
         List<int> Ids(string column) => rows.Select(r => RecordLookups.Id(r.GetValueOrDefault(column))).OfType<int>().Distinct().ToList();
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        var registry = services.GetRequiredService<RecordModelRegistry>();
         var ids = Ids("id");
         foreach (var c in (counts ?? []).OfType<JsonObject>())
         {
@@ -221,9 +221,9 @@ public static partial class RecordReadColumns
             var measure = Str(c["measure"]) ?? "count";
             var on = Str(c["on"]);   // the parent lookup is matched to this field of the row instead of its id
             var keys = on is null ? ids : Ids(on);
-            var child = await registry.GetAsync(Str(c["recordType"]), ct) ?? throw new GridQueryException($"The count '{name}' is not set up.");
+            var child = await registry.GetAsync(Str(c["model"]), ct) ?? throw new GridQueryException($"The count '{name}' is not set up.");
             // a tree count reads the rows' own type too, under the reader's access to it
-            var own = c["tree"] is not null && await registry.GetAsync(parameters.GetValueOrDefault("recordType"), ct) is { } rowType
+            var own = c["tree"] is not null && await registry.GetAsync(parameters.GetValueOrDefault("model"), ct) is { } rowType
                 ? await RecordRowAccess.BindAsync(services, rowType, roles, ct) : null;
             Dictionary<int, object?>? values = null;
             // The child's own read right, row grant and field rights: a reader without them sees no total of it or the permission the count names
@@ -237,7 +237,7 @@ public static partial class RecordReadColumns
         await RecordNearest.FillAsync(services, db, rows, nearest, roles, userName, ct);
         FillLabels(rows, labels);
         if (computed is null) return;
-        computed = await FillGatesAsync(services, db, rows, computed, parameters.GetValueOrDefault("recordType"), ids, roles, userName, ct);
+        computed = await FillGatesAsync(services, db, rows, computed, parameters.GetValueOrDefault("model"), ids, roles, userName, ct);
         // a parameter column holds what the request gives, so an expression after it can compare a row with it (the row that is open in a thread)
         foreach (var c in Naming(computed, "param")) Fill(rows, c, _ => parameter(Str(c["param"])!));
         await FillRelationsAsync(services, db, rows, Naming(computed, "relation"), roles, userName, ct);
@@ -259,12 +259,12 @@ public static partial class RecordReadColumns
     }
 
     private static async Task<JsonArray> FillGatesAsync(IServiceProvider services, PEMSDbContext db, IReadOnlyList<Dictionary<string, object?>> rows,
-        JsonArray computed, string? recordType, List<int> ids,
+        JsonArray computed, string? recordModel, List<int> ids,
         IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
     {
         var gates = Naming(computed, "gate");
         if (gates.Count == 0) return computed;
-        var own = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(recordType, ct);
+        var own = await services.GetRequiredService<RecordModelRegistry>().GetAsync(recordModel, ct);
         foreach (var c in gates)
         {
             var allowed = own is null ? new HashSet<int>() : await RecordGates.AllowedAsync(services, db, own, Str(c["gate"])!, ids, roles, userName, ct);
@@ -285,12 +285,13 @@ public static partial class RecordReadColumns
             Fill(rows, c, row => Relation(RecordLookups.Id(row.GetValueOrDefault(Str(c["relation"])!)), me, chart?.ManagerEmployeeIds, chart?.SubordinateIds));
     }
 
-    private static async Task<Dictionary<int, object?>> TotalsAsync(IServiceProvider services, PEMSDbContext db, RecordType child, JsonObject c, List<int> keys,
-        RecordType? own, IReadOnlyCollection<string> roles, string? userName,
+    private static async Task<Dictionary<int, object?>> TotalsAsync(IServiceProvider services, PEMSDbContext db, RecordModel child, JsonObject c,
+        List<int> keys,
+        RecordModel? own, IReadOnlyCollection<string> roles, string? userName,
         Func<string, string?> parameter, CancellationToken ct)
     {
         var between = await RecordCountThrough.BetweenAsync(child, Str(c["parent"]),
-            async key => await services.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct));
+            async key => await services.GetRequiredService<RecordModelRegistry>().GetAsync(key, ct));
         if (RecordThreads.On(c)) return new(await RecordThreads.CountAsync(db, child, Str(c["parent"])!, keys, roles, userName, ct));
         var values = new Dictionary<int, object?>();
         if (keys.Count == 0 || !EveryRow(c) && !RecordRowAccess.Reaches(child, roles)) return values;

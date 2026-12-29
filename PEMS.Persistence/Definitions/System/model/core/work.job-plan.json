@@ -83,8 +83,8 @@
             "where": { "is-active": true },
             "lookups": { "equipmentClass": "equipment-class.name" },
             "counts": [
-              { "name": "taskCount", "recordType": "work.job-plan-task", "parent": "job-plan", "where": { "is-active": true } },
-              { "name": "planUsageCount", "recordType": "work.pm-plan", "parent": "job-plan", "on": "id", "everyRow": true, "where": { "is-active": true } }
+              { "name": "taskCount", "model": "work.job-plan-task", "parent": "job-plan", "where": { "is-active": true } },
+              { "name": "planUsageCount", "model": "work.pm-plan", "parent": "job-plan", "on": "id", "everyRow": true, "where": { "is-active": true } }
             ],
             "permission": "JobPlan.View",
             "as": { "lOTORequired": "loto-required", "jobPlanId": "id" }
@@ -123,7 +123,7 @@
             "title": { "en": "Equipment classes", "fa": "کلاس‌های تجهیز" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "assets.equipment-class",
+            "model": "assets.equipment-class",
             "label": "{code} {name}",
             "order": "name"
           },

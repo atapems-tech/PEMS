@@ -21,9 +21,9 @@ public sealed class OptionInputsTests
             { "slug": "secret", "type": "text", "read": ["Boss"], "title": { "fa": "محرمانه", "en": "Secret" } } ] }
         """;
 
-    private static RecordType Type() => ModelRecords.Parse("wq", "sprint", Sprint);
+    private static RecordModel Type() => ModelRecords.Parse("wq", "sprint", Sprint);
 
-    private static JsonObject Parameters(string more) => JsonNode.Parse($$"""{ "recordType": "wq.sprint" {{more}} }""")!.AsObject();
+    private static JsonObject Parameters(string more) => JsonNode.Parse($$"""{ "model": "wq.sprint" {{more}} }""")!.AsObject();
 
     private static IReadOnlyList<DefinitionFieldError> Checked(string more) => new RecordOptionsProvider(null!).ValidateParameters(Parameters(more));
 
@@ -131,7 +131,7 @@ public sealed class OptionInputsTests
         // no exclude: the where as it is
         Assert.Equal("""{"state":"Open"}""", RecordOptionsProvider.WhereOf(new Dictionary<string, string?> { ["where"] = """{ "state": "Open" }""" })!.ToJsonString());
         // the start check reads the own field an exclude matches
-        var types = new Dictionary<string, RecordType> { ["wq.sprint"] = Type() };
+        var types = new Dictionary<string, RecordModel> { ["wq.sprint"] = Type() };
         Assert.Empty(RecordSchemaApplier.Usage("data-source x", Parameters(""", "label": "{name} ({state})", "exclude": { "model": "wq.member", "match": { "sprint": "id" } }"""), types));
         Assert.Contains(RecordSchemaApplier.Usage("data-source x", Parameters(""", "label": "{name} ({nope})" """), types), e => e.Contains("'nope' is not a field", StringComparison.Ordinal));
         Assert.Contains(RecordSchemaApplier.Usage("data-source x", Parameters(""", "exclude": { "model": "wq.member", "match": { "sprint": "gone" } }"""), types), e => e.Contains("'gone' is not a field", StringComparison.Ordinal));
@@ -146,11 +146,11 @@ public sealed class OptionInputsTests
                           { "slug": "vendor", "type": "lookup", "target": "wq.vendor", "targetLabel": "name", "labelWith": "model" } ] }
             """);
         var vendor = ModelRecords.Parse("wq", "vendor", """{ "fields": [ { "slug": "name", "type": "text", "maxLength": 20 } ] }""");
-        var types = new Dictionary<string, RecordType> { ["wq.order"] = order, ["wq.sprint"] = Type(), ["wq.vendor"] = vendor };
+        var types = new Dictionary<string, RecordModel> { ["wq.order"] = order, ["wq.sprint"] = Type(), ["wq.vendor"] = vendor };
         Assert.All(["number", "{number}", "{number} - {vendor.name}", "{sprint.name}"], label => Assert.True(RecordOptionLabels.IsLabel(label), label));
         Assert.All(["vendor.name", "{}", "{number", "{a.b.c}", ""], label => Assert.False(RecordOptionLabels.IsLabel(label), label));
         Assert.Equal(["number", "vendor"], RecordOptionLabels.Own("{number} - {vendor.name}"));
-        Assert.Equal(["is-active", "number", "vendor"], RecordFieldGrants.SourceNames(order, new Dictionary<string, string?> { ["recordType"] = "wq.order", ["label"] = "{number} - {vendor.name}" })!.Order(StringComparer.Ordinal));
+        Assert.Equal(["is-active", "number", "vendor"], RecordFieldGrants.SourceNames(order, new Dictionary<string, string?> { ["model"] = "wq.order", ["label"] = "{number} - {vendor.name}" })!.Order(StringComparer.Ordinal));
         Assert.Empty(RecordOptionLabels.Problems("s", "{number} - {vendor.name} {sprint.name}", order, types));
         Assert.Equal(3, RecordOptionLabels.Problems("s", "{vendor.tax-no} {sprint.nope} {number.name}", order, types).Count());   // a field of the vendor, a field of the sprint, a lookup
     }

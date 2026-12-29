@@ -182,7 +182,7 @@ public static class RecordWhere
 
     /// <summary>The where a read applies: its parameters bound from the request (<paramref name="parameter"/> gives a value by name; null: the read has no
     /// request) and the target models of its paths given to <paramref name="filter"/>.</summary>
-    public static async Task<JsonObject?> PrepareAsync(IServiceProvider services, RecordFilter filter, RecordType type, JsonObject? where,
+    public static async Task<JsonObject?> PrepareAsync(IServiceProvider services, RecordFilter filter, RecordModel type, JsonObject? where,
         Func<string, string?>? parameter, CancellationToken ct)
     {
         if (where is null) return null;
@@ -208,10 +208,10 @@ public static class RecordWhere
         // the groups of $all too
         var paths = Keys(where).Concat(Objects(where[RecordWhereGroups.AllKey]).SelectMany(Keys)).Where(k => k.Contains('.')).ToList();
         if (paths.Count == 0) return where;
-        var targets = new Dictionary<string, RecordType>(StringComparer.Ordinal);
+        var targets = new Dictionary<string, RecordModel>(StringComparer.Ordinal);
         foreach (var lookup in paths.Select(p => p.Split('.')[0]).Distinct(StringComparer.Ordinal))
             if (type.Field(lookup) is { Type: "lookup", Target: { } targetKey } && RecordSql.IsModel(targetKey)
-                && await services.GetRequiredService<RecordTypeRegistry>().GetAsync(targetKey, ct) is { } target) targets[lookup] = target;
+                && await services.GetRequiredService<RecordModelRegistry>().GetAsync(targetKey, ct) is { } target) targets[lookup] = target;
         filter.Targets = targets;
         return where;
     }
@@ -232,7 +232,7 @@ public static class RecordWhere
     /// <summary>Adds the condition of one where entry when it is one of this file's parts; false when it is a plain or operator entry, which
     /// <see cref="RecordFilter.Fixed"/> then reads. A part that is not set up (an unknown member, a path that is not a lookup to a model) keeps no
     /// row or is refused: it never widens the read.</summary>
-    internal static bool Special(RecordFilter filter, RecordType type, string name, JsonNode? value, string? userName)
+    internal static bool Special(RecordFilter filter, RecordModel type, string name, JsonNode? value, string? userName)
     {
         if (name == ExprKey) { filter.Add(ExprSql(type, value)); return true; }
         if (On(value) && WhereSql.IsReaderWord(name)) { filter.Add(WhereSql.ReaderWord(type, name, userName, filter.Param)); return true; }
@@ -267,7 +267,7 @@ public static class RecordWhere
         return SpecialValue(filter, type, name, value, userName);
     }
 
-    private static string ExprSql(RecordType type, JsonNode? value)
+    private static string ExprSql(RecordModel type, JsonNode? value)
     {
         var compiled = ExpressionCompiler.Compile(Str(value) ?? "", ["row"]);
         var (sql, _) = compiled.ToSql(
@@ -281,7 +281,7 @@ public static class RecordWhere
         return inner.Condition;
     }
 
-    private static bool SpecialValue(RecordFilter filter, RecordType type, string name, JsonNode? value, string? userName)
+    private static bool SpecialValue(RecordFilter filter, RecordModel type, string name, JsonNode? value, string? userName)
     {
         if (value is JsonValue && Str(value) is { } userWord && WhereSql.IsUserWord(userWord))
         {

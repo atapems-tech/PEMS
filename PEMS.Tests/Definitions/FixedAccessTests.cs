@@ -164,12 +164,12 @@ public sealed class FixedAccessTests
     }
 
     [Theory]
-    [InlineData("""{ "parameters": { "recordType": "safe.vault", "permission": "Shop.View" } }""", "/parameters/permission")]
-    [InlineData("""{ "parameters": { "recordType": "safe.vault", "openCounts": true } }""", "/parameters/openCounts")]
-    [InlineData("""{ "parameters": { "steps": [ { "handler": "record.create", "parameters": { "recordType": "safe.vault", "permission": "Shop.Edit" } } ] } }""", "/parameters/steps/0/parameters/permission")]
-    [InlineData("""{ "counts": [ { "name": "n", "recordType": "safe.vault", "allRows": true } ] }""", "/counts/0/allRows")]
-    [InlineData("""{ "parameters": { "recordType": "safe.vault" } }""", null)]
-    [InlineData("""{ "parameters": { "recordType": "safe.open", "permission": "Shop.View" } }""", null)]
+    [InlineData("""{ "parameters": { "model": "safe.vault", "permission": "Shop.View" } }""", "/parameters/permission")]
+    [InlineData("""{ "parameters": { "model": "safe.vault", "openCounts": true } }""", "/parameters/openCounts")]
+    [InlineData("""{ "parameters": { "steps": [ { "handler": "record.create", "parameters": { "model": "safe.vault", "permission": "Shop.Edit" } } ] } }""", "/parameters/steps/0/parameters/permission")]
+    [InlineData("""{ "counts": [ { "name": "n", "model": "safe.vault", "allRows": true } ] }""", "/counts/0/allRows")]
+    [InlineData("""{ "parameters": { "model": "safe.vault" } }""", null)]
+    [InlineData("""{ "parameters": { "model": "safe.open", "permission": "Shop.View" } }""", null)]
     public async Task A_part_of_another_definition_names_no_right_of_its_own_for_a_fixed_model(string payload, string? pointer)
     {
         var errors = await new FixedPartCheck("action", Package).CheckAsync("core", "x", payload);
@@ -212,10 +212,10 @@ public sealed class FixedAccessTests
     {
         ModelAdoptions.Register(ModelRecords.Parse("safeqa", "vault", payload), Database);
         var connection = new OneRowConnection();
-        await using var services = new ServiceCollection().AddSingleton<IDefinitionStore>(new Store("safeqa.vault", payload)).AddSingleton<RecordTypeRegistry>().AddSingleton<IDefinitionAccess, Everything>()
+        await using var services = new ServiceCollection().AddSingleton<IDefinitionStore>(new Store("safeqa.vault", payload)).AddSingleton<RecordModelRegistry>().AddSingleton<IDefinitionAccess, Everything>()
             .AddScoped(_ => Context(connection)).BuildServiceProvider();
         var scopes = services.GetRequiredService<IServiceScopeFactory>();
-        var parameters = more.Append(("recordType", "safeqa.vault")).ToDictionary(p => p.Item1, p => (string?)p.Item2, StringComparer.Ordinal);
+        var parameters = more.Append(("model", "safeqa.vault")).ToDictionary(p => p.Item1, p => (string?)p.Item2, StringComparer.Ordinal);
         IGridDataProvider provider = source == "list" ? new RecordGridProvider(scopes) : new RecordAggregateProvider(scopes);
         try { await provider.QueryAsync(new GridDataRequest(new GridRequest(1, 20, [], [], null), "en", [role], "sara", parameters), default); }
         catch (UnauthorizedAccessException) { Assert.Empty(connection.Asked); return false; }

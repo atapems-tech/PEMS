@@ -148,7 +148,7 @@
               "fa": "دستورکارهای فعالی که فیلترها را می‌گذرانند: کل، باز، در حال انجام، تکمیل‌شده و میانگین روز تا تکمیل"
             },
             "permission": "WorkOrder.View",
-            "recordType": "work.work-order",
+            "model": "work.work-order",
             "where": { "use": "in-period" },
             "measures": [
               { "name": "TotalWorkOrders", "fn": "count" },
@@ -165,7 +165,7 @@
               "fa": "هزینه قطعات یدکی مصرف‌شده در دستورکارهای فعالی که فیلترها را می‌گذرانند"
             },
             "permission": "WorkOrder.View",
-            "recordType": "work.spare-usage",
+            "model": "work.spare-usage",
             "where": {
               "is-active": true,
               "work-order.is-active": true,
@@ -177,7 +177,7 @@
           },
           "report-cmms-chart-volume-by-month": {
             "permission": "WorkOrder.View",
-            "recordType": "work.work-order",
+            "model": "work.work-order",
             "where": { "use": "in-period" },
             "title": { "en": "Work orders by month", "fa": "دستورکارها در هر ماه" },
             "description": { "en": "The active work orders created in each of the last 12 months", "fa": "دستورکارهای فعال ایجادشده در هر یک از ۱۲ ماه اخیر" },
@@ -188,7 +188,7 @@
           },
           "report-cmms-chart-by-type": {
             "permission": "WorkOrder.View",
-            "recordType": "work.work-order",
+            "model": "work.work-order",
             "where": { "use": "in-period" },
             "title": { "en": "Work orders by type", "fa": "دستورکارها به تفکیک نوع" },
             "description": { "en": "The active work orders by type", "fa": "دستورکارهای فعال به تفکیک نوع" },
@@ -198,7 +198,7 @@
           },
           "report-cmms-chart-by-priority": {
             "permission": "WorkOrder.View",
-            "recordType": "work.work-order",
+            "model": "work.work-order",
             "where": { "use": "in-period" },
             "title": { "en": "Work orders by priority", "fa": "دستورکارها به تفکیک اولویت" },
             "description": { "en": "The active work orders by priority", "fa": "دستورکارهای فعال به تفکیک اولویت" },

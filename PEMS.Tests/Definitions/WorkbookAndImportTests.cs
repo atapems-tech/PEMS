@@ -95,10 +95,10 @@ public sealed class WorkbookAndImportTests
     }
 
     [Theory]
-    [InlineData("""{ "recordType": "shop.colour", "file": "file", "columns": ["code", "name"], "key": "code", "header": ["Code"], "values": { "is-old": "endsWith(lower(row.name), '(old)')" } }""", null)]
-    [InlineData("""{ "recordType": "shop.colour", "columns": ["code", "name"], "key": "number" }""", "/key")]
-    [InlineData("""{ "recordType": "shop.colour", "columns": ["code"], "key": "code", "existing": "replace" }""", "/existing")]
-    [InlineData("""{ "recordType": "shop.colour", "columns": ["code"], "key": "code", "values": { "name": "values.code" } }""", "/values/name")]
+    [InlineData("""{ "model": "shop.colour", "file": "file", "columns": ["code", "name"], "key": "code", "header": ["Code"], "values": { "is-old": "endsWith(lower(row.name), '(old)')" } }""", null)]
+    [InlineData("""{ "model": "shop.colour", "columns": ["code", "name"], "key": "number" }""", "/key")]
+    [InlineData("""{ "model": "shop.colour", "columns": ["code"], "key": "code", "existing": "replace" }""", "/existing")]
+    [InlineData("""{ "model": "shop.colour", "columns": ["code"], "key": "code", "values": { "name": "values.code" } }""", "/values/name")]
     public void The_parameters_of_the_import_are_checked(string json, string? pointer)
     {
         var errors = new RecordImportAction(null!, null!).ValidateParameters(Obj(json));
@@ -106,12 +106,12 @@ public sealed class WorkbookAndImportTests
     }
 
     [Theory]
-    [InlineData("""{ "recordType": "shop.item", "columns": ["colour", "-", "note", "-"], "key": "colour", "existing": "fill", "lookups": { "colour": { "code": "Code", "name": "Name", "aliases": "OtherNames" } } }""", null)]
-    [InlineData("""{ "recordType": "shop.item", "columns": ["code", "colour"], "key": "code", "keyOptional": true }""", null)]
-    [InlineData("""{ "recordType": "shop.item", "columns": ["code", "colour"], "key": "code", "keyOptional": "yes" }""", "/keyOptional")]
-    [InlineData("""{ "recordType": "shop.item", "columns": ["code"], "key": "code", "lookups": { "colour": { "name": "Name" } } }""", "/lookups/colour")]
-    [InlineData("""{ "recordType": "shop.item", "columns": ["code"], "key": "code", "lookups": { "code": { "label": "Name" } } }""", "/lookups/code/label")]
-    [InlineData("""{ "recordType": "shop.item", "columns": ["-", "code"], "key": "-" }""", "/key")]
+    [InlineData("""{ "model": "shop.item", "columns": ["colour", "-", "note", "-"], "key": "colour", "existing": "fill", "lookups": { "colour": { "code": "Code", "name": "Name", "aliases": "OtherNames" } } }""", null)]
+    [InlineData("""{ "model": "shop.item", "columns": ["code", "colour"], "key": "code", "keyOptional": true }""", null)]
+    [InlineData("""{ "model": "shop.item", "columns": ["code", "colour"], "key": "code", "keyOptional": "yes" }""", "/keyOptional")]
+    [InlineData("""{ "model": "shop.item", "columns": ["code"], "key": "code", "lookups": { "colour": { "name": "Name" } } }""", "/lookups/colour")]
+    [InlineData("""{ "model": "shop.item", "columns": ["code"], "key": "code", "lookups": { "code": { "label": "Name" } } }""", "/lookups/code/label")]
+    [InlineData("""{ "model": "shop.item", "columns": ["-", "code"], "key": "-" }""", "/key")]
     public void The_lookup_columns_of_the_import_are_checked(string json, string? pointer)
     {
         var errors = new RecordImportAction(null!, null!).ValidateParameters(Obj(json));
@@ -130,7 +130,7 @@ public sealed class WorkbookAndImportTests
     public void A_lookup_cell_names_exactly_one_active_row(string text, int? id, string? problem)
     {
         StagedImportClassifier.LookupCandidate[] colours = [new(1, "PNT", "Paint"), new(2, "B2", "Deep Blue", ["Navy", "Royal"]), new(3, "C3", "Old", Active: false), new(4, "T1", "Twin"), new(5, "T2", "Twin"), new(6, "Royal", "Marine")];
-        var item = new RecordType("shop.item", [new RecordField("code", "text"), new RecordField("colour", "lookup")], "code", null, null, null, null, null, null);
+        var item = new RecordModel("shop.item", [new RecordField("code", "text"), new RecordField("colour", "lookup")], "code", null, null, null, null, null, null);
         var texts = new Dictionary<string, string> { ["code"] = "X1", ["colour"] = text };
         var (values, problems) = StagedImportClassifier.ValuesOf(item, texts,
             new Dictionary<string, IReadOnlyList<StagedImportClassifier.LookupCandidate>> { ["colour"] = colours }, null);
@@ -151,8 +151,8 @@ public sealed class WorkbookAndImportTests
     // ---- record.read
 
     [Theory]
-    [InlineData("""{ "recordType": "shop.order", "match": { "number": "no" }, "optional": true }""", null)]
-    [InlineData("""{ "recordType": "shop.order", "optional": true }""", "/optional")]
+    [InlineData("""{ "model": "shop.order", "match": { "number": "no" }, "optional": true }""", null)]
+    [InlineData("""{ "model": "shop.order", "optional": true }""", "/optional")]
     public void A_read_may_find_nothing_only_with_a_match(string json, string? pointer)
     {
         var errors = new RecordReadAction(null!).ValidateParameters(Obj(json));

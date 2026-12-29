@@ -17,7 +17,7 @@ public sealed class AiAskWave2Tests
 
     private const string Ask = """
         { "part": "grounded-answer", "question": "question", "maxQuestion": 1000,
-          "context": { "recordType": "help.article", "match": { "code": "articleCode" }, "where": { "is-published": true }, "text": "Help article: {code}\nTitle: {title}\nContent: {content}",
+          "context": { "model": "help.article", "match": { "code": "articleCode" }, "where": { "is-published": true }, "text": "Help article: {code}\nTitle: {title}\nContent: {content}",
                        "missing": "No matching Help article was found for the given context.", "none": "No specific Help article is open right now." },
           "prompt": "Answer ONLY from the content. Language: {language}.\n\nHELP CONTENT:\n{context}\n\nQUESTION:\n{question}", "temperature": 0.2, "maxTokens": 300,
           "empty": { "fa": "سؤال خود را بنویسید.", "en": "Write a question." },

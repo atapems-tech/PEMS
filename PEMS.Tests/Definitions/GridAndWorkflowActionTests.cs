@@ -140,10 +140,10 @@ public sealed class GridAndWorkflowActionTests
         var handler = new WorkflowTransitionAction(null!);
         IEnumerable<string> Pointers(string json) => handler.ValidateParameters(JsonNode.Parse(json)!.AsObject()).Select(e => e.Pointer);
         Assert.NotEmpty(handler.ValidateParameters(null));
-        Assert.Empty(Pointers("""{ "recordType": "shop.order", "flow": "shop.order-approval", "idle": "skip", "unavailable": "skip", "actAs": "Unit:{discipline}" }"""));
-        Assert.Contains("/flow", Pointers("""{ "recordType": "shop.order", "flow": "order approval" }"""));
-        Assert.Contains("/idle", Pointers("""{ "recordType": "shop.order", "idle": "no" }"""));
-        Assert.Contains("/unavailable", Pointers("""{ "recordType": "shop.order", "unavailable": "no" }"""));
-        Assert.Contains("/actAs", Pointers("""{ "recordType": "shop.order", "actAs": "Unit:3" }"""));
+        Assert.Empty(Pointers("""{ "model": "shop.order", "flow": "shop.order-approval", "idle": "skip", "unavailable": "skip", "actAs": "Unit:{discipline}" }"""));
+        Assert.Contains("/flow", Pointers("""{ "model": "shop.order", "flow": "order approval" }"""));
+        Assert.Contains("/idle", Pointers("""{ "model": "shop.order", "idle": "no" }"""));
+        Assert.Contains("/unavailable", Pointers("""{ "model": "shop.order", "unavailable": "no" }"""));
+        Assert.Contains("/actAs", Pointers("""{ "model": "shop.order", "actAs": "Unit:3" }"""));
     }
 }

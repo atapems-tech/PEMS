@@ -82,7 +82,7 @@
         },
         "kind": "provider",
         "provider": "operation-options",
-        "model": "Designer",
+        "service": "Designer",
         "action": "SlugOptions",
         "args": { "reference": "param:ref", "list": "literal:fields", "culture": "context:culture" },
         "value": "value",
@@ -111,7 +111,7 @@
         "success": { "en": "The effect was removed from the draft.", "fa": "اثر از پیش‌نویس حذف شد." },
         "redirect": "/p/definition-workbench",
         "handler": "operation.invoke",
-        "model": "Designer",
+        "service": "Designer",
         "action": "RemoveRow",
         "args": { "rowId": "field:rowId", "actor": "context:userName" }
       }

@@ -132,7 +132,7 @@
             {
               "key": "part-catalogue-commodity-group",
               "list": "part-catalogue-commodity-group",
-              "recordType": "part-catalogue.commodity-group",
+              "model": "part-catalogue.commodity-group",
               "owner": "platform",
               "onlyEmpty": true,
               "file": { "name": "part-catalogue.commodity-group.xlsx", "columns": ["code", "description"] },
@@ -141,7 +141,7 @@
             {
               "key": "part-catalogue-commodity-group-safety",
               "list": "part-catalogue-commodity-group-safety",
-              "recordType": "part-catalogue.commodity-group",
+              "model": "part-catalogue.commodity-group",
               "owner": "platform",
               "addMissing": ["code"],
               "columns": ["code", "description", "needs-confirmation"],
@@ -150,7 +150,7 @@
             {
               "key": "part-catalogue-currency",
               "list": "part-catalogue-currency",
-              "recordType": "part-catalogue.currency",
+              "model": "part-catalogue.currency",
               "owner": "platform",
               "addMissing": ["code"],
               "columns": ["code", "name", "name-fa", "sort-order"],
@@ -166,7 +166,7 @@
             {
               "key": "part-catalogue-manufacturer",
               "list": "part-catalogue-manufacturer",
-              "recordType": "part-catalogue.manufacturer",
+              "model": "part-catalogue.manufacturer",
               "owner": "platform",
               "addMissing": ["name"],
               "rows": [{ "key": "LOCAL", "values": { "name": "LOCAL", "normalized-name": "LOCAL", "is-local": true } }]
@@ -174,7 +174,7 @@
             {
               "key": "part-catalogue-planning-method",
               "list": "part-catalogue-planning-method",
-              "recordType": "part-catalogue.planning-method",
+              "model": "part-catalogue.planning-method",
               "owner": "platform",
               "addMissing": ["code"],
               "columns": ["code", "description"],
@@ -196,7 +196,7 @@
             {
               "key": "part-catalogue-product-family",
               "list": "part-catalogue-product-family",
-              "recordType": "part-catalogue.product-family",
+              "model": "part-catalogue.product-family",
               "owner": "platform",
               "onlyEmpty": true,
               "file": { "name": "part-catalogue.product-family.xlsx", "columns": ["code", "description"] },
@@ -205,7 +205,7 @@
             {
               "key": "part-catalogue-responsibility",
               "list": "part-catalogue-responsibility",
-              "recordType": "part-catalogue.responsibility",
+              "model": "part-catalogue.responsibility",
               "owner": "platform",
               "addMissing": ["responsibility-key"],
               "columns": [
@@ -283,7 +283,7 @@
             {
               "key": "part-catalogue-section",
               "list": "part-catalogue-section",
-              "recordType": "part-catalogue.section",
+              "model": "part-catalogue.section",
               "owner": "platform",
               "addMissing": ["code"],
               "columns": ["key", "code", "name-fa", "sort-order", "requires-spare-parts-review", "routing-needs-confirmation"],
@@ -316,7 +316,7 @@
             {
               "key": "part-catalogue-section-group",
               "list": "part-catalogue-section-group",
-              "recordType": "part-catalogue.section-group",
+              "model": "part-catalogue.section-group",
               "owner": "platform",
               "onlyEmpty": true,
               "addMissing": ["section", "commodity-group"],
@@ -336,7 +336,7 @@
             {
               "key": "part-catalogue-step",
               "list": "part-catalogue-step",
-              "recordType": "part-catalogue.step",
+              "model": "part-catalogue.step",
               "owner": "platform",
               "addMissing": ["step-key"],
               "columns": ["step-key", "step-order", "name-en", "name-fa", "kind", "approver-source", "condition-key", "needs-confirmation"],
@@ -390,7 +390,7 @@
             {
               "key": "part-catalogue-stock-grade",
               "list": "part-catalogue-stock-grade",
-              "recordType": "part-catalogue.stock-grade",
+              "model": "part-catalogue.stock-grade",
               "owner": "platform",
               "addMissing": ["grade"],
               "columns": ["grade", "description", "description-fa"],
@@ -407,7 +407,7 @@
             {
               "key": "part-catalogue-technical-class",
               "list": "part-catalogue-technical-class",
-              "recordType": "part-catalogue.technical-class",
+              "model": "part-catalogue.technical-class",
               "owner": "platform",
               "onlyEmpty": true,
               "file": { "name": "part-catalogue.technical-class.xlsx", "columns": ["code", "description", "long-description"] },
@@ -416,7 +416,7 @@
             {
               "key": "part-catalogue-type-designation",
               "list": "part-catalogue-type-designation",
-              "recordType": "part-catalogue.type-designation",
+              "model": "part-catalogue.type-designation",
               "owner": "platform",
               "addMissing": ["code"],
               "columns": ["key", "code", "is-critical", "is-capital", "sort-order"],

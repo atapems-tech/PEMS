@@ -45,17 +45,17 @@ public abstract class StagedImportAction(IServiceScopeFactory scopes, string key
 
     /// <summary>The target type and the profile of the invocation, a refusal when either is not available, and whether the user holds the right of the
     /// verb.</summary>
-    protected async Task<(RecordType? Target, JsonObject? Profile, TranslatableText? Refusal, bool May)> OpenAsync(IServiceProvider services,
+    protected async Task<(RecordModel? Target, JsonObject? Profile, TranslatableText? Refusal, bool May)> OpenAsync(IServiceProvider services,
         ActionInvocation invocation, CancellationToken ct)
     {
         if (invocation.Parameters is not { } p) return (null, null, NotSetUp, true);
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(p["recordType"]), ct) is not { } target) return (null, null, NoTypes, true);
+        if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(Str(p["model"]), ct) is not { } target) return (null, null, NoTypes, true);
         var (profile, notAvailable) = await StagedImportProfile.OfAsync(services.GetRequiredService<IDefinitionStore>(), p, ct);
         if (notAvailable is not null) return (target, null, notAvailable, true);
         return (target, profile, null, await StagedImportGate.MayAsync(services, target, profile, verb, invocation.Roles, ct));
     }
 
-    protected static async Task<bool> HasTypesAsync(RecordTypeRegistry registry, CancellationToken ct, params string[] keys)
+    protected static async Task<bool> HasTypesAsync(RecordModelRegistry registry, CancellationToken ct, params string[] keys)
     {
         foreach (var needed in keys)
             if (await registry.GetAsync(needed, ct) is null) return false;
@@ -68,7 +68,7 @@ public abstract class StagedImportAction(IServiceScopeFactory scopes, string key
             && id > 0 ? id : null;
 
     /// <summary>A stored batch, with the parameters a run uses for it (<see cref="StagedImportProfile.ForBatch"/>).</summary>
-    protected sealed record Batch(int Id, RecordType Target, JsonObject Parameters, string? Status, int Committed)
+    protected sealed record Batch(int Id, RecordModel Target, JsonObject Parameters, string? Status, int Committed)
     {
         public bool Is(string status) => string.Equals(Status, status, StringComparison.OrdinalIgnoreCase);
     }
@@ -78,16 +78,16 @@ public abstract class StagedImportAction(IServiceScopeFactory scopes, string key
     protected async Task<(Batch? Batch, TranslatableText? Refusal)> OpenBatchAsync(IServiceProvider services, ActionInvocation invocation, int batchId,
         TranslatableText notAllowed, CancellationToken ct, params string[] types)
     {
-        if (!await HasTypesAsync(services.GetRequiredService<RecordTypeRegistry>(), ct, types)) return (null, NoTypes);
+        if (!await HasTypesAsync(services.GetRequiredService<RecordModelRegistry>(), ct, types)) return (null, NoTypes);
         var (target, profile, refusal, may) = await OpenAsync(services, invocation, ct);
         if (refusal is not null) return (null, refusal);
         return may ? await BatchAsync(services, invocation.Parameters!, target!, profile, batchId, ct) : (null, notAllowed);
     }
 
-    protected static async Task<(Batch? Batch, TranslatableText? Refusal)> BatchAsync(IServiceProvider services, JsonObject own, RecordType target,
+    protected static async Task<(Batch? Batch, TranslatableText? Refusal)> BatchAsync(IServiceProvider services, JsonObject own, RecordModel target,
         JsonObject? profile, int batchId, CancellationToken ct)
     {
-        var batches = await StagedImportTable.OfAsync(services.GetRequiredService<RecordTypeRegistry>(), StagedImportStageAction.BatchRecordType, ct);
+        var batches = await StagedImportTable.OfAsync(services.GetRequiredService<RecordModelRegistry>(), StagedImportStageAction.BatchRecordModel, ct);
         string[] read = ["target-record-type", "status", "committed-rows", "profile-key"];
         var rows = await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(),
             $"SELECT {batches.Columns(read)} FROM {batches.Name} WHERE {batches["id"]} = @p0;", [batchId], read, ct);
@@ -109,7 +109,7 @@ public abstract class StagedImportAction(IServiceScopeFactory scopes, string key
 
     protected static async Task CloseAsync(IServiceProvider services, int batchId, string status, string? userName, CancellationToken ct)
     {
-        var batches = await StagedImportTable.OfAsync(services.GetRequiredService<RecordTypeRegistry>(), StagedImportStageAction.BatchRecordType, ct);
+        var batches = await StagedImportTable.OfAsync(services.GetRequiredService<RecordModelRegistry>(), StagedImportStageAction.BatchRecordModel, ct);
         await RecordAudit.UpdateAsync(services.GetRequiredService<PEMSDbContext>(), batches.Type,
             $"{batches["status"]} = @p2, {batches.Stamp("@p0")}", $"{batches["id"]} = @p1", [userName, batchId, status],
             new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status }, userName, ct);
@@ -122,7 +122,7 @@ public abstract class StagedImportAction(IServiceScopeFactory scopes, string key
 }
 
 /// <summary><c>record.import.commit</c>: explicitly and idempotently commits all <c>Include</c> + <c>Valid</c> rows of a staged import batch into the target
-/// <c>recordType</c>, stamping <c>committedRecordId</c> on each staged row and marking the batch <c>Committed</c>. v2.</summary>
+/// <c>model</c>, stamping <c>committedRecordId</c> on each staged row and marking the batch <c>Committed</c>. v2.</summary>
 public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : StagedImportAction(scopes, HandlerKey, StagedImportGate.Commit)
 {
     public const string HandlerKey = "record.import.commit";
@@ -140,8 +140,8 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : Stag
         if (invocation.Parameters is not { } p) return ActionOutcome.Refused(EngineText("stagedImport.commitActionNotSetUp"));
         if (BatchId(invocation) is not { } batchId) return ActionOutcome.Refused(NoBatchId);
         using var scope = ActionScope.Open(Scopes);
-        var (batch, refusal) = await OpenBatchAsync(scope.ServiceProvider, invocation, batchId, MayNotCommit, ct, StagedImportStageAction.BatchRecordType,
-            StagedImportStageAction.RowRecordType);
+        var (batch, refusal) = await OpenBatchAsync(scope.ServiceProvider, invocation, batchId, MayNotCommit, ct, StagedImportStageAction.BatchRecordModel,
+            StagedImportStageAction.RowRecordModel);
         if (refusal is not null) return ActionOutcome.Refused(refusal);
         if (batch!.Is("Discarded")) return ActionOutcome.Refused(EngineText("stagedImport.discardedBatchCannotCommitted"));
         if (batch.Is("Committed"))
@@ -182,7 +182,7 @@ public sealed class StagedImportDiscardAction(IServiceScopeFactory scopes) : Sta
         if (BatchId(invocation) is not { } batchId) return ActionOutcome.Refused(NoBatchId);
         using var scope = ActionScope.Open(Scopes);
         var (batch, refusal) = await OpenBatchAsync(scope.ServiceProvider, invocation, batchId,
-            EngineText("stagedImport.youDoNotHavePermissionDiscard"), ct, StagedImportStageAction.BatchRecordType);
+            EngineText("stagedImport.youDoNotHavePermissionDiscard"), ct, StagedImportStageAction.BatchRecordModel);
         if (refusal is not null) return ActionOutcome.Refused(refusal);
         if (batch!.Is("Committed"))
             return ActionOutcome.Refused(EngineText("stagedImport.committedBatchImmutableCannotDiscarded"));
@@ -213,13 +213,14 @@ public sealed class StagedImportRejectAction(IServiceScopeFactory scopes) : Stag
         using var scope = ActionScope.Open(Scopes);
         var (batch, refusal) = await OpenBatchAsync(scope.ServiceProvider, invocation, batchId,
             EngineText("stagedImport.youDoNotHavePermissionReject"), ct,
-            StagedImportStageAction.RowRecordType);
+            StagedImportStageAction.RowRecordModel);
         if (refusal is not null) return ActionOutcome.Refused(refusal);
         if (batch!.Status is "Committed" or "Discarded")
             return ActionOutcome.Refused(EngineText("stagedImport.rowsCommittedOrDiscardedBatch"));
 
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        var staged = await StagedImportTable.OfAsync(scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>(), StagedImportStageAction.RowRecordType, ct);
+        var staged = await StagedImportTable.OfAsync(scope.ServiceProvider.GetRequiredService<RecordModelRegistry>(), StagedImportStageAction.RowRecordModel,
+            ct);
         var parameters = new List<object?> { invocation.UserName, batchId };
         var which = selection.Ids.Count > 0 ? $"{staged["id"]} IN ({string.Join(", ", selection.Ids.Select(i => RecordDb.Param(parameters, i)))})"
             : $"{staged["row-status"]} = {RecordDb.Param(parameters, selection.Status)}";
@@ -240,11 +241,11 @@ public static class StagedImportGate
     public const string Stage = "stage", Commit = "commit", Discard = "discard", Reject = "reject", Read = "read";
     public static readonly IReadOnlyCollection<string> Verbs = [Stage, Commit, Discard, Reject, Read];
 
-    public static Task<bool> MayWriteAsync(IServiceProvider services, RecordType target, IReadOnlyCollection<string> roles, CancellationToken ct)
+    public static Task<bool> MayWriteAsync(IServiceProvider services, RecordModel target, IReadOnlyCollection<string> roles, CancellationToken ct)
         => RecordAccess.CanWriteAsync(services, target, target.CreatePermission, roles, ct);
 
     /// <summary>The right of <paramref name="verb"/>: the profile's permission for it when given, else the target's create right.</summary>
-    public static async Task<bool> MayAsync(IServiceProvider services, RecordType target, JsonObject? profile, string verb, IReadOnlyCollection<string> roles,
+    public static async Task<bool> MayAsync(IServiceProvider services, RecordModel target, JsonObject? profile, string verb, IReadOnlyCollection<string> roles,
         CancellationToken ct)
         => StagedImportRelations.RolesAllow(profile, roles) && (StagedImportProfile.Permission(profile, verb) is { } permission
             ? await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(permission, roles, ct)
@@ -253,7 +254,7 @@ public static class StagedImportGate
     /// <summary>Who reads the batches of a profile and their rows: the holders of the profile's <c>permissions.read</c> when it names one, and always the
     /// holders of the right that stages them (<see cref="Stage"/>). The row grant <see cref="StagedImportReadGrant"/> asks this for every profile, so every
     /// grid, page and API over the staged rows follows it.</summary>
-    public static async Task<bool> MayReadAsync(IServiceProvider services, RecordType target, JsonObject? profile, IReadOnlyCollection<string> roles,
+    public static async Task<bool> MayReadAsync(IServiceProvider services, RecordModel target, JsonObject? profile, IReadOnlyCollection<string> roles,
         CancellationToken ct)
         => (StagedImportRelations.RolesAllow(profile, roles) && StagedImportProfile.Permission(profile, Read) is { } permission
             && await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(permission, roles, ct))
@@ -269,14 +270,14 @@ public sealed class StagedImportReadGrant : IRowGrantSource
 
     public async Task<IReadOnlyCollection<string>> GrantedAsync(IServiceProvider services, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        var registry = services.GetRequiredService<RecordModelRegistry>();
         var granted = new HashSet<string>(StringComparer.Ordinal);
         foreach (var action in await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync("action", "core", ct))
         {
             if (!action.PayloadJson.Contains(StagedImportStageAction.HandlerKey, StringComparison.Ordinal)
                 || JsonNode.Parse(action.PayloadJson) is not JsonObject root
                 || Str(root["handler"]) != StagedImportStageAction.HandlerKey || root["parameters"] is not JsonObject stage) continue;
-            if (await registry.GetAsync(Str(stage["recordType"]), ct) is not { } target) continue;
+            if (await registry.GetAsync(Str(stage["model"]), ct) is not { } target) continue;
             var key = StagedImportProfile.BatchKey(stage, target.Key);
             if (!granted.Contains(key) && await StagedImportGate.MayReadAsync(services, target, stage, roles, ct)) granted.Add(key);
         }

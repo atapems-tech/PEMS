@@ -16,7 +16,7 @@ public static partial class RecordListTexts
     [GeneratedRegex(@"\[([^\[\]]*)\]")]
     private static partial Regex Group();
 
-    private static string? Value(RecordType child, Match part, IReadOnlyDictionary<string, RecordType>? models)
+    private static string? Value(RecordModel child, Match part, IReadOnlyDictionary<string, RecordModel>? models)
     {
         var name = part.Groups[1].Value;
         if (!part.Groups[2].Success) return RecordFields.Of(child, name) is null ? null : RecordSql.Column(child, name);
@@ -28,7 +28,7 @@ public static partial class RecordListTexts
         return LookupTargets.Sql(model.Field(part.Groups[2].Value)?.Target, part.Groups[3].Value, value);
     }
 
-    private static string Shown(RecordType child, Match part, IReadOnlyDictionary<string, RecordType>? models)
+    private static string Shown(RecordModel child, Match part, IReadOnlyDictionary<string, RecordModel>? models)
     {
         var value = Value(child, part, models) ?? "NULL";
         var own = part.Groups[2].Success ? null : RecordFields.Of(child, part.Groups[1].Value);
@@ -58,23 +58,23 @@ public static partial class RecordListTexts
 
     /// <summary>The first placeholder of <paramref name="text"/> the child cannot give: neither a field of it nor of the row a lookup of it points to. Null
     /// when all are known.</summary>
-    public static string? Unknown(RecordType child, string text, IReadOnlyDictionary<string, RecordType>? models = null)
+    public static string? Unknown(RecordModel child, string text, IReadOnlyDictionary<string, RecordModel>? models = null)
         => Part().Matches(text).FirstOrDefault(m => Value(child, m, models) is null)?.Value;
 
     /// <summary>The models the placeholders of <paramref name="text"/> point to, with the fields it names of each. Pure.</summary>
-    public static IReadOnlyDictionary<string, IReadOnlyList<string>> Models(RecordType child, string text)
+    public static IReadOnlyDictionary<string, IReadOnlyList<string>> Models(RecordModel child, string text)
         => Part().Matches(text).Where(m => m.Groups[2].Success).Select(m => (child.Field(m.Groups[1].Value)?.Target, Field: m.Groups[2].Value))
             .Where(m => RecordSql.IsModel(m.Target))
             .GroupBy(m => m.Target!, StringComparer.Ordinal)
                 .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)g.Select(m => m.Field).Distinct(StringComparer.Ordinal).ToList(), StringComparer.Ordinal);
 
     /// <summary>The models of <see cref="Models"/> whose named fields the reader may read.</summary>
-    public static async Task<Dictionary<string, RecordType>> ReadableAsync(IServiceProvider services, RecordType child, string text, bool open,
+    public static async Task<Dictionary<string, RecordModel>> ReadableAsync(IServiceProvider services, RecordModel child, string text, bool open,
         IReadOnlyCollection<string> roles, CancellationToken ct)
     {
-        var found = new Dictionary<string, RecordType>(StringComparer.Ordinal);
+        var found = new Dictionary<string, RecordModel>(StringComparer.Ordinal);
         foreach (var (key, fields) in Models(child, text))
-            if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct) is { } model && !model.HiddenFrom(roles).Intersect(fields).Any()
+            if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(key, ct) is { } model && !model.HiddenFrom(roles).Intersect(fields).Any()
                 && (open && !model.Fixed || child.Fields.Any(f => ModelLabelWith.Covers(f, model, fields))
                     || await RecordAccess.CanReadAsync(services, model, roles, ct)))
                 found[key] = model;
@@ -83,7 +83,7 @@ public static partial class RecordListTexts
 
     /// <summary>The SQL text of one child row: the fixed parts of the template as parameters, each placeholder as the column or the looked-up property, empty
     /// for nothing; trimmed. Pure.</summary>
-    public static string Sql(RecordType child, string text, Func<object?, string> param, IReadOnlyDictionary<string, RecordType>? models = null)
+    public static string Sql(RecordModel child, string text, Func<object?, string> param, IReadOnlyDictionary<string, RecordModel>? models = null)
     {
         var at = 0;
         var whole = new List<string>();
@@ -99,7 +99,7 @@ public static partial class RecordListTexts
         return $"LTRIM(RTRIM({(whole.Count == 1 ? whole[0] : $"CONCAT({string.Join(", ", whole)})")}))";
     }
 
-    private static string Joined(RecordType child, string text, Func<object?, string> param, IReadOnlyDictionary<string, RecordType>? models)
+    private static string Joined(RecordModel child, string text, Func<object?, string> param, IReadOnlyDictionary<string, RecordModel>? models)
     {
         var parts = new List<string> { "N''" };
         var at = 0;

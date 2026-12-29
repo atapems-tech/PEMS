@@ -14,21 +14,21 @@ namespace PEMS.Web.Definitions;
 /// <summary>The access check of a model: its permissions and roles, and the grants kept for it.</summary>
 public static class RecordAccess
 {
-    public static async Task<bool> CanReadAsync(IServiceProvider scope, RecordType t, IReadOnlyCollection<string> roles, CancellationToken ct)
+    public static async Task<bool> CanReadAsync(IServiceProvider scope, RecordModel t, IReadOnlyCollection<string> roles, CancellationToken ct)
         => (t.ReadRoles is null || t.ReadRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase)))
             && await OpensAsync(scope, t, t.ReadPermission, roles, ct);
 
-    public static async Task<bool> CanWriteAsync(IServiceProvider scope, RecordType t, string? permission, IReadOnlyCollection<string> roles,
+    public static async Task<bool> CanWriteAsync(IServiceProvider scope, RecordModel t, string? permission, IReadOnlyCollection<string> roles,
         CancellationToken ct)
         => (t.WriteRoles is null || t.WriteRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase)))
             && await OpensAsync(scope, t, permission, roles, ct);
 
     /// <summary>The gate of a provider that reads the model its parameters name: the type (null when unknown; the provider refuses that for another reason) and
     /// whether the caller may read it.</summary>
-    public static async Task<(RecordType? Type, bool May)> ReadGateAsync(IServiceProvider scope, IReadOnlyDictionary<string, string?> parameters,
+    public static async Task<(RecordModel? Type, bool May)> ReadGateAsync(IServiceProvider scope, IReadOnlyDictionary<string, string?> parameters,
         IReadOnlyCollection<string> roles, CancellationToken ct)
     {
-        var type = await scope.GetRequiredService<RecordTypeRegistry>().GetAsync(parameters.GetValueOrDefault("recordType"), ct);
+        var type = await scope.GetRequiredService<RecordModelRegistry>().GetAsync(parameters.GetValueOrDefault("model"), ct);
         if (type is null) return (null, true);
         // The type bound to the user's row grant, which the run filters by; a grant that gives the user no row at all closes the type or the type under the
         // permission the source names ("permission")
@@ -49,7 +49,7 @@ public static class RecordAccess
 
     /// <summary>The rows of the type as the part sees them: bound to the reader, or every row for a holder of the named <paramref name="permission"/>; null
     /// when the reader does not hold it.</summary>
-    public static async Task<RecordType?> RowsForAsync(IServiceProvider scope, RecordType type, string? permission, IReadOnlyCollection<string> roles,
+    public static async Task<RecordModel?> RowsForAsync(IServiceProvider scope, RecordModel type, string? permission, IReadOnlyCollection<string> roles,
         CancellationToken ct)
     {
         // a named permission opens nothing of a model with fixed access
@@ -60,11 +60,11 @@ public static class RecordAccess
     }
 
     /// <summary>The type without its row access (its gates and field roles stay). Pure.</summary>
-    public static RecordType EveryRow(RecordType type) => type with { RowAccess = null, RowGrant = null, RowGranted = null };
+    public static RecordModel EveryRow(RecordModel type) => type with { RowAccess = null, RowGrant = null, RowGranted = null };
 
     /// <summary>The type for a read: under the model's read right and row access, or under the named <paramref name="permission"/>; null when the reader may
     /// not read it.</summary>
-    public static async Task<RecordType?> ReaderAsync(IServiceProvider scope, RecordType type, string? permission, IReadOnlyCollection<string> roles,
+    public static async Task<RecordModel?> ReaderAsync(IServiceProvider scope, RecordModel type, string? permission, IReadOnlyCollection<string> roles,
         CancellationToken ct)
         => !string.IsNullOrEmpty(permission) || await CanReadAsync(scope, type, roles, ct) ? await RowsForAsync(scope, type, permission, roles, ct) : null;
 
@@ -94,14 +94,14 @@ public static class RecordAccess
     /// <summary>Whether the caller of an action may read the type it names; an action that names none is open here, its run refuses it.</summary>
     public static async Task<bool> MayReadAsync(IServiceScopeFactory scopes, ActionInvocation invocation, CancellationToken ct)
     {
-        if (Str(invocation.Parameters?["recordType"]) is not { } key) return true;
+        if (Str(invocation.Parameters?["model"]) is not { } key) return true;
         using var scope = ActionScope.Open(scopes);
-        var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct);
+        var type = await scope.ServiceProvider.GetRequiredService<RecordModelRegistry>().GetAsync(key, ct);
         return type is not null && await CanReadAsync(scope.ServiceProvider, type, invocation.Roles, ct);
     }
 
     /// <summary>The permission with the grants of the type.</summary>
-    internal static Task<bool> OpensAsync(IServiceProvider scope, RecordType t, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct)
+    internal static Task<bool> OpensAsync(IServiceProvider scope, RecordModel t, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct)
         => scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync(SlugKinds.Model, t.Key, permission, roles, ct);
 }
 
@@ -120,7 +120,7 @@ internal static class RecordDb
     public static Task<T> RunAsync<T>(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, Func<DbCommand, Task<T>> body, CancellationToken ct)
         => db.Database.IsSqlServer()
             ? AdminDb.RunAsync(db, sql, parameters, body, ct, wait: 120)
-            : throw new GridQueryException("Record types need SQL Server.");
+            : throw new GridQueryException("Models need SQL Server.");
 
     public static Task<int> ExecuteAsync(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, CancellationToken ct)
         => RunAsync(db, sql, parameters, c => c.ExecuteNonQueryAsync(ct), ct);
@@ -155,7 +155,7 @@ public static class RecordFields
 {
     /// <summary>The column of a field as a reader in <paramref name="culture"/> sees it: for a Persian reader the Persian twin (<c>{name}Fa</c>) when it is not
     /// empty, else the field itself. Used for what is shown and sorted, never for what is written or filtered.</summary>
-    public static string Shown(RecordType type, string name, string? culture)
+    public static string Shown(RecordModel type, string name, string? culture)
         => culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) && type.Twin(name) is { } twin
             ? $"COALESCE(NULLIF({RecordSql.Column(type, twin.Name)}, N''), {RecordSql.Column(type, name)})"
             : RecordSql.Column(type, name);
@@ -166,7 +166,7 @@ public static class RecordFields
     private static readonly Dictionary<string, RecordField> SystemFields = Columns(("id", "number"), ("record-key", "choice"), ("is-active", "bool"),
         ("created-at", "datetime"), ("created-by", "user"), ("updated-at", "datetime"), ("updated-by", "user"));
 
-    private static Dictionary<string, RecordField> SystemOf(RecordType type)
+    private static Dictionary<string, RecordField> SystemOf(RecordModel type)
         => type.Adopt is { } adopt   // an adopted model has its id and the system columns it maps
             // read as a constant
             ? SystemFields.Where(s => s.Key == "id" || adopt.System.ContainsKey(s.Key)
@@ -175,7 +175,7 @@ public static class RecordFields
             : SystemFields;
 
     /// <summary>Whether a column is kept in UTC: the stamps of a table the engine made.</summary>
-    public static bool IsUtc(RecordType type, string name)
+    public static bool IsUtc(RecordModel type, string name)
         => type.Adopt is null && type.Field(name) is null && IsStamp(name);
 
     private static bool IsStamp(string? name) => name is "created-at" or "updated-at";
@@ -185,14 +185,14 @@ public static class RecordFields
 
     /// <summary>A field as an expression in the database reads it: the time of a stamp is the one of <c>now()</c>. Null for a name the type does not
     /// have.</summary>
-    public static (string Sql, bool IsBool)? InExpression(RecordType type, string name) => Of(type, name) is not { } field ? null
+    public static (string Sql, bool IsBool)? InExpression(RecordModel type, string name) => Of(type, name) is not { } field ? null
         : (IsUtc(type, name) ? Clock.LocalSql(RecordSql.Column(type, name)) : RecordSql.Column(type, name), field.Type == "bool");
 
     /// <summary>A stored value as the reader's clock shows it.</summary>
-    public static object? Local(RecordType type, string name, object? stored) => stored is DateTime at && IsUtc(type, name) ? Clock.Local(at) : stored;
+    public static object? Local(RecordModel type, string name, object? stored) => stored is DateTime at && IsUtc(type, name) ? Clock.Local(at) : stored;
 
     /// <summary>A value a reader or a definition gives, as the column keeps it.</summary>
-    public static object? Stored(RecordType type, string name, object? given) => IsUtc(type, name) ? Utc(given) : given;
+    public static object? Stored(RecordModel type, string name, object? given) => IsUtc(type, name) ? Utc(given) : given;
 
     /// <summary>A local time, or the text of one, as a UTC column keeps it; another value as it is.</summary>
     public static object? Utc(object? given) => given switch
@@ -202,12 +202,12 @@ public static class RecordFields
         _ => given,
     };
 
-    public static RecordField? Of(RecordType type, string? name) => name is null ? null : type.Field(name) ?? SystemOf(type).GetValueOrDefault(name);
+    public static RecordField? Of(RecordModel type, string? name) => name is null ? null : type.Field(name) ?? SystemOf(type).GetValueOrDefault(name);
 
     /// <summary>Every column of a row: the system columns, then the fields.</summary>
-    public static IReadOnlyList<string> All(RecordType type) => SystemOf(type).Keys.Concat(type.Fields.Select(f => f.Name)).ToList();
+    public static IReadOnlyList<string> All(RecordModel type) => SystemOf(type).Keys.Concat(type.Fields.Select(f => f.Name)).ToList();
 
-    public static async Task<Dictionary<string, object?>?> RowAsync(PEMSDbContext db, RecordType type, int id, CancellationToken ct)
+    public static async Task<Dictionary<string, object?>?> RowAsync(PEMSDbContext db, RecordModel type, int id, CancellationToken ct)
     {
         var names = All(type);
         var sql = $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))} FROM {RecordSql.Quoted(type.Key)} WHERE "
@@ -216,14 +216,14 @@ public static class RecordFields
     }
 
     /// <summary>Checks the names a definition uses; the first unknown one, or null.</summary>
-    public static string? Unknown(RecordType type, IEnumerable<string> names) => names.FirstOrDefault(n => Of(type, n) is null);
+    public static string? Unknown(RecordModel type, IEnumerable<string> names) => names.FirstOrDefault(n => Of(type, n) is null);
 
     /// <summary>The structural check of a data source or action naming a model: the key and the shape of the names (the names themselves are checked against
     /// the model when it runs).</summary>
     public static void CheckKey(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (Str(parameters?["recordType"]) is not { } key || !RecordSql.IsTypeKey(key))   // or the address m.x of a model
-            errors.Required("/recordType", "parameters.recordType is the key of a record type (small letters, digits and -) or the address of a model "
+        if (Str(parameters?["model"]) is not { } key || !RecordSql.IsTypeKey(key))   // or the address m.x of a model
+            errors.Required("/model", "parameters.model is the key of a model (small letters, digits and -) or the address of a model "
                 + "(module.model).");
     }
 
@@ -254,9 +254,9 @@ internal static class RecordRequests
     public static string? Asked(this GridDataRequest request, string name) => request.Filtered(name) ?? request.Queried(name);
 
     /// <summary>The type a gate gives to a read; an unknown type or a reader without the right ends the request.</summary>
-    public static RecordType Readable(this (RecordType? Type, bool May) gate)
+    public static RecordModel Readable(this (RecordModel? Type, bool May) gate)
     {
-        var type = gate.Type ?? throw new GridQueryException("unknown record type");
+        var type = gate.Type ?? throw new GridQueryException("unknown model");
         return gate.May ? type : throw new UnauthorizedAccessException();
     }
 }

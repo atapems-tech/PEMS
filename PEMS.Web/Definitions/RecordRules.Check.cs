@@ -21,18 +21,18 @@ public static partial class RecordRules
     }
 
     /// <summary>The definition check of <c>rules</c> (the names of other models are checked at start, <see cref="Problems"/>).</summary>
-    public static void Validate(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
+    public static void Validate(JsonNode? node, RecordModel type, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
         if (node is not JsonArray rules || rules.Count == 0)
             { errors.WrongType("/rules", "rules is a list of { when, message, field, settings, counts }."); return; }
-        if (rules.Count > MaxRules) errors.Add(new("/rules", "too-many", "Def_Err_Range", $"A record type has at most {MaxRules} rules."));
+        if (rules.Count > MaxRules) errors.Add(new("/rules", "too-many", "Def_Err_Range", $"A model has at most {MaxRules} rules."));
         for (var i = 0; i < rules.Count; i++)
             if (rules[i] is JsonObject r) CheckRule(r, $"/rules/{i}", type, errors);
             else errors.WrongType($"/rules/{i}", "A rule is { when, message, field, settings, counts }.");
     }
 
-    private static void CheckRule(JsonObject r, string at, RecordType type, List<DefinitionFieldError> errors)
+    private static void CheckRule(JsonObject r, string at, RecordModel type, List<DefinitionFieldError> errors)
     {
         errors.ExpectOnly(r, RuleProperties, at, "a property of a rule");
         var when = Str(r["when"]);
@@ -48,11 +48,11 @@ public static partial class RecordRules
             errors.InvalidName($"{at}/{SetProperty}",
                 "set names the rule set a create or an update asks for: small letters, digits and -; a rule on delete has none.");
         if (r["field"] is { } f && RecordFields.Of(type, Str(f)) is null)
-            errors.UnknownField($"{at}/field", "field is a field of the record type.");
+            errors.UnknownField($"{at}/field", "field is a field of the model.");
         if (r["settings"] is { } s && !RecordSql.IsTypeKey(Str(s)))
-            errors.InvalidName($"{at}/settings", "settings is the key of the settings record type (or the address of a model, module.model).");
+            errors.InvalidName($"{at}/settings", "settings is the key of the settings model (or the address of a model, module.model).");
         if (ComputedSettings.Asked(when) && r["settings"] is null)
-            errors.Required($"{at}/settings", "The rule reads settings, so it names the settings record type.");
+            errors.Required($"{at}/settings", "The rule reads settings, so it names the settings model.");
         RecordRuleHolds.Validate(r[RecordRuleHolds.Root], type, when, at, errors);
         // lookups, name to a lookup field of this model that points to a model
         if (r["lookups"] is { } lookupsNode)
@@ -67,7 +67,7 @@ public static partial class RecordRules
         }
         if (r["counts"] is not JsonObject counts || counts.Count == 0 || counts.Count > MaxCounts)
         {
-            errors.WrongType($"{at}/counts", $"counts is an object of 1 to {MaxCounts} named counts {{ recordType, parent, match, where }}.");
+            errors.WrongType($"{at}/counts", $"counts is an object of 1 to {MaxCounts} named counts {{ model, parent, match, where }}.");
             return;
         }
         foreach (var (name, value) in counts)
@@ -78,10 +78,10 @@ public static partial class RecordRules
         }
     }
 
-    private static void ValidateLookups(JsonNode lookupsNode, RecordType type, string at, List<DefinitionFieldError> errors)
+    private static void ValidateLookups(JsonNode lookupsNode, RecordModel type, string at, List<DefinitionFieldError> errors)
     {
         if (lookupsNode is not JsonObject lookups || lookups.Count == 0 || lookups.Count > MaxCounts)
-            errors.WrongType($"{at}/lookups", $"lookups is an object of 1 to {MaxCounts} names, each naming a lookup field of this record type.");
+            errors.WrongType($"{at}/lookups", $"lookups is an object of 1 to {MaxCounts} names, each naming a lookup field of this model.");
         else
             foreach (var (name, value) in lookups)
             {
@@ -89,13 +89,13 @@ public static partial class RecordRules
                     errors.InvalidName($"{at}/lookups/{name}", "A lookup name starts with a small letter and has letters and digits only.");
                 // a lookup of a model points to a model
                 if (RecordFields.Of(type, Str(value)) is not { Type: "lookup" } lf || !RecordSql.IsTypeKey(lf.Target))
-                    errors.UnknownField($"{at}/lookups/{name}", "A lookup names a lookup field of this record type that points to a record type.");
+                    errors.UnknownField($"{at}/lookups/{name}", "A lookup names a lookup field of this model that points to a model.");
             }
     }
 
-    private static void ValidateCount(JsonNode? value, RecordType type, string cat, List<DefinitionFieldError> errors)
+    private static void ValidateCount(JsonNode? value, RecordModel type, string cat, List<DefinitionFieldError> errors)
     {
-        if (value is not JsonObject c) { errors.WrongType(cat, "A count is { recordType, parent, match, where }."); return; }
+        if (value is not JsonObject c) { errors.WrongType(cat, "A count is { model, parent, match, where }."); return; }
         errors.ExpectOnly(c, CountProperties, cat, "a property of a count");
         if (c["subordinate"] is { } below)
         {
@@ -115,19 +115,19 @@ public static partial class RecordRules
         if (c["measure"] is not null || c["of"] is not null)
         {
             if (Str(c["measure"]) is not ("min" or "max" or "list") || !RecordSql.IsName(Str(c["of"])) || c["entity"] is not null)
-                errors.WrongType($"{cat}/measure", "measure is min, max or list, with of (a field of the counted record type).");
+                errors.WrongType($"{cat}/measure", "measure is min, max or list, with of (a field of the counted model).");
         }
-        if (c["entity"] is not null)   // a mapped entity's table instead of a record type; the names are its property names
+        if (c["entity"] is not null)   // a mapped entity's table instead of a model; the names are its property names
         {
-            if (c["recordType"] is not null || c["parent"] is not null)
-                errors.WrongType(cat, "A count of an entity names the entity and match / where: no recordType and no parent.");
+            if (c["model"] is not null || c["parent"] is not null)
+                errors.WrongType(cat, "A count of an entity names the entity and match / where: no model and no parent.");
             if (!EntityName.IsMatch(Str(c["entity"]) ?? ""))
                 errors.InvalidName($"{cat}/entity", "entity is the class name of a mapped entity.");
         }
-        else if (!RecordSql.IsTypeKey(Str(c["recordType"])))
-            errors.Required($"{cat}/recordType", "A count names the record type (or the model, module.model) it counts.");
+        else if (!RecordSql.IsTypeKey(Str(c["model"])))
+            errors.Required($"{cat}/model", "A count names the model (module.model) it counts.");
         if (c["parent"] is { } parent && !RecordSql.IsName(Str(parent)))
-            errors.InvalidName($"{cat}/parent", "parent is the counted record type's lookup to this record.");
+            errors.InvalidName($"{cat}/parent", "parent is the counted model's lookup to this record.");
         foreach (var o in new[] { "match", "where" })
             if (c[o] is { } obj && obj is not JsonObject)
                 errors.WrongType($"{cat}/{o}", $"{o} is an object: field to {(o == "match" ? "a field of this record" : "value")}.");
@@ -138,20 +138,20 @@ public static partial class RecordRules
     }
 
     /// <summary>The start check: the settings and counted models exist and have the names the rules use.</summary>
-    public static IEnumerable<string> Problems(RecordType type, IReadOnlyDictionary<string, RecordType> types)
+    public static IEnumerable<string> Problems(RecordModel type, IReadOnlyDictionary<string, RecordModel> types)
     {
-        foreach (var f in type.Fields.Where(f => f.ComputeSettings is not null && !types.ContainsKey(f.ComputeSettings.RecordType)))
-            yield return $"model {type.Key}: the settings record type '{f.ComputeSettings!.RecordType}' of the computed field '{f.Name}' does not exist.";
+        foreach (var f in type.Fields.Where(f => f.ComputeSettings is not null && !types.ContainsKey(f.ComputeSettings.RecordModel)))
+            yield return $"model {type.Key}: the settings model '{f.ComputeSettings!.RecordModel}' of the computed field '{f.Name}' does not exist.";
         foreach (var rule in type.Rules ?? [])
         {
             if (rule.Settings is { } s && !types.ContainsKey(s))
-                yield return $"model {type.Key}: the settings record type '{s}' of a rule does not exist.";
+                yield return $"model {type.Key}: the settings model '{s}' of a rule does not exist.";
             foreach (var c in rule.Counts)
             {
                 // a holder counts no record; an entity's names are checked against the model when the count is read
                 if (c.Entity is not null || c.Subordinate is not null || c.HolderField is not null) continue;
-                if (!types.TryGetValue(c.RecordType, out var counted))
-                    { yield return $"model {type.Key}: the record type '{c.RecordType}' of the count '{c.Name}' does not exist."; continue; }
+                if (!types.TryGetValue(c.RecordModel, out var counted))
+                    { yield return $"model {type.Key}: the model '{c.RecordModel}' of the count '{c.Name}' does not exist."; continue; }
                 var names = (c.Match?.Select(m => m.Key) ?? []).Concat(RecordWhere.FieldNames(c.Where)).ToList();
                 if (c.Parent is not null) names.Add(c.Parent);
                 if (c.Of is not null) names.Add(c.Of);

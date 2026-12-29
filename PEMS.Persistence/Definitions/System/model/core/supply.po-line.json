@@ -103,7 +103,7 @@
             "permission": "PurchaseOrder.Edit",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "part-catalogue.commodity-group",
+            "model": "part-catalogue.commodity-group",
             "label": "{code} - {description}",
             "order": "code"
           },
@@ -112,7 +112,7 @@
             "permission": "PurchaseOrder.Edit",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "warehouse.warehouse",
+            "model": "warehouse.warehouse",
             "label": "{code} - {name}",
             "order": "code"
           }
@@ -137,7 +137,7 @@
           {
             "as": "po",
             "handler": "record.read",
-            "recordType": "supply.purchase-order",
+            "model": "supply.purchase-order",
             "match": { "id": "orderId" },
             "missing": { "en": "Not found.", "fa": "پیدا نشد." },
             "permission": "IRN.Approve",
@@ -165,7 +165,7 @@
             "as": "plan",
             "handler": "record.read",
             "when": "!isEmpty(values.inspectionTestPlanId)",
-            "recordType": "quality.itp",
+            "model": "quality.itp",
             "match": { "id": "planKey" },
             "missing": { "en": "The selected ITP was not found.", "fa": "ITP انتخاب‌شده پیدا نشد." },
             "values": { "planKey": "field:inspectionTestPlanId" }

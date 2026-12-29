@@ -166,7 +166,7 @@
             { "name": "statusName", "field": "status" },
             { "name": "workCenterCode", "field": "work-center", "label": "code" }
           ],
-          "counts": [{ "name": "runCount", "recordType": "production.run", "parent": "order" }],
+          "counts": [{ "name": "runCount", "model": "production.run", "parent": "order" }],
           "as": {
             "productionOrderId": "id",
             "uom": "uomCode",
@@ -238,7 +238,7 @@
             "sort": ["-id"],
             "where": { "is-active": true, "status": { "in": ["planned", "released", "in-progress", "on-hold"] } },
             "lookups": { "materialCode": "material.material-code", "materialDescription": "material.description", "uomText": "uom.code", "workCenter": "work-center.code" },
-            "counts": [{ "name": "runCount", "recordType": "production.run", "parent": "order", "permission": "Production.View" }],
+            "counts": [{ "name": "runCount", "model": "production.run", "parent": "order", "permission": "Production.View" }],
             "computed": [{ "name": "statusText", "expression": "row.status", "texts": "production.order.status" }],
             "limit": 20,
             "permission": "Production.View",
@@ -376,7 +376,7 @@
             "title": { "en": "Work centers", "fa": "مراکز کاری" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "production.work-center",
+            "model": "production.work-center",
             "label": "{code} {name}",
             "order": "code"
           }
@@ -730,7 +730,7 @@
         "title": { "en": "Equipment", "fa": "تجهیزات" },
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "byGrant": true,
         "label": "{tag-number} {name}",
         "order": "tag-number"

@@ -51,13 +51,13 @@
         "slug": "step-weight",
         "type": "number",
         "title": { "fa": "جمع وزن گام‌ها", "en": "Sum of step weights" },
-        "rollup": { "recordType": "corp-strategy.action-step", "parent": "action", "measure": "sum", "field": "weight", "where": { "is-active": true } }
+        "rollup": { "model": "corp-strategy.action-step", "parent": "action", "measure": "sum", "field": "weight", "where": { "is-active": true } }
       },
       {
         "slug": "cost-total",
         "type": "decimal",
         "title": { "fa": "جمع هزینه‌ها (ریال)", "en": "Total cost (rial)" },
-        "rollup": { "recordType": "corp-strategy.action-cost", "parent": "action", "measure": "sum", "field": "amount", "where": { "is-active": true } }
+        "rollup": { "model": "corp-strategy.action-cost", "parent": "action", "measure": "sum", "field": "amount", "where": { "is-active": true } }
       }
     ],
     "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },

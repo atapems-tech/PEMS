@@ -14,7 +14,7 @@ public static partial class EngineRegistrations
 {
     private static void AddRecords(IServiceCollection services)
     {
-        services.AddScoped<RecordTypeRegistry>();
+        services.AddScoped<RecordModelRegistry>();
         services.AddScoped<IRecordCreator, RecordCreator>();   // a record of a model written by server code through the write pipeline
         services.AddScoped<IRecordRows, RecordRows>();   // trusted reads and changes of the rows of a model by server code
         services.AddScoped<PersonSources>();   // the models that are a source of responsible persons

@@ -104,7 +104,7 @@ public sealed partial class InMemoryRecordSteps
             if (c.Entity is { } entity)
                 return match.Any(m => Own((string)m.Value!) is null) ? 0 : Entities(db, entity, out var type, out _).Count(e =>
                     match.All(m => Same(type.GetProperty(m.Key)!.GetValue(e), Own((string)m.Value!))) && (c.Where ?? []).All(w => Same(type.GetProperty(w.Key)!.GetValue(e), Plain(w.Value, Own))));
-            var counted = new Model(db, c.RecordType);
+            var counted = new Model(db, c.RecordModel);
             return counted.Rows(db).Select(counted.Row).Count(r => match.All(m => Same(r[m.Key], Own((string)m.Value!))) && Fits(db, r, c.Where, Own)
                 && !(stored is not null && counted.Kind.Key == model.Kind.Key && Same(r["id"], stored["id"])));
         }
@@ -127,7 +127,7 @@ public sealed partial class InMemoryRecordSteps
     {
         var rows = p["lines"] is JsonObject lines ? RowsOfLines.Read(lines, invocation.Values)
             : RowsPipelineProvider.Filters(p["args"] as JsonObject, invocation.Values) is { } filters ? Rows(db, (string)p["source"]!, filters.ToDictionary(f => f.Key[2..], f => f.Value, StringComparer.OrdinalIgnoreCase)) : [];
-        var made = new Model(db, (string)p["recordType"]!);
+        var made = new Model(db, (string)p["model"]!);
         var (records, problem) = RecordCreateRowsAction.Records(made.Kind, p, rows, invocation.Values, invocation.UserName, DateTime.Now);
         if (records is null) return ActionOutcome.Refused(problem!);
         var employee = await db.Users.Where(u => u.UserName == invocation.UserName).Select(u => u.EmployeeId).FirstOrDefaultAsync(ct);

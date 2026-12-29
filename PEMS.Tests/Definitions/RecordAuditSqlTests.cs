@@ -14,7 +14,7 @@ public sealed class RecordAuditSqlTests
         { "fields": [
             { "slug": "subject", "type": "text", "maxLength": 120, "title": { "fa": "موضوع", "en": "Subject" } },
             { "slug": "stage", "type": "status", "title": { "fa": "مرحله", "en": "Stage" } },
-            { "slug": "lines", "type": "number", "title": { "fa": "ردیف‌ها", "en": "Lines" }, "rollup": { "recordType": "@module.line", "parent": "order", "measure": "count" } } ] }
+            { "slug": "lines", "type": "number", "title": { "fa": "ردیف‌ها", "en": "Lines" }, "rollup": { "model": "@module.line", "parent": "order", "measure": "count" } } ] }
         """;
 
     private const string Line = """
@@ -61,17 +61,17 @@ public sealed class RecordAuditSqlTests
     private static async Task RunAsync(ModelSqlHarness h)
     {
         var subject = new JsonObject { ["subject"] = "subject" };
-        Task<ActionOutcome> Move(string order) => h.RunAsync(new WorkflowTransitionAction(h.Scopes), new JsonObject { ["recordType"] = h.Key("order") }, Values(("id", order), ("transition", "finish")));
+        Task<ActionOutcome> Move(string order) => h.RunAsync(new WorkflowTransitionAction(h.Scopes), new JsonObject { ["model"] = h.Key("order") }, Values(("id", order), ("transition", "finish")));
 
         var id = (await h.CreateAsync("order", subject, Values(("subject", "Pump")))).Returned!["id"]!;
         Assert.True((await h.UpdateAsync("order", subject, Values(("id", id), ("subject", "Valve")))).Ok);
         Assert.True((await h.UpdateAsync("order", subject, Values(("id", id), ("subject", "Valve")))).Ok);   // the same value again: no row
         var line = (await h.CreateAsync("line", new JsonObject { ["order"] = "order", ["code"] = "code" }, Values(("order", id), ("code", "L1")))).Returned!["id"]!;
         Assert.True((await Move(id)).Ok);
-        Assert.True((await h.RunAsync(new RecordToggleAction(h.Scopes), new JsonObject { ["recordType"] = h.Key("order") }, Values(("id", id)))).Ok);
+        Assert.True((await h.RunAsync(new RecordToggleAction(h.Scopes), new JsonObject { ["model"] = h.Key("order") }, Values(("id", id)))).Ok);
         Assert.Equal(["tester Insert -", "tester Update subject: Pump -> Valve", "tester Update lines: 0 -> 1", "tester Update stage: open -> done", "tester Update is-active: True -> False"], await LogAsync(h, "order", id));
 
-        Assert.True((await h.RunAsync(new RecordDeleteAction(h.Scopes), new JsonObject { ["recordType"] = h.Key("line") }, Values(("id", line)))).Ok);
+        Assert.True((await h.RunAsync(new RecordDeleteAction(h.Scopes), new JsonObject { ["model"] = h.Key("line") }, Values(("id", line)))).Ok);
         Assert.Equal(["tester Insert -", "tester Delete -"], await LogAsync(h, "line", line));
 
         // the step creates a second FIXED line, which is refused: the status move and its audit row are undone together

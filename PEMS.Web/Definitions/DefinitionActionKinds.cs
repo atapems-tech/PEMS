@@ -98,7 +98,7 @@ public sealed class ActionDefinitionPart(IEnumerable<IActionHandler> handlers) :
         var handler = Str(root["handler"]);
         if (kind == ActionConventions.Kind) ValidateOverride(root, errors);   // only what differs from the conventional action of the key
         else if (kind != "handler")
-            errors.Add(new("/kind", "unknown-kind", "Def_Err_Kind", "kind is handler, or convention for the standard action of a record type."));
+            errors.Add(new("/kind", "unknown-kind", "Def_Err_Kind", "kind is handler, or convention for the standard action of a model."));
         else if (string.IsNullOrEmpty(handler)) errors.Required("/handler", "An action needs a handler key.");
         else if (!_handlers.TryGetValue(handler, out var registered))
             errors.Add(new("/handler", "unknown-handler", "Def_Err_UnknownHandler", $"'{handler}' is not a registered action handler."));
@@ -135,11 +135,11 @@ public sealed class ActionDefinitionPart(IEnumerable<IActionHandler> handlers) :
         if (root.ContainsKey("handler")) errors.Unknown("/handler", "An action of kind convention takes its handler from the verb of its key.");
         if (root["parameters"] is null) return;
         if (root["parameters"] is not JsonObject parameters) { errors.WrongType("/parameters", "parameters is an object."); return; }
-        if (parameters.ContainsKey("recordType")) errors.Unknown("/parameters/recordType", "An action of kind convention takes its record type from its key.");
+        if (parameters.ContainsKey("model")) errors.Unknown("/parameters/model", "An action of kind convention takes its model from its key.");
         // the record handlers are not registered in a test host: only the shape above
         if (_handlers.GetValueOrDefault("record.delete") is not DefinitionHandler check) return;
         var copy = (JsonObject)parameters.DeepClone();
-        copy["recordType"] = "convention";   // any valid key: the base check needs one; the real one is the key's
+        copy["model"] = "convention";   // any valid key: the base check needs one; the real one is the key's
         errors.AddRange(check.OwnErrors(copy).Select(e => e with { Pointer = "/parameters" + e.Pointer }));
         if (parameters["field"] is { } f && !Regex.IsMatch(Str(f) ?? "", "^[a-zA-Z][a-zA-Z0-9]*$"))
             errors.InvalidName("/parameters/field", "field is a bool field (isActive when omitted).");

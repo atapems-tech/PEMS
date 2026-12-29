@@ -181,7 +181,7 @@ public sealed class RecordLookupLabelTests
         // the start check: every name the template reads is a field of the model
         var type = ModelRecords.Parse("wq", "task", Task(template));
         var person = Person("person");
-        var types = new Dictionary<string, RecordType> { ["wq.task"] = type, ["wq.person"] = person };
+        var types = new Dictionary<string, RecordModel> { ["wq.task"] = type, ["wq.person"] = person };
         Assert.Empty(LookupTargets.Problems(type, types));
         var unknown = ModelRecords.Parse("wq", "task", Task(template.Replace("{last-name}", "{family}", StringComparison.Ordinal)));
         Assert.Contains("'family' is not a field of wq.person", Assert.Single(LookupTargets.Problems(unknown, types)), StringComparison.Ordinal);
@@ -196,7 +196,7 @@ public sealed class RecordLookupLabelTests
         Assert.False(ModelLabelWith.Covers(ModelRecords.Parse("wq", "task", Task(template.Replace(", \"labelWith\": \"model\"", "", StringComparison.Ordinal))).Field("assigned-to"), person, ["first-name"]));
     }
 
-    private static RecordType Person(string slug) => ModelRecords.Parse("wq", slug, """
+    private static RecordModel Person(string slug) => ModelRecords.Parse("wq", slug, """
         { "fields": [
             { "slug": "first-name", "type": "text", "title": { "fa": "نام", "en": "First name" } },
             { "slug": "last-name", "type": "text", "title": { "fa": "نام خانوادگی", "en": "Last name" } },

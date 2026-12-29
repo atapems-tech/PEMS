@@ -46,7 +46,7 @@ public sealed class ModelFlowCloneSqlTests
             Assert.True((await h.CreateAsync("task", new JsonObject { ["strategy"] = "strategy", ["title"] = "title" },
                 new Dictionary<string, string?>(StringComparer.Ordinal) { ["strategy"] = id, ["title"] = title })).Ok);
 
-        var moved = await h.RunAsync(new WorkflowTransitionAction(h.Scopes), new JsonObject { ["recordType"] = h.Key("strategy") },
+        var moved = await h.RunAsync(new WorkflowTransitionAction(h.Scopes), new JsonObject { ["model"] = h.Key("strategy") },
             new Dictionary<string, string?>(StringComparer.Ordinal) { ["id"] = id, ["transition"] = "revise" });
         Assert.True(moved.Ok);
 

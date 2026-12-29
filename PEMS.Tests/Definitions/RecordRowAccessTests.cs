@@ -3,7 +3,7 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1005 (ADR-0017): row access rules of a record type: the definition check, and the condition every read and write by id gets (the roles a rule is for, "$user", in lists, fail closed).</summary>
+/// <summary>SCRUM-1005 (ADR-0017): row access rules of a model: the definition check, and the condition every read and write by id gets (the roles a rule is for, "$user", in lists, fail closed).</summary>
 public sealed class RecordRowAccessTests
 {
     private static string Payload(string rowAccess) => $$"""

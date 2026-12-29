@@ -40,7 +40,7 @@
           "when": "counts.role == 0",
           "field": "approver-role",
           "message": { "en": "This role is not known in the system.", "fa": "این نقش در سیستم شناخته‌شده نیست." },
-          "counts": { "role": { "recordType": "core.role", "match": { "name": "approver-role" } } }
+          "counts": { "role": { "model": "core.role", "match": { "name": "approver-role" } } }
         },
         {
           "when": "values['min-value'] != null and values['max-value'] != null and values['min-value'] > values['max-value']",
@@ -55,7 +55,7 @@
           },
           "counts": {
             "same": {
-              "recordType": "supply.contract-approval-rule",
+              "model": "supply.contract-approval-rule",
               "match": { "min-value": "min-value", "max-value": "max-value", "criticality-class": "criticality-class" },
               "where": { "is-active": true }
             }
@@ -124,7 +124,7 @@
             "description": { "en": "Choices for approver role", "fa": "گزینه‌ها برای نقش تأییدکننده" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "core.role",
+            "model": "core.role",
             "value": "name",
             "label": "name",
             "activeOnly": false

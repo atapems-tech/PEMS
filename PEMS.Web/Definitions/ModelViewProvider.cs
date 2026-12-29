@@ -16,12 +16,12 @@ public sealed class ModelViewProvider(IServiceScopeFactory scopes) : DefinitionH
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (!RecordSql.IsModelKey(Str(parameters?["recordType"]), out _, out _))
-            errors.Required("/recordType", "parameters.recordType is the address of a model (module.model) whose rows the view shows.");
+        if (!RecordSql.IsModelKey(Str(parameters?["model"]), out _, out _))
+            errors.Required("/model", "parameters.model is the address of a model (module.model) whose rows the view shows.");
         if (Str(parameters?["view"]) == "attachments")
         {
-            if (!RecordSql.IsModelKey(Str(parameters?["model"]), out _, out _))
-                errors.Required("/model", "parameters.model is the address of the file model (module.model).");
+            if (!RecordSql.IsModelKey(Str(parameters?["files"]), out _, out _))
+                errors.Required("/files", "parameters.files is the address of the file model (module.model).");
             foreach (var name in new[] { "owner", "file" })
                 if (parameters?[name] is { } fileNode && !IsSlug(fileNode))
                     errors.InvalidName("/" + name, $"parameters.{name} is a field slug of the file model.");
@@ -85,18 +85,18 @@ public sealed class ModelViewProvider(IServiceScopeFactory scopes) : DefinitionH
         return (rows.Cast<object>().ToList(), total);
     }
 
-    private async Task<(IReadOnlyList<object> Items, int Total)> AttachmentsAsync(IServiceProvider services, RecordType type, GridDataRequest request,
+    private async Task<(IReadOnlyList<object> Items, int Total)> AttachmentsAsync(IServiceProvider services, RecordModel type, GridDataRequest request,
         CancellationToken ct)
     {
         if (await ModelViews.OwnerIdAsync(services, type, request.Grid, request.Roles, request.UserName, ct) is not { } id) return ([], 0);
-        var (fileType, files) = await ModelViews.OwnedRowsAsync(scopes, services, request.Parameters.GetValueOrDefault("model"),
+        var (fileType, files) = await ModelViews.OwnedRowsAsync(scopes, services, request.Parameters.GetValueOrDefault("files"),
             request.Parameters.GetValueOrDefault("owner")!,
             ScreenViews.OwnerOf(type.Key, id), request.Culture, request.Roles, request.UserName, ct);
         var rows = ScreenViews.Attachments(files, fileType.Key, request.Parameters.GetValueOrDefault("name"), request.Parameters.GetValueOrDefault("file"));
         return (rows.Cast<object>().ToList(), rows.Count);
     }
 
-    private async Task<(IReadOnlyList<object> Items, int Total)> PreviewAsync(IServiceProvider services, RecordType type, GridDataRequest request,
+    private async Task<(IReadOnlyList<object> Items, int Total)> PreviewAsync(IServiceProvider services, RecordModel type, GridDataRequest request,
         CancellationToken ct)
     {
         if (await ModelViews.OwnerIdAsync(services, type, request.Grid, request.Roles, request.UserName, ct) is not { } id
@@ -119,7 +119,7 @@ public sealed class ModelViewProvider(IServiceScopeFactory scopes) : DefinitionH
         if (Str(file["src"]) is { } src)   // the row is not the file itself (a submission and its attachment): the file is the row its lookup names
         {
             srcRow = null;
-            if (fileType.Field(src)?.Target is { } target && await services.GetRequiredService<RecordTypeRegistry>().GetAsync(target, ct) is { } targetType
+            if (fileType.Field(src)?.Target is { } target && await services.GetRequiredService<RecordModelRegistry>().GetAsync(target, ct) is { } targetType
                 && RecordLookups.Id(previewed.GetValueOrDefault(src)) is { } targetId
                     && await RecordRowAccess.CanSeeAsync(db, targetType, targetId, request.Roles, request.UserName, ct))
                 (srcType, srcRow) = (targetType, await RecordFields.RowAsync(db, targetType, targetId, ct));

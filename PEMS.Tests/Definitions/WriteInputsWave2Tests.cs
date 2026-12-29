@@ -19,7 +19,7 @@ public sealed class WriteInputsWave2Tests
             { "slug": "order-no", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } } ] }
         """;
 
-    private static RecordType LinkType() => ModelRecords.Parse("wq", "link", Link);
+    private static RecordModel LinkType() => ModelRecords.Parse("wq", "link", Link);
 
     private static List<string> Pointers(Action<List<DefinitionFieldError>> check)
     {
@@ -44,7 +44,7 @@ public sealed class WriteInputsWave2Tests
                 ["title-fa"] = new("[dbo].[Translations]", "[ArticleId]", new Dictionary<string, string> { ["[Lang]"] = "fa" }, "[Title]") { Entity = "Translation" },
             },
         };
-        var cascade = JsonNode.Parse("""[ { "linksTo": "related" }, { "links": "related" }, { "children": "Translation" }, { "recordType": "wq.visual", "parent": "article" }, { "lookup": "article" } ]""")!.AsArray();
+        var cascade = JsonNode.Parse("""[ { "linksTo": "related" }, { "links": "related" }, { "children": "Translation" }, { "model": "wq.visual", "parent": "article" }, { "lookup": "article" } ]""")!.AsArray();
         Assert.Equal(
         [
             "DELETE FROM [dbo].[Related] WHERE [RelatedId] = @p0;",
@@ -58,19 +58,19 @@ public sealed class WriteInputsWave2Tests
         Assert.Null(RecordCascade.Statements(null, JsonNode.Parse("""[ { "children": "Translation" } ]""")!.AsArray()));
         // no cascade: no statement, and the delete runs as before
         Assert.Empty(RecordCascade.Statements(null, [])!);
-        Assert.Empty(RecordCascade.Of(Obj("""{ "recordType": "wq.link" }""")));
+        Assert.Empty(RecordCascade.Of(Obj("""{ "model": "wq.link" }""")));
     }
 
     [Fact]
     public void The_delete_checks_cascade_and_missing()
     {
         var delete = new RecordDeleteAction(null!);
-        Assert.Empty(delete.ValidateParameters(Obj("""{ "recordType": "wq.link", "missing": "ok", "cascade": [ { "links": "related" }, { "recordType": "wq.visual", "parent": "article" }, { "lookup": "article" } ] }""")));
-        Assert.Equal(["/missing"], delete.ValidateParameters(Obj("""{ "recordType": "wq.link", "missing": "fine" }""")).Select(e => e.Pointer));
-        Assert.Equal(["/cascade/0"], delete.ValidateParameters(Obj("""{ "recordType": "wq.link", "cascade": [ { "rows": "x" } ] }""")).Select(e => e.Pointer));
-        Assert.Equal(["/cascade"], delete.ValidateParameters(Obj("""{ "recordType": "wq.link", "deactivate": true, "cascade": [ { "links": "related" } ] }""")).Select(e => e.Pointer));
+        Assert.Empty(delete.ValidateParameters(Obj("""{ "model": "wq.link", "missing": "ok", "cascade": [ { "links": "related" }, { "model": "wq.visual", "parent": "article" }, { "lookup": "article" } ] }""")));
+        Assert.Equal(["/missing"], delete.ValidateParameters(Obj("""{ "model": "wq.link", "missing": "fine" }""")).Select(e => e.Pointer));
+        Assert.Equal(["/cascade/0"], delete.ValidateParameters(Obj("""{ "model": "wq.link", "cascade": [ { "rows": "x" } ] }""")).Select(e => e.Pointer));
+        Assert.Equal(["/cascade"], delete.ValidateParameters(Obj("""{ "model": "wq.link", "deactivate": true, "cascade": [ { "links": "related" } ] }""")).Select(e => e.Pointer));
         Assert.True(RecordCascade.MissingOk(Obj("""{ "missing": "ok" }""")));
-        Assert.False(RecordCascade.MissingOk(Obj("""{ "recordType": "wq.link" }""")));
+        Assert.False(RecordCascade.MissingOk(Obj("""{ "model": "wq.link" }""")));
     }
 
     // ---------- P13: upsert and seeded rows ----------
@@ -78,9 +78,9 @@ public sealed class WriteInputsWave2Tests
     [Fact]
     public void An_upsert_finds_the_row_by_the_posted_key_values()
     {
-        var p = Obj("""{ "recordType": "wq.link", "key": ["source", "target"], "map": { "from": "source", "to": "target", "kind": "kind" }, "onExisting": "update", "remove": "values.allowed == 'false'" }""");
+        var p = Obj("""{ "model": "wq.link", "key": ["source", "target"], "map": { "from": "source", "to": "target", "kind": "kind" }, "onExisting": "update", "remove": "values.allowed == 'false'" }""");
         Assert.True(RecordUpserts.Has(p));
-        Assert.False(RecordUpserts.Has(Obj("""{ "recordType": "wq.link", "map": { "from": "source" } }""")));
+        Assert.False(RecordUpserts.Has(Obj("""{ "model": "wq.link", "map": { "from": "source" } }""")));
         var invocation = new ActionInvocation(new Dictionary<string, string?> { ["from"] = "3", ["to"] = "", ["allowed"] = "false" }, "en", [], "sara", p);
         var values = RecordUpserts.KeyValues(LinkType(), p, invocation)!;
         var (sql, parameters) = RecordUpserts.FindSql(LinkType(), ["source", "target"], values);
@@ -90,32 +90,32 @@ public sealed class WriteInputsWave2Tests
         // remove: an expression over the posted values
         Assert.True(RecordUpserts.Removes(invocation));
         Assert.False(RecordUpserts.Removes(invocation with { Values = new Dictionary<string, string?> { ["allowed"] = "true" } }));
-        var delete = RecordUpserts.ForDelete(invocation with { Parameters = Obj("""{ "recordType": "wq.link", "key": ["source"], "gate": "edit", "map": { "from": "source" } }""") }, 9);
+        var delete = RecordUpserts.ForDelete(invocation with { Parameters = Obj("""{ "model": "wq.link", "key": ["source"], "gate": "edit", "map": { "from": "source" } }""") }, 9);
         Assert.Equal("9", delete.Values["id"]);
-        Assert.Equal("""{"recordType":"wq.link","missing":"ok","gate":"edit"}""", delete.Parameters!.ToJsonString());
+        Assert.Equal("""{"model":"wq.link","missing":"ok","gate":"edit"}""", delete.Parameters!.ToJsonString());
     }
 
     [Fact]
     public void The_save_checks_the_upsert_inputs()
     {
         var save = new RecordSaveAction(null!);
-        Assert.Empty(save.ValidateParameters(Obj("""{ "recordType": "wq.link", "key": ["source", "target"], "map": { "from": "source", "to": "target" }, "onExisting": "keep" }""")));
-        Assert.Equal(["/key"], save.ValidateParameters(Obj("""{ "recordType": "wq.link", "key": ["kind"], "map": { "from": "source" } }""")).Select(e => e.Pointer));
-        Assert.Equal(["/onExisting"], save.ValidateParameters(Obj("""{ "recordType": "wq.link", "key": ["source"], "map": { "from": "source" }, "onExisting": "merge" }""")).Select(e => e.Pointer));
-        Assert.Equal(["/remove"], save.ValidateParameters(Obj("""{ "recordType": "wq.link", "map": { "from": "source" }, "remove": "values.x == 1" }""")).Select(e => e.Pointer));
-        Assert.Equal(["/remove"], save.ValidateParameters(Obj("""{ "recordType": "wq.link", "key": ["source"], "map": { "from": "source" }, "remove": "values.x ==" }""")).Select(e => e.Pointer));
+        Assert.Empty(save.ValidateParameters(Obj("""{ "model": "wq.link", "key": ["source", "target"], "map": { "from": "source", "to": "target" }, "onExisting": "keep" }""")));
+        Assert.Equal(["/key"], save.ValidateParameters(Obj("""{ "model": "wq.link", "key": ["kind"], "map": { "from": "source" } }""")).Select(e => e.Pointer));
+        Assert.Equal(["/onExisting"], save.ValidateParameters(Obj("""{ "model": "wq.link", "key": ["source"], "map": { "from": "source" }, "onExisting": "merge" }""")).Select(e => e.Pointer));
+        Assert.Equal(["/remove"], save.ValidateParameters(Obj("""{ "model": "wq.link", "map": { "from": "source" }, "remove": "values.x == 1" }""")).Select(e => e.Pointer));
+        Assert.Equal(["/remove"], save.ValidateParameters(Obj("""{ "model": "wq.link", "key": ["source"], "map": { "from": "source" }, "remove": "values.x ==" }""")).Select(e => e.Pointer));
     }
 
     [Fact]
     public void A_create_seeds_rows_in_order_and_every_ordered_pair()
     {
         var p = Obj("""
-            { "recordType": "wq.space", "map": { "name": "name" },
-              "seed": [ { "recordType": "wq.status", "parent": "space", "as": "todo", "values": { "name": "To Do", "sort-order": 1, "is-default": true } },
-                        { "recordType": "wq.status", "parent": "space", "as": "doing", "values": { "name": "Doing", "sort-order": 2 } },
-                        { "recordType": "wq.status", "parent": "space", "as": "done", "values": { "name": "Done", "sort-order": 3 } },
-                        { "recordType": "wq.type", "parent": "space", "values": { "name": "Task", "first-status": "seed:todo" } } ],
-              "seedPairs": { "recordType": "wq.transition", "parent": "space", "of": ["todo", "doing", "done"], "from": "from-status", "to": "to-status" } }
+            { "model": "wq.space", "map": { "name": "name" },
+              "seed": [ { "model": "wq.status", "parent": "space", "as": "todo", "values": { "name": "To Do", "sort-order": 1, "is-default": true } },
+                        { "model": "wq.status", "parent": "space", "as": "doing", "values": { "name": "Doing", "sort-order": 2 } },
+                        { "model": "wq.status", "parent": "space", "as": "done", "values": { "name": "Done", "sort-order": 3 } },
+                        { "model": "wq.type", "parent": "space", "values": { "name": "Task", "first-status": "seed:todo" } } ],
+              "seedPairs": { "model": "wq.transition", "parent": "space", "of": ["todo", "doing", "done"], "from": "from-status", "to": "to-status" } }
             """);
         Assert.True(RecordSeeds.Has(p));
         Assert.Empty(new RecordCreateAction(null!).ValidateParameters(p));
@@ -127,18 +127,18 @@ public sealed class WriteInputsWave2Tests
         Assert.Equal("seed:todo", rows[3].Values["first-status"]);
         Assert.Equal(["todo>doing", "todo>done", "doing>todo", "doing>done", "done>todo", "done>doing"],
             rows.Skip(4).Select(r => r.Values["from-status"]![5..] + ">" + r.Values["to-status"]![5..]));
-        Assert.All(rows.Skip(4), r => Assert.Equal("wq.transition", r.RecordType));
+        Assert.All(rows.Skip(4), r => Assert.Equal("wq.transition", r.RecordModel));
         // a create without the inputs seeds nothing
-        Assert.False(RecordSeeds.Has(Obj("""{ "recordType": "wq.space", "map": { "name": "name" } }""")));
-        Assert.Empty(RecordSeeds.Rows(Obj("""{ "recordType": "wq.space" }""")));
+        Assert.False(RecordSeeds.Has(Obj("""{ "model": "wq.space", "map": { "name": "name" } }""")));
+        Assert.Empty(RecordSeeds.Rows(Obj("""{ "model": "wq.space" }""")));
     }
 
     [Theory]
-    [InlineData(""" "seed": [ { "recordType": "wq.status", "values": { "name": "x" } } ] """, "/seed/0")]
-    [InlineData(""" "seed": [ { "recordType": "wq.status", "parent": "space", "values": { "next": "seed:later" } } ] """, "/seed/0/values/next")]
-    [InlineData(""" "seed": [ { "recordType": "wq.status", "parent": "space", "as": "a", "values": {} }, { "recordType": "wq.status", "parent": "space", "as": "a", "values": {} } ] """, "/seed/1/as")]
-    [InlineData(""" "seedPairs": { "recordType": "wq.transition", "parent": "space", "of": ["a"], "from": "f", "to": "t" } """, "/seedPairs")]
-    [InlineData(""" "seedPairs": { "recordType": "wq.transition", "parent": "space", "of": ["a", "b"], "from": "f", "to": "t" } """, "/seedPairs/of")]
+    [InlineData(""" "seed": [ { "model": "wq.status", "values": { "name": "x" } } ] """, "/seed/0")]
+    [InlineData(""" "seed": [ { "model": "wq.status", "parent": "space", "values": { "next": "seed:later" } } ] """, "/seed/0/values/next")]
+    [InlineData(""" "seed": [ { "model": "wq.status", "parent": "space", "as": "a", "values": {} }, { "model": "wq.status", "parent": "space", "as": "a", "values": {} } ] """, "/seed/1/as")]
+    [InlineData(""" "seedPairs": { "model": "wq.transition", "parent": "space", "of": ["a"], "from": "f", "to": "t" } """, "/seedPairs")]
+    [InlineData(""" "seedPairs": { "model": "wq.transition", "parent": "space", "of": ["a", "b"], "from": "f", "to": "t" } """, "/seedPairs/of")]
     public void A_wrong_seed_is_refused(string input, string pointer)
         => Assert.Contains(pointer, Pointers(e => RecordSeeds.Check(Obj("{ " + input + " }"), e)));
 
@@ -156,8 +156,8 @@ public sealed class WriteInputsWave2Tests
         Assert.Equal("SELECT CASE WHEN EXISTS (SELECT 1 FROM [wq].[link] WHERE [source] = @p0 AND [target] = @p1 AND [id] <> @p2) THEN 1 ELSE 0 END;", sql);
         Assert.Equal(new object?[] { 7, 3, 5 }, parameters);
         var create = new RecordCreateAction(null!);
-        Assert.Empty(create.ValidateParameters(Obj("""{ "recordType": "wq.link", "map": { "a": "source" }, "unique": [ { "fields": ["source", "target"], "symmetric": true } ] }""")));
-        Assert.Equal(["/unique/0/symmetric"], create.ValidateParameters(Obj("""{ "recordType": "wq.link", "map": { "a": "source" }, "unique": [ { "fields": ["source"], "symmetric": true } ] }""")).Select(e => e.Pointer));
+        Assert.Empty(create.ValidateParameters(Obj("""{ "model": "wq.link", "map": { "a": "source" }, "unique": [ { "fields": ["source", "target"], "symmetric": true } ] }""")));
+        Assert.Equal(["/unique/0/symmetric"], create.ValidateParameters(Obj("""{ "model": "wq.link", "map": { "a": "source" }, "unique": [ { "fields": ["source"], "symmetric": true } ] }""")).Select(e => e.Pointer));
     }
 
     [Fact]
@@ -182,7 +182,7 @@ public sealed class WriteInputsWave2Tests
         Assert.Equal(["/other"], Pointers(e => RecordOtherSide.Check(Obj("""{ "other": { "name": "kind", "of": ["source", "target"], "self": "param:id" } }"""), ["source", "target", "kind"], e)));
         Assert.Equal(["/other"], Pointers(e => RecordOtherSide.Check(Obj("""{ "other": { "name": "other", "of": ["source", "nothing"], "self": "param:id" } }"""), ["source", "target"], e)));
         Assert.Empty(new RecordGridProvider(null!).ValidateParameters(Obj("""
-            { "recordType": "wq.link", "fields": ["source", "target", "kind"], "other": { "name": "other", "of": ["source", "target"], "self": "param:id" },
+            { "model": "wq.link", "fields": ["source", "target", "kind"], "other": { "name": "other", "of": ["source", "target"], "self": "param:id" },
               "lookups": [ { "name": "otherTitle", "field": "other", "label": "title", "visibleAs": "otherVisible" } ] }
             """)));
     }
@@ -207,15 +207,15 @@ public sealed class WriteInputsWave2Tests
     {
         var read = new RecordReadAction(null!);
         Assert.Equal("record.read", read.Key);
-        Assert.Empty(read.ValidateParameters(Obj("""{ "recordType": "wq.link" }""")));
-        var p = Obj("""{ "recordType": "wq.link", "match": { "source": "itemId" }, "where": { "kind": "blocks" }, "order": "order-no", "desc": true }""");
+        Assert.Empty(read.ValidateParameters(Obj("""{ "model": "wq.link" }""")));
+        var p = Obj("""{ "model": "wq.link", "match": { "source": "itemId" }, "where": { "kind": "blocks" }, "order": "order-no", "desc": true }""");
         Assert.Empty(read.ValidateParameters(p));
-        Assert.Equal(["/match"], read.ValidateParameters(Obj("""{ "recordType": "wq.link", "order": "order-no" }""")).Select(e => e.Pointer));
-        Assert.Equal(["/map"], read.ValidateParameters(Obj("""{ "recordType": "wq.link", "map": { "a": "kind" } }""")).Select(e => e.Pointer));
+        Assert.Equal(["/match"], read.ValidateParameters(Obj("""{ "model": "wq.link", "order": "order-no" }""")).Select(e => e.Pointer));
+        Assert.Equal(["/map"], read.ValidateParameters(Obj("""{ "model": "wq.link", "map": { "a": "kind" } }""")).Select(e => e.Pointer));
         var (sql, parameters) = RecordReadAction.PickSql(LinkType(), p, new Dictionary<string, string?> { ["itemId"] = "3" }, [], "sara")!.Value;
         Assert.Equal("SELECT TOP (1) [id] FROM [wq].[link] WHERE [kind] = @p0 AND [source] = @p1 ORDER BY [order-no] DESC, [id] DESC;", sql);
         Assert.Equal(new object?[] { "blocks", 3 }, parameters);
-        Assert.Null(RecordReadAction.PickSql(LinkType(), Obj("""{ "recordType": "wq.link", "match": { "nothing": "itemId" } }"""), new Dictionary<string, string?>(), [], "sara"));
+        Assert.Null(RecordReadAction.PickSql(LinkType(), Obj("""{ "model": "wq.link", "match": { "nothing": "itemId" } }"""), new Dictionary<string, string?>(), [], "sara"));
     }
 
     private sealed class Holds(string permission) : IDefinitionAccess
@@ -228,9 +228,9 @@ public sealed class WriteInputsWave2Tests
     public async Task Record_read_under_a_named_permission_leaves_the_row_access_of_the_model_out()
     {
         var read = new RecordReadAction(null!);
-        Assert.Empty(read.ValidateParameters(Obj("""{ "recordType": "wq.link", "permission": "Plan.Create" }""")));
+        Assert.Empty(read.ValidateParameters(Obj("""{ "model": "wq.link", "permission": "Plan.Create" }""")));
         foreach (var wrong in new[] { "\"plan\"", "\"\"", "true" })
-            Assert.Equal(["/permission"], read.ValidateParameters(Obj($$"""{ "recordType": "wq.link", "permission": {{wrong}} }""")).Select(e => e.Pointer));
+            Assert.Equal(["/permission"], read.ValidateParameters(Obj($$"""{ "model": "wq.link", "permission": {{wrong}} }""")).Select(e => e.Pointer));
 
         var type = LinkType() with { RowAccess = [new RowAccessRule([], null) { Permission = "Link.View" }] };
         using var planner = new ServiceCollection().AddSingleton<IDefinitionAccess>(new Holds("Plan.Create")).BuildServiceProvider();
@@ -330,20 +330,20 @@ public sealed class WriteInputsWave2Tests
     public void A_record_action_takes_notify_effects_after_the_write()
     {
         var create = new RecordCreateAction(null!);
-        Assert.Empty(create.ValidateParameters(Obj("""{ "recordType": "wq.link", "map": { "a": "kind" }, "after": [ """ + Notify + " ] }")));
-        Assert.Equal(["/after/0/title"], create.ValidateParameters(Obj("""{ "recordType": "wq.link", "map": { "a": "kind" }, "after": [ { "kind": "notify", "to": [ { "roles": ["A"] } ] } ] }""")).Select(e => e.Pointer));
-        Assert.Equal(["/after/0/kind"], create.ValidateParameters(Obj("""{ "recordType": "wq.link", "map": { "a": "kind" }, "after": [ { "kind": "set-field" } ] }""")).Select(e => e.Pointer));
+        Assert.Empty(create.ValidateParameters(Obj("""{ "model": "wq.link", "map": { "a": "kind" }, "after": [ """ + Notify + " ] }")));
+        Assert.Equal(["/after/0/title"], create.ValidateParameters(Obj("""{ "model": "wq.link", "map": { "a": "kind" }, "after": [ { "kind": "notify", "to": [ { "roles": ["A"] } ] } ] }""")).Select(e => e.Pointer));
+        Assert.Equal(["/after/0/kind"], create.ValidateParameters(Obj("""{ "model": "wq.link", "map": { "a": "kind" }, "after": [ { "kind": "set-field" } ] }""")).Select(e => e.Pointer));
         Assert.True(RecordEffects.Has(Obj("""{ "after": [ {} ] }""")));
-        Assert.False(RecordEffects.Has(Obj("""{ "recordType": "wq.link" }""")));
+        Assert.False(RecordEffects.Has(Obj("""{ "model": "wq.link" }""")));
     }
 
     // ---------- P24: one record as a JSON object ----------
 
     private const string Context = """
-        { "recordType": "wq.article", "require": ["key"], "where": { "help-key": "param:key", "is-published": true }, "sort": [ { "first": { "article-type": "Page" } }, "display-order" ],
+        { "model": "wq.article", "require": ["key"], "where": { "help-key": "param:key", "is-published": true }, "sort": [ { "first": { "article-type": "Page" } }, "display-order" ],
           "fields": { "code": "code", "title": "title" }, "add": { "url": "/Help/Article?code={code|url}", "languageCode": "$language" },
           "lists": { "related": { "linkedFrom": "related", "where": { "is-published": true }, "fields": { "code": "code", "title": "title" } } },
-          "flags": { "hasVisual": { "recordType": "wq.visual", "parent": "article", "where": { "is-published": true } } }, "found": "found" }
+          "flags": { "hasVisual": { "model": "wq.visual", "parent": "article", "where": { "is-published": true } } }, "found": "found" }
         """;
 
     [Fact]
@@ -352,10 +352,10 @@ public sealed class WriteInputsWave2Tests
         var provider = new RecordObjectProvider();
         Assert.Equal("record-object", provider.Key);
         Assert.Empty(provider.ValidateParameters(Obj(Context)));
-        Assert.Contains("/fields", provider.ValidateParameters(Obj("""{ "recordType": "wq.article", "where": { "code": "param:code" } }""")).Select(e => e.Pointer));
-        Assert.Contains("/where", provider.ValidateParameters(Obj("""{ "recordType": "wq.article", "fields": { "code": "code" } }""")).Select(e => e.Pointer));
-        Assert.Contains("/lists/related", provider.ValidateParameters(Obj("""{ "recordType": "wq.article", "where": { "code": "param:code" }, "fields": { "code": "code" }, "lists": { "related": { "fields": { "code": "code" } } } }""")).Select(e => e.Pointer));
-        Assert.Contains("/fields", provider.ValidateParameters(Obj("""{ "recordType": "wq.article", "where": { "code": "param:code" }, "fields": { "found": "code" } }""")).Select(e => e.Pointer));   // a JSON name used twice
+        Assert.Contains("/fields", provider.ValidateParameters(Obj("""{ "model": "wq.article", "where": { "code": "param:code" } }""")).Select(e => e.Pointer));
+        Assert.Contains("/where", provider.ValidateParameters(Obj("""{ "model": "wq.article", "fields": { "code": "code" } }""")).Select(e => e.Pointer));
+        Assert.Contains("/lists/related", provider.ValidateParameters(Obj("""{ "model": "wq.article", "where": { "code": "param:code" }, "fields": { "code": "code" }, "lists": { "related": { "fields": { "code": "code" } } } }""")).Select(e => e.Pointer));
+        Assert.Contains("/fields", provider.ValidateParameters(Obj("""{ "model": "wq.article", "where": { "code": "param:code" }, "fields": { "found": "code" } }""")).Select(e => e.Pointer));   // a JSON name used twice
 
         var type = ModelRecords.Parse("wq", "article", """
             { "fields": [ { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" } }, { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" } },

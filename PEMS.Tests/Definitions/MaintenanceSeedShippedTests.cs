@@ -27,7 +27,7 @@ public sealed class MaintenanceSeedShippedTests
         {
             var list = ShippedDefinitions.Payload("reference-data", key);
             Assert.Empty(new ReferenceDataPart().Validate(list.ToJsonString(), new DefinitionLimits()));
-            Assert.Equal(model, list["recordType"]!.GetValue<string>());
+            Assert.Equal(model, list["model"]!.GetValue<string>());
             Assert.Equal("code", Assert.Single(list["addMissing"]!.AsArray())!.GetValue<string>());
             var rows = list["rows"]!.AsArray().Select(r => (JsonObject)r!["values"]!).ToList();
             Assert.Equal(count, rows.Count);

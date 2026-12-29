@@ -29,7 +29,7 @@
           { "name": "projectText", "field": "project", "label": "project-name", "labelAccess": "grid" },
           { "name": "vendorText", "field": "vendor", "label": "name", "labelAccess": "grid" }
         ],
-        "counts": [{ "name": "purchaseOrdersCount", "recordType": "supply.purchase-order", "parent": "contract-id", "on": "id", "permission": "PurchaseOrder.View" }],
+        "counts": [{ "name": "purchaseOrdersCount", "model": "supply.purchase-order", "parent": "contract-id", "on": "id", "permission": "PurchaseOrder.View" }],
         "computed": [{ "name": "status", "expression": "row.state", "texts": "supply.contract.state" }],
         "as": { "project": "projectText", "vendor": "vendorText", "createdDate": "created-at", "contractId": "id" }
       }
@@ -248,7 +248,7 @@
               "part": {
                 "as": "review{no}",
                 "handler": "record.save",
-                "recordType": "supply.contract-review",
+                "model": "supply.contract-review",
                 "key": ["contract", "discipline"],
                 "onExisting": "keep",
                 "map": ["discipline", { "contractId": "contract" }],
@@ -292,7 +292,7 @@
             {
               "as": "review",
               "handler": "record.read",
-              "recordType": "supply.contract-review",
+              "model": "supply.contract-review",
               "match": { "contract": "contractId", "discipline": "disciplineRole" },
               "missing": { "en": "The review row of this discipline was not found.", "fa": "ردیف بازبینی این رشته یافت نشد." }
             },
@@ -310,7 +310,7 @@
             {
               "as": "decision",
               "handler": "record.update",
-              "recordType": "supply.contract-review",
+              "model": "supply.contract-review",
               "id": "step:review.id",
               "writes": ["decision", "comment"],
               "gate": "decide",
@@ -458,7 +458,7 @@
             {
               "as": "rev",
               "handler": "record.read",
-              "recordType": "supply.contract-revision",
+              "model": "supply.contract-revision",
               "match": { "id": "contractRevisionId" },
               "missing": { "en": "This change was not found.", "fa": "این تغییر یافت نشد." }
             },
@@ -481,7 +481,7 @@
             {
               "as": "approved",
               "handler": "record.update",
-              "recordType": "supply.contract-revision",
+              "model": "supply.contract-revision",
               "id": "field:contractRevisionId",
               "gate": "approve",
               "map": ["status", "approvedDate", { "approvedById": "approved-by" }],
@@ -748,12 +748,12 @@
             "more": {
               "fields": ["scopeOfWork"],
               "counts": [
-                { "name": "tenderId", "recordType": "supply.tender", "parent": "contract", "on": "id", "measure": "latest", "field": "id" },
-                { "name": "tenderNumber", "recordType": "supply.tender", "parent": "contract", "on": "id", "measure": "latest", "field": "tender-number" },
-                { "name": "packageId", "recordType": "supply.tender", "parent": "contract", "on": "id", "measure": "latest", "field": "package" },
+                { "name": "tenderId", "model": "supply.tender", "parent": "contract", "on": "id", "measure": "latest", "field": "id" },
+                { "name": "tenderNumber", "model": "supply.tender", "parent": "contract", "on": "id", "measure": "latest", "field": "tender-number" },
+                { "name": "packageId", "model": "supply.tender", "parent": "contract", "on": "id", "measure": "latest", "field": "package" },
                 {
                   "name": "packageNumber",
-                  "recordType": "supply.tender",
+                  "model": "supply.tender",
                   "parent": "contract",
                   "on": "id",
                   "measure": "list",

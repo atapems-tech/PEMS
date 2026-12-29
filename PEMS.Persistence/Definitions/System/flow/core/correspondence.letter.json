@@ -32,8 +32,8 @@
           "when": "counts.steps > 0 and counts.pending == 0",
           "message": { "fa": "برای این نامه مرحله‌ی در انتظار تاییدی باقی نمانده است.", "en": "No approval step of this letter is still pending." },
           "counts": {
-            "steps": { "recordType": "correspondence.letter-approval-step", "parent": "letter" },
-            "pending": { "recordType": "correspondence.letter-approval-step", "parent": "letter", "where": { "status": "Pending" } }
+            "steps": { "model": "correspondence.letter-approval-step", "parent": "letter" },
+            "pending": { "model": "correspondence.letter-approval-step", "parent": "letter", "where": { "status": "Pending" } }
           }
         },
         {
@@ -43,8 +43,8 @@
             "en": "The author of a letter cannot approve or reject it (separation of duties)."
           },
           "counts": {
-            "steps": { "recordType": "correspondence.letter-approval-step", "parent": "letter" },
-            "mine": { "recordType": "correspondence.letter", "match": { "id": "id" }, "where": { "registered-by": "$userId" } }
+            "steps": { "model": "correspondence.letter-approval-step", "parent": "letter" },
+            "mine": { "model": "correspondence.letter", "match": { "id": "id" }, "where": { "registered-by": "$userId" } }
           }
         },
         {
@@ -54,10 +54,10 @@
             "en": "It is not your turn to decide on this letter; only the approver of the current step may."
           },
           "counts": {
-            "steps": { "recordType": "correspondence.letter-approval-step", "parent": "letter" },
-            "first": { "recordType": "correspondence.letter-approval-step", "parent": "letter", "where": { "status": "Pending" }, "measure": "min", "of": "step-order" },
+            "steps": { "model": "correspondence.letter-approval-step", "parent": "letter" },
+            "first": { "model": "correspondence.letter-approval-step", "parent": "letter", "where": { "status": "Pending" }, "measure": "min", "of": "step-order" },
             "my": {
-              "recordType": "correspondence.letter-approval-step",
+              "model": "correspondence.letter-approval-step",
               "parent": "letter",
               "where": { "status": "Pending", "approver": "$userId" },
               "measure": "min",
@@ -312,7 +312,7 @@
           {
             "when": "not isEmpty(values.category) and values['letter-type'] == 'Internal' and counts.to == 0",
             "message": { "fa": "حداقل یک گیرنده‌ی اصلی (To) لازم است.", "en": "At least one main recipient (To) is needed." },
-            "counts": { "to": { "recordType": "correspondence.letter-recipient", "parent": "letter", "where": { "type": "To", "employee": { "null": false } } } }
+            "counts": { "to": { "model": "correspondence.letter-recipient", "parent": "letter", "where": { "type": "To", "employee": { "null": false } } } }
           },
           {
             "when": "not isEmpty(values.category) and values['letter-type'] == 'Outgoing' and isEmpty(values.receiver)",
@@ -321,12 +321,12 @@
           {
             "when": "not isEmpty(values.category) and values['approval-required'] == true and counts.steps == 0",
             "message": { "fa": "زنجیره‌ی تایید تعریف نشده است.", "en": "The approval chain is not defined." },
-            "counts": { "steps": { "recordType": "correspondence.letter-approval-step", "parent": "letter" } }
+            "counts": { "steps": { "model": "correspondence.letter-approval-step", "parent": "letter" } }
           },
           {
             "when": "not isEmpty(values.category) and values['approval-required'] == true and counts.author > 0",
             "message": { "fa": "نویسنده نمی‌تواند در زنجیره‌ی تایید نامه‌ی خودش باشد.", "en": "The author cannot be in the approval chain of the letter." },
-            "counts": { "author": { "recordType": "correspondence.letter-approval-step", "match": { "letter": "id", "approver": "registered-by" } } }
+            "counts": { "author": { "model": "correspondence.letter-approval-step", "match": { "letter": "id", "approver": "registered-by" } } }
           }
         ],
         "effects": [
@@ -359,7 +359,7 @@
           {
             "when": "counts.pending < 2",
             "message": { "fa": "این آخرین مرحله‌ی تایید است.", "en": "This is the last approval step." },
-            "counts": { "pending": { "recordType": "correspondence.letter-approval-step", "parent": "letter", "where": { "status": "Pending" } } }
+            "counts": { "pending": { "model": "correspondence.letter-approval-step", "parent": "letter", "where": { "status": "Pending" } } }
           }
         ],
         "effects": [
@@ -393,7 +393,7 @@
           {
             "when": "counts.pending > 1",
             "message": { "fa": "مرحله‌های دیگری هنوز در انتظار تایید است.", "en": "Other steps are still waiting for approval." },
-            "counts": { "pending": { "recordType": "correspondence.letter-approval-step", "parent": "letter", "where": { "status": "Pending" } } }
+            "counts": { "pending": { "model": "correspondence.letter-approval-step", "parent": "letter", "where": { "status": "Pending" } } }
           }
         ],
         "effects": [
@@ -602,7 +602,7 @@
           {
             "when": "not isEmpty(values.category) and values['letter-type'] == 'Internal' and counts.to == 0",
             "message": { "fa": "حداقل یک گیرنده‌ی اصلی (To) لازم است.", "en": "At least one main recipient (To) is needed." },
-            "counts": { "to": { "recordType": "correspondence.letter-recipient", "parent": "letter", "where": { "type": "To", "employee": { "null": false } } } }
+            "counts": { "to": { "model": "correspondence.letter-recipient", "parent": "letter", "where": { "type": "To", "employee": { "null": false } } } }
           },
           {
             "when": "not isEmpty(values.category) and values['letter-type'] == 'Outgoing' and isEmpty(values.receiver)",
@@ -611,12 +611,12 @@
           {
             "when": "not isEmpty(values.category) and values['approval-required'] == true and counts.steps == 0",
             "message": { "fa": "زنجیره‌ی تایید تعریف نشده است.", "en": "The approval chain is not defined." },
-            "counts": { "steps": { "recordType": "correspondence.letter-approval-step", "parent": "letter" } }
+            "counts": { "steps": { "model": "correspondence.letter-approval-step", "parent": "letter" } }
           },
           {
             "when": "not isEmpty(values.category) and values['approval-required'] == true and counts.author > 0",
             "message": { "fa": "نویسنده نمی‌تواند در زنجیره‌ی تایید نامه‌ی خودش باشد.", "en": "The author cannot be in the approval chain of the letter." },
-            "counts": { "author": { "recordType": "correspondence.letter-approval-step", "match": { "letter": "id", "approver": "registered-by" } } }
+            "counts": { "author": { "model": "correspondence.letter-approval-step", "match": { "letter": "id", "approver": "registered-by" } } }
           }
         ],
         "effects": [

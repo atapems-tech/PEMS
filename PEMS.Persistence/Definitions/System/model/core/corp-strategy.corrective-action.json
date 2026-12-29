@@ -192,7 +192,7 @@
           "corp-strategy-corrective-action-workflow": {
             "title": { "fa": "گردش کار اقدام اصلاحی", "en": "Corrective action workflow" },
             "provider": "model-workflow",
-            "recordType": "corp-strategy.corrective-action"
+            "model": "corp-strategy.corrective-action"
           }
         },
         "actions": {
@@ -200,7 +200,7 @@
             "title": { "fa": "اقدام گردش کار: اقدام اصلاحی", "en": "Workflow action: Corrective action" },
             "success": { "fa": "اقدام ثبت شد.", "en": "Action recorded." },
             "handler": "workflow.transition",
-            "recordType": "corp-strategy.corrective-action"
+            "model": "corp-strategy.corrective-action"
           }
         }
       }

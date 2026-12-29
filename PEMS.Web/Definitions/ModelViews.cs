@@ -38,7 +38,7 @@ public static class ModelViews
     }
 
     /// <summary>The transitions the user may take on any row, decided once per transition, never per row. Empty for a type without a flow.</summary>
-    public static async Task<IReadOnlySet<string>> GateAsync(IServiceProvider services, RecordType type, ModelFlow flow, IReadOnlyCollection<string> roles,
+    public static async Task<IReadOnlySet<string>> GateAsync(IServiceProvider services, RecordModel type, ModelFlow flow, IReadOnlyCollection<string> roles,
         CancellationToken ct)
     {
         var open = new HashSet<string>(StringComparer.Ordinal);
@@ -154,7 +154,7 @@ public static class ModelViews
     // ---- the rows of another model that belong to a record
 
     /// <summary>The record <c>f.id</c> of a view's request, when it exists and the user sees it; else null.</summary>
-    public static async Task<int?> OwnerIdAsync(IServiceProvider services, RecordType type, GridRequest grid, IReadOnlyCollection<string> roles,
+    public static async Task<int?> OwnerIdAsync(IServiceProvider services, RecordModel type, GridRequest grid, IReadOnlyCollection<string> roles,
         string? userName, CancellationToken ct)
     {
         var db = services.GetRequiredService<PEMSDbContext>();
@@ -165,7 +165,7 @@ public static class ModelViews
 
     /// <summary>The parameters of the grid source <c>m.x</c> of a model as the record grid reads them, with the lookup <paramref name="paths"/> a view shows
     /// (<see cref="GridParameters"/>); a model whose grid is not a record grid is not set up.</summary>
-    public static async Task<Dictionary<string, string?>> GridOfAsync(IServiceProvider services, RecordType type, string? paths, CancellationToken ct)
+    public static async Task<Dictionary<string, string?>> GridOfAsync(IServiceProvider services, RecordModel type, string? paths, CancellationToken ct)
     {
         var grid = await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync("data-source", type.Key, "core", ct);
         if (grid is null || JsonNode.Parse(grid.PayloadJson) is not JsonObject root || Str(root["provider"]) != "record"
@@ -176,11 +176,11 @@ public static class ModelViews
 
     /// <summary>Every row (a page at a time) of the model <paramref name="modelKey"/> whose <paramref name="ownerField"/> holds <paramref name="ownerValue"/>,
     /// read through the model's read gate and its own grid (row access, hidden fields).</summary>
-    public static async Task<(RecordType Type, List<Dictionary<string, object?>> Rows)> OwnedRowsAsync(IServiceScopeFactory scopes, IServiceProvider services,
+    public static async Task<(RecordModel Type, List<Dictionary<string, object?>> Rows)> OwnedRowsAsync(IServiceScopeFactory scopes, IServiceProvider services,
         string? modelKey, string ownerField,
         string ownerValue, string culture, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
     {
-        var (owned, may) = await RecordAccess.ReadGateAsync(services, new Dictionary<string, string?> { ["recordType"] = modelKey }, roles, ct);
+        var (owned, may) = await RecordAccess.ReadGateAsync(services, new Dictionary<string, string?> { ["model"] = modelKey }, roles, ct);
         if (owned is null) throw new GridQueryException("unknown model");
         if (!may) throw new UnauthorizedAccessException();
         var parameters = await GridOfAsync(services, owned, null, ct);
@@ -195,7 +195,7 @@ public static class ModelViews
     }
 
     /// <summary>The stored key of a row's file: the value of the model's first file field; null when it has none or it is empty.</summary>
-    public static string? StoredFile(RecordType type, IReadOnlyDictionary<string, object?> row)
+    public static string? StoredFile(RecordModel type, IReadOnlyDictionary<string, object?> row)
         => type.Fields.FirstOrDefault(f => f.Type == "file") is { } field && row.GetValueOrDefault(field.Name) is string { Length: > 0 } key ? key : null;
 
     // ---- the order of the checks of view.move
@@ -227,7 +227,7 @@ public static class ModelViews
 
     /// <summary>The row version column of <paramref name="type"/>: a model's <see cref="VersionColumn"/>, a model's <c>[RowVersion]</c>, and for a model that
     /// adopts an entity's table the column its adoption maps as <c>row-version</c> (null when it maps none: the model offers no version).</summary>
-    public static string? VersionColumnOf(RecordType type)
+    public static string? VersionColumnOf(RecordModel type)
         => type.Adopt is not null ? ModelAdoptions.TableOf(type.Key)?.Columns.GetValueOrDefault(ModelAdoptions.VersionSlug) : VersionColumn;
 
     /// <summary>A card that was changed since it was loaded (the text of the model workflow's own compare-and-swap).</summary>
@@ -240,7 +240,7 @@ public static class ModelViews
         => !string.IsNullOrWhiteSpace(posted) && !string.Equals(posted.Trim(), current, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The row versions of the rows <paramref name="ids"/> of a model, by id (one read for a page of rows).</summary>
-    public static async Task<Dictionary<int, string?>> VersionsAsync(PEMSDbContext db, RecordType type, IReadOnlyList<int> ids, CancellationToken ct)
+    public static async Task<Dictionary<int, string?>> VersionsAsync(PEMSDbContext db, RecordModel type, IReadOnlyList<int> ids, CancellationToken ct)
     {
         var versions = new Dictionary<int, string?>();
         // an adopted table without a mapped version offers none
@@ -252,7 +252,7 @@ public static class ModelViews
         return versions;
     }
 
-    public static async Task<ActionOutcome> WorkflowMoveAsync(IServiceProvider services, RecordType type, ActionInvocation invocation, CancellationToken ct)
+    public static async Task<ActionOutcome> WorkflowMoveAsync(IServiceProvider services, RecordModel type, ActionInvocation invocation, CancellationToken ct)
     {
         var values = invocation.Values;
         if (!int.TryParse(values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id) || id <= 0)

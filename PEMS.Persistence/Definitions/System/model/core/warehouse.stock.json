@@ -152,14 +152,14 @@
             }
           ],
           "legs": [{ "use": "stock-leg", "add": { "on-hand-quantity": "number(posted.quantity)" }, "ledger": { "values": { "transaction-type": "'Receipt'" } } }],
-          "recordType": null
+          "model": null
         },
         "reads": {
           "material-item-warehouses": {
             "title": { "en": "Warehouses", "fa": "انبارها" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "warehouse.warehouse",
+            "model": "warehouse.warehouse",
             "permission": "MaterialItem.View",
             "label": "code"
           }
@@ -202,7 +202,7 @@
               "ledger": { "values": { "transaction-type": "'Adjustment'" } }
             }
           ],
-          "recordType": null
+          "model": null
         },
         "record": "material-item",
         "fields": [
@@ -285,7 +285,7 @@
               }
             }
           ],
-          "recordType": null
+          "model": null
         },
         "record": "material-item",
         "fields": [

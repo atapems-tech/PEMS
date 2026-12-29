@@ -206,7 +206,7 @@ public sealed class CorrespondenceActionsShippedTests
         var run = new RemindersRunAction(null!);
         Assert.Empty(run.ValidateParameters(action["parameters"]!.AsObject()));
         Assert.Equal(["sent", "referrals", "responses"], run.ReturnedKeys(action["parameters"]!.AsObject())!);
-        foreach (var model in action["parameters"]!["recordTypes"]!.AsObject().Select(p => (string)p.Value!))
+        foreach (var model in action["parameters"]!["models"]!.AsObject().Select(p => (string)p.Value!))
             Assert.All(RecordReminders.Parse(ShippedDefinitions.ContainerPayload("model", model)["reminders"], "/")!, r => Assert.Equal(new TimeSpan(7, 30, 0), r.Time));
     }
 
@@ -256,7 +256,7 @@ public sealed class CorrespondenceActionsShippedTests
     public void The_letters_of_a_requisition_are_a_source_of_the_letter_model()
     {
         var source = ShippedDefinitions.Payload("data-source", "mr-letters");
-        Assert.Equal(("record", "MaterialRequisition.View", "correspondence.letter"), ((string?)source["provider"], (string?)source["permission"], (string?)source["parameters"]!["recordType"]));
+        Assert.Equal(("record", "MaterialRequisition.View", "correspondence.letter"), ((string?)source["provider"], (string?)source["permission"], (string?)source["parameters"]!["model"]));
     }
 
     [Fact]
@@ -268,7 +268,7 @@ public sealed class CorrespondenceActionsShippedTests
         {
             if (node is JsonObject o)
             {
-                if ((string?)(o["model"] as JsonValue)?.ToString() is { } model && o["action"] is JsonValue && gone.Contains(model)) offenders.Add(at + ": " + model + "." + o["action"]);
+                if ((string?)(o["service"] as JsonValue)?.ToString() is { } model && o["action"] is JsonValue && gone.Contains(model)) offenders.Add(at + ": " + model + "." + o["action"]);
                 foreach (var p in o) Walk(at, p.Value);
             }
             else if (node is JsonArray a) foreach (var item in a) Walk(at, item);

@@ -62,7 +62,7 @@
           "field": "min-amount",
           "counts": {
             "clash": {
-              "recordType": "supply.po-authority-rule",
+              "model": "supply.po-authority-rule",
               "match": { "currency": "currency" },
               "where": { "is-active": true, "min-amount": { "lte": "param:max-amount?" }, "$or": [{ "max-amount": { "gte": "param:min-amount" } }, { "max-amount": null }] }
             }

@@ -11,7 +11,7 @@ namespace PEMS.Web.Definitions;
 internal sealed class RecordGridRead
 {
     private readonly IServiceProvider _services;
-    private readonly RecordType _type;
+    private readonly RecordModel _type;
     private readonly GridDataRequest _request;
     private readonly CancellationToken _ct;
     private readonly PEMSDbContext _db;
@@ -34,7 +34,7 @@ internal sealed class RecordGridRead
     private RecordFilter _filter;
     private JsonObject? _where;
 
-    public RecordGridRead(IServiceProvider services, RecordType type, GridDataRequest request, CancellationToken ct)
+    public RecordGridRead(IServiceProvider services, RecordModel type, GridDataRequest request, CancellationToken ct)
     {
         (_services, _type, _request, _ct) = (services, type, request, ct);
         _db = services.GetRequiredService<PEMSDbContext>();
@@ -239,7 +239,7 @@ internal sealed class RecordGridRead
         if (_open.Contains(lookup))
         {
             if (_type.Field(lookup) is { Type: "lookup", Target: { } key } && RecordSql.IsModel(key)
-                && await _services.GetRequiredService<RecordTypeRegistry>().GetAsync(key, _ct) is { } target && RecordFields.Of(target, field) is not null)
+                && await _services.GetRequiredService<RecordModelRegistry>().GetAsync(key, _ct) is { } target && RecordFields.Of(target, field) is not null)
                 return target.HiddenFrom(_request.Roles).Contains(field) ? null
                     : RecordGridProvider.LabelOrderSql(_type, lookup, target, field, _request.Culture);
         }

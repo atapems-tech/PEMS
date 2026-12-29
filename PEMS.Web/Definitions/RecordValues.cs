@@ -91,7 +91,7 @@ public static class RecordComputed
 
     /// <summary>Works out the computed fields of <paramref name="type"/> in declaration order (a later one sees the earlier results) into
     /// <paramref name="row"/>; the name of the first field whose result does not fit, else null.</summary>
-    public static string? Apply(RecordType type, Dictionary<string, object?> row, string? userName, DateTime now,
+    public static string? Apply(RecordModel type, Dictionary<string, object?> row, string? userName, DateTime now,
         IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>? settings = null)
     {
         foreach (var field in type.Fields.Where(f => f.Compute is not null))
@@ -125,7 +125,7 @@ public static class RecordComputed
         return null;
     }
 
-    private static Dictionary<string, object?> Chosen(RecordType type, IReadOnlyDictionary<string, object?> row)
+    private static Dictionary<string, object?> Chosen(RecordModel type, IReadOnlyDictionary<string, object?> row)
         => type.Fields.Where(f => f.Choices is { Count: > 0 }).ToDictionary(f => f.Name, f =>
         {
             var value = row.GetValueOrDefault(f.Name);
@@ -168,7 +168,7 @@ public static class RecordNumbering
 
     /// <summary>The extra condition of the sequence for a field with <c>numberingScope</c>: each scope field equals the value <paramref name="row"/> holds
     /// (<c>IS NULL</c> for an empty one). Empty for a field without a scope.</summary>
-    public static string ScopeWhere(RecordType type, RecordField field, IReadOnlyDictionary<string, object?> row, List<object?> parameters)
+    public static string ScopeWhere(RecordModel type, RecordField field, IReadOnlyDictionary<string, object?> row, List<object?> parameters)
         => string.Concat((field.NumberingScope ?? []).Select(s => " AND " + RecordDb.Holds(RecordSql.Column(type, s), row.GetValueOrDefault(s), parameters)));
 
     /// <summary>The least number of digits of the sequence.</summary>
@@ -176,7 +176,7 @@ public static class RecordNumbering
 
     /// <summary>The SQL expression of the next number (prefix in parameter <paramref name="prefixParam"/>), read under an update lock; used inside the INSERT
     /// of record.create.</summary>
-    public static string NextSql(RecordType type, RecordField field, string prefixParam, int prefixLength, string scopeWhere = "")
+    public static string NextSql(RecordModel type, RecordField field, string prefixParam, int prefixLength, string scopeWhere = "")
     {
         var column = RecordSql.Column(type, field.Name);
         var seq = $"CAST((SELECT ISNULL(MAX(TRY_CONVERT(bigint, SUBSTRING({column}, {prefixLength + 1}, 18))), 0) + 1 FROM {RecordSql.Quoted(type.Key)} WITH "

@@ -20,11 +20,11 @@ public static class OpenCounts
 
     /// <summary>The type an aggregate of open counts reads: every row, and no field hidden by a role (only the condition of the definition reads
     /// one).</summary>
-    public static async Task<(RecordType? Type, bool May)> GateAsync(IServiceProvider scope, IReadOnlyDictionary<string, string?> parameters,
+    public static async Task<(RecordModel? Type, bool May)> GateAsync(IServiceProvider scope, IReadOnlyDictionary<string, string?> parameters,
         IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         if (!On(parameters)) return await RecordFieldGrants.GateAsync(scope, parameters, roles, ct);
-        var type = await scope.GetRequiredService<RecordTypeRegistry>().GetAsync(parameters.GetValueOrDefault("recordType"), ct);
+        var type = await scope.GetRequiredService<RecordModelRegistry>().GetAsync(parameters.GetValueOrDefault("model"), ct);
         return (type is null ? null : RecordAccess.EveryRow(type), type is not { Fixed: true } || await RecordAccess.CanReadAsync(scope, type, roles, ct));
     }
 

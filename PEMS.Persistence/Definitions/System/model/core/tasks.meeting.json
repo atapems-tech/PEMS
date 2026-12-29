@@ -98,8 +98,8 @@
           "where": { "is-active": true },
           "lookups": { "projectName": "project.{project-name}" },
           "counts": [
-            { "name": "attendeeCount", "recordType": "tasks.attendee", "parent": "meeting" },
-            { "name": "actionItemCount", "recordType": "tasks.item", "parent": "related-id", "on": "id", "where": { "related-type": "Meeting" }, "everyRow": true }
+            { "name": "attendeeCount", "model": "tasks.attendee", "parent": "meeting" },
+            { "name": "actionItemCount", "model": "tasks.item", "parent": "related-id", "on": "id", "where": { "related-type": "Meeting" }, "everyRow": true }
           ],
           "computed": [{ "name": "statusText", "expression": "row.status", "texts": "tasks.meeting.status" }],
           "as": { "meetingId": "id", "statusCode": "status", "status": "statusText" }
@@ -151,7 +151,7 @@
           "success": { "en": "The attendee was added.", "fa": "شرکت‌کننده افزوده شد." },
           "redirect": "/p/meeting-details?id={meeting}",
           "handler": "record.create",
-          "recordType": "tasks.attendee",
+          "model": "tasks.attendee",
           "defaults": { "is-required": true },
           "map": ["meeting", "employee", "external-name"]
         },
@@ -176,7 +176,7 @@
           "success": { "en": "Attendance was recorded.", "fa": "حضور ثبت شد." },
           "redirect": "/p/meeting-details?id={meetingId}",
           "handler": "record.update",
-          "recordType": "tasks.attendee",
+          "model": "tasks.attendee",
           "map": ["attended"]
         },
         "record": "meetingId",

@@ -87,11 +87,11 @@ public sealed class PlatformModelsShippedTests
         var shown = EntityJson.Names(p["fields"]).Append("id").Select(f => names.FirstOrDefault(a => JsonText.Str(a.Value) == f).Key ?? f).Distinct();
         Assert.Empty(columns.Split(',').Except(shown));
 
-        ModelAdoptions.Register(ModelRecords.Parse("core", JsonText.Str(p["recordType"])!["core.".Length..], Package.Of(JsonText.Str(p["recordType"])!)!.ToJsonString()), Database);
+        ModelAdoptions.Register(ModelRecords.Parse("core", JsonText.Str(p["model"])!["core.".Length..], Package.Of(JsonText.Str(p["model"])!)!.ToJsonString()), Database);
         async Task<string> AskedAsync(string role)
         {
             var connection = new OneRowConnection();
-            await using var services = new ServiceCollection().AddSingleton<IDefinitionStore, Store>().AddSingleton<RecordTypeRegistry>().AddSingleton<IDefinitionAccess, Everything>()
+            await using var services = new ServiceCollection().AddSingleton<IDefinitionStore, Store>().AddSingleton<RecordModelRegistry>().AddSingleton<IDefinitionAccess, Everything>()
                 .AddScoped(_ => Context(connection)).BuildServiceProvider();
             // the rows alone: what is added to them (labels, counts) is read with the rights of its own model
             var parameters = p.Where(x => x.Key is not ("lookups" or "counts" or "sourceCounts")).ToDictionary(x => x.Key, x => (string?)(JsonText.Str(x.Value) ?? x.Value!.ToJsonString()), StringComparer.Ordinal);
@@ -134,7 +134,7 @@ public sealed class PlatformModelsShippedTests
     public void An_edit_form_loads_the_values_it_had_and_never_a_password(string action, string model, string fields)
     {
         var load = (JsonObject)Parameters("action", action)["load"]!;
-        Assert.Equal(model, (string?)load["recordType"]);
+        Assert.Equal(model, (string?)load["model"]);
         var map = (JsonObject)load["map"]!;
         Assert.Equal(fields.Split(',').Order(StringComparer.Ordinal), map.Select(m => m.Key).Order(StringComparer.Ordinal));
         var type = ModelRecords.Parse("core", model["core.".Length..], Package.Of(model)!.ToJsonString());

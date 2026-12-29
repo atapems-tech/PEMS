@@ -154,9 +154,9 @@ public sealed class DefinitionCatalogTests
         JsonNode Action(string handler, string parameter) => new JsonObject { ["kind"] = "handler", ["handler"] = handler, ["parameters"] = new JsonObject { [parameter] = true } };
         var actions = new[] { Action("record.create", "effects"), Action("record.export", "get"), Action("record.create", "steps") };
         JsonNode[] With(JsonNode edited) => [.. actions, edited];
-        var mine = Action("record.create", "recordType");
-        Assert.Equal(new HashSet<string> { "effects", "steps", "recordType" }, Names(DefinitionSchemas.Infer(With(mine), "/parameters", new InferOptions(Like: mine, Discriminators: DefinitionCatalog.Discriminators))));
-        Assert.Equal(new HashSet<string> { "effects", "steps", "recordType", "get" }, Names(DefinitionSchemas.Infer(With(mine), "/parameters")));
+        var mine = Action("record.create", "model");
+        Assert.Equal(new HashSet<string> { "effects", "steps", "model" }, Names(DefinitionSchemas.Infer(With(mine), "/parameters", new InferOptions(Like: mine, Discriminators: DefinitionCatalog.Discriminators))));
+        Assert.Equal(new HashSet<string> { "effects", "steps", "model", "get" }, Names(DefinitionSchemas.Infer(With(mine), "/parameters")));
         var alone = Action("record.other", "x");
         Assert.Equal(new HashSet<string> { "effects", "steps", "get", "x" }, Names(DefinitionSchemas.Infer(With(alone), "/parameters", new InferOptions(Like: alone, Discriminators: DefinitionCatalog.Discriminators))));
 

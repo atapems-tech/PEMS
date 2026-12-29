@@ -21,7 +21,7 @@ public sealed partial class StagedImportFilesTests
     public void The_template_has_the_profile_headers_and_its_example_row()
     {
         var p = Profile("""
-            { "recordType": "desk.ticket", "mappingVersion": "ticket-v1",
+            { "model": "desk.ticket", "mappingVersion": "ticket-v1",
               "sheets": { "mode": "named", "name": "Tickets" },
               "columns": { "code": ["Ticket No", "Code"], "title": ["Title"], "priority": 4 },
               "template": { "example": { "code": "TK-001", "title": "Printer is down", "priority": 2 } } }
@@ -64,7 +64,7 @@ public sealed partial class StagedImportFilesTests
     [InlineData("""{ "header": { "detect": { "scan": 6, "keys": ["code"] } } }""", 1)]
     public void The_template_puts_the_header_on_the_row_the_profile_reads(string extra, int headerRow)
     {
-        var p = Profile("""{ "recordType": "desk.ticket", "columns": { "code": ["Code"] }, "template": { "example": { "code": "TK-9" } } }""");
+        var p = Profile("""{ "model": "desk.ticket", "columns": { "code": ["Code"] }, "template": { "example": { "code": "TK-9" } } }""");
         foreach (var (k, v) in Profile(extra)) p[k] = v?.DeepClone();
 
         using var wb = Open(StagedImportFiles.Template(p)!);
@@ -74,9 +74,9 @@ public sealed partial class StagedImportFilesTests
     }
 
     [Theory]
-    [InlineData("""{ "recordType": "desk.ticket" }""")]
-    [InlineData("""{ "recordType": "desk.ticket", "columns": {} }""")]
-    [InlineData("""{ "recordType": "desk.ticket", "columns": { "code": [] } }""")]
+    [InlineData("""{ "model": "desk.ticket" }""")]
+    [InlineData("""{ "model": "desk.ticket", "columns": {} }""")]
+    [InlineData("""{ "model": "desk.ticket", "columns": { "code": [] } }""")]
     public void A_profile_without_usable_columns_has_no_template(string json)
     {
         Assert.Null(StagedImportFiles.Template(Profile(json)));
@@ -198,11 +198,11 @@ public sealed partial class StagedImportFilesTests
                 """, "h-type"),
             new PublishedDefinition("action", "desk-ticket-stage", "core", 1, """
                 { "kind": "handler", "handler": "record.import.stage",
-                  "parameters": { "recordType": "desk.ticket", "mappingVersion": "v1", "columns": { "code": ["Ticket No"], "title": ["Title"] },
+                  "parameters": { "model": "desk.ticket", "mappingVersion": "v1", "columns": { "code": ["Ticket No"], "title": ["Title"] },
                                   "template": { "example": { "code": "TK-001", "title": "Printer is down" } }, "permissions": { "stage": "Desk.Import" } } }
                 """, "h-stage")))
         .AddSingleton<IDefinitionAccess>(new Grants("Desk.Import"))
-        .AddScoped<RecordTypeRegistry>()
+        .AddScoped<RecordModelRegistry>()
         .BuildServiceProvider();
 
     private static ActionInvocation Call(string parameters, params string[] roles)
@@ -213,7 +213,7 @@ public sealed partial class StagedImportFilesTests
     {
         using var services = Services();
         var action = new StagedImportTemplateAction(services.GetRequiredService<IServiceScopeFactory>());
-        var call = Call("""{ "recordType": "desk.ticket", "profile": "desk-ticket-stage" }""", "Importer");
+        var call = Call("""{ "model": "desk.ticket", "profile": "desk-ticket-stage" }""", "Importer");
 
         Assert.True(await action.MayAsync(call, CancellationToken.None));
         var outcome = await action.ExecuteAsync(call, CancellationToken.None);
@@ -233,26 +233,26 @@ public sealed partial class StagedImportFilesTests
         using var services = Services();
         var action = new StagedImportTemplateAction(services.GetRequiredService<IServiceScopeFactory>());
 
-        var missing = await action.ExecuteAsync(Call("""{ "recordType": "desk.ticket", "profile": "desk-other-stage" }""", "Importer"), CancellationToken.None);
+        var missing = await action.ExecuteAsync(Call("""{ "model": "desk.ticket", "profile": "desk-other-stage" }""", "Importer"), CancellationToken.None);
         Assert.Equal("The import profile is not available.", missing.FormError!.Resolve(CultureInfo.GetCultureInfo("en")));
 
-        var clerk = Call("""{ "recordType": "desk.ticket", "profile": "desk-ticket-stage" }""", "Clerk");
+        var clerk = Call("""{ "model": "desk.ticket", "profile": "desk-ticket-stage" }""", "Clerk");
         Assert.False(await action.MayAsync(clerk, CancellationToken.None));
         Assert.False((await action.ExecuteAsync(clerk, CancellationToken.None)).Ok);
         // without a profile its own columns are the profile, and the target's create right applies (the importer does not have Desk.Create)
-        Assert.False(await action.MayAsync(Call("""{ "recordType": "desk.ticket", "columns": { "code": ["Code"] } }""", "Importer"), CancellationToken.None));
+        Assert.False(await action.MayAsync(Call("""{ "model": "desk.ticket", "columns": { "code": ["Code"] } }""", "Importer"), CancellationToken.None));
     }
 
     [Fact]
     public void The_template_and_errors_actions_validate_their_parameters()
     {
-        Assert.Empty(new StagedImportTemplateAction(null!).ValidateParameters(Profile("""{ "recordType": "desk.ticket", "profile": "desk-ticket-stage" }""")));
-        Assert.Contains(new StagedImportTemplateAction(null!).ValidateParameters(Profile("""{ "recordType": "desk.ticket" }""")), e => e.Pointer == "/columns");
-        Assert.Empty(new StagedImportErrorsAction(null!).ValidateParameters(Profile("""{ "recordType": "desk.ticket", "profile": "desk-ticket-stage" }""")));
-        Assert.Contains(new StagedImportErrorsAction(null!).ValidateParameters(Profile("""{ "recordType": "desk.ticket", "redirect": "/p/x" }""")), e => e.Pointer == "/redirect");
+        Assert.Empty(new StagedImportTemplateAction(null!).ValidateParameters(Profile("""{ "model": "desk.ticket", "profile": "desk-ticket-stage" }""")));
+        Assert.Contains(new StagedImportTemplateAction(null!).ValidateParameters(Profile("""{ "model": "desk.ticket" }""")), e => e.Pointer == "/columns");
+        Assert.Empty(new StagedImportErrorsAction(null!).ValidateParameters(Profile("""{ "model": "desk.ticket", "profile": "desk-ticket-stage" }""")));
+        Assert.Contains(new StagedImportErrorsAction(null!).ValidateParameters(Profile("""{ "model": "desk.ticket", "redirect": "/p/x" }""")), e => e.Pointer == "/redirect");
     }
 
-    // ---- SCRUM-1250 (use train 1): a template of its own columns with no record type (the strategy import); the action definition's own permission decides ----
+    // ---- SCRUM-1250 (use train 1): a template of its own columns with no model (the strategy import); the action definition's own permission decides ----
 
     [Fact]
     public async Task A_template_without_a_record_type_downloads_its_own_columns_and_example_under_its_file_name()
@@ -281,7 +281,7 @@ public sealed partial class StagedImportFilesTests
         Assert.Empty(action.ValidateParameters(Profile("""{ "columns": { "Tag": "tag" }, "fileName": "rcm-template" }""")));
         Assert.Contains(action.ValidateParameters(Profile("""{ "fileName": "rcm-template" }""")), e => e.Pointer == "/columns");
         Assert.Contains(action.ValidateParameters(Profile("""{ "columns": { "Tag": "tag" }, "fileName": "../x.xlsx" }""")), e => e.Pointer == "/fileName");
-        Assert.Contains(action.ValidateParameters(Profile("""{ "profile": "desk-ticket-stage" }""")), e => e.Pointer == "/recordType");
+        Assert.Contains(action.ValidateParameters(Profile("""{ "profile": "desk-ticket-stage" }""")), e => e.Pointer == "/model");
     }
 
     // SCRUM-1250 (use train 1): a stored definition does not keep the order of the keys of columns; template.order fixes the order of the template

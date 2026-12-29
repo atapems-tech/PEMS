@@ -24,11 +24,11 @@ public sealed class ReferenceDataPart : IDefinitionPart
     public const int MaxRows = 5000;
     // a run of separators is allowed (LIST__VALUE keys of the shipped option lists)
     private static readonly Regex KeyShape = new("^[A-Za-z0-9]+([._-]+[A-Za-z0-9]+)*$", RegexOptions.Compiled);
-    private static readonly Regex RecordTypeKey = new("^[a-z][a-z0-9]*(-[a-z0-9]+)*$", RegexOptions.Compiled);
+    private static readonly Regex RecordModelKey = new("^[a-z][a-z0-9]*(-[a-z0-9]+)*$", RegexOptions.Compiled);
 
     /// <summary>The model the rows go to (null: a platform list bound in ReferenceDataCatalog) and whether the list is sample data.</summary>
-    public static (string? RecordType, bool Sample) Target(string payloadJson)
-        => JsonNode.Parse(payloadJson) is JsonObject root ? (Str(root["recordType"]), On(root["sample"]))
+    public static (string? RecordModel, bool Sample) Target(string payloadJson)
+        => JsonNode.Parse(payloadJson) is JsonObject root ? (Str(root["model"]), On(root["sample"]))
             : (null, false);
 
     /// <summary>The field of a model whose value is each row's key (<c>keyField</c>); null: the model's only unique field.</summary>
@@ -36,7 +36,7 @@ public sealed class ReferenceDataPart : IDefinitionPart
 
     /// <summary>A target of the rows: the address <c>m.x</c> of a model.</summary>
     public static bool IsTargetKey(string key) => key.Length <= 100
-        && (RecordTypeKey.IsMatch(key) || (key.Contains('.') && Slug.TryParseKey(SlugKinds.Model, key, out _, out _, out _)));
+        && (RecordModelKey.IsMatch(key) || (key.Contains('.') && Slug.TryParseKey(SlugKinds.Model, key, out _, out _, out _)));
 
     /// <summary>The seed inputs of a list that writes into a model (all optional, none names a module or a model).</summary>
     public static SeedOptions Options(string payloadJson)
@@ -50,7 +50,7 @@ public sealed class ReferenceDataPart : IDefinitionPart
             Str(retire?["field"]), retire?["value"] is { } rv ? (Str(rv) ?? rv.ToJsonString()) : null,
             Texts(root["defaults"]),
             (root["ensure"] as JsonArray ?? []).OfType<JsonObject>()
-                .Select(e => new SeedEnsure(Str(e["recordType"]) ?? "", Str(e["key"]) ?? "", Texts(e["values"]))).ToList(),
+                .Select(e => new SeedEnsure(Str(e["model"]) ?? "", Str(e["key"]) ?? "", Texts(e["values"]))).ToList(),
             root["addMissing"] is JsonArray am ? am.Select(Str).OfType<string>().ToList() : null)
         {
             OnlyEmpty = On(root["onlyEmpty"]),
@@ -106,7 +106,7 @@ public sealed class ReferenceDataPart : IDefinitionPart
         {
             var at = $"/lists/{i}";
             if (lists[i] is not JsonObject item) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A list is an object.")); continue; }
-            if (Str(item["key"]) is not { } key || !RecordTypeKey.IsMatch(key) || key.Length > 100)
+            if (Str(item["key"]) is not { } key || !RecordModelKey.IsMatch(key) || key.Length > 100)
                 errors.Add(new($"{at}/key", "invalid-key", "Def_Err_Key", "key is the key of the list (small letters, digits and -)."));
             else if (!keys.Add(key)) errors.Add(new($"{at}/key", "duplicate", "Def_Err_Duplicate", $"The list key '{key}' is used twice."));
             var single = new JsonObject();
@@ -149,16 +149,16 @@ public sealed class ReferenceDataPart : IDefinitionPart
     {
         // The rows of a list may go to a model of a module (no catalog line), and a list may be synthetic sample data (applied only where samples are switched
         // on) or to a model (m.x), keyed by its unique field (keyField, else the model's only unique field)
-        if (root["recordType"] is { } rt && (Str(rt) is not { } recordType || !IsTargetKey(recordType)))
-            errors.Add(new(prefix + "/recordType", "invalid-key", "Def_Err_Key",
-                "recordType is the key of a record type (small letters, digits and -) or the address of a model (module.model)."));
-        if (root["keyField"] is { } kf && (Str(kf) is not { } keyField || !Slug.IsValid(keyField) || !(Str(root["recordType"]) ?? "").Contains('.')))
+        if (root["model"] is { } rt && (Str(rt) is not { } recordModel || !IsTargetKey(recordModel)))
+            errors.Add(new(prefix + "/model", "invalid-key", "Def_Err_Key",
+                "model is the key of a model (small letters, digits and -) or the address of a model (module.model)."));
+        if (root["keyField"] is { } kf && (Str(kf) is not { } keyField || !Slug.IsValid(keyField) || !(Str(root["model"]) ?? "").Contains('.')))
             errors.Add(new(prefix + "/keyField", "invalid-key", "Def_Err_Key",
-                "keyField is the slug of a unique field of the model the rows go to (recordType module.model), or record-key, its system row key."));
+                "keyField is the slug of a unique field of the model the rows go to (module.model), or record-key, its system row key."));
         if (root["sample"] is { } sample && !IsYesNo(sample))
             errors.Add(new(prefix + "/sample", "wrong-type", "Def_Err_Type", "sample is true or false."));
-        if (On(root["sample"]) && root["recordType"] is null)
-            errors.Add(new(prefix + "/sample", "needs-record-type", "Def_Err_Type", "Sample rows go to a record type (recordType)."));
+        if (On(root["sample"]) && root["model"] is null)
+            errors.Add(new(prefix + "/sample", "needs-record-type", "Def_Err_Type", "Sample rows go to a model (model)."));
     }
 
     private static void ValidateRow(JsonObject row, string at, HashSet<string> keys, List<DefinitionFieldError> errors)
@@ -185,14 +185,14 @@ public sealed class ReferenceDataPart : IDefinitionPart
         }
     }
 
-    // The seed inputs (Options) are for a list that writes into a model (recordType module.model); each is checked here, the fields they name when the list is
+    // The seed inputs (Options) are for a list that writes into a model (module.model); each is checked here, the fields they name when the list is
     // applied
     private static void ValidateSeedInputs(JsonObject root, string prefix, List<DefinitionFieldError> errors)
     {
-        var isModel = Str(root["recordType"]) is { } rt && rt.Contains('.');
+        var isModel = Str(root["model"]) is { } rt && rt.Contains('.');
         foreach (var input in new[] { "retire", "defaults", "ensure", "addMissing", "onlyEmpty", "file" })
             if (root[input] is not null && !isModel)
-                errors.Add(new(prefix + "/" + input, "needs-model", "Def_Err_Type", $"{input} is for a list whose recordType is a model (module.model)."));
+                errors.Add(new(prefix + "/" + input, "needs-model", "Def_Err_Type", $"{input} is for a list whose model is a model (module.model)."));
         if (root["retire"] is { } retire
             && (retire is not JsonObject r || Str(r["field"]) is not { } rf || !Slug.IsValid(rf) || r["value"] is not JsonValue
             || CatalogInputs.Of("reference-data.retire").Unknown(r).Any()))
@@ -220,12 +220,12 @@ public sealed class ReferenceDataPart : IDefinitionPart
     {
         if (ensure is not JsonArray list || list.Count > 50)
             errors.Add(new(prefix + "/ensure", "wrong-type", "Def_Err_Type",
-                "ensure is a list of at most 50 rows: { recordType (a model), key, values }."));
+                "ensure is a list of at most 50 rows: { model (a model), key, values }."));
         else for (var i = 0; i < list.Count; i++)
-            if (list[i] is not JsonObject e || Str(e["recordType"]) is not { } target || !IsTargetKey(target) || !target.Contains('.')
+            if (list[i] is not JsonObject e || Str(e["model"]) is not { } target || !IsTargetKey(target) || !target.Contains('.')
                 || Str(e["key"]) is not { } key || !KeyShape.IsMatch(key) || e["values"] is not JsonObject { Count: > 0 } v
                 || v.Any(p => !Slug.IsValid(p.Key) || p.Value is not JsonValue) || CatalogInputs.Of("reference-data.ensure").Unknown(e).Any())
-                errors.Add(new($"{prefix}/ensure/{i}", "wrong-type", "Def_Err_Type", "An ensure row is { recordType (a model), key, values }."));
+                errors.Add(new($"{prefix}/ensure/{i}", "wrong-type", "Def_Err_Type", "An ensure row is { model (a model), key, values }."));
     }
 
     private static void ValidateRowInputs(JsonObject row, string at, bool isModel, bool isTable, List<DefinitionFieldError> errors)
@@ -289,7 +289,7 @@ public sealed record SeedOptions(string? RetireField, string? RetireValue, IRead
 public sealed record SeedFile(string Name, IReadOnlyList<string> Columns);
 
 /// <summary>A row of another model (or the same) that must exist before the rows of the list.</summary>
-public sealed record SeedEnsure(string RecordType, string Key, IReadOnlyDictionary<string, string?> Values);
+public sealed record SeedEnsure(string RecordModel, string Key, IReadOnlyDictionary<string, string?> Values);
 
 /// <summary>A row as stored: <see cref="ShippedHash"/> is the fingerprint of the values the product last wrote (null for a row that was not written by the
 /// product); <see cref="IsShipped"/> is false for a row the customer created.</summary>

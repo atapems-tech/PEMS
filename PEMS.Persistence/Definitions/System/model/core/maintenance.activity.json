@@ -128,7 +128,7 @@
             "title": { "en": "MaintenanceTypes", "fa": "انواع نگهداری" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "maintenance.type",
+            "model": "maintenance.type",
             "label": "name"
           }
         }

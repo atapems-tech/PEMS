@@ -89,7 +89,7 @@
         "title": { "fa": "تعداد مدارک منتظر صدور", "en": "Number of documents waiting for issue" },
         "description": { "fa": "مدارک تاییدشده‌ای که هنوز صادر نشده‌اند.", "en": "The approved documents that are not issued yet." },
         "permission": "DCC.View",
-        "recordType": "documents.item",
+        "model": "documents.item",
         "where": { "is-active": true, "status": "Approved" },
         "measures": [{ "name": "pendingIssue", "fn": "count" }]
       }

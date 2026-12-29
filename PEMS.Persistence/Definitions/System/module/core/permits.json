@@ -126,7 +126,7 @@
         "payload": {
           "list": "permits-execution-requirement",
           "owner": "platform",
-          "recordType": "permits.execution-requirement",
+          "model": "permits.execution-requirement",
           "addMissing": ["permit-type"],
           "columns": ["key", "permit-type", "require-isolation", "require-gas-test"],
           "rows": [
@@ -147,7 +147,7 @@
         "payload": {
           "list": "permits-gas-limit",
           "owner": "platform",
-          "recordType": "permits.gas-limit",
+          "model": "permits.gas-limit",
           "addMissing": ["parameter", "permit-type"],
           "columns": ["key", "parameter", "unit", "min-value", "max-value"],
           "rows": [["o2", "O2", "%VOL", 19.5, 23.5], ["lel", "LEL", "%LEL", null, 10], ["h2s", "H2S", "PPM", null, 10], ["co", "CO", "PPM", null, 35]]
@@ -158,7 +158,7 @@
         "payload": {
           "list": "permits-gas-validity",
           "owner": "platform",
-          "recordType": "permits.gas-validity",
+          "model": "permits.gas-validity",
           "addMissing": ["permit-type"],
           "rows": [{ "key": "all", "values": { "validity-minutes": 30 } }]
         }
@@ -168,7 +168,7 @@
         "payload": {
           "list": "permits-simops-rule",
           "owner": "platform",
-          "recordType": "permits.simops-rule",
+          "model": "permits.simops-rule",
           "addMissing": ["permit-type-a", "permit-type-b"],
           "columns": ["key", "permit-type-a", "permit-type-b", "severity"],
           "rows": [

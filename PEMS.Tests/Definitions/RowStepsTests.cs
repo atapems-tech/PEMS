@@ -115,7 +115,7 @@ public sealed class RowStepsTests
     {
         var step = ((JsonArray)ShippedDefinitions.Payload("action", "reliability-cm-reading-record")["parameters"]!["steps"]!).OfType<JsonObject>().Single(s => (string?)s["as"] == "l");
         var limit = (JsonObject)step["parameters"]!;
-        Assert.Equal(("record.read", "maintenance.evaluation-limit"), ((string?)step["handler"], (string?)limit["recordType"]));
+        Assert.Equal(("record.read", "maintenance.evaluation-limit"), ((string?)step["handler"], (string?)limit["model"]));
         Assert.True((bool)limit["optional"]!);   // no limit holds the value: the reading is not evaluated
         Assert.True(RecordWhere.IsWhere(limit["where"], requireEntry: true));
         // each side is open, or strictly inside, or on the border when the border counts

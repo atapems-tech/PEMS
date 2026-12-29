@@ -20,7 +20,7 @@ public static class RecordLabelTemplates
 
     /// <summary>The SQL value of the column for the rows of <paramref name="type"/>; null when the grid has no such column or the reader may not see every
     /// label of it.</summary>
-    public static async Task<string?> SqlAsync(IServiceProvider services, RecordType type, JsonArray? lookups, string name,
+    public static async Task<string?> SqlAsync(IServiceProvider services, RecordModel type, JsonArray? lookups, string name,
         IReadOnlyCollection<string> readable, IReadOnlyCollection<string> roles, string culture, CancellationToken ct)
     {
         if (Of(lookups, name, culture) is not { } column || !readable.Contains(column.Field)
@@ -28,7 +28,7 @@ public static class RecordLabelTemplates
             return null;
         var names = RecordLookups.Names(column.Label);
         var own = RecordSql.Column(type, column.Field);
-        if (!RecordSql.IsModel(targetKey) || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(targetKey, ct) is not { } model
+        if (!RecordSql.IsModel(targetKey) || await services.GetRequiredService<RecordModelRegistry>().GetAsync(targetKey, ct) is not { } model
             || await LookupTargets.SeenAsync(services, lookup, model, column.Lookup, names, roles, ct) is not { RowAccess: null } target
             || names.Any(n => RecordFields.Of(target, n) is not { IsText: true }) || names.Any(n => target.HiddenFrom(roles).Contains(n))) return null;
         string Value(int i) => "[v" + i.ToString(CultureInfo.InvariantCulture) + "]";

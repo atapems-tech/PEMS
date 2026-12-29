@@ -11,7 +11,7 @@
       "active-rows": {
         "title": { "en": "Active {en}", "fa": "{fa} فعال" },
         "description": { "en": "Active {en} (counts only)", "fa": "{fa} فعال (فقط شمار)" },
-        "recordType": "{model}",
+        "model": "{model}",
         "openCounts": true,
         "where": { "is-active": true },
         "measures": [{ "name": "number", "fn": "count" }]
@@ -58,7 +58,7 @@
       "setup-grants": {
         "title": { "en": "Role permissions", "fa": "مجوزهای نقش‌ها" },
         "description": { "en": "Role permissions (counts only)", "fa": "مجوزهای نقش‌ها (فقط شمار)" },
-        "recordType": "core.role-permission-grant",
+        "model": "core.role-permission-grant",
         "byGrant": true,
         "where": { "is-active": true },
         "measures": [{ "name": "number", "fn": "count" }]

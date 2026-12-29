@@ -41,7 +41,7 @@
         "labelWith": "model",
         "required": true
       },
-      { "slug": "quantity", "type": "decimal", "rollup": { "recordType": "production.output", "parent": "batch", "measure": "sum", "field": "quantity" } },
+      { "slug": "quantity", "type": "decimal", "rollup": { "model": "production.output", "parent": "batch", "measure": "sum", "field": "quantity" } },
       { "slug": "uom", "use": "production.unit" },
       { "slug": "produced-date", "type": "datetime", "title": { "fa": "تاریخ تولید", "en": "Produced" }, "default": "$now" },
       { "slug": "quality-status", "type": "status", "title": { "fa": "وضعیت کیفیت", "en": "Quality status" } },

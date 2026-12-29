@@ -11,8 +11,8 @@ namespace PEMS.Web.Definitions;
 // "has", "is" (default): a stored code is the typed one; "has": a stored code holds the typed one, or a text of the row holds the typed text "min": 2, "max":
 // 20, "ignore": ["NA", "TBD"], the least length of a compared code (default 2), the most rows (1 to 200, default 20), compared forms that are never a code
 // "anyOf": ["Example.View", "Example.Create"], the source answers only for a user who holds one of these permissions "except": "excludeId", the request
-// parameter of a row id that the sources marked "except": true leave out (the row being edited) "holder": { "text": "makerName", "id": "makerId", "recordType":
-// "example.maker", "field": "name" }, whose code it is: a typed name, or the row of a model a typed id names "sources": [ { "name": "Catalogue", "recordType":
+// parameter of a row id that the sources marked "except": true leave out (the row being edited) "holder": { "text": "makerName", "id": "makerId", "model":
+// "example.maker", "field": "name" }, whose code it is: a typed name, or the row of a model a typed id names "sources": [ { "name": "Catalogue", "model":
 // "example.part", "where": { "state": "done" }, "allRows": true, "except": true, "code": "part-number", the row's own code: a later source does not repeat a
 // row of the same code "codes": { "PartNumber": "part-number", "MakerPartNumber": "maker-part-number" }, the compared code fields, by the name a hit is
 // reported under "compare": { "code": ["PartNumber", "MakerPartNumber"] }, which codes a probe is compared with (default: every code; an empty list: none)
@@ -160,7 +160,7 @@ public sealed partial class RecordCodeMatchProvider(IServiceScopeFactory scopes)
     {
         var typedHolder = Str(holder["text"]) is { } textParameter ? request.Asked(textParameter) : null;
         if (Str(holder["id"]) is { } idParameter && RecordLookups.Id(request.Asked(idParameter)) is { } holderId
-            && await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(holder["recordType"]), ct) is { } holderType
+            && await services.GetRequiredService<RecordModelRegistry>().GetAsync(Str(holder["model"]), ct) is { } holderType
             && Str(holder["field"]) is { } nameField && RecordFields.Of(holderType, nameField) is not null
             && await RecordAccess.CanReadAsync(services, holderType, request.Roles, ct))
         {
@@ -173,7 +173,7 @@ public sealed partial class RecordCodeMatchProvider(IServiceScopeFactory scopes)
     }
 
     /// <summary>One source as its definition sets it up, its code and text maps without the fields hidden from the reader.</summary>
-    private sealed record CodeSource(JsonObject Spec, RecordType Type, IReadOnlySet<string> Hidden,
+    private sealed record CodeSource(JsonObject Spec, RecordModel Type, IReadOnlySet<string> Hidden,
         List<(string Name, string Field)> Codes, List<(string Name, string Field)> Texts)
     {
         public string CodeField { get; } = Str(Spec["code"])!;
@@ -201,7 +201,7 @@ public sealed partial class RecordCodeMatchProvider(IServiceScopeFactory scopes)
     private static IReadOnlyCollection<string> NamesOf(JsonNode? list)
         => (list as JsonArray ?? []).Select(Str).OfType<string>().ToHashSet(StringComparer.Ordinal);
 
-    private static CodeSource SourceOf(JsonObject s, RecordType type, IReadOnlyCollection<string> roles, bool withTexts)
+    private static CodeSource SourceOf(JsonObject s, RecordModel type, IReadOnlyCollection<string> roles, bool withTexts)
     {
         var hidden = type.HiddenFrom(roles);
         List<(string Name, string Field)> Shown(string map)
@@ -212,10 +212,10 @@ public sealed partial class RecordCodeMatchProvider(IServiceScopeFactory scopes)
     private static async Task SourceAsync(IServiceProvider services, PEMSDbContext db, GridDataRequest request, JsonObject s, Look look,
         List<Dictionary<string, object?>> rows, HashSet<string> seen, CancellationToken ct)
     {
-        var gateParameters = new Dictionary<string, string?>(StringComparer.Ordinal) { ["recordType"] = Str(s["recordType"]), ["allRows"] = On(s["allRows"])
+        var gateParameters = new Dictionary<string, string?>(StringComparer.Ordinal) { ["model"] = Str(s["model"]), ["allRows"] = On(s["allRows"])
             ? "true" : null };
         var (type, may) = await RecordAccess.ReadGateAsync(services, gateParameters, request.Roles, ct);
-        if (type is null) throw new GridQueryException("unknown record type");
+        if (type is null) throw new GridQueryException("unknown model");
         if (!may) return;
         var source = SourceOf(s, type, request.Roles, look.Has);
         var fields = source.Fields();

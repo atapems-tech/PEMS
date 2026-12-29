@@ -61,7 +61,7 @@ def fold_action(m: ms.Model, p: dict, names: dict | None = None) -> dict | None:
     if handler and handler != "action.steps":
         out["handler"] = handler
     if (handler or "").startswith("record."):
-        given = without({"recordType": m.record}, given)
+        given = without({"model": m.record}, given)
     if handler == ms.EXPORT and isinstance(given.get("columns"), list):
         given["columns"] = [fold_line(c, lambda n: m.export_column(n, names or {}), "field") for c in given["columns"]]
     if isinstance(given.get("map"), dict) and given["map"] and all(k == v for k, v in given["map"].items()):
@@ -190,7 +190,7 @@ def written_records(action: dict, records: dict[str, str]) -> set[str | None]:
     """The models an action writes field by field: itself, or its steps."""
     p = action.get("parameters") or {}
     blocks = [p, *((s.get("parameters") or {}) for s in p.get("steps") or [] if isinstance(s, dict))]
-    return {records.get(b["recordType"]) for b in blocks if "recordType" in b and isinstance(b.get("map"), dict)}
+    return {records.get(b["model"]) for b in blocks if "model" in b and isinstance(b.get("map"), dict)}
 
 
 def open_lists(doc: dict) -> None:

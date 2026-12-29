@@ -12,15 +12,15 @@ public sealed partial class EditableModelsShippedTests
     [GeneratedRegex(@"""(?:/d/)?(?<model>[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*)\.(?<field>[a-z][a-z0-9-]*)\.options""")]
     private static partial Regex OptionSource();
 
-    [GeneratedRegex(@"""recordType"":""[^"".]*""")]
-    private static partial Regex OtherRecordType();
+    [GeneratedRegex(@"""parameters"":\{[^{}]*""model"":""[^"".]*""")]
+    private static partial Regex OtherRecordModel();
 
     private static readonly string[] Users = ["form", "page", "data-source", "action", "workflow"];
 
     private static readonly IReadOnlyList<(string Key, JsonObject Payload)> Named =
         ShippedDefinitions.All("model").Select(d => (d.Key, (JsonObject)d.Envelope["payload"]!)).Where(m => ModelRights.NamedOf(m.Item2).Count > 0).ToList();
 
-    private static RecordType Type(string key) => ModelRecords.Parse(key.Split('.')[0], key.Split('.')[1], ShippedDefinitions.Payload("model", key));
+    private static RecordModel Type(string key) => ModelRecords.Parse(key.Split('.')[0], key.Split('.')[1], ShippedDefinitions.Payload("model", key));
 
     [Fact]
     public void A_model_that_names_its_permissions_is_valid_and_has_none_of_its_own()
@@ -36,7 +36,7 @@ public sealed partial class EditableModelsShippedTests
 
     [Fact]
     public void No_shipped_definition_asks_for_rows_by_anything_but_the_key_of_a_model()
-        => Assert.Empty(Users.Where(k => k != "workflow").SelectMany(k => ShippedDefinitions.All(k)).SelectMany(d => OtherRecordType().Matches(d.PayloadJson).Select(m => $"{d.Kind} {d.Key}: {m.Value}")));
+        => Assert.Empty(Users.Where(k => k != "workflow").SelectMany(k => ShippedDefinitions.All(k)).SelectMany(d => OtherRecordModel().Matches(d.PayloadJson).Select(m => $"{d.Kind} {d.Key}: {m.Value}")));
 
     [Fact]
     public async Task Every_list_a_shipped_form_or_filter_takes_from_a_model_has_options()

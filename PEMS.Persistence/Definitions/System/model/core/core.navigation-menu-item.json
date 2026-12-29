@@ -53,7 +53,7 @@
         "title": { "en": "Menu badges", "fa": "شمارنده‌های منو" },
         "kind": "provider",
         "provider": "operation-options",
-        "model": "NavigationMenu",
+        "service": "NavigationMenu",
         "action": "BadgeOptions",
         "value": "value",
         "label": "label"
@@ -62,7 +62,7 @@
         "title": { "en": "Menu parents", "fa": "والدهای منو" },
         "kind": "provider",
         "provider": "operation-options",
-        "model": "NavigationMenu",
+        "service": "NavigationMenu",
         "action": "ParentOptions",
         "value": "value",
         "label": "label",
@@ -72,7 +72,7 @@
         "title": { "en": "Menu permissions", "fa": "مجوزهای منو" },
         "kind": "provider",
         "provider": "operation-options",
-        "model": "NavigationMenu",
+        "service": "NavigationMenu",
         "action": "PermissionOptions",
         "value": "value",
         "label": "label"
@@ -81,7 +81,7 @@
         "title": { "en": "Menu items", "fa": "آیتم‌های منو" },
         "description": { "en": "The menu tree", "fa": "درخت منو" },
         "provider": "operation",
-        "model": "NavigationMenu",
+        "service": "NavigationMenu",
         "action": "Rows",
         "args": { "culture": "context:culture" }
       }
@@ -189,7 +189,7 @@
         "save": {
           "redirect": "/p/navigation-menu",
           "handler": "operation.invoke",
-          "model": "NavigationMenu",
+          "service": "NavigationMenu",
           "action": "AddLink",
           "args": {
             "input": {
@@ -228,7 +228,7 @@
           "title": { "en": "Save a menu item", "fa": "ذخیره‌ی آیتم منو" },
           "redirect": "/p/navigation-menu",
           "handler": "operation.invoke",
-          "model": "NavigationMenu",
+          "service": "NavigationMenu",
           "action": "Save",
           "args": {
             "input": {
@@ -242,7 +242,7 @@
               "RowVersion": "field:rowVersion"
             }
           },
-          "load": { "operation": { "model": "NavigationMenu", "action": "ItemOf", "args": { "key": "param:id" } } }
+          "load": { "operation": { "service": "NavigationMenu", "action": "ItemOf", "args": { "key": "param:id" } } }
         },
         "fields": [
           { "field": "title-en" },
@@ -260,7 +260,7 @@
         "title": { "en": "Delete a custom link", "fa": "حذف پیوند سفارشی" },
         "redirect": "/p/navigation-menu",
         "handler": "operation.invoke",
-        "model": "NavigationMenu",
+        "service": "NavigationMenu",
         "action": "Delete",
         "args": { "key": "field:id" }
       },
@@ -268,7 +268,7 @@
         "title": { "en": "Move down", "fa": "پایین" },
         "redirect": "/p/navigation-menu",
         "handler": "operation.invoke",
-        "model": "NavigationMenu",
+        "service": "NavigationMenu",
         "action": "Move",
         "args": { "key": "field:id", "up": "literal:false" }
       },
@@ -276,7 +276,7 @@
         "title": { "en": "Move up", "fa": "بالا" },
         "redirect": "/p/navigation-menu",
         "handler": "operation.invoke",
-        "model": "NavigationMenu",
+        "service": "NavigationMenu",
         "action": "Move",
         "args": { "key": "field:id", "up": "literal:true" }
       }

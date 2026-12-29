@@ -34,7 +34,7 @@ public sealed class QualityRightsShippedTests
     private static readonly string[] Models = ["itp", "itp-line", "ncr"];
     private static readonly string[] Screens = ["quality.qc"];
 
-    private static RecordType Type(string slug)
+    private static RecordModel Type(string slug)
     {
         var type = ModelRecords.Parse("quality", slug, ShippedDefinitions.Payload("model", "quality." + slug).ToJsonString());
         using var db = PemsDbContextFactory.CreateInMemory("quality-rights-" + Guid.NewGuid());
@@ -134,7 +134,7 @@ public sealed class QualityRightsShippedTests
     {
         var source = ShippedDefinitions.Payload("data-source", "contract-itps");
         Assert.Equal(Contracts, source["permission"]!.GetValue<string>());
-        Assert.Equal("quality.itp", source["parameters"]!["recordType"]!.GetValue<string>());
+        Assert.Equal("quality.itp", source["parameters"]!["model"]!.GetValue<string>());
         foreach (var model in Models)
         {
             var read = await RecordAccess.ReaderAsync(Services, Type(model), null, ["ContractReader"], default);

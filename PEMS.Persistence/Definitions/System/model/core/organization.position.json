@@ -170,21 +170,21 @@
           "counts": [
             {
               "name": "childCount",
-              "recordType": "organization.position",
+              "model": "organization.position",
               "parent": "parent-position",
               "where": { "is-active": true, "$expr": "row['parent-position'] == null or row['parent-position'] != row.id" }
             },
-            { "name": "holderCount", "recordType": "organization.assignment", "parent": "position", "where": { "use": "held-now" } },
+            { "name": "holderCount", "model": "organization.assignment", "parent": "position", "where": { "use": "held-now" } },
             {
               "name": "employeeName",
-              "recordType": "organization.assignment",
+              "model": "organization.assignment",
               "parent": "position",
               "measure": "list",
               "text": "{employee.first-name} {employee.last-name}",
               "where": { "use": "held-now" }
             },
-            { "name": "heldFrom", "recordType": "organization.assignment", "parent": "position", "measure": "min", "field": "start-date", "where": { "use": "held-now" } },
-            { "name": "heldTo", "recordType": "organization.assignment", "parent": "position", "measure": "max", "field": "end-date", "where": { "use": "held-now" } }
+            { "name": "heldFrom", "model": "organization.assignment", "parent": "position", "measure": "min", "field": "start-date", "where": { "use": "held-now" } },
+            { "name": "heldTo", "model": "organization.assignment", "parent": "position", "measure": "max", "field": "end-date", "where": { "use": "held-now" } }
           ],
           "computed": [
             { "name": "lifecycle", "expression": "row.holderCount == 0 ? 'VACANT' : 'OCCUPIED'" },
@@ -336,7 +336,7 @@
               {
                 "as": "held",
                 "handler": "record.measure",
-                "measures": [{ "name": "holders", "recordType": "organization.assignment", "where": { "position": "param:id", "is-active": true } }]
+                "measures": [{ "name": "holders", "model": "organization.assignment", "where": { "position": "param:id", "is-active": true } }]
               },
               {
                 "as": "off",
@@ -441,7 +441,7 @@
           "success": { "en": "Position created.", "fa": "سمت ساخته شد." },
           "redirect": "/p/team-details?teamId={teamId}",
           "steps": [
-            { "as": "team", "handler": "record.read", "recordType": "organization.team", "id": "field:teamId", "gate": "scope" },
+            { "as": "team", "handler": "record.read", "model": "organization.team", "id": "field:teamId", "gate": "scope" },
             {
               "as": "position",
               "handler": "record.create",
@@ -464,7 +464,7 @@
           "redirect": "/p/team-details?teamId={returnTeamId}",
           "steps": [
             { "as": "post", "handler": "record.read", "id": "field:positionId", "gate": "scope" },
-            { "as": "team", "handler": "record.read", "recordType": "organization.team", "id": "field:newTeamId", "gate": "scope" },
+            { "as": "team", "handler": "record.read", "model": "organization.team", "id": "field:newTeamId", "gate": "scope" },
             { "as": "position", "handler": "record.update", "id": "field:positionId", "gate": "scope", "map": { "newTeamId": "team" } }
           ]
         },
@@ -537,7 +537,7 @@
           "refuse": [{ "when": "existing['is-active'] == false", "message": { "en": "The position exists but is inactive.", "fa": "این سمت وجود دارد ولی غیرفعال است." } }],
           "groups": {
             "holder": {
-              "recordType": "organization.assignment",
+              "model": "organization.assignment",
               "tally": true,
               "link": "position",
               "cells": { "employee": "holder-code", "is-primary": "holder-primary", "given-type": "holder-type", "start-date": "holder-from", "end-date": "holder-to" },
@@ -717,11 +717,11 @@
         "sort": ["department.name", "sort-order", "title"],
         "lookups": { "departmentName": "department.name", "parentLabel": "parent-position.{title} [{position-code}]" },
         "counts": [
-          { "name": "childCount", "recordType": "organization.position", "parent": "parent-position" },
-          { "name": "holderCount", "recordType": "organization.assignment", "parent": "position", "where": { "is-active": true } },
+          { "name": "childCount", "model": "organization.position", "parent": "parent-position" },
+          { "name": "holderCount", "model": "organization.assignment", "parent": "position", "where": { "is-active": true } },
           {
             "name": "holderName",
-            "recordType": "organization.assignment",
+            "model": "organization.assignment",
             "parent": "position",
             "measure": "list",
             "text": "{employee.first-name} {employee.last-name}",
@@ -767,7 +767,7 @@
       "organization-import-departments": {
         "title": { "en": "Active departments for the import template", "fa": "دپارتمان‌های فعال برای قالب ایمپورت" },
         "roles": ["SystemAdmin"],
-        "recordType": "organization.department",
+        "model": "organization.department",
         "fields": ["name"],
         "sort": ["name"],
         "where": { "is-active": true },
@@ -780,7 +780,7 @@
           "provider": "record",
           "roles": ["SystemAdmin"],
           "parameters": {
-            "recordType": "organization.assignment",
+            "model": "organization.assignment",
             "fields": ["id", "position", "employee", "start-date", "end-date"],
             "sort": ["id"],
             "lookups": [
@@ -812,7 +812,7 @@
           "provider": "record",
           "roles": ["SystemAdmin"],
           "parameters": {
-            "recordType": "organization.employee",
+            "model": "organization.employee",
             "fields": ["id", "first-name", "last-name"],
             "where": {
               "is-active": true,
@@ -854,7 +854,7 @@
           {
             "as": "ended",
             "handler": "record.update-where",
-            "recordType": "organization.assignment",
+            "model": "organization.assignment",
             "where": { "position": "param:heldPosition", "is-active": true },
             "set": { "is-active": "false", "end-date": "now()" },
             "values": { "heldPosition": "field:id" }

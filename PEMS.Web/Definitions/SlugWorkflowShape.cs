@@ -53,7 +53,7 @@ public static partial class SlugWorkflowShape
         if (root["of"] is { } of)   // a flow beside a record (FlowPlace)
         {
             if (root["model"] is not null || !RecordSql.IsTypeKey(Str(of)))
-                errors.WrongType("/of", "of is the model (module.model) or record type the flow runs beside, in place of model.");
+                errors.WrongType("/of", "of is the model (module.model) or model the flow runs beside, in place of model.");
         }
         else if (!IsSlug(root["model"])) errors.Required("/model", "model is the slug of the one model this workflow belongs to.");
         if (root["legacy"] is { } legacy && legacy is not JsonObject)

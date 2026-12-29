@@ -60,7 +60,7 @@
         "measures": [
           {
             "name": "since",
-            "recordType": "work.order-workflow-start",
+            "model": "work.order-workflow-start",
             "where": { "module": "WorkOrder", "subject": "WorkOrderLifecycle", "context": "Standard", "live-since": { "lte": "param:made" } }
           }
         ],
@@ -87,19 +87,19 @@
       "spent": [
         {
           "name": "hours",
-          "recordType": "work.work-order-labor",
+          "model": "work.work-order-labor",
           "where": { "work-order": "param:id", "is-active": true },
           "measure": "sum",
           "expr": "row['regular-hours'] + row['overtime-hours']"
         },
         {
           "name": "labor",
-          "recordType": "work.work-order-labor",
+          "model": "work.work-order-labor",
           "where": { "work-order": "param:id", "is-active": true },
           "measure": "sum",
           "expr": "row['labor-cost']"
         },
-        { "name": "spares", "recordType": "work.spare-usage", "where": { "work-order": "param:id", "is-active": true }, "measure": "sum", "expr": "row['total-cost']" }
+        { "name": "spares", "model": "work.spare-usage", "where": { "work-order": "param:id", "is-active": true }, "measure": "sum", "expr": "row['total-cost']" }
       ],
       "columns": [
         "workOrderNumber",
@@ -120,7 +120,7 @@
         "as": "{what}",
         "handler": "record.read",
         "when": "(steps.order['work-order-type'] == 'Corrective' or steps.order['work-order-type'] == 'Emergency') and values.actionType == 'record-completion' and not isEmpty(values.{field})",
-        "recordType": "maintenance.failure-{what}",
+        "model": "maintenance.failure-{what}",
         "permission": "WorkOrder.View",
         "match": { "is-active": "on" },
         "where": { "$or": [{ "code": "param:text" }, { "name": "param:text" }] },
@@ -554,7 +554,7 @@
             { "name": "assignedEmployeeName", "field": "assigned-employee", "label": "{first-name} {last-name}", "labelAccess": "grid" },
             { "name": "assignedTeamName", "field": "assigned-team", "label": "name", "labelAccess": "grid" }
           ],
-          "counts": [{ "name": "overdueCount", "recordType": "work.work-order", "parent": "id", "on": "id", "where": { "due-date": { "lt": "$now" } } }],
+          "counts": [{ "name": "overdueCount", "model": "work.work-order", "parent": "id", "on": "id", "where": { "due-date": { "lt": "$now" } } }],
           "more": {
             "fields": ["status", "dueDate", "assignedEmployeeId"],
             "computed": [
@@ -666,7 +666,7 @@
         "reads": {
           "cal-employee-options": {
             "title": { "en": "Executors", "fa": "مجریان" },
-            "recordType": "organization.employee",
+            "model": "organization.employee",
             "fields": ["firstName", "lastName"],
             "sort": ["first-name", "last-name"],
             "where": { "is-active": true },
@@ -675,7 +675,7 @@
           },
           "cal-team-options": {
             "title": { "en": "Teams", "fa": "تیم‌ها" },
-            "recordType": "organization.team",
+            "model": "organization.team",
             "fields": ["name"],
             "sort": ["name"],
             "where": { "is-active": true },
@@ -703,7 +703,7 @@
             "counts": [
               {
                 "name": "overdueCount",
-                "recordType": "work.work-order",
+                "model": "work.work-order",
                 "parent": "id",
                 "on": "id",
                 "where": { "status": { "in": ["Open", "Assigned", "InProgress", "OnHold"] }, "planned-finish": { "lt": "$now" } }
@@ -730,7 +730,7 @@
               { "use": "work.part-check", "with": { "part": "Schedule", "action": "Edit", "gate": "assignment" }, "id": "field:id" },
               {
                 "handler": "view.move",
-                "recordType": "work.work-order",
+                "model": "work.work-order",
                 "id": "field:id",
                 "mode": "day",
                 "start": "planned-start",
@@ -1057,13 +1057,13 @@
           "counts": [
             {
               "name": "laborCost",
-              "recordType": "work.work-order-labor",
+              "model": "work.work-order-labor",
               "parent": "work-order",
               "measure": "sum",
               "field": "labor-cost",
               "where": { "is-active": true }
             },
-            { "name": "spareCost", "recordType": "work.spare-usage", "parent": "work-order", "measure": "sum", "field": "total-cost", "where": { "is-active": true } },
+            { "name": "spareCost", "model": "work.spare-usage", "parent": "work-order", "measure": "sum", "field": "total-cost", "where": { "is-active": true } },
             { "use": "work.criticality-of-equipment" }
           ],
           "computed": [
@@ -1263,7 +1263,7 @@
               "as": "history",
               "handler": "record.update-where",
               "when": "values.actionType == 'close'",
-              "recordType": "work.maintenance-history",
+              "model": "work.maintenance-history",
               "id": "field:id",
               "permission": "WorkOrder.FinalApprove",
               "where": { "work-order": "param:id", "is-active": true },
@@ -1319,7 +1319,7 @@
               "as": "plan",
               "handler": "record.read",
               "when": "not isEmpty(steps.order['maintenance-plan'])",
-              "recordType": "work.pm-plan",
+              "model": "work.pm-plan",
               "permission": "WorkOrder.View",
               "match": { "id": "plan" },
               "optional": true,
@@ -1329,7 +1329,7 @@
               "as": "job",
               "handler": "record.read",
               "when": "not isEmpty(steps.plan['job-plan'])",
-              "recordType": "work.job-plan",
+              "model": "work.job-plan",
               "permission": "WorkOrder.View",
               "match": { "id": "job" },
               "optional": true,
@@ -1338,7 +1338,7 @@
             {
               "as": "permit",
               "handler": "record.read",
-              "recordType": "permits.permit",
+              "model": "permits.permit",
               "permission": "WorkOrder.View",
               "match": { "work-order": "order" },
               "order": "id",
@@ -1351,12 +1351,12 @@
               "handler": "record.measure",
               "when": "steps.permit.found == 'true'",
               "measures": [
-                { "name": "points", "recordType": "permits.isolation-point", "where": { "permit": "param:permit", "is-active": true, "state": { "ne": "cancelled" } } },
-                { "name": "verified", "recordType": "permits.isolation-point", "where": { "permit": "param:permit", "is-active": true, "state": "verified" } },
-                { "name": "rules", "recordType": "permits.execution-requirement", "where": { "permit-type": "param:type", "is-active": true, "require-gas-test": true } },
+                { "name": "points", "model": "permits.isolation-point", "where": { "permit": "param:permit", "is-active": true, "state": { "ne": "cancelled" } } },
+                { "name": "verified", "model": "permits.isolation-point", "where": { "permit": "param:permit", "is-active": true, "state": "verified" } },
+                { "name": "rules", "model": "permits.execution-requirement", "where": { "permit-type": "param:type", "is-active": true, "require-gas-test": true } },
                 {
                   "name": "gas",
-                  "recordType": "permits.gas-test",
+                  "model": "permits.gas-test",
                   "where": { "permit": "param:permit", "is-active": true, "state": "passed", "valid-until": { "gt": "$now" } }
                 }
               ],
@@ -1412,7 +1412,7 @@
             {
               "as": "instrument",
               "handler": "record.read",
-              "recordType": "assets.instrument",
+              "model": "assets.instrument",
               "match": { "id": "instrument" },
               "missing": { "fa": "ابزار یافت نشد.", "en": "Instrument not found." },
               "values": { "instrument": "field:instrumentId" }
@@ -1420,7 +1420,7 @@
             {
               "as": "equipment",
               "handler": "record.read",
-              "recordType": "assets.equipment",
+              "model": "assets.equipment",
               "match": { "id": "equipment" },
               "optional": true,
               "values": { "equipment": "step:instrument.equipment" }
@@ -1478,7 +1478,7 @@
               "as": "team",
               "handler": "record.read",
               "when": "coalesce(values.teamId, '') != ''",
-              "recordType": "organization.team",
+              "model": "organization.team",
               "permission": "WorkOrder.View",
               "match": { "id": "teamId" },
               "optional": true
@@ -1487,7 +1487,7 @@
               "as": "group",
               "handler": "record.read",
               "when": "coalesce(values.teamId, '') != ''",
-              "recordType": "organization.maintenance-group",
+              "model": "organization.maintenance-group",
               "permission": "WorkOrder.View",
               "match": { "id": "groupId" },
               "optional": true,
@@ -1583,7 +1583,7 @@
             {
               "as": "discipline",
               "handler": "record.read",
-              "recordType": "organization.discipline",
+              "model": "organization.discipline",
               "id": "field:responsibleDisciplineId",
               "permission": "WorkOrder.View",
               "match": { "id": "id" },
@@ -1640,7 +1640,7 @@
             {
               "as": "equipment",
               "handler": "record.read",
-              "recordType": "assets.equipment",
+              "model": "assets.equipment",
               "permission": "WorkOrder.Create",
               "match": { "id": "equipment" },
               "where": { "is-active": true },
@@ -1724,8 +1724,8 @@
               "as": "review",
               "handler": "record.measure",
               "measures": [
-                { "name": "referred", "recordType": "work.discipline-referral", "where": { "work-order": "param:workOrderId" } },
-                { "name": "answered", "recordType": "work.discipline-finding", "where": { "work-order": "param:workOrderId" } }
+                { "name": "referred", "model": "work.discipline-referral", "where": { "work-order": "param:workOrderId" } },
+                { "name": "answered", "model": "work.discipline-finding", "where": { "work-order": "param:workOrderId" } }
               ]
             },
             {
@@ -1741,21 +1741,21 @@
             },
             {
               "handler": "record.update-where",
-              "recordType": "work.discipline-finding",
+              "model": "work.discipline-finding",
               "permission": "WorkOrder.Edit",
               "where": { "work-order": "param:workOrderId" },
               "delete": true
             },
             {
               "handler": "record.update-where",
-              "recordType": "work.discipline-referral",
+              "model": "work.discipline-referral",
               "permission": "WorkOrder.Edit",
               "where": { "work-order": "param:workOrderId" },
               "delete": true
             },
             {
               "handler": "record.create-rows",
-              "recordType": "work.discipline-referral",
+              "model": "work.discipline-referral",
               "lines": { "of": "lines", "limit": 200 },
               "compute": { "work-order": "values.workOrderId", "discipline": "row.text" },
               "values": { "lines": "step:asked.lines" }
@@ -1794,7 +1794,7 @@
             { "use": "work.part-check", "with": { "part": "Schedule", "action": "Edit", "gate": "assignment" }, "id": "field:id" },
             {
               "handler": "view.move",
-              "recordType": "work.work-order",
+              "model": "work.work-order",
               "id": "field:id",
               "mode": "span",
               "start": "planned-start",
@@ -1875,8 +1875,8 @@
               "handler": "record.measure",
               "when": "(steps.order['work-order-type'] == 'Corrective' or steps.order['work-order-type'] == 'Emergency') and values.actionType == 'record-completion'",
               "measures": [
-                { "name": "modes", "recordType": "maintenance.failure-mode", "where": { "is-active": true } },
-                { "name": "causes", "recordType": "maintenance.failure-cause", "where": { "is-active": true } }
+                { "name": "modes", "model": "maintenance.failure-mode", "where": { "is-active": true } },
+                { "name": "causes", "model": "maintenance.failure-cause", "where": { "is-active": true } }
               ]
             },
             { "use": "known-failure", "with": { "what": "mode", "field": "failureModeCode" } },
@@ -1917,7 +1917,7 @@
               "as": "person",
               "handler": "record.read",
               "when": "not isEmpty(steps.order['assigned-employee'])",
-              "recordType": "organization.employee",
+              "model": "organization.employee",
               "id": "step:order.assigned-employee",
               "permission": "WorkOrder.View",
               "optional": true,
@@ -1927,7 +1927,7 @@
               "as": "team",
               "handler": "record.read",
               "when": "not isEmpty(steps.order['assigned-team'])",
-              "recordType": "organization.team",
+              "model": "organization.team",
               "id": "step:order.assigned-team",
               "permission": "WorkOrder.View",
               "optional": true,
@@ -1991,7 +1991,7 @@
               "as": "failure",
               "handler": "record.save",
               "when": "(steps.order['work-order-type'] == 'Corrective' or steps.order['work-order-type'] == 'Emergency')",
-              "recordType": "work.order-failure",
+              "model": "work.order-failure",
               "writes": ["root-cause"],
               "key": ["work-order"],
               "onExisting": "update",
@@ -2021,7 +2021,7 @@
             {
               "as": "history",
               "handler": "record.create",
-              "recordType": "work.maintenance-history",
+              "model": "work.maintenance-history",
               "map": ["equipment", "cost", { "order": "work-order", "date": "execution-date", "text": "action-taken", "person": "technician", "hours": "duration-hours" }],
               "values": {
                 "step:done": ["person", "hours", "cost"],
@@ -2066,7 +2066,7 @@
             "title": { "en": "Failure causes", "fa": "علت‌های خرابی" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "maintenance.failure-cause",
+            "model": "maintenance.failure-cause",
             "value": "code",
             "label": "{code} - {name}",
             "order": ["display-order", "name"],
@@ -2078,7 +2078,7 @@
             "kind": "provider",
             "provider": "record-options",
             "parameters": {
-              "recordType": "maintenance.failure-mode",
+              "model": "maintenance.failure-mode",
               "value": "code",
               "label": "{code} - {name}",
               "order": ["display-order", "name"],
@@ -2088,7 +2088,7 @@
                   "tree": {
                     "model": "assets.equipment-class",
                     "of": {
-                      "recordType": "assets.equipment",
+                      "model": "assets.equipment",
                       "field": "equipment-class",
                       "where": { "exists": { "model": "work.work-order", "match": { "equipment": "id" }, "where": { "id": "param:id" } } },
                       "optional": true
@@ -2207,7 +2207,7 @@
             {
               "handler": "record.note",
               "when": "number(steps.stock.count) > 0 and coalesce(steps.stock.refusal, '') == ''",
-              "recordType": "work.work-order",
+              "model": "work.work-order",
               "id": "field:workOrderId",
               "action": "RequestMaterials",
               "text": "Stock lines: {lines}",
@@ -2260,7 +2260,7 @@
             },
             "rows": "lines",
             "columns": ["id", "order", "item", "quantity", "unit", "description"],
-            "recordType": "work.work-order-material"
+            "model": "work.work-order-material"
           }
         }
       }
@@ -2524,7 +2524,7 @@
             "where": { "work-order": "param:id" },
             "lookups": [{ "name": "material", "field": "material-item", "label": "{material-code} - {description}", "labelAccess": "grid" }],
             "computed": [{ "name": "canRemove", "gate": "requirements" }],
-            "recordType": "work.work-order-material"
+            "model": "work.work-order-material"
           }
         }
       }
@@ -2557,7 +2557,7 @@
         "kind": "provider",
         "provider": "record-options",
         "parameters": {
-          "recordType": "organization.employee",
+          "model": "organization.employee",
           "value": "id",
           "label": "{first-name} {last-name}",
           "where": {
@@ -2576,7 +2576,7 @@
         "kind": "provider",
         "provider": "record-options",
         "parameters": {
-          "recordType": "organization.team",
+          "model": "organization.team",
           "value": "id",
           "label": "name",
           "where": {
@@ -2620,7 +2620,7 @@
         },
         "rows": "answer",
         "columns": ["workOrderMaterialId", "supply", "unsourced", "progress", "requisitionNumbers", "intakeOpen", "refusal", "material"],
-        "recordType": "work.work-order-material"
+        "model": "work.work-order-material"
       }
     }
   }

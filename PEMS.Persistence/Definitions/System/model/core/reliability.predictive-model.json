@@ -102,7 +102,7 @@
           },
           "predictive-result-total": {
             "title": { "en": "Number of predictive results", "fa": "شمار نتیجه‌های پیش‌بینانه" },
-            "recordType": "reliability.predictive-result",
+            "model": "reliability.predictive-result",
             "where": { "is-active": true },
             "measures": [{ "name": "resultCount", "fn": "count" }]
           }
@@ -132,7 +132,7 @@
             { "name": "validationStatus", "hidden": true }
           ],
           "where": { "is-active": true },
-          "counts": [{ "name": "resultCount", "recordType": "reliability.predictive-result", "parent": "model", "where": { "is-active": true } }],
+          "counts": [{ "name": "resultCount", "model": "reliability.predictive-result", "parent": "model", "where": { "is-active": true } }],
           "as": { "predictiveMaintenanceModelId": "id" }
         }
       }

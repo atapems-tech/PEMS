@@ -9,7 +9,7 @@ namespace PEMS.Web.Definitions;
 /// <summary>Finding the table and the columns of an adopted model.</summary>
 public static partial class ModelAdoptions
 {
-    private static (AdoptedTable? Table, IReadOnlyList<string> Problems) ResolveTable(RecordType type, ModelAdoption adopt, AdoptedStore store, IModel model,
+    private static (AdoptedTable? Table, IReadOnlyList<string> Problems) ResolveTable(RecordModel type, ModelAdoption adopt, AdoptedStore store, IModel model,
         string where, IReadOnlySet<string>? present)
     {
         if (!AdoptedStore.IsIdentifier(store.Name) || !AdoptedStore.IsIdentifier(store.Schema) || !AdoptedStore.IsIdentifier(store.Key))
@@ -42,7 +42,7 @@ public static partial class ModelAdoptions
         }, []);
     }
 
-    private static AdoptedTable Mapped(RecordType type, ModelAdoption adopt, IModel model, string where, string tableName, string key,
+    private static AdoptedTable Mapped(RecordModel type, ModelAdoption adopt, IModel model, string where, string tableName, string key,
         Func<string, string?> columnOf, IReadOnlySet<string>? present,
         List<string> problems)
     {
@@ -67,7 +67,7 @@ public static partial class ModelAdoptions
 
     /// <summary>Resolves the table of the adopted model <paramref name="type"/> (its side rows from the EF metadata <paramref name="model"/>)
     /// and records it (<see cref="TableOf"/>).</summary>
-    public static IReadOnlyList<string> Register(RecordType type, IModel model, IReadOnlySet<string>? present = null)
+    public static IReadOnlyList<string> Register(RecordModel type, IModel model, IReadOnlySet<string>? present = null)
     {
         var (table, problems) = Resolve(type, model, present);
         if (table is not null) Set(type.Key, table);
@@ -75,7 +75,7 @@ public static partial class ModelAdoptions
     }
 
     /// <summary>What <see cref="Register"/> records, without recording it (the schema plans a draft by it); no table when the adoption is refused.</summary>
-    public static (AdoptedTable? Table, IReadOnlyList<string> Problems) Resolve(RecordType type, IModel model,
+    public static (AdoptedTable? Table, IReadOnlyList<string> Problems) Resolve(RecordModel type, IModel model,
         IReadOnlySet<string>? present = null)
     {
         if (type.Adopt is not { } adopt) return (null, []);

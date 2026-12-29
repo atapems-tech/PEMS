@@ -179,7 +179,7 @@
             {
               "as": "m",
               "handler": "record.read",
-              "recordType": "maintenance.condition-priority",
+              "model": "maintenance.condition-priority",
               "permission": "WorkRequest.Create",
               "match": { "condition": "condition" },
               "where": { "is-active": true },
@@ -190,7 +190,7 @@
             {
               "as": "wr",
               "handler": "record.create",
-              "recordType": "work.work-request",
+              "model": "work.work-request",
               "values": {
                 "title": "step:fTexts.title",
                 "description": "step:fTexts.reported",

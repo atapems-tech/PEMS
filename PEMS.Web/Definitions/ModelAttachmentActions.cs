@@ -19,8 +19,8 @@ public sealed class RecordAttachmentsProvider(IServiceScopeFactory scopes) : Def
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (!RecordSql.IsModelKey(Str(parameters?["recordType"]), out _, out _))
-            errors.Required("/recordType", "recordType is the address of the model (m.x) whose attachments are listed.");
+        if (!RecordSql.IsModelKey(Str(parameters?["model"]), out _, out _))
+            errors.Required("/model", "model is the address of the model (m.x) whose attachments are listed.");
     }
 
     public static int? RecordId(PEMS.Application.Grids.GridRequest grid)
@@ -54,8 +54,8 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
     {
         if (parameters?["role"] is { } role && Str(role) is not { Length: > 0 and <= 30 })
             errors.WrongType("/role", "role is a text of 1 to 30 characters: what the file is of the record.");
-        if (!RecordSql.IsModelKey(Str(parameters?["recordType"]), out _, out _))
-            errors.Required("/recordType", "recordType is the address of the model (m.x) whose record gets the file.");
+        if (!RecordSql.IsModelKey(Str(parameters?["model"]), out _, out _))
+            errors.Required("/model", "model is the address of the model (m.x) whose record gets the file.");
         foreach (var name in new[] { "id", "file", "nameField" })
             if (parameters?[name] is { } node && (Str(node) is not { } text || !FieldName.IsMatch(text)))
                 errors.Add(new("/" + name, "invalid-field", "Def_Err_Type", $"{name} is the name of a posted form field."));
@@ -63,7 +63,7 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
 
     /// <summary>The run's first check, asked by the executor too: the model's read right (its row access is asked for the record itself).</summary>
     public Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
-        => RecordAccess.MayReadAsync(scopes, new Dictionary<string, string?> { ["recordType"] = Str(invocation.Parameters?["recordType"]) }, invocation.Roles,
+        => RecordAccess.MayReadAsync(scopes, new Dictionary<string, string?> { ["model"] = Str(invocation.Parameters?["model"]) }, invocation.Roles,
             ct);
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
@@ -71,7 +71,7 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
         var p = invocation.Parameters;
         if (OwnErrors(p).Count > 0) return ActionOutcome.NotSetUp;
         if (!await MayAsync(invocation, ct)) return ActionOutcome.NotPermitted;
-        var modelKey = Str(p!["recordType"])!;
+        var modelKey = Str(p!["model"])!;
         var fileField = Str(p["file"]) ?? "file";
 
         using var scope = ActionScope.Open(scopes);

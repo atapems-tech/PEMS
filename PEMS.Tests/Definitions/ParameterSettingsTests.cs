@@ -80,7 +80,7 @@ public sealed class ParameterSettingsTests
     [Fact]
     public async Task Parameters_without_a_setting_are_passed_on_as_they_are()
     {
-        var parameters = JsonNode.Parse("""{ "recordType": "shop.item" }""");
+        var parameters = JsonNode.Parse("""{ "model": "shop.item" }""");
         Assert.Same(parameters, await new ParameterSettings(null!).FilledAsync(parameters, default));
         Assert.Null(await new ParameterSettings(null!).FilledAsync(null, default));
     }

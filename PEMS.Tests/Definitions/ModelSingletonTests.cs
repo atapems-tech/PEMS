@@ -30,7 +30,7 @@ public sealed class ModelSingletonTests
         Assert.True(type.Singleton);
         var rule = Assert.Single(type.Rules!);
         var count = Assert.Single(rule.Counts);
-        Assert.Equal("stock.settings", count.RecordType);
+        Assert.Equal("stock.settings", count.RecordModel);
         Assert.True((bool)count.Where!["is-active"]!);
         var values = new Dictionary<string, object?> { ["reorder"] = true };
         var none = new Dictionary<string, IReadOnlyDictionary<string, object?>>();

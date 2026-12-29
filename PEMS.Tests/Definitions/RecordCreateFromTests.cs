@@ -4,12 +4,12 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1004 (ADR-0017): the record.createFrom step copies the rows of a template record type into child records: its parameters, the mapping of one row, the row limit and the names it reads.</summary>
+/// <summary>SCRUM-1004 (ADR-0017): the record.createFrom step copies the rows of a template model into child records: its parameters, the mapping of one row, the row limit and the names it reads.</summary>
 public sealed class RecordCreateFromTests
 {
     private static JsonObject Json(string text) => (JsonObject)JsonNode.Parse(text)!;
 
-    private static readonly RecordType Template = ModelRecords.Parse("audit", "template-item", """
+    private static readonly RecordModel Template = ModelRecords.Parse("audit", "template-item", """
         { "titleField": "title", "fields": [
           { "slug": "title", "type": "text", "maxLength": 200, "title": { "fa": "عنوان", "en": "Title" } },
           { "slug": "category", "type": "text", "maxLength": 50, "title": { "fa": "دسته", "en": "Category" } },
@@ -17,7 +17,7 @@ public sealed class RecordCreateFromTests
           { "slug": "sort-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } } ] }
         """);
 
-    private static readonly RecordType Item = ModelRecords.Parse("audit", "item", """
+    private static readonly RecordModel Item = ModelRecords.Parse("audit", "item", """
         { "titleField": "title", "fields": [
           { "slug": "title", "type": "text", "maxLength": 200, "required": true, "title": { "fa": "عنوان", "en": "Title" } },
           { "slug": "weight", "type": "decimal", "title": { "fa": "وزن", "en": "Weight" } },
@@ -26,7 +26,7 @@ public sealed class RecordCreateFromTests
         """);
 
     private const string Valid = """
-        { "recordType": "audit.item", "source": { "recordType": "audit.template-item", "where": { "is-active": true }, "match": { "category": "category" }, "order": "sort-order" },
+        { "model": "audit.item", "source": { "model": "audit.template-item", "where": { "is-active": true }, "match": { "category": "category" }, "order": "sort-order" },
           "map": { "title": "title", "weight": "weight" }, "parent": "audit-id", "defaults": { "points": 0 }, "limit": 100 }
         """;
 
@@ -37,13 +37,13 @@ public sealed class RecordCreateFromTests
     {
         Assert.Equal("record.createFrom", new RecordCreateFromAction(null!).Key);
         Assert.Empty(Validate(Valid));
-        Assert.Contains(Validate("""{ "recordType": "audit.item", "map": { "title": "title" } }"""), e => e.Pointer == "/source");
-        Assert.Contains(Validate("""{ "recordType": "audit.item", "source": { "recordType": "audit.template-item" } }"""), e => e.Pointer == "/map");
-        Assert.Contains(Validate("""{ "recordType": "audit.item", "source": { "recordType": "Bad Key" }, "map": { "title": "title" } }"""), e => e.Pointer == "/source/recordType");
-        Assert.Contains(Validate("""{ "recordType": "audit.item", "source": { "recordType": "audit.template-item", "match": { "category": 3 } }, "map": { "title": "title" } }"""), e => e.Pointer == "/source/match/category");
-        Assert.Contains(Validate("""{ "recordType": "audit.item", "source": { "recordType": "audit.template-item", "sql": "x" }, "map": { "title": "title" } }"""), e => e.Pointer == "/source/sql");
-        Assert.Contains(Validate("""{ "recordType": "audit.item", "source": { "recordType": "audit.template-item" }, "map": { "title; DROP": "title" } }"""), e => e.Pointer == "/map");
-        Assert.Contains(Validate("""{ "recordType": "audit.item", "source": { "recordType": "audit.template-item" }, "map": { "title": "title" }, "parent": "audit id" }"""), e => e.Pointer == "/parent");
+        Assert.Contains(Validate("""{ "model": "audit.item", "map": { "title": "title" } }"""), e => e.Pointer == "/source");
+        Assert.Contains(Validate("""{ "model": "audit.item", "source": { "model": "audit.template-item" } }"""), e => e.Pointer == "/map");
+        Assert.Contains(Validate("""{ "model": "audit.item", "source": { "model": "Bad Key" }, "map": { "title": "title" } }"""), e => e.Pointer == "/source/model");
+        Assert.Contains(Validate("""{ "model": "audit.item", "source": { "model": "audit.template-item", "match": { "category": 3 } }, "map": { "title": "title" } }"""), e => e.Pointer == "/source/match/category");
+        Assert.Contains(Validate("""{ "model": "audit.item", "source": { "model": "audit.template-item", "sql": "x" }, "map": { "title": "title" } }"""), e => e.Pointer == "/source/sql");
+        Assert.Contains(Validate("""{ "model": "audit.item", "source": { "model": "audit.template-item" }, "map": { "title; DROP": "title" } }"""), e => e.Pointer == "/map");
+        Assert.Contains(Validate("""{ "model": "audit.item", "source": { "model": "audit.template-item" }, "map": { "title": "title" }, "parent": "audit id" }"""), e => e.Pointer == "/parent");
     }
 
     [Theory]
@@ -51,7 +51,7 @@ public sealed class RecordCreateFromTests
     [InlineData("5001")]
     [InlineData("\"10\"")]
     public void The_limit_is_a_whole_number_up_to_5000(string limit)
-        => Assert.Contains(Validate($$"""{ "recordType": "audit.item", "source": { "recordType": "audit.template-item" }, "map": { "title": "title" }, "limit": {{limit}} }"""), e => e.Pointer == "/limit");
+        => Assert.Contains(Validate($$"""{ "model": "audit.item", "source": { "model": "audit.template-item" }, "map": { "title": "title" }, "limit": {{limit}} }"""), e => e.Pointer == "/limit");
 
     [Fact]
     public void Without_a_limit_at_most_500_rows_are_copied()
@@ -83,12 +83,12 @@ public sealed class RecordCreateFromTests
     [Fact]
     public void The_names_read_from_the_source_are_checked_against_the_source_record_type()
     {
-        var types = new Dictionary<string, RecordType> { [Template.Key] = Template, [Item.Key] = Item };
+        var types = new Dictionary<string, RecordModel> { [Template.Key] = Template, [Item.Key] = Item };
         Assert.Empty(RecordSchemaApplier.SourceUsage("action a", Json(Valid), types));
         Assert.Empty(RecordSchemaApplier.Usage("action a", Json(Valid), types));
         Assert.Contains(RecordSchemaApplier.SourceUsage("action a", Json(Valid.Replace("\"order\": \"sort-order\"", "\"order\": \"rank\"", StringComparison.Ordinal)), types), p => p.Contains("'rank'", StringComparison.Ordinal));
         Assert.Contains(RecordSchemaApplier.SourceUsage("action a", Json(Valid.Replace("\"weight\": \"weight\"", "\"score\": \"weight\"", StringComparison.Ordinal)), types), p => p.Contains("'score'", StringComparison.Ordinal));
         Assert.Contains(RecordSchemaApplier.SourceUsage("action a", Json(Valid.Replace("audit.template-item", "no.such-list", StringComparison.Ordinal)), types), p => p.Contains("does not exist", StringComparison.Ordinal));
-        Assert.Empty(RecordSchemaApplier.SourceUsage("action a", Json("""{ "recordType": "audit.item", "map": { "a": "title" } }"""), types));   // record.create has no source
+        Assert.Empty(RecordSchemaApplier.SourceUsage("action a", Json("""{ "model": "audit.item", "map": { "a": "title" } }"""), types));   // record.create has no source
     }
 }

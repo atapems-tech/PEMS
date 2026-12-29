@@ -62,7 +62,7 @@ public sealed class FourKindsStep() : ConversionStep("four-kinds")
         return names;
     }
 
-    /// <summary>The version before moved the table of every old record type under its model. One that still stands at its old place is refused: this version
+    /// <summary>The version before moved the table of every old model under its model. One that still stands at its old place is refused: this version
     /// would make an empty table beside it.</summary>
     private async Task MovedTablesAsync(StoredNames names, CancellationToken ct)
     {

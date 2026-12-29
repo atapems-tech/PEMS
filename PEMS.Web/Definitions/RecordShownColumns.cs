@@ -7,7 +7,7 @@ namespace PEMS.Web.Definitions;
 public static class RecordShownColumns
 {
     /// <summary>What a column is worth in SQL for each row of the grid; <paramref name="Field"/> gives the type a filter value is read as.</summary>
-    public sealed record Column(string Sql, RecordField Field, RecordType? Of = null);
+    public sealed record Column(string Sql, RecordField Field, RecordModel? Of = null);
 
     private const string NoValue = "(SELECT CAST(NULL AS nvarchar(1)))";   // a sub-select: SQL Server refuses a bare constant in an ORDER BY
     private const string Zero = "(SELECT 0)";
@@ -33,18 +33,18 @@ public static class RecordShownColumns
         => Count(counts, name) is not null || PathLookup(lookups, name) is not null || RecordLabelColumns.Of(lookups, name, "en") is not null;
 
     /// <summary>The value of the column <paramref name="name"/> for the rows of <paramref name="type"/>; null when the grid has no such column.</summary>
-    public static async Task<Column?> OfAsync(IServiceProvider services, RecordType type, JsonArray? counts, JsonArray? lookups, string name,
+    public static async Task<Column?> OfAsync(IServiceProvider services, RecordModel type, JsonArray? counts, JsonArray? lookups, string name,
         IReadOnlyCollection<string> readable,
         IReadOnlyCollection<string> roles, string? userName, string culture, Func<string, string?> parameter, List<object?> sqlParameters, CancellationToken ct)
         => Count(counts, name) is { } count ? await CountAsync(services, type, count, readable, roles, userName, parameter, sqlParameters, ct)
             : PathLookup(lookups, name) is { } lookup ? await PathAsync(services, type, lookup, readable, roles, userName, culture, sqlParameters, ct) : null;
 
-    private static async Task<Column?> CountAsync(IServiceProvider services, RecordType type, JsonObject count, IReadOnlyCollection<string> readable,
+    private static async Task<Column?> CountAsync(IServiceProvider services, RecordModel type, JsonObject count, IReadOnlyCollection<string> readable,
         IReadOnlyCollection<string> roles,
         string? userName, Func<string, string?> parameter, List<object?> sqlParameters, CancellationToken ct)
     {
-        var types = services.GetRequiredService<RecordTypeRegistry>();
-        if (await types.GetAsync(Str(count["recordType"]), ct) is not { } child) return null;
+        var types = services.GetRequiredService<RecordModelRegistry>();
+        if (await types.GetAsync(Str(count["model"]), ct) is not { } child) return null;
         var measure = Str(count["measure"]) ?? "count";
         var number = RecordFields.Of(child, "id")!;
         var field = Str(count["field"]);
@@ -79,7 +79,7 @@ public static class RecordShownColumns
         return measure is "count" or "sum" ? $"COALESCE({value}, 0)" : value;
     }
 
-    private static async Task<Column?> PathAsync(IServiceProvider services, RecordType type, JsonObject lookup, IReadOnlyCollection<string> readable,
+    private static async Task<Column?> PathAsync(IServiceProvider services, RecordModel type, JsonObject lookup, IReadOnlyCollection<string> readable,
         IReadOnlyCollection<string> roles,
         string? userName, string culture, List<object?> sqlParameters, CancellationToken ct)
     {
@@ -100,7 +100,7 @@ public static class RecordShownColumns
 
     /// <summary>The path of the row of <paramref name="target"/> with the id <paramref name="key"/>, root first: the row joined to its parents, as many levels
     /// as the tree may have.</summary>
-    public static string PathValue(RecordType target, RecordField parent, string label, string? culture, string? visible, string separator, string key)
+    public static string PathValue(RecordModel target, RecordField parent, string label, string? culture, string? visible, string separator, string key)
     {
         var levels = parent.TreeDepth ?? RecordTrees.DefaultDepth;
         var rows = $"(SELECT {RecordSql.Column(target, "id")} AS [i], COALESCE(CONVERT(nvarchar({LabelLength}), {RecordFields.Shown(target, label, culture)}), "

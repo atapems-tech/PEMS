@@ -23,7 +23,7 @@
         "as": "part",
         "handler": "record.read",
         "when": "!isEmpty(steps.d['material-item'])",
-        "recordType": "warehouse.material-item",
+        "model": "warehouse.material-item",
         "id": "step:d.material-item",
         "optional": true,
         "permission": "PreProcurement.Edit",
@@ -33,7 +33,7 @@
         "as": "unit",
         "handler": "record.read",
         "when": "!isEmpty(steps.d['uom-id'])",
-        "recordType": "warehouse.unit",
+        "model": "warehouse.unit",
         "id": "step:d.uom-id",
         "optional": true,
         "permission": "PreProcurement.Edit",
@@ -85,7 +85,7 @@
       "converted": {
         "as": "line",
         "handler": "record.create",
-        "recordType": "supply.mr-item",
+        "model": "supply.mr-item",
         "map": ["requisition", "description", "partNumber", "materialItem", "quantity", "unit", "demand", "remarks"],
         "values": {
           "step:d": ["description", "quantity"],
@@ -272,7 +272,7 @@
             {
               "as": "mr",
               "handler": "record.read",
-              "recordType": "supply.material-requisition",
+              "model": "supply.material-requisition",
               "match": { "id": "existingMrId" },
               "where": { "is-active": true },
               "missing": { "en": "MR not found.", "fa": "MR پیدا نشد." },
@@ -313,7 +313,7 @@
             "permission": "PreProcurement.View",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "supply.material-requisition",
+            "model": "supply.material-requisition",
             "label": "{mr-number} - {description}",
             "activeOnly": false,
             "order": "-id",
@@ -349,7 +349,7 @@
             {
               "as": "mr",
               "handler": "record.create",
-              "recordType": "supply.material-requisition",
+              "model": "supply.material-requisition",
               "gate": "create",
               "map": ["mrNumber", "projectId", "disciplineId", "requiredDate", { "mrDescription": "description" }],
               "values": { "mrDescription": "step:c.description" }
@@ -379,7 +379,7 @@
             "permission": "PreProcurement.View",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "organization.discipline",
+            "model": "organization.discipline",
             "label": "{code} - {name}",
             "order": "code",
             "byGrant": true
@@ -390,7 +390,7 @@
             "permission": "PreProcurement.View",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "core.project",
+            "model": "core.project",
             "label": "{project-code} - {project-name}",
             "order": "project-code"
           }
@@ -435,7 +435,7 @@
               "as": "mr",
               "handler": "record.read",
               "when": "!isEmpty(steps.c.returned)",
-              "recordType": "supply.material-requisition",
+              "model": "supply.material-requisition",
               "id": "step:c.returned",
               "permission": "PreProcurement.Edit"
             },
@@ -443,7 +443,7 @@
               "as": "back",
               "handler": "workflow.transition",
               "when": "!isEmpty(steps.c.returned) && steps.mr.state == 'issued'",
-              "recordType": "supply.material-requisition",
+              "model": "supply.material-requisition",
               "id": "step:c.returned",
               "permission": "PreProcurement.Edit",
               "values": { "transition": "literal:return" }

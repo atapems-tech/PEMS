@@ -37,7 +37,7 @@ public static class RecordIndex
             .Select(p => new RecordIndexParent(p.Field, Str(p.Entry["model"]) ?? fields.FirstOrDefault(f => f.Name == p.Field)?.Target
                 ?? "", p.Entry["where"] as JsonObject)).ToList();
 
-    private static void ValidateParents(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
+    private static void ValidateParents(JsonNode? node, RecordModel type, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
         if (node is not JsonArray { Count: > 0 } parents) { errors.WrongType("/index/parents", "parents is a list of { field, model, where }."); return; }
@@ -55,7 +55,7 @@ public static class RecordIndex
         }
     }
 
-    public static void Validate(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
+    public static void Validate(JsonNode? node, RecordModel type, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
         if (node is not JsonObject o) { errors.WrongType("/index", "index is { target, type, text, plain, when, parents }."); return; }
@@ -98,7 +98,7 @@ public static class RecordIndex
 
     /// <summary>The entry of the written row, null for a type without the input, a record without an id or a text. Pure: nothing is awaited and nothing is
     /// written, so the write pipeline never waits on the embedding service.</summary>
-    public static RecordIndexEntry? Plan(RecordType type, IReadOnlyDictionary<string, object?> row)
+    public static RecordIndexEntry? Plan(RecordModel type, IReadOnlyDictionary<string, object?> row)
     {
         if (type.Index is not { } spec || RecordLookups.Id(row.GetValueOrDefault("id")) is not { } id || !Kept(spec, row)) return null;
         var content = Content(spec, row);
@@ -108,7 +108,7 @@ public static class RecordIndex
     /// <summary>The <c>index</c> step: hands the entry of the written row to the <see cref="RecordIndexQueue"/>, which a background service drains in its own
     /// scope and context. In an open transaction the entry is held (<see cref="RecordIndexPending"/>) and goes to the queue only when
     /// <see cref="RecordTransaction"/> commits it, so a rolled-back write leaves no entry.</summary>
-    public static void Apply(IServiceProvider services, PEMS.Persistence.Context.PEMSDbContext db, RecordType type, IReadOnlyDictionary<string, object?> row)
+    public static void Apply(IServiceProvider services, PEMS.Persistence.Context.PEMSDbContext db, RecordModel type, IReadOnlyDictionary<string, object?> row)
     {
         if (Plan(type, row) is not { } entry || services.GetService<RecordIndexQueue>() is not { } queue) return;
         if (db.Database.CurrentTransaction is null) queue.Publish(entry);

@@ -7,7 +7,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>The audit history of one record as a grid source: <c>{ "kind": "grid", "provider": "record-audit", "parameters": { "recordType": "help.article",
+/// <summary>The audit history of one record as a grid source: <c>{ "kind": "grid", "provider": "record-audit", "parameters": { "model": "help.article",
 /// "also": ["HelpArticleTranslation"], "limit": 100, "roles": ["SystemAdmin"] } }</c>, asked as <c>/d/{key}?f.id={id}</c>.</summary>
 public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : DefinitionHandler("record-audit"), IGridDataProvider, IAccessGate<GridDataRequest>
 {
@@ -47,7 +47,7 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : Definitio
     }
 
     /// <summary>The entity names the history reads: the model's own, then <c>also</c>.</summary>
-    public static IReadOnlyList<string> Entities(RecordType type, string? alsoJson)
+    public static IReadOnlyList<string> Entities(RecordModel type, string? alsoJson)
     {
         JsonNode? node;
         try { node = alsoJson is null ? null : JsonNode.Parse(alsoJson); }

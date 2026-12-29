@@ -112,9 +112,9 @@
           "sort": ["id"],
           "lookups": { "vendorName": "vendor.name", "tenderStatus": "tender.tender-status" },
           "counts": [
-            { "name": "technicalPassed", "recordType": "supply.bid-evaluation", "parent": "bid", "where": { "evaluation-type": "Technical", "decision": "Passed" } },
-            { "name": "commercialPassed", "recordType": "supply.bid-evaluation", "parent": "bid", "where": { "evaluation-type": "Commercial", "decision": "Passed" } },
-            { "name": "waiting", "recordType": "supply.bid-negotiation", "parent": "bid", "where": { "negotiation-status": "Proposed" } }
+            { "name": "technicalPassed", "model": "supply.bid-evaluation", "parent": "bid", "where": { "evaluation-type": "Technical", "decision": "Passed" } },
+            { "name": "commercialPassed", "model": "supply.bid-evaluation", "parent": "bid", "where": { "evaluation-type": "Commercial", "decision": "Passed" } },
+            { "name": "waiting", "model": "supply.bid-negotiation", "parent": "bid", "where": { "negotiation-status": "Proposed" } }
           ],
           "computed": [
             { "name": "technical", "expression": "row.technicalPassed > 0 ? 'Passed' : 'Pending'" },
@@ -183,10 +183,10 @@
               "as": "m",
               "handler": "record.measure",
               "measures": [
-                { "name": "invited", "recordType": "supply.tender-invited-vendor", "where": { "tender": "param:tenderKey", "vendor": "param:vendorKey" } },
+                { "name": "invited", "model": "supply.tender-invited-vendor", "where": { "tender": "param:tenderKey", "vendor": "param:vendorKey" } },
                 {
                   "name": "confirmed",
-                  "recordType": "supply.tender-invited-vendor",
+                  "model": "supply.tender-invited-vendor",
                   "where": { "tender": "param:tenderKey", "vendor": "param:vendorKey", "qualification-confirmed": true }
                 }
               ],
@@ -234,7 +234,7 @@
         "kind": "provider",
         "provider": "record-options",
         "parameters": {
-          "recordType": "supply.tender-invited-vendor",
+          "model": "supply.tender-invited-vendor",
           "value": "vendor",
           "label": "{vendor.name}",
           "activeOnly": false,

@@ -9,7 +9,7 @@ namespace PEMS.Tests.Definitions;
 /// <summary>
 /// SCRUM-1289 (E2-IA2, redesign SCRUM-1250): the pure staged-import classifier v2. Its own input record <see cref="C.SourceRow"/> (sheet, row number, text by field),
 /// lookups by text, legacy value maps, split rows, identity keys, in-file repeats, the existing-row modes and the old status texts of every pipeline (spec §3 items 8-16).
-/// Synthetic record type <c>desk-ticket</c> only.
+/// Synthetic model <c>desk-ticket</c> only.
 /// </summary>
 public sealed class StagedImportClassifierTests
 {
@@ -30,7 +30,7 @@ public sealed class StagedImportClassifierTests
             { "slug": "identity-key", "type": "text", "maxLength": 400, "title": { "fa": "کلید یکتایی", "en": "Identity key" } } ] }
         """;
 
-    private static readonly RecordType Ticket = ModelRecords.Parse("desk", "ticket", TicketJson);
+    private static readonly RecordModel Ticket = ModelRecords.Parse("desk", "ticket", TicketJson);
     private static readonly CultureInfo En = CultureInfo.GetCultureInfo("en");
 
     private static JsonObject P(string json) => JsonNode.Parse(json)!.AsObject();

@@ -116,7 +116,7 @@ public sealed class EveryModelEditedTests
                     var parameters = written?["parameters"]?.ToJsonString() ?? "";
                     var saved = parameters.Contains("\"map\"", StringComparison.Ordinal) ? Regex.IsMatch(parameters, "\"(trial-word|trialWord)\":\"trial-word\"")
                         : (written is null || (string?)written["kind"] == ActionConventions.Kind) && ActionConventions.TryParse(action, out var _, out var _);
-                    saved &= Regex.Matches(parameters, "\"recordType\":\"([^\"]+)\"[^{]*\"map\":\\{[^{}]*\"trial-word\"").All(m => m.Groups[1].Value.Replace('-', '.') == key.Replace('-', '.'));   // the record it writes has the field
+                    saved &= Regex.Matches(parameters, "\"model\":\"([^\"]+)\"[^{]*\"map\":\\{[^{}]*\"trial-word\"").All(m => m.Groups[1].Value.Replace('-', '.') == key.Replace('-', '.'));   // the record it writes has the field
                     if (saved) Done.Add("form saves"); else Refused.Add($"{kind} {key}, form {form.Key}: {action} does not save the new field: {parameters}");
                 }
         }

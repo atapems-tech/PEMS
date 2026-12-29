@@ -360,7 +360,7 @@
             {
               "key": "services-accommodation-item",
               "list": "services-accommodation-item",
-              "recordType": "services.accommodation-item",
+              "model": "services.accommodation-item",
               "owner": "platform",
               "columns": ["key", "title", "title-fa", "display-order"],
               "rows": [
@@ -379,7 +379,7 @@
             {
               "key": "services-cleaning-item",
               "list": "services-cleaning-item",
-              "recordType": "services.cleaning-item",
+              "model": "services.cleaning-item",
               "owner": "platform",
               "columns": ["key", "title", "title-fa", "display-order"],
               "rows": [
@@ -395,7 +395,7 @@
             {
               "key": "services-kitchen-item",
               "list": "services-kitchen-item",
-              "recordType": "services.kitchen-item",
+              "model": "services.kitchen-item",
               "owner": "platform",
               "columns": ["key", "title", "title-fa", "display-order"],
               "rows": [
@@ -414,7 +414,7 @@
             {
               "key": "services-pantry-item",
               "list": "services-pantry-item",
-              "recordType": "services.pantry-item",
+              "model": "services.pantry-item",
               "owner": "platform",
               "columns": ["key", "title", "title-fa", "display-order", "frequency"],
               "rows": [
@@ -429,7 +429,7 @@
             {
               "key": "services-person-group",
               "list": "services-person-group",
-              "recordType": "services.person-group",
+              "model": "services.person-group",
               "owner": "platform",
               "columns": ["key", "title", "title-fa", "display-order"],
               "rows": [
@@ -441,7 +441,7 @@
             {
               "key": "services-staff-criterion",
               "list": "services-staff-criterion",
-              "recordType": "services.staff-criterion",
+              "model": "services.staff-criterion",
               "owner": "platform",
               "columns": ["key", "title", "title-fa", "display-order", "max-score"],
               "rows": [
@@ -455,7 +455,7 @@
             {
               "key": "services-work-time",
               "list": "services-work-time",
-              "recordType": "services.work-time",
+              "model": "services.work-time",
               "owner": "platform",
               "rows": [
                 { "key": "DAY", "values": { "title": "Day", "title-fa": "روز", "display-order": 10 } },
@@ -465,7 +465,7 @@
             {
               "key": "services-sample-accommodation-inspection-1-heads",
               "list": "services-sample-accommodation-inspection-1-heads",
-              "recordType": "services.accommodation-inspection",
+              "model": "services.accommodation-inspection",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -474,7 +474,7 @@
             {
               "key": "services-sample-accommodation-inspection-2-rows",
               "list": "services-sample-accommodation-inspection-2-rows",
-              "recordType": "services.accommodation-inspection-line",
+              "model": "services.accommodation-inspection-line",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -488,7 +488,7 @@
             {
               "key": "services-sample-cleaning-1-heads",
               "list": "services-sample-cleaning-1-heads",
-              "recordType": "services.cleaning-checklist",
+              "model": "services.cleaning-checklist",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -497,7 +497,7 @@
             {
               "key": "services-sample-cleaning-2-rows",
               "list": "services-sample-cleaning-2-rows",
-              "recordType": "services.cleaning-checklist-line",
+              "model": "services.cleaning-checklist-line",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -515,7 +515,7 @@
             {
               "key": "services-sample-day-labour-1-requests",
               "list": "services-sample-day-labour-1-requests",
-              "recordType": "services.day-labour-request",
+              "model": "services.day-labour-request",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -538,7 +538,7 @@
             {
               "key": "services-sample-day-labour-2-workers",
               "list": "services-sample-day-labour-2-workers",
-              "recordType": "services.day-labour-worker",
+              "model": "services.day-labour-worker",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -556,7 +556,7 @@
             {
               "key": "services-sample-flights",
               "list": "services-sample-flights",
-              "recordType": "services.flight-request",
+              "model": "services.flight-request",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -592,7 +592,7 @@
             {
               "key": "services-sample-grounds-logs",
               "list": "services-sample-grounds-logs",
-              "recordType": "services.grounds-log",
+              "model": "services.grounds-log",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -614,7 +614,7 @@
             {
               "key": "services-sample-kitchen-inspection-1-heads",
               "list": "services-sample-kitchen-inspection-1-heads",
-              "recordType": "services.kitchen-inspection",
+              "model": "services.kitchen-inspection",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -623,7 +623,7 @@
             {
               "key": "services-sample-kitchen-inspection-2-rows",
               "list": "services-sample-kitchen-inspection-2-rows",
-              "recordType": "services.kitchen-inspection-line",
+              "model": "services.kitchen-inspection-line",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -637,7 +637,7 @@
             {
               "key": "services-sample-meal-count-1-heads",
               "list": "services-sample-meal-count-1-heads",
-              "recordType": "services.meal-count",
+              "model": "services.meal-count",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -646,7 +646,7 @@
             {
               "key": "services-sample-meal-count-2-rows",
               "list": "services-sample-meal-count-2-rows",
-              "recordType": "services.meal-count-line",
+              "model": "services.meal-count-line",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -660,7 +660,7 @@
             {
               "key": "services-sample-menu-plans",
               "list": "services-sample-menu-plans",
-              "recordType": "services.menu-plan",
+              "model": "services.menu-plan",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -675,7 +675,7 @@
             {
               "key": "services-sample-pantry-1-heads",
               "list": "services-sample-pantry-1-heads",
-              "recordType": "services.pantry-checklist",
+              "model": "services.pantry-checklist",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -684,7 +684,7 @@
             {
               "key": "services-sample-pantry-2-rows",
               "list": "services-sample-pantry-2-rows",
-              "recordType": "services.pantry-checklist-line",
+              "model": "services.pantry-checklist-line",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -696,7 +696,7 @@
             {
               "key": "services-sample-quota-1-deliveries",
               "list": "services-sample-quota-1-deliveries",
-              "recordType": "services.quota-delivery",
+              "model": "services.quota-delivery",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -710,7 +710,7 @@
             {
               "key": "services-sample-quota-2-items",
               "list": "services-sample-quota-2-items",
-              "recordType": "services.quota-delivery-line",
+              "model": "services.quota-delivery-line",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -724,7 +724,7 @@
             {
               "key": "services-sample-settings",
               "list": "services-sample-settings",
-              "recordType": "services.settings",
+              "model": "services.settings",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -733,7 +733,7 @@
             {
               "key": "services-sample-shuttle-logs",
               "list": "services-sample-shuttle-logs",
-              "recordType": "services.shuttle-log",
+              "model": "services.shuttle-log",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -771,7 +771,7 @@
             {
               "key": "services-sample-sport-1-activities",
               "list": "services-sample-sport-1-activities",
-              "recordType": "services.sport-activity-plan",
+              "model": "services.sport-activity-plan",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -796,7 +796,7 @@
             {
               "key": "services-sample-sport-2-registrations",
               "list": "services-sample-sport-2-registrations",
-              "recordType": "services.sport-registration",
+              "model": "services.sport-registration",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -830,7 +830,7 @@
             {
               "key": "services-sample-staff-evaluation-1-heads",
               "list": "services-sample-staff-evaluation-1-heads",
-              "recordType": "services.staff-evaluation",
+              "model": "services.staff-evaluation",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -839,7 +839,7 @@
             {
               "key": "services-sample-staff-evaluation-2-scores",
               "list": "services-sample-staff-evaluation-2-scores",
-              "recordType": "services.staff-evaluation-line",
+              "model": "services.staff-evaluation-line",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -855,7 +855,7 @@
             {
               "key": "services-sample-taxi-1-requests",
               "list": "services-sample-taxi-1-requests",
-              "recordType": "services.taxi-request",
+              "model": "services.taxi-request",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -878,7 +878,7 @@
             {
               "key": "services-sample-taxi-2-legs",
               "list": "services-sample-taxi-2-legs",
-              "recordType": "services.taxi-leg",
+              "model": "services.taxi-leg",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -896,7 +896,7 @@
             {
               "key": "services-sample-travel-cost-claims",
               "list": "services-sample-travel-cost-claims",
-              "recordType": "services.travel-cost-claim",
+              "model": "services.travel-cost-claim",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -910,7 +910,7 @@
             {
               "key": "services-sample-travel-cost-lines",
               "list": "services-sample-travel-cost-lines",
-              "recordType": "services.travel-cost-line",
+              "model": "services.travel-cost-line",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -944,7 +944,7 @@
             {
               "key": "services-sample-vehicle-requests",
               "list": "services-sample-vehicle-requests",
-              "recordType": "services.vehicle-request",
+              "model": "services.vehicle-request",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -993,7 +993,7 @@
           "use": "help.articles-of-a-module",
           "ensure": [
             {
-              "recordType": "help.category",
+              "model": "help.category",
               "key": "services",
               "values": { "name": "Services and support", "name-fa": "خدمات و پشتیبانی", "icon": "bi-briefcase", "display-order": 900 }
             }

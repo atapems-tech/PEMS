@@ -12,7 +12,7 @@ ORDER = ms.Model(OWN, {"payload": {"model": {"module": "shop", "slug": "order"},
 
 
 def move(**values) -> dict:
-    return {"as": "move", "handler": "workflow.transition", "parameters": {"recordType": OWN}, "values": values}
+    return {"as": "move", "handler": "workflow.transition", "parameters": {"model": OWN}, "values": values}
 
 
 class ShortForms(unittest.TestCase):

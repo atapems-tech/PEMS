@@ -210,11 +210,11 @@ public sealed class SecretColumnsTests
         if (column == "PasswordHash") Assert.EndsWith("a secret column is never adopted: QaAccounts.PasswordHash.", Assert.Single(refused), StringComparison.Ordinal);
         else Assert.Empty(refused);
         var connection = new OneRowConnection();
-        await using var services = new ServiceCollection().AddSingleton<IDefinitionStore>(new Store(key, payload)).AddSingleton<RecordTypeRegistry>().AddSingleton<IDefinitionAccess, Everything>()
+        await using var services = new ServiceCollection().AddSingleton<IDefinitionStore>(new Store(key, payload)).AddSingleton<RecordModelRegistry>().AddSingleton<IDefinitionAccess, Everything>()
             .AddScoped(_ => Context(connection)).BuildServiceProvider();
         var scopes = services.GetRequiredService<IServiceScopeFactory>();
         using var scope = services.CreateScope();
-        Dictionary<string, string?> With(params (string Key, string Value)[] more) => more.Append((Key: "recordType", Value: key)).ToDictionary(p => p.Key, p => (string?)p.Value, StringComparer.Ordinal);
+        Dictionary<string, string?> With(params (string Key, string Value)[] more) => more.Append((Key: "model", Value: key)).ToDictionary(p => p.Key, p => (string?)p.Value, StringComparer.Ordinal);
         GridDataRequest Rows(Dictionary<string, string?> parameters, int size = 20, string? search = null) => new(new GridRequest(1, size, [], [], search), "en", ["Reader"], "sara", parameters);
         try
         {

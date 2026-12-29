@@ -209,7 +209,7 @@ public sealed class StoreRequisitionShippedTests
                      "store-requisition-close-short", "store-requisition-issue-all", "store-requisition-issue-line", "store-requisition-set-approved" })
             Assert.True(ShippedDefinitions.Exists("action", key), key);
         foreach (var screen in new[] { "store-requisitions", "store-requisition-details" })
-            Assert.DoesNotContain("\"model\":\"StoreRequisition\"", ShippedDefinitions.Load("page", screen).ToJsonString());
+            Assert.DoesNotContain("\"service\":\"StoreRequisition\"", ShippedDefinitions.Load("page", screen).ToJsonString());
         Assert.Equal("submit,approve,reserve,issue,close",
             ShippedDefinitions.Load("action", "store-requisition-advance")["payload"]!["parameters"]!["steps"]![0]!["values"]!["transition"]!.GetValue<string>()["literal:".Length..]);
     }

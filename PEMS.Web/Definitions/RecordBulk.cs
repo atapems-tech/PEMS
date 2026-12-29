@@ -33,8 +33,8 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
             && (pass is not JsonObject passed || passed.Any(x => !IsValueName(x.Key) || x.Key == "id" || !IsValueName(Str(x.Value)))))
             errors.WrongType("/pass", "pass is an object: a value of the inner action to the posted value it takes (the id is always passed).");
         if (!fromSource && parameters["label"] is { } label
-            && (label is not JsonObject l || l.Count != 2 || !RecordSql.IsTypeKey(Str(l["recordType"])) || !RecordSql.IsName(Str(l["field"]))))
-            errors.WrongType("/label", "label is { recordType, field }: what a failed row is called in the answer.");
+            && (label is not JsonObject l || l.Count != 2 || !RecordSql.IsTypeKey(Str(l["model"])) || !RecordSql.IsName(Str(l["field"]))))
+            errors.WrongType("/label", "label is { model, field }: what a failed row is called in the answer.");
         if (parameters["results"] is { } results)
         {
             if (results is not JsonObject perChoice || perChoice.Any(r => (parameters["actions"] as JsonObject)?.ContainsKey(r.Key) != true))
@@ -178,7 +178,7 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
         {
             using var scope = scopes.CreateScope();
             var services = scope.ServiceProvider;
-            if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(label["recordType"]), ct) is { } type
+            if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(Str(label["model"]), ct) is { } type
                 && type.Field(Str(label["field"])) is { } field
                 && field.CanRead(invocation.Roles) && await RecordAccess.CanReadAsync(services, type, invocation.Roles, ct))
             {

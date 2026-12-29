@@ -60,7 +60,7 @@
           "counts": [
             {
               "name": "newCount",
-              "recordType": "warehouse.import-row",
+              "model": "warehouse.import-row",
               "parent": "batch",
               "on": "id",
               "where": { "match-status": "New" },
@@ -68,7 +68,7 @@
             },
             {
               "name": "matchedCount",
-              "recordType": "warehouse.import-row",
+              "model": "warehouse.import-row",
               "parent": "batch",
               "on": "id",
               "where": { "match-status": "MatchedExisting" },
@@ -76,7 +76,7 @@
             },
             {
               "name": "duplicateCount",
-              "recordType": "warehouse.import-row",
+              "model": "warehouse.import-row",
               "parent": "batch",
               "on": "id",
               "where": { "match-status": "DuplicateInBatch" },
@@ -84,7 +84,7 @@
             },
             {
               "name": "invalidCount",
-              "recordType": "warehouse.import-row",
+              "model": "warehouse.import-row",
               "parent": "batch",
               "on": "id",
               "where": { "match-status": "Invalid" },
@@ -92,7 +92,7 @@
             },
             {
               "name": "approvedCount",
-              "recordType": "warehouse.import-row",
+              "model": "warehouse.import-row",
               "parent": "batch",
               "on": "id",
               "where": { "review-status": "Approved" },

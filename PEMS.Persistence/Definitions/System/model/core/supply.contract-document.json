@@ -105,7 +105,7 @@
             {
               "as": "c",
               "handler": "record.read",
-              "recordType": "supply.contract",
+              "model": "supply.contract",
               "match": { "id": "contractId" },
               "missing": { "en": "The contract was not found.", "fa": "قرارداد پیدا نشد." }
             },

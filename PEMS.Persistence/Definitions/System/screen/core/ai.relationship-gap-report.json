@@ -43,7 +43,7 @@
       },
       "relationship-document-counts": {
         "title": { "en": "Engineering documents per equipment", "fa": "مدارک مهندسی هر تجهیز" },
-        "recordType": "documents.item",
+        "model": "documents.item",
         "groupBy": "equipment",
         "as": { "equipmentId": "equipment" },
         "where": { "is-active": true, "equipment": { "null": false } },
@@ -51,14 +51,14 @@
       },
       "relationship-vendor-document-counts": {
         "title": { "en": "Vendor documents per equipment", "fa": "مدارک فروشنده‌ی هر تجهیز" },
-        "recordType": "vdr.item",
+        "model": "vdr.item",
         "where": { "is-active": true, "equipment": { "null": false } },
         "groupBy": ["equipment"],
         "measures": [{ "name": "count", "fn": "count" }]
       },
       "relationship-requisition-counts": {
         "title": { "en": "Requisitions per equipment tag", "fa": "درخواست‌های خرید هر تگ" },
-        "recordType": "supply.material-requisition",
+        "model": "supply.material-requisition",
         "groupBy": "equipment-tag",
         "as": { "equipmentTagNumber": "equipment-tag" },
         "where": { "equipment-tag": { "null": false } },
@@ -66,7 +66,7 @@
       },
       "relationship-work-order-counts": {
         "title": { "en": "Work orders per equipment", "fa": "دستورکارهای هر تجهیز" },
-        "recordType": "work.work-order",
+        "model": "work.work-order",
         "groupBy": "equipment",
         "as": { "equipmentId": "equipment" },
         "measures": [{ "name": "count", "fn": "count" }]

@@ -109,7 +109,7 @@ public sealed class CmmsOperationsShippedTests
     public void The_shipped_dashboard_sources_are_totals_of_the_records(string key, string model)
     {
         Assert.Equal("record-aggregate", (string?)ShippedDefinitions.Payload("data-source", key)["provider"]);
-        Assert.Equal(model, (string?)Source(key)["recordType"]);
+        Assert.Equal(model, (string?)Source(key)["model"]);
         Assert.Empty(new RecordAggregateProvider(null!).ValidateParameters(Source(key)));
     }
 
@@ -177,7 +177,7 @@ public sealed class CmmsOperationsShippedTests
         var given = Measures("cmms-ops-pm").Select(m => (string?)m["name"]).ToList();
         Assert.All(record["inputs"]!["fields"]!.AsArray(), f => Assert.Contains((string?)f!["key"], given));
 
-        var web = typeof(RecordTypeRegistry).Assembly;
+        var web = typeof(RecordModelRegistry).Assembly;
         var application = typeof(IPermissionService).Assembly;
         Assert.Null(web.GetType("PEMS.Web.Functions.Work.CmmsOperationsReads"));
         Assert.Null(typeof(PEMSDbContext).Assembly.GetType("PEMS.Persistence.Services.CmmsOperationsService"));

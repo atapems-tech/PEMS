@@ -22,7 +22,7 @@ public static class RecordFollows
         => node is JsonObject o && Str(o["field"]) is { } field
             ? new(field, (o["values"] as JsonObject ?? []).ToDictionary(v => v.Key, v => v.Value?.DeepClone(), StringComparer.Ordinal)) : null;
 
-    public static void Validate(JsonNode? node, RecordType? type, List<DefinitionFieldError> errors)
+    public static void Validate(JsonNode? node, RecordModel? type, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
         if (node is not JsonObject o) { errors.WrongType("/follows", "follows is { field, values }."); return; }
@@ -50,7 +50,7 @@ public static class RecordFollows
     }
 
     /// <summary>The active rows of <paramref name="source"/> that no row of the model follows yet.</summary>
-    internal static string MissingSql(RecordType type, RecordFollow follow, RecordType source, IReadOnlyList<string> fields)
+    internal static string MissingSql(RecordModel type, RecordFollow follow, RecordModel source, IReadOnlyList<string> fields)
     {
         var id = RecordSql.Column(source, "id");
         var active = RecordFields.Of(source, "is-active") is null ? "1 = 1" : RecordSql.Column(source, "is-active") + " = 1";
@@ -67,7 +67,7 @@ public static class RecordFollows
         var db = services.GetRequiredService<PEMSDbContext>();
         if (!db.Database.IsSqlServer()) return problems;
         var records = services.GetRequiredService<IRecordCreator>();
-        var registry = new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>());
+        var registry = new RecordModelRegistry(services.GetRequiredService<IDefinitionStore>());
         foreach (var type in await registry.ModelsAsync(ct))
         {
             if (type.Follows is not { } follow) continue;

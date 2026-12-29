@@ -7,12 +7,12 @@ namespace PEMS.Tests.Definitions;
 public sealed class WorkflowRowsTests
 {
     [Theory]
-    [InlineData("""{ "recordType": "shop.order", "rows": "instance", "flow": "shop.order-approval" }""", null)]
-    [InlineData("""{ "recordType": "shop.order", "rows": "tasks" }""", null)]
-    [InlineData("""{ "recordType": "shop.order" }""", "/rows")]
-    [InlineData("""{ "recordType": "shop.order", "rows": "all" }""", "/rows")]
-    [InlineData("""{ "recordType": "shop.order", "rows": "history", "flow": "order approval" }""", "/flow")]
-    [InlineData("""{ "recordType": "shop.order", "rows": "history", "colour": "red" }""", "/colour")]
+    [InlineData("""{ "model": "shop.order", "rows": "instance", "flow": "shop.order-approval" }""", null)]
+    [InlineData("""{ "model": "shop.order", "rows": "tasks" }""", null)]
+    [InlineData("""{ "model": "shop.order" }""", "/rows")]
+    [InlineData("""{ "model": "shop.order", "rows": "all" }""", "/rows")]
+    [InlineData("""{ "model": "shop.order", "rows": "history", "flow": "order approval" }""", "/flow")]
+    [InlineData("""{ "model": "shop.order", "rows": "history", "colour": "red" }""", "/colour")]
     public void The_parameters_are_checked(string parameters, string? pointer)
     {
         var errors = new WorkflowRowsProvider(null!).ValidateParameters((JsonObject)JsonNode.Parse(parameters)!);

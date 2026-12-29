@@ -10,7 +10,7 @@ public sealed class CorrespondenceEnginePartsTests
 {
     private const string Title = """ "title": { "fa": "م", "en": "T" } """;
 
-    private static RecordType Model(string fields, string more = "") => ModelRecords.Parse("shop", "order", $$"""{ "fields": [ {{fields}} ]{{more}} }""");
+    private static RecordModel Model(string fields, string more = "") => ModelRecords.Parse("shop", "order", $$"""{ "fields": [ {{fields}} ]{{more}} }""");
 
     // ---------------------------------------------------------------- numbering
     private const string Cased = """

@@ -53,7 +53,7 @@ public sealed class OperationRolesAndValidationTests
     private static string En(PEMS.UI.Abstractions.TranslatableText t) => t.Resolve(new CultureInfo("en"));
 
     private static ActionInvocation Run(string action, string[] roles, JsonObject? parameters = null, params (string, string?)[] values)
-        => new(values.ToDictionary(v => v.Item1, v => v.Item2), "en", roles, "hamid", parameters ?? new JsonObject { ["model"] = "RolesTest", ["action"] = action, ["args"] = new JsonObject { ["id"] = "field:id" } });
+        => new(values.ToDictionary(v => v.Item1, v => v.Item2), "en", roles, "hamid", parameters ?? new JsonObject { ["service"] = "RolesTest", ["action"] = action, ["args"] = new JsonObject { ["id"] = "field:id" } });
 
     [Theory]
     [InlineData("SystemAdmin", true)]

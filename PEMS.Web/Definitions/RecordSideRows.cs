@@ -14,11 +14,11 @@ public sealed record SideStatement(string Sql, IReadOnlyList<object?> Parameters
 public static class RecordSideRows
 {
     /// <summary>Whether <paramref name="written"/> holds a field of <paramref name="type"/> that is stored outside the record's own row.</summary>
-    public static bool Any(RecordType type, IReadOnlyDictionary<string, object?> written)
+    public static bool Any(RecordModel type, IReadOnlyDictionary<string, object?> written)
         => type.Adopt is { } adopt && (adopt.Children.Count > 0 || adopt.Links.Count > 0) && written.Keys.Any(adopt.IsSide);
 
     /// <summary>The statements that write the side-row fields among <paramref name="written"/> for the record <paramref name="id"/>.</summary>
-    public static IReadOnlyList<SideStatement> ChildStatements(RecordType type, AdoptedTable table, int id, IReadOnlyDictionary<string, object?> written)
+    public static IReadOnlyList<SideStatement> ChildStatements(RecordModel type, AdoptedTable table, int id, IReadOnlyDictionary<string, object?> written)
     {
         var statements = new List<SideStatement>();
         foreach (var group in written.Where(w => table.Children.ContainsKey(w.Key)).GroupBy(w => table.Children[w.Key].Row, StringComparer.Ordinal))
@@ -97,7 +97,7 @@ public static class RecordSideRows
 
     /// <summary>Writes the side-row fields and the link lists among <paramref name="written"/> for the record <paramref name="id"/>, in the running
     /// transaction, with the audit rows of the side rows.</summary>
-    internal static async Task WriteAsync(PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> written, string? userName,
+    internal static async Task WriteAsync(PEMSDbContext db, RecordModel type, int id, IReadOnlyDictionary<string, object?> written, string? userName,
         CancellationToken ct)
     {
         if (!Any(type, written) || ModelAdoptions.TableOf(type.Key) is not { } table) return;

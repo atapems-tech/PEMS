@@ -25,7 +25,7 @@ public sealed class ModelFlowGuardsTests
         """;
 
     private const string Guards = """
-        [ { "when": "counts.holds > 0", "counts": { "holds": { "recordType": "docs.hold", "parent": "document", "where": { "is-active": true } } },
+        [ { "when": "counts.holds > 0", "counts": { "holds": { "model": "docs.hold", "parent": "document", "where": { "is-active": true } } },
             "message": { "fa": "سند نگه‌داشت فعال دارد.", "en": "The document has an active hold." } },
           { "when": "lookups.order.stage != 'released'", "lookups": { "order": "work-order" },
             "message": { "fa": "دستور کار آزاد نشده است.", "en": "The work order is not released." } } ]
@@ -40,8 +40,8 @@ public sealed class ModelFlowGuardsTests
             { "slug": "issue", "title": { "en": "Issue", "fa": "صدور" }, "from": [ "approved" ], "to": "issued", "guards": GUARDS } ] }
         """.Replace("GUARDS", guards, StringComparison.Ordinal);
 
-    private static RecordType Document() => ModelRecords.Parse("docs", "document", DocumentPayload);
-    private static RecordType Hold() => ModelRecords.Parse("docs", "hold", HoldPayload);
+    private static RecordModel Document() => ModelRecords.Parse("docs", "document", DocumentPayload);
+    private static RecordModel Hold() => ModelRecords.Parse("docs", "hold", HoldPayload);
     private static IReadOnlyList<DefinitionFieldError> AgainstModel(string json) => SlugWorkflowShape.AgainstModel(JsonNode.Parse(json)!.AsObject(), Document());
     private static IReadOnlyList<RecordRule> Parsed(string guards = Guards) => ModelFlow.Parse("docs.document", Workflow(guards))!.Transitions.Single().Guards;
     private static string En(RecordRule rule) => RecordRules.MessageOf(rule).Resolve(CultureInfo.GetCultureInfo("en"));
@@ -53,14 +53,14 @@ public sealed class ModelFlowGuardsTests
         Assert.Empty(AgainstModel(Workflow()));
         var guards = Parsed();
         Assert.Equal(2, guards.Count);
-        Assert.Equal(("holds", "docs.hold", "document"), (guards[0].Counts[0].Name, guards[0].Counts[0].RecordType, guards[0].Counts[0].Parent));
+        Assert.Equal(("holds", "docs.hold", "document"), (guards[0].Counts[0].Name, guards[0].Counts[0].RecordModel, guards[0].Counts[0].Parent));
         Assert.Equal("work-order", guards[1].Lookups["order"]);
     }
 
     [Fact]
     public void A_guard_with_no_message_is_refused_at_its_rebased_pointer()
     {
-        var errors = AgainstModel(Workflow("""[ { "when": "counts.holds > 0", "counts": { "holds": { "recordType": "docs.hold", "parent": "document" } } } ]"""));
+        var errors = AgainstModel(Workflow("""[ { "when": "counts.holds > 0", "counts": { "holds": { "model": "docs.hold", "parent": "document" } } } ]"""));
         var error = Assert.Single(errors);
         Assert.Equal(("/transitions/0/guards/0/message", "required"), (error.Pointer, error.Code));   // RecordRules' /rules/0/message
     }
@@ -80,7 +80,7 @@ public sealed class ModelFlowGuardsTests
     public void Counts_naming_an_unknown_model_is_a_start_problem()
     {
         var flow = ModelFlow.Parse("docs.document", Workflow())!;
-        var all = new Dictionary<string, RecordType> { ["docs.document"] = Document(), ["docs.hold"] = Hold(), ["shop.order"] = ModelRecords.Parse("shop", "order", """{ "fields": [] }""") };
+        var all = new Dictionary<string, RecordModel> { ["docs.document"] = Document(), ["docs.hold"] = Hold(), ["shop.order"] = ModelRecords.Parse("shop", "order", """{ "fields": [] }""") };
         Assert.Empty(SlugWorkflowShape.GuardProblems(flow, Document(), all));
         all.Remove("docs.hold");
         var (index, problem) = Assert.Single(SlugWorkflowShape.GuardProblems(flow, Document(), all));
@@ -137,6 +137,6 @@ public sealed class ModelFlowGuardsTests
     {
         var plain = ModelFlow.Parse("docs.document", Workflow().Replace(", \"guards\": " + Guards, "", StringComparison.Ordinal))!;
         Assert.Empty(plain.Transitions.Single().Guards);
-        Assert.Empty(SlugWorkflowShape.GuardProblems(plain, Document(), new Dictionary<string, RecordType>()));
+        Assert.Empty(SlugWorkflowShape.GuardProblems(plain, Document(), new Dictionary<string, RecordModel>()));
     }
 }

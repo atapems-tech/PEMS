@@ -48,7 +48,7 @@ public class AskedFieldsTests
         var steps = Given("action", "x", $$"""
             "form": { "x": { "title": { "en": "X", "fa": "X" }, "fields": {{Lines}}, "save": { "steps": [
                 { "handler": "record.create", "map": [ "*", { "dueDate": null } ], "values": { "code": "step:n.code" } },
-                { "handler": "record.create", "recordType": "shop.note", "map": { "note": "text" }, "values": { "field": [ "note" ] } } ] } } }
+                { "handler": "record.create", "model": "shop.note", "map": { "note": "text" }, "values": { "field": [ "note" ] } } ] } } }
             """)["parameters"]!["steps"]!;
         Same("""{ "code": "code", "supplierId": "supplier" }""", steps[0]!["parameters"]!["map"]);
         Same("""{ "code": "step:n.code" }""", steps[0]!["values"]);

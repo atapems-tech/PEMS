@@ -8,12 +8,12 @@ namespace PEMS.Web.Definitions;
 // the run of record.createFrom: the parent, the template rows, then one child for each of them in one transaction
 public sealed partial class RecordCreateFromAction
 {
-    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p,
+    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject p,
         ActionInvocation invocation, CancellationToken ct)
     {
         // the gate (GateMoreAsync) has checked the source, the map and the rights
         var source = (JsonObject)p["source"]!;
-        var sourceType = (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(source["recordType"]), ct))!;
+        var sourceType = (await services.GetRequiredService<RecordModelRegistry>().GetAsync(Str(source["model"]), ct))!;
         // bound to the reader (a rule for a permission lets no row of an unbound type through), or under the permission the source names
         if (await RecordAccess.RowsForAsync(services, sourceType, Str(source[RecordAccess.Permission]), invocation.Roles, ct) is not { } readable)
             return ActionOutcome.NotSetUp;
@@ -33,7 +33,7 @@ public sealed partial class RecordCreateFromAction
     }
 
     private static async Task<(List<Dictionary<string, object?>> Rows, ActionOutcome? Refused)> TemplateRowsAsync(IServiceProvider services, PEMSDbContext db,
-        RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
+        RecordModel type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
         var source = (JsonObject)p["source"]!;
         var parameters = new List<object?>();
@@ -67,7 +67,7 @@ public sealed partial class RecordCreateFromAction
         return (rows, null);
     }
 
-    private static async Task<ActionOutcome> CreateAllAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p,
+    private static async Task<ActionOutcome> CreateAllAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject p,
         List<Dictionary<string, object?>> rows, object? parentId, ActionInvocation invocation, CancellationToken ct)
     {
         var map = (JsonObject)p["map"]!;

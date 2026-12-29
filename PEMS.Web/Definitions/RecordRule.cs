@@ -15,7 +15,7 @@ namespace PEMS.Web.Definitions;
 // out). record.create, record.update and record.createFrom check the rules after the computed fields.
 
 /// <summary>One named count of a rule.</summary>
-public sealed record RecordRuleCount(string Name, string RecordType, string? Parent, JsonObject? Match, JsonObject? Where)
+public sealed record RecordRuleCount(string Name, string RecordModel, string? Parent, JsonObject? Match, JsonObject? Where)
 {
     /// <summary>The class name of a mapped platform entity the count reads instead of a model (<c>match</c> and <c>where</c> then name its properties); null =
     /// a model.</summary>

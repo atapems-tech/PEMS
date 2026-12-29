@@ -331,11 +331,11 @@ public sealed class RecordRanksTests
     public void The_rank_handlers_check_their_parameters_and_are_registered()
     {
         var set = new RankSetScopeAction(null!);
-        Assert.Empty(set.ValidateParameters(JsonNode.Parse("""{ "recordType": "tasks.task", "field": "rank", "scope": "work-space" }""")!.AsObject()));
-        var errors = set.ValidateParameters(JsonNode.Parse("""{ "recordType": "tasks.task" }""")!.AsObject()).Select(e => e.Pointer).ToList();
+        Assert.Empty(set.ValidateParameters(JsonNode.Parse("""{ "model": "tasks.task", "field": "rank", "scope": "work-space" }""")!.AsObject()));
+        var errors = set.ValidateParameters(JsonNode.Parse("""{ "model": "tasks.task" }""")!.AsObject()).Select(e => e.Pointer).ToList();
         Assert.Contains("/field", errors);
         Assert.Contains("/scope", errors);
-        Assert.Contains("/field", new RankUpAction(null!).ValidateParameters(JsonNode.Parse("""{ "recordType": "tasks.task", "field": "Rank" }""")!.AsObject()).Select(e => e.Pointer));
+        Assert.Contains("/field", new RankUpAction(null!).ValidateParameters(JsonNode.Parse("""{ "model": "tasks.task", "field": "Rank" }""")!.AsObject()).Select(e => e.Pointer));
         Assert.Equal(["rank.up", "rank.down", "rank.reorder", "rank.set-scope"],
             new IActionHandler[] { new RankUpAction(null!), new RankDownAction(null!), new RankReorderAction(null!), set }.Select(h => h.Key));
 

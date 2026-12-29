@@ -363,14 +363,14 @@
           ]
         },
         "reads": {
-          "km-suggestion-workflow": { "title": { "fa": "گردش‌کار پیشنهاد", "en": "Workflow of the suggestion" }, "provider": "model-workflow", "recordType": "km.suggestion" }
+          "km-suggestion-workflow": { "title": { "fa": "گردش‌کار پیشنهاد", "en": "Workflow of the suggestion" }, "provider": "model-workflow", "model": "km.suggestion" }
         },
         "actions": {
           "km-suggestion-workflow-execute": {
             "title": { "fa": "اقدام گردش‌کار پیشنهاد", "en": "Workflow action on the suggestion" },
             "success": { "fa": "اقدام ثبت شد.", "en": "Action recorded." },
             "handler": "workflow.transition",
-            "recordType": "km.suggestion"
+            "model": "km.suggestion"
           }
         }
       }

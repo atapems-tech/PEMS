@@ -20,7 +20,7 @@ public static class LookupTargets
         => Column(model, field) is { } column && IdColumn(model!) is { } key
             ? $"(SELECT TOP (1) p_s.[v] FROM (SELECT {key} AS [k], {column} AS [v] FROM {RecordSql.Quoted(model!)}) p_s WHERE p_s.[k] = {id})" : null;
 
-    public static string? Sql(RecordType type, string lookup, string field)
+    public static string? Sql(RecordModel type, string lookup, string field)
     {
         if (type.Field(lookup) is not { Type: "lookup", Target: { } target }) return null;
         var own = RecordSql.Column(type, lookup);
@@ -28,7 +28,7 @@ public static class LookupTargets
     }
 
     /// <summary>The target of a lookup as the reader of <paramref name="names"/> sees it. Null when the reader may not read it.</summary>
-    public static async Task<RecordType?> SeenAsync(IServiceProvider services, RecordField? field, RecordType target, JsonObject lookup,
+    public static async Task<RecordModel?> SeenAsync(IServiceProvider services, RecordField? field, RecordModel target, JsonObject lookup,
         IReadOnlyList<string> names, IReadOnlyCollection<string> roles, CancellationToken ct)
         => RecordLookups.UnderGrid(lookup) && !target.Fixed || ModelLabelWith.Covers(field, target, names)
             ? RecordAccess.EveryRow(await RecordRowAccess.BindAsync(services, target, roles, ct))
@@ -36,7 +36,7 @@ public static class LookupTargets
             : await RecordFieldGrants.ReaderAsync(services, target, lookup, names, roles, ct);
 
     /// <summary>What the start check finds: a label, a condition or a link list that names a field its target has not.</summary>
-    public static IEnumerable<string> Problems(RecordType type, IReadOnlyDictionary<string, RecordType> types)
+    public static IEnumerable<string> Problems(RecordModel type, IReadOnlyDictionary<string, RecordModel> types)
     {
         foreach (var f in type.Fields.Where(f => f.Type == "lookup" && f.Target is not null))
             foreach (var name in Unknown(f.Target!, f.TargetLabel, types)
@@ -48,7 +48,7 @@ public static class LookupTargets
                     yield return $"model {type.Key}: the link list '{slug}': '{name}' is not a field of {target}.";
     }
 
-    private static IEnumerable<string> Unknown(string target, string? label, IReadOnlyDictionary<string, RecordType> types)
+    private static IEnumerable<string> Unknown(string target, string? label, IReadOnlyDictionary<string, RecordModel> types)
     {
         if (label is null) return [];
         if (!types.TryGetValue(target, out var row)) return [target];
@@ -60,7 +60,7 @@ public static class LookupTargets
     /// <summary>The named fields of the rows with these ids, whoever reads them: the caller has the right of what it shows.</summary>
     public static async Task<Dictionary<int, Dictionary<string, object?>>> RowsAsync(IServiceProvider services, string? target, IReadOnlyList<string> names,
         IReadOnlyList<int> ids, CancellationToken ct)
-        => await services.GetRequiredService<RecordTypeRegistry>().GetAsync(target, ct) is { } type
+        => await services.GetRequiredService<RecordModelRegistry>().GetAsync(target, ct) is { } type
             && names.All(n => RecordLookups.IsPath(n) || RecordFields.Of(type, n) is not null)
             ? await RecordLookups.ValuesAsync(services.GetRequiredService<PEMSDbContext>(), RecordAccess.EveryRow(type), names, ids, [], null, "en", ct)
             : throw new PEMS.Application.Grids.GridQueryException($"The lookup to {target} is not set up.");

@@ -11,7 +11,7 @@ namespace PEMS.Tests.Definitions;
 
 /// <summary>
 /// SCRUM-1305 (E2-A, IA3): the commit plan (<see cref="StagedImportCommit.Plan"/>), the profile loading and batch rules (<see cref="StagedImportProfile"/>), the v2 profile checks,
-/// the permissions override (G5) and the include rule of staged-import-row (spec §3, tests first, StagedImportCommitTests 1-16). Synthetic record type <c>desk-ticket</c> only.
+/// the permissions override (G5) and the include rule of staged-import-row (spec §3, tests first, StagedImportCommitTests 1-16). Synthetic model <c>desk-ticket</c> only.
 /// </summary>
 public sealed class StagedImportCommitTests
 {
@@ -35,7 +35,7 @@ public sealed class StagedImportCommitTests
         => new("action", key, "core", 1, $$"""{ "kind": "handler", "handler": "{{handler}}", "parameters": {{parameters}} }""", "h-" + key);
 
     private const string StageParameters = """
-        { "profile": "desk-ticket-stage", "recordType": "desk.ticket", "mappingVersion": "desk-v1",
+        { "profile": "desk-ticket-stage", "model": "desk.ticket", "mappingVersion": "desk-v1",
           "columns": { "tag": ["Tag No", "Tag"], "name": ["Item Name"] },
           "identityKey": ["tag", { "coalesce": ["description", "name"] }],
           "permissions": { "commit": "Desk.ImportApprove" } }
@@ -43,8 +43,8 @@ public sealed class StagedImportCommitTests
 
     private static readonly Store Profiles = new(
         Action("desk-ticket-stage", "record.import.stage", StageParameters),
-        Action("desk-ticket-commit-old", "record.import.commit", """{ "recordType": "desk.ticket" }"""),
-        Action("desk-other-stage", "record.import.stage", """{ "recordType": "desk-other", "mappingVersion": "v1", "columns": { "A": "a" } }"""));
+        Action("desk-ticket-commit-old", "record.import.commit", """{ "model": "desk.ticket" }"""),
+        Action("desk-other-stage", "record.import.stage", """{ "model": "desk-other", "mappingVersion": "v1", "columns": { "A": "a" } }"""));
 
     // ---- the plan ----
 
@@ -193,7 +193,7 @@ public sealed class StagedImportCommitTests
     /// <summary>A valid stage profile with <paramref name="extra"/> (JSON properties) set over it.</summary>
     private static JsonObject Stage(string extra = "")
     {
-        var stage = P("""{ "recordType": "desk.ticket", "mappingVersion": "desk-v1", "columns": { "Tag": "tag" } }""");
+        var stage = P("""{ "model": "desk.ticket", "mappingVersion": "desk-v1", "columns": { "Tag": "tag" } }""");
         foreach (var (name, value) in P("{ " + extra + " }")) stage[name] = value?.DeepClone();
         return stage;
     }
@@ -210,7 +210,7 @@ public sealed class StagedImportCommitTests
     public void A_full_v2_profile_validates_cleanly()
     {
         var full = P("""
-            { "profile": "desk-ticket-stage", "recordType": "desk.ticket", "mappingVersion": "desk-v1", "folder": "desk/imports",
+            { "profile": "desk-ticket-stage", "model": "desk.ticket", "mappingVersion": "desk-v1", "folder": "desk/imports",
               "sheets": { "mode": "all", "skip": ["report"] },
               "header": { "detect": { "scan": 6, "keys": ["tag", "itemname"], "match": "contains" }, "missing": "skip-sheet", "required": ["tag"] },
               "skipRowWhen": { "blank": "tag" },
@@ -226,10 +226,10 @@ public sealed class StagedImportCommitTests
               "statuses": { "new": "New", "invalid": "ValidationError" }, "actions": { "new": "Create" } }
             """);
         Assert.Empty(new StagedImportStageAction(null!, null!).ValidateParameters(full));
-        Assert.Empty(new StagedImportCommitAction(null!).ValidateParameters(P("""{ "recordType": "desk.ticket", "profile": "desk-ticket-stage", "redirect": "/p/staged-import-review?batchId={id}" }""")));
-        Assert.Empty(new StagedImportDiscardAction(null!).ValidateParameters(P("""{ "recordType": "desk.ticket", "profile": "desk-ticket-stage" }""")));
-        Assert.Empty(new StagedImportRejectAction(null!).ValidateParameters(P("""{ "recordType": "desk.ticket", "profile": "desk-ticket-stage" }""")));
-        Assert.Contains(new StagedImportRejectAction(null!).ValidateParameters(P("""{ "recordType": "desk.ticket", "profile": "Desk Stage" }""")), e => e.Pointer == "/profile");
+        Assert.Empty(new StagedImportCommitAction(null!).ValidateParameters(P("""{ "model": "desk.ticket", "profile": "desk-ticket-stage", "redirect": "/p/staged-import-review?batchId={id}" }""")));
+        Assert.Empty(new StagedImportDiscardAction(null!).ValidateParameters(P("""{ "model": "desk.ticket", "profile": "desk-ticket-stage" }""")));
+        Assert.Empty(new StagedImportRejectAction(null!).ValidateParameters(P("""{ "model": "desk.ticket", "profile": "desk-ticket-stage" }""")));
+        Assert.Contains(new StagedImportRejectAction(null!).ValidateParameters(P("""{ "model": "desk.ticket", "profile": "Desk Stage" }""")), e => e.Pointer == "/profile");
     }
 
     private sealed class Grants(string permission, string role) : IDefinitionAccess
@@ -272,7 +272,7 @@ public sealed class StagedImportCommitTests
     [Fact]
     public async Task A_commit_with_a_profile_reads_the_identity_key_from_the_stage_action()
     {
-        var own = P("""{ "recordType": "desk.ticket", "profile": "desk-ticket-stage", "identityKey": ["tag"], "redirect": "/p/staged-import-review?batchId={id}" }""");
+        var own = P("""{ "model": "desk.ticket", "profile": "desk-ticket-stage", "identityKey": ["tag"], "redirect": "/p/staged-import-review?batchId={id}" }""");
 
         var (profile, refusal) = await StagedImportProfile.OfAsync(Profiles, own, CancellationToken.None);
         Assert.Null(refusal);
@@ -287,7 +287,7 @@ public sealed class StagedImportCommitTests
     [Fact]
     public async Task An_old_batch_whose_profileKey_is_the_target_type_uses_the_commits_own_parameters()
     {
-        var own = P("""{ "recordType": "desk.ticket", "profile": "desk-ticket-stage", "identityKey": ["tag"] }""");
+        var own = P("""{ "model": "desk.ticket", "profile": "desk-ticket-stage", "identityKey": ["tag"] }""");
         var (profile, _) = await StagedImportProfile.OfAsync(Profiles, own, CancellationToken.None);
 
         var (parameters, different) = StagedImportProfile.ForBatch(own, profile, "desk.ticket", "desk.ticket");
@@ -314,10 +314,10 @@ public sealed class StagedImportCommitTests
     [Theory]
     [InlineData("desk-missing-stage")]       // no such action
     [InlineData("desk-ticket-commit-old")]   // an action, but not a stage
-    [InlineData("desk-other-stage")]         // a stage of another record type
+    [InlineData("desk-other-stage")]         // a stage of another model
     public async Task A_profile_that_names_a_missing_or_non_stage_action_is_refused(string key)
     {
-        var (profile, refusal) = await StagedImportProfile.OfAsync(Profiles, P($$"""{ "recordType": "desk.ticket", "profile": "{{key}}" }"""), CancellationToken.None);
+        var (profile, refusal) = await StagedImportProfile.OfAsync(Profiles, P($$"""{ "model": "desk.ticket", "profile": "{{key}}" }"""), CancellationToken.None);
 
         Assert.Null(profile);
         Assert.Equal("The import profile is not available.", refusal!.Resolve(En));
@@ -326,12 +326,12 @@ public sealed class StagedImportCommitTests
     [Fact]
     public async Task A_batch_of_another_profile_is_refused()
     {
-        var own = P("""{ "recordType": "desk.ticket", "profile": "desk-ticket-stage" }""");
+        var own = P("""{ "model": "desk.ticket", "profile": "desk-ticket-stage" }""");
         var (profile, _) = await StagedImportProfile.OfAsync(Profiles, own, CancellationToken.None);
 
         Assert.Equal("This batch belongs to a different import.", StagedImportProfile.ForBatch(own, profile, "desk-ticket-other-stage", "desk.ticket").Refusal!.Resolve(En));
         // a commit with no profile does not take a batch staged with one
-        var plain = P("""{ "recordType": "desk.ticket" }""");
+        var plain = P("""{ "model": "desk.ticket" }""");
         Assert.NotNull(StagedImportProfile.ForBatch(plain, plain, "desk-ticket-stage", "desk.ticket").Refusal);
     }
 

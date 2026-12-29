@@ -94,7 +94,7 @@ public class StartConversionTests
     {
         await ModuleAsync();
         await PutAsync("model", "desk.item", """{"model":{"titleField":"name","legacy":{"recordType":"desk-thing"}},"fields":[{"slug":"name","type":"text"}]}""", customized: true);
-        await PutAsync("screen", "desk.board", """{"screen":{},"sources":{"rows":{"payload":{"provider":"record","parameters":{"recordType":"desk-thing"}}}}}""", customized: true);
+        await PutAsync("screen", "desk.board", """{"screen":{},"sources":{"rows":{"payload":{"provider":"record","parameters":{"model":"desk-thing"}}}}}""", customized: true);
         await using (var db = Db())
         {
             db.DefinitionGrants.Add(new DefinitionGrant { Kind = "record-type", DefinitionKey = "desk-thing", RoleName = "Viewer", Effect = "deny" });
@@ -105,7 +105,7 @@ public class StartConversionTests
         await RunAsync();
 
         Assert.Null(Served(await RowAsync("model", "desk.item"))["model"]!["legacy"]);
-        Assert.Equal("desk.item", (string?)Served(await RowAsync("screen", "desk.board"))["sources"]!["rows"]!["payload"]!["parameters"]!["recordType"]);
+        Assert.Equal("desk.item", (string?)Served(await RowAsync("screen", "desk.board"))["sources"]!["rows"]!["payload"]!["parameters"]!["model"]);
         await using var now = Db();
         var grants = await now.DefinitionGrants.ToListAsync();
         Assert.Equal(("model", "desk.item"), grants.Where(g => g.Effect == "deny").Select(g => (g.Kind, g.DefinitionKey)).Single());
@@ -152,7 +152,7 @@ public class StartConversionTests
     public async Task A_part_that_went_becomes_what_the_product_ships_there_and_own_words_stay()
     {
         const string old = """
-            { "list": { "users": { "rows": { "provider": "operation", "model": "Users", "action": "Rows" }, "title": "mine" } },
+            { "list": { "users": { "rows": { "provider": "operation", "service": "Users", "action": "Rows" }, "title": "mine" } },
               "permissions": { "a": { "payload": { "entities": { "Skill": { "key": "Id", "permissions": { "edit": "Everyone" } } } } } },
               "views": { "v": { "content": [ { "component": "nav" }, { "component": "pems-org-chart",
                 "inputs": { "treeUrl": "/x/mine", "detailsUrl": "/p/mine", "texts": { "discipline": "Mine", "group": "G" } } } ] } } }
@@ -265,7 +265,7 @@ public class StartConversionTests
             { "gates": { "plan": { "message": "mine" }, "final-approve": {} }, "phaseAccess": { "status": "status" },
               "list": { "x": { "rows": { "phase": { "columns": { "canRemove": "controls:Crew" } }, "computed": [ { "name": "word", "expression": "2" } ] } } },
               "steps": [
-                { "handler": "phase.check", "recordType": "work.work-order", "part": "Crew", "action": "Add", "optional": true, "values": { "recordId": "field:workOrderId", "recordRef": "field:code" } },
+                { "handler": "phase.check", "model": "work.work-order", "part": "Crew", "action": "Add", "optional": true, "values": { "recordId": "field:workOrderId", "recordRef": "field:code" } },
                 { "use": "work.part-check", "with": { "part": "Labor", "action": "Edit", "row": "laborId" } },
                 { "handler": "phase.record", "part": "Schedule", "action": "Edit", "audit": "Date={date}", "values": { "recordId": "field:id", "stage": "step:phase.stage" } } ] }
             """), words, product, lost);

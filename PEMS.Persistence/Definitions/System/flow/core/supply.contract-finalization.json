@@ -52,7 +52,7 @@
       "follows": {
         "where": { "state": "under-review" },
         "votes": {
-          "recordType": "supply.contract-review",
+          "model": "supply.contract-review",
           "match": "contract",
           "voter": "discipline",
           "voters": {

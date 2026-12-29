@@ -10,7 +10,7 @@ namespace PEMS.Tests.Definitions;
 /// </summary>
 public sealed class AssetsEquipmentShippedTests
 {
-    private static readonly RecordType Equipment = ModelRecords.Parse("assets", "equipment", ShippedDefinitions.Payload("model", "assets.equipment").ToJsonString());
+    private static readonly RecordModel Equipment = ModelRecords.Parse("assets", "equipment", ShippedDefinitions.Payload("model", "assets.equipment").ToJsonString());
     private static JsonObject Payload(string kind, string key) => ShippedDefinitions.Payload(kind, key);
     private static JsonArray Steps(string action) => Payload("action", action)["parameters"]!["steps"]!.AsArray();
 
@@ -81,7 +81,7 @@ public sealed class AssetsEquipmentShippedTests
         {
             var p = Payload("data-source", key)["parameters"]!.AsObject();
             Assert.Empty(provider.ValidateParameters(p));
-            Assert.Empty(RecordReadColumns.Problems(key, p, types[(string)p["recordType"]!], types));
+            Assert.Empty(RecordReadColumns.Problems(key, p, types[(string)p["model"]!], types));
         }
     }
 
@@ -89,7 +89,7 @@ public sealed class AssetsEquipmentShippedTests
     public void The_cost_of_an_asset_is_the_labour_and_the_spare_parts_of_the_work_orders_of_its_equipment()
     {
         var counts = Payload("data-source", "asset-head")["parameters"]!["counts"]!.AsArray();
-        Assert.Equal(new[] { "work.work-order-labor", "work.spare-usage" }, counts.Where(c => (string?)c!["parent"] == "work-order.equipment").Select(c => (string)c!["recordType"]!));
+        Assert.Equal(new[] { "work.work-order-labor", "work.spare-usage" }, counts.Where(c => (string?)c!["parent"] == "work-order.equipment").Select(c => (string)c!["model"]!));
         Assert.All(counts.Where(c => (string?)c!["measure"] == "sum"), c => Assert.True((bool)c!["where"]!["is-active"]!));
         Assert.Null(counts.Single(c => (string?)c!["name"] == "openWorkOrders")!["where"]!["is-active"]);          // the asset page counts every work order,
         Assert.NotNull(Payload("data-source", "asset-grid")["parameters"]!["counts"]!.AsArray().Single(c => (string?)c!["name"] == "openWorkOrderCount")!["where"]!["is-active"]);   // the list the active ones
@@ -105,7 +105,7 @@ public sealed class AssetsEquipmentShippedTests
         {
             var p = Payload("data-source", key)["parameters"]!.AsObject();
             Assert.Empty(provider.ValidateParameters(p));
-            Assert.Empty(RecordReadColumns.Problems(key, p, types[(string)p["recordType"]!], types));
+            Assert.Empty(RecordReadColumns.Problems(key, p, types[(string)p["model"]!], types));
             Assert.Contains("param:id", p["where"]!.ToJsonString());
         }
 
@@ -123,7 +123,7 @@ public sealed class AssetsEquipmentShippedTests
         {
             var p = Payload("data-source", key)["parameters"]!.AsObject();
             Assert.Empty(provider.ValidateParameters(p));
-            Assert.Empty(RecordReadColumns.Problems(key, p, types[(string)p["recordType"]!], types));
+            Assert.Empty(RecordReadColumns.Problems(key, p, types[(string)p["model"]!], types));
             Assert.Contains("param:id", p["where"]!.ToJsonString());
         }
 
@@ -131,7 +131,7 @@ public sealed class AssetsEquipmentShippedTests
         var head = Payload("data-source", "equipment-head")["parameters"]!;
         Assert.Equal(new[] { "equipment-mrs", "equipment-work-requests" }, head["sourceCounts"]!.AsArray().Select(c => (string)c!["source"]!));
         Assert.Null(head["counts"]!.AsArray().Single(c => (string?)c!["name"] == "workOrdersCount")!["where"]);   // every work order, also a closed out one, as before
-        Assert.Equal("documents.item", (string?)head["nearest"]![0]!["recordType"]);
+        Assert.Equal("documents.item", (string?)head["nearest"]![0]!["model"]);
         // the linked requisition comes first
         Assert.Equal("-linked", (string?)Payload("data-source", "equipment-mrs")["parameters"]!["sort"]![0]);
     }
@@ -151,7 +151,7 @@ public sealed class AssetsEquipmentShippedTests
             .Evaluate(new PEMS.Application.Expressions.ExpressionContext(new Dictionary<string, object?> { ["row"] = row }, new DateTime(2026, 5, 10, 9, 0, 0))));
     }
 
-    private static RecordType Small(string key, params string[] lookups) => ModelRecords.Parse(key.Split('.')[0], key.Split('.')[1], new JsonObject
+    private static RecordModel Small(string key, params string[] lookups) => ModelRecords.Parse(key.Split('.')[0], key.Split('.')[1], new JsonObject
     {
         ["model"] = new JsonObject { ["module"] = key.Split('.')[0], ["slug"] = key.Split('.')[1], ["titleField"] = "title" },
         ["fields"] = new JsonArray(lookups.Select(l => (JsonNode)new JsonObject { ["slug"] = l.Split('>')[0], ["type"] = "lookup", ["title"] = "x", ["target"] = l.Split('>')[1] })
@@ -164,7 +164,7 @@ public sealed class AssetsEquipmentShippedTests
         var payment = Small("shop.payment", "order>shop.order");
         var order = Small("shop.order", "customer>shop.customer");
         var p = new List<object?>();
-        var sql = RecordReadColumns.CountSql(payment, JsonNode.Parse("""{ "name": "n", "recordType": "shop.payment", "parent": "order.customer", "measure": "sum", "field": "amount" }""")!.AsObject(), [3, 5], [], null, p, between: order);
+        var sql = RecordReadColumns.CountSql(payment, JsonNode.Parse("""{ "name": "n", "model": "shop.payment", "parent": "order.customer", "measure": "sum", "field": "amount" }""")!.AsObject(), [3, 5], [], null, p, between: order);
 
         Assert.Contains("COALESCE(SUM(c.[v]), 0)", sql);
         Assert.Contains("m ON m.[i] = c.[l] GROUP BY m.[k];", sql);

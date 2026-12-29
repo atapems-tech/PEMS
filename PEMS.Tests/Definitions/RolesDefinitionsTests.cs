@@ -51,9 +51,9 @@ public sealed class RolesDefinitionsTests
         var p = Shipped("data-source", "roles-grid")["parameters"]!;
         Assert.Equal(["sort-order", "name"], EntityJson.Names(p["sort"]));
         var counts = p["counts"]!.AsArray().OfType<JsonObject>().ToDictionary(c => (string)c["name"]!);
-        Assert.Equal(("core.user-role", "role"), ((string?)counts["users"]["recordType"], (string?)counts["users"]["parent"]));
+        Assert.Equal(("core.user-role", "role"), ((string?)counts["users"]["model"], (string?)counts["users"]["parent"]));
         Assert.Null(counts["users"]["where"]);
-        Assert.Equal(("core.role-permission-grant", "role"), ((string?)counts["permissions"]["recordType"], (string?)counts["permissions"]["parent"]));
+        Assert.Equal(("core.role-permission-grant", "role"), ((string?)counts["permissions"]["model"], (string?)counts["permissions"]["parent"]));
         Assert.True((bool)counts["permissions"]["where"]!["is-active"]!);   // only the active grants
     }
 
@@ -61,7 +61,7 @@ public sealed class RolesDefinitionsTests
     public void The_users_list_is_read_a_page_at_a_time_and_its_export_is_the_general_one()   // SCRUM-1498
     {
         var grid = Shipped("data-source", "users-grid");
-        Assert.Equal(("record", "core.user"), ((string?)grid["provider"], (string?)grid["parameters"]!["recordType"]));
+        Assert.Equal(("record", "core.user"), ((string?)grid["provider"], (string?)grid["parameters"]!["model"]));
         var counts = grid["parameters"]!["counts"]!.AsArray().OfType<JsonObject>().ToDictionary(c => (string)c["name"]!);
         Assert.Equal(("list", "{role.name}"), ((string?)counts["roles"]["measure"], (string?)counts["roles"]["text"]));
         Assert.Equal("$utcnow", (string?)counts["locks"]["where"]!["lockout-end"]!["gt"]);

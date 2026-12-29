@@ -49,7 +49,7 @@ public static class RecordLookupPaths
     }
 
     /// <summary>The tree lookup of a model to itself, or null when it has none.</summary>
-    public static RecordField? ParentOf(RecordType type) => type.Fields.FirstOrDefault(f => f.TreeDepth is not null && f.Target == type.Key);
+    public static RecordField? ParentOf(RecordModel type) => type.Fields.FirstOrDefault(f => f.TreeDepth is not null && f.Target == type.Key);
 
     /// <summary>The path of <paramref name="id"/> over <paramref name="nodes"/> (id to parent and label): root first, ended by a missing ancestor, a cycle or
     /// <paramref name="maxDepth"/> levels.</summary>
@@ -68,11 +68,11 @@ public static class RecordLookupPaths
     }
 
     /// <summary>The model a path lookup reads: the grid's own for <c>id</c>, else the one the lookup field points to; null when it points to none.</summary>
-    internal static async Task<RecordType?> TargetAsync(IServiceProvider services, RecordType type, string? field, CancellationToken ct)
+    internal static async Task<RecordModel?> TargetAsync(IServiceProvider services, RecordModel type, string? field, CancellationToken ct)
         => field == "id" ? type
-            : type.Field(field) is { Type: "lookup" } source ? await services.GetRequiredService<RecordTypeRegistry>().GetAsync(source.Target, ct) : null;
+            : type.Field(field) is { Type: "lookup" } source ? await services.GetRequiredService<RecordModelRegistry>().GetAsync(source.Target, ct) : null;
 
-    internal static async Task ApplyAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject lookup, string column, string label,
+    internal static async Task ApplyAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject lookup, string column, string label,
         IReadOnlyList<Dictionary<string, object?>> rows, IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
     {
         var fieldName = Str(lookup["field"]);
@@ -116,7 +116,7 @@ public static class RecordLookupPaths
 
     /// <summary>The options of a tree model labelled by their path: the rows of <paramref name="filterSql"/> (at most <paramref name="max"/>), each with the
     /// path of its label among the rows read, in the order of the path.</summary>
-    internal static async Task<List<FieldOption>> OptionsAsync(PEMSDbContext db, RecordType type, RecordField parent, string value, string label,
+    internal static async Task<List<FieldOption>> OptionsAsync(PEMSDbContext db, RecordModel type, RecordField parent, string value, string label,
         string filterSql, List<object?> parameters,
         JsonNode path, string culture, int max, CancellationToken ct)
     {
@@ -137,7 +137,8 @@ public static class RecordLookupPaths
 
     /// <summary>The found options of a searched field (<see cref="OptionSearch"/>): the rows by their own label, each shown with its path, whose ancestors are
     /// read for these rows only.</summary>
-    internal static async Task<IReadOnlyList<FieldOption>> FoundAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonNode path, string value,
+    internal static async Task<IReadOnlyList<FieldOption>> FoundAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonNode path,
+        string value,
         string label, string filterSql,
         List<object?> parameters, DataSourceRequest request, int max, CancellationToken ct)
     {

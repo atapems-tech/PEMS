@@ -10,13 +10,13 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 /// <summary><c>record.import.stage</c>: stages an uploaded XLSX or CSV file into <c>staged-import-batch</c> and <c>staged-import-row</c>, preserving the raw
-/// file + SHA-256 checksum, validating every row against the target <c>recordType</c>, and classifying duplicates without writing directly into the target
+/// file + SHA-256 checksum, validating every row against the target <c>model</c>, and classifying duplicates without writing directly into the target
 /// register. v2.</summary>
 public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUploadGuard guard) : StagedImportAction(scopes, HandlerKey, StagedImportGate.Stage)
 {
     public const string HandlerKey = "record.import.stage";
-    public const string BatchRecordType = "core.staged-import-batch";
-    public const string RowRecordType = "core.staged-import-row";
+    public const string BatchRecordModel = "core.staged-import-batch";
+    public const string RowRecordModel = "core.staged-import-row";
     public const int DefaultMaxRows = 5000;
 
     private static readonly Regex FolderRegex = new("^[a-z0-9][a-z0-9/_-]{0,60}$", RegexOptions.Compiled);
@@ -27,7 +27,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
     {
         using var scope = ActionScope.Open(Scopes);
         return invocation.Parameters is not { } p
-            || await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(p["recordType"]), ct) is not { } target
+            || await scope.ServiceProvider.GetRequiredService<RecordModelRegistry>().GetAsync(Str(p["model"]), ct) is not { } target
             || await StagedImportGate.MayAsync(scope.ServiceProvider, target, p, StagedImportGate.Stage, invocation.Roles, ct);
     }
 
@@ -67,12 +67,12 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
 
         using var scope = ActionScope.Open(Scopes);
         var services = scope.ServiceProvider;
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
-        if (await registry.GetAsync(Str(p["recordType"]), ct) is not { } target || !await HasTypesAsync(registry, ct, BatchRecordType, RowRecordType))
+        var registry = services.GetRequiredService<RecordModelRegistry>();
+        if (await registry.GetAsync(Str(p["model"]), ct) is not { } target || !await HasTypesAsync(registry, ct, BatchRecordModel, RowRecordModel))
             return ActionOutcome.Refused(NoTypes);
         // the gate MayAsync asks
         if (!await StagedImportGate.MayAsync(services, target, p, StagedImportGate.Stage, invocation.Roles, ct)) return ActionOutcome.Refused(MayNotImport);
-        var (groupTypes, groupRefusal) = await GroupTypesAsync(registry, p, ct);   // the record types of the repeated column blocks
+        var (groupTypes, groupRefusal) = await GroupTypesAsync(registry, p, ct);   // the models of the repeated column blocks
         if (groupRefusal is not null) return ActionOutcome.Refused(groupRefusal);
         var reading = StagedImportReader.Options.From(p,
             target.Fields.Where(f => f.Type is "date" or "datetime").Select(f => f.Name).Concat(StagedImportRelations.DateCells(p, groupTypes)));
@@ -108,7 +108,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
     /// own read right (a user who may not read the list cannot import by its text).</summary>
     internal static async Task<(Dictionary<string, IReadOnlyList<StagedImportClassifier.LookupCandidate>>? Lookups,
         TranslatableText? Refusal)> LookupsAsync(IServiceProvider services, PEMSDbContext db,
-        RecordTypeRegistry registry, RecordType target, IReadOnlyDictionary<string, RecordType> groupTypes, JsonObject p,
+        RecordModelRegistry registry, RecordModel target, IReadOnlyDictionary<string, RecordModel> groupTypes, JsonObject p,
             IReadOnlyDictionary<string, object?> context, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         var specs = Specs(p["lookups"], target, "");
@@ -141,10 +141,10 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         return (result, null);
     }
 
-    private static List<(string Key, RecordType Type, string Name, JsonObject Spec)> Specs(JsonNode? lookups, RecordType type, string prefix)
+    private static List<(string Key, RecordModel Type, string Name, JsonObject Spec)> Specs(JsonNode? lookups, RecordModel type, string prefix)
         => (lookups as JsonObject ?? []).Where(l => l.Value is JsonObject).Select(l => (prefix + l.Key, type, l.Key, (JsonObject)l.Value!)).ToList();
 
-    private static async Task<List<StagedImportClassifier.LookupCandidate>> ListAsync(PEMSDbContext db, RecordType list, JsonObject spec, CancellationToken ct)
+    private static async Task<List<StagedImportClassifier.LookupCandidate>> ListAsync(PEMSDbContext db, RecordModel list, JsonObject spec, CancellationToken ct)
     {
         string? Named(string key, string? fallback) => (Str(spec[key]) ?? fallback) is { } name && list.Field(name) is not null ? name : null;
         var (code, title, aliases, parent) = (Named("code", "code"), Named("name", list.TitleField), Named("aliases", null), Named("parent", null));
@@ -155,16 +155,16 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         return rows.Select(r => StagedImportEntities.Candidate(r, "id", "is-active", (code, title, aliases, parent), agree)).ToList();
     }
 
-    /// <summary>The model each group of the profile writes its child rows into (its <c>recordType</c>), or a refusal when one is not available.</summary>
-    internal static async Task<(Dictionary<string, RecordType> Types, TranslatableText? Refusal)> GroupTypesAsync(RecordTypeRegistry registry, JsonObject p,
+    /// <summary>The model each group of the profile writes its child rows into (its <c>model</c>), or a refusal when one is not available.</summary>
+    internal static async Task<(Dictionary<string, RecordModel> Types, TranslatableText? Refusal)> GroupTypesAsync(RecordModelRegistry registry, JsonObject p,
         CancellationToken ct)
     {
-        var types = new Dictionary<string, RecordType>(StringComparer.Ordinal);
+        var types = new Dictionary<string, RecordModel>(StringComparer.Ordinal);
         if (p["groups"] is not JsonObject groups) return (types, null);
         foreach (var (name, node) in groups)
         {
-            if (node is not JsonObject g || g["recordType"] is null) continue;   // a group without a record type has no type to read
-            if (await registry.GetAsync(Str(g["recordType"]), ct) is not { } type)
+            if (node is not JsonObject g || g["model"] is null) continue;   // a group without a model has no type to read
+            if (await registry.GetAsync(Str(g["model"]), ct) is not { } type)
                 return (types, EngineText("stagedImport.recordTypeGroupNotAvailable", name));
             types[name] = type;
         }
@@ -172,7 +172,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
     }
 
     /// <summary>The target rows that already hold an identity key (scoped by the context values), by that key.</summary>
-    internal static async Task<Dictionary<string, StagedImportClassifier.ExistingTarget>> ExistingAsync(PEMSDbContext db, RecordType targetType, JsonObject p,
+    internal static async Task<Dictionary<string, StagedImportClassifier.ExistingTarget>> ExistingAsync(PEMSDbContext db, RecordModel targetType, JsonObject p,
         IReadOnlyDictionary<string, object?> scopeValues, CancellationToken ct)
     {
         var result = new Dictionary<string, StagedImportClassifier.ExistingTarget>(StringComparer.Ordinal);
@@ -202,9 +202,9 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
     }
 
     /// <summary>The field that keeps a row's identity key; null when the target keeps none.</summary>
-    public static string? IdentityField(RecordType type) => type.Field("identity-key")?.Name;
+    public static string? IdentityField(RecordModel type) => type.Field("identity-key")?.Name;
 
     /// <summary>Whether one of <paramref name="names"/> is a field the user may not write.</summary>
-    public static bool Locked(RecordType type, IEnumerable<string?> names, IReadOnlyCollection<string> roles)
+    public static bool Locked(RecordModel type, IEnumerable<string?> names, IReadOnlyCollection<string> roles)
         => names.Any(n => n is not null && type.Field(n) is { } f && !f.CanWrite(roles));
 }

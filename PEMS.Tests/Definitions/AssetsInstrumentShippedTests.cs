@@ -90,7 +90,7 @@ public sealed class AssetsInstrumentShippedTests
         // the calibration work order is steps that end in a record of the work order model
         Assert.Null(web.GetType("PEMS.Web.Functions.Assets.InstrumentFunctions"));
         var steps = ShippedDefinitions.Payload("action", "instrument-generate-calibration-work-order")["parameters"]!["steps"]!.AsArray();
-        Assert.Equal(("record.create", "work.work-order"), ((string)steps[^1]!["handler"]!, (string)steps[^1]!["parameters"]!["recordType"]!));
+        Assert.Equal(("record.create", "work.work-order"), ((string)steps[^1]!["handler"]!, (string)steps[^1]!["parameters"]!["model"]!));
     }
 
     [Theory]
@@ -154,7 +154,7 @@ public sealed class AssetsInstrumentShippedTests
 
         Assert.Equal("action.steps", payload["handler"]!.GetValue<string>());
         Assert.Equal(new[] { "record.read", "values.compute", "record.create", "record.update" }, steps.Select(s => s!["handler"]!.GetValue<string>()).ToArray());
-        Assert.Equal("assets.calibration", steps[2]!["parameters"]!["recordType"]!.GetValue<string>());
+        Assert.Equal("assets.calibration", steps[2]!["parameters"]!["model"]!.GetValue<string>());
         Assert.Equal("Routine", steps[2]!["parameters"]!["defaults"]!["calibration-type"]!.GetValue<string>());
         Assert.Equal("Pass", steps[2]!["parameters"]!["defaults"]!["result"]!.GetValue<string>());
         Assert.Equal("step:due.nextDue", steps[3]!["values"]!["nextCalibrationDue"]!.GetValue<string>());
@@ -189,7 +189,7 @@ public sealed class AssetsInstrumentShippedTests
         // a user without an employee is refused before anything is written
         Assert.False((await step.ExecuteAsync(Invocation(text, ("employee", null), ("alarmTag", "PAH-101")), default)).Ok);
         var create = Step("instrument-raise-work-request", "request");
-        Assert.Equal("work.work-request", create["parameters"]!["recordType"]!.GetValue<string>());
+        Assert.Equal("work.work-request", create["parameters"]!["model"]!.GetValue<string>());
         Assert.Equal("context:employeeId", create["values"]!["requestedBy"]!.GetValue<string>());
     }
 
@@ -200,7 +200,7 @@ public sealed class AssetsInstrumentShippedTests
 
         Assert.Equal("create", rule["on"]!.GetValue<string>());
         Assert.Equal("counts.active > 0", rule["when"]!.GetValue<string>());
-        Assert.Equal("assets.control-loop", rule["counts"]!["active"]!["recordType"]!.GetValue<string>());
+        Assert.Equal("assets.control-loop", rule["counts"]!["active"]!["model"]!.GetValue<string>());
         Assert.True(rule["counts"]!["active"]!["where"]!["is-active"]!.GetValue<bool>());
     }
 
@@ -213,7 +213,7 @@ public sealed class AssetsInstrumentShippedTests
         var payload = ShippedDefinitions.Payload("action", action);
 
         Assert.Equal("record.create", payload["handler"]!.GetValue<string>());
-        Assert.Equal(model, payload["parameters"]!["recordType"]!.GetValue<string>());
+        Assert.Equal(model, payload["parameters"]!["model"]!.GetValue<string>());
         Assert.Empty(new RecordCreateAction(null!).ValidateParameters((JsonObject)payload["parameters"]!));
         Assert.True(ShippedDefinitions.Exists("form", action), action);
     }
@@ -225,7 +225,7 @@ public sealed class AssetsInstrumentShippedTests
         {
             var text = ShippedDefinitions.Load("page", screen).ToJsonString();
             foreach (var operation in new[] { "List", "Counts", "Head", "Calibrations", "CauseEffects", "AddCalibration", "AddAlarm", "AddCauseEffect", "AssignControlLoop", "RaiseWorkRequest" })
-                Assert.DoesNotContain("\"model\":\"Instrument\",\"action\":\"" + operation + "\"", text);
+                Assert.DoesNotContain("\"service\":\"Instrument\",\"action\":\"" + operation + "\"", text);
         }
     }
 }

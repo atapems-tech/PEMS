@@ -101,7 +101,7 @@ public sealed partial class ModelDefinitionKind
         errors.Expect(f["texts"], texts => formula is not null && texts is JsonObject { Count: > 0 and <= 20 } words && words.All(w => IsInBoth(w.Value)),
             at + "/texts", "texts is for a field with a formula: up to 20 names, each a text in fa and en, read as step.texts.name.");
         foreach (var access in new[] { "read", "write" }) errors.Expect(f[access], IsRoleNames, at + "/" + access, access + " is a list of role names.");
-        if (type is not null) RecordRollups.Validate(f, type, at, errors);   // a total of child rows, as a record type's rollup field
+        if (type is not null) RecordRollups.Validate(f, type, at, errors);   // a total of child rows, as a model's rollup field
         errors.Expect(f["unique"], IsYesNo, $"{at}/unique", EngineBoth("record.uniqueTrueOrFalse"));
         ValidateNumbering(f, type, at, errors);
     }
@@ -119,7 +119,7 @@ public sealed partial class ModelDefinitionKind
         if (f["default"] is not null)
             errors.Add(new(at + "/default", "overlap", "Def_Err_Type", "A field with a formula is worked out by the engine, so it has no default."));
         if (ComputedSettings.Asked(formula) && f["settings"] is null)
-            errors.Required(at + "/settings", "The formula reads settings, so it names the settings record type or model (settings).");
+            errors.Required(at + "/settings", "The formula reads settings, so it names the settings model (settings).");
     }
 
     private static void ValidateChoices(JsonObject root, JsonObject f, string? type, string? slug, string at, List<DefinitionFieldError> errors)

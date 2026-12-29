@@ -8,7 +8,7 @@ namespace PEMS.Web.Definitions;
 /// <see cref="PersonSources"/>.</summary>
 public static class ModelPersons
 {
-    public static void Validate(JsonObject root, RecordType type, List<DefinitionFieldError> errors)
+    public static void Validate(JsonObject root, RecordModel type, List<DefinitionFieldError> errors)
     {
         const string at = "/" + PersonSource.Property;
         if (root[PersonSource.Property] is not { } node) return;

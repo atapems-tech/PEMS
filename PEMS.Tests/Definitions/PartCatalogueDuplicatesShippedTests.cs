@@ -12,7 +12,7 @@ namespace PEMS.Tests.Definitions;
 public sealed class PartCatalogueDuplicatesShippedTests
 {
     private static JsonNode J(string json) => JsonNode.Parse(json)!;
-    private static RecordType Type(string module, string slug) => ModelRecords.Parse(module, slug, ShippedDefinitions.Payload("model", module + "." + slug).ToJsonString());
+    private static RecordModel Type(string module, string slug) => ModelRecords.Parse(module, slug, ShippedDefinitions.Payload("model", module + "." + slug).ToJsonString());
     private static JsonObject Parameters(string key) => (JsonObject)ShippedDefinitions.Payload("data-source", key)["parameters"]!;
     private static readonly string[] Sources = ["pc-duplicate-lines", "pc-existing-parts"];
     private static readonly HashSet<string> Ignored = new(StringComparer.Ordinal) { "NOPARTNR", "NA" };
@@ -49,8 +49,8 @@ public sealed class PartCatalogueDuplicatesShippedTests
             Assert.Empty(provider.ValidateParameters(Parameters(key)));
             var sources = Parameters(key)["sources"]!.AsArray();
             // the catalogue first: a material item of the same code is the same part and is not counted twice
-            Assert.Equal(new[] { "part-catalogue.request", "warehouse.material-item" }, sources.Select(s => s!["recordType"]!.GetValue<string>()));
-            Assert.All(sources, s => Assert.Equal("Completed", s!["recordType"]!.GetValue<string>() == "part-catalogue.request" ? s["where"]!["status"]!.GetValue<string>() : "Completed"));
+            Assert.Equal(new[] { "part-catalogue.request", "warehouse.material-item" }, sources.Select(s => s!["model"]!.GetValue<string>()));
+            Assert.All(sources, s => Assert.Equal("Completed", s!["model"]!.GetValue<string>() == "part-catalogue.request" ? s["where"]!["status"]!.GetValue<string>() : "Completed"));
         }
         // the search carries the unit of the part
         Assert.All(Parameters("pc-existing-parts")["sources"]!.AsArray(), s => Assert.Equal("unitCode", s!["columns"]!["unit"]!.GetValue<string>()));
@@ -66,10 +66,10 @@ public sealed class PartCatalogueDuplicatesShippedTests
         Assert.Contains(provider.ValidateParameters((JsonObject)J("""{ "probes": { "code": "q" }, "sources": [] }""")), e => e.Pointer == "/sources");
         var wrong = provider.ValidateParameters((JsonObject)J("""
             { "probes": { "code": "q" }, "mode": "near", "max": 500, "ignore": ["no part"], "other": 1,
-              "sources": [ { "name": "A", "recordType": "wq.part", "code": "code", "codes": { "Code": "code" }, "compare": { "other": ["Code"] }, "except": true, "columns": { "id": "code" } } ] }
+              "sources": [ { "name": "A", "model": "wq.part", "code": "code", "codes": { "Code": "code" }, "compare": { "other": ["Code"] }, "except": true, "columns": { "id": "code" } } ] }
             """));
         foreach (var pointer in new[] { "/mode", "/max", "/ignore", "/other", "/sources/0/compare", "/sources/0/except", "/sources/0/columns" }) Assert.Contains(wrong, e => e.Pointer == pointer);
-        Assert.Empty(provider.ValidateParameters((JsonObject)J("""{ "probes": { "code": "q" }, "sources": [ { "name": "A", "recordType": "wq.part", "code": "code", "codes": { "Code": "code" } } ] }""")));
+        Assert.Empty(provider.ValidateParameters((JsonObject)J("""{ "probes": { "code": "q" }, "sources": [ { "name": "A", "model": "wq.part", "code": "code", "codes": { "Code": "code" } } ] }""")));
     }
 
     [Fact]

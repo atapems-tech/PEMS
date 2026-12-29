@@ -55,7 +55,7 @@ public sealed class FiguresProviderTests
 
     private static Dictionary<string, string?> Counts(string measures, string? where = null, params string[] more)
     {
-        var parameters = new Dictionary<string, string?> { ["recordType"] = "shop.order", ["openCounts"] = "true", ["measures"] = measures, ["where"] = where };
+        var parameters = new Dictionary<string, string?> { ["model"] = "shop.order", ["openCounts"] = "true", ["measures"] = measures, ["where"] = where };
         foreach (var name in more) parameters[name] = "true";
         return parameters;
     }

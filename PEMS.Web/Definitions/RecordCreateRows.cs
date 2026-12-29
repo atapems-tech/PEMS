@@ -20,8 +20,8 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : Defini
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (parameters is null || !RecordSql.IsTypeKey(Str(parameters["recordType"])))
-            { errors.Required("/recordType", "recordType is the key of a record type or model."); if (parameters is null) return; }
+        if (parameters is null || !RecordSql.IsTypeKey(Str(parameters["model"])))
+            { errors.Required("/model", "model is the key of a model."); if (parameters is null) return; }
         RecordGates.CheckParameter(parameters, errors);
         RowsReadStep.CheckSource(parameters, MaxRows, errors);
         RowsInBatches.Check(parameters, errors);
@@ -43,20 +43,20 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : Defini
             errors.AddRange(new WorkflowStartAction(scopes).ValidateParameters(StartOf(parameters)).Select(e => e with { Pointer = "/" + Start + e.Pointer }));
         }
         else if (parameters[Start] is not null)
-            errors.WrongType("/start", "start is the workflow each new record starts: the parameters of workflow.start without recordType.");
+            errors.WrongType("/start", "start is the workflow each new record starts: the parameters of workflow.start without model.");
     }
 
     /// <summary>The parameters of <c>workflow.start</c> for a record this step wrote: those of <c>start</c> with the model of the step. Pure.</summary>
     public static JsonObject StartOf(JsonObject parameters)
     {
         var start = (JsonObject)parameters[Start]!.DeepClone();
-        start["recordType"] = Str(parameters["recordType"]);
+        start["model"] = Str(parameters["model"]);
         return start;
     }
 
     /// <summary>The rows that are written: the values of the record for each row <c>where</c> holds for, or the reason when an expression fails or a value does
     /// not fit its field. Pure.</summary>
-    public static (List<Dictionary<string, object?>>? Records, TranslatableText? Problem) Records(RecordType type, JsonObject parameters,
+    public static (List<Dictionary<string, object?>>? Records, TranslatableText? Problem) Records(RecordModel type, JsonObject parameters,
         IEnumerable<IReadOnlyDictionary<string, object?>> rows,
         IReadOnlyDictionary<string, string?> values, string? userName, DateTime now)
     {
@@ -86,8 +86,8 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : Defini
         return (records, null);
     }
 
-    private static async Task<RecordType?> TypeAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
-        => await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(invocation.Parameters?["recordType"]), ct);
+    private static async Task<RecordModel?> TypeAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
+        => await services.GetRequiredService<RecordModelRegistry>().GetAsync(Str(invocation.Parameters?["model"]), ct);
 
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
@@ -135,7 +135,7 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : Defini
             new Dictionary<string, string?>(StringComparer.Ordinal) { ["count"] = count.ToString(CultureInfo.InvariantCulture) });
     }
 
-    private async Task<ActionOutcome?> WriteAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, JsonObject? starts,
+    private async Task<ActionOutcome?> WriteAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject p, JsonObject? starts,
         Dictionary<string, object?> record, ActionInvocation invocation, CancellationToken ct)
     {
         if (await RecordGates.RefusalAsync(services, db, type, p, record, invocation, ct) is { } gated) return gated;

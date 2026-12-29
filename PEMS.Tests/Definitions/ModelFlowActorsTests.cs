@@ -42,7 +42,7 @@ public sealed class ModelFlowActorsTests
         """;
 
     private static ModelFlow Flow(string json = Workflow) => ModelFlow.Parse("desk.request", json)!;
-    private static RecordType Type() => ModelRecords.Parse("desk", "request", ModelPayload);
+    private static RecordModel Type() => ModelRecords.Parse("desk", "request", ModelPayload);
     private static IReadOnlyList<DefinitionFieldError> Validate(string json) => SlugWorkflowShape.Validate(JsonNode.Parse(json)!.AsObject());
 
     private static FlowTask OpenTask(string status, params (int Employee, bool Selected)[] candidates)
@@ -382,7 +382,7 @@ public sealed class ModelFlowActorsTests
     [Fact]
     public void A_flow_without_responsible_statuses_is_unchanged()
     {
-        // record type unchanged: no responsible status, so no candidate check and the role and permission checks as before
+        // model unchanged: no responsible status, so no candidate check and the role and permission checks as before
         var plain = Flow(Workflow.Replace(", \"responsible\": { \"kind\": \"requester-manager\", \"level\": 1, \"skip\": \"approve\" }", "")
             .Replace(", \"responsible\": { \"kind\": \"record-field\", \"field\": \"receiver\", \"skip\": \"receive\" }", ""));
         Assert.All(plain.Statuses, s => Assert.False(s.Responsible));

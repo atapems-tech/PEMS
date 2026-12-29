@@ -5,7 +5,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1260 (design §3.1, §3.1a): the record engines that served only the record types of schema mod serve a model [m].[x] too: save rules, global search, daily reminders, rollups, the
+/// SCRUM-1260 (design §3.1, §3.1a): the record engines that served only the models of schema mod serve a model [m].[x] too: save rules, global search, daily reminders, rollups, the
 /// choices of a model as its reference data, staged import, the action conventions and createFrom. Synthetic data only.
 /// </summary>
 public sealed class ModelEnginesTests
@@ -20,7 +20,7 @@ public sealed class ModelEnginesTests
               "choices": [ { "slug": "small", "title": { "fa": "کوچک", "en": "Small" } }, { "slug": "large", "title": { "fa": "بزرگ", "en": "Large" } } ] },
             { "slug": "identity-key", "type": "text", "maxLength": 200, "title": { "fa": "کلید", "en": "Key" } },
             { "slug": "line-total", "type": "decimal", "title": { "fa": "جمع ردیف‌ها", "en": "Lines total" },
-              "rollup": { "recordType": "shop.order-line", "parent": "order", "measure": "sum", "field": "amount" } } ],
+              "rollup": { "model": "shop.order-line", "parent": "order", "measure": "sum", "field": "amount" } } ],
           "rules": [ { "when": "values['due-date'] != null and values.title == ''", "message": { "fa": "عنوان لازم است.", "en": "A title is needed." }, "field": "title" } ],
           "search": { "fields": ["title"] },
           "reminders": [ { "name": "due-soon", "when": "values['due-date'] != null", "to": ["owner"], "title": { "fa": "سررسید {title}", "en": "{title} is due" },
@@ -33,7 +33,7 @@ public sealed class ModelEnginesTests
             { "slug": "amount", "type": "decimal", "title": { "fa": "مبلغ", "en": "Amount" } } ] }
         """;
 
-    private static RecordType Model() => ModelRecords.Parse("shop", "order", Order);
+    private static RecordModel Model() => ModelRecords.Parse("shop", "order", Order);
 
     [Fact]
     public void The_model_kind_takes_rules_search_reminders_and_rollups()
@@ -52,7 +52,7 @@ public sealed class ModelEnginesTests
         Assert.Single(t.Rules!);
         Assert.Equal("/shop/order/{id}", t.Search!.Url);
         Assert.Equal("/shop/order/{id}", Assert.Single(t.Reminders!).Url);
-        Assert.Equal("shop.order-line", t.Field("line-total")!.Rollup!.RecordType);
+        Assert.Equal("shop.order-line", t.Field("line-total")!.Rollup!.RecordModel);
         Assert.Equal("Due on 2026-12-31", RecordReminders.Fill("Due on {due-date}", new Dictionary<string, object?> { ["due-date"] = new DateTime(2026, 12, 31) }, System.Globalization.CultureInfo.InvariantCulture));
     }
 
@@ -61,7 +61,7 @@ public sealed class ModelEnginesTests
     {
         var parent = Model();
         var child = ModelRecords.Parse("shop", "order-line", Line);
-        var types = new Dictionary<string, RecordType>(StringComparer.Ordinal) { [parent.Key] = parent, [child.Key] = child };
+        var types = new Dictionary<string, RecordModel>(StringComparer.Ordinal) { [parent.Key] = parent, [child.Key] = child };
         Assert.Empty(RecordRollups.Problems(parent, types));
         var sql = RecordRollups.RefreshSql(parent, parent.Field("line-total")!, child, [], [7], null);
         Assert.Contains("c.[order] = p.[id]", sql, StringComparison.Ordinal);
@@ -113,7 +113,7 @@ public sealed class ModelEnginesTests
     [Fact]
     public void CreateFrom_may_copy_from_a_template_model()
         => Assert.Empty(new RecordCreateFromAction(null!).ValidateParameters(JsonNode.Parse("""
-            { "recordType": "shop.order-line", "parent": "order", "source": { "recordType": "shop.template-line", "order": "sort-order" }, "map": { "amount": "amount" } }
+            { "model": "shop.order-line", "parent": "order", "source": { "model": "shop.template-line", "order": "sort-order" }, "map": { "amount": "amount" } }
             """)!.AsObject()).Where(e => e.Pointer.StartsWith("/source", StringComparison.Ordinal) || e.Pointer == "/parent"));
 
     [Fact]

@@ -42,12 +42,12 @@ public static class RecordFieldGrants
 
     /// <summary>The gate of a declared source (list, choice list, total): the read gate, and for a reader without every row a grant that covers what the source
     /// reads.</summary>
-    public static async Task<(RecordType? Type, bool May)> GateAsync(IServiceProvider services, IReadOnlyDictionary<string, string?> parameters,
+    public static async Task<(RecordModel? Type, bool May)> GateAsync(IServiceProvider services, IReadOnlyDictionary<string, string?> parameters,
         IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         if (parameters.GetValueOrDefault(ByGrant) is "true")
         {
-            if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(parameters.GetValueOrDefault("recordType"), ct) is not { } asked)
+            if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(parameters.GetValueOrDefault("model"), ct) is not { } asked)
                 return (null, true);
             return SourceNames(asked, parameters) is { } read && await CoverAsync(services, asked, read, roles, ct)
                 ? (await EveryRowAsync(services, asked, roles, ct), true) : (asked, false);
@@ -69,7 +69,7 @@ public static class RecordFieldGrants
 
     /// <summary>The model as a part of another source reads it (a label, a count): <see cref="RecordAccess.ReaderAsync"/>, and for a reader without every row a
     /// grant that covers <paramref name="names"/>.</summary>
-    public static async Task<RecordType?> ReaderAsync(IServiceProvider services, RecordType type, JsonObject part, IEnumerable<string> names,
+    public static async Task<RecordModel?> ReaderAsync(IServiceProvider services, RecordModel type, JsonObject part, IEnumerable<string> names,
         IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         if (On(part[ByGrant])) return await CoverAsync(services, type, names, roles, ct) ? await EveryRowAsync(services, type, roles, ct) : null;
@@ -79,15 +79,15 @@ public static class RecordFieldGrants
         return await CoverAsync(services, type, names, roles, ct) ? await EveryRowAsync(services, type, roles, ct) : seen;
     }
 
-    private static async Task<RecordType> EveryRowAsync(IServiceProvider services, RecordType type, IReadOnlyCollection<string> roles, CancellationToken ct)
+    private static async Task<RecordModel> EveryRowAsync(IServiceProvider services, RecordModel type, IReadOnlyCollection<string> roles, CancellationToken ct)
         => RecordAccess.EveryRow(await RecordRowAccess.BindAsync(services, type, roles, ct));
 
     /// <summary>Whether the bound reader sees every row already, so no grant is asked.</summary>
-    private static bool Open(RecordType type, IReadOnlyCollection<string> roles)
+    private static bool Open(RecordModel type, IReadOnlyCollection<string> roles)
         => type is { RowAccess: null, RowGrant: null } || type.RowAccessDefaultAll
             || (type.RowAccess ?? []).Any(r => r.Where is null && r.From is null && RecordRowAccess.IsFor(type, r, roles));
 
-    private static async Task<bool> CoverAsync(IServiceProvider services, RecordType type, IEnumerable<string> names, IReadOnlyCollection<string> roles,
+    private static async Task<bool> CoverAsync(IServiceProvider services, RecordModel type, IEnumerable<string> names, IReadOnlyCollection<string> roles,
         CancellationToken ct)
     {
         var access = services.GetRequiredService<IDefinitionAccess>();
@@ -103,7 +103,7 @@ public static class RecordFieldGrants
     }
 
     /// <summary>The fields of the model a source reads; null when it has an input a grant does not open.</summary>
-    public static IReadOnlyList<string>? SourceNames(RecordType type, IReadOnlyDictionary<string, string?> parameters)
+    public static IReadOnlyList<string>? SourceNames(RecordModel type, IReadOnlyDictionary<string, string?> parameters)
     {
         if (parameters.Any(p => !string.IsNullOrEmpty(p.Value) && !SourceInputs.Contains(p.Key))) return null;
         var names = new List<string>();
@@ -134,7 +134,7 @@ public static class RecordFieldGrants
             .Concat(RecordListTexts.Fields(Str(count["text"])));
 
     /// <summary>The fields a lookup reads of its target: its label (the title when left out) and its columns.</summary>
-    public static IEnumerable<string> LookupNames(JsonObject lookup, RecordType target)
+    public static IEnumerable<string> LookupNames(JsonObject lookup, RecordModel target)
     {
         var labels = lookup["label"] is JsonObject perLanguage ? perLanguage.Select(l => Str(l.Value)) : [Str(lookup["label"]) ?? target.TitleField ?? "id"];
         return labels.OfType<string>().SelectMany(RecordLookups.Names)

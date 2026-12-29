@@ -45,7 +45,7 @@ public sealed class OperationFileTests
         => new OperationInvokeAction(new ServiceCollection().AddSingleton<IDefinitionAccess>(new Access()).AddSingleton<IUploadGuard>(new Guard()).AddScoped<IFileTestService, FileTestService>()
                 .AddScoped(_ => PEMS.Tests.TestSupport.PemsDbContextFactory.CreateInMemory("file-" + Guid.NewGuid())).BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(), Operations)
             .ExecuteAsync(new ActionInvocation(new Dictionary<string, string?>(), "en", ["Planner"], "hamid",
-                new JsonObject { ["model"] = "FileTest", ["action"] = action, ["args"] = new JsonObject { [arg] = source }, ["upload"] = new JsonObject { ["profile"] = "attachment", ["maxFileMb"] = 5 } }, Files: files), CancellationToken.None);
+                new JsonObject { ["service"] = "FileTest", ["action"] = action, ["args"] = new JsonObject { [arg] = source }, ["upload"] = new JsonObject { ["profile"] = "attachment", ["maxFileMb"] = 5 } }, Files: files), CancellationToken.None);
 
     [Fact]
     public async Task An_optional_file_is_null_when_none_is_chosen_and_empty_parts_do_not_count()

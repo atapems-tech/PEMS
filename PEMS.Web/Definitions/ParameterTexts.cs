@@ -98,9 +98,9 @@ public sealed partial class ParameterSettings
 
     private static string Word(string value) => JsonValue.Create(value.Replace("\\", "\\\\").Replace("'", "\\'")).ToJsonString(PemsJson.Options)[1..^1];
 
-    private async Task<(RecordType Type, RecordField Field, string? Flow)?> FieldAsync(string[] named, CancellationToken ct)
+    private async Task<(RecordModel Type, RecordField Field, string? Flow)?> FieldAsync(string[] named, CancellationToken ct)
     {
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync($"{named[0]}.{named[1]}", ct) is not { } type
+        if (await services.GetRequiredService<RecordModelRegistry>().GetAsync($"{named[0]}.{named[1]}", ct) is not { } type
             || type.Field(named[2]) is not { } field) return null;
         var flow = field.Type != "status" ? null
             : await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Workflow, type.FlowKey, "core", ct);
@@ -109,7 +109,7 @@ public sealed partial class ParameterSettings
 
     /// <summary>The titles of a field in fa and en: of its choices, or of the statuses of its flow; with <paramref name="stored"/> the word the table keeps for
     /// a status. Null without one. Pure.</summary>
-    public static JsonObject? TextsOf(RecordType type, RecordField field, string? flowJson, bool stored = false)
+    public static JsonObject? TextsOf(RecordModel type, RecordField field, string? flowJson, bool stored = false)
     {
         var choices = ChoicesOf(type, field, flowJson);
         if (field.Type != "status") return Map(choices.Select(c => (c.Value, c.En, c.Fa)));
@@ -119,7 +119,7 @@ public sealed partial class ParameterSettings
 
     /// <summary>What a field may hold, each with the word the table keeps: its choices, or the statuses of its flow, only the ones in use when
     /// <paramref name="live"/>. Pure.</summary>
-    public static IReadOnlyList<RecordChoice> ChoicesOf(RecordType type, RecordField field, string? flowJson, bool live = false)
+    public static IReadOnlyList<RecordChoice> ChoicesOf(RecordModel type, RecordField field, string? flowJson, bool live = false)
     {
         if (field.Type != "status") return field.Choices ?? [];
         var words = type.Adopt?.Values.GetValueOrDefault(field.Name)?.Values;

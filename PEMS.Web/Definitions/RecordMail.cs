@@ -64,7 +64,7 @@ public sealed record RecordMailSpec(string To, string? ToName, string Subject, s
 
     /// <summary>The mail fields the model does not have as the kind the outbox needs (texts, a whole number of attempts, a date-time of sending); empty when
     /// the type fits.</summary>
-    public IReadOnlyList<string> Misfits(RecordType type)
+    public IReadOnlyList<string> Misfits(RecordModel type)
     {
         var bad = new List<string>();
         foreach (var name in new[] { To, ToName, Subject, Body, Status, Error }.OfType<string>())
@@ -135,9 +135,9 @@ public sealed class RecordMailStep(IServiceScopeFactory scopes) : DefinitionHand
         RecordMailSpec.Check(parameters, errors);
     }
 
-    private static async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
+    private static async Task<(RecordModel? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(invocation.Parameters?["recordType"]), ct) is not { } type)
+        if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(Str(invocation.Parameters?["model"]), ct) is not { } type)
             return (null, GateResult.Stop(ActionOutcome.NotSetUp));
         if (RecordWrites.ReadOnly(type) is { } readOnly) return (null, GateResult.Stop(readOnly));
         return await RecordAccess.CanWriteAsync(services, type, type.EditPermission, invocation.Roles, ct) ? (type, GateResult.Pass)
@@ -193,11 +193,11 @@ public sealed class RecordMailStep(IServiceScopeFactory scopes) : DefinitionHand
 /// <summary>The one background job of every outbox model: sends one row and writes the result (see the head of the file).</summary>
 public sealed class RecordMailJob(IServiceProvider services, IEmailSender email)
 {
-    public async Task SendAsync(string recordType, int id, string carried)
+    public async Task SendAsync(string recordModel, int id, string carried)
     {
         var ct = CancellationToken.None;
         if (RecordMailSpec.Parse(JsonNode.Parse(carried) as JsonObject) is not { } spec) return;
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(recordType, ct) is not { } type || spec.Misfits(type).Count > 0) return;
+        if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(recordModel, ct) is not { } type || spec.Misfits(type).Count > 0) return;
         var db = services.GetRequiredService<PEMSDbContext>();
         // gone, sent already or not a row to send: nothing to do, however often the job runs
         if (await RecordFields.RowAsync(db, type, id, ct) is not { } current || !spec.Sendable(current)) return;
@@ -227,7 +227,7 @@ public sealed class RecordMailJob(IServiceProvider services, IEmailSender email)
         // a failed attempt goes back to the job runner while another one is allowed; after the last one the row stays failed (a person sends it again)
         if (failure is not null && spec.Retries(attempt)) throw new InvalidOperationException(failure.Message, failure);
         if (failure is null && refused is not null)
-            services.GetService<ILogger<RecordMailJob>>()?.LogWarning("The message {RecordType}/{Id} was sent but its row could not be updated.", recordType,
+            services.GetService<ILogger<RecordMailJob>>()?.LogWarning("The message {RecordModel}/{Id} was sent but its row could not be updated.", recordModel,
                 id);
     }
 }

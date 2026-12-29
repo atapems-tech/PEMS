@@ -62,7 +62,7 @@ public static class RecordLinkTexts
             var active = Str(column["active"]);
             var linked = rows.Select(row => Ids(row.GetValueOrDefault(field))).ToList();
             var properties = new[] { label, second, active }.OfType<string>().Distinct(StringComparer.Ordinal).ToList();
-            var values = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct) is { } target
+            var values = await services.GetRequiredService<RecordModelRegistry>().GetAsync(key, ct) is { } target
                 && await RecordFieldGrants.ReaderAsync(services, target, column, properties, roles, ct) is not null
                 ? await LookupTargets.RowsAsync(services, key, properties, linked.SelectMany(x => x).Distinct().ToList(), ct) : null;
             for (var i = 0; i < rows.Count; i++)

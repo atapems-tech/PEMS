@@ -110,11 +110,11 @@
               "handler": "record.measure",
               "when": "steps.foc.count == '0' and steps.near.count == '0'",
               "measures": [
-                { "name": "mrs", "recordType": "supply.material-requisition", "where": { "state": { "notIn": ["closed", "cancelled"] } } },
-                { "name": "orders", "recordType": "work.work-order", "where": { "is-active": true, "status": { "notIn": ["Closed", "Completed"] } } },
+                { "name": "mrs", "model": "supply.material-requisition", "where": { "state": { "notIn": ["closed", "cancelled"] } } },
+                { "name": "orders", "model": "work.work-order", "where": { "is-active": true, "status": { "notIn": ["Closed", "Completed"] } } },
                 {
                   "name": "files",
-                  "recordType": "ai.file",
+                  "model": "ai.file",
                   "where": { "$all": [{ "intake-stage": { "null": false } }, { "intake-stage": { "notIn": ["Routed", "Rejected"] } }] }
                 }
               ]
@@ -223,14 +223,14 @@
         "reads": {
           "chat-documents-by-status": {
             "title": { "en": "Documents by status", "fa": "مدارک به تفکیک وضعیت" },
-            "recordType": "documents.item",
+            "model": "documents.item",
             "groupBy": "status",
             "measures": [{ "name": "count", "fn": "count" }],
             "limit": 100
           },
           "chat-active-projects": {
             "title": { "en": "Ten active projects", "fa": "ده پروژه فعال" },
-            "recordType": "core.project",
+            "model": "core.project",
             "fields": ["id", "project-code", "project-name", "status"],
             "where": { "is-active": true },
             "sort": ["id"],
@@ -238,7 +238,7 @@
           },
           "chat-newest-documents": {
             "title": { "en": "The five newest documents", "fa": "پنج مدرک جدیدتر" },
-            "recordType": "documents.item",
+            "model": "documents.item",
             "fields": ["id", "document-no", "title", "status", "revision-no", { "name": "created-at", "hidden": true }],
             "sort": ["-created-at"],
             "limit": 5

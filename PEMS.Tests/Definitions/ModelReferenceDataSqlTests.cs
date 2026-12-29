@@ -36,11 +36,11 @@ public sealed class ModelReferenceDataSqlTests
 
     private const string Lists = """
         { "lists": [
-            { "key": "desk-category-seed", "list": "desk-category-seed", "recordType": "desk.category", "owner": "platform",
+            { "key": "desk-category-seed", "list": "desk-category-seed", "model": "desk.category", "owner": "platform",
               "rows": [ { "key": "HW", "values": { "name": "Hardware" } }, { "key": "SW", "values": { "name": "Software" } } ] },
-            { "key": "desk-ticket-seed", "list": "desk-ticket-seed", "recordType": "desk.ticket", "keyField": "code", "owner": "platform",
+            { "key": "desk-ticket-seed", "list": "desk-ticket-seed", "model": "desk.ticket", "keyField": "code", "owner": "platform",
               "rows": [ { "key": "T-1", "values": { "name": "Printer", "category": "HW" } } ] },
-            { "key": "desk-note-seed", "list": "desk-note-seed", "recordType": "desk.note", "keyField": "record-key", "owner": "platform",
+            { "key": "desk-note-seed", "list": "desk-note-seed", "model": "desk.note", "keyField": "record-key", "owner": "platform",
               "rows": [ { "key": "N-1", "values": { "text": "Call back", "ticket": "T-1" } } ] } ] }
         """;
 
@@ -95,7 +95,7 @@ public sealed class ModelReferenceDataSqlTests
         await using var sql = await DisposableSqlDatabase.CreateAsync();
         await using var db = sql.NewContext();
         await CreateTablesAsync(db);
-        var lists = Lists.Replace("\"recordType\": \"desk.note\",", "\"recordType\": \"desk.note\", \"sample\": true,");
+        var lists = Lists.Replace("\"model\": \"desk.note\",", "\"model\": \"desk.note\", \"sample\": true,");
 
         Assert.Empty(await ApplyAsync(db, lists));
         Assert.Equal((1, 0), (await sql.ScalarIntAsync("SELECT COUNT(*) FROM [desk].[ticket]"), await sql.ScalarIntAsync("SELECT COUNT(*) FROM [desk].[note]")));

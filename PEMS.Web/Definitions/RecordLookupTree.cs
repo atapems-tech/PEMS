@@ -9,7 +9,7 @@ public static class RecordLookupTree
     public static bool Names(JsonObject lookup) => RecordLookupPaths.IsPath(lookup[RecordLookupPaths.Property]) && IsModelName(lookup["target"]);
 
     /// <summary>The model and the lookup as <see cref="RecordLookupPaths"/> reads them: the field points to the model the lookup names.</summary>
-    public static (RecordType Type, JsonObject Lookup) Over(RecordType type, JsonObject lookup)
+    public static (RecordModel Type, JsonObject Lookup) Over(RecordModel type, JsonObject lookup)
     {
         if (Str(lookup["target"]) is not { } target) return (type, lookup);
         var chained = lookup["from"] is not null;

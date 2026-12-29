@@ -45,11 +45,11 @@
         "title": { "en": "Database update runs", "fa": "اجراهای به‌روزرسانی پایگاه داده" },
         "description": { "en": "Recent database update runs", "fa": "اجراهای اخیر به‌روزرسانی پایگاه داده" },
         "provider": "operation",
-        "model": "DatabaseUpdate",
+        "service": "DatabaseUpdate",
         "action": "Status",
         "path": "RecentRuns"
       },
-      "database-update-status": { "title": { "en": "Database update status", "fa": "وضعیت به‌روزرسانی پایگاه داده" }, "provider": "operation", "model": "DatabaseUpdate", "action": "Status" }
+      "database-update-status": { "title": { "en": "Database update status", "fa": "وضعیت به‌روزرسانی پایگاه داده" }, "provider": "operation", "service": "DatabaseUpdate", "action": "Status" }
     },
     "list": {
       "database-update": {
@@ -165,13 +165,13 @@
           "description": { "en": "Apply the pending database updates", "fa": "اعمال به‌روزرسانی‌های در انتظار پایگاه داده" },
           "redirect": "/p/database-update",
           "handler": "operation.invoke",
-          "model": "DatabaseUpdate",
+          "service": "DatabaseUpdate",
           "action": "Apply",
           "args": { "trigger": "literal:Admin", "performedBy": "context:userName" },
           "require": {
             "backupConfirmed": { "en": "Confirm that a database backup has been taken before applying.", "fa": "پیش از اعمال، تأیید کنید که از پایگاه داده نسخه‌ی پشتیبان گرفته شده است." }
           },
-          "precondition": { "model": "Licence", "action": "BuildEntitled" }
+          "precondition": { "service": "Licence", "action": "BuildEntitled" }
         },
         "fields": [
           {
@@ -188,10 +188,10 @@
         "description": { "en": "Puts back what the product ships and is missing in the database", "fa": "آنچه محصول می‌آورد و در پایگاه داده کم است برمی‌گردد" },
         "redirect": "/p/database-update",
         "handler": "operation.invoke",
-        "model": "DatabaseUpdate",
+        "service": "DatabaseUpdate",
         "action": "Reinstall",
         "args": { "performedBy": "context:userName" },
-        "precondition": { "model": "Licence", "action": "BuildEntitled" }
+        "precondition": { "service": "Licence", "action": "BuildEntitled" }
       }
     }
   }

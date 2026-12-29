@@ -33,7 +33,7 @@ public sealed record OptionSearch(string? Text, int Page = 1, IReadOnlyCollectio
 
     /// <summary>The search as conditions on the rows of a model: every word in one of the <paramref name="label"/> columns, or the value one of the
     /// asked.</summary>
-    public int Narrow(RecordFilter filter, RecordType type, string value, IReadOnlyList<string> label)
+    public int Narrow(RecordFilter filter, RecordModel type, string value, IReadOnlyList<string> label)
     {
         if (Values is not null)
         {

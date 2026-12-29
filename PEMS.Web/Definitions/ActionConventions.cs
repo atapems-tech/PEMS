@@ -31,12 +31,12 @@ public sealed class ActionConventions(IDefinitionStore store, ActionConventions.
     }
 
     /// <summary>The model a conventional key writes: the one it names, or the one its form or page stands in; null when neither is there.</summary>
-    public static async Task<RecordType?> ModelOfAsync(IDefinitionStore store, string named, string appKey, CancellationToken ct)
+    public static async Task<RecordModel?> ModelOfAsync(IDefinitionStore store, string named, string appKey, CancellationToken ct)
     {
         if (!RecordSql.IsModelKey(named, out _, out _))
             named = (await store.GetPublishedAsync("form", named, appKey, ct))?.Model
                 ?? (await store.GetPublishedAsync("page", named, appKey, ct))?.Model ?? "";
-        return await new RecordTypeRegistry(store).GetAsync(named, ct);
+        return await new RecordModelRegistry(store).GetAsync(named, ct);
     }
 
     public static string HandlerOf(string verb) => verb switch
@@ -58,7 +58,7 @@ public sealed class ActionConventions(IDefinitionStore store, ActionConventions.
         if (await ModelOfAsync(store, named, appKey, ct) is not { } type
             || !RecordSql.IsModelKey(type.Key, out var module, out var model)) return null;
 
-        var parameters = new JsonObject { ["recordType"] = type.Key };
+        var parameters = new JsonObject { ["model"] = type.Key };
         if (verb is "create" or "edit" or "update")
         {
             var map = new JsonObject();

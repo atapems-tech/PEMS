@@ -78,7 +78,7 @@
             "permission": "PartCatalogue.Admin",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "organization.employee",
+            "model": "organization.employee",
             "label": "{personnel-code} - {first-name} {last-name}",
             "order": ["last-name", "first-name"]
           },
@@ -87,7 +87,7 @@
             "permission": "PartCatalogue.Admin",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "part-catalogue.commodity-group",
+            "model": "part-catalogue.commodity-group",
             "label": "{code} - {description}",
             "order": "code"
           },

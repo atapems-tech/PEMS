@@ -107,7 +107,7 @@
             "transaction": false,
             "steps": [
               { "as": "member", "handler": "record.read" },
-              { "as": "team", "handler": "record.read", "recordType": "organization.team", "id": "step:member.team", "gate": "scope" },
+              { "as": "team", "handler": "record.read", "model": "organization.team", "id": "step:member.team", "gate": "scope" },
               {
                 "as": "left",
                 "handler": "record.update-where",
@@ -130,8 +130,8 @@
           "redirect": "/p/team-details?teamId={teamId}",
           "transaction": false,
           "steps": [
-            { "as": "team", "handler": "record.read", "recordType": "organization.team", "id": "field:teamId", "gate": "scope" },
-            { "as": "person", "handler": "record.read", "recordType": "organization.employee", "id": "field:employeeId" },
+            { "as": "team", "handler": "record.read", "model": "organization.team", "id": "field:teamId", "gate": "scope" },
+            { "as": "person", "handler": "record.read", "model": "organization.employee", "id": "field:employeeId" },
             { "use": "joined", "writes": ["team", "employee", "role"], "map": ["isActive"] },
             { "use": "since-now", "values": { "teamId": "field:teamId" } }
           ]
@@ -144,7 +144,7 @@
             "title": { "en": "Maintenance roles", "fa": "نقش‌های نگهداری" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "maintenance.role",
+            "model": "maintenance.role",
             "label": "{name} ({discipline.name})",
             "order": "name"
           }
@@ -159,9 +159,9 @@
           "redirect": "/p/team-details?teamId={toTeamId}",
           "transaction": false,
           "steps": [
-            { "as": "from", "handler": "record.read", "recordType": "organization.team", "id": "field:fromTeamId", "gate": "scope" },
-            { "as": "team", "handler": "record.read", "recordType": "organization.team", "id": "field:toTeamId", "gate": "scope" },
-            { "as": "person", "handler": "record.read", "recordType": "organization.employee", "id": "field:employeeId" },
+            { "as": "from", "handler": "record.read", "model": "organization.team", "id": "field:fromTeamId", "gate": "scope" },
+            { "as": "team", "handler": "record.read", "model": "organization.team", "id": "field:toTeamId", "gate": "scope" },
+            { "as": "person", "handler": "record.read", "model": "organization.employee", "id": "field:employeeId" },
             {
               "as": "left",
               "handler": "record.update-where",

@@ -123,7 +123,7 @@
           ],
           "where": { "is-active": true },
           "sort": ["-transmittal-date", "-id"],
-          "counts": [{ "name": "items", "recordType": "documents.transmittal-item", "parent": "transmittal" }],
+          "counts": [{ "name": "items", "model": "documents.transmittal-item", "parent": "transmittal" }],
           "lookups": { "project": "project-id.project-name" },
           "computed": [
             { "name": "status", "expression": "row.state", "texts": "documents.transmittal.state" },
@@ -192,8 +192,8 @@
           ],
           "where": { "id": "param:id" },
           "counts": [
-            { "name": "supersededById", "recordType": "documents.transmittal", "parent": "supersedes", "measure": "max", "field": "id" },
-            { "name": "supersededBy", "recordType": "documents.transmittal", "parent": "supersedes", "measure": "latest", "field": "transmittal-no", "order": "id" }
+            { "name": "supersededById", "model": "documents.transmittal", "parent": "supersedes", "measure": "max", "field": "id" },
+            { "name": "supersededBy", "model": "documents.transmittal", "parent": "supersedes", "measure": "latest", "field": "transmittal-no", "order": "id" }
           ],
           "lookups": { "project": "project-id.project-name", "reissuedFrom": "supersedes.transmittal-no" },
           "computed": [
@@ -302,7 +302,7 @@
             },
             {
               "handler": "record.create-rows",
-              "recordType": "documents.transmittal-item",
+              "model": "documents.transmittal-item",
               "source": "transmittal-chosen-snapshot",
               "args": { "ids": "param:ids" },
               "all": true,
@@ -321,7 +321,7 @@
             },
             {
               "handler": "record.create-rows",
-              "recordType": "documents.transmittal-recipient",
+              "model": "documents.transmittal-recipient",
               "lines": { "of": "recipients", "separator": "|", "cells": ["name", "type", "organization", "answer"] },
               "where": "not isEmpty(row.name)",
               "compute": {
@@ -342,7 +342,7 @@
             "permission": "Transmittal.Create",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "documents.item",
+            "model": "documents.item",
             "value": "id",
             "label": "{document-no} - {title} (Rev {revision-no} - {status})",
             "order": "document-no",
@@ -352,7 +352,7 @@
             "title": { "en": "Projects", "fa": "پروژه‌ها" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "core.project",
+            "model": "core.project",
             "permission": "Transmittal.Create",
             "label": "project-name"
           },
@@ -387,7 +387,7 @@
             "title": { "en": "Documents chosen for a new transmittal", "fa": "مدارک انتخاب‌شده برای ترنسمیتال جدید" },
             "permission": "Transmittal.Create",
             "opensRows": true,
-            "recordType": "documents.item",
+            "model": "documents.item",
             "fields": ["id", "documentNo", "revisionNo", "on-hold"],
             "where": { "id": { "in": "param:ids" } },
             "sort": ["id"],
@@ -397,7 +397,7 @@
             "title": { "en": "Revisions of the chosen documents, newest first", "fa": "ویرایش‌های مدارک انتخاب‌شده، تازه‌ترین در آغاز" },
             "permission": "Transmittal.Create",
             "opensRows": true,
-            "recordType": "documents.revision",
+            "model": "documents.revision",
             "fields": ["id", "document", "revisionNo"],
             "where": { "document": { "in": "param:ids" } },
             "sort": ["-id"]
@@ -406,7 +406,7 @@
             "title": { "en": "Official files of the chosen documents, newest first", "fa": "پرونده‌های رسمی مدارک انتخاب‌شده، تازه‌ترین در آغاز" },
             "permission": "Transmittal.Create",
             "opensRows": true,
-            "recordType": "ai.file",
+            "model": "ai.file",
             "fields": ["id", "revision", "fileName", "fileHash", "fileSize", { "name": "created-at", "hidden": true }],
             "where": { "revision.document": { "in": "param:ids" }, "official": true, "is-active": true },
             "sort": ["-created-at", "-id"]

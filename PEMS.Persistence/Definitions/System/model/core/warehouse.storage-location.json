@@ -84,7 +84,7 @@
             "description": { "en": "Choices for warehouse", "fa": "گزینه‌ها برای انبار" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "warehouse.warehouse",
+            "model": "warehouse.warehouse",
             "label": "name"
           }
         },

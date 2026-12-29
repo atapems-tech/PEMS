@@ -57,7 +57,7 @@ public sealed record RecordSearchTyped(string Type)
     }
 
     /// <summary>A field of the type, or <c>lookup.property</c> of the row one of its lookups points to.</summary>
-    public static bool IsField(RecordType type, string name)
+    public static bool IsField(RecordModel type, string name)
         => RecordFields.Of(type, name) is not null
             || (RecordGridProvider.LabelSort(name) is { } via && RecordFields.Of(type, via.Lookup) is { Type: "lookup" });
 
@@ -81,7 +81,7 @@ public sealed record RecordSearchTyped(string Type)
 
     /// <summary>Whether the address of the search needs no check of its own form: pickers only and none given, a field that holds the whole address, or a list
     /// (each checked here).</summary>
-    internal static bool OwnAddress(JsonObject search, RecordType type)
+    internal static bool OwnAddress(JsonObject search, RecordModel type)
         => Str(search["type"]) is not null
             && (search["url"] is null ? Off(search["palette"])
                 : search["url"] is JsonArray || Str(search["url"]) is { } one && WholeField(one) is { } field
@@ -89,12 +89,12 @@ public sealed record RecordSearchTyped(string Type)
 
     private static string? WholeField(string url) => Slot.Match(url) is { Success: true } slot && slot.Length == url.Length ? slot.Groups[1].Value : null;
 
-    private static bool Address(string? url, RecordType type)
+    private static bool Address(string? url, RecordModel type)
         => url is not null && url.Length <= 300 && url.StartsWith('/') && !url.StartsWith("//", StringComparison.Ordinal)
             && !url.StartsWith("/{", StringComparison.Ordinal) && !url.Contains('\\')
             && RecordSearch.UrlFields(url).All(f => RecordFields.Of(type, f) is not null);
 
-    internal static void Validate(JsonObject search, RecordType type, List<DefinitionFieldError> errors)
+    internal static void Validate(JsonObject search, RecordModel type, List<DefinitionFieldError> errors)
     {
         void Wrong(string at, string code, string text) => errors.Add(new("/search/" + at, code, "Def_Err_Type", text));
         if (search["type"] is null)
@@ -114,9 +114,9 @@ public sealed record RecordSearchTyped(string Type)
         if (search["order"] is { } order
             && (order is not JsonArray || Names(order) is not { Count: > 0 and <= MaxOrder } by
             || !by.All(f => RecordFields.Of(type, f.TrimStart('-')) is not null)))
-            Wrong("order", "unknown-field", $"search.order lists 1 to {MaxOrder} fields of the record type, a leading - for descending.");
+            Wrong("order", "unknown-field", $"search.order lists 1 to {MaxOrder} fields of the model, a leading - for descending.");
         if (search["url"] is JsonArray urls && (urls.Count is 0 or > MaxUrls || !urls.All(u => Address(Str(u), type))))
-            Wrong("url", "wrong-type", $"The list form of search.url is 1 to {MaxUrls} local addresses with {{id}} or a {{field}} of the record type.");
+            Wrong("url", "wrong-type", $"The list form of search.url is 1 to {MaxUrls} local addresses with {{id}} or a {{field}} of the model.");
         if (search["mark"] is { } mark) CheckMark(mark, type, errors);
         if (search["texts"] is null) return;
         if (search["texts"] is not JsonObject texts)
@@ -128,7 +128,7 @@ public sealed record RecordSearchTyped(string Type)
                 Wrong("texts/" + field, "wrong-type", "search.texts names a field of the subLabel list and gives each stored value { fa, en }.");
     }
 
-    private static void CheckMark(JsonNode node, RecordType type, List<DefinitionFieldError> errors)
+    private static void CheckMark(JsonNode node, RecordModel type, List<DefinitionFieldError> errors)
     {
         const string at = "/search/mark";
         if (CatalogInputs.Of("search.mark").Fit(node) is not { } mark || Str(mark["when"]) is not { } when)
@@ -139,11 +139,11 @@ public sealed record RecordSearchTyped(string Type)
             "Def_Err_Expression", ex.Message)); }
     }
 
-    internal static void CheckWhere(JsonObject where, RecordType type, List<DefinitionFieldError> errors)
+    internal static void CheckWhere(JsonObject where, RecordModel type, List<DefinitionFieldError> errors)
     {
         if (!RecordWhere.IsWhere(where, requireEntry: true) || WhereWords.HasParam(where))
             { errors.WrongType("/search/where", "search.where of a typed search is the where of a record source, without request parameters."); return; }
         foreach (var name in RecordWhere.FieldNames(where).Distinct(StringComparer.Ordinal))
-            if (RecordFields.Of(type, name) is null) errors.UnknownField($"/search/where/{name}", $"'{name}' is not a field of the record type.");
+            if (RecordFields.Of(type, name) is null) errors.UnknownField($"/search/where/{name}", $"'{name}' is not a field of the model.");
     }
 }

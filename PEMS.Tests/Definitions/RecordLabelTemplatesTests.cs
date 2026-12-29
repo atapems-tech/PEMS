@@ -40,7 +40,7 @@ public sealed class RecordLabelTemplatesTests
 
     private static Task<string?> SqlAsync(string label, params string[] roles)
     {
-        var services = new ServiceCollection().AddSingleton<IDefinitionAccess, Everyone>().AddSingleton<IDefinitionStore, Store>().AddSingleton<RecordTypeRegistry>().BuildServiceProvider();
+        var services = new ServiceCollection().AddSingleton<IDefinitionAccess, Everyone>().AddSingleton<IDefinitionStore, Store>().AddSingleton<RecordModelRegistry>().BuildServiceProvider();
         var lookups = new JsonArray(new JsonObject { ["name"] = "workerName", ["field"] = "worker", ["label"] = label });
         return RecordLabelTemplates.SqlAsync(services, ModelRecords.Parse("wq", "job", Job), lookups, "workerName", ["title", "worker"], roles, "en", default);
     }

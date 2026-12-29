@@ -44,12 +44,12 @@ public static class RecordNumberScheme
                 errors.UnknownField($"{at}/{Property}", $"'{name}' is not a lookup field of the model.");
     }
 
-    public static bool Any(RecordType type) => type.Fields.Any(f => f.Scheme is not null);
+    public static bool Any(RecordModel type) => type.Fields.Any(f => f.Scheme is not null);
 
     /// <summary>Sets every field with a scheme to the number the numbering service answers for the row: the typed one, or the next of the scheme that no record
     /// has (<paramref name="taken"/>: field and number). Never refuses: an empty answer is left to <c>required</c>, a typed number that is taken to the unique
     /// rule.</summary>
-    public static async Task<ActionOutcome?> ApplyAsync(IServiceProvider services, RecordType type, Dictionary<string, object?> row,
+    public static async Task<ActionOutcome?> ApplyAsync(IServiceProvider services, RecordModel type, Dictionary<string, object?> row,
         Func<string, string, Task<bool>> taken)
     {
         if (services.GetService<INumberingService>() is not { } numbering) return null;

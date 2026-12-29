@@ -14,14 +14,14 @@
       "read-assignment": {
         "as": "a",
         "handler": "record.read",
-        "recordType": "maintenance.strategy-assignment",
+        "model": "maintenance.strategy-assignment",
         "missing": { "fa": "تخصیص یافت نشد.", "en": "The assignment was not found." },
         "permission": "MaintenancePlan.Create"
       },
       "read-strategy": {
         "as": "s",
         "handler": "record.read",
-        "recordType": "maintenance.strategy",
+        "model": "maintenance.strategy",
         "id": "step:a.strategy",
         "missing": { "fa": "تخصیص یافت نشد.", "en": "The assignment was not found." },
         "permission": "MaintenancePlan.Create"
@@ -43,7 +43,7 @@
         "as": "assignment",
         "handler": "record.read",
         "when": "not isEmpty(steps.plan['strategy-assignment'])",
-        "recordType": "maintenance.strategy-assignment",
+        "model": "maintenance.strategy-assignment",
         "id": "step:plan.strategy-assignment",
         "permission": "MaintenancePlan.Edit"
       },
@@ -509,7 +509,7 @@
               {
                 "as": "e",
                 "handler": "record.read",
-                "recordType": "assets.equipment",
+                "model": "assets.equipment",
                 "match": { "id": "eid" },
                 "missing": { "fa": "تخصیص یافت نشد.", "en": "The assignment was not found." },
                 "permission": "MaintenancePlan.Create",
@@ -519,7 +519,7 @@
                 "as": "f",
                 "handler": "record.read",
                 "when": "not isEmpty(steps.s['failure-mode'])",
-                "recordType": "maintenance.failure-mode",
+                "model": "maintenance.failure-mode",
                 "match": { "id": "fid" },
                 "optional": true,
                 "permission": "MaintenancePlan.Create",
@@ -528,7 +528,7 @@
               {
                 "as": "c",
                 "handler": "record.read",
-                "recordType": "assets.equipment-criticality",
+                "model": "assets.equipment-criticality",
                 "match": { "equipment": "eid" },
                 "where": { "is-active": true },
                 "optional": true,
@@ -608,7 +608,7 @@
             "description": { "en": "Active job plans", "fa": "طرح‌های کار فعال" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "work.job-plan",
+            "model": "work.job-plan",
             "label": "{job-plan-number} - {title}",
             "order": "job-plan-number"
           }
@@ -659,7 +659,7 @@
               "action": "maintenance-plan-follow-completion",
               "label": { "column": "plan-number" }
             },
-            { "as": "waiting", "handler": "record.measure", "measures": [{ "name": "plans", "recordType": "work.pm-plan", "where": { "use": "due-plans" } }] },
+            { "as": "waiting", "handler": "record.measure", "measures": [{ "name": "plans", "model": "work.pm-plan", "where": { "use": "due-plans" } }] },
             {
               "as": "check",
               "handler": "values.compute",
@@ -737,7 +737,7 @@
               {
                 "as": "done",
                 "handler": "record.read",
-                "recordType": "work.work-order",
+                "model": "work.work-order",
                 "match": { "maintenance-plan": "plan" },
                 "where": { "status": { "in": ["Completed", "Closed"] }, "completion-date": { "null": false } },
                 "order": "completion-date",
@@ -813,11 +813,11 @@
             },
             { "as": "creator", "handler": "person.read", "values": { "employee": "context:employeeId" } },
             { "use": "read-job-plan" },
-            { "as": "strategy", "handler": "record.read", "recordType": "work.plan-strategy", "id": "step:plan.strategy", "permission": "MaintenancePlan.Edit" },
+            { "as": "strategy", "handler": "record.read", "model": "work.plan-strategy", "id": "step:plan.strategy", "permission": "MaintenancePlan.Edit" },
             {
               "as": "criticality",
               "handler": "record.read",
-              "recordType": "assets.equipment-criticality",
+              "model": "assets.equipment-criticality",
               "match": { "equipment": "equipment" },
               "where": { "is-active": true },
               "optional": true,
@@ -828,7 +828,7 @@
               "as": "discipline",
               "handler": "record.read",
               "when": "not isEmpty(steps.strategy['owner-discipline'])",
-              "recordType": "organization.discipline",
+              "model": "organization.discipline",
               "id": "step:strategy.owner-discipline",
               "optional": true,
               "permission": "MaintenancePlan.Edit",
@@ -908,7 +908,7 @@
             {
               "as": "order",
               "handler": "record.create",
-              "recordType": "work.work-order",
+              "model": "work.work-order",
               "gate": "fromPlan",
               "map": [
                 "equipment",
@@ -942,28 +942,28 @@
             {
               "use": "from-job-plan",
               "as": "tasks",
-              "recordType": "work.order-task",
-              "source": { "recordType": "work.job-plan-task", "order": "task-number" },
+              "model": "work.order-task",
+              "source": { "model": "work.job-plan-task", "order": "task-number" },
               "map": ["task-number", "title", "description"]
             },
             {
               "use": "from-job-plan",
               "as": "skills",
-              "recordType": "work.order-skill",
-              "source": { "recordType": "work.job-plan-skill" },
+              "model": "work.order-skill",
+              "source": { "model": "work.job-plan-skill" },
               "map": ["skill", "minimum-level", "planned-hours"]
             },
             {
               "use": "from-job-plan",
               "as": "materials",
-              "recordType": "work.work-order-material",
-              "source": { "recordType": "work.job-plan-material" },
+              "model": "work.work-order-material",
+              "source": { "model": "work.job-plan-material" },
               "map": ["material-item", "required-quantity", "uom"]
             },
             {
               "as": "history",
               "handler": "record.create",
-              "recordType": "work.work-order-status",
+              "model": "work.work-order-status",
               "gate": "fromPlan",
               "map": ["reason", { "order": "work-order", "from": "from-status", "to": "to-status" }],
               "values": { "order": "step:order.id", "from": "literal:", "to": "literal:Open", "reason": { "en": "Governed after generation", "fa": "پس از ساخت از برنامه، وارد گردش کار شد" } }

@@ -359,9 +359,9 @@
             "title": { "fa": "دیسیپلین‌ها", "en": "Disciplines" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "organization.discipline",
+            "model": "organization.discipline",
             "label": "name",
-            "model": "moc.change",
+            "fieldOf": "moc.change",
             "field": "discipline"
           }
         },

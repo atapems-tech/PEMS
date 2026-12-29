@@ -86,7 +86,7 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes) : DefinitionHandl
         using var scope = ActionScope.Open(scopes);
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var label = Str(p!["targetLabel"])!;
-        if (await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(p["target"]), ct) is not { } target)
+        if (await scope.ServiceProvider.GetRequiredService<RecordModelRegistry>().GetAsync(Str(p["target"]), ct) is not { } target)
             return ActionOutcome.Refused(Unknown);
         Task<List<Dictionary<string, object?>>> RowsAsync(IReadOnlyList<string> fields, string where, List<object?> values)
             => ActiveRowsAsync(db, target, fields, where, values, ct);
@@ -121,7 +121,7 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes) : DefinitionHandl
     }
 
     // the active rows of the target under a condition: the id and the asked fields the target has
-    private static Task<List<Dictionary<string, object?>>> ActiveRowsAsync(PEMSDbContext db, RecordType target, IReadOnlyList<string> fields, string where,
+    private static Task<List<Dictionary<string, object?>>> ActiveRowsAsync(PEMSDbContext db, RecordModel target, IReadOnlyList<string> fields, string where,
         List<object?> values, CancellationToken ct)
     {
         var active = RecordFields.Of(target, "is-active") is null ? "1 = 1" : $"{RecordSql.Column(target, "is-active")} = 1";

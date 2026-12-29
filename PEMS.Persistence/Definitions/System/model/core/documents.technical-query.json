@@ -217,9 +217,9 @@
             "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "organization.discipline",
+            "model": "organization.discipline",
             "label": "name",
-            "model": "documents.technical-query",
+            "fieldOf": "documents.technical-query",
             "field": "discipline"
           }
         },
@@ -422,7 +422,7 @@
           "tq-workflow": {
             "title": { "en": "Response workflow of a technical query", "fa": "گردش پاسخ یک پرسش فنی" },
             "provider": "workflow-rows",
-            "recordType": "documents.technical-query",
+            "model": "documents.technical-query",
             "flow": "documents.technical-query-response",
             "rows": "instance"
           }

@@ -9,7 +9,7 @@ namespace PEMS.Tests.Definitions;
 public sealed class HiddenFieldsTests
 {
     private const string Model = """{ "fields": [ { "slug": "code", "type": "text" }, { "slug": "price", "type": "number", "read": ["Finance"] }, { "slug": "payer", "type": "lookup", "target": "shop.payer", "read": ["Finance"] } ] }""";
-    private const string Grid = """{ "kind": "grid", "provider": "record", "parameters": { "recordType": "shop.order", "fields": ["code", "price"], "as": { "cost": "price", "number": "code" }, "lookups": [ { "name": "payerName", "field": "payer", "label": "name" } ] } }""";
+    private const string Grid = """{ "kind": "grid", "provider": "record", "parameters": { "model": "shop.order", "fields": ["code", "price"], "as": { "cost": "price", "number": "code" }, "lookups": [ { "name": "payerName", "field": "payer", "label": "name" } ] } }""";
     private const string Page = """
         { "regions": { "content": [
           { "component": "data-grid", "inputs": { "url": "/d/orders?f.code=eq:1", "columns": [ { "key": "code" }, { "key": "price" }, { "key": "cost" }, { "key": "payerName" }, { "key": "_actions", "actions": [] } ] } },
@@ -21,7 +21,7 @@ public sealed class HiddenFieldsTests
     {
         var store = new StubDefinitionStore(new PublishedDefinition("model", "shop.order", "core", 1, Model, "h1"), new PublishedDefinition("data-source", "orders", "core", 1, Grid, "h2"),
             new PublishedDefinition("data-source", "other", "core", 1, """{ "kind": "grid", "provider": "definitions" }""", "h3"));
-        return new HiddenFields(store, new RecordTypeRegistry(store));
+        return new HiddenFields(store, new RecordModelRegistry(store));
     }
 
     private static async Task<string[][]> KeysAsync(string role)
@@ -33,7 +33,7 @@ public sealed class HiddenFieldsTests
 
     [Fact]
     public async Task A_reader_without_the_role_gets_no_column_and_no_label_of_the_field()
-        => Assert.Equal(new[] { new[] { "code", "_actions" }, new[] { "number" }, new[] { "price" } }, await KeysAsync("Staff"));   // the last list reads no record type, so nothing is taken out
+        => Assert.Equal(new[] { new[] { "code", "_actions" }, new[] { "number" }, new[] { "price" } }, await KeysAsync("Staff"));   // the last list reads no model, so nothing is taken out
 
     [Fact]
     public async Task A_reader_with_the_role_sees_them_all()

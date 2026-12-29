@@ -19,13 +19,13 @@ public sealed class ConditionReadingImportShippedTests
 {
     private static JsonObject Profile() => (JsonObject)ShippedDefinitions.Payload("action", "reading-import-stage")["parameters"]!;
 
-    private static RecordType Type() => ModelRecords.Parse("reliability", "condition-reading", ShippedDefinitions.Payload("model", "reliability.condition-reading"));
+    private static RecordModel Type() => ModelRecords.Parse("reliability", "condition-reading", ShippedDefinitions.Payload("model", "reliability.condition-reading"));
 
     [Fact]
     public void The_shipped_profile_is_valid_and_its_actions_sources_and_pages_exist()
     {
         Assert.Empty(new StagedImportStageAction(null!, null!).ValidateParameters(Profile()));
-        Assert.Equal("reliability.condition-reading", (string?)Profile()["recordType"]);
+        Assert.Equal("reliability.condition-reading", (string?)Profile()["model"]);
         foreach (var verb in new[] { "commit", "discard", "reject", "errors", "template", "row-include", "row-exclude" })
             Assert.True(ShippedDefinitions.Exists("action", "reading-import-" + verb), verb);
         Assert.True(ShippedDefinitions.Exists("data-source", "reading-import-batches-grid"));

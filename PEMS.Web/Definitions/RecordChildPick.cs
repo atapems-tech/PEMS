@@ -36,7 +36,7 @@ public static class RecordChildPick
         => picks.Values.SelectMany(p => (p["match"] as JsonObject ?? []).Select(m => Str(m.Value))).OfType<string>();
 
     /// <summary>The sub-select of one pick for rows of <paramref name="type"/> read from its own table; null when the child is not set up.</summary>
-    public static string? Sql(RecordType type, JsonObject pick)
+    public static string? Sql(RecordModel type, JsonObject pick)
     {
         if (Str(pick["model"]) is not { } modelKey || !RecordSql.IsModel(modelKey)) return null;
         var adopted = ModelAdoptions.TableOf(modelKey);

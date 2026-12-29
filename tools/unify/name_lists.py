@@ -29,7 +29,7 @@ def short_source(m: ms.Model, asked: dict) -> dict:
     """What a source reads, with the second names that are the camel case of a field in its `fields`."""
     second, fields = asked.get("as"), asked.get("fields")
     if isinstance(second, dict) and isinstance(fields, list):
-        record = asked.get("recordType", m.record)
+        record = asked.get("model", m.record)
         read, named = {f.get("name") if isinstance(f, dict) else f for f in fields}, {}
         for name, slug in second.items():
             if isinstance(slug, str) and slug in read and slug not in named and name != slug == m.slug_of(name, record):
@@ -38,7 +38,7 @@ def short_source(m: ms.Model, asked: dict) -> dict:
         asked = {k: v for k, v in asked.items() if k != "as"} | ({"as": rest} if rest else {})
         asked["fields"] = [named.get(f, f) if isinstance(f, str) else {**f, "name": named[f["name"]]} if f.get("name") in named else f for f in fields]
     if isinstance(second, dict) and not isinstance(fields, list):
-        asked = {**asked, "as": short_names(second, lambda n: m.slug_of(n, asked.get("recordType", m.record)))}
+        asked = {**asked, "as": short_names(second, lambda n: m.slug_of(n, asked.get("model", m.record)))}
     if isinstance(asked.get("stages"), list):
         asked = {**asked, "stages": [stage_shapes.short(s, short_names) for s in asked["stages"]]}
     return asked
@@ -84,7 +84,7 @@ def written(doc: dict, shared: bool) -> dict:
             out = short_source(m, out)
         write = node.get("parameters") if isinstance(node.get("parameters"), dict) else node
         if (str(node.get("handler")).startswith("record.") or place == "save") and isinstance(write.get("map"), dict):
-            names = short_names(write["map"], lambda n: m.slug_of(n, write.get("recordType", m.record)))
+            names = short_names(write["map"], lambda n: m.slug_of(n, write.get("model", m.record)))
             out = {**out, "parameters": {**out["parameters"], "map": names}} if write is not node else {**out, "map": names}
         return out
     return {**doc, "payload": short_legacy(go(doc["payload"], ""), doc["key"])}

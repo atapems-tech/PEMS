@@ -19,11 +19,11 @@ public sealed class RecordLookupTreeTests
             { "slug": "yard", "type": "lookup", "target": "wq.yard", "title": { "fa": "محوطه", "en": "Yard" } } ] }
         """;
 
-    private static RecordType Type() => ModelRecords.Parse("wq", "job", Job);
+    private static RecordModel Type() => ModelRecords.Parse("wq", "job", Job);
     private static JsonObject Obj(string json) => JsonNode.Parse(json)!.AsObject();
 
     private static List<string> Codes(string lookups)
-        => new RecordGridProvider(null!).ValidateParameters(Obj($$"""{ "recordType": "wq.job", "fields": ["title", "place"], "lookups": [ {{lookups}} ] }""")).Select(e => $"{e.Pointer} {e.Code}").ToList();
+        => new RecordGridProvider(null!).ValidateParameters(Obj($$"""{ "model": "wq.job", "fields": ["title", "place"], "lookups": [ {{lookups}} ] }""")).Select(e => $"{e.Pointer} {e.Code}").ToList();
 
     [Fact]
     public void A_target_stands_next_to_a_field_only_with_a_path_to_a_model()
@@ -60,7 +60,7 @@ public sealed class RecordLookupTreeTests
     [Fact]
     public void The_options_of_a_long_list_name_their_cap()
     {
-        static List<string> Errors(string more) => new RecordOptionsProvider(null!).ValidateParameters(Obj($$"""{ "recordType": "wq.place", "label": "code" {{more}} }""")).Select(e => e.Pointer).ToList();
+        static List<string> Errors(string more) => new RecordOptionsProvider(null!).ValidateParameters(Obj($$"""{ "model": "wq.place", "label": "code" {{more}} }""")).Select(e => e.Pointer).ToList();
         Assert.Empty(Errors(""", "path": true, "maxRows": 20000"""));
         Assert.Equal(["/maxRows"], Errors(""", "maxRows": 0"""));
         Assert.Equal(["/maxRows"], Errors(""", "maxRows": 20001"""));

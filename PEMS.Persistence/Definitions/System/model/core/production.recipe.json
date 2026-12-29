@@ -108,7 +108,7 @@
           "search": ["code", "name", "product-code", "product-name"],
           "sort": ["code", "-version-number"],
           "where": { "manufacturing-mode": "param:mode?" },
-          "counts": [{ "name": "itemCount", "recordType": "production.recipe-item", "parent": "production-recipe" }]
+          "counts": [{ "name": "itemCount", "model": "production.recipe-item", "parent": "production-recipe" }]
         }
       }
     },

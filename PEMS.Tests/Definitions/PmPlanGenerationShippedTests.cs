@@ -21,7 +21,7 @@ public sealed class PmPlanGenerationShippedTests
     private static JsonObject Parameters(string action) => (JsonObject)ShippedDefinitions.Payload("action", action)["parameters"]!;
     private static JsonObject Step(string action, string name) => Parameters(action)["steps"]!.AsArray().OfType<JsonObject>().Single(s => (string?)s["as"] == name);
     private static JsonObject Grid(string source) => (JsonObject)ShippedDefinitions.Payload("data-source", source)["parameters"]!;
-    private static RecordType Type(string model) => ModelRecords.Parse(model.Split('.')[0], model.Split('.')[1], ShippedDefinitions.Payload("model", model));
+    private static RecordModel Type(string model) => ModelRecords.Parse(model.Split('.')[0], model.Split('.')[1], ShippedDefinitions.Payload("model", model));
     private static string S(DateTime d) => d.ToString("s", CultureInfo.InvariantCulture);
 
     /// <summary>Runs one values.compute step of a shipped action: each value comes from the outputs given so far ("step:base.now"), else from <paramref name="given"/> by the name of the value.</summary>
@@ -235,7 +235,7 @@ public sealed class PmPlanGenerationShippedTests
     public void The_order_is_written_as_the_service_wrote_it()
     {
         var order = Step(Generate, "order");
-        Assert.Equal(("record.create", "work.work-order", "fromPlan"), ((string?)order["handler"], (string?)order["parameters"]!["recordType"], (string?)order["parameters"]!["gate"]));
+        Assert.Equal(("record.create", "work.work-order", "fromPlan"), ((string?)order["handler"], (string?)order["parameters"]!["model"], (string?)order["parameters"]!["gate"]));
         // SCRUM-1350: the status is not written here, creating the record starts its flow in the first status
         Assert.Null(order["parameters"]!["defaults"]?["status"]);
         Assert.Equal("created", InMemoryFlowBook.Flow("work.work-order").Initial!.Slug);
@@ -272,10 +272,10 @@ public sealed class PmPlanGenerationShippedTests
         Assert.Equal("not isEmpty(steps.plan['job-plan'])", (string?)step["when"]);
         var parameters = (JsonObject)step["parameters"]!;
         Assert.Empty(new RecordCreateFromAction(null!).ValidateParameters(parameters));
-        Assert.Equal((target, "work-order", 5000), ((string?)parameters["recordType"], (string?)parameters["parent"], (int)parameters["limit"]!));
+        Assert.Equal((target, "work-order", 5000), ((string?)parameters["model"], (string?)parameters["parent"], (int)parameters["limit"]!));
         var source = (JsonObject)parameters["source"]!;
         // the rows of the job plan of this plan, read under the right of the action and not under JobPlan.View; a user without it is refused by the step
-        Assert.Equal((from, Edit, "jobPlan"), ((string?)source["recordType"], (string?)source["permission"], (string?)source["match"]!["job-plan"]));
+        Assert.Equal((from, Edit, "jobPlan"), ((string?)source["model"], (string?)source["permission"], (string?)source["match"]!["job-plan"]));
         Assert.Equal(columns.Split(','), ((JsonObject)parameters["map"]!).Select(m => m.Key));
         Assert.Equal(("step:plan.job-plan", "step:order.id"), ((string?)step["values"]!["jobPlan"], (string?)step["values"]!["parentId"]));
 

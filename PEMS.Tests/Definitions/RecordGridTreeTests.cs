@@ -37,10 +37,10 @@ public sealed class RecordGridTreeTests
     [Fact]
     public void A_tree_names_its_parent_and_label_among_the_fields()
     {
-        Assert.Empty(Grid("""{ "recordType": "risk-rbs", "fields": ["code", "title", "parentId"], "tree": { "parent": "parentId", "label": "title" } }"""));
-        Assert.Empty(Grid("""{ "recordType": "risk-rbs", "fields": ["code", "title", "parentId"], "tree": { "parent": "parentId" } }"""));
-        Assert.Contains(Grid("""{ "recordType": "risk-rbs", "fields": ["code", "title"], "tree": { "parent": "parentId" } }"""), e => e.Pointer == "/tree/parent");
-        Assert.Contains(Grid("""{ "recordType": "risk-rbs", "fields": ["code", "title", "parentId"], "tree": "parentId" }"""), e => e.Pointer == "/tree/parent");
-        Assert.Contains(Grid("""{ "recordType": "risk-rbs", "fields": ["code", "parentId"], "tree": { "parent": "parentId", "label": "title" } }"""), e => e.Pointer == "/tree/label");
+        Assert.Empty(Grid("""{ "model": "risk-rbs", "fields": ["code", "title", "parentId"], "tree": { "parent": "parentId", "label": "title" } }"""));
+        Assert.Empty(Grid("""{ "model": "risk-rbs", "fields": ["code", "title", "parentId"], "tree": { "parent": "parentId" } }"""));
+        Assert.Contains(Grid("""{ "model": "risk-rbs", "fields": ["code", "title"], "tree": { "parent": "parentId" } }"""), e => e.Pointer == "/tree/parent");
+        Assert.Contains(Grid("""{ "model": "risk-rbs", "fields": ["code", "title", "parentId"], "tree": "parentId" }"""), e => e.Pointer == "/tree/parent");
+        Assert.Contains(Grid("""{ "model": "risk-rbs", "fields": ["code", "parentId"], "tree": { "parent": "parentId", "label": "title" } }"""), e => e.Pointer == "/tree/label");
     }
 }
