@@ -78,7 +78,8 @@ public sealed class ShippedPackageWorld
 
     private static ChangeSetItem ItemOf((string Kind, string Key) row) => ItemOf(row.Kind, row.Key);
 
-    private static ChangeSetItem ItemOf(string kind, string key)
+    /// <summary>The item of a row that is stored under this very name.</summary>
+    public static ChangeSetItem ItemOf(string kind, string key)
         => Slug.TryParseKey(kind, key, out var module, out var model, out var slug)
             ? new(1, kind, module, model, slug, 2, ChangeSetItemStatus.Draft, "{}", null, User, DateTime.UtcNow, null, null)
             : throw new ArgumentException($"{kind} {key} is no slug address.");

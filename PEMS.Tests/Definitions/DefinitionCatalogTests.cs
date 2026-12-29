@@ -127,6 +127,7 @@ public sealed class DefinitionCatalogTests
             if (s["properties"] is JsonObject properties)
                 foreach (var (name, sub) in properties)
                 {
+                    if (depth == 0 && NestedDefinitions.IsSection(path, name)) continue;   // the workflows and screens of a container are visited as their own kind
                     var under = values.OfType<JsonObject>().Select(o => o[name]).OfType<JsonNode>().ToList();
                     if (depth > 0 && under.Count == 0 && !Unused.Contains($"{path}/{name}")) missing.Add($"{path}/{name}");   // depth 0: a section (reserved ones are empty)
                     Visit(sub, under, $"{path}/{name}", depth + 1);

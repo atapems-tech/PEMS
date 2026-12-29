@@ -441,12 +441,6 @@
     },
     {
       "kind": "hostedService",
-      "type": "PEMS.Web.Definitions.EntityFlowCutoverStart",
-      "status": "static",
-      "reason": "start step (SCRUM-1300 IC1b): the one-time cut-over of entity workflows to model flows at start; migration steps are code by decision"
-    },
-    {
-      "kind": "hostedService",
       "type": "PEMS.Web.Definitions.ModelFlowCutoverStep",
       "status": "static",
       "reason": "start step (SCRUM-1303 C2): the one-time cut-over of record workflows to model flows at start; migration steps are code by decision"
