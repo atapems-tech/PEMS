@@ -434,14 +434,16 @@
           { "key": "validTo", "header": { "en": "To", "fa": "تا" }, "width": 105, "type": "date" }
         ],
         "width": 120,
-        "args": {
-          "url": "/d/permit-list",
-          "idField": "permitId",
-          "newUrl": "/f/permit-create",
-          "newLabel": { "en": "New permit", "fa": "مجوز جدید" },
-          "filtered": true
-        },
+        "args": { "url": "/d/permit-list", "idField": "permitId", "filtered": true },
         "parts": {
+          "header": [
+            {
+              "id": "btn-new-permit",
+              "component": "button",
+              "settings": { "tone": "primary" },
+              "inputs": { "label": { "en": "New permit", "fa": "مجوز جدید" }, "icon": "bi-plus-lg", "href": "/f/permit-create" }
+            }
+          ],
           "content": [
             {
               "id": "filters",
