@@ -49,7 +49,7 @@ public sealed class OrganizationTeamShippedTests
     [InlineData("team-position-move-employee", "organization.position:field:fromPositionId,organization.position:field:toPositionId")]
     public void Every_row_a_write_names_is_read_through_the_scope_gate(string key, string expected)
         => Assert.Equal(expected.Split(','), Steps(key).Where(s => Handler(s) == "record.read" && (string?)s["parameters"]!["gate"] == "scope")
-            .Select(s => $"{s["parameters"]!["recordType"]}:{s["values"]!["id"]}"));
+            .Select(s => $"{s["parameters"]!["model"]}:{s["values"]!["id"]}"));
 
     [Theory]
     [InlineData("maintenance-group", "discipline")]

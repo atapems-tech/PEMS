@@ -17,10 +17,10 @@
             "args": {
               "roleName": "param:id"
             },
-            "model": "PermissionMatrix"
+            "service": "PermissionMatrix"
           }
         },
-        "model": "PermissionMatrix"
+        "service": "PermissionMatrix"
       },
       "redirect": "/p/permission-matrix",
       "success": {
@@ -34,7 +34,7 @@
       "parameters": {
         "action": "Modules",
         "label": "module",
-        "model": "PermissionMatrix",
+        "service": "PermissionMatrix",
         "value": "module"
       },
       "provider": "operation-options",
@@ -51,9 +51,9 @@
         },
         "counts": [
           {
+            "model": "core.role-permission-grant",
             "name": "configuredModules",
             "parent": "role",
-            "recordType": "core.role-permission-grant",
             "where": {
               "is-active": true,
               "permission.action": "View"
@@ -66,7 +66,7 @@
           "domain",
           "category"
         ],
-        "recordType": "core.role",
+        "model": "core.role",
         "search": [
           "name",
           "display-name"

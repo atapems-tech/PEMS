@@ -89,7 +89,7 @@ public static class StagedImportRelations
     }
 
     /// <summary>At the commit, after every line is written: the row of the target with the code a line named.</summary>
-    internal static async Task<int?> LineIdAsync(PEMSDbContext db, RecordType target, JsonObject? lookups, string field, string text, CancellationToken ct)
+    internal static async Task<int?> LineIdAsync(PEMSDbContext db, RecordModel target, JsonObject? lookups, string field, string text, CancellationToken ct)
         => target.Field(CodeOf(lookups?[field])) is not { } code ? null
             : await RecordDb.ScalarAsync(db,
                 $"SELECT TOP 1 {RecordSql.Column(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {RecordSql.Column(target, code.Name)} = @p0 ORDER BY "
@@ -118,7 +118,7 @@ public static class StagedImportRelations
     }
 
     /// <summary>The cells that fill a date of a child, so the reader reads them as dates.</summary>
-    public static IEnumerable<string> DateCells(JsonObject profile, IReadOnlyDictionary<string, RecordType> types)
+    public static IEnumerable<string> DateCells(JsonObject profile, IReadOnlyDictionary<string, RecordModel> types)
         => (profile["groups"] as JsonObject ?? []).Where(g => types.ContainsKey(g.Key)).SelectMany(g => (g.Value?["cells"] as JsonObject ?? [])
             .Where(c => types[g.Key].Field(c.Key)?.Type is "date" or "datetime").Select(c => Str(c.Value)).OfType<string>());
 
@@ -146,7 +146,8 @@ public static class StagedImportRelations
     }
 
     /// <summary>The saved child rows of the record <paramref name="parentId"/> that hold the group's <c>existing.where</c>.</summary>
-    internal static async Task<List<Dictionary<string, object?>>> SavedChildrenAsync(IServiceProvider services, PEMSDbContext db, RecordType child, string link,
+    internal static async Task<List<Dictionary<string, object?>>> SavedChildrenAsync(IServiceProvider services, PEMSDbContext db, RecordModel child,
+        string link,
         int parentId, JsonObject existing, string? userName, CancellationToken ct)
     {
         var parameters = new List<object?>();
@@ -227,8 +228,8 @@ public static class StagedImportRelations
             Rules(g["refuse"], at + "/refuse", errors, "values", "cells");
             if (g["cells"] is { } cells && (cells is not JsonObject { Count: > 0 } map || map.Any(c => string.IsNullOrWhiteSpace(Str(c.Value)))))
                 errors.WrongType(at + "/cells", "cells maps a field of the child to a cell of the line (a name of columns).");
-            if (g["cells"] is not null && g["recordType"] is null)
-                errors.Required(at + "/recordType", "A child made of the line's cells names its record type.");
+            if (g["cells"] is not null && g["model"] is null)
+                errors.Required(at + "/model", "A child made of the line's cells names its model.");
             errors.Expect(g["onCreate"], x => x is JsonObject, at + "/onCreate", "onCreate maps a field of the child to its value.");
             if (g["uniqueRows"] is { } unique
                 && (unique is not JsonArray list

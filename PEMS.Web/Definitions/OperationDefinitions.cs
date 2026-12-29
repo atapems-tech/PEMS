@@ -21,7 +21,7 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
     /// <summary>The gate of the run (<see cref="OperationReader.MayRunAsync"/> for the operation of the parameters); true when they name none.</summary>
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
-        if (catalog.Get(Str(invocation.Parameters?["model"]), Str(invocation.Parameters?["action"])) is not { } op) return true;
+        if (catalog.Get(Str(invocation.Parameters?["service"]), Str(invocation.Parameters?["action"])) is not { } op) return true;
         using var scope = ActionScope.Open(scopes);
         return await OperationReader.MayRunAsync(scope.ServiceProvider, op, invocation.Roles, ct);
     }
@@ -93,11 +93,11 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var model = Str(parameters?["model"]);
+        var model = Str(parameters?["service"]);
         if (catalog.Get(model, Str(parameters?["action"])) is not { } op)
         {
             errors.Add(model is null || !catalog.Models.Contains(model)
-                ? new("/model", "unknown-model", "Def_Err_UnknownOperation", $"parameters.model must be one of: {string.Join(", ", catalog.Models)}.")
+                ? new("/service", "unknown-model", "Def_Err_UnknownOperation", $"parameters.service must be one of: {string.Join(", ", catalog.Models)}.")
                 : new("/action", "unknown-action", "Def_Err_UnknownOperation",
                     $"parameters.action of {model} must be one of: {string.Join(", ", catalog.Actions(model))}."));
             return;
@@ -226,7 +226,7 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
-        var op = catalog.Get(Str(invocation.Parameters?["model"]), Str(invocation.Parameters?["action"]));
+        var op = catalog.Get(Str(invocation.Parameters?["service"]), Str(invocation.Parameters?["action"]));
         if (op is null || Known.Unknown(invocation.Parameters!).Any()) return ActionOutcome.NotSetUp;   // a check this version does not have is never skipped
         using var scope = ActionScope.Open(scopes);
         // an operation may also name the roles that can run it; The gate MayAsync asks

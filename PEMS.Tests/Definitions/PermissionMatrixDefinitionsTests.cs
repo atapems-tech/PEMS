@@ -102,7 +102,7 @@ public sealed class PermissionMatrixDefinitionsTests
     {
         string Read(string kind, string key) => PEMS.Tests.TestSupport.ShippedDefinitions.Text(kind, key);   // SCRUM-1313: its own file or its container
         var count = JsonNode.Parse(Read("data-source", "permission-matrix-roles"))!["payload"]!["parameters"]!["counts"]![0]!;
-        Assert.Equal(("configuredModules", "core.role-permission-grant", "role"), ((string)count["name"]!, (string)count["recordType"]!, (string)count["parent"]!));
+        Assert.Equal(("configuredModules", "core.role-permission-grant", "role"), ((string)count["name"]!, (string)count["model"]!, (string)count["parent"]!));
         Assert.True((bool)count["where"]!["is-active"]!);
         Assert.Equal("View", (string)count["where"]!["permission.action"]!);
         Assert.Contains("\"key\": \"configuredModules\"", Read("page", "permission-matrix"));

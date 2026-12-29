@@ -27,7 +27,7 @@ public static class RecordListUnique
             .ToList();
 
     /// <summary>Whether another row (of those the rule's <c>where</c> names) holds an entry of <paramref name="value"/>.</summary>
-    public static async Task<bool> TakenAsync(PEMSDbContext db, RecordType type, JsonObject rule, object? value, int? self, string? userName,
+    public static async Task<bool> TakenAsync(PEMSDbContext db, RecordModel type, JsonObject rule, object? value, int? self, string? userName,
         CancellationToken ct)
     {
         var separator = Str(rule[Separator])!;

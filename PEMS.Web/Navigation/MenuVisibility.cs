@@ -91,7 +91,7 @@ public sealed class MenuVisibility(DefinitionPipeline pipeline, DataSourceExecut
     {
         if (await store.GetPublishedAsync("data-source", source, app, ct) is not { } published) return true;
         var parameters = DataSourceExecutor.ParametersOf(JsonNode.Parse(published.PayloadJson)?["parameters"]);
-        return !parameters.ContainsKey("recordType") || RecordAccess.AllRows(parameters)
+        return !parameters.ContainsKey("model") || RecordAccess.AllRows(parameters)
             || (await RecordFieldGrants.GateAsync(services, parameters, roles, ct)).Type is not { } type || RecordRowAccess.Opens(type, roles);
     }
 

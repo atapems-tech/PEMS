@@ -18,7 +18,7 @@ public static partial class ModelFlows
     {
         var (services, db, type, id, _, _, invocation) = on;
         IReadOnlyDictionary<string, object?> record = on.Row;
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        var registry = services.GetRequiredService<RecordModelRegistry>();
         if (await registry.GetAsync(effect.Model, ct) is not { } target) return NotSetUp();
         if (effect.Each is { } each)   // one new record for each matched row of a model
         {
@@ -56,7 +56,7 @@ public static partial class ModelFlows
             : await RecordEffects.AfterAsync(services, db, target, effect.After, RecordLookups.Id(row.GetValueOrDefault("id")) ?? 0, null, row, invocation, ct);
     }
 
-    private static async Task<Dictionary<string, object?>?> KeyedRowAsync(PEMSDbContext db, RecordType target, FlowEffect effect,
+    private static async Task<Dictionary<string, object?>?> KeyedRowAsync(PEMSDbContext db, RecordModel target, FlowEffect effect,
         IReadOnlyDictionary<string, object?> row, CancellationToken ct)
     {
         var parameters = new List<object?>();
@@ -72,7 +72,7 @@ public static partial class ModelFlows
         return found is null or DBNull ? null : await RecordFields.RowAsync(db, target, Convert.ToInt32(found, CultureInfo.InvariantCulture), ct);
     }
 
-    public static Dictionary<string, object?> Copied(RecordType type, IReadOnlyDictionary<string, object?> source)
+    public static Dictionary<string, object?> Copied(RecordModel type, IReadOnlyDictionary<string, object?> source)
     {
         var status = ModelFlow.StatusField(type)?.Name;
         return type.Fields.Where(f => f.Name != status && f.Numbering is null && f.Rollup is null && f.Compute is null && source.ContainsKey(f.Name))
@@ -81,7 +81,7 @@ public static partial class ModelFlows
 
     /// <summary>The copy of a clone-record effect: <see cref="Copied"/>, its <c>link</c> to the source, then <c>set</c> worked out over the source and the
     /// user. Null with the reason when a value of <c>set</c> cannot be worked out or does not fit. Pure.</summary>
-    public static (Dictionary<string, object?>? Row, TranslatableText? Problem) CloneOf(RecordType type, int id, IReadOnlyDictionary<string, object?> source,
+    public static (Dictionary<string, object?>? Row, TranslatableText? Problem) CloneOf(RecordModel type, int id, IReadOnlyDictionary<string, object?> source,
         FlowEffect effect, string? userName,
         IReadOnlyCollection<string> roles, FlowUser? user = null)
     {
@@ -98,7 +98,7 @@ public static partial class ModelFlows
         if (copy is null) return ActionOutcome.Refused(problem!);
         if (await RecordWrites.CreateAsync(services, db, type, copy, invocation.UserName, invocation.Roles, null, ct) is { } refused) return refused;
         var copyId = Convert.ToInt32(copy["id"], CultureInfo.InvariantCulture);
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        var registry = services.GetRequiredService<RecordModelRegistry>();
         foreach (var (model, parent, skip) in effect.Children)
         {
             if (await registry.GetAsync(model, ct) is not { } child || child.Field(parent) is not { Type: "lookup" }) return NotSetUp();
@@ -124,7 +124,7 @@ public static partial class ModelFlows
 
     /// <summary>The <c>TOP (1) </c> prefix and the ORDER BY of an update-records effect: with <c>first: { order, desc }</c> only the first matched row in that
     /// order (the id breaks ties the same way), without it every matched row by id. Pure.</summary>
-    public static (string Top, string Order) FirstOrder(RecordType target, FlowEffect effect) => RecordUpdateWhereAction.OrderOf(target, effect.First);
+    public static (string Top, string Order) FirstOrder(RecordModel target, FlowEffect effect) => RecordUpdateWhereAction.OrderOf(target, effect.First);
 
     /// <summary>The most rows one update-records effect changes; more refuses the step.</summary>
     public const int MaxUpdatedRecords = 500;
@@ -133,7 +133,7 @@ public static partial class ModelFlows
     public const string PostedPrefix = "param:";
 
     /// <summary>The filter of the rows an update-records effect changes. Pure SQL text over <paramref name="parameters"/>.</summary>
-    public static string UpdateRecordsFilter(RecordType type, int id, IReadOnlyDictionary<string, object?> record, RecordType target, FlowEffect effect,
+    public static string UpdateRecordsFilter(RecordModel type, int id, IReadOnlyDictionary<string, object?> record, RecordModel target, FlowEffect effect,
         string? userName,
         List<object?> parameters, IReadOnlyDictionary<string, string?>? posted = null)
     {
@@ -168,7 +168,7 @@ public static partial class ModelFlows
         CancellationToken ct)
     {
         var (services, db, type, id, row, _, invocation) = on;
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(effect.Model, ct) is not { } target) return NotSetUp();
+        if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(effect.Model, ct) is not { } target) return NotSetUp();
         var parameters = new List<object?>();
         var where = UpdateRecordsFilter(type, id, row, target, effect, invocation.UserName, parameters, invocation.Values);
         var count = Convert.ToInt32(await RecordDb.ScalarAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(target.Key)}{where};", parameters, ct),

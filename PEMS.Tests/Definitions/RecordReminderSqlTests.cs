@@ -40,7 +40,7 @@ public sealed class RecordReminderSqlTests
         var services = new ServiceCollection()
             .AddSingleton(db)
             .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition(SlugKinds.Model, "desk.note", "core", 1, Payload, "n1")))
-            .AddSingleton(sp => new RecordTypeRegistry(sp.GetRequiredService<IDefinitionStore>()))
+            .AddSingleton(sp => new RecordModelRegistry(sp.GetRequiredService<IDefinitionStore>()))
             .AddSingleton<INotificationService>(notifications)
             .BuildServiceProvider();
 

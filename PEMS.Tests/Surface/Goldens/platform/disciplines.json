@@ -14,8 +14,8 @@
               "map": {
                 "active": "is-active"
               },
-              "permission": "DisciplineMaster.Edit",
-              "recordType": "organization.discipline"
+              "model": "organization.discipline",
+              "permission": "DisciplineMaster.Edit"
             },
             "values": {
               "active": "literal:true",
@@ -60,7 +60,7 @@
           "name": "name",
           "transmittalCode": "transmittal-code"
         },
-        "recordType": "organization.discipline"
+        "model": "organization.discipline"
       },
       "redirect": "/p/disciplines",
       "success": {
@@ -82,8 +82,8 @@
               "map": {
                 "active": "is-active"
               },
-              "permission": "DisciplineMaster.Edit",
-              "recordType": "organization.discipline"
+              "model": "organization.discipline",
+              "permission": "DisciplineMaster.Edit"
             },
             "values": {
               "active": "literal:false",
@@ -127,8 +127,8 @@
           "name": "name",
           "transmittalCode": "transmittal-code"
         },
+        "model": "organization.discipline",
         "permission": "DisciplineMaster.Edit",
-        "recordType": "organization.discipline",
         "required": [
           "code",
           "name"
@@ -152,16 +152,16 @@
         },
         "counts": [
           {
+            "model": "organization.employee",
             "name": "employeeCount",
             "on": "id",
-            "parent": "discipline",
-            "recordType": "organization.employee"
+            "parent": "discipline"
           },
           {
+            "model": "documents.item",
             "name": "documentCount",
             "on": "id",
-            "parent": "discipline",
-            "recordType": "documents.item"
+            "parent": "discipline"
           }
         ],
         "fields": [
@@ -172,8 +172,8 @@
           "transmittal-code",
           "is-active"
         ],
+        "model": "organization.discipline",
         "permission": "DisciplineMaster.View",
-        "recordType": "organization.discipline",
         "search": [
           "code",
           "name",

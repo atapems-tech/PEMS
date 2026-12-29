@@ -811,7 +811,7 @@
         "title": { "en": "Active engineering documents: all, under review and rejected", "fa": "مدارک مهندسی فعال: همه، در حال بررسی و ردشده" },
         "permission": "Reliability.View",
         "parameters": {
-          "recordType": "documents.item",
+          "model": "documents.item",
           "permission": "Reliability.View",
           "where": { "is-active": true },
           "measures": [
@@ -825,7 +825,7 @@
         "title": { "en": "Production downtime started in a period", "fa": "توقف‌های تولید آغازشده در یک بازه" },
         "permission": "Reliability.View",
         "parameters": {
-          "recordType": "production.downtime",
+          "model": "production.downtime",
           "permission": "Reliability.View",
           "fields": ["id", "start-time", "end-time"],
           "where": { "start-time": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
@@ -852,7 +852,7 @@
         "title": { "en": "Active equipment by status", "fa": "تجهیزات فعال به تفکیک وضعیت" },
         "permission": "Reliability.View",
         "parameters": {
-          "recordType": "assets.equipment",
+          "model": "assets.equipment",
           "permission": "Reliability.View",
           "where": { "is-active": true },
           "groupBy": "status",
@@ -863,7 +863,7 @@
       "kpi-equipment-total": {
         "title": { "en": "Active equipment", "fa": "تجهیزات فعال" },
         "permission": "Reliability.View",
-        "parameters": { "recordType": "assets.equipment", "permission": "Reliability.View", "where": { "is-active": true }, "measures": [{ "name": "equipment", "fn": "count" }] }
+        "parameters": { "model": "assets.equipment", "permission": "Reliability.View", "where": { "is-active": true }, "measures": [{ "name": "equipment", "fn": "count" }] }
       },
       "kpi-overview-grid": {
         "title": { "en": "Executive KPI overview", "fa": "خلاصه‌ی وضعیت شاخص‌ها" },
@@ -1014,7 +1014,7 @@
         "title": { "en": "Production orders finished in a period", "fa": "سفارش‌های تولید پایان‌یافته در یک بازه" },
         "permission": "Reliability.View",
         "parameters": {
-          "recordType": "production.order",
+          "model": "production.order",
           "permission": "Reliability.View",
           "fields": ["id", "planned-finish", "actual-finish"],
           "where": { "is-active": true, "status": { "in": ["completed", "closed"] }, "actual-finish": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
@@ -1047,7 +1047,7 @@
         "title": { "en": "Production orders and the open ones past their planned finish", "fa": "سفارش‌های تولید و سفارش‌های باز گذشته از پایان برنامه‌ای" },
         "permission": "Reliability.View",
         "parameters": {
-          "recordType": "production.order",
+          "model": "production.order",
           "permission": "Reliability.View",
           "where": { "is-active": true },
           "measures": [
@@ -1087,7 +1087,7 @@
         "title": { "en": "Stock on hand by material", "fa": "موجودی به تفکیک کالا" },
         "permission": "Reliability.View",
         "parameters": {
-          "recordType": "warehouse.stock",
+          "model": "warehouse.stock",
           "permission": "Reliability.View",
           "where": { "is-active": true, "material-item": { "inRows": { "model": "warehouse.material-item", "where": { "is-active": true } } } },
           "groupBy": "material-item",
@@ -1127,7 +1127,7 @@
         "title": { "en": "The saved KPI targets", "fa": "اهداف ذخیره‌شده شاخص‌ها" },
         "permission": "Reliability.View",
         "parameters": {
-          "recordType": "reliability.kpi-target",
+          "model": "reliability.kpi-target",
           "permission": "Reliability.View",
           "fields": ["id", "kpi-key", "target-value", "warn-value", "enabled"],
           "as": { "key": "kpi-key", "savedTarget": "target-value", "savedWarn": "warn-value" }

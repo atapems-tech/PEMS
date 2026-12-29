@@ -12,7 +12,7 @@
           "description": "description",
           "name": "name"
         },
-        "recordType": "warehouse.unit"
+        "model": "warehouse.unit"
       },
       "redirect": "/p/uoms",
       "success": {
@@ -30,8 +30,8 @@
           "description": "description",
           "name": "name"
         },
+        "model": "warehouse.unit",
         "permission": "InventoryMasterData.Edit",
-        "recordType": "warehouse.unit",
         "required": [
           "name"
         ]
@@ -48,8 +48,8 @@
       "key": "uoms-toggle",
       "kind": "action",
       "parameters": {
-        "permission": "InventoryMasterData.Edit",
-        "recordType": "warehouse.unit"
+        "model": "warehouse.unit",
+        "permission": "InventoryMasterData.Edit"
       },
       "redirect": "/p/uoms",
       "success": {
@@ -73,7 +73,7 @@
           "conversion-factor",
           "is-active"
         ],
-        "recordType": "warehouse.unit",
+        "model": "warehouse.unit",
         "search": [
           "code",
           "name",

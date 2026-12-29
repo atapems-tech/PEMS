@@ -164,14 +164,14 @@
           ]
         },
         "reads": {
-          "corp-strategy-unit-strategy-workflow": { "title": { "fa": "گردش کار استراتژی واحد", "en": "Unit strategy workflow" }, "provider": "model-workflow", "recordType": "corp-strategy.unit-strategy" }
+          "corp-strategy-unit-strategy-workflow": { "title": { "fa": "گردش کار استراتژی واحد", "en": "Unit strategy workflow" }, "provider": "model-workflow", "model": "corp-strategy.unit-strategy" }
         },
         "actions": {
           "corp-strategy-unit-strategy-workflow-execute": {
             "title": { "fa": "اقدام گردش کار: استراتژی واحد", "en": "Workflow action: Unit strategy" },
             "success": { "fa": "اقدام ثبت شد.", "en": "Action recorded." },
             "handler": "workflow.transition",
-            "recordType": "corp-strategy.unit-strategy"
+            "model": "corp-strategy.unit-strategy"
           }
         }
       }

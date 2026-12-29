@@ -13,7 +13,7 @@ public sealed class JobPlanModelShippedTests
 {
     private static JsonObject Flat() => ShippedDefinitions.Payload("model", "work.job-plan");
 
-    private static RecordType Type() => ModelRecords.Parse("work", "job-plan", Flat());
+    private static RecordModel Type() => ModelRecords.Parse("work", "job-plan", Flat());
 
     [Fact]
     public void The_model_adopts_the_job_plans_table_with_the_columns_the_service_wrote()
@@ -67,14 +67,14 @@ public sealed class JobPlanModelShippedTests
         var create = ShippedDefinitions.Payload("action", "job-plan-create");
         Assert.Equal("record.create", (string?)create["handler"]);
         Assert.Equal("JobPlan.Create", (string?)create["permission"]);
-        Assert.Equal("work.job-plan", (string?)create["parameters"]!["recordType"]);
+        Assert.Equal("work.job-plan", (string?)create["parameters"]!["model"]);
 
         var edit = ShippedDefinitions.Payload("action", "job-plan-edit");
         Assert.Equal("action.steps", (string?)edit["handler"]);
         Assert.Equal("JobPlan.Edit", (string?)edit["permission"]);
         var step = (JsonObject)((JsonArray)edit["parameters"]!["steps"]!).Single()!;
         Assert.Equal("record.update", (string?)step["handler"]);
-        Assert.Equal("work.job-plan", (string?)step["parameters"]!["recordType"]);
+        Assert.Equal("work.job-plan", (string?)step["parameters"]!["model"]);
         Assert.Equal("field:jobPlanId", (string?)step["values"]!["id"]);
 
         var fields = ShippedDefinitions.Payload("form", "job-plan")["fields"]!.AsArray().Select(f => (string)f!["name"]!).Where(n => n != "jobPlanId").ToList();
@@ -101,13 +101,13 @@ public sealed class JobPlanModelShippedTests
         var load = (JsonObject)form["load"]!;
         Assert.Equal("job-plan-form", (string?)load["source"]);
         Assert.Equal("param:jobPlanId", (string?)load["args"]!["id"]);
-        Assert.Null(load["model"]);
+        Assert.Null(load["service"]);
 
         var source = ShippedDefinitions.Payload("data-source", "job-plan-form");
         Assert.Equal("record", (string?)source["provider"]);
         Assert.Equal("JobPlan.Edit", (string?)source["permission"]);
         var parameters = (JsonObject)source["parameters"]!;
-        Assert.Equal("work.job-plan", (string?)parameters["recordType"]);
+        Assert.Equal("work.job-plan", (string?)parameters["model"]);
         var type = Type();
         var names = parameters["fields"]!.AsArray().Select(f => (string)f!).ToList();
         Assert.All(names, n => Assert.NotNull(type.Field(n)));
@@ -121,6 +121,6 @@ public sealed class JobPlanModelShippedTests
     {
         foreach (var kind in new[] { "module", "model", "screen" })
             foreach (var file in Directory.EnumerateFiles(Path.Combine(ShippedDefinitions.Folder, kind), "*.json", SearchOption.AllDirectories))
-                Assert.DoesNotContain("\"model\": \"JobPlan\"", File.ReadAllText(file));
+                Assert.DoesNotContain("\"service\": \"JobPlan\"", File.ReadAllText(file));
     }
 }

@@ -14,7 +14,7 @@ public static class RecordLabelColumns
 
     /// <summary>The SQL value of the column for the rows of <paramref name="type"/>; null when the grid has no such column or the reader may not see every
     /// label of it.</summary>
-    public static async Task<string?> SqlAsync(IServiceProvider services, RecordType type, JsonArray? lookups, string name,
+    public static async Task<string?> SqlAsync(IServiceProvider services, RecordModel type, JsonArray? lookups, string name,
         IReadOnlyCollection<string> readable, IReadOnlyCollection<string> roles, string culture, CancellationToken ct)
     {
         if (Of(lookups, name, culture) is not { } column || !readable.Contains(column.Field)
@@ -23,7 +23,7 @@ public static class RecordLabelColumns
         // The target is read under the permission the lookup names, when it names one; Or by a grant of the target that covers the label, as the column shows
         // it
         var part = lookups!.OfType<JsonObject>().First(l => string.Equals(Str(l["name"]), name, StringComparison.OrdinalIgnoreCase));
-        if (!RecordSql.IsModel(targetKey) || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(targetKey, ct) is not { } model
+        if (!RecordSql.IsModel(targetKey) || await services.GetRequiredService<RecordModelRegistry>().GetAsync(targetKey, ct) is not { } model
             || await LookupTargets.SeenAsync(services, lookup, model, part, [column.Label], roles, ct) is not { RowAccess: null } target
             || RecordFields.Of(target, column.Label) is not { IsText: true } || target.HiddenFrom(roles).Contains(column.Label)) return null;
         return RecordGridProvider.LabelOrderSql(type, column.Field, target, column.Label, culture);

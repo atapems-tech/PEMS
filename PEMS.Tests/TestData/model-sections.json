@@ -141,7 +141,7 @@
         "kind": "grid",
         "provider": "record",
         "parameters": {
-          "recordType": "shop.order",
+          "model": "shop.order",
           "fields": ["code", "unit", "due", "amount", "note", "is-active"],
           "sort": ["-due"],
           "lookups": [{ "name": "unitName", "field": "unit", "label": "title" }]
@@ -232,7 +232,7 @@
     "sources shop-order-count": {
       "version": 1,
       "title": { "en": "Board", "fa": "تابلو" },
-      "payload": { "kind": "grid", "provider": "record-aggregate", "parameters": { "recordType": "shop.order", "kind": "x", "measures": ["count"] } },
+      "payload": { "kind": "grid", "provider": "record-aggregate", "parameters": { "model": "shop.order", "kind": "x", "measures": ["count"] } },
       "description": { "en": "Board", "fa": "تابلو" },
       "at": "/views/shop-order-board"
     },
@@ -264,7 +264,7 @@
         "permission": "Shop.Edit",
         "kind": "handler",
         "handler": "record.save",
-        "parameters": { "recordType": "shop.order", "map": { "code": "code", "unit": "unit" } }
+        "parameters": { "model": "shop.order", "map": { "code": "code", "unit": "unit" } }
       },
       "description": { "en": "New order", "fa": "سفارش تازه" },
       "at": "/form/shop-order"
@@ -332,7 +332,7 @@
       "payload": {
         "kind": "grid",
         "provider": "record",
-        "parameters": { "recordType": "shop.order", "fields": ["code", "unit", "due", "amount", "note", "is-active"], "where": { "due": "param:unit?" } }
+        "parameters": { "model": "shop.order", "fields": ["code", "unit", "due", "amount", "note", "is-active"], "where": { "due": "param:unit?" } }
       },
       "description": { "fa": "سفارش‌های دیرشده", "en": "Late orders" },
       "at": "/list/shop-order-late"
@@ -365,12 +365,12 @@
     "sources shop-order-own": {
       "version": 1,
       "title": { "fa": "سفارش‌های من", "en": "My orders" },
-      "payload": { "kind": "grid", "provider": "record", "parameters": { "recordType": "shop.order", "fields": ["code", "unit", "due", "amount", "note", "is-active"] } },
+      "payload": { "kind": "grid", "provider": "record", "parameters": { "model": "shop.order", "fields": ["code", "unit", "due", "amount", "note", "is-active"] } },
       "description": { "fa": "سفارش‌های من", "en": "My orders" },
       "at": "/list/shop-order-mine"
     },
     "components shop-order-of-unit": {"version": 1, "title": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "payload": {"parameters": {"asked": {"type": "string"}}, "instances": [{"id": "table", "component": "def:related-table", "inputs": {"url": "/d/shop-order-of-unit${asked}", "title": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "columns": [{"key": "code", "header": {"en": "Code", "fa": "کد"}}, {"key": "due", "header": {"en": "Due", "fa": "موعد"}, "type": "date"}, {"key": "_actions", "type": "actions", "width": 260, "sortable": false, "filterable": false, "actions": [{"url": "/p/shop-order-of-unit-details?id={id}", "method": "get", "key": "open"}]}], "id": "unit-orders"}}]}, "description": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "at": "/list/shop-order-of-unit"},
-    "sources shop-order-of-unit": {"version": 1, "title": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "payload": {"kind": "grid", "provider": "record", "parameters": {"recordType": "shop.order", "fields": ["code", "unit", "due", "amount", "note", "is-active"], "where": {"unit": "param:unit"}}}, "description": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "at": "/list/shop-order-of-unit"},
+    "sources shop-order-of-unit": {"version": 1, "title": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "payload": {"kind": "grid", "provider": "record", "parameters": {"model": "shop.order", "fields": ["code", "unit", "due", "amount", "note", "is-active"], "where": {"unit": "param:unit"}}}, "description": {"en": "Orders of a unit", "fa": "سفارش‌های یک واحد"}, "at": "/list/shop-order-of-unit"},
     "components shop-order-sums": {"version": 1, "title": {"en": "Sums", "fa": "جمع‌ها"}, "payload": {"parameters": {"asked": {"type": "string"}}, "instances": [{"id": "table", "component": "data-grid", "settings": {"pageSize": 10}, "inputs": {"url": "/d/shop-order-count${asked}", "columns": [{"key": "unitName"}, {"key": "amount", "header": {"en": "Amount", "fa": "مبلغ"}, "type": "number"}], "id": "sums"}}]}, "description": {"en": "Sums", "fa": "جمع‌ها"}, "at": "/list/shop-order-sums"}
   },
   "short": [
@@ -408,7 +408,7 @@
                   "parameters": { "gate": "create", "map": { "due": "due-on" } },
                   "values": { "due": "now", "remark": "trim(field:remark)" }
                 },
-                { "handler": "record.read", "parameters": { "recordType": "shop.supplier" }, "values": { "id": "field:supplierId" } },
+                { "handler": "record.read", "parameters": { "model": "shop.supplier" }, "values": { "id": "field:supplierId" } },
                 { "handler": "audit.write", "parameters": { "action": "Add" } }
               ]
             }
@@ -416,14 +416,14 @@
         },
         "sources": {
           "item-options": { "title": { "en": "Items", "fa": "کالاها" }, "kind": "options", "provider": "record-options", "label": "item-code" },
-          "item-whole": { "version": 2, "title": { "en": "Whole", "fa": "کامل" }, "payload": { "kind": "grid", "provider": "record", "parameters": { "recordType": "shop.item" } } }
+          "item-whole": { "version": 2, "title": { "en": "Whole", "fa": "کامل" }, "payload": { "kind": "grid", "provider": "record", "parameters": { "model": "shop.item" } } }
         }
       },
       "gives": {
         "sources item-options": {
           "version": 1,
           "title": { "en": "Items", "fa": "کالاها" },
-          "payload": { "kind": "options", "provider": "record-options", "parameters": { "recordType": "shop.item", "label": "item-code" } },
+          "payload": { "kind": "options", "provider": "record-options", "parameters": { "model": "shop.item", "label": "item-code" } },
           "description": { "en": "Items", "fa": "کالاها" },
           "at": "/sources/item-options"
         },
@@ -470,10 +470,10 @@
                 {
                   "handler": "record.create",
                   "as": "item",
-                  "parameters": { "recordType": "shop.item", "gate": "create", "map": { "itemCode": "item-code", "supplierId": "supplier", "remark": "note", "due": "due-on" } },
+                  "parameters": { "model": "shop.item", "gate": "create", "map": { "itemCode": "item-code", "supplierId": "supplier", "remark": "note", "due": "due-on" } },
                   "values": { "itemCode": "field:itemCode", "supplierId": "field:supplierId", "remark": "trim(field:remark)", "due": "now" }
                 },
-                { "handler": "record.read", "parameters": { "recordType": "shop.supplier" }, "values": { "id": "field:supplierId" } },
+                { "handler": "record.read", "parameters": { "model": "shop.supplier" }, "values": { "id": "field:supplierId" } },
                 { "handler": "audit.write", "parameters": { "action": "Add" } }
               ]
             }
@@ -525,11 +525,11 @@
             "fields": [{ "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "required": true }],
             "save": {
               "permission": "Shop.Edit",
-              "steps": [{ "handler": "record.update", "parameters": { "recordType": "shop.item" }, "values": { "id": "param:id", "closed": "true" } }]
+              "steps": [{ "handler": "record.update", "parameters": { "model": "shop.item" }, "values": { "id": "param:id", "closed": "true" } }]
             }
           }
         },
-        "sources": { "item": { "title": { "en": "Item", "fa": "کالا" }, "parameters": { "recordType": "shop.item", "fields": ["item-code"] } } },
+        "sources": { "item": { "title": { "en": "Item", "fa": "کالا" }, "parameters": { "model": "shop.item", "fields": ["item-code"] } } },
         "actions": { "item-print": { "title": { "en": "Print", "fa": "چاپ" }, "handler": "file.export", "permission": "Shop.View", "format": "pdf", "columns": ["code"] } }
       },
       "gives": {
@@ -608,7 +608,7 @@
             "permission": "Shop.Edit",
             "kind": "handler",
             "handler": "action.steps",
-            "parameters": { "steps": [{ "handler": "record.update", "parameters": { "recordType": "shop.item" }, "values": { "id": "param:id", "closed": "true" } }] }
+            "parameters": { "steps": [{ "handler": "record.update", "parameters": { "model": "shop.item" }, "values": { "id": "param:id", "closed": "true" } }] }
           },
           "description": { "en": "Close the item", "fa": "بستن کالا" },
           "at": "/forms/item-close"
@@ -616,7 +616,7 @@
         "sources item": {
           "version": 1,
           "title": { "en": "Item", "fa": "کالا" },
-          "payload": { "kind": "grid", "provider": "record", "parameters": { "recordType": "shop.item", "fields": ["item-code"] } },
+          "payload": { "kind": "grid", "provider": "record", "parameters": { "model": "shop.item", "fields": ["item-code"] } },
           "description": { "en": "Item", "fa": "کالا" },
           "at": "/sources/item"
         },
@@ -749,7 +749,7 @@
           "payload": {
             "kind": "grid",
             "provider": "record",
-            "parameters": { "recordType": "shop.tool", "fields": ["status", "project", "name", "mass", "is-active"], "lookups": [{ "name": "projectText", "field": "project" }] }
+            "parameters": { "model": "shop.tool", "fields": ["status", "project", "name", "mass", "is-active"], "lookups": [{ "name": "projectText", "field": "project" }] }
           },
           "description": { "en": "Rows", "fa": "ردیف‌ها" },
           "at": "/views/tool-board"

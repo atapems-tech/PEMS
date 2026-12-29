@@ -80,7 +80,7 @@ public static partial class RecordAllocations
 
     // ------------------------------------------------------------------ the run
 
-    private sealed record Run(IServiceProvider Services, PEMSDbContext Db, RecordTypeRegistry Registry, JsonObject Effect, RecordType Type, int Id,
+    private sealed record Run(IServiceProvider Services, PEMSDbContext Db, RecordModelRegistry Registry, JsonObject Effect, RecordModel Type, int Id,
         Dictionary<string, object?> Record,
         ActionInvocation Invocation, Dictionary<string, object?> User, IReadOnlyDictionary<string, object?> Step, CancellationToken Ct)
     {
@@ -113,13 +113,13 @@ public static partial class RecordAllocations
         => ExpressionCompiler.Compile(expression, Roots).Evaluate(new ExpressionContext(roots, Clock.Now));
 
     /// <summary>One effect of these kinds inside the step's transaction; null when it is done, else the refusal (the step is undone).</summary>
-    public static async Task<ActionOutcome?> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, Dictionary<string, object?> row,
+    public static async Task<ActionOutcome?> RunAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, int id, Dictionary<string, object?> row,
         RecordField statusField, JsonObject effect, IReadOnlyDictionary<string, object?> step,
         ActionInvocation invocation, CancellationToken ct)
     {
         var record = row.ToDictionary(r => r.Key, r => r.Value is DBNull ? null : r.Value, StringComparer.Ordinal);
         var user = (await FlowUser.ForAsync(db, invocation.UserName, invocation.Roles, ["employee"], ct)).Root();
-        var run = new Run(services, db, services.GetRequiredService<RecordTypeRegistry>(), effect, type, id, record, invocation, user, step, ct);
+        var run = new Run(services, db, services.GetRequiredService<RecordModelRegistry>(), effect, type, id, record, invocation, user, step, ct);
         try
         {
             return Str(effect["kind"]) switch
@@ -135,10 +135,10 @@ public static partial class RecordAllocations
         catch (GridQueryException) { return NotSetUp; }
     }
 
-    private static async Task<RecordType?> ModelAsync(Run run, JsonNode? spec)
+    private static async Task<RecordModel?> ModelAsync(Run run, JsonNode? spec)
         => await run.Registry.GetAsync(Str(spec?["model"]), run.Ct) is { } model ? model : null;
 
-    private static async Task<(RecordType Model, List<Dictionary<string, object?>> Rows)?> LinesAsync(Run run, JsonObject? spec, bool filtered = true)
+    private static async Task<(RecordModel Model, List<Dictionary<string, object?>> Rows)?> LinesAsync(Run run, JsonObject? spec, bool filtered = true)
     {
         if (await ModelAsync(run, spec) is not { } model || Str(spec?["parent"]) is not { } parent || model.Field(parent) is null) return null;
         var parameters = new List<object?>();
@@ -149,7 +149,7 @@ public static partial class RecordAllocations
         return rows.Count > MaxLines ? null : (model, rows);
     }
 
-    private static async Task<List<Dictionary<string, object?>>> RowsAsync(Run run, RecordType model, string where, List<object?> parameters, int top)
+    private static async Task<List<Dictionary<string, object?>>> RowsAsync(Run run, RecordModel model, string where, List<object?> parameters, int top)
     {
         var names = RecordFields.All(model);
         var rows = await RecordDb.RowsAsync(run.Db,
@@ -162,7 +162,7 @@ public static partial class RecordAllocations
         return rows;
     }
 
-    private sealed record AllocationSpec(RecordType Model, string Line, string Parent, string Quantity, string Consumed, string Status,
+    private sealed record AllocationSpec(RecordModel Model, string Line, string Parent, string Quantity, string Consumed, string Status,
         IReadOnlyDictionary<string, string> Statuses, JsonObject? Values)
     {
         public Held Of(Dictionary<string, object?> row)
@@ -192,7 +192,7 @@ public static partial class RecordAllocations
         return await RowsAsync(run, spec.Model, filter.Sql, parameters, MaxLines * 4);
     }
 
-    private static async Task<(RecordType? Model, Dictionary<string, object?>? Row, ActionOutcome? Refused)> BalanceAsync(Run run,
+    private static async Task<(RecordModel? Model, Dictionary<string, object?>? Row, ActionOutcome? Refused)> BalanceAsync(Run run,
         Dictionary<string, object?> context, object? lineId)
     {
         if (run.Effect["balance"] is not JsonObject spec || await ModelAsync(run, spec) is not { } model || spec["match"] is not JsonObject match)

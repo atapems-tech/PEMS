@@ -30,7 +30,7 @@
             "name": "userText"
           }
         ],
-        "recordType": "core.authorization-audit",
+        "model": "core.authorization-audit",
         "search": [
           "resource-name",
           "action-name",
@@ -53,7 +53,7 @@
         "args": {
           "roleName": "param:roleName"
         },
-        "model": "Authorization"
+        "service": "Authorization"
       },
       "provider": "operation",
       "providerGate": true,
@@ -67,7 +67,7 @@
         "args": {
           "userId": "param:userId"
         },
-        "model": "Authorization"
+        "service": "Authorization"
       },
       "provider": "operation",
       "providerGate": true,
@@ -84,7 +84,7 @@
           "resourceName": "param:resourceName",
           "userId": "param:userId"
         },
-        "model": "Authorization"
+        "service": "Authorization"
       },
       "provider": "operation",
       "providerGate": true,
@@ -98,7 +98,7 @@
         "args": {
           "userId": "param:userId"
         },
-        "model": "Authorization"
+        "service": "Authorization"
       },
       "provider": "operation",
       "providerGate": true,

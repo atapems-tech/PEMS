@@ -31,7 +31,7 @@ public static class ModelInbox
 
     /// <summary>The transitions of <paramref name="flow"/> the user passes the gate of (roles and permission, <see cref="ModelFlows.RefusalAsync"/>, and the
     /// permission of its named gate): one check per transition, never per row.</summary>
-    public static async Task<IReadOnlySet<string>> GateAsync(IServiceProvider services, RecordType type, ModelFlow flow, IReadOnlyCollection<string> roles,
+    public static async Task<IReadOnlySet<string>> GateAsync(IServiceProvider services, RecordModel type, ModelFlow flow, IReadOnlyCollection<string> roles,
         CancellationToken ct)
     {
         var open = new HashSet<string>(StringComparer.Ordinal);
@@ -45,7 +45,7 @@ public static class ModelInbox
 
     /// <summary>The statuses whose votes a role alone gives, with the step that approves; their records are listed for the participants who have not
     /// voted.</summary>
-    public static IReadOnlyDictionary<string, string> Voting(RecordType type, ModelFlow flow)
+    public static IReadOnlyDictionary<string, string> Voting(RecordModel type, ModelFlow flow)
         => type.StepsByRole ? flow.Statuses.Where(s => s.Vote is not null && !s.Final && !s.Retired)
             .ToDictionary(s => s.Slug, s => s.Vote!.Approve, StringComparer.Ordinal) : new Dictionary<string, string>();
 
@@ -73,7 +73,7 @@ public static class ModelInbox
 
     /// <summary>The inbox items of one model: each row (in order) in a live, not final status with a step the user may take.
     /// <paramref name="now"/> is the local time the due date is compared with. a step marked <c>"inbox": false</c> never makes a row.</summary>
-    public static IReadOnlyList<MyApprovalItemDto> Items(RecordType type, ModelFlow flow, IReadOnlyList<InboxRow> rows, IReadOnlySet<string> open, int? actor,
+    public static IReadOnlyList<MyApprovalItemDto> Items(RecordModel type, ModelFlow flow, IReadOnlyList<InboxRow> rows, IReadOnlySet<string> open, int? actor,
         Func<FlowTransition, IReadOnlyDictionary<string, object?>, bool> condition, string? moduleEn, string? moduleFa, DateTime now)
     {
         RecordSql.IsModelKey(type.FlowKey, out var module, out _);
@@ -147,7 +147,7 @@ public static class ModelInbox
         }
     }
 
-    public static async Task<IReadOnlyList<InboxRow>> RowsAsync(PEMSDbContext db, RecordType type, ModelFlow flow, IReadOnlyList<string> roleStatuses,
+    public static async Task<IReadOnlyList<InboxRow>> RowsAsync(PEMSDbContext db, RecordModel type, ModelFlow flow, IReadOnlyList<string> roleStatuses,
         IReadOnlyList<int> candidateRecords,
         IReadOnlySet<int> selectedTasks, IReadOnlyCollection<string> roles, string? userName, int page, CancellationToken ct)
     {
@@ -190,7 +190,7 @@ public static class ModelInbox
 
     // The columns without the alias r: an adopted model's column may be an expression (the CASE of its stored values), and t and h expose only [inbox:*]
     // columns, so no name is ambiguous
-    private static string ListSql(RecordType type, IReadOnlyList<string> names, List<string> any, string? mine, List<string> starts)
+    private static string ListSql(RecordModel type, IReadOnlyList<string> names, List<string> any, string? mine, List<string> starts)
         => $"""
             SELECT {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))}, t.[inbox:task], t.[inbox:status], t.[inbox:entered], h.[inbox:initiator]
             FROM {RecordSql.Quoted(type.Key)} AS r
@@ -205,7 +205,7 @@ public static class ModelInbox
             """;
 
     /// <summary>The steps of <paramref name="flows"/> that wait for the user: the rows of <see cref="Items"/> of each.</summary>
-    public static async Task<IReadOnlyList<MyApprovalItemDto>> PendingAsync(IServiceProvider services, IReadOnlyList<(RecordType Type, ModelFlow Flow)> flows,
+    public static async Task<IReadOnlyList<MyApprovalItemDto>> PendingAsync(IServiceProvider services, IReadOnlyList<(RecordModel Type, ModelFlow Flow)> flows,
         int employeeId, IReadOnlyCollection<string> roles,
         string? userName, CancellationToken ct)
     {

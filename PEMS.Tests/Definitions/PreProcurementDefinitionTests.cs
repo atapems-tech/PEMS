@@ -21,7 +21,7 @@ public sealed class PreProcurementDefinitionTests
 
     private static List<JsonObject> Steps(string action) => ((JsonArray)Section("actions", action)["parameters"]!["steps"]!).OfType<JsonObject>().ToList();
 
-    private static RecordType Type(string key) => ModelRecords.Parse(key[..key.IndexOf('.')], key[(key.IndexOf('.') + 1)..], ShippedDefinitions.Payload("model", key));
+    private static RecordModel Type(string key) => ModelRecords.Parse(key[..key.IndexOf('.')], key[(key.IndexOf('.') + 1)..], ShippedDefinitions.Payload("model", key));
 
     private static string[] Refusals(JsonObject step) => ((JsonArray?)step["parameters"]!["refuse"] ?? []).Select(r => (string)r!["when"]!).ToArray();
 
@@ -41,7 +41,7 @@ public sealed class PreProcurementDefinitionTests
     public void The_queue_and_the_details_are_record_grids_with_the_columns_of_the_old_rows()
     {
         var queue = Section("sources", "pre-procurement-queue");
-        Assert.Equal(("record", "PreProcurement.View", Demand), ((string)queue["provider"]!, (string)queue["permission"]!, (string)queue["parameters"]!["recordType"]!));
+        Assert.Equal(("record", "PreProcurement.View", Demand), ((string)queue["provider"]!, (string)queue["permission"]!, (string)queue["parameters"]!["model"]!));
         Assert.Null(queue["parameters"]!["limit"]);   // SCRUM-1384: every row, paged
         // SCRUM-1385: Open before all the decided ones, each part the newest first; the user sorts by the number a column shows
         var type = Type(Demand);
@@ -89,11 +89,11 @@ public sealed class PreProcurementDefinitionTests
         foreach (var step in steps) Assert.Empty(handlers[(string)step["handler"]!].ValidateParameters(step["parameters"] as JsonObject));
 
         // the demand is read, checked (still open), written through the gate "decide", and its review in the buyer's queue is closed last
-        Assert.Equal(("record.read", Demand), ((string)steps[0]["handler"]!, (string)steps[0]["parameters"]!["recordType"]!));
+        Assert.Equal(("record.read", Demand), ((string)steps[0]["handler"]!, (string)steps[0]["parameters"]!["model"]!));
         Assert.Equal("values.compute", (string)steps[1]["handler"]!);
         Assert.Contains("values.status != 'Open'", Refusals(steps[1]));
         var decision = steps.Single(s => (string?)s["as"] == "decision");
-        Assert.Equal(("record.update", Demand, "decide"), ((string)decision["handler"]!, (string)decision["parameters"]!["recordType"]!, (string)decision["parameters"]!["gate"]!));
+        Assert.Equal(("record.update", Demand, "decide"), ((string)decision["handler"]!, (string)decision["parameters"]!["model"]!, (string)decision["parameters"]!["gate"]!));
         Assert.Equal(("step:c.now", "context:employeeId", "step:c.user"), ((string)decision["values"]!["decidedAt"]!, (string)decision["values"]!["decidedByEmployee"]!, (string)decision["values"]!["decidedByUser"]!));
         var review = steps[^1];
         Assert.Equal(("workflow.transition", ShippedFlows.PreProcurement, "skip", "field:id"),
@@ -119,7 +119,7 @@ public sealed class PreProcurementDefinitionTests
         Assert.Equal(("record.read", "existingMrId", true), ((string)mr["handler"]!, (string)mr["parameters"]!["match"]!["id"]!, (bool)mr["parameters"]!["where"]!["is-active"]!));
         Assert.Contains("values.state != 'draft'", Refusals(existing.Single(s => (string?)s["as"] == "draft")));
         var line = existing.Single(s => (string?)s["as"] == "line");
-        Assert.Equal(("record.create", Item, "add"), ((string)line["handler"]!, (string)line["parameters"]!["recordType"]!, (string)line["parameters"]!["gate"]!));   // the edit right of the requisition
+        Assert.Equal(("record.create", Item, "add"), ((string)line["handler"]!, (string)line["parameters"]!["model"]!, (string)line["parameters"]!["gate"]!));   // the edit right of the requisition
         Assert.Equal("edit", (string)File("model", Item)["access"]!["gates"]!["add"]!["anyOf"]![0]!["gate"]!);
         var item = Type(Item);
         Assert.All(line["parameters"]!["map"]!.AsObject(), m => Assert.NotNull(item.Field((string)m.Value!)));
@@ -130,7 +130,7 @@ public sealed class PreProcurementDefinitionTests
         // a new requisition is written by its model (number, project and discipline checks, first status) behind its create right; its line needs no edit right of it
         var fresh = Steps("pre-procurement-convert-new");
         var created = fresh.Single(s => (string?)s["as"] == "mr");
-        Assert.Equal(("record.create", Requisition, "create"), ((string)created["handler"]!, (string)created["parameters"]!["recordType"]!, (string)created["parameters"]!["gate"]!));
+        Assert.Equal(("record.create", Requisition, "create"), ((string)created["handler"]!, (string)created["parameters"]!["model"]!, (string)created["parameters"]!["gate"]!));
         Assert.Equal("MaterialRequisition.Create", (string)File("model", Requisition)["access"]!["gates"]!["create"]!["permission"]!);
         Assert.Null(fresh.Single(s => (string?)s["as"] == "line")["parameters"]!["gate"]);
         Assert.Equal("step:mr.id", (string)fresh.Single(s => (string?)s["as"] == "line")["values"]!["requisition"]!);
@@ -144,7 +144,7 @@ public sealed class PreProcurementDefinitionTests
         Assert.Equal("isEmpty(trim(values.reason))", Refusals(steps[1])[0]);
         Assert.Equal(("literal:Dismissed", "step:c.reason"), ((string)steps[2]["values"]!["status"]!, (string)steps[2]["values"]!["decisionReason"]!));
         var back = steps.Single(s => (string?)s["as"] == "back");
-        Assert.Equal(("workflow.transition", Requisition, "literal:return"), ((string)back["handler"]!, (string)back["parameters"]!["recordType"]!, (string)back["values"]!["transition"]!));
+        Assert.Equal(("workflow.transition", Requisition, "literal:return"), ((string)back["handler"]!, (string)back["parameters"]!["model"]!, (string)back["values"]!["transition"]!));
         var when = (string)back["when"]!;
         Assert.True(StepsAction.Runs(when, new Dictionary<string, string?>(), new Dictionary<string, string?> { ["c.returned"] = "7", ["mr.state"] = "issued" }));
         Assert.False(StepsAction.Runs(when, new Dictionary<string, string?>(), new Dictionary<string, string?> { ["c.returned"] = "7", ["mr.state"] = "closed" }));
@@ -157,6 +157,6 @@ public sealed class PreProcurementDefinitionTests
         Assert.Equal("PreProcurement.Edit", (string)File("model", Requisition)["access"]!["gates"]!["return"]!["permission"]!);
         var guard = (JsonObject)move["guards"]![0]!;
         Assert.Equal("counts.live > 0", (string)guard["when"]!);
-        Assert.Equal(Demand, (string)guard["counts"]!["live"]!["recordType"]!);
+        Assert.Equal(Demand, (string)guard["counts"]!["live"]!["model"]!);
     }
 }

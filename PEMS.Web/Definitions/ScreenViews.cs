@@ -76,11 +76,11 @@ public static partial class ScreenViews
                     ["handler"] = PreviewPinAction.HandlerKey,
                     // owner-edit: the edit right of the record the file belongs to (m.x.edit when the model splits its rights)
                     ["permission"] = model.EditPermission,
-                    ["parameters"] = new JsonObject { ["recordType"] = model.Key, ["file"] = file.DeepClone(), ["pins"] = pins.DeepClone() },
+                    ["parameters"] = new JsonObject { ["model"] = model.Key, ["file"] = file.DeepClone(), ["pins"] = pins.DeepClone() },
                 }
                 : null;
         if (!Movable.Contains(kind) || view["move"] is not null || IsFlowBoard(model, view)) return null;
-        var parameters = new JsonObject { ["recordType"] = model.Key };
+        var parameters = new JsonObject { ["model"] = model.Key };
         if (kind == "board") { parameters["lane"] = Str(view["group"]); parameters["mode"] = "lane"; }
         else
         {
@@ -101,10 +101,10 @@ public static partial class ScreenViews
     /// <summary>The data source at the screen's key (provider <c>model-view</c>).</summary>
     public static JsonObject Source(ModelInfo model, JsonObject view)
     {
-        var parameters = new JsonObject { ["recordType"] = model.Key, ["view"] = Kind(view) };
+        var parameters = new JsonObject { ["model"] = model.Key, ["view"] = Kind(view) };
         if (Kind(view) == "attachments")   // the file model, its owner, name and file fields
             foreach (var name in new[] { "model", "owner", "name", "file" })
-                if (Str(view[name]) is { } value) parameters[name] = value;
+                if (Str(view[name]) is { } value) parameters[name == "model" ? "files" : name] = value;
         foreach (var part in new[] { "file", "pins" })   // what a preview reads
             if (view[part] is JsonObject previewPart) parameters[part] = previewPart.DeepClone();
         foreach (var name in ScreenFields.ViewOwnFields.Concat(ShownNames))

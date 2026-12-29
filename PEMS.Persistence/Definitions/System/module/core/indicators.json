@@ -28,13 +28,11 @@
             {
               "roles": ["Indicators.Owner", "Indicators.BankKeeper", "SystemAdmin"],
               "permissions": ["indicators.dashboard.read", "indicators.indicator.read", "indicators.indicator.write", "indicators.value.read", "indicators.value.write"]
-            },
-            { "roles": ["Indicators.BankKeeper", "SystemAdmin"], "permissions": ["indicators.indicator.delete", "indicators.value.delete"] }
+            }
           ],
           "replaces": [
             { "permission": "Indicators.View", "by": ["indicators.indicator.read", "indicators.value.read", "indicators.dashboard.read"] },
-            { "permission": "Indicators.Edit", "by": ["indicators.indicator.write", "indicators.value.write"] },
-            { "permission": "Indicators.Approve", "by": ["indicators.indicator.delete", "indicators.value.delete"] }
+            { "permission": "Indicators.Edit", "by": ["indicators.indicator.write", "indicators.value.write"] }
           ]
         }
       }
@@ -47,7 +45,7 @@
             {
               "key": "indicators-sample-a-indicators",
               "list": "indicators-sample-a-indicators",
-              "recordType": "indicators.indicator",
+              "model": "indicators.indicator",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -82,7 +80,7 @@
             {
               "key": "indicators-sample-b-values",
               "list": "indicators-sample-b-values",
-              "recordType": "indicators.value",
+              "model": "indicators.value",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,

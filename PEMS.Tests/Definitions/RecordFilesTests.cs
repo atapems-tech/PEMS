@@ -81,7 +81,7 @@ public sealed class RecordFilesTests
 
     private static readonly string FileAction = DownloadAction("desk", "ticket", "evidence").ToJsonString();
     private const string PlainDownload = """{ "kind": "handler", "handler": "file.download", "parameters": { "prefix": "m/desk/ticket" } }""";
-    private const string DeleteAction = """{ "kind": "handler", "handler": "record.delete", "parameters": { "recordType": "desk.ticket" } }""";
+    private const string DeleteAction = """{ "kind": "handler", "handler": "record.delete", "parameters": { "model": "desk.ticket" } }""";
     private const string Grid = """{ "kind": "grid", "provider": "desk-rows" }""";
 
     private static (ActionExecutor Actions, IServiceScopeFactory Scopes, Delete Delete) Engine(int readableRows = 1, bool allow = true, params string[] stored)

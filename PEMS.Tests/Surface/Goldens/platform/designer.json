@@ -13,7 +13,7 @@
           "pointer": "field:pointer",
           "reference": "field:reference"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "redirect": "/p/definition-workbench",
       "success": {
@@ -40,7 +40,7 @@
           "textFa": "field:textFa",
           "value": "field:value"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "redirect": "/p/designer-workflow-effects?key={module}.{model}&module={module}&transition={item}",
       "success": {
@@ -61,7 +61,7 @@
           "target": "field:target",
           "to": "field:to"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "redirect": "/f/designer-field-type-values?ref={ref}&field={field}&to={to}&target={target}"
     },
@@ -79,7 +79,7 @@
           "titleEn": "field:titleEn",
           "titleFa": "field:titleFa"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "redirect": "/p/designer-model?key={module}.{slug}&module={module}",
       "success": {
@@ -102,7 +102,7 @@
           "titleEn": "field:titleEn",
           "titleFa": "field:titleFa"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "redirect": "/p/designer-module?module={slug}",
       "success": {
@@ -124,7 +124,7 @@
           "titleEn": "field:titleEn",
           "titleFa": "field:titleFa"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "redirect": "/p/designer-workflow?key={module}.{model}&module={module}",
       "success": {
@@ -144,7 +144,7 @@
           "direction": "literal:down",
           "rowId": "field:id"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "redirect": "/p/definition-workbench",
       "success": {
@@ -164,7 +164,7 @@
           "rowId": "field:rowId",
           "to": "field:to"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "redirect": "/p/definition-workbench",
       "success": {
@@ -184,7 +184,7 @@
           "direction": "literal:up",
           "rowId": "field:id"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "redirect": "/p/definition-workbench",
       "success": {
@@ -205,7 +205,7 @@
           "reference": "field:ref",
           "valuesJson": "fields:part-"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "redirect": "/p/definition-editor?ref={ref}&pointer={back}",
       "success": {
@@ -224,7 +224,7 @@
           "actor": "context:userName",
           "reference": "field:ref"
         },
-        "model": "Definition"
+        "service": "Definition"
       },
       "redirect": "/p/{back}?key={module}.{model}&module={module}&ref={ref}&done=published",
       "success": {
@@ -245,7 +245,7 @@
           "reference": "field:ref",
           "slug": "field:self"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "redirect": "/p/{back}?key={module}.{model}&module={module}",
       "success": {
@@ -264,7 +264,7 @@
           "actor": "context:userName",
           "rowId": "field:rowId"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "redirect": "/p/definition-workbench",
       "success": {
@@ -283,7 +283,7 @@
           "actor": "context:userName",
           "rowId": "field:rowId"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "redirect": "/p/definition-workbench",
       "success": {
@@ -302,7 +302,7 @@
           "actor": "context:userName",
           "rowId": "field:id"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "redirect": "/p/definition-workbench",
       "success": {
@@ -325,7 +325,7 @@
           "to": "field:to",
           "values": "field:values"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "redirect": "/p/designer-model?key={module}.{model}&module={module}",
       "success": {
@@ -348,7 +348,7 @@
           "wide": "field:wide",
           "width": "field:width"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "redirect": "/p/designer-model?key={module}.{model}&module={module}&part={part}&view={view}",
       "success": {
@@ -373,7 +373,7 @@
           "titleFa": "field:titleFa",
           "value": "field:value"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "redirect": "/p/designer-model-choices?key={module}.{model}&module={module}&field={item}",
       "success": {
@@ -410,7 +410,7 @@
           "values": "field:values",
           "writeRoles": "field:writeRoles"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "redirect": "/p/designer-model?key={module}.{model}&module={module}",
       "success": {
@@ -434,7 +434,7 @@
           "titleEn": "field:titleEn",
           "titleFa": "field:titleFa"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "redirect": "/p/designer-module?module={module}",
       "success": {
@@ -461,7 +461,7 @@
           "titleFa": "field:titleFa",
           "tone": "field:tone"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "redirect": "/p/designer-workflow?key={module}.{model}&module={module}",
       "success": {
@@ -482,7 +482,7 @@
           "permission": "field:permission",
           "roles": "field:roles"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "redirect": "/p/designer-module?module={module}",
       "success": {
@@ -508,7 +508,7 @@
           "titleFa": "field:titleFa",
           "tone": "field:tone"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "redirect": "/p/designer-workflow?key={module}.{model}&module={module}",
       "success": {
@@ -537,7 +537,7 @@
           "titleFa": "field:titleFa",
           "toStatus": "field:to"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "redirect": "/p/designer-workflow?key={module}.{model}&module={module}",
       "success": {
@@ -559,7 +559,7 @@
           "type": "field:type",
           "value": "field:text"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "redirect": "/p/definition-editor?ref={ref}&pointer={back}",
       "success": {
@@ -581,7 +581,7 @@
           "textEn": "field:textEn",
           "textFa": "field:textFa"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "redirect": "/p/definition-editor?ref={ref}&pointer={back}",
       "success": {
@@ -602,7 +602,7 @@
           "reference": "field:ref",
           "valueJson": "field:value"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "redirect": "/p/definition-editor?ref={ref}&pointer={back}",
       "success": {
@@ -621,7 +621,7 @@
           "actor": "context:userName",
           "reference": "field:id"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "redirect": "/p/{back}?key={key}&module={module}",
       "success": {
@@ -638,7 +638,7 @@
           "culture": "context:culture",
           "reference": "param:ref"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "permission": "Definitions.View",
       "provider": "operation",
@@ -653,7 +653,7 @@
         "args": {
           "culture": "context:culture"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "permission": "Definitions.View",
       "provider": "operation",
@@ -783,7 +783,7 @@
           "list": "literal:fields",
           "reference": "param:ref"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "permission": "Definitions.View",
       "provider": "operation",
@@ -801,7 +801,7 @@
           "reference": "param:ref"
         },
         "label": "label",
-        "model": "Designer",
+        "service": "Designer",
         "value": "value"
       },
       "provider": "operation-options",
@@ -882,7 +882,7 @@
           "culture": "context:culture"
         },
         "label": "label",
-        "model": "Designer",
+        "service": "Designer",
         "value": "value"
       },
       "provider": "operation-options",
@@ -911,7 +911,7 @@
           "kind": "param:kind",
           "module": "param:module"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "permission": "Definitions.View",
       "provider": "operation",
@@ -927,7 +927,7 @@
           "culture": "context:culture",
           "module": "param:module"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "permission": "Definitions.View",
       "provider": "operation",
@@ -943,7 +943,7 @@
           "culture": "context:culture",
           "module": "param:module"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "permission": "Definitions.View",
       "provider": "operation",
@@ -960,7 +960,7 @@
           "pointer": "param:pointer",
           "reference": "param:ref"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "permission": "Definitions.View",
       "provider": "operation",
@@ -1012,7 +1012,7 @@
           "list": "param:list",
           "reference": "param:ref"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "permission": "Definitions.View",
       "provider": "operation",
@@ -1040,7 +1040,7 @@
           "reference": "param:ref"
         },
         "label": "label",
-        "model": "Designer",
+        "service": "Designer",
         "value": "value"
       },
       "provider": "operation-options",
@@ -9813,7 +9813,7 @@
               "model": "model",
               "module": "module"
             },
-            "url": "/d/slug-available?f.kind=eq:workflow"
+            "url": "/d/slug-available?f.kind=eq:flow"
           },
           "slugFrom": "titleEn",
           "slugFrozen": false
@@ -9996,7 +9996,7 @@
               "model": "model",
               "module": "module"
             },
-            "url": "/d/slug-available?f.kind=eq:workflow"
+            "url": "/d/slug-available?f.kind=eq:flow"
           },
           "slugFrom": "titleEn",
           "slugFrozen": false
@@ -14450,7 +14450,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/designer-module-parts?f.module=eq:{{params.module|url}}&f.kind=eq:workflow"
+            "url": "/d/designer-module-parts?f.module=eq:{{params.module|url}}&f.kind=eq:flow"
           }
         },
         "workflows-title": {
@@ -14773,9 +14773,9 @@
           "component": "state-bar",
           "links": {
             "links[0].url": "/p/designer-module?module={{params.module|url}}",
-            "links[1].url": "/p/definition-history?ref=core:workflow:{{params.key|url}}",
-            "links[2].url": "/preview/definition?ref=core:workflow:{{params.key|url}}",
-            "links[3].url": "/f/designer-publish?ref=core:workflow:{{params.key|url}}&back=designer-workflow",
+            "links[1].url": "/p/definition-history?ref=core:flow:{{params.key|url}}",
+            "links[2].url": "/preview/definition?ref=core:flow:{{params.key|url}}",
+            "links[3].url": "/f/designer-publish?ref=core:flow:{{params.key|url}}&back=designer-workflow",
             "tabs[access].url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=access",
             "tabs[advanced].url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=advanced",
             "tabs[fields].url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=fields",
@@ -14792,7 +14792,7 @@
             "fa": "باز کردن در ویرایشگر تعریف"
           },
           "links": {
-            "href": "/p/definition-editor?ref=core:workflow:{{params.key|url}}&pointer=%2F"
+            "href": "/p/definition-editor?ref=core:flow:{{params.key|url}}&pointer=%2F"
           },
           "visible": "params.part == 'advanced'"
         },
@@ -14926,7 +14926,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/definition-schema-grid?f.ref=eq:core:workflow:{{params.key|url}}@stored&f.pointer=eq:/"
+            "url": "/d/definition-schema-grid?f.ref=eq:core:flow:{{params.key|url}}@stored&f.pointer=eq:/"
           },
           "visible": "params.part == 'advanced'"
         },
@@ -15010,7 +15010,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/definition-problems-grid?f.ref=eq:core:workflow:{{params.key|url}}"
+            "url": "/d/definition-problems-grid?f.ref=eq:core:flow:{{params.key|url}}"
           },
           "visible": "params.part == 'advanced'"
         },
@@ -15048,7 +15048,7 @@
             "fa": "افزودن اثر"
           },
           "links": {
-            "href": "/f/designer-workflow-effect?ref=core:workflow:{{params.key|url}}&item={{params.transition|url}}"
+            "href": "/f/designer-workflow-effect?ref=core:flow:{{params.key|url}}&item={{params.transition|url}}"
           }
         },
         "back": {

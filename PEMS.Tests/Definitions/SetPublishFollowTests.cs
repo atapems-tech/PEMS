@@ -140,8 +140,8 @@ public sealed class SetPublishFollowTests
     [InlineData(1, "form", "permission-set", "reference-data")]   // once for all of them
     [InlineData(1, "menu", "menu")]
     [InlineData(2, "menu", "reference-data")]
-    [InlineData(0, "form", "workflow")]                                    // SCRUM-1399: a workflow without a model brings nothing
-    [InlineData(1, "permission-set", "workflow")]
+    [InlineData(0, "form", "flow")]                                    // SCRUM-1399: a workflow without a model brings nothing
+    [InlineData(1, "permission-set", "flow")]
     public async Task The_module_data_runs_once_for_what_it_reads_and_a_failure_is_only_logged(int runs, params string[] kinds)
     {
         var scopes = new CountedScopes();
@@ -156,8 +156,8 @@ public sealed class SetPublishFollowTests
     [Theory]
     [InlineData(2, "model desk.task")]                                 // the sidebar, then the totals and permissions of the models
     [InlineData(2, "screen desk.view")]
-    [InlineData(1, "workflow desk.task")]                              // no sidebar
-    [InlineData(0, "workflow permit")]                                 // it has no model
+    [InlineData(1, "flow desk.task")]                              // no sidebar
+    [InlineData(0, "flow permit")]                                 // it has no model
     [InlineData(2, "model desk.task", "permission-set desk")]          // the appliers do the models too: not twice
     public async Task SCRUM_1397_a_model_its_workflow_and_a_screen_run_what_they_bring_once(int runs, params string[] definitions)
     {
@@ -172,7 +172,7 @@ public sealed class SetPublishFollowTests
         var world = await HeldMemberWorld.ShippedAsync();
         var r = world.New();
         var follow = new ModuleDataOnPublish(new ServiceCollection().AddSingleton(r.Db).AddSingleton<IDefinitionStore>(r.Store).BuildServiceProvider().GetRequiredService<IServiceScopeFactory>());
-        await follow.ChangedAsync([new ChangedDefinition("workflow", "desk.task", null, null)], User);
+        await follow.ChangedAsync([new ChangedDefinition("flow", "desk.task", null, null)], User);
         var permissions = await r.Db.Permissions.ToDictionaryAsync(p => p.Name, p => p.PermissionId);
         Assert.Contains("desk.task.delete", permissions.Keys);
         Assert.Empty(await r.Db.RolePermissionGrants.ToListAsync());   // none is granted by default

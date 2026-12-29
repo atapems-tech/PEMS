@@ -99,7 +99,7 @@
             {
               "as": "analysis",
               "handler": "record.read",
-              "recordType": "reliability.rcm-analysis",
+              "model": "reliability.rcm-analysis",
               "id": "field:rcmAnalysisId",
               "missing": { "en": "RCM analysis not found.", "fa": "تحلیل RCM یافت نشد." },
               "permission": "RCMFMEA.Edit"
@@ -200,19 +200,19 @@
             {
               "as": "q",
               "handler": "record.read",
-              "recordType": "assets.equipment",
+              "model": "assets.equipment",
               "id": "field:equipmentId",
               "match": { "id": "id" },
               "where": { "is-active": true },
               "missing": { "en": "The equipment was not found or is not active.", "fa": "تجهیز یافت نشد یا فعال نیست." },
               "permission": "RCMFMEA.Approve"
             },
-            { "as": "a", "handler": "record.read", "recordType": "reliability.rcm-analysis", "id": "step:d.analysis", "permission": "RCMFMEA.Approve" },
-            { "as": "i", "handler": "record.read", "recordType": "reliability.fmea-item", "id": "step:d.item", "permission": "RCMFMEA.Approve" },
+            { "as": "a", "handler": "record.read", "model": "reliability.rcm-analysis", "id": "step:d.analysis", "permission": "RCMFMEA.Approve" },
+            { "as": "i", "handler": "record.read", "model": "reliability.fmea-item", "id": "step:d.item", "permission": "RCMFMEA.Approve" },
             {
               "as": "m",
               "handler": "record.read",
-              "recordType": "maintenance.failure-mode",
+              "model": "maintenance.failure-mode",
               "id": "step:i.failure-mode",
               "missing": {
                 "en": "The decision has no catalogue failure mode; a strategy without a failure mode is not allowed.",
@@ -224,7 +224,7 @@
               "as": "st",
               "handler": "record.read",
               "when": "not isEmpty(steps.d['strategy-type'])",
-              "recordType": "maintenance.strategy-type",
+              "model": "maintenance.strategy-type",
               "id": "step:d.strategy-type",
               "permission": "RCMFMEA.Approve"
             },
@@ -317,7 +317,7 @@
             {
               "as": "s",
               "handler": "record.read",
-              "recordType": "maintenance.strategy",
+              "model": "maintenance.strategy",
               "match": { "equipment-class": "class", "failure-mode": "mode", "strategy-type": "type" },
               "where": { "is-active": true, "status": { "in": ["Active", "Approved"] } },
               "optional": true,
@@ -329,7 +329,7 @@
               "handler": "record.create",
               "when": "steps.s.found != 'true'",
               "parameters": {
-                "recordType": "maintenance.strategy",
+                "model": "maintenance.strategy",
                 "gate": "fromDecision",
                 "map": {
                   "class": "equipment-class",
@@ -363,7 +363,7 @@
               "as": "nh",
               "handler": "record.create",
               "when": "steps.s.found != 'true'",
-              "recordType": "maintenance.strategy-history",
+              "model": "maintenance.strategy-history",
               "id": "literal:",
               "gate": "fromDecision",
               "values": { "strategy": "step:ns.id", "action": "literal:Created", "status": "literal:Active", "comment": "step:z.comment", "actor": "context:userName" },
@@ -378,7 +378,7 @@
             {
               "as": "g",
               "handler": "record.save",
-              "recordType": "maintenance.strategy-assignment",
+              "model": "maintenance.strategy-assignment",
               "id": "literal:",
               "key": ["strategy", "equipment"],
               "keyWhere": { "is-active": true },
@@ -391,7 +391,7 @@
               "as": "t",
               "handler": "record.read",
               "when": "not isEmpty(steps.d['pm-template'])",
-              "recordType": "maintenance.pm-template",
+              "model": "maintenance.pm-template",
               "id": "step:d.pm-template",
               "match": { "id": "id" },
               "optional": true,
@@ -408,7 +408,7 @@
               "as": "p",
               "handler": "record.read",
               "when": "not isEmpty(steps.t.id)",
-              "recordType": "work.pm-plan",
+              "model": "work.pm-plan",
               "match": { "equipment": "equipment" },
               "where": { "is-active": true, "$or": [{ "strategy-assignment": "param:assignment" }, { "strategy": "param:strategy" }] },
               "optional": true,
@@ -425,7 +425,7 @@
               "as": "up",
               "handler": "record.update",
               "when": "steps.p.found == 'true'",
-              "recordType": "work.pm-plan",
+              "model": "work.pm-plan",
               "id": "step:p.id",
               "gate": "fromDecision",
               "map": { "use": "plan-fields", "assignment": "strategy-assignment" },
@@ -436,7 +436,7 @@
               "as": "np",
               "handler": "record.create",
               "when": "not isEmpty(steps.t.id) and steps.p.found != 'true'",
-              "recordType": "work.pm-plan",
+              "model": "work.pm-plan",
               "id": "literal:",
               "gate": "fromDecision",
               "values": { "use": "plan-of-the-template", "title": "step:gid.title", "equipment": "field:equipmentId", "strategy": "step:sid.id", "assignment": "step:g.id" },
@@ -483,7 +483,7 @@
         "title": { "en": "RCM equipment choices", "fa": "گزینه‌های تجهیز" },
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "byGrant": true,
         "label": "{tag-number} - {name}",
         "order": "tag-number",
@@ -493,7 +493,7 @@
         "title": { "en": "RCM PM template choices", "fa": "گزینه‌های الگوی نگهداری پیشگیرانه" },
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "maintenance.pm-template",
+        "model": "maintenance.pm-template",
         "label": "name",
         "where": { "equipment-class": "param:equipmentClassId" }
       }

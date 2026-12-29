@@ -25,7 +25,7 @@ public sealed class InMemoryFlowBook : IRecordFlowPosition
 
     /// <summary>The shipped flow of a model.</summary>
     public static ModelFlow Flow(string model)
-        => Flows.GetOrAdd(model, key => ModelFlow.Parse(key, ShippedDefinitions.Payload("workflow", key).ToJsonString()) ?? throw new InvalidOperationException($"No flow {key}."));
+        => Flows.GetOrAdd(model, key => ModelFlow.Parse(key, ShippedDefinitions.Payload("flow", key).ToJsonString()) ?? throw new InvalidOperationException($"No flow {key}."));
 
     public IReadOnlyList<Entry> Of(string model, int record) => _entries.Where(e => e.Model == model && e.Record == record).ToList();
     public string? Status(string model, int record) => Of(model, record).LastOrDefault()?.To;
@@ -46,9 +46,9 @@ public sealed class InMemoryFlowBook : IRecordFlowPosition
     public void Cast(string model, int record, VoteSlot vote) => _votes[(model, record)][vote.Id - 1] = vote;
 
     /// <summary>The position as the engine reads it (<see cref="RecordFlowPosition"/>): the open step with its English name, whether the record started, and whether it is still under way.</summary>
-    public Task<RecordPosition?> ReadAsync(RecordType type, int id, CancellationToken ct)
+    public Task<RecordPosition?> ReadAsync(RecordModel type, int id, CancellationToken ct)
     {
-        if (!ShippedDefinitions.Exists("workflow", type.Key)) return Task.FromResult<RecordPosition?>(null);
+        if (!ShippedDefinitions.Exists("flow", type.Key)) return Task.FromResult<RecordPosition?>(null);
         var status = Flow(type.Key).Status(Status(type.Key, id));
         var started = Started(type.Key, id);
         return Task.FromResult<RecordPosition?>(new RecordPosition(status?.Slug, status?.En ?? status?.Fa ?? status?.Slug, started, started && status is { Final: false }));

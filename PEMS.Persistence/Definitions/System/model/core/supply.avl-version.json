@@ -41,7 +41,7 @@
         "slug": "entry-count",
         "type": "number",
         "title": { "fa": "تعداد ردیف‌های مجاز", "en": "Approved entries" },
-        "rollup": { "recordType": "supply.avl-entry", "parent": "list-version", "measure": "count" }
+        "rollup": { "model": "supply.avl-entry", "parent": "list-version", "measure": "count" }
       },
       { "slug": "notes", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true }
     ],

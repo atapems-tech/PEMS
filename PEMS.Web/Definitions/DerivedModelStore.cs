@@ -108,7 +108,7 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
 
     private async Task<ModelFlow?> FlowAsync(ModelInfo model, string appKey, CancellationToken ct)
         => model.Fields.Any(f => f.Type == "status")
-            ? ModelFlow.Parse(model.Key, (await inner.GetPublishedAsync(SlugKinds.Workflow, model.Key, appKey, ct))?.PayloadJson) : null;
+            ? ModelFlow.Parse(model.Key, (await inner.GetPublishedAsync(SlugKinds.Flow, model.Key, appKey, ct))?.PayloadJson) : null;
 
     private async Task<Dictionary<string, string?>> TitlesAsync(ModelInfo model, string appKey, CancellationToken ct)
     {
@@ -149,7 +149,7 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
     }
 
     /// <summary>Whether a screen offers the derived action <c>m.x.{verb}</c> (<c>delete</c> or <c>export</c>)
-    /// (<see cref="ActionConventions"/>: a key no screen uses is not derived, so a record type never gains an action it did not offer).</summary>
+    /// (<see cref="ActionConventions"/>: a key no screen uses is not derived, so a model never gains an action it did not offer).</summary>
     private async Task<bool> OfferedAsync(ModelInfo model, string verb, string appKey, CancellationToken ct)
     {
         var index = await OfferIndexAsync(model, appKey, ct);

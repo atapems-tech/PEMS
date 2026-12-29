@@ -16,7 +16,7 @@
           "title": "title",
           "type": "type"
         },
-        "recordType": "workspace.discipline-task",
+        "model": "workspace.discipline-task",
         "required": [
           "discipline",
           "title"
@@ -43,8 +43,8 @@
                 "completedDate": "completed-date",
                 "status": "status"
               },
-              "permission": "DisciplineWorkspace.Edit",
-              "recordType": "workspace.discipline-task"
+              "model": "workspace.discipline-task",
+              "permission": "DisciplineWorkspace.Edit"
             },
             "values": {
               "completedDate": "literal:$now",
@@ -73,8 +73,8 @@
               "map": {
                 "status": "status"
               },
-              "permission": "DisciplineWorkspace.Edit",
-              "recordType": "workspace.discipline-task"
+              "model": "workspace.discipline-task",
+              "permission": "DisciplineWorkspace.Edit"
             },
             "values": {
               "id": "field:id",
@@ -102,8 +102,8 @@
               "map": {
                 "status": "status"
               },
-              "permission": "DisciplineWorkspace.Edit",
-              "recordType": "workspace.discipline-task"
+              "model": "workspace.discipline-task",
+              "permission": "DisciplineWorkspace.Edit"
             },
             "values": {
               "id": "field:id",
@@ -127,8 +127,8 @@
         "fields": [
           "name"
         ],
-        "permission": "Reliability.View",
-        "recordType": "organization.discipline"
+        "model": "organization.discipline",
+        "permission": "Reliability.View"
       },
       "provider": "record",
       "providerGate": true,

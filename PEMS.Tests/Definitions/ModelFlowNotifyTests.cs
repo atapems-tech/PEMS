@@ -19,7 +19,7 @@ public sealed class ModelFlowNotifyTests
 {
     private const string Reviewer = "Desk.Reviewer", Lead = "Desk.Lead";
 
-    private static readonly RecordType Ticket = ModelRecords.Parse("desk", "ticket", """{ "fields": [ { "slug": "title", "type": "text" } ] }""");
+    private static readonly RecordModel Ticket = ModelRecords.Parse("desk", "ticket", """{ "fields": [ { "slug": "title", "type": "text" } ] }""");
 
     private static readonly FlowTransition Approve = new("approve", "Approve", "تأیید", ["review"], "approved", [Reviewer], null, [], false);
 

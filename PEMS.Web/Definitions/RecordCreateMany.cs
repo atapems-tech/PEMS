@@ -12,7 +12,7 @@ public sealed class RecordCreateManyAction(IServiceScopeFactory scopes) : Record
 {
     public const int MaxSources = 10;
 
-    protected override string? PermissionOf(RecordType t) => t.CreatePermission;
+    protected override string? PermissionOf(RecordModel t) => t.CreatePermission;
     protected override bool NeedsMap => false;
     protected override bool FindsRow => true;   // "permission": the right of the action the step belongs to
 
@@ -25,15 +25,15 @@ public sealed class RecordCreateManyAction(IServiceScopeFactory scopes) : Record
         base.Check(parameters, errors);
         if (parameters is null) return;
         if (parameters["sources"] is not JsonArray { Count: >= 1 and <= MaxSources } sources)
-            errors.Required("/sources", $"sources lists 1 to {MaxSources} sources {{ recordType, where, map }} or {{ lines, map }}.");
+            errors.Required("/sources", $"sources lists 1 to {MaxSources} sources {{ model, where, map }} or {{ lines, map }}.");
         else
             for (var i = 0; i < sources.Count; i++)
                 if (sources[i] is JsonObject source) errors.AddRange(RecordCreateManySources.Check(source, $"/sources/{i}"));
-                else errors.WrongType($"/sources/{i}", "A source is an object { recordType, where, map } or { lines, map }.");
+                else errors.WrongType($"/sources/{i}", "A source is an object { model, where, map } or { lines, map }.");
     }
 
     /// <summary>The mapped fields must be fields of the model the user may write, and every source readable.</summary>
-    protected override async Task<GateResult> GateMoreAsync(IServiceProvider services, RecordType type, JsonObject p, ActionInvocation invocation,
+    protected override async Task<GateResult> GateMoreAsync(IServiceProvider services, RecordModel type, JsonObject p, ActionInvocation invocation,
         CancellationToken ct)
     {
         foreach (var source in Sources(p))
@@ -47,7 +47,7 @@ public sealed class RecordCreateManyAction(IServiceScopeFactory scopes) : Record
         return GateResult.Pass;
     }
 
-    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p,
+    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject p,
         ActionInvocation invocation, CancellationToken ct)
     {
         var rows = new List<Dictionary<string, object?>>();
@@ -70,7 +70,7 @@ public sealed class RecordCreateManyAction(IServiceScopeFactory scopes) : Record
     }
 
     private static async Task<(List<Dictionary<string, object?>> Rows, ActionOutcome? Refused)> RowsOfAsync(IServiceProvider services, PEMSDbContext db,
-        RecordType type, JsonObject p, JsonObject source,
+        RecordModel type, JsonObject p, JsonObject source,
         ActionInvocation invocation, CancellationToken ct)
     {
         var map = (JsonObject)source["map"]!;

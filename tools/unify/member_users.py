@@ -11,7 +11,7 @@ BUILT = re.compile(r"/(p|f|d|a|x)/\{\{params\.(\w+)[^}]*\}\}([A-Za-z0-9._-]*)") 
 GIVEN = re.compile(r"[?&;](\w+)=([A-Za-z0-9][A-Za-z0-9._-]*)")   # a parameter an address hands over
 DEF = "def:"   # a component that is a definition
 # properties that never hold the key of a source, an action or a form
-NO_KEY = {"recordType", "model", "slug", "field", "name", "id", "key", "type", "kind", "value"}
+NO_KEY = {"model", "service", "slug", "field", "name", "id", "key", "type", "kind", "value"}
 MEMBERS = ["pages", "forms", "sources", "actions", ms.TABLES]
 
 

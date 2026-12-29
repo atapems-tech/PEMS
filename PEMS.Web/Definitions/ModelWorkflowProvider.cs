@@ -42,8 +42,8 @@ public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : Defi
         return transition is null || await ModelFlows.RefusalAsync(scope.ServiceProvider, type, transition, invocation.Roles, ct) is null;
     }
 
-    private static Task<RecordType?> NamedAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
-        => FlowPlace.NamedAsync(services, Str(invocation.Parameters?["recordType"]), Str(invocation.Parameters?[FlowStep.Flow]), ct);
+    private static Task<RecordModel?> NamedAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
+        => FlowPlace.NamedAsync(services, Str(invocation.Parameters?["model"]), Str(invocation.Parameters?[FlowStep.Flow]), ct);
 
     private static string? Asked(ActionInvocation invocation)
         => (invocation.Values.GetValueOrDefault("transition") is { Length: > 0 } transition ? transition
@@ -177,19 +177,19 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
     }
 
     // two lifecycles: the statuses of the record's own; the current stage names the permissions its steps wait for, the instance the version of the flow
-    private static async Task<FlowInfo> InfoAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordType type, int id, string? part,
+    private static async Task<FlowInfo> InfoAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordModel type, int id, string? part,
         string? current, string culture, CancellationToken ct)
     {
         var two = flow.Transitions.Any(t => t.Lifecycle is not null);
         var started = !two || await ModelFlowActors.StartedAsync(db, flow, type, id, ct);
         var published = part is null or "instance"
-            ? await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Workflow, type.FlowKey, "core", ct) : null;
+            ? await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Flow, type.FlowKey, "core", ct) : null;
         return new FlowInfo(TextOf(published?.TitleJson, culture), published?.VersionNumber, current is null ? [] : WaitingFor(type, flow, current),
             two && part is null or "stages" ? flow.StatusesOf(started) : null) { Started = started };
     }
 
     private static async Task<List<(FlowTransition Transition, FlowCheck Check)>> ChecksAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow,
-        RecordType type, string? status, Dictionary<string, object?> row, int id, bool gateOpen, GridDataRequest request, CancellationToken ct)
+        RecordModel type, string? status, Dictionary<string, object?> row, int id, bool gateOpen, GridDataRequest request, CancellationToken ct)
     {
         var checks = new List<(FlowTransition Transition, FlowCheck Check)>();
         var leaving = flow.Leaving(status);
@@ -230,7 +230,7 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
 
     /// <summary>The roles, else the permission of the gate, of the steps out of <paramref name="status"/> that make a row in the inbox (the forward steps),
     /// each once.</summary>
-    public static IReadOnlyList<string> WaitingFor(RecordType type, ModelFlow flow, string status)
+    public static IReadOnlyList<string> WaitingFor(RecordModel type, ModelFlow flow, string status)
         => flow.Leaving(status).Where(t => t.Inbox)
             .SelectMany(t => t.Roles.Count > 0 ? t.Roles : type.Gates?.Gates.GetValueOrDefault(t.Gate ?? "")?.Permission is { } p ? [p]
             : (IReadOnlyList<string>)[])

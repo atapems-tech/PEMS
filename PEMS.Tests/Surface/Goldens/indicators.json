@@ -35,7 +35,7 @@
           "target": "target",
           "uom": "uom"
         },
-        "recordType": "indicators.indicator",
+        "model": "indicators.indicator",
         "update": {
           "map": {
             "approval-choice": "approval-choice",
@@ -66,7 +66,7 @@
       "key": "indicators.indicator.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "indicators.indicator"
+        "model": "indicators.indicator"
       },
       "permission": "indicators.indicator.write",
       "redirect": "/indicators/indicator",
@@ -96,7 +96,7 @@
           "period": "period",
           "value": "value"
         },
-        "recordType": "indicators.value",
+        "model": "indicators.value",
         "update": {
           "map": {
             "entered-by": "entered-by",
@@ -120,7 +120,7 @@
       "key": "indicators.value.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "indicators.value"
+        "model": "indicators.value"
       },
       "permission": "indicators.value.write",
       "redirect": "/indicators/value",
@@ -167,7 +167,7 @@
             "name": "approval-choice_label"
           }
         ],
-        "recordType": "indicators.indicator",
+        "model": "indicators.indicator",
         "search": [
           "code",
           "process",
@@ -196,7 +196,7 @@
             "name": "indicators"
           }
         ],
-        "recordType": "indicators.indicator",
+        "model": "indicators.indicator",
         "where": {
           "is-active": true
         }
@@ -211,7 +211,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "indicators.indicator"
+        "model": "indicators.indicator"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -228,7 +228,7 @@
             "name": "value"
           }
         ],
-        "recordType": "indicators.indicator",
+        "model": "indicators.indicator",
         "where": {
           "is-active": true
         }
@@ -258,7 +258,7 @@
             "name": "indicator_label"
           }
         ],
-        "recordType": "indicators.value",
+        "model": "indicators.value",
         "search": [
           "period",
           "note"
@@ -283,7 +283,7 @@
             "name": "values"
           }
         ],
-        "recordType": "indicators.value",
+        "model": "indicators.value",
         "where": {
           "is-active": true
         }
@@ -298,7 +298,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "period",
-        "recordType": "indicators.value"
+        "model": "indicators.value"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -315,7 +315,7 @@
             "name": "value"
           }
         ],
-        "recordType": "indicators.value",
+        "model": "indicators.value",
         "where": {
           "is-active": true
         }
@@ -344,7 +344,7 @@
             "name": "entries"
           }
         ],
-        "recordType": "indicators.value",
+        "model": "indicators.value",
         "where": {
           "is-active": true
         }

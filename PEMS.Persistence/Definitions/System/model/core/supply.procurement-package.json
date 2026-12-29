@@ -27,14 +27,14 @@
       "read-communication": {
         "as": "communication",
         "handler": "record.read",
-        "recordType": "supply.procurement-communication",
+        "model": "supply.procurement-communication",
         "match": { "id": "communicationId", "package": "packageId" },
         "missing": { "fa": "شفاف‌سازی در این بسته یافت نشد.", "en": "The clarification was not found in this package." }
       },
       "counts": [
-        { "name": "mrs", "recordType": "supply.material-requisition", "parent": "package", "on": "id" },
-        { "name": "mrqs", "recordType": "supply.mr-quotation", "parent": "package", "on": "id" },
-        { "name": "openCommunications", "recordType": "supply.procurement-communication", "parent": "package", "where": { "action-status": { "ne": "Closed" } } }
+        { "name": "mrs", "model": "supply.material-requisition", "parent": "package", "on": "id" },
+        { "name": "mrqs", "model": "supply.mr-quotation", "parent": "package", "on": "id" },
+        { "name": "openCommunications", "model": "supply.procurement-communication", "parent": "package", "where": { "action-status": { "ne": "Closed" } } }
       ],
       "not-cancelled": {
         "when": "row['package-status'] == 'Cancelled'",
@@ -102,7 +102,7 @@
             "fa": "این بسته نیازمند کنترل‌های بازرسی الزامی است ولی هیچ ITP ای برایش تعریف نشده - Closeout مسدود است.",
             "en": "This package requires inspection but has no ITP - the closeout is blocked."
           },
-          "counts": { "plans": { "recordType": "quality.itp", "match": { "package": "id" } } }
+          "counts": { "plans": { "model": "quality.itp", "match": { "package": "id" } } }
         },
         {
           "on": "update",
@@ -112,8 +112,8 @@
             "en": "Not every ITP of this package is Closed - the closeout is blocked until every required inspection is complete."
           },
           "counts": {
-            "plans": { "recordType": "quality.itp", "match": { "package": "id" } },
-            "closed": { "recordType": "quality.itp", "match": { "package": "id" }, "where": { "status": "closed" } }
+            "plans": { "model": "quality.itp", "match": { "package": "id" } },
+            "closed": { "model": "quality.itp", "match": { "package": "id" }, "where": { "status": "closed" } }
           }
         }
       ]
@@ -209,7 +209,7 @@
             "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "organization.discipline",
+            "model": "organization.discipline",
             "permission": "ProcurementPackage.Create",
             "label": "name"
           },
@@ -217,7 +217,7 @@
             "title": { "en": "Projects", "fa": "پروژه‌ها" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "core.project",
+            "model": "core.project",
             "permission": "ProcurementPackage.Create",
             "label": "project-name"
           }
@@ -242,7 +242,7 @@
             {
               "as": "communication",
               "handler": "record.create",
-              "recordType": "supply.procurement-communication",
+              "model": "supply.procurement-communication",
               "gate": "edit",
               "map": ["type", "subject", "body", { "packageId": "package", "vendorId": "vendor" }]
             },
@@ -271,7 +271,7 @@
             "permission": "ProcurementPackage.Edit",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "supply.vendor",
+            "model": "supply.vendor",
             "label": "name"
           }
         }
@@ -327,7 +327,7 @@
             {
               "as": "approval",
               "handler": "record.create",
-              "recordType": "supply.procurement-approval",
+              "model": "supply.procurement-approval",
               "gate": "approve",
               "map": ["decision", "comment", { "packageId": "package" }]
             },
@@ -383,7 +383,7 @@
             { "use": "read-package" },
             {
               "handler": "record.update",
-              "recordType": "supply.material-requisition",
+              "model": "supply.material-requisition",
               "id": "field:mrId",
               "permission": "ProcurementPackage.Edit",
               "map": { "packageId": "package" },
@@ -401,7 +401,7 @@
             "permission": "ProcurementPackage.Edit",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "supply.material-requisition",
+            "model": "supply.material-requisition",
             "label": "mr-number",
             "activeOnly": false,
             "where": { "package": { "null": true } }
@@ -516,7 +516,7 @@
           "procurement-package-stages": {
             "title": { "fa": "پکیج تدارکات: مراحل", "en": "Procurement package: stages" },
             "permission": "ProcurementPackage.View",
-            "read": { "recordType": "supply.procurement-package", "fields": ["stage", "package-status"], "where": { "id": "param:id" } },
+            "read": { "model": "supply.procurement-package", "fields": ["stage", "package-status"], "where": { "id": "param:id" } },
             "stages": [
               { "compute": { "steps": "',MR,VendorInquiry,TechnicalClarification,MRQ,Response,Approval,Closeout,'" } },
               { "split": { "column": "steps", "as": "label" } },
@@ -532,7 +532,7 @@
           "procurement-package-mrs": {
             "title": { "fa": "MRهای بسته", "en": "Package MRs" },
             "permission": "ProcurementPackage.View",
-            "recordType": "supply.material-requisition",
+            "model": "supply.material-requisition",
             "fields": ["mr-number", "description", "state", "requiredDate", "package"],
             "where": { "package": "param:id" },
             "computed": [{ "name": "status", "expression": "row.state", "texts": "supply.material-requisition.state" }],
@@ -541,7 +541,7 @@
           "procurement-package-quotations": {
             "title": { "fa": "استعلام‌های بسته", "en": "Package quotations" },
             "permission": "ProcurementPackage.View",
-            "recordType": "supply.mr-quotation",
+            "model": "supply.mr-quotation",
             "fields": ["mrq-number", "requisition", "vendorName", "quotedAmount", "quotationStatus", "approval", "package"],
             "where": { "package": "param:id" },
             "lookups": { "mrNumber": "requisition.mr-number" },
@@ -550,7 +550,7 @@
           "procurement-package-tenders": {
             "title": { "fa": "مناقصه‌های بسته", "en": "Package tenders" },
             "permission": "ProcurementPackage.View",
-            "recordType": "supply.tender",
+            "model": "supply.tender",
             "fields": ["tenderNumber", "title", "tender-status", "awarded-bid", "awardedDate", "contract", "package"],
             "where": { "package": "param:id" },
             "lookups": { "awardedBid": "awarded-bid.bid-number" },
@@ -570,7 +570,7 @@
           {
             "as": "response",
             "handler": "record.create",
-            "recordType": "supply.procurement-communication-response",
+            "model": "supply.procurement-communication-response",
             "gate": "edit",
             "map": ["responseText", { "communicationId": "communication" }]
           },
@@ -584,7 +584,7 @@
         "redirect": "/p/procurement-package-details?id={packageId}",
         "steps": [
           { "use": "read-communication" },
-          { "handler": "record.update", "recordType": "supply.procurement-communication", "id": "field:communicationId", "gate": "edit", "map": ["actionStatus"] }
+          { "handler": "record.update", "model": "supply.procurement-communication", "id": "field:communicationId", "gate": "edit", "map": ["actionStatus"] }
         ]
       }
     }

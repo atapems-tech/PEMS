@@ -57,7 +57,7 @@ public static class RecordChanges
 
     /// <summary>The text of a create: the new row against the row the value <see cref="Against"/> names; null when the step asks none, or the user sees no such
     /// row.</summary>
-    public static async Task<string?> AgainstAsync(PEMSDbContext db, RecordType type, JsonObject parameters, IReadOnlyDictionary<string, object?> row,
+    public static async Task<string?> AgainstAsync(PEMSDbContext db, RecordModel type, JsonObject parameters, IReadOnlyDictionary<string, object?> row,
         ActionInvocation invocation, CancellationToken ct)
     {
         if (parameters[Parameter] is not JsonObject changes || Str(changes[Against]) is not { } name

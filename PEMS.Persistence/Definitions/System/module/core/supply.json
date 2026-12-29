@@ -23,7 +23,7 @@
       "read-tender": {
         "as": "tender",
         "handler": "record.read",
-        "recordType": "supply.tender",
+        "model": "supply.tender",
         "match": { "id": "tenderKey" },
         "missing": { "fa": "مناقصه یافت نشد.", "en": "Tender not found." },
         "values": { "tenderKey": "field:tenderId" }
@@ -65,14 +65,14 @@
       "question-answered": {
         "as": "answered",
         "handler": "record.update",
-        "recordType": "supply.procurement-communication",
+        "model": "supply.procurement-communication",
         "id": "field:communicationId",
         "map": ["responseText", "responseDate", "actionStatus", { "respondedBy": "responded-by-name" }],
         "values": { "respondedBy": "step:response.responded-by-name", "responseDate": "literal:$now", "actionStatus": "literal:Answered" }
       },
       "direct-demand": {
         "handler": "record.create-rows",
-        "recordType": "supply.demand",
+        "model": "supply.demand",
         "args": { "id": "param:id" },
         "compute": {
           "source-row": "row.id",

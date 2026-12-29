@@ -123,7 +123,7 @@ public static class StoredWords
         // the version before remembered the starting rows under their list of today
         if (kind == "reference-data") read.Remove("legacy");
         foreach (var rows in EntriesOf(read["seed"])) rows.Remove("legacy");
-        if (kind is DefinitionSections.Flow or "workflow") Timers(read, lost);
+        if (kind == DefinitionSections.Flow) Timers(read, lost);
         Change(read, names, lost);
         return read;
     }

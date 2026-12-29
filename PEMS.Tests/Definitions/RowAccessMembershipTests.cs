@@ -30,7 +30,7 @@ public sealed class RowAccessMembershipTests
             { "slug": "role", "type": "text", "maxLength": 20, "title": { "fa": "نقش", "en": "Role" } } ] }
         """;
 
-    private static RecordType Type(string payload = Letter) => ModelRecords.Parse("docs", "letter", payload);
+    private static RecordModel Type(string payload = Letter) => ModelRecords.Parse("docs", "letter", payload);
 
     private static (string? Sql, List<object?> Values) Condition(string role, string? user, string payload = Letter)
     {
@@ -97,10 +97,10 @@ public sealed class RowAccessMembershipTests
         var wrongMatch = Letter.Replace("\"match\": { \"letter\": \"id\" }", "\"match\": { \"letter\": \"nothing\" }", StringComparison.Ordinal);
         Assert.Contains(new ModelDefinitionKind().Validate(wrongMatch, new DefinitionLimits()), e => e.Pointer == "/rowAccess/rules/1/where/exists/match/letter" && e.Code == "unknown-field");
         // a well-formed key of a model that is not there is a start problem
-        Assert.Contains("'docs.recipient', which is not a model", Assert.Single(RecordRowAccess.Problems(Type(), new Dictionary<string, RecordType>())), StringComparison.Ordinal);
-        var types = new Dictionary<string, RecordType> { ["docs.recipient"] = ModelRecords.Parse("docs", "recipient", Recipient.Replace("\"slug\": \"role\"", "\"slug\": \"duty\"", StringComparison.Ordinal)) };
+        Assert.Contains("'docs.recipient', which is not a model", Assert.Single(RecordRowAccess.Problems(Type(), new Dictionary<string, RecordModel>())), StringComparison.Ordinal);
+        var types = new Dictionary<string, RecordModel> { ["docs.recipient"] = ModelRecords.Parse("docs", "recipient", Recipient.Replace("\"slug\": \"role\"", "\"slug\": \"duty\"", StringComparison.Ordinal)) };
         Assert.Contains("'role' is not a field of docs.recipient", Assert.Single(RecordRowAccess.Problems(Type(), types)), StringComparison.Ordinal);
-        Assert.Empty(RecordRowAccess.Problems(Type(), new Dictionary<string, RecordType> { ["docs.recipient"] = ModelRecords.Parse("docs", "recipient", Recipient) }));
+        Assert.Empty(RecordRowAccess.Problems(Type(), new Dictionary<string, RecordModel> { ["docs.recipient"] = ModelRecords.Parse("docs", "recipient", Recipient) }));
     }
 
     [Fact]

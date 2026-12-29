@@ -105,7 +105,7 @@
         {
           "when": "not isEmpty(values['role-name']) and counts.role == 0",
           "field": "role-name",
-          "counts": { "role": { "recordType": "core.role", "match": { "name": "role-name" } } },
+          "counts": { "role": { "model": "core.role", "match": { "name": "role-name" } } },
           "message": { "fa": "این نقش وجود ندارد.", "en": "This role does not exist." }
         }
       ]
@@ -164,7 +164,7 @@
           "counts": [
             {
               "name": "positionNames",
-              "recordType": "part-catalogue.responsibility-position",
+              "model": "part-catalogue.responsibility-position",
               "parent": "responsibility",
               "measure": "list",
               "text": "{position.title}[ ({position.team.name})] ({priority})",
@@ -228,7 +228,7 @@
             "permission": "PartCatalogue.Admin",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "part-catalogue.responsibility",
+            "model": "part-catalogue.responsibility",
             "label": "{responsibility-key} - {display-name}",
             "order": "responsibility-key",
             "activeOnly": false

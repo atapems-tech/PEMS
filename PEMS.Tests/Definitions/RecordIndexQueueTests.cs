@@ -9,7 +9,7 @@ namespace PEMS.Tests.Definitions;
 /// </summary>
 public sealed class RecordIndexQueueTests
 {
-    private static RecordType Type() => ModelRecords.Parse("correspondence", "letter", ShippedDefinitions.Payload("model", "correspondence.letter"));
+    private static RecordModel Type() => ModelRecords.Parse("correspondence", "letter", ShippedDefinitions.Payload("model", "correspondence.letter"));
 
     [Fact]
     public void The_entry_is_planned_without_any_service_and_only_for_a_record_with_an_id_and_a_text()

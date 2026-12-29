@@ -10,7 +10,7 @@
         "args": {
           "definitionRefs": "field:definitions"
         },
-        "model": "Packager"
+        "service": "Packager"
       }
     },
     "/a/packager-feed": {
@@ -27,7 +27,7 @@
           "rowsJson": "field:rows",
           "toVersion": "field:toVersion"
         },
-        "model": "Packager"
+        "service": "Packager"
       }
     },
     "/a/packager-feed-preview": {
@@ -44,7 +44,7 @@
           "rowsJson": "field:rows",
           "toVersion": "field:toVersion"
         },
-        "model": "Packager"
+        "service": "Packager"
       },
       "success": {
         "en": "The preview was made.",
@@ -63,7 +63,7 @@
           "schemaLevel": "field:schemaLevel",
           "toVersion": "field:toVersion"
         },
-        "model": "Packager"
+        "service": "Packager"
       }
     },
     "/a/packager-update": {
@@ -79,7 +79,7 @@
           "schemaLevel": "field:schemaLevel",
           "toVersion": "field:toVersion"
         },
-        "model": "Packager"
+        "service": "Packager"
       }
     },
     "/f/packager-definitions": {

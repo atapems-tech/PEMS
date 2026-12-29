@@ -24,7 +24,7 @@
             "name": "qualification_label"
           }
         ],
-        "recordType": "permits.competency-requirement",
+        "model": "permits.competency-requirement",
         "search": [
           "permit-type",
           "action"
@@ -42,7 +42,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "permit-type",
-        "recordType": "permits.competency-requirement"
+        "model": "permits.competency-requirement"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -60,7 +60,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "permits.execution-requirement",
+        "model": "permits.execution-requirement",
         "search": [
           "permit-type"
         ],
@@ -77,7 +77,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "permit-type",
-        "recordType": "permits.execution-requirement"
+        "model": "permits.execution-requirement"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -97,7 +97,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "permits.gas-limit",
+        "model": "permits.gas-limit",
         "search": [
           "parameter",
           "unit",
@@ -116,7 +116,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "parameter",
-        "recordType": "permits.gas-limit"
+        "model": "permits.gas-limit"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -142,7 +142,7 @@
             "name": "gas-test_label"
           }
         ],
-        "recordType": "permits.gas-reading",
+        "model": "permits.gas-reading",
         "search": [
           "parameter",
           "unit",
@@ -161,7 +161,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "parameter",
-        "recordType": "permits.gas-reading"
+        "model": "permits.gas-reading"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -212,7 +212,7 @@
             "name": "state_label"
           }
         ],
-        "recordType": "permits.gas-test",
+        "model": "permits.gas-test",
         "search": [
           "location",
           "instrument-tag",
@@ -252,7 +252,7 @@
             "name": "changed-by_label"
           }
         ],
-        "recordType": "permits.gas-test-history",
+        "model": "permits.gas-test-history",
         "search": [
           "from-status",
           "to-status",
@@ -271,7 +271,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "to-status",
-        "recordType": "permits.gas-test-history"
+        "model": "permits.gas-test-history"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -282,7 +282,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "location",
-        "recordType": "permits.gas-test"
+        "model": "permits.gas-test"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -292,7 +292,7 @@
       "key": "permits.gas-test.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "permits.gas-test"
+        "model": "permits.gas-test"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -309,7 +309,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "permits.gas-validity",
+        "model": "permits.gas-validity",
         "search": [
           "permit-type"
         ],
@@ -326,7 +326,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "permit-type",
-        "recordType": "permits.gas-validity"
+        "model": "permits.gas-validity"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -361,7 +361,7 @@
             "name": "actor_label"
           }
         ],
-        "recordType": "permits.gate-decision",
+        "model": "permits.gate-decision",
         "search": [
           "from-status",
           "to-status",
@@ -382,7 +382,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "result",
-        "recordType": "permits.gate-decision"
+        "model": "permits.gate-decision"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -414,7 +414,7 @@
             "name": "changed-by_label"
           }
         ],
-        "recordType": "permits.isolation-history",
+        "model": "permits.isolation-history",
         "search": [
           "from-status",
           "to-status",
@@ -433,7 +433,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "to-status",
-        "recordType": "permits.isolation-history"
+        "model": "permits.isolation-history"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -506,7 +506,7 @@
             "name": "deisolated-by_label"
           }
         ],
-        "recordType": "permits.isolation-point",
+        "model": "permits.isolation-point",
         "search": [
           "energy-type",
           "location",
@@ -529,7 +529,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "location",
-        "recordType": "permits.isolation-point"
+        "model": "permits.isolation-point"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -539,7 +539,7 @@
       "key": "permits.isolation-point.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "permits.isolation-point"
+        "model": "permits.isolation-point"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -606,7 +606,7 @@
             "name": "state_label"
           }
         ],
-        "recordType": "permits.permit",
+        "model": "permits.permit",
         "search": [
           "permit-number",
           "permit-type",
@@ -650,7 +650,7 @@
             "name": "changed-by_label"
           }
         ],
-        "recordType": "permits.permit-history",
+        "model": "permits.permit-history",
         "search": [
           "from-status",
           "to-status",
@@ -669,7 +669,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "to-status",
-        "recordType": "permits.permit-history"
+        "model": "permits.permit-history"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -680,7 +680,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "permit-number",
-        "recordType": "permits.permit"
+        "model": "permits.permit"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -690,7 +690,7 @@
       "key": "permits.permit.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "permits.permit"
+        "model": "permits.permit"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -754,7 +754,7 @@
             "name": "accepted-by_label"
           }
         ],
-        "recordType": "permits.simops-conflict",
+        "model": "permits.simops-conflict",
         "search": [
           "basis",
           "severity",
@@ -774,7 +774,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "basis",
-        "recordType": "permits.simops-conflict"
+        "model": "permits.simops-conflict"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -784,7 +784,7 @@
       "key": "permits.simops-conflict.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "permits.simops-conflict"
+        "model": "permits.simops-conflict"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -816,7 +816,7 @@
             "name": "changed-by_label"
           }
         ],
-        "recordType": "permits.simops-history",
+        "model": "permits.simops-history",
         "search": [
           "from-status",
           "to-status",
@@ -835,7 +835,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "to-status",
-        "recordType": "permits.simops-history"
+        "model": "permits.simops-history"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -853,7 +853,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "permits.simops-rule",
+        "model": "permits.simops-rule",
         "search": [
           "permit-type-a",
           "permit-type-b",
@@ -872,7 +872,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "permit-type-a",
-        "recordType": "permits.simops-rule"
+        "model": "permits.simops-rule"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -6072,6 +6072,13 @@
   },
   "appliers": {},
   "definitions": {
+    "flow": [
+      "permits.gas-test",
+      "permits.isolation-point",
+      "permits.permit",
+      "permits.permit-approval",
+      "permits.simops-conflict"
+    ],
     "menu": [
       "permits.permit-model-menu"
     ],
@@ -6106,13 +6113,6 @@
       "permits-gas-limit",
       "permits-gas-validity",
       "permits-simops-rule"
-    ],
-    "workflow": [
-      "permits.gas-test",
-      "permits.isolation-point",
-      "permits.permit",
-      "permits.permit-approval",
-      "permits.simops-conflict"
     ]
   },
   "facts": {

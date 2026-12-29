@@ -93,7 +93,7 @@ public static class ModelFlowRouting
     // ---- running
 
     /// <summary>The values of the flow's facts for <paramref name="row"/>: null for a value that cannot be read and has no <c>none</c>.</summary>
-    public static async Task<Dictionary<string, object?>> ValuesAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordType type,
+    public static async Task<Dictionary<string, object?>> ValuesAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordModel type,
         IReadOnlyDictionary<string, object?> row, CancellationToken ct)
     {
         var values = new Dictionary<string, object?>(StringComparer.Ordinal);
@@ -101,7 +101,7 @@ public static class ModelFlowRouting
         {
             var source = facts.Key is null ? row : null;
             if (facts.Key is { } lookup && RecordLookups.Id(row.GetValueOrDefault(lookup)) is { } id && type.Field(lookup)?.Target is { } target
-                && await services.GetRequiredService<RecordTypeRegistry>().GetAsync(target, ct) is { } pointed)
+                && await services.GetRequiredService<RecordModelRegistry>().GetAsync(target, ct) is { } pointed)
                 source = await RecordFields.RowAsync(db, pointed, id, ct);
             foreach (var fact in facts) values[fact.Name] = source?.GetValueOrDefault(fact.Field) is { } found and not DBNull ? found : Plain(fact.None);
         }
@@ -150,7 +150,7 @@ public static class ModelFlowRouting
     /// <summary>The transition a move takes: <paramref name="transition"/> itself, or the route's otherwise with the reason written into the row; a refusal
     /// when a status has no one.</summary>
     public static async Task<(FlowTransition Transition, ActionOutcome? Refused)> ChooseAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow,
-        RecordType type, int id,
+        RecordModel type, int id,
         Dictionary<string, object?> row, FlowTransition transition, IFlowEntry entry, ActionInvocation invocation, CancellationToken ct)
     {
         if (transition.Route is not { } route) return (transition, null);
@@ -173,7 +173,7 @@ public static class ModelFlowRouting
     }
 
     /// <summary>The <c>enter</c> effects of the status the record settled in, with the one selected candidate as <c>posted.candidate</c>.</summary>
-    public static async Task<ActionOutcome?> SettledAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordType type,
+    public static async Task<ActionOutcome?> SettledAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordModel type,
         Dictionary<string, object?> row, string? left, FlowTransition? by,
         ActionInvocation invocation, CancellationToken ct)
     {

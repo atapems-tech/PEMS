@@ -10,7 +10,7 @@
   },
   "payload": {
     "model": { "module": "assets", "slug": "mechanical-equipment", "titleField": "tag-number" },
-    "shared": { "mechanical-count": { "recordType": "assets.rotating-equipment", "parent": "mechanical-equipment", "where": { "is-active": true }, "everyRow": true } },
+    "shared": { "mechanical-count": { "model": "assets.rotating-equipment", "parent": "mechanical-equipment", "where": { "is-active": true }, "everyRow": true } },
     "storage": {
       "adopt": {
         "entity": "MechanicalEquipment",
@@ -95,8 +95,8 @@
           "search": ["tag-number", "equipment-type", "manufacturer", "model"],
           "sort": ["tag-number"],
           "counts": [
-            { "name": "rotating", "recordType": "assets.rotating-equipment", "parent": "mechanical-equipment", "where": { "is-active": true } },
-            { "name": "staticCount", "recordType": "assets.static-equipment", "parent": "mechanical-equipment", "where": { "is-active": true } }
+            { "name": "rotating", "model": "assets.rotating-equipment", "parent": "mechanical-equipment", "where": { "is-active": true } },
+            { "name": "staticCount", "model": "assets.static-equipment", "parent": "mechanical-equipment", "where": { "is-active": true } }
           ],
           "as": { "mechanicalEquipmentId": "id" }
         },
@@ -156,19 +156,20 @@
         "buttonsWidth": 170,
         "args": { "id": "mechanical", "idField": "tagNumber" },
         "rows": {
+          "permission": "Equipment.View",
           "fields": ["id", "tagNumber", "equipmentType", "designPressure", "designTemperature", "material"],
           "where": { "equipment": "param:id", "is-active": true },
           "sort": ["id"],
           "limit": 1,
           "counts": [
             { "use": "mechanical-count", "name": "rotatingCount" },
-            { "name": "staticCount", "recordType": "assets.static-equipment", "parent": "mechanical-equipment", "where": { "is-active": true }, "everyRow": true },
+            { "name": "staticCount", "model": "assets.static-equipment", "parent": "mechanical-equipment", "where": { "is-active": true }, "everyRow": true },
             { "use": "mechanical-count", "name": "flowRate", "measure": "latest", "field": "flow-rate" },
             { "use": "mechanical-count", "name": "speedRPM", "measure": "latest", "field": "speed-rpm" },
             { "use": "mechanical-count", "name": "rotatingPowerKW", "measure": "latest", "field": "power-kw" },
             {
               "name": "staticVolume",
-              "recordType": "assets.static-equipment",
+              "model": "assets.static-equipment",
               "parent": "mechanical-equipment",
               "measure": "latest",
               "field": "volume",
@@ -292,8 +293,8 @@
             "where": { "id": "param:id" },
             "lookups": { "equipmentTag": "equipment.tag-number" },
             "counts": [
-              { "name": "rotatingCount", "recordType": "assets.rotating-equipment", "parent": "mechanical-equipment", "where": { "is-active": true } },
-              { "name": "staticCount", "recordType": "assets.static-equipment", "parent": "mechanical-equipment", "where": { "is-active": true } }
+              { "name": "rotatingCount", "model": "assets.rotating-equipment", "parent": "mechanical-equipment", "where": { "is-active": true } },
+              { "name": "staticCount", "model": "assets.static-equipment", "parent": "mechanical-equipment", "where": { "is-active": true } }
             ],
             "computed": [{ "name": "subType", "expression": "row.rotatingCount > 0 ? 'Rotating' : (row.staticCount > 0 ? 'Static' : 'Unclassified')" }]
           }

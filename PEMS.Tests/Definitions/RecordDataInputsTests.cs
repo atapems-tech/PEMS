@@ -14,26 +14,26 @@ public sealed class RecordDataInputsTests
     [Fact]
     public void GroupBy_is_one_field_or_a_list_of_two()
     {
-        Assert.Empty(Aggregate("""{ "recordType": "risk-register", "groupBy": "level", "measures": [ { "name": "n", "fn": "count" } ] }"""));
-        Assert.Empty(Aggregate("""{ "recordType": "risk-register", "groupBy": ["likelihood", "impact"], "measures": [ { "name": "n", "fn": "count" } ] }"""));
-        Assert.Contains(Aggregate("""{ "recordType": "risk-register", "groupBy": ["a", "b", "c"], "measures": [ { "name": "n", "fn": "count" } ] }"""), e => e.Pointer == "/groupBy");
-        Assert.Contains(Aggregate("""{ "recordType": "risk-register", "groupBy": ["a", "a"], "measures": [ { "name": "n", "fn": "count" } ] }"""), e => e.Pointer == "/groupBy");
-        Assert.Contains(Aggregate("""{ "recordType": "risk-register", "groupBy": [], "measures": [ { "name": "n", "fn": "count" } ] }"""), e => e.Pointer == "/groupBy");
-        Assert.Empty(Aggregate("""{ "recordType": "risk-register", "measures": [ { "name": "n", "fn": "count" } ] }"""));   // left out: one row of totals
+        Assert.Empty(Aggregate("""{ "model": "risk-register", "groupBy": "level", "measures": [ { "name": "n", "fn": "count" } ] }"""));
+        Assert.Empty(Aggregate("""{ "model": "risk-register", "groupBy": ["likelihood", "impact"], "measures": [ { "name": "n", "fn": "count" } ] }"""));
+        Assert.Contains(Aggregate("""{ "model": "risk-register", "groupBy": ["a", "b", "c"], "measures": [ { "name": "n", "fn": "count" } ] }"""), e => e.Pointer == "/groupBy");
+        Assert.Contains(Aggregate("""{ "model": "risk-register", "groupBy": ["a", "a"], "measures": [ { "name": "n", "fn": "count" } ] }"""), e => e.Pointer == "/groupBy");
+        Assert.Contains(Aggregate("""{ "model": "risk-register", "groupBy": [], "measures": [ { "name": "n", "fn": "count" } ] }"""), e => e.Pointer == "/groupBy");
+        Assert.Empty(Aggregate("""{ "model": "risk-register", "measures": [ { "name": "n", "fn": "count" } ] }"""));   // left out: one row of totals
     }
 
     [Fact]
     public void Share_and_ratio_name_earlier_plain_measures()
     {
         Assert.Empty(Aggregate("""
-            { "recordType": "kpi", "groupBy": "perspective", "measures": [
+            { "model": "kpi", "groupBy": "perspective", "measures": [
               { "name": "n", "fn": "count" }, { "name": "weighted", "fn": "sum", "field": "weightedScore" }, { "name": "weights", "fn": "sum", "field": "weight" },
               { "name": "part", "fn": "share", "of": "n" }, { "name": "average", "fn": "ratio", "of": "weighted", "by": "weights" } ] }
             """));
-        Assert.Contains(Aggregate("""{ "recordType": "kpi", "groupBy": "p", "measures": [ { "name": "part", "fn": "share", "of": "n" }, { "name": "n", "fn": "count" } ] }"""), e => e.Pointer == "/measures/0/of");
-        Assert.Contains(Aggregate("""{ "recordType": "kpi", "groupBy": "p", "measures": [ { "name": "n", "fn": "count" }, { "name": "r", "fn": "ratio", "of": "n" } ] }"""), e => e.Pointer == "/measures/1/by");
-        Assert.Contains(Aggregate("""{ "recordType": "kpi", "groupBy": "p", "measures": [ { "name": "n", "fn": "count" }, { "name": "s", "fn": "share", "of": "s" } ] }"""), e => e.Pointer == "/measures/1/of");
-        Assert.Contains(Aggregate("""{ "recordType": "kpi", "groupBy": "p", "measures": [ { "name": "x", "fn": "median", "field": "v" } ] }"""), e => e.Pointer == "/measures/0/fn");
+        Assert.Contains(Aggregate("""{ "model": "kpi", "groupBy": "p", "measures": [ { "name": "part", "fn": "share", "of": "n" }, { "name": "n", "fn": "count" } ] }"""), e => e.Pointer == "/measures/0/of");
+        Assert.Contains(Aggregate("""{ "model": "kpi", "groupBy": "p", "measures": [ { "name": "n", "fn": "count" }, { "name": "r", "fn": "ratio", "of": "n" } ] }"""), e => e.Pointer == "/measures/1/by");
+        Assert.Contains(Aggregate("""{ "model": "kpi", "groupBy": "p", "measures": [ { "name": "n", "fn": "count" }, { "name": "s", "fn": "share", "of": "s" } ] }"""), e => e.Pointer == "/measures/1/of");
+        Assert.Contains(Aggregate("""{ "model": "kpi", "groupBy": "p", "measures": [ { "name": "x", "fn": "median", "field": "v" } ] }"""), e => e.Pointer == "/measures/0/fn");
     }
 
     [Fact]
@@ -98,24 +98,24 @@ public sealed class RecordDataInputsTests
     [Fact]
     public void Options_take_an_order_field_and_a_grid_names_value_and_label()
     {
-        Assert.Empty(new RecordOptionsProvider(null!).ValidateParameters(Json("""{ "recordType": "stage", "value": "code", "label": "title", "order": "sortOrder" }""")));
-        Assert.Contains(new RecordOptionsProvider(null!).ValidateParameters(Json("""{ "recordType": "stage", "order": "sort order" }""")), e => e.Pointer == "/order");
+        Assert.Empty(new RecordOptionsProvider(null!).ValidateParameters(Json("""{ "model": "stage", "value": "code", "label": "title", "order": "sortOrder" }""")));
+        Assert.Contains(new RecordOptionsProvider(null!).ValidateParameters(Json("""{ "model": "stage", "order": "sort order" }""")), e => e.Pointer == "/order");
 
         var grid = new RecordGridProvider(null!);
-        Assert.Empty(grid.ValidateParameters(Json("""{ "recordType": "stage", "fields": ["code", "title", "approachId"], "value": "code", "label": "title" }""")));
-        Assert.Empty(grid.ValidateParameters(Json("""{ "recordType": "stage", "fields": ["title"], "value": "id", "label": "title" }""")));
-        Assert.Contains(grid.ValidateParameters(Json("""{ "recordType": "stage", "fields": ["code"], "value": "code", "label": "title" }""")), e => e.Pointer == "/label");
+        Assert.Empty(grid.ValidateParameters(Json("""{ "model": "stage", "fields": ["code", "title", "approachId"], "value": "code", "label": "title" }""")));
+        Assert.Empty(grid.ValidateParameters(Json("""{ "model": "stage", "fields": ["title"], "value": "id", "label": "title" }""")));
+        Assert.Contains(grid.ValidateParameters(Json("""{ "model": "stage", "fields": ["code"], "value": "code", "label": "title" }""")), e => e.Pointer == "/label");
     }
 
     [Fact]
     public void An_expr_measure_works_out_an_expression_over_the_groups_values_and_earlier_measures()   // SCRUM-1209
     {
         Assert.Empty(Aggregate("""
-            { "recordType": "kpi", "groupBy": "p", "measures": [ { "name": "w", "fn": "sum", "field": "weight" }, { "name": "r", "fn": "avg", "field": "rating" },
+            { "model": "kpi", "groupBy": "p", "measures": [ { "name": "w", "fn": "sum", "field": "weight" }, { "name": "r", "fn": "avg", "field": "rating" },
             { "name": "score", "fn": "expr", "expr": "round(measures.w * measures.r, 2)" } ] }
             """));
-        Assert.Contains(Aggregate("""{ "recordType": "kpi", "groupBy": "p", "measures": [ { "name": "n", "fn": "count" }, { "name": "x", "fn": "expr" } ] }"""), e => e.Pointer == "/measures/1/expr");
-        Assert.Contains(Aggregate("""{ "recordType": "kpi", "groupBy": "p", "measures": [ { "name": "n", "fn": "count" }, { "name": "x", "fn": "expr", "expr": "values.n * (" } ] }"""), e => e.Pointer == "/measures/1/expr");
+        Assert.Contains(Aggregate("""{ "model": "kpi", "groupBy": "p", "measures": [ { "name": "n", "fn": "count" }, { "name": "x", "fn": "expr" } ] }"""), e => e.Pointer == "/measures/1/expr");
+        Assert.Contains(Aggregate("""{ "model": "kpi", "groupBy": "p", "measures": [ { "name": "n", "fn": "count" }, { "name": "x", "fn": "expr", "expr": "values.n * (" } ] }"""), e => e.Pointer == "/measures/1/expr");
 
         object?[] Row(string p, decimal? w, decimal? r) => [p, w, r];
         var rows = new[] { Row("a", 0.2m, 3m), Row("a", 0.1m, 3m), Row("b", null, 4m) };

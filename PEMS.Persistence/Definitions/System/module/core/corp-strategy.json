@@ -212,7 +212,7 @@
             {
               "key": "corp-strategy-ca-level-rows",
               "list": "corp-strategy-ca-level",
-              "recordType": "corp-strategy.ca-level",
+              "model": "corp-strategy.ca-level",
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
@@ -223,7 +223,7 @@
             {
               "key": "corp-strategy-change-status-rows",
               "list": "corp-strategy-change-status",
-              "recordType": "corp-strategy.change-status",
+              "model": "corp-strategy.change-status",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "display-order"],
@@ -237,7 +237,7 @@
             {
               "key": "corp-strategy-component-type-rows",
               "list": "corp-strategy-component-type",
-              "recordType": "corp-strategy.component-type",
+              "model": "corp-strategy.component-type",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "display-order"],
@@ -246,7 +246,7 @@
             {
               "key": "corp-strategy-cost-type-rows",
               "list": "corp-strategy-cost-type",
-              "recordType": "corp-strategy.cost-type",
+              "model": "corp-strategy.cost-type",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "display-order"],
@@ -259,7 +259,7 @@
             {
               "key": "corp-strategy-direction-rows",
               "list": "corp-strategy-direction",
-              "recordType": "corp-strategy.direction",
+              "model": "corp-strategy.direction",
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
@@ -270,7 +270,7 @@
             {
               "key": "corp-strategy-factor-side-rows",
               "list": "corp-strategy-factor-side",
-              "recordType": "corp-strategy.factor-side",
+              "model": "corp-strategy.factor-side",
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
@@ -281,7 +281,7 @@
             {
               "key": "corp-strategy-governance-body-rows",
               "list": "corp-strategy-governance-body",
-              "recordType": "corp-strategy.governance-body",
+              "model": "corp-strategy.governance-body",
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
@@ -295,7 +295,7 @@
             {
               "key": "corp-strategy-horizon-rows",
               "list": "corp-strategy-horizon",
-              "recordType": "corp-strategy.horizon",
+              "model": "corp-strategy.horizon",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "display-order"],
@@ -304,7 +304,7 @@
             {
               "key": "corp-strategy-maturity-criteria",
               "list": "corp-strategy-maturity-criteria",
-              "recordType": "maturity.criterion",
+              "model": "maturity.criterion",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "process", "level", "criterion", "criterion-fa"],
@@ -349,7 +349,7 @@
             {
               "key": "corp-strategy-period-rows",
               "list": "corp-strategy-period",
-              "recordType": "corp-strategy.period",
+              "model": "corp-strategy.period",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "display-order"],
@@ -363,7 +363,7 @@
             {
               "key": "corp-strategy-perspective-rows",
               "list": "corp-strategy-perspective",
-              "recordType": "corp-strategy.perspective",
+              "model": "corp-strategy.perspective",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "display-order"],
@@ -377,7 +377,7 @@
             {
               "key": "corp-strategy-respondent-group-rows",
               "list": "corp-strategy-respondent-group",
-              "recordType": "corp-strategy.respondent-group",
+              "model": "corp-strategy.respondent-group",
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
@@ -388,7 +388,7 @@
             {
               "key": "corp-strategy-sample-1-body-members",
               "list": "corp-strategy-sample-1-body-members",
-              "recordType": "corp-strategy.body-member",
+              "model": "corp-strategy.body-member",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -403,7 +403,7 @@
             {
               "key": "corp-strategy-sample-1-factors",
               "list": "corp-strategy-sample-1-factors",
-              "recordType": "corp-strategy.factor",
+              "model": "corp-strategy.factor",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -422,7 +422,7 @@
             {
               "key": "corp-strategy-sample-1-macro-goals",
               "list": "corp-strategy-sample-1-macro-goals",
-              "recordType": "corp-strategy.macro-goal",
+              "model": "corp-strategy.macro-goal",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -437,7 +437,7 @@
             {
               "key": "corp-strategy-sample-1-stakeholders",
               "list": "corp-strategy-sample-1-stakeholders",
-              "recordType": "corp-strategy.stakeholder",
+              "model": "corp-strategy.stakeholder",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -452,7 +452,7 @@
             {
               "key": "corp-strategy-sample-1-statements",
               "list": "corp-strategy-sample-1-statements",
-              "recordType": "corp-strategy.statement",
+              "model": "corp-strategy.statement",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -473,7 +473,7 @@
             {
               "key": "corp-strategy-sample-2-macro-strategies",
               "list": "corp-strategy-sample-2-macro-strategies",
-              "recordType": "corp-strategy.macro-strategy",
+              "model": "corp-strategy.macro-strategy",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -532,7 +532,7 @@
             {
               "key": "corp-strategy-sample-2-stakeholder-items",
               "list": "corp-strategy-sample-2-stakeholder-items",
-              "recordType": "corp-strategy.stakeholder-item",
+              "model": "corp-strategy.stakeholder-item",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -562,7 +562,7 @@
             {
               "key": "corp-strategy-sample-2-stakeholder-reviews",
               "list": "corp-strategy-sample-2-stakeholder-reviews",
-              "recordType": "corp-strategy.stakeholder-review",
+              "model": "corp-strategy.stakeholder-review",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -583,7 +583,7 @@
             {
               "key": "corp-strategy-sample-3-objectives",
               "list": "corp-strategy-sample-3-objectives",
-              "recordType": "corp-strategy.objective",
+              "model": "corp-strategy.objective",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -598,7 +598,7 @@
             {
               "key": "corp-strategy-sample-3-unit-strategies",
               "list": "corp-strategy-sample-3-unit-strategies",
-              "recordType": "corp-strategy.unit-strategy",
+              "model": "corp-strategy.unit-strategy",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -640,7 +640,7 @@
             {
               "key": "corp-strategy-sample-4-map-links",
               "list": "corp-strategy-sample-4-map-links",
-              "recordType": "corp-strategy.map-link",
+              "model": "corp-strategy.map-link",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -654,7 +654,7 @@
             {
               "key": "corp-strategy-sample-4-micro-objectives",
               "list": "corp-strategy-sample-4-micro-objectives",
-              "recordType": "corp-strategy.micro-objective",
+              "model": "corp-strategy.micro-objective",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -694,7 +694,7 @@
             {
               "key": "corp-strategy-sample-4-objective-targets",
               "list": "corp-strategy-sample-4-objective-targets",
-              "recordType": "corp-strategy.objective-target",
+              "model": "corp-strategy.objective-target",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -717,7 +717,7 @@
             {
               "key": "corp-strategy-sample-5-actions",
               "list": "corp-strategy-sample-5-actions",
-              "recordType": "corp-strategy.action",
+              "model": "corp-strategy.action",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -753,7 +753,7 @@
             {
               "key": "corp-strategy-sample-5-corrective-actions",
               "list": "corp-strategy-sample-5-corrective-actions",
-              "recordType": "corp-strategy.corrective-action",
+              "model": "corp-strategy.corrective-action",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -780,7 +780,7 @@
             {
               "key": "corp-strategy-sample-5-measurements",
               "list": "corp-strategy-sample-5-measurements",
-              "recordType": "corp-strategy.measurement",
+              "model": "corp-strategy.measurement",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -795,7 +795,7 @@
             {
               "key": "corp-strategy-sample-6-action-steps",
               "list": "corp-strategy-sample-6-action-steps",
-              "recordType": "corp-strategy.action-step",
+              "model": "corp-strategy.action-step",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -813,7 +813,7 @@
             {
               "key": "corp-strategy-settings-rows",
               "list": "corp-strategy-settings-rows",
-              "recordType": "corp-strategy.settings",
+              "model": "corp-strategy.settings",
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
@@ -834,7 +834,7 @@
             {
               "key": "corp-strategy-stakeholder-group-rows",
               "list": "corp-strategy-stakeholder-group",
-              "recordType": "corp-strategy.stakeholder-group",
+              "model": "corp-strategy.stakeholder-group",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "display-order"],
@@ -849,7 +849,7 @@
             {
               "key": "corp-strategy-stakeholder-item-type-rows",
               "list": "corp-strategy-stakeholder-item-type",
-              "recordType": "corp-strategy.stakeholder-item-type",
+              "model": "corp-strategy.stakeholder-item-type",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "display-order"],
@@ -863,7 +863,7 @@
             {
               "key": "corp-strategy-strategy-type-rows",
               "list": "corp-strategy-strategy-type",
-              "recordType": "corp-strategy.strategy-type",
+              "model": "corp-strategy.strategy-type",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "display-order"],
@@ -877,7 +877,7 @@
             {
               "key": "corp-strategy-swot-type-rows",
               "list": "corp-strategy-swot-type",
-              "recordType": "corp-strategy.swot-type",
+              "model": "corp-strategy.swot-type",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "display-order"],
@@ -886,7 +886,7 @@
             {
               "key": "corp-strategy-trend-rows",
               "list": "corp-strategy-trend",
-              "recordType": "corp-strategy.trend",
+              "model": "corp-strategy.trend",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "display-order"],
@@ -906,7 +906,7 @@
           "use": "help.articles-of-a-module",
           "ensure": [
             {
-              "recordType": "help.category",
+              "model": "help.category",
               "key": "corp-strategy",
               "values": { "name": "Strategic management", "name-fa": "مدیریت استراتژیک", "icon": "bi-compass", "display-order": 900 }
             }
@@ -1017,7 +1017,7 @@
         "title": { "fa": "واحدهای سازمانی", "en": "Organisation units" },
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "organization.department",
+        "model": "organization.department",
         "label": "name"
       }
     }

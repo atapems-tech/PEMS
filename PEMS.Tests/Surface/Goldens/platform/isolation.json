@@ -11,8 +11,8 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "permission": "LOTO.Cancel",
-              "recordType": "permits.isolation-point"
+              "model": "permits.isolation-point",
+              "permission": "LOTO.Cancel"
             },
             "values": {
               "id": "field:id",
@@ -48,8 +48,8 @@
                 "en": "The permit was not found.",
                 "fa": "Permit پیدا نشد."
               },
+              "model": "permits.permit",
               "permission": "LOTO.Create",
-              "recordType": "permits.permit",
               "where": {
                 "is-active": true
               }
@@ -101,7 +101,7 @@
                 "permitId": "permit",
                 "requiredState": "required-state"
               },
-              "recordType": "permits.isolation-point"
+              "model": "permits.isolation-point"
             },
             "values": {
               "energyType": "field:energyType",
@@ -133,8 +133,8 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "permission": "LOTO.Deisolate",
-              "recordType": "permits.isolation-point"
+              "model": "permits.isolation-point",
+              "permission": "LOTO.Deisolate"
             },
             "values": {
               "id": "field:id",
@@ -163,8 +163,8 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "permission": "LOTO.Isolate",
-              "recordType": "permits.isolation-point"
+              "model": "permits.isolation-point",
+              "permission": "LOTO.Isolate"
             },
             "values": {
               "id": "field:id",
@@ -242,8 +242,8 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "permission": "LOTO.Verify",
-              "recordType": "permits.isolation-point"
+              "model": "permits.isolation-point",
+              "permission": "LOTO.Verify"
             },
             "values": {
               "id": "field:id",

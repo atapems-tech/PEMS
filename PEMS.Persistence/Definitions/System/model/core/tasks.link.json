@@ -77,11 +77,11 @@
           "redirect": "/p/task-details?id={id}",
           "redirectBack": true,
           "steps": [
-            { "as": "item", "handler": "record.read", "recordType": "tasks.item" },
+            { "as": "item", "handler": "record.read", "model": "tasks.item" },
             {
               "as": "other",
               "handler": "record.read",
-              "recordType": "tasks.item",
+              "model": "tasks.item",
               "id": "literal:",
               "match": { "item-key": "target" },
               "missing": { "fa": "وظیفه‌ی مقصد یافت نشد.", "en": "Target task not found." }
@@ -134,7 +134,7 @@
         "permission": "Task.View",
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "tasks.item",
+        "model": "tasks.item",
         "value": "item-key",
         "label": "{item-key} - {title}",
         "order": "item-key",

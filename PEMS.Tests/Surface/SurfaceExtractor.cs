@@ -250,7 +250,6 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
         {
             ["kind"] = "page", ["key"] = key, ["title"] = Text(result.Resolved.Source.TitleJson),
             ["permission"] = Str(payload["permission"]), ["layout"] = Str(payload["layout"]), ["template"] = Str(payload["template"]), ["route"] = Str(payload["route"]),
-            ["public"] = payload["public"] is JsonValue pub && pub.GetValueKind() == JsonValueKind.True ? true : null,
         };
         var observer = new Observer();
         var rendered = await _openRenderer.RenderAsync(result.Resolved, Request("page", key, []), CultureInfo.GetCultureInfo(SurfaceWorld.Culture), observer, ct);
@@ -443,14 +442,14 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
     // ------------------------------------------------------------------ workflows, menus
 
     private async Task<IReadOnlyList<(string Key, ModelFlow Flow)>> ModelFlowsAsync(Func<string?, bool> mine, CancellationToken ct)
-        => (await ListAsync(SlugKinds.Workflow, ct))
+        => (await ListAsync(SlugKinds.Flow, ct))
             .Where(d => mine(d.Key))
             .Select(d => (d.Key, Flow: ModelFlow.Parse(d.Key, d.PayloadJson))).Where(f => f.Flow is not null).Select(f => (f.Key, f.Flow!)).ToList();
 
     private async Task<JsonObject> WorkflowsAsync(Func<string?, bool> mine, CancellationToken ct)
     {
         var result = new SortedDictionary<string, JsonNode?>(StringComparer.Ordinal);
-        foreach (var d in (await ListAsync(SlugKinds.Workflow, ct)).Where(d => mine(d.Key)))
+        foreach (var d in (await ListAsync(SlugKinds.Flow, ct)).Where(d => mine(d.Key)))
         {
             if (ModelFlow.Parse(d.Key, d.PayloadJson) is not { } flow) { result[d.Key] = new JsonObject { ["kind"] = "model", ["parses"] = false }; continue; }
             RecordSql.IsModelKey(flow.ModelKey, out var m, out var x);
@@ -497,7 +496,7 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
     /// <summary>
     /// Every role the system knows once it has started (compared without case; the first spelling found is kept): the identity roles (the system roles, the roles the seeders, the role
     /// catalogue and the appliers created), the roles the permission sets name, the roles of the legacy grant tables, the roles of the workflow transitions and stages, the roles the action
-    /// handlers and data providers allow, the read and write roles of the record types and entities, <c>SystemAdmin</c>, and a user with no role (<see cref="Nothing"/>).
+    /// handlers and data providers allow, the read and write roles of the models and entities, <c>SystemAdmin</c>, and a user with no role (<see cref="Nothing"/>).
     /// </summary>
     public async Task<IReadOnlyList<string>> KnownRolesAsync(CancellationToken ct = default)
     {
@@ -526,12 +525,12 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
             foreach (var r in (root["roles"] as JsonArray ?? []).OfType<JsonObject>()) Add(Str(r["name"]));
             foreach (var g in (root["grants"] as JsonArray ?? []).OfType<JsonObject>()) foreach (var r in g["roles"] as JsonArray ?? []) Add(Str(r));
         }
-        foreach (var d in await world.Store.ListPublishedAsync(SlugKinds.Workflow, SurfaceWorld.AppKey, ct))
+        foreach (var d in await world.Store.ListPublishedAsync(SlugKinds.Flow, SurfaceWorld.AppKey, ct))
             foreach (var t in ModelFlow.Parse(d.Key, d.PayloadJson)?.Transitions ?? []) AddAll(t.Roles);
         foreach (var h in world.Handlers.Values) AddAll(h.AllowedRoles);
         foreach (var p in world.GridProviders) AddAll(p.AllowedRoles);
         foreach (var p in world.OptionsProviders) AddAll(p.AllowedRoles);
-        foreach (var t in await world.Services.GetRequiredService<RecordTypeRegistry>().ModelsAsync(ct)) { AddAll(t.ReadRoles); AddAll(t.WriteRoles); }
+        foreach (var t in await world.Services.GetRequiredService<RecordModelRegistry>().ModelsAsync(ct)) { AddAll(t.ReadRoles); AddAll(t.WriteRoles); }
         foreach (var e in world.Entities.Names.Select(world.Entities.Get).OfType<EntityRegistration>()) AddAll(e.WriteRoles);
         AddAll(world.Db.DefinitionGrants.Select(g => g.RoleName).ToList());
         return roles;
@@ -540,8 +539,8 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
     private async Task<JsonObject> RolesAsync(SortedDictionary<string, JsonObject> addresses, JsonObject menus, IReadOnlyList<(string Key, ModelFlow Flow)> flows, CancellationToken ct)
     {
         var result = new SortedDictionary<string, JsonNode?>(StringComparer.Ordinal);
-        var registry = world.Services.GetRequiredService<RecordTypeRegistry>();
-        var flowTypes = new List<(string Key, ModelFlow Flow, RecordType? Type)>();
+        var registry = world.Services.GetRequiredService<RecordModelRegistry>();
+        var flowTypes = new List<(string Key, ModelFlow Flow, RecordModel? Type)>();
         foreach (var (key, flow) in flows) flowTypes.Add((key, flow, await registry.GetAsync(flow.ModelKey, ct)));
         foreach (var role in await KnownRolesAsync(ct))
         {

@@ -12,7 +12,7 @@
           "disciplineId": "discipline",
           "name": "name"
         },
-        "recordType": "maintenance.qualification"
+        "model": "maintenance.qualification"
       },
       "redirect": "/p/qualifications",
       "success": {
@@ -31,8 +31,8 @@
           "disciplineId": "discipline",
           "name": "name"
         },
+        "model": "maintenance.qualification",
         "permission": "MaintenanceMasterData.Edit",
-        "recordType": "maintenance.qualification",
         "required": [
           "name"
         ]
@@ -49,8 +49,8 @@
       "key": "qualifications-toggle",
       "kind": "action",
       "parameters": {
-        "permission": "MaintenanceMasterData.Edit",
-        "recordType": "maintenance.qualification"
+        "model": "maintenance.qualification",
+        "permission": "MaintenanceMasterData.Edit"
       },
       "redirect": "/p/qualifications",
       "success": {
@@ -81,7 +81,7 @@
             "name": "disciplineText"
           }
         ],
-        "recordType": "maintenance.qualification",
+        "model": "maintenance.qualification",
         "search": [
           "name",
           "description"

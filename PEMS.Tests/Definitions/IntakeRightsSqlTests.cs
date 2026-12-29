@@ -53,7 +53,7 @@ public sealed class IntakeRightsSqlTests
         Task<ActionOutcome> Step(string action, int index, string role)
         {
             var parameters = (JsonObject)ShippedDefinitions.Payload("action", action)["parameters"]!["steps"]![index]!["parameters"]!.DeepClone();
-            parameters["recordType"] = h.Key(((string)parameters["recordType"]!)["ai.".Length..]);
+            parameters["model"] = h.Key(((string)parameters["model"]!)["ai.".Length..]);
             IActionHandler handler = index == 0 ? new RecordReadAction(scopes) : new RecordUpdateWhereAction(scopes);
             return handler.ExecuteAsync(new ActionInvocation(new Dictionary<string, string?> { ["id"] = file, ["user"] = "sara" }, "en", [role], "sara", parameters), default);
         }

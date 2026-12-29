@@ -72,7 +72,7 @@ public sealed class ShippedRows(DateTime now, Dictionary<string, List<Dictionary
         return StepsRowProvider.Row((JsonObject)parameters["row"]!, given, outcome.Returned!.ToDictionary(r => $"{(string)step["as"]!}.{r.Key}", r => r.Value, StringComparer.Ordinal));
     }
 
-    /// <summary>A model a stage reads itself (<c>read</c>) answers under its record type, asked with the value of each field of its where (of an <c>exists</c> as model.field) and with the word it
+    /// <summary>A model a stage reads itself (<c>read</c>) answers under its model, asked with the value of each field of its where (of an <c>exists</c> as model.field) and with the word it
     /// searches. The computed columns the rows of the test do not hold are worked out.</summary>
     private List<Dictionary<string, object?>> ReadStage(GridSource source, Dictionary<string, string?> given)
     {

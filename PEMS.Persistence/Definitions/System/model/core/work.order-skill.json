@@ -106,7 +106,7 @@
           { "field": "planned-hours", "step": "0.5" }
         ],
         "reads": {
-          "work-order-skill-options-opts": { "title": { "en": "Skills", "fa": "مهارت‌ها" }, "kind": "provider", "provider": "record-options", "recordType": "maintenance.skill", "label": "name" }
+          "work-order-skill-options-opts": { "title": { "en": "Skills", "fa": "مهارت‌ها" }, "kind": "provider", "provider": "record-options", "model": "maintenance.skill", "label": "name" }
         }
       },
       "work-order-remove-required-skill": {

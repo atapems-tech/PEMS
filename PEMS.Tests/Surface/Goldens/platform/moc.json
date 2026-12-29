@@ -11,7 +11,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "moc.change"
+              "model": "moc.change"
             },
             "values": {
               "id": "field:mocId",
@@ -40,7 +40,7 @@
               "map": {
                 "riskAssessmentText": "risk-assessment-text"
               },
-              "recordType": "moc.change",
+              "model": "moc.change",
               "required": [
                 "risk-assessment-text"
               ]
@@ -53,7 +53,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "moc.change"
+              "model": "moc.change"
             },
             "values": {
               "comment": "field:riskAssessmentText",
@@ -80,7 +80,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "moc.change"
+              "model": "moc.change"
             },
             "values": {
               "id": "field:mocId",
@@ -119,7 +119,7 @@
                 "documentsUpdated": "documents-updated",
                 "note": "updated-documents-note"
               },
-              "recordType": "moc.change"
+              "model": "moc.change"
             },
             "values": {
               "documentsUpdated": "literal:true",
@@ -157,7 +157,7 @@
               "map": {
                 "trainingCompleted": "training-completed"
               },
-              "recordType": "moc.change"
+              "model": "moc.change"
             },
             "values": {
               "id": "field:mocId",
@@ -191,7 +191,7 @@
           "title": "title",
           "trainingRequired": "training-required"
         },
-        "recordType": "moc.change"
+        "model": "moc.change"
       },
       "redirect": "/moc/change",
       "success": {
@@ -229,7 +229,7 @@
               "map": {
                 "implementationPlan": "implementation-plan"
               },
-              "recordType": "moc.change"
+              "model": "moc.change"
             },
             "values": {
               "id": "field:mocId"
@@ -239,7 +239,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "moc.change"
+              "model": "moc.change"
             },
             "values": {
               "id": "field:mocId",
@@ -266,7 +266,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "moc.change"
+              "model": "moc.change"
             },
             "values": {
               "comment": "field:reason",
@@ -281,7 +281,7 @@
               "map": {
                 "reason": "rejection-reason"
               },
-              "recordType": "moc.change"
+              "model": "moc.change"
             },
             "values": {
               "id": "field:mocId"
@@ -303,8 +303,8 @@
       "parameters": {
         "file": "file",
         "id": "mocId",
-        "nameField": "fileName",
-        "recordType": "moc.change"
+        "model": "moc.change",
+        "nameField": "fileName"
       },
       "redirect": "/moc/change/{mocId}",
       "success": {
@@ -316,7 +316,7 @@
       "key": "moc-attachments",
       "kind": "data-source",
       "parameters": {
-        "recordType": "moc.change"
+        "model": "moc.change"
       },
       "provider": "record-attachments",
       "providerGate": true,
@@ -362,7 +362,7 @@
             }
           }
         ],
-        "recordType": "moc.change",
+        "model": "moc.change",
         "where": {
           "is-active": true
         }
@@ -376,9 +376,9 @@
       "kind": "data-source",
       "parameters": {
         "field": "discipline",
+        "fieldOf": "moc.change",
         "label": "name",
-        "model": "moc.change",
-        "recordType": "organization.discipline"
+        "model": "organization.discipline"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -452,7 +452,7 @@
             "name": "statusName"
           }
         ],
-        "recordType": "moc.change"
+        "model": "moc.change"
       },
       "provider": "record",
       "providerGate": true,
@@ -498,7 +498,7 @@
             "name": "statusName"
           }
         ],
-        "recordType": "moc.change",
+        "model": "moc.change",
         "search": [
           "moc-number",
           "title"
@@ -2541,6 +2541,9 @@
       "moc-head",
       "moc-list"
     ],
+    "flow": [
+      "moc.change"
+    ],
     "form": [
       "moc-approve",
       "moc-assess-risk",
@@ -2561,9 +2564,6 @@
     "page": [
       "moc.change",
       "moc.change-details"
-    ],
-    "workflow": [
-      "moc.change"
     ]
   },
   "facts": {

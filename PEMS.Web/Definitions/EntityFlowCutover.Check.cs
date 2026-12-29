@@ -92,7 +92,7 @@ public static partial class EntityFlowCutover
 /// <c>workflow</c>.</summary>
 public sealed class EntityFlowCheck : IDefinitionKeyedCheck
 {
-    public string Kind => SlugKinds.Workflow;
+    public string Kind => SlugKinds.Flow;
 
     public Task<IReadOnlyList<DefinitionFieldError>> CheckAsync(string appKey, string key, string payloadJson, CancellationToken ct = default)
         => Task.FromResult(ProblemsOf(payloadJson));

@@ -171,14 +171,14 @@
           {
             "as": "ref",
             "handler": "record.read",
-            "recordType": "correspondence.letter-referral",
+            "model": "correspondence.letter-referral",
             "id": "field:referralId",
             "missing": { "fa": "ارجاع یافت نشد.", "en": "The referral was not found." }
           },
           {
             "as": "read",
             "handler": "record.update",
-            "recordType": "correspondence.letter-referral",
+            "model": "correspondence.letter-referral",
             "id": "field:referralId",
             "map": ["isRead"],
             "defaults": { "read-date": "$now" },
@@ -188,7 +188,7 @@
             "as": "begun",
             "handler": "record.update",
             "when": "steps.ref.status == 'Pending'",
-            "recordType": "correspondence.letter-referral",
+            "model": "correspondence.letter-referral",
             "id": "field:referralId",
             "map": ["status"],
             "values": { "status": "literal:InProgress" }

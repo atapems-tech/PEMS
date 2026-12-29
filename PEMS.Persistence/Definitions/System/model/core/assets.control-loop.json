@@ -33,7 +33,7 @@
           "when": "counts.active > 0",
           "field": "instrument",
           "message": { "fa": "این ابزار از قبل به یک حلقه کنترل وصل است.", "en": "This instrument is already connected to a control loop." },
-          "counts": { "active": { "recordType": "assets.control-loop", "match": { "instrument": "instrument" }, "where": { "is-active": true } } }
+          "counts": { "active": { "model": "assets.control-loop", "match": { "instrument": "instrument" }, "where": { "is-active": true } } }
         }
       ]
     },

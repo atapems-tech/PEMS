@@ -102,7 +102,7 @@ public sealed class MenuVisibilityTests
         foreach (var role in new[] { "Clerk", "Keeper", "Auditor" }) db.Roles.Add(new ApplicationRole(role) { NormalizedName = role.ToUpperInvariant() });
         await db.SaveChangesAsync();
         var access = new PermissionDefinitionAccess(new PermissionService(db, new AccessControlService(db)), new EfDefinitionGrantStore(db));
-        var services = new ServiceCollection().AddSingleton<IDefinitionStore>(store).AddSingleton(new RecordTypeRegistry(store)).AddSingleton(db).AddSingleton<IDefinitionAccess>(access).BuildServiceProvider();
+        var services = new ServiceCollection().AddSingleton<IDefinitionStore>(store).AddSingleton(new RecordModelRegistry(store)).AddSingleton(db).AddSingleton<IDefinitionAccess>(access).BuildServiceProvider();
         var menu = new NavigationMenuService(db, new MemoryCache(new MemoryCacheOptions()));
         await menu.SyncDefaultsAsync(await SidebarMenuSync.ItemsAsync(store, null), whole: true);
         var visibility = new MenuVisibility(new DefinitionPipeline(store, access, []), new DataSourceExecutor(store, access, [new Rows()]), store, access, new NavigationVisibilityOverrideService(db), db, services);
@@ -148,7 +148,7 @@ public sealed class MenuVisibilityTests
               "access": { "everyone": [ "read" ], "rowAccess": { "default": "none", "rules": [ { "roles": [ "Keeper" ] } ] } },
               "pages": { "shelf": { "version": 1, "title": { "en": "Shelves", "fa": "قفسه‌ها" }, "payload": { "layout": "list-page", "args": { "url": "/d/shelf-rows" } } } },
               "sources": {
-                "shelf-rows": { "version": 1, "title": { "en": "Rows", "fa": "ردیف‌ها" }, "payload": { "kind": "grid", "provider": "rows", "parameters": { "recordType": "shop.shelf" } } },
+                "shelf-rows": { "version": 1, "title": { "en": "Rows", "fa": "ردیف‌ها" }, "payload": { "kind": "grid", "provider": "rows", "parameters": { "model": "shop.shelf" } } },
                 "shelf-news": { "version": 1, "title": { "en": "News", "fa": "خبرها" }, "payload": { "kind": "grid", "provider": "rows" } } } }
             """;
         var desk = Screen("shop-desk", """{ "layout": "list-page", "args": { "url": "/d/shelf-rows", "news": "/d/shelf-news" } }""", """{ "order": 4 }""");

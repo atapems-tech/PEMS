@@ -124,7 +124,7 @@
             },
             {
               "id": "workflows",
-              "grid": "/d/designer-module-parts?f.module=eq:{{params.module|url}}&f.kind=eq:workflow",
+              "grid": "/d/designer-module-parts?f.module=eq:{{params.module|url}}&f.kind=eq:flow",
               "idField": "key",
               "columns": [
                 { "key": "slug", "header": { "en": "Slug", "fa": "شناسه" }, "width": 150, "sortable": false, "filterable": false },
@@ -221,7 +221,7 @@
         },
         "permission": "Definitions.View",
         "provider": "operation",
-        "model": "Designer",
+        "service": "Designer",
         "action": "ModuleParts",
         "args": { "module": "param:module", "kind": "param:kind", "culture": "context:culture" }
       },
@@ -233,7 +233,7 @@
         },
         "permission": "Definitions.View",
         "provider": "operation",
-        "model": "Designer",
+        "service": "Designer",
         "action": "ModuleRights",
         "args": { "module": "param:module", "culture": "context:culture" }
       }

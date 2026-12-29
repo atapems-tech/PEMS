@@ -39,11 +39,11 @@ public sealed class RecordNearestTests
     [Fact]
     public void A_nearest_column_names_its_text_its_model_and_its_number()
     {
-        Assert.Empty(Nearest("""{ "name": "drawingId", "field": "drawing-no", "recordType": "shop.drawing", "code": "number", "match": { "site": "site" }, "where": { "is-active": true }, "everyRow": true }"""));
-        Assert.Equal("/nearest/0/field", Assert.Single(Nearest("""{ "name": "n", "field": "other", "recordType": "shop.drawing", "code": "number" }""")).Pointer);
-        Assert.Equal("/nearest/0/code", Assert.Single(Nearest("""{ "name": "n", "field": "drawing-no", "recordType": "shop.drawing" }""")).Pointer);
-        Assert.Equal("/nearest/0/match", Assert.Single(Nearest("""{ "name": "n", "field": "drawing-no", "recordType": "shop.drawing", "code": "number", "match": { "site": "other" } }""")).Pointer);
-        Assert.Equal("/nearest/0/near", Assert.Single(Nearest("""{ "name": "n", "field": "drawing-no", "recordType": "shop.drawing", "code": "number", "near": 1 }""")).Pointer);
+        Assert.Empty(Nearest("""{ "name": "drawingId", "field": "drawing-no", "model": "shop.drawing", "code": "number", "match": { "site": "site" }, "where": { "is-active": true }, "everyRow": true }"""));
+        Assert.Equal("/nearest/0/field", Assert.Single(Nearest("""{ "name": "n", "field": "other", "model": "shop.drawing", "code": "number" }""")).Pointer);
+        Assert.Equal("/nearest/0/code", Assert.Single(Nearest("""{ "name": "n", "field": "drawing-no", "model": "shop.drawing" }""")).Pointer);
+        Assert.Equal("/nearest/0/match", Assert.Single(Nearest("""{ "name": "n", "field": "drawing-no", "model": "shop.drawing", "code": "number", "match": { "site": "other" } }""")).Pointer);
+        Assert.Equal("/nearest/0/near", Assert.Single(Nearest("""{ "name": "n", "field": "drawing-no", "model": "shop.drawing", "code": "number", "near": 1 }""")).Pointer);
     }
 
     [Fact]
@@ -74,7 +74,7 @@ public sealed class RecordNearestTests
 
         Assert.Equal("P-101, P-102", RecordNearest.ListOf(equipment, "PID-100"));
         Assert.Null(RecordNearest.ListOf(equipment, "ZZ-9"));
-        Assert.Empty(Nearest("""{ "name": "pidOf", "field": "drawing-no", "recordType": "shop.drawing", "code": "number", "list": "tag" }"""));
-        Assert.Equal("/nearest/0/everyRow", Assert.Single(Nearest("""{ "name": "pidOf", "field": "drawing-no", "recordType": "shop.drawing", "code": "number", "list": "tag", "everyRow": true }""")).Pointer);
+        Assert.Empty(Nearest("""{ "name": "pidOf", "field": "drawing-no", "model": "shop.drawing", "code": "number", "list": "tag" }"""));
+        Assert.Equal("/nearest/0/everyRow", Assert.Single(Nearest("""{ "name": "pidOf", "field": "drawing-no", "model": "shop.drawing", "code": "number", "list": "tag", "everyRow": true }""")).Pointer);
     }
 }

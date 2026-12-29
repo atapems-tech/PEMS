@@ -58,13 +58,13 @@ public sealed class ModelAttachmentsTests
         var services = new ServiceCollection();
         services.AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition(SlugKinds.Model, "desk.ticket", "core", 1, modelPayload, "m1")));
         services.AddSingleton<IDefinitionAccess>(new Access(allow));
-        services.AddScoped<RecordTypeRegistry>();
+        services.AddScoped<RecordModelRegistry>();
         services.AddSingleton<IFileStorageService>(new Storage());
         if (db is not null) services.AddSingleton(db);
         return services.BuildServiceProvider();
     }
 
-    private static readonly JsonObject Attach = P("""{ "recordType": "desk.ticket", "id": "mocId", "nameField": "fileName" }""");
+    private static readonly JsonObject Attach = P("""{ "model": "desk.ticket", "id": "mocId", "nameField": "fileName" }""");
 
     private static ActionInvocation Upload(params UploadedFile[] files)
         => new(new Dictionary<string, string?> { ["mocId"] = "7", ["fileName"] = "plan.pdf" }, "en", ["Staff"], "hamid", Attach.DeepClone().AsObject(), Files: files);
@@ -160,12 +160,12 @@ public sealed class ModelAttachmentsTests
     // ---- the upload handler, up to the write
 
     [Theory]
-    [InlineData("""{ "recordType": "desk.ticket", "id": "mocId", "file": "file", "nameField": "fileName" }""", null)]
-    [InlineData("""{ "recordType": "desk.ticket" }""", null)]
-    [InlineData("""{ "recordType": "ticket" }""", "/recordType")]
-    [InlineData("""{ }""", "/recordType")]
-    [InlineData("""{ "recordType": "desk.ticket", "id": "1x" }""", "/id")]
-    [InlineData("""{ "recordType": "desk.ticket", "folder": "moc" }""", "/folder")]
+    [InlineData("""{ "model": "desk.ticket", "id": "mocId", "file": "file", "nameField": "fileName" }""", null)]
+    [InlineData("""{ "model": "desk.ticket" }""", null)]
+    [InlineData("""{ "model": "ticket" }""", "/model")]
+    [InlineData("""{ }""", "/model")]
+    [InlineData("""{ "model": "desk.ticket", "id": "1x" }""", "/id")]
+    [InlineData("""{ "model": "desk.ticket", "folder": "moc" }""", "/folder")]
     public void The_upload_handler_checks_its_settings(string parameters, string? pointer)
     {
         var errors = new RecordAttachAction(null!, null!).ValidateParameters(P(parameters));
@@ -214,9 +214,9 @@ public sealed class ModelAttachmentsTests
     // ---- the list provider
 
     [Theory]
-    [InlineData("""{ "recordType": "desk.ticket" }""", null)]
-    [InlineData("""{ }""", "/recordType")]
-    [InlineData("""{ "recordType": "desk.ticket", "link": "MOCId" }""", "/link")]
+    [InlineData("""{ "model": "desk.ticket" }""", null)]
+    [InlineData("""{ }""", "/model")]
+    [InlineData("""{ "model": "desk.ticket", "link": "MOCId" }""", "/link")]
     public void The_list_provider_checks_its_settings(string parameters, string? pointer)
     {
         var errors = new RecordAttachmentsProvider(null!).ValidateParameters(P(parameters));
@@ -240,7 +240,7 @@ public sealed class ModelAttachmentsTests
     [Fact]
     public async Task The_list_is_closed_without_the_read_right_and_empty_without_a_record()
     {
-        var parameters = new Dictionary<string, string?> { ["recordType"] = "desk.ticket" };
+        var parameters = new Dictionary<string, string?> { ["model"] = "desk.ticket" };
         await using (var closed = Services(allow: false, Model()))
             Assert.False(await new RecordAttachmentsProvider(closed.GetRequiredService<IServiceScopeFactory>()).MayAsync(
                 new GridDataRequest(PEMS.Application.Grids.GridRequest.FromQuery([]), "en", ["Staff"], "hamid", parameters), default));

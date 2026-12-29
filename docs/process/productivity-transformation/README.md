@@ -19,7 +19,7 @@ English and Persian. The procedures here are the source of the in-app help artic
 
 | Module key | Issues | What it holds |
 |---|---|---|
-| `productivity` | SCRUM-968, 969, 975, 976, 977, 978 | 25 record types (self-assessment with computed RADAR scores, findings, checklist, working groups, assessment services, award decisions, benchmarking, inputs, projects with team, activities and standardization, saving estimate with computed model, change needs, programs with Kotter steps and indicators, ADKAR readiness with computed main gap and actions, values, behaviour codes, adherence, redesign candidates, project stages, list values); 6 workflows; permission set with 7 roles; 21 value lists; lists, detail pages, forms, reads, writes; menu; 5 help articles; synthetic sample rows |
+| `productivity` | SCRUM-968, 969, 975, 976, 977, 978 | 25 models (self-assessment with computed RADAR scores, findings, checklist, working groups, assessment services, award decisions, benchmarking, inputs, projects with team, activities and standardization, saving estimate with computed model, change needs, programs with Kotter steps and indicators, ADKAR readiness with computed main gap and actions, values, behaviour codes, adherence, redesign candidates, project stages, list values); 6 workflows; permission set with 7 roles; 21 value lists; lists, detail pages, forms, reads, writes; menu; 5 help articles; synthetic sample rows |
 | `maturity` | SCRUM-954 | Maturity criteria, maturity assessment with sub-process rows (lowest current level read), approval workflow, permission set, menu, sample rows |
 | `indicators` | SCRUM-956 | Indicator bank with the common columns and periodic values, permission set, menu, sample rows |
 
@@ -40,7 +40,7 @@ Verdicts: **covered** (reuse), **partial** (reuse plus a small addition in the n
 | Source part | PEMS today | Verdict | Issue |
 |---|---|---|---|
 | Procedure, process card, process map, work instructions | Help and knowledge base exist, content is code-seeded | new (reference text) | this folder; help articles `productivity-proc-01..05` |
-| Database workbook (record structure) | Record types (ADR-0017, SCRUM-34) | new | all below |
+| Database workbook (record structure) | Models (ADR-0017, SCRUM-34) | new | all below |
 | Units | `Department` | covered | - |
 | Documents and references | Document control | covered | - |
 | Follow-up actions (corrective, benchmarking, standardization, readiness) | `TaskItem` with `RelatedType` / `RelatedId` | covered | - |
@@ -50,7 +50,7 @@ Verdicts: **covered** (reuse), **partial** (reuse plus a small addition in the n
 | Saving estimate and finance approval | Same model as the suggestion system | partial | SCRUM-976 on the shared estimate of SCRUM-966 |
 | Transformation programs, Kotter steps, ADKAR readiness | Absent | new | SCRUM-977 |
 | Values, behaviour codes, adherence | Absent; survey through the survey engine | new | SCRUM-978 (survey: SCRUM-984) |
-| Process-redesign priority (criteria scoring) | Absent | new | SCRUM-977 (record type `productivity-redesign`) |
+| Process-redesign priority (criteria scoring) | Absent | new | SCRUM-977 (model `productivity-redesign`) |
 | Maturity model and assessment | Absent; shared by every process | new (generic) | SCRUM-954 (ERM SCRUM-972 to merge) |
 | Indicators and periodic values, summary, quarterly trend | `KpiTarget` covers system KPIs only | partial (generic) | SCRUM-956 |
 | Nonconformity and corrective action | Plan #232 (NCR / CAPA as dynamic processes) | other process | SCRUM-251 |

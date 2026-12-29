@@ -11,7 +11,7 @@
           "materialItemId": "material-item",
           "receivedQuantity": "received-quantity"
         },
-        "recordType": "warehouse.irn-line"
+        "model": "warehouse.irn-line"
       },
       "permission": "IRN.Create",
       "redirect": "/p/irn-details?id={irnReceiptId}",
@@ -31,7 +31,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "warehouse.irn"
+              "model": "warehouse.irn"
             },
             "values": {
               "id": "field:id",
@@ -44,8 +44,8 @@
             "parameters": {
               "measures": [
                 {
+                  "model": "warehouse.irn-line",
                   "name": "open",
-                  "recordType": "warehouse.irn-line",
                   "where": {
                     "hold-quantity": {
                       "gt": 0
@@ -67,7 +67,7 @@
             "handler": "workflow.start",
             "parameters": {
               "flow": "warehouse.irn-hold-resolution",
-              "recordType": "warehouse.irn"
+              "model": "warehouse.irn"
             },
             "values": {
               "recordId": "field:id"
@@ -94,7 +94,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "warehouse.irn"
+              "model": "warehouse.irn"
             },
             "values": {
               "comment": "field:reason",
@@ -125,7 +125,7 @@
           "vendorId": "vendor",
           "warehouseId": "warehouse"
         },
-        "recordType": "warehouse.irn"
+        "model": "warehouse.irn"
       },
       "permission": "IRN.Create",
       "redirect": "/p/irn-receipts",
@@ -152,8 +152,8 @@
                 "en": "Not found.",
                 "fa": "پیدا نشد."
               },
-              "permission": "PurchaseOrder.Edit",
-              "recordType": "warehouse.irn-line"
+              "model": "warehouse.irn-line",
+              "permission": "PurchaseOrder.Edit"
             },
             "values": {
               "lineKey": "field:lineId"
@@ -170,8 +170,8 @@
                 "en": "Not found.",
                 "fa": "پیدا نشد."
               },
-              "permission": "PurchaseOrder.Edit",
-              "recordType": "warehouse.irn"
+              "model": "warehouse.irn",
+              "permission": "PurchaseOrder.Edit"
             },
             "values": {
               "irnKey": "step:line.irn"
@@ -226,8 +226,8 @@
           {
             "handler": "record.update-where",
             "parameters": {
+              "model": "warehouse.irn-line",
               "permission": "PurchaseOrder.Edit",
-              "recordType": "warehouse.irn-line",
               "set": {
                 "rejection-action": "values.decision",
                 "rejection-decided-at": "now()",
@@ -263,7 +263,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "warehouse.irn"
+              "model": "warehouse.irn"
             },
             "values": {
               "comment": "field:notes",
@@ -293,7 +293,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "warehouse.irn"
+              "model": "warehouse.irn"
             },
             "values": {
               "accepted": "field:accepted",
@@ -338,7 +338,7 @@
           {
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "warehouse.irn"
+              "model": "warehouse.irn"
             },
             "values": {
               "id": "field:id",
@@ -350,7 +350,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "warehouse.irn"
+              "model": "warehouse.irn"
             },
             "values": {
               "comment": "field:notes",
@@ -387,7 +387,7 @@
                 "en": "Not found.",
                 "fa": "پیدا نشد."
               },
-              "recordType": "warehouse.irn"
+              "model": "warehouse.irn"
             },
             "values": {
               "irnKey": "field:id"
@@ -447,8 +447,8 @@
                 "en": "Not found.",
                 "fa": "پیدا نشد."
               },
-              "permission": "IRN.Create",
-              "recordType": "supply.purchase-order"
+              "model": "supply.purchase-order",
+              "permission": "IRN.Create"
             },
             "values": {
               "orderId": "step:irn.purchase-order"
@@ -496,7 +496,7 @@
                 "en": "A line does not belong to the PO of this receipt.",
                 "fa": "یکی از ردیف‌ها متعلق به PO این رسید نیست."
               },
-              "recordType": "warehouse.order-line"
+              "model": "warehouse.order-line"
             },
             "values": {
               "lineKey": "field:purchaseOrderLineId",
@@ -535,8 +535,8 @@
                 "en": "A non-catalogued PO line cannot be received into stock.",
                 "fa": "ردیف PO بدون کد کالا را نمی‌توان به انبار وارد کرد."
               },
-              "permission": "IRN.Create",
-              "recordType": "warehouse.material-item"
+              "model": "warehouse.material-item",
+              "permission": "IRN.Create"
             },
             "values": {
               "materialId": "step:line.material-item"
@@ -553,7 +553,7 @@
                 "quantity": "received-quantity",
                 "uomId": "uom"
               },
-              "recordType": "warehouse.irn-line"
+              "model": "warehouse.irn-line"
             },
             "values": {
               "irnKey": "field:id",
@@ -582,7 +582,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "warehouse.irn"
+              "model": "warehouse.irn"
             },
             "values": {
               "accepted": "field:accepted",
@@ -599,8 +599,8 @@
             "parameters": {
               "measures": [
                 {
+                  "model": "warehouse.irn-line",
                   "name": "open",
-                  "recordType": "warehouse.irn-line",
                   "where": {
                     "hold-quantity": {
                       "gt": 0
@@ -623,7 +623,7 @@
             "parameters": {
               "flow": "warehouse.irn-hold-resolution",
               "idle": "skip",
-              "recordType": "warehouse.irn",
+              "model": "warehouse.irn",
               "unavailable": "skip"
             },
             "values": {
@@ -657,7 +657,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "warehouse.irn"
+              "model": "warehouse.irn"
             },
             "values": {
               "comment": "field:reason",
@@ -739,7 +739,7 @@
             "name": "poNumber"
           }
         ],
-        "recordType": "warehouse.irn",
+        "model": "warehouse.irn",
         "where": {
           "id": "param:id"
         }
@@ -776,7 +776,7 @@
             "name": "by"
           }
         ],
-        "recordType": "warehouse.irn-disposition",
+        "model": "warehouse.irn-disposition",
         "sort": [
           "-dispositioned-date"
         ],
@@ -807,9 +807,9 @@
         ],
         "counts": [
           {
+            "model": "warehouse.irn-line",
             "name": "lineCount",
-            "parent": "irn",
-            "recordType": "warehouse.irn-line"
+            "parent": "irn"
           }
         ],
         "fields": [
@@ -850,7 +850,7 @@
             "name": "receivedBy"
           }
         ],
-        "recordType": "warehouse.irn",
+        "model": "warehouse.irn",
         "sort": [
           "-receiving-date",
           "-id"
@@ -892,7 +892,7 @@
             "name": "by"
           }
         ],
-        "recordType": "warehouse.irn-history",
+        "model": "warehouse.irn-history",
         "sort": [
           "-changed-date"
         ],
@@ -964,7 +964,7 @@
             "name": "unit"
           }
         ],
-        "recordType": "warehouse.irn-line",
+        "model": "warehouse.irn-line",
         "sort": [
           "id"
         ],
@@ -983,8 +983,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{line-no} - {description}",
+        "model": "warehouse.order-line",
         "order": "line-no",
-        "recordType": "warehouse.order-line",
         "where": {
           "order": {
             "inRows": {
@@ -1046,10 +1046,10 @@
             "everyRow": true,
             "field": "received-quantity",
             "measure": "sum",
+            "model": "warehouse.irn-line",
             "name": "receivedBefore",
             "on": "order-line",
             "parent": "order-line",
-            "recordType": "warehouse.irn-line",
             "where": {
               "irn": {
                 "lt": "param:id"
@@ -1069,10 +1069,10 @@
             "everyRow": true,
             "expr": "(row['rejection-action'] == 'CloseShort' ? 0 : coalesce(row['rejected-quantity'], 0) + (row['hold-resolved-at'] != null ? coalesce(row['hold-rejected-quantity'], 0) : 0))",
             "measure": "sum",
+            "model": "warehouse.irn-line",
             "name": "replacedBefore",
             "on": "order-line",
             "parent": "order-line",
-            "recordType": "warehouse.irn-line",
             "where": {
               "irn": {
                 "lt": "param:id"
@@ -1086,10 +1086,10 @@
             "everyRow": true,
             "field": "received-quantity",
             "measure": "running",
+            "model": "warehouse.irn-line",
             "name": "earlierOnThisReceipt",
             "on": "order-line",
             "parent": "order-line",
-            "recordType": "warehouse.irn-line",
             "where": {
               "irn": "param:id",
               "is-active": true
@@ -1150,7 +1150,7 @@
             "name": "orderLineText"
           }
         ],
-        "recordType": "warehouse.irn-line",
+        "model": "warehouse.irn-line",
         "sort": [
           "id"
         ],
@@ -1209,9 +1209,9 @@
             "everyRow": true,
             "field": "received-quantity",
             "measure": "sum",
+            "model": "warehouse.irn-line",
             "name": "received",
             "parent": "order-line",
-            "recordType": "warehouse.irn-line",
             "where": {
               "irn.is-active": true,
               "irn.state": {
@@ -1228,9 +1228,9 @@
             "everyRow": true,
             "field": "received-quantity",
             "measure": "sum",
+            "model": "warehouse.irn-line",
             "name": "inQc",
             "parent": "order-line",
-            "recordType": "warehouse.irn-line",
             "where": {
               "irn.is-active": true,
               "irn.state": {
@@ -1246,9 +1246,9 @@
             "everyRow": true,
             "expr": "coalesce(row['accepted-quantity'], 0) + (row['hold-resolved-at'] != null ? coalesce(row['hold-accepted-quantity'], 0) : 0)",
             "measure": "sum",
+            "model": "warehouse.irn-line",
             "name": "accepted",
             "parent": "order-line",
-            "recordType": "warehouse.irn-line",
             "where": {
               "irn.is-active": true,
               "irn.state": "closed",
@@ -1259,9 +1259,9 @@
             "everyRow": true,
             "field": "hold-quantity",
             "measure": "sum",
+            "model": "warehouse.irn-line",
             "name": "onHold",
             "parent": "order-line",
-            "recordType": "warehouse.irn-line",
             "where": {
               "irn.is-active": true,
               "irn.state": "closed",
@@ -1272,9 +1272,9 @@
             "everyRow": true,
             "expr": "(row['rejection-action'] == 'CloseShort' ? 0 : coalesce(row['rejected-quantity'], 0) + (row['hold-resolved-at'] != null ? coalesce(row['hold-rejected-quantity'], 0) : 0))",
             "measure": "sum",
+            "model": "warehouse.irn-line",
             "name": "replaced",
             "parent": "order-line",
-            "recordType": "warehouse.irn-line",
             "where": {
               "irn.is-active": true,
               "irn.state": "closed",
@@ -1283,10 +1283,10 @@
           },
           {
             "everyRow": true,
+            "model": "supply.tender",
             "name": "inspectedTenders",
             "on": "tender",
             "parent": "id",
-            "recordType": "supply.tender",
             "where": {
               "package.requires-inspection": true
             }
@@ -1332,7 +1332,7 @@
             "name": "inspectionPlan"
           }
         ],
-        "recordType": "warehouse.order-line",
+        "model": "warehouse.order-line",
         "sort": [
           "line-no",
           "id"
@@ -1359,8 +1359,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{po-number} - {vendor-id.name}",
+        "model": "supply.purchase-order",
         "order": "-id",
-        "recordType": "supply.purchase-order",
         "where": {
           "state": "issued"
         }
@@ -1375,8 +1375,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{material-code} - {description}",
+        "model": "warehouse.material-item",
         "order": "material-code",
-        "recordType": "warehouse.material-item",
         "where": {
           "is-stock-item": true
         }
@@ -1391,7 +1391,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "supply.vendor"
+        "model": "supply.vendor"
       },
       "permission": "IRN.Create",
       "provider": "record-options",
@@ -1403,7 +1403,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
-        "recordType": "warehouse.warehouse"
+        "model": "warehouse.warehouse"
       },
       "permission": "IRN.Create",
       "provider": "record-options",

@@ -89,5 +89,14 @@
     {"with": {"do": "*", "rules": null, "name": "HIGH", "label": "HIGH (Type+Name prefix)"}, "shipped": {"do": "*", "rules": "*", "name": "HIGH", "label": "HIGH (Type+Name prefix)"}},
     {"with": {"do": "*", "rules": null, "name": "MEDIUM"}, "shipped": {"do": "*", "rules": "*", "name": "MEDIUM"}},
     {"with": {"recordType": "assets.classification-suggestion", "set": {"reason": "reason"}}, "shipped": {"recordType": "assets.classification-suggestion", "set": "*"}}
+  ],
+  "every-page-asks-for-sign-in": [
+    {"with": {"public": "*", "title": "*"}, "word": "public"}
+  ],
+  "one-model-word": [
+    { "with": { "model": "^[A-Z][A-Za-z0-9]*$", "action": "*" }, "word": "model", "now": ["service"] },
+    { "with": { "recordType": "*" }, "word": "model", "now": ["fieldOf"] },
+    { "word": "recordTypes", "now": ["models"] },
+    { "word": "recordType", "now": ["model"], "notIn": "legacy" }
   ]
 }

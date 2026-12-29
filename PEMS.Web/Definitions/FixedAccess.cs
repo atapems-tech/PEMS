@@ -12,7 +12,7 @@ public static class FixedAccess
     private static readonly CatalogInputs Allowed = CatalogInputs.Of("model.fixed");
 
     /// <summary>The model with its fixed roles; a side that names none is closed to everybody.</summary>
-    public static RecordType Apply(RecordType type, JsonObject root)
+    public static RecordModel Apply(RecordModel type, JsonObject root)
         => root[FixedModels.Property] is not { } node ? type
             : type with { Fixed = true, ReadRoles = EntityJson.Names((node as JsonObject)?["read"]),
                 WriteRoles = EntityJson.Names((node as JsonObject)?["write"]),
@@ -67,7 +67,7 @@ public sealed class FixedModelCheck(FixedModels package) : IDefinitionKeyedCheck
 /// <see cref="RecordAccess.RowsForAsync"/>).</summary>
 public sealed class FixedPartCheck(string kind, FixedModels package) : IDefinitionKeyedCheck
 {
-    public static readonly IReadOnlyList<string> Kinds = ["model", "workflow", "screen", "page", "form", "data-source", "action"];
+    public static readonly IReadOnlyList<string> Kinds = ["model", "flow", "screen", "page", "form", "data-source", "action"];
 
     private static readonly string[] Lifts = [RecordAccess.Permission, "allRows", "everyRow", OpenCounts.Key];
 

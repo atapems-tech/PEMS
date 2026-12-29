@@ -132,7 +132,7 @@
         "description": { "en": "Choices for permission a", "fa": "گزینه‌ها برای مجوز اول" },
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "core.permission",
+        "model": "core.permission",
         "label": "name"
       }
     }

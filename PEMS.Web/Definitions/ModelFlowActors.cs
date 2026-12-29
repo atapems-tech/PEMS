@@ -125,10 +125,10 @@ public static partial class ModelFlowActors
 
     /// <summary>The initiator of one record from its history: null when the history table or its employee column is not made yet (<see cref="NotMadeYet"/>).
     /// Every other database error propagates, so a step with separation of duties fails (nothing is written) rather than being let through unchecked.</summary>
-    public static async Task<int?> InitiatorAsync(PEMSDbContext db, ModelFlow flow, RecordType type, int id, CancellationToken ct)
+    public static async Task<int?> InitiatorAsync(PEMSDbContext db, ModelFlow flow, RecordModel type, int id, CancellationToken ct)
         => Initiator(flow, await StartRowsAsync(db, flow, type, id, ct));
 
-    private static async Task<IReadOnlyList<Dictionary<string, object?>>> StartRowsAsync(PEMSDbContext db, ModelFlow flow, RecordType type, int id,
+    private static async Task<IReadOnlyList<Dictionary<string, object?>>> StartRowsAsync(PEMSDbContext db, ModelFlow flow, RecordModel type, int id,
         CancellationToken ct)
     {
         RecordSql.IsModelKey(type.FlowKey, out var module, out var model);
@@ -156,10 +156,10 @@ public static partial class ModelFlowActors
     /// <summary>Whether the record has a start row in the flow's history (<see cref="IsStartRow"/>: the start, a step marked <c>start</c>, never a carried-over
     /// row). The history table not made yet means nothing started (<see cref="NotMadeYet"/>); every other database error propagates, so the step fails
     /// closed.</summary>
-    public static async Task<bool> StartedAsync(PEMSDbContext db, ModelFlow flow, RecordType type, int id, CancellationToken ct)
+    public static async Task<bool> StartedAsync(PEMSDbContext db, ModelFlow flow, RecordModel type, int id, CancellationToken ct)
         => (await StartRowsAsync(db, flow, type, id, ct)).Any(r => IsStartRow(flow, r));
 
-    public static async Task<FlowParties> PartiesAsync(PEMSDbContext db, ModelFlow flow, RecordType type, int id, string? userName, CancellationToken ct,
+    public static async Task<FlowParties> PartiesAsync(PEMSDbContext db, ModelFlow flow, RecordModel type, int id, string? userName, CancellationToken ct,
         bool withTask = false)
         => new(await EmployeeOfAsync(db, userName, ct), await InitiatorAsync(db, flow, type, id, ct)) { Task = withTask ? await OpenTaskAsync(db, type, id, ct)
             : null };
@@ -236,7 +236,7 @@ public static partial class ModelFlowActors
     }
 
     /// <summary>The facts the resolver reads: <c>record.&lt;slug&gt;</c> of each field of the row, as the record facts provider gives them.</summary>
-    public static Dictionary<string, string?> Facts(RecordType type, IReadOnlyDictionary<string, object?> row)
+    public static Dictionary<string, string?> Facts(RecordModel type, IReadOnlyDictionary<string, object?> row)
     {
         var facts = new Dictionary<string, string?>(StringComparer.Ordinal);
         foreach (var f in type.Fields) facts["record." + f.Name] = row.GetValueOrDefault(f.Name) is { } v ? EntityJson.Show(RecordValues.Shown(v)) : null;
@@ -270,7 +270,7 @@ public static partial class ModelFlowActors
 
     /// <summary>The open task of one record with its candidates; null when there is none or the task tables are not made yet (<see cref="NotMadeYet"/>; every
     /// other database error propagates, so a step on a responsible status fails closed).</summary>
-    public static async Task<FlowTask?> OpenTaskAsync(PEMSDbContext db, RecordType type, int id, CancellationToken ct)
+    public static async Task<FlowTask?> OpenTaskAsync(PEMSDbContext db, RecordModel type, int id, CancellationToken ct)
     {
         RecordSql.IsModelKey(type.FlowKey, out var module, out var model);
         try
@@ -292,7 +292,7 @@ public static partial class ModelFlowActors
         """;
 
     /// <summary>When the record entered <paramref name="status"/>, from its open tasks (UTC); empty when none or the task table is not made yet.</summary>
-    public static async Task<IReadOnlyList<DateTime>> OpenEntriesAsync(PEMSDbContext db, RecordType type, int id, string status, CancellationToken ct)
+    public static async Task<IReadOnlyList<DateTime>> OpenEntriesAsync(PEMSDbContext db, RecordModel type, int id, string status, CancellationToken ct)
     {
         RecordSql.IsModelKey(type.FlowKey, out var module, out var model);
         try { return (await RecordDb.RowsAsync(db, OpenEntriesSelect, [module, model, id, status], ["entered-at"], ct))
@@ -302,7 +302,7 @@ public static partial class ModelFlowActors
 
     /// <summary>Ruling 3: whether <paramref name="userName"/> is a selected candidate of the record's open task, so that row access does not hide that record
     /// from them.</summary>
-    public static async Task<bool> IsSelectedCandidateAsync(PEMSDbContext db, RecordType type, int id, string? userName, CancellationToken ct)
+    public static async Task<bool> IsSelectedCandidateAsync(PEMSDbContext db, RecordModel type, int id, string? userName, CancellationToken ct)
         => await EmployeeOfAsync(db, userName, ct) is { } actor && await OpenTaskAsync(db, type, id, ct) is { } task
             && task.Candidates.Any(c => c.Selected && c.Employee == actor);
 }

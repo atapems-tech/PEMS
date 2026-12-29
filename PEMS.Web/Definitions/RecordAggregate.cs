@@ -51,7 +51,7 @@ public sealed partial class RecordAggregateProvider(IServiceScopeFactory scopes)
         };
     }
 
-    private static bool ReadsHidden(RecordType type, IReadOnlyCollection<string> roles, Reads reads)
+    private static bool ReadsHidden(RecordModel type, IReadOnlyCollection<string> roles, Reads reads)
         => type.HiddenFrom(roles) is { Count: > 0 } hidden
            && new[] { reads.Groups, reads.ValueFields, reads.Filterable, reads.Conditioned, reads.Other }.Any(names => names.Any(hidden.Contains));
 
@@ -274,6 +274,6 @@ public sealed partial class RecordAggregateProvider(IServiceScopeFactory scopes)
             errors.Add(new(at + "/expr", "invalid-expression", "Def_Err_Type",
                 "expr is an expression over measures (the group values and the measures before it) and settings."));
         if (m["settings"] is { } st && (Str(st) is not { } sk || !RecordSql.IsTypeKey(sk)))
-            errors.InvalidName(at + "/settings", "settings names the record type or model whose newest active row the expression reads.");
+            errors.InvalidName(at + "/settings", "settings names the model whose newest active row the expression reads.");
     }
 }

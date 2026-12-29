@@ -21,7 +21,7 @@
       "parents": {
         "as": "m",
         "handler": "record.measure",
-        "measures": [{ "name": "parents", "recordType": "assets.equipment", "where": { "id": "param:parentEquipmentId", "is-active": true } }]
+        "measures": [{ "name": "parents", "model": "assets.equipment", "where": { "id": "param:parentEquipmentId", "is-active": true } }]
       },
       "row": {
         "fields": ["id", "tagNumber", "name", "equipmentType", "project", "discipline", "status", "manufacturer", "model", "area"],
@@ -33,7 +33,7 @@
         "counts": [
           {
             "name": "criticalityClass",
-            "recordType": "assets.equipment-criticality",
+            "model": "assets.equipment-criticality",
             "parent": "equipment",
             "on": "id",
             "where": { "is-active": true },
@@ -41,11 +41,11 @@
             "measure": "latest",
             "field": "criticality-class"
           },
-          { "name": "documentsCount", "recordType": "documents.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true }
+          { "name": "documentsCount", "model": "documents.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true }
         ],
         "as": { "equipmentId": "id" }
       },
-      "point-count": { "recordType": "reliability.condition-reading", "parent": "point", "on": "id", "everyRow": true },
+      "point-count": { "model": "reliability.condition-reading", "parent": "point", "on": "id", "everyRow": true },
       "not-own-parent": {
         "when": "not isEmpty(values.parentEquipmentId) and text(values.parentEquipmentId) == text(values.equipmentId)",
         "message": { "en": "An equipment cannot be its own parent.", "fa": "یک تجهیز نمی‌تواند Parent خودش باشد." }
@@ -300,8 +300,8 @@
           "more": {
             "fields": ["serial-number", "functional-location"],
             "counts": [
-              { "name": "vdrItemsCount", "recordType": "vdr.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
-              { "name": "workOrdersCount", "recordType": "work.work-order", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true }
+              { "name": "vdrItemsCount", "model": "vdr.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
+              { "name": "workOrdersCount", "model": "work.work-order", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true }
             ]
           }
         },
@@ -529,18 +529,18 @@
             "title": { "en": "Equipment DisciplineOptions", "fa": "تجهیز DisciplineOptions" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "organization.discipline",
+            "model": "organization.discipline",
             "label": "name",
-            "model": "assets.equipment",
+            "fieldOf": "assets.equipment",
             "field": "discipline"
           },
           "equipment-project-options": {
             "title": { "en": "Equipment ProjectOptions", "fa": "تجهیز ProjectOptions" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "core.project",
+            "model": "core.project",
             "label": "project-name",
-            "model": "assets.equipment",
+            "fieldOf": "assets.equipment",
             "field": "project"
           }
         }
@@ -992,7 +992,7 @@
             "action": "equipment-classify",
             "record": "id",
             "labels": { "equipment-type": { "en": "EquipmentType", "fa": "نوع تجهیز" }, "name": { "en": "Name", "fa": "نام" } },
-            "recordType": null
+            "model": null
           },
           "equipment-head": {
             "use": "row",
@@ -1011,7 +1011,7 @@
               {
                 "name": "pIDDocumentId",
                 "field": "pid-number",
-                "recordType": "documents.item",
+                "model": "documents.item",
                 "code": "document-no",
                 "match": { "project": "project" },
                 "where": { "is-active": true },
@@ -1035,29 +1035,29 @@
               "counts": [
                 {
                   "name": "childEquipmentCount",
-                  "recordType": "assets.equipment",
+                  "model": "assets.equipment",
                   "parent": "parent-equipment",
                   "on": "id",
                   "where": { "is-active": true },
                   "everyRow": true
                 },
-                { "name": "instruments", "recordType": "assets.instrument", "parent": "equipment", "on": "id", "everyRow": true },
+                { "name": "instruments", "model": "assets.instrument", "parent": "equipment", "on": "id", "everyRow": true },
                 {
                   "name": "nextCalibrationDue",
-                  "recordType": "assets.instrument",
+                  "model": "assets.instrument",
                   "parent": "equipment",
                   "on": "id",
                   "everyRow": true,
                   "measure": "latest",
                   "field": "next-calibration-due"
                 },
-                { "name": "vDRItemsCount", "recordType": "vdr.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
-                { "name": "workOrdersCount", "recordType": "work.work-order", "parent": "equipment", "on": "id", "everyRow": true },
-                { "name": "mOCCount", "recordType": "moc.change", "parent": "related-equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
-                { "name": "nCRCount", "recordType": "quality.ncr", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
+                { "name": "vDRItemsCount", "model": "vdr.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
+                { "name": "workOrdersCount", "model": "work.work-order", "parent": "equipment", "on": "id", "everyRow": true },
+                { "name": "mOCCount", "model": "moc.change", "parent": "related-equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
+                { "name": "nCRCount", "model": "quality.ncr", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
                 {
                   "name": "tQCount",
-                  "recordType": "documents.technical-query",
+                  "model": "documents.technical-query",
                   "parent": "related-equipment",
                   "on": "id",
                   "where": { "is-active": true },
@@ -1131,7 +1131,7 @@
           "equipment-plan-list-rows": {
             "title": { "en": "Maintenance plans of one equipment", "fa": "برنامه‌های نگهداری یک تجهیز" },
             "permission": "Equipment.View",
-            "recordType": "work.pm-plan",
+            "model": "work.pm-plan",
             "fields": [
               "title",
               { "name": "planNumber", "hidden": true },
@@ -1147,7 +1147,7 @@
           },
           "equipment-open-findings": {
             "title": { "en": "Open findings by equipment", "fa": "یافته‌های باز هر تجهیز" },
-            "recordType": "reliability.finding",
+            "model": "reliability.finding",
             "groupBy": "equipment",
             "as": { "equipmentId": "equipment" },
             "where": { "is-active": true, "status": "Open" },
@@ -1156,14 +1156,14 @@
           "equipment-point-rows": {
             "title": { "en": "Monitoring points of one equipment with their last reading", "fa": "نقطه‌های پایش یک تجهیز با آخرین قرائت" },
             "permission": "Equipment.View",
-            "recordType": "reliability.condition-point",
+            "model": "reliability.condition-point",
             "fields": ["variableType", "tag", "unit", "alarm-low", "alarm-high", { "name": "equipment", "hidden": true }],
             "where": { "is-active": true, "equipment": "param:id" },
             "counts": [
               { "use": "point-count", "name": "readingCount" },
               {
                 "name": "lastReadingDate",
-                "recordType": "reliability.condition-reading",
+                "model": "reliability.condition-reading",
                 "parent": "point",
                 "on": "id",
                 "measure": "latest",
@@ -1175,7 +1175,7 @@
               { "use": "point-count", "name": "lastIsAlarm", "measure": "latest", "field": "is-alarm", "order": "reading-date" },
               {
                 "name": "lastStatus",
-                "recordType": "reliability.condition-reading",
+                "model": "reliability.condition-reading",
                 "parent": "point",
                 "on": "id",
                 "measure": "latest",
@@ -1184,7 +1184,7 @@
                 "everyRow": true
               },
               { "use": "point-count", "name": "lastReadingId", "measure": "latest", "field": "id", "order": "reading-date" },
-              { "name": "cbmStrategyCount", "recordType": "maintenance.strategy", "parent": "condition-point", "where": { "is-active": true }, "everyRow": true }
+              { "name": "cbmStrategyCount", "model": "maintenance.strategy", "parent": "condition-point", "where": { "is-active": true }, "everyRow": true }
             ],
             "allRows": true,
             "as": { "equipmentId": "equipment", "alarmThresholdLow": "alarm-low", "alarmThresholdHigh": "alarm-high" }
@@ -1192,14 +1192,14 @@
           "equipment-cbm-strategies": {
             "title": { "en": "Condition based strategies of one equipment with their next plan", "fa": "استراتژی‌های پایش وضعیت یک تجهیز با نزدیک‌ترین برنامه" },
             "permission": "Equipment.View",
-            "recordType": "maintenance.strategy",
+            "model": "maintenance.strategy",
             "fields": ["strategy-type", { "name": "condition-point", "hidden": true }],
             "allRows": true,
             "where": { "is-active": true, "condition-point.equipment": "param:id" },
             "counts": [
               {
                 "name": "nextDueDate",
-                "recordType": "work.pm-plan",
+                "model": "work.pm-plan",
                 "parent": "strategy",
                 "measure": "min",
                 "field": "next-due-date",
@@ -1233,7 +1233,7 @@
             "handler": "record.apply-rules",
             "start": true,
             "where": { "is-active": true, "equipment-class": null },
-            "result": { "recordType": "assets.equipment-class", "code": "code" },
+            "result": { "model": "assets.equipment-class", "code": "code" },
             "tiers": [
               {
                 "name": "EXACT", "do": "fill",
@@ -1258,7 +1258,7 @@
             ],
             "fill": { "equipment-class": "result", "classification-confidence": "tier", "classification-source": "literal:RULE" },
             "suggest": {
-              "recordType": "assets.classification-suggestion",
+              "model": "assets.classification-suggestion",
               "once": ["equipment", "suggested-class"],
               "set": { "equipment": "record", "suggested-class": "result", "confidence": "tier", "source": "literal:RULE", "reason": "reason", "reason-fa": "reason.fa", "status": "literal:PENDING" }
             }
@@ -1666,7 +1666,7 @@
       },
       "equipment-active-plans": {
         "title": { "en": "Active maintenance plans by equipment", "fa": "برنامه‌های فعال نگهداری به تفکیک تجهیز" },
-        "recordType": "work.pm-plan",
+        "model": "work.pm-plan",
         "fields": ["id", { "name": "equipment", "hidden": true }, { "name": "job-plan", "hidden": true }],
         "where": { "is-active": true },
         "sort": ["id"],

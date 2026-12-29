@@ -26,7 +26,7 @@ public static partial class RecordRules
 
     /// <summary>The rules a write asks: those without a set, then those of the set it names (null = names none). Null when no rule, and no unique rule, has the
     /// named set.</summary>
-    public static IReadOnlyList<RecordRule>? Asked(RecordType type, string? set, bool deleting)
+    public static IReadOnlyList<RecordRule>? Asked(RecordModel type, string? set, bool deleting)
     {
         var kind = (type.Rules ?? []).Where(r => r.On == "delete" == deleting).ToList();
         if (set is not null && kind.All(r => r.Set != set) && (type.UniqueRules ?? []).All(r => Str(r[SetProperty]) != set)) return null;
@@ -57,7 +57,7 @@ public static partial class RecordRules
         var holder = count["holder"] as JsonObject;
         var match = (count["match"] as JsonObject)?.DeepClone() as JsonObject;
         var where = (count["where"] as JsonObject)?.DeepClone() as JsonObject;
-        return new RecordRuleCount(name, Str(count["recordType"]) ?? "", Str(count["parent"]), match, where)
+        return new RecordRuleCount(name, Str(count["model"]) ?? "", Str(count["parent"]), match, where)
         {
             Entity = Str(count["entity"]),
             Subordinate = Str(count["subordinate"]),
@@ -82,7 +82,7 @@ public static partial class RecordRules
         => Held(rules, values, settings, counts, now, lookups, stored, holds).Select(h => Told(h.Rule, h.Roots, now)).FirstOrDefault();
 
     private static RecordRule Told(RecordRule rule, Dictionary<string, object?> roots, DateTime now, Dictionary<string, IReadOnlySet<string>>? hidden = null,
-        RecordType? type = null)
+        RecordModel? type = null)
     {
         if (!RefusalTexts.HasSlots(MessageOf(rule))) return rule;
         var values = new Dictionary<string, object?>((Dictionary<string, object?>)roots["values"]!, StringComparer.Ordinal);
@@ -139,7 +139,7 @@ public static partial class RecordRules
 
     /// <summary>Reads the settings rows and counts the rules need and returns every rule the row breaks, in their order, each message filled for the signed-in
     /// user.</summary>
-    public static async Task<IReadOnlyList<RecordRule>> CheckAsync(IServiceProvider services, PEMSDbContext db, RecordType type,
+    public static async Task<IReadOnlyList<RecordRule>> CheckAsync(IServiceProvider services, PEMSDbContext db, RecordModel type,
         IReadOnlyDictionary<string, object?> row, int? id, string? userName, CancellationToken ct,
         IReadOnlyDictionary<string, object?>? stored = null, bool deleting = false, string? set = null)
     {
@@ -155,7 +155,7 @@ public static partial class RecordRules
             return [new RecordRule("true", JsonSerializer.SerializeToNode(RefusalTexts.NotSetUp, PemsJson.Options), null, null, [])];
         if (rules.Count == 0) return broken;
         var settings = await SettingsAsync(services, db, rules.Select(r => r.Settings), ct);
-        var lookups = await LookupRowsAsync(services.GetRequiredService<RecordTypeRegistry>(), db, type, rules, row, ct);
+        var lookups = await LookupRowsAsync(services.GetRequiredService<RecordModelRegistry>(), db, type, rules, row, ct);
         var counts = new Dictionary<RecordRule, IReadOnlyDictionary<string, object?>>();
         foreach (var rule in rules.Where(r => r.Counts.Count > 0))
         {
@@ -178,7 +178,7 @@ public static partial class RecordRules
 
     // the rows the lookup fields of this record point to, per rule
     private static async Task<Dictionary<RecordRule, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>>> LookupRowsAsync(
-        RecordTypeRegistry registry, PEMSDbContext db, RecordType type, IEnumerable<RecordRule> rules, IReadOnlyDictionary<string, object?> row,
+        RecordModelRegistry registry, PEMSDbContext db, RecordModel type, IEnumerable<RecordRule> rules, IReadOnlyDictionary<string, object?> row,
         CancellationToken ct)
     {
         var lookups = new Dictionary<RecordRule, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>>();
@@ -195,7 +195,7 @@ public static partial class RecordRules
         return lookups;
     }
 
-    private static async Task<object?> CountedAsync(IServiceProvider services, PEMSDbContext db, RecordType type, RecordRuleCount c,
+    private static async Task<object?> CountedAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, RecordRuleCount c,
         IReadOnlyDictionary<string, object?> row, int? id,
         IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>? looked, string? userName, CancellationToken ct)
     {
@@ -204,7 +204,7 @@ public static partial class RecordRules
             return await SubordinateAsync(services, db, RecordLookups.Id(row.GetValueOrDefault(c.Subordinate)), userName, ct) ? 1d : 0d;
         if (c.HolderField is not null) return await AllHoldAsync(db, type, c.HolderField, row.GetValueOrDefault(c.HolderField), c.HolderRight, ct) ? 1d : 0d;
         if (c.Entity is not null) return await EntityCountAsync(db, c, row, looked, ct);
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(c.RecordType, ct) is not { } counted) return 0d;
+        if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(c.RecordModel, ct) is not { } counted) return 0d;
         if (c.Parent is not null && id is null) return c.Measure == "list" ? new List<object?>() : 0d;   // a new record has no child rows yet
         var parameters = new List<object?>();
         var filter = new RecordFilter(counted, parameters);
@@ -231,11 +231,11 @@ public static partial class RecordRules
             $"SELECT {(c.Measure == "max" ? "MAX" : "MIN")}({RecordSql.Column(counted, c.Of!)}) FROM {from};", parameters, ct));
     }
 
-    private static async Task<Dictionary<string, IReadOnlySet<string>>> HiddenAsync(IServiceProvider services, PEMSDbContext db, RecordType type,
+    private static async Task<Dictionary<string, IReadOnlySet<string>>> HiddenAsync(IServiceProvider services, PEMSDbContext db, RecordModel type,
         RecordRule rule, IReadOnlyDictionary<string, object?> row, string? userName,
         CancellationToken ct)
     {
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        var registry = services.GetRequiredService<RecordModelRegistry>();
         async Task<IReadOnlySet<string>> Of(string? key, int? id)
             => await registry.GetAsync(key, ct) is { } other ? await RefusalTexts.HiddenOfAsync(services, db, other, id, userName, ct) : new HashSet<string>();
         var own = await RefusalTexts.HiddenAsync(services, type, ct);
@@ -247,13 +247,13 @@ public static partial class RecordRules
         hidden["lookups"] = looked;
         var measured = new HashSet<string>(StringComparer.Ordinal);
         foreach (var c in rule.Counts.Where(c => c.Measure is "min" or "max"))
-            if (await registry.GetAsync(c.RecordType, ct) is not { RowAccess: null, RowGrant: null } || (await Of(c.RecordType, null)).Contains(c.Of!))
+            if (await registry.GetAsync(c.RecordModel, ct) is not { RowAccess: null, RowGrant: null } || (await Of(c.RecordModel, null)).Contains(c.Of!))
                 measured.Add(c.Name);
         hidden["counts"] = measured;
         return hidden;
     }
 
-    private static async Task<IReadOnlyList<object?>> ListedAsync(IServiceProvider services, PEMSDbContext db, RecordType counted, string? field,
+    private static async Task<IReadOnlyList<object?>> ListedAsync(IServiceProvider services, PEMSDbContext db, RecordModel counted, string? field,
         RecordFilter filter, List<object?> parameters, string? userName, CancellationToken ct)
     {
         var roles = services.GetService<ICurrentUserService>()?.Roles ?? [];
@@ -264,7 +264,7 @@ public static partial class RecordRules
     }
 
     /// <summary>The different values of a field in the rows of <paramref name="filter"/>, in their order.</summary>
-    internal static async Task<IReadOnlyList<object?>> ListAsync(PEMSDbContext db, RecordType counted, RecordField of, RecordFilter filter,
+    internal static async Task<IReadOnlyList<object?>> ListAsync(PEMSDbContext db, RecordModel counted, RecordField of, RecordFilter filter,
         List<object?> parameters, CancellationToken ct)
     {
         var column = RecordSql.Column(counted, of.Name);
@@ -278,7 +278,7 @@ public static partial class RecordRules
     }
 
     // a link list holds the right when every user of it does (an empty list has nobody who does not)
-    private static async Task<bool> AllHoldAsync(PEMSDbContext db, RecordType type, string field, object? held, string? permission, CancellationToken ct)
+    private static async Task<bool> AllHoldAsync(PEMSDbContext db, RecordModel type, string field, object? held, string? permission, CancellationToken ct)
     {
         List<int> users;
         if (type.Adopt?.Links.GetValueOrDefault(field) is { } links) users = links.Ids(RecordValues.Shown(held), 0).Distinct().ToList();
@@ -327,14 +327,14 @@ public static partial class RecordRules
     }
 
     /// <summary>The settings row of a <paramref name="type"/> nobody has saved yet: the defaults of its fields; null when no field has one. Pure.</summary>
-    public static IReadOnlyDictionary<string, object?>? Unsaved(RecordType type) => type.Fields.All(f => f.Default is null) ? null
+    public static IReadOnlyDictionary<string, object?>? Unsaved(RecordModel type) => type.Fields.All(f => f.Default is null) ? null
         : type.Fields.ToDictionary(f => f.Name, f => RecordWrites.Fitting(RecordValues.Default(f, f.Default, null)), StringComparer.Ordinal);
 
     private static bool Settled(RecordField field) => field is { Required: true, Default: not null };
 
     /// <summary>The saved <paramref name="row"/> of a settings model, with the default of each required field it has no value for: a setting that came after
     /// the row was saved. Pure.</summary>
-    public static IReadOnlyDictionary<string, object?> Filled(RecordType type, IReadOnlyDictionary<string, object?> row)
+    public static IReadOnlyDictionary<string, object?> Filled(RecordModel type, IReadOnlyDictionary<string, object?> row)
     {
         var late = type.Fields.Where(f => Settled(f) && row.GetValueOrDefault(f.Name) is null or DBNull).ToList();
         if (late.Count == 0) return row;
@@ -347,7 +347,7 @@ public static partial class RecordRules
     internal static async Task<Dictionary<string, IReadOnlyDictionary<string, object?>>> SettingsAsync(IServiceProvider services, PEMSDbContext db,
         IEnumerable<string?> keys, CancellationToken ct)
     {
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        var registry = services.GetRequiredService<RecordModelRegistry>();
         var settings = new Dictionary<string, IReadOnlyDictionary<string, object?>>(StringComparer.Ordinal);
         foreach (var key in keys.OfType<string>().Distinct(StringComparer.Ordinal))
         {

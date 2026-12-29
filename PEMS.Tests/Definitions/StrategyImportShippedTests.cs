@@ -23,7 +23,7 @@ public sealed class StrategyImportShippedTests
 
     private static JsonObject Profile(string key) => (JsonObject)ShippedDefinitions.Payload("action", key + "-stage")["parameters"]!;
 
-    private static RecordType Type(string slug) => ModelRecords.Parse("maintenance", slug, ShippedDefinitions.Payload("model", "maintenance." + slug));
+    private static RecordModel Type(string slug) => ModelRecords.Parse("maintenance", slug, ShippedDefinitions.Payload("model", "maintenance." + slug));
 
     [Theory]
     [InlineData(Strategies, "maintenance.strategy", "MaintenanceStrategy.Create", "strategy-create")]
@@ -32,7 +32,7 @@ public sealed class StrategyImportShippedTests
     {
         var profile = Profile(key);
         Assert.Empty(new StagedImportStageAction(null!, null!).ValidateParameters(profile));
-        Assert.Equal(model, (string?)profile["recordType"]);
+        Assert.Equal(model, (string?)profile["model"]);
         Assert.Equal(action, StagedImportRuns.ActionOf(profile)!.Key);
         Assert.Equal(permission, (string?)ShippedDefinitions.Payload("action", action)["permission"]);
         foreach (var gate in new[] { "stage", "commit", "discard", "reject" }) Assert.Equal(permission, (string?)profile["permissions"]![gate]);

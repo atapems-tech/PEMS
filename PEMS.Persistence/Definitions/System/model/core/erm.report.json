@@ -22,13 +22,13 @@
         "slug": "line-count",
         "type": "number",
         "title": { "fa": "ردیف‌های ثبت در عکس فوری", "en": "Register rows in the snapshot" },
-        "rollup": { "recordType": "erm.report-line", "parent": "report", "measure": "count", "where": { "is-active": true } }
+        "rollup": { "model": "erm.report-line", "parent": "report", "measure": "count", "where": { "is-active": true } }
       },
       {
         "slug": "high-count",
         "type": "number",
         "title": { "fa": "ریسک‌های بالا در عکس فوری", "en": "High risks in the snapshot" },
-        "rollup": { "recordType": "erm.report-line", "parent": "report", "measure": "count", "where": { "is-active": true, "level": "HIGH" } }
+        "rollup": { "model": "erm.report-line", "parent": "report", "measure": "count", "where": { "is-active": true, "level": "HIGH" } }
       }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
@@ -67,8 +67,8 @@
               {
                 "as": "lines",
                 "handler": "record.createFrom",
-                "recordType": "erm.report-line",
-                "source": { "recordType": "erm.entry", "where": { "is-active": true }, "order": "code" },
+                "model": "erm.report-line",
+                "source": { "model": "erm.entry", "where": { "is-active": true }, "order": "code" },
                 "parent": "report",
                 "limit": 500,
                 "values": { "parentId": "step:row.id" },

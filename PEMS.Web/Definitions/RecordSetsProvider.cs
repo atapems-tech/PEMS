@@ -11,8 +11,8 @@ public sealed class RecordSetsProvider(IServiceScopeFactory scopes) : Definition
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (!RecordSql.IsTypeKey(Str(parameters?["recordType"])))
-            errors.Required("/recordType", "recordType is the model whose read right opens this source.");
+        if (!RecordSql.IsTypeKey(Str(parameters?["model"])))
+            errors.Required("/model", "model is the model whose read right opens this source.");
         var known = RecordSets.Check(parameters?["sets"], "/sets", errors);
         if (!known.Contains(Str(parameters?["rows"]) ?? "")) errors.Required("/rows", "rows names the row set the source answers with.");
         if (EntityJson.Names(parameters?["columns"]) is not { Count: > 0 } columns || !columns.All(RecordSets.IsColumn))

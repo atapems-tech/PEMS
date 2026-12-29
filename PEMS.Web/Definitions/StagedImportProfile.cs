@@ -9,7 +9,7 @@ namespace PEMS.Web.Definitions;
 public static class StagedImportProfile
 {
     /// <summary>The parameters an action keeps as its own when it reads a profile: what it works on and where it goes.</summary>
-    public static readonly IReadOnlyCollection<string> OwnProperties = ["recordType", "redirect", "profile"];
+    public static readonly IReadOnlyCollection<string> OwnProperties = ["model", "redirect", "profile"];
 
     /// <summary>A profile key: lowercase slugs, optionally joined by dots.</summary>
     public static readonly Regex KeyRule = new(@"^[a-z][a-z0-9]*(-[a-z0-9]+)*(\.[a-z][a-z0-9]*(-[a-z0-9]+)*){0,3}$", RegexOptions.Compiled);
@@ -34,7 +34,7 @@ public static class StagedImportProfile
         var published = await store.GetPublishedAsync("action", key, "core", ct);
         if (published is null || JsonNode.Parse(published.PayloadJson) is not JsonObject root
             || Str(root["handler"]) != StagedImportStageAction.HandlerKey || root["parameters"] is not JsonObject stage
-            || !string.Equals(Str(stage["recordType"]), Str(own["recordType"]), StringComparison.Ordinal))
+            || !string.Equals(Str(stage["model"]), Str(own["model"]), StringComparison.Ordinal))
             return (null, NotAvailable);
         return (stage, null);
     }
@@ -236,15 +236,15 @@ public static class StagedImportProfile
 
     private static void CheckGroup(JsonObject group, string at, List<DefinitionFieldError> errors)
     {
-        if (group["recordType"] is null)   // a group without a record type is a bag of texts that its derive rules work out and its links write
+        if (group["model"] is null)   // a group without a model is a bag of texts that its derive rules work out and its links write
         {
             if (group["links"] is not JsonArray { Count: > 0 })
-                errors.Required(at + "/links", "A group without a record type names the links that write its blocks.");
+                errors.Required(at + "/links", "A group without a model names the links that write its blocks.");
         }
         else
         {
-            if (string.IsNullOrWhiteSpace(Str(group["recordType"])))
-                errors.Required(at + "/recordType", "A group names the record type its blocks become (recordType), or none and only links.");
+            if (string.IsNullOrWhiteSpace(Str(group["model"])))
+                errors.Required(at + "/model", "A group names the model its blocks become (model), or none and only links.");
             if (string.IsNullOrWhiteSpace(Str(group["link"])))
                 errors.Required(at + "/link", "A group names the field of the child that points to its row (link).");
         }

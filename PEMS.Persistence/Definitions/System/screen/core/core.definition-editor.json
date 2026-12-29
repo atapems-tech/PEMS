@@ -297,7 +297,7 @@
         "success": { "en": "The last step was undone.", "fa": "آخرین گام بازگردانده شد." },
         "redirect": "/p/definition-editor?ref={id}&pointer=%2F",
         "handler": "operation.invoke",
-        "model": "Designer",
+        "service": "Designer",
         "action": "UndoDraft",
         "args": { "reference": "field:id", "actor": "context:userName" }
       },
@@ -306,7 +306,7 @@
         "success": { "en": "The draft was discarded.", "fa": "پیش‌نویس حذف شد." },
         "redirect": "/p/definition-editor?ref={id}&pointer=%2F",
         "handler": "operation.invoke",
-        "model": "Definition",
+        "service": "Definition",
         "action": "DiscardDraft",
         "args": { "reference": "field:id", "actor": "context:userName" }
       },
@@ -315,7 +315,7 @@
         "success": { "en": "The definition was reset to the shipped version.", "fa": "تعریف به نسخه عرضه‌شده بازگشت." },
         "redirect": "/p/definition-editor?ref={id}&pointer=%2F",
         "handler": "operation.invoke",
-        "model": "Definition",
+        "service": "Definition",
         "action": "ResetToShipped",
         "args": { "reference": "field:id", "actor": "context:userName" }
       },
@@ -324,7 +324,7 @@
         "success": { "en": "The draft was published.", "fa": "پیش‌نویس منتشر شد." },
         "redirect": "/p/definition-editor?ref={id}&pointer=%2F",
         "handler": "operation.invoke",
-        "model": "Definition",
+        "service": "Definition",
         "action": "Publish",
         "args": { "reference": "field:id", "actor": "context:userName" }
       }

@@ -16,8 +16,8 @@
                 "en": "The file was not found.",
                 "fa": "فایل پیدا نشد."
               },
-              "permission": "OCRProcessing.Create|EngineeringDocuments.Edit",
-              "recordType": "ai.file"
+              "model": "ai.file",
+              "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
             },
             "values": {
               "id": "field:id"
@@ -26,8 +26,8 @@
           {
             "handler": "record.update-where",
             "parameters": {
+              "model": "ai.file",
               "permission": "OCRProcessing.Create|EngineeringDocuments.Edit",
-              "recordType": "ai.file",
               "set": {
                 "ai-status": "'Processing'"
               },
@@ -42,7 +42,7 @@
           {
             "handler": "record.update-where",
             "parameters": {
-              "recordType": "documents.item",
+              "model": "documents.item",
               "set": {
                 "ai-stage": "'AIProcessing'"
               },
@@ -95,8 +95,8 @@
                 "en": "The file was not found.",
                 "fa": "فایل پیدا نشد."
               },
+              "model": "ai.file",
               "permission": "OCRProcessing.Create|EngineeringDocuments.Edit",
-              "recordType": "ai.file",
               "where": {
                 "ai-status": "Processing"
               }
@@ -108,8 +108,8 @@
           {
             "handler": "record.update-where",
             "parameters": {
+              "model": "ai.file",
               "permission": "OCRProcessing.Create|EngineeringDocuments.Edit",
-              "recordType": "ai.file",
               "set": {
                 "ai-error": "values.reason",
                 "ai-processed-at": "now()",
@@ -127,7 +127,7 @@
           {
             "handler": "record.update-where",
             "parameters": {
-              "recordType": "documents.item",
+              "model": "documents.item",
               "set": {
                 "ai-stage": "'Uploaded'"
               },
@@ -166,8 +166,8 @@
                 "en": "The file was not found.",
                 "fa": "فایل پیدا نشد."
               },
+              "model": "ai.file",
               "permission": "OCRProcessing.Create|EngineeringDocuments.Edit",
-              "recordType": "ai.file",
               "where": {
                 "ai-status": "Processing"
               }
@@ -236,8 +236,8 @@
           {
             "handler": "record.update-where",
             "parameters": {
+              "model": "ai.file",
               "permission": "OCRProcessing.Create|EngineeringDocuments.Edit",
-              "recordType": "ai.file",
               "set": {
                 "ai-confidence": "values.confidence",
                 "ai-error": "''",
@@ -264,8 +264,8 @@
             "parameters": {
               "delete": true,
               "maxRows": 5000,
+              "model": "ai.extracted-tag",
               "permission": "OCRProcessing.Create|EngineeringDocuments.Edit",
-              "recordType": "ai.extracted-tag",
               "where": {
                 "file": "param:id",
                 "review-status": "Draft"
@@ -280,8 +280,8 @@
             "parameters": {
               "delete": true,
               "maxRows": 5000,
+              "model": "ai.extracted-spec",
               "permission": "OCRProcessing.Create|EngineeringDocuments.Edit",
-              "recordType": "ai.extracted-spec",
               "where": {
                 "file": "param:id",
                 "review-status": "Draft"
@@ -298,7 +298,7 @@
                 "id": "param:id"
               },
               "maxRows": 5000,
-              "recordType": "ai.extracted-tag",
+              "model": "ai.extracted-tag",
               "source": "ai-file-read-tags",
               "values": {
                 "area": "row.area",
@@ -323,7 +323,7 @@
                 "id": "param:id"
               },
               "maxRows": 5000,
-              "recordType": "ai.extracted-spec",
+              "model": "ai.extracted-spec",
               "source": "ai-file-read-specifications",
               "values": {
                 "confidence": "number(values.confidence)",
@@ -345,8 +345,8 @@
             "parameters": {
               "delete": true,
               "maxRows": 5000,
+              "model": "ai.classification",
               "permission": "OCRProcessing.Create|EngineeringDocuments.Edit",
-              "recordType": "ai.classification",
               "where": {
                 "file": "param:id",
                 "review-status": "Draft"
@@ -364,7 +364,7 @@
                 "id": "param:id"
               },
               "maxRows": 1,
-              "recordType": "ai.classification",
+              "model": "ai.classification",
               "source": "ai-file-read-head",
               "values": {
                 "confidence": "row.confidence",
@@ -391,7 +391,7 @@
             "parameters": {
               "delete": true,
               "maxRows": 5000,
-              "recordType": "documents.tag-link",
+              "model": "documents.tag-link",
               "where": {
                 "ai-proposed": true,
                 "document": "param:document",
@@ -410,7 +410,7 @@
                 "id": "param:id"
               },
               "maxRows": 5000,
-              "recordType": "documents.tag-link",
+              "model": "documents.tag-link",
               "source": "ai-file-known-tags",
               "values": {
                 "ai-proposed": "true",
@@ -430,7 +430,7 @@
           {
             "handler": "record.update-where",
             "parameters": {
-              "recordType": "documents.item",
+              "model": "documents.item",
               "set": {
                 "ai-stage": "'Classified'"
               },
@@ -465,8 +465,8 @@
                 "en": "The extracted record was not found.",
                 "fa": "رکورد استخراج‌شده پیدا نشد."
               },
-              "permission": "AIExtraction.Approve",
-              "recordType": "ai.extracted-spec"
+              "model": "ai.extracted-spec",
+              "permission": "AIExtraction.Approve"
             },
             "values": {
               "id": "field:id"
@@ -475,8 +475,8 @@
           {
             "handler": "record.update-where",
             "parameters": {
+              "model": "ai.extracted-spec",
               "permission": "AIExtraction.Approve",
-              "recordType": "ai.extracted-spec",
               "set": {
                 "review-status": "'Approved'",
                 "reviewed-at": "now()",
@@ -514,8 +514,8 @@
                 "en": "The extracted record was not found.",
                 "fa": "رکورد استخراج‌شده پیدا نشد."
               },
-              "permission": "AIExtraction.Create",
-              "recordType": "ai.extracted-spec"
+              "model": "ai.extracted-spec",
+              "permission": "AIExtraction.Create"
             },
             "values": {
               "id": "field:id"
@@ -524,8 +524,8 @@
           {
             "handler": "record.update-where",
             "parameters": {
+              "model": "ai.extracted-spec",
               "permission": "AIExtraction.Create",
-              "recordType": "ai.extracted-spec",
               "set": {
                 "review-status": "'Rejected'",
                 "reviewed-at": "now()",
@@ -566,8 +566,8 @@
                 "en": "The extracted record was not found.",
                 "fa": "رکورد استخراج‌شده پیدا نشد."
               },
-              "permission": "AIExtraction.Approve",
-              "recordType": "ai.extracted-tag"
+              "model": "ai.extracted-tag",
+              "permission": "AIExtraction.Approve"
             },
             "values": {
               "id": "field:extractedTagId"
@@ -584,8 +584,8 @@
                 "en": "The selected equipment was not found.",
                 "fa": "تجهیز انتخاب‌شده پیدا نشد."
               },
-              "permission": "AIExtraction.Approve",
-              "recordType": "assets.equipment"
+              "model": "assets.equipment",
+              "permission": "AIExtraction.Approve"
             },
             "values": {
               "id": "field:equipmentId"
@@ -609,8 +609,8 @@
                 "tagNumber": "tag-number",
                 "tagType": "tag-type"
               },
-              "onExisting": "keep",
-              "recordType": "assets.equipment-tag"
+              "model": "assets.equipment-tag",
+              "onExisting": "keep"
             },
             "values": {
               "area": "step:t.area",
@@ -624,8 +624,8 @@
           {
             "handler": "record.update-where",
             "parameters": {
+              "model": "ai.extracted-tag",
               "permission": "AIExtraction.Approve",
-              "recordType": "ai.extracted-tag",
               "set": {
                 "created-tag": "values.tag",
                 "equipment": "values.equipment",
@@ -668,8 +668,8 @@
                 "en": "The extracted record was not found.",
                 "fa": "رکورد استخراج‌شده پیدا نشد."
               },
-              "permission": "AIExtraction.Create",
-              "recordType": "ai.extracted-tag"
+              "model": "ai.extracted-tag",
+              "permission": "AIExtraction.Create"
             },
             "values": {
               "id": "field:id"
@@ -678,8 +678,8 @@
           {
             "handler": "record.update-where",
             "parameters": {
+              "model": "ai.extracted-tag",
               "permission": "AIExtraction.Create",
-              "recordType": "ai.extracted-tag",
               "set": {
                 "review-status": "'Rejected'",
                 "reviewed-at": "now()",
@@ -708,7 +708,7 @@
       "key": "ai.settings.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "ai.settings"
+        "model": "ai.settings"
       },
       "permission": "ai.settings.delete",
       "success": {
@@ -861,7 +861,7 @@
           "search-tags": "search-tags",
           "search-title": "search-title"
         },
-        "recordType": "ai.settings"
+        "model": "ai.settings"
       },
       "permission": "ai.settings.write",
       "redirect": "/ai/settings/{id}",
@@ -1065,19 +1065,19 @@
         ],
         "counts": [
           {
+            "model": "ai.extracted-tag",
             "name": "pendingTags",
             "parent": "file",
             "permission": "AIExtraction.View",
-            "recordType": "ai.extracted-tag",
             "where": {
               "review-status": "Draft"
             }
           },
           {
+            "model": "ai.extracted-spec",
             "name": "pendingSpecs",
             "parent": "file",
             "permission": "AIExtraction.View",
-            "recordType": "ai.extracted-spec",
             "where": {
               "review-status": "Draft"
             }
@@ -1099,8 +1099,8 @@
             "name": "documentNo"
           }
         ],
+        "model": "ai.file",
         "permission": "AIExtraction.View",
-        "recordType": "ai.file",
         "sort": [
           "-ai-processed-at"
         ],
@@ -1135,8 +1135,8 @@
           "ai-summary",
           "ai-confidence"
         ],
+        "model": "ai.file",
         "permission": "AIExtraction.View",
-        "recordType": "ai.file",
         "where": {
           "id": "param:id"
         }
@@ -1174,8 +1174,8 @@
           "unit",
           "review-status"
         ],
+        "model": "ai.extracted-spec",
         "permission": "AIExtraction.View",
-        "recordType": "ai.extracted-spec",
         "sort": [
           "id"
         ],
@@ -1216,8 +1216,8 @@
           "description",
           "review-status"
         ],
+        "model": "ai.extracted-tag",
         "permission": "AIExtraction.View",
-        "recordType": "ai.extracted-tag",
         "sort": [
           "id"
         ],
@@ -1240,8 +1240,8 @@
           "file-path"
         ],
         "gate": "analyse",
+        "model": "ai.file",
         "permission": "OCRProcessing.Create|EngineeringDocuments.Edit",
-        "recordType": "ai.file",
         "where": {
           "id": "param:id"
         }
@@ -1961,7 +1961,7 @@
             "name": "qc"
           }
         ],
-        "recordType": "quality.ncr",
+        "model": "quality.ncr",
         "sort": [
           "id"
         ],
@@ -1988,7 +1988,7 @@
           "id",
           "related-equipment"
         ],
-        "recordType": "moc.change",
+        "model": "moc.change",
         "sort": [
           "id"
         ],
@@ -2031,7 +2031,7 @@
             "name": "disciplineName"
           }
         ],
-        "recordType": "documents.item",
+        "model": "documents.item",
         "sort": [
           "id"
         ],
@@ -2077,7 +2077,7 @@
             "name": "vendorName"
           }
         ],
-        "recordType": "vdr.item",
+        "model": "vdr.item",
         "sort": [
           "id"
         ],
@@ -2109,7 +2109,7 @@
         "fields": [
           "name"
         ],
-        "recordType": "organization.discipline"
+        "model": "organization.discipline"
       },
       "permission": "EngineeringDocuments.View",
       "provider": "record",
@@ -2154,7 +2154,7 @@
             "name": "count"
           }
         ],
-        "recordType": "documents.item",
+        "model": "documents.item",
         "where": {
           "document-type": {
             "null": false
@@ -2187,7 +2187,7 @@
             "name": "disciplineName"
           }
         ],
-        "recordType": "documents.item",
+        "model": "documents.item",
         "sort": [
           "id"
         ],
@@ -2260,8 +2260,8 @@
           "ai-keywords",
           "ai-tags"
         ],
+        "model": "ai.file",
         "permission": "EngineeringDocuments.View",
-        "recordType": "ai.file",
         "sort": [
           "id"
         ],
@@ -2497,7 +2497,7 @@
             "name": "count"
           }
         ],
-        "recordType": "documents.item",
+        "model": "documents.item",
         "where": {
           "status": {
             "null": false
@@ -2518,7 +2518,7 @@
           "tag-number"
         ],
         "limit": 1,
-        "recordType": "assets.equipment-tag",
+        "model": "assets.equipment-tag",
         "sort": [
           "id"
         ],
@@ -2555,7 +2555,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "ai.settings",
+        "model": "ai.settings",
         "search": [],
         "sort": [
           "-created-at"
@@ -2570,7 +2570,7 @@
       "key": "ai.settings.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "ai.settings"
+        "model": "ai.settings"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -6049,7 +6049,7 @@
             "counts": [
               {
                 "name": "active",
-                "recordType": "ai.settings",
+                "recordModel": "ai.settings",
                 "where": {
                   "is-active": true
                 }

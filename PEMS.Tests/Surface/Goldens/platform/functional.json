@@ -15,7 +15,7 @@
           "plant": "plant",
           "unit": "unit"
         },
-        "recordType": "assets.functional-location"
+        "model": "assets.functional-location"
       },
       "permission": "FunctionalLocation.Create",
       "redirect": "/p/functional-locations",
@@ -39,7 +39,7 @@
           "plant": "plant",
           "unit": "unit"
         },
-        "recordType": "assets.functional-location",
+        "model": "assets.functional-location",
         "required": [
           "code",
           "name"
@@ -61,17 +61,17 @@
         },
         "counts": [
           {
+            "model": "assets.equipment",
             "name": "equipmentCount",
             "parent": "functional-location",
-            "recordType": "assets.equipment",
             "where": {
               "is-active": true
             }
           },
           {
+            "model": "assets.asset",
             "name": "assetCount",
             "parent": "functional-location",
-            "recordType": "assets.asset",
             "where": {
               "is-active": true
             }
@@ -100,7 +100,7 @@
             "path": true
           }
         ],
-        "recordType": "assets.functional-location",
+        "model": "assets.functional-location",
         "sort": [
           "path"
         ],

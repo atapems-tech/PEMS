@@ -64,7 +64,7 @@ HEAD_MAP = {
               # the files of a record (ModelAttachments)
               "attachments": ("storage", "attachments"), "follows": ("storage", "follows"), "persons": ("storage", "persons"),
               "palette": ("palette", None)},
-    "workflow": {"module": ("flow", "module"), "context": ("flow", "context"), "name": ("flow", "name"), "description": ("flow", "description"),
+    "flow": {"module": ("flow", "module"), "context": ("flow", "context"), "name": ("flow", "name"), "description": ("flow", "description"),
                  "slug": ("flow", "slug"), "model": ("flow", "model"), "of": ("flow", "of"), "start": ("flow", "start"),
                  "statuses": ("statuses", None),
                  "transitions": ("transitions", None), "legacy": ("legacy", None), "timers": ("timers", None),
@@ -96,14 +96,13 @@ def git(*args: str) -> str:
 
 # ------------------------------------------------------------------------------------------------------------------------ unpacking
 
-HEAD_KIND = {"model": "model", "flow": "workflow", "screen": "screen", "module": "module"}   # DefinitionSections.cs: HeadNames
 HEAD_OWN = {"module", "slug"}
 
 
 def head_of(container: dict) -> dict:
     """What a container says of itself, as the engines read it (DefinitionSections.cs: Head); empty when it says nothing."""
     kind, payload = container["kind"], container["payload"]
-    mapping = HEAD_MAP[HEAD_KIND[kind]]
+    mapping = HEAD_MAP[kind]
     if mapping is None:
         return {name: value for name, value in (payload.get(HEAD[kind]) or {}).items() if name not in HEAD_OWN}
     held = {prop: payload.get(section) if sub is None else (payload.get(section) or {}).get(sub) for prop, (section, sub) in mapping.items()}
@@ -122,7 +121,7 @@ def unpack(container: dict) -> list[dict]:
     kind, payload = container["kind"], model_sections.whole(container["payload"], container["key"])
     app = container.get("appKey", "core")
     if head := head_of({**container, "payload": payload}):
-        out.append({"kind": HEAD_KIND[kind], **{k: v for k, v in container.items() if k not in ("kind", "payload")}, "payload": head})
+        out.append({"kind": kind, **{k: v for k, v in container.items() if k not in ("kind", "payload")}, "payload": head})
     for section, old_kind in MEMBER_KIND.items():
         for old_key, member in (payload.get(section) or {}).items():
             if section in model_sections.HELD and "payload" not in member:

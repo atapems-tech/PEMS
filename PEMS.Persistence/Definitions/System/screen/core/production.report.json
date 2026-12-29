@@ -181,7 +181,7 @@
             "title": { "en": "Production output of a period", "fa": "تولید یک دوره" },
             "description": { "en": "The output of the period in total and by the quality status of its batch", "fa": "تولید دوره در مجموع و به تفکیک وضعیت کیفی بچ" },
             "permission": "Production.View",
-            "recordType": "production.output",
+            "model": "production.output",
             "where": { "transaction-date": { "use": "in-period" }, "material": "param:materialItemId?", "run": { "use": "runs" } },
             "measures": [
               { "name": "output", "fn": "sum", "field": "quantity" },
@@ -199,7 +199,7 @@
               "fa": "ضایعات دوره؛ ضایعات به اجرا تعلق دارد، پس فیلتر مواد روی آن اعمال نمی‌شود"
             },
             "permission": "Production.View",
-            "recordType": "production.loss",
+            "model": "production.loss",
             "where": { "transaction-date": { "use": "in-period" }, "run": { "use": "runs" } },
             "measures": [{ "name": "loss", "fn": "sum", "field": "quantity" }, { "name": "one", "fn": "expr", "expr": "1" }]
           },
@@ -207,7 +207,7 @@
             "title": { "en": "Production targets of a period", "fa": "هدف‌های تولید یک دوره" },
             "description": { "en": "The active production targets of the period", "fa": "هدف‌های فعال تولید در دوره" },
             "permission": "Production.View",
-            "recordType": "production.target",
+            "model": "production.target",
             "where": { "is-active": true, "target-date": { "use": "in-period" }, "material": "param:materialItemId?", "work-center": "param:productionWorkCenterId?" },
             "measures": [{ "name": "target", "fn": "sum", "field": "target-quantity" }, { "name": "one", "fn": "expr", "expr": "1" }]
           },
@@ -272,9 +272,9 @@
             "description": { "en": "The active work centers, code and name", "fa": "مراکز کار فعال، کد و نام" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "production.work-center",
+            "model": "production.work-center",
             "label": "{code} {name}",
-            "model": "production.target",
+            "fieldOf": "production.target",
             "field": "work-center",
             "order": "code"
           },
@@ -283,9 +283,9 @@
             "description": { "en": "The active materials by code", "fa": "قلم‌های فعال مواد بر اساس کد" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "warehouse.material-item",
+            "model": "warehouse.material-item",
             "label": "material-code",
-            "model": "production.output",
+            "fieldOf": "production.output",
             "field": "material"
           },
           "report-operations-period": {

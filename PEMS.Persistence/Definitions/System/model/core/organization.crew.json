@@ -60,10 +60,10 @@
           "sort": ["name"],
           "lookups": { "workOrderNumber": "work-order.work-order-number" },
           "counts": [
-            { "name": "memberCount", "recordType": "organization.crew-member", "parent": "crew", "where": { "is-active": true } },
+            { "name": "memberCount", "model": "organization.crew-member", "parent": "crew", "where": { "is-active": true } },
             {
               "name": "members",
-              "recordType": "organization.crew-member",
+              "model": "organization.crew-member",
               "parent": "crew",
               "measure": "list",
               "text": "{employee.first-name} {employee.last-name} ({role.name})",
@@ -89,7 +89,7 @@
             "counts": [
               {
                 "name": "members",
-                "recordType": "organization.crew-member",
+                "model": "organization.crew-member",
                 "permission": "WorkOrder.View",
                 "parent": "crew",
                 "measure": "list",
@@ -138,7 +138,7 @@
             "title": { "en": "Open work orders", "fa": "دستورکارهای باز" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "work.work-order",
+            "model": "work.work-order",
             "label": "work-order-number",
             "order": "-created-at",
             "where": { "status": { "notIn": ["Closed"] } }

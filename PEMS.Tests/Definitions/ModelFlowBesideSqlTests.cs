@@ -23,14 +23,14 @@ public sealed class ModelFlowBesideSqlTests
         """;
 
     private static readonly ActionInvocation Clerk = new(new Dictionary<string, string?>(), "en", ["Buy.Clerk"], "buy.clerk");
-    private static readonly RecordType Order = ModelRecords.Parse("buy", "order", ModelPayload);
-    private static readonly RecordType Beside = Order with { Beside = "buy.order-review" };
+    private static readonly RecordModel Order = ModelRecords.Parse("buy", "order", ModelPayload);
+    private static readonly RecordModel Beside = Order with { Beside = "buy.order-review" };
 
     private static ServiceProvider Services(PEMSDbContext db) => new ServiceCollection()
         .AddSingleton(db)
-        .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("workflow", "buy.order-review", "core", 1, Review, "w1")))
+        .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("flow", "buy.order-review", "core", 1, Review, "w1")))
         .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
-        .AddSingleton(sp => new RecordTypeRegistry(sp.GetRequiredService<IDefinitionStore>()))
+        .AddSingleton(sp => new RecordModelRegistry(sp.GetRequiredService<IDefinitionStore>()))
         .BuildServiceProvider();
 
     private static async Task<ActionOutcome?> StartAsync(DisposableSqlDatabase sql, int id)
@@ -93,17 +93,17 @@ public sealed class ModelFlowBesideSqlTests
             { "slug": "pay", "title": { "en": "Pay", "fa": "پرداخت" }, "from": [ "approved" ], "to": "paid" } ] }
         """;
 
-    private static readonly RecordType Bill = ModelRecords.Parse("buy", "bill", BillPayload);
-    private static readonly RecordType BillReview = Bill with { Beside = "buy.bill-review" };
+    private static readonly RecordModel Bill = ModelRecords.Parse("buy", "bill", BillPayload);
+    private static readonly RecordModel BillReview = Bill with { Beside = "buy.bill-review" };
 
     private static ServiceProvider BillServices(PEMSDbContext db) => new ServiceCollection()
         .AddSingleton(db)
         .AddSingleton<IDefinitionStore>(new StubDefinitionStore(
             new PublishedDefinition("model", "buy.bill", "core", 1, BillPayload, "m1"),
-            new PublishedDefinition("workflow", "buy.bill", "core", 1, BillFlow, "w1"),
-            new PublishedDefinition("workflow", "buy.bill-review", "core", 1, Review.Replace("order-review", "bill-review").Replace("buy.order", "buy.bill"), "w2")))
+            new PublishedDefinition("flow", "buy.bill", "core", 1, BillFlow, "w1"),
+            new PublishedDefinition("flow", "buy.bill-review", "core", 1, Review.Replace("order-review", "bill-review").Replace("buy.order", "buy.bill"), "w2")))
         .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
-        .AddSingleton(sp => new RecordTypeRegistry(sp.GetRequiredService<IDefinitionStore>()))
+        .AddSingleton(sp => new RecordModelRegistry(sp.GetRequiredService<IDefinitionStore>()))
         .AddSingleton<IActionHandler>(sp => new WorkflowTransitionAction(sp.GetRequiredService<IServiceScopeFactory>()))
         .BuildServiceProvider();
 
@@ -127,7 +127,7 @@ public sealed class ModelFlowBesideSqlTests
         Task<int> ReviewAtAsync(string status)
             => sql.ScalarIntAsync("SELECT COUNT(*) FROM [admin].[workflow-task] WHERE [record] = @id AND [model] = N'bill-review' AND [status] = @status AND [closed-at] IS NULL;", ("@id", id), ("@status", status));
 
-        const string bill = """{ "recordType": "buy.bill" }""";
+        const string bill = """{ "model": "buy.bill" }""";
         var step = new WorkflowTransitionAction(scopes);
         var bulk = new RecordBulkAction(scopes, async (_, call, ct) => (await step.ExecuteAsync(call with { Parameters = JsonNode.Parse(bill)!.AsObject() }, ct)).Ok);
         var paths = new Dictionary<string, Func<Task<bool>>>
@@ -160,8 +160,8 @@ public sealed class ModelFlowBesideSqlTests
         var action = new StepsAction(services, new EfActionTransaction(scopes));
         string Both(string second) => $$"""
             { "steps": [
-              { "handler": "workflow.transition", "parameters": { "recordType": "buy.bill", "flow": "buy.bill-review" }, "values": { "id": "field:id", "transition": "literal:approve" } },
-              { "handler": "workflow.transition", "parameters": { "recordType": "buy.bill" }, "values": { "id": "field:id", "transition": "literal:{{second}}" } } ] }
+              { "handler": "workflow.transition", "parameters": { "model": "buy.bill", "flow": "buy.bill-review" }, "values": { "id": "field:id", "transition": "literal:approve" } },
+              { "handler": "workflow.transition", "parameters": { "model": "buy.bill" }, "values": { "id": "field:id", "transition": "literal:{{second}}" } } ] }
             """;
         Assert.False((await action.ExecuteAsync(Call(Both("pay"), ("id", record)), default)).Ok);
         Assert.Equal((1, 0), (await ReviewAtAsync("review"), await ReviewAtAsync("completed")));

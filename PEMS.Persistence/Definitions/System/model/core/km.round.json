@@ -87,14 +87,14 @@
           ]
         },
         "reads": {
-          "km-round-workflow": { "title": { "fa": "گردش‌کار دور شناسایی", "en": "Workflow of the identification round" }, "provider": "model-workflow", "recordType": "km.round" }
+          "km-round-workflow": { "title": { "fa": "گردش‌کار دور شناسایی", "en": "Workflow of the identification round" }, "provider": "model-workflow", "model": "km.round" }
         },
         "actions": {
           "km-round-workflow-execute": {
             "title": { "fa": "اقدام گردش‌کار دور شناسایی", "en": "Workflow action on the identification round" },
             "success": { "fa": "اقدام ثبت شد.", "en": "Action recorded." },
             "handler": "workflow.transition",
-            "recordType": "km.round"
+            "model": "km.round"
           }
         }
       }

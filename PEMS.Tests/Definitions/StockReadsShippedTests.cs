@@ -157,19 +157,19 @@ public sealed class StockReadsShippedTests
         var payload = ShippedDefinitions.Payload("data-source", source);
         Assert.Equal("record-options", (string?)payload["provider"]);
         Assert.Equal("IRN.Create", (string?)payload["permission"]);
-        Assert.Equal(model, (string?)payload["parameters"]!["recordType"]);
+        Assert.Equal(model, (string?)payload["parameters"]!["model"]);
         Assert.Null(payload["parameters"]!["limit"]);
     }
 
     [Theory]
     [InlineData("irn-create", "warehouse.irn")]
     [InlineData("irn-add-line", "warehouse.irn-line")]
-    public void Create_and_add_line_are_record_creates_with_the_permission_their_operation_had(string action, string recordType)
+    public void Create_and_add_line_are_record_creates_with_the_permission_their_operation_had(string action, string recordModel)
     {
         var payload = ShippedDefinitions.Payload("action", action);
         Assert.Equal("record.create", (string?)payload["handler"]);
         Assert.Equal("IRN.Create", (string?)payload["permission"]);
-        Assert.Equal(recordType, (string?)payload["parameters"]!["recordType"]);
+        Assert.Equal(recordModel, (string?)payload["parameters"]!["model"]);
     }
 
     [Fact]
@@ -182,7 +182,7 @@ public sealed class StockReadsShippedTests
         var rule = Assert.Single(type.Rules!);
         Assert.Equal("purchase-order", rule.Field);
         var count = Assert.Single(rule.Counts);
-        Assert.Equal("supply.purchase-order", count.RecordType);
+        Assert.Equal("supply.purchase-order", count.RecordModel);
         Assert.Equal(["id", "vendor-id"], count.Match!.Select(m => m.Key));
         // the create posts only what the form sends: the status and the receiver are never posted
         var map = (JsonObject)ShippedDefinitions.Payload("action", "irn-create")["parameters"]!["map"]!;

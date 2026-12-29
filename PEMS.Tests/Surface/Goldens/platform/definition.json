@@ -17,7 +17,7 @@
           "titleEn": "field:titleEn",
           "titleFa": "field:titleFa"
         },
-        "model": "Definition"
+        "service": "Definition"
       },
       "redirect": "/p/definition-workbench",
       "success": {
@@ -36,7 +36,7 @@
           "actor": "context:userName",
           "reference": "field:id"
         },
-        "model": "Definition"
+        "service": "Definition"
       },
       "redirect": "/p/definition-workbench",
       "success": {
@@ -59,7 +59,7 @@
           "kind": "field:kind",
           "payloadJson": "field:payload"
         },
-        "model": "Definition"
+        "service": "Definition"
       },
       "redirect": "/p/definition-editor?ref={ref}&pointer=%2F",
       "success": {
@@ -78,7 +78,7 @@
           "actor": "context:userName",
           "reference": "field:id"
         },
-        "model": "Definition"
+        "service": "Definition"
       },
       "redirect": "/p/definition-editor?ref={id}&pointer=%2F",
       "success": {
@@ -97,7 +97,7 @@
           "actor": "context:userName",
           "reference": "field:id"
         },
-        "model": "Definition"
+        "service": "Definition"
       },
       "redirect": "/p/definition-editor?ref={id}&pointer=%2F",
       "success": {
@@ -116,7 +116,7 @@
           "actor": "context:userName",
           "reference": "field:id"
         },
-        "model": "Designer"
+        "service": "Designer"
       },
       "redirect": "/p/definition-editor?ref={id}&pointer=%2F",
       "success": {
@@ -135,7 +135,7 @@
           "actor": "context:userName",
           "reference": "field:id"
         },
-        "model": "Definition"
+        "service": "Definition"
       },
       "redirect": "/p/definition-editor?ref={id}&pointer=%2F",
       "success": {
@@ -163,7 +163,7 @@
           "reason": "reason",
           "roleName": "role-name"
         },
-        "recordType": "core.definition-grant",
+        "model": "core.definition-grant",
         "required": [
           "kind",
           "definition-key",
@@ -197,7 +197,7 @@
       "key": "definition-grant-delete",
       "kind": "action",
       "parameters": {
-        "recordType": "core.definition-grant"
+        "model": "core.definition-grant"
       },
       "permission": "Definitions.Approve",
       "redirect": "/p/definition-grants",
@@ -229,7 +229,7 @@
           "actor": "context:userName",
           "reference": "field:id"
         },
-        "model": "Definition"
+        "service": "Definition"
       },
       "redirect": "/p/definition-workbench",
       "success": {
@@ -248,7 +248,7 @@
           "actor": "context:userName",
           "reference": "field:id"
         },
-        "model": "Definition"
+        "service": "Definition"
       },
       "redirect": "/p/definition-editor?ref={id}&pointer=%2F",
       "success": {
@@ -267,7 +267,7 @@
           "actor": "context:userName",
           "reference": "field:id"
         },
-        "model": "Definition"
+        "service": "Definition"
       },
       "redirect": "/p/definition-workbench",
       "success": {
@@ -303,7 +303,7 @@
           "granted-by",
           "created-at"
         ],
-        "recordType": "core.definition-grant",
+        "model": "core.definition-grant",
         "search": [
           "definition-key",
           "role-name"

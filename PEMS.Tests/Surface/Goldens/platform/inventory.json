@@ -53,7 +53,7 @@
             "name": "by"
           }
         ],
-        "recordType": "warehouse.movement",
+        "model": "warehouse.movement",
         "sort": [
           "-transaction-date",
           "-id"
@@ -95,12 +95,12 @@
             "name": "warehouseText"
           }
         ],
+        "model": "warehouse.stock",
         "orderBy": [
           {
             "expression": "row['on-hand-quantity'] - row['reserved-quantity']"
           }
         ],
-        "recordType": "warehouse.stock",
         "where": {
           "$expr": "row['on-hand-quantity'] - row['reserved-quantity'] <= row['reorder-point']",
           "is-active": true
@@ -152,7 +152,7 @@
             "name": "warehouseText"
           }
         ],
-        "recordType": "warehouse.movement",
+        "model": "warehouse.movement",
         "sort": [
           "-transaction-date"
         ]
@@ -185,7 +185,7 @@
             }
           }
         ],
-        "recordType": "warehouse.material-item",
+        "model": "warehouse.material-item",
         "where": {
           "is-active": true
         }
@@ -205,7 +205,7 @@
             "name": "pendingRequisitions"
           }
         ],
-        "recordType": "warehouse.store-requisition",
+        "model": "warehouse.store-requisition",
         "where": {
           "is-active": true,
           "state": {
@@ -232,7 +232,7 @@
             "name": "reservations"
           }
         ],
-        "recordType": "warehouse.reservation",
+        "model": "warehouse.reservation",
         "where": {
           "status": "Active"
         }
@@ -252,7 +252,7 @@
             "name": "outOfStock"
           }
         ],
-        "recordType": "warehouse.stock",
+        "model": "warehouse.stock",
         "where": {
           "is-active": true,
           "on-hand-quantity": {
@@ -275,7 +275,7 @@
             "name": "warehouses"
           }
         ],
-        "recordType": "warehouse.warehouse",
+        "model": "warehouse.warehouse",
         "where": {
           "is-active": true
         }
@@ -295,7 +295,7 @@
         "fields": [
           "code"
         ],
-        "recordType": "warehouse.warehouse",
+        "model": "warehouse.warehouse",
         "sort": [
           "code"
         ],

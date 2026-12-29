@@ -19,7 +19,7 @@ public sealed class RuleSetAndChangesTests
             { "on": "delete", "when": "values.hours > 0", "message": { "fa": "ساعت دارد", "en": "Has hours." } } ] }
         """;
 
-    private static readonly RecordType Type = ModelRecords.Parse("shop", "order", Payload);
+    private static readonly RecordModel Type = ModelRecords.Parse("shop", "order", Payload);
 
     [Fact]
     public void A_write_asks_the_rules_without_a_set_first_and_a_set_only_when_it_names_it()
@@ -80,7 +80,7 @@ public sealed class RuleSetAndChangesTests
     [InlineData("5001", false)]
     public void An_update_of_many_rows_may_raise_its_cap_to_five_thousand(string rows, bool valid)
     {
-        var parameters = (JsonObject)JsonNode.Parse($$"""{ "recordType": "shop.order", "maxRows": {{rows}}, "where": { "title": "x" }, "set": { "title": "'y'" } }""")!;
+        var parameters = (JsonObject)JsonNode.Parse($$"""{ "model": "shop.order", "maxRows": {{rows}}, "where": { "title": "x" }, "set": { "title": "'y'" } }""")!;
         Assert.Equal(valid, new RecordUpdateWhereAction(null!).ValidateParameters(parameters).All(e => e.Pointer != "/maxRows"));
     }
 

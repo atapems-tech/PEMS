@@ -85,7 +85,7 @@
       "logged": {
         "as": "log",
         "handler": "record.create",
-        "parameters": { "recordType": "production.event", "map": ["eventType", "details", { "employeeId": "employee", "orderId": "order", "runId": "run" }] },
+        "parameters": { "model": "production.event", "map": ["eventType", "details", { "employeeId": "employee", "orderId": "order", "runId": "run" }] },
         "values": {
           "id": "literal:",
           "employeeId": "context:employeeId",
@@ -100,7 +100,7 @@
         "redirect": "/p/production-run-details?id={productionRunId}",
         "permission": "Production.Create",
         "steps": [
-          { "as": "run", "handler": "record.read", "recordType": "production.run", "id": "field:productionRunId" },
+          { "as": "run", "handler": "record.read", "model": "production.run", "id": "field:productionRunId" },
           { "as": "new", "handler": "record.create", "id": "literal:", "gate": "create", "map": "{map}", "values": { "employeeId": "context:employeeId" } },
           { "use": "production.logged", "with": { "event": "{event}", "details": "{details}" } }
         ]
@@ -297,7 +297,7 @@
         "permission": "Production.Create",
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "production.batch",
+        "model": "production.batch",
         "label": "batch-number",
         "order": "-id"
       },
@@ -305,7 +305,7 @@
         "title": { "en": "People", "fa": "افراد" },
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "organization.employee",
+        "model": "organization.employee",
         "label": "{first-name} {last-name}",
         "order": "first-name"
       },
@@ -313,16 +313,16 @@
         "title": { "en": "Materials", "fa": "مواد" },
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "warehouse.material-item",
+        "model": "warehouse.material-item",
         "label": "{material-code} {description}",
         "order": "material-code"
       },
-      "production-uoms": { "title": { "en": "Units", "fa": "واحدها" }, "kind": "provider", "provider": "record-options", "recordType": "warehouse.unit", "label": "code" },
+      "production-uoms": { "title": { "en": "Units", "fa": "واحدها" }, "kind": "provider", "provider": "record-options", "model": "warehouse.unit", "label": "code" },
       "production-warehouses": {
         "title": { "en": "Warehouses", "fa": "انبارها" },
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "warehouse.warehouse",
+        "model": "warehouse.warehouse",
         "label": "{code} {name}",
         "order": "code"
       },
@@ -330,7 +330,7 @@
         "title": { "en": "Storage locations", "fa": "محل‌های نگهداری" },
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "warehouse.storage-location",
+        "model": "warehouse.storage-location",
         "label": "{warehouse.code} - {code} {name}",
         "order": "code"
       }

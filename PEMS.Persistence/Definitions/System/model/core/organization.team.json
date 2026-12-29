@@ -13,18 +13,18 @@
     "shared": {
       "chart": { "id": "chart", "blocks": [{ "href": "/p/team-org-chart", "text": { "en": "Organization chart", "fa": "نمودار سازمانی" } }] },
       "counts": [
-        { "name": "members", "recordType": "organization.team-member", "parent": "team", "where": { "is-active": true }, "everyRow": true },
-        { "name": "positions", "recordType": "organization.position", "parent": "team", "everyRow": true },
+        { "name": "members", "model": "organization.team-member", "parent": "team", "where": { "is-active": true }, "everyRow": true },
+        { "name": "positions", "model": "organization.position", "parent": "team", "everyRow": true },
         {
           "name": "vacantPositions",
-          "recordType": "organization.position",
+          "model": "organization.position",
           "parent": "team",
           "where": { "is-active": true, "notExists": { "model": "organization.assignment", "match": { "position": "id" }, "where": { "is-active": true } } },
           "everyRow": true
         }
       ],
       "code-and-name": { "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))", "message": { "en": "Team code and name are required.", "fa": "کد و نام تیم الزامی هستند." } },
-      "group-in-scope": { "as": "group", "handler": "record.read", "recordType": "organization.maintenance-group", "id": "field:maintenanceGroupId", "gate": "scope" }
+      "group-in-scope": { "as": "group", "handler": "record.read", "model": "organization.maintenance-group", "id": "field:maintenanceGroupId", "gate": "scope" }
     },
     "menu": { "in": "sec.cmms", "order": 90, "key": "cmms.team", "title": { "en": "Teams", "fa": "تیم‌ها" }, "icon": "bi-people", "page": "teams" },
     "storage": {
@@ -141,7 +141,7 @@
               { "name": "discipline", "via": "maintenance-group", "field": "discipline", "label": "name" },
               { "name": "supervisorName", "field": "supervisor", "label": "{first-name} {last-name}" }
             ],
-            "counts": [{ "name": "members", "recordType": "organization.team-member", "parent": "team", "where": { "is-active": true }, "everyRow": true }],
+            "counts": [{ "name": "members", "model": "organization.team-member", "parent": "team", "where": { "is-active": true }, "everyRow": true }],
             "as": { "teamId": "id", "supervisor": "supervisorName" }
           }
         }
@@ -171,7 +171,7 @@
             "title": { "en": "Maintenance groups", "fa": "گروه‌های نگهداری" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "organization.maintenance-group",
+            "model": "organization.maintenance-group",
             "label": "{name} ({discipline.name})",
             "order": "name"
           }
@@ -190,7 +190,7 @@
               "as": "group",
               "handler": "record.read",
               "when": "!isEmpty(values.newMaintenanceGroupId)",
-              "recordType": "organization.maintenance-group",
+              "model": "organization.maintenance-group",
               "id": "field:newMaintenanceGroupId",
               "gate": "scope"
             },
@@ -448,10 +448,10 @@
             "sort": ["sort-order", "title"],
             "gate": "scope",
             "counts": [
-              { "name": "holderCount", "recordType": "organization.assignment", "parent": "position", "where": { "is-active": true }, "everyRow": true },
+              { "name": "holderCount", "model": "organization.assignment", "parent": "position", "where": { "is-active": true }, "everyRow": true },
               {
                 "name": "occupant",
-                "recordType": "organization.assignment",
+                "model": "organization.assignment",
                 "parent": "position",
                 "measure": "list",
                 "text": "{employee.first-name} {employee.last-name}",
@@ -460,7 +460,7 @@
               },
               {
                 "name": "heldFrom",
-                "recordType": "organization.assignment",
+                "model": "organization.assignment",
                 "parent": "position",
                 "measure": "min",
                 "field": "start-date",
@@ -470,7 +470,7 @@
             ],
             "computed": [{ "name": "status", "expression": "row.holderCount == 0 ? 'Vacant' : 'Occupied'" }, { "name": "since", "expression": "dateOf(row.heldFrom)" }],
             "as": { "positionId": "id" },
-            "recordType": "organization.position"
+            "model": "organization.position"
           }
         },
         "actions": {
@@ -584,8 +584,8 @@
             "sort": ["name"],
             "lookups": { "supervisorName": "supervisor.{first-name} {last-name}" },
             "counts": [
-              { "name": "positionCount", "recordType": "organization.position", "parent": "team", "everyRow": true },
-              { "name": "memberCount", "recordType": "organization.team-member", "parent": "team", "where": { "is-active": true }, "everyRow": true }
+              { "name": "positionCount", "model": "organization.position", "parent": "team", "everyRow": true },
+              { "name": "memberCount", "model": "organization.team-member", "parent": "team", "where": { "is-active": true }, "everyRow": true }
             ],
             "as": { "teamId": "id", "groupId": "maintenance-group" }
           },
@@ -601,15 +601,15 @@
             "title": { "en": "Chart: positions of the teams", "fa": "نمودار: سمت‌های تیم‌ها" },
             "provider": "record",
             "permission": "Team.View",
-            "recordType": "organization.position",
+            "model": "organization.position",
             "fields": ["title", "team", "sort-order", "is-active"],
             "where": { "team": { "null": false } },
             "sort": ["sort-order", "title"],
             "counts": [
-              { "name": "holderCount", "recordType": "organization.assignment", "parent": "position", "where": { "is-active": true }, "everyRow": true },
+              { "name": "holderCount", "model": "organization.assignment", "parent": "position", "where": { "is-active": true }, "everyRow": true },
               {
                 "name": "employeeName",
-                "recordType": "organization.assignment",
+                "model": "organization.assignment",
                 "parent": "position",
                 "measure": "list",
                 "text": "{employee.first-name} {employee.last-name}",
@@ -628,7 +628,7 @@
             "sort": ["id"],
             "lookups": { "label": "discipline.name" },
             "as": { "value": "discipline" },
-            "recordType": "organization.maintenance-group"
+            "model": "organization.maintenance-group"
           }
         }
       }

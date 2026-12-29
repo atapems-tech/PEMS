@@ -188,7 +188,7 @@
           "counts": [
             {
               "name": "receivedBefore",
-              "recordType": "warehouse.irn-line",
+              "model": "warehouse.irn-line",
               "parent": "order-line",
               "measure": "sum",
               "field": "received-quantity",
@@ -198,7 +198,7 @@
             },
             {
               "name": "replacedBefore",
-              "recordType": "warehouse.irn-line",
+              "model": "warehouse.irn-line",
               "parent": "order-line",
               "measure": "sum",
               "expr": "(row['rejection-action'] == 'CloseShort' ? 0 : coalesce(row['rejected-quantity'], 0) + (row['hold-resolved-at'] != null ? coalesce(row['hold-rejected-quantity'], 0) : 0))",
@@ -208,7 +208,7 @@
             },
             {
               "name": "earlierOnThisReceipt",
-              "recordType": "warehouse.irn-line",
+              "model": "warehouse.irn-line",
               "parent": "order-line",
               "on": "order-line",
               "measure": "running",
@@ -256,7 +256,7 @@
             {
               "as": "irn",
               "handler": "record.read",
-              "recordType": "warehouse.irn",
+              "model": "warehouse.irn",
               "match": { "id": "irnKey" },
               "missing": { "en": "Not found.", "fa": "پیدا نشد." },
               "permission": "PurchaseOrder.Edit",
@@ -350,7 +350,7 @@
             "permission": "IRN.Create",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "warehouse.material-item",
+            "model": "warehouse.material-item",
             "label": "{material-code} - {description}",
             "order": "material-code",
             "where": { "is-stock-item": true }
@@ -369,7 +369,7 @@
             {
               "as": "irn",
               "handler": "record.read",
-              "recordType": "warehouse.irn",
+              "model": "warehouse.irn",
               "match": { "id": "irnKey" },
               "missing": { "en": "Not found.", "fa": "پیدا نشد." },
               "values": { "irnKey": "field:id" }
@@ -400,7 +400,7 @@
             {
               "as": "po",
               "handler": "record.read",
-              "recordType": "supply.purchase-order",
+              "model": "supply.purchase-order",
               "match": { "id": "orderId" },
               "missing": { "en": "Not found.", "fa": "پیدا نشد." },
               "permission": "IRN.Create",
@@ -427,7 +427,7 @@
             {
               "as": "line",
               "handler": "record.read",
-              "recordType": "warehouse.order-line",
+              "model": "warehouse.order-line",
               "match": { "id": "lineKey", "order": "orderKey" },
               "missing": { "en": "A line does not belong to the PO of this receipt.", "fa": "یکی از ردیف‌ها متعلق به PO این رسید نیست." },
               "values": { "lineKey": "field:purchaseOrderLineId", "orderKey": "step:irn.purchase-order" }
@@ -449,7 +449,7 @@
             {
               "as": "material",
               "handler": "record.read",
-              "recordType": "warehouse.material-item",
+              "model": "warehouse.material-item",
               "match": { "id": "materialId" },
               "missing": { "en": "A non-catalogued PO line cannot be received into stock.", "fa": "ردیف PO بدون کد کالا را نمی‌توان به انبار وارد کرد." },
               "permission": "IRN.Create",

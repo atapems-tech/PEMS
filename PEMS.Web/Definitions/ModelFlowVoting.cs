@@ -10,7 +10,7 @@ namespace PEMS.Web.Definitions;
 public static partial class ModelFlows
 {
     /// <summary>Allowed when the user has a pending vote on the open task of the status the step leaves; otherwise not offered.</summary>
-    private static async Task<FlowCheck> VoteCheckAsync(IServiceProvider services, RecordType type, FlowTransition transition,
+    private static async Task<FlowCheck> VoteCheckAsync(IServiceProvider services, RecordModel type, FlowTransition transition,
         IReadOnlyDictionary<string, object?> row,
         IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
     {
@@ -27,7 +27,7 @@ public static partial class ModelFlows
     }
 
     /// <summary>Whether the flow of the record does not run: it was not started, or it has ended.</summary>
-    public static async Task<bool> IdleAsync(IServiceProvider services, RecordType type, int id, CancellationToken ct)
+    public static async Task<bool> IdleAsync(IServiceProvider services, RecordModel type, int id, CancellationToken ct)
         => await ForAsync(services, type, ct) is { } flow && ModelFlow.StatusField(type) is { } field
             && await FlowPlace.RowAsync(services.GetRequiredService<PEMSDbContext>(), type, id, ct) is { } row
                 && flow.Idle(flow.At(type, row.GetValueOrDefault(field.Name)));

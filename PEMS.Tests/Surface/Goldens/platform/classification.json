@@ -18,7 +18,7 @@
                 "en": "The suggestion was not found or has already been reviewed.",
                 "fa": "این پیشنهاد یافت نشد یا قبلاً بررسی شده."
               },
-              "recordType": "assets.classification-suggestion",
+              "model": "assets.classification-suggestion",
               "where": {
                 "status": "PENDING"
               }
@@ -31,7 +31,7 @@
             "as": "equipment",
             "handler": "record.update-where",
             "parameters": {
-              "recordType": "assets.equipment",
+              "model": "assets.equipment",
               "set": {
                 "classification-confidence": "values.confidence",
                 "classification-source": "values.source == 'AI' ? 'AI' : 'MANUAL'",
@@ -52,7 +52,7 @@
             "as": "done",
             "handler": "record.update-where",
             "parameters": {
-              "recordType": "assets.classification-suggestion",
+              "model": "assets.classification-suggestion",
               "set": {
                 "review-comment": "values.comment",
                 "reviewed-at": "now()",
@@ -96,7 +96,7 @@
                 "en": "The suggestion was not found or has already been reviewed.",
                 "fa": "این پیشنهاد یافت نشد یا قبلاً بررسی شده."
               },
-              "recordType": "assets.classification-suggestion",
+              "model": "assets.classification-suggestion",
               "where": {
                 "status": "PENDING"
               }
@@ -109,7 +109,7 @@
             "as": "done",
             "handler": "record.update-where",
             "parameters": {
-              "recordType": "assets.classification-suggestion",
+              "model": "assets.classification-suggestion",
               "set": {
                 "review-comment": "values.comment",
                 "reviewed-at": "now()",
@@ -175,7 +175,7 @@
             "name": "count"
           }
         ],
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "where": {
           "equipment-class": {
             "null": false
@@ -201,7 +201,7 @@
             "name": "count"
           }
         ],
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "where": {
           "equipment-class": {
             "null": false
@@ -234,7 +234,7 @@
             "name": "count"
           }
         ],
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "where": {
           "is-active": true
         }
@@ -257,7 +257,7 @@
             "name": "count"
           }
         ],
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "where": {
           "is-active": true
         }
@@ -280,7 +280,7 @@
             "name": "count"
           }
         ],
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "where": {
           "equipment-class": {
             "null": false
@@ -306,7 +306,7 @@
             "name": "count"
           }
         ],
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "where": {
           "is-active": true
         }
@@ -708,7 +708,7 @@
             "name": "count"
           }
         ],
-        "recordType": "assets.classification-suggestion",
+        "model": "assets.classification-suggestion",
         "where": {
           "status": "PENDING"
         }
@@ -728,7 +728,7 @@
             "name": "pending"
           }
         ],
-        "recordType": "assets.classification-suggestion",
+        "model": "assets.classification-suggestion",
         "where": {
           "status": "PENDING"
         }
@@ -781,7 +781,7 @@
             "name": "suggestedClass"
           }
         ],
-        "recordType": "assets.classification-suggestion",
+        "model": "assets.classification-suggestion",
         "sort": [
           "-created-at"
         ],
@@ -848,7 +848,7 @@
             "name": "coveragePercent"
           }
         ],
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "where": {
           "is-active": true
         }
@@ -866,7 +866,7 @@
           "id",
           "tag-number"
         ],
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "sort": [
           "tag-number"
         ],

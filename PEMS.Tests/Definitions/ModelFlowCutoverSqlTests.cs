@@ -40,7 +40,7 @@ public sealed class ModelFlowCutoverSqlTests
             { "slug": "stage", "type": "status", "title": { "fa": "مرحله", "en": "Stage" } } ] }
         """;
 
-    private static readonly RecordType Type = ModelRecords.Parse("desk", "assessment", ModelPayload);
+    private static readonly RecordModel Type = ModelRecords.Parse("desk", "assessment", ModelPayload);
     private static readonly ModelFlow Flow = ModelFlow.Parse("desk.assessment", FlowJson)!;
     private static readonly CutoverLegacy Legacy = CutoverLegacy.Of(JsonNode.Parse(FlowJson))!;
 

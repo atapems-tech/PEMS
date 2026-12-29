@@ -28,7 +28,7 @@
         "counts": [
           {
             "name": "received",
-            "recordType": "warehouse.irn-line",
+            "model": "warehouse.irn-line",
             "parent": "order-line",
             "measure": "sum",
             "field": "received-quantity",
@@ -37,7 +37,7 @@
           },
           {
             "name": "inQc",
-            "recordType": "warehouse.irn-line",
+            "model": "warehouse.irn-line",
             "parent": "order-line",
             "measure": "sum",
             "field": "received-quantity",
@@ -46,7 +46,7 @@
           },
           {
             "name": "accepted",
-            "recordType": "warehouse.irn-line",
+            "model": "warehouse.irn-line",
             "parent": "order-line",
             "measure": "sum",
             "expr": "coalesce(row['accepted-quantity'], 0) + (row['hold-resolved-at'] != null ? coalesce(row['hold-accepted-quantity'], 0) : 0)",
@@ -55,7 +55,7 @@
           },
           {
             "name": "onHold",
-            "recordType": "warehouse.irn-line",
+            "model": "warehouse.irn-line",
             "parent": "order-line",
             "measure": "sum",
             "field": "hold-quantity",
@@ -64,7 +64,7 @@
           },
           {
             "name": "replaced",
-            "recordType": "warehouse.irn-line",
+            "model": "warehouse.irn-line",
             "parent": "order-line",
             "measure": "sum",
             "expr": "(row['rejection-action'] == 'CloseShort' ? 0 : coalesce(row['rejected-quantity'], 0) + (row['hold-resolved-at'] != null ? coalesce(row['hold-rejected-quantity'], 0) : 0))",
@@ -73,7 +73,7 @@
           },
           {
             "name": "inspectedTenders",
-            "recordType": "supply.tender",
+            "model": "supply.tender",
             "parent": "id",
             "on": "tender",
             "where": { "package.requires-inspection": true },
@@ -218,7 +218,7 @@
         "permission": "IRN.Create",
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "warehouse.order-line",
+        "model": "warehouse.order-line",
         "label": "{line-no} - {description}",
         "order": "line-no",
         "where": { "order": { "inRows": { "model": "warehouse.irn", "take": "purchase-order", "where": { "id": "param:id" } } } }

@@ -59,8 +59,8 @@
             }
           }
         ],
-        "permission": "OCRProcessing.View",
-        "recordType": "ai.file"
+        "model": "ai.file",
+        "permission": "OCRProcessing.View"
       },
       "permission": "OCRProcessing.View",
       "provider": "record-aggregate",
@@ -110,8 +110,8 @@
             "name": "documentNo"
           }
         ],
+        "model": "ai.file",
         "permission": "OCRProcessing.View",
-        "recordType": "ai.file",
         "sort": [
           "-created-at",
           "-id"

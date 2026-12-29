@@ -108,7 +108,7 @@
             "name": "reviewerFirstName"
           }
         ],
-        "recordType": "reliability.ai-insight",
+        "model": "reliability.ai-insight",
         "sort": [
           "-generated-date"
         ],
@@ -1900,9 +1900,9 @@
         },
         "counts": [
           {
+            "model": "reliability.predictive-result",
             "name": "resultCount",
             "parent": "model",
-            "recordType": "reliability.predictive-result",
             "where": {
               "is-active": true
             }
@@ -1924,7 +1924,7 @@
             "name": "validation-status"
           }
         ],
-        "recordType": "reliability.predictive-model",
+        "model": "reliability.predictive-model",
         "where": {
           "is-active": true
         }
@@ -2133,7 +2133,7 @@
             "permission": "Reliability.View"
           }
         ],
-        "recordType": "reliability.rcm-recommendation",
+        "model": "reliability.rcm-recommendation",
         "sort": [
           "-generated-date"
         ],

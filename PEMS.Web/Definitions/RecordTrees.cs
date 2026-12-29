@@ -21,13 +21,14 @@ public static class RecordTrees
         => EngineText("record.treeMayAtMostLevels", depth);
 
     /// <summary>The start check: a tree lookup points to its own model.</summary>
-    public static IEnumerable<string> Problems(RecordType type)
+    public static IEnumerable<string> Problems(RecordModel type)
         => type.Fields.Where(f => f.TreeDepth is not null && f.Target != type.Key)
             .Select(f => $"model {type.Key}: the tree lookup '{f.Name}' points to '{f.Target}', not to the model itself.");
 
     /// <summary>The broken tree rule of <paramref name="row"/> (record <paramref name="id"/>, null while new) on <paramref name="parent"/>, as a record rule on
     /// that field; null when it fits.</summary>
-    internal static async Task<RecordRule?> CheckAsync(PEMSDbContext db, RecordType type, RecordField parent, IReadOnlyDictionary<string, object?> row, int? id,
+    internal static async Task<RecordRule?> CheckAsync(PEMSDbContext db, RecordModel type, RecordField parent, IReadOnlyDictionary<string, object?> row,
+        int? id,
         CancellationToken ct)
     {
         var newParent = RecordLookups.Id(row.GetValueOrDefault(parent.Name));
@@ -39,7 +40,7 @@ public static class RecordTrees
         return problem is { } p ? Rule(parent, p, own: id is not null && id == newParent) : null;
     }
 
-    private static async ValueTask<IReadOnlyList<int>> ChildrenAsync(PEMSDbContext db, RecordType type, RecordField parent, IReadOnlyList<int> level,
+    private static async ValueTask<IReadOnlyList<int>> ChildrenAsync(PEMSDbContext db, RecordModel type, RecordField parent, IReadOnlyList<int> level,
         CancellationToken ct)
     {
         var found = new List<int>();
@@ -54,7 +55,7 @@ public static class RecordTrees
     }
 
     /// <summary>The parent of every row of a model whose <paramref name="lookup"/> points to the model itself, by the id of the row.</summary>
-    public static async Task<Dictionary<int, int?>> ParentsAsync(IServiceProvider services, RecordType type, string lookup, bool activeOnly,
+    public static async Task<Dictionary<int, int?>> ParentsAsync(IServiceProvider services, RecordModel type, string lookup, bool activeOnly,
         CancellationToken ct)
     {
         if (type.Field(lookup) is not { Type: "lookup" } field || field.Target != type.Key)

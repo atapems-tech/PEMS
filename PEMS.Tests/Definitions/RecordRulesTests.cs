@@ -4,7 +4,7 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1007 (ADR-0017): save rules of a record type over values, the customer's settings row and counts of other records: the definition check, the start check and the evaluation.</summary>
+/// <summary>SCRUM-1007 (ADR-0017): save rules of a model over values, the customer's settings row and counts of other records: the definition check, the start check and the evaluation.</summary>
 public sealed class RecordRulesTests
 {
     private static string Payload(string rules) => $$"""
@@ -21,21 +21,21 @@ public sealed class RecordRulesTests
         [ { "when": "values.visits < settings['min-visits']", "field": "visits", "settings": "services.settings",
             "message": { "fa": "تعداد بازدید کمتر از حداقل است.", "en": "Fewer visits than the minimum." } },
           { "when": "counts.open >= settings['max-open']", "settings": "services.settings",
-            "counts": { "open": { "recordType": "services.visit", "match": { "unit": "unit" }, "where": { "is-active": true } } },
+            "counts": { "open": { "model": "services.visit", "match": { "unit": "unit" }, "where": { "is-active": true } } },
             "message": { "fa": "واحد بیش از حد مجاز پرونده‌ی باز دارد.", "en": "The unit has too many open visits." } },
           { "when": "counts.items == 0 && values.saving > 0",
-            "counts": { "items": { "recordType": "services.visit-item", "parent": "visit-id" } },
+            "counts": { "items": { "model": "services.visit-item", "parent": "visit-id" } },
             "message": { "fa": "بدون ردیف، صرفه‌جویی ثبت نمی‌شود.", "en": "A saving needs at least one line." } } ]
         """;
 
     private static IReadOnlyList<DefinitionFieldError> Validate(string rules) => new ModelDefinitionKind().Validate(Payload(rules), new DefinitionLimits());
 
-    private static RecordType Type(string rules = Rules) => ModelRecords.Parse("services", "visit", Payload(rules));
+    private static RecordModel Type(string rules = Rules) => ModelRecords.Parse("services", "visit", Payload(rules));
 
     private static readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>> Settings =
         new Dictionary<string, IReadOnlyDictionary<string, object?>> { ["services.settings"] = new Dictionary<string, object?> { ["min-visits"] = 3, ["max-open"] = 5m } };
 
-    private static Dictionary<RecordRule, IReadOnlyDictionary<string, object?>> Counts(RecordType t, double open, double items) => new()
+    private static Dictionary<RecordRule, IReadOnlyDictionary<string, object?>> Counts(RecordModel t, double open, double items) => new()
     {
         [t.Rules![1]] = new Dictionary<string, object?> { ["open"] = open },
         [t.Rules![2]] = new Dictionary<string, object?> { ["items"] = items },
@@ -63,8 +63,8 @@ public sealed class RecordRulesTests
     [InlineData("[ { \"when\": \"values.visits > 1\", \"field\": \"nope\", \"message\": { \"fa\": \"م\", \"en\": \"m\" } } ]", "/rules/0/field")]
     [InlineData("[ { \"when\": \"values.visits < settings.min\", \"message\": { \"fa\": \"م\", \"en\": \"m\" } } ]", "/rules/0/settings")]
     [InlineData("[ { \"when\": \"counts.n > 1\", \"message\": { \"fa\": \"م\", \"en\": \"m\" } } ]", "/rules/0/counts")]
-    [InlineData("[ { \"when\": \"counts.n > 1\", \"counts\": { \"n\": { \"recordType\": \"a\", \"sql\": \"x\" } }, \"message\": { \"fa\": \"م\", \"en\": \"m\" } } ]", "/rules/0/counts/n/sql")]
-    [InlineData("[ { \"when\": \"counts.n > 1\", \"counts\": { \"n\": { \"recordType\": \"a\", \"match\": { \"unit\": \"nope\" } } }, \"message\": { \"fa\": \"م\", \"en\": \"m\" } } ]", "/rules/0/counts/n/match/unit")]
+    [InlineData("[ { \"when\": \"counts.n > 1\", \"counts\": { \"n\": { \"model\": \"a\", \"sql\": \"x\" } }, \"message\": { \"fa\": \"م\", \"en\": \"m\" } } ]", "/rules/0/counts/n/sql")]
+    [InlineData("[ { \"when\": \"counts.n > 1\", \"counts\": { \"n\": { \"model\": \"a\", \"match\": { \"unit\": \"nope\" } } }, \"message\": { \"fa\": \"م\", \"en\": \"m\" } } ]", "/rules/0/counts/n/match/unit")]
     [InlineData("[ { \"when\": \"values.visits > 1\", \"message\": { \"fa\": \"م\", \"en\": \"m\" }, \"deny\": true } ]", "/rules/0/deny")]
     public void A_bad_rule_is_refused_at_its_pointer(string rules, string pointer)
         => Assert.Contains(Validate(rules), e => e.Pointer == pointer);
@@ -115,10 +115,10 @@ public sealed class RecordRulesTests
         var t = Type();
         var visitItem = ModelRecords.Parse("services", "visit-item", """{ "fields": [ { "slug": "visit-id", "type": "lookup", "target": "services.visit", "title": { "fa": "ب", "en": "V" } } ] }""");
         var settings = ModelRecords.Parse("services", "settings", """{ "fields": [ { "slug": "min-visits", "type": "number", "title": { "fa": "ح", "en": "M" } } ] }""");
-        var all = new Dictionary<string, RecordType> { [t.Key] = t, [visitItem.Key] = visitItem, [settings.Key] = settings };
+        var all = new Dictionary<string, RecordModel> { [t.Key] = t, [visitItem.Key] = visitItem, [settings.Key] = settings };
         Assert.Empty(RecordRules.Problems(t, all));
-        Assert.Contains(RecordRules.Problems(t, new Dictionary<string, RecordType> { [t.Key] = t, [visitItem.Key] = visitItem }), p => p.Contains("'services.settings'", StringComparison.Ordinal));
+        Assert.Contains(RecordRules.Problems(t, new Dictionary<string, RecordModel> { [t.Key] = t, [visitItem.Key] = visitItem }), p => p.Contains("'services.settings'", StringComparison.Ordinal));
         var noParent = ModelRecords.Parse("services", "visit-item", """{ "fields": [ { "slug": "title", "type": "text", "title": { "fa": "ع", "en": "T" } } ] }""");
-        Assert.Contains(RecordRules.Problems(t, new Dictionary<string, RecordType> { [t.Key] = t, [noParent.Key] = noParent, [settings.Key] = settings }), p => p.Contains("'visit-id'", StringComparison.Ordinal));
+        Assert.Contains(RecordRules.Problems(t, new Dictionary<string, RecordModel> { [t.Key] = t, [noParent.Key] = noParent, [settings.Key] = settings }), p => p.Contains("'visit-id'", StringComparison.Ordinal));
     }
 }

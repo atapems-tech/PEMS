@@ -39,15 +39,15 @@ public class NameListsTests
     [Fact]
     public void A_source_that_lists_no_fields_names_them_in_as()
         => Same("""{ "issueDate": "issue-date", "orderId": "id" }""",
-            Parameters("data-source", "sources", """{ "recordType": "shop.order", "as": ["issueDate", { "orderId": "id" }] }""")["as"]);
+            Parameters("data-source", "sources", """{ "model": "shop.order", "as": ["issueDate", { "orderId": "id" }] }""")["as"]);
 
     [Fact]
     public void Rows_of_another_model_name_their_lookup_in_full()
-        => Same("""{ "supplierId": "supplier-id" }""", Parameters("data-source", "sources", """{ "recordType": "shop.invoice", "fields": ["supplierId"] }""")["as"]);
+        => Same("""{ "supplierId": "supplier-id" }""", Parameters("data-source", "sources", """{ "model": "shop.invoice", "fields": ["supplierId"] }""")["as"]);
 
     [Fact]
     public void A_record_type_from_before_the_models_keeps_its_names()
-        => Same("""["issueDate"]""", Parameters("data-source", "sources", """{ "recordType": "shop-invoice", "fields": ["issueDate"] }""")["fields"]);
+        => Same("""["issueDate"]""", Parameters("data-source", "sources", """{ "model": "shop-invoice", "fields": ["issueDate"] }""")["fields"]);
 
     [Fact]
     public void A_join_and_a_union_take_columns_under_their_own_names()
@@ -65,15 +65,15 @@ public class NameListsTests
         """{ "group": { "by": ["area"], "measures": { "all": { "calc": "count" }, "code": { "calc": "first", "of": "code" } } } }""")]
     // a model a stage reads without fields: id, and what the stage takes and matches by; not what the read adds, and the field behind a second name
     [InlineData("""
-        { "join": { "read": { "recordType": "shop.item", "as": { "itemCode": "code" }, "computed": [ { "name": "text", "expression": "row.code" } ] },
+        { "join": { "read": { "model": "shop.item", "as": { "itemCode": "code" }, "computed": [ { "name": "text", "expression": "row.code" } ] },
           "match": { "item": "key" }, "columns": ["itemCode", "text", { "itemPlace": "place" }] } }
         """, """
-        { "join": { "read": { "recordType": "shop.item", "as": { "itemCode": "code" }, "computed": [ { "name": "text", "expression": "row.code" } ],
+        { "join": { "read": { "model": "shop.item", "as": { "itemCode": "code" }, "computed": [ { "name": "text", "expression": "row.code" } ],
             "fields": ["id", "code", "key", "place"] },
           "match": { "item": "key" }, "columns": { "itemCode": "itemCode", "text": "text", "itemPlace": "place" } } }
         """)]
-    [InlineData("""{ "union": { "read": { "recordType": "shop.item", "fields": ["id", "code"] }, "columns": { "k": "code" } } }""",
-        """{ "union": { "read": { "recordType": "shop.item", "fields": ["id", "code"] }, "columns": { "k": "code" } } }""")]
+    [InlineData("""{ "union": { "read": { "model": "shop.item", "fields": ["id", "code"] }, "columns": { "k": "code" } } }""",
+        """{ "union": { "read": { "model": "shop.item", "fields": ["id", "code"] }, "columns": { "k": "code" } } }""")]
     public void A_stage_written_short_is_written_out(string said, string whole)
         => Same(whole, Parameters("data-source", "sources", $$"""{ "source": "a", "stages": [ {{said}} ] }""")["stages"]![0]);
 

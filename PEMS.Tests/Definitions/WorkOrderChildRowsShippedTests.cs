@@ -14,7 +14,7 @@ public sealed class WorkOrderChildRowsShippedTests
     private static readonly string[] Models = ["work.order-task", "work.order-skill", "work.work-order-material"];
 
     private static JsonObject Model(string key) => ShippedDefinitions.Payload("model", key);
-    private static RecordType Type(string key) => ModelRecords.Parse(key.Split('.')[0], key.Split('.')[1], Model(key));
+    private static RecordModel Type(string key) => ModelRecords.Parse(key.Split('.')[0], key.Split('.')[1], Model(key));
     private static List<JsonObject> Steps(string action) => ShippedDefinitions.Payload("action", action)["parameters"]!["steps"]!.AsArray().OfType<JsonObject>().ToList();
     private static JsonObject Source(string key) => ShippedDefinitions.Payload("data-source", key);
     private static string? S(JsonNode? node) => (string?)node;
@@ -48,11 +48,11 @@ public sealed class WorkOrderChildRowsShippedTests
         foreach (var action in actions)
         {
             Assert.Equal(Edit, S(ShippedDefinitions.Payload("action", action)["permission"]));
-            foreach (var step in Steps(action).Where(s => Models.Contains(S(s["parameters"]!["recordType"]))))
+            foreach (var step in Steps(action).Where(s => Models.Contains(S(s["parameters"]!["model"]))))
             {
                 var parameters = (JsonObject)step["parameters"]!;
                 // a new row has no row access: the gate of the model asks the right; a stored row is found under the right the step names
-                if (S(step["handler"]) == "record.create") Assert.Equal(Edit, S(Model(S(parameters["recordType"])!)["gates"]![S(parameters["gate"])!]!["permission"]));
+                if (S(step["handler"]) == "record.create") Assert.Equal(Edit, S(Model(S(parameters["model"])!)["gates"]![S(parameters["gate"])!]!["permission"]));
                 else Assert.Equal(Edit, S(parameters["permission"]));
             }
         }
@@ -65,7 +65,7 @@ public sealed class WorkOrderChildRowsShippedTests
     {
         var parameters = (JsonObject)Source(key)["parameters"]!;
         Assert.Empty(new RecordGridProvider(null!).ValidateParameters(parameters));
-        var type = Type(S(parameters["recordType"])!);
+        var type = Type(S(parameters["model"])!);
         var fields = parameters["fields"]!.AsArray().Select(f => (string)f!).ToList();
         Assert.All(fields, f => Assert.NotNull(type.Field(f)));
         var given = fields.Concat(((JsonObject)parameters["as"]!).Select(a => a.Key))
@@ -110,7 +110,7 @@ public sealed class WorkOrderChildRowsShippedTests
         Assert.Null(EntityJson.Denied(delete["parameters"]!["deny"], new Dictionary<string, object?> { ["work-order"] = 7 }, new Dictionary<string, string?> { ["workOrderId"] = "7", ["supplied"] = "false" }, "sara", []));
 
         Assert.Equal(before, S(record["values"]!["before"]));
-        var type = Type(S(read["parameters"]!["recordType"])!);
+        var type = Type(S(read["parameters"]!["model"])!);
         foreach (var (name, value) in (JsonObject)record["values"]!)
             if (S(value) is { } text && text.StartsWith("step:was.", StringComparison.Ordinal)) { Assert.Contains("{" + name + "}", before); Assert.NotNull(type.Field(text["step:was.".Length..])); }
     }
@@ -120,7 +120,7 @@ public sealed class WorkOrderChildRowsShippedTests
     [InlineData("work-order-add-required-material", "work.work-order-material", "material-item")]
     public void A_skill_or_a_material_is_added_once_to_an_order(string action, string model, string field)
     {
-        var parameters = (JsonObject)Steps(action).Single(s => S(s["handler"]) == "record.create" && S(s["parameters"]!["recordType"]) == model)["parameters"]!;
+        var parameters = (JsonObject)Steps(action).Single(s => S(s["handler"]) == "record.create" && S(s["parameters"]!["model"]) == model)["parameters"]!;
         Assert.Empty(new RecordCreateAction(null!).ValidateParameters(parameters));
         var rule = Assert.Single(ShippedDefinitions.Payload("model", model)["unique"]!.AsArray())!;
         Assert.Equal(S(rule["set"]), S(parameters["rules"]));   // the form asks the rule; an order made from a job plan takes the rows of the plan as they are

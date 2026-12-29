@@ -26,9 +26,6 @@ public static partial class DefinitionSections
         return duplicates;
     }
 
-    /// <summary>The kind whose head the engines ask for as <paramref name="head"/>, or null.</summary>
-    public static string? HeadedBy(string head) => HeadNames.FirstOrDefault(h => h.Value == head).Key;
-
     /// <summary>The head of a stored payload as the engines read it, or null.</summary>
     public static string? HeadOf(string kind, string key, string payloadJson)
         => JsonNode.Parse(payloadJson) is JsonObject payload ? Head(kind, key, WrittenOut(payload, []))?.PayloadJson : null;
@@ -48,7 +45,7 @@ public static partial class DefinitionSections
     {
         if (MenuSection.Holds(held)) return MenuSection.Replace(containerKind, held, payload, flat);
         if (!held.Own) return ReplaceMember(containerKind, payload, held, flat);
-        if (HeadNames.GetValueOrDefault(containerKind) != held.Kind) return $"The {held.Kind} '{held.Key}' is not the head of this {containerKind}.";
+        if (containerKind != held.Kind) return $"The {held.Kind} '{held.Key}' is not the head of this {containerKind}.";
         var before = JsonNode.Parse(held.PayloadJson) as JsonObject ?? [];
         if (Heads[held.Kind] is not { } rows)
         {
@@ -128,7 +125,7 @@ public static partial class DefinitionSections
     public static string? Edit(string containerKind, string containerKey, JsonObject payload, string kind, string key, Func<JsonObject, string?> change)
     {
         var held = Locate(containerKind, containerKey, payload, kind, key);
-        if (held is null && HeadNames.GetValueOrDefault(containerKind) == kind && containerKey == key)
+        if (held is null && containerKind == kind && containerKey == key)
             held = new(kind, key, "{}", null, null, null, "");   // the first word a definition says of itself makes its head
         if (held is null) return $"The {kind} '{key}' is not in the {containerKind} '{containerKey}'.";
         if (JsonNode.Parse(held.PayloadJson) is not JsonObject flat) return $"The {kind} '{key}' is not a JSON object.";
@@ -142,7 +139,7 @@ public static partial class DefinitionSections
         var found = new List<UnreadPlace>();
         if (!IsContainerKind(kind)) return found;
         (payload, published) = (SharedPieces.Whole(payload, []), published is null ? null : SharedPieces.Whole(published, []));
-        var rows = Heads[HeadNames[kind]];
+        var rows = Heads[kind];
         var whole = (rows?.Values ?? []).Where(r => r.Property is null).Select(r => r.Section).ToHashSet(StringComparer.Ordinal);
         var parts = (rows?.Values ?? []).Where(r => r.Property is not null).GroupBy(r => r.Section, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.Select(r => r.Property!).ToHashSet(StringComparer.Ordinal), StringComparer.Ordinal);

@@ -133,7 +133,7 @@ public sealed class SlugTests
     [InlineData("model", "survey", null, "question", "survey.question")]
     [InlineData("screen", "survey", "question", "board", "survey.question.board")]
     [InlineData("screen", "survey", null, "dashboard", "survey.dashboard")]
-    [InlineData("workflow", "survey", "question", "question", "survey.question")]
+    [InlineData("flow", "survey", "question", "question", "survey.question")]
     [InlineData("flow", "survey", "question", "question", "survey.question")]
     public void The_key_of_the_four_kinds_is_the_address_of_slugs(string kind, string module, string? model, string slug, string key)
     {
@@ -145,7 +145,7 @@ public sealed class SlugTests
     }
 
     [Theory]
-    [InlineData("workflow", "erm-approval")]
+    [InlineData("flow", "erm-approval")]
     [InlineData("flow", "erm-approval")]
     [InlineData("model", "survey")]
     [InlineData("model", "Survey.Question")]
@@ -167,8 +167,8 @@ public sealed class SlugTests
         Def("model", "survey.question", """{ "fields": [ { "slug": "title" }, { "slug": "kind", "choices": [ { "slug": "single" }, { "slug": "multiple" } ] } ] }"""),
         Def("model", "survey.answer"), Def("model", "erm.risk"),
         Def("screen", "survey.dashboard"), Def("screen", "survey.question.board"),
-        Def("workflow", "survey.question", """{ "statuses": [ { "slug": "draft" }, { "slug": "open" } ], "transitions": [ { "slug": "open" } ] }"""),
-        Def("workflow", "erm-approval"));
+        Def("flow", "survey.question", """{ "statuses": [ { "slug": "draft" }, { "slug": "open" } ], "transitions": [ { "slug": "open" } ] }"""),
+        Def("flow", "erm-approval"));
 
     private static Task<SlugCheck> Check(string kind, string? module, string? model, string? slug, string? parent = null, string? name = null, string? self = null, string[]? taken = null)
         => new SlugAvailability(Sample).CheckAsync(new SlugQuery(kind, module, model, parent, slug, name, self, taken));
@@ -197,11 +197,11 @@ public sealed class SlugTests
     [Fact]
     public async Task One_workflow_per_model()
     {
-        var check = await Check("workflow", "survey", "question", "question-flow");
+        var check = await Check("flow", "survey", "question", "question-flow");
         Assert.Equal(SlugProblem.OnePerModel, check.Problem);
         Assert.Null(check.Suggestion);
-        Assert.True((await Check("workflow", "survey", "answer", "answer-flow")).Available);
-        Assert.True((await Check("workflow", "survey", "question", "question-flow", self: "question-flow")).Available);   // the workflow itself, edited
+        Assert.True((await Check("flow", "survey", "answer", "answer-flow")).Available);
+        Assert.True((await Check("flow", "survey", "question", "question-flow", self: "question-flow")).Available);   // the workflow itself, edited
     }
 
     [Fact]
@@ -231,11 +231,11 @@ public sealed class SlugTests
     public async Task Siblings_that_exist_only_as_drafts_are_taken_too()
     {
         var drafts = new Drafts(
-            new() { ["module"] = ["work-orders"], ["model"] = ["survey.poll"], ["screen"] = ["survey.overview"], ["workflow"] = ["survey.answer"] },
+            new() { ["module"] = ["work-orders"], ["model"] = ["survey.poll"], ["screen"] = ["survey.overview"], ["flow"] = ["survey.answer"] },
             new()
             {
                 ["model:survey.question"] = """{ "fields": [ { "slug": "title" }, { "slug": "due-date" }, { "slug": "kind", "choices": [ { "slug": "ranked" } ] } ] }""",
-                ["workflow:survey.question"] = """{ "statuses": [ { "slug": "closed" } ], "transitions": [ { "slug": "close" } ] }""",
+                ["flow:survey.question"] = """{ "statuses": [ { "slug": "closed" } ], "transitions": [ { "slug": "close" } ] }""",
             });
         Task<SlugCheck> With(string kind, string? module, string? model, string slug, string? parent = null)
             => new SlugAvailability(Sample, drafts).CheckAsync(new SlugQuery(kind, module, model, parent, slug));
@@ -250,7 +250,7 @@ public sealed class SlugTests
         Assert.Equal(SlugProblem.Taken, (await With("choice", "survey", "question", "single", "kind")).Problem);   // published only: still taken
         Assert.Equal(SlugProblem.Taken, (await With("status", "survey", "question", "closed")).Problem);
         Assert.Equal(SlugProblem.Taken, (await With("transition", "survey", "question", "close")).Problem);
-        Assert.Equal(SlugProblem.OnePerModel, (await With("workflow", "survey", "answer", "answer-flow")).Problem);
+        Assert.Equal(SlugProblem.OnePerModel, (await With("flow", "survey", "answer", "answer-flow")).Problem);
         Assert.True((await With("field", "survey", "answer", "due-date")).Available);
         Assert.True((await With("model", "erm", null, "poll")).Available);
 

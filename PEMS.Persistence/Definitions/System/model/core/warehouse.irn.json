@@ -18,7 +18,7 @@
         "measures": [
           {
             "name": "open",
-            "recordType": "warehouse.irn-line",
+            "model": "warehouse.irn-line",
             "where": { "irn": "param:id", "is-active": true, "hold-quantity": { "gt": 0 }, "hold-resolved-at": { "null": true } }
           }
         ]
@@ -102,7 +102,7 @@
         {
           "when": "not isEmpty(values['purchase-order']) and counts.po == 0",
           "field": "purchase-order",
-          "counts": { "po": { "recordType": "supply.purchase-order", "match": { "id": "purchase-order", "vendor-id": "vendor" } } },
+          "counts": { "po": { "model": "supply.purchase-order", "match": { "id": "purchase-order", "vendor-id": "vendor" } } },
           "message": { "fa": "سفارش خرید متعلق به این فروشنده نیست.", "en": "The purchase order does not belong to this vendor." }
         }
       ]
@@ -166,7 +166,7 @@
           "title": { "fa": "رسیدهای ورودی", "en": "Incoming receipts" },
           "where": { "is-active": true, "state": "param:status?" },
           "sort": ["-receiving-date", "-id"],
-          "counts": [{ "name": "lineCount", "recordType": "warehouse.irn-line", "parent": "irn" }]
+          "counts": [{ "name": "lineCount", "model": "warehouse.irn-line", "parent": "irn" }]
         }
       }
     },
@@ -188,7 +188,7 @@
             "permission": "IRN.Create",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "warehouse.warehouse",
+            "model": "warehouse.warehouse",
             "label": "code"
           }
         },
@@ -373,7 +373,7 @@
         "permission": "IRN.Create",
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "supply.purchase-order",
+        "model": "supply.purchase-order",
         "label": "{po-number} - {vendor-id.name}",
         "order": "-id",
         "where": { "state": "issued" }

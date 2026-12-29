@@ -20,13 +20,13 @@ public sealed class SlugAvailability(IDefinitionStore store, ISlugDrafts? drafts
         var model = Clean(q.Model);
         var parent = Clean(q.Parent);
         var needsModule = q.Kind != SlugKinds.Module;
-        var needsModel = q.Kind is SlugKinds.Field or SlugKinds.Workflow or SlugKinds.Status or SlugKinds.Transition or SlugKinds.Choice;
+        var needsModel = q.Kind is SlugKinds.Field or SlugKinds.Flow or SlugKinds.Status or SlugKinds.Transition or SlugKinds.Choice;
         if (needsModule && module is null || needsModel && model is null || q.Kind == SlugKinds.Choice && parent is null)
             return new SlugCheck(slug, false, null, SlugProblem.NoParent);
 
         var flow = Slug.Address(module, model);
-        var workflowExists = q.Kind == SlugKinds.Workflow && q.Self is null && (await store.GetPublishedAsync(SlugKinds.Workflow, flow, "core", ct) is not null
-            || drafts is not null && (await drafts.KeysAsync(SlugKinds.Workflow, "core", ct)).Contains(flow, StringComparer.Ordinal));
+        var workflowExists = q.Kind == SlugKinds.Flow && q.Self is null && (await store.GetPublishedAsync(SlugKinds.Flow, flow, "core", ct) is not null
+            || drafts is not null && (await drafts.KeysAsync(SlugKinds.Flow, "core", ct)).Contains(flow, StringComparer.Ordinal));
         var taken = (await SiblingsAsync(q.Kind, module, model, parent, ct)).ToHashSet(StringComparer.Ordinal);
         if (q.Self is { Length: > 0 } self) taken.Remove(self.Trim());
         if (q.Taken is not null) taken.UnionWith(q.Taken.Select(t => t.Trim()).Where(t => t.Length > 0 && t != q.Self?.Trim()));
@@ -50,9 +50,9 @@ public sealed class SlugAvailability(IDefinitionStore store, ISlugDrafts? drafts
             case SlugKinds.Field:
                 return await Listed(SlugKinds.Model, payload => payload["fields"]);
             case SlugKinds.Status:
-                return await Listed(SlugKinds.Workflow, payload => payload["statuses"]);
+                return await Listed(SlugKinds.Flow, payload => payload["statuses"]);
             case SlugKinds.Transition:
-                return await Listed(SlugKinds.Workflow, payload => payload["transitions"]);
+                return await Listed(SlugKinds.Flow, payload => payload["transitions"]);
             case SlugKinds.Choice:
                 return await Listed(SlugKinds.Model, payload => (payload["fields"] as JsonArray ?? []).OfType<JsonObject>()
                     .FirstOrDefault(f => Str(f["slug"]) is { } s && s == parent)?["choices"]);
@@ -114,7 +114,7 @@ public sealed class DefinitionSlugDrafts(IDefinitionService definitions) : ISlug
         var keys = new List<string>();
         for (var page = 1; ; page++)
         {
-            var found = await definitions.ListAsync(new DefinitionListQuery(DefinitionSections.HeadedBy(kind), appKey, null, null, [], page, PageSize), ct);
+            var found = await definitions.ListAsync(new DefinitionListQuery(kind, appKey, null, null, [], page, PageSize), ct);
             keys.AddRange(found.Items.Select(d => d.Key));
             if (found.Items.Count < PageSize || page * PageSize >= found.Total) return keys;
         }
@@ -122,7 +122,7 @@ public sealed class DefinitionSlugDrafts(IDefinitionService definitions) : ISlug
 
     public async Task<string?> DraftPayloadAsync(string kind, string key, string appKey, CancellationToken ct = default)
     {
-        if (await definitions.FindAsync(appKey, DefinitionSections.HeadedBy(kind) ?? kind, key, ct) is not { HasDraft: true } row) return null;
+        if (await definitions.FindAsync(appKey, kind, key, ct) is not { HasDraft: true } row) return null;
         return await definitions.GetDraftAsync(row.Id, ct) is { Success: true, Value: { } draft }
             ? DefinitionSections.HeadOf(row.Kind, row.Key, draft.PayloadJson) : null;
     }

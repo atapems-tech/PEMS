@@ -8,14 +8,14 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 // A rollup field keeps a total of the child records that point to the record through a lookup. { "name": "itemCount", "type": "number", "rollup": {
-// "recordType": "audit-item", "parent": "auditId", "measure": "count", "where": { "isActive": true } }, "title": {... } } { "name": "total", "type": "decimal",
-// "rollup": { "recordType": "audit-item", "parent": "auditId", "measure": "sum", "field": "amount" }, "title": {... } } { "name": "lastValue", "type":
-// "decimal", "rollup": { "recordType": "kri-value", "parent": "kriId", "measure": "latest", "field": "value", "order": "period" }, "title": {... } } measure is
+// "model": "audit-item", "parent": "auditId", "measure": "count", "where": { "isActive": true } }, "title": {... } } { "name": "total", "type": "decimal",
+// "rollup": { "model": "audit-item", "parent": "auditId", "measure": "sum", "field": "amount" }, "title": {... } } { "name": "lastValue", "type":
+// "decimal", "rollup": { "model": "kri-value", "parent": "kriId", "measure": "latest", "field": "value", "order": "period" }, "title": {... } } measure is
 // count, sum, min, max, avg or latest (field: a number or decimal field of the child; none for count). latest keeps the field of the newest child row.
 
-/// <summary>The rollup of a field: <see cref="Measure"/> of <see cref="Field"/> over the rows of <see cref="RecordType"/> whose lookup <see cref="Parent"/> is
+/// <summary>The rollup of a field: <see cref="Measure"/> of <see cref="Field"/> over the rows of <see cref="RecordModel"/> whose lookup <see cref="Parent"/> is
 /// this record.</summary>
-public sealed record RecordRollup(string RecordType, string Parent, string Measure, string? Field, JsonObject? Where, string? Order = null);
+public sealed record RecordRollup(string RecordModel, string Parent, string Measure, string? Field, JsonObject? Where, string? Order = null);
 
 public static class RecordRollups
 {
@@ -24,7 +24,7 @@ public static class RecordRollups
     private const int MaxDepth = 3;
 
     public static RecordRollup? Parse(JsonNode? node)
-        => node is JsonObject r && Str(r["recordType"]) is { } type && Str(r["parent"]) is { } parent && Str(r["measure"]) is { } measure
+        => node is JsonObject r && Str(r["model"]) is { } type && Str(r["parent"]) is { } parent && Str(r["measure"]) is { } measure
             ? new RecordRollup(type, parent, measure, Str(r["field"]), r["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null, Str(r["order"]))
             : null;
 
@@ -33,12 +33,12 @@ public static class RecordRollups
     {
         if (field["rollup"] is not { } node) return;
         at += "/rollup";
-        if (node is not JsonObject r) { errors.WrongType(at, "rollup is { recordType, parent, measure, field, where, order }."); return; }
+        if (node is not JsonObject r) { errors.WrongType(at, "rollup is { model, parent, measure, field, where, order }."); return; }
         errors.ExpectOnly(r, Properties, at, "a property of a rollup");
         if (type is not ("number" or "decimal")) errors.WrongType(at, "A rollup field is a number or decimal field.");
         // a model totals the rows of a child model (module.model) by slug
-        if (!RecordSql.IsTypeKey(Str(r["recordType"])))
-            errors.Required($"{at}/recordType", "A rollup names the child record type (or model, module.model) it totals (recordType).");
+        if (!RecordSql.IsTypeKey(Str(r["model"])))
+            errors.Required($"{at}/model", "A rollup names the child model (module.model) it totals (model).");
         if (!RecordSql.IsName(Str(r["parent"]))) errors.Required($"{at}/parent", "A rollup names the child's lookup field to this record (parent).");
         var measure = Str(r["measure"]);
         if (measure is null || !Measures.Contains(measure)) errors.Required($"{at}/measure", $"measure is one of: {string.Join(", ", Measures)}.");
@@ -54,13 +54,13 @@ public static class RecordRollups
 
     /// <summary>The start check: the child model exists, its parent field is a lookup to this model, and the totalled field and the where names are its
     /// fields.</summary>
-    public static IEnumerable<string> Problems(RecordType type, IReadOnlyDictionary<string, RecordType> types)
+    public static IEnumerable<string> Problems(RecordModel type, IReadOnlyDictionary<string, RecordModel> types)
     {
         foreach (var f in type.Fields.Where(f => f.Rollup is not null))
         {
             var r = f.Rollup!;
             var at = $"model {type.Key}: the rollup field '{f.Name}'";
-            if (!types.TryGetValue(r.RecordType, out var child)) { yield return $"{at}: the record type '{r.RecordType}' does not exist."; continue; }
+            if (!types.TryGetValue(r.RecordModel, out var child)) { yield return $"{at}: the model '{r.RecordModel}' does not exist."; continue; }
             if (child.Field(r.Parent) is not { Type: "lookup" } lookup || lookup.Target != type.Key)
                 yield return $"{at}: '{r.Parent}' is not a lookup of {child.Key} to {type.Key}.";
             if (r.Field is not null && child.Field(r.Field) is not { Type: "number" or "decimal" })
@@ -73,13 +73,13 @@ public static class RecordRollups
 
     /// <summary>The statement that works out <paramref name="field"/> of the parent rows <paramref name="ids"/> (all rows when null) from the child rows; the
     /// values go into <paramref name="parameters"/>.</summary>
-    public static string RefreshSql(RecordType parent, RecordField field, RecordType child, List<object?> parameters, IReadOnlyCollection<int>? ids,
+    public static string RefreshSql(RecordModel parent, RecordField field, RecordModel child, List<object?> parameters, IReadOnlyCollection<int>? ids,
         string? userName, bool onlyEmpty = false, string output = "")
     {
         var r = field.Rollup!;
         var filter = new RecordFilter(child, parameters);
         filter.Fixed(r.Where, userName);
-        var parentId = "p." + RecordSql.Column(parent, "id");   // [Id] of a record type, [id] of a model
+        var parentId = "p." + RecordSql.Column(parent, "id");   // [Id] of a model, [id] of a model
         filter.Add($"c.{RecordSql.Column(child, r.Parent)} = {parentId}");
         var column = r.Field is null ? null : "c." + RecordSql.Column(child, r.Field);
         var aggregate = r.Measure switch
@@ -111,15 +111,15 @@ public static class RecordRollups
 
     /// <summary>Works out again the rollup fields that total <paramref name="child"/>, for the parents the written <paramref name="rows"/> point to (pass the
     /// row before and after the write).</summary>
-    internal static async Task RefreshAsync(IServiceProvider services, PEMSDbContext db, RecordType child,
+    internal static async Task RefreshAsync(IServiceProvider services, PEMSDbContext db, RecordModel child,
         IReadOnlyList<IReadOnlyDictionary<string, object?>> rows, string? userName, CancellationToken ct, int depth = 0)
     {
         if (depth >= MaxDepth || rows.Count == 0) return;
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        var registry = services.GetRequiredService<RecordModelRegistry>();
         foreach (var parent in await registry.ModelsAsync(ct))   // a model totals its child rows too
         {
             // a total whose column is not there yet
-            var fields = parent.Fields.Where(f => f.Rollup?.RecordType == child.Key && !ModelAdoptions.Waits(parent, f.Name)).ToList();
+            var fields = parent.Fields.Where(f => f.Rollup?.RecordModel == child.Key && !ModelAdoptions.Waits(parent, f.Name)).ToList();
             if (fields.Count == 0) continue;
             var touched = new HashSet<int>();
             foreach (var field in fields)
@@ -143,7 +143,7 @@ public static class RecordRollups
         }
     }
 
-    private static async Task ComputedAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, Dictionary<string, object?> row,
+    private static async Task ComputedAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, int id, Dictionary<string, object?> row,
         string? userName, CancellationToken ct)
     {
         var computed = type.Fields.Where(f => f.Compute is not null && !ModelAdoptions.Waits(type, f.Name)).ToList();
@@ -167,12 +167,12 @@ public static class RecordRollups
         var problems = new List<string>();
         var db = services.GetRequiredService<PEMSDbContext>();
         if (!db.Database.IsSqlServer()) return problems;
-        var types = (await new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>()).ModelsAsync(ct))
+        var types = (await new RecordModelRegistry(services.GetRequiredService<IDefinitionStore>()).ModelsAsync(ct))
             .ToDictionary(t => t.Key, StringComparer.Ordinal);
         foreach (var type in types.Values)
             foreach (var field in type.Fields.Where(f => f.Rollup is not null && !ModelAdoptions.Waits(type, f.Name)))
             {
-                if (!types.TryGetValue(field.Rollup!.RecordType, out var child)
+                if (!types.TryGetValue(field.Rollup!.RecordModel, out var child)
                     || Problems(type, types).Any(p => p.Contains($"'{field.Name}'", StringComparison.Ordinal))) continue;
                 try
                 {

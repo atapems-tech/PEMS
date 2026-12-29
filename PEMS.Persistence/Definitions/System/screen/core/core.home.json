@@ -172,7 +172,7 @@
       "home-documents": {
         "title": { "en": "Counts of engineering documents", "fa": "شمار مدارک مهندسی" },
         "description": { "en": "All, waiting, rejected and returned engineering documents", "fa": "همه، منتظر، ردشده و برگشتی" },
-        "recordType": "documents.item",
+        "model": "documents.item",
         "measures": [
           { "name": "documents", "fn": "count" },
           { "name": "pendingApproval", "fn": "count", "where": { "status": { "in": ["Submitted", "Checked"] } } },
@@ -185,7 +185,7 @@
       "home-revisions": {
         "title": { "en": "Open document revisions", "fa": "ویرایش‌های باز مدارک" },
         "description": { "en": "Active revisions that are not approved", "fa": "ویرایش‌های فعال تأییدنشده" },
-        "recordType": "documents.revision",
+        "model": "documents.revision",
         "where": { "is-active": true, "status": { "ne": "Approved" } },
         "measures": [{ "name": "number", "fn": "count" }],
         "openCounts": true
@@ -193,7 +193,7 @@
       "home-requisitions": {
         "title": { "en": "Open material requisitions", "fa": "درخواست‌های مواد باز" },
         "description": { "en": "Active requisitions that are not closed or cancelled", "fa": "درخواست‌های فعال که بسته یا لغو نشده‌اند" },
-        "recordType": "supply.material-requisition",
+        "model": "supply.material-requisition",
         "where": { "is-active": true, "state": { "notIn": ["closed", "cancelled"] } },
         "measures": [{ "name": "number", "fn": "count" }],
         "openCounts": true
@@ -201,7 +201,7 @@
       "home-contracts": {
         "title": { "en": "Contracts in force", "fa": "قراردادهای جاری" },
         "description": { "en": "Contracts that are effective or active", "fa": "قراردادهای نافذ یا فعال" },
-        "recordType": "supply.contract",
+        "model": "supply.contract",
         "where": { "state": { "in": ["effective", "active"] } },
         "measures": [{ "name": "number", "fn": "count" }],
         "openCounts": true
@@ -209,7 +209,7 @@
       "home-work-orders": {
         "title": { "en": "Open work orders", "fa": "دستورکارهای باز" },
         "description": { "en": "Active work orders that are not closed or completed", "fa": "دستورکارهای فعال که بسته یا تکمیل نشده‌اند" },
-        "recordType": "work.work-order",
+        "model": "work.work-order",
         "where": { "is-active": true, "status": { "notIn": ["Closed", "Completed"] } },
         "measures": [{ "name": "number", "fn": "count" }, { "name": "mine", "fn": "count", "where": { "assigned-employee": "$userEmployee" } }],
         "openCounts": true
@@ -217,7 +217,7 @@
       "home-attachments": {
         "title": { "en": "AI state of attachments", "fa": "وضعیت هوش مصنوعی پیوست‌ها" },
         "description": { "en": "AI state of attachments (counts only)", "fa": "وضعیت هوش مصنوعی پیوست‌ها (فقط شمار)" },
-        "recordType": "ai.file",
+        "model": "ai.file",
         "openCounts": true,
         "measures": [
           { "name": "failed", "fn": "count", "where": { "ai-status": "Failed" } },
@@ -227,21 +227,21 @@
       "home-equipment": {
         "title": { "en": "Equipment", "fa": "تجهیزات" },
         "description": { "en": "Equipment (counts only)", "fa": "تجهیزات (فقط شمار)" },
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "openCounts": true,
         "measures": [{ "name": "number", "fn": "count" }]
       },
       "home-projects": {
         "title": { "en": "Active projects", "fa": "پروژه‌های فعال" },
         "description": { "en": "Active projects (counts only)", "fa": "پروژه‌های فعال (فقط شمار)" },
-        "recordType": "core.project",
+        "model": "core.project",
         "openCounts": true,
         "where": { "is-active": true },
         "measures": [{ "name": "number", "fn": "count" }]
       },
       "home-transmittals": {
         "title": { "en": "Active transmittals", "fa": "ترنسمیتال‌های فعال" },
-        "recordType": "documents.transmittal",
+        "model": "documents.transmittal",
         "where": { "is-active": true },
         "measures": [{ "name": "number", "fn": "count" }],
         "openCounts": true
@@ -249,7 +249,7 @@
       "home-reviews": {
         "title": { "en": "Documents waiting for my discipline", "fa": "مدارک منتظر دیسیپلین من" },
         "description": { "en": "Active documents in the discipline review of the user's discipline or of none", "fa": "مدارک فعال در بازبینی دیسیپلین کاربر یا بدون دیسیپلین" },
-        "recordType": "documents.item",
+        "model": "documents.item",
         "where": { "is-active": true, "status": "IDC Review", "$or": [{ "discipline": "$userDisciplines" }, { "discipline": null }] },
         "measures": [{ "name": "number", "fn": "count" }],
         "openCounts": true
@@ -257,7 +257,7 @@
       "home-referrals": {
         "title": { "en": "Open referrals", "fa": "ارجاعات باز" },
         "description": { "en": "Referrals that are not completed: mine, and the overdue ones of everyone", "fa": "ارجاعات تکمیل‌نشده: مال من و همه سررسیدگذشته‌ها" },
-        "recordType": "correspondence.letter-referral",
+        "model": "correspondence.letter-referral",
         "where": { "status": { "ne": "Completed" } },
         "measures": [{ "name": "mine", "fn": "count", "where": { "employee": "$userEmployee" } }, { "name": "overdue", "fn": "count", "where": { "due-date": { "lt": "$now" } } }],
         "openCounts": true
@@ -270,7 +270,7 @@
       },
       "home-documents-newest": {
         "title": { "en": "Active documents, newest first", "fa": "مدارک فعال، جدیدترین نخست" },
-        "recordType": "documents.item",
+        "model": "documents.item",
         "fields": ["id", "document-no", "title", { "name": "created-at", "hidden": true }],
         "where": { "is-active": true },
         "sort": ["-created-at"],
@@ -317,7 +317,7 @@
       "home-documents-by-state": {
         "title": { "en": "Documents of each state", "fa": "مدارک هر وضعیت" },
         "description": { "en": "The number of documents of each state", "fa": "شمار مدارک هر وضعیت" },
-        "recordType": "documents.item",
+        "model": "documents.item",
         "groupBy": "status",
         "sort": ["-number"],
         "measures": [{ "name": "number", "fn": "count" }],

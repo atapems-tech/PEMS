@@ -24,13 +24,13 @@ public sealed class FieldChoicesTests
           "transitions": [ { "slug": "close", "from": "open", "to": "closed", "title": { "fa": "بستن", "en": "Close" } } ] }
         """;
 
-    private static readonly RecordType Type = ModelRecords.Parse("shop", "item", Item);
+    private static readonly RecordModel Type = ModelRecords.Parse("shop", "item", Item);
 
     private static IReadOnlyList<DefinitionFieldError> Check(string payload) => new ModelDefinitionKind().Validate(payload, new DefinitionLimits());
 
     private static async Task<List<(string Value, string En)>?> OptionsAsync(string field)
     {
-        var store = new DerivedModelStore(new StubDefinitionStore(new PublishedDefinition("model", "shop.item", "core", 1, Item, "h", """{ "fa": "قلم", "en": "Item" }"""), new PublishedDefinition("workflow", "shop.item", "core", 1, Flow, "f")));
+        var store = new DerivedModelStore(new StubDefinitionStore(new PublishedDefinition("model", "shop.item", "core", 1, Item, "h", """{ "fa": "قلم", "en": "Item" }"""), new PublishedDefinition("flow", "shop.item", "core", 1, Flow, "f")));
         return await store.GetPublishedAsync("data-source", $"shop.item.{field}.options") is { } found
             ? JsonNode.Parse(found.PayloadJson)!["items"]!.AsArray().Select(o => ((string)o!["value"]!, (string)o["label"]!["en"]!)).ToList() : null;
     }

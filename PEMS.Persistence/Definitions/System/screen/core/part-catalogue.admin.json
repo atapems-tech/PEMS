@@ -199,11 +199,11 @@
         },
         "layout": "detail-page",
         "reads": {
-          "pc-admin-count-commodity-group": { "use": "row-count", "title": { "en": "Commodity groups", "fa": "گروه‌های کالا" }, "recordType": "part-catalogue.commodity-group" },
-          "pc-admin-count-manufacturer": { "use": "row-count", "title": { "en": "Manufacturers", "fa": "سازندگان" }, "recordType": "part-catalogue.manufacturer" },
-          "pc-admin-count-product-family": { "use": "row-count", "title": { "en": "Product families", "fa": "خانواده‌های محصول" }, "recordType": "part-catalogue.product-family" },
-          "pc-admin-count-supplier": { "use": "row-count", "title": { "en": "Suppliers", "fa": "تأمین‌کنندگان" }, "recordType": "part-catalogue.supplier" },
-          "pc-admin-count-technical-class": { "use": "row-count", "title": { "en": "Technical classes", "fa": "کلاس‌های فنی" }, "recordType": "part-catalogue.technical-class" },
+          "pc-admin-count-commodity-group": { "use": "row-count", "title": { "en": "Commodity groups", "fa": "گروه‌های کالا" }, "model": "part-catalogue.commodity-group" },
+          "pc-admin-count-manufacturer": { "use": "row-count", "title": { "en": "Manufacturers", "fa": "سازندگان" }, "model": "part-catalogue.manufacturer" },
+          "pc-admin-count-product-family": { "use": "row-count", "title": { "en": "Product families", "fa": "خانواده‌های محصول" }, "model": "part-catalogue.product-family" },
+          "pc-admin-count-supplier": { "use": "row-count", "title": { "en": "Suppliers", "fa": "تأمین‌کنندگان" }, "model": "part-catalogue.supplier" },
+          "pc-admin-count-technical-class": { "use": "row-count", "title": { "en": "Technical classes", "fa": "کلاس‌های فنی" }, "model": "part-catalogue.technical-class" },
           "pc-admin-findings": {
             "title": { "en": "Part Catalogue admin: Findings", "fa": "مدیریت کاتالوگ قطعه: Findings" },
             "permission": "PartCatalogue.Admin",
@@ -227,23 +227,23 @@
               "use": "by-code",
               "as": "technicalclass",
               "when": "values.kind == 'TechnicalClass'",
-              "recordType": "part-catalogue.technical-class",
+              "model": "part-catalogue.technical-class",
               "columns": ["code", "description", "long-description"]
             },
             {
               "use": "by-code",
               "as": "commoditygroup",
               "when": "values.kind == 'CommodityGroup'",
-              "recordType": "part-catalogue.commodity-group",
+              "model": "part-catalogue.commodity-group",
               "settle": { "needs-confirmation": false }
             },
-            { "use": "by-code", "as": "productfamily", "when": "values.kind == 'ProductFamily'", "recordType": "part-catalogue.product-family" },
+            { "use": "by-code", "as": "productfamily", "when": "values.kind == 'ProductFamily'", "model": "part-catalogue.product-family" },
             {
               "use": "by-name",
               "as": "manufacturer",
               "when": "values.kind == 'Manufacturer'",
               "parameters": {
-                "recordType": "part-catalogue.manufacturer",
+                "model": "part-catalogue.manufacturer",
                 "values": { "normalized-name": "row.name", "is-wrong": "endsWith(lower(row.name), '(wrong)')", "is-local": "upper(trim(row.name)) == 'LOCAL'" }
               }
             },
@@ -251,7 +251,7 @@
               "use": "by-name",
               "as": "supplier",
               "when": "values.kind == 'Supplier'",
-              "parameters": { "recordType": "part-catalogue.supplier", "existing": "keep", "values": { "normalized-name": "row.name" } }
+              "parameters": { "model": "part-catalogue.supplier", "existing": "keep", "values": { "normalized-name": "row.name" } }
             }
           ]
         },

@@ -97,7 +97,7 @@
           {
             "when": "counts.active > 0",
             "message": { "fa": "این سفارش دارای اجرای فعال است - ابتدا اجراها را کامل/لغو کنید.", "en": "This order has an active run; complete or cancel the runs first." },
-            "counts": { "active": { "recordType": "production.run", "match": { "order": "id" }, "where": { "status": { "in": ["in-progress", "paused"] } } } }
+            "counts": { "active": { "model": "production.run", "match": { "order": "id" }, "where": { "status": { "in": ["in-progress", "paused"] } } } }
           }
         ]
       },
@@ -117,7 +117,7 @@
               "en": "This order has an unfinished run; every run must be completed or cancelled."
             },
             "counts": {
-              "unfinished": { "recordType": "production.run", "match": { "order": "id" }, "where": { "status": { "in": ["planned", "in-progress", "paused", "on-hold"] } } }
+              "unfinished": { "model": "production.run", "match": { "order": "id" }, "where": { "status": { "in": ["planned", "in-progress", "paused", "on-hold"] } } }
             }
           }
         ]

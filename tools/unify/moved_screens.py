@@ -29,10 +29,10 @@ def model_of(doc: dict, records: dict[str, str], sources: dict[str, tuple[str, d
         if section not in ("", "sources") or key not in sources:
             continue
         home, source = sources[key]
-        record = (source.get("parameters") or {}).get("recordType")
+        record = (source.get("parameters") or {}).get("model")
         found.add(records.get(record) if record else home if home.startswith("model/") else None)
     if len(found) == 1:
         return found.pop()
     # a page about one model may read others beside it, for a filter or a tile: its list says whose page it is
     source = sources.get(list_url(page["payload"]), (None, {}))[1]
-    return records.get((source.get("parameters") or {}).get("recordType")) if source.get("provider", "record") == "record" else None
+    return records.get((source.get("parameters") or {}).get("model")) if source.get("provider", "record") == "record" else None

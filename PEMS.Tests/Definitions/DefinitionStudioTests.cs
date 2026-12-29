@@ -12,7 +12,7 @@ namespace PEMS.Tests.Definitions;
 /// <summary>SCRUM-1419: what the graphical editor does with a draft and what its sources show of it, over the real definition service. Synthetic definitions only.</summary>
 public sealed class DefinitionStudioTests
 {
-    private const string User = "tester", Model = "core:model:shop.order", Flow = "core:workflow:shop.order";
+    private const string User = "tester", Model = "core:model:shop.order", Flow = "core:flow:shop.order";
 
     private const string Order = """
         { "fields": [ { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 20 }, { "slug": "amount", "type": "decimal", "title": { "en": "Amount", "fa": "مبلغ" } },
@@ -126,9 +126,9 @@ public sealed class DefinitionStudioTests
           "form": { "order": { "fields": [ "code", { "name": "supplierId", "label": { "en": "Bought from", "fa": "خرید از" }, "span": 2 } ], "save": { "map": [ "code" ] } },
                       "order-both": { "fields": [ "code" ], "create": { "save": { "handler": "record.create", "map": { "code": "code" } } }, "edit": { "save": { "handler": "record.update", "map": { "code": "code" } } } },
                       "order-raise": { "fields": [ "code" ], "actionKey": "order-raise" },
-                      "order-note": { "fields": [ "code" ], "save": { "steps": [ { "handler": "record.create", "parameters": { "recordType": "shop.order-note", "map": { "code": "code" } } } ] } },
-                      "order-steps": { "fields": [ { "field": "code" } ], "save": { "steps": [ { "handler": "record.create", "writes": [ "code" ] }, { "handler": "record.create", "parameters": { "recordType": "shop.order-note", "map": { "note": "code" } } } ] } },
-                      "order-first": { "fields": [ "code" ], "save": { "steps": [ { "handler": "record.create", "parameters": { "map": { "code": "code" } } }, { "handler": "record.create", "parameters": { "recordType": "shop.order-note", "map": { "note": "code" } } } ] } },
+                      "order-note": { "fields": [ "code" ], "save": { "steps": [ { "handler": "record.create", "parameters": { "model": "shop.order-note", "map": { "code": "code" } } } ] } },
+                      "order-steps": { "fields": [ { "field": "code" } ], "save": { "steps": [ { "handler": "record.create", "writes": [ "code" ] }, { "handler": "record.create", "parameters": { "model": "shop.order-note", "map": { "note": "code" } } } ] } },
+                      "order-first": { "fields": [ "code" ], "save": { "steps": [ { "handler": "record.create", "parameters": { "map": { "code": "code" } } }, { "handler": "record.create", "parameters": { "model": "shop.order-note", "map": { "note": "code" } } } ] } },
                       "order-asked": { "fields": [ "code" ], "save": { "steps": [ { "handler": "record.create" } ] } },
                       "order-flat": { "fields": [ "code" ], "save": { "steps": [ { "handler": "record.update", "map": [ "code" ] } ] } } } }
         """;
@@ -151,7 +151,7 @@ public sealed class DefinitionStudioTests
         Done(await world.Designer.AddLineAsync(Stored, "/form/order-steps/fields", "amount", User));   // SCRUM-1429: the step that writes the model itself gets the field, the step of another model stays
         var steps = (await world.DraftAsync("model"))["form"]!["order-steps"]!;
         Assert.Equal("amount", (string?)steps["fields"]![1]!["field"]);
-        Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""[{"handler":"record.create","writes":["code","amount"]},{"handler":"record.create","parameters":{"recordType":"shop.order-note","map":{"note":"code"}}}]"""), steps["save"]!["steps"]), steps.ToJsonString());
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""[{"handler":"record.create","writes":["code","amount"]},{"handler":"record.create","parameters":{"model":"shop.order-note","map":{"note":"code"}}}]"""), steps["save"]!["steps"]), steps.ToJsonString());
         Done(await world.Designer.RemoveLineAsync(Stored + "|/form/order-steps/fields|1", User));
         Assert.Equal("""["code"]""", (await world.DraftAsync("model"))["form"]!["order-steps"]!["save"]!["steps"]![0]!["writes"]!.ToJsonString());
         Done(await world.Designer.AddLineAsync(Stored, "/form/order-first/fields", "amount", User));   // SCRUM-1430: of two records it makes, the one of the model gets the field
@@ -256,12 +256,12 @@ public sealed class DefinitionStudioTests
         Assert.NotEmpty(provider.ValidateParameters(new JsonObject { ["nothing"] = "x" }));
 
         var flow = Assert.Single(await world.RowsAsync(provider, parameters, ("ref", Flow)));
-        Assert.Equal("/f/box?ref=core%3Aworkflow%3Ashop.order&slug=draft", (string?)flow["boxes"]![0]!["url"]);
+        Assert.Equal("/f/box?ref=core%3Aflow%3Ashop.order&slug=draft", (string?)flow["boxes"]![0]!["url"]);
         Assert.Equal(("primary", true, "success"), ((string?)flow["boxes"]![0]!["tone"], (bool)flow["boxes"]![0]!["first"]!, (string?)flow["boxes"]![1]!["tone"]));
         Assert.Equal("/f/step?from={from}&to={to}", (string?)flow["joinUrl"]);
         Assert.Equal("Buyer, with its condition, effects after it: 1", (string?)flow["steps"]![0]!["note"]);
 
-        var missing = Assert.Single(await world.RowsAsync(provider, parameters, ("ref", "core:workflow:shop.other")));
+        var missing = Assert.Single(await world.RowsAsync(provider, parameters, ("ref", "core:flow:shop.other")));
         Assert.Equal("/f/make?ref=core:model:shop.other", (string?)missing["start"]!["url"]);
     }
 

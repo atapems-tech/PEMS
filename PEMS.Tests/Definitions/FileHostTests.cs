@@ -38,7 +38,7 @@ public class FileHostTests
     private static OperationReader Reader(bool allowed)
         => new(new ServiceCollection().AddSingleton<IFileHostSample>(new FileHostSample()).AddSingleton<IDefinitionAccess>(new Access(allowed)).BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(), Operations);
 
-    private static Dictionary<string, string?> Parameters(string action, string args) => new() { ["model"] = "FileHostTest", ["action"] = action, ["args"] = args };
+    private static Dictionary<string, string?> Parameters(string action, string args) => new() { ["service"] = "FileHostTest", ["action"] = action, ["args"] = args };
 
     [Fact]
     public async Task A_file_operation_answers_its_bytes_and_a_json_operation_its_object()

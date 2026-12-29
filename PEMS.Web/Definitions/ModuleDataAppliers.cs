@@ -76,7 +76,7 @@ public sealed class ModuleDataOnPublish(IServiceScopeFactory scopes,
     }
 
     private static bool IsOfModel(PEMS.Application.Definitions.ChangedDefinition changed)
-        => changed.Kind is PEMS.Application.Definitions.SlugKinds.Model or PEMS.Application.Definitions.SlugKinds.Workflow
+        => changed.Kind is PEMS.Application.Definitions.SlugKinds.Model or PEMS.Application.Definitions.SlugKinds.Flow
             or PEMS.Application.Definitions.SlugKinds.Screen && RecordSql.IsModelKey(changed.Key, out _, out _);
 
     /// <summary>A problem or a failure is logged, and the install of this version is opened again, so the next start repeats it.</summary>

@@ -15,7 +15,7 @@
                 "en": "The linked document was not found.",
                 "fa": "مدرک پیوندشده یافت نشد."
               },
-              "recordType": "documents.item"
+              "model": "documents.item"
             },
             "values": {
               "id": "field:documentId"
@@ -35,7 +35,7 @@
                 "part": "part",
                 "title": "title"
               },
-              "recordType": "documents.mdb-document"
+              "model": "documents.mdb-document"
             },
             "values": {
               "dvdVolumeNo": "field:dvdVolumeNo",
@@ -59,7 +59,7 @@
                 "part": "part",
                 "title": "title"
               },
-              "recordType": "documents.mdb-document"
+              "model": "documents.mdb-document"
             },
             "values": {
               "dvdVolumeNo": "field:dvdVolumeNo",
@@ -96,7 +96,7 @@
                 "projectId": "project-id",
                 "vendorId": "vendor-id"
               },
-              "recordType": "documents.mdb"
+              "model": "documents.mdb"
             },
             "values": {
               "equipmentId": "field:equipmentId",
@@ -123,7 +123,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "documents.mdb"
+              "model": "documents.mdb"
             },
             "values": {
               "id": "field:id",
@@ -153,7 +153,7 @@
                 "hardCopyCount": "hard-copy-count",
                 "hardCopyShippedDate": "hard-copy-shipped-date"
               },
-              "recordType": "documents.mdb"
+              "model": "documents.mdb"
             },
             "values": {
               "hardCopyCount": "field:hardCopyCount",
@@ -183,7 +183,7 @@
               "map": {
                 "indexSubmittedDate": "index-submitted-date"
               },
-              "recordType": "documents.mdb"
+              "model": "documents.mdb"
             },
             "values": {
               "id": "field:id",
@@ -194,7 +194,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "documents.mdb"
+              "model": "documents.mdb"
             },
             "values": {
               "id": "field:id",
@@ -221,7 +221,7 @@
             "as": "gone",
             "handler": "record.delete",
             "parameters": {
-              "recordType": "documents.mdb-document"
+              "model": "documents.mdb-document"
             },
             "values": {
               "id": "field:id"
@@ -249,7 +249,7 @@
               "map": {
                 "softCopyDeliveredDate": "soft-copy-delivered-date"
               },
-              "recordType": "documents.mdb"
+              "model": "documents.mdb"
             },
             "values": {
               "id": "field:id",
@@ -260,7 +260,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "documents.mdb"
+              "model": "documents.mdb"
             },
             "values": {
               "id": "field:id",
@@ -281,8 +281,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{document-no} - {title}",
+        "model": "documents.item",
         "order": "document-no",
-        "recordType": "documents.item",
         "value": "id",
         "where": {
           "exists": {
@@ -344,7 +344,7 @@
             "name": "documentNo"
           }
         ],
-        "recordType": "documents.mdb-document",
+        "model": "documents.mdb-document",
         "sort": [
           "created-at"
         ],
@@ -363,9 +363,9 @@
       "kind": "data-source",
       "parameters": {
         "field": "equipment-id",
+        "fieldOf": "documents.mdb",
         "label": "tag-number",
-        "model": "documents.mdb",
-        "recordType": "assets.equipment"
+        "model": "assets.equipment"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -460,7 +460,7 @@
             "name": "project"
           }
         ],
-        "recordType": "documents.mdb",
+        "model": "documents.mdb",
         "where": {
           "id": "param:id"
         }
@@ -562,7 +562,7 @@
             "name": "project"
           }
         ],
-        "recordType": "documents.mdb",
+        "model": "documents.mdb",
         "sort": [
           "-created-at"
         ],
@@ -583,9 +583,9 @@
       "parameters": {
         "activeOnly": false,
         "field": "po-id",
+        "fieldOf": "documents.mdb",
         "label": "po-number",
-        "model": "documents.mdb",
-        "recordType": "supply.purchase-order"
+        "model": "supply.purchase-order"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -602,7 +602,7 @@
         "fields": [
           "project-name"
         ],
-        "recordType": "core.project",
+        "model": "core.project",
         "where": {
           "is-active": true
         }
@@ -617,9 +617,9 @@
       "kind": "data-source",
       "parameters": {
         "field": "vendor-id",
+        "fieldOf": "documents.mdb",
         "label": "name",
-        "model": "documents.mdb",
-        "recordType": "supply.vendor"
+        "model": "supply.vendor"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -635,7 +635,7 @@
         "fields": [
           "name"
         ],
-        "recordType": "supply.vendor",
+        "model": "supply.vendor",
         "where": {
           "is-active": true
         }

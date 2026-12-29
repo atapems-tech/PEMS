@@ -28,9 +28,9 @@ public static partial class RecordPosting
     {
         if (node is not JsonObject spec) { errors.Required(at, "A posting is an object { refuse, each, legs }."); return; }
         errors.ExpectOnly(spec, Properties, at, "a property of a posting");
-        if (!action && spec.ContainsKey("recordType")) errors.Unknown(at + "/recordType", "Only the posting of an action names recordType.");
-        if (action && spec["recordType"] is { } rt && !RecordSql.IsTypeKey(Str(rt)))
-            errors.InvalidName(at + "/recordType", "recordType is the model of the record the posted id names.");
+        if (!action && spec.ContainsKey("model")) errors.Unknown(at + "/model", "Only the posting of an action names model.");
+        if (action && spec["model"] is { } rt && !RecordSql.IsTypeKey(Str(rt)))
+            errors.InvalidName(at + "/model", "model is the model of the record the posted id names.");
         var hasLine = spec["each"] is not null;
         if (spec["refuse"] is { } refuse) Refusals(refuse, at + "/refuse", HeadRoots, errors);
         if (spec["each"] is { } eachNode)
@@ -149,7 +149,7 @@ public static partial class RecordPosting
 
     /// <summary>The change of one leg: the fields of <c>add</c> (the stored number plus the value) and <c>set</c> (the value) that differ from
     /// <paramref name="balance"/> (the row before; empty when there is none), and their numeric differences.</summary>
-    public static (Dictionary<string, object?>? Changes, Dictionary<string, object?> Delta, string? Problem) Change(JsonObject leg, RecordType type,
+    public static (Dictionary<string, object?>? Changes, Dictionary<string, object?> Delta, string? Problem) Change(JsonObject leg, RecordModel type,
         IReadOnlyDictionary<string, object?> balance,
         IReadOnlyDictionary<string, object?> roots, string? userName, DateTime now)
     {
@@ -207,7 +207,7 @@ public static partial class RecordPosting
 
     /// <summary>The read of the balance row of a key, with the update lock that holds the key range until the commit: at most <see cref="MaxCandidates"/> ids,
     /// in their order.</summary>
-    public static (string Sql, List<object?> Parameters) FindSql(RecordType type, IReadOnlyDictionary<string, object?> key, bool activeOnly)
+    public static (string Sql, List<object?> Parameters) FindSql(RecordModel type, IReadOnlyDictionary<string, object?> key, bool activeOnly)
     {
         var parameters = new List<object?>();
         var conditions = key.Select(k => RecordDb.Holds(RecordSql.Column(type, k.Key), k.Value, parameters)).ToList();
@@ -218,7 +218,7 @@ public static partial class RecordPosting
     }
 
     /// <summary>The refusal of a key that several balance rows hold: nothing is picked or summed; the ids are named.</summary>
-    public static TranslatableText Ambiguous(RecordType type, IEnumerable<int> ids)
+    public static TranslatableText Ambiguous(RecordModel type, IEnumerable<int> ids)
     {
         var list = string.Join(", ", ids.Select(i => i.ToString(CultureInfo.InvariantCulture)));
         return EngineText("record.severalRowsHoldKeyIds", type.Key, list);

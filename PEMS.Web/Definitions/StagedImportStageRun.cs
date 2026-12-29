@@ -11,12 +11,12 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>One stage of a file: its rows are read, classified and checked, then the file is stored and the batch and its rows are
 /// written.</summary>
-internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvocation invocation, JsonObject p, string fileField, RecordType target,
-    IReadOnlyDictionary<string, RecordType> groupTypes,
+internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvocation invocation, JsonObject p, string fileField, RecordModel target,
+    IReadOnlyDictionary<string, RecordModel> groupTypes,
     StagedImportReader.Options reading, StagedImportTextRows.Spec? textRows, CancellationToken ct)
 {
     private readonly PEMSDbContext _db = services.GetRequiredService<PEMSDbContext>();
-    private readonly RecordTypeRegistry _registry = services.GetRequiredService<RecordTypeRegistry>();
+    private readonly RecordModelRegistry _registry = services.GetRequiredService<RecordModelRegistry>();
     private readonly Dictionary<string, object?> _context = new(StringComparer.Ordinal);   // the fields the form gives to every row
     private StagedImportReader.Result _read = new([], [], [], null, null);
     private List<StagedImportClassifier.SourceRow> _source = [];
@@ -105,8 +105,8 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
         var fileKey = await services.GetRequiredService<IFileStorageService>().SaveAsync(Str(p["folder"]) ?? "staged-imports", fileName, stream);
         var sha256 = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
         var counts = StagedImportCommit.Counts.Of(_rows);
-        var staged = await StagedImportTable.OfAsync(_registry, StagedImportStageAction.RowRecordType, ct);
-        var batches = await StagedImportTable.OfAsync(_registry, StagedImportStageAction.BatchRecordType, ct);
+        var staged = await StagedImportTable.OfAsync(_registry, StagedImportStageAction.RowRecordModel, ct);
+        var batches = await StagedImportTable.OfAsync(_registry, StagedImportStageAction.BatchRecordModel, ct);
         var batch = BatchRow(counts, fileName, fileKey, sha256, bytes.Length);
         await RecordWrites.InsertAsync(_db, batches.Type, batch, invocation.UserName, ct);
         var batchId = Convert.ToInt32(batch["id"], CultureInfo.InvariantCulture);

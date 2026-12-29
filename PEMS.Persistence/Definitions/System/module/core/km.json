@@ -117,7 +117,7 @@
             {
               "key": "km-category",
               "list": "km-category",
-              "recordType": "km.category",
+              "model": "km.category",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "priority"],
@@ -137,7 +137,7 @@
             {
               "key": "km-criterion",
               "list": "km-criterion",
-              "recordType": "km.criterion",
+              "model": "km.criterion",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "max-score"],
@@ -154,7 +154,7 @@
             {
               "key": "km-exit-check",
               "list": "km-exit-check",
-              "recordType": "km.exit-check",
+              "model": "km.exit-check",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "display-order"],
@@ -167,7 +167,7 @@
             {
               "key": "km-indicators",
               "list": "km-indicators",
-              "recordType": "indicators.indicator",
+              "model": "indicators.indicator",
               "owner": "application",
               "columns": ["key", "process", "name", "name-fa", "formula", "uom", "direction-choice", "period-choice", "source-choice", "approval-choice"],
               "rows": [
@@ -260,7 +260,7 @@
             {
               "key": "km-maturity-criteria",
               "list": "km-maturity-criteria",
-              "recordType": "maturity.criterion",
+              "model": "maturity.criterion",
               "keyField": "record-key",
               "owner": "application",
               "columns": ["key", "process", "sub-process", "level", "criterion", "criterion-fa"],
@@ -489,7 +489,7 @@
             {
               "key": "km-question",
               "list": "km-question",
-              "recordType": "km.question",
+              "model": "km.question",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa", "display-order"],
@@ -505,7 +505,7 @@
             {
               "key": "km-rejection-reason",
               "list": "km-rejection-reason",
-              "recordType": "km.rejection-reason",
+              "model": "km.rejection-reason",
               "keyField": "record-key",
               "owner": "platform",
               "columns": ["key", "code", "title", "title-fa"],
@@ -522,7 +522,7 @@
             {
               "key": "km-sample-1-critical-items",
               "list": "km-sample-1-critical-items",
-              "recordType": "km.critical-item",
+              "model": "km.critical-item",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -608,7 +608,7 @@
             {
               "key": "km-sample-2-key-employees",
               "list": "km-sample-2-key-employees",
-              "recordType": "km.key-employee",
+              "model": "km.key-employee",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -635,7 +635,7 @@
             {
               "key": "km-sample-3-key-knowledge",
               "list": "km-sample-3-key-knowledge",
-              "recordType": "km.key-knowledge",
+              "model": "km.key-knowledge",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -644,7 +644,7 @@
             {
               "key": "km-sample-4-lessons",
               "list": "km-sample-4-lessons",
-              "recordType": "km.lesson",
+              "model": "km.lesson",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -698,7 +698,7 @@
             {
               "key": "km-sample-5-bank-items",
               "list": "km-sample-5-bank-items",
-              "recordType": "km.bank-item",
+              "model": "km.bank-item",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -726,7 +726,7 @@
             {
               "key": "km-sample-6-suggestions",
               "list": "km-sample-6-suggestions",
-              "recordType": "km.suggestion",
+              "model": "km.suggestion",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -789,7 +789,7 @@
             {
               "key": "km-sample-7-suggestion-scores",
               "list": "km-sample-7-suggestion-scores",
-              "recordType": "km.suggestion-score",
+              "model": "km.suggestion-score",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -807,7 +807,7 @@
             {
               "key": "km-sample-8a-maturity-assessment",
               "list": "km-sample-8a-maturity-assessment",
-              "recordType": "maturity.assessment",
+              "model": "maturity.assessment",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -829,7 +829,7 @@
             {
               "key": "km-sample-8b-maturity-rows",
               "list": "km-sample-8b-maturity-rows",
-              "recordType": "maturity.row",
+              "model": "maturity.row",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -846,7 +846,7 @@
             {
               "key": "km-sample-8c-indicator-values",
               "list": "km-sample-8c-indicator-values",
-              "recordType": "indicators.value",
+              "model": "indicators.value",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -863,7 +863,7 @@
             {
               "key": "km-settings-rows",
               "list": "km-settings-rows",
-              "recordType": "km.settings",
+              "model": "km.settings",
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
@@ -895,7 +895,7 @@
           "use": "help.articles-of-a-module",
           "ensure": [
             {
-              "recordType": "help.category",
+              "model": "help.category",
               "key": "process-references",
               "values": { "name": "Process references", "name-fa": "مراجع فرآیندها", "icon": "bi-journal-text", "display-order": 900 }
             }
@@ -1047,7 +1047,7 @@
         "description": { "fa": "جلسه‌های فعال برای پیوند جلسه‌ی تسهیم دانش.", "en": "Active meetings a knowledge-sharing session links to." },
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "tasks.meeting",
+        "model": "tasks.meeting",
         "value": "id",
         "label": "title",
         "order": "title",

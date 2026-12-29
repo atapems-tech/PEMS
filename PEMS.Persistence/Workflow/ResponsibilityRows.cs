@@ -44,7 +44,7 @@ public static class ResponsibilityRows
     /// <summary>At the install: the rows of every published flow (a flow published later: ModelFlowResponsiblesOnPublish).</summary>
     public static async Task<int> ApplyAsync(IServiceProvider services, CancellationToken ct)
         => await EnsureAsync(services.GetRequiredService<PEMSDbContext>(), (await services.GetRequiredService<IDefinitionStore>()
-            .ListPublishedAsync(SlugKinds.Workflow, "core", ct)).SelectMany(d => OfModelFlow(d.PayloadJson)), ct);
+            .ListPublishedAsync(SlugKinds.Flow, "core", ct)).SelectMany(d => OfModelFlow(d.PayloadJson)), ct);
 
     public static async Task<int> EnsureAsync(PEMSDbContext db, IEnumerable<ShippedResponsible> owners, CancellationToken ct)
     {

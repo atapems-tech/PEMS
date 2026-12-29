@@ -12,7 +12,7 @@
           "disciplineId": "discipline",
           "name": "name"
         },
-        "recordType": "maintenance.skill"
+        "model": "maintenance.skill"
       },
       "redirect": "/p/skills",
       "success": {
@@ -31,8 +31,8 @@
           "disciplineId": "discipline",
           "name": "name"
         },
+        "model": "maintenance.skill",
         "permission": "MaintenanceMasterData.Edit",
-        "recordType": "maintenance.skill",
         "required": [
           "name"
         ]
@@ -49,8 +49,8 @@
       "key": "skills-toggle",
       "kind": "action",
       "parameters": {
-        "permission": "MaintenanceMasterData.Edit",
-        "recordType": "maintenance.skill"
+        "model": "maintenance.skill",
+        "permission": "MaintenanceMasterData.Edit"
       },
       "redirect": "/p/skills",
       "success": {
@@ -63,7 +63,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "organization.discipline"
+        "model": "organization.discipline"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -92,7 +92,7 @@
             "name": "disciplineText"
           }
         ],
-        "recordType": "maintenance.skill",
+        "model": "maintenance.skill",
         "search": [
           "name",
           "description"

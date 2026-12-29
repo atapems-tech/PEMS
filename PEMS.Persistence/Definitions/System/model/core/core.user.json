@@ -116,7 +116,7 @@
         "rows": {
           "description": { "en": "Effective permissions of a user rows", "fa": "ردیف‌های مجوزهای مؤثر یک کاربر" },
           "provider": "operation",
-          "model": "Authorization",
+          "service": "Authorization",
           "action": "EffectiveForUser",
           "args": { "userId": "param:userId" }
         }
@@ -140,7 +140,7 @@
         "rows": {
           "description": { "en": "Permission simulator rows", "fa": "ردیف‌های شبیه‌ساز مجوز" },
           "provider": "operation",
-          "model": "Authorization",
+          "service": "Authorization",
           "action": "Simulate",
           "args": { "userId": "param:userId", "resourceName": "param:resourceName", "actionName": "param:actionName", "resourceId": "param:resourceId" }
         }
@@ -199,7 +199,7 @@
           "key": "navigation-visibility-user-rows",
           "description": { "en": "What a user sees", "fa": "آنچه یک کاربر می‌بیند" },
           "provider": "operation",
-          "model": "NavigationVisibility",
+          "service": "NavigationVisibility",
           "action": "UserRows",
           "args": { "userId": "param:userId" }
         }
@@ -264,9 +264,9 @@
           "sort": ["user-name"],
           "where": { "is-active": { "in": ["param:onlyActive?", true] } },
           "counts": [
-            { "name": "roles", "recordType": "core.user-role", "parent": "user", "measure": "list", "text": "{role.name}" },
-            { "name": "adminRoles", "recordType": "core.user-role", "parent": "user", "where": { "role.name": "SystemAdmin" } },
-            { "name": "locks", "recordType": "core.user", "parent": "id", "on": "id", "where": { "lockout-end": { "gt": "$utcnow" } } }
+            { "name": "roles", "model": "core.user-role", "parent": "user", "measure": "list", "text": "{role.name}" },
+            { "name": "adminRoles", "model": "core.user-role", "parent": "user", "where": { "role.name": "SystemAdmin" } },
+            { "name": "locks", "model": "core.user", "parent": "id", "on": "id", "where": { "lockout-end": { "gt": "$utcnow" } } }
           ],
           "computed": [
             { "name": "lockedOut", "expression": "row.locks > 0" },
@@ -278,7 +278,7 @@
             "title": { "en": "Activate or deactivate a user", "fa": "فعال یا غیرفعال کردن کاربر" },
             "redirect": "/p/users",
             "handler": "operation.invoke",
-            "model": "Users",
+            "service": "Users",
             "action": "ToggleActive",
             "args": { "id": "field:id" }
           }
@@ -305,7 +305,7 @@
             "success": { "en": "User created successfully.", "fa": "کاربر با موفقیت ایجاد شد." },
             "redirect": "/p/users",
             "handler": "operation.invoke",
-            "model": "Users",
+            "service": "Users",
             "action": "Create",
             "args": {
               "input": {
@@ -332,7 +332,7 @@
             "success": { "en": "User updated successfully.", "fa": "کاربر با موفقیت به‌روزرسانی شد." },
             "redirect": "/p/users",
             "handler": "operation.invoke",
-            "model": "Users",
+            "service": "Users",
             "action": "Update",
             "args": {
               "input": {
@@ -352,7 +352,7 @@
               "actorName": "context:userName",
               "ip": "context:ip"
             },
-            "load": { "operation": { "model": "Users", "action": "UserOf", "args": { "id": "param:id" } } }
+            "load": { "operation": { "service": "Users", "action": "UserOf", "args": { "id": "param:id" } } }
           }
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
@@ -421,7 +421,7 @@
         "save": {
           "title": { "en": "Reset an administrator account", "fa": "ریست حساب مدیر" },
           "handler": "operation.invoke",
-          "model": "Users",
+          "service": "Users",
           "action": "ResetAdmin",
           "args": { "id": "field:id", "actorId": "context:userId", "ip": "context:ip" },
           "require": { "confirm": { "en": "Confirm the reset first.", "fa": "ابتدا ریست را تأیید کنید." } }
@@ -766,18 +766,18 @@
           "users-audit-rows": {
             "title": { "en": "Recent authorization decisions of a user", "fa": "تصمیم‌های اخیر مجوزدهی یک کاربر" },
             "provider": "operation",
-            "model": "Users",
+            "service": "Users",
             "action": "AuditRows",
             "args": { "userId": "param:userId" }
           },
           "users-sod-rows": {
             "title": { "en": "Separation of duties exposure of a user", "fa": "در معرض بودن کاربر نسبت به تفکیک وظایف" },
             "provider": "operation",
-            "model": "Users",
+            "service": "Users",
             "action": "SodRows",
             "args": { "id": "param:id" }
           },
-          "users-summary": { "title": { "en": "One user", "fa": "یک کاربر" }, "provider": "operation", "model": "Users", "action": "Summary", "args": { "id": "param:id" } }
+          "users-summary": { "title": { "en": "One user", "fa": "یک کاربر" }, "provider": "operation", "service": "Users", "action": "Summary", "args": { "id": "param:id" } }
         }
       }
     },
@@ -786,7 +786,7 @@
         "title": { "en": "Role assignments of a user", "fa": "تخصیص‌های نقشی یک کاربر" },
         "description": { "en": "Role assignments of a user rows", "fa": "ردیف‌های تخصیص‌های نقشی یک کاربر" },
         "provider": "operation",
-        "model": "Authorization",
+        "service": "Authorization",
         "action": "AssignmentsOfUser",
         "args": { "userId": "param:userId" }
       },
@@ -794,7 +794,7 @@
         "title": { "en": "Roles", "fa": "نقش‌ها" },
         "kind": "provider",
         "provider": "operation-options",
-        "model": "Users",
+        "service": "Users",
         "action": "RoleOptions",
         "value": "value",
         "label": "label"

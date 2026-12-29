@@ -57,7 +57,7 @@ public sealed class PermitModelsShippedTests
         Assert.Equal("WorkOrder.View", (string?)steps["permit"]["parameters"]!["permission"]);   // a reader of work orders without Permit.View
         Assert.Equal(RecordMeasureAction.HandlerKey, (string?)steps["ready"]["handler"]);        // counts for every reader
         Assert.Equal(["permits.execution-requirement", "permits.gas-test", "permits.isolation-point"],
-            steps["ready"]["parameters"]!["measures"]!.AsArray().Select(m => (string)m!["recordType"]!).Distinct().OrderBy(k => k, StringComparer.Ordinal));
+            steps["ready"]["parameters"]!["measures"]!.AsArray().Select(m => (string)m!["model"]!).Distinct().OrderBy(k => k, StringComparer.Ordinal));
     }
 
     // ---- the execution gate
@@ -197,7 +197,7 @@ public sealed class PermitModelsShippedTests
     {
         var steps = ShippedDefinitions.Payload("action", "execution-gate-start-work")["parameters"]!["steps"]!.AsArray().ToDictionary(s => s!["as"]!.GetValue<string>(), s => s!);
         Assert.True(steps["blocked"]["afterRefusal"]!.GetValue<bool>());
-        Assert.Equal("permits.gate-decision", steps["blocked"]["parameters"]!["recordType"]!.GetValue<string>());
+        Assert.Equal("permits.gate-decision", steps["blocked"]["parameters"]!["model"]!.GetValue<string>());
         Assert.Equal("literal:start-work", steps["move"]["values"]!["transition"]!.GetValue<string>());
         Assert.True(steps.Keys.ToList().IndexOf("eligible") < steps.Keys.ToList().IndexOf("move"));
     }

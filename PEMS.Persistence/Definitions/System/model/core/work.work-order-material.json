@@ -56,7 +56,7 @@
           "field": "supply-code",
           "counts": {
             "linked": {
-              "recordType": "warehouse.store-requisition-line",
+              "model": "warehouse.store-requisition-line",
               "match": { "work-order-material": "id" },
               "where": { "is-active": true, "store-requisition.is-active": true, "store-requisition.state": { "notIn": ["rejected", "cancelled"] } }
             }
@@ -89,7 +89,7 @@
             {
               "as": "item",
               "handler": "record.read",
-              "recordType": "warehouse.material-item",
+              "model": "warehouse.material-item",
               "permission": "WorkOrder.Edit",
               "match": { "id": "materialItemId" },
               "where": { "is-active": true },
@@ -161,7 +161,7 @@
             {
               "as": "supplied",
               "handler": "record.read",
-              "recordType": "warehouse.store-requisition-line",
+              "model": "warehouse.store-requisition-line",
               "permission": "WorkOrder.Edit",
               "match": { "work-order-material": "line" },
               "where": { "is-active": true, "store-requisition.is-active": true, "store-requisition.state": { "notIn": ["rejected", "cancelled"] } },

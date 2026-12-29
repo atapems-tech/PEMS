@@ -110,9 +110,9 @@ public sealed class PageFilterChoicesTests
     public async Task The_reference_sheet_of_a_template_holds_every_row_or_the_headers_only_without_the_right(bool open)
     {
         string[] held = open ? ["Orders.View", "Parts.View"] : ["Orders.View"];
-        using var services = new ServiceCollection().AddSingleton<IDefinitionStore>(new Store()).AddSingleton<IDefinitionAccess>(new Access(held)).AddScoped<RecordTypeRegistry>()
+        using var services = new ServiceCollection().AddSingleton<IDefinitionStore>(new Store()).AddSingleton<IDefinitionAccess>(new Access(held)).AddScoped<RecordModelRegistry>()
             .AddScoped<IGridDataProvider, PartRows>().AddScoped<DataSourceExecutor>().BuildServiceProvider();
-        var profile = """{"recordType":"shop.order","columns":{"code":["Code"]},"template":{"references":[{"name":"Ref-Parts","source":"parts","columns":[{"field":"code","header":"Part"}]}]}}""";
+        var profile = """{"model":"shop.order","columns":{"code":["Code"]},"template":{"references":[{"name":"Ref-Parts","source":"parts","columns":[{"field":"code","header":"Part"}]}]}}""";
         var outcome = await new StagedImportTemplateAction(services.GetRequiredService<IServiceScopeFactory>())
             .ExecuteAsync(new ActionInvocation(new Dictionary<string, string?>(), "en", ["Buyer"], "hamid", (JsonObject)JsonNode.Parse(profile)!), default);
         Assert.True(outcome.Ok);

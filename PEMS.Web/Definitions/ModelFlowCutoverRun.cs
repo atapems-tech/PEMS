@@ -10,7 +10,7 @@ using PEMS.Domain.Entities;
 namespace PEMS.Web.Definitions;
 
 /// <summary>The cut-over of the approvals of one flow (see <see cref="ModelFlowCutover"/>); the caller runs it in one transaction.</summary>
-public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, ModelFlow flow, CutoverLegacy legacy, ICutoverTarget target)
+public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordModel type, ModelFlow flow, CutoverLegacy legacy, ICutoverTarget target)
 {
     private readonly CutoverReport _report = new(type.FlowKey);
     private readonly RecordField _field = ModelFlow.StatusField(type)!;
@@ -125,7 +125,7 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
         var runs = follows.Runs(row);
         if (!runs && running.Count == 0) return false;
         var first = flow.Initial!.Slug;
-        var votes = runs ? follows.Votes(await target.ReviewsAsync(follows.RecordType, follows.Match, id, ct)) : [];
+        var votes = runs ? follows.Votes(await target.ReviewsAsync(follows.RecordModel, follows.Match, id, ct)) : [];
         var decided = runs ? CutoverFollows.Decided(flow, votes) : null;
         if (decided is not null && running.Count > 0 && _statuses.GetValueOrDefault(running[0].CurrentStageId ?? 0) != first) return false;
 
@@ -192,7 +192,7 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
 }
 
 /// <summary>The cut-over's writes to the model, its history, the task tables and the ledger.</summary>
-public sealed class SqlCutoverTarget(IServiceProvider services, PEMSDbContext db, RecordType type, ModelFlow flow)
+public sealed class SqlCutoverTarget(IServiceProvider services, PEMSDbContext db, RecordModel type, ModelFlow flow)
     : CutoverWriter(db, type, type.FlowKey, Actor), ICutoverTarget
 {
     private const string Actor = "system";
@@ -208,10 +208,10 @@ public sealed class SqlCutoverTarget(IServiceProvider services, PEMSDbContext db
             [], names, ct);
     }
 
-    public async Task<IReadOnlyList<Dictionary<string, object?>>> ReviewsAsync(string recordType, string match, int id, CancellationToken ct)
+    public async Task<IReadOnlyList<Dictionary<string, object?>>> ReviewsAsync(string recordModel, string match, int id, CancellationToken ct)
     {
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(recordType, ct) is not { } reviews)
-            throw new InvalidOperationException($"legacy.follows names the unknown model {recordType}.");
+        if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(recordModel, ct) is not { } reviews)
+            throw new InvalidOperationException($"legacy.follows names the unknown model {recordModel}.");
         var names = RecordFields.All(reviews);
         return await RecordDb.RowsAsync(Db,
             $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(reviews, n)))} FROM {RecordSql.Quoted(reviews.Key)} WHERE "
@@ -244,7 +244,7 @@ public sealed class ModelFlowCutoverStep(IServiceScopeFactory scopes, ILogger<Mo
         // under the start lock, so two instances that start together never both carry a model over
         await using var startLock = await PEMS.Persistence.Initialization.StartLock.AcquireAsync(db,
             services.GetService<PEMS.Persistence.Initialization.StartLockOptions>(), logger, cancellationToken);
-        foreach (var published in await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync(SlugKinds.Workflow, "core", cancellationToken))
+        foreach (var published in await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync(SlugKinds.Flow, "core", cancellationToken))
         {
             if (ModelFlow.Parse(published.Key, published.PayloadJson) is null)
                 logger.LogWarning("The workflow {Flow} is of the engine before the flows and runs no more; draw it again as a flow in the workflow designer.",
@@ -267,11 +267,11 @@ public sealed class ModelFlowCutoverStep(IServiceScopeFactory scopes, ILogger<Mo
 
     private async Task RunAsync(IServiceProvider services, PEMSDbContext db, PublishedDefinition published, CutoverLegacy legacy, CancellationToken ct)
     {
-        var type = await FlowPlace.TypeAsync(services.GetRequiredService<RecordTypeRegistry>(), published.Key, published.PayloadJson, ct);
+        var type = await FlowPlace.TypeAsync(services.GetRequiredService<RecordModelRegistry>(), published.Key, published.PayloadJson, ct);
         if (type is null || ModelFlow.Parse(published.Key, published.PayloadJson) is not { } flow || ModelFlow.StatusField(type) is null
             || (type.Adopt is not null && ModelAdoptions.TableOf(type.Key) is null))
         {
-            logger.LogWarning("The cut-over of {Flow} waits: its record type, flow, status field or table is not there.", published.Key);
+            logger.LogWarning("The cut-over of {Flow} waits: its model, flow, status field or table is not there.", published.Key);
             return;
         }
         if (await new SqlCutoverTarget(services, db, type, flow).DoneAsync(ct)) return;

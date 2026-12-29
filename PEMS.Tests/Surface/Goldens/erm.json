@@ -20,7 +20,7 @@
           "start-on": "start-on",
           "unit": "unit"
         },
-        "recordType": "erm.action"
+        "model": "erm.action"
       },
       "redirect": "/p/erm-action",
       "success": {
@@ -96,7 +96,7 @@
       "key": "erm-action-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.action"
+        "model": "erm.action"
       },
       "redirect": "/erm/action",
       "success": {
@@ -123,7 +123,7 @@
           "start-on": "start-on",
           "unit": "unit"
         },
-        "recordType": "erm.action"
+        "model": "erm.action"
       },
       "redirect": "/erm/action",
       "success": {
@@ -147,7 +147,7 @@
           "statement": "statement",
           "statement-fa": "statement-fa"
         },
-        "recordType": "erm.appetite"
+        "model": "erm.appetite"
       },
       "redirect": "/p/erm-appetite",
       "success": {
@@ -161,7 +161,7 @@
       "key": "erm-appetite-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.appetite"
+        "model": "erm.appetite"
       },
       "redirect": "/erm/appetite",
       "success": {
@@ -185,7 +185,7 @@
           "statement": "statement",
           "statement-fa": "statement-fa"
         },
-        "recordType": "erm.appetite"
+        "model": "erm.appetite"
       },
       "redirect": "/erm/appetite",
       "success": {
@@ -207,7 +207,7 @@
           "probability": "probability",
           "severity": "severity"
         },
-        "recordType": "erm.assessment"
+        "model": "erm.assessment"
       },
       "redirect": "/erm/assessment",
       "success": {
@@ -221,7 +221,7 @@
       "key": "erm-assessment-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.assessment"
+        "model": "erm.assessment"
       },
       "redirect": "/erm/assessment",
       "success": {
@@ -243,7 +243,7 @@
           "probability": "probability",
           "severity": "severity"
         },
-        "recordType": "erm.assessment"
+        "model": "erm.assessment"
       },
       "redirect": "/erm/assessment",
       "success": {
@@ -269,7 +269,7 @@
           "score": "score",
           "sort-order": "sort-order"
         },
-        "recordType": "erm.audit-check"
+        "model": "erm.audit-check"
       },
       "redirect": "/erm/audit-check",
       "success": {
@@ -283,7 +283,7 @@
       "key": "erm-audit-check-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.audit-check"
+        "model": "erm.audit-check"
       },
       "redirect": "/erm/audit-check",
       "success": {
@@ -309,7 +309,7 @@
           "score": "score",
           "sort-order": "sort-order"
         },
-        "recordType": "erm.audit-check"
+        "model": "erm.audit-check"
       },
       "redirect": "/erm/audit-check",
       "success": {
@@ -351,7 +351,7 @@
                 "unit": "unit",
                 "weaknesses": "weaknesses"
               },
-              "recordType": "erm.audit",
+              "model": "erm.audit",
               "unique": [
                 {
                   "fields": [
@@ -382,11 +382,11 @@
                 "question-fa": "question-fa",
                 "sort-order": "sort-order"
               },
+              "model": "erm.audit-check",
               "parent": "audit",
-              "recordType": "erm.audit-check",
               "source": {
+                "model": "erm.checklist-item",
                 "order": "sort-order",
-                "recordType": "erm.checklist-item",
                 "where": {
                   "is-active": true
                 }
@@ -410,7 +410,7 @@
       "key": "erm-audit-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.audit"
+        "model": "erm.audit"
       },
       "redirect": "/erm/audit",
       "success": {
@@ -437,7 +437,7 @@
           "unit": "unit",
           "weaknesses": "weaknesses"
         },
-        "recordType": "erm.audit"
+        "model": "erm.audit"
       },
       "redirect": "/erm/audit",
       "success": {
@@ -460,7 +460,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.body"
+        "model": "erm.body"
       },
       "redirect": "/erm/body",
       "success": {
@@ -481,7 +481,7 @@
           "follow-up": "follow-up",
           "meeting": "meeting"
         },
-        "recordType": "erm.body-meeting"
+        "model": "erm.body-meeting"
       },
       "redirect": "/erm/body-meeting",
       "success": {
@@ -495,7 +495,7 @@
       "key": "erm-body-meeting-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.body-meeting"
+        "model": "erm.body-meeting"
       },
       "redirect": "/erm/body-meeting",
       "success": {
@@ -516,7 +516,7 @@
           "follow-up": "follow-up",
           "meeting": "meeting"
         },
-        "recordType": "erm.body-meeting"
+        "model": "erm.body-meeting"
       },
       "redirect": "/erm/body-meeting",
       "success": {
@@ -530,7 +530,7 @@
       "key": "erm-body-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.body"
+        "model": "erm.body"
       },
       "redirect": "/erm/body",
       "success": {
@@ -553,7 +553,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.body"
+        "model": "erm.body"
       },
       "redirect": "/erm/body",
       "success": {
@@ -576,7 +576,7 @@
           "question-fa": "question-fa",
           "sort-order": "sort-order"
         },
-        "recordType": "erm.checklist-item"
+        "model": "erm.checklist-item"
       },
       "redirect": "/erm/checklist-item",
       "success": {
@@ -590,7 +590,7 @@
       "key": "erm-checklist-item-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.checklist-item"
+        "model": "erm.checklist-item"
       },
       "redirect": "/erm/checklist-item",
       "success": {
@@ -613,7 +613,7 @@
           "question-fa": "question-fa",
           "sort-order": "sort-order"
         },
-        "recordType": "erm.checklist-item"
+        "model": "erm.checklist-item"
       },
       "redirect": "/erm/checklist-item",
       "success": {
@@ -636,7 +636,7 @@
           "entry": "entry",
           "owner": "owner"
         },
-        "recordType": "erm.control"
+        "model": "erm.control"
       },
       "redirect": "/erm/control",
       "success": {
@@ -650,7 +650,7 @@
       "key": "erm-control-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.control"
+        "model": "erm.control"
       },
       "redirect": "/erm/control",
       "success": {
@@ -673,7 +673,7 @@
           "entry": "entry",
           "owner": "owner"
         },
-        "recordType": "erm.control"
+        "model": "erm.control"
       },
       "redirect": "/erm/control",
       "success": {
@@ -694,7 +694,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.criteria"
+        "model": "erm.criteria"
       },
       "redirect": "/p/erm-criteria",
       "success": {
@@ -708,7 +708,7 @@
       "key": "erm-criteria-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.criteria"
+        "model": "erm.criteria"
       },
       "redirect": "/erm/criteria",
       "success": {
@@ -729,7 +729,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.criteria"
+        "model": "erm.criteria"
       },
       "redirect": "/erm/criteria",
       "success": {
@@ -764,7 +764,7 @@
           "target-level": "target-level",
           "unit": "unit"
         },
-        "recordType": "erm.entry"
+        "model": "erm.entry"
       },
       "redirect": "/p/erm-entry",
       "success": {
@@ -861,7 +861,7 @@
       "key": "erm-entry-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.entry"
+        "model": "erm.entry"
       },
       "redirect": "/erm/entry",
       "success": {
@@ -896,7 +896,7 @@
           "target-level": "target-level",
           "unit": "unit"
         },
-        "recordType": "erm.entry"
+        "model": "erm.entry"
       },
       "redirect": "/erm/entry",
       "success": {
@@ -923,7 +923,7 @@
           "occurred-on": "occurred-on",
           "reporter": "reporter"
         },
-        "recordType": "erm.event"
+        "model": "erm.event"
       },
       "redirect": "/p/erm-event",
       "success": {
@@ -937,7 +937,7 @@
       "key": "erm-event-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.event"
+        "model": "erm.event"
       },
       "redirect": "/erm/event",
       "success": {
@@ -964,7 +964,7 @@
           "occurred-on": "occurred-on",
           "reporter": "reporter"
         },
-        "recordType": "erm.event"
+        "model": "erm.event"
       },
       "redirect": "/erm/event",
       "success": {
@@ -986,7 +986,7 @@
           "text": "text",
           "text-fa": "text-fa"
         },
-        "recordType": "erm.finding"
+        "model": "erm.finding"
       },
       "redirect": "/erm/finding",
       "success": {
@@ -1000,7 +1000,7 @@
       "key": "erm-finding-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.finding"
+        "model": "erm.finding"
       },
       "redirect": "/erm/finding",
       "success": {
@@ -1022,7 +1022,7 @@
           "text": "text",
           "text-fa": "text-fa"
         },
-        "recordType": "erm.finding"
+        "model": "erm.finding"
       },
       "redirect": "/erm/finding",
       "success": {
@@ -1050,7 +1050,7 @@
           "to-level": "to-level",
           "unit": "unit"
         },
-        "recordType": "erm.initiative"
+        "model": "erm.initiative"
       },
       "redirect": "/erm/initiative",
       "success": {
@@ -1064,7 +1064,7 @@
       "key": "erm-initiative-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.initiative"
+        "model": "erm.initiative"
       },
       "redirect": "/erm/initiative",
       "success": {
@@ -1092,7 +1092,7 @@
           "to-level": "to-level",
           "unit": "unit"
         },
-        "recordType": "erm.initiative"
+        "model": "erm.initiative"
       },
       "redirect": "/erm/initiative",
       "success": {
@@ -1121,7 +1121,7 @@
           "unit": "unit",
           "warning": "warning"
         },
-        "recordType": "erm.kri"
+        "model": "erm.kri"
       },
       "redirect": "/erm/kri",
       "success": {
@@ -1135,7 +1135,7 @@
       "key": "erm-kri-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.kri"
+        "model": "erm.kri"
       },
       "redirect": "/erm/kri",
       "success": {
@@ -1164,7 +1164,7 @@
           "unit": "unit",
           "warning": "warning"
         },
-        "recordType": "erm.kri"
+        "model": "erm.kri"
       },
       "redirect": "/erm/kri",
       "success": {
@@ -1184,7 +1184,7 @@
           "value": "value",
           "verified": "verified"
         },
-        "recordType": "erm.kri-value"
+        "model": "erm.kri-value"
       },
       "redirect": "/erm/kri-value",
       "success": {
@@ -1198,7 +1198,7 @@
       "key": "erm-kri-value-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.kri-value"
+        "model": "erm.kri-value"
       },
       "redirect": "/erm/kri-value",
       "success": {
@@ -1218,7 +1218,7 @@
           "value": "value",
           "verified": "verified"
         },
-        "recordType": "erm.kri-value"
+        "model": "erm.kri-value"
       },
       "redirect": "/erm/kri-value",
       "success": {
@@ -1238,7 +1238,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.objective"
+        "model": "erm.objective"
       },
       "redirect": "/erm/objective",
       "success": {
@@ -1252,7 +1252,7 @@
       "key": "erm-objective-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.objective"
+        "model": "erm.objective"
       },
       "redirect": "/erm/objective",
       "success": {
@@ -1272,7 +1272,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.objective"
+        "model": "erm.objective"
       },
       "redirect": "/erm/objective",
       "success": {
@@ -1298,7 +1298,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.programme"
+        "model": "erm.programme"
       },
       "redirect": "/erm/programme",
       "success": {
@@ -1312,7 +1312,7 @@
       "key": "erm-programme-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.programme"
+        "model": "erm.programme"
       },
       "redirect": "/erm/programme",
       "success": {
@@ -1338,7 +1338,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.programme"
+        "model": "erm.programme"
       },
       "redirect": "/erm/programme",
       "success": {
@@ -1360,7 +1360,7 @@
           "reporter": "reporter",
           "unit": "unit"
         },
-        "recordType": "erm.quarterly"
+        "model": "erm.quarterly"
       },
       "redirect": "/p/erm-quarterly",
       "success": {
@@ -1374,7 +1374,7 @@
       "key": "erm-quarterly-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.quarterly"
+        "model": "erm.quarterly"
       },
       "redirect": "/erm/quarterly",
       "success": {
@@ -1396,7 +1396,7 @@
           "reporter": "reporter",
           "unit": "unit"
         },
-        "recordType": "erm.quarterly"
+        "model": "erm.quarterly"
       },
       "redirect": "/erm/quarterly",
       "success": {
@@ -1417,7 +1417,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.rbs"
+        "model": "erm.rbs"
       },
       "redirect": "/erm/rbs",
       "success": {
@@ -1431,7 +1431,7 @@
       "key": "erm-rbs-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.rbs"
+        "model": "erm.rbs"
       },
       "redirect": "/erm/rbs",
       "success": {
@@ -1452,7 +1452,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.rbs"
+        "model": "erm.rbs"
       },
       "redirect": "/erm/rbs",
       "success": {
@@ -1491,7 +1491,7 @@
                 "title-fa": "title-fa",
                 "validity": "validity"
               },
-              "recordType": "erm.report",
+              "model": "erm.report",
               "unique": [
                 {
                   "fields": [
@@ -1524,11 +1524,11 @@
                 "strategy": "strategy",
                 "unit": "unit"
               },
+              "model": "erm.report-line",
               "parent": "report",
-              "recordType": "erm.report-line",
               "source": {
+                "model": "erm.entry",
                 "order": "code",
-                "recordType": "erm.entry",
                 "where": {
                   "is-active": true
                 }
@@ -1564,7 +1564,7 @@
           "strategy": "strategy",
           "unit": "unit"
         },
-        "recordType": "erm.report-line",
+        "model": "erm.report-line",
         "unique": [
           {
             "fields": [
@@ -1589,7 +1589,7 @@
       "key": "erm-report-line-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.report-line"
+        "model": "erm.report-line"
       },
       "redirect": "/erm/report-line",
       "success": {
@@ -1615,7 +1615,7 @@
           "strategy": "strategy",
           "unit": "unit"
         },
-        "recordType": "erm.report-line",
+        "model": "erm.report-line",
         "unique": [
           {
             "fields": [
@@ -1640,7 +1640,7 @@
       "key": "erm-report-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.report"
+        "model": "erm.report"
       },
       "redirect": "/erm/report",
       "success": {
@@ -1664,7 +1664,7 @@
           "title-fa": "title-fa",
           "validity": "validity"
         },
-        "recordType": "erm.report"
+        "model": "erm.report"
       },
       "redirect": "/erm/report",
       "success": {
@@ -1687,7 +1687,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.unit"
+        "model": "erm.unit"
       },
       "redirect": "/erm/unit",
       "success": {
@@ -1701,7 +1701,7 @@
       "key": "erm-unit-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.unit"
+        "model": "erm.unit"
       },
       "redirect": "/erm/unit",
       "success": {
@@ -1724,7 +1724,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.unit"
+        "model": "erm.unit"
       },
       "redirect": "/erm/unit",
       "success": {
@@ -1743,7 +1743,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.action-state"
+        "model": "erm.action-state"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/action-state/{id}",
@@ -1758,7 +1758,7 @@
       "key": "erm.action-state.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.action-state"
+        "model": "erm.action-state"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/action-state",
@@ -1778,7 +1778,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.appetite-level"
+        "model": "erm.appetite-level"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/appetite-level/{id}",
@@ -1793,7 +1793,7 @@
       "key": "erm.appetite-level.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.appetite-level"
+        "model": "erm.appetite-level"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/appetite-level",
@@ -1813,7 +1813,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.assessment-kind"
+        "model": "erm.assessment-kind"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/assessment-kind/{id}",
@@ -1828,7 +1828,7 @@
       "key": "erm.assessment-kind.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.assessment-kind"
+        "model": "erm.assessment-kind"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/assessment-kind",
@@ -1848,7 +1848,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.audit-kind"
+        "model": "erm.audit-kind"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/audit-kind/{id}",
@@ -1863,7 +1863,7 @@
       "key": "erm.audit-kind.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.audit-kind"
+        "model": "erm.audit-kind"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/audit-kind",
@@ -1883,7 +1883,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.audit-result"
+        "model": "erm.audit-result"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/audit-result/{id}",
@@ -1898,7 +1898,7 @@
       "key": "erm.audit-result.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.audit-result"
+        "model": "erm.audit-result"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/audit-result",
@@ -1918,7 +1918,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.control-type"
+        "model": "erm.control-type"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/control-type/{id}",
@@ -1933,7 +1933,7 @@
       "key": "erm.control-type.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.control-type"
+        "model": "erm.control-type"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/control-type",
@@ -1953,7 +1953,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.declaration-result"
+        "model": "erm.declaration-result"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/declaration-result/{id}",
@@ -1968,7 +1968,7 @@
       "key": "erm.declaration-result.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.declaration-result"
+        "model": "erm.declaration-result"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/declaration-result",
@@ -1988,7 +1988,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.dimension"
+        "model": "erm.dimension"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/dimension/{id}",
@@ -2003,7 +2003,7 @@
       "key": "erm.dimension.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.dimension"
+        "model": "erm.dimension"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/dimension",
@@ -2023,7 +2023,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.direction"
+        "model": "erm.direction"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/direction/{id}",
@@ -2038,7 +2038,7 @@
       "key": "erm.direction.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.direction"
+        "model": "erm.direction"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/direction",
@@ -2058,7 +2058,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.entry-type"
+        "model": "erm.entry-type"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/entry-type/{id}",
@@ -2073,7 +2073,7 @@
       "key": "erm.entry-type.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.entry-type"
+        "model": "erm.entry-type"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/entry-type",
@@ -2093,7 +2093,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.finding-class"
+        "model": "erm.finding-class"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/finding-class/{id}",
@@ -2108,7 +2108,7 @@
       "key": "erm.finding-class.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.finding-class"
+        "model": "erm.finding-class"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/finding-class",
@@ -2128,7 +2128,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.kri-state"
+        "model": "erm.kri-state"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/kri-state/{id}",
@@ -2143,7 +2143,7 @@
       "key": "erm.kri-state.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.kri-state"
+        "model": "erm.kri-state"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/kri-state",
@@ -2163,7 +2163,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.level"
+        "model": "erm.level"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/level/{id}",
@@ -2178,7 +2178,7 @@
       "key": "erm.level.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.level"
+        "model": "erm.level"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/level",
@@ -2193,7 +2193,7 @@
       "key": "erm.limits.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.limits"
+        "model": "erm.limits"
       },
       "permission": "Erm.Configure",
       "success": {
@@ -2258,7 +2258,7 @@
           "audit-very-good-from": "audit-very-good-from",
           "audit-weak-from": "audit-weak-from"
         },
-        "recordType": "erm.limits"
+        "model": "erm.limits"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/limits/{id}",
@@ -2278,7 +2278,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.origin"
+        "model": "erm.origin"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/origin/{id}",
@@ -2293,7 +2293,7 @@
       "key": "erm.origin.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.origin"
+        "model": "erm.origin"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/origin",
@@ -2313,7 +2313,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.period"
+        "model": "erm.period"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/period/{id}",
@@ -2328,7 +2328,7 @@
       "key": "erm.period.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.period"
+        "model": "erm.period"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/period",
@@ -2348,7 +2348,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.report-validity"
+        "model": "erm.report-validity"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/report-validity/{id}",
@@ -2363,7 +2363,7 @@
       "key": "erm.report-validity.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.report-validity"
+        "model": "erm.report-validity"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/report-validity",
@@ -2383,7 +2383,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "erm.strategy"
+        "model": "erm.strategy"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/strategy/{id}",
@@ -2398,7 +2398,7 @@
       "key": "erm.strategy.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "erm.strategy"
+        "model": "erm.strategy"
       },
       "permission": "Erm.Configure",
       "redirect": "/erm/strategy",
@@ -2447,7 +2447,7 @@
             "name": "unitName"
           }
         ],
-        "recordType": "erm.action",
+        "model": "erm.action",
         "search": [
           "code",
           "description",
@@ -2480,7 +2480,7 @@
             "name": "avgProgress"
           }
         ],
-        "recordType": "erm.action",
+        "model": "erm.action",
         "where": {
           "is-active": true
         }
@@ -2515,7 +2515,7 @@
             "name": "avgProgress"
           }
         ],
-        "recordType": "erm.action",
+        "model": "erm.action",
         "where": {
           "is-active": true
         }
@@ -2547,7 +2547,7 @@
           "status",
           "is-active"
         ],
-        "recordType": "erm.appetite",
+        "model": "erm.appetite",
         "search": [
           "area",
           "statement",
@@ -2589,7 +2589,7 @@
             "name": "entryCode"
           }
         ],
-        "recordType": "erm.assessment",
+        "model": "erm.assessment",
         "search": [],
         "sort": [
           "entry"
@@ -2631,7 +2631,7 @@
             "name": "auditCode"
           }
         ],
-        "recordType": "erm.audit-check",
+        "model": "erm.audit-check",
         "search": [
           "area",
           "question",
@@ -2685,7 +2685,7 @@
             "name": "unitName"
           }
         ],
-        "recordType": "erm.audit",
+        "model": "erm.audit",
         "search": [
           "code",
           "criteria",
@@ -2721,7 +2721,7 @@
           "document-ref",
           "is-active"
         ],
-        "recordType": "erm.body",
+        "model": "erm.body",
         "search": [
           "code",
           "title",
@@ -2767,7 +2767,7 @@
             "name": "meetingTitle"
           }
         ],
-        "recordType": "erm.body-meeting",
+        "model": "erm.body-meeting",
         "search": [
           "decisions",
           "follow-up",
@@ -2797,7 +2797,7 @@
             "name": "avgRpn"
           }
         ],
-        "recordType": "erm.entry",
+        "model": "erm.entry",
         "where": {
           "is-active": true
         }
@@ -2822,7 +2822,7 @@
             "name": "avgRpn"
           }
         ],
-        "recordType": "erm.entry",
+        "model": "erm.entry",
         "where": {
           "is-active": true
         }
@@ -2850,7 +2850,7 @@
             "name": "avgRpn"
           }
         ],
-        "recordType": "erm.entry",
+        "model": "erm.entry",
         "where": {
           "is-active": true
         }
@@ -2885,7 +2885,7 @@
             "name": "avgRpn"
           }
         ],
-        "recordType": "erm.entry",
+        "model": "erm.entry",
         "where": {
           "is-active": true
         }
@@ -2915,7 +2915,7 @@
           "guide-fa",
           "is-active"
         ],
-        "recordType": "erm.checklist-item",
+        "model": "erm.checklist-item",
         "search": [
           "area",
           "question",
@@ -2958,7 +2958,7 @@
             "name": "entryCode"
           }
         ],
-        "recordType": "erm.control",
+        "model": "erm.control",
         "search": [
           "description",
           "description-fa"
@@ -2991,7 +2991,7 @@
           "status",
           "is-active"
         ],
-        "recordType": "erm.criteria",
+        "model": "erm.criteria",
         "search": [
           "title",
           "title-fa"
@@ -3053,7 +3053,7 @@
             "name": "unitName"
           }
         ],
-        "recordType": "erm.entry",
+        "model": "erm.entry",
         "search": [
           "code",
           "description",
@@ -3102,7 +3102,7 @@
             "name": "entryCode"
           }
         ],
-        "recordType": "erm.event",
+        "model": "erm.event",
         "search": [
           "code",
           "description",
@@ -3143,7 +3143,7 @@
             "name": "loss"
           }
         ],
-        "recordType": "erm.event",
+        "model": "erm.event",
         "where": {
           "is-active": true
         }
@@ -3180,7 +3180,7 @@
             "name": "auditCode"
           }
         ],
-        "recordType": "erm.finding",
+        "model": "erm.finding",
         "search": [
           "text",
           "capa-ref",
@@ -3230,7 +3230,7 @@
             "name": "unitName"
           }
         ],
-        "recordType": "erm.initiative",
+        "model": "erm.initiative",
         "search": [
           "code",
           "title",
@@ -3293,7 +3293,7 @@
             "name": "indicatorName"
           }
         ],
-        "recordType": "erm.kri",
+        "model": "erm.kri",
         "search": [
           "code",
           "title",
@@ -3330,7 +3330,7 @@
             "name": "kriCode"
           }
         ],
-        "recordType": "erm.kri-value",
+        "model": "erm.kri-value",
         "search": [
           "period"
         ],
@@ -3361,7 +3361,7 @@
             "of": "count"
           }
         ],
-        "recordType": "erm.entry",
+        "model": "erm.entry",
         "where": {
           "entry-type": "RISK",
           "is-active": true
@@ -3390,7 +3390,7 @@
             "of": "count"
           }
         ],
-        "recordType": "erm.entry",
+        "model": "erm.entry",
         "where": {
           "entry-type": "OPPORTUNITY",
           "is-active": true
@@ -3423,7 +3423,7 @@
             "name": "parentName"
           }
         ],
-        "recordType": "erm.objective",
+        "model": "erm.objective",
         "search": [
           "code",
           "title",
@@ -3467,7 +3467,7 @@
           "owner",
           "is-active"
         ],
-        "recordType": "erm.programme",
+        "model": "erm.programme",
         "search": [
           "code",
           "title",
@@ -3509,7 +3509,7 @@
             "name": "unitName"
           }
         ],
-        "recordType": "erm.quarterly",
+        "model": "erm.quarterly",
         "search": [
           "quarter",
           "high-risks",
@@ -3547,7 +3547,7 @@
             "name": "parentName"
           }
         ],
-        "recordType": "erm.rbs",
+        "model": "erm.rbs",
         "search": [
           "code",
           "title",
@@ -3589,7 +3589,7 @@
           "high-count",
           "is-active"
         ],
-        "recordType": "erm.report",
+        "model": "erm.report",
         "search": [
           "code",
           "title",
@@ -3636,7 +3636,7 @@
             "name": "unitName"
           }
         ],
-        "recordType": "erm.report-line",
+        "model": "erm.report-line",
         "search": [
           "code",
           "description",
@@ -3670,7 +3670,7 @@
             "name": "avgProgress"
           }
         ],
-        "recordType": "erm.action",
+        "model": "erm.action",
         "where": {
           "action-state": "IN_PROGRESS",
           "is-active": true
@@ -3699,7 +3699,7 @@
             "name": "avgRpn"
           }
         ],
-        "recordType": "erm.entry",
+        "model": "erm.entry",
         "where": {
           "is-active": true
         }
@@ -3727,7 +3727,7 @@
             "name": "loss"
           }
         ],
-        "recordType": "erm.event",
+        "model": "erm.event",
         "where": {
           "is-active": true
         }
@@ -3747,7 +3747,7 @@
             "name": "value"
           }
         ],
-        "recordType": "erm.entry",
+        "model": "erm.entry",
         "where": {
           "is-active": true,
           "level": "HIGH"
@@ -3785,7 +3785,7 @@
             "name": "departmentName"
           }
         ],
-        "recordType": "erm.unit",
+        "model": "erm.unit",
         "search": [
           "code",
           "title",
@@ -3845,7 +3845,7 @@
             "name": "action-state_label"
           }
         ],
-        "recordType": "erm.action",
+        "model": "erm.action",
         "search": [
           "code",
           "description",
@@ -3873,7 +3873,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "erm.action-state",
+        "model": "erm.action-state",
         "search": [
           "code",
           "title",
@@ -3893,7 +3893,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.action-state",
+        "model": "erm.action-state",
         "value": "code"
       },
       "provider": "record-options",
@@ -3905,7 +3905,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "description",
-        "recordType": "erm.action"
+        "model": "erm.action"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3938,7 +3938,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "erm.appetite",
+        "model": "erm.appetite",
         "search": [
           "area",
           "area-fa",
@@ -3969,7 +3969,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "erm.appetite-level",
+        "model": "erm.appetite-level",
         "search": [
           "code",
           "title",
@@ -3989,7 +3989,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.appetite-level",
+        "model": "erm.appetite-level",
         "value": "code"
       },
       "provider": "record-options",
@@ -4001,7 +4001,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "area",
-        "recordType": "erm.appetite"
+        "model": "erm.appetite"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4011,7 +4011,7 @@
       "key": "erm.appetite.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "erm.appetite"
+        "model": "erm.appetite"
       },
       "permission": "Erm.View",
       "provider": "model-workflow",
@@ -4049,7 +4049,7 @@
             "name": "level_label"
           }
         ],
-        "recordType": "erm.assessment",
+        "model": "erm.assessment",
         "search": [],
         "sort": [
           "-created-at"
@@ -4073,7 +4073,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "erm.assessment-kind",
+        "model": "erm.assessment-kind",
         "search": [
           "code",
           "title",
@@ -4093,7 +4093,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.assessment-kind",
+        "model": "erm.assessment-kind",
         "value": "code"
       },
       "provider": "record-options",
@@ -4105,7 +4105,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "kind",
-        "recordType": "erm.assessment"
+        "model": "erm.assessment"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4155,7 +4155,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "erm.audit",
+        "model": "erm.audit",
         "search": [
           "code",
           "criteria",
@@ -4198,7 +4198,7 @@
             "name": "audit_label"
           }
         ],
-        "recordType": "erm.audit-check",
+        "model": "erm.audit-check",
         "search": [
           "area",
           "area-fa",
@@ -4222,7 +4222,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "question",
-        "recordType": "erm.audit-check"
+        "model": "erm.audit-check"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4241,7 +4241,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "erm.audit-kind",
+        "model": "erm.audit-kind",
         "search": [
           "code",
           "title",
@@ -4261,7 +4261,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.audit-kind",
+        "model": "erm.audit-kind",
         "value": "code"
       },
       "provider": "record-options",
@@ -4281,7 +4281,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "erm.audit-result",
+        "model": "erm.audit-result",
         "search": [
           "code",
           "title",
@@ -4301,7 +4301,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.audit-result"
+        "model": "erm.audit-result"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4312,7 +4312,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
-        "recordType": "erm.audit"
+        "model": "erm.audit"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4322,7 +4322,7 @@
       "key": "erm.audit.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "erm.audit"
+        "model": "erm.audit"
       },
       "permission": "Erm.View",
       "provider": "model-workflow",
@@ -4345,7 +4345,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "erm.body",
+        "model": "erm.body",
         "search": [
           "code",
           "title",
@@ -4388,7 +4388,7 @@
             "name": "meeting_label"
           }
         ],
-        "recordType": "erm.body-meeting",
+        "model": "erm.body-meeting",
         "search": [
           "decisions",
           "decisions-fa",
@@ -4408,7 +4408,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "decisions",
-        "recordType": "erm.body-meeting"
+        "model": "erm.body-meeting"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4419,7 +4419,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.body"
+        "model": "erm.body"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4441,7 +4441,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "erm.checklist-item",
+        "model": "erm.checklist-item",
         "search": [
           "area",
           "area-fa",
@@ -4464,7 +4464,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "question",
-        "recordType": "erm.checklist-item"
+        "model": "erm.checklist-item"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4496,7 +4496,7 @@
             "name": "control-type_label"
           }
         ],
-        "recordType": "erm.control",
+        "model": "erm.control",
         "search": [
           "description",
           "description-fa"
@@ -4523,7 +4523,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "erm.control-type",
+        "model": "erm.control-type",
         "search": [
           "code",
           "title",
@@ -4543,7 +4543,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.control-type",
+        "model": "erm.control-type",
         "value": "code"
       },
       "provider": "record-options",
@@ -4555,7 +4555,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "description",
-        "recordType": "erm.control"
+        "model": "erm.control"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4581,7 +4581,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "erm.criteria",
+        "model": "erm.criteria",
         "search": [
           "title",
           "title-fa"
@@ -4600,7 +4600,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.criteria"
+        "model": "erm.criteria"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4610,7 +4610,7 @@
       "key": "erm.criteria.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "erm.criteria"
+        "model": "erm.criteria"
       },
       "permission": "Erm.View",
       "provider": "model-workflow",
@@ -4630,7 +4630,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "erm.declaration-result",
+        "model": "erm.declaration-result",
         "search": [
           "code",
           "title",
@@ -4650,7 +4650,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.declaration-result",
+        "model": "erm.declaration-result",
         "value": "code"
       },
       "provider": "record-options",
@@ -4670,7 +4670,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "erm.dimension",
+        "model": "erm.dimension",
         "search": [
           "code",
           "title",
@@ -4690,7 +4690,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.dimension",
+        "model": "erm.dimension",
         "value": "code"
       },
       "provider": "record-options",
@@ -4710,7 +4710,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "erm.direction",
+        "model": "erm.direction",
         "search": [
           "code",
           "title",
@@ -4730,7 +4730,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.direction",
+        "model": "erm.direction",
         "value": "code"
       },
       "provider": "record-options",
@@ -4813,7 +4813,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "erm.entry",
+        "model": "erm.entry",
         "search": [
           "code",
           "description",
@@ -4845,7 +4845,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "erm.entry-type",
+        "model": "erm.entry-type",
         "search": [
           "code",
           "title",
@@ -4865,7 +4865,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.entry-type",
+        "model": "erm.entry-type",
         "value": "code"
       },
       "provider": "record-options",
@@ -4877,7 +4877,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "description",
-        "recordType": "erm.entry"
+        "model": "erm.entry"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4887,7 +4887,7 @@
       "key": "erm.entry.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "erm.entry"
+        "model": "erm.entry"
       },
       "permission": "Erm.View",
       "provider": "model-workflow",
@@ -4925,7 +4925,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "erm.event",
+        "model": "erm.event",
         "search": [
           "code",
           "description",
@@ -4949,7 +4949,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "description",
-        "recordType": "erm.event"
+        "model": "erm.event"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4959,7 +4959,7 @@
       "key": "erm.event.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "erm.event"
+        "model": "erm.event"
       },
       "permission": "Erm.View",
       "provider": "model-workflow",
@@ -4991,7 +4991,7 @@
             "name": "finding-class_label"
           }
         ],
-        "recordType": "erm.finding",
+        "model": "erm.finding",
         "search": [
           "text",
           "text-fa",
@@ -5019,7 +5019,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "erm.finding-class",
+        "model": "erm.finding-class",
         "search": [
           "code",
           "title",
@@ -5039,7 +5039,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.finding-class",
+        "model": "erm.finding-class",
         "value": "code"
       },
       "provider": "record-options",
@@ -5051,7 +5051,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "text",
-        "recordType": "erm.finding"
+        "model": "erm.finding"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5092,7 +5092,7 @@
             "name": "initiative-state_label"
           }
         ],
-        "recordType": "erm.initiative",
+        "model": "erm.initiative",
         "search": [
           "code",
           "title",
@@ -5112,7 +5112,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.initiative"
+        "model": "erm.initiative"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5170,7 +5170,7 @@
             "name": "indicator_label"
           }
         ],
-        "recordType": "erm.kri",
+        "model": "erm.kri",
         "search": [
           "code",
           "title",
@@ -5199,7 +5199,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "erm.kri-state",
+        "model": "erm.kri-state",
         "search": [
           "code",
           "title",
@@ -5219,7 +5219,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.kri-state"
+        "model": "erm.kri-state"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5244,7 +5244,7 @@
             "name": "kri_label"
           }
         ],
-        "recordType": "erm.kri-value",
+        "model": "erm.kri-value",
         "search": [
           "period"
         ],
@@ -5262,7 +5262,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "period",
-        "recordType": "erm.kri-value"
+        "model": "erm.kri-value"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5273,7 +5273,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.kri"
+        "model": "erm.kri"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5292,7 +5292,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "erm.level",
+        "model": "erm.level",
         "search": [
           "code",
           "title",
@@ -5312,7 +5312,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.level",
+        "model": "erm.level",
         "value": "code"
       },
       "provider": "record-options",
@@ -5332,7 +5332,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "erm.limits",
+        "model": "erm.limits",
         "search": [],
         "sort": [
           "-created-at"
@@ -5347,7 +5347,7 @@
       "key": "erm.limits.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "erm.limits"
+        "model": "erm.limits"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5372,7 +5372,7 @@
             "name": "parent_label"
           }
         ],
-        "recordType": "erm.objective",
+        "model": "erm.objective",
         "search": [
           "code",
           "title",
@@ -5392,7 +5392,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.objective"
+        "model": "erm.objective"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5411,7 +5411,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "erm.origin",
+        "model": "erm.origin",
         "search": [
           "code",
           "title",
@@ -5431,7 +5431,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.origin",
+        "model": "erm.origin",
         "value": "code"
       },
       "provider": "record-options",
@@ -5451,7 +5451,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "erm.period",
+        "model": "erm.period",
         "search": [
           "code",
           "title",
@@ -5471,7 +5471,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.period",
+        "model": "erm.period",
         "value": "code"
       },
       "provider": "record-options",
@@ -5506,7 +5506,7 @@
             "name": "highest-level_label"
           }
         ],
-        "recordType": "erm.programme",
+        "model": "erm.programme",
         "search": [
           "code",
           "title",
@@ -5528,7 +5528,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.programme"
+        "model": "erm.programme"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5560,7 +5560,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "erm.quarterly",
+        "model": "erm.quarterly",
         "search": [
           "quarter",
           "high-risks",
@@ -5581,7 +5581,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "quarter",
-        "recordType": "erm.quarterly"
+        "model": "erm.quarterly"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5591,7 +5591,7 @@
       "key": "erm.quarterly.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "erm.quarterly"
+        "model": "erm.quarterly"
       },
       "permission": "Erm.View",
       "provider": "model-workflow",
@@ -5618,7 +5618,7 @@
             "name": "parent_label"
           }
         ],
-        "recordType": "erm.rbs",
+        "model": "erm.rbs",
         "search": [
           "code",
           "title",
@@ -5638,7 +5638,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.rbs"
+        "model": "erm.rbs"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5669,7 +5669,7 @@
             "name": "validity_label"
           }
         ],
-        "recordType": "erm.report",
+        "model": "erm.report",
         "search": [
           "code",
           "title",
@@ -5728,7 +5728,7 @@
             "name": "strategy_label"
           }
         ],
-        "recordType": "erm.report-line",
+        "model": "erm.report-line",
         "search": [
           "code",
           "description",
@@ -5784,7 +5784,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
-        "recordType": "erm.report-line"
+        "model": "erm.report-line"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5803,7 +5803,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "erm.report-validity",
+        "model": "erm.report-validity",
         "search": [
           "code",
           "title",
@@ -5823,7 +5823,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.report-validity",
+        "model": "erm.report-validity",
         "value": "code"
       },
       "provider": "record-options",
@@ -5835,7 +5835,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.report"
+        "model": "erm.report"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5854,7 +5854,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "erm.strategy",
+        "model": "erm.strategy",
         "search": [
           "code",
           "title",
@@ -5874,7 +5874,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.strategy",
+        "model": "erm.strategy",
         "value": "code"
       },
       "provider": "record-options",
@@ -5903,7 +5903,7 @@
             "name": "department_label"
           }
         ],
-        "recordType": "erm.unit",
+        "model": "erm.unit",
         "search": [
           "code",
           "title",
@@ -5925,7 +5925,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "erm.unit"
+        "model": "erm.unit"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -46707,6 +46707,14 @@
       "erm-unit-grid",
       "erm-user-options"
     ],
+    "flow": [
+      "erm.appetite",
+      "erm.audit",
+      "erm.criteria",
+      "erm.entry",
+      "erm.event",
+      "erm.quarterly"
+    ],
     "form": [
       "erm-action",
       "erm-appetite",
@@ -46864,14 +46872,6 @@
       "erm.period.list",
       "erm.report-validity.list",
       "erm.strategy.list"
-    ],
-    "workflow": [
-      "erm.appetite",
-      "erm.audit",
-      "erm.criteria",
-      "erm.entry",
-      "erm.event",
-      "erm.quarterly"
     ]
   },
   "facts": {
@@ -47434,7 +47434,7 @@
               "field": "score",
               "measure": "avg",
               "parent": "audit",
-              "recordType": "erm.audit-check",
+              "recordModel": "erm.audit-check",
               "where": {
                 "is-active": true
               }
@@ -47449,7 +47449,7 @@
             "rollup": {
               "measure": "count",
               "parent": "audit",
-              "recordType": "erm.finding",
+              "recordModel": "erm.finding",
               "where": {
                 "finding-class": "CRITICAL",
                 "is-active": true
@@ -48199,7 +48199,7 @@
               "measure": "latest",
               "order": "period",
               "parent": "kri",
-              "recordType": "erm.kri-value",
+              "recordModel": "erm.kri-value",
               "where": {
                 "is-active": true,
                 "verified": true
@@ -48355,7 +48355,7 @@
             "counts": [
               {
                 "name": "active",
-                "recordType": "erm.limits",
+                "recordModel": "erm.limits",
                 "where": {
                   "is-active": true
                 }
@@ -48589,7 +48589,7 @@
             "rollup": {
               "measure": "count",
               "parent": "report",
-              "recordType": "erm.report-line",
+              "recordModel": "erm.report-line",
               "where": {
                 "is-active": true,
                 "level": "HIGH"
@@ -48600,7 +48600,7 @@
             "rollup": {
               "measure": "count",
               "parent": "report",
-              "recordType": "erm.report-line",
+              "recordModel": "erm.report-line",
               "where": {
                 "is-active": true
               }

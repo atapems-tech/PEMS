@@ -6,7 +6,7 @@ namespace PEMS.Web.Definitions;
 /// <summary>The unique rules and the number patterns of a model.</summary>
 public sealed partial class ModelDefinitionKind
 {
-    private static void ValidateUnique(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
+    private static void ValidateUnique(JsonNode? node, RecordModel type, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
         if (node is not JsonArray unique) { errors.WrongType("/unique", EngineBoth("record.uniqueListRules")); return; }
@@ -38,7 +38,7 @@ public sealed partial class ModelDefinitionKind
         }
     }
 
-    /// <summary>The unique rules as the engine reads them (<see cref="RecordType.UniqueRules"/>).</summary>
+    /// <summary>The unique rules as the engine reads them (<see cref="RecordModel.UniqueRules"/>).</summary>
     internal static IReadOnlyList<JsonObject>? ParseUnique(JsonNode? node)
         => (node as JsonArray)?.OfType<JsonObject>().Select(r => (JsonObject)r.DeepClone()).ToList();
 

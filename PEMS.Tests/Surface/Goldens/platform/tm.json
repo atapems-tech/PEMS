@@ -11,7 +11,7 @@
             "as": "item",
             "handler": "record.read",
             "parameters": {
-              "recordType": "tasks.item"
+              "model": "tasks.item"
             },
             "values": {
               "id": "field:id"
@@ -28,7 +28,7 @@
                 "en": "Target task not found.",
                 "fa": "وظیفه‌ی مقصد یافت نشد."
               },
-              "recordType": "tasks.item"
+              "model": "tasks.item"
             },
             "values": {
               "id": "literal:"
@@ -59,7 +59,7 @@
                 "sourceId": "source",
                 "targetId": "target"
               },
-              "recordType": "tasks.link",
+              "model": "tasks.link",
               "unique": [
                 {
                   "fields": [
@@ -109,8 +109,8 @@
                 "role": "role",
                 "workSpaceId": "work-space"
               },
-              "onExisting": "update",
-              "recordType": "tasks.member"
+              "model": "tasks.member",
+              "onExisting": "update"
             },
             "values": {
               "employeeId": "field:employeeId",
@@ -140,7 +140,7 @@
           "nameFa": "name-fa",
           "workSpaceId": "work-space"
         },
-        "recordType": "tasks.status"
+        "model": "tasks.status"
       },
       "redirect": "/p/task-admin-space?id={workSpaceId}",
       "success": {
@@ -170,7 +170,7 @@
           "nameFa": "name-fa",
           "workSpaceId": "work-space"
         },
-        "recordType": "tasks.type",
+        "model": "tasks.type",
         "unique": [
           {
             "fields": [
@@ -207,7 +207,7 @@
               "ids": "ids",
               "label": {
                 "field": "item-key",
-                "recordType": "tasks.item"
+                "model": "tasks.item"
               },
               "pass": {
                 "archived": "value"
@@ -248,7 +248,7 @@
               "ids": "ids",
               "label": {
                 "field": "item-key",
-                "recordType": "tasks.item"
+                "model": "tasks.item"
               },
               "pass": {
                 "assigneeEmployeeId": "value"
@@ -289,7 +289,7 @@
               "ids": "ids",
               "label": {
                 "field": "item-key",
-                "recordType": "tasks.item"
+                "model": "tasks.item"
               },
               "pass": {
                 "sprintId": "value"
@@ -330,7 +330,7 @@
               "ids": "ids",
               "label": {
                 "field": "item-key",
-                "recordType": "tasks.item"
+                "model": "tasks.item"
               },
               "pass": {
                 "status": "value"
@@ -365,7 +365,7 @@
             "as": "task",
             "handler": "record.read",
             "parameters": {
-              "recordType": "tasks.item"
+              "model": "tasks.item"
             },
             "values": {
               "id": "field:id"
@@ -375,7 +375,7 @@
             "handler": "record.toggle",
             "parameters": {
               "gate": "archive",
-              "recordType": "tasks.item"
+              "model": "tasks.item"
             },
             "values": {
               "id": "field:id"
@@ -426,7 +426,7 @@
               "map": {
                 "assigneeEmployeeId": "assigned-to"
               },
-              "recordType": "tasks.item",
+              "model": "tasks.item",
               "stale": {
                 "en": "Someone else changed this task. Reload and try again.",
                 "fa": "شخص دیگری این وظیفه را تغییر داده است. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید."
@@ -450,8 +450,8 @@
                 "employeeId": "employee",
                 "itemId": "item"
               },
-              "onExisting": "keep",
-              "recordType": "tasks.watcher"
+              "model": "tasks.watcher",
+              "onExisting": "keep"
             },
             "values": {
               "employeeId": "field:assigneeEmployeeId",
@@ -485,7 +485,7 @@
               "ids": "ids",
               "label": {
                 "field": "item-key",
-                "recordType": "tasks.item"
+                "model": "tasks.item"
               },
               "pass": {
                 "archived": "value"
@@ -526,7 +526,7 @@
               "ids": "ids",
               "label": {
                 "field": "item-key",
-                "recordType": "tasks.item"
+                "model": "tasks.item"
               },
               "pass": {
                 "assigneeEmployeeId": "value"
@@ -560,7 +560,7 @@
           {
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "tasks.item"
+              "model": "tasks.item"
             },
             "values": {
               "id": "field:id",
@@ -591,7 +591,7 @@
               "ids": "ids",
               "label": {
                 "field": "item-key",
-                "recordType": "tasks.item"
+                "model": "tasks.item"
               },
               "pass": {
                 "sprintId": "value"
@@ -632,7 +632,7 @@
               "ids": "ids",
               "label": {
                 "field": "item-key",
-                "recordType": "tasks.item"
+                "model": "tasks.item"
               },
               "pass": {
                 "status": "value"
@@ -667,7 +667,7 @@
             "as": "item",
             "handler": "record.read",
             "parameters": {
-              "recordType": "tasks.item"
+              "model": "tasks.item"
             },
             "values": {
               "id": "field:id"
@@ -714,7 +714,7 @@
                 "body": "body",
                 "itemId": "item"
               },
-              "recordType": "tasks.comment"
+              "model": "tasks.comment"
             },
             "values": {
               "body": "field:body",
@@ -735,8 +735,8 @@
                 "employeeId": "employee",
                 "itemId": "item"
               },
-              "onExisting": "keep",
-              "recordType": "tasks.watcher"
+              "model": "tasks.watcher",
+              "onExisting": "keep"
             },
             "values": {
               "employeeId": "context:employeeId",
@@ -763,7 +763,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "tasks.sprint"
+              "model": "tasks.sprint"
             },
             "values": {
               "id": "field:sprintId",
@@ -831,7 +831,7 @@
                 "typeId": "type",
                 "workSpaceId": "work-space"
               },
-              "recordType": "tasks.item"
+              "model": "tasks.item"
             },
             "values": {
               "id": "literal:",
@@ -844,8 +844,8 @@
               "into": [
                 "item-key"
               ],
-              "pattern": "{field:work-space.key}-{counter:WorkItem:{field:work-space.key}}",
-              "recordType": "tasks.item"
+              "model": "tasks.item",
+              "pattern": "{field:work-space.key}-{counter:WorkItem:{field:work-space.key}}"
             },
             "values": {
               "id": "step:item.id"
@@ -864,8 +864,8 @@
                 "employeeId": "employee",
                 "itemId": "item"
               },
-              "onExisting": "keep",
-              "recordType": "tasks.watcher"
+              "model": "tasks.watcher",
+              "onExisting": "keep"
             },
             "values": {
               "employeeId": "context:employeeId",
@@ -885,8 +885,8 @@
                 "employeeId": "employee",
                 "itemId": "item"
               },
-              "onExisting": "keep",
-              "recordType": "tasks.watcher"
+              "model": "tasks.watcher",
+              "onExisting": "keep"
             },
             "values": {
               "employeeId": "field:assigneeEmployeeId",
@@ -926,12 +926,12 @@
           "nameFa": "name-fa",
           "ownerDepartmentId": "owner-department"
         },
-        "recordType": "tasks.work-space",
+        "model": "tasks.work-space",
         "seed": [
           {
             "as": "todo",
+            "model": "tasks.status",
             "parent": "work-space",
-            "recordType": "tasks.status",
             "values": {
               "category": "ToDo",
               "name": "To Do",
@@ -941,8 +941,8 @@
           },
           {
             "as": "doing",
+            "model": "tasks.status",
             "parent": "work-space",
-            "recordType": "tasks.status",
             "values": {
               "category": "InProgress",
               "name": "In Progress",
@@ -952,8 +952,8 @@
           },
           {
             "as": "review",
+            "model": "tasks.status",
             "parent": "work-space",
-            "recordType": "tasks.status",
             "values": {
               "category": "InProgress",
               "name": "In Review",
@@ -963,8 +963,8 @@
           },
           {
             "as": "done",
+            "model": "tasks.status",
             "parent": "work-space",
-            "recordType": "tasks.status",
             "values": {
               "category": "Done",
               "name": "Done",
@@ -973,8 +973,8 @@
             }
           },
           {
+            "model": "tasks.type",
             "parent": "work-space",
-            "recordType": "tasks.type",
             "values": {
               "icon": "bi-check2-square",
               "is-subtask": false,
@@ -984,8 +984,8 @@
             }
           },
           {
+            "model": "tasks.type",
             "parent": "work-space",
-            "recordType": "tasks.type",
             "values": {
               "icon": "bi-bookmark",
               "is-subtask": false,
@@ -995,8 +995,8 @@
             }
           },
           {
+            "model": "tasks.type",
             "parent": "work-space",
-            "recordType": "tasks.type",
             "values": {
               "icon": "bi-bug",
               "is-subtask": false,
@@ -1006,8 +1006,8 @@
             }
           },
           {
+            "model": "tasks.type",
             "parent": "work-space",
-            "recordType": "tasks.type",
             "values": {
               "icon": "bi-lightning",
               "is-subtask": false,
@@ -1017,8 +1017,8 @@
             }
           },
           {
+            "model": "tasks.type",
             "parent": "work-space",
-            "recordType": "tasks.type",
             "values": {
               "icon": "bi-diagram-2",
               "is-subtask": true,
@@ -1030,6 +1030,7 @@
         ],
         "seedPairs": {
           "from": "from-status",
+          "model": "tasks.transition",
           "of": [
             "todo",
             "doing",
@@ -1037,7 +1038,6 @@
             "done"
           ],
           "parent": "work-space",
-          "recordType": "tasks.transition",
           "to": "to-status"
         },
         "unique": [
@@ -1072,7 +1072,7 @@
           "startDate": "start-date",
           "workSpaceId": "work-space"
         },
-        "recordType": "tasks.sprint"
+        "model": "tasks.sprint"
       },
       "redirect": "/p/task-backlog?key={key}",
       "success": {
@@ -1091,7 +1091,7 @@
             "as": "parent",
             "handler": "record.read",
             "parameters": {
-              "recordType": "tasks.item"
+              "model": "tasks.item"
             },
             "values": {
               "id": "field:parentId"
@@ -1141,7 +1141,7 @@
                 "typeId": "type",
                 "workSpaceId": "work-space"
               },
-              "recordType": "tasks.item"
+              "model": "tasks.item"
             },
             "values": {
               "id": "literal:",
@@ -1154,8 +1154,8 @@
               "into": [
                 "item-key"
               ],
-              "pattern": "{field:work-space.key}-{counter:WorkItem:{field:work-space.key}}",
-              "recordType": "tasks.item"
+              "model": "tasks.item",
+              "pattern": "{field:work-space.key}-{counter:WorkItem:{field:work-space.key}}"
             },
             "values": {
               "id": "step:item.id"
@@ -1174,8 +1174,8 @@
                 "employeeId": "employee",
                 "itemId": "item"
               },
-              "onExisting": "keep",
-              "recordType": "tasks.watcher"
+              "model": "tasks.watcher",
+              "onExisting": "keep"
             },
             "values": {
               "employeeId": "context:employeeId",
@@ -1195,8 +1195,8 @@
                 "employeeId": "employee",
                 "itemId": "item"
               },
-              "onExisting": "keep",
-              "recordType": "tasks.watcher"
+              "model": "tasks.watcher",
+              "onExisting": "keep"
             },
             "values": {
               "employeeId": "field:assigneeEmployeeId",
@@ -1227,7 +1227,7 @@
               "map": {
                 "isDeleted": "is-deleted"
               },
-              "recordType": "tasks.comment"
+              "model": "tasks.comment"
             },
             "values": {
               "id": "field:commentId",
@@ -1260,7 +1260,7 @@
                 "nameFa": "name-fa",
                 "sortOrder": "sort-order"
               },
-              "recordType": "tasks.status"
+              "model": "tasks.status"
             },
             "values": {
               "category": "field:category",
@@ -1310,8 +1310,8 @@
                 "workSpaceId": "work-space"
               },
               "missing": "ok",
+              "model": "tasks.transition",
               "onExisting": "keep",
-              "recordType": "tasks.transition",
               "remove": "values.allowed != 'true' and values.allowed != 'True'"
             },
             "values": {
@@ -1340,7 +1340,7 @@
           {
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "tasks.item",
+              "model": "tasks.item",
               "stale": {
                 "en": "Someone else changed this task. Reload and try again.",
                 "fa": "شخص دیگری این وظیفه را تغییر داده است. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید."
@@ -1367,7 +1367,7 @@
       "kind": "action",
       "parameters": {
         "field": "rank",
-        "recordType": "tasks.item"
+        "model": "tasks.item"
       },
       "redirect": "/p/task-manager",
       "success": {
@@ -1382,7 +1382,7 @@
       "kind": "action",
       "parameters": {
         "field": "rank",
-        "recordType": "tasks.item"
+        "model": "tasks.item"
       },
       "redirect": "/p/task-manager",
       "success": {
@@ -1401,7 +1401,7 @@
             "handler": "record.delete",
             "parameters": {
               "gate": "remove",
-              "recordType": "tasks.link"
+              "model": "tasks.link"
             },
             "values": {
               "id": "field:linkId"
@@ -1430,7 +1430,7 @@
                 "isActive": "is-active",
                 "role": "role"
               },
-              "recordType": "tasks.member"
+              "model": "tasks.member"
             },
             "values": {
               "id": "field:memberId",
@@ -1457,7 +1457,7 @@
             "handler": "rank.set-scope",
             "parameters": {
               "field": "rank",
-              "recordType": "tasks.item",
+              "model": "tasks.item",
               "scope": "sprint"
             },
             "values": {
@@ -1487,7 +1487,7 @@
               "map": {
                 "isActive": "is-active"
               },
-              "recordType": "tasks.type"
+              "model": "tasks.type"
             },
             "values": {
               "id": "field:typeId",
@@ -1513,7 +1513,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "tasks.sprint"
+              "model": "tasks.sprint"
             },
             "values": {
               "id": "field:sprintId",
@@ -1540,7 +1540,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "tasks.item",
+              "model": "tasks.item",
               "stale": {
                 "en": "Someone else changed this task. Reload and try again.",
                 "fa": "شخص دیگری این وظیفه را تغییر داده است. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید."
@@ -1585,7 +1585,7 @@
                 "title": "title",
                 "typeId": "type"
               },
-              "recordType": "tasks.item",
+              "model": "tasks.item",
               "stale": {
                 "en": "Someone else changed this task. Reload and try again.",
                 "fa": "شخص دیگری این وظیفه را تغییر داده است. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید."
@@ -1617,7 +1617,7 @@
           "nameFa": "name-fa",
           "ownerDepartmentId": "owner-department"
         },
-        "recordType": "tasks.work-space"
+        "model": "tasks.work-space"
       },
       "redirect": "/p/task-admin-space?id={id}",
       "success": {
@@ -1652,7 +1652,7 @@
                 "name": "name",
                 "startDate": "start-date"
               },
-              "recordType": "tasks.sprint"
+              "model": "tasks.sprint"
             },
             "values": {
               "endDate": "field:endDate",
@@ -1681,7 +1681,7 @@
             "as": "item",
             "handler": "record.read",
             "parameters": {
-              "recordType": "tasks.item"
+              "model": "tasks.item"
             },
             "values": {
               "id": "field:id"
@@ -1708,8 +1708,8 @@
                 "employeeId": "employee",
                 "itemId": "item"
               },
+              "model": "tasks.watcher",
               "onExisting": "keep",
-              "recordType": "tasks.watcher",
               "remove": "values.watch == 'false'"
             },
             "values": {
@@ -1732,6 +1732,7 @@
       "kind": "data-source",
       "parameters": {
         "field": "assigned-to",
+        "fieldOf": "tasks.item",
         "first": [
           {
             "label": {
@@ -1756,12 +1757,11 @@
           }
         ],
         "label": "{first-name} {last-name}",
-        "model": "tasks.item",
+        "model": "organization.employee",
         "order": [
           "first-name",
           "last-name"
-        ],
-        "recordType": "organization.employee"
+        ]
       },
       "permission": "Task.View",
       "provider": "record-options",
@@ -1782,8 +1782,8 @@
           }
         ],
         "label": "{name}",
+        "model": "tasks.type",
         "order": "sort-order",
-        "recordType": "tasks.type",
         "value": "id"
       },
       "permission": "Task.View",
@@ -1796,6 +1796,7 @@
       "kind": "data-source",
       "parameters": {
         "field": "assigned-to",
+        "fieldOf": "tasks.item",
         "first": [
           {
             "label": {
@@ -1806,12 +1807,11 @@
           }
         ],
         "label": "{first-name} {last-name}",
-        "model": "tasks.item",
+        "model": "organization.employee",
         "order": [
           "first-name",
           "last-name"
         ],
-        "recordType": "organization.employee",
         "where": {
           "$when": [
             {
@@ -1858,6 +1858,7 @@
       "kind": "data-source",
       "parameters": {
         "field": "assigned-to",
+        "fieldOf": "tasks.item",
         "first": [
           {
             "label": {
@@ -1868,12 +1869,11 @@
           }
         ],
         "label": "{first-name} {last-name}",
-        "model": "tasks.item",
+        "model": "organization.employee",
         "order": [
           "first-name",
           "last-name"
         ],
-        "recordType": "organization.employee",
         "where": {
           "$when": [
             {
@@ -1920,6 +1920,7 @@
       "kind": "data-source",
       "parameters": {
         "field": "assigned-to",
+        "fieldOf": "tasks.item",
         "first": [
           {
             "label": {
@@ -1939,12 +1940,11 @@
           }
         },
         "label": "{first-name} {last-name}",
-        "model": "tasks.item",
+        "model": "organization.employee",
         "order": [
           "first-name",
           "last-name"
         ],
-        "recordType": "organization.employee",
         "where": {
           "$when": [
             {
@@ -1991,8 +1991,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{name}",
+        "model": "tasks.type",
         "order": "sort-order",
-        "recordType": "tasks.type",
         "value": "id",
         "where": {
           "exists": {
@@ -2017,8 +2017,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{item-key} - {title}",
+        "model": "tasks.item",
         "order": "item-key",
-        "recordType": "tasks.item",
         "value": "item-key",
         "where": {
           "id": {
@@ -2048,8 +2048,8 @@
           }
         },
         "label": "{item-key} - {title}",
+        "model": "tasks.item",
         "order": "item-key",
-        "recordType": "tasks.item",
         "where": {
           "exists": {
             "match": {
@@ -2084,7 +2084,7 @@
           }
         ],
         "label": "{key} - {name}",
-        "recordType": "tasks.work-space",
+        "model": "tasks.work-space",
         "value": "key"
       },
       "permission": "Task.View",
@@ -2106,8 +2106,8 @@
           }
         ],
         "label": "{name}",
+        "model": "tasks.sprint",
         "order": "start-date",
-        "recordType": "tasks.sprint",
         "value": "id",
         "where": {
           "status": {
@@ -2144,8 +2144,8 @@
           }
         },
         "label": "{name}",
+        "model": "tasks.sprint",
         "order": "start-date",
-        "recordType": "tasks.sprint",
         "where": {
           "exists": {
             "match": {
@@ -2180,8 +2180,8 @@
           }
         ],
         "label": "{name}",
+        "model": "tasks.sprint",
         "order": "start-date",
-        "recordType": "tasks.sprint",
         "value": "id",
         "where": {
           "status": {
@@ -2200,8 +2200,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{name}",
+        "model": "tasks.status",
         "order": "sort-order",
-        "recordType": "tasks.status",
         "value": "id",
         "where": {
           "is-active": true,
@@ -2436,9 +2436,9 @@
                 }
               },
               "field": "employee",
+              "fieldOf": "tasks.member",
               "label": "{first-name} {last-name}",
-              "model": "tasks.member",
-              "recordType": "organization.employee"
+              "model": "organization.employee"
             },
             "permission": "tasks.work-space.write",
             "provider": "record-options"
@@ -2549,9 +2549,9 @@
                 }
               },
               "field": "employee",
+              "fieldOf": "tasks.member",
               "label": "{first-name} {last-name}",
-              "model": "tasks.member",
-              "recordType": "organization.employee"
+              "model": "organization.employee"
             },
             "permission": "tasks.work-space.write",
             "provider": "record-options"
@@ -5182,8 +5182,8 @@
                 }
               ],
               "label": "{name}",
+              "model": "tasks.sprint",
               "order": "start-date",
-              "recordType": "tasks.sprint",
               "value": "id",
               "where": {
                 "status": "future",
@@ -5298,8 +5298,8 @@
                 }
               ],
               "label": "{name}",
+              "model": "tasks.sprint",
               "order": "start-date",
-              "recordType": "tasks.sprint",
               "value": "id",
               "where": {
                 "status": "future",
@@ -5597,8 +5597,8 @@
             "kind": "provider",
             "parameters": {
               "label": "{name}",
+              "model": "tasks.type",
               "order": "sort-order",
-              "recordType": "tasks.type",
               "value": "id",
               "where": {
                 "is-active": true,
@@ -5896,8 +5896,8 @@
             "kind": "provider",
             "parameters": {
               "label": "{name}",
+              "model": "tasks.type",
               "order": "sort-order",
-              "recordType": "tasks.type",
               "value": "id",
               "where": {
                 "is-active": true,
@@ -6125,7 +6125,7 @@
                 }
               ],
               "label": "name",
-              "recordType": "organization.department"
+              "model": "organization.department"
             },
             "permission": "tasks.work-space.write",
             "provider": "record-options"
@@ -6324,7 +6324,7 @@
                 }
               ],
               "label": "name",
-              "recordType": "organization.department"
+              "model": "organization.department"
             },
             "permission": "tasks.work-space.write",
             "provider": "record-options"
@@ -8400,7 +8400,7 @@
           "optionsSource": {
             "kind": "provider",
             "parameters": {
-              "recordType": "tasks.item"
+              "model": "tasks.item"
             },
             "permission": "Task.View",
             "provider": "transition-options"
@@ -8528,7 +8528,7 @@
           "optionsSource": {
             "kind": "provider",
             "parameters": {
-              "recordType": "tasks.item"
+              "model": "tasks.item"
             },
             "permission": "Task.View",
             "provider": "transition-options"
@@ -8605,7 +8605,7 @@
           "optionsSource": {
             "kind": "provider",
             "parameters": {
-              "recordType": "tasks.item"
+              "model": "tasks.item"
             },
             "permission": "Task.View",
             "provider": "transition-options"
@@ -8733,7 +8733,7 @@
           "optionsSource": {
             "kind": "provider",
             "parameters": {
-              "recordType": "tasks.item"
+              "model": "tasks.item"
             },
             "permission": "Task.View",
             "provider": "transition-options"
@@ -9567,7 +9567,7 @@
                 }
               ],
               "label": "name",
-              "recordType": "organization.department"
+              "model": "organization.department"
             },
             "permission": "tasks.work-space.write",
             "provider": "record-options"
@@ -9788,7 +9788,7 @@
                 }
               ],
               "label": "name",
-              "recordType": "organization.department"
+              "model": "organization.department"
             },
             "permission": "tasks.work-space.write",
             "provider": "record-options"

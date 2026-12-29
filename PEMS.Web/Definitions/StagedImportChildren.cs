@@ -13,14 +13,14 @@ public static class StagedImportChildren
     private const int ChunkSize = 1000;
 
     /// <summary>The saved rows a group is compared with: the children by the id of their record, and per unique rule the rows that hold its where.</summary>
-    public sealed record Saved(RecordType Type, IReadOnlyDictionary<int, IReadOnlyList<IReadOnlyDictionary<string, object?>>> ByRecord,
+    public sealed record Saved(RecordModel Type, IReadOnlyDictionary<int, IReadOnlyList<IReadOnlyDictionary<string, object?>>> ByRecord,
         IReadOnlyList<IReadOnlyList<IReadOnlyDictionary<string, object?>>> ByRule);
 
     /// <summary>What the stage learns: the errors of the lines (by 1-based position) and the effect on the child per position (0-based) and group.</summary>
     public sealed record Result(IReadOnlyList<ImportStepError> Errors, IReadOnlyDictionary<(int Row, string Group), string> Effects);
 
     private static IEnumerable<(string Name, JsonObject Spec)> Groups(JsonObject profile)
-        => (profile["groups"] as JsonObject ?? []).Where(g => g.Value is JsonObject o && o["recordType"] is not null && o["existing"] is JsonObject)
+        => (profile["groups"] as JsonObject ?? []).Where(g => g.Value is JsonObject o && o["model"] is not null && o["existing"] is JsonObject)
             .Select(g => (g.Key, (JsonObject)g.Value!));
 
     private static IReadOnlyList<JsonObject> Rules(JsonObject group) => Objects(group["uniqueRows"]).ToList();
@@ -38,7 +38,7 @@ public static class StagedImportChildren
 
     private static string Key(object? value) => EntityJson.Show(RecordValues.Shown(value)).Trim().ToUpperInvariant();
 
-    private static Dictionary<string, object?> Written(RecordType type, StagedImportClassifier.ChildRow child)
+    private static Dictionary<string, object?> Written(RecordModel type, StagedImportClassifier.ChildRow child)
         => child.Values.Where(v => type.Field(v.Key) is not null).ToDictionary(v => v.Key, v => v.Value, StringComparer.Ordinal);
 
     private static bool? Under(JsonObject? where, IReadOnlyDictionary<string, object?> child)
@@ -89,7 +89,7 @@ public static class StagedImportChildren
         return new Result(errors, effects);
     }
 
-    private static bool Repeats(JsonObject rule, IReadOnlyDictionary<string, object?> values, IReadOnlyDictionary<string, object?>? own, RecordType type,
+    private static bool Repeats(JsonObject rule, IReadOnlyDictionary<string, object?> values, IReadOnlyDictionary<string, object?>? own, RecordModel type,
         IReadOnlyList<IReadOnlyDictionary<string, object?>> saved, HashSet<string> inFile)
     {
         var fields = EntityJson.Names(rule["fields"]);
@@ -114,7 +114,7 @@ public static class StagedImportChildren
 
     /// <summary>Reads what the lines are compared with, then compares them; null when no group of the profile has an <c>existing</c> child.</summary>
     internal static async Task<Result?> ReadAsync(IServiceProvider services, PEMSDbContext db, JsonObject profile,
-        IReadOnlyDictionary<string, RecordType> types,
+        IReadOnlyDictionary<string, RecordModel> types,
         IReadOnlyList<StagedImportClassifier.ClassifiedRow> rows, string? userName, CancellationToken ct)
     {
         var saved = new Dictionary<string, Saved>(StringComparer.Ordinal);
@@ -139,7 +139,7 @@ public static class StagedImportChildren
         return saved.Count == 0 ? null : Compare(profile, rows, saved);
     }
 
-    private static async Task<IReadOnlyList<IReadOnlyDictionary<string, object?>>> RowsAsync(IServiceProvider services, PEMSDbContext db, RecordType type,
+    private static async Task<IReadOnlyList<IReadOnlyDictionary<string, object?>>> RowsAsync(IServiceProvider services, PEMSDbContext db, RecordModel type,
         JsonObject? where, string field,
         IReadOnlyList<object?> values, string? userName, CancellationToken ct)
     {

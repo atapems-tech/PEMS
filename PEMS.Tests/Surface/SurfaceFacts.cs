@@ -42,7 +42,7 @@ internal static class SurfaceFacts
             Put(records, Record(type, lists, AfterSave(type, save)));
         }
         var flows = new SortedDictionary<string, JsonNode?>(StringComparer.Ordinal);
-        foreach (var d in (await world.Store.ListPublishedAsync(SlugKinds.Workflow, SurfaceWorld.AppKey, ct)).Where(d => mine(d.Key)))
+        foreach (var d in (await world.Store.ListPublishedAsync(SlugKinds.Flow, SurfaceWorld.AppKey, ct)).Where(d => mine(d.Key)))
         {
             // the key of a model's workflow is the model key m.x (as the surface's workflows section reads it)
             if (Parse(d.PayloadJson) is { } root && ModelFlow.Parse(d.Key, d.PayloadJson) is { } flow) Put(flows, ModelFlowFacts(d.Key, flow, root));
@@ -64,8 +64,8 @@ internal static class SurfaceFacts
         var codes = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
         foreach (var d in await world.Store.ListPublishedAsync("reference-data", SurfaceWorld.AppKey, ct))
             foreach (var list in (Parse(d.PayloadJson)?["lists"] as JsonArray ?? []).OfType<JsonObject>())
-                if (SurfaceExtractor.Str(list["recordType"]) is { } recordType && !codes.ContainsKey(recordType))
-                    codes[recordType] = (list["rows"] as JsonArray ?? []).OfType<JsonObject>()
+                if (SurfaceExtractor.Str(list["model"]) is { } recordModel && !codes.ContainsKey(recordModel))
+                    codes[recordModel] = (list["rows"] as JsonArray ?? []).OfType<JsonObject>()
                         .Select(r => SurfaceExtractor.Str(r["values"]?["code"]) ?? SurfaceExtractor.Str(r["key"])).OfType<string>().ToList();
         return codes;
     }
@@ -73,7 +73,7 @@ internal static class SurfaceFacts
     // ------------------------------------------------------------------ record facts
 
     /// <summary>Where a save goes: to the list of the model when its save action leads there, else to the record.</summary>
-    public static string? AfterSave(RecordType type, JsonObject? modelSave)
+    public static string? AfterSave(RecordModel type, JsonObject? modelSave)
     {
         if (modelSave is null) return null;
         RecordSql.IsModelKey(type.Key, out var m, out var x);
@@ -83,7 +83,7 @@ internal static class SurfaceFacts
     /// <summary>
     /// The record facts of a model, keyed by its key. <paramref name="lists"/> holds the codes of the value lists by the model that holds them.
     /// </summary>
-    public static (string Key, JsonObject Facts) Record(RecordType type, IReadOnlyDictionary<string, IReadOnlyList<string>> lists, string? afterSave)
+    public static (string Key, JsonObject Facts) Record(RecordModel type, IReadOnlyDictionary<string, IReadOnlyList<string>> lists, string? afterSave)
     {
         var fields = new SortedDictionary<string, JsonNode?>(StringComparer.Ordinal);
         foreach (var f in type.Fields)

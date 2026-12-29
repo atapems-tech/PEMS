@@ -75,7 +75,7 @@ public sealed class ModelLookupLabelTests
     {
         var store = new DerivedModelStore(Store());
         var source = JsonNode.Parse((await store.GetPublishedAsync("data-source", "desk.minute.meeting.options"))!.PayloadJson)!;
-        Assert.Equal(("record-options", "desk.meeting", "name"), ((string?)source["provider"], (string?)source["parameters"]!["recordType"], (string?)source["parameters"]!["label"]));
+        Assert.Equal(("record-options", "desk.meeting", "name"), ((string?)source["provider"], (string?)source["parameters"]!["model"], (string?)source["parameters"]!["label"]));
         Assert.Null(await store.GetPublishedAsync("data-source", "desk.minute.subject.options"));   // no lookup
     }
 
@@ -107,7 +107,7 @@ public sealed class ModelLookupLabelTests
         var types = ShippedDefinitions.All("model").Select(d => ModelRecords.Parse(d.Key.Split('.')[0], d.Key.Split('.')[1], d.Payload)).ToDictionary(t => t.Key);
         Assert.Empty(types.Values.SelectMany(t => LookupTargets.Problems(t, types)));
         var group = types["correspondence.contact-group"];   // its link lists name models too
-        Assert.Equal(2, LookupTargets.Problems(group, new Dictionary<string, RecordType>()).Count(p => p.Contains("the link list", StringComparison.Ordinal)));
+        Assert.Equal(2, LookupTargets.Problems(group, new Dictionary<string, RecordModel>()).Count(p => p.Contains("the link list", StringComparison.Ordinal)));
     }
 
     [Theory]
@@ -116,7 +116,7 @@ public sealed class ModelLookupLabelTests
     public async Task A_reader_without_the_right_of_the_model_sees_no_label(bool byModel)
     {
         var minute = byModel ? With("\"targetLabel\": \"name\"", "\"targetLabel\": \"name\", \"labelWith\": \"model\"") : Minute;
-        await using var services = new ServiceCollection().AddSingleton<IDefinitionAccess, Nobody>().AddSingleton<IDefinitionStore>(Store(minute)).AddSingleton<RecordTypeRegistry>().BuildServiceProvider();
+        await using var services = new ServiceCollection().AddSingleton<IDefinitionAccess, Nobody>().AddSingleton<IDefinitionStore>(Store(minute)).AddSingleton<RecordModelRegistry>().BuildServiceProvider();
         var lookups = new JsonArray(new JsonObject { ["name"] = "meetingName", ["field"] = "meeting", ["label"] = "{name}" });
         var sql = await RecordLabelTemplates.SqlAsync(services, ModelRecords.Parse("desk", "minute", minute), lookups, "meetingName", ["subject", "meeting"], ["Desk.Reader"], "en", default);
         Assert.Equal(byModel, sql is not null);

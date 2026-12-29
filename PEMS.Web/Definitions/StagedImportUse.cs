@@ -153,7 +153,7 @@ public static class StagedImportUse
 
     /// <summary><c>taken</c>: before a new record is written, a field of it that is empty, or whose value a target row already holds, takes its
     /// template.</summary>
-    public static async Task TakenAsync(PEMSDbContext db, RecordType target, JsonObject? taken, Dictionary<string, object?> row, Func<string, object?> token,
+    public static async Task TakenAsync(PEMSDbContext db, RecordModel target, JsonObject? taken, Dictionary<string, object?> row, Func<string, object?> token,
         CancellationToken ct)
     {
         if (taken is null) return;

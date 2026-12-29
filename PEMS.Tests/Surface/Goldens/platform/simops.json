@@ -72,8 +72,8 @@
                   "when": "number(row['permit-a']) != number(values.permitId) and number(row['permit-b']) != number(values.permitId)"
                 }
               ],
-              "permission": "Simops.AcceptRisk",
-              "recordType": "permits.simops-conflict"
+              "model": "permits.simops-conflict",
+              "permission": "Simops.AcceptRisk"
             },
             "values": {
               "id": "field:id",
@@ -158,8 +158,8 @@
                   "when": "number(row['permit-a']) != number(values.permitId) and number(row['permit-b']) != number(values.permitId)"
                 }
               ],
-              "permission": "Simops.Confirm",
-              "recordType": "permits.simops-conflict"
+              "model": "permits.simops-conflict",
+              "permission": "Simops.Confirm"
             },
             "values": {
               "id": "field:id",
@@ -215,8 +215,8 @@
                 "en": "One of the permits was not found.",
                 "fa": "یکی از Permit ها پیدا نشد."
               },
+              "model": "permits.permit",
               "permission": "Simops.Create",
-              "recordType": "permits.permit",
               "where": {
                 "is-active": true
               }
@@ -236,8 +236,8 @@
                 "en": "One of the permits was not found.",
                 "fa": "یکی از Permit ها پیدا نشد."
               },
+              "model": "permits.permit",
               "permission": "Simops.Create",
-              "recordType": "permits.permit",
               "where": {
                 "is-active": true
               }
@@ -254,9 +254,9 @@
                 "permit-type-a": "a",
                 "permit-type-b": "b"
               },
+              "model": "permits.simops-rule",
               "optional": true,
               "permission": "Simops.Create",
-              "recordType": "permits.simops-rule",
               "where": {
                 "is-active": true
               }
@@ -274,9 +274,9 @@
                 "permit-type-a": "a",
                 "permit-type-b": "b"
               },
+              "model": "permits.simops-rule",
               "optional": true,
               "permission": "Simops.Create",
-              "recordType": "permits.simops-rule",
               "where": {
                 "is-active": true
               }
@@ -330,7 +330,7 @@
                 "basis": "basis",
                 "severity": "severity"
               },
-              "recordType": "permits.simops-conflict",
+              "model": "permits.simops-conflict",
               "unique": [
                 {
                   "fields": [
@@ -381,7 +381,7 @@
                 "reason": "reason",
                 "to": "to-status"
               },
-              "recordType": "permits.simops-history"
+              "model": "permits.simops-history"
             },
             "values": {
               "by": "context:employeeId",
@@ -471,8 +471,8 @@
                   "when": "number(row['permit-a']) != number(values.permitId) and number(row['permit-b']) != number(values.permitId)"
                 }
               ],
-              "permission": "Simops.Resolve",
-              "recordType": "permits.simops-conflict"
+              "model": "permits.simops-conflict",
+              "permission": "Simops.Resolve"
             },
             "values": {
               "id": "field:id",

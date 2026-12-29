@@ -104,7 +104,7 @@ public sealed partial class DefinitionDesigner
     private static bool Saves(JsonObject owner, string key, string field, string model)
     {
         // a write that takes a shared piece, or that is of a class of the product, says elsewhere what it saves
-        bool OfModel(JsonObject write) => write[SharedPieces.Use] is null && write["entity"] is null && (Str(write["recordType"]) ?? model) == model;
+        bool OfModel(JsonObject write) => write[SharedPieces.Use] is null && write["entity"] is null && (Str(write["model"]) ?? model) == model;
         List<JsonObject> Kept(JsonObject way)
         {
             var all = Writes(way).ToList();
@@ -145,7 +145,7 @@ public sealed partial class DefinitionDesigner
     private static JsonObject Said(JsonObject step) => step["parameters"] as JsonObject ?? step;
 
     private static IEnumerable<JsonArray> Written(JsonObject way)
-        => Saving(way).Where(step => Said(step)["recordType"] is null).Select(step => step["writes"]).OfType<JsonArray>();
+        => Saving(way).Where(step => Said(step)["model"] is null).Select(step => step["writes"]).OfType<JsonArray>();
 
     private static IEnumerable<JsonObject> Created(JsonObject way) => Saving(way).Skip(1).Where(step => Str(step["handler"]) == "record.create").Select(Said);
 

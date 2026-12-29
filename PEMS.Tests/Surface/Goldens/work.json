@@ -26,8 +26,8 @@
                 "en": "Work Order not found.",
                 "fa": "Work Order یافت نشد."
               },
-              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
-              "recordType": "work.work-order"
+              "model": "work.work-order",
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
             },
             "values": {
               "action": "literal:Add",
@@ -77,8 +77,8 @@
                 "en": "The work order was not found.",
                 "fa": "WorkOrder یافت نشد."
               },
-              "permission": "WorkOrder.Edit",
-              "recordType": "work.work-order"
+              "model": "work.work-order",
+              "permission": "WorkOrder.Edit"
             },
             "values": {
               "id": "field:workOrderId"
@@ -95,8 +95,8 @@
                 "en": "The employee was not found.",
                 "fa": "کارمند یافت نشد."
               },
-              "permission": "WorkOrder.Edit",
-              "recordType": "organization.employee"
+              "model": "organization.employee",
+              "permission": "WorkOrder.Edit"
             }
           },
           {
@@ -106,9 +106,9 @@
               "match": {
                 "id": "teamId"
               },
+              "model": "organization.team",
               "optional": true,
-              "permission": "WorkOrder.Edit",
-              "recordType": "organization.team"
+              "permission": "WorkOrder.Edit"
             },
             "when": "not isEmpty(values.teamId)"
           },
@@ -119,9 +119,9 @@
               "match": {
                 "id": "groupId"
               },
+              "model": "organization.maintenance-group",
               "optional": true,
-              "permission": "WorkOrder.Edit",
-              "recordType": "organization.maintenance-group"
+              "permission": "WorkOrder.Edit"
             },
             "values": {
               "groupId": "step:team.maintenance-group"
@@ -220,10 +220,10 @@
               "match": {
                 "employee": "employeeId"
               },
+              "model": "organization.employee-labor-rate",
               "optional": true,
               "order": "effective-from",
               "permission": "WorkOrder.Edit",
-              "recordType": "organization.employee-labor-rate",
               "where": {
                 "$or": [
                   {
@@ -253,10 +253,10 @@
               "match": {
                 "employee": "employeeId"
               },
+              "model": "organization.employee-labor-rate",
               "optional": true,
               "order": "effective-from",
               "permission": "WorkOrder.Edit",
-              "recordType": "organization.employee-labor-rate",
               "where": {
                 "$or": [
                   {
@@ -330,7 +330,7 @@
                 "workDate": "work-date",
                 "workOrderId": "work-order"
               },
-              "recordType": "work.work-order-labor"
+              "model": "work.work-order-labor"
             },
             "values": {
               "employeeId": "field:employeeId",
@@ -361,7 +361,7 @@
                 "status": "work-order-status",
                 "user": "changed-by-user-id"
               },
-              "recordType": "work.order-change"
+              "model": "work.order-change"
             },
             "values": {
               "action": "literal:Add",
@@ -410,8 +410,8 @@
                 "en": "Work Order not found.",
                 "fa": "Work Order یافت نشد."
               },
-              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
-              "recordType": "work.work-order"
+              "model": "work.work-order",
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
             },
             "values": {
               "action": "literal:Add",
@@ -431,8 +431,8 @@
                 "en": "The material item was not found or is inactive.",
                 "fa": "قلم کالا پیدا نشد یا غیرفعال است."
               },
+              "model": "warehouse.material-item",
               "permission": "WorkOrder.Edit",
-              "recordType": "warehouse.material-item",
               "where": {
                 "is-active": true
               }
@@ -448,7 +448,7 @@
                 "requiredQuantity": "required-quantity",
                 "workOrderId": "work-order"
               },
-              "recordType": "work.work-order-material",
+              "model": "work.work-order-material",
               "rules": "form"
             },
             "values": {
@@ -473,7 +473,7 @@
                 "status": "work-order-status",
                 "user": "changed-by-user-id"
               },
-              "recordType": "work.order-change"
+              "model": "work.order-change"
             },
             "values": {
               "action": "literal:Add",
@@ -523,8 +523,8 @@
                 "en": "Work Order not found.",
                 "fa": "Work Order یافت نشد."
               },
-              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
-              "recordType": "work.work-order"
+              "model": "work.work-order",
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
             },
             "values": {
               "action": "literal:Add",
@@ -544,7 +544,7 @@
                 "skillId": "skill",
                 "workOrderId": "work-order"
               },
-              "recordType": "work.order-skill",
+              "model": "work.order-skill",
               "rules": "form"
             },
             "values": {
@@ -569,7 +569,7 @@
                 "status": "work-order-status",
                 "user": "changed-by-user-id"
               },
-              "recordType": "work.order-change"
+              "model": "work.order-change"
             },
             "values": {
               "action": "literal:Add",
@@ -619,8 +619,8 @@
                 "en": "Work Order not found.",
                 "fa": "Work Order یافت نشد."
               },
-              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
-              "recordType": "work.work-order"
+              "model": "work.work-order",
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
             },
             "values": {
               "action": "literal:Add",
@@ -667,8 +667,8 @@
                 "en": "The material item was not found or is inactive.",
                 "fa": "قلم کالا پیدا نشد یا غیرفعال است."
               },
-              "permission": "WorkOrder.Edit",
-              "recordType": "warehouse.material-item"
+              "model": "warehouse.material-item",
+              "permission": "WorkOrder.Edit"
             },
             "values": {
               "id": "field:materialItemId"
@@ -686,9 +686,9 @@
                 "en": "Not enough stock - available quantity of \"{description}\": 0.",
                 "fa": "موجودی کافی نیست - موجودی قابل‌مصرف «{description}»: 0."
               },
+              "model": "warehouse.stock",
               "orderExpr": "row['on-hand-quantity'] - row['reserved-quantity']",
               "permission": "WorkOrder.Edit",
-              "recordType": "warehouse.stock",
               "where": {
                 "is-active": true
               }
@@ -767,7 +767,7 @@
                 "unitCost": "unit-cost",
                 "workOrderId": "work-order"
               },
-              "recordType": "work.spare-usage"
+              "model": "work.spare-usage"
             },
             "values": {
               "at": "step:v.at",
@@ -790,7 +790,7 @@
                 "status": "work-order-status",
                 "user": "changed-by-user-id"
               },
-              "recordType": "work.order-change"
+              "model": "work.order-change"
             },
             "values": {
               "action": "literal:Add",
@@ -840,8 +840,8 @@
                 "en": "Work Order not found.",
                 "fa": "Work Order یافت نشد."
               },
-              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
-              "recordType": "work.work-order"
+              "model": "work.work-order",
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
             },
             "values": {
               "action": "literal:Edit",
@@ -853,7 +853,7 @@
             "as": "order",
             "handler": "record.read",
             "parameters": {
-              "recordType": "work.work-order"
+              "model": "work.work-order"
             },
             "values": {
               "id": "field:id"
@@ -874,9 +874,9 @@
               "match": {
                 "id": "teamId"
               },
+              "model": "organization.team",
               "optional": true,
-              "permission": "WorkOrder.View",
-              "recordType": "organization.team"
+              "permission": "WorkOrder.View"
             },
             "when": "coalesce(values.teamId, '') != ''"
           },
@@ -887,9 +887,9 @@
               "match": {
                 "id": "groupId"
               },
+              "model": "organization.maintenance-group",
               "optional": true,
-              "permission": "WorkOrder.View",
-              "recordType": "organization.maintenance-group"
+              "permission": "WorkOrder.View"
             },
             "values": {
               "groupId": "step:team.maintenance-group"
@@ -971,7 +971,7 @@
                 "employee": "assigned-employee",
                 "team": "assigned-team"
               },
-              "recordType": "work.work-order"
+              "model": "work.work-order"
             },
             "values": {
               "employee": "step:pick.employee",
@@ -1001,7 +1001,7 @@
                 "status": "work-order-status",
                 "user": "changed-by-user-id"
               },
-              "recordType": "work.order-change"
+              "model": "work.order-change"
             },
             "values": {
               "action": "literal:Edit",
@@ -1038,7 +1038,7 @@
                 "en": "Work Order not found.",
                 "fa": "Work Order یافت نشد."
               },
-              "recordType": "work.work-order"
+              "model": "work.work-order"
             },
             "values": {
               "id": "field:id"
@@ -1050,8 +1050,8 @@
             "parameters": {
               "measures": [
                 {
+                  "model": "work.order-workflow-start",
                   "name": "since",
-                  "recordType": "work.order-workflow-start",
                   "where": {
                     "context": "Standard",
                     "live-since": {
@@ -1126,15 +1126,15 @@
             "parameters": {
               "measures": [
                 {
+                  "model": "maintenance.failure-mode",
                   "name": "modes",
-                  "recordType": "maintenance.failure-mode",
                   "where": {
                     "is-active": true
                   }
                 },
                 {
+                  "model": "maintenance.failure-cause",
                   "name": "causes",
-                  "recordType": "maintenance.failure-cause",
                   "where": {
                     "is-active": true
                   }
@@ -1150,10 +1150,10 @@
               "match": {
                 "is-active": "on"
               },
+              "model": "maintenance.failure-mode",
               "optional": true,
               "order": "id",
               "permission": "WorkOrder.View",
-              "recordType": "maintenance.failure-mode",
               "where": {
                 "$or": [
                   {
@@ -1178,10 +1178,10 @@
               "match": {
                 "is-active": "on"
               },
+              "model": "maintenance.failure-cause",
               "optional": true,
               "order": "id",
               "permission": "WorkOrder.View",
-              "recordType": "maintenance.failure-cause",
               "where": {
                 "$or": [
                   {
@@ -1237,7 +1237,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "work.work-order"
+              "model": "work.work-order"
             },
             "values": {
               "actionType": "step:asked.action",
@@ -1251,9 +1251,9 @@
               "match": {
                 "id": "id"
               },
+              "model": "organization.employee",
               "optional": true,
-              "permission": "WorkOrder.View",
-              "recordType": "organization.employee"
+              "permission": "WorkOrder.View"
             },
             "values": {
               "id": "step:order.assigned-employee"
@@ -1267,9 +1267,9 @@
               "match": {
                 "id": "id"
               },
+              "model": "organization.team",
               "optional": true,
-              "permission": "WorkOrder.View",
-              "recordType": "organization.team"
+              "permission": "WorkOrder.View"
             },
             "values": {
               "id": "step:order.assigned-team"
@@ -1284,8 +1284,8 @@
                 {
                   "expr": "row['regular-hours'] + row['overtime-hours']",
                   "measure": "sum",
+                  "model": "work.work-order-labor",
                   "name": "hours",
-                  "recordType": "work.work-order-labor",
                   "where": {
                     "is-active": true,
                     "work-order": "param:id"
@@ -1294,8 +1294,8 @@
                 {
                   "expr": "row['labor-cost']",
                   "measure": "sum",
+                  "model": "work.work-order-labor",
                   "name": "labor",
-                  "recordType": "work.work-order-labor",
                   "where": {
                     "is-active": true,
                     "work-order": "param:id"
@@ -1304,8 +1304,8 @@
                 {
                   "expr": "row['total-cost']",
                   "measure": "sum",
+                  "model": "work.spare-usage",
                   "name": "spares",
-                  "recordType": "work.spare-usage",
                   "where": {
                     "is-active": true,
                     "work-order": "param:id"
@@ -1362,7 +1362,7 @@
                 "contractor": "contractor-name",
                 "cost": "contractor-cost"
               },
-              "recordType": "work.work-order"
+              "model": "work.work-order"
             },
             "values": {
               "completed": "literal:$now",
@@ -1384,7 +1384,7 @@
                 "modeId": "failure-mode",
                 "rootCause": "root-cause"
               },
-              "recordType": "work.work-order"
+              "model": "work.work-order"
             },
             "values": {
               "cause": "step:done.cause",
@@ -1416,8 +1416,8 @@
                 "order": "work-order",
                 "rootCause": "root-cause"
               },
-              "onExisting": "update",
-              "recordType": "work.order-failure"
+              "model": "work.order-failure",
+              "onExisting": "update"
             },
             "values": {
               "action": "field:correctiveAction",
@@ -1445,7 +1445,7 @@
                 "person": "technician",
                 "text": "action-taken"
               },
-              "recordType": "work.maintenance-history"
+              "model": "work.maintenance-history"
             },
             "values": {
               "cost": "step:done.cost",
@@ -1492,8 +1492,8 @@
                 "en": "Work Order not found.",
                 "fa": "Work Order یافت نشد."
               },
-              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
-              "recordType": "work.work-order"
+              "model": "work.work-order",
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
             },
             "values": {
               "action": "literal:Edit",
@@ -1520,8 +1520,8 @@
                 "by": "completed-by",
                 "done": "is-completed"
               },
-              "permission": "WorkOrder.Edit",
-              "recordType": "work.order-task"
+              "model": "work.order-task",
+              "permission": "WorkOrder.Edit"
             },
             "values": {
               "at": "literal:$now",
@@ -1547,7 +1547,7 @@
                 "status": "work-order-status",
                 "user": "changed-by-user-id"
               },
-              "recordType": "work.order-change"
+              "model": "work.order-change"
             },
             "values": {
               "action": "literal:Edit",
@@ -1588,8 +1588,8 @@
                 "en": "The selected equipment is invalid.",
                 "fa": "تجهیز انتخاب‌شده نامعتبره."
               },
+              "model": "assets.equipment",
               "permission": "WorkOrder.Create",
-              "recordType": "assets.equipment",
               "where": {
                 "is-active": true
               }
@@ -1642,7 +1642,7 @@
                 "requestedBy": "originating-requested-by",
                 "type": "work-order-type"
               },
-              "recordType": "work.work-order"
+              "model": "work.work-order"
             },
             "values": {
               "description": "field:description",
@@ -1664,7 +1664,7 @@
                 "reason": "reason",
                 "to": "to-status"
               },
-              "recordType": "work.work-order-status"
+              "model": "work.work-order-status"
             },
             "values": {
               "from": "literal:",
@@ -1708,8 +1708,8 @@
                 "en": "Work Order not found.",
                 "fa": "Work Order یافت نشد."
               },
-              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
-              "recordType": "work.work-order"
+              "model": "work.work-order",
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
             },
             "values": {
               "action": "literal:Add",
@@ -1736,7 +1736,7 @@
                 "name": "name",
                 "workOrderId": "work-order"
               },
-              "recordType": "organization.crew"
+              "model": "organization.crew"
             },
             "values": {
               "code": "field:code",
@@ -1760,7 +1760,7 @@
                 "status": "work-order-status",
                 "user": "changed-by-user-id"
               },
-              "recordType": "work.order-change"
+              "model": "work.order-change"
             },
             "values": {
               "action": "literal:Add",
@@ -1810,8 +1810,8 @@
                 "en": "Work Order not found.",
                 "fa": "Work Order یافت نشد."
               },
-              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
-              "recordType": "work.work-order"
+              "model": "work.work-order",
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
             },
             "values": {
               "action": "literal:Edit",
@@ -1855,7 +1855,7 @@
               "end": "planned-finish",
               "gate": "assign",
               "mode": "day",
-              "recordType": "work.work-order",
+              "model": "work.work-order",
               "start": "planned-start"
             },
             "values": {
@@ -1880,7 +1880,7 @@
                 "status": "work-order-status",
                 "user": "changed-by-user-id"
               },
-              "recordType": "work.order-change"
+              "model": "work.order-change"
             },
             "values": {
               "action": "literal:Edit",
@@ -1917,7 +1917,7 @@
                 "en": "Work Order not found.",
                 "fa": "Work Order یافت نشد."
               },
-              "recordType": "work.work-order"
+              "model": "work.work-order"
             },
             "values": {
               "id": "field:id"
@@ -1929,8 +1929,8 @@
             "parameters": {
               "measures": [
                 {
+                  "model": "work.order-workflow-start",
                   "name": "since",
-                  "recordType": "work.order-workflow-start",
                   "where": {
                     "context": "Standard",
                     "live-since": {
@@ -1997,9 +1997,9 @@
               "match": {
                 "id": "plan"
               },
+              "model": "work.pm-plan",
               "optional": true,
-              "permission": "WorkOrder.View",
-              "recordType": "work.pm-plan"
+              "permission": "WorkOrder.View"
             },
             "values": {
               "plan": "step:order.maintenance-plan"
@@ -2013,9 +2013,9 @@
               "match": {
                 "id": "job"
               },
+              "model": "work.job-plan",
               "optional": true,
-              "permission": "WorkOrder.View",
-              "recordType": "work.job-plan"
+              "permission": "WorkOrder.View"
             },
             "values": {
               "job": "step:plan.job-plan"
@@ -2030,10 +2030,10 @@
               "match": {
                 "work-order": "order"
               },
+              "model": "permits.permit",
               "optional": true,
               "order": "id",
-              "permission": "WorkOrder.View",
-              "recordType": "permits.permit"
+              "permission": "WorkOrder.View"
             },
             "values": {
               "order": "field:id"
@@ -2045,8 +2045,8 @@
             "parameters": {
               "measures": [
                 {
+                  "model": "permits.isolation-point",
                   "name": "points",
-                  "recordType": "permits.isolation-point",
                   "where": {
                     "is-active": true,
                     "permit": "param:permit",
@@ -2056,8 +2056,8 @@
                   }
                 },
                 {
+                  "model": "permits.isolation-point",
                   "name": "verified",
-                  "recordType": "permits.isolation-point",
                   "where": {
                     "is-active": true,
                     "permit": "param:permit",
@@ -2065,8 +2065,8 @@
                   }
                 },
                 {
+                  "model": "permits.execution-requirement",
                   "name": "rules",
-                  "recordType": "permits.execution-requirement",
                   "where": {
                     "is-active": true,
                     "permit-type": "param:type",
@@ -2074,8 +2074,8 @@
                   }
                 },
                 {
+                  "model": "permits.gas-test",
                   "name": "gas",
-                  "recordType": "permits.gas-test",
                   "where": {
                     "is-active": true,
                     "permit": "param:permit",
@@ -2139,7 +2139,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "work.work-order"
+              "model": "work.work-order"
             },
             "values": {
               "actionType": "step:asked.action",
@@ -2153,7 +2153,7 @@
               "map": {
                 "started": "start-date"
               },
-              "recordType": "work.work-order"
+              "model": "work.work-order"
             },
             "values": {
               "id": "field:id",
@@ -2196,8 +2196,8 @@
                 "en": "Work Order not found.",
                 "fa": "Work Order یافت نشد."
               },
-              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
-              "recordType": "work.work-order"
+              "model": "work.work-order",
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
             },
             "values": {
               "action": "literal:Remove",
@@ -2213,9 +2213,9 @@
               "match": {
                 "work-order-material": "line"
               },
+              "model": "warehouse.store-requisition-line",
               "optional": true,
               "permission": "WorkOrder.Edit",
-              "recordType": "warehouse.store-requisition-line",
               "where": {
                 "is-active": true,
                 "store-requisition.is-active": true,
@@ -2235,8 +2235,8 @@
             "as": "was",
             "handler": "record.read",
             "parameters": {
-              "permission": "WorkOrder.Edit",
-              "recordType": "work.work-order-material"
+              "model": "work.work-order-material",
+              "permission": "WorkOrder.Edit"
             },
             "values": {
               "id": "field:workOrderMaterialId"
@@ -2261,8 +2261,8 @@
                   "when": "row['work-order'] != number(values.workOrderId)"
                 }
               ],
-              "permission": "WorkOrder.Edit",
-              "recordType": "work.work-order-material"
+              "model": "work.work-order-material",
+              "permission": "WorkOrder.Edit"
             },
             "values": {
               "id": "field:workOrderMaterialId",
@@ -2286,7 +2286,7 @@
                 "status": "work-order-status",
                 "user": "changed-by-user-id"
               },
-              "recordType": "work.order-change"
+              "model": "work.order-change"
             },
             "values": {
               "action": "literal:Remove",
@@ -2336,8 +2336,8 @@
                 "en": "Work Order not found.",
                 "fa": "Work Order یافت نشد."
               },
-              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
-              "recordType": "work.work-order"
+              "model": "work.work-order",
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
             },
             "values": {
               "action": "literal:Remove",
@@ -2350,8 +2350,8 @@
             "as": "was",
             "handler": "record.read",
             "parameters": {
-              "permission": "WorkOrder.Edit",
-              "recordType": "work.order-skill"
+              "model": "work.order-skill",
+              "permission": "WorkOrder.Edit"
             },
             "values": {
               "id": "field:requiredSkillId"
@@ -2369,8 +2369,8 @@
                   "when": "row['work-order'] != number(values.workOrderId)"
                 }
               ],
-              "permission": "WorkOrder.Edit",
-              "recordType": "work.order-skill"
+              "model": "work.order-skill",
+              "permission": "WorkOrder.Edit"
             },
             "values": {
               "id": "field:requiredSkillId",
@@ -2393,7 +2393,7 @@
                 "status": "work-order-status",
                 "user": "changed-by-user-id"
               },
-              "recordType": "work.order-change"
+              "model": "work.order-change"
             },
             "values": {
               "action": "literal:Remove",
@@ -2443,8 +2443,8 @@
                 "en": "Work Order not found.",
                 "fa": "Work Order یافت نشد."
               },
-              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
-              "recordType": "work.work-order"
+              "model": "work.work-order",
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
             },
             "values": {
               "action": "literal:Reopen",
@@ -2478,7 +2478,7 @@
                   "when": "values.actionType != 'reopen' and values.actionType != 'legacy-reopen'"
                 }
               ],
-              "recordType": "work.work-order"
+              "model": "work.work-order"
             },
             "values": {
               "id": "field:id"
@@ -2489,8 +2489,8 @@
             "handler": "record.read",
             "parameters": {
               "flowStep": true,
-              "permission": "WorkOrder.View",
-              "recordType": "work.work-order"
+              "model": "work.work-order",
+              "permission": "WorkOrder.View"
             },
             "values": {
               "id": "field:id"
@@ -2512,7 +2512,7 @@
                 "status": "work-order-status",
                 "user": "changed-by-user-id"
               },
-              "recordType": "work.order-change"
+              "model": "work.order-change"
             },
             "values": {
               "action": "literal:Reopen",
@@ -2562,8 +2562,8 @@
                 "en": "Work Order not found.",
                 "fa": "Work Order یافت نشد."
               },
-              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
-              "recordType": "work.work-order"
+              "model": "work.work-order",
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
             },
             "values": {
               "action": "literal:Edit",
@@ -2590,8 +2590,8 @@
                 "by": "completed-by",
                 "done": "is-completed"
               },
-              "permission": "WorkOrder.Edit",
-              "recordType": "work.order-task"
+              "model": "work.order-task",
+              "permission": "WorkOrder.Edit"
             },
             "values": {
               "at": "literal:",
@@ -2617,7 +2617,7 @@
                 "status": "work-order-status",
                 "user": "changed-by-user-id"
               },
-              "recordType": "work.order-change"
+              "model": "work.order-change"
             },
             "values": {
               "action": "literal:Edit",
@@ -2687,7 +2687,7 @@
               "args": {
                 "id": "param:id"
               },
-              "recordType": "supply.demand",
+              "model": "supply.demand",
               "source": "work-order-direct-purchase-lines",
               "start": {
                 "flow": "supply.pre-procurement",
@@ -2752,8 +2752,8 @@
             "handler": "workflow.start",
             "parameters": {
               "flow": "warehouse.warehouse-intake",
-              "permission": "WorkOrder.Edit",
-              "recordType": "work.work-order"
+              "model": "work.work-order",
+              "permission": "WorkOrder.Edit"
             },
             "values": {
               "recordId": "field:workOrderId"
@@ -2764,7 +2764,7 @@
             "handler": "record.note",
             "parameters": {
               "action": "RequestMaterials",
-              "recordType": "work.work-order",
+              "model": "work.work-order",
               "text": "Stock lines: {lines}"
             },
             "values": {
@@ -2808,8 +2808,8 @@
                 "en": "Work Order not found.",
                 "fa": "Work Order یافت نشد."
               },
-              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
-              "recordType": "work.work-order"
+              "model": "work.work-order",
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
             },
             "values": {
               "action": "literal:Add",
@@ -2842,15 +2842,15 @@
             "parameters": {
               "measures": [
                 {
+                  "model": "work.discipline-referral",
                   "name": "referred",
-                  "recordType": "work.discipline-referral",
                   "where": {
                     "work-order": "param:workOrderId"
                   }
                 },
                 {
+                  "model": "work.discipline-finding",
                   "name": "answered",
-                  "recordType": "work.discipline-finding",
                   "where": {
                     "work-order": "param:workOrderId"
                   }
@@ -2883,8 +2883,8 @@
             "handler": "record.update-where",
             "parameters": {
               "delete": true,
+              "model": "work.discipline-finding",
               "permission": "WorkOrder.Edit",
-              "recordType": "work.discipline-finding",
               "where": {
                 "work-order": "param:workOrderId"
               }
@@ -2894,8 +2894,8 @@
             "handler": "record.update-where",
             "parameters": {
               "delete": true,
+              "model": "work.discipline-referral",
               "permission": "WorkOrder.Edit",
-              "recordType": "work.discipline-referral",
               "where": {
                 "work-order": "param:workOrderId"
               }
@@ -2908,7 +2908,7 @@
                 "limit": 200,
                 "of": "lines"
               },
-              "recordType": "work.discipline-referral",
+              "model": "work.discipline-referral",
               "values": {
                 "discipline": "row.text",
                 "work-order": "values.workOrderId"
@@ -2922,8 +2922,8 @@
             "handler": "workflow.start",
             "parameters": {
               "flow": "work.work-order-review",
-              "permission": "WorkOrder.Edit",
-              "recordType": "work.work-order"
+              "model": "work.work-order",
+              "permission": "WorkOrder.Edit"
             },
             "values": {
               "participants": "step:asked.participants",
@@ -2946,7 +2946,7 @@
                 "status": "work-order-status",
                 "user": "changed-by-user-id"
               },
-              "recordType": "work.order-change"
+              "model": "work.order-change"
             },
             "values": {
               "action": "literal:Add",
@@ -2988,22 +2988,22 @@
             "parameters": {
               "measures": [
                 {
+                  "model": "work.discipline-referral",
                   "name": "referred",
-                  "recordType": "work.discipline-referral",
                   "where": {
                     "work-order": "param:workOrderId"
                   }
                 },
                 {
+                  "model": "work.discipline-finding",
                   "name": "answered",
-                  "recordType": "work.discipline-finding",
                   "where": {
                     "work-order": "param:workOrderId"
                   }
                 },
                 {
+                  "model": "work.discipline-referral",
                   "name": "mine",
-                  "recordType": "work.discipline-referral",
                   "where": {
                     "discipline": "param:discipline",
                     "work-order": "param:workOrderId"
@@ -3057,7 +3057,7 @@
             "parameters": {
               "actAs": "Discipline:{discipline}",
               "flow": "work.work-order-review",
-              "recordType": "work.work-order"
+              "model": "work.work-order"
             },
             "values": {
               "actionType": "step:answer.decision",
@@ -3077,7 +3077,7 @@
                 "mode": "failure-mode-code",
                 "order": "work-order"
               },
-              "recordType": "work.discipline-finding"
+              "model": "work.discipline-finding"
             },
             "values": {
               "cause": "field:failureCauseCode",
@@ -3123,8 +3123,8 @@
                 "en": "Work Order not found.",
                 "fa": "Work Order یافت نشد."
               },
-              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
-              "recordType": "work.work-order"
+              "model": "work.work-order",
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
             },
             "values": {
               "action": "literal:Edit",
@@ -3169,8 +3169,8 @@
                 "en": "The spare usage was not found.",
                 "fa": "مصرف قطعه پیدا نشد."
               },
-              "permission": "WorkOrder.Edit",
-              "recordType": "work.spare-usage"
+              "model": "work.spare-usage",
+              "permission": "WorkOrder.Edit"
             }
           },
           {
@@ -3195,8 +3195,8 @@
                 "en": "No Issue transaction was found for this usage (work order {workOrderId}, material {material}), so the origin warehouse cannot be determined and nothing is returned automatically. Record the return by hand from the stock page.",
                 "fa": "تراکنش خروج (Issue) این مصرف برای Work Order {workOrderId} و متریال {material} پیدا نشد؛ انبار مبدأ مشخص نیست و برگشت خودکار انجام نمی‌شود. ورود دستی برگشت را از صفحه‌ی موجودی انجام دهید."
               },
+              "model": "warehouse.movement",
               "permission": "WorkOrder.Edit",
-              "recordType": "warehouse.movement",
               "where": {
                 "reference-type": "WorkOrder",
                 "transaction-type": "Issue"
@@ -3284,7 +3284,7 @@
                 "status": "work-order-status",
                 "user": "changed-by-user-id"
               },
-              "recordType": "work.order-change"
+              "model": "work.order-change"
             },
             "values": {
               "action": "literal:Edit",
@@ -3333,8 +3333,8 @@
                 "en": "Work Order not found.",
                 "fa": "Work Order یافت نشد."
               },
-              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
-              "recordType": "work.work-order"
+              "model": "work.work-order",
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
             },
             "values": {
               "action": "literal:Edit",
@@ -3353,8 +3353,8 @@
                 "en": "Invalid discipline.",
                 "fa": "دیسیپلین نامعتبر است."
               },
+              "model": "organization.discipline",
               "permission": "WorkOrder.View",
-              "recordType": "organization.discipline",
               "where": {
                 "is-active": true
               }
@@ -3394,7 +3394,7 @@
                 "discipline": "responsible-discipline",
                 "organization": "responsible-organization"
               },
-              "recordType": "work.work-order"
+              "model": "work.work-order"
             },
             "values": {
               "discipline": "step:discipline.id",
@@ -3419,7 +3419,7 @@
                 "status": "work-order-status",
                 "user": "changed-by-user-id"
               },
-              "recordType": "work.order-change"
+              "model": "work.order-change"
             },
             "values": {
               "action": "literal:Edit",
@@ -3467,8 +3467,8 @@
                 "en": "Work Order not found.",
                 "fa": "Work Order یافت نشد."
               },
-              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
-              "recordType": "work.work-order"
+              "model": "work.work-order",
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
             },
             "values": {
               "action": "literal:Edit",
@@ -3512,7 +3512,7 @@
               "end": "planned-finish",
               "gate": "assign",
               "mode": "span",
-              "recordType": "work.work-order",
+              "model": "work.work-order",
               "start": "planned-start"
             },
             "values": {
@@ -3538,7 +3538,7 @@
                 "status": "work-order-status",
                 "user": "changed-by-user-id"
               },
-              "recordType": "work.order-change"
+              "model": "work.order-change"
             },
             "values": {
               "action": "literal:Edit",
@@ -3586,8 +3586,8 @@
                 "en": "Work Order not found.",
                 "fa": "Work Order یافت نشد."
               },
-              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
-              "recordType": "work.work-order"
+              "model": "work.work-order",
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
             },
             "values": {
               "action": "literal:Edit",
@@ -3600,8 +3600,8 @@
             "as": "was",
             "handler": "record.read",
             "parameters": {
-              "permission": "WorkOrder.Edit",
-              "recordType": "work.work-order-material"
+              "model": "work.work-order-material",
+              "permission": "WorkOrder.Edit"
             },
             "values": {
               "id": "field:workOrderMaterialId"
@@ -3622,8 +3622,8 @@
               "map": {
                 "supplyCode": "supply-code"
               },
-              "permission": "WorkOrder.Edit",
-              "recordType": "work.work-order-material"
+              "model": "work.work-order-material",
+              "permission": "WorkOrder.Edit"
             },
             "values": {
               "id": "field:workOrderMaterialId",
@@ -3647,7 +3647,7 @@
                 "status": "work-order-status",
                 "user": "changed-by-user-id"
               },
-              "recordType": "work.order-change"
+              "model": "work.order-change"
             },
             "values": {
               "action": "literal:Edit",
@@ -3687,7 +3687,7 @@
                 "en": "Work Order not found.",
                 "fa": "Work Order یافت نشد."
               },
-              "recordType": "work.work-order"
+              "model": "work.work-order"
             },
             "values": {
               "id": "field:id"
@@ -3699,8 +3699,8 @@
             "parameters": {
               "measures": [
                 {
+                  "model": "work.order-workflow-start",
                   "name": "since",
-                  "recordType": "work.order-workflow-start",
                   "where": {
                     "context": "Standard",
                     "live-since": {
@@ -3750,7 +3750,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "work.work-order"
+              "model": "work.work-order"
             },
             "values": {
               "actionType": "step:asked.action",
@@ -3764,7 +3764,7 @@
               "map": {
                 "team": "assigned-team"
               },
-              "recordType": "work.work-order"
+              "model": "work.work-order"
             },
             "values": {
               "id": "field:id",
@@ -3779,7 +3779,7 @@
               "map": {
                 "started": "start-date"
               },
-              "recordType": "work.work-order"
+              "model": "work.work-order"
             },
             "values": {
               "id": "field:id",
@@ -3795,8 +3795,8 @@
                 {
                   "expr": "row['regular-hours'] + row['overtime-hours']",
                   "measure": "sum",
+                  "model": "work.work-order-labor",
                   "name": "hours",
-                  "recordType": "work.work-order-labor",
                   "where": {
                     "is-active": true,
                     "work-order": "param:id"
@@ -3805,8 +3805,8 @@
                 {
                   "expr": "row['labor-cost']",
                   "measure": "sum",
+                  "model": "work.work-order-labor",
                   "name": "labor",
-                  "recordType": "work.work-order-labor",
                   "where": {
                     "is-active": true,
                     "work-order": "param:id"
@@ -3815,8 +3815,8 @@
                 {
                   "expr": "row['total-cost']",
                   "measure": "sum",
+                  "model": "work.spare-usage",
                   "name": "spares",
-                  "recordType": "work.spare-usage",
                   "where": {
                     "is-active": true,
                     "work-order": "param:id"
@@ -3853,8 +3853,8 @@
               "first": {
                 "order": "id"
               },
+              "model": "work.maintenance-history",
               "permission": "WorkOrder.FinalApprove",
-              "recordType": "work.maintenance-history",
               "set": {
                 "cost": "number(values.cost)",
                 "duration-hours": "isEmpty(values.hours) ? null : number(values.hours)"
@@ -3876,7 +3876,7 @@
             "handler": "workflow.cancel",
             "parameters": {
               "flow": "work.work-order-review",
-              "recordType": "work.work-order",
+              "model": "work.work-order",
               "transition": "cancel"
             },
             "values": {
@@ -3905,7 +3905,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "work.work-request"
+              "model": "work.work-request"
             },
             "values": {
               "comment": "field:reason",
@@ -3939,8 +3939,8 @@
                 "en": "The work request was not found.",
                 "fa": "Work Request پیدا نشد."
               },
-              "permission": "WorkRequest.Approve",
-              "recordType": "work.work-request"
+              "model": "work.work-request",
+              "permission": "WorkRequest.Approve"
             },
             "values": {
               "id": "field:id"
@@ -3999,8 +3999,8 @@
                 "en": "The selected equipment was not found.",
                 "fa": "تجهیز انتخاب‌شده یافت نشد."
               },
-              "permission": "WorkRequest.Approve",
-              "recordType": "assets.equipment"
+              "model": "assets.equipment",
+              "permission": "WorkRequest.Approve"
             },
             "values": {
               "equipment": "step:asked.equipment"
@@ -4013,9 +4013,9 @@
               "match": {
                 "id": "mode"
               },
+              "model": "maintenance.failure-mode",
               "optional": true,
-              "permission": "WorkRequest.Approve",
-              "recordType": "maintenance.failure-mode"
+              "permission": "WorkRequest.Approve"
             },
             "values": {
               "mode": "step:request.failure-mode"
@@ -4029,9 +4029,9 @@
               "match": {
                 "id": "discipline"
               },
+              "model": "organization.discipline",
               "optional": true,
               "permission": "WorkRequest.Approve",
-              "recordType": "organization.discipline",
               "where": {
                 "is-active": true
               }
@@ -4097,7 +4097,7 @@
                 "responsibleOrganization": "responsible-organization",
                 "type": "work-order-type"
               },
-              "recordType": "work.work-order"
+              "model": "work.work-order"
             },
             "values": {
               "description": "step:asked.description",
@@ -4127,7 +4127,7 @@
                 "reason": "reason",
                 "to": "to-status"
               },
-              "recordType": "work.work-order-status"
+              "model": "work.work-order-status"
             },
             "values": {
               "from": "literal:",
@@ -4140,7 +4140,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "work.work-request"
+              "model": "work.work-request"
             },
             "values": {
               "comment": "step:order.work-order-number",
@@ -4227,7 +4227,7 @@
           "suggestedDisciplineId": "suggested-discipline",
           "title": "title"
         },
-        "recordType": "work.work-request"
+        "model": "work.work-request"
       },
       "permission": "WorkRequest.Create",
       "redirect": "/p/work-requests",
@@ -4247,7 +4247,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "work.work-request"
+              "model": "work.work-request"
             },
             "values": {
               "comment": "field:reason",
@@ -4278,7 +4278,7 @@
             "when": "values.actionType == 'convert'"
           }
         ],
-        "recordType": "work.work-request"
+        "model": "work.work-request"
       },
       "redirect": "/p/work-request-details?id={id}",
       "success": {
@@ -4292,7 +4292,7 @@
       "key": "work.settings.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "work.settings"
+        "model": "work.settings"
       },
       "permission": "work.settings.delete",
       "success": {
@@ -4413,7 +4413,7 @@
           "risk-high-from": "risk-high-from",
           "risk-medium-from": "risk-medium-from"
         },
-        "recordType": "work.settings"
+        "model": "work.settings"
       },
       "permission": "work.settings.write",
       "redirect": "/work/settings/{id}",
@@ -4439,8 +4439,8 @@
           "overtime-hours",
           "labor-cost"
         ],
+        "model": "work.work-order-labor",
         "permission": "Reliability.View",
-        "recordType": "work.work-order-labor",
         "where": {
           "is-active": true
         }
@@ -4540,7 +4540,7 @@
             "name": "id"
           }
         ],
-        "recordType": "work.work-order",
+        "model": "work.work-order",
         "where": {
           "is-active": true
         }
@@ -4557,10 +4557,10 @@
         "counts": [
           {
             "measure": "list",
+            "model": "organization.crew-member",
             "name": "members",
             "parent": "crew",
             "permission": "WorkOrder.View",
-            "recordType": "organization.crew-member",
             "separator": ", ",
             "text": "{employee.first-name} {employee.last-name}",
             "where": {
@@ -4572,8 +4572,8 @@
           "code",
           "name"
         ],
+        "model": "organization.crew",
         "permission": "WorkOrder.View",
-        "recordType": "organization.crew",
         "sort": [
           "id"
         ],
@@ -4599,7 +4599,7 @@
           "unit",
           "description"
         ],
-        "recordType": "work.work-order-material",
+        "model": "work.work-order-material",
         "rows": "lines",
         "sets": {
           "lines": {
@@ -4712,8 +4712,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{first-name} {last-name}",
+        "model": "organization.employee",
         "permission": "WorkOrder.View",
-        "recordType": "organization.employee",
         "value": "id",
         "where": {
           "$or": [
@@ -4751,11 +4751,11 @@
       "parameters": {
         "byGrant": true,
         "label": "{code} - {name}",
+        "model": "maintenance.failure-cause",
         "order": [
           "display-order",
           "name"
         ],
-        "recordType": "maintenance.failure-cause",
         "value": "code"
       },
       "provider": "record-options",
@@ -4767,12 +4767,12 @@
       "kind": "data-source",
       "parameters": {
         "label": "{code} - {name}",
+        "model": "maintenance.failure-mode",
         "order": [
           "display-order",
           "name"
         ],
         "permission": "WorkOrder.View",
-        "recordType": "maintenance.failure-mode",
         "value": "code",
         "where": {
           "equipment-class": {
@@ -4780,8 +4780,8 @@
               "model": "assets.equipment-class",
               "of": {
                 "field": "equipment-class",
+                "model": "assets.equipment",
                 "optional": true,
-                "recordType": "assets.equipment",
                 "where": {
                   "exists": {
                     "match": {
@@ -4836,7 +4836,7 @@
             "name": "disciplineName"
           }
         ],
-        "recordType": "work.discipline-finding",
+        "model": "work.discipline-finding",
         "sort": [
           "-responded-date"
         ],
@@ -5008,9 +5008,9 @@
           {
             "field": "labor-cost",
             "measure": "sum",
+            "model": "work.work-order-labor",
             "name": "laborCost",
             "parent": "work-order",
-            "recordType": "work.work-order-labor",
             "where": {
               "is-active": true
             }
@@ -5018,9 +5018,9 @@
           {
             "field": "total-cost",
             "measure": "sum",
+            "model": "work.spare-usage",
             "name": "spareCost",
             "parent": "work-order",
-            "recordType": "work.spare-usage",
             "where": {
               "is-active": true
             }
@@ -5029,10 +5029,10 @@
             "everyRow": true,
             "field": "criticality-class",
             "measure": "min",
+            "model": "assets.equipment-criticality",
             "name": "criticalityClass",
             "on": "equipment",
             "parent": "equipment",
-            "recordType": "assets.equipment-criticality",
             "where": {
               "is-active": true
             }
@@ -5182,7 +5182,7 @@
             "name": "responsibleName"
           }
         ],
-        "recordType": "work.work-order"
+        "model": "work.work-order"
       },
       "permission": "WorkOrder.View",
       "provider": "record",
@@ -5278,7 +5278,7 @@
           "refusal",
           "material"
         ],
-        "recordType": "work.work-order-material",
+        "model": "work.work-order-material",
         "rows": "answer",
         "sets": {
           "answer": {
@@ -5560,7 +5560,7 @@
             "name": "teamText"
           }
         ],
-        "recordType": "work.work-order-labor",
+        "model": "work.work-order-labor",
         "sort": [
           "-work-date"
         ],
@@ -5622,7 +5622,7 @@
             "name": "employee"
           }
         ],
-        "recordType": "work.work-order",
+        "model": "work.work-order",
         "search": [
           "work-order-number",
           "assigned-to",
@@ -5647,8 +5647,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{material-code} - {description}",
+        "model": "warehouse.material-item",
         "order": "material-code",
-        "recordType": "warehouse.material-item",
         "where": {
           "is-stock-item": true
         }
@@ -5681,7 +5681,7 @@
             "name": "material"
           }
         ],
-        "recordType": "work.work-order-material",
+        "model": "work.work-order-material",
         "where": {
           "work-order": "param:id"
         }
@@ -5798,7 +5798,7 @@
             "name": "employee"
           }
         ],
-        "recordType": "work.work-order",
+        "model": "work.work-order",
         "search": [
           "work-order-number",
           "assigned-to",
@@ -5829,7 +5829,7 @@
             "name": "count"
           }
         ],
-        "recordType": "work.work-order",
+        "model": "work.work-order",
         "where": {
           "is-active": true,
           "status": {
@@ -5883,8 +5883,8 @@
             }
           }
         ],
+        "model": "work.work-order",
         "permission": "Reliability.View",
-        "recordType": "work.work-order",
         "where": {
           "is-active": true
         }
@@ -5913,10 +5913,10 @@
         "counts": [
           {
             "measure": "list",
+            "model": "work.discipline-finding",
             "name": "decision",
             "on": "discipline",
             "parent": "discipline",
-            "recordType": "work.discipline-finding",
             "text": "{decision}",
             "where": {
               "work-order": "param:id"
@@ -5937,7 +5937,7 @@
             "name": "disciplineName"
           }
         ],
-        "recordType": "work.discipline-referral",
+        "model": "work.discipline-referral",
         "sort": [
           "id"
         ],
@@ -5955,7 +5955,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "maintenance.skill"
+        "model": "maintenance.skill"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5993,8 +5993,8 @@
             "name": "skillName"
           }
         ],
+        "model": "work.order-skill",
         "permission": "WorkOrder.View",
-        "recordType": "work.order-skill",
         "where": {
           "work-order": "param:workOrderId"
         }
@@ -6047,7 +6047,7 @@
             "name": "material"
           }
         ],
-        "recordType": "work.spare-usage",
+        "model": "work.spare-usage",
         "where": {
           "is-active": true,
           "work-order": "param:workOrderId"
@@ -6100,7 +6100,7 @@
             "name": "by"
           }
         ],
-        "recordType": "work.work-order-status",
+        "model": "work.work-order-status",
         "sort": [
           "-changed-date"
         ],
@@ -6149,8 +6149,8 @@
           "completed-by",
           "completed-at"
         ],
+        "model": "work.order-task",
         "permission": "WorkOrder.View",
-        "recordType": "work.order-task",
         "sort": [
           "task-number"
         ],
@@ -6168,8 +6168,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
+        "model": "organization.team",
         "permission": "WorkOrder.View",
-        "recordType": "organization.team",
         "value": "id",
         "where": {
           "$or": [
@@ -6216,8 +6216,8 @@
           "created-at",
           "downtime-hours"
         ],
-        "permission": "Reliability.View",
-        "recordType": "work.work-order"
+        "model": "work.work-order",
+        "permission": "Reliability.View"
       },
       "provider": "record",
       "providerGate": true,
@@ -6237,8 +6237,8 @@
             "name": "count"
           }
         ],
+        "model": "work.work-order",
         "permission": "Reliability.View",
-        "recordType": "work.work-order",
         "where": {
           "is-active": true
         }
@@ -6294,8 +6294,8 @@
       "parameters": {
         "activeOnly": false,
         "label": "asset-number",
-        "order": "asset-number",
-        "recordType": "assets.asset"
+        "model": "assets.asset",
+        "order": "asset-number"
       },
       "permission": "WorkRequest.Create",
       "provider": "record-options",
@@ -6307,9 +6307,9 @@
       "kind": "data-source",
       "parameters": {
         "field": "suggested-discipline",
+        "fieldOf": "work.work-request",
         "label": "name",
-        "model": "work.work-request",
-        "recordType": "organization.discipline"
+        "model": "organization.discipline"
       },
       "permission": "WorkRequest.Create",
       "provider": "record-options",
@@ -6321,9 +6321,9 @@
       "kind": "data-source",
       "parameters": {
         "label": "{code} - {name}",
+        "model": "maintenance.failure-mode",
         "order": "display-order",
         "permission": "WorkRequest.Create",
-        "recordType": "maintenance.failure-mode",
         "value": "id",
         "where": {
           "is-active": true
@@ -6366,10 +6366,10 @@
             "everyRow": true,
             "field": "criticality-class",
             "measure": "min",
+            "model": "assets.equipment-criticality",
             "name": "criticalityClass",
             "on": "equipment",
             "parent": "equipment",
-            "recordType": "assets.equipment-criticality",
             "where": {
               "is-active": true
             }
@@ -6486,7 +6486,7 @@
             "name": "convertedTo"
           }
         ],
-        "recordType": "work.work-request"
+        "model": "work.work-request"
       },
       "permission": "WorkRequest.View",
       "provider": "record",
@@ -6536,7 +6536,7 @@
             "name": "statusName"
           }
         ],
-        "recordType": "work.work-request",
+        "model": "work.work-request",
         "search": [
           "request-number",
           "title",
@@ -6560,11 +6560,11 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
+        "model": "assets.functional-location",
         "path": {
           "own": true
         },
         "permission": "WorkRequest.Create",
-        "recordType": "assets.functional-location",
         "value": "id"
       },
       "permission": "WorkRequest.Create",
@@ -6599,7 +6599,7 @@
             "name": "changedBy"
           }
         ],
-        "recordType": "work.work-request-status",
+        "model": "work.work-request-status",
         "sort": [
           "-changed-date"
         ],
@@ -6654,7 +6654,7 @@
             "name": "responded-by_label"
           }
         ],
-        "recordType": "work.discipline-finding",
+        "model": "work.discipline-finding",
         "search": [
           "decision",
           "findings"
@@ -6812,7 +6812,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "decision",
-        "recordType": "work.discipline-finding"
+        "model": "work.discipline-finding"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -6848,7 +6848,7 @@
             "name": "requested-by_label"
           }
         ],
-        "recordType": "work.discipline-referral",
+        "model": "work.discipline-referral",
         "search": [],
         "sort": [
           "-created-at"
@@ -6863,7 +6863,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "discipline",
-        "recordType": "work.discipline-referral"
+        "model": "work.discipline-referral"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -6892,7 +6892,7 @@
             "name": "equipment-class_label"
           }
         ],
-        "recordType": "work.job-plan",
+        "model": "work.job-plan",
         "search": [
           "job-plan-number",
           "title",
@@ -6931,7 +6931,7 @@
             "name": "material-item_label"
           }
         ],
-        "recordType": "work.job-plan-material",
+        "model": "work.job-plan-material",
         "search": [],
         "sort": [
           "-created-at"
@@ -6946,7 +6946,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "material-item",
-        "recordType": "work.job-plan-material"
+        "model": "work.job-plan-material"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -6976,7 +6976,7 @@
             "name": "skill_label"
           }
         ],
-        "recordType": "work.job-plan-skill",
+        "model": "work.job-plan-skill",
         "search": [
           "minimum-level"
         ],
@@ -6993,7 +6993,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "skill",
-        "recordType": "work.job-plan-skill"
+        "model": "work.job-plan-skill"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7019,7 +7019,7 @@
             "name": "job-plan_label"
           }
         ],
-        "recordType": "work.job-plan-task",
+        "model": "work.job-plan-task",
         "search": [
           "title",
           "description"
@@ -7037,7 +7037,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "work.job-plan-task"
+        "model": "work.job-plan-task"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7048,7 +7048,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "work.job-plan"
+        "model": "work.job-plan"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7083,7 +7083,7 @@
             "name": "work-order_label"
           }
         ],
-        "recordType": "work.maintenance-history",
+        "model": "work.maintenance-history",
         "search": [
           "finding",
           "action-taken",
@@ -7103,7 +7103,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "action-taken",
-        "recordType": "work.maintenance-history"
+        "model": "work.maintenance-history"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7138,7 +7138,7 @@
             "name": "work-order_label"
           }
         ],
-        "recordType": "work.order-failure",
+        "model": "work.order-failure",
         "search": [
           "failure-mode",
           "failure-cause",
@@ -7159,7 +7159,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "failure-mode",
-        "recordType": "work.order-failure"
+        "model": "work.order-failure"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7189,7 +7189,7 @@
             "name": "skill_label"
           }
         ],
-        "recordType": "work.order-skill",
+        "model": "work.order-skill",
         "search": [
           "minimum-level"
         ],
@@ -7241,7 +7241,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "skill",
-        "recordType": "work.order-skill"
+        "model": "work.order-skill"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7269,7 +7269,7 @@
             "name": "work-order_label"
           }
         ],
-        "recordType": "work.order-task",
+        "model": "work.order-task",
         "search": [
           "title",
           "description",
@@ -7288,7 +7288,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "work.order-task"
+        "model": "work.order-task"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7307,7 +7307,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "work.order-workflow-start",
+        "model": "work.order-workflow-start",
         "search": [
           "module",
           "subject",
@@ -7326,7 +7326,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "context",
-        "recordType": "work.order-workflow-start"
+        "model": "work.order-workflow-start"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7352,7 +7352,7 @@
             "name": "owner-discipline_label"
           }
         ],
-        "recordType": "work.plan-strategy",
+        "model": "work.plan-strategy",
         "search": [
           "strategy-type",
           "consequence-category",
@@ -7371,7 +7371,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "strategy-type",
-        "recordType": "work.plan-strategy"
+        "model": "work.plan-strategy"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7436,7 +7436,7 @@
             "name": "schedule-mode_label"
           }
         ],
-        "recordType": "work.pm-plan",
+        "model": "work.pm-plan",
         "search": [
           "plan-number",
           "title",
@@ -7455,7 +7455,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "work.pm-plan"
+        "model": "work.pm-plan"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7481,7 +7481,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "work.settings",
+        "model": "work.settings",
         "search": [],
         "sort": [
           "-created-at"
@@ -7496,7 +7496,7 @@
       "key": "work.settings.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "work.settings"
+        "model": "work.settings"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7531,7 +7531,7 @@
             "name": "outgoing-employee_label"
           }
         ],
-        "recordType": "work.shift-handover",
+        "model": "work.shift-handover",
         "search": [
           "shift-label",
           "status",
@@ -7565,7 +7565,7 @@
             "name": "handover_label"
           }
         ],
-        "recordType": "work.shift-handover-item",
+        "model": "work.shift-handover-item",
         "search": [
           "item-type",
           "reference-type",
@@ -7584,7 +7584,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "description",
-        "recordType": "work.shift-handover-item"
+        "model": "work.shift-handover-item"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7595,7 +7595,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "shift-label",
-        "recordType": "work.shift-handover"
+        "model": "work.shift-handover"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7628,7 +7628,7 @@
             "name": "material-item_label"
           }
         ],
-        "recordType": "work.spare-usage",
+        "model": "work.spare-usage",
         "search": [],
         "sort": [
           "-created-at"
@@ -7643,7 +7643,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "usage-date",
-        "recordType": "work.spare-usage"
+        "model": "work.spare-usage"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7745,7 +7745,7 @@
             "name": "maintenance-plan_label"
           }
         ],
-        "recordType": "work.work-order",
+        "model": "work.work-order",
         "search": [
           "work-order-number",
           "work-order-type",
@@ -7804,7 +7804,7 @@
             "name": "team_label"
           }
         ],
-        "recordType": "work.work-order-labor",
+        "model": "work.work-order-labor",
         "search": [
           "notes"
         ],
@@ -7821,7 +7821,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "work-date",
-        "recordType": "work.work-order-labor"
+        "model": "work.work-order-labor"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7856,7 +7856,7 @@
             "name": "supply-code_label"
           }
         ],
-        "recordType": "work.work-order-material",
+        "model": "work.work-order-material",
         "search": [],
         "sort": [
           "-created-at"
@@ -7871,7 +7871,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "supply-code",
-        "recordType": "work.work-order-material"
+        "model": "work.work-order-material"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7924,7 +7924,7 @@
             "name": "changed-by_label"
           }
         ],
-        "recordType": "work.work-order-status",
+        "model": "work.work-order-status",
         "search": [
           "from-status",
           "to-status",
@@ -7943,7 +7943,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "to-status",
-        "recordType": "work.work-order-status"
+        "model": "work.work-order-status"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7954,7 +7954,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "work-order-number",
-        "recordType": "work.work-order"
+        "model": "work.work-order"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -8034,7 +8034,7 @@
       "key": "work.work-order.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "work.work-order"
+        "model": "work.work-order"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -8132,7 +8132,7 @@
             "name": "linked-work-order_label"
           }
         ],
-        "recordType": "work.work-request",
+        "model": "work.work-request",
         "search": [
           "request-number",
           "title",
@@ -8181,7 +8181,7 @@
             "name": "changed-by_label"
           }
         ],
-        "recordType": "work.work-request-status",
+        "model": "work.work-request-status",
         "search": [
           "from-status",
           "to-status",
@@ -8200,7 +8200,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "to-status",
-        "recordType": "work.work-request-status"
+        "model": "work.work-request-status"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -8211,7 +8211,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "work.work-request"
+        "model": "work.work-request"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -8256,7 +8256,7 @@
       "key": "work.work-request.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "work.work-request"
+        "model": "work.work-request"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -29583,6 +29583,11 @@
       "work-request-locations",
       "work-request-status-history"
     ],
+    "flow": [
+      "work.work-order",
+      "work.work-order-review",
+      "work.work-request"
+    ],
     "form": [
       "work-order-add-labor",
       "work-order-add-required-material",
@@ -29667,11 +29672,6 @@
       "work-entities",
       "work-order-access",
       "work-order-governance"
-    ],
-    "workflow": [
-      "work.work-order",
-      "work.work-order-review",
-      "work.work-request"
     ]
   },
   "facts": {
@@ -30713,7 +30713,7 @@
             "counts": [
               {
                 "name": "active",
-                "recordType": "work.settings",
+                "recordModel": "work.settings",
                 "where": {
                   "is-active": true
                 }
@@ -31060,7 +31060,7 @@
                   "work-order-material": "id"
                 },
                 "name": "linked",
-                "recordType": "warehouse.store-requisition-line",
+                "recordModel": "warehouse.store-requisition-line",
                 "where": {
                   "is-active": true,
                   "store-requisition.is-active": true,

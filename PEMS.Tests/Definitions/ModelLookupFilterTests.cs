@@ -134,7 +134,7 @@ public sealed class ModelLookupFilterTests
         var grid = JsonNode.Parse((await store.GetPublishedAsync("data-source", "desk.stage.options-grid"))!.PayloadJson)!;
         Assert.Equal("record", (string?)grid["provider"]);
         Assert.Equal("desk.stage.read", (string?)grid["permission"]);
-        Assert.Equal("desk.stage", (string?)grid["parameters"]!["recordType"]);
+        Assert.Equal("desk.stage", (string?)grid["parameters"]!["model"]);
         Assert.Equal(["approach", "name"], grid["parameters"]!["fields"]!.AsArray().Select(n => (string?)n).ToArray());
         Assert.Equal(("id", "name"), ((string?)grid["parameters"]!["value"], (string?)grid["parameters"]!["label"]));
         Assert.True((bool)grid["parameters"]!["where"]!["is-active"]!);

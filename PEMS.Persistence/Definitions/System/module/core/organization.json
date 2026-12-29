@@ -84,7 +84,7 @@
         "save": { "success": { "fa": "{fa} ثبت شد.", "en": "{en} added." }, "redirect": "/p/employee-details?id={employeeId}" },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "reads": {
-          "employee-{kind}-choices": { "title": { "en": "{en}s", "fa": "{fa}‌ها" }, "kind": "provider", "provider": "record-options", "recordType": "maintenance.{kind}", "label": "name" }
+          "employee-{kind}-choices": { "title": { "en": "{en}s", "fa": "{fa}‌ها" }, "kind": "provider", "provider": "record-options", "model": "maintenance.{kind}", "label": "name" }
         }
       },
       "not-an-engineering-manager": {

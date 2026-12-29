@@ -23,7 +23,7 @@ public static class LegacyStages
 
     /// <summary>The record <paramref name="id"/> enters <paramref name="status"/> as a move does (its task, its people, a step that is not needed is skipped),
     /// with <paramref name="also"/> as one more person who may take it.</summary>
-    public static async Task<ActionOutcome?> EnterAsync(IServiceProvider services, PEMSDbContext db, RecordType type, ModelFlow flow, int id, string status,
+    public static async Task<ActionOutcome?> EnterAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, ModelFlow flow, int id, string status,
         int? initiator, int? also, CancellationToken ct)
     {
         if (await RecordFields.RowAsync(db, type, id, ct) is not { } row) return null;

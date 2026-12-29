@@ -35,7 +35,7 @@ public static class RefusalTexts
     /// <summary>The text with its slots filled; <paramref name="main"/> is the root a {name} belongs to, <paramref name="hidden"/> the names of each root the
     /// reader may not read (a slot that reads one is empty), <paramref name="type"/> the model whose choices show their titles. Pure.</summary>
     public static TranslatableText Fill(TranslatableText text, IReadOnlyDictionary<string, object?> roots, string main,
-        IReadOnlyDictionary<string, IReadOnlySet<string>>? hidden = null, RecordType? type = null)
+        IReadOnlyDictionary<string, IReadOnlySet<string>>? hidden = null, RecordModel? type = null)
     {
         if (!HasSlots(text)) return text;
         return TranslatableText.From(text.Texts.Select(t => KeyValuePair.Create(t.Key, (string?)Slot.Replace(t.Value, slot =>
@@ -69,7 +69,7 @@ public static class RefusalTexts
     }
 
     /// <summary>The text filled for the signed-in user; <paramref name="type"/> is the model of the roots row and values.</summary>
-    public static async Task<TranslatableText> FillAsync(IServiceProvider services, RecordType type, TranslatableText text,
+    public static async Task<TranslatableText> FillAsync(IServiceProvider services, RecordModel type, TranslatableText text,
         IReadOnlyDictionary<string, object?> roots, string main, CancellationToken ct)
     {
         if (!HasSlots(text)) return text;
@@ -80,7 +80,7 @@ public static class RefusalTexts
 
     /// <summary>The message of the first <paramref name="deny"/> rule that holds for the stored row, the posted values and the user, filled; null when none
     /// does.</summary>
-    public static async Task<TranslatableText?> DeniedAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonNode? deny,
+    public static async Task<TranslatableText?> DeniedAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonNode? deny,
         IReadOnlyDictionary<string, object?>? row, ActionInvocation invocation,
         CancellationToken ct)
     {
@@ -99,7 +99,7 @@ public static class RefusalTexts
 
     /// <summary>The fields a text may not show the signed-in user of the record they act on: those of other roles, or all of them for a user who may not read
     /// the model.</summary>
-    public static async Task<IReadOnlySet<string>> HiddenAsync(IServiceProvider services, RecordType type, CancellationToken ct)
+    public static async Task<IReadOnlySet<string>> HiddenAsync(IServiceProvider services, RecordModel type, CancellationToken ct)
     {
         var roles = services.GetService<ICurrentUserService>()?.Roles ?? [];
         return roles.Count == 0 || await RecordAccess.CanReadAsync(services, type, roles, ct) ? type.HiddenFrom(roles) : All(type);
@@ -107,7 +107,7 @@ public static class RefusalTexts
 
     /// <summary>The same of a row another model holds (a looked-up row, a balance, a settings row): all of them when the user does not see the row
     /// <paramref name="id"/> either, and without a known user when the model has a rule for its rows.</summary>
-    public static async Task<IReadOnlySet<string>> HiddenOfAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int? id, string? userName,
+    public static async Task<IReadOnlySet<string>> HiddenOfAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, int? id, string? userName,
         CancellationToken ct)
     {
         var roles = services.GetService<ICurrentUserService>()?.Roles ?? [];
@@ -117,10 +117,10 @@ public static class RefusalTexts
         return seen ? type.HiddenFrom(roles) : All(type);
     }
 
-    private static IReadOnlySet<string> All(RecordType type) => RecordFields.All(type).ToHashSet(StringComparer.Ordinal);
+    private static IReadOnlySet<string> All(RecordModel type) => RecordFields.All(type).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>The model with the statuses of its flow as the choices of its status field, so a text shows their titles.</summary>
-    public static async Task<RecordType> TitledAsync(IServiceProvider services, RecordType type, CancellationToken ct)
+    public static async Task<RecordModel> TitledAsync(IServiceProvider services, RecordModel type, CancellationToken ct)
         => services.GetService<IDefinitionStore>() is not null && await ModelFlows.ForAsync(services, type, ct) is { } flow
             && ModelFlow.StatusField(type) is { } status
             ? type with { Fields = [.. type.Fields.Select(f => f == status
@@ -128,7 +128,7 @@ public static class RefusalTexts
             : type;
 
     /// <summary>The refusal of a row that is gone or that the user does not see; it names the model.</summary>
-    public static ActionOutcome NotFound(this RecordType type)
+    public static ActionOutcome NotFound(this RecordModel type)
     {
         string Of(string language) => type.Title?.Texts.GetValueOrDefault(language) is { Length: > 0 } title ? title + ": " : "";
         return ActionOutcome.Refused(EngineText("refusal.recordNoLongerExists", Msg(Of("en"), Of("fa"))));
@@ -157,7 +157,7 @@ public static class RefusalTexts
 
     /// <summary>The refusal of <paramref name="steps"/> for a record in <paramref name="current"/>: it names the status and the statuses a step leaves, by
     /// their titles.</summary>
-    public static async Task<TranslatableText> NotAvailableAsync(this ModelFlow flow, IServiceProvider services, RecordType type, string? current,
+    public static async Task<TranslatableText> NotAvailableAsync(this ModelFlow flow, IServiceProvider services, RecordModel type, string? current,
         IReadOnlyCollection<string> steps, CancellationToken ct)
     {
         var from = flow.Transitions.Where(t => !t.Retired && steps.Contains(t.Slug, StringComparer.Ordinal)).SelectMany(t => t.From)

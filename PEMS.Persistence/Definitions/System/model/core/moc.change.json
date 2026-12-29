@@ -208,6 +208,7 @@
         "rows": {
           "title": { "fa": "MOCهای یک تجهیز", "en": "MOCs of an equipment" },
           "description": { "fa": "تغییرهای ثبت‌شده برای یک تجهیز، جدیدترین اول", "en": "The changes recorded for one equipment, newest first" },
+          "permission": "Equipment.View",
           "fields": ["id", "moc-number", "risk-level", "status", "requested-date"],
           "where": { "related-equipment": "param:id", "is-active": true },
           "sort": ["-requested-date"],
@@ -358,9 +359,9 @@
             "title": { "fa": "دیسیپلین‌ها", "en": "Disciplines" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "organization.discipline",
+            "model": "organization.discipline",
             "label": "name",
-            "model": "moc.change",
+            "fieldOf": "moc.change",
             "field": "discipline"
           }
         },

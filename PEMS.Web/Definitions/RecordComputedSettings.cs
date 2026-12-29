@@ -6,17 +6,17 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 /// <summary>The row a computed field reads as <c>settings.x</c>. So the limits stand in a table an administrator edits, never in the expression.</summary>
-public sealed record ComputedSettings(string RecordType, string? UpTo, string? Of)
+public sealed record ComputedSettings(string RecordModel, string? UpTo, string? Of)
 {
     private static readonly CatalogInputs Properties = CatalogInputs.Of("field.settings");
 
     /// <summary>The key of the read row in the settings a compute gets.</summary>
-    public string Key => UpTo is null ? RecordType : $"{RecordType} {UpTo} {Of}";
+    public string Key => UpTo is null ? RecordModel : $"{RecordModel} {UpTo} {Of}";
 
     /// <summary>The settings a field names; null when it names none that can be read.</summary>
     public static ComputedSettings? Parse(JsonNode? node) => node switch
     {
-        JsonObject o when Str(o["recordType"]) is { } type && Str(o["upTo"]) is { } limit && Str(o["of"]) is { } value => new(type, limit, value),
+        JsonObject o when Str(o["model"]) is { } type && Str(o["upTo"]) is { } limit && Str(o["of"]) is { } value => new(type, limit, value),
         _ when Str(node) is { } key => new(key, null, null),
         _ => null,
     };
@@ -30,8 +30,8 @@ public sealed record ComputedSettings(string RecordType, string? UpTo, string? O
     {
         if (node is JsonObject o)
             errors.ExpectOnly(o, Properties, at, "a property of the settings of a computed field");
-        if (Parse(node) is not { } settings || !RecordSql.IsTypeKey(settings.RecordType))
-            errors.WrongType(at, "settings is the key of a record type or the address of a model (module.model), or { recordType, upTo, of } for the row of a "
+        if (Parse(node) is not { } settings || !RecordSql.IsTypeKey(settings.RecordModel))
+            errors.WrongType(at, "settings is the key of a model or the address of a model (module.model), or { model, upTo, of } for the row of a "
                 + "table of steps.");
         else if (settings.Of is { } value && !fields.Contains(value))
             errors.UnknownField(at + "/of", "of names the field of this record that is compared with the limits.");
@@ -40,15 +40,15 @@ public sealed record ComputedSettings(string RecordType, string? UpTo, string? O
     /// <summary>The rows the computed fields of <paramref name="type"/> read for this <paramref name="row"/>, by <see cref="Key"/>; a missing row has no
     /// entry.</summary>
     public static async Task<IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>?> ReadAsync(IServiceProvider services, PEMSDbContext db,
-        RecordType type,
+        RecordModel type,
         IReadOnlyDictionary<string, object?> row, CancellationToken ct)
     {
         var asked = type.Fields.Where(f => f.Compute is not null).Select(f => f.ComputeSettings).OfType<ComputedSettings>().Distinct().ToList();
         if (asked.Count == 0) return null;
-        var found = await RecordRules.SettingsAsync(services, db, asked.Where(s => s.UpTo is null).Select(s => s.RecordType), ct);
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        var found = await RecordRules.SettingsAsync(services, db, asked.Where(s => s.UpTo is null).Select(s => s.RecordModel), ct);
+        var registry = services.GetRequiredService<RecordModelRegistry>();
         foreach (var step in asked.Where(s => s.UpTo is not null))
-            if (row.GetValueOrDefault(step.Of!) is { } value and not DBNull && await registry.GetAsync(step.RecordType, ct) is { } steps
+            if (row.GetValueOrDefault(step.Of!) is { } value and not DBNull && await registry.GetAsync(step.RecordModel, ct) is { } steps
                 && RecordFields.Of(steps, step.UpTo!) is not null)
             {
                 var names = RecordFields.All(steps);
@@ -58,7 +58,7 @@ public sealed record ComputedSettings(string RecordType, string? UpTo, string? O
         return found;
     }
 
-    public static string StepSql(RecordType steps, string upTo)
+    public static string StepSql(RecordModel steps, string upTo)
     {
         var limit = RecordSql.Column(steps, upTo);
         return $"SELECT TOP (1) {string.Join(", ", RecordFields.All(steps).Select(n => RecordSql.Column(steps, n)))} FROM {RecordSql.Quoted(steps.Key)} "

@@ -256,38 +256,6 @@
       "kind": "slug",
       "target": "/f/core.staged-import-row/{id}"
     },
-    "/core/storage-provider": {
-      "kind": "slug",
-      "target": "/p/core.storage-provider"
-    },
-    "/core/storage-provider/new": {
-      "kind": "slug",
-      "target": "/f/core.storage-provider"
-    },
-    "/core/storage-provider/{id}": {
-      "kind": "slug",
-      "target": "/p/core.storage-provider._detail?id={id}"
-    },
-    "/core/storage-provider/{id}/edit": {
-      "kind": "slug",
-      "target": "/f/core.storage-provider/{id}"
-    },
-    "/core/storage-route": {
-      "kind": "slug",
-      "target": "/p/core.storage-route"
-    },
-    "/core/storage-route/new": {
-      "kind": "slug",
-      "target": "/f/core.storage-route"
-    },
-    "/core/storage-route/{id}": {
-      "kind": "slug",
-      "target": "/p/core.storage-route._detail?id={id}"
-    },
-    "/core/storage-route/{id}/edit": {
-      "kind": "slug",
-      "target": "/f/core.storage-route/{id}"
-    },
     "/core/user": {
       "kind": "slug",
       "target": "/p/core.user"
@@ -448,22 +416,6 @@
       "found": false,
       "kind": "form"
     },
-    "/f/core.storage-provider": {
-      "found": false,
-      "kind": "form"
-    },
-    "/f/core.storage-provider/{id}": {
-      "found": false,
-      "kind": "form"
-    },
-    "/f/core.storage-route": {
-      "found": false,
-      "kind": "form"
-    },
-    "/f/core.storage-route/{id}": {
-      "found": false,
-      "kind": "form"
-    },
     "/f/core.user": {
       "found": false,
       "kind": "form"
@@ -608,22 +560,6 @@
       "found": false,
       "kind": "page"
     },
-    "/p/core.storage-provider": {
-      "found": false,
-      "kind": "page"
-    },
-    "/p/core.storage-provider._detail": {
-      "found": false,
-      "kind": "page"
-    },
-    "/p/core.storage-route": {
-      "found": false,
-      "kind": "page"
-    },
-    "/p/core.storage-route._detail": {
-      "found": false,
-      "kind": "page"
-    },
     "/p/core.user": {
       "found": false,
       "kind": "page"
@@ -688,8 +624,6 @@
       "core.sod-policy",
       "core.staged-import-batch",
       "core.staged-import-row",
-      "core.storage-provider",
-      "core.storage-route",
       "core.user",
       "core.user-role"
     ],
@@ -1231,76 +1165,6 @@
         ],
         "write": {
           "delete": "core.staged-import-row.delete"
-        }
-      },
-      "core.storage-provider": {
-        "fields": {
-          "allow-delete": {},
-          "allow-read": {},
-          "allow-write": {},
-          "base-url": {},
-          "code": {},
-          "host": {},
-          "is-default": {},
-          "is-enabled": {},
-          "last-health-check-at": {},
-          "last-health-status": {
-            "choices": [
-              "authentication-failed",
-              "disabled",
-              "offline",
-              "online",
-              "permission-denied",
-              "unknown"
-            ]
-          },
-          "name": {},
-          "port": {},
-          "provider-type": {
-            "choices": [
-              "ftp",
-              "local",
-              "network-share",
-              "sftp"
-            ]
-          },
-          "root-path": {},
-          "use-passive-mode": {},
-          "use-ssl": {},
-          "username": {}
-        },
-        "read": {
-          "roles": [
-            "SystemAdmin"
-          ]
-        },
-        "write": {
-          "create": "core.storage-provider.write",
-          "delete": "core.storage-provider.delete",
-          "edit": "core.storage-provider.write",
-          "roles": []
-        }
-      },
-      "core.storage-route": {
-        "fields": {
-          "document-type": {},
-          "is-default": {},
-          "is-enabled": {},
-          "module": {},
-          "priority": {},
-          "relative-root-path": {},
-          "storage-provider": {}
-        },
-        "read": {
-          "roles": [
-            "SystemAdmin"
-          ]
-        },
-        "write": {
-          "create": "core.storage-route.write",
-          "delete": "core.storage-route.delete",
-          "edit": "core.storage-route.write",
-          "roles": []
         }
       },
       "core.user": {

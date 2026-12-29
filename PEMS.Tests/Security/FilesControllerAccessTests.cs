@@ -155,7 +155,7 @@ public class FilesControllerAccessTests : IAsyncLifetime
         var name = _ctx.Users.Where(u => u.Id == userId).Select(u => u.UserName).FirstOrDefault();
         var models = DocumentModels.Where(m => engineeringRule || m != "documents.item").Select(RecordFileRig.Shipped).ToArray();
         var services = new ServiceCollection().AddSingleton(_ctx).AddSingleton<IDefinitionStore>(new StubDefinitionStore(models))
-            .AddSingleton<IDefinitionAccess>(new Rights(canViewAllDisciplines)).AddScoped<RecordTypeRegistry>().BuildServiceProvider();
+            .AddSingleton<IDefinitionAccess>(new Rights(canViewAllDisciplines)).AddScoped<RecordModelRegistry>().BuildServiceProvider();
         return new FilesController(_ctx, new TestSupport.FakeCurrentUserService { UserId = userId, UserName = name, Roles = roles }, _storage, new ModelAttachmentAccess(services))
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() }

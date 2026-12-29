@@ -28,7 +28,7 @@ public sealed class WorkflowRowsProvider(IServiceScopeFactory scopes) : Definiti
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
         var (gated, may) = await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct);
-        if (gated is null) throw new GridQueryException("unknown record type");
+        if (gated is null) throw new GridQueryException("unknown model");
         if (!may) throw new UnauthorizedAccessException();
         if (await FlowPlace.NamedAsync(services, gated, request.Parameters.GetValueOrDefault(FlowStep.Flow), ct) is not { } type
             || await ModelFlows.ForAsync(services, type, ct) is not { } flow) return ([], 0);

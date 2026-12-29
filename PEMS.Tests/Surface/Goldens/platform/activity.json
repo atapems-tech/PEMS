@@ -19,7 +19,7 @@
             "name": "maintenanceGroupName"
           }
         ],
-        "recordType": "maintenance.activity",
+        "model": "maintenance.activity",
         "where": {
           "is-active": true
         }

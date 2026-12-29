@@ -130,7 +130,7 @@ public sealed class RowsPipelineTests
 
         Assert.Null(RowsPipelineProvider.Filters(args, new Dictionary<string, string?>()));
         Assert.Equal([new("f.id", "4"), new("f.state", "Open")], RowsPipelineProvider.Filters(args, new Dictionary<string, string?> { ["classId"] = "4" })!);
-        Assert.Equal("m.x", RowsPipelineProvider.Sources(new Dictionary<string, string?> { ["read"] = """{ "recordType": "m.x" }""" })[0].Name);
+        Assert.Equal("m.x", RowsPipelineProvider.Sources(new Dictionary<string, string?> { ["read"] = """{ "model": "m.x" }""" })[0].Name);
         Assert.Equal(["a", "b"], RowsPipelineProvider.Sources(new Dictionary<string, string?> { ["source"] = "a", ["stages"] = """[ { "join": { "source": "b", "columns": { "x": "y" } } }, { "limit": 1 } ]""" }).Select(s => s.Key));
     }
 
@@ -149,8 +149,8 @@ public sealed class RowsPipelineTests
     [InlineData("""{ "source": "a", "stages": [ { "limit": 5 } ] }""", null)]
     [InlineData("""{ "source": "a", "stages": [ { "join": { "source": "b", "args": { "id": "row:orderId" }, "columns": { "x": "y" } } }, { "union": { "source": "b", "args": { "id": "row:orderId" }, "columns": { "x": "y" } } } ] }""", null)]
     [InlineData("""{ "source": "a", "args": { "id": "row:orderId" }, "stages": [ { "limit": 5 } ] }""", "/args")]
-    [InlineData("""{ "read": { "recordType": "m.x", "fields": ["name"], "where": { "id": "row:order" } }, "stages": [ { "limit": 5 } ] }""", "/read")]
-    [InlineData("""{ "source": "a", "read": { "recordType": "m.x", "fields": ["name"] }, "stages": [ { "limit": 5 } ] }""", "/read")]
+    [InlineData("""{ "read": { "model": "m.x", "fields": ["name"], "where": { "id": "row:order" } }, "stages": [ { "limit": 5 } ] }""", "/read")]
+    [InlineData("""{ "source": "a", "read": { "model": "m.x", "fields": ["name"] }, "stages": [ { "limit": 5 } ] }""", "/read")]
     [InlineData("""{ "source": "a", "stages": [ { "join": { "source": "b", "args": { "id": "row:" }, "columns": { "x": "y" } } } ] }""", "/stages/0/join/args")]
     [InlineData("""{ "stages": [ { "limit": 5 } ] }""", "/source")]
     [InlineData("""{ "source": "a" }""", "/stages")]
@@ -212,7 +212,7 @@ public sealed class RowsPipelineTests
         Assert.Equal(["5aa", "5ab", "5ba", "5bb"], all.Select(r => r.GetValueOrDefault("part")).OfType<string>());
     }
 
-    private const string Read = """{ "recordType": "shop.line", "fields": ["id"], "where": { "order": "row:order", "site": "param:site?" } }""";
+    private const string Read = """{ "model": "shop.line", "fields": ["id"], "where": { "order": "row:order", "site": "param:site?" } }""";
 
     [Fact]
     public async Task A_stage_reads_a_model_itself_with_the_values_of_its_rows()
@@ -231,8 +231,8 @@ public sealed class RowsPipelineTests
     [Theory]
     [InlineData("""{ "read": READ, "columns": { "x": "id" } }""", null)]
     [InlineData("""{ "source": "b", "read": READ, "columns": { "x": "id" } }""", "/stages/0/join/read")]
-    [InlineData("""{ "read": { "recordType": "shop.line", "fields": ["id"], "permission": "Shop.View" }, "columns": { "x": "id" } }""", "/stages/0/join/read/permission")]
-    [InlineData("""{ "read": { "recordType": "shop.line" }, "columns": { "x": "id" } }""", "/stages/0/join/read/fields")]
+    [InlineData("""{ "read": { "model": "shop.line", "fields": ["id"], "permission": "Shop.View" }, "columns": { "x": "id" } }""", "/stages/0/join/read/permission")]
+    [InlineData("""{ "read": { "model": "shop.line" }, "columns": { "x": "id" } }""", "/stages/0/join/read/fields")]
     public void A_read_of_a_stage_is_checked_as_a_source_of_the_provider_record(string join, string? pointer)
         => Assert.Equal(pointer is null ? [] : new[] { pointer }, new RowsPipelineProvider(null!)
             .ValidateParameters(Obj($$"""{ "source": "a", "stages": [ { "join": {{join.Replace("READ", Read)}} } ] }""")).Select(e => e.Pointer));

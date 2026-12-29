@@ -244,7 +244,7 @@
         "title": { "en": "RCM strategy type choices", "fa": "گزینه‌های نوع راهبرد" },
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "maintenance.strategy-type",
+        "model": "maintenance.strategy-type",
         "label": "name",
         "byGrant": true
       }

@@ -56,10 +56,10 @@ public sealed class StagedImportReadGateSqlTests
         Assert.Equal((1, 1), (await CountAsync(h, ["SystemAdmin"], foreign), await RowsAsync(h, ["SystemAdmin"], foreign)));
     }
 
-    private static GridDataRequest Request(string[] roles, string recordType, string field, string batch)
+    private static GridDataRequest Request(string[] roles, string recordModel, string field, string batch)
         => new(new GridRequest(1, 50, [], [], null), "en", roles, "reader", new Dictionary<string, string?>
         {
-            ["recordType"] = recordType,
+            ["model"] = recordModel,
             ["fields"] = field == "id" ? """["file-name"]""" : """["row-number"]""",
             ["where"] = new JsonObject { [field] = int.Parse(batch, System.Globalization.CultureInfo.InvariantCulture) }.ToJsonString(),
         });

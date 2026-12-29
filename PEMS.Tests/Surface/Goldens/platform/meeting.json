@@ -14,7 +14,7 @@
           "external-name": "external-name",
           "meeting": "meeting"
         },
-        "recordType": "tasks.attendee"
+        "model": "tasks.attendee"
       },
       "redirect": "/p/meeting-details?id={meeting}",
       "success": {
@@ -36,7 +36,7 @@
           "projectId": "project",
           "title": "title"
         },
-        "recordType": "tasks.meeting"
+        "model": "tasks.meeting"
       },
       "redirect": "/p/meetings",
       "success": {
@@ -53,7 +53,7 @@
         "map": {
           "attended": "attended"
         },
-        "recordType": "tasks.attendee"
+        "model": "tasks.attendee"
       },
       "redirect": "/p/meeting-details?id={meetingId}",
       "success": {
@@ -71,7 +71,7 @@
           "minutesNotes": "minutes-notes",
           "status": "status"
         },
-        "recordType": "tasks.meeting",
+        "model": "tasks.meeting",
         "required": [
           "minutes-notes",
           "status"
@@ -131,8 +131,8 @@
             "name": "assigneeName"
           }
         ],
+        "model": "tasks.item",
         "permission": "Task.View",
-        "recordType": "tasks.item",
         "sort": [
           "-created-at"
         ],
@@ -175,7 +175,7 @@
             "name": "employeeName"
           }
         ],
-        "recordType": "tasks.attendee",
+        "model": "tasks.attendee",
         "where": {
           "meeting": "param:id"
         }
@@ -220,7 +220,7 @@
             "name": "projectName"
           }
         ],
-        "recordType": "tasks.meeting",
+        "model": "tasks.meeting",
         "where": {
           "id": "param:id"
         }
@@ -249,16 +249,16 @@
         ],
         "counts": [
           {
+            "model": "tasks.attendee",
             "name": "attendeeCount",
-            "parent": "meeting",
-            "recordType": "tasks.attendee"
+            "parent": "meeting"
           },
           {
             "everyRow": true,
+            "model": "tasks.item",
             "name": "actionItemCount",
             "on": "id",
             "parent": "related-id",
-            "recordType": "tasks.item",
             "where": {
               "related-type": "Meeting"
             }
@@ -279,7 +279,7 @@
             "name": "projectName"
           }
         ],
-        "recordType": "tasks.meeting",
+        "model": "tasks.meeting",
         "search": [
           "title",
           "location",

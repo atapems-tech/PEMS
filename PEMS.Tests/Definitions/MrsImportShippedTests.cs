@@ -17,7 +17,7 @@ public sealed class MrsImportShippedTests
 {
     private static JsonObject Profile() => (JsonObject)ShippedDefinitions.Payload("action", "mrs-import-stage")["parameters"]!;
 
-    private static RecordType Type() => ModelRecords.Parse("warehouse", "material-item", ShippedDefinitions.Payload("model", "warehouse.material-item").ToJsonString());
+    private static RecordModel Type() => ModelRecords.Parse("warehouse", "material-item", ShippedDefinitions.Payload("model", "warehouse.material-item").ToJsonString());
 
     private static StagedImportClassifier.SourceRow Line(int number, string? description, string? code = null, string? mrsNo = null, string? received = null, string? supplier = null)
         => new("Sheet1", number, new Dictionary<string, string?>(StringComparer.Ordinal)

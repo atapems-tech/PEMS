@@ -36,7 +36,7 @@ public static partial class ModelFlows
     }
 
     /// <summary>One effect of <paramref name="transition"/>, inside the move's transaction.</summary>
-    public static Task<ActionOutcome?> RunEffectAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, Dictionary<string, object?> row,
+    public static Task<ActionOutcome?> RunEffectAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, int id, Dictionary<string, object?> row,
         RecordField statusField,
         FlowTransition transition, string? from, FlowEffect effect, ActionInvocation invocation, CancellationToken ct)
         => RunEffectAsync(new FlowRecord(services, db, type, id, row, statusField, invocation), transition, from, effect, ct);
@@ -82,7 +82,8 @@ public static partial class ModelFlows
 
     /// <summary>Writes a value of the record itself through the update pipeline (computed fields, rules, unique, rollups), as a form's save, and keeps what
     /// changed in its row.</summary>
-    internal static async Task<ActionOutcome?> WriteAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, Dictionary<string, object?> row,
+    internal static async Task<ActionOutcome?> WriteAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, int id, Dictionary<string,
+        object?> row,
         string field, object? value,
         string? userName, CancellationToken ct)
     {
@@ -144,7 +145,7 @@ public static partial class ModelFlows
     /// <summary>The <c>step</c> root of an effect's values: the step (<c>slug</c>), where the record was (<c>from</c>) and where it is now (<c>to</c>: the
     /// step's target, or the status a settle effect before this one landed it in), both also as the status column stores them (<c>fromValue</c>,
     /// <c>toValue</c>), and the posted <c>comment</c>.</summary>
-    public static Dictionary<string, object?> StepRoot(RecordType type, RecordField statusField, FlowTransition transition, string? from,
+    public static Dictionary<string, object?> StepRoot(RecordModel type, RecordField statusField, FlowTransition transition, string? from,
         IReadOnlyDictionary<string, object?> row, ActionInvocation invocation)
     {
         var to = row.GetValueOrDefault(statusField.Name) as string ?? transition.To;
@@ -159,7 +160,8 @@ public static partial class ModelFlows
 
     /// <summary>Works out <paramref name="values"/> (a field of <paramref name="target"/> to an expression over <paramref name="record"/> and the user) into
     /// <paramref name="into"/>.</summary>
-    public static TranslatableText? Worked(JsonObject? values, IReadOnlyDictionary<string, object?> record, RecordType target, Dictionary<string, object?> into,
+    public static TranslatableText? Worked(JsonObject? values, IReadOnlyDictionary<string, object?> record, RecordModel target, Dictionary<string,
+        object?> into,
         string? userName,
         IReadOnlyCollection<string> roles, FlowUser? user = null, IReadOnlyDictionary<string, string?>? posted = null,
             IReadOnlyDictionary<string, object?>? step = null,
@@ -209,8 +211,8 @@ public static partial class ModelFlows
     /// <summary>The new row of a create-record effect: the target's defaults, its lookup back to this record (the effect's <c>field</c>, else its first lookup
     /// to this model) with this record's id, then the effect's <c>values</c> worked out over <paramref name="record"/> and the user. Pure, so it is tested
     /// without a database.</summary>
-    public static (Dictionary<string, object?>? Row, TranslatableText? Problem) NewRow(RecordType type, int id, IReadOnlyDictionary<string, object?> record,
-        RecordType target, FlowEffect effect,
+    public static (Dictionary<string, object?>? Row, TranslatableText? Problem) NewRow(RecordModel type, int id, IReadOnlyDictionary<string, object?> record,
+        RecordModel target, FlowEffect effect,
         string? userName, IReadOnlyCollection<string> roles, FlowUser? user = null, IReadOnlyDictionary<string, string?>? posted = null,
             IReadOnlyDictionary<string, object?>? step = null,
         IReadOnlyDictionary<string, object?>? matched = null)

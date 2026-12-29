@@ -17,13 +17,13 @@ public sealed class MaintenanceHistoryImportShippedTests
 {
     private static JsonObject Profile() => (JsonObject)ShippedDefinitions.Payload("action", "history-import-stage")["parameters"]!;
 
-    private static RecordType Type() => ModelRecords.Parse("work", "maintenance-history", ShippedDefinitions.Payload("model", "work.maintenance-history"));
+    private static RecordModel Type() => ModelRecords.Parse("work", "maintenance-history", ShippedDefinitions.Payload("model", "work.maintenance-history"));
 
     [Fact]
     public void The_shipped_profile_is_valid_and_its_actions_sources_and_pages_exist()
     {
         Assert.Empty(new StagedImportStageAction(null!, null!).ValidateParameters(Profile()));
-        Assert.Equal("work.maintenance-history", (string?)Profile()["recordType"]);
+        Assert.Equal("work.maintenance-history", (string?)Profile()["model"]);
         foreach (var verb in new[] { "commit", "discard", "reject", "errors", "template", "row-include", "row-exclude" })
             Assert.True(ShippedDefinitions.Exists("action", "history-import-" + verb), verb);
         Assert.True(ShippedDefinitions.Exists("data-source", "history-import-batches-grid"));

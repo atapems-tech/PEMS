@@ -13,7 +13,7 @@ public static partial class RecordAllocations
 {
     /// <summary>One conditional UPDATE of the balance row: on-hand and reserved move by their deltas only while the row still covers them
     /// (<paramref name="floor"/>: reserved never below zero, no condition).</summary>
-    private static async Task<bool> MoveAsync(Run run, RecordType model, Dictionary<string, object?> balance, decimal onHandDelta, decimal reservedDelta,
+    private static async Task<bool> MoveAsync(Run run, RecordModel model, Dictionary<string, object?> balance, decimal onHandDelta, decimal reservedDelta,
         bool floor)
     {
         var spec = (JsonObject)run.Effect["balance"]!;
@@ -49,7 +49,7 @@ public static partial class RecordAllocations
         public string P(object? value) => RecordDb.Param(Parameters, value);
     }
 
-    private static void MoveReserved(BalanceUpdate update, RecordType model, string onHandName, string reservedName, decimal reserved,
+    private static void MoveReserved(BalanceUpdate update, RecordModel model, string onHandName, string reservedName, decimal reserved,
         decimal delta, bool floor)
     {
         var column = ModelAdoptions.WriteColumn(model, reservedName, reserved).Column;
@@ -70,15 +70,15 @@ public static partial class RecordAllocations
         }
     }
 
-    private static string? FieldOf(RecordType model, JsonObject? spec, string property) => Str(spec?[property]) is { } name && model.Field(name) is not null
+    private static string? FieldOf(RecordModel model, JsonObject? spec, string property) => Str(spec?[property]) is { } name && model.Field(name) is not null
         ? name : null;
 
     /// <summary>Changes a row that was read by the step; null when it is written, else the refusal.</summary>
-    private static Task<ActionOutcome?> ChangeAsync(Run run, RecordType model, Dictionary<string, object?> row, Dictionary<string, object?> changes)
+    private static Task<ActionOutcome?> ChangeAsync(Run run, RecordModel model, Dictionary<string, object?> row, Dictionary<string, object?> changes)
         => RecordWrites.UpdateAsync(run.Services, run.Db, model, Whole(row["id"])
             ?? 0, new Dictionary<string, object?>(row, StringComparer.Ordinal), changes, run.Invocation.UserName, run.Ct);
 
-    private static Dictionary<string, object?>? Written(Run run, RecordType target, JsonObject? values, Dictionary<string, object?> context)
+    private static Dictionary<string, object?>? Written(Run run, RecordModel target, JsonObject? values, Dictionary<string, object?> context)
     {
         var row = new Dictionary<string, object?>(StringComparer.Ordinal);
         foreach (var f in target.Fields.Where(f => f.Default is not null))

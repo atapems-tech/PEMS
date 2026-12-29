@@ -27,7 +27,7 @@ public sealed class ModelToggleTests
     {
         var store = new DerivedModelStore(new Store(Model(Item), List));
         var action = JsonNode.Parse((await store.GetPublishedAsync("action", "shop.item.toggle"))!.PayloadJson)!;
-        Assert.Equal(("record.toggle", "shop.item.write", "shop.item"), ((string?)action["handler"], (string?)action["permission"], (string?)action["parameters"]!["recordType"]));
+        Assert.Equal(("record.toggle", "shop.item.write", "shop.item"), ((string?)action["handler"], (string?)action["permission"], (string?)action["parameters"]!["model"]));
         var args = JsonNode.Parse((await store.GetPublishedAsync("page", "shop.item"))!.PayloadJson)!["args"]!;
         var toggle = args["columns"]!.AsArray().Single(c => (string?)c!["key"] == "_actions")!["actions"]!.AsArray().Single(a => (string?)a!["key"] == "toggle")!;
         Assert.Equal(("/a/shop.item.toggle", "post", "shop.item.write"), ((string?)toggle["url"], (string?)toggle["method"], (string?)toggle["permission"]));

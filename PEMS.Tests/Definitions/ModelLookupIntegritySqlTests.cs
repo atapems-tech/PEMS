@@ -34,8 +34,8 @@ public sealed class ModelLookupIntegritySqlTests
         var later = Id(await h.CreateAsync("group", GroupMap, Values(("name", "Later"))));
         var line = await h.CreateAsync("line", LineMap, Values(("note", "first"), ("group", later)));
         Assert.True(line.Ok);
-        Assert.True((await h.RunAsync(new RecordDeleteAction(h.Scopes), new JsonObject { ["recordType"] = h.Key("group") }, Values(("id", gone)))).Ok);
-        Assert.True((await h.RunAsync(new RecordDeleteAction(h.Scopes), new JsonObject { ["recordType"] = h.Key("group"), ["deactivate"] = true }, Values(("id", later)))).Ok);
+        Assert.True((await h.RunAsync(new RecordDeleteAction(h.Scopes), new JsonObject { ["model"] = h.Key("group") }, Values(("id", gone)))).Ok);
+        Assert.True((await h.RunAsync(new RecordDeleteAction(h.Scopes), new JsonObject { ["model"] = h.Key("group"), ["deactivate"] = true }, Values(("id", later)))).Ok);
 
         var refused = await h.CreateAsync("line", LineMap, Values(("note", "second"), ("group", gone)));
         Assert.False(refused.Ok);

@@ -16,7 +16,7 @@
           "maintenanceClass": "maintenance-class",
           "status": "status"
         },
-        "recordType": "assets.asset"
+        "model": "assets.asset"
       },
       "redirect": "/p/assets",
       "success": {
@@ -39,7 +39,7 @@
           "maintenanceClass": "maintenance-class",
           "status": "status"
         },
-        "recordType": "assets.asset",
+        "model": "assets.asset",
         "required": [
           "asset-number"
         ]
@@ -56,7 +56,7 @@
       "key": "asset-toggle-active",
       "kind": "action",
       "parameters": {
-        "recordType": "assets.asset"
+        "model": "assets.asset"
       },
       "redirect": "/p/assets",
       "success": {
@@ -86,7 +86,7 @@
           "cause-text",
           "downtime-hours"
         ],
-        "recordType": "reliability.failure-record",
+        "model": "reliability.failure-record",
         "sort": [
           "-failure-date"
         ],
@@ -121,20 +121,20 @@
             "everyRow": true,
             "field": "criticality-class",
             "measure": "latest",
+            "model": "assets.equipment-criticality",
             "name": "criticalityClass",
             "on": "equipment",
             "parent": "equipment",
-            "recordType": "assets.equipment-criticality",
             "where": {
               "is-active": true
             }
           },
           {
             "everyRow": true,
+            "model": "work.work-order",
             "name": "openWorkOrderCount",
             "on": "equipment",
             "parent": "equipment",
-            "recordType": "work.work-order",
             "where": {
               "is-active": true,
               "status": {
@@ -173,7 +173,7 @@
             "path": true
           }
         ],
-        "recordType": "assets.asset",
+        "model": "assets.asset",
         "search": [
           "asset-number",
           "maintenance-class",
@@ -223,10 +223,10 @@
             "everyRow": true,
             "field": "criticality-class",
             "measure": "latest",
+            "model": "assets.equipment-criticality",
             "name": "criticalityClass",
             "on": "equipment",
             "parent": "equipment",
-            "recordType": "assets.equipment-criticality",
             "where": {
               "is-active": true
             }
@@ -235,20 +235,20 @@
             "everyRow": true,
             "field": "risk-level",
             "measure": "latest",
+            "model": "assets.equipment-criticality",
             "name": "riskLevel",
             "on": "equipment",
             "parent": "equipment",
-            "recordType": "assets.equipment-criticality",
             "where": {
               "is-active": true
             }
           },
           {
             "everyRow": true,
+            "model": "work.work-order",
             "name": "openWorkOrders",
             "on": "equipment",
             "parent": "equipment",
-            "recordType": "work.work-order",
             "where": {
               "status": {
                 "notIn": [
@@ -262,10 +262,10 @@
             "everyRow": true,
             "field": "labor-cost",
             "measure": "sum",
+            "model": "work.work-order-labor",
             "name": "laborCost",
             "on": "equipment",
             "parent": "work-order.equipment",
-            "recordType": "work.work-order-labor",
             "where": {
               "is-active": true
             }
@@ -274,10 +274,10 @@
             "everyRow": true,
             "field": "total-cost",
             "measure": "sum",
+            "model": "work.spare-usage",
             "name": "spareCost",
             "on": "equipment",
             "parent": "work-order.equipment",
-            "recordType": "work.spare-usage",
             "where": {
               "is-active": true
             }
@@ -286,11 +286,11 @@
             "everyRow": true,
             "field": "execution-date",
             "measure": "latest",
+            "model": "work.maintenance-history",
             "name": "latestMaintenanceDate",
             "on": "equipment",
             "order": "execution-date",
             "parent": "equipment",
-            "recordType": "work.maintenance-history",
             "where": {
               "is-active": true
             }
@@ -299,11 +299,11 @@
             "everyRow": true,
             "field": "action-taken",
             "measure": "latest",
+            "model": "work.maintenance-history",
             "name": "latestAction",
             "on": "equipment",
             "order": "execution-date",
             "parent": "equipment",
-            "recordType": "work.maintenance-history",
             "where": {
               "is-active": true
             }
@@ -312,11 +312,11 @@
             "everyRow": true,
             "field": "technician",
             "measure": "latest",
+            "model": "work.maintenance-history",
             "name": "latestTechnician",
             "on": "equipment",
             "order": "execution-date",
             "parent": "equipment",
-            "recordType": "work.maintenance-history",
             "where": {
               "is-active": true
             }
@@ -325,11 +325,11 @@
             "everyRow": true,
             "field": "duration-hours",
             "measure": "latest",
+            "model": "work.maintenance-history",
             "name": "latestHours",
             "on": "equipment",
             "order": "execution-date",
             "parent": "equipment",
-            "recordType": "work.maintenance-history",
             "where": {
               "is-active": true
             }
@@ -376,7 +376,7 @@
             "name": "model"
           }
         ],
-        "recordType": "assets.asset",
+        "model": "assets.asset",
         "where": {
           "id": "param:id"
         }
@@ -401,7 +401,7 @@
           "inspector",
           "result"
         ],
-        "recordType": "assets.inspection",
+        "model": "assets.inspection",
         "sort": [
           "-inspection-date"
         ],
@@ -427,8 +427,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
+        "model": "assets.functional-location",
         "path": true,
-        "recordType": "assets.functional-location",
         "value": "id"
       },
       "provider": "record-options",
@@ -450,7 +450,7 @@
           "status",
           "created-at"
         ],
-        "recordType": "work.work-order",
+        "model": "work.work-order",
         "sort": [
           "-created-at"
         ],

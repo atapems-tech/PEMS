@@ -54,7 +54,7 @@ public static partial class ModelUsersPage
     private static bool Reads(string payload, string key)
     {
         if (!payload.Contains(key, StringComparison.Ordinal)) return false;
-        try { return JsonNode.Parse(payload)?["parameters"] is JsonObject parameters && Str(parameters["recordType"]) == key; }
+        try { return JsonNode.Parse(payload)?["parameters"] is JsonObject parameters && Str(parameters["model"]) == key; }
         catch (JsonException) { return false; }
     }
 }

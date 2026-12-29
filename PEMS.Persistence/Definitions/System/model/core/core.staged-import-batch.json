@@ -41,7 +41,7 @@
         "description": { "en": "Marks a staged import row as Include.", "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد." },
         "success": { "en": "Row included for commit.", "fa": "ردیف برای ثبت نهایی انتخاب شد." },
         "handler": "record.update",
-        "recordType": "core.staged-import-row",
+        "model": "core.staged-import-row",
         "map": ["decision"],
         "defaults": { "decision": "Include" },
         "required": ["decision"]
@@ -51,7 +51,7 @@
         "description": { "en": "Marks a staged import row as Exclude.", "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد." },
         "success": { "en": "Row excluded from commit.", "fa": "ردیف از ثبت نهایی کنار گذاشته شد." },
         "handler": "record.update",
-        "recordType": "core.staged-import-row",
+        "model": "core.staged-import-row",
         "map": ["decision"],
         "defaults": { "decision": "Exclude" },
         "required": ["decision"]
@@ -696,7 +696,7 @@
             "kind": "provider",
             "provider": "record-options",
             "permission": "EquipmentImport.View",
-            "recordType": "core.project",
+            "model": "core.project",
             "label": "project-name"
           }
         },
@@ -717,7 +717,7 @@
             "kind": "provider",
             "provider": "record-options",
             "permission": "EquipmentImport.Create",
-            "recordType": "organization.discipline",
+            "model": "organization.discipline",
             "label": "name"
           }
         },
@@ -817,7 +817,7 @@
             "kind": "provider",
             "provider": "record-options",
             "permission": "MDRImport.View",
-            "recordType": "core.project",
+            "model": "core.project",
             "label": "project-name"
           }
         },
@@ -917,7 +917,7 @@
             "kind": "provider",
             "provider": "record-options",
             "permission": "VDR.View",
-            "recordType": "core.project",
+            "model": "core.project",
             "label": "project-name"
           }
         },

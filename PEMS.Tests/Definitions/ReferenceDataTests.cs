@@ -96,7 +96,7 @@ public sealed class ReferenceDataTests
         const string Bundle = """
             { "lists": [
                 { "key": "unit-rows", "list": "unit", "owner": "platform", "rows": [ { "key": "kg", "values": { "name": "Kilogram", "nameFa": "کیلوگرم" } } ] },
-                { "key": "shape-rows", "list": "shape", "recordType": "demo-shape", "owner": "application", "sample": true, "rows": [ { "key": "box", "values": { "name": "Box" } } ] } ] }
+                { "key": "shape-rows", "list": "shape", "model": "demo-shape", "owner": "application", "sample": true, "rows": [ { "key": "box", "values": { "name": "Box" } } ] } ] }
             """;
         Assert.Empty(Kind.Validate(Bundle, new DefinitionLimits()));
         Assert.True(ReferenceDataPart.IsBundle(Bundle));

@@ -15,8 +15,8 @@
                 "en": "The insight was not found.",
                 "fa": "بینش یافت نشد."
               },
-              "permission": "Reliability.Approve",
-              "recordType": "reliability.ai-insight"
+              "model": "reliability.ai-insight",
+              "permission": "Reliability.Approve"
             },
             "values": {
               "id": "field:id"
@@ -55,8 +55,8 @@
                 "notes": "review-comment",
                 "status": "status"
               },
-              "permission": "Reliability.Approve",
-              "recordType": "reliability.ai-insight"
+              "model": "reliability.ai-insight",
+              "permission": "Reliability.Approve"
             },
             "values": {
               "at": "step:c.now",
@@ -91,8 +91,8 @@
                 "en": "The insight was not found.",
                 "fa": "بینش یافت نشد."
               },
-              "permission": "Reliability.Approve",
-              "recordType": "reliability.ai-insight"
+              "model": "reliability.ai-insight",
+              "permission": "Reliability.Approve"
             },
             "values": {
               "id": "field:id"
@@ -131,8 +131,8 @@
                 "notes": "review-comment",
                 "status": "status"
               },
-              "permission": "Reliability.Approve",
-              "recordType": "reliability.ai-insight"
+              "model": "reliability.ai-insight",
+              "permission": "Reliability.Approve"
             },
             "values": {
               "at": "step:c.now",
@@ -271,7 +271,7 @@
                 "limit": 5,
                 "of": "text"
               },
-              "recordType": "reliability.ai-insight",
+              "model": "reliability.ai-insight",
               "values": {
                 "equipment-class": "values.classId",
                 "facts": "values.facts",
@@ -314,9 +314,9 @@
                 "condition-point": "point",
                 "equipment": "equipment"
               },
+              "model": "maintenance.strategy",
               "optional": true,
               "permission": "Reliability.Edit",
-              "recordType": "maintenance.strategy",
               "where": {
                 "is-active": true
               }
@@ -360,7 +360,7 @@
                 "trigger": "recommended-trigger-type",
                 "type": "strategy-type"
               },
-              "recordType": "maintenance.strategy"
+              "model": "maintenance.strategy"
             },
             "values": {
               "consequence": "literal:Operational",
@@ -428,8 +428,8 @@
                 "en": "The equipment was not found.",
                 "fa": "تجهیز یافت نشد."
               },
+              "model": "assets.equipment",
               "permission": "Reliability.Edit",
-              "recordType": "assets.equipment",
               "where": {
                 "is-active": true
               }
@@ -452,7 +452,7 @@
                 "unit": "unit",
                 "variableType": "variable-type"
               },
-              "recordType": "reliability.condition-point"
+              "model": "reliability.condition-point"
             },
             "values": {
               "id": "literal:"
@@ -485,8 +485,8 @@
                 "en": "The monitoring point was not found.",
                 "fa": "نقطه‌ی پایش یافت نشد."
               },
+              "model": "reliability.condition-point",
               "permission": "Reliability.Edit",
-              "recordType": "reliability.condition-point",
               "where": {
                 "is-active": true
               }
@@ -506,8 +506,8 @@
                 "en": "The evaluation profile is not valid.",
                 "fa": "Evaluation Profile معتبر نیست."
               },
+              "model": "maintenance.evaluation-profile",
               "permission": "Reliability.Edit",
-              "recordType": "maintenance.evaluation-profile",
               "where": {
                 "is-active": true
               }
@@ -525,8 +525,8 @@
               "map": {
                 "profile": "evaluation-profile"
               },
-              "permission": "Reliability.Edit",
-              "recordType": "reliability.condition-point"
+              "model": "reliability.condition-point",
+              "permission": "Reliability.Edit"
             },
             "values": {
               "id": "step:p.id",
@@ -557,8 +557,8 @@
                 "en": "The reading was not found.",
                 "fa": "قرائت یافت نشد."
               },
-              "permission": "Reliability.Edit",
-              "recordType": "reliability.condition-reading"
+              "model": "reliability.condition-reading",
+              "permission": "Reliability.Edit"
             },
             "values": {
               "id": "field:readingId"
@@ -603,8 +603,8 @@
                 "notes": "notes",
                 "status": "evaluation-status"
               },
-              "permission": "Reliability.Edit",
-              "recordType": "reliability.condition-reading"
+              "model": "reliability.condition-reading",
+              "permission": "Reliability.Edit"
             },
             "values": {
               "id": "step:r.id",
@@ -639,8 +639,8 @@
                 "en": "The monitoring point was not found.",
                 "fa": "نقطه‌ی پایش یافت نشد."
               },
+              "model": "reliability.condition-point",
               "permission": "Reliability.Edit",
-              "recordType": "reliability.condition-point",
               "where": {
                 "is-active": true
               }
@@ -661,8 +661,8 @@
                 "en": "The chosen instrument does not belong to this equipment.",
                 "fa": "ابزار انتخاب‌شده متعلق به این تجهیز نیست."
               },
-              "permission": "Reliability.Edit",
-              "recordType": "assets.instrument"
+              "model": "assets.instrument",
+              "permission": "Reliability.Edit"
             },
             "values": {
               "equipment": "step:p.equipment",
@@ -674,8 +674,8 @@
             "as": "f",
             "handler": "record.read",
             "parameters": {
-              "permission": "Reliability.Edit",
-              "recordType": "maintenance.evaluation-profile"
+              "model": "maintenance.evaluation-profile",
+              "permission": "Reliability.Edit"
             },
             "values": {
               "id": "step:p.evaluation-profile"
@@ -689,10 +689,10 @@
               "match": {
                 "evaluation-profile": "profile"
               },
+              "model": "maintenance.evaluation-limit",
               "optional": true,
               "orderExpr": "pick(row.status, 'Critical', 0, 'Alarm', 1, 'Warning', 2, 'Normal', 3, 4)",
               "permission": "Reliability.Edit",
-              "recordType": "maintenance.evaluation-limit",
               "where": {
                 "$all": [
                   {
@@ -773,7 +773,7 @@
                 "value": "value",
                 "version": "evaluation-profile-version"
               },
-              "recordType": "reliability.condition-reading"
+              "model": "reliability.condition-reading"
             },
             "values": {
               "alarm": "step:c.alarm",
@@ -812,7 +812,7 @@
             "parameters": {
               "gate": "generate",
               "maxRows": 2000,
-              "recordType": "reliability.rcm-recommendation",
+              "model": "reliability.rcm-recommendation",
               "source": "rcm-evidence-due",
               "values": {
                 "downtime-hours": "row.downtime",
@@ -853,8 +853,8 @@
                 "en": "The recommendation was not found.",
                 "fa": "توصیه یافت نشد."
               },
-              "permission": "Reliability.Approve",
-              "recordType": "reliability.rcm-recommendation"
+              "model": "reliability.rcm-recommendation",
+              "permission": "Reliability.Approve"
             },
             "values": {
               "id": "field:id"
@@ -893,8 +893,8 @@
                 "notes": "review-notes",
                 "status": "status"
               },
-              "permission": "Reliability.Approve",
-              "recordType": "reliability.rcm-recommendation"
+              "model": "reliability.rcm-recommendation",
+              "permission": "Reliability.Approve"
             },
             "values": {
               "at": "step:c.now",
@@ -929,8 +929,8 @@
                 "en": "The recommendation was not found.",
                 "fa": "توصیه یافت نشد."
               },
-              "permission": "Reliability.Approve",
-              "recordType": "reliability.rcm-recommendation"
+              "model": "reliability.rcm-recommendation",
+              "permission": "Reliability.Approve"
             },
             "values": {
               "id": "field:id"
@@ -969,8 +969,8 @@
                 "notes": "review-notes",
                 "status": "status"
               },
-              "permission": "Reliability.Approve",
-              "recordType": "reliability.rcm-recommendation"
+              "model": "reliability.rcm-recommendation",
+              "permission": "Reliability.Approve"
             },
             "values": {
               "at": "step:c.now",
@@ -1037,7 +1037,7 @@
       "key": "reliability.settings.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "reliability.settings"
+        "model": "reliability.settings"
       },
       "permission": "reliability.settings.delete",
       "success": {
@@ -1222,7 +1222,7 @@
           "weibull-wear-above": "weibull-wear-above",
           "window-days": "window-days"
         },
-        "recordType": "reliability.settings"
+        "model": "reliability.settings"
       },
       "permission": "reliability.settings.write",
       "redirect": "/reliability/settings/{id}",
@@ -1286,7 +1286,7 @@
             "name": "reviewer_label"
           }
         ],
-        "recordType": "reliability.ai-insight",
+        "model": "reliability.ai-insight",
         "search": [
           "type",
           "suggestion",
@@ -1308,7 +1308,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "type",
-        "recordType": "reliability.ai-insight"
+        "model": "reliability.ai-insight"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1342,7 +1342,7 @@
             "name": "evaluation-profile_label"
           }
         ],
-        "recordType": "reliability.condition-point",
+        "model": "reliability.condition-point",
         "search": [
           "variable-type",
           "tag",
@@ -1362,7 +1362,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "tag",
-        "recordType": "reliability.condition-point"
+        "model": "reliability.condition-point"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1489,7 +1489,7 @@
             "name": "instrument_label"
           }
         ],
-        "recordType": "reliability.condition-reading",
+        "model": "reliability.condition-reading",
         "search": [
           "source",
           "provenance",
@@ -1510,7 +1510,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "reading-date",
-        "recordType": "reliability.condition-reading"
+        "model": "reliability.condition-reading"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1589,7 +1589,7 @@
             "name": "superseded-by_label"
           }
         ],
-        "recordType": "reliability.criticality-assessment",
+        "model": "reliability.criticality-assessment",
         "search": [
           "framework-version",
           "prepared-by",
@@ -1610,7 +1610,7 @@
       "key": "reliability.criticality-assessment.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "reliability.criticality-assessment"
+        "model": "reliability.criticality-assessment"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1620,7 +1620,7 @@
       "key": "reliability.criticality-assessment.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "reliability.criticality-assessment"
+        "model": "reliability.criticality-assessment"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -1646,7 +1646,7 @@
             "name": "assessment_label"
           }
         ],
-        "recordType": "reliability.criticality-evidence",
+        "model": "reliability.criticality-evidence",
         "search": [
           "source-type",
           "source-identifier",
@@ -1665,7 +1665,7 @@
       "key": "reliability.criticality-evidence.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "reliability.criticality-evidence"
+        "model": "reliability.criticality-evidence"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1688,7 +1688,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "reliability.engineering-relationship",
+        "model": "reliability.engineering-relationship",
         "search": [
           "source-type",
           "target-type",
@@ -1708,7 +1708,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "relationship-type",
-        "recordType": "reliability.engineering-relationship"
+        "model": "reliability.engineering-relationship"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1756,7 +1756,7 @@
             "name": "cause_label"
           }
         ],
-        "recordType": "reliability.failure-record",
+        "model": "reliability.failure-record",
         "search": [
           "mode-text",
           "cause-text",
@@ -1778,7 +1778,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "failure-date",
-        "recordType": "reliability.failure-record"
+        "model": "reliability.failure-record"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1814,7 +1814,7 @@
             "name": "state_label"
           }
         ],
-        "recordType": "reliability.fmea-analysis",
+        "model": "reliability.fmea-analysis",
         "search": [
           "title",
           "description",
@@ -1835,7 +1835,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "reliability.fmea-analysis"
+        "model": "reliability.fmea-analysis"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1845,7 +1845,7 @@
       "key": "reliability.fmea-analysis.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "reliability.fmea-analysis"
+        "model": "reliability.fmea-analysis"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -1911,7 +1911,7 @@
             "name": "strategy-type_label"
           }
         ],
-        "recordType": "reliability.fmea-item",
+        "model": "reliability.fmea-item",
         "search": [
           "detection-method",
           "existing-control",
@@ -1929,7 +1929,7 @@
       "key": "reliability.fmea-item.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "reliability.fmea-item"
+        "model": "reliability.fmea-item"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1949,7 +1949,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "reliability.predictive-model",
+        "model": "reliability.predictive-model",
         "search": [
           "target-name",
           "algorithm",
@@ -1970,7 +1970,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "target-name",
-        "recordType": "reliability.predictive-model"
+        "model": "reliability.predictive-model"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1998,7 +1998,7 @@
             "name": "equipment_label"
           }
         ],
-        "recordType": "reliability.predictive-result",
+        "model": "reliability.predictive-result",
         "search": [],
         "sort": [
           "-created-at"
@@ -2013,7 +2013,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "model",
-        "recordType": "reliability.predictive-result"
+        "model": "reliability.predictive-result"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2051,7 +2051,7 @@
             "name": "state_label"
           }
         ],
-        "recordType": "reliability.rcm-analysis",
+        "model": "reliability.rcm-analysis",
         "search": [
           "prepared-by",
           "reviewed-by",
@@ -2069,7 +2069,7 @@
       "key": "reliability.rcm-analysis.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "reliability.rcm-analysis"
+        "model": "reliability.rcm-analysis"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2079,7 +2079,7 @@
       "key": "reliability.rcm-analysis.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "reliability.rcm-analysis"
+        "model": "reliability.rcm-analysis"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -2129,7 +2129,7 @@
             "name": "state_label"
           }
         ],
-        "recordType": "reliability.rcm-decision",
+        "model": "reliability.rcm-decision",
         "search": [
           "decision-type",
           "rationale",
@@ -2148,7 +2148,7 @@
       "key": "reliability.rcm-decision.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "reliability.rcm-decision"
+        "model": "reliability.rcm-decision"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2158,7 +2158,7 @@
       "key": "reliability.rcm-decision.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "reliability.rcm-decision"
+        "model": "reliability.rcm-decision"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -2203,7 +2203,7 @@
             "name": "decision_label"
           }
         ],
-        "recordType": "reliability.rcm-recommendation",
+        "model": "reliability.rcm-recommendation",
         "search": [
           "reason",
           "evidence",
@@ -2224,7 +2224,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "reason",
-        "recordType": "reliability.rcm-recommendation"
+        "model": "reliability.rcm-recommendation"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2258,7 +2258,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "reliability.settings",
+        "model": "reliability.settings",
         "search": [],
         "sort": [
           "-created-at"
@@ -2273,7 +2273,7 @@
       "key": "reliability.settings.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "reliability.settings"
+        "model": "reliability.settings"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -19408,6 +19408,12 @@
     "data-source": [
       "reliability-in-dates"
     ],
+    "flow": [
+      "reliability.criticality-assessment",
+      "reliability.fmea-analysis",
+      "reliability.rcm-analysis",
+      "reliability.rcm-decision"
+    ],
     "form": [
       "reliability-cbm-strategy-create",
       "reliability-cm-point-create",
@@ -19466,12 +19472,6 @@
     "permission-set": [
       "reliability-defaults",
       "reliability-entities"
-    ],
-    "workflow": [
-      "reliability.criticality-assessment",
-      "reliability.fmea-analysis",
-      "reliability.rcm-analysis",
-      "reliability.rcm-decision"
     ]
   },
   "facts": {
@@ -20336,7 +20336,7 @@
             "counts": [
               {
                 "name": "active",
-                "recordType": "reliability.settings",
+                "recordModel": "reliability.settings",
                 "where": {
                   "is-active": true
                 }

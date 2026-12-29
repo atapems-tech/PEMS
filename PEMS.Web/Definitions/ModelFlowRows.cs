@@ -123,7 +123,7 @@ public static class ModelFlowRows
 
     /// <summary>What a move from <paramref name="from"/> to <paramref name="to"/> writes on the record. Null when a field or a value does not fit (not set up).
     /// Pure.</summary>
-    public static Dictionary<string, object?>? Changes(RecordType type, JsonObject rows, ModelFlow resolved, FlowStatusRow? from, FlowStatusRow to,
+    public static Dictionary<string, object?>? Changes(RecordModel type, JsonObject rows, ModelFlow resolved, FlowStatusRow? from, FlowStatusRow to,
         string? userName)
     {
         var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
@@ -152,7 +152,7 @@ public static class ModelFlowRows
 
     /// <summary>The select of the rows of one scope of <paramref name="model"/>: the fields <paramref name="names"/> where every <c>match</c> field equals the
     /// record's value; null when a field is unknown or a value is empty.</summary>
-    public static (string Sql, List<object?> Parameters)? ScopeSql(RecordType model, JsonObject? match, IReadOnlyDictionary<string, object?> record,
+    public static (string Sql, List<object?> Parameters)? ScopeSql(RecordModel model, JsonObject? match, IReadOnlyDictionary<string, object?> record,
         IReadOnlyList<string> names, string? order)
     {
         if (names.Any(n => RecordFields.Of(model, n) is null) || (order is not null && RecordFields.Of(model, order) is null)) return null;
@@ -175,7 +175,7 @@ public static class ModelFlowRows
         ModelFlow flow, JsonObject rows,
         IReadOnlyDictionary<string, object?> row, CancellationToken ct)
     {
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        var registry = services.GetRequiredService<RecordModelRegistry>();
         if (rows["statuses"] is not JsonObject st || rows["transitions"] is not JsonObject tr
             || await registry.GetAsync(Str(st["model"]), ct) is not { } statusModel
             || await registry.GetAsync(Str(tr["model"]), ct) is not { } transitionModel) return null;
@@ -200,7 +200,7 @@ public static class ModelFlowRows
 
     /// <summary>A new record with a scope starts in the first active initial status row of its scope (with its mirror); refused when the scope has
     /// none.</summary>
-    public static async Task<ActionOutcome?> SetInitialAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordType type,
+    public static async Task<ActionOutcome?> SetInitialAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordModel type,
         Dictionary<string, object?> row, string? userName, CancellationToken ct)
     {
         if (Of(flow, row) is not { } rows) return null;
@@ -213,7 +213,7 @@ public static class ModelFlowRows
 
     /// <summary>The step of a rows-driven record to the status row <paramref name="target"/> (a status row id, <c>s&lt;id&gt;</c>, or the transition
     /// <c>s&lt;from&gt;-s&lt;to&gt;</c>).</summary>
-    public static async Task<ActionOutcome> MoveAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, JsonObject rows, RecordType type, int id,
+    public static async Task<ActionOutcome> MoveAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, JsonObject rows, RecordModel type, int id,
         Dictionary<string, object?> row,
         string? target, string? comment, ActionInvocation invocation, CancellationToken ct)
     {
@@ -258,7 +258,7 @@ public static class ModelFlowRows
 
     // what follows a step: the computed fields, its line in the history, and the notifications: the linked ones of a record that is closed are resolved, the
     // effects of "notify" tell the people the step concerns
-    private static async Task<ActionOutcome?> ToldAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, JsonObject rows, RecordType type, int id,
+    private static async Task<ActionOutcome?> ToldAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, JsonObject rows, RecordModel type, int id,
         Dictionary<string, object?> row, IReadOnlyDictionary<string, object?> changes, (FlowTransition Step, string From, string? Comment) move,
         ActionInvocation invocation, CancellationToken ct)
     {

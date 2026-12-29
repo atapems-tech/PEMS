@@ -67,7 +67,7 @@ public sealed class OrganizationEmployeeShippedTests
     public void Only_a_system_administrator_gives_a_position(string action, string step, string model)
     {
         Assert.Equal("administrators", (string?)Step(action, step)["parameters"]!["gate"]);
-        Assert.Equal(model, (string?)Step(action, step)["parameters"]!["recordType"]);
+        Assert.Equal(model, (string?)Step(action, step)["parameters"]!["model"]);
         Assert.Equal(new[] { "SystemAdmin" }, Texts(ShippedDefinitions.Payload("model", model)["gates"]!["administrators"]!["roles"]));
         // the gate is asked before anything is saved
         Assert.Equal(0, Steps(action).FindIndex(s => (string?)s["as"] == step));

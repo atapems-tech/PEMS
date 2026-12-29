@@ -23,7 +23,7 @@ public static class RecordRootsOnly
     }
 
     /// <summary>Adds the condition when the request asks for it; <paramref name="filter"/> holds the row access and the fixed where already.</summary>
-    public static void Apply(RecordFilter filter, RecordType type, JsonObject? roots, Func<string, string?> parameter)
+    public static void Apply(RecordFilter filter, RecordModel type, JsonObject? roots, Func<string, string?> parameter)
     {
         if (roots is null || Str(roots["param"]) is not { } param) return;
         if (!string.Equals(parameter(param)?.Trim(), Str(roots["equals"]) ?? "true", StringComparison.OrdinalIgnoreCase)) return;

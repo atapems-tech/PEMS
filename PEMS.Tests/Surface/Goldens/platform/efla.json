@@ -6,8 +6,8 @@
       "key": "efla-commit",
       "kind": "action",
       "parameters": {
+        "model": "assets.equipment",
         "profile": "efla-stage",
-        "recordType": "assets.equipment",
         "redirect": "/p/staged-import-review?batchId={id}&import=efla"
       }
     },
@@ -17,8 +17,8 @@
       "key": "efla-discard",
       "kind": "action",
       "parameters": {
+        "model": "assets.equipment",
         "profile": "efla-stage",
-        "recordType": "assets.equipment",
         "redirect": "/p/efla"
       }
     },
@@ -29,8 +29,8 @@
       "kind": "action",
       "parameters": {
         "get": true,
-        "profile": "efla-stage",
-        "recordType": "assets.equipment"
+        "model": "assets.equipment",
+        "profile": "efla-stage"
       }
     },
     "/a/efla-reject": {
@@ -39,8 +39,8 @@
       "key": "efla-reject",
       "kind": "action",
       "parameters": {
+        "model": "assets.equipment",
         "profile": "efla-stage",
-        "recordType": "assets.equipment",
         "redirect": "/p/efla"
       }
     },
@@ -57,7 +57,7 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "core.staged-import-row",
+        "model": "core.staged-import-row",
         "required": [
           "decision"
         ]
@@ -79,7 +79,7 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "core.staged-import-row",
+        "model": "core.staged-import-row",
         "required": [
           "decision"
         ]
@@ -102,7 +102,7 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "core.staged-import-row",
+        "model": "core.staged-import-row",
         "required": [
           "decision"
         ]
@@ -194,6 +194,7 @@
         },
         "mappingVersion": "equipment-functional-location-v1",
         "maxRows": 20000,
+        "model": "assets.equipment",
         "normalizers": {
           "functional-location": "trim",
           "tag-number": "trim"
@@ -208,7 +209,6 @@
         "previewSubtitle": "{functional-location} | {location-plant} | {location-area} | {location-unit}",
         "previewTitle": "{tag-number}",
         "profile": "efla-stage",
-        "recordType": "assets.equipment",
         "redirect": "/p/staged-import-review?batchId={id}&import=efla",
         "required": [
           "tag-number",
@@ -240,8 +240,8 @@
       "kind": "action",
       "parameters": {
         "get": true,
-        "profile": "efla-stage",
-        "recordType": "assets.equipment"
+        "model": "assets.equipment",
+        "profile": "efla-stage"
       }
     },
     "/d/efla-batches": {
@@ -281,7 +281,7 @@
           "created-by",
           "created-at"
         ],
-        "recordType": "core.staged-import-batch",
+        "model": "core.staged-import-batch",
         "search": [
           "file-name"
         ],

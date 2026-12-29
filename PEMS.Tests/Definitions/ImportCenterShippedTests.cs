@@ -64,7 +64,7 @@ public sealed class ImportCenterShippedTests
         Assert.Equal(RecordImportAction.HandlerKey, (string?)payload["handler"]);
         var parameters = (JsonObject)payload["parameters"]!;
         Assert.Empty(new RecordImportAction(null!, null!).ValidateParameters(parameters));
-        Assert.Equal(model, (string?)parameters["recordType"]);
+        Assert.Equal(model, (string?)parameters["model"]);
         var gate = ShippedDefinitions.ContainerPayload("model", model)["access"]!["gates"]![(string)parameters["gate"]!]!;
         Assert.Equal(roles.Order(), gate["roles"]!.AsArray().Select(r => (string)r!).Order());
     }

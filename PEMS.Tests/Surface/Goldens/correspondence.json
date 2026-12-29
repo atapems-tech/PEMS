@@ -6,7 +6,7 @@
       "key": "correspondence.settings.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "correspondence.settings"
+        "model": "correspondence.settings"
       },
       "permission": "correspondence.settings.delete",
       "success": {
@@ -103,7 +103,7 @@
           "recipients-note-from": "recipients-note-from",
           "subject-length-max": "subject-length-max"
         },
-        "recordType": "correspondence.settings"
+        "model": "correspondence.settings"
       },
       "permission": "correspondence.settings.write",
       "redirect": "/correspondence/settings/{id}",
@@ -459,7 +459,7 @@
             "name": "density_label"
           }
         ],
-        "recordType": "correspondence.cartable-setting",
+        "model": "correspondence.cartable-setting",
         "search": [
           "hidden-columns"
         ],
@@ -475,7 +475,7 @@
       "key": "correspondence.cartable-setting.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "correspondence.cartable-setting"
+        "model": "correspondence.cartable-setting"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -494,7 +494,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "correspondence.contact-group",
+        "model": "correspondence.contact-group",
         "search": [
           "name",
           "employees",
@@ -513,7 +513,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "correspondence.contact-group"
+        "model": "correspondence.contact-group"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -546,7 +546,7 @@
             "name": "delegate_label"
           }
         ],
-        "recordType": "correspondence.delegation",
+        "model": "correspondence.delegation",
         "search": [
           "note"
         ],
@@ -562,7 +562,7 @@
       "key": "correspondence.delegation.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "correspondence.delegation"
+        "model": "correspondence.delegation"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -594,7 +594,7 @@
             "name": "approver_label"
           }
         ],
-        "recordType": "correspondence.letter-approval-step",
+        "model": "correspondence.letter-approval-step",
         "search": [
           "status",
           "comment"
@@ -611,7 +611,7 @@
       "key": "correspondence.letter-approval-step.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "correspondence.letter-approval-step"
+        "model": "correspondence.letter-approval-step"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -649,7 +649,7 @@
             "name": "department_label"
           }
         ],
-        "recordType": "correspondence.letter-recipient",
+        "model": "correspondence.letter-recipient",
         "search": [
           "type",
           "external-name"
@@ -666,7 +666,7 @@
       "key": "correspondence.letter-recipient.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "correspondence.letter-recipient"
+        "model": "correspondence.letter-recipient"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -709,7 +709,7 @@
             "name": "department_label"
           }
         ],
-        "recordType": "correspondence.letter-referral",
+        "model": "correspondence.letter-referral",
         "search": [
           "instructions",
           "status",
@@ -728,7 +728,7 @@
       "key": "correspondence.letter-referral.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "correspondence.letter-referral"
+        "model": "correspondence.letter-referral"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -755,7 +755,7 @@
             "name": "letter_label"
           }
         ],
-        "recordType": "correspondence.letter-reminder",
+        "model": "correspondence.letter-reminder",
         "search": [
           "note"
         ],
@@ -771,7 +771,7 @@
       "key": "correspondence.letter-reminder.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "correspondence.letter-reminder"
+        "model": "correspondence.letter-reminder"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -803,7 +803,7 @@
             "name": "reviewer_label"
           }
         ],
-        "recordType": "correspondence.letter-review",
+        "model": "correspondence.letter-review",
         "search": [
           "decision",
           "comment",
@@ -822,7 +822,7 @@
       "key": "correspondence.letter-review.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "correspondence.letter-review"
+        "model": "correspondence.letter-review"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -850,7 +850,7 @@
             "name": "user_label"
           }
         ],
-        "recordType": "correspondence.letter-star",
+        "model": "correspondence.letter-star",
         "search": [],
         "sort": [
           "-created-at"
@@ -864,7 +864,7 @@
       "key": "correspondence.letter-star.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "correspondence.letter-star"
+        "model": "correspondence.letter-star"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -892,7 +892,7 @@
             "name": "tag_label"
           }
         ],
-        "recordType": "correspondence.letter-tag",
+        "model": "correspondence.letter-tag",
         "search": [],
         "sort": [
           "-created-at"
@@ -906,7 +906,7 @@
       "key": "correspondence.letter-tag.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "correspondence.letter-tag"
+        "model": "correspondence.letter-tag"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -927,7 +927,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "correspondence.letter-template",
+        "model": "correspondence.letter-template",
         "search": [
           "name",
           "letter-type",
@@ -949,7 +949,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "correspondence.letter-template"
+        "model": "correspondence.letter-template"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -984,7 +984,7 @@
             "name": "user_label"
           }
         ],
-        "recordType": "correspondence.letter-user-state",
+        "model": "correspondence.letter-user-state",
         "search": [],
         "sort": [
           "-created-at"
@@ -998,7 +998,7 @@
       "key": "correspondence.letter-user-state.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "correspondence.letter-user-state"
+        "model": "correspondence.letter-user-state"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1031,7 +1031,7 @@
             "name": "saved-by_label"
           }
         ],
-        "recordType": "correspondence.letter-version",
+        "model": "correspondence.letter-version",
         "search": [
           "subject",
           "body",
@@ -1049,7 +1049,7 @@
       "key": "correspondence.letter-version.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "correspondence.letter-version"
+        "model": "correspondence.letter-version"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1081,7 +1081,7 @@
             "name": "user_label"
           }
         ],
-        "recordType": "correspondence.letter-view",
+        "model": "correspondence.letter-view",
         "search": [
           "user-name"
         ],
@@ -1097,7 +1097,7 @@
       "key": "correspondence.letter-view.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "correspondence.letter-view"
+        "model": "correspondence.letter-view"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1123,7 +1123,7 @@
             "name": "vendor_label"
           }
         ],
-        "recordType": "correspondence.party",
+        "model": "correspondence.party",
         "search": [
           "name",
           "code",
@@ -1142,7 +1142,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "correspondence.party"
+        "model": "correspondence.party"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1185,7 +1185,7 @@
             "name": "refer-to_label"
           }
         ],
-        "recordType": "correspondence.routing-rule",
+        "model": "correspondence.routing-rule",
         "search": [
           "name",
           "letter-type",
@@ -1208,7 +1208,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "correspondence.routing-rule"
+        "model": "correspondence.routing-rule"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1231,7 +1231,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "correspondence.settings",
+        "model": "correspondence.settings",
         "search": [],
         "sort": [
           "-created-at"
@@ -1246,7 +1246,7 @@
       "key": "correspondence.settings.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "correspondence.settings"
+        "model": "correspondence.settings"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1277,7 +1277,7 @@
             "name": "parent_label"
           }
         ],
-        "recordType": "correspondence.tag",
+        "model": "correspondence.tag",
         "search": [
           "name"
         ],
@@ -1294,7 +1294,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "correspondence.tag"
+        "model": "correspondence.tag"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1308,11 +1308,11 @@
           "name",
           "parent"
         ],
+        "model": "correspondence.tag",
         "nodes": {
           "label": "name",
           "parent": "parent"
         },
-        "recordType": "correspondence.tag",
         "search": [
           "name"
         ],
@@ -7191,6 +7191,9 @@
   },
   "appliers": {},
   "definitions": {
+    "flow": [
+      "correspondence.letter"
+    ],
     "menu": [
       "correspondence.dcc-screen-menu",
       "correspondence.letter-model-menu",
@@ -7223,9 +7226,6 @@
     ],
     "permission-set": [
       "correspondence-defaults"
-    ],
-    "workflow": [
-      "correspondence.letter"
     ]
   },
   "facts": {
@@ -7531,7 +7531,7 @@
                   "owner": "owner"
                 },
                 "name": "mine",
-                "recordType": "correspondence.contact-group",
+                "recordModel": "correspondence.contact-group",
                 "where": {
                   "is-active": true
                 }
@@ -7662,7 +7662,7 @@
                   "delegator": "delegator"
                 },
                 "name": "same",
-                "recordType": "correspondence.delegation",
+                "recordModel": "correspondence.delegation",
                 "where": {
                   "active": true,
                   "from-date": {
@@ -7694,7 +7694,7 @@
                   "delegator": "delegate"
                 },
                 "name": "back",
-                "recordType": "correspondence.delegation",
+                "recordModel": "correspondence.delegation",
                 "where": {
                   "active": true,
                   "from-date": {
@@ -8039,7 +8039,7 @@
                 "holderField": "approvers",
                 "holderRight": "Correspondence.Approve",
                 "name": "holds",
-                "recordType": ""
+                "recordModel": ""
               }
             ],
             "field": "approvers",
@@ -8060,7 +8060,7 @@
                 "holderField": "approvers",
                 "holderRight": "Correspondence.Approve",
                 "name": "holds",
-                "recordType": ""
+                "recordModel": ""
               }
             ],
             "field": "approvers",
@@ -8209,7 +8209,7 @@
                   "letter": "letter"
                 },
                 "name": "same",
-                "recordType": "correspondence.letter-approval-step"
+                "recordModel": "correspondence.letter-approval-step"
               }
             ],
             "holds": [],
@@ -8229,7 +8229,7 @@
                 "holderField": "approver",
                 "holderRight": "Correspondence.Approve",
                 "name": "holds",
-                "recordType": ""
+                "recordModel": ""
               }
             ],
             "holds": [],
@@ -8557,7 +8557,7 @@
                   "owner": "owner"
                 },
                 "name": "open",
-                "recordType": "correspondence.letter-reminder",
+                "recordModel": "correspondence.letter-reminder",
                 "where": {
                   "is-done": false
                 }
@@ -9041,7 +9041,7 @@
             "counts": [
               {
                 "name": "below",
-                "recordType": "",
+                "recordModel": "",
                 "subordinate": "refer-to"
               }
             ],
@@ -9063,7 +9063,7 @@
                   "owner": "owner"
                 },
                 "name": "mine",
-                "recordType": "correspondence.routing-rule"
+                "recordModel": "correspondence.routing-rule"
               }
             ],
             "holds": [],
@@ -9117,7 +9117,7 @@
             "counts": [
               {
                 "name": "active",
-                "recordType": "correspondence.settings",
+                "recordModel": "correspondence.settings",
                 "where": {
                   "is-active": true
                 }
@@ -9228,7 +9228,7 @@
               {
                 "name": "children",
                 "parent": "parent",
-                "recordType": "correspondence.tag",
+                "recordModel": "correspondence.tag",
                 "where": {
                   "is-active": true
                 }

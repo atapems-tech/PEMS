@@ -33,7 +33,7 @@ public sealed partial class RecordCodeMatchProvider
         if (node is not JsonObject s) { errors.WrongType(at, "A source is an object."); return; }
         if (!RecordLookups.ColumnName.IsMatch(Str(s["name"]) ?? ""))
             errors.WrongType(at + "/name", "name is the word the rows of the source carry in the column source.");
-        if (!IsType(s["recordType"])) errors.Required(at + "/recordType", "recordType names the model of the source.");
+        if (!IsType(s["model"])) errors.Required(at + "/model", "model names the model of the source.");
         errors.ExpectWhere(s["where"], at + "/where");
         if (s["except"] is not null && !leavesOut)
             errors.WrongType(at + "/except", "A source leaves a row out only when the parameters name except.");
@@ -66,10 +66,10 @@ public sealed partial class RecordCodeMatchProvider
         if (holderNode is not null
             && (HolderProperties.Fit(holderNode) is not { } holder || (holder["text"] is null && holder["id"] is null)
             || (holder["text"] is { } text && !IsParameter(text)) || (holder["id"] is { } id && !IsParameter(id))
-            || (holder["id"] is not null) != (holder["recordType"] is not null) || (holder["id"] is not null) != (holder["field"] is not null)
-            || (holder["recordType"] is { } holderType && !IsType(holderType))
+            || (holder["id"] is not null) != (holder["model"] is not null) || (holder["id"] is not null) != (holder["field"] is not null)
+            || (holder["model"] is { } holderType && !IsType(holderType))
             || (holder["field"] is { } holderField && !RecordSql.IsName(Str(holderField)))))
             errors.WrongType("/holder", "holder is { text: a request parameter with the typed name, and / or id: a request parameter with a row id, "
-                + "recordType and field: the model and its name field }.");
+                + "model and field: the model and its name field }.");
     }
 }

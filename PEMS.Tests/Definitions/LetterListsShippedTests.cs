@@ -17,7 +17,7 @@ public sealed class LetterListsShippedTests
 
     private static JsonObject Source(string key) => ShippedDefinitions.Payload("data-source", key);
 
-    private static RecordType Type(string slug) => ModelRecords.Parse("correspondence", slug, ShippedDefinitions.Payload("model", "correspondence." + slug));
+    private static RecordModel Type(string slug) => ModelRecords.Parse("correspondence", slug, ShippedDefinitions.Payload("model", "correspondence." + slug));
 
     private static Dictionary<string, object?> Row(params (string Key, object? Value)[] values) => values.ToDictionary(v => v.Key, v => v.Value, StringComparer.Ordinal);
 
@@ -40,7 +40,7 @@ public sealed class LetterListsShippedTests
         Assert.Equal("record", (string?)source["provider"]);
         Assert.Equal("Correspondence.View", (string?)source["permission"]);
         Assert.Equal("param:id", (string?)source["parameters"]!["where"]!["letter"]);
-        var type = Type(((string)source["parameters"]!["recordType"]!)["correspondence.".Length..]);
+        var type = Type(((string)source["parameters"]!["model"]!)["correspondence.".Length..]);
         Assert.All(type.RowAccess!, rule => Assert.Equal("letter", rule.From));   // who may not see the letter sees none of its rows
     }
 

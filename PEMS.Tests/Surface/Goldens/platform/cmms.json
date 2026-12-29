@@ -87,7 +87,7 @@
             "name": "compliancePercent"
           }
         ],
-        "recordType": "work.work-order",
+        "model": "work.work-order",
         "where": {
           "maintenance-plan": {
             "null": false
@@ -131,7 +131,7 @@
             "name": "emergencyWorkRatio"
           }
         ],
-        "recordType": "work.work-order"
+        "model": "work.work-order"
       },
       "provider": "record-aggregate",
       "providerGate": true,
@@ -206,7 +206,7 @@
             }
           }
         ],
-        "recordType": "work.work-order"
+        "model": "work.work-order"
       },
       "provider": "record-aggregate",
       "providerGate": true,
@@ -327,7 +327,7 @@
             }
           }
         ],
-        "recordType": "work.work-order",
+        "model": "work.work-order",
         "where": {
           "is-active": true
         }
@@ -364,7 +364,7 @@
             }
           }
         ],
-        "recordType": "work.work-order",
+        "model": "work.work-order",
         "where": {
           "is-active": true
         }
@@ -472,8 +472,8 @@
             }
           }
         ],
+        "model": "work.work-request",
         "permission": "WorkOrder.View",
-        "recordType": "work.work-request",
         "where": {
           "is-active": true
         }
@@ -506,8 +506,8 @@
             }
           }
         ],
+        "model": "work.work-request",
         "permission": "WorkOrder.View",
-        "recordType": "work.work-request",
         "where": {
           "is-active": true
         }

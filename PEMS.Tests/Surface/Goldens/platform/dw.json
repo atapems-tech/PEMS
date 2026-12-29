@@ -10,7 +10,7 @@
         "fields": [
           "name"
         ],
-        "recordType": "organization.discipline",
+        "model": "organization.discipline",
         "sort": [
           "name"
         ],
@@ -49,7 +49,7 @@
             }
           }
         ],
-        "recordType": "documents.item",
+        "model": "documents.item",
         "where": {
           "is-active": true
         }
@@ -74,7 +74,7 @@
           "status",
           "created-at"
         ],
-        "recordType": "documents.item",
+        "model": "documents.item",
         "sort": [
           "-created-at"
         ],
@@ -105,7 +105,7 @@
           "tag-number",
           "name"
         ],
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "sort": [
           "tag-number"
         ],
@@ -133,7 +133,7 @@
             "name": "equipment"
           }
         ],
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "where": {
           "is-active": true
         }
@@ -162,7 +162,7 @@
           "mr-number",
           "state"
         ],
-        "recordType": "supply.material-requisition",
+        "model": "supply.material-requisition",
         "where": {
           "discipline-id": "param:disciplineId",
           "project-id": "param:projectId?"
@@ -183,7 +183,7 @@
         "fields": [
           "project-name"
         ],
-        "recordType": "core.project",
+        "model": "core.project",
         "sort": [
           "project-name"
         ],
@@ -209,7 +209,7 @@
           "name",
           "is-active"
         ],
-        "recordType": "organization.discipline",
+        "model": "organization.discipline",
         "sort": [
           "name"
         ],
@@ -274,7 +274,7 @@
             }
           }
         ],
-        "recordType": "workspace.discipline-task",
+        "model": "workspace.discipline-task",
         "where": {
           "is-active": true,
           "status": {
@@ -326,7 +326,7 @@
             "name": "responsible"
           }
         ],
-        "recordType": "workspace.discipline-task",
+        "model": "workspace.discipline-task",
         "sort": [
           "due-date"
         ],
@@ -433,8 +433,8 @@
             "name": "items"
           }
         ],
+        "model": "vdr.item",
         "permission": "DisciplineWorkspace.View",
-        "recordType": "vdr.item",
         "where": {
           "discipline-code": {
             "null": false
@@ -464,8 +464,8 @@
             "name": "items"
           }
         ],
+        "model": "vdr.item",
         "permission": "DisciplineWorkspace.View",
-        "recordType": "vdr.item",
         "where": {
           "discipline": {
             "null": false
@@ -504,8 +504,8 @@
             "name": "vendorName"
           }
         ],
+        "model": "vdr.item",
         "permission": "DisciplineWorkspace.View",
-        "recordType": "vdr.item",
         "sort": [
           "id"
         ],

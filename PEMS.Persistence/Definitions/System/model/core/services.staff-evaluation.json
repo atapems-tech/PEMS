@@ -53,8 +53,8 @@
               {
                 "as": "items",
                 "handler": "record.createFrom",
-                "recordType": "services.staff-evaluation-line",
-                "source": { "recordType": "services.staff-criterion", "order": "display-order" },
+                "model": "services.staff-evaluation-line",
+                "source": { "model": "services.staff-criterion", "order": "display-order" },
                 "map": { "id": "criterion", "max-score": "max-score", "display-order": "item-order" },
                 "parent": "evaluation",
                 "values": { "parentId": "step:row.id" }

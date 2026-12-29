@@ -77,9 +77,9 @@
               "match": {
                 "id": "id"
               },
+              "model": "assets.equipment",
               "optional": true,
-              "permission": "Relationship.Approve",
-              "recordType": "assets.equipment"
+              "permission": "Relationship.Approve"
             },
             "values": {
               "id": "step:ref.unit"
@@ -93,9 +93,9 @@
               "match": {
                 "id": "id"
               },
+              "model": "supply.material-requisition",
               "optional": true,
-              "permission": "Relationship.Approve",
-              "recordType": "supply.material-requisition"
+              "permission": "Relationship.Approve"
             },
             "values": {
               "id": "step:unit.related-mr"
@@ -110,10 +110,10 @@
               "match": {
                 "equipment": "id"
               },
+              "model": "vdr.item",
               "optional": true,
               "order": "id",
-              "permission": "Relationship.Approve",
-              "recordType": "vdr.item"
+              "permission": "Relationship.Approve"
             },
             "values": {
               "id": "step:ref.unit"
@@ -164,8 +164,8 @@
               "map": {
                 "requisition": "related-mr"
               },
-              "permission": "Relationship.Approve",
-              "recordType": "assets.equipment"
+              "model": "assets.equipment",
+              "permission": "Relationship.Approve"
             },
             "values": {
               "id": "step:found.equipment",
@@ -180,8 +180,8 @@
               "map": {
                 "equipment": "equipment"
               },
-              "permission": "Relationship.Approve",
-              "recordType": "vdr.item"
+              "model": "vdr.item",
+              "permission": "Relationship.Approve"
             },
             "values": {
               "equipment": "step:found.equipment",
@@ -203,7 +203,7 @@
           "target-type",
           "target-id"
         ],
-        "recordType": "reliability.engineering-relationship",
+        "model": "reliability.engineering-relationship",
         "sort": [
           "id"
         ],
@@ -249,7 +249,7 @@
                   "document-no",
                   "title"
                 ],
-                "recordType": "documents.item",
+                "model": "documents.item",
                 "sort": [
                   "id"
                 ],
@@ -276,7 +276,7 @@
                   "id",
                   "document-number"
                 ],
-                "recordType": "vdr.item",
+                "model": "vdr.item",
                 "sort": [
                   "id"
                 ],
@@ -298,7 +298,7 @@
                   "id",
                   "tag-number"
                 ],
-                "recordType": "assets.equipment",
+                "model": "assets.equipment",
                 "sort": [
                   "id"
                 ],
@@ -574,7 +574,7 @@
             "name": "count"
           }
         ],
-        "recordType": "documents.item",
+        "model": "documents.item",
         "where": {
           "equipment": {
             "null": false
@@ -615,7 +615,7 @@
             "name": "disciplineName"
           }
         ],
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "where": {
           "id": "param:equipmentId?",
           "is-active": true,
@@ -646,7 +646,7 @@
                   "id",
                   "po-number"
                 ],
-                "recordType": "supply.purchase-order"
+                "model": "supply.purchase-order"
               }
             }
           },
@@ -682,7 +682,7 @@
             "name": "po"
           }
         ],
-        "recordType": "vdr.item",
+        "model": "vdr.item",
         "where": {
           "equipment": {
             "null": true
@@ -863,7 +863,7 @@
                   "id",
                   "contract-id"
                 ],
-                "recordType": "supply.purchase-order",
+                "model": "supply.purchase-order",
                 "sort": [
                   "id"
                 ],
@@ -894,7 +894,7 @@
                   "id",
                   "contract-id"
                 ],
-                "recordType": "supply.purchase-order",
+                "model": "supply.purchase-order",
                 "sort": [
                   "id"
                 ],
@@ -916,7 +916,7 @@
                   "id",
                   "contract"
                 ],
-                "recordType": "supply.tender",
+                "model": "supply.tender",
                 "sort": [
                   "id"
                 ],
@@ -937,7 +937,7 @@
                 "fields": [
                   "id"
                 ],
-                "recordType": "supply.material-requisition",
+                "model": "supply.material-requisition",
                 "sort": [
                   "id"
                 ],
@@ -958,7 +958,7 @@
                 "fields": [
                   "id"
                 ],
-                "recordType": "supply.material-requisition",
+                "model": "supply.material-requisition",
                 "sort": [
                   "id"
                 ],
@@ -981,7 +981,7 @@
                   "id",
                   "vendor"
                 ],
-                "recordType": "supply.bid",
+                "model": "supply.bid",
                 "sort": [
                   "id"
                 ],
@@ -1003,7 +1003,7 @@
                   "id",
                   "equipment"
                 ],
-                "recordType": "assets.equipment-tag",
+                "model": "assets.equipment-tag",
                 "sort": [
                   "id"
                 ],
@@ -1050,7 +1050,7 @@
                   "bid-number",
                   "bid-status"
                 ],
-                "recordType": "supply.bid",
+                "model": "supply.bid",
                 "sort": [
                   "id"
                 ],
@@ -1082,7 +1082,7 @@
                   "bid-number",
                   "bid-status"
                 ],
-                "recordType": "supply.bid",
+                "model": "supply.bid",
                 "sort": [
                   "id"
                 ],
@@ -1114,7 +1114,7 @@
                   "bid-number",
                   "bid-status"
                 ],
-                "recordType": "supply.bid",
+                "model": "supply.bid",
                 "sort": [
                   "id"
                 ],
@@ -1151,7 +1151,7 @@
                   "contract-no",
                   "state"
                 ],
-                "recordType": "supply.contract",
+                "model": "supply.contract",
                 "sort": [
                   "id"
                 ],
@@ -1188,7 +1188,7 @@
                   "contract-no",
                   "state"
                 ],
-                "recordType": "supply.contract",
+                "model": "supply.contract",
                 "sort": [
                   "id"
                 ],
@@ -1225,7 +1225,7 @@
                   "itp-number",
                   "status"
                 ],
-                "recordType": "quality.itp",
+                "model": "quality.itp",
                 "sort": [
                   "id"
                 ],
@@ -1262,7 +1262,7 @@
                   "itp-number",
                   "status"
                 ],
-                "recordType": "quality.itp",
+                "model": "quality.itp",
                 "sort": [
                   "id"
                 ],
@@ -1294,7 +1294,7 @@
                   "status",
                   "title"
                 ],
-                "recordType": "tasks.meeting",
+                "model": "tasks.meeting",
                 "sort": [
                   "id"
                 ],
@@ -1335,7 +1335,7 @@
                   "status",
                   "title"
                 ],
-                "recordType": "tasks.meeting",
+                "model": "tasks.meeting",
                 "sort": [
                   "id"
                 ],
@@ -1368,7 +1368,7 @@
                   "ntp-number",
                   "status"
                 ],
-                "recordType": "supply.contract-ntp",
+                "model": "supply.contract-ntp",
                 "sort": [
                   "id"
                 ],
@@ -1400,7 +1400,7 @@
                   "ntp-number",
                   "status"
                 ],
-                "recordType": "supply.contract-ntp",
+                "model": "supply.contract-ntp",
                 "sort": [
                   "id"
                 ],
@@ -1432,7 +1432,7 @@
                   "package-number",
                   "title"
                 ],
-                "recordType": "supply.procurement-package",
+                "model": "supply.procurement-package",
                 "sort": [
                   "id"
                 ],
@@ -1469,7 +1469,7 @@
                   "po-number",
                   "state"
                 ],
-                "recordType": "supply.purchase-order",
+                "model": "supply.purchase-order",
                 "sort": [
                   "id"
                 ],
@@ -1515,7 +1515,7 @@
                   "po-number",
                   "state"
                 ],
-                "recordType": "supply.purchase-order",
+                "model": "supply.purchase-order",
                 "sort": [
                   "id"
                 ],
@@ -1552,7 +1552,7 @@
                   "po-number",
                   "state"
                 ],
-                "recordType": "supply.purchase-order",
+                "model": "supply.purchase-order",
                 "sort": [
                   "id"
                 ],
@@ -1589,7 +1589,7 @@
                   "po-number",
                   "state"
                 ],
-                "recordType": "supply.purchase-order",
+                "model": "supply.purchase-order",
                 "sort": [
                   "id"
                 ],
@@ -1621,7 +1621,7 @@
                   "mrq-number",
                   "quotation-status"
                 ],
-                "recordType": "supply.mr-quotation",
+                "model": "supply.mr-quotation",
                 "sort": [
                   "id"
                 ],
@@ -1653,7 +1653,7 @@
                   "mrq-number",
                   "quotation-status"
                 ],
-                "recordType": "supply.mr-quotation",
+                "model": "supply.mr-quotation",
                 "sort": [
                   "id"
                 ],
@@ -1685,7 +1685,7 @@
                   "mrq-number",
                   "quotation-status"
                 ],
-                "recordType": "supply.mr-quotation",
+                "model": "supply.mr-quotation",
                 "sort": [
                   "id"
                 ],
@@ -1717,7 +1717,7 @@
                   "tender-number",
                   "tender-status"
                 ],
-                "recordType": "supply.tender",
+                "model": "supply.tender",
                 "sort": [
                   "id"
                 ],
@@ -1757,7 +1757,7 @@
                   "tender-number",
                   "tender-status"
                 ],
-                "recordType": "supply.tender",
+                "model": "supply.tender",
                 "sort": [
                   "id"
                 ],
@@ -1789,7 +1789,7 @@
                   "tender-number",
                   "tender-status"
                 ],
-                "recordType": "supply.tender",
+                "model": "supply.tender",
                 "sort": [
                   "id"
                 ],
@@ -1821,7 +1821,7 @@
                   "name",
                   "risk-level"
                 ],
-                "recordType": "supply.vendor",
+                "model": "supply.vendor",
                 "sort": [
                   "id"
                 ],
@@ -1862,7 +1862,7 @@
                   "name",
                   "risk-level"
                 ],
-                "recordType": "supply.vendor",
+                "model": "supply.vendor",
                 "sort": [
                   "id"
                 ],
@@ -1952,7 +1952,7 @@
                   "required-date",
                   "state"
                 ],
-                "recordType": "supply.material-requisition",
+                "model": "supply.material-requisition",
                 "sort": [
                   "id"
                 ],
@@ -1991,7 +1991,7 @@
                   "required-date",
                   "state"
                 ],
-                "recordType": "supply.material-requisition",
+                "model": "supply.material-requisition",
                 "sort": [
                   "id"
                 ],
@@ -2030,7 +2030,7 @@
                   "required-date",
                   "state"
                 ],
-                "recordType": "supply.material-requisition",
+                "model": "supply.material-requisition",
                 "sort": [
                   "id"
                 ],
@@ -2068,7 +2068,7 @@
                   "required-date",
                   "state"
                 ],
-                "recordType": "supply.material-requisition",
+                "model": "supply.material-requisition",
                 "sort": [
                   "id"
                 ],
@@ -2108,7 +2108,7 @@
                   "start-date",
                   "priority"
                 ],
-                "recordType": "work.work-order",
+                "model": "work.work-order",
                 "sort": [
                   "id"
                 ],
@@ -2149,7 +2149,7 @@
                   "planned-date",
                   "actual-date"
                 ],
-                "recordType": "documents.item",
+                "model": "documents.item",
                 "sort": [
                   "id"
                 ],
@@ -2182,7 +2182,7 @@
                   "name",
                   "tag-number"
                 ],
-                "recordType": "assets.equipment",
+                "model": "assets.equipment",
                 "sort": [
                   "id"
                 ],
@@ -2216,7 +2216,7 @@
                   "workflow-status",
                   "planned-date"
                 ],
-                "recordType": "vdr.item",
+                "model": "vdr.item",
                 "sort": [
                   "id"
                 ],
@@ -2272,7 +2272,7 @@
                   "title",
                   "status"
                 ],
-                "recordType": "documents.item",
+                "model": "documents.item",
                 "sort": [
                   "id"
                 ],
@@ -2304,7 +2304,7 @@
                   "name",
                   "tag-number"
                 ],
-                "recordType": "assets.equipment",
+                "model": "assets.equipment",
                 "sort": [
                   "id"
                 ],
@@ -2336,7 +2336,7 @@
                   "document-number",
                   "workflow-status"
                 ],
-                "recordType": "vdr.item",
+                "model": "vdr.item",
                 "sort": [
                   "id"
                 ],
@@ -2386,7 +2386,7 @@
                   "name",
                   "tag-number"
                 ],
-                "recordType": "assets.equipment",
+                "model": "assets.equipment",
                 "sort": [
                   "id"
                 ],
@@ -2427,7 +2427,7 @@
                   "document-number",
                   "workflow-status"
                 ],
-                "recordType": "vdr.item",
+                "model": "vdr.item",
                 "sort": [
                   "id"
                 ],
@@ -2558,10 +2558,10 @@
                 "counts": [
                   {
                     "everyRow": true,
+                    "model": "documents.item",
                     "name": "documentCount",
                     "on": "id",
                     "parent": "equipment",
-                    "recordType": "documents.item",
                     "where": {
                       "is-active": true
                     }
@@ -2572,6 +2572,7 @@
                   "pid-number",
                   "project"
                 ],
+                "model": "assets.equipment",
                 "nearest": [
                   {
                     "code": "document-no",
@@ -2580,8 +2581,8 @@
                     "match": {
                       "equipment": "id"
                     },
+                    "model": "documents.item",
                     "name": "ownDocument",
-                    "recordType": "documents.item",
                     "where": {
                       "is-active": true
                     }
@@ -2593,14 +2594,13 @@
                     "match": {
                       "project": "project"
                     },
+                    "model": "documents.item",
                     "name": "projectDocument",
-                    "recordType": "documents.item",
                     "where": {
                       "is-active": true
                     }
                   }
                 ],
-                "recordType": "assets.equipment",
                 "sort": [
                   "id"
                 ],
@@ -2629,7 +2629,7 @@
                   "document-no",
                   "title"
                 ],
-                "recordType": "documents.item",
+                "model": "documents.item",
                 "sort": [
                   "id"
                 ],
@@ -2676,7 +2676,7 @@
             "name": "count"
           }
         ],
-        "recordType": "supply.material-requisition",
+        "model": "supply.material-requisition",
         "where": {
           "equipment-tag": {
             "null": false
@@ -2710,7 +2710,7 @@
                 "fields": [
                   "id"
                 ],
-                "recordType": "assets.equipment",
+                "model": "assets.equipment",
                 "sort": [
                   "id"
                 ],
@@ -2730,7 +2730,7 @@
                 "fields": [
                   "id"
                 ],
-                "recordType": "documents.item",
+                "model": "documents.item",
                 "sort": [
                   "id"
                 ],
@@ -2789,7 +2789,7 @@
                   "title",
                   "vendor"
                 ],
-                "recordType": "documents.item",
+                "model": "documents.item",
                 "sort": [
                   "id"
                 ],
@@ -2826,7 +2826,7 @@
                   "vendor",
                   "workflow-status"
                 ],
-                "recordType": "vdr.item",
+                "model": "vdr.item",
                 "sort": [
                   "id"
                 ],
@@ -2863,7 +2863,7 @@
                   "related-mr",
                   "tag-number"
                 ],
-                "recordType": "assets.equipment",
+                "model": "assets.equipment",
                 "sort": [
                   "id"
                 ],
@@ -2885,7 +2885,7 @@
                   "id",
                   "name"
                 ],
-                "recordType": "supply.vendor",
+                "model": "supply.vendor",
                 "sort": [
                   "id"
                 ],
@@ -2911,7 +2911,7 @@
                   "package-number",
                   "title"
                 ],
-                "recordType": "supply.procurement-package",
+                "model": "supply.procurement-package",
                 "sort": [
                   "id"
                 ],
@@ -2935,7 +2935,7 @@
                   "contract-no",
                   "vendor"
                 ],
-                "recordType": "supply.contract",
+                "model": "supply.contract",
                 "sort": [
                   "id"
                 ],
@@ -2957,7 +2957,7 @@
                   "id",
                   "package"
                 ],
-                "recordType": "supply.tender",
+                "model": "supply.tender",
                 "sort": [
                   "id"
                 ],
@@ -3164,7 +3164,7 @@
                   "equipment-tag",
                   "mr-number"
                 ],
-                "recordType": "supply.material-requisition"
+                "model": "supply.material-requisition"
               }
             }
           },
@@ -3292,7 +3292,7 @@
             "name": "count"
           }
         ],
-        "recordType": "vdr.item",
+        "model": "vdr.item",
         "where": {
           "equipment": {
             "null": false
@@ -3343,7 +3343,7 @@
                   "name"
                 ],
                 "limit": 1,
-                "recordType": "supply.vendor",
+                "model": "supply.vendor",
                 "search": [
                   "name"
                 ],
@@ -3381,7 +3381,7 @@
             "name": "count"
           }
         ],
-        "recordType": "work.work-order"
+        "model": "work.work-order"
       },
       "provider": "record-aggregate",
       "providerGate": true,

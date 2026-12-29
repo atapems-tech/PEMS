@@ -35,16 +35,11 @@
             {
               "roles": ["Survey.Manager"],
               "permissions": [
-                "survey.answer.delete",
-                "survey.campaign-question.delete",
                 "survey.campaign-question.write",
-                "survey.campaign.delete",
                 "survey.campaign.write",
                 "survey.question.delete",
                 "survey.question.write",
-                "survey.questionnaire.delete",
-                "survey.questionnaire.write",
-                "survey.response.delete"
+                "survey.questionnaire.write"
               ]
             },
             {
@@ -84,12 +79,7 @@
                 "survey.question.write",
                 "survey.campaign.write",
                 "survey.campaign-question.write",
-                "survey.questionnaire.delete",
-                "survey.question.delete",
-                "survey.campaign.delete",
-                "survey.campaign-question.delete",
-                "survey.response.delete",
-                "survey.answer.delete"
+                "survey.question.delete"
               ]
             }
           ]

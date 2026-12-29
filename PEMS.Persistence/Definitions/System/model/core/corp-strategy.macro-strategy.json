@@ -166,14 +166,14 @@
           ]
         },
         "reads": {
-          "corp-strategy-macro-strategy-workflow": { "title": { "fa": "گردش کار استراتژی کلان", "en": "Macro strategy workflow" }, "provider": "model-workflow", "recordType": "corp-strategy.macro-strategy" }
+          "corp-strategy-macro-strategy-workflow": { "title": { "fa": "گردش کار استراتژی کلان", "en": "Macro strategy workflow" }, "provider": "model-workflow", "model": "corp-strategy.macro-strategy" }
         },
         "actions": {
           "corp-strategy-macro-strategy-workflow-execute": {
             "title": { "fa": "اقدام گردش کار: استراتژی کلان", "en": "Workflow action: Macro strategy" },
             "success": { "fa": "اقدام ثبت شد.", "en": "Action recorded." },
             "handler": "workflow.transition",
-            "recordType": "corp-strategy.macro-strategy"
+            "model": "corp-strategy.macro-strategy"
           }
         }
       }

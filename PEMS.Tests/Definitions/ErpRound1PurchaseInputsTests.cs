@@ -22,7 +22,7 @@ public sealed class ErpRound1PurchaseInputsTests
             { "slug": "unit-price", "type": "decimal", "title": { "fa": "قیمت", "en": "Price" } } ] }
         """;
 
-    private static RecordType LineType() => ModelRecords.Parse("wq", "line", Line);
+    private static RecordModel LineType() => ModelRecords.Parse("wq", "line", Line);
     private static JsonObject Obj(string json) => JsonNode.Parse(json)!.AsObject();
     private static List<string> Pointers(IEnumerable<DefinitionFieldError> errors) => errors.Select(e => e.Pointer).ToList();
     private static readonly DateTime Now = new(2026, 12, 23, 10, 0, 0);
@@ -33,10 +33,10 @@ public sealed class ErpRound1PurchaseInputsTests
     public void An_optional_read_needs_a_match_and_no_missing_text()
     {
         var read = new RecordReadAction(null!);
-        Assert.Empty(read.ValidateParameters(Obj("""{ "recordType": "wq.line", "match": { "order": "order" }, "where": { "quantity": { "gte": "param:least" } }, "order": "line-no", "optional": true }""")));
-        Assert.Contains("/optional", Pointers(read.ValidateParameters(Obj("""{ "recordType": "wq.line", "optional": true }"""))));
-        Assert.Contains("/optional", Pointers(read.ValidateParameters(Obj("""{ "recordType": "wq.line", "match": { "order": "order" }, "optional": "yes" }"""))));
-        Assert.Contains("/optional", Pointers(read.ValidateParameters(Obj("""{ "recordType": "wq.line", "match": { "order": "order" }, "missing": { "fa": "نیست", "en": "None" }, "optional": true }"""))));
+        Assert.Empty(read.ValidateParameters(Obj("""{ "model": "wq.line", "match": { "order": "order" }, "where": { "quantity": { "gte": "param:least" } }, "order": "line-no", "optional": true }""")));
+        Assert.Contains("/optional", Pointers(read.ValidateParameters(Obj("""{ "model": "wq.line", "optional": true }"""))));
+        Assert.Contains("/optional", Pointers(read.ValidateParameters(Obj("""{ "model": "wq.line", "match": { "order": "order" }, "optional": "yes" }"""))));
+        Assert.Contains("/optional", Pointers(read.ValidateParameters(Obj("""{ "model": "wq.line", "match": { "order": "order" }, "missing": { "fa": "نیست", "en": "None" }, "optional": true }"""))));
     }
 
     // ---------- record.measure: sum ----------
@@ -45,20 +45,20 @@ public sealed class ErpRound1PurchaseInputsTests
     public void A_sum_measure_is_the_sum_of_a_database_expression_over_the_rows()
     {
         var type = LineType();
-        var select = RecordMeasureAction.Select(type, Obj("""{ "name": "total", "recordType": "wq.line", "measure": "sum", "expr": "row.quantity * row['unit-price']" }"""));
+        var select = RecordMeasureAction.Select(type, Obj("""{ "name": "total", "model": "wq.line", "measure": "sum", "expr": "row.quantity * row['unit-price']" }"""));
         Assert.NotNull(select);
         Assert.StartsWith("COALESCE(SUM(CAST(", select);
         Assert.Contains(RecordSql.Column(type, "quantity"), select);
         Assert.Contains(RecordSql.Column(type, "unit-price"), select);
-        Assert.Equal("COUNT(*)", RecordMeasureAction.Select(type, Obj("""{ "name": "n", "recordType": "wq.line" }""")));
+        Assert.Equal("COUNT(*)", RecordMeasureAction.Select(type, Obj("""{ "name": "n", "model": "wq.line" }""")));
         // a field the model does not have: not set up
-        Assert.Null(RecordMeasureAction.Select(type, Obj("""{ "name": "total", "recordType": "wq.line", "measure": "sum", "expr": "row.nothing * 2" }""")));
+        Assert.Null(RecordMeasureAction.Select(type, Obj("""{ "name": "total", "model": "wq.line", "measure": "sum", "expr": "row.nothing * 2" }""")));
         Assert.Equal(new[] { "quantity", "unit-price" }, RecordMeasureAction.SumNames("row.quantity * row['unit-price']")!);
         // the same sum as a count of a grid (counts: measure sum with expr)
         var errors = new List<DefinitionFieldError>();
-        RecordReadColumns.Check(Obj("""{ "counts": [ { "name": "total", "recordType": "wq.line", "parent": "order", "measure": "sum", "expr": "row.quantity * row['unit-price']" } ] }"""), [], errors);
+        RecordReadColumns.Check(Obj("""{ "counts": [ { "name": "total", "model": "wq.line", "parent": "order", "measure": "sum", "expr": "row.quantity * row['unit-price']" } ] }"""), [], errors);
         Assert.Empty(errors);
-        RecordReadColumns.Check(Obj("""{ "counts": [ { "name": "total", "recordType": "wq.line", "parent": "order", "measure": "sum", "field": "quantity", "expr": "row.quantity" }, { "name": "n", "recordType": "wq.line", "parent": "order", "expr": "row.quantity" } ] }"""), [], errors);
+        RecordReadColumns.Check(Obj("""{ "counts": [ { "name": "total", "model": "wq.line", "parent": "order", "measure": "sum", "field": "quantity", "expr": "row.quantity" }, { "name": "n", "model": "wq.line", "parent": "order", "expr": "row.quantity" } ] }"""), [], errors);
         Assert.Equal(new[] { "/counts/0/expr", "/counts/1/expr" }, errors.Select(e => e.Pointer));
         Assert.Equal("CAST(" + RecordSql.Column(type, "quantity") + " AS decimal(38, 6))", RecordMeasureAction.SumSql(type, "row.quantity"));
         Assert.Null(RecordMeasureAction.SumNames("row.quantity > 1"));   // a condition is not a number
@@ -69,17 +69,17 @@ public sealed class ErpRound1PurchaseInputsTests
     public void A_measure_is_checked_for_its_kind_its_expression_and_unknown_properties()
     {
         var measure = new RecordMeasureAction(null!);
-        Assert.Empty(measure.ValidateParameters(Obj("""{ "measures": [ { "name": "total", "recordType": "wq.line", "where": { "order": "param:id" }, "measure": "sum", "expr": "row.quantity * row['unit-price']" }, { "name": "lines", "recordType": "wq.line", "where": { "order": "param:id" } } ] }""")));
-        Assert.Contains("/measures/0/expr", Pointers(measure.ValidateParameters(Obj("""{ "measures": [ { "name": "total", "recordType": "wq.line", "where": { "order": "param:id" }, "measure": "sum" } ] }"""))));
-        Assert.Contains("/measures/0/expr", Pointers(measure.ValidateParameters(Obj("""{ "measures": [ { "name": "total", "recordType": "wq.line", "where": { "order": "param:id" }, "expr": "row.quantity" } ] }"""))));
-        Assert.Contains("/measures/0/measure", Pointers(measure.ValidateParameters(Obj("""{ "measures": [ { "name": "total", "recordType": "wq.line", "where": { "order": "param:id" }, "measure": "avg" } ] }"""))));
-        Assert.Contains("/measures/0/extra", Pointers(measure.ValidateParameters(Obj("""{ "measures": [ { "name": "total", "recordType": "wq.line", "where": { "order": "param:id" }, "extra": 1 } ] }"""))));
+        Assert.Empty(measure.ValidateParameters(Obj("""{ "measures": [ { "name": "total", "model": "wq.line", "where": { "order": "param:id" }, "measure": "sum", "expr": "row.quantity * row['unit-price']" }, { "name": "lines", "model": "wq.line", "where": { "order": "param:id" } } ] }""")));
+        Assert.Contains("/measures/0/expr", Pointers(measure.ValidateParameters(Obj("""{ "measures": [ { "name": "total", "model": "wq.line", "where": { "order": "param:id" }, "measure": "sum" } ] }"""))));
+        Assert.Contains("/measures/0/expr", Pointers(measure.ValidateParameters(Obj("""{ "measures": [ { "name": "total", "model": "wq.line", "where": { "order": "param:id" }, "expr": "row.quantity" } ] }"""))));
+        Assert.Contains("/measures/0/measure", Pointers(measure.ValidateParameters(Obj("""{ "measures": [ { "name": "total", "model": "wq.line", "where": { "order": "param:id" }, "measure": "avg" } ] }"""))));
+        Assert.Contains("/measures/0/extra", Pointers(measure.ValidateParameters(Obj("""{ "measures": [ { "name": "total", "model": "wq.line", "where": { "order": "param:id" }, "extra": 1 } ] }"""))));
     }
 
     // ---------- record.update-where: find and refuse ----------
 
     private const string Linking = """
-        { "recordType": "wq.line", "where": { "order": "param:id", "stocked": true, "item": { "null": true } },
+        { "model": "wq.line", "where": { "order": "param:id", "stocked": true, "item": { "null": true } },
           "find": { "source": "items-by-code", "params": { "code": "row.code", "order": "values.id" } },
           "refuse": [ { "when": "isEmpty(found.id)", "message": { "fa": "ردیف {= row['line-no']}: {= coalesce(row.code, row.description)}", "en": "Line {= row['line-no']}: {= coalesce(row.code, row.description)} has no item." } } ],
           "set": { "item": "found.id" } }
@@ -126,8 +126,8 @@ public sealed class ErpRound1PurchaseInputsTests
     // ---------- record.createFrom: values, empty, source.lookups ----------
 
     private const string FromItems = """
-        { "recordType": "wq.line", "parent": "order",
-          "source": { "recordType": "wq.line", "match": { "order": "from" }, "where": { "notExists": { "model": "wq.line", "match": { "item": "id" } }, "stocked": "param:stocked?" }, "order": "line-no",
+        { "model": "wq.line", "parent": "order",
+          "source": { "model": "wq.line", "match": { "order": "from" }, "where": { "notExists": { "model": "wq.line", "match": { "item": "id" } }, "stocked": "param:stocked?" }, "order": "line-no",
                       "lookups": [ { "name": "itemCode", "field": "item", "label": "code" } ] },
           "map": { "quantity": "quantity" },
           "values": { "description": "left(source.description, 5)", "stocked": "source.item != null", "code": "values.code", "unit-price": "source.quantity * 2" },
@@ -193,10 +193,10 @@ public sealed class ErpRound1PurchaseInputsTests
     {
         var cancel = new WorkflowCancelAction(null!);
         Assert.Equal("workflow.cancel", cancel.Key);
-        Assert.Empty(cancel.ValidateParameters(Obj("""{ "recordType": "wq.line", "flow": "wq.line-check", "transition": "cancel" }""")));
-        Assert.Contains("/flow", Pointers(cancel.ValidateParameters(Obj("""{ "recordType": "wq.line", "transition": "cancel" }"""))));
-        Assert.Contains("/transition", Pointers(cancel.ValidateParameters(Obj("""{ "recordType": "wq.line", "flow": "wq.line-check" }"""))));
-        Assert.Contains("/objectType", Pointers(cancel.ValidateParameters(Obj("""{ "recordType": "wq.line", "flow": "wq.line-check", "transition": "cancel", "objectType": "Line" }"""))));
+        Assert.Empty(cancel.ValidateParameters(Obj("""{ "model": "wq.line", "flow": "wq.line-check", "transition": "cancel" }""")));
+        Assert.Contains("/flow", Pointers(cancel.ValidateParameters(Obj("""{ "model": "wq.line", "transition": "cancel" }"""))));
+        Assert.Contains("/transition", Pointers(cancel.ValidateParameters(Obj("""{ "model": "wq.line", "flow": "wq.line-check" }"""))));
+        Assert.Contains("/objectType", Pointers(cancel.ValidateParameters(Obj("""{ "model": "wq.line", "flow": "wq.line-check", "transition": "cancel", "objectType": "Line" }"""))));
         Assert.NotEmpty(cancel.ValidateParameters(Obj("""{ }""")));
         Assert.Equal(new[] { "cancelled" }, cancel.ReturnedKeys(null)!);
     }

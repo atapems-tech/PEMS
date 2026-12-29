@@ -40,14 +40,14 @@ public sealed class RowAccessMembershipSqlTests
 
         using var scope = h.Scopes.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        var type = (await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(h.Key("letter"), CancellationToken.None))!;
+        var type = (await scope.ServiceProvider.GetRequiredService<RecordModelRegistry>().GetAsync(h.Key("letter"), CancellationToken.None))!;
         Assert.True(await SeesAsync(db, type, id, "reader-one"));
         Assert.False(await SeesAsync(db, type, id, "reader-two"));
         Assert.False(await SeesAsync(db, type, id, null));
     }
 
     /// <summary>Whether a Docs.Reader <paramref name="user"/> finds the row through the row access condition (the read every record path adds).</summary>
-    private static async Task<bool> SeesAsync(PEMSDbContext db, RecordType type, int id, string? user)
+    private static async Task<bool> SeesAsync(PEMSDbContext db, RecordModel type, int id, string? user)
     {
         await db.Database.OpenConnectionAsync();
         await using var command = db.Database.GetDbConnection().CreateCommand();

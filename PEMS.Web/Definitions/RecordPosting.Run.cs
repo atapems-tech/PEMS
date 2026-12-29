@@ -12,7 +12,7 @@ public static partial class RecordPosting
 {
     /// <summary>What every leg of one posting shares; <c>Ledgers</c> takes the ids of the ledger rows that are written (null when nobody asks for
     /// them).</summary>
-    private sealed record Run(IServiceProvider Services, PEMSDbContext Db, RecordTypeRegistry Registry, ActionInvocation Invocation,
+    private sealed record Run(IServiceProvider Services, PEMSDbContext Db, RecordModelRegistry Registry, ActionInvocation Invocation,
         DateTime Now, List<int>? Ledgers, CancellationToken Ct)
     {
         /// <summary>What a refusal may not show, by root.</summary>
@@ -21,17 +21,17 @@ public static partial class RecordPosting
 
     /// <summary>Runs the posting <paramref name="spec"/> for <paramref name="record"/> of <paramref name="type"/> (null: none) inside the caller's transaction.
     /// Null when everything was written, else the refusal (the caller undoes the transaction).</summary>
-    internal static async Task<ActionOutcome?> RunAsync(IServiceProvider services, PEMSDbContext db, JsonObject spec, RecordType? type, int? recordId,
+    internal static async Task<ActionOutcome?> RunAsync(IServiceProvider services, PEMSDbContext db, JsonObject spec, RecordModel? type, int? recordId,
         IReadOnlyDictionary<string, object?>? record, ActionInvocation invocation, CancellationToken ct, List<int>? ledgers = null)
     {
         try { return await PostAsync(services, db, spec, type, recordId, record, invocation, ledgers, ct); }
         catch (ExpressionException e) { return BrokenConditions.Refused(services, e, $"a posting of {type?.Key ?? "an action"}", recordId); }
     }
 
-    private static async Task<ActionOutcome?> PostAsync(IServiceProvider services, PEMSDbContext db, JsonObject spec, RecordType? type, int? recordId,
+    private static async Task<ActionOutcome?> PostAsync(IServiceProvider services, PEMSDbContext db, JsonObject spec, RecordModel? type, int? recordId,
         IReadOnlyDictionary<string, object?>? record, ActionInvocation invocation, List<int>? ledgers, CancellationToken ct)
     {
-        var run = new Run(services, db, services.GetRequiredService<RecordTypeRegistry>(), invocation, Clock.Now, ledgers, ct);
+        var run = new Run(services, db, services.GetRequiredService<RecordModelRegistry>(), invocation, Clock.Now, ledgers, ct);
         var user = await FlowUser.ForAsync(db, invocation.UserName, invocation.Roles, Texts(spec), ct);
         var shownRecord = Shown(record);
         if (recordId is { } rid) shownRecord["id"] = rid;
@@ -92,7 +92,7 @@ public static partial class RecordPosting
         _ => [],
     };
 
-    private static Dictionary<string, object?> WithDefaults(RecordType type, string? userName)
+    private static Dictionary<string, object?> WithDefaults(RecordModel type, string? userName)
     {
         var row = new Dictionary<string, object?>(StringComparer.Ordinal);
         foreach (var f in type.Fields.Where(f => f.Default is not null))
@@ -103,7 +103,7 @@ public static partial class RecordPosting
         return row;
     }
 
-    private static async Task<(int? Id, ActionOutcome? Refused)> NewBalanceAsync(Run run, RecordType type, Dictionary<string, object?> key)
+    private static async Task<(int? Id, ActionOutcome? Refused)> NewBalanceAsync(Run run, RecordModel type, Dictionary<string, object?> key)
     {
         var fresh = WithDefaults(type, run.Invocation.UserName);
         foreach (var (name, value) in key) fresh[name] = value;
@@ -150,7 +150,7 @@ public static partial class RecordPosting
         return leg["ledger"] is JsonObject ledger ? await LedgerAsync(run, ledger, legRoots) : null;
     }
 
-    private static (Dictionary<string, object?> Key, ActionOutcome? Refused) KeyOf(JsonObject leg, RecordType type, List<string> allowed,
+    private static (Dictionary<string, object?> Key, ActionOutcome? Refused) KeyOf(JsonObject leg, RecordModel type, List<string> allowed,
         ExpressionContext context, string? userName)
     {
         var key = new Dictionary<string, object?>(StringComparer.Ordinal);
@@ -165,7 +165,7 @@ public static partial class RecordPosting
         return (key, null);
     }
 
-    private static async Task<(int? Id, Dictionary<string, object?>? Row, ActionOutcome? Refused)> BalanceAsync(Run run, JsonObject leg, RecordType type,
+    private static async Task<(int? Id, Dictionary<string, object?>? Row, ActionOutcome? Refused)> BalanceAsync(Run run, JsonObject leg, RecordModel type,
         Dictionary<string, object?> key)
     {
         var (sql, parameters) = FindSql(type, key, On(leg["activeOnly"]));
@@ -182,7 +182,7 @@ public static partial class RecordPosting
         return (id, row, row is null ? NotSetUp() : null);
     }
 
-    private static async Task<Dictionary<string, IReadOnlySet<string>>> UnreadAsync(Run run, RecordType type, int? id)
+    private static async Task<Dictionary<string, IReadOnlySet<string>>> UnreadAsync(Run run, RecordModel type, int? id)
     {
         var unread = await RefusalTexts.HiddenOfAsync(run.Services, run.Db, type, id, run.Invocation.UserName, run.Ct);
         return new(run.Hidden, StringComparer.Ordinal) { ["balance"] = unread, ["after"] = unread, ["delta"] = unread };

@@ -12,7 +12,7 @@ namespace PEMS.Tests.Definitions;
 /// </summary>
 public sealed class IrnFlowShippedTests
 {
-    private static JsonObject Flow => ShippedDefinitions.Load("workflow", "warehouse.irn")["payload"]!.AsObject();
+    private static JsonObject Flow => ShippedDefinitions.Load("flow", "warehouse.irn")["payload"]!.AsObject();
 
     private static Dictionary<string, JsonObject> Transitions => Flow["transitions"]!.AsArray().ToDictionary(t => t!["slug"]!.GetValue<string>(), t => t!.AsObject());
 

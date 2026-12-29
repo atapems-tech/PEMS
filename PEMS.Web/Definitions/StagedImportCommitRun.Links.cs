@@ -9,7 +9,7 @@ namespace PEMS.Web.Definitions;
 /// <summary>The rows a committed row brings with it: its groups, its children and its links.</summary>
 internal sealed partial class StagedImportCommitRun
 {
-    private async Task<TranslatableText?> EnsureAsync(RecordType type, JsonObject? specs, IReadOnlyDictionary<string, string>? creates,
+    private async Task<TranslatableText?> EnsureAsync(RecordModel type, JsonObject? specs, IReadOnlyDictionary<string, string>? creates,
         Dictionary<string, object?> values, Func<string, object?>? outer)
     {
         if (creates is not { Count: > 0 } || specs is null) return null;
@@ -31,7 +31,7 @@ internal sealed partial class StagedImportCommitRun
         {
             if (node is not JsonObject group) continue;
             var blocks = Objects((payload[StagedImportGroups.Marker] as JsonObject)?[name]).ToList();
-            var refused = group["recordType"] is null ? await WritePlainAsync(group, blocks, parentId, parent)
+            var refused = group["model"] is null ? await WritePlainAsync(group, blocks, parentId, parent)
                 : _groupTypes.TryGetValue(name, out var type) && Str(group["link"]) is { } link
                     ? await WriteChildrenAsync(group, blocks, type, link, parentId, parent, update) : null;
             if (refused is not null) return refused;
@@ -39,7 +39,7 @@ internal sealed partial class StagedImportCommitRun
         return null;
     }
 
-    private async Task<TranslatableText?> WriteChildrenAsync(JsonObject group, List<JsonObject> blocks, RecordType type, string link, int parentId,
+    private async Task<TranslatableText?> WriteChildrenAsync(JsonObject group, List<JsonObject> blocks, RecordModel type, string link, int parentId,
         IReadOnlyDictionary<string, object?> parent, bool update)
     {
         if (update && On(group["replace"]))
@@ -74,7 +74,7 @@ internal sealed partial class StagedImportCommitRun
         return null;
     }
 
-    private async Task<TranslatableText?> UpdateChildAsync(JsonObject existing, List<Dictionary<string, object?>> saved, RecordType type,
+    private async Task<TranslatableText?> UpdateChildAsync(JsonObject existing, List<Dictionary<string, object?>> saved, RecordModel type,
         Dictionary<string, object?> values, JsonObject? rules)
     {
         if (saved.Count > 1 || StagedImportRelations.ChildChanges(existing, saved[0], values) is not { } changes)

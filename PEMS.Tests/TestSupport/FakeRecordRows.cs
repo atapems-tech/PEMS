@@ -5,7 +5,7 @@ using PEMS.Application.Interfaces;
 namespace PEMS.Tests.TestSupport;
 
 /// <summary>
-/// SCRUM-1250 (wave 2g): the rows of the models read and written by server code (<see cref="IRecordRows"/>, <see cref="IRecordCreator"/>), kept in memory by record type, so a service is checked
+/// SCRUM-1250 (wave 2g): the rows of the models read and written by server code (<see cref="IRecordRows"/>, <see cref="IRecordCreator"/>), kept in memory by model, so a service is checked
 /// against rows the test hands it (the model's own rules and SQL are checked on a running main). The where grammar is the part the services use: a field to a value, <c>in</c>, <c>ne</c>, <c>null</c>,
 /// <c>$or</c> and <c>is-active</c>. A created row gets the next id and a <c>created-at</c> stamp.
 /// </summary>
@@ -63,10 +63,10 @@ public sealed class FakeRecordRows : IRecordRows, IRecordCreator
         return string.Equals(Convert.ToString(value, CultureInfo.InvariantCulture), json.ToString(), StringComparison.OrdinalIgnoreCase);
     }
 
-    public Task<List<Dictionary<string, object?>>> RowsAsync(string recordType, IReadOnlyCollection<string> fields, JsonObject? where = null, string? sort = null, int take = 1000,
+    public Task<List<Dictionary<string, object?>>> RowsAsync(string recordModel, IReadOnlyCollection<string> fields, JsonObject? where = null, string? sort = null, int take = 1000,
         (string Text, IReadOnlyCollection<string> Fields)? search = null, CancellationToken ct = default)
     {
-        var rows = Of(recordType, where).ToList();
+        var rows = Of(recordModel, where).ToList();
         if (search is { } s) rows = rows.Where(r => s.Fields.Any(f => Convert.ToString(r.GetValueOrDefault(f))?.Contains(s.Text, StringComparison.OrdinalIgnoreCase) == true)).ToList();
         if (sort is not null)
         {
@@ -78,31 +78,32 @@ public sealed class FakeRecordRows : IRecordRows, IRecordCreator
         return Task.FromResult(rows.Take(take).Select(r => names.ToDictionary(n => n, n => r.GetValueOrDefault(n), StringComparer.OrdinalIgnoreCase)).ToList());
     }
 
-    public async Task<List<Dictionary<string, object?>>> RowsByAsync(string recordType, IReadOnlyCollection<string> fields, string field, IReadOnlyCollection<int> values, JsonObject? where = null, CancellationToken ct = default)
+    public async Task<List<Dictionary<string, object?>>> RowsByAsync(string recordModel, IReadOnlyCollection<string> fields, string field, IReadOnlyCollection<int> values, JsonObject? where = null, CancellationToken ct = default)
     {
         var asked = where is null ? new JsonObject() : (JsonObject)where.DeepClone();
         asked[field] = new JsonObject { ["in"] = new JsonArray(values.Select(v => (JsonNode?)JsonValue.Create(v)).ToArray()) };
-        return await RowsAsync(recordType, fields, asked, null, int.MaxValue, null, ct);
+        return await RowsAsync(recordModel, fields, asked, null, int.MaxValue, null, ct);
     }
 
-    public Task<int> CountAsync(string recordType, JsonObject? where = null, CancellationToken ct = default) => Task.FromResult(Of(recordType, where).Count());
+    public Task<int> CountAsync(string recordModel, JsonObject? where = null, CancellationToken ct = default) => Task.FromResult(Of(recordModel,
+        where).Count());
 
-    public Task<string?> UpdateAsync(string recordType, int id, IReadOnlyDictionary<string, object?> changes, string? userName = null, CancellationToken ct = default)
+    public Task<string?> UpdateAsync(string recordModel, int id, IReadOnlyDictionary<string, object?> changes, string? userName = null, CancellationToken ct = default)
     {
-        Calls.Add((recordType, "update", id));
+        Calls.Add((recordModel, "update", id));
         if (Refusal is not null) return Task.FromResult<string?>(Refusal);
-        var row = Rows.GetValueOrDefault(recordType)?.FirstOrDefault(r => Convert.ToInt32(r["id"], CultureInfo.InvariantCulture) == id);
+        var row = Rows.GetValueOrDefault(recordModel)?.FirstOrDefault(r => Convert.ToInt32(r["id"], CultureInfo.InvariantCulture) == id);
         if (row is null) return Task.FromResult<string?>("no such row");
         foreach (var (k, v) in changes) row[k] = v;
         return Task.FromResult<string?>(null);
     }
 
-    public Task<RecordCreateResult> CreateAsync(string recordType, IReadOnlyDictionary<string, object?> values, string? userName = null, IReadOnlyCollection<string>? roles = null, CancellationToken ct = default)
+    public Task<RecordCreateResult> CreateAsync(string recordModel, IReadOnlyDictionary<string, object?> values, string? userName = null, IReadOnlyCollection<string>? roles = null, CancellationToken ct = default)
     {
-        Calls.Add((recordType, "create", null));
+        Calls.Add((recordModel, "create", null));
         if (Refusal is not null) return Task.FromResult(new RecordCreateResult(null, Refusal));
-        var id = (Rows.GetValueOrDefault(recordType)?.Select(r => Convert.ToInt32(r["id"], CultureInfo.InvariantCulture)).DefaultIfEmpty(0).Max() ?? 0) + 1;
-        var row = Add(recordType, id);
+        var id = (Rows.GetValueOrDefault(recordModel)?.Select(r => Convert.ToInt32(r["id"], CultureInfo.InvariantCulture)).DefaultIfEmpty(0).Max() ?? 0) + 1;
+        var row = Add(recordModel, id);
         foreach (var (k, v) in values) row[k] = v;
         row["created-at"] = DateTime.Now;
         return Task.FromResult(new RecordCreateResult(id, null));

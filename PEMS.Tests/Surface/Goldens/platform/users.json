@@ -22,7 +22,7 @@
             "UserName": "field:userName"
           }
         },
-        "model": "Users"
+        "service": "Users"
       },
       "redirect": "/p/users",
       "success": {
@@ -61,10 +61,10 @@
             "args": {
               "id": "param:id"
             },
-            "model": "Users"
+            "service": "Users"
           }
         },
-        "model": "Users"
+        "service": "Users"
       },
       "redirect": "/p/users",
       "success": {
@@ -141,13 +141,13 @@
           "id": "field:id",
           "ip": "context:ip"
         },
-        "model": "Users",
         "require": {
           "confirm": {
             "en": "Confirm the reset first.",
             "fa": "ابتدا ریست را تأیید کنید."
           }
-        }
+        },
+        "service": "Users"
       }
     },
     "/a/users-toggle": {
@@ -160,7 +160,7 @@
         "args": {
           "id": "field:id"
         },
-        "model": "Users"
+        "service": "Users"
       },
       "redirect": "/p/users"
     },
@@ -172,7 +172,7 @@
         "args": {
           "userId": "param:userId"
         },
-        "model": "Users"
+        "service": "Users"
       },
       "provider": "operation",
       "providerGate": true,
@@ -202,24 +202,24 @@
         "counts": [
           {
             "measure": "list",
+            "model": "core.user-role",
             "name": "roles",
             "parent": "user",
-            "recordType": "core.user-role",
             "text": "{role.name}"
           },
           {
+            "model": "core.user-role",
             "name": "adminRoles",
             "parent": "user",
-            "recordType": "core.user-role",
             "where": {
               "role.name": "SystemAdmin"
             }
           },
           {
+            "model": "core.user",
             "name": "locks",
             "on": "id",
             "parent": "id",
-            "recordType": "core.user",
             "where": {
               "lockout-end": {
                 "gt": "$utcnow"
@@ -236,7 +236,7 @@
           "lockout-end",
           "is-active"
         ],
-        "recordType": "core.user",
+        "model": "core.user",
         "search": [
           "user-name",
           "full-name",
@@ -264,7 +264,7 @@
       "parameters": {
         "action": "RoleOptions",
         "label": "label",
-        "model": "Users",
+        "service": "Users",
         "value": "value"
       },
       "provider": "operation-options",
@@ -279,7 +279,7 @@
         "args": {
           "id": "param:id"
         },
-        "model": "Users"
+        "service": "Users"
       },
       "provider": "operation",
       "providerGate": true,
@@ -293,7 +293,7 @@
         "args": {
           "id": "param:id"
         },
-        "model": "Users"
+        "service": "Users"
       },
       "provider": "operation",
       "providerGate": true,

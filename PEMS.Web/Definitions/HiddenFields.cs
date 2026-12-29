@@ -5,7 +5,7 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>The values of a data source that belong to a field the user may not read (the field's <c>read</c> roles).</summary>
-public sealed class HiddenFields(IDefinitionStore store, RecordTypeRegistry types)
+public sealed class HiddenFields(IDefinitionStore store, RecordModelRegistry types)
 {
     /// <summary>The names, in the rows of the data source <paramref name="key"/>, of the values a user with <paramref name="roles"/> may not read: the field
     /// itself, its aliases and its lookup labels.</summary>
@@ -13,7 +13,7 @@ public sealed class HiddenFields(IDefinitionStore store, RecordTypeRegistry type
     {
         if (await store.GetPublishedAsync("data-source", key, ct: ct) is not { } source
             || JsonNode.Parse(source.PayloadJson)?["parameters"] is not JsonObject parameters
-            || Str(parameters["recordType"]) is not { } typeKey || await types.GetAsync(typeKey, ct) is not { } type
+            || Str(parameters["model"]) is not { } typeKey || await types.GetAsync(typeKey, ct) is not { } type
                 || type.HiddenFrom(roles) is not { Count: > 0 } hidden) return new HashSet<string>();
         bool Hides(JsonNode? field) => Str(field) is { } name && hidden.Contains(name);
         var aliases = (parameters[RecordGridProvider.AliasParameter] as JsonObject ?? []).Where(a => Hides(a.Value)).Select(a => a.Key);

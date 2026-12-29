@@ -13,7 +13,7 @@ public static class ModelRecords
 
     public static string Address(string module, string model) => "/" + module + "/" + model;
 
-    public static RecordType Parse(string module, string model, string payloadJson)
+    public static RecordModel Parse(string module, string model, string payloadJson)
     {
         JsonObject root;
         try { root = JsonNode.Parse(payloadJson) as JsonObject ?? []; }
@@ -48,7 +48,7 @@ public static class ModelRecords
     private static IReadOnlyList<RecordRule>? WithSingletonRule(IReadOnlyList<RecordRule>? rules, JsonObject root, string key)
         => ModelSingletons.IsSingleton(root) ? (rules ?? []).Append(ModelSingletons.Rule(key)).ToList() : rules;
 
-    public static RecordType Parse(string module, string model, JsonObject root)
+    public static RecordModel Parse(string module, string model, JsonObject root)
     {
         var key = Slug.Address(module, model);
         var (fields, titles) = Fields(root);
@@ -65,7 +65,7 @@ public static class ModelRecords
         var everyone = ModelOpenAccess.Of(root);   // the verbs any signed-in user may use (no permission); field roles, row access and the flow still decide
         // delete opens only when listed
         string? Right(string verb) => everyone.Contains(verb) ? null : ModelRights.Permission(module, model, verb, rights, named);
-        return FixedAccess.Apply(WithRowRights(new RecordType(key, fields, titleField, Right(ModelOpenAccess.Read), Right(ModelOpenAccess.Create),
+        return FixedAccess.Apply(WithRowRights(new RecordModel(key, fields, titleField, Right(ModelOpenAccess.Read), Right(ModelOpenAccess.Create),
             Right(ModelOpenAccess.Edit), Right(ModelOpenAccess.Delete), null, null)
         {
             Everyone = everyone,
@@ -86,7 +86,7 @@ public static class ModelRecords
     }
 
     /// <summary>The model with what limits its rows and fields for a reader: row access, grants and gates.</summary>
-    private static RecordType WithRowRights(RecordType type, JsonObject root) => type with
+    private static RecordModel WithRowRights(RecordModel type, JsonObject root) => type with
     {
         RowAccess = RecordRowAccess.Parse(root["rowAccess"]),
         RowAccessDefaultAll = RecordRowAccess.DefaultAll(root["rowAccess"]),
@@ -139,7 +139,7 @@ public static class ModelRecords
             ComputeTexts = f["texts"] as JsonObject,
             ReadRoles = Roles(f["read"]),
             WriteRoles = Roles(f["write"]),
-            Rollup = RecordRollups.Parse(f["rollup"]),   // a total of the child rows of a model or record type, written by the engine
+            Rollup = RecordRollups.Parse(f["rollup"]),   // a total of the child rows of a model, written by the engine
             // the field formats of stream E's components (rich text, file, rank)
             Format = text && RecordHtml.IsHtml(Str(f["format"])) ? RecordHtml.Format : null,
             Profile = file ? Str(f["profile"]) ?? RecordFiles.DefaultProfile : null,

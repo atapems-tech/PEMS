@@ -47,8 +47,8 @@
               {
                 "as": "items",
                 "handler": "record.createFrom",
-                "recordType": "services.kitchen-inspection-line",
-                "source": { "recordType": "services.kitchen-item", "order": "display-order" },
+                "model": "services.kitchen-inspection-line",
+                "source": { "model": "services.kitchen-item", "order": "display-order" },
                 "map": { "id": "item", "display-order": "item-order" },
                 "parent": "inspection",
                 "values": { "parentId": "step:head.id" }

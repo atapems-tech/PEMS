@@ -153,8 +153,8 @@ MODULE_WORDS = {
 }
 # [PemsOperation] models of the platform's own admin pages: their services may grow (a new operation is still refused).
 PLATFORM_OPERATIONS = frozenset({"Authorization", "Licence", "DatabaseUpdate", "Designer", "Definition", "Migrator", "NavigationMenu",
-                                 "NavigationVisibility", "Numbering", "Packager", "PermissionMatrix", "SavedFilter", "StorageProvider",
-                                 "StorageRoute", "Users", "WorkflowManagement"})
+                                 "NavigationVisibility", "Numbering", "Packager", "PermissionMatrix", "SavedFilter",
+                                 "Users", "WorkflowManagement"})
 # Folders that only group files of a kind: never read as a module name (PEMS.Web/Services is not the module 'services').
 CONTAINERS = {"services", "servises", "controllers", "views", "areas", "api", "v1", "v2", "models", "repositories", "backgroundjobs", "seed",
               "workflow", "interfaces", "entities", "pages", "wwwroot", "js", "css", "shared", "components", "datamigrations",
@@ -186,7 +186,7 @@ KEYS = {
     "provider": (None, "a grid or data source provider (IGridDataProvider / IDataSourceProvider .Key)"),
     "kind": (None, "a definition kind (the envelope) and the kind of an object that calls C# (it has a sibling in CALL_SIBLINGS)"),
 }
-CALL_SIBLINGS = {"handler", "provider", "function", "query", "operation", "check", "hook", "hooks", "model", "action"}   # a data value 'kind' is no target
+CALL_SIBLINGS = {"handler", "provider", "function", "query", "operation", "check", "hook", "hooks", "model", "service", "action"}   # a data value 'kind' is no target
 SKIP = {"args", "legacy"}   # argument values (field:x, param:x) and old-name maps are not targets
 FIX_LINES = 50                  # a bug-fix approval: code lines more in module places, in total for the pull request
 FIX_TOKENS = FIX_LINES * 12     # and the code tokens of those lines
@@ -545,10 +545,16 @@ def read_tree(root: Path, rev: str | None) -> dict[str, str]:
 # ---- the snapshot of a tree ----
 
 
+def service_of(node):
+    """The service of an operation: its word, or the older one "model" when it names a class (branches from before SCRUM-1497)."""
+    named = node.get("service") or node.get("model")
+    return named if isinstance(named, str) and ("service" in node or named[:1].isupper()) else None
+
+
 def targets_in(node, found: set, sites: Counter, parent: str = "") -> None:
     if isinstance(node, dict):
-        if isinstance(node.get("model"), str) and isinstance(node.get("action"), str):
-            t = f"operation {node['model']}/{node['action']}"
+        if (service := service_of(node)) and isinstance(node.get("action"), str):
+            t = f"operation {service}/{node['action']}"
             found.add(t)
             sites[t] += 1
         for k, v in node.items():
@@ -1581,8 +1587,8 @@ def self_test() -> int:
         "public sealed class RecordRows\n{\n    public int Count() => 0;\n}\n",
         "PEMS.Web/Functions/Moc/Moc.cs": "namespace PEMS.Web.Functions.Moc;\npublic class MocPage\n{\n    [PemsOperation(\"MocPage\", \"List\")]\n"
         "    public int List(int a) => a;\n    [PemsOperation(\"MocPage\", \"Counts\")]\n    public int Counts(int a) => a + 1;\n}\n",
-        f"{DEFS}/screen/core/core.mocs.json": json.dumps({"payload": {"s": {"provider": "operation", "parameters": {"model": "MocPage", "action": "Counts"}},
-                                                                  "l": {"provider": "operation", "parameters": {"model": "MocPage", "action": "List"}}}}),
+        f"{DEFS}/screen/core/core.mocs.json": json.dumps({"payload": {"s": {"provider": "operation", "parameters": {"service": "MocPage", "action": "Counts"}},
+                                                                  "l": {"provider": "operation", "parameters": {"service": "MocPage", "action": "List"}}}}),
         "PEMS.Persistence/Servises/LetterComposeService.cs": "namespace PEMS.Persistence.Services;\npublic class LetterComposeService\n{\n    public int A() => 1;\n}\n",
         "PEMS.Persistence/Servises/TaskManager/TaskAccess.cs": "namespace PEMS.Persistence.Services;\npublic class TaskAccess\n{\n    public int A() => 1;\n}\n",
         "PEMS.Persistence/Seed/WorkOrderSeeder.cs": "namespace PEMS.Persistence.Seed;\npublic class WorkOrderSeeder\n{\n    public int A() => 1;\n}\n",
@@ -1598,7 +1604,7 @@ def self_test() -> int:
         "PEMS.Web/Things/Gadget.cs": "namespace PEMS.Web.Things;\nclass Gadget\n{\n    int X() => 1;\n    int Y() => 2;\n}\n",
         "PEMS.Web/Views/Account/Login.cshtml": "<div>\n  <pems-field name=\"user\" />\n</div>\n",
         f"{DEFS}/module/core/shop.json": json.dumps({"payload": {}}),
-        f"{DEFS}/model/core/shop.order.json": json.dumps({"payload": {"actions": [{"handler": "operation.invoke", "parameters": {"model": "Shop", "action": "Close"}}]}}),
+        f"{DEFS}/model/core/shop.order.json": json.dumps({"payload": {"actions": [{"handler": "operation.invoke", "parameters": {"service": "Shop", "action": "Close"}}]}}),
         f"{DEFS}/flow/core/shop.order.json": json.dumps({"payload": {"transitions": [{"key": "a", "check": "shop.vote"}],
                                                                      "stages": [{"vote": {"participants": {"function": "shop.vote"}}}]}}),
         f"{DEFS}/screen/core/shop.form.json": json.dumps({"payload": {"load": {"query": "shop.tags", "args": {"id": "param:id"}}}}),
@@ -1653,7 +1659,7 @@ def self_test() -> int:
         (append(eng, "public static class Gen\n{\n" + logic + "}\n"), "an engine file grows freely"),
         ({**append(eng, "public sealed class ProgressHandler : IActionHandler\n{\n    public string Key => \"progress-bar\";\n" + logic + "}\n"),
           **model_def({"actions": [{"handler": "progress-bar"}]})}, "a new engine handler and a definition that uses it"),
-        (edit(act, '"handler": "operation.invoke", "parameters": {"model": "Shop", "action": "Close"}', '"handler": "list"'), "a definition re-pointed to an engine handler"),
+        (edit(act, '"handler": "operation.invoke", "parameters": {"service": "Shop", "action": "Close"}', '"handler": "list"'), "a definition re-pointed to an engine handler"),
         (model_def({"fields": [{"slug": "no", "numbering": "INV-{seq:4}"}], "actions": [{"handler": "record.save"}]}), "a new model definition over the engines"),
         ({"PEMS.Infrastructure/Sms/SmsSender.cs": "namespace PEMS.Infrastructure.Sms;\npublic class SmsSender\n{\n" + logic + "}\n",
           "PEMS.Web/Security/Policy.cs": "class P { int X() => 1; }\n", "PEMS.Domain/Entities/Invoice.cs": "class Invoice { int Id { get; set; } }\n"},
@@ -1784,7 +1790,7 @@ def self_test() -> int:
         ({"PEMS.Web/Controllers/ShopController.cs": "namespace PEMS.Web.Controllers;\npublic class ShopController\n{\n    public int List() => 1;\n}\n"},
          "shop code in PEMS.Web/Controllers", None, "a new module controller"),
         ({"PEMS.Web/wwwroot/js/views/shop-list.js": "var a = 1;\n"}, "shop code in PEMS.Web/wwwroot", None, "a new module script"),
-        ({f"{DEFS}/screen/core/shop.board.json": json.dumps({"payload": {"a": {"handler": "operation.invoke", "parameters": {"model": "Shop", "action": "Close"}}}})},
+        ({f"{DEFS}/screen/core/shop.board.json": json.dumps({"payload": {"a": {"handler": "operation.invoke", "parameters": {"service": "Shop", "action": "Close"}}}})},
          "call module C#", None, "a new definition call to an existing module operation"),
         (edit("PEMS.Web/PEMS.Web.csproj", "</ItemGroup>", "  <Compile Include=\"Shop/logic.txt\" />\n  </ItemGroup>"), "Compile item", None, "A6: a new Compile item"),
         (edit(eng, 'm == "x"', 'm == "shop.order"'), "names a module", None, "engine-names: a slug condition inside an engine (owner 2026-12-20)"),
@@ -1822,7 +1828,7 @@ def self_test() -> int:
          "B9: a named function outside the engine folders"),
         ({"PEMS.Web/Services/OpenChangesQuery.cs": "public sealed class OpenChangesQuery : INamedQuery { public string Name => \"open-changes\"; }\n"},
          "outside the engine folders", None, "C9: a named query outside the engine folders"),
-        (edit(mocs, '"model": "MocPage", "action": "Counts"', '"model": "Shop", "action": "Close"'), "of operations of Shop", None,
+        (edit(mocs, '"service": "MocPage", "action": "Counts"', '"service": "Shop", "action": "Close"'), "of operations of Shop", None,
          "B11: a definition re-pointed to another module's operation"),
         ({"PEMS.Persistence/Servises/WorkRequestService.cs": base_files["PEMS.Persistence/Servises/WorkRequestService.cs"].replace(
             "".join(f"    public int R{i}(int x) => x * {i};\n" for i in range(10)), ""),

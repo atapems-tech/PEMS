@@ -18,7 +18,7 @@
                 "en": "The permit was not found.",
                 "fa": "Permit پیدا نشد."
               },
-              "recordType": "permits.permit"
+              "model": "permits.permit"
             },
             "values": {
               "rowId": "field:id"
@@ -53,7 +53,7 @@
             "as": "submit",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "permits.permit"
+              "model": "permits.permit"
             },
             "values": {
               "id": "field:id",
@@ -66,7 +66,7 @@
             "as": "issue",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "permits.permit"
+              "model": "permits.permit"
             },
             "values": {
               "id": "field:id",
@@ -94,8 +94,8 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "permission": "Permit.Cancel",
-              "recordType": "permits.permit"
+              "model": "permits.permit",
+              "permission": "Permit.Cancel"
             },
             "values": {
               "id": "field:id",
@@ -168,8 +168,8 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "permission": "Permit.Close",
-              "recordType": "permits.permit"
+              "model": "permits.permit",
+              "permission": "Permit.Close"
             },
             "values": {
               "id": "field:id",
@@ -242,8 +242,8 @@
                 "en": "The requesting employee is not valid.",
                 "fa": "کارمند درخواست‌دهنده نامعتبره."
               },
+              "model": "organization.employee",
               "permission": "Permit.Create",
-              "recordType": "organization.employee",
               "where": {
                 "is-active": true
               }
@@ -288,7 +288,7 @@
                 "validTo": "valid-to",
                 "workOrderId": "work-order"
               },
-              "recordType": "permits.permit"
+              "model": "permits.permit"
             },
             "values": {
               "description": "field:description",
@@ -401,7 +401,7 @@
                 "en": "The permit was not found.",
                 "fa": "Permit پیدا نشد."
               },
-              "recordType": "permits.permit"
+              "model": "permits.permit"
             },
             "values": {
               "id": "field:id"
@@ -455,7 +455,7 @@
             "handler": "workflow.transition",
             "parameters": {
               "flow": "permits.permit-approval",
-              "recordType": "permits.permit"
+              "model": "permits.permit"
             },
             "values": {
               "actionType": "field:decision",
@@ -484,7 +484,7 @@
             "as": "approve",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "permits.permit"
+              "model": "permits.permit"
             },
             "values": {
               "id": "field:id",
@@ -496,7 +496,7 @@
             "as": "reject",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "permits.permit"
+              "model": "permits.permit"
             },
             "values": {
               "comment": "field:comment",
@@ -548,7 +548,7 @@
                 "en": "The permit was not found.",
                 "fa": "Permit پیدا نشد."
               },
-              "recordType": "permits.permit"
+              "model": "permits.permit"
             },
             "values": {
               "id": "field:id"
@@ -602,7 +602,7 @@
             "handler": "workflow.transition",
             "parameters": {
               "flow": "permits.permit-approval",
-              "recordType": "permits.permit"
+              "model": "permits.permit"
             },
             "values": {
               "actionType": "literal:Reject",
@@ -615,8 +615,8 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "permission": "Permit.Reject",
-              "recordType": "permits.permit"
+              "model": "permits.permit",
+              "permission": "Permit.Reject"
             },
             "values": {
               "comment": "field:comment",
@@ -644,8 +644,8 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "permission": "Permit.Revoke",
-              "recordType": "permits.permit"
+              "model": "permits.permit",
+              "permission": "Permit.Revoke"
             },
             "values": {
               "id": "field:id",
@@ -680,8 +680,8 @@
                 "en": "The permit was not found.",
                 "fa": "Permit پیدا نشد."
               },
-              "permission": "Permit.Submit",
-              "recordType": "permits.permit"
+              "model": "permits.permit",
+              "permission": "Permit.Submit"
             },
             "values": {
               "rowId": "field:id"
@@ -710,8 +710,8 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "permission": "Permit.Submit",
-              "recordType": "permits.permit"
+              "model": "permits.permit",
+              "permission": "Permit.Submit"
             },
             "values": {
               "id": "field:id",
@@ -723,8 +723,8 @@
             "handler": "workflow.start",
             "parameters": {
               "flow": "permits.permit-approval",
-              "permission": "Permit.Submit",
-              "recordType": "permits.permit"
+              "model": "permits.permit",
+              "permission": "Permit.Submit"
             },
             "values": {
               "recordId": "field:id"
@@ -750,8 +750,8 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "permission": "Permit.Suspend",
-              "recordType": "permits.permit"
+              "model": "permits.permit",
+              "permission": "Permit.Suspend"
             },
             "values": {
               "id": "field:id",
@@ -773,7 +773,7 @@
       "kind": "data-source",
       "parameters": {
         "flow": "permits.permit-approval",
-        "recordType": "permits.permit",
+        "model": "permits.permit",
         "rows": "instance"
       },
       "permission": "Permit.View",
@@ -786,7 +786,7 @@
       "kind": "data-source",
       "parameters": {
         "flow": "permits.permit-approval",
-        "recordType": "permits.permit",
+        "model": "permits.permit",
         "rows": "history"
       },
       "permission": "Permit.View",
@@ -1027,7 +1027,7 @@
                 "name": "qualificationName"
               }
             ],
-            "recordType": "permits.competency-requirement",
+            "model": "permits.competency-requirement",
             "where": {
               "action": "param:case.action",
               "is-active": true,
@@ -1037,7 +1037,7 @@
           {
             "as": "certifications",
             "count": true,
-            "recordType": "organization.employee-certification",
+            "model": "organization.employee-certification",
             "where": {
               "$or": [
                 {
@@ -1059,7 +1059,7 @@
           {
             "as": "qualifications",
             "count": true,
-            "recordType": "organization.employee-qualification",
+            "model": "organization.employee-qualification",
             "where": {
               "$or": [
                 {
@@ -1088,7 +1088,7 @@
           {
             "as": "isolated",
             "count": true,
-            "recordType": "permits.isolation-point",
+            "model": "permits.isolation-point",
             "where": {
               "is-active": true,
               "permit": "param:id",
@@ -1098,7 +1098,7 @@
           {
             "as": "potential",
             "count": true,
-            "recordType": "permits.simops-conflict",
+            "model": "permits.simops-conflict",
             "where": {
               "$or": [
                 {
@@ -1115,7 +1115,7 @@
           {
             "as": "confirmed",
             "count": true,
-            "recordType": "permits.simops-conflict",
+            "model": "permits.simops-conflict",
             "where": {
               "$or": [
                 {
@@ -1130,7 +1130,7 @@
             }
           }
         ],
-        "recordType": "permits.permit"
+        "model": "permits.permit"
       },
       "provider": "record-checks",
       "providerGate": true,
@@ -1178,8 +1178,8 @@
             "name": "equipmentTag"
           }
         ],
+        "model": "work.work-order",
         "permission": "Permit.View",
-        "recordType": "work.work-order",
         "sort": [
           "id"
         ],
@@ -1301,7 +1301,7 @@
             "name": "raisedByName"
           }
         ],
-        "recordType": "permits.simops-conflict",
+        "model": "permits.simops-conflict",
         "sort": [
           "-created-at",
           "-id"
@@ -1385,10 +1385,10 @@
         "counts": [
           {
             "measure": "list",
+            "model": "permits.gas-reading",
             "name": "readings",
             "order": "id",
             "parent": "gas-test",
-            "recordType": "permits.gas-reading",
             "separator": "; ",
             "text": "{parameter} {value} {unit} ({result})",
             "where": {
@@ -1425,7 +1425,7 @@
             "name": "testerName"
           }
         ],
-        "recordType": "permits.gas-test",
+        "model": "permits.gas-test",
         "sort": [
           "-tested-at",
           "-id"
@@ -1603,7 +1603,7 @@
           {
             "as": "high",
             "count": true,
-            "recordType": "permits.simops-conflict",
+            "model": "permits.simops-conflict",
             "where": {
               "$or": [
                 {
@@ -1626,7 +1626,7 @@
           {
             "as": "other",
             "count": true,
-            "recordType": "permits.simops-conflict",
+            "model": "permits.simops-conflict",
             "where": {
               "$or": [
                 {
@@ -1650,7 +1650,7 @@
           },
           {
             "as": "requirement",
-            "recordType": "permits.execution-requirement",
+            "model": "permits.execution-requirement",
             "where": {
               "is-active": true,
               "permit-type": "param:record.permit-type"
@@ -1659,7 +1659,7 @@
           {
             "as": "points",
             "count": true,
-            "recordType": "permits.isolation-point",
+            "model": "permits.isolation-point",
             "where": {
               "is-active": true,
               "permit": "param:id",
@@ -1671,7 +1671,7 @@
           {
             "as": "unverified",
             "count": true,
-            "recordType": "permits.isolation-point",
+            "model": "permits.isolation-point",
             "where": {
               "is-active": true,
               "permit": "param:id",
@@ -1686,8 +1686,8 @@
           {
             "as": "test",
             "desc": true,
+            "model": "permits.gas-test",
             "order": "tested-at",
-            "recordType": "permits.gas-test",
             "where": {
               "is-active": true,
               "permit": "param:id",
@@ -1697,7 +1697,7 @@
             }
           }
         ],
-        "recordType": "permits.permit",
+        "model": "permits.permit",
         "when": "record.state in ['issued', 'suspended']"
       },
       "permission": "Permit.View",
@@ -1766,7 +1766,7 @@
             "name": "actorName"
           }
         ],
-        "recordType": "permits.gate-decision",
+        "model": "permits.gate-decision",
         "sort": [
           "-decision-date",
           "-id"
@@ -1830,8 +1830,8 @@
           "status",
           "prepared-date"
         ],
+        "model": "work.shift-handover",
         "permission": "Permit.View",
-        "recordType": "work.shift-handover",
         "sort": [
           "id"
         ],
@@ -2110,7 +2110,7 @@
             "target": "supply.vendor"
           }
         ],
-        "recordType": "permits.permit",
+        "model": "permits.permit",
         "where": {
           "id": "param:id"
         }
@@ -2161,10 +2161,10 @@
         "counts": [
           {
             "measure": "count",
+            "model": "permits.permit",
             "name": "openPermits",
             "on": "permit",
             "parent": "id",
-            "recordType": "permits.permit",
             "where": {
               "state": {
                 "notIn": [
@@ -2229,7 +2229,7 @@
             "name": "verifiedByName"
           }
         ],
-        "recordType": "permits.isolation-point",
+        "model": "permits.isolation-point",
         "sort": [
           "created-at",
           "id"
@@ -2320,11 +2320,11 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
+        "model": "assets.functional-location",
         "path": {
           "own": true
         },
         "permission": "Permit.Create",
-        "recordType": "assets.functional-location",
         "value": "id"
       },
       "permission": "Permit.Create",
@@ -2388,7 +2388,7 @@
             "name": "equipmentTag"
           }
         ],
-        "recordType": "permits.permit",
+        "model": "permits.permit",
         "sort": [
           "id"
         ],
@@ -2468,7 +2468,7 @@
           "valid-from",
           "valid-to"
         ],
-        "recordType": "permits.permit",
+        "model": "permits.permit",
         "where": {
           "id": "param:id"
         }
@@ -2498,8 +2498,8 @@
             "target": "organization.employee"
           }
         ],
+        "model": "organization.employee",
         "permission": "Permit.Create",
-        "recordType": "organization.employee",
         "sort": [
           "first-name",
           "id"
@@ -2622,7 +2622,7 @@
             "name": "receiverName"
           }
         ],
-        "recordType": "permits.permit",
+        "model": "permits.permit",
         "sort": [
           "-created-at",
           "-id"
@@ -2847,7 +2847,7 @@
             "name": "changedByName"
           }
         ],
-        "recordType": "permits.permit-history",
+        "model": "permits.permit-history",
         "sort": [
           "-changed-date",
           "-id"
@@ -2866,7 +2866,7 @@
       "kind": "data-source",
       "parameters": {
         "flow": "permits.permit-approval",
-        "recordType": "permits.permit",
+        "model": "permits.permit",
         "rows": "tasks"
       },
       "permission": "Permit.View",
@@ -3049,7 +3049,7 @@
             "name": "receiverName"
           }
         ],
-        "recordType": "permits.permit",
+        "model": "permits.permit",
         "sort": [
           "id"
         ],
@@ -3083,8 +3083,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "work-order-number",
-        "order": "-created-at",
-        "recordType": "work.work-order"
+        "model": "work.work-order",
+        "order": "-created-at"
       },
       "permission": "Permit.Create",
       "provider": "record-options",

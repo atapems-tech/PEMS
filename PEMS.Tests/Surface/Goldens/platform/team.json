@@ -12,7 +12,7 @@
             "handler": "record.read",
             "parameters": {
               "gate": "scope",
-              "recordType": "organization.maintenance-group"
+              "model": "organization.maintenance-group"
             },
             "values": {
               "id": "field:maintenanceGroupId"
@@ -38,7 +38,7 @@
                 "shift": "shift",
                 "supervisorEmployeeId": "supervisor"
               },
-              "recordType": "organization.team"
+              "model": "organization.team"
             },
             "values": {
               "id": "literal:"
@@ -65,7 +65,7 @@
             "handler": "record.read",
             "parameters": {
               "gate": "scope",
-              "recordType": "organization.team"
+              "model": "organization.team"
             },
             "values": {
               "id": "field:teamId"
@@ -75,7 +75,7 @@
             "as": "person",
             "handler": "record.read",
             "parameters": {
-              "recordType": "organization.employee"
+              "model": "organization.employee"
             },
             "values": {
               "id": "field:employeeId"
@@ -114,8 +114,8 @@
                 "roleId": "role",
                 "teamId": "team"
               },
-              "onExisting": "update",
-              "recordType": "organization.team-member"
+              "model": "organization.team-member",
+              "onExisting": "update"
             },
             "values": {
               "employeeId": "field:employeeId",
@@ -131,7 +131,7 @@
             "as": "joined",
             "handler": "record.update-where",
             "parameters": {
-              "recordType": "organization.team-member",
+              "model": "organization.team-member",
               "set": {
                 "joined-date": "now()",
                 "left-date": "null"
@@ -168,7 +168,7 @@
             "handler": "record.read",
             "parameters": {
               "gate": "scope",
-              "recordType": "organization.team"
+              "model": "organization.team"
             },
             "values": {
               "id": "field:fromTeamId"
@@ -179,7 +179,7 @@
             "handler": "record.read",
             "parameters": {
               "gate": "scope",
-              "recordType": "organization.team"
+              "model": "organization.team"
             },
             "values": {
               "id": "field:toTeamId"
@@ -189,7 +189,7 @@
             "as": "person",
             "handler": "record.read",
             "parameters": {
-              "recordType": "organization.employee"
+              "model": "organization.employee"
             },
             "values": {
               "id": "field:employeeId"
@@ -199,7 +199,7 @@
             "as": "left",
             "handler": "record.update-where",
             "parameters": {
-              "recordType": "organization.team-member",
+              "model": "organization.team-member",
               "set": {
                 "is-active": "false",
                 "left-date": "now()"
@@ -244,8 +244,8 @@
                 "roleId": "role",
                 "teamId": "team"
               },
-              "onExisting": "update",
-              "recordType": "organization.team-member"
+              "model": "organization.team-member",
+              "onExisting": "update"
             },
             "values": {
               "employeeId": "field:employeeId",
@@ -261,7 +261,7 @@
             "as": "joined",
             "handler": "record.update-where",
             "parameters": {
-              "recordType": "organization.team-member",
+              "model": "organization.team-member",
               "set": {
                 "joined-date": "now()",
                 "left-date": "null"
@@ -297,7 +297,7 @@
             "as": "member",
             "handler": "record.read",
             "parameters": {
-              "recordType": "organization.team-member"
+              "model": "organization.team-member"
             },
             "values": {
               "id": "field:id"
@@ -308,7 +308,7 @@
             "handler": "record.read",
             "parameters": {
               "gate": "scope",
-              "recordType": "organization.team"
+              "model": "organization.team"
             },
             "values": {
               "id": "step:member.team"
@@ -318,7 +318,7 @@
             "as": "left",
             "handler": "record.update-where",
             "parameters": {
-              "recordType": "organization.team-member",
+              "model": "organization.team-member",
               "set": {
                 "is-active": "false",
                 "left-date": "now()"
@@ -355,7 +355,7 @@
               "map": {
                 "isActive": "is-active"
               },
-              "recordType": "organization.team"
+              "model": "organization.team"
             },
             "values": {
               "id": "field:id",
@@ -382,7 +382,7 @@
             "handler": "record.read",
             "parameters": {
               "gate": "scope",
-              "recordType": "organization.team"
+              "model": "organization.team"
             },
             "values": {
               "id": "field:teamId"
@@ -393,7 +393,7 @@
             "handler": "record.read",
             "parameters": {
               "gate": "scope",
-              "recordType": "organization.team"
+              "model": "organization.team"
             },
             "values": {
               "id": "field:newParentTeamId"
@@ -405,7 +405,7 @@
             "handler": "record.read",
             "parameters": {
               "gate": "scope",
-              "recordType": "organization.maintenance-group"
+              "model": "organization.maintenance-group"
             },
             "values": {
               "id": "field:newMaintenanceGroupId"
@@ -443,7 +443,7 @@
                 "group": "maintenance-group",
                 "newParentTeamId": "parent-team"
               },
-              "recordType": "organization.team"
+              "model": "organization.team"
             },
             "values": {
               "group": "step:to.group",
@@ -472,7 +472,7 @@
             "handler": "record.read",
             "parameters": {
               "gate": "scope",
-              "recordType": "organization.position"
+              "model": "organization.position"
             },
             "values": {
               "id": "field:positionId"
@@ -482,7 +482,7 @@
             "as": "person",
             "handler": "record.read",
             "parameters": {
-              "recordType": "organization.employee"
+              "model": "organization.employee"
             },
             "values": {
               "id": "field:employeeId"
@@ -494,8 +494,8 @@
             "parameters": {
               "measures": [
                 {
+                  "model": "organization.assignment",
                   "name": "primaries",
-                  "recordType": "organization.assignment",
                   "where": {
                     "employee": "param:toEmployee",
                     "is-active": true,
@@ -548,7 +548,7 @@
                 "toPosition": "position",
                 "type": "assignment-type"
               },
-              "recordType": "organization.assignment"
+              "model": "organization.assignment"
             },
             "values": {
               "id": "literal:",
@@ -581,7 +581,7 @@
             "handler": "record.read",
             "parameters": {
               "gate": "scope",
-              "recordType": "organization.team"
+              "model": "organization.team"
             },
             "values": {
               "id": "field:teamId"
@@ -606,7 +606,7 @@
                 "teamId": "team",
                 "title": "title"
               },
-              "recordType": "organization.position"
+              "model": "organization.position"
             },
             "values": {
               "id": "literal:"
@@ -633,7 +633,7 @@
             "handler": "record.read",
             "parameters": {
               "gate": "scope",
-              "recordType": "organization.position"
+              "model": "organization.position"
             },
             "values": {
               "id": "field:id"
@@ -643,7 +643,7 @@
             "as": "ended",
             "handler": "record.update-where",
             "parameters": {
-              "recordType": "organization.assignment",
+              "model": "organization.assignment",
               "set": {
                 "end-date": "now()",
                 "is-active": "false"
@@ -665,7 +665,7 @@
               "map": {
                 "isActive": "is-active"
               },
-              "recordType": "organization.position"
+              "model": "organization.position"
             },
             "values": {
               "id": "field:id",
@@ -692,7 +692,7 @@
             "handler": "record.read",
             "parameters": {
               "gate": "scope",
-              "recordType": "organization.position"
+              "model": "organization.position"
             },
             "values": {
               "id": "field:positionId"
@@ -703,7 +703,7 @@
             "handler": "record.read",
             "parameters": {
               "gate": "scope",
-              "recordType": "organization.team"
+              "model": "organization.team"
             },
             "values": {
               "id": "field:newTeamId"
@@ -717,7 +717,7 @@
               "map": {
                 "newTeamId": "team"
               },
-              "recordType": "organization.position"
+              "model": "organization.position"
             },
             "values": {
               "id": "field:positionId"
@@ -744,7 +744,7 @@
             "handler": "record.read",
             "parameters": {
               "gate": "scope",
-              "recordType": "organization.position"
+              "model": "organization.position"
             },
             "values": {
               "id": "field:fromPositionId"
@@ -761,7 +761,7 @@
                 "en": "The first position is vacant, so nobody can be moved.",
                 "fa": "سمت مبدأ هم‌اکنون خالی است؛ جابه‌جایی ممکن نیست."
               },
-              "recordType": "organization.assignment",
+              "model": "organization.assignment",
               "where": {
                 "is-active": true
               }
@@ -774,7 +774,7 @@
             "as": "ended",
             "handler": "record.update-where",
             "parameters": {
-              "recordType": "organization.assignment",
+              "model": "organization.assignment",
               "set": {
                 "end-date": "now()",
                 "is-active": "false",
@@ -794,7 +794,7 @@
             "handler": "record.read",
             "parameters": {
               "gate": "scope",
-              "recordType": "organization.position"
+              "model": "organization.position"
             },
             "values": {
               "id": "field:toPositionId"
@@ -804,7 +804,7 @@
             "as": "person",
             "handler": "record.read",
             "parameters": {
-              "recordType": "organization.employee"
+              "model": "organization.employee"
             },
             "values": {
               "id": "step:current.employee"
@@ -816,8 +816,8 @@
             "parameters": {
               "measures": [
                 {
+                  "model": "organization.assignment",
                   "name": "primaries",
-                  "recordType": "organization.assignment",
                   "where": {
                     "employee": "param:toEmployee",
                     "is-active": true,
@@ -870,7 +870,7 @@
                 "toPosition": "position",
                 "type": "assignment-type"
               },
-              "recordType": "organization.assignment"
+              "model": "organization.assignment"
             },
             "values": {
               "id": "literal:",
@@ -917,7 +917,7 @@
                 "sortOrder": "sort-order",
                 "title": "title"
               },
-              "recordType": "organization.position"
+              "model": "organization.position"
             },
             "values": {
               "id": "field:positionId"
@@ -944,7 +944,7 @@
             "handler": "record.read",
             "parameters": {
               "gate": "scope",
-              "recordType": "organization.position"
+              "model": "organization.position"
             },
             "values": {
               "id": "field:id"
@@ -961,7 +961,7 @@
                 "en": "This position is already vacant.",
                 "fa": "این سمت هم‌اکنون خالی (Vacant) است."
               },
-              "recordType": "organization.assignment",
+              "model": "organization.assignment",
               "where": {
                 "is-active": true
               }
@@ -974,7 +974,7 @@
             "as": "ended",
             "handler": "record.update-where",
             "parameters": {
-              "recordType": "organization.assignment",
+              "model": "organization.assignment",
               "set": {
                 "end-date": "now()",
                 "is-active": "false"
@@ -1008,7 +1008,7 @@
             "handler": "record.read",
             "parameters": {
               "gate": "scope",
-              "recordType": "organization.maintenance-group"
+              "model": "organization.maintenance-group"
             },
             "values": {
               "id": "field:maintenanceGroupId"
@@ -1018,7 +1018,7 @@
             "as": "parent",
             "handler": "record.read",
             "parameters": {
-              "recordType": "organization.team"
+              "model": "organization.team"
             },
             "values": {
               "id": "field:parentTeamId"
@@ -1053,7 +1053,7 @@
                 "parentTeamId": "parent-team",
                 "supervisorEmployeeId": "supervisor"
               },
-              "recordType": "organization.team"
+              "model": "organization.team"
             },
             "values": {
               "id": "literal:",
@@ -1124,7 +1124,7 @@
             "name": "employeeName"
           }
         ],
-        "recordType": "organization.assignment",
+        "model": "organization.assignment",
         "sort": [
           "-start-date"
         ],
@@ -1170,7 +1170,7 @@
             "name": "label"
           }
         ],
-        "recordType": "organization.maintenance-group",
+        "model": "organization.maintenance-group",
         "sort": [
           "id"
         ],
@@ -1225,7 +1225,7 @@
             "name": "disciplineName"
           }
         ],
-        "recordType": "organization.maintenance-group",
+        "model": "organization.maintenance-group",
         "sort": [
           "name"
         ],
@@ -1256,9 +1256,9 @@
         "counts": [
           {
             "everyRow": true,
+            "model": "organization.assignment",
             "name": "holderCount",
             "parent": "position",
-            "recordType": "organization.assignment",
             "where": {
               "is-active": true
             }
@@ -1266,9 +1266,9 @@
           {
             "everyRow": true,
             "measure": "list",
+            "model": "organization.assignment",
             "name": "employeeName",
             "parent": "position",
-            "recordType": "organization.assignment",
             "text": "{employee.first-name} {employee.last-name}",
             "where": {
               "is-active": true
@@ -1281,7 +1281,7 @@
           "sort-order",
           "is-active"
         ],
-        "recordType": "organization.position",
+        "model": "organization.position",
         "sort": [
           "sort-order",
           "title"
@@ -1311,15 +1311,15 @@
         "counts": [
           {
             "everyRow": true,
+            "model": "organization.position",
             "name": "positionCount",
-            "parent": "team",
-            "recordType": "organization.position"
+            "parent": "team"
           },
           {
             "everyRow": true,
+            "model": "organization.team-member",
             "name": "memberCount",
             "parent": "team",
-            "recordType": "organization.team-member",
             "where": {
               "is-active": true
             }
@@ -1341,7 +1341,7 @@
             "name": "supervisorName"
           }
         ],
-        "recordType": "organization.team",
+        "model": "organization.team",
         "sort": [
           "name"
         ],
@@ -1357,11 +1357,11 @@
       "kind": "data-source",
       "parameters": {
         "label": "{first-name} {last-name}",
+        "model": "organization.employee",
         "order": [
           "first-name",
           "last-name"
-        ],
-        "recordType": "organization.employee"
+        ]
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1372,8 +1372,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{name} ({discipline.name})",
-        "order": "name",
-        "recordType": "organization.maintenance-group"
+        "model": "organization.maintenance-group",
+        "order": "name"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1390,9 +1390,9 @@
         "counts": [
           {
             "everyRow": true,
+            "model": "organization.team-member",
             "name": "members",
             "parent": "team",
-            "recordType": "organization.team-member",
             "where": {
               "is-active": true
             }
@@ -1423,7 +1423,7 @@
             "name": "supervisorName"
           }
         ],
-        "recordType": "organization.team",
+        "model": "organization.team",
         "sort": [
           "name"
         ],
@@ -1441,8 +1441,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{name} ({discipline.name})",
-        "order": "name",
-        "recordType": "maintenance.role"
+        "model": "maintenance.role",
+        "order": "name"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1475,7 +1475,7 @@
             "name": "roleName"
           }
         ],
-        "recordType": "organization.team-member",
+        "model": "organization.team-member",
         "sort": [
           "employee.first-name"
         ],
@@ -1558,9 +1558,9 @@
         "counts": [
           {
             "everyRow": true,
+            "model": "organization.assignment",
             "name": "holderCount",
             "parent": "position",
-            "recordType": "organization.assignment",
             "where": {
               "is-active": true
             }
@@ -1568,9 +1568,9 @@
           {
             "everyRow": true,
             "measure": "list",
+            "model": "organization.assignment",
             "name": "occupant",
             "parent": "position",
-            "recordType": "organization.assignment",
             "text": "{employee.first-name} {employee.last-name}",
             "where": {
               "is-active": true
@@ -1580,9 +1580,9 @@
             "everyRow": true,
             "field": "start-date",
             "measure": "min",
+            "model": "organization.assignment",
             "name": "heldFrom",
             "parent": "position",
-            "recordType": "organization.assignment",
             "where": {
               "is-active": true
             }
@@ -1594,7 +1594,7 @@
           "sort-order"
         ],
         "gate": "scope",
-        "recordType": "organization.position",
+        "model": "organization.position",
         "sort": [
           "sort-order",
           "title"
@@ -1620,24 +1620,24 @@
         "counts": [
           {
             "everyRow": true,
+            "model": "organization.team-member",
             "name": "members",
             "parent": "team",
-            "recordType": "organization.team-member",
             "where": {
               "is-active": true
             }
           },
           {
             "everyRow": true,
+            "model": "organization.position",
             "name": "positions",
-            "parent": "team",
-            "recordType": "organization.position"
+            "parent": "team"
           },
           {
             "everyRow": true,
+            "model": "organization.position",
             "name": "vacantPositions",
             "parent": "team",
-            "recordType": "organization.position",
             "where": {
               "is-active": true,
               "notExists": {
@@ -1674,7 +1674,7 @@
             "name": "supervisorName"
           }
         ],
-        "recordType": "organization.team",
+        "model": "organization.team",
         "where": {
           "id": "param:teamId"
         }
@@ -1714,24 +1714,24 @@
         "counts": [
           {
             "everyRow": true,
+            "model": "organization.team-member",
             "name": "members",
             "parent": "team",
-            "recordType": "organization.team-member",
             "where": {
               "is-active": true
             }
           },
           {
             "everyRow": true,
+            "model": "organization.position",
             "name": "positions",
-            "parent": "team",
-            "recordType": "organization.position"
+            "parent": "team"
           },
           {
             "everyRow": true,
+            "model": "organization.position",
             "name": "vacantPositions",
             "parent": "team",
-            "recordType": "organization.position",
             "where": {
               "is-active": true,
               "notExists": {
@@ -1760,7 +1760,7 @@
             "name": "supervisorName"
           }
         ],
-        "recordType": "organization.team",
+        "model": "organization.team",
         "sort": [
           "id"
         ],
@@ -1778,9 +1778,9 @@
       "kind": "data-source",
       "parameters": {
         "label": "{name} ({node-kind})",
+        "model": "organization.team",
         "order": "name",
-        "permission": "Team.View",
-        "recordType": "organization.team"
+        "permission": "Team.View"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1801,7 +1801,7 @@
             "name": "teamName"
           }
         ],
-        "recordType": "organization.position",
+        "model": "organization.position",
         "sort": [
           "team.name",
           "title"

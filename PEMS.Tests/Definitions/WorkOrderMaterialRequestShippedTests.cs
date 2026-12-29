@@ -80,17 +80,17 @@ public sealed class WorkOrderMaterialRequestShippedTests
         var create = (JsonObject)Step("work-order-request-materials", RecordCreateRowsAction.HandlerKey)["parameters"]!;
         Assert.Empty(new RecordCreateRowsAction(null!).ValidateParameters(create));
         var start = RecordCreateRowsAction.StartOf(create);
-        Assert.Equal(("supply.demand", "supply.pre-procurement"), ((string?)start["recordType"], (string?)start["flow"]));
-        Assert.Null(create["start"]!["recordType"]);   // the definition itself is not changed
+        Assert.Equal(("supply.demand", "supply.pre-procurement"), ((string?)start["model"], (string?)start["flow"]));
+        Assert.Null(create["start"]!["model"]);   // the definition itself is not changed
     }
 
     [Theory]
     [InlineData("""{ "objectType": "X" }""", "/start/flow")]
-    [InlineData("""{ "flow": "shop.notice", "recordType": "shop.other" }""", "/start/recordType")]
+    [InlineData("""{ "flow": "shop.notice", "model": "shop.other" }""", "/start/model")]
     [InlineData("\"shop-notice\"", "/start")]
     public void A_start_that_names_no_workflow_or_another_model_is_refused(string start, string pointer)
     {
-        var parameters = (JsonObject)JsonNode.Parse("""{ "recordType": "shop.notice", "lines": { "of": "text" }, "values": { "note": "row.text" } }""")!;
+        var parameters = (JsonObject)JsonNode.Parse("""{ "model": "shop.notice", "lines": { "of": "text" }, "values": { "note": "row.text" } }""")!;
         parameters["start"] = JsonNode.Parse(start);
         Assert.Contains(new RecordCreateRowsAction(null!).ValidateParameters(parameters), e => e.Pointer == pointer);
     }

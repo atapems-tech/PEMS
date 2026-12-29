@@ -114,9 +114,9 @@
               "as": "review",
               "handler": "record.measure",
               "measures": [
-                { "name": "referred", "recordType": "work.discipline-referral", "where": { "work-order": "param:workOrderId" } },
-                { "name": "answered", "recordType": "work.discipline-finding", "where": { "work-order": "param:workOrderId" } },
-                { "name": "mine", "recordType": "work.discipline-referral", "where": { "work-order": "param:workOrderId", "discipline": "param:discipline" } }
+                { "name": "referred", "model": "work.discipline-referral", "where": { "work-order": "param:workOrderId" } },
+                { "name": "answered", "model": "work.discipline-finding", "where": { "work-order": "param:workOrderId" } },
+                { "name": "mine", "model": "work.discipline-referral", "where": { "work-order": "param:workOrderId", "discipline": "param:discipline" } }
               ],
               "values": { "discipline": "step:me.discipline" }
             },
@@ -145,7 +145,7 @@
             },
             {
               "handler": "workflow.transition",
-              "recordType": "work.work-order",
+              "model": "work.work-order",
               "flow": "work.work-order-review",
               "actAs": "Discipline:{discipline}",
               "values": { "recordId": "field:workOrderId", "actionType": "step:answer.decision", "comment": "field:findings" }

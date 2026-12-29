@@ -10,7 +10,7 @@
           "comment": "comment",
           "rating": "rating"
         },
-        "recordType": "survey.answer"
+        "model": "survey.answer"
       },
       "permission": "survey.answer.write",
       "redirect": "/survey/response",
@@ -40,7 +40,7 @@
                 "title": "title",
                 "title-fa": "title-fa"
               },
-              "recordType": "survey.campaign"
+              "model": "survey.campaign"
             }
           },
           {
@@ -58,14 +58,14 @@
                 "text-fa": "text-fa",
                 "weight": "weight"
               },
+              "model": "survey.campaign-question",
               "parent": "campaign",
-              "recordType": "survey.campaign-question",
               "source": {
                 "match": {
                   "questionnaire": "questionnaire"
                 },
-                "order": "item-order",
-                "recordType": "survey.question"
+                "model": "survey.question",
+                "order": "item-order"
               }
             },
             "values": {
@@ -96,7 +96,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "survey.campaign",
+        "model": "survey.campaign",
         "update": {
           "map": {
             "audience": "audience",
@@ -122,7 +122,7 @@
       "key": "survey.question.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "survey.question"
+        "model": "survey.question"
       },
       "permission": "survey.question.delete",
       "success": {
@@ -146,7 +146,7 @@
           "text-fa": "text-fa",
           "weight": "weight"
         },
-        "recordType": "survey.question"
+        "model": "survey.question"
       },
       "permission": "survey.question.write",
       "redirect": "/survey/question",
@@ -174,7 +174,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "survey.questionnaire",
+        "model": "survey.questionnaire",
         "update": {
           "map": {
             "description": "description",
@@ -206,7 +206,7 @@
                 "campaign": "campaign",
                 "note": "note"
               },
-              "recordType": "survey.response"
+              "model": "survey.response"
             }
           },
           {
@@ -227,14 +227,14 @@
                 "scale-max": "scale-max",
                 "weight": "weight"
               },
+              "model": "survey.answer",
               "parent": "response",
-              "recordType": "survey.answer",
               "source": {
                 "match": {
                   "campaign": "campaign"
                 },
-                "order": "item-order",
-                "recordType": "survey.campaign-question"
+                "model": "survey.campaign-question",
+                "order": "item-order"
               }
             },
             "values": {
@@ -300,7 +300,7 @@
             "name": "kind_label"
           }
         ],
-        "recordType": "survey.answer",
+        "model": "survey.answer",
         "search": [
           "group-name",
           "group-name-fa",
@@ -320,7 +320,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "comment",
-        "recordType": "survey.answer"
+        "model": "survey.answer"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -365,7 +365,7 @@
             "of": "sumWeighted"
           }
         ],
-        "recordType": "survey.answer"
+        "model": "survey.answer"
       },
       "permission": "survey.answer.read",
       "provider": "record-aggregate",
@@ -419,7 +419,7 @@
             "of": "sumWeighted"
           }
         ],
-        "recordType": "survey.answer"
+        "model": "survey.answer"
       },
       "permission": "survey.answer.read",
       "provider": "record-aggregate",
@@ -469,7 +469,7 @@
             "of": "sumWeighted"
           }
         ],
-        "recordType": "survey.answer"
+        "model": "survey.answer"
       },
       "permission": "survey.answer.read",
       "provider": "record-aggregate",
@@ -507,7 +507,7 @@
             "name": "avgPct"
           }
         ],
-        "recordType": "survey.answer"
+        "model": "survey.answer"
       },
       "permission": "survey.answer.read",
       "provider": "record-aggregate",
@@ -553,7 +553,7 @@
             "of": "sumWeighted"
           }
         ],
-        "recordType": "survey.answer"
+        "model": "survey.answer"
       },
       "permission": "survey.answer.read",
       "provider": "record-aggregate",
@@ -583,7 +583,7 @@
             "name": "questionnaire_label"
           }
         ],
-        "recordType": "survey.campaign",
+        "model": "survey.campaign",
         "search": [
           "title",
           "title-fa",
@@ -634,7 +634,7 @@
             "name": "kind_label"
           }
         ],
-        "recordType": "survey.campaign-question",
+        "model": "survey.campaign-question",
         "search": [
           "group-name",
           "group-name-fa",
@@ -655,7 +655,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "text",
-        "recordType": "survey.campaign-question"
+        "model": "survey.campaign-question"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -666,7 +666,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "survey.campaign"
+        "model": "survey.campaign"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -700,7 +700,7 @@
             "name": "kind_label"
           }
         ],
-        "recordType": "survey.question",
+        "model": "survey.question",
         "search": [
           "group-name",
           "group-name-fa",
@@ -721,7 +721,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "text",
-        "recordType": "survey.question"
+        "model": "survey.question"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -740,7 +740,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "survey.questionnaire",
+        "model": "survey.questionnaire",
         "search": [
           "title",
           "title-fa",
@@ -761,7 +761,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "survey.questionnaire"
+        "model": "survey.questionnaire"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -786,7 +786,7 @@
             "name": "campaign_label"
           }
         ],
-        "recordType": "survey.response",
+        "model": "survey.response",
         "search": [
           "note"
         ],
@@ -817,7 +817,7 @@
             "name": "responses"
           }
         ],
-        "recordType": "survey.response"
+        "model": "survey.response"
       },
       "permission": "survey.response.read",
       "provider": "record-aggregate",
@@ -829,7 +829,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "respondent",
-        "recordType": "survey.response"
+        "model": "survey.response"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -10766,7 +10766,7 @@
                   "respondent": "respondent"
                 },
                 "name": "mine",
-                "recordType": "survey.response"
+                "recordModel": "survey.response"
               }
             ],
             "field": "campaign",

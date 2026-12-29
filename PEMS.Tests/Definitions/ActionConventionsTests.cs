@@ -43,7 +43,7 @@ public sealed class ActionConventionsTests
     [Fact]
     public async Task An_action_of_a_module_that_is_switched_off_is_a_note_and_of_an_unknown_type_a_problem()   // SCRUM-1420
     {
-        var store = new Store(Def("action", "off-create", """{"handler":"record.create","parameters":{"recordType":"off-item"}}"""), Def("action", "wrong-create", """{"handler":"record.create","parameters":{"recordType":"wrong-item"}}"""));
+        var store = new Store(Def("action", "off-create", """{"handler":"record.create","parameters":{"model":"off-item"}}"""), Def("action", "wrong-create", """{"handler":"record.create","parameters":{"model":"wrong-item"}}"""));
         var found = await RecordSchemaApplier.CheckUsagesAsync(store, [], default, () => Task.FromResult<IReadOnlySet<string>>(new HashSet<string> { "off-item" }));
         Assert.Equal(2, found.Count);
         Assert.True(PEMS.Persistence.Initialization.InstallNote.Is(found[0]));
@@ -59,7 +59,7 @@ public sealed class ActionConventionsTests
         var create = await conventions.ResolveAsync("test-conv-item-create", null);
         Assert.NotNull(create);
         Assert.Equal("record.create", create!["handler"]!.GetValue<string>());
-        Assert.Equal("test.conv-item", create["parameters"]!["recordType"]!.GetValue<string>());
+        Assert.Equal("test.conv-item", create["parameters"]!["model"]!.GetValue<string>());
         Assert.Equal(["name", "note"], ((JsonObject)create["parameters"]!["map"]!).Select(p => p.Key));   // the form's fields the model has; "preview" is not one
         Assert.Equal("Item saved.", create["success"]!["en"]!.GetValue<string>());
         Assert.Equal("قلم ثبت شد.", create["success"]!["fa"]!.GetValue<string>());
@@ -100,7 +100,7 @@ public sealed class ActionConventionsTests
         Assert.True(merged["redirectBack"]!.GetValue<bool>());
         Assert.Equal("handler", merged["kind"]!.GetValue<string>());
 
-        var full = JsonNode.Parse("""{"kind":"handler","handler":"operation.invoke","parameters":{"model":"X","action":"Y"}}""") as JsonObject;
+        var full = JsonNode.Parse("""{"kind":"handler","handler":"operation.invoke","parameters":{"service":"X","action":"Y"}}""") as JsonObject;
         Assert.Same(full, await conventions.ResolveAsync("test-conv-item-edit", full));
     }
 
@@ -112,9 +112,9 @@ public sealed class ActionConventionsTests
         var executor = new ActionExecutor(store, new Allow(), [handler, new Handler("record.update"), new Handler("record.toggle"), new Handler("record.delete")]);
         var result = await executor.RunAsync("test-conv-item-create", new ActionInvocation(new Dictionary<string, string?> { ["name"] = "a" }, "fa", ["A"], "u"));
         Assert.Equal(ActionStatus.Ok, result.Status);
-        Assert.Equal("test.conv-item", handler.Last!.Parameters!["recordType"]!.GetValue<string>());
+        Assert.Equal("test.conv-item", handler.Last!.Parameters!["model"]!.GetValue<string>());
         Assert.Equal("/p/test-conv-items", result.Redirect);
-        Assert.Equal("test.conv-item", (await executor.ParametersAsync("test-conv-item-edit"))!["recordType"]!.GetValue<string>());
+        Assert.Equal("test.conv-item", (await executor.ParametersAsync("test-conv-item-edit"))!["model"]!.GetValue<string>());
         Assert.Equal(ActionStatus.NotFound, (await executor.RunAsync("test-conv-item-delete", new ActionInvocation(new Dictionary<string, string?>(), "fa", ["A"], "u"))).Status);
     }
 
@@ -125,6 +125,6 @@ public sealed class ActionConventionsTests
         var limits = new DefinitionLimits();
         Assert.Empty(kind.Validate("""{"kind":"convention","redirectBack":true}""", limits));
         Assert.Contains("unknown-property", kind.Validate("""{"kind":"convention","handler":"record.create"}""", limits).Select(e => e.Code));
-        Assert.Contains("unknown-property", kind.Validate("""{"kind":"convention","parameters":{"recordType":"x"}}""", limits).Select(e => e.Code));
+        Assert.Contains("unknown-property", kind.Validate("""{"kind":"convention","parameters":{"model":"x"}}""", limits).Select(e => e.Code));
     }
 }

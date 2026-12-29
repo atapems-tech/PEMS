@@ -13,7 +13,7 @@ public sealed class LostPartsTests
             { "id": "order-edit", "actionKey": "{{action}}", "fields": [ { "name": "name", "kind": "text" }, {{field}} ]{{form}} } } },
           "actions": {
             "save": { "version": 1, "title": { "en": "Save", "fa": "ذخیره" }, "payload": { "kind": "handler", "handler": "action.steps",
-              "parameters": { "steps": [ { "handler": "record.save", "parameters": { "recordType": "shop.order", "fields": [ "name" ] } } ] } } },
+              "parameters": { "steps": [ { "handler": "record.save", "parameters": { "model": "shop.order", "fields": [ "name" ] } } ] } } },
             "run": { "version": 1, "title": { "en": "Run", "fa": "اجرا" }, "payload": { "kind": "handler", "handler": "action.run",
               "parameters": { "action": "save" } } },
             "own": { "version": 1, "title": { "en": "Own", "fa": "خود" }, "payload": { "kind": "handler", "handler": "shop.save", "parameters": {} } } } }

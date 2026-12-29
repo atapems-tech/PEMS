@@ -57,11 +57,11 @@ public static partial class RecordRowAccess
     }
 
     /// <summary><paramref name="type"/> with the row access <paramref name="access"/> in place of its own, not bound to a reader yet.</summary>
-    public static RecordType With(RecordType type, JsonObject access)
+    public static RecordModel With(RecordModel type, JsonObject access)
         => type with { RowAccess = Parse(access), RowAccessDefaultAll = DefaultAll(access), RowGrant = ParseGrant(access), RowGranted = null, RowBound = null };
 
     /// <summary>The SQL of one where on the rows of <paramref name="type"/>, read as an access rule is (<see cref="RecordFilter.Access"/>).</summary>
-    public static string WhereCondition(RecordType type, JsonObject? where, string? userName, Func<object?, string> param)
+    public static string WhereCondition(RecordModel type, JsonObject? where, string? userName, Func<object?, string> param)
     {
         var filter = new RecordFilter(type, param) { Access = true };
         filter.Fixed(where, userName);
@@ -69,11 +69,11 @@ public static partial class RecordRowAccess
     }
 
     /// <summary>The model a lookup points to, when the type is bound to it.</summary>
-    internal static RecordType? BoundTarget(RecordType type, string lookup)
+    internal static RecordModel? BoundTarget(RecordModel type, string lookup)
         => type.Field(lookup) is { Type: "lookup", Target: { } key } && key != type.Key ? type.RowBound?.Targets.GetValueOrDefault(key) : null;
 
     /// <summary>The model a lookup of the type points to; null when the field is no lookup to a model.</summary>
-    internal static string? ModelOf(RecordType type, string? lookup)
+    internal static string? ModelOf(RecordModel type, string? lookup)
         => RecordFields.Of(type, lookup) is { Type: "lookup", Target: { } target } && RecordSql.IsModel(target) ? target : null;
 
     /// <summary>The grant of the object form (<c>{ field, source, through }</c>), or null.</summary>
@@ -83,7 +83,7 @@ public static partial class RecordRowAccess
             : null;
 
     /// <summary>The SQL condition of an <c>exists</c> membership on rows of <paramref name="type"/> read from its own table (no alias).</summary>
-    public static string ExistsCondition(RecordType type, JsonObject? exists, string? userName, Func<object?, string> param, Func<string, string?>? own = null)
+    public static string ExistsCondition(RecordModel type, JsonObject? exists, string? userName, Func<object?, string> param, Func<string, string?>? own = null)
     {
         // a member row of nobody in particular would open the rows to everybody: the membership names the reader by a user field or by a word of its where
         var ofReader = exists is not null && ((exists["user"] ?? exists["userId"] ?? exists["employee"]) is not null || AsksUserWord(exists));
@@ -93,11 +93,11 @@ public static partial class RecordRowAccess
 
     /// <summary>The condition of <see cref="Condition"/> to add to a WHERE that exists, its values added to <paramref name="parameters"/>; empty when the user
     /// sees every row.</summary>
-    public static string AndCondition(RecordType type, IReadOnlyCollection<string> roles, string? userName, List<object?> parameters)
+    public static string AndCondition(RecordModel type, IReadOnlyCollection<string> roles, string? userName, List<object?> parameters)
         => Condition(type, roles, userName, v => RecordDb.Param(parameters, v)) is { } condition ? " AND " + condition : "";
 
     /// <summary>The SQL condition of the rows the user may see, or null when the user may see every row (no rowAccess, or a rule without where).</summary>
-    public static string? Condition(RecordType type, IReadOnlyCollection<string> roles, string? userName, Func<object?, string> param)
+    public static string? Condition(RecordModel type, IReadOnlyCollection<string> roles, string? userName, Func<object?, string> param)
     {
         if (type.RowAccess is not { } rules) return null;
         var mine = rules.Where(r => IsFor(type, r, roles)).ToList();
@@ -118,7 +118,7 @@ public static partial class RecordRowAccess
 
     /// <summary>The lookup <paramref name="from"/> points to a row the user may see by the target's own row access (the target is bound with the type; else no
     /// row).</summary>
-    private static string FromCondition(RecordType type, string from, IReadOnlyCollection<string> roles, string? userName, Func<object?, string> param)
+    private static string FromCondition(RecordModel type, string from, IReadOnlyCollection<string> roles, string? userName, Func<object?, string> param)
     {
         if (BoundTarget(type, from) is not { } target) return "1 = 0";
         var inner = Condition(target, roles, userName, param);
@@ -126,7 +126,7 @@ public static partial class RecordRowAccess
             + $"{RecordSql.Quoted(target.Key)}{(inner is null ? "" : " WHERE " + inner)})";
     }
 
-    private static string? GrantCondition(RecordType type, Func<object?, string> param)
+    private static string? GrantCondition(RecordModel type, Func<object?, string> param)
     {
         if (type.RowGrant is not { } grant) return null;
         if (type.RowGranted is not { Values.Count: > 0 } granted || RecordFields.Of(type, grant.Field) is not { } field) return "1 = 0";
@@ -150,30 +150,30 @@ public static partial class RecordRowAccess
 
     /// <summary><paramref name="type"/> bound to the user: when its row access names a grant, the values its source grants <paramref name="roles"/> (at most
     /// <see cref="MaxGrantValues"/>) and the target of a grant through a lookup.</summary>
-    public static async Task<RecordType> BindAsync(IServiceProvider services, RecordType type, IReadOnlyCollection<string> roles, CancellationToken ct)
+    public static async Task<RecordModel> BindAsync(IServiceProvider services, RecordModel type, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         type = await BindRulesAsync(services, type, roles, ct);
         if (type.RowGrant is not { } grant || type.RowGranted is not null) return type;
         var source = services.GetServices<IRowGrantSource>().FirstOrDefault(s => string.Equals(s.Name, grant.Source, StringComparison.Ordinal));
         var granted = source is null ? [] : await source.GrantedAsync(services, roles, ct);
         var values = granted.Distinct(StringComparer.Ordinal).Take(MaxGrantValues).ToList();
-        RecordType? through = null;
+        RecordModel? through = null;
         if (grant.Through is not null && RecordFields.Of(type, grant.Field) is { Type: "lookup", Target: { } target })
-            through = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(target, ct);
+            through = await services.GetRequiredService<RecordModelRegistry>().GetAsync(target, ct);
         return type with { RowGranted = new RowAccessGranted(values, through) };
     }
 
     /// <summary>Whether the row access can show the user any row: false only for a bound type with a grant when no rule is for the user's roles, the type does
     /// not open every row, and nothing is granted. The read gate refuses then, so a data source over the type is closed, not empty.</summary>
-    public static bool Reaches(RecordType type, IReadOnlyCollection<string> roles) => type.RowGrant is null || Opens(type, roles);
+    public static bool Reaches(RecordModel type, IReadOnlyCollection<string> roles) => type.RowGrant is null || Opens(type, roles);
 
     /// <summary>Whether the row access of a bound type has anything for these roles: no rule at all, every row, a granted value, or a rule that is for
     /// them.</summary>
-    public static bool Opens(RecordType type, IReadOnlyCollection<string> roles)
+    public static bool Opens(RecordModel type, IReadOnlyCollection<string> roles)
         => type is { RowAccess: null, RowGrant: null } || type.RowAccessDefaultAll || type.RowGranted is { Values.Count: > 0 }
             || (type.RowAccess ?? []).Any(r => IsFor(type, r, roles));
 
-    public static bool IsFor(RecordType type, RowAccessRule rule, IReadOnlyCollection<string> roles)
+    public static bool IsFor(RecordModel type, RowAccessRule rule, IReadOnlyCollection<string> roles)
     {
         if (rule.Everyone) return true;
         if (rule.Permission is { } permission) return type.RowBound?.Permissions.Contains(permission) == true;
@@ -185,7 +185,7 @@ public static partial class RecordRowAccess
     /// <summary><paramref name="type"/> bound to the reader for its permission rules (each asked with the read gate's check,
     /// <see cref="IDefinitionAccess.CanOpenAsync(string?, IReadOnlyCollection{string}, CancellationToken)"/>) and its entity memberships (the entity's table
     /// and columns from the database model; an entity that is not mapped gives no row).</summary>
-    public static async Task<RecordType> BindRulesAsync(IServiceProvider services, RecordType type, IReadOnlyCollection<string> roles, CancellationToken ct)
+    public static async Task<RecordModel> BindRulesAsync(IServiceProvider services, RecordModel type, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         if (type.RowBound is not null || (type.RowAccess is null && type.Gates is null)) return type;
         var rules = type.RowAccess ?? [];
@@ -211,13 +211,13 @@ public static partial class RecordRowAccess
             var model = services.GetRequiredService<PEMSDbContext>().Model;
             foreach (var name in entityNames) entities[name] = EntityTable(model, name);
         }
-        var targets = new Dictionary<string, RecordType>(StringComparer.Ordinal);
+        var targets = new Dictionary<string, RecordModel>(StringComparer.Ordinal);
         if (targetKeys.Count > 0 && !Binding.Value)   // one level: a target is bound for its own rules and gates, its targets are not followed
         {
             Binding.Value = true;
             try
             {
-                var registry = services.GetRequiredService<RecordTypeRegistry>();
+                var registry = services.GetRequiredService<RecordModelRegistry>();
                 foreach (var key in targetKeys)
                     if (await registry.GetAsync(key, ct) is { } target) targets[key] = await BindRulesAsync(services, target, roles, ct);
             }
@@ -239,13 +239,13 @@ public static partial class RecordRowAccess
     }
 
     /// <summary>Adds the condition to a record filter (nothing when the user may see every row).</summary>
-    internal static void Apply(RecordFilter filter, RecordType type, IReadOnlyCollection<string> roles, string? userName)
+    internal static void Apply(RecordFilter filter, RecordModel type, IReadOnlyCollection<string> roles, string? userName)
     {
         if (Condition(type, roles, userName, filter.Param) is { } condition) filter.Add(condition);
     }
 
     /// <summary>Whether a row the user may see meets <paramref name="where"/> (the words of a rule); its values are parameters.</summary>
-    internal static async Task<bool> AnyAsync(PEMSDbContext db, RecordType type, JsonObject where, IReadOnlyCollection<string> roles, string? userName,
+    internal static async Task<bool> AnyAsync(PEMSDbContext db, RecordModel type, JsonObject where, IReadOnlyCollection<string> roles, string? userName,
         CancellationToken ct)
     {
         var parameters = new List<object?>();
@@ -256,7 +256,7 @@ public static partial class RecordRowAccess
     }
 
     /// <summary>Whether the user may see the row <paramref name="id"/> (true without rowAccess, so no extra read is made then).</summary>
-    internal static async Task<bool> CanSeeAsync(PEMSDbContext db, RecordType type, int id, IReadOnlyCollection<string> roles, string? userName,
+    internal static async Task<bool> CanSeeAsync(PEMSDbContext db, RecordModel type, int id, IReadOnlyCollection<string> roles, string? userName,
         CancellationToken ct)
     {
         if (type.RowAccess is null) return true;

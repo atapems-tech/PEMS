@@ -17,7 +17,7 @@ public sealed class UserRowProviderTests
         Assert.Equal("user-row", provider.Key);
         Assert.Empty(provider.ValidateParameters(Json("""{ "computed": [ { "name": "isAdmin", "expression": "hasRole('SystemAdmin')" }, { "name": "notice", "expression": "user.employee == null", "texts": { "true": { "fa": "پیوند ندارد", "en": "Not linked" } } } ] }""")));
         Assert.Contains(provider.ValidateParameters(Json("{ }")), e => e.Pointer == "/computed");
-        Assert.Contains(provider.ValidateParameters(Json("""{ "computed": [ { "name": "x", "gate": "lead" } ] }""")), e => e.Pointer == "/computed"); Assert.Contains(provider.ValidateParameters(Json("""{ "computed": [ { "name": "x", "expression": "true" } ], "recordType": "wq.item" }""")), e => e.Pointer == "/recordType");
+        Assert.Contains(provider.ValidateParameters(Json("""{ "computed": [ { "name": "x", "gate": "lead" } ] }""")), e => e.Pointer == "/computed"); Assert.Contains(provider.ValidateParameters(Json("""{ "computed": [ { "name": "x", "expression": "true" } ], "model": "wq.item" }""")), e => e.Pointer == "/model");
     }
 
     [Fact]
@@ -44,11 +44,11 @@ public sealed class UserRowProviderTests
     [Fact]
     public void A_count_may_total_every_child_row_and_a_grid_may_read_as_stored()
     {
-        Assert.True(RecordReadColumns.EveryRow(Json("""{ "name": "open", "recordType": "wq.item", "parent": "space", "everyRow": true }"""))); Assert.False(RecordReadColumns.EveryRow(Json("""{ "name": "open", "recordType": "wq.item", "parent": "space" }""")));
+        Assert.True(RecordReadColumns.EveryRow(Json("""{ "name": "open", "model": "wq.item", "parent": "space", "everyRow": true }"""))); Assert.False(RecordReadColumns.EveryRow(Json("""{ "name": "open", "model": "wq.item", "parent": "space" }""")));
         var errors = new List<DefinitionFieldError>();
-        RecordReadColumns.Check(Json("""{ "counts": [ { "name": "open", "recordType": "wq.item", "parent": "space", "everyRow": true } ] }"""), [], errors);
+        RecordReadColumns.Check(Json("""{ "counts": [ { "name": "open", "model": "wq.item", "parent": "space", "everyRow": true } ] }"""), [], errors);
         Assert.Empty(errors);
-        RecordReadColumns.Check(Json("""{ "counts": [ { "name": "open", "recordType": "wq.item", "parent": "space", "everyRow": "yes" } ] }"""), [], errors);
+        RecordReadColumns.Check(Json("""{ "counts": [ { "name": "open", "model": "wq.item", "parent": "space", "everyRow": "yes" } ] }"""), [], errors);
         Assert.Contains(errors, e => e.Pointer == "/counts/0/everyRow");
 
         // a membership of the grid's where may ask for an active employee, as a row access rule does
@@ -56,8 +56,8 @@ public sealed class UserRowProviderTests
         Assert.False(RecordFilter.IsWhere(Json("""{ "exists": { "model": "wq.member", "match": { "space": "id" }, "employee": "employee", "activeEmployee": "yes" } }""")));
 
         var grid = new RecordGridProvider(null!);
-        Assert.Empty(grid.ValidateParameters(Json("""{ "recordType": "wq.item", "fields": ["name"], "asStored": true, "computed": [ { "name": "nameText", "expression": "row.name" } ], "as": { "code": "name", "shown": "nameText" } }""")));
-        Assert.Contains(grid.ValidateParameters(Json("""{ "recordType": "wq.item", "fields": ["name"], "asStored": "yes" }""")), e => e.Pointer == "/asStored"); Assert.Contains(grid.ValidateParameters(Json("""{ "recordType": "wq.item", "fields": ["name"], "as": { "shown": "missing" } }""")), e => e.Pointer == "/as");
+        Assert.Empty(grid.ValidateParameters(Json("""{ "model": "wq.item", "fields": ["name"], "asStored": true, "computed": [ { "name": "nameText", "expression": "row.name" } ], "as": { "code": "name", "shown": "nameText" } }""")));
+        Assert.Contains(grid.ValidateParameters(Json("""{ "model": "wq.item", "fields": ["name"], "asStored": "yes" }""")), e => e.Pointer == "/asStored"); Assert.Contains(grid.ValidateParameters(Json("""{ "model": "wq.item", "fields": ["name"], "as": { "shown": "missing" } }""")), e => e.Pointer == "/as");
     }
 
     [Fact]

@@ -42,7 +42,7 @@ public static class RecordUpserts
         ?? [];
 
     /// <summary>The question "which row holds these key values": the first such row's id.</summary>
-    public static (string Sql, List<object?> Parameters) FindSql(RecordType type, IReadOnlyList<string> key, IReadOnlyDictionary<string, object?> values,
+    public static (string Sql, List<object?> Parameters) FindSql(RecordModel type, IReadOnlyList<string> key, IReadOnlyDictionary<string, object?> values,
         JsonObject? where = null)
     {
         var parameters = new List<object?>();
@@ -55,7 +55,7 @@ public static class RecordUpserts
 
     /// <summary>The key values of the post: each key field's posted value through <c>map</c>, converted as the write converts it; null when a key field is not
     /// mapped or its value does not fit.</summary>
-    public static Dictionary<string, object?>? KeyValues(RecordType type, JsonObject parameters, ActionInvocation invocation)
+    public static Dictionary<string, object?>? KeyValues(RecordModel type, JsonObject parameters, ActionInvocation invocation)
     {
         var values = new Dictionary<string, object?>(StringComparer.Ordinal);
         foreach (var name in EntityJson.Names(parameters["key"]))
@@ -74,7 +74,7 @@ public static class RecordUpserts
     {
         var p = invocation.Parameters!;
         var notSetUp = ActionOutcome.NotSetUp;
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(p["recordType"]), ct) is not { } type) return (notSetUp, null);
+        if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(Str(p["model"]), ct) is not { } type) return (notSetUp, null);
         if (KeyValues(type, p, invocation) is not { } values) return (ActionOutcome.Refused(RefusalTexts.NotValid), null);
         var (sql, parameters) = FindSql(type, EntityJson.Names(p["key"]), values, p["keyWhere"] as JsonObject);
         return (null, RecordLookups.Id(await RecordDb.ScalarAsync(services.GetRequiredService<PEMSDbContext>(), sql, parameters, ct)));
@@ -96,7 +96,7 @@ public static class RecordUpserts
     public static ActionInvocation ForDelete(ActionInvocation invocation, int id)
     {
         var p = invocation.Parameters!;
-        var parameters = new JsonObject { ["recordType"] = p["recordType"]?.DeepClone(), ["missing"] = "ok" };
+        var parameters = new JsonObject { ["model"] = p["model"]?.DeepClone(), ["missing"] = "ok" };
         foreach (var name in new[] { "gate", "deny" }) if (p[name] is { } node) parameters[name] = node.DeepClone();
         return invocation with { Parameters = parameters,
             Values = new Dictionary<string, string?>(invocation.Values, StringComparer.Ordinal) { ["id"] = id.ToString(CultureInfo.InvariantCulture) } };
@@ -104,7 +104,7 @@ public static class RecordUpserts
 }
 
 /// <summary>One row a create seeds: its model, the lookup to the new record, its name for later rows, and its values (a text, or <c>seed:name</c>).</summary>
-public sealed record SeedRow(string RecordType, string Parent, string? As, IReadOnlyDictionary<string, string?> Values);
+public sealed record SeedRow(string RecordModel, string Parent, string? As, IReadOnlyDictionary<string, string?> Values);
 
 public static class RecordSeeds
 {
@@ -124,16 +124,16 @@ public static class RecordSeeds
         if (parameters["seed"] is { } seed)
         {
             if (seed is not JsonArray list || list.Count is 0 or > MaxSeeds)
-                errors.WrongType("/seed", $"seed is a list of 1 to {MaxSeeds} rows {{ recordType, parent, as, values }}.");
+                errors.WrongType("/seed", $"seed is a list of 1 to {MaxSeeds} rows {{ model, parent, as, values }}.");
             else for (var i = 0; i < list.Count; i++) CheckSeed(list[i], $"/seed/{i}", names, errors);
         }
         if (parameters["seedPairs"] is { } pairsNode)
         {
-            if (pairsNode is not JsonObject pairs || !RecordSql.IsTypeKey(Str(pairs["recordType"])) || !RecordSql.IsName(Str(pairs["parent"]))
+            if (pairsNode is not JsonObject pairs || !RecordSql.IsTypeKey(Str(pairs["model"])) || !RecordSql.IsName(Str(pairs["parent"]))
                 || !RecordSql.IsName(Str(pairs["from"]))
                 || !RecordSql.IsName(Str(pairs["to"])) || pairs["of"] is not JsonArray of || of.Count is < 2 or > MaxPairsOf
                     || CatalogInputs.Of("seed.pairs").Unknown(pairs).Any())
-                errors.WrongType("/seedPairs", $"seedPairs is {{ recordType, parent, of, from, to }}: every ordered pair of the 2 to {MaxPairsOf} seed rows "
+                errors.WrongType("/seedPairs", $"seedPairs is {{ model, parent, of, from, to }}: every ordered pair of the 2 to {MaxPairsOf} seed rows "
                     + "named in of.");
             else foreach (var name in EntityJson.Names(of).Where(n => !names.Contains(n)))
                 errors.Add(new("/seedPairs/of", "unknown-step", "Def_Err_UnknownField", $"'{name}' is not a seed row (as)."));
@@ -142,11 +142,11 @@ public static class RecordSeeds
 
     private static void CheckSeed(JsonNode? node, string at, HashSet<string> names, List<DefinitionFieldError> errors)
     {
-        if (node is not JsonObject row || !RecordSql.IsTypeKey(Str(row["recordType"])) || !RecordSql.IsName(Str(row["parent"]))
+        if (node is not JsonObject row || !RecordSql.IsTypeKey(Str(row["model"])) || !RecordSql.IsName(Str(row["parent"]))
             || row["values"] is not JsonObject values
             || CatalogInputs.Of("seed.row").Unknown(row).Any())
         {
-            errors.WrongType(at, "A seed row is { recordType, parent, as, values }: a model, its lookup to the new record, a name for later rows, and its "
+            errors.WrongType(at, "A seed row is { model, parent, as, values }: a model, its lookup to the new record, a name for later rows, and its "
                 + "values.");
             return;
         }
@@ -168,14 +168,14 @@ public static class RecordSeeds
     public static IReadOnlyList<SeedRow> Rows(JsonObject? parameters)
     {
         var rows = (parameters?["seed"] as JsonArray ?? []).OfType<JsonObject>()
-            .Select(r => new SeedRow(Str(r["recordType"]) ?? "", Str(r["parent"]) ?? "", Str(r["as"]),
+            .Select(r => new SeedRow(Str(r["model"]) ?? "", Str(r["parent"]) ?? "", Str(r["as"]),
             (r["values"] as JsonObject ?? []).ToDictionary(v => v.Key, v => AsText(v.Value), StringComparer.Ordinal))).ToList();
         if (parameters?["seedPairs"] is JsonObject pairs)
         {
             var of = EntityJson.Names(pairs["of"]);
             foreach (var from in of)
                 foreach (var to in of.Where(t => t != from))
-                    rows.Add(new SeedRow(Str(pairs["recordType"]) ?? "", Str(pairs["parent"]) ?? "", null,
+                    rows.Add(new SeedRow(Str(pairs["model"]) ?? "", Str(pairs["parent"]) ?? "", null,
                         new Dictionary<string, string?>(StringComparer.Ordinal) { [Str(pairs["from"]) ?? ""] = Reference + from,
                             [Str(pairs["to"]) ?? ""] = Reference + to }));
         }
@@ -184,7 +184,7 @@ public static class RecordSeeds
 
     /// <summary>Writes the seeded rows of the new record in <paramref name="created"/> (its id is there), in the running transaction. Null when all were
     /// written, else the refusal.</summary>
-    internal static async Task<ActionOutcome?> WriteAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject parameters,
+    internal static async Task<ActionOutcome?> WriteAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject parameters,
         IReadOnlyDictionary<string, object?> created, ActionInvocation invocation,
         CancellationToken ct)
     {
@@ -192,11 +192,11 @@ public static class RecordSeeds
         if (rows.Count == 0) return null;
         var notSetUp = ActionOutcome.NotSetUp;
         if (RecordLookups.Id(created.GetValueOrDefault("id")) is not { } parentId) return notSetUp;
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        var registry = services.GetRequiredService<RecordModelRegistry>();
         var ids = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var seed in rows)
         {
-            if (await registry.GetAsync(seed.RecordType, ct) is not { } child || child.Field(seed.Parent) is not { Type: "lookup" } parent
+            if (await registry.GetAsync(seed.RecordModel, ct) is not { } child || child.Field(seed.Parent) is not { Type: "lookup" } parent
                 || parent.Target != type.Key)
                 return notSetUp;
             var row = new Dictionary<string, object?>(StringComparer.Ordinal) { [parent.Name] = parentId };
@@ -263,14 +263,14 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : DefinitionHa
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
-        var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(invocation.Parameters?["recordType"]), ct);
+        var type = await scope.ServiceProvider.GetRequiredService<RecordModelRegistry>().GetAsync(Str(invocation.Parameters?["model"]), ct);
         return type is not null && await RecordAccess.ReaderAsync(scope.ServiceProvider, type, Str(invocation.Parameters?[RecordAccess.Permission]),
             invocation.Roles, ct) is not null;
     }
 
     /// <summary>The read that picks the row of a <c>match</c>: the first row, in the order, whose fields hold the step values, under row access and the where.
     /// Null when a field is unknown or a value does not fit.</summary>
-    public static (string Sql, List<object?> Parameters)? PickSql(RecordType type, JsonObject p, IReadOnlyDictionary<string, string?> values,
+    public static (string Sql, List<object?> Parameters)? PickSql(RecordModel type, JsonObject p, IReadOnlyDictionary<string, string?> values,
         IReadOnlyCollection<string> roles, string? userName)
     {
         var parameters = new List<object?>();
@@ -282,7 +282,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : DefinitionHa
 
     /// <summary>The same read with the where prepared first, so it may hold <c>param:name</c> (a value of the step; a missing required one finds no row),
     /// <c>$or</c>, <c>exists</c> and paths.</summary>
-    public static async Task<(string Sql, List<object?> Parameters)?> PickSqlAsync(IServiceProvider services, RecordType type, JsonObject p,
+    public static async Task<(string Sql, List<object?> Parameters)?> PickSqlAsync(IServiceProvider services, RecordModel type, JsonObject p,
         IReadOnlyDictionary<string, string?> values, IReadOnlyCollection<string> roles,
         string? userName, CancellationToken ct)
     {
@@ -293,7 +293,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : DefinitionHa
         return Pick(type, p, values, userName, filter, parameters);
     }
 
-    private static (string Sql, List<object?> Parameters)? Pick(RecordType type, JsonObject p, IReadOnlyDictionary<string, string?> values, string? userName,
+    private static (string Sql, List<object?> Parameters)? Pick(RecordModel type, JsonObject p, IReadOnlyDictionary<string, string?> values, string? userName,
         RecordFilter filter, List<object?> parameters)
     {
         if (!filter.Match(p["match"] as JsonObject, values, userName)) return null;
@@ -309,7 +309,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : DefinitionHa
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
         var p = invocation.Parameters;
-        var type = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(p?["recordType"]), ct);
+        var type = await services.GetRequiredService<RecordModelRegistry>().GetAsync(Str(p?["model"]), ct);
         if (p is null || type is null) return ActionOutcome.NotSetUp;
         if (await RecordAccess.ReaderAsync(services, type, Str(p[RecordAccess.Permission]), invocation.Roles, ct) is not { } readable)
             return ActionOutcome.NotPermitted;

@@ -20,12 +20,12 @@ public sealed class RecordPostAction(IServiceScopeFactory scopes) : DefinitionHa
         var services = scope.ServiceProvider;
         if (invocation.Parameters is not { } spec) return ActionOutcome.NotSetUp;
         var db = services.GetRequiredService<PEMSDbContext>();
-        RecordType? type = null;
+        RecordModel? type = null;
         int? id = null;
         Dictionary<string, object?>? record = null;
-        if (Str(spec["recordType"]) is { } key)
+        if (Str(spec["model"]) is { } key)
         {
-            type = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct);
+            type = await services.GetRequiredService<RecordModelRegistry>().GetAsync(key, ct);
             if (type is null) return ActionOutcome.NotSetUp;
             if (!await RecordAccess.CanReadAsync(services, type, invocation.Roles, ct)) return ActionOutcome.NotPermitted;
             type = await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct);

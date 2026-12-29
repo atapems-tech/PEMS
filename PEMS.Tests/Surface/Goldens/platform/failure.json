@@ -16,7 +16,7 @@
           "name": "name",
           "nameFa": "name-fa"
         },
-        "recordType": "maintenance.failure-mode"
+        "model": "maintenance.failure-mode"
       },
       "redirect": "/p/failure-mode-catalog",
       "success": {
@@ -38,8 +38,8 @@
               "map": {
                 "active": "is-active"
               },
-              "permission": "MaintenanceMasterData.Edit",
-              "recordType": "maintenance.failure-mode"
+              "model": "maintenance.failure-mode",
+              "permission": "MaintenanceMasterData.Edit"
             },
             "values": {
               "active": "literal:false",
@@ -69,7 +69,7 @@
           "name": "name",
           "nameFa": "name-fa"
         },
-        "recordType": "maintenance.failure-mode"
+        "model": "maintenance.failure-mode"
       },
       "redirect": "/p/failure-mode-catalog",
       "success": {
@@ -82,7 +82,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "maintenance.failure-cause"
+        "model": "maintenance.failure-cause"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -106,7 +106,7 @@
             "template": "{name} ({code})"
           }
         ],
-        "recordType": "assets.equipment-class",
+        "model": "assets.equipment-class",
         "sort": [
           "name"
         ],
@@ -154,7 +154,7 @@
             "name": "equipmentClassName"
           }
         ],
-        "recordType": "maintenance.failure-mode",
+        "model": "maintenance.failure-mode",
         "search": [
           "code",
           "name",
@@ -190,7 +190,7 @@
           "code",
           "name"
         ],
-        "recordType": "maintenance.failure-mode",
+        "model": "maintenance.failure-mode",
         "where": {
           "is-active": true
         }
@@ -389,7 +389,7 @@
             "name": "workOrderNumber"
           }
         ],
-        "recordType": "reliability.failure-record",
+        "model": "reliability.failure-record",
         "sort": [
           "failure-date"
         ],

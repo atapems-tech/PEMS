@@ -29,10 +29,6 @@ public static class StartFiles
             builder.Environment.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot")));
 
         services.AddDataProtection();
-        services.AddSingleton<ICredentialProtector, CredentialProtector>();
-        services.AddScoped<IStorageProviderClientFactory, StorageProviderClientFactory>();
-        services.AddScoped<IStorageProviderService, StorageProviderService>();
-        services.AddScoped<IStorageRouteService, StorageRouteService>();
         services.AddScoped<IPermissionService, PermissionService>();
     }
 

@@ -6,7 +6,7 @@
       "key": "documents.settings.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "documents.settings"
+        "model": "documents.settings"
       },
       "permission": "documents.settings.delete",
       "success": {
@@ -127,7 +127,7 @@
           "risk-rejected-weight": "risk-rejected-weight",
           "risk-revisions-weight": "risk-revisions-weight"
         },
-        "recordType": "documents.settings"
+        "model": "documents.settings"
       },
       "permission": "documents.settings.write",
       "redirect": "/documents/settings/{id}",
@@ -181,7 +181,7 @@
             "name": "state_label"
           }
         ],
-        "recordType": "documents.mdb",
+        "model": "documents.mdb",
         "search": [
           "notes"
         ],
@@ -224,7 +224,7 @@
             "name": "document_label"
           }
         ],
-        "recordType": "documents.mdb-document",
+        "model": "documents.mdb-document",
         "search": [
           "title",
           "notes"
@@ -242,7 +242,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "documents.mdb-document"
+        "model": "documents.mdb-document"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -253,7 +253,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "notes",
-        "recordType": "documents.mdb"
+        "model": "documents.mdb"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -263,7 +263,7 @@
       "key": "documents.mdb.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "documents.mdb"
+        "model": "documents.mdb"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -289,7 +289,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "documents.settings",
+        "model": "documents.settings",
         "search": [],
         "sort": [
           "-created-at"
@@ -304,7 +304,7 @@
       "key": "documents.settings.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "documents.settings"
+        "model": "documents.settings"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -362,7 +362,7 @@
             "name": "supersedes_label"
           }
         ],
-        "recordType": "documents.transmittal",
+        "model": "documents.transmittal",
         "search": [
           "transmittal-no",
           "from-party",
@@ -409,7 +409,7 @@
             "name": "document_label"
           }
         ],
-        "recordType": "documents.transmittal-item",
+        "model": "documents.transmittal-item",
         "search": [
           "revision-no",
           "remarks",
@@ -429,7 +429,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "revision-no",
-        "recordType": "documents.transmittal-item"
+        "model": "documents.transmittal-item"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -463,7 +463,7 @@
             "name": "acknowledged-by_label"
           }
         ],
-        "recordType": "documents.transmittal-recipient",
+        "model": "documents.transmittal-recipient",
         "search": [
           "name",
           "recipient-type",
@@ -483,7 +483,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "documents.transmittal-recipient"
+        "model": "documents.transmittal-recipient"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -494,7 +494,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "transmittal-no",
-        "recordType": "documents.transmittal"
+        "model": "documents.transmittal"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -504,7 +504,7 @@
       "key": "documents.transmittal.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "documents.transmittal"
+        "model": "documents.transmittal"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -3844,6 +3844,12 @@
   },
   "appliers": {},
   "definitions": {
+    "flow": [
+      "documents.item",
+      "documents.mdb",
+      "documents.technical-query-response",
+      "documents.transmittal"
+    ],
     "menu": [
       "documents.item-model-menu",
       "documents.mdb-model-menu",
@@ -3873,12 +3879,6 @@
     "permission-set": [
       "documents-defaults",
       "documents-entities"
-    ],
-    "workflow": [
-      "documents.item",
-      "documents.mdb",
-      "documents.technical-query-response",
-      "documents.transmittal"
     ]
   },
   "facts": {
@@ -4707,7 +4707,7 @@
             "counts": [
               {
                 "name": "active",
-                "recordType": "documents.settings",
+                "recordModel": "documents.settings",
                 "where": {
                   "is-active": true
                 }

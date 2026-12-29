@@ -17,10 +17,10 @@ public sealed partial class DefinitionDesigner
         var model = await FindAsync(reference);
         if (model is null || model.Kind != SlugKinds.Model || !Slug.TryParseKey(SlugKinds.Model, model.Key, out _, out _, out var modelSlug))
             return (false, Say("package.definitionDoesNotExist", reference));
-        if (await ServedDefinitions.FindAsync(definitions, model.AppKey, SlugKinds.Workflow, model.Key) is not null)
+        if (await ServedDefinitions.FindAsync(definitions, model.AppKey, SlugKinds.Flow, model.Key) is not null)
             return (false, Say("designer.modelHasWorkflow"));
         var s = Clean(slug) ?? Slug.FromName(titleEn);
-        var check = Slug.Check(SlugKinds.Workflow, s, []);
+        var check = Slug.Check(SlugKinds.Flow, s, []);
         if (!check.Available) return (false, Refusal(check));
         var payload = new JsonObject
         {
@@ -35,7 +35,7 @@ public sealed partial class DefinitionDesigner
         string? tone = null)
     {
         if (Unnamed(titleEn, titleFa) is { } unnamed) return Refuse(unnamed);
-        if (!IsKind(reference, SlugKinds.Workflow)) return Refuse(Say("designer.statusesBelongToWorkflow"));
+        if (!IsKind(reference, SlugKinds.Flow)) return Refuse(Say("designer.statusesBelongToWorkflow"));
         return EditAsync(reference, actor, "Designer: status " + (Clean(self) ?? Clean(slug) ?? Slug.FromName(titleEn)), (root, published) =>
         {
             var statuses = ListIn(root, "statuses");
@@ -112,7 +112,7 @@ public sealed partial class DefinitionDesigner
         string? condition, string actor, string? conditionMatch = null, string? conditionRows = null)
     {
         if (Unnamed(titleEn, titleFa) is { } unnamed) return (false, unnamed);
-        if (!IsKind(reference, SlugKinds.Workflow)) return (false, Say("designer.transitionsBelongToWorkflow"));
+        if (!IsKind(reference, SlugKinds.Flow)) return (false, Say("designer.transitionsBelongToWorkflow"));
         var leaves = (fromStatuses ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Distinct(StringComparer.Ordinal).ToList();
         var reaches = Clean(toStatus);
@@ -144,7 +144,7 @@ public sealed partial class DefinitionDesigner
         string? model, string? roles,
         string? textEn, string? textFa, string actor)
     {
-        if (!IsKind(reference, SlugKinds.Workflow)) return Refuse(Say("designer.effectsBelongToTransition"));
+        if (!IsKind(reference, SlugKinds.Flow)) return Refuse(Say("designer.effectsBelongToTransition"));
         var effect = new JsonObject { ["kind"] = Clean(kind) };
         switch (Clean(kind))
         {

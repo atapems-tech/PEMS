@@ -131,7 +131,7 @@ public sealed class ModelFieldLines
     public void WriteMap(JsonObject? write)
     {
         if (write?["map"] is JsonArray names && names.All(n => Word(n) != AskedField.All)
-            && NameList(names, n => SlugOf(n, Word(write["recordType"]) ?? _record)) is { } map)
+            && NameList(names, n => SlugOf(n, Word(write["model"]) ?? _record)) is { } map)
             write["map"] = map;
     }
 
@@ -146,7 +146,7 @@ public sealed class ModelFieldLines
     /// may be a list of names, and the stages may be written short (<see cref="StageShapes"/>).</summary>
     public void WriteNames(JsonObject asked, string? provider)
     {
-        if (asked["as"] is JsonArray names && NameList(names, n => SlugOf(n, Word(asked["recordType"]))) is { } seconds) asked["as"] = seconds;
+        if (asked["as"] is JsonArray names && NameList(names, n => SlugOf(n, Word(asked["model"]))) is { } seconds) asked["as"] = seconds;
         if (provider == "record" && asked["fields"] is JsonArray fields)
         {
             var read = new JsonArray();
@@ -154,7 +154,7 @@ public sealed class ModelFieldLines
             foreach (var line in fields.Select(f => f?.DeepClone()))
             {
                 if ((Word(line) ?? Word((line as JsonObject)?["name"])) is not { } name) { read.Add(line); continue; }
-                var slug = SlugOf(name, Word(asked["recordType"]));
+                var slug = SlugOf(name, Word(asked["model"]));
                 if (slug != name && (asked["as"] ??= new JsonObject()) is JsonObject second) second[name] ??= slug;
                 JsonNode field = line is JsonObject said ? Over([], said.Append(KeyValuePair.Create("name", (JsonNode?)slug))) : slug;
                 if (places.TryAdd(slug, read.Count)) read.Add(field);
@@ -186,7 +186,7 @@ public sealed class ModelFieldLines
     {
         var asked = new JsonObject();
         if (_record.Length == 0 || provider != "record" && provider?.StartsWith("record-", StringComparison.Ordinal) != true) return asked;
-        asked["recordType"] = _record;
+        asked["model"] = _record;
         if (provider == "record") asked["fields"] = new JsonArray(_fields.Keys.Append("is-active").Select(n => (JsonNode?)n).ToArray());
         return asked;
     }
@@ -194,7 +194,7 @@ public sealed class ModelFieldLines
     /// <summary>The names besides the fields that the rows of a source give when they are rows of the model (<see cref="NamesOf"/>); null when they are
     /// not.</summary>
     public IReadOnlyDictionary<string, string>? NamesOfOwn(JsonObject? asked) => asked is not null && _record.Length > 0
-        && Word(asked["recordType"]) == _record ? NamesOf(asked) : null;
+        && Word(asked["model"]) == _record ? NamesOf(asked) : null;
 
     /// <summary>The names a source gives besides the fields, each with its field: the text of a lookup, a second name of a field.</summary>
     public static IReadOnlyDictionary<string, string> NamesOf(JsonObject asked)
@@ -208,7 +208,7 @@ public sealed class ModelFieldLines
     }
 
     /// <summary>The model as an action names it; nothing in a container that is no model.</summary>
-    public JsonObject Named() => _record.Length == 0 ? [] : new() { ["recordType"] = _record };
+    public JsonObject Named() => _record.Length == 0 ? [] : new() { ["model"] = _record };
 
     // how a page shows a name: the title of its field, the type of its value, and whether it is long; the text of a lookup is headed by the lookup field
     private (JsonNode? Title, string? Type, bool Long) Shown(string? name, IReadOnlyDictionary<string, string> names)

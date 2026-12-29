@@ -9,13 +9,13 @@ namespace PEMS.Web.Definitions;
 /// <summary>The texts of the rows a lookup points to: titles, choices and the values of a label.</summary>
 public static partial class RecordLookups
 {
-    private static async Task<IReadOnlyDictionary<string, object?>> TitlesAsync(IServiceProvider services, PEMSDbContext db, RecordType type,
+    private static async Task<IReadOnlyDictionary<string, object?>> TitlesAsync(IServiceProvider services, PEMSDbContext db, RecordModel type,
         RecordField source, string label,
         IReadOnlyList<Dictionary<string, object?>> rows, IReadOnlyCollection<string> roles, string culture, CancellationToken ct)
     {
         if (source.Type == "status")   // the statuses of the flow of the record
         {
-            var flow = await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Workflow, type.FlowKey, "core", ct);
+            var flow = await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Flow, type.FlowKey, "core", ct);
             return StatusLabels(flow?.PayloadJson, culture);
         }
         if (source.Choices is { } own)   // a model's choice field holds its own choices
@@ -35,8 +35,8 @@ public static partial class RecordLookups
         // a model is the list itself; else the list may sit in a module bundle, it is found by its own key either way
         var byModel = RecordSql.IsModel(source.List);
         var listJson = byModel ? null : await ReferenceDataPart.FindAsync(services.GetRequiredService<IDefinitionStore>(), source.List, "core", ct);
-        var options = await services.GetRequiredService<RecordTypeRegistry>()
-            .GetAsync(byModel ? source.List : Str(listJson is null ? null : JsonNode.Parse(listJson)?["recordType"]), ct);
+        var options = await services.GetRequiredService<RecordModelRegistry>()
+            .GetAsync(byModel ? source.List : Str(listJson is null ? null : JsonNode.Parse(listJson)?["model"]), ct);
         if (options is null || options.Field("code") is null) return labels;
         var shown = label.Length > 0 ? label : options.TitleField ?? "code";
         if (RecordFields.Of(options, shown) is null) throw new GridQueryException($"'{shown}' is not a field of {options.Key}.");
@@ -60,7 +60,7 @@ public static partial class RecordLookups
         var columns = (lookup["columns"] as JsonObject)?.ToDictionary(c => c.Key, c => Str(c.Value)!, StringComparer.Ordinal) ?? [];
         var visibleAs = Str(lookup["visibleAs"]);
         var labelNames = Names(label);
-        var target = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(source.Target, ct);
+        var target = await services.GetRequiredService<RecordModelRegistry>().GetAsync(source.Target, ct);
         if (target is null || labelNames.Concat(columns.Values).Any(n => !IsPath(n) && RecordFields.Of(target, n) is null))
             throw new GridQueryException($"The lookup '{column}' is not set up.");
         // null: the reader may not read them. The columns may need a right the label does not (labelWith: model)
@@ -97,7 +97,7 @@ public static partial class RecordLookups
     }
 
     /// <summary>The read of several fields of the target rows the reader may see (the row access of the target, as a plain label).</summary>
-    public static (string Sql, List<object?> Parameters) ValuesSql(RecordType target, IReadOnlyList<string> names, IReadOnlyList<int> ids,
+    public static (string Sql, List<object?> Parameters) ValuesSql(RecordModel target, IReadOnlyList<string> names, IReadOnlyList<int> ids,
         IReadOnlyCollection<string> roles, string? userName, string culture)
     {
         var p = ids.Cast<object?>().ToList();
@@ -108,7 +108,7 @@ public static partial class RecordLookups
         return ($"SELECT {string.Join(", ", columns)} FROM {RecordSql.Quoted(target.Key)} WHERE {id} IN ({RecordDb.Marks(ids)}){visible};", p);
     }
 
-    internal static async Task<Dictionary<int, Dictionary<string, object?>>> ValuesAsync(PEMSDbContext db, RecordType target, IReadOnlyList<string> names,
+    internal static async Task<Dictionary<int, Dictionary<string, object?>>> ValuesAsync(PEMSDbContext db, RecordModel target, IReadOnlyList<string> names,
         IReadOnlyList<int> ids,
         IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
     {
@@ -120,7 +120,7 @@ public static partial class RecordLookups
         return values;
     }
 
-    private static async Task<HashSet<int>> ExistingAsync(PEMSDbContext db, RecordType target, IReadOnlyList<int> ids, CancellationToken ct)
+    private static async Task<HashSet<int>> ExistingAsync(PEMSDbContext db, RecordModel target, IReadOnlyList<int> ids, CancellationToken ct)
     {
         if (ids.Count == 0) return [];
         var id = RecordSql.Column(target, "id");
@@ -129,7 +129,7 @@ public static partial class RecordLookups
         return [.. found.Select(f => (int)f["id"]!)];
     }
 
-    internal static async Task<Dictionary<int, object?>> LabelsAsync(PEMSDbContext db, RecordType target, string label, IReadOnlyList<int> ids,
+    internal static async Task<Dictionary<int, object?>> LabelsAsync(PEMSDbContext db, RecordModel target, string label, IReadOnlyList<int> ids,
         IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
     {
         var labels = new Dictionary<int, object?>();

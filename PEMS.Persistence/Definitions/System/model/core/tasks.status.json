@@ -43,13 +43,13 @@
             "fa": "این وضعیت توسط وظایف فعال استفاده می‌شود و نمی‌توان آن را غیرفعال کرد یا دسته‌اش را تغییر داد.",
             "en": "This status is used by active tasks; it cannot be deactivated or change category."
           },
-          "counts": { "inUse": { "recordType": "tasks.item", "parent": "work-item-status", "where": { "is-active": true } } }
+          "counts": { "inUse": { "model": "tasks.item", "parent": "work-item-status", "where": { "is-active": true } } }
         },
         {
           "on": "update",
           "when": "values['is-active'] == false and row.category == 'ToDo' and counts.otherToDo == 0",
           "message": { "fa": "فضا وضعیت فعالی در دسته‌ی «برای انجام» ندارد.", "en": "The space has no active To do status." },
-          "counts": { "otherToDo": { "recordType": "tasks.status", "match": { "work-space": "work-space" }, "where": { "is-active": true, "category": "ToDo" } } }
+          "counts": { "otherToDo": { "model": "tasks.status", "match": { "work-space": "work-space" }, "where": { "is-active": true, "category": "ToDo" } } }
         },
         { "when": "not (values.category in choices['tasks.status.category'])", "message": { "en": "Invalid status category.", "fa": "دسته‌ی وضعیت نامعتبر است." } }
       ],

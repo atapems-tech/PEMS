@@ -73,7 +73,7 @@
     "sources": {
       "rcm-classes": {
         "title": { "en": "Active equipment classes", "fa": "کلاس‌های تجهیز فعال" },
-        "recordType": "assets.equipment-class",
+        "model": "assets.equipment-class",
         "fields": ["code", "name"],
         "where": { "is-active": true },
         "sort": ["name"],
@@ -81,7 +81,7 @@
       },
       "rcm-class-equipment": {
         "title": { "en": "Active equipment per class", "fa": "شمار تجهیزهای فعال هر کلاس" },
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "byGrant": true,
         "groupBy": "equipment-class",
         "as": { "equipmentClassId": "equipment-class" },
@@ -94,11 +94,11 @@
         "where": { "is-active": true },
         "measures": [{ "name": "count", "fn": "count" }],
         "title": { "en": "Functional requirements per class", "fa": "شمار الزامات کارکردی هر کلاس" },
-        "recordType": "reliability.functional-requirement"
+        "model": "reliability.functional-requirement"
       },
       "rcm-mode-rows": {
         "title": { "en": "Failure modes with their class, causes, effect and consequence", "fa": "حالت‌های خرابی با کلاس، علل، اثر و پیامد" },
-        "recordType": "maintenance.failure-mode",
+        "model": "maintenance.failure-mode",
         "fields": [
           { "name": "equipment-class", "hidden": true },
           { "name": "causes", "hidden": true },
@@ -136,7 +136,7 @@
       },
       "rcm-activity-rows": {
         "title": { "en": "Active maintenance activities with their classes", "fa": "فعالیت‌های نگهداری فعال با کلاس‌هایشان" },
-        "recordType": "maintenance.activity",
+        "model": "maintenance.activity",
         "fields": [{ "name": "strategy-types", "hidden": true }, { "name": "standards", "hidden": true }, { "name": "classes", "hidden": true }, "id"],
         "where": { "is-active": true },
         "sort": ["id"],
@@ -149,7 +149,7 @@
       },
       "rcm-strategy-type-rows": {
         "title": { "en": "Active strategy types", "fa": "انواع استراتژی فعال" },
-        "recordType": "maintenance.strategy-type",
+        "model": "maintenance.strategy-type",
         "fields": ["id"],
         "where": { "is-active": true },
         "sort": ["id"]

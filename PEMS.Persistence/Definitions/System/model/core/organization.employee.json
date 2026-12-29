@@ -14,7 +14,7 @@
       "placed": {
         "as": "assignment",
         "handler": "record.create",
-        "recordType": "organization.assignment",
+        "model": "organization.assignment",
         "map": { "positionId": "position", "assignedEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "assignmentNote": "notes" },
         "deny": [
           { "when": "values.positionActive == 'false'", "message": { "en": "The position is inactive.", "fa": "سمت غیرفعال است." } },
@@ -228,7 +228,7 @@
         "reads": {
           "employee-departments-list": {
             "title": { "en": "Departments", "fa": "دپارتمان‌ها" },
-            "recordType": "organization.department",
+            "model": "organization.department",
             "fields": ["name"],
             "sort": ["name"],
             "where": { "is-active": true },
@@ -292,7 +292,7 @@
                 "as": "post",
                 "handler": "record.read",
                 "when": "!isEmpty(values.positionId)",
-                "recordType": "organization.position",
+                "model": "organization.position",
                 "id": "field:positionId",
                 "gate": "administrators"
               },
@@ -395,7 +395,7 @@
           }
         },
         "reads": {
-          "employee-vendors": { "title": { "en": "Vendors", "fa": "فروشندگان" }, "kind": "provider", "provider": "record-options", "recordType": "supply.vendor", "label": "name" }
+          "employee-vendors": { "title": { "en": "Vendors", "fa": "فروشندگان" }, "kind": "provider", "provider": "record-options", "model": "supply.vendor", "label": "name" }
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
@@ -435,15 +435,15 @@
           "redirect": "/p/employee-details?id={employeeId}",
           "steps": [
             { "as": "person", "handler": "record.read", "id": "field:employeeId", "gate": "administrators" },
-            { "as": "post", "handler": "record.read", "when": "!isEmpty(values.positionId)", "recordType": "organization.position", "id": "field:positionId" },
+            { "as": "post", "handler": "record.read", "when": "!isEmpty(values.positionId)", "model": "organization.position", "id": "field:positionId" },
             {
               "as": "m",
               "handler": "record.measure",
               "measures": [
-                { "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:employeeId", "is-active": true, "is-primary": true } },
+                { "name": "primaries", "model": "organization.assignment", "where": { "employee": "param:employeeId", "is-active": true, "is-primary": true } },
                 {
                   "name": "same",
-                  "recordType": "organization.assignment",
+                  "model": "organization.assignment",
                   "where": { "employee": "param:employeeId", "position": "param:positionId", "is-active": true, "is-primary": true }
                 }
               ]
@@ -458,7 +458,7 @@
               "as": "ended",
               "handler": "record.update-where",
               "when": "steps.v.change == 'true'",
-              "recordType": "organization.assignment",
+              "model": "organization.assignment",
               "where": { "employee": "param:employeeId", "is-active": true, "is-primary": true },
               "set": { "is-active": "false", "end-date": "now()", "notes": "'Position changed'" }
             },
@@ -684,7 +684,7 @@
             "counts": [
               {
                 "name": "primaries",
-                "recordType": "organization.assignment",
+                "model": "organization.assignment",
                 "parent": "employee",
                 "on": "id",
                 "where": { "is-active": true, "is-primary": true, "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())" }
@@ -712,14 +712,14 @@
             "title": { "en": "The holders of the positions", "fa": "دارندگان سمت‌ها" },
             "provider": "record",
             "roles": ["SystemAdmin", "EngineeringManager"],
-            "recordType": "organization.position",
+            "model": "organization.position",
             "fields": ["title"],
             "where": { "is-active": true },
             "sort": ["id"],
             "counts": [
               {
                 "name": "managerName",
-                "recordType": "organization.assignment",
+                "model": "organization.assignment",
                 "parent": "position",
                 "measure": "list",
                 "text": "{employee.first-name} {employee.last-name}",
@@ -731,7 +731,7 @@
               },
               {
                 "name": "managerIds",
-                "recordType": "organization.assignment",
+                "model": "organization.assignment",
                 "parent": "position",
                 "measure": "list",
                 "text": "{employee}",
@@ -794,7 +794,7 @@
         "provider": "record-options",
         "label": "{title} [{position-code}]",
         "where": { "is-active": true, "notExists": { "model": "organization.assignment", "match": { "position": "id" }, "where": { "is-active": true } } },
-        "recordType": "organization.position"
+        "model": "organization.position"
       }
     }
   }

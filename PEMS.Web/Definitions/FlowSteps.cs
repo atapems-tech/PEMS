@@ -6,9 +6,9 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// The steps of an action that start and stop a flow beside a record (FlowPlace); workflow.transition moves it, with the same recordType and flow. { "handler":
-// "workflow.start", "parameters": { "recordType": "shop.order", "flow": "shop.order-approval", "permission": "Order.Approve" }, "values": { "recordId":
-// "step:order.id", "participants": "field:roles" } } { "handler": "workflow.cancel", "parameters": { "recordType": "shop.order", "flow": "shop.order-approval",
+// The steps of an action that start and stop a flow beside a record (FlowPlace); workflow.transition moves it, with the same model and flow. { "handler":
+// "workflow.start", "parameters": { "model": "shop.order", "flow": "shop.order-approval", "permission": "Order.Approve" }, "values": { "recordId":
+// "step:order.id", "participants": "field:roles" } } { "handler": "workflow.cancel", "parameters": { "model": "shop.order", "flow": "shop.order-approval",
 // "transition": "cancel" }, "values": { "recordId": "field:id", "reason": "field:note" } } start.
 
 /// <summary>What workflow.start and workflow.cancel share: their parameters, and the record they work on.</summary>
@@ -19,8 +19,8 @@ public abstract class FlowStep(IServiceScopeFactory scopes, string key) : Defini
     protected abstract string Result { get; }
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => [Result];
 
-    protected abstract string? RightOf(RecordType type);
-    protected abstract Task<ActionOutcome> RunAsync(IServiceProvider services, RecordType type, int id, ActionInvocation invocation, CancellationToken ct);
+    protected abstract string? RightOf(RecordModel type);
+    protected abstract Task<ActionOutcome> RunAsync(IServiceProvider services, RecordModel type, int id, ActionInvocation invocation, CancellationToken ct);
 
     protected ActionOutcome Done(string value) => ActionOutcome.Done(null, null, new Dictionary<string, string?>(StringComparer.Ordinal) { [Result] = value });
 
@@ -38,10 +38,10 @@ public abstract class FlowStep(IServiceScopeFactory scopes, string key) : Defini
             errors.WrongType("/" + Flow, "flow is the address (module.flow) of a flow beside the record.");
     }
 
-    private async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
+    private async Task<(RecordModel? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
-        if (await FlowPlace.NamedAsync(services, Str(p?["recordType"]), Str(p?[Flow]), ct) is not { } type)
+        if (await FlowPlace.NamedAsync(services, Str(p?["model"]), Str(p?[Flow]), ct) is not { } type)
             return (null, GateResult.Stop(ActionOutcome.Refused(ModelFlows.NotSetUpText)));
         var denied = GateResult.Deny(ActionOutcome.NotPermitted);
         if (!await RecordAccess.CanWriteAsync(services, type, RightOf(type), invocation.Roles, ct)) return (null, denied);
@@ -76,14 +76,15 @@ public sealed class WorkflowStartAction(IServiceScopeFactory scopes) : FlowStep(
     public const string Participants = "participants";
 
     protected override string Result => "instanceId";
-    protected override string? RightOf(RecordType type) => type.CreatePermission ?? type.EditPermission;
+    protected override string? RightOf(RecordModel type) => type.CreatePermission ?? type.EditPermission;
 
     /// <summary>The role names of a <see cref="Participants"/> value, each once (case ignored), or null when it names none. Pure.</summary>
     public static IReadOnlyList<string>? ParticipantsOf(string? value)
         => (value ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList() is { Count: > 0 } roles ? roles : null;
 
-    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, RecordType type, int id, ActionInvocation invocation, CancellationToken ct)
+    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, RecordModel type, int id, ActionInvocation invocation,
+        CancellationToken ct)
         => await ModelFlows.StartBesideAsync(services, type, id, invocation, ct) is { } refused ? refused : Done(id.ToString(CultureInfo.InvariantCulture));
 }
 
@@ -93,7 +94,7 @@ public sealed class WorkflowCancelAction(IServiceScopeFactory scopes) : FlowStep
     public const string Transition = "transition";
 
     protected override string Result => "cancelled";
-    protected override string? RightOf(RecordType type) => type.EditPermission;
+    protected override string? RightOf(RecordModel type) => type.EditPermission;
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
@@ -102,7 +103,8 @@ public sealed class WorkflowCancelAction(IServiceScopeFactory scopes) : FlowStep
             errors.Required("/" + Transition, "transition is the slug of the step that ends the flow (\"by\": \"step\").");
     }
 
-    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, RecordType type, int id, ActionInvocation invocation, CancellationToken ct)
+    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, RecordModel type, int id, ActionInvocation invocation,
+        CancellationToken ct)
     {
         if (await ModelFlows.IdleAsync(services, type, id, ct)) return Done("false");
         var reason = invocation.Values.GetValueOrDefault("reason")?.Trim();

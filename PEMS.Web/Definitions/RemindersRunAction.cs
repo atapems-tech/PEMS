@@ -12,17 +12,17 @@ public sealed class RemindersRunAction(IServiceScopeFactory scopes) : Definition
     public const int MaxTypes = 10;
 
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters)
-        => ["sent", .. (parameters?["recordTypes"] as JsonObject ?? []).Select(p => p.Key)];
+        => ["sent", .. (parameters?["models"] as JsonObject ?? []).Select(p => p.Key)];
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         var types = Types(parameters);
         if (types.Count is 0 or > MaxTypes
             || types.Any(t => !RecordSql.IsModelKey(t.Model, out _, out _) || t.Name is { } n && (n == "sent" || !RecordSql.IsName(n))))
-            errors.Required("/recordTypes", $"recordTypes lists 1 to {MaxTypes} models (module.slug) whose reminders are sent, or names them for the message.");
+            errors.Required("/models", $"models lists 1 to {MaxTypes} models (module.slug) whose reminders are sent, or names them for the message.");
     }
 
-    private static List<(string? Name, string? Model)> Types(JsonObject? parameters) => parameters?["recordTypes"] switch
+    private static List<(string? Name, string? Model)> Types(JsonObject? parameters) => parameters?["models"] switch
     {
         JsonObject named => named.Select(p => ((string?)p.Key, Str(p.Value))).ToList(),
         JsonArray list => list.Select(t => ((string?)null, Str(t))).ToList(),

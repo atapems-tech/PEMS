@@ -12,7 +12,7 @@ namespace PEMS.Tests.Definitions;
 public sealed class PartCatalogueLookupsShippedTests
 {
     private static JsonNode J(string json) => JsonNode.Parse(json)!;
-    private static RecordType Type(string slug) => ModelRecords.Parse("part-catalogue", slug, ShippedDefinitions.Payload("model", "part-catalogue." + slug).ToJsonString());
+    private static RecordModel Type(string slug) => ModelRecords.Parse("part-catalogue", slug, ShippedDefinitions.Payload("model", "part-catalogue." + slug).ToJsonString());
     private static JsonObject Source(string key) => (JsonObject)ShippedDefinitions.Payload("data-source", key);
 
     [Theory]
@@ -52,8 +52,8 @@ public sealed class PartCatalogueLookupsShippedTests
     {
         Assert.Empty(new RecordTextMatchProvider(null!).ValidateParameters((JsonObject)Source("pc-class-suggestions")["parameters"]!));
         Assert.Empty(new RecordSimilarProvider(null!).ValidateParameters((JsonObject)Source("pc-manufacturer-matches")["parameters"]!));
-        Assert.NotEmpty(new RecordSimilarProvider(null!).ValidateParameters((JsonObject)J("""{ "recordType": "a.b", "field": "name", "min": 0, "other": 1 }""")));
-        Assert.NotEmpty(new RecordTextMatchProvider(null!).ValidateParameters((JsonObject)J("""{ "recordType": "a.b", "code": "code", "name": "name", "codePattern": "(" }""")));
+        Assert.NotEmpty(new RecordSimilarProvider(null!).ValidateParameters((JsonObject)J("""{ "model": "a.b", "field": "name", "min": 0, "other": 1 }""")));
+        Assert.NotEmpty(new RecordTextMatchProvider(null!).ValidateParameters((JsonObject)J("""{ "model": "a.b", "code": "code", "name": "name", "codePattern": "(" }""")));
     }
 
     [Fact]

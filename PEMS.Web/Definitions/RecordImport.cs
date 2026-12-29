@@ -19,7 +19,7 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
     /// <summary>The name of a column of the sheet that is not read.</summary>
     private const string Unread = "-";
 
-    protected override string? PermissionOf(RecordType t) => t.CreatePermission;
+    protected override string? PermissionOf(RecordModel t) => t.CreatePermission;
     protected override bool NeedsMap => false;
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
@@ -55,7 +55,7 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
         return changes;
     }
 
-    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p,
+    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject p,
         ActionInvocation invocation, CancellationToken ct)
     {
         if (await RecordGates.RefusalAsync(services, db, type, p, new Dictionary<string, object?>(StringComparer.Ordinal), invocation, ct) is { } gated)
@@ -64,8 +64,8 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
         var columns = EntityJson.Names(p["columns"]).ToList();
         var (lines, unread) = await SheetAsync(p, posted, columns.Count, invocation, ct);
         if (unread is not null) return unread;
-        var (lists, unreadable) = await StagedImportStageAction.LookupsAsync(services, db, services.GetRequiredService<RecordTypeRegistry>(), type,
-            new Dictionary<string, RecordType>(), p, new Dictionary<string, object?>(), invocation.Roles, ct);
+        var (lists, unreadable) = await StagedImportStageAction.LookupsAsync(services, db, services.GetRequiredService<RecordModelRegistry>(), type,
+            new Dictionary<string, RecordModel>(), p, new Dictionary<string, object?>(), invocation.Roles, ct);
         if (unreadable is not null) return ActionOutcome.Refused(posted, unreadable);
         var import = new Import(services, db, type, p, invocation, columns, lists ?? new(StringComparer.Ordinal));
         await ReadHeldAsync(import, ct);
@@ -89,7 +89,7 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
     private enum LineEnd { Added, Updated, Unchanged, Skipped }
 
     /// <summary>What every line is written with: the settings of the action, the lists its lookups read and the rows that are held.</summary>
-    private sealed record Import(IServiceProvider Services, PEMSDbContext Db, RecordType Type, JsonObject P, ActionInvocation Invocation, List<string> Columns,
+    private sealed record Import(IServiceProvider Services, PEMSDbContext Db, RecordModel Type, JsonObject P, ActionInvocation Invocation, List<string> Columns,
         IReadOnlyDictionary<string, IReadOnlyList<StagedImportClassifier.LookupCandidate>> Lists)
     {
         public string Key { get; } = Str(P["key"])!;
@@ -108,7 +108,7 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
         public HashSet<string> Seen { get; } = new(StringComparer.OrdinalIgnoreCase);
     }
 
-    private static Dictionary<string, object?> FixedValues(RecordType type, JsonNode? values, string? userName)
+    private static Dictionary<string, object?> FixedValues(RecordModel type, JsonNode? values, string? userName)
         => (values as JsonObject ?? []).ToDictionary(v => v.Key,
             v => RecordValues.Convert(RecordFields.Of(type, v.Key)!, AsText(v.Value), userName), StringComparer.Ordinal);
 

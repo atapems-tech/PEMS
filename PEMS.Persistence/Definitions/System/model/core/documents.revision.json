@@ -204,7 +204,7 @@
           "success": { "en": "The new revision was created.", "fa": "رویژن جدید ایجاد شد." },
           "redirect": "/p/eng-doc-details?id={id}",
           "steps": [
-            { "as": "d", "handler": "record.read", "recordType": "documents.item", "gate": "create", "missing": { "en": "Document not found.", "fa": "مدرک یافت نشد." } },
+            { "as": "d", "handler": "record.read", "model": "documents.item", "gate": "create", "missing": { "en": "Document not found.", "fa": "مدرک یافت نشد." } },
             {
               "as": "last",
               "handler": "record.read",
@@ -261,7 +261,7 @@
             { "handler": "record.update", "when": "not isEmpty(steps.last.id)", "id": "step:last.id", "values": { "status": "literal:Superseded" }, "map": ["status"] },
             {
               "handler": "record.update",
-              "recordType": "documents.item",
+              "model": "documents.item",
               "gate": "create",
               "values": { "revisionNo": "step:n.next", "status": "literal:Draft", "clientStatus": "literal:", "clientComment": "literal:", "clientDate": "literal:" },
               "map": ["revisionNo", "status", "clientStatus", "clientComment", { "clientDate": "client-response-date" }]
@@ -269,7 +269,7 @@
             {
               "handler": "record.update-where",
               "when": "not isEmpty(values.commentId)",
-              "recordType": "vdr.comment",
+              "model": "vdr.comment",
               "where": { "id": "param:commentId", "vdr-item": "param:document" },
               "set": { "triggered-revision": "values.revision" },
               "values": { "commentId": "field:triggeringCommentId", "document": "field:id", "revision": "step:r.id" }
@@ -283,7 +283,7 @@
             "permission": "EngineeringDocuments.View",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "vdr.comment",
+            "model": "vdr.comment",
             "value": "id",
             "label": "{comment-no} - {comment-text}",
             "where": { "vdr-item": "param:id", "marks-revision-required": true, "triggered-revision": { "null": true } }

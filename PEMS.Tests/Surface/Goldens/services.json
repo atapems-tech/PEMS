@@ -7,7 +7,7 @@
       "kind": "action",
       "parameters": {
         "map": {},
-        "recordType": "services.accommodation-inspection-line",
+        "model": "services.accommodation-inspection-line",
         "required": [
           "result"
         ]
@@ -24,7 +24,7 @@
       "key": "services.accommodation-inspection-line.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "services.accommodation-inspection-line"
+        "model": "services.accommodation-inspection-line"
       },
       "redirect": "/services/accommodation-inspection-line",
       "success": {
@@ -39,7 +39,7 @@
       "kind": "action",
       "parameters": {
         "map": {},
-        "recordType": "services.accommodation-inspection-line",
+        "model": "services.accommodation-inspection-line",
         "required": [
           "result"
         ]
@@ -122,7 +122,7 @@
                 "inspection-date": "inspection-date",
                 "note": "note"
               },
-              "recordType": "services.accommodation-inspection"
+              "model": "services.accommodation-inspection"
             }
           },
           {
@@ -133,11 +133,11 @@
                 "display-order": "item-order",
                 "id": "item"
               },
+              "model": "services.accommodation-inspection-line",
               "parent": "inspection",
-              "recordType": "services.accommodation-inspection-line",
               "source": {
-                "order": "display-order",
-                "recordType": "services.accommodation-item"
+                "model": "services.accommodation-item",
+                "order": "display-order"
               }
             },
             "values": {
@@ -162,7 +162,7 @@
       "key": "services.accommodation-item.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "services.accommodation-item"
+        "model": "services.accommodation-item"
       },
       "permission": "services.accommodation-item.delete",
       "success": {
@@ -227,7 +227,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "services.accommodation-item"
+        "model": "services.accommodation-item"
       },
       "permission": "services.accommodation-item.write",
       "redirect": "/services/accommodation-item/{id}",
@@ -243,7 +243,7 @@
       "kind": "action",
       "parameters": {
         "map": {},
-        "recordType": "services.cleaning-checklist-line"
+        "model": "services.cleaning-checklist-line"
       },
       "redirect": "/services/cleaning-checklist-line",
       "success": {
@@ -257,7 +257,7 @@
       "key": "services.cleaning-checklist-line.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "services.cleaning-checklist-line"
+        "model": "services.cleaning-checklist-line"
       },
       "redirect": "/services/cleaning-checklist-line",
       "success": {
@@ -272,7 +272,7 @@
       "kind": "action",
       "parameters": {
         "map": {},
-        "recordType": "services.cleaning-checklist-line"
+        "model": "services.cleaning-checklist-line"
       },
       "redirect": "/services/cleaning-checklist-line",
       "success": {
@@ -409,7 +409,7 @@
                 "staff-name": "staff-name",
                 "week-start": "week-start"
               },
-              "recordType": "services.cleaning-checklist"
+              "model": "services.cleaning-checklist"
             }
           },
           {
@@ -420,11 +420,11 @@
                 "display-order": "item-order",
                 "id": "item"
               },
+              "model": "services.cleaning-checklist-line",
               "parent": "checklist",
-              "recordType": "services.cleaning-checklist-line",
               "source": {
-                "order": "display-order",
-                "recordType": "services.cleaning-item"
+                "model": "services.cleaning-item",
+                "order": "display-order"
               }
             },
             "values": {
@@ -449,7 +449,7 @@
       "key": "services.cleaning-item.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "services.cleaning-item"
+        "model": "services.cleaning-item"
       },
       "permission": "services.cleaning-item.delete",
       "success": {
@@ -514,7 +514,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "services.cleaning-item"
+        "model": "services.cleaning-item"
       },
       "permission": "services.cleaning-item.write",
       "redirect": "/services/cleaning-item/{id}",
@@ -546,7 +546,7 @@
                 "work-time": "work-time",
                 "worker-count": "worker-count"
               },
-              "recordType": "services.day-labour-request"
+              "model": "services.day-labour-request"
             }
           }
         ]
@@ -567,7 +567,7 @@
       "key": "services.day-labour-request.transition",
       "kind": "action",
       "parameters": {
-        "recordType": "services.day-labour-request"
+        "model": "services.day-labour-request"
       },
       "permission": "services.day-labour-request.read",
       "success": {
@@ -582,7 +582,7 @@
       "kind": "action",
       "parameters": {
         "map": {},
-        "recordType": "services.day-labour-worker"
+        "model": "services.day-labour-worker"
       },
       "redirect": "/services/day-labour-worker",
       "success": {
@@ -596,7 +596,7 @@
       "key": "services.day-labour-worker.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "services.day-labour-worker"
+        "model": "services.day-labour-worker"
       },
       "redirect": "/services/day-labour-worker",
       "success": {
@@ -611,7 +611,7 @@
       "kind": "action",
       "parameters": {
         "map": {},
-        "recordType": "services.day-labour-worker"
+        "model": "services.day-labour-worker"
       },
       "redirect": "/services/day-labour-worker",
       "success": {
@@ -709,7 +709,7 @@
       "kind": "action",
       "parameters": {
         "map": {},
-        "recordType": "services.kitchen-inspection-line",
+        "model": "services.kitchen-inspection-line",
         "required": [
           "result"
         ]
@@ -726,7 +726,7 @@
       "key": "services.kitchen-inspection-line.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "services.kitchen-inspection-line"
+        "model": "services.kitchen-inspection-line"
       },
       "redirect": "/services/kitchen-inspection-line",
       "success": {
@@ -741,7 +741,7 @@
       "kind": "action",
       "parameters": {
         "map": {},
-        "recordType": "services.kitchen-inspection-line",
+        "model": "services.kitchen-inspection-line",
         "required": [
           "result"
         ]
@@ -824,7 +824,7 @@
                 "meal": "meal",
                 "note": "note"
               },
-              "recordType": "services.kitchen-inspection"
+              "model": "services.kitchen-inspection"
             }
           },
           {
@@ -835,11 +835,11 @@
                 "display-order": "item-order",
                 "id": "item"
               },
+              "model": "services.kitchen-inspection-line",
               "parent": "inspection",
-              "recordType": "services.kitchen-inspection-line",
               "source": {
-                "order": "display-order",
-                "recordType": "services.kitchen-item"
+                "model": "services.kitchen-item",
+                "order": "display-order"
               }
             },
             "values": {
@@ -864,7 +864,7 @@
       "key": "services.kitchen-item.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "services.kitchen-item"
+        "model": "services.kitchen-item"
       },
       "permission": "services.kitchen-item.delete",
       "success": {
@@ -929,7 +929,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "services.kitchen-item"
+        "model": "services.kitchen-item"
       },
       "permission": "services.kitchen-item.write",
       "redirect": "/services/kitchen-item/{id}",
@@ -945,7 +945,7 @@
       "kind": "action",
       "parameters": {
         "map": {},
-        "recordType": "services.meal-count-line"
+        "model": "services.meal-count-line"
       },
       "redirect": "/services/meal-count-line",
       "success": {
@@ -959,7 +959,7 @@
       "key": "services.meal-count-line.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "services.meal-count-line"
+        "model": "services.meal-count-line"
       },
       "redirect": "/services/meal-count-line",
       "success": {
@@ -974,7 +974,7 @@
       "kind": "action",
       "parameters": {
         "map": {},
-        "recordType": "services.meal-count-line"
+        "model": "services.meal-count-line"
       },
       "redirect": "/services/meal-count-line",
       "success": {
@@ -1102,7 +1102,7 @@
           "approval": "approval",
           "note": "note"
         },
-        "recordType": "services.menu-plan",
+        "model": "services.menu-plan",
         "required": [
           "approval"
         ]
@@ -1129,7 +1129,7 @@
       "kind": "action",
       "parameters": {
         "map": {},
-        "recordType": "services.pantry-checklist-line",
+        "model": "services.pantry-checklist-line",
         "required": [
           "frequency",
           "rating"
@@ -1147,7 +1147,7 @@
       "key": "services.pantry-checklist-line.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "services.pantry-checklist-line"
+        "model": "services.pantry-checklist-line"
       },
       "redirect": "/services/pantry-checklist-line",
       "success": {
@@ -1162,7 +1162,7 @@
       "kind": "action",
       "parameters": {
         "map": {},
-        "recordType": "services.pantry-checklist-line",
+        "model": "services.pantry-checklist-line",
         "required": [
           "frequency",
           "rating"
@@ -1254,7 +1254,7 @@
                 "period": "period",
                 "staff-name": "staff-name"
               },
-              "recordType": "services.pantry-checklist"
+              "model": "services.pantry-checklist"
             }
           },
           {
@@ -1266,11 +1266,11 @@
                 "frequency": "frequency",
                 "id": "item"
               },
+              "model": "services.pantry-checklist-line",
               "parent": "checklist",
-              "recordType": "services.pantry-checklist-line",
               "source": {
-                "order": "display-order",
-                "recordType": "services.pantry-item"
+                "model": "services.pantry-item",
+                "order": "display-order"
               }
             },
             "values": {
@@ -1295,7 +1295,7 @@
       "key": "services.pantry-item.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "services.pantry-item"
+        "model": "services.pantry-item"
       },
       "permission": "services.pantry-item.delete",
       "success": {
@@ -1368,7 +1368,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "services.pantry-item"
+        "model": "services.pantry-item"
       },
       "permission": "services.pantry-item.write",
       "redirect": "/services/pantry-item/{id}",
@@ -1392,7 +1392,7 @@
       "kind": "action",
       "parameters": {
         "map": {},
-        "recordType": "services.quota-delivery-line"
+        "model": "services.quota-delivery-line"
       },
       "redirect": "/services/quota-delivery-line",
       "success": {
@@ -1406,7 +1406,7 @@
       "key": "services.quota-delivery-line.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "services.quota-delivery-line"
+        "model": "services.quota-delivery-line"
       },
       "redirect": "/services/quota-delivery-line",
       "success": {
@@ -1421,7 +1421,7 @@
       "kind": "action",
       "parameters": {
         "map": {},
-        "recordType": "services.quota-delivery-line"
+        "model": "services.quota-delivery-line"
       },
       "redirect": "/services/quota-delivery-line",
       "success": {
@@ -1504,7 +1504,7 @@
                 "receiver": "receiver",
                 "receiver-name": "receiver-name"
               },
-              "recordType": "services.quota-delivery",
+              "model": "services.quota-delivery",
               "required": [
                 "receiver"
               ]
@@ -1525,7 +1525,7 @@
       "kind": "action",
       "parameters": {
         "map": {},
-        "recordType": "services.quota-delivery",
+        "model": "services.quota-delivery",
         "required": [
           "receiver"
         ]
@@ -1542,7 +1542,7 @@
       "key": "services.quota-delivery.transition",
       "kind": "action",
       "parameters": {
-        "recordType": "services.quota-delivery"
+        "model": "services.quota-delivery"
       },
       "permission": "services.quota-delivery.read",
       "success": {
@@ -1590,7 +1590,7 @@
                 "planned-participants": "planned-participants",
                 "venue": "venue"
               },
-              "recordType": "services.sport-activity-plan"
+              "model": "services.sport-activity-plan"
             }
           }
         ]
@@ -1616,7 +1616,7 @@
           "note": "note",
           "participants": "participants"
         },
-        "recordType": "services.sport-activity-plan",
+        "model": "services.sport-activity-plan",
         "required": [
           "participants",
           "cost"
@@ -1635,7 +1635,7 @@
       "key": "services.sport-activity-plan.transition",
       "kind": "action",
       "parameters": {
-        "recordType": "services.sport-activity-plan"
+        "model": "services.sport-activity-plan"
       },
       "permission": "services.sport-activity-plan.read",
       "success": {
@@ -1653,7 +1653,7 @@
           "accepted": "accepted",
           "note": "note"
         },
-        "recordType": "services.sport-registration"
+        "model": "services.sport-registration"
       },
       "permission": "services.sport-activity-plan.done",
       "redirect": "/services/sport-activity-plan",
@@ -1669,7 +1669,7 @@
       "kind": "action",
       "parameters": {
         "map": {},
-        "recordType": "services.sport-registration"
+        "model": "services.sport-registration"
       },
       "redirect": "/services/sport-registration",
       "success": {
@@ -1683,7 +1683,7 @@
       "key": "services.sport-registration.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "services.sport-registration"
+        "model": "services.sport-registration"
       },
       "redirect": "/services/sport-registration",
       "success": {
@@ -1698,7 +1698,7 @@
       "kind": "action",
       "parameters": {
         "map": {},
-        "recordType": "services.sport-registration"
+        "model": "services.sport-registration"
       },
       "redirect": "/services/sport-registration",
       "success": {
@@ -1793,7 +1793,7 @@
       "key": "services.staff-criterion.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "services.staff-criterion"
+        "model": "services.staff-criterion"
       },
       "permission": "services.staff-criterion.delete",
       "success": {
@@ -1866,7 +1866,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "services.staff-criterion"
+        "model": "services.staff-criterion"
       },
       "permission": "services.staff-criterion.write",
       "redirect": "/services/staff-criterion/{id}",
@@ -1882,7 +1882,7 @@
       "kind": "action",
       "parameters": {
         "map": {},
-        "recordType": "services.staff-evaluation-line",
+        "model": "services.staff-evaluation-line",
         "required": [
           "score"
         ]
@@ -1899,7 +1899,7 @@
       "key": "services.staff-evaluation-line.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "services.staff-evaluation-line"
+        "model": "services.staff-evaluation-line"
       },
       "redirect": "/services/staff-evaluation-line",
       "success": {
@@ -1914,7 +1914,7 @@
       "kind": "action",
       "parameters": {
         "map": {},
-        "recordType": "services.staff-evaluation-line",
+        "model": "services.staff-evaluation-line",
         "required": [
           "score"
         ]
@@ -2005,7 +2005,7 @@
                 "position": "position",
                 "staff-name": "staff-name"
               },
-              "recordType": "services.staff-evaluation"
+              "model": "services.staff-evaluation"
             }
           },
           {
@@ -2017,11 +2017,11 @@
                 "id": "criterion",
                 "max-score": "max-score"
               },
+              "model": "services.staff-evaluation-line",
               "parent": "evaluation",
-              "recordType": "services.staff-evaluation-line",
               "source": {
-                "order": "display-order",
-                "recordType": "services.staff-criterion"
+                "model": "services.staff-criterion",
+                "order": "display-order"
               }
             },
             "values": {
@@ -2046,7 +2046,7 @@
       "key": "services.staff-evaluation.transition",
       "kind": "action",
       "parameters": {
-        "recordType": "services.staff-evaluation"
+        "model": "services.staff-evaluation"
       },
       "permission": "services.staff-evaluation.read",
       "success": {
@@ -2061,7 +2061,7 @@
       "kind": "action",
       "parameters": {
         "map": {},
-        "recordType": "services.taxi-leg"
+        "model": "services.taxi-leg"
       },
       "redirect": "/services/taxi-leg",
       "success": {
@@ -2075,7 +2075,7 @@
       "key": "services.taxi-leg.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "services.taxi-leg"
+        "model": "services.taxi-leg"
       },
       "redirect": "/services/taxi-leg",
       "success": {
@@ -2090,7 +2090,7 @@
       "kind": "action",
       "parameters": {
         "map": {},
-        "recordType": "services.taxi-leg"
+        "model": "services.taxi-leg"
       },
       "redirect": "/services/taxi-leg",
       "success": {
@@ -2191,7 +2191,7 @@
                 "return-origin": "return-origin",
                 "unit": "unit"
               },
-              "recordType": "services.taxi-request"
+              "model": "services.taxi-request"
             }
           }
         ]
@@ -2212,7 +2212,7 @@
       "key": "services.taxi-request.transition",
       "kind": "action",
       "parameters": {
-        "recordType": "services.taxi-request"
+        "model": "services.taxi-request"
       },
       "permission": "services.taxi-request.read",
       "success": {
@@ -2241,7 +2241,7 @@
                 "travel-kind": "travel-kind",
                 "unit": "unit"
               },
-              "recordType": "services.travel-cost-claim"
+              "model": "services.travel-cost-claim"
             }
           }
         ]
@@ -2262,7 +2262,7 @@
       "key": "services.travel-cost-claim.transition",
       "kind": "action",
       "parameters": {
-        "recordType": "services.travel-cost-claim"
+        "model": "services.travel-cost-claim"
       },
       "permission": "services.travel-cost-claim.read",
       "success": {
@@ -2277,7 +2277,7 @@
       "kind": "action",
       "parameters": {
         "map": {},
-        "recordType": "services.travel-cost-line"
+        "model": "services.travel-cost-line"
       },
       "redirect": "/services/travel-cost-line",
       "success": {
@@ -2291,7 +2291,7 @@
       "key": "services.travel-cost-line.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "services.travel-cost-line"
+        "model": "services.travel-cost-line"
       },
       "redirect": "/services/travel-cost-line",
       "success": {
@@ -2306,7 +2306,7 @@
       "kind": "action",
       "parameters": {
         "map": {},
-        "recordType": "services.travel-cost-line"
+        "model": "services.travel-cost-line"
       },
       "redirect": "/services/travel-cost-line",
       "success": {
@@ -2407,7 +2407,7 @@
           "feasibility": "feasibility",
           "plate": "plate"
         },
-        "recordType": "services.vehicle-request",
+        "model": "services.vehicle-request",
         "required": [
           "feasibility"
         ]
@@ -2443,7 +2443,7 @@
                 "use-from": "use-from",
                 "vehicle-type": "vehicle-type"
               },
-              "recordType": "services.vehicle-request"
+              "model": "services.vehicle-request"
             }
           }
         ]
@@ -2460,7 +2460,7 @@
       "key": "services.vehicle-request.transition",
       "kind": "action",
       "parameters": {
-        "recordType": "services.vehicle-request"
+        "model": "services.vehicle-request"
       },
       "permission": "services.vehicle-request.read",
       "success": {
@@ -2474,7 +2474,7 @@
       "key": "services.work-time.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "services.work-time"
+        "model": "services.work-time"
       },
       "permission": "services.work-time.delete",
       "success": {
@@ -2547,7 +2547,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "services.work-time"
+        "model": "services.work-time"
       },
       "permission": "services.work-time.write",
       "redirect": "/services/work-time/{id}",
@@ -2569,7 +2569,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "services.accommodation-inspection",
+        "model": "services.accommodation-inspection",
         "search": [
           "block",
           "note"
@@ -2612,7 +2612,7 @@
             "name": "result_label"
           }
         ],
-        "recordType": "services.accommodation-inspection-line",
+        "model": "services.accommodation-inspection-line",
         "search": [
           "note"
         ],
@@ -2641,7 +2641,7 @@
             "of": "items"
           }
         ],
-        "recordType": "services.accommodation-inspection-line"
+        "model": "services.accommodation-inspection-line"
       },
       "permission": "services.accommodation-inspection-line.read",
       "provider": "record-aggregate",
@@ -2667,7 +2667,7 @@
             "of": "items"
           }
         ],
-        "recordType": "services.accommodation-inspection-line"
+        "model": "services.accommodation-inspection-line"
       },
       "permission": "services.accommodation-inspection-line.read",
       "provider": "record-aggregate",
@@ -2679,7 +2679,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "note",
-        "recordType": "services.accommodation-inspection-line"
+        "model": "services.accommodation-inspection-line"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2690,7 +2690,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "block",
-        "recordType": "services.accommodation-inspection"
+        "model": "services.accommodation-inspection"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2709,7 +2709,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "services.accommodation-item",
+        "model": "services.accommodation-item",
         "search": [
           "code",
           "title",
@@ -2729,7 +2729,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "services.accommodation-item"
+        "model": "services.accommodation-item"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2749,7 +2749,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "services.cleaning-checklist",
+        "model": "services.cleaning-checklist",
         "search": [
           "staff-name",
           "area",
@@ -2797,7 +2797,7 @@
             "name": "item_label"
           }
         ],
-        "recordType": "services.cleaning-checklist-line",
+        "model": "services.cleaning-checklist-line",
         "search": [
           "remarks"
         ],
@@ -2838,7 +2838,7 @@
             "name": "donePct"
           }
         ],
-        "recordType": "services.cleaning-checklist-line"
+        "model": "services.cleaning-checklist-line"
       },
       "permission": "services.cleaning-checklist-line.read",
       "provider": "record-aggregate",
@@ -2869,7 +2869,7 @@
             "name": "donePct"
           }
         ],
-        "recordType": "services.cleaning-checklist-line"
+        "model": "services.cleaning-checklist-line"
       },
       "permission": "services.cleaning-checklist-line.read",
       "provider": "record-aggregate",
@@ -2881,7 +2881,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "remarks",
-        "recordType": "services.cleaning-checklist-line"
+        "model": "services.cleaning-checklist-line"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2908,7 +2908,7 @@
             "name": "donePct"
           }
         ],
-        "recordType": "services.cleaning-checklist-line",
+        "model": "services.cleaning-checklist-line",
         "where": {
           "is-active": true
         }
@@ -2923,7 +2923,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "area",
-        "recordType": "services.cleaning-checklist"
+        "model": "services.cleaning-checklist"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2942,7 +2942,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "services.cleaning-item",
+        "model": "services.cleaning-item",
         "search": [
           "code",
           "title",
@@ -2962,7 +2962,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "services.cleaning-item"
+        "model": "services.cleaning-item"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2998,7 +2998,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "services.day-labour-request",
+        "model": "services.day-labour-request",
         "search": [
           "number",
           "unit",
@@ -3027,7 +3027,7 @@
             "name": "requests"
           }
         ],
-        "recordType": "services.day-labour-request"
+        "model": "services.day-labour-request"
       },
       "permission": "services.day-labour-request.read",
       "provider": "record-aggregate",
@@ -3039,7 +3039,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "number",
-        "recordType": "services.day-labour-request"
+        "model": "services.day-labour-request"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3059,7 +3059,7 @@
             "name": "value"
           }
         ],
-        "recordType": "services.day-labour-request",
+        "model": "services.day-labour-request",
         "where": {
           "is-active": true
         }
@@ -3073,7 +3073,7 @@
       "key": "services.day-labour-request.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "services.day-labour-request"
+        "model": "services.day-labour-request"
       },
       "permission": "services.day-labour-request.read",
       "provider": "model-workflow",
@@ -3102,7 +3102,7 @@
             "name": "request_label"
           }
         ],
-        "recordType": "services.day-labour-worker",
+        "model": "services.day-labour-worker",
         "search": [
           "worker-name",
           "note"
@@ -3140,7 +3140,7 @@
             "name": "amount"
           }
         ],
-        "recordType": "services.day-labour-worker"
+        "model": "services.day-labour-worker"
       },
       "permission": "services.day-labour-worker.read",
       "provider": "record-aggregate",
@@ -3152,7 +3152,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "worker-name",
-        "recordType": "services.day-labour-worker"
+        "model": "services.day-labour-worker"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3170,7 +3170,7 @@
             "name": "value"
           }
         ],
-        "recordType": "services.day-labour-worker",
+        "model": "services.day-labour-worker",
         "where": {
           "is-active": true
         }
@@ -3213,7 +3213,7 @@
             "name": "result_label"
           }
         ],
-        "recordType": "services.flight-request",
+        "model": "services.flight-request",
         "search": [
           "person",
           "route",
@@ -3244,7 +3244,7 @@
             "name": "flights"
           }
         ],
-        "recordType": "services.flight-request"
+        "model": "services.flight-request"
       },
       "permission": "services.flight-request.read",
       "provider": "record-aggregate",
@@ -3256,7 +3256,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "person",
-        "recordType": "services.flight-request"
+        "model": "services.flight-request"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3273,7 +3273,7 @@
             "name": "value"
           }
         ],
-        "recordType": "services.flight-request",
+        "model": "services.flight-request",
         "where": {
           "is-active": true
         }
@@ -3309,7 +3309,7 @@
             "name": "supervisor-check_label"
           }
         ],
-        "recordType": "services.grounds-log",
+        "model": "services.grounds-log",
         "search": [
           "area",
           "quantity-done",
@@ -3340,7 +3340,7 @@
             "name": "workers"
           }
         ],
-        "recordType": "services.grounds-log"
+        "model": "services.grounds-log"
       },
       "permission": "services.grounds-log.read",
       "provider": "record-aggregate",
@@ -3352,7 +3352,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "area",
-        "recordType": "services.grounds-log"
+        "model": "services.grounds-log"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3369,7 +3369,7 @@
             "name": "value"
           }
         ],
-        "recordType": "services.grounds-log",
+        "model": "services.grounds-log",
         "where": {
           "is-active": true
         }
@@ -3397,7 +3397,7 @@
             "name": "meal_label"
           }
         ],
-        "recordType": "services.kitchen-inspection",
+        "model": "services.kitchen-inspection",
         "search": [
           "note"
         ],
@@ -3439,7 +3439,7 @@
             "name": "result_label"
           }
         ],
-        "recordType": "services.kitchen-inspection-line",
+        "model": "services.kitchen-inspection-line",
         "search": [
           "note"
         ],
@@ -3468,7 +3468,7 @@
             "of": "items"
           }
         ],
-        "recordType": "services.kitchen-inspection-line"
+        "model": "services.kitchen-inspection-line"
       },
       "permission": "services.kitchen-inspection-line.read",
       "provider": "record-aggregate",
@@ -3494,7 +3494,7 @@
             "of": "items"
           }
         ],
-        "recordType": "services.kitchen-inspection-line"
+        "model": "services.kitchen-inspection-line"
       },
       "permission": "services.kitchen-inspection-line.read",
       "provider": "record-aggregate",
@@ -3506,7 +3506,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "note",
-        "recordType": "services.kitchen-inspection-line"
+        "model": "services.kitchen-inspection-line"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3517,7 +3517,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "inspection-date",
-        "recordType": "services.kitchen-inspection"
+        "model": "services.kitchen-inspection"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3536,7 +3536,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "services.kitchen-item",
+        "model": "services.kitchen-item",
         "search": [
           "code",
           "title",
@@ -3556,7 +3556,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "services.kitchen-item"
+        "model": "services.kitchen-item"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3574,7 +3574,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "services.meal-count",
+        "model": "services.meal-count",
         "search": [
           "note"
         ],
@@ -3614,7 +3614,7 @@
             "name": "count_label"
           }
         ],
-        "recordType": "services.meal-count-line",
+        "model": "services.meal-count-line",
         "search": [
           "unit",
           "note"
@@ -3682,7 +3682,7 @@
             "name": "mealsTotal"
           }
         ],
-        "recordType": "services.meal-count-line"
+        "model": "services.meal-count-line"
       },
       "permission": "services.meal-count-line.read",
       "provider": "record-aggregate",
@@ -3705,7 +3705,7 @@
             "name": "mealsTotal"
           }
         ],
-        "recordType": "services.meal-count-line"
+        "model": "services.meal-count-line"
       },
       "permission": "services.meal-count-line.read",
       "provider": "record-aggregate",
@@ -3717,7 +3717,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "unit",
-        "recordType": "services.meal-count-line"
+        "model": "services.meal-count-line"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3728,7 +3728,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "count-date",
-        "recordType": "services.meal-count"
+        "model": "services.meal-count"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3758,7 +3758,7 @@
             "name": "approval_label"
           }
         ],
-        "recordType": "services.menu-plan",
+        "model": "services.menu-plan",
         "search": [
           "menu",
           "note"
@@ -3777,7 +3777,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "menu",
-        "recordType": "services.menu-plan"
+        "model": "services.menu-plan"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3797,7 +3797,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "services.pantry-checklist",
+        "model": "services.pantry-checklist",
         "search": [
           "period",
           "staff-name",
@@ -3843,7 +3843,7 @@
             "name": "frequency_label"
           }
         ],
-        "recordType": "services.pantry-checklist-line",
+        "model": "services.pantry-checklist-line",
         "search": [
           "remarks"
         ],
@@ -3861,7 +3861,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "remarks",
-        "recordType": "services.pantry-checklist-line"
+        "model": "services.pantry-checklist-line"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3890,7 +3890,7 @@
             "name": "avgRating"
           }
         ],
-        "recordType": "services.pantry-checklist-line"
+        "model": "services.pantry-checklist-line"
       },
       "permission": "services.pantry-checklist-line.read",
       "provider": "record-aggregate",
@@ -3921,7 +3921,7 @@
             "name": "minRating"
           }
         ],
-        "recordType": "services.pantry-checklist-line"
+        "model": "services.pantry-checklist-line"
       },
       "permission": "services.pantry-checklist-line.read",
       "provider": "record-aggregate",
@@ -3940,7 +3940,7 @@
             "name": "value"
           }
         ],
-        "recordType": "services.pantry-checklist-line",
+        "model": "services.pantry-checklist-line",
         "where": {
           "is-active": true
         }
@@ -3955,7 +3955,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "pantry",
-        "recordType": "services.pantry-checklist"
+        "model": "services.pantry-checklist"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3980,7 +3980,7 @@
             "name": "frequency_label"
           }
         ],
-        "recordType": "services.pantry-item",
+        "model": "services.pantry-item",
         "search": [
           "code",
           "title",
@@ -4000,7 +4000,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "services.pantry-item"
+        "model": "services.pantry-item"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4020,7 +4020,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "services.person-group",
+        "model": "services.person-group",
         "search": [
           "code",
           "title",
@@ -4040,7 +4040,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "services.person-group"
+        "model": "services.person-group"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4069,7 +4069,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "services.quota-delivery",
+        "model": "services.quota-delivery",
         "search": [
           "number",
           "period",
@@ -4110,7 +4110,7 @@
             "name": "item_label"
           }
         ],
-        "recordType": "services.quota-delivery-line",
+        "model": "services.quota-delivery-line",
         "search": [
           "note"
         ],
@@ -4128,7 +4128,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "note",
-        "recordType": "services.quota-delivery-line"
+        "model": "services.quota-delivery-line"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4150,7 +4150,7 @@
             "name": "quantity"
           }
         ],
-        "recordType": "services.quota-delivery-line"
+        "model": "services.quota-delivery-line"
       },
       "permission": "services.quota-delivery-line.read",
       "provider": "record-aggregate",
@@ -4181,7 +4181,7 @@
             "of": "items"
           }
         ],
-        "recordType": "services.quota-delivery-line"
+        "model": "services.quota-delivery-line"
       },
       "permission": "services.quota-delivery-line.read",
       "provider": "record-aggregate",
@@ -4193,7 +4193,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "number",
-        "recordType": "services.quota-delivery"
+        "model": "services.quota-delivery"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4203,7 +4203,7 @@
       "key": "services.quota-delivery.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "services.quota-delivery"
+        "model": "services.quota-delivery"
       },
       "permission": "services.quota-delivery.read",
       "provider": "model-workflow",
@@ -4223,7 +4223,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "services.settings",
+        "model": "services.settings",
         "search": [
           "title",
           "title-fa",
@@ -4243,7 +4243,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "services.settings"
+        "model": "services.settings"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4273,7 +4273,7 @@
             "name": "shift_label"
           }
         ],
-        "recordType": "services.shuttle-log",
+        "model": "services.shuttle-log",
         "search": [
           "route",
           "vehicle",
@@ -4296,7 +4296,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "route",
-        "recordType": "services.shuttle-log"
+        "model": "services.shuttle-log"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4323,7 +4323,7 @@
             "name": "passengers"
           }
         ],
-        "recordType": "services.shuttle-log"
+        "model": "services.shuttle-log"
       },
       "permission": "services.shuttle-log.read",
       "provider": "record-aggregate",
@@ -4351,7 +4351,7 @@
             "name": "passengers"
           }
         ],
-        "recordType": "services.shuttle-log",
+        "model": "services.shuttle-log",
         "where": {
           "is-active": true
         }
@@ -4400,7 +4400,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "services.sport-activity-plan",
+        "model": "services.sport-activity-plan",
         "search": [
           "number",
           "occasion",
@@ -4420,7 +4420,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "number",
-        "recordType": "services.sport-activity-plan"
+        "model": "services.sport-activity-plan"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4450,7 +4450,7 @@
             "name": "cost"
           }
         ],
-        "recordType": "services.sport-activity-plan"
+        "model": "services.sport-activity-plan"
       },
       "permission": "services.sport-activity-plan.read",
       "provider": "record-aggregate",
@@ -4468,7 +4468,7 @@
             "name": "activities"
           }
         ],
-        "recordType": "services.sport-activity-plan"
+        "model": "services.sport-activity-plan"
       },
       "permission": "services.sport-activity-plan.read",
       "provider": "record-aggregate",
@@ -4491,7 +4491,7 @@
             "name": "cost"
           }
         ],
-        "recordType": "services.sport-activity-plan"
+        "model": "services.sport-activity-plan"
       },
       "permission": "services.sport-activity-plan.read",
       "provider": "record-aggregate",
@@ -4522,7 +4522,7 @@
             "name": "cost"
           }
         ],
-        "recordType": "services.sport-activity-plan",
+        "model": "services.sport-activity-plan",
         "where": {
           "is-active": true
         }
@@ -4536,7 +4536,7 @@
       "key": "services.sport-activity-plan.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "services.sport-activity-plan"
+        "model": "services.sport-activity-plan"
       },
       "permission": "services.sport-activity-plan.read",
       "provider": "model-workflow",
@@ -4571,7 +4571,7 @@
             "name": "discipline_label"
           }
         ],
-        "recordType": "services.sport-registration",
+        "model": "services.sport-registration",
         "search": [
           "person-name",
           "unit",
@@ -4592,7 +4592,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "person-name",
-        "recordType": "services.sport-registration"
+        "model": "services.sport-registration"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4617,7 +4617,7 @@
             "name": "companions"
           }
         ],
-        "recordType": "services.sport-registration"
+        "model": "services.sport-registration"
       },
       "permission": "services.sport-registration.read",
       "provider": "record-aggregate",
@@ -4635,7 +4635,7 @@
             "name": "registrations"
           }
         ],
-        "recordType": "services.sport-registration"
+        "model": "services.sport-registration"
       },
       "permission": "services.sport-registration.read",
       "provider": "record-aggregate",
@@ -4658,7 +4658,7 @@
             "name": "companions"
           }
         ],
-        "recordType": "services.sport-registration",
+        "model": "services.sport-registration",
         "where": {
           "is-active": true
         }
@@ -4682,7 +4682,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "services.staff-criterion",
+        "model": "services.staff-criterion",
         "search": [
           "code",
           "title",
@@ -4702,7 +4702,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "services.staff-criterion"
+        "model": "services.staff-criterion"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4733,7 +4733,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "services.staff-evaluation",
+        "model": "services.staff-evaluation",
         "search": [
           "number",
           "period",
@@ -4775,7 +4775,7 @@
             "name": "criterion_label"
           }
         ],
-        "recordType": "services.staff-evaluation-line",
+        "model": "services.staff-evaluation-line",
         "search": [
           "note"
         ],
@@ -4793,7 +4793,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "note",
-        "recordType": "services.staff-evaluation-line"
+        "model": "services.staff-evaluation-line"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4822,7 +4822,7 @@
             "name": "avgScore"
           }
         ],
-        "recordType": "services.staff-evaluation-line"
+        "model": "services.staff-evaluation-line"
       },
       "permission": "services.staff-evaluation-line.read",
       "provider": "record-aggregate",
@@ -4848,7 +4848,7 @@
             "name": "total"
           }
         ],
-        "recordType": "services.staff-evaluation-line"
+        "model": "services.staff-evaluation-line"
       },
       "permission": "services.staff-evaluation-line.read",
       "provider": "record-aggregate",
@@ -4860,7 +4860,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "number",
-        "recordType": "services.staff-evaluation"
+        "model": "services.staff-evaluation"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4877,7 +4877,7 @@
             "name": "value"
           }
         ],
-        "recordType": "services.staff-evaluation",
+        "model": "services.staff-evaluation",
         "where": {
           "is-active": true
         }
@@ -4891,7 +4891,7 @@
       "key": "services.staff-evaluation.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "services.staff-evaluation"
+        "model": "services.staff-evaluation"
       },
       "permission": "services.staff-evaluation.read",
       "provider": "model-workflow",
@@ -4924,7 +4924,7 @@
             "name": "leg_label"
           }
         ],
-        "recordType": "services.taxi-leg",
+        "model": "services.taxi-leg",
         "search": [
           "origin",
           "destination",
@@ -4946,7 +4946,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "destination",
-        "recordType": "services.taxi-leg"
+        "model": "services.taxi-leg"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4979,7 +4979,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "services.taxi-request",
+        "model": "services.taxi-request",
         "search": [
           "number",
           "for-person",
@@ -5004,7 +5004,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "number",
-        "recordType": "services.taxi-request"
+        "model": "services.taxi-request"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5021,7 +5021,7 @@
             "name": "value"
           }
         ],
-        "recordType": "services.taxi-request",
+        "model": "services.taxi-request",
         "where": {
           "is-active": true
         }
@@ -5035,7 +5035,7 @@
       "key": "services.taxi-request.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "services.taxi-request"
+        "model": "services.taxi-request"
       },
       "permission": "services.taxi-request.read",
       "provider": "model-workflow",
@@ -5068,7 +5068,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "services.travel-cost-claim",
+        "model": "services.travel-cost-claim",
         "search": [
           "number",
           "unit",
@@ -5089,7 +5089,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "number",
-        "recordType": "services.travel-cost-claim"
+        "model": "services.travel-cost-claim"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5099,7 +5099,7 @@
       "key": "services.travel-cost-claim.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "services.travel-cost-claim"
+        "model": "services.travel-cost-claim"
       },
       "permission": "services.travel-cost-claim.read",
       "provider": "model-workflow",
@@ -5133,7 +5133,7 @@
             "name": "nature_label"
           }
         ],
-        "recordType": "services.travel-cost-line",
+        "model": "services.travel-cost-line",
         "search": [
           "person",
           "origin",
@@ -5154,7 +5154,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "person",
-        "recordType": "services.travel-cost-line"
+        "model": "services.travel-cost-line"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5175,7 +5175,7 @@
             "name": "value"
           }
         ],
-        "recordType": "services.travel-cost-line",
+        "model": "services.travel-cost-line",
         "where": {
           "is-active": true
         }
@@ -5201,7 +5201,7 @@
             "name": "total"
           }
         ],
-        "recordType": "services.travel-cost-line"
+        "model": "services.travel-cost-line"
       },
       "permission": "services.travel-cost-line.read",
       "provider": "record-aggregate",
@@ -5227,7 +5227,7 @@
             "name": "total"
           }
         ],
-        "recordType": "services.travel-cost-line"
+        "model": "services.travel-cost-line"
       },
       "permission": "services.travel-cost-line.read",
       "provider": "record-aggregate",
@@ -5256,7 +5256,7 @@
             "name": "direction_label"
           }
         ],
-        "recordType": "services.vehicle-handover",
+        "model": "services.vehicle-handover",
         "search": [
           "vehicle",
           "plate",
@@ -5277,7 +5277,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "plate",
-        "recordType": "services.vehicle-handover"
+        "model": "services.vehicle-handover"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5319,7 +5319,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "services.vehicle-request",
+        "model": "services.vehicle-request",
         "search": [
           "number",
           "unit",
@@ -5343,7 +5343,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "number",
-        "recordType": "services.vehicle-request"
+        "model": "services.vehicle-request"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5363,7 +5363,7 @@
             "name": "value"
           }
         ],
-        "recordType": "services.vehicle-request",
+        "model": "services.vehicle-request",
         "where": {
           "is-active": true
         }
@@ -5384,7 +5384,7 @@
             "name": "requests"
           }
         ],
-        "recordType": "services.vehicle-request"
+        "model": "services.vehicle-request"
       },
       "permission": "services.vehicle-request.read",
       "provider": "record-aggregate",
@@ -5402,7 +5402,7 @@
             "name": "requests"
           }
         ],
-        "recordType": "services.vehicle-request"
+        "model": "services.vehicle-request"
       },
       "permission": "services.vehicle-request.read",
       "provider": "record-aggregate",
@@ -5413,7 +5413,7 @@
       "key": "services.vehicle-request.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "services.vehicle-request"
+        "model": "services.vehicle-request"
       },
       "permission": "services.vehicle-request.read",
       "provider": "model-workflow",
@@ -5434,7 +5434,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "services.work-time",
+        "model": "services.work-time",
         "search": [
           "code",
           "title",
@@ -5454,7 +5454,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "services.work-time"
+        "model": "services.work-time"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -59145,6 +59145,15 @@
       "services.vehicle-request.vehicle-requests-by-answer",
       "services.vehicle-request.vehicle-requests-by-type"
     ],
+    "flow": [
+      "services.day-labour-request",
+      "services.quota-delivery",
+      "services.sport-activity-plan",
+      "services.staff-evaluation",
+      "services.taxi-request",
+      "services.travel-cost-claim",
+      "services.vehicle-request"
+    ],
     "menu": [
       "services-menu",
       "services.accommodation-inspection-model-menu",
@@ -59288,15 +59297,6 @@
       "services.vehicle-request.allocate",
       "services.vehicle-request.create",
       "services.vehicle-request.list"
-    ],
-    "workflow": [
-      "services.day-labour-request",
-      "services.quota-delivery",
-      "services.sport-activity-plan",
-      "services.staff-evaluation",
-      "services.taxi-request",
-      "services.travel-cost-claim",
-      "services.vehicle-request"
     ]
   },
   "facts": {
@@ -60057,7 +60057,7 @@
                   "quota-period": "quota-period"
                 },
                 "name": "used",
-                "recordType": "services.flight-request",
+                "recordModel": "services.flight-request",
                 "where": {
                   "result": "approved"
                 }
@@ -60084,7 +60084,7 @@
                   "quota-period": "quota-period"
                 },
                 "name": "used",
-                "recordType": "services.flight-request",
+                "recordModel": "services.flight-request",
                 "where": {
                   "result": "approved"
                 }

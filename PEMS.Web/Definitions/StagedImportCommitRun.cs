@@ -9,14 +9,14 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>One commit of a staged batch: it follows the plan of <see cref="StagedImportCommit.Plan"/> step by step in one transaction.</summary>
-internal sealed partial class StagedImportCommitRun(IServiceProvider services, RecordType target, int batchId, JsonObject p, ActionInvocation invocation,
+internal sealed partial class StagedImportCommitRun(IServiceProvider services, RecordModel target, int batchId, JsonObject p, ActionInvocation invocation,
     CancellationToken ct)
 {
     private static readonly string[] StagedNames = ["id", "row-number", "identity-key", "payload-json", "decision", "classification", "level",
         "row-status", "resolved-json", "replace-existing", "target-record-id", "group-key", "source-row-number"];
 
     private readonly PEMSDbContext _db = services.GetRequiredService<PEMSDbContext>();
-    private readonly RecordTypeRegistry _registry = services.GetRequiredService<RecordTypeRegistry>();
+    private readonly RecordModelRegistry _registry = services.GetRequiredService<RecordModelRegistry>();
     private readonly string? _user = invocation.UserName;
     private readonly StagedImportCommit.Options _options = StagedImportCommit.Options.From(p);
     private readonly JsonObject? _lookups = p["lookups"] as JsonObject, _groups = p["groups"] as JsonObject, _post = p["post"] as JsonObject,
@@ -33,7 +33,7 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
     private StagedImportTable _staged = null!, _batches = null!;   // read before anything else
     private Dictionary<int, Row> _rows = [];
     private HashSet<string> _keys = [];   // the identity keys the target holds now
-    private IReadOnlyDictionary<string, RecordType> _groupTypes = new Dictionary<string, RecordType>();
+    private IReadOnlyDictionary<string, RecordModel> _groupTypes = new Dictionary<string, RecordModel>();
     private StagedImportFill.Run? _fill;
     private ModelFlow? _flow;
     private StagedImportCommit.Unit _unit = new(null);
@@ -54,8 +54,8 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
 
     public async Task<StagedImportCommit.Result> RunAsync(StagedImportCommit.Selection? selection)
     {
-        _staged = await StagedImportTable.OfAsync(_registry, StagedImportStageAction.RowRecordType, ct);
-        _batches = await StagedImportTable.OfAsync(_registry, StagedImportStageAction.BatchRecordType, ct);
+        _staged = await StagedImportTable.OfAsync(_registry, StagedImportStageAction.RowRecordModel, ct);
+        _batches = await StagedImportTable.OfAsync(_registry, StagedImportStageAction.BatchRecordModel, ct);
         var owned = _db.Database.CurrentTransaction is null;
         var result = await RecordTransaction.RunAsync(_db, () => FollowAsync(selection), _ => _done, ct);
         if (owned && result.StepErrors.Count > 0)
@@ -230,7 +230,7 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
 
     // ---- the values of a row
 
-    private Dictionary<string, object?> Converted(JsonObject values, RecordType type)
+    private Dictionary<string, object?> Converted(JsonObject values, RecordModel type)
     {
         var converted = new Dictionary<string, object?>(StringComparer.Ordinal);
         foreach (var (name, node) in values)

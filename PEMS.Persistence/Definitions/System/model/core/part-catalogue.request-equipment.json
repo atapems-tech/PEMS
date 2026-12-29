@@ -97,7 +97,7 @@
           "success": { "en": "Equipment added.", "fa": "تجهیز افزوده شد." },
           "redirect": "/f/pc-request-edit?id={id}",
           "steps": [
-            { "as": "req", "handler": "record.read", "recordType": "part-catalogue.request" },
+            { "as": "req", "handler": "record.read", "model": "part-catalogue.request" },
             {
               "as": "v",
               "handler": "values.compute",

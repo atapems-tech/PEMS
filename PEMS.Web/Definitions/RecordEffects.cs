@@ -95,7 +95,7 @@ public static class RecordNotify
 
     /// <summary>The read of the employees a <c>members</c> target names for the record: the member rows that match the record's values and hold the where; null
     /// when it is not set up or a matched value is empty.</summary>
-    public static (string Sql, List<object?> Parameters)? MembersSql(RecordType member, JsonObject target, int id, IReadOnlyDictionary<string, object?> record)
+    public static (string Sql, List<object?> Parameters)? MembersSql(RecordModel member, JsonObject target, int id, IReadOnlyDictionary<string, object?> record)
     {
         if (member.Field(Str(target["employee"] ?? target["user"])) is not { } employee) return null;   // a user id too
         var parameters = new List<object?>();
@@ -143,7 +143,7 @@ public static class RecordNotify
 
     /// <summary>The active users the <paramref name="targets"/> of the record name (and those of <paramref name="roles"/>); a user may be named
     /// twice.</summary>
-    internal static async Task<List<(int Id, string? UserName)>> FindAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id,
+    internal static async Task<List<(int Id, string? UserName)>> FindAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, int id,
         IReadOnlyDictionary<string, object?> after,
         IEnumerable<JsonObject> targets, CancellationToken ct, IEnumerable<string>? roles = null)
     {
@@ -155,7 +155,7 @@ public static class RecordNotify
         var roleNames = (roles ?? []).ToList();
         var departments = new List<string>();
         var disciplines = new List<string>();
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        var registry = services.GetRequiredService<RecordModelRegistry>();
         foreach (var target in all)
         {
             if (target["firstOf"] is JsonArray options)   // the first target that names anybody
@@ -193,7 +193,7 @@ public static class RecordNotify
 
     /// <summary>Tells the targets of <paramref name="effect"/> about the record <paramref name="id"/>. A refusal when its condition cannot be worked out, else
     /// null.</summary>
-    public static async Task<ActionOutcome?> SendAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id,
+    public static async Task<ActionOutcome?> SendAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, int id,
         IReadOnlyDictionary<string, object?>? before, IReadOnlyDictionary<string, object?> after,
         JsonObject effect, string defaultTitle, ActionInvocation invocation, CancellationToken ct)
     {
@@ -209,7 +209,7 @@ public static class RecordNotify
         if (Str(effect["about"]) is { } about)
         {
             if (type.Field(about)?.Target is not { } aboutKey || RecordLookups.Id(after.GetValueOrDefault(about)) is not { } aboutId
-                || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(aboutKey, ct) is not { } aboutType
+                || await services.GetRequiredService<RecordModelRegistry>().GetAsync(aboutKey, ct) is not { } aboutType
                     || await RecordFields.RowAsync(db, aboutType, aboutId, ct) is not { } aboutRow) return null;
             (type, id, after) = (aboutType, aboutId, aboutRow);
         }
@@ -262,7 +262,7 @@ public static class RecordEffects
 
     /// <summary>Runs the effects after a write of the record <paramref name="id"/> (<paramref name="before"/>: the stored row before it, null on create); the
     /// refusal of the first that cannot run, else null.</summary>
-    internal static async Task<ActionOutcome?> AfterAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? parameters, int id,
+    internal static async Task<ActionOutcome?> AfterAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject? parameters, int id,
         IReadOnlyDictionary<string, object?>? before,
         IReadOnlyDictionary<string, object?> after, ActionInvocation invocation, CancellationToken ct)
     {

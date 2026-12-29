@@ -31,7 +31,7 @@ public sealed class DefinitionSectionsTests : IDisposable
     private static JsonObject Made(string head, string key, JsonObject document)
     {
         var payload = new JsonObject();
-        Assert.Null(DefinitionSections.Edit(DefinitionSections.HeadedBy(head)!, key, payload, head, key, own =>
+        Assert.Null(DefinitionSections.Edit(head, key, payload, head, key, own =>
         {
             foreach (var (name, value) in document) own[name] = value?.DeepClone();
             return null;
@@ -121,7 +121,7 @@ public sealed class DefinitionSectionsTests : IDisposable
 
         var own = DefinitionSections.Head("flow", "maturity.assessment", payload);
 
-        Assert.Equal(("workflow", "maturity.assessment"), (own!.Kind, own.Key));
+        Assert.Equal(("flow", "maturity.assessment"), (own!.Kind, own.Key));
         Same("""
             { "slug": "assessment", "model": "assessment", "statuses": [ { "slug": "draft", "initial": true } ], "transitions": [ { "slug": "send", "from": [ "draft" ], "to": "draft" } ],
               "legacy": { "workflow": "maturity-assessment", "stages": { "a": "draft" }, "recordType": "maturity-assessment" } }
@@ -148,7 +148,7 @@ public sealed class DefinitionSectionsTests : IDisposable
 
     [Theory]
     [InlineData("model", "{ \"model\": { \"module\": \"m\", \"slug\": \"x\", \"titleField\": \"a\" }, \"fields\": [] }", "model", "{ \"titleField\": \"a\", \"fields\": [] }")]
-    [InlineData("flow", "{ \"flow\": { \"slug\": \"x\", \"model\": \"x\" } }", "workflow", "{ \"slug\": \"x\", \"model\": \"x\" }")]
+    [InlineData("flow", "{ \"flow\": { \"slug\": \"x\", \"model\": \"x\" } }", "flow", "{ \"slug\": \"x\", \"model\": \"x\" }")]
     [InlineData("screen", "{ \"screen\": { \"module\": \"m\", \"slug\": \"x\", \"purpose\": \"list\" } }", "screen", "{ \"purpose\": \"list\" }")]
     [InlineData("module", "{ \"module\": { \"slug\": \"x\", \"enabled\": false } }", "module", "{ \"enabled\": false }")]
     public void A_missing_section_is_the_default(string kind, string payload, string head, string document)
@@ -200,10 +200,10 @@ public sealed class DefinitionSectionsTests : IDisposable
     public void Every_shipped_head_comes_back_unchanged_from_its_sections()
     {
         var checkedCount = 0;
-        foreach (var head in DefinitionSections.HeadNames.Values)
+        foreach (var head in DefinitionSections.ContainerKinds)
             foreach (var d in ShippedDefinitions.All(head))
             {
-                var container = DefinitionSections.Expand(DefinitionSections.HeadedBy(head)!, d.Key, Made(head, d.Key, d.Payload));
+                var container = DefinitionSections.Expand(head, d.Key, Made(head, d.Key, d.Payload));
                 Assert.True(container.Problems.Count == 0, $"{head} {d.Key}: " + string.Join("; ", container.Problems.Select(p => p.Pointer + " " + p.Message)));
                 var own = Assert.Single(container.Definitions);
                 Assert.Equal((head, d.Key), (own.Kind, own.Key));
@@ -217,10 +217,10 @@ public sealed class DefinitionSectionsTests : IDisposable
 
     [Theory]
     [InlineData("model", "m.x", "{ \"fields\": [ { \"slug\": \"a\", \"type\": \"text\" } ], \"singleton\": true, \"reminders\": [ { \"field\": \"a\", \"days\": 3 } ], \"search\": { \"fields\": [ \"a\" ] } }")]
-    [InlineData("workflow", "m.x", "{ \"slug\": \"x\", \"model\": \"x\", \"statuses\": [ { \"slug\": \"open\", \"initial\": true } ], \"transitions\": [], \"timers\": [ { \"where\": { \"a\": \"x\" }, \"age\": { \"setting\": \"S\", \"unit\": \"days\" }, \"transition\": \"t\" } ] }")]
+    [InlineData("flow", "m.x", "{ \"slug\": \"x\", \"model\": \"x\", \"statuses\": [ { \"slug\": \"open\", \"initial\": true } ], \"transitions\": [], \"timers\": [ { \"where\": { \"a\": \"x\" }, \"age\": { \"setting\": \"S\", \"unit\": \"days\" }, \"transition\": \"t\" } ] }")]
     public void The_new_rows_come_back_from_their_sections_and_an_edit_goes_back_in(string head, string key, string document)
     {
-        var (kind, sectioned) = (DefinitionSections.HeadedBy(head)!, Made(head, key, O(document)));
+        var (kind, sectioned) = (head, Made(head, key, O(document)));
         Assert.Empty(DefinitionSections.Unread(kind, sectioned));   // each of them is read
         var container = DefinitionSections.Expand(kind, key, sectioned);
         Assert.Empty(container.Problems);

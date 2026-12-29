@@ -161,7 +161,7 @@
             {
               "label": { "en": "Publish", "fa": "انتشار" },
               "icon": "bi-cloud-check",
-              "url": "/f/designer-publish?ref=core:{kind}:{{params.key|url}}&back=designer-{kind}",
+              "url": "/f/designer-publish?ref=core:{kind}:{{params.key|url}}&back={page}",
               "primary": true
             }
           ],
@@ -171,7 +171,7 @@
               "label": { "en": "Undo", "fa": "واگرد" },
               "tone": "neutral",
               "icon": "bi-arrow-counterclockwise",
-              "values": { "id": "core:{kind}:{{params.key}}", "back": "designer-{kind}", "key": "{{params.key}}", "module": "{{params.module}}" }
+              "values": { "id": "core:{kind}:{{params.key}}", "back": "{page}", "key": "{{params.key}}", "module": "{{params.module}}" }
             },
             {
               "action": "definition-editor-validate",
@@ -182,7 +182,7 @@
             }
           ]
         },
-        "bindings": { "fill": { "source": "/d/designer-{kind}-state?f.ref=eq:core:{kind}:{{params.key|url}}@stored&f.done=eq:{{params.done|url}}" } }
+        "bindings": { "fill": { "source": "/d/{page}-state?f.ref=eq:core:{kind}:{{params.key|url}}@stored&f.done=eq:{{params.done|url}}" } }
       }
     },
     "settings": {
@@ -292,7 +292,7 @@
         "description": { "en": "Every model as a choice for a lookup (value: its address module.model).", "fa": "همه‌ی مدل‌ها به‌عنوان گزینه‌ی یک ارجاع (مقدار: نشانی ماژول.مدل)." },
         "kind": "provider",
         "provider": "operation-options",
-        "model": "Designer",
+        "service": "Designer",
         "action": "ModelOptions",
         "args": { "culture": "context:culture" },
         "value": "value",
@@ -306,7 +306,7 @@
         },
         "permission": "Definitions.View",
         "provider": "operation",
-        "model": "Designer",
+        "service": "Designer",
         "action": "Modules",
         "args": { "module": "param:module", "culture": "context:culture" }
       },
@@ -346,7 +346,7 @@
         "success": { "en": "The draft is valid.", "fa": "پیش‌نویس معتبر است." },
         "redirect": "/p/definition-editor?ref={id}&pointer=%2F",
         "handler": "operation.invoke",
-        "model": "Definition",
+        "service": "Definition",
         "action": "Validate",
         "args": { "reference": "field:id", "actor": "context:userName" }
       },
@@ -355,7 +355,7 @@
         "success": { "en": "The part moved down in the draft.", "fa": "بخش در پیش‌نویس پایین رفت." },
         "redirect": "/p/definition-workbench",
         "handler": "operation.invoke",
-        "model": "Designer",
+        "service": "Designer",
         "action": "MoveRow",
         "args": { "rowId": "field:id", "direction": "literal:down", "actor": "context:userName" }
       },
@@ -365,7 +365,7 @@
         "success": { "en": "The order was saved in the draft.", "fa": "ترتیب در پیش‌نویس ذخیره شد." },
         "redirect": "/p/definition-workbench",
         "handler": "operation.invoke",
-        "model": "Designer",
+        "service": "Designer",
         "action": "MoveTo",
         "args": { "rowId": "field:rowId", "to": "field:to", "actor": "context:userName" }
       },
@@ -374,7 +374,7 @@
         "success": { "en": "The part moved up in the draft.", "fa": "بخش در پیش‌نویس بالا رفت." },
         "redirect": "/p/definition-workbench",
         "handler": "operation.invoke",
-        "model": "Designer",
+        "service": "Designer",
         "action": "MoveRow",
         "args": { "rowId": "field:id", "direction": "literal:up", "actor": "context:userName" }
       },
@@ -384,7 +384,7 @@
         "success": { "en": "Published.", "fa": "منتشر شد." },
         "redirect": "/p/{back}?key={module}.{model}&module={module}&ref={ref}&done=published",
         "handler": "operation.invoke",
-        "model": "Definition",
+        "service": "Definition",
         "action": "Publish",
         "args": { "reference": "field:ref", "actor": "context:userName" }
       },
@@ -393,7 +393,7 @@
         "success": { "en": "The part was removed from the draft.", "fa": "بخش از پیش‌نویس حذف شد." },
         "redirect": "/p/definition-workbench",
         "handler": "operation.invoke",
-        "model": "Designer",
+        "service": "Designer",
         "action": "RemoveRow",
         "args": { "rowId": "field:id", "actor": "context:userName" }
       },
@@ -403,7 +403,7 @@
         "success": { "en": "The last step was undone.", "fa": "آخرین گام بازگردانده شد." },
         "redirect": "/p/{back}?key={key}&module={module}",
         "handler": "operation.invoke",
-        "model": "Designer",
+        "service": "Designer",
         "action": "UndoDraft",
         "args": { "reference": "field:id", "actor": "context:userName" }
       },

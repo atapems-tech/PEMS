@@ -15,7 +15,7 @@ public static class RecordRowsIn
 
     /// <summary>One resolved entry: the filter over the other model, its prepared where, the compared field, and whether a required parameter was missing (then
     /// no row).</summary>
-    internal sealed record Rows(RecordFilter Filter, RecordType Type, JsonObject? Where, string Take, bool None);
+    internal sealed record Rows(RecordFilter Filter, RecordModel Type, JsonObject? Where, string Take, bool None);
 
     public static bool IsShape(JsonNode? operand) => IsShape(operand, 1);
 
@@ -63,7 +63,7 @@ public static class RecordRowsIn
         CancellationToken ct)
     {
         var key = Str(rows[Model]) ?? "";
-        var type = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct)
+        var type = await services.GetRequiredService<RecordModelRegistry>().GetAsync(key, ct)
             ?? throw new GridQueryException($"'{key}' of {Key} is not a published model.");
         var take = Str(rows[Take]) ?? "id";
         if (RecordFields.Of(type, take) is null) throw new GridQueryException($"'{take}' is not a field of {type.Key}.");
@@ -74,7 +74,7 @@ public static class RecordRowsIn
     }
 
     /// <summary>Adds the condition of an entry of this part; false for any other entry.</summary>
-    internal static bool Add(RecordFilter filter, RecordType type, string name, JsonNode? value, string? userName)
+    internal static bool Add(RecordFilter filter, RecordModel type, string name, JsonNode? value, string? userName)
     {
         if (value is not JsonObject { Count: 1 } entry || !entry.ContainsKey(Key)) return false;
         if (RecordFields.Of(type, name) is null) throw new GridQueryException($"'{name}' is not a field of {type.Key}.");

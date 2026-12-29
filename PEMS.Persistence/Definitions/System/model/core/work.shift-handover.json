@@ -12,7 +12,7 @@
       "log": {
         "as": "history",
         "handler": "record.create",
-        "recordType": "work.shift-handover-history",
+        "model": "work.shift-handover-history",
         "gate": "{gate}",
         "map": ["reason", { "handoverId": "shift-handover", "to": "to-status", "by": "changed-by", "from": "from-status" }],
         "values": { "handoverId": "field:id", "to": "step:upd.status", "by": "context:employeeId", "from": "step:before.status" }
@@ -109,7 +109,7 @@
           "title": { "en": "Shift handovers", "fa": "تحویل شیفت" },
           "sort": ["-handover-date"],
           "where": { "is-active": true },
-          "counts": [{ "name": "itemCount", "recordType": "work.shift-handover-item", "parent": "handover" }]
+          "counts": [{ "name": "itemCount", "model": "work.shift-handover-item", "parent": "handover" }]
         }
       },
       "permit-handovers": {
@@ -148,7 +148,7 @@
             {
               "as": "history",
               "handler": "record.create",
-              "recordType": "work.shift-handover-history",
+              "model": "work.shift-handover-history",
               "gate": "create",
               "map": ["reason", { "handoverId": "shift-handover", "to": "to-status", "by": "changed-by" }],
               "values": { "handoverId": "step:h.id", "to": "literal:Draft", "by": "field:outgoingEmployeeId", "reason": { "fa": "ایجاد اولیه", "en": "Created" } }
@@ -318,12 +318,12 @@
             {
               "as": "items",
               "handler": "record.createMany",
-              "recordType": "work.shift-handover-item",
+              "model": "work.shift-handover-item",
               "id": "field:id",
               "permission": "ShiftHandover.Prepare",
               "sources": [
                 {
-                  "recordType": "permits.permit",
+                  "model": "permits.permit",
                   "where": { "is-active": true, "state": { "in": ["issued", "active"] } },
                   "map": {
                     "use": "item",
@@ -332,7 +332,7 @@
                   }
                 },
                 {
-                  "recordType": "permits.permit",
+                  "model": "permits.permit",
                   "where": { "is-active": true, "state": "suspended" },
                   "map": {
                     "use": "item",
@@ -341,7 +341,7 @@
                   }
                 },
                 {
-                  "recordType": "work.work-order",
+                  "model": "work.work-order",
                   "where": { "is-active": true, "status": { "notIn": ["Completed", "Closed"] } },
                   "map": {
                     "use": "item",
@@ -350,7 +350,7 @@
                   }
                 },
                 {
-                  "recordType": "permits.isolation-point",
+                  "model": "permits.isolation-point",
                   "where": { "is-active": true, "state": { "in": ["isolated", "verified"] } },
                   "map": {
                     "use": "item",
@@ -359,7 +359,7 @@
                   }
                 },
                 {
-                  "recordType": "permits.gas-test",
+                  "model": "permits.gas-test",
                   "where": { "is-active": true, "state": "passed", "valid-until": { "gte": "$now" } },
                   "map": {
                     "use": "item",
@@ -368,12 +368,12 @@
                   }
                 },
                 {
-                  "recordType": "permits.permit",
+                  "model": "permits.permit",
                   "where": { "is-active": true, "state": "under-review" },
                   "map": { "use": "item", "with": { "type": "OpenApproval", "of": "Permit" }, "description": { "text": { "en": "{permit-number} — Waiting for approval", "fa": "{permit-number} — در انتظار تایید" } } }
                 },
                 {
-                  "recordType": "permits.simops-conflict",
+                  "model": "permits.simops-conflict",
                   "where": { "is-active": true, "state": { "in": ["potential", "confirmed"] } },
                   "map": {
                     "use": "item",

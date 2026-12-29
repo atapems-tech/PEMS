@@ -12,7 +12,7 @@ namespace PEMS.Tests.Definitions;
 public sealed class StagedImportChildrenTests
 {
     private static JsonObject Profile() => (JsonObject)ShippedDefinitions.Payload("action", "organization-import-stage")["parameters"]!;
-    private static RecordType Child() => ModelRecords.Parse("organization", "assignment", ShippedDefinitions.Payload("model", "organization.assignment").ToJsonString());
+    private static RecordModel Child() => ModelRecords.Parse("organization", "assignment", ShippedDefinitions.Payload("model", "organization.assignment").ToJsonString());
 
     private static StagedImportClassifier.ClassifiedRow Line(int row, int? position, int employee, bool primary = true, string outcome = "New")
         => new("Organization", row, outcome, outcome, outcome, StagedImportClassifier.Levels.Valid, outcome is "New" or "Update", "K" + row, new Dictionary<string, object?>(), null, position, [], false, null,

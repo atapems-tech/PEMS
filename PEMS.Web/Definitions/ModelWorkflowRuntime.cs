@@ -12,7 +12,7 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>A record in the transaction of a step: its type, id and row (changed as the step goes on), the field of its status, and who takes the
 /// step.</summary>
-internal sealed record FlowRecord(IServiceProvider Services, PEMSDbContext Db, RecordType Type, int Id, Dictionary<string, object?> Row,
+internal sealed record FlowRecord(IServiceProvider Services, PEMSDbContext Db, RecordModel Type, int Id, Dictionary<string, object?> Row,
     RecordField StatusField, ActionInvocation Invocation);
 
 /// <summary>A move of a record in its flow: from <paramref name="Current"/> (as its column holds it: <paramref name="Stored"/>), with the comment, and the
@@ -57,12 +57,12 @@ public static partial class ModelFlows
     private static ActionOutcome NotSetUp() => ActionOutcome.Refused(NotSetUpText);
     private static FlowCheck NotSetUpCheck() => new(false, true, NotSetUpText);
 
-    /// <summary>The published flow of <paramref name="type"/> at its address (<see cref="RecordType.FlowKey"/>); null for a type without a status field or
+    /// <summary>The published flow of <paramref name="type"/> at its address (<see cref="RecordModel.FlowKey"/>); null for a type without a status field or
     /// without a flow.</summary>
-    public static async Task<ModelFlow?> ForAsync(IServiceProvider services, RecordType type, CancellationToken ct)
+    public static async Task<ModelFlow?> ForAsync(IServiceProvider services, RecordModel type, CancellationToken ct)
     {
         if (ModelFlow.StatusField(type) is null || !RecordSql.IsModelKey(type.FlowKey, out _, out _)) return null;
-        var published = await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Workflow, type.FlowKey, "core", ct);
+        var published = await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Flow, type.FlowKey, "core", ct);
         var payload = published?.PayloadJson;
         if (ParameterSettings.Asks(payload))
             payload = (await new ParameterSettings(services).WithSettingsAsync(JsonNode.Parse(payload!), ct))!.ToJsonString(PemsJson.Options);
@@ -70,7 +70,7 @@ public static partial class ModelFlows
     }
 
     /// <summary>One history row, with the employee of the user who wrote it and the act the step was (<see cref="FlowTransition.Action"/>).</summary>
-    internal static Task WriteHistoryAsync(PEMSDbContext db, RecordType type, int id, string? transition, string? from, string to, string? comment,
+    internal static Task WriteHistoryAsync(PEMSDbContext db, RecordModel type, int id, string? transition, string? from, string to, string? comment,
         string? role, string? userName, int? employee,
         CancellationToken ct, string? action = null)
     {
@@ -81,7 +81,7 @@ public static partial class ModelFlows
     /// <summary>The part of <see cref="CheckAsync"/> that depends on the user's rights only, no row read: one of the transition's roles (when it names roles),
     /// then the permission <c>m.x.{transition}</c> with the model's write roles. Null when they may; else why not. <see cref="CheckAsync"/> asks it first, and
     /// so does whoever lists who may take a step.</summary>
-    public static async Task<TranslatableText?> RefusalAsync(IServiceProvider services, RecordType type, FlowTransition transition,
+    public static async Task<TranslatableText?> RefusalAsync(IServiceProvider services, RecordModel type, FlowTransition transition,
         IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         if (!transition.Holds(roles))
@@ -99,7 +99,7 @@ public static partial class ModelFlows
     }
 
     /// <summary>Whether the user may take <paramref name="transition"/> on <paramref name="row"/>.</summary>
-    public static async Task<FlowCheck> CheckAsync(IServiceProvider services, RecordType type, FlowTransition transition,
+    public static async Task<FlowCheck> CheckAsync(IServiceProvider services, RecordModel type, FlowTransition transition,
         IReadOnlyDictionary<string, object?> row, IReadOnlyCollection<string> roles,
         string? userName, CancellationToken ct, FlowParties? parties = null)
     {
@@ -150,7 +150,7 @@ public static partial class ModelFlows
 
     // The guards, record rules over the record with the guards as its rules (RecordRules.CheckAsync); those that hold refuse the step with their messages (all
     // of them)
-    private static async Task<FlowCheck?> BrokenAsync(IServiceProvider services, RecordType type, FlowTransition transition,
+    private static async Task<FlowCheck?> BrokenAsync(IServiceProvider services, RecordModel type, FlowTransition transition,
         IReadOnlyDictionary<string, object?> row, int? recordId, string? userName, CancellationToken ct)
         => transition.Guards.Count > 0 && await RecordRules.CheckAsync(services, services.GetRequiredService<PEMSDbContext>(),
             type with { Rules = transition.Guards }, row, recordId, userName, ct) is { Count: > 0 } broken
@@ -162,7 +162,7 @@ public static partial class ModelFlows
             ?? ModelFlowActors.Refusal(transition, parties);
 
     // the step's own refusals over the record and the user (organization domain, steps already taken), each with its message
-    private static async Task<FlowCheck?> DeniedAsync(IServiceProvider services, PEMSDbContext db, RecordType type, FlowTransition transition,
+    private static async Task<FlowCheck?> DeniedAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, FlowTransition transition,
         IReadOnlyDictionary<string, object?> row, int? id, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
     {
         if (transition.Deny is not { } deny
@@ -174,7 +174,7 @@ public static partial class ModelFlows
 
     /// <summary>Null when the record is of the step's lifecycle (<see cref="FlowTransition.Lifecycle"/>: <c>flow</c> has a start row, <c>legacy</c> has none);
     /// else the step is not offered.</summary>
-    private static async Task<FlowCheck?> OtherLifecycleAsync(IServiceProvider services, RecordType type, FlowTransition transition,
+    private static async Task<FlowCheck?> OtherLifecycleAsync(IServiceProvider services, RecordModel type, FlowTransition transition,
         IReadOnlyDictionary<string, object?> row, CancellationToken ct)
     {
         if (ModelFlowActors.Employee(row.GetValueOrDefault("id")) is not { } recordId || await ForAsync(services, type, ct) is not { } lifecycleFlow)
@@ -205,7 +205,7 @@ public static partial class ModelFlows
     /// one, else its own) the status move, the effects in their order and the history row. <paramref name="transitionSlug"/> may be a list (<c>a,b,c</c>, at
     /// most <see cref="MaxListed"/>): the first that leaves the current status and that the user may take now (the same <see cref="CheckAsync"/>) is
     /// taken.</summary>
-    public static async Task<ActionOutcome> MoveAsync(IServiceProvider services, RecordType type, int id, string? transitionSlug, string? comment,
+    public static async Task<ActionOutcome> MoveAsync(IServiceProvider services, RecordModel type, int id, string? transitionSlug, string? comment,
         ActionInvocation invocation, CancellationToken ct,
         FlowAsk? ask = null)
     {
@@ -258,7 +258,7 @@ public static partial class ModelFlows
     /// <summary>The step of <paramref name="listed"/> the user takes now, with the actor's and the initiator's employees; without one, why.</summary>
     private sealed record Choice(FlowTransition? Transition, int? Actor, int? Initiator, TranslatableText? Reason = null);
 
-    private static async Task<Choice> ChooseAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordType type, int id,
+    private static async Task<Choice> ChooseAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordModel type, int id,
         Dictionary<string, object?> row, string? current,
         IReadOnlyList<string> listed, ActionInvocation invocation, CancellationToken ct)
     {
@@ -292,7 +292,7 @@ public static partial class ModelFlows
 
     /// <summary>The history of one record, newest first: transition, from, to, comment, role, who and when (UTC); empty when the history table is not made
     /// yet.</summary>
-    public static async Task<List<Dictionary<string, object?>>> HistoryAsync(PEMSDbContext db, RecordType type, int id, CancellationToken ct)
+    public static async Task<List<Dictionary<string, object?>>> HistoryAsync(PEMSDbContext db, RecordModel type, int id, CancellationToken ct)
     {
         RecordSql.IsModelKey(type.FlowKey, out var module, out var model);
         try { return await RecordDb.RowsAsync(db, HistorySelect, [module, model, id],

@@ -41,7 +41,7 @@ public sealed class RecordRanksSqlTests
     private static async Task<List<decimal>> RanksAsync(ModelSqlHarness h)
         => (await h.ColumnAsync("task", "rank")).Select(v => decimal.Parse(v!, CultureInfo.InvariantCulture)).ToList();
 
-    private static JsonObject Rank(ModelSqlHarness h) => new() { ["recordType"] = h.Key("task"), ["field"] = "rank" };
+    private static JsonObject Rank(ModelSqlHarness h) => new() { ["model"] = h.Key("task"), ["field"] = "rank" };
 
     [Fact]
     public async Task Rank_actions_write_the_order_in_one_transaction()

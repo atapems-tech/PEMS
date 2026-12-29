@@ -204,7 +204,7 @@ public static class StagedImportRuns
     /// <summary>What the checks and the rule set of the profile refuse of the rows that would be committed, by the 1-based position of the row; every problem
     /// of a row: one for each check, then each broken rule at its field.</summary>
     internal static async Task<(IReadOnlyList<ImportStepError> Errors, TranslatableText? Refusal)> ProblemsAsync(IServiceProvider services, PEMSDbContext db,
-        RecordType target, JsonObject p,
+        RecordModel target, JsonObject p,
         IReadOnlyList<StagedImportClassifier.ClassifiedRow> rows, ActionInvocation invocation, CancellationToken ct)
     {
         var errors = new List<ImportStepError>();

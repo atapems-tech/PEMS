@@ -6,7 +6,7 @@
       "key": "assets.classification-rule.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "assets.classification-rule"
+        "model": "assets.classification-rule"
       },
       "permission": "assets.classification-rule.delete",
       "success": {
@@ -95,7 +95,7 @@
           "reason-fa": "reason-fa",
           "tier": "tier"
         },
-        "recordType": "assets.classification-rule"
+        "model": "assets.classification-rule"
       },
       "permission": "assets.classification-rule.write",
       "redirect": "/assets/classification-rule/{id}",
@@ -110,7 +110,7 @@
       "key": "assets.settings.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "assets.settings"
+        "model": "assets.settings"
       },
       "permission": "assets.settings.delete",
       "success": {
@@ -159,7 +159,7 @@
           "calibration-soon-days": "calibration-soon-days",
           "inspection-soon-days": "inspection-soon-days"
         },
-        "recordType": "assets.settings"
+        "model": "assets.settings"
       },
       "permission": "assets.settings.write",
       "redirect": "/assets/settings/{id}",
@@ -488,7 +488,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "assets.classification-rule",
+        "model": "assets.classification-rule",
         "search": [
           "tier",
           "equipment-type",
@@ -514,7 +514,7 @@
         "distinct": true,
         "label": "class-code",
         "maxRows": 200,
-        "recordType": "assets.classification-rule",
+        "model": "assets.classification-rule",
         "value": "class-code"
       },
       "provider": "record-options",
@@ -529,7 +529,7 @@
         "distinct": true,
         "label": "equipment-type",
         "maxRows": 200,
-        "recordType": "assets.classification-rule",
+        "model": "assets.classification-rule",
         "value": "equipment-type"
       },
       "provider": "record-options",
@@ -541,7 +541,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "equipment-type",
-        "recordType": "assets.classification-rule"
+        "model": "assets.classification-rule"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -569,7 +569,7 @@
             "name": "parent_label"
           }
         ],
-        "recordType": "assets.equipment-class",
+        "model": "assets.equipment-class",
         "search": [
           "code",
           "name",
@@ -589,7 +589,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "assets.equipment-class"
+        "model": "assets.equipment-class"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -603,11 +603,11 @@
           "name",
           "parent"
         ],
+        "model": "assets.equipment-class",
         "nodes": {
           "label": "name",
           "parent": "parent"
         },
-        "recordType": "assets.equipment-class",
         "search": [
           "name"
         ],
@@ -644,7 +644,7 @@
             "name": "equipment_label"
           }
         ],
-        "recordType": "assets.equipment-criticality",
+        "model": "assets.equipment-criticality",
         "search": [
           "criticality-class",
           "risk-level",
@@ -666,7 +666,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "criticality-class",
-        "recordType": "assets.equipment-criticality"
+        "model": "assets.equipment-criticality"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -683,7 +683,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "assets.settings",
+        "model": "assets.settings",
         "search": [],
         "sort": [
           "-created-at"
@@ -698,7 +698,7 @@
       "key": "assets.settings.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "assets.settings"
+        "model": "assets.settings"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3200,7 +3200,7 @@
                   "instrument": "instrument"
                 },
                 "name": "active",
-                "recordType": "assets.control-loop",
+                "recordModel": "assets.control-loop",
                 "where": {
                   "is-active": true
                 }
@@ -3663,7 +3663,7 @@
                   "mechanical-equipment": "mechanical-equipment"
                 },
                 "name": "other",
-                "recordType": "assets.static-equipment"
+                "recordModel": "assets.static-equipment"
               }
             ],
             "field": "mechanical-equipment",
@@ -3700,7 +3700,7 @@
             "counts": [
               {
                 "name": "active",
-                "recordType": "assets.settings",
+                "recordModel": "assets.settings",
                 "where": {
                   "is-active": true
                 }
@@ -3744,7 +3744,7 @@
                   "mechanical-equipment": "mechanical-equipment"
                 },
                 "name": "other",
-                "recordType": "assets.rotating-equipment"
+                "recordModel": "assets.rotating-equipment"
               }
             ],
             "field": "mechanical-equipment",

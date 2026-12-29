@@ -88,7 +88,7 @@
       "letter-in-my-trash": {
         "as": "held",
         "handler": "record.read",
-        "recordType": "correspondence.letter-user-state",
+        "model": "correspondence.letter-user-state",
         "match": { "letter": "letterId" },
         "where": { "user": "$userId", "trashed": true, "purged": false },
         "missing": { "use": "nothing-to-change" },
@@ -97,7 +97,7 @@
       "chosen-tag": {
         "as": "tag",
         "handler": "record.read",
-        "recordType": "correspondence.tag",
+        "model": "correspondence.tag",
         "match": { "id": "tagId" },
         "where": { "is-active": true },
         "missing": { "fa": "برچسب یافت نشد.", "en": "The tag was not found." },
@@ -106,7 +106,7 @@
       "my-star": {
         "as": "star",
         "handler": "record.read",
-        "recordType": "correspondence.letter-star",
+        "model": "correspondence.letter-star",
         "match": { "letter": "letterId" },
         "where": { "user": "$userId" },
         "optional": true,
@@ -219,7 +219,7 @@
       "my-state-of-the-letter": {
         "as": "state",
         "handler": "record.save",
-        "recordType": "correspondence.letter-user-state",
+        "model": "correspondence.letter-user-state",
         "key": ["letter", "user"],
         "onExisting": "keep",
         "map": { "letterId": "letter", "userId": "user" },
@@ -268,10 +268,10 @@
           "rejectedBy": "rejected-by.{full-name}"
         },
         "counts": [
-          { "name": "answers", "recordType": "correspondence.letter", "parent": "parent-letter", "everyRow": true, "where": { "use": "correspondence.in-force" } },
+          { "name": "answers", "model": "correspondence.letter", "parent": "parent-letter", "everyRow": true, "where": { "use": "correspondence.in-force" } },
           {
             "name": "firstPending",
-            "recordType": "correspondence.letter-approval-step",
+            "model": "correspondence.letter-approval-step",
             "parent": "letter",
             "measure": "min",
             "field": "step-order",
@@ -279,7 +279,7 @@
           },
           {
             "name": "myStep",
-            "recordType": "correspondence.letter-approval-step",
+            "model": "correspondence.letter-approval-step",
             "parent": "letter",
             "measure": "min",
             "field": "step-order",
@@ -287,7 +287,7 @@
           },
           {
             "name": "tags",
-            "recordType": "correspondence.letter-tag",
+            "model": "correspondence.letter-tag",
             "parent": "letter",
             "measure": "list",
             "text": "{tag.name}",
@@ -1492,25 +1492,25 @@
           "counts": [
             {
               "name": "toMe",
-              "recordType": "correspondence.letter-recipient",
+              "model": "correspondence.letter-recipient",
               "parent": "letter",
               "everyRow": true,
               "where": { "employee": "$userEmployee", "type": "To" }
             },
-            { "name": "copied", "recordType": "correspondence.letter-recipient", "parent": "letter", "everyRow": true, "where": { "employee": "$userEmployee" } },
+            { "name": "copied", "model": "correspondence.letter-recipient", "parent": "letter", "everyRow": true, "where": { "employee": "$userEmployee" } },
             {
               "name": "notRead",
-              "recordType": "correspondence.letter-recipient",
+              "model": "correspondence.letter-recipient",
               "parent": "letter",
               "everyRow": true,
               "where": { "employee": "$userEmployee", "is-read": false }
             },
-            { "name": "stars", "recordType": "correspondence.letter-star", "parent": "letter", "everyRow": true, "where": { "user": "$userId" } },
-            { "name": "trashed", "recordType": "correspondence.letter-user-state", "parent": "letter", "everyRow": true, "where": { "user": "$userId", "trashed": true } },
-            { "name": "attachments", "recordType": "correspondence.letter-attachment", "parent": "letter", "everyRow": true },
+            { "name": "stars", "model": "correspondence.letter-star", "parent": "letter", "everyRow": true, "where": { "user": "$userId" } },
+            { "name": "trashed", "model": "correspondence.letter-user-state", "parent": "letter", "everyRow": true, "where": { "user": "$userId", "trashed": true } },
+            { "name": "attachments", "model": "correspondence.letter-attachment", "parent": "letter", "everyRow": true },
             {
               "name": "nextReferralDue",
-              "recordType": "correspondence.letter-referral",
+              "model": "correspondence.letter-referral",
               "parent": "letter",
               "everyRow": true,
               "measure": "min",
@@ -1519,20 +1519,20 @@
             },
             {
               "name": "lateReferrals",
-              "recordType": "correspondence.letter-referral",
+              "model": "correspondence.letter-referral",
               "parent": "letter",
               "everyRow": true,
               "where": { "status": { "ne": "Completed" }, "due-date": { "lt": "$now" } }
             },
-            { "name": "lastReferred", "recordType": "correspondence.letter-referral", "parent": "letter", "everyRow": true, "measure": "max", "field": "created-at" },
-            { "name": "lastRead", "recordType": "correspondence.letter-referral", "parent": "letter", "everyRow": true, "measure": "max", "field": "read-date" },
-            { "name": "lastDone", "recordType": "correspondence.letter-referral", "parent": "letter", "everyRow": true, "measure": "max", "field": "completed-date" },
-            { "name": "lastReview", "recordType": "correspondence.letter-review", "parent": "letter", "everyRow": true, "measure": "max", "field": "created-at" },
-            { "name": "answers", "recordType": "correspondence.letter", "parent": "parent-letter", "everyRow": true, "where": { "use": "correspondence.in-force" } },
-            { "name": "threadCount", "recordType": "correspondence.letter", "parent": "parent-letter", "thread": true },
+            { "name": "lastReferred", "model": "correspondence.letter-referral", "parent": "letter", "everyRow": true, "measure": "max", "field": "created-at" },
+            { "name": "lastRead", "model": "correspondence.letter-referral", "parent": "letter", "everyRow": true, "measure": "max", "field": "read-date" },
+            { "name": "lastDone", "model": "correspondence.letter-referral", "parent": "letter", "everyRow": true, "measure": "max", "field": "completed-date" },
+            { "name": "lastReview", "model": "correspondence.letter-review", "parent": "letter", "everyRow": true, "measure": "max", "field": "created-at" },
+            { "name": "answers", "model": "correspondence.letter", "parent": "parent-letter", "everyRow": true, "where": { "use": "correspondence.in-force" } },
+            { "name": "threadCount", "model": "correspondence.letter", "parent": "parent-letter", "thread": true },
             {
               "name": "openReferrals",
-              "recordType": "correspondence.letter-referral",
+              "model": "correspondence.letter-referral",
               "parent": "letter",
               "everyRow": true,
               "where": { "status": { "ne": "Completed" } }
@@ -1635,12 +1635,12 @@
             "steps": [
               { "as": "letter", "handler": "record.read", "missing": { "use": "letter-not-found" } },
               { "use": "my-star" },
-              { "as": "off", "handler": "record.delete", "when": "steps.star.found == 'true'", "recordType": "correspondence.letter-star", "id": "step:star.id" },
+              { "as": "off", "handler": "record.delete", "when": "steps.star.found == 'true'", "model": "correspondence.letter-star", "id": "step:star.id" },
               {
                 "as": "on",
                 "handler": "record.create",
                 "when": "steps.star.found != 'true'",
-                "recordType": "correspondence.letter-star",
+                "model": "correspondence.letter-star",
                 "id": "literal:",
                 "map": { "letterId": "letter" },
                 "defaults": { "user": "$userId" },
@@ -1660,7 +1660,7 @@
               {
                 "as": "put",
                 "handler": "record.update-where",
-                "recordType": "correspondence.letter-user-state",
+                "model": "correspondence.letter-user-state",
                 "where": { "letter": "param:letterId", "user": "$userId", "purged": false },
                 "set": { "trashed": "true", "trashed-date": "now()", "archived": "false", "archived-date": "null", "changed-date": "now()" },
                 "values": { "letterId": "field:id" }
@@ -1679,7 +1679,7 @@
               {
                 "as": "put",
                 "handler": "record.update-where",
-                "recordType": "correspondence.letter-user-state",
+                "model": "correspondence.letter-user-state",
                 "where": { "letter": "param:letterId", "user": "$userId", "purged": false, "trashed": false },
                 "set": { "archived": "true", "archived-date": "now()", "changed-date": "now()" },
                 "values": { "letterId": "field:id" }
@@ -1701,7 +1701,7 @@
               {
                 "as": "mine",
                 "handler": "record.read",
-                "recordType": "correspondence.letter-recipient",
+                "model": "correspondence.letter-recipient",
                 "match": { "letter": "letterId" },
                 "where": { "employee": "$userEmployee", "is-read": false, "letter.status": { "use": "correspondence.already-sent" } },
                 "missing": { "use": "nothing-to-change" },
@@ -1710,7 +1710,7 @@
               {
                 "as": "put",
                 "handler": "record.update-where",
-                "recordType": "correspondence.letter-recipient",
+                "model": "correspondence.letter-recipient",
                 "where": { "letter": "param:letterId", "employee": "$userEmployee", "is-read": false },
                 "set": { "is-read": "true", "read-date": "now()" },
                 "values": { "letterId": "field:id" }
@@ -1726,7 +1726,7 @@
               {
                 "as": "put",
                 "handler": "record.update-where",
-                "recordType": "correspondence.letter-user-state",
+                "model": "correspondence.letter-user-state",
                 "where": { "user": "$userId", "trashed": true, "purged": false },
                 "set": { "purged": "true", "purged-date": "now()", "changed-date": "now()" },
                 "values": { "userId": "context:userId" }
@@ -2038,7 +2038,7 @@
             "untag": "letter-one-untag"
           },
           "pass": { "reason": "reason", "tagId": "tagId" },
-          "label": { "recordType": "correspondence.letter", "field": "letter-number" },
+          "label": { "model": "correspondence.letter", "field": "letter-number" },
           "results": {
             "star": { "fa": "{done} نامه ستاره‌دار شد؛ {failed} نامه رد شد. {reasons}", "en": "{done} letter(s) starred. {failed} letter(s) skipped. {reasons}" },
             "unstar": { "fa": "{done} نامه بی‌ستاره شد؛ {failed} نامه رد شد. {reasons}", "en": "{done} letter(s) unstarred. {failed} letter(s) skipped. {reasons}" },
@@ -2058,7 +2058,7 @@
             "untag": { "fa": "{done} نامه از برچسب خارج شد.", "en": "{done} letter(s) untagged." }
           },
           "unknown": { "fa": "عملیات گروهی ناشناخته است.", "en": "Unknown bulk action." },
-          "recordType": null
+          "model": null
         },
         "fields": [
           { "name": "action", "label": { "en": "Action", "fa": "عملیات" }, "default": "archive", "hidden": true },
@@ -2088,7 +2088,7 @@
               {
                 "as": "on",
                 "handler": "record.save",
-                "recordType": "correspondence.letter-star",
+                "model": "correspondence.letter-star",
                 "key": ["letter", "user"],
                 "onExisting": "keep",
                 "map": { "letterId": "letter", "userId": "user" },
@@ -2103,7 +2103,7 @@
             "steps": [
               { "as": "letter", "handler": "record.read", "missing": { "use": "letter-not-found" } },
               { "use": "my-star" },
-              { "as": "off", "handler": "record.delete", "when": "steps.star.found == 'true'", "recordType": "correspondence.letter-star", "id": "step:star.id" }
+              { "as": "off", "handler": "record.delete", "when": "steps.star.found == 'true'", "model": "correspondence.letter-star", "id": "step:star.id" }
             ]
           },
           "letter-one-discontinue": {
@@ -2140,7 +2140,7 @@
               {
                 "as": "put",
                 "handler": "record.update-where",
-                "recordType": "correspondence.letter-user-state",
+                "model": "correspondence.letter-user-state",
                 "where": { "letter": "param:letterId", "user": "$userId", "trashed": true, "purged": false },
                 "set": { "trashed": "false", "trashed-date": "null", "changed-date": "now()" },
                 "values": { "letterId": "field:id" }
@@ -2156,7 +2156,7 @@
               {
                 "as": "put",
                 "handler": "record.update-where",
-                "recordType": "correspondence.letter-user-state",
+                "model": "correspondence.letter-user-state",
                 "where": { "letter": "param:letterId", "user": "$userId", "trashed": true, "purged": false },
                 "set": { "purged": "true", "purged-date": "now()", "changed-date": "now()" },
                 "values": { "letterId": "field:id" }
@@ -2171,7 +2171,7 @@
               {
                 "as": "held",
                 "handler": "record.read",
-                "recordType": "correspondence.letter-user-state",
+                "model": "correspondence.letter-user-state",
                 "match": { "letter": "letterId" },
                 "where": { "user": "$userId", "archived": true },
                 "missing": { "use": "nothing-to-change" },
@@ -2180,7 +2180,7 @@
               {
                 "as": "put",
                 "handler": "record.update-where",
-                "recordType": "correspondence.letter-user-state",
+                "model": "correspondence.letter-user-state",
                 "where": { "letter": "param:letterId", "user": "$userId", "archived": true },
                 "set": { "archived": "false", "archived-date": "null", "changed-date": "now()" },
                 "values": { "letterId": "field:id" }
@@ -2196,7 +2196,7 @@
               {
                 "as": "mine",
                 "handler": "record.read",
-                "recordType": "correspondence.letter-recipient",
+                "model": "correspondence.letter-recipient",
                 "match": { "letter": "letterId" },
                 "where": { "employee": "$userEmployee", "is-read": true, "letter.status": { "use": "correspondence.already-sent" } },
                 "missing": { "use": "nothing-to-change" },
@@ -2205,7 +2205,7 @@
               {
                 "as": "put",
                 "handler": "record.update-where",
-                "recordType": "correspondence.letter-recipient",
+                "model": "correspondence.letter-recipient",
                 "where": { "letter": "param:letterId", "employee": "$userEmployee", "is-read": true },
                 "set": { "is-read": "false", "read-date": "null" },
                 "values": { "letterId": "field:id" }
@@ -2222,7 +2222,7 @@
               {
                 "as": "link",
                 "handler": "record.save",
-                "recordType": "correspondence.letter-tag",
+                "model": "correspondence.letter-tag",
                 "key": ["letter", "tag"],
                 "onExisting": "keep",
                 "map": { "letterId": "letter", "tagId": "tag" },
@@ -2240,12 +2240,12 @@
               {
                 "as": "link",
                 "handler": "record.read",
-                "recordType": "correspondence.letter-tag",
+                "model": "correspondence.letter-tag",
                 "match": { "letter": "letterId", "tag": "tagId" },
                 "missing": { "use": "nothing-to-change" },
                 "values": { "letterId": "field:id", "tagId": "field:tagId" }
               },
-              { "as": "off", "handler": "record.delete", "recordType": "correspondence.letter-tag", "id": "step:link.id" }
+              { "as": "off", "handler": "record.delete", "model": "correspondence.letter-tag", "id": "step:link.id" }
             ]
           }
         }
@@ -2447,7 +2447,7 @@
             {
               "as": "who",
               "handler": "record.create",
-              "recordType": "correspondence.letter-recipient",
+              "model": "correspondence.letter-recipient",
               "id": "literal:",
               "defaults": { "type": "To", "is-read": false },
               "map": { "letterId": "letter", "recipientType": "type", "employeeId": "employee", "departmentId": "department" },
@@ -2485,7 +2485,7 @@
               "as": "chosen",
               "handler": "record.read",
               "when": "not isEmpty(values.tagId)",
-              "recordType": "correspondence.tag",
+              "model": "correspondence.tag",
               "match": { "id": "tagId" },
               "where": { "is-active": true },
               "optional": true,
@@ -2495,7 +2495,7 @@
               "as": "named",
               "handler": "record.read",
               "when": "isEmpty(values.tagId) and not isEmpty(values.newTagName)",
-              "recordType": "correspondence.tag",
+              "model": "correspondence.tag",
               "match": { "name": "name" },
               "where": { "is-active": true },
               "allRows": true,
@@ -2506,7 +2506,7 @@
               "as": "known",
               "handler": "record.read",
               "when": "isEmpty(values.tagId) and not isEmpty(values.newTagName) and steps.named.found == 'true'",
-              "recordType": "correspondence.tag",
+              "model": "correspondence.tag",
               "match": { "id": "tagId" },
               "optional": true,
               "values": { "tagId": "step:named.id" }
@@ -2515,7 +2515,7 @@
               "as": "made",
               "handler": "record.create",
               "when": "isEmpty(values.tagId) and not isEmpty(values.newTagName) and steps.named.found != 'true'",
-              "recordType": "correspondence.tag",
+              "model": "correspondence.tag",
               "id": "literal:",
               "defaults": { "color": "secondary", "creator": "$userId" },
               "values": { "name": "field:newTagName", "color": "field:newTagColor" },
@@ -2530,7 +2530,7 @@
             {
               "handler": "record.save",
               "when": "not isEmpty(steps.tag.tagId)",
-              "recordType": "correspondence.letter-tag",
+              "model": "correspondence.letter-tag",
               "key": ["letter", "tag"],
               "onExisting": "keep",
               "map": { "letterId": "letter", "tagId": "tag" },
@@ -2544,7 +2544,7 @@
             "permission": "Correspondence.View",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "correspondence.tag",
+            "model": "correspondence.tag",
             "value": "id",
             "label": "name",
             "where": { "is-active": true },
@@ -2577,14 +2577,14 @@
             {
               "as": "ref",
               "handler": "record.read",
-              "recordType": "correspondence.letter-referral",
+              "model": "correspondence.letter-referral",
               "id": "field:referralId",
               "missing": { "fa": "ارجاع یافت نشد.", "en": "The referral was not found." }
             },
             {
               "as": "done",
               "handler": "record.update",
-              "recordType": "correspondence.letter-referral",
+              "model": "correspondence.letter-referral",
               "id": "field:referralId",
               "defaults": { "completed-date": "$now" },
               "values": { "status": "literal:Completed" },
@@ -2595,7 +2595,7 @@
               "as": "open",
               "handler": "record.read",
               "when": "not isEmpty(steps.ref.employee)",
-              "recordType": "correspondence.letter-referral",
+              "model": "correspondence.letter-referral",
               "match": { "letter": "letterId", "employee": "employeeId" },
               "where": { "status": { "ne": "Completed" } },
               "allRows": true,
@@ -2629,12 +2629,12 @@
             {
               "as": "link",
               "handler": "record.read",
-              "recordType": "correspondence.letter-tag",
+              "model": "correspondence.letter-tag",
               "match": { "letter": "letterId", "tag": "tagId" },
               "optional": true,
               "values": { "letterId": "field:letterId", "tagId": "field:tagId" }
             },
-            { "as": "off", "handler": "record.delete", "when": "steps.link.found == 'true'", "recordType": "correspondence.letter-tag", "id": "step:link.id" }
+            { "as": "off", "handler": "record.delete", "when": "steps.link.found == 'true'", "model": "correspondence.letter-tag", "id": "step:link.id" }
           ]
         },
         "record": ["letterId", "tagId"],
@@ -2652,7 +2652,7 @@
             {
               "as": "step",
               "handler": "record.read",
-              "recordType": "correspondence.letter-approval-step",
+              "model": "correspondence.letter-approval-step",
               "match": { "letter": "letterId", "step-order": "stepOrder" },
               "missing": { "fa": "مرحله یافت نشد.", "en": "The step was not found." },
               "values": { "letterId": "field:letterId", "stepOrder": "field:stepOrder" }
@@ -2660,7 +2660,7 @@
             {
               "as": "current",
               "handler": "record.read",
-              "recordType": "correspondence.letter-approval-step",
+              "model": "correspondence.letter-approval-step",
               "match": { "letter": "letterId" },
               "where": { "status": "Pending" },
               "order": "step-order",
@@ -2671,7 +2671,7 @@
               "as": "now",
               "handler": "record.update",
               "when": "steps.current.id == steps.step.id",
-              "recordType": "correspondence.letter-approval-step",
+              "model": "correspondence.letter-approval-step",
               "id": "step:step.id",
               "map": { "newApproverUserId": "approver" },
               "required": ["approver"],
@@ -2692,7 +2692,7 @@
               "as": "later",
               "handler": "record.update",
               "when": "steps.current.id != steps.step.id",
-              "recordType": "correspondence.letter-approval-step",
+              "model": "correspondence.letter-approval-step",
               "id": "step:step.id",
               "map": { "newApproverUserId": "approver" },
               "required": ["approver"],
@@ -2838,7 +2838,7 @@
               "as": "file",
               "handler": "record.create",
               "when": "not isEmpty(steps.up.key)",
-              "recordType": "correspondence.letter-attachment",
+              "model": "correspondence.letter-attachment",
               "id": "literal:",
               "defaults": { "ai-status": "NotApplicable" },
               "values": {
@@ -2868,7 +2868,7 @@
             {
               "as": "ref",
               "handler": "record.create",
-              "recordType": "correspondence.letter-referral",
+              "model": "correspondence.letter-referral",
               "id": "literal:",
               "defaults": { "status": "Pending", "is-read": false, "referred-by": "$userFullName" },
               "after": [{ "use": "correspondence.told-of-a-referral" }],
@@ -3184,7 +3184,7 @@
             "title": { "en": "Contracts (letter)", "fa": "قراردادها (نامه)" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "supply.contract",
+            "model": "supply.contract",
             "label": "contract-no",
             "activeOnly": false,
             "order": "-id"
@@ -3332,7 +3332,7 @@
             "title": { "fa": "گیرندگان دیگر نامه", "en": "Other recipients of the letter" },
             "description": { "fa": "گیرندگان اصلیِ فعال نامه، جز خود کاربر.", "en": "The active To recipients of the letter other than the user." },
             "permission": "Correspondence.Create",
-            "recordType": "correspondence.letter-recipient",
+            "model": "correspondence.letter-recipient",
             "fields": ["id", "employee"],
             "where": { "letter": "param:of", "type": "To", "employee": { "null": false } },
             "lookups": { "active": "employee.{is-active}" },
@@ -3351,7 +3351,7 @@
             "title": { "fa": "گیرندگان پیش‌نویس کاربر", "en": "Recipients of the user's draft" },
             "description": { "fa": "کارمندان گیرنده‌ی نامه‌ای که کاربر خودش نوشته است.", "en": "The employees who receive a letter the user wrote." },
             "permission": "Correspondence.Create",
-            "recordType": "correspondence.letter-recipient",
+            "model": "correspondence.letter-recipient",
             "fields": ["id", "employee"],
             "sort": ["id"],
             "computed": [{ "name": "mine", "expression": "row.employee == user.employee" }],
@@ -3365,7 +3365,7 @@
               "en": "The number of overdue referrals of each recipient of the letter, of all letters (the note while a letter is written)."
             },
             "permission": "Correspondence.Create",
-            "recordType": "correspondence.letter-referral",
+            "model": "correspondence.letter-referral",
             "allRows": true,
             "where": {
               "status": { "ne": "Completed" },
@@ -3382,7 +3382,7 @@
               "en": "The number of overdue tasks of each recipient of the letter, of all tasks (the note while a letter is written)."
             },
             "permission": "Correspondence.Create",
-            "recordType": "tasks.item",
+            "model": "tasks.item",
             "allRows": true,
             "where": {
               "status": { "notIn": ["completed", "cancelled"] },
@@ -3422,7 +3422,7 @@
                 "as": "group",
                 "handler": "record.read",
                 "when": "not isEmpty(values.contactGroupId)",
-                "recordType": "correspondence.contact-group",
+                "model": "correspondence.contact-group",
                 "match": { "id": "contactGroupId" },
                 "where": { "is-active": true },
                 "missing": { "fa": "گروه مخاطبین یافت نشد.", "en": "The contact group was not found." }
@@ -3490,7 +3490,7 @@
                 "as": "party",
                 "handler": "record.read",
                 "when": "values.letterType == 'Outgoing' and not isEmpty(values.correspondentPartyId)",
-                "recordType": "correspondence.party",
+                "model": "correspondence.party",
                 "match": { "id": "correspondentPartyId" },
                 "where": { "is-active": true },
                 "missing": { "fa": "سازمان انتخاب‌شده پیدا نشد.", "en": "The selected organisation was not found." }
@@ -3651,7 +3651,7 @@
                 "as": "tag",
                 "handler": "record.read",
                 "when": "values.isReferral == 'true'",
-                "recordType": "correspondence.tag",
+                "model": "correspondence.tag",
                 "match": { "name": "tagName" },
                 "where": { "owner": null, "parent": null, "is-active": true },
                 "optional": true,
@@ -3661,7 +3661,7 @@
                 "as": "tagOn",
                 "handler": "record.update-where",
                 "when": "values.isReferral == 'true' and steps.tag.found != 'true'",
-                "recordType": "correspondence.tag",
+                "model": "correspondence.tag",
                 "where": { "name": "param:tagName", "owner": null, "parent": null, "is-active": false },
                 "set": { "is-active": "true" },
                 "first": { "order": "id" },
@@ -3671,7 +3671,7 @@
                 "as": "tagMade",
                 "handler": "record.create",
                 "when": "values.isReferral == 'true' and steps.tag.found != 'true' and steps.tagOn.count == '0'",
-                "recordType": "correspondence.tag",
+                "model": "correspondence.tag",
                 "id": "literal:",
                 "map": { "tagName": "name" },
                 "defaults": { "color": "warning", "creator": "$userId" },
@@ -3681,7 +3681,7 @@
                 "as": "referralTag",
                 "handler": "record.read",
                 "when": "values.isReferral == 'true'",
-                "recordType": "correspondence.tag",
+                "model": "correspondence.tag",
                 "match": { "name": "tagName" },
                 "where": { "owner": null, "parent": null, "is-active": true },
                 "values": { "tagName": "literal:ارجاع" }
@@ -3690,7 +3690,7 @@
                 "as": "tagged",
                 "handler": "record.save",
                 "when": "values.isReferral == 'true'",
-                "recordType": "correspondence.letter-tag",
+                "model": "correspondence.letter-tag",
                 "id": "literal:",
                 "key": ["letter", "tag"],
                 "onExisting": "keep",
@@ -3700,7 +3700,7 @@
               {
                 "as": "last",
                 "handler": "record.read",
-                "recordType": "correspondence.letter-version",
+                "model": "correspondence.letter-version",
                 "match": { "letter": "versionOf" },
                 "order": "version-no",
                 "desc": true,
@@ -3733,7 +3733,7 @@
                 "as": "merged",
                 "handler": "record.update-where",
                 "when": "steps.how.version == 'merge'",
-                "recordType": "correspondence.letter-version",
+                "model": "correspondence.letter-version",
                 "where": { "id": "param:lastId" },
                 "set": { "subject": "coalesce(values.subject, '')", "body": "values.savedBody", "saved-date": "now()" },
                 "values": { "lastId": "step:last.id", "savedBody": "step:l.body" }
@@ -3742,7 +3742,7 @@
                 "as": "version",
                 "handler": "record.create",
                 "when": "steps.how.version == 'new'",
-                "recordType": "correspondence.letter-version",
+                "model": "correspondence.letter-version",
                 "id": "literal:",
                 "defaults": { "saved-by": "$userId", "saved-date": "$now" },
                 "values": { "versionOf": "step:l.id", "savedBody": "step:l.body", "reason": "step:how.reason" },
@@ -3751,7 +3751,7 @@
               {
                 "as": "files",
                 "handler": "record.attach",
-                "recordType": "correspondence.letter",
+                "model": "correspondence.letter",
                 "id": "attachTo",
                 "file": "attachments",
                 "multiple": true,
@@ -4170,7 +4170,7 @@
               "as": "chosen",
               "handler": "record.read",
               "when": "not isEmpty(values.correspondentPartyId)",
-              "recordType": "correspondence.party",
+              "model": "correspondence.party",
               "match": { "id": "correspondentPartyId" },
               "where": { "is-active": true },
               "missing": { "fa": "سازمان فرستنده پیدا نشد.", "en": "The sender organisation was not found." }
@@ -4179,7 +4179,7 @@
               "as": "known",
               "handler": "record.read",
               "when": "isEmpty(values.correspondentPartyId)",
-              "recordType": "correspondence.party",
+              "model": "correspondence.party",
               "match": { "name": "partyName" },
               "where": { "is-active": true },
               "optional": true,
@@ -4189,7 +4189,7 @@
               "as": "new",
               "handler": "record.create",
               "when": "isEmpty(values.correspondentPartyId) and steps.known.found != 'true'",
-              "recordType": "correspondence.party",
+              "model": "correspondence.party",
               "id": "literal:",
               "map": { "partyName": "name", "newPartyType": "party-type" },
               "defaults": { "is-provisional": true },
@@ -4357,7 +4357,7 @@
               "when": "steps.v.state == 'referred'",
               "values": { "letterId": "step:l.id", "ownerId": "step:owner.first", "responseDueDate": "step:v.responseDueDate", "referredBy": "step:v.referredBy", "id": "literal:" },
               "parameters": {
-                "recordType": "correspondence.letter-referral",
+                "model": "correspondence.letter-referral",
                 "map": { "letterId": "letter", "ownerId": "employee", "instruction": "instructions", "responseDueDate": "due-date", "referredBy": "referred-by" },
                 "defaults": { "status": "Pending", "is-read": false }
               }
@@ -4372,7 +4372,7 @@
             {
               "as": "scan",
               "handler": "record.attach",
-              "recordType": "correspondence.letter",
+              "model": "correspondence.letter",
               "id": "letterId",
               "file": "original",
               "role": "Original",
@@ -4383,7 +4383,7 @@
             {
               "as": "files",
               "handler": "record.attach",
-              "recordType": "correspondence.letter",
+              "model": "correspondence.letter",
               "id": "letterId",
               "file": "files",
               "multiple": true,
@@ -4432,7 +4432,7 @@
             "permission": "Correspondence.Create",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "organization.discipline",
+            "model": "organization.discipline",
             "label": "name"
           },
           "dcc-incoming-employees-opts": {
@@ -4440,7 +4440,7 @@
             "permission": "Correspondence.Create",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "organization.employee",
+            "model": "organization.employee",
             "label": "{first-name} {last-name}",
             "order": "last-name"
           },
@@ -4449,7 +4449,7 @@
             "permission": "Correspondence.Create",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "core.project",
+            "model": "core.project",
             "label": "project-name"
           },
           "dcc-incoming-transmittals-opts": {
@@ -4458,7 +4458,7 @@
             "permission": "Transmittal.View",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "documents.transmittal",
+            "model": "documents.transmittal",
             "value": "id",
             "label": "{transmittal-no}",
             "order": "transmittal-date"
@@ -4468,7 +4468,7 @@
             "permission": "EngineeringDocuments.View",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "documents.item",
+            "model": "documents.item",
             "value": "id",
             "label": "{document-no}",
             "order": "document-no"
@@ -4478,7 +4478,7 @@
             "permission": "MaterialRequisition.View",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "supply.material-requisition",
+            "model": "supply.material-requisition",
             "value": "id",
             "label": "{mr-number}",
             "order": "mr-number"
@@ -4905,7 +4905,7 @@
             "counts": [
               {
                 "name": "toNames",
-                "recordType": "correspondence.letter-recipient",
+                "model": "correspondence.letter-recipient",
                 "parent": "letter",
                 "measure": "list",
                 "text": "[{employee.first-name} {employee.last-name}]{external-name}",
@@ -4915,7 +4915,7 @@
               },
               {
                 "name": "ccNames",
-                "recordType": "correspondence.letter-recipient",
+                "model": "correspondence.letter-recipient",
                 "parent": "letter",
                 "measure": "list",
                 "text": "[{employee.first-name} {employee.last-name}]{external-name}",
@@ -5073,7 +5073,7 @@
                 "as": "first",
                 "handler": "record.save",
                 "when": "not (steps.letter.status in ['Draft', 'PendingApproval', 'ReturnedForRevision', 'Approved', 'Rejected'])",
-                "recordType": "correspondence.letter-view",
+                "model": "correspondence.letter-view",
                 "key": ["letter", "user"],
                 "onExisting": "keep",
                 "map": { "letterId": "letter", "userId": "user" },
@@ -5084,7 +5084,7 @@
                 "as": "again",
                 "handler": "record.update-where",
                 "when": "not (steps.letter.status in ['Draft', 'PendingApproval', 'ReturnedForRevision', 'Approved', 'Rejected'])",
-                "recordType": "correspondence.letter-view",
+                "model": "correspondence.letter-view",
                 "where": { "letter": "param:letterId", "user": "$userId" },
                 "set": { "last-viewed": "now()", "view-count": "row['view-count'] + 1" },
                 "values": { "letterId": "field:id", "userId": "context:userId" }
@@ -5093,7 +5093,7 @@
                 "as": "read",
                 "handler": "record.update-where",
                 "when": "not (steps.letter.status in ['Draft', 'PendingApproval', 'ReturnedForRevision', 'Approved', 'Rejected'])",
-                "recordType": "correspondence.letter-recipient",
+                "model": "correspondence.letter-recipient",
                 "where": { "letter": "param:letterId", "employee": "$userEmployee", "is-read": false },
                 "set": { "is-read": "true", "read-date": "now()" },
                 "values": { "letterId": "field:id", "userId": "context:userId" }
@@ -5495,7 +5495,7 @@
             "counts": [
               {
                 "name": "answeredAt",
-                "recordType": "correspondence.letter",
+                "model": "correspondence.letter",
                 "parent": "parent-letter",
                 "everyRow": true,
                 "measure": "min",
@@ -5803,7 +5803,7 @@
             "counts": [
               {
                 "name": "due",
-                "recordType": "correspondence.letter-referral",
+                "model": "correspondence.letter-referral",
                 "parent": "letter",
                 "everyRow": true,
                 "measure": "min",
@@ -5830,7 +5830,7 @@
             "success": { "en": "Reminders sent: {referrals} referral, {responses} response", "fa": "یادآورها ارسال شد: {referrals} ارجاع، {responses} پاسخ" },
             "redirect": "/p/letter-dashboard",
             "handler": "reminders.run",
-            "recordTypes": { "referrals": "correspondence.letter-referral", "responses": "correspondence.letter" }
+            "models": { "referrals": "correspondence.letter-referral", "responses": "correspondence.letter" }
           }
         }
       },
@@ -6368,7 +6368,7 @@
         "title": { "fa": "قالب انتخاب‌شده", "en": "Chosen template" },
         "description": { "fa": "قالب فعالی که فرم را پر می‌کند.", "en": "The active template that fills the form." },
         "permission": "Correspondence.Create",
-        "recordType": "correspondence.letter-template",
+        "model": "correspondence.letter-template",
         "fields": ["id", "letter-type", "subject", "body", "priority", "confidentiality"],
         "where": { "id": "param:templateId", "is-active": true }
       },
@@ -6390,7 +6390,7 @@
         "permission": "Correspondence.Create",
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "documents.document",
+        "model": "documents.document",
         "label": "{document-no} - {title}",
         "order": "-created-at"
       },
@@ -6398,7 +6398,7 @@
         "title": { "en": "Material requisitions (letter)", "fa": "درخواست‌های مواد (نامه)" },
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "supply.material-requisition",
+        "model": "supply.material-requisition",
         "label": "mr-number",
         "activeOnly": false,
         "order": "-created-at"
@@ -6407,7 +6407,7 @@
         "title": { "en": "Departments (letter)", "fa": "واحدها (نامه)" },
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "organization.department",
+        "model": "organization.department",
         "label": "name"
       },
       "letter-pdf": {
@@ -6563,7 +6563,7 @@
         "counts": [
           {
             "name": "toNames",
-            "recordType": "correspondence.letter-recipient",
+            "model": "correspondence.letter-recipient",
             "parent": "letter",
             "measure": "list",
             "text": "{employee.first-name} {employee.last-name} {department.name} {external-name}",
@@ -6572,7 +6572,7 @@
           },
           {
             "name": "cc",
-            "recordType": "correspondence.letter-recipient",
+            "model": "correspondence.letter-recipient",
             "parent": "letter",
             "measure": "list",
             "text": "{employee.first-name} {employee.last-name} {department.name} {external-name}",

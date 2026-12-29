@@ -23,10 +23,10 @@ public sealed class OrganizationTeamMemberShippedTests
 
     private const string Shop = """{ "fields": [ { "slug": "branch", "type": "number", "title": { "fa": "شعبه", "en": "Branch" } } ] }""";
 
-    private static RowAccessBound Bound(IReadOnlyCollection<string> roles, params (string Key, RecordType Type)[] targets)
+    private static RowAccessBound Bound(IReadOnlyCollection<string> roles, params (string Key, RecordModel Type)[] targets)
         => new(new HashSet<string>(StringComparer.Ordinal), new Dictionary<string, AdoptedTable?>()) { Roles = roles, Targets = targets.ToDictionary(t => t.Key, t => t.Type, StringComparer.Ordinal) };
 
-    private static RecordType LineType(bool secondStep, params string[] roles)
+    private static RecordModel LineType(bool secondStep, params string[] roles)
     {
         var shop = ModelRecords.Parse("shop", "shop", Shop);
         var order = ModelRecords.Parse("shop", "order", Order);
@@ -34,13 +34,13 @@ public sealed class OrganizationTeamMemberShippedTests
         return ModelRecords.Parse("shop", "line", Line) with { RowBound = Bound(roles, ("shop.order", order)) };
     }
 
-    private static string Sql(RecordType type, string gate, string? user = "sara") => RecordGates.Sql(type, gate, user, _ => "@p");
+    private static string Sql(RecordModel type, string gate, string? user = "sara") => RecordGates.Sql(type, gate, user, _ => "@p");
 
     private static JsonArray Steps(string action) => ShippedDefinitions.Payload("action", action)["parameters"]!["steps"]!.AsArray();
 
     private static string[] Handlers(string action) => Steps(action).Select(s => s!["handler"]!.GetValue<string>()).ToArray();
 
-    private static RecordType Shipped(string model) => ModelRecords.Parse("organization", model, ShippedDefinitions.Payload("model", "organization." + model).ToJsonString());
+    private static RecordModel Shipped(string model) => ModelRecords.Parse("organization", model, ShippedDefinitions.Payload("model", "organization." + model).ToJsonString());
 
     [Fact]
     public void A_gate_that_asks_a_role_lets_the_rows_through_only_for_a_user_in_one_of_them()
@@ -93,8 +93,8 @@ public sealed class OrganizationTeamMemberShippedTests
     {
         var read = new RecordReadAction(null!);
 
-        Assert.Empty(read.ValidateParameters(JsonNode.Parse("""{ "recordType": "shop.line", "gate": "scope" }""")!.AsObject()));
-        Assert.Contains(read.ValidateParameters(JsonNode.Parse("""{ "recordType": "shop.line", "gate": 5 }""")!.AsObject()), e => e.Pointer == "/gate");
+        Assert.Empty(read.ValidateParameters(JsonNode.Parse("""{ "model": "shop.line", "gate": "scope" }""")!.AsObject()));
+        Assert.Contains(read.ValidateParameters(JsonNode.Parse("""{ "model": "shop.line", "gate": 5 }""")!.AsObject()), e => e.Pointer == "/gate");
     }
 
     [Fact]
@@ -146,7 +146,7 @@ public sealed class OrganizationTeamMemberShippedTests
         Assert.Equal("Team.Edit", payload["permission"]!.GetValue<string>());
         Assert.False(payload["parameters"]!["transaction"]!.GetValue<bool>());   // as before: a leave that was saved stays when the join after it is refused
         var steps = Steps(action);
-        var teams = steps.Where(s => s!["handler"]!.GetValue<string>() == "record.read" && s["parameters"]!["recordType"]!.GetValue<string>() == "organization.team").ToList();
+        var teams = steps.Where(s => s!["handler"]!.GetValue<string>() == "record.read" && s["parameters"]!["model"]!.GetValue<string>() == "organization.team").ToList();
         Assert.NotEmpty(teams);
         Assert.All(teams, s => Assert.Equal("scope", s!["parameters"]!["gate"]!.GetValue<string>()));
         var firstWrite = Array.FindIndex(Handlers(action), h => h is "record.save" or "record.update-where");
@@ -188,7 +188,7 @@ public sealed class OrganizationTeamMemberShippedTests
         var source = ShippedDefinitions.Payload("data-source", "team-members");
         Assert.Equal("record", source["provider"]!.GetValue<string>());
         Assert.Equal("Team.View", source["permission"]!.GetValue<string>());
-        Assert.Equal("organization.team-member", source["parameters"]!["recordType"]!.GetValue<string>());
+        Assert.Equal("organization.team-member", source["parameters"]!["model"]!.GetValue<string>());
         Assert.Equal("param:teamId", source["parameters"]!["where"]!["team"]!.GetValue<string>());
         Assert.True(source["parameters"]!["where"]!["is-active"]!.GetValue<bool>());
 

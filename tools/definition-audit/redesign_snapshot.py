@@ -480,13 +480,13 @@ def snapshot(root, module):
         if is_mine(d["key"], module):
             p = d["payload"]
             par = p.get("parameters", {})
-            out["addresses"].append({"address": "/d/" + d["key"], "method": "GET", "kind": "data-source", "provider": p.get("provider"), "recordType": par.get("recordType"),
+            out["addresses"].append({"address": "/d/" + d["key"], "method": "GET", "kind": "data-source", "provider": p.get("provider"), "model": par.get("model"),
                                      "fields": par.get("fields"), "groupBy": par.get("groupBy"), "measures": [m.get("name") for m in par.get("measures", [])] or None,
                                      "filterable": par.get("filterable"), "permission": p.get("permission")})   # SCRUM-1270: who may read it (none: the record type's or model's read)
     for d in defs(root, "reference-data"):
         if is_mine(d["key"], module):
             for lst in d["payload"].get("lists", [d["payload"]]):
-                out["referenceData"].append({"list": lst.get("key"), "recordType": lst.get("recordType"), "sample": lst.get("sample", False), "rows": [r.get("key") for r in lst.get("rows", [])]})
+                out["referenceData"].append({"list": lst.get("key"), "model": lst.get("model"), "sample": lst.get("sample", False), "rows": [r.get("key") for r in lst.get("rows", [])]})
     for d in defs(root, "permission-set"):
         if is_mine(d["key"], module):
             p = d["payload"]

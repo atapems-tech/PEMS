@@ -35,7 +35,7 @@
           { "name": "message", "expression": "'{code}'", "texts": { "{code}": "{message}" } }
         ]
       },
-      "primaries": [{ "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:toEmployee", "is-active": true, "is-primary": true } }],
+      "primaries": [{ "name": "primaries", "model": "organization.assignment", "where": { "employee": "param:toEmployee", "is-active": true, "is-primary": true } }],
       "issue-row": {
         "roles": ["SystemAdmin"],
         "fields": ["id", "positionId", "employee", "start-date", "end-date"],
@@ -136,8 +136,8 @@
           "success": { "en": "Holder assigned.", "fa": "دارنده تعیین شد." },
           "redirect": "/p/organization-positions",
           "steps": [
-            { "as": "post", "handler": "record.read", "recordType": "organization.position" },
-            { "as": "person", "handler": "record.read", "recordType": "organization.employee", "id": "field:employeeId" },
+            { "as": "post", "handler": "record.read", "model": "organization.position" },
+            { "as": "person", "handler": "record.read", "model": "organization.employee", "id": "field:employeeId" },
             { "use": "kind-asked" },
             {
               "as": "assignment",
@@ -225,8 +225,8 @@
           "success": { "en": "Employee assigned.", "fa": "کارمند تخصیص یافت." },
           "redirect": "/p/team-details?teamId={returnTeamId}",
           "steps": [
-            { "as": "to", "handler": "record.read", "recordType": "organization.position", "id": "field:positionId", "gate": "scope" },
-            { "as": "person", "handler": "record.read", "recordType": "organization.employee", "id": "field:employeeId" },
+            { "as": "to", "handler": "record.read", "model": "organization.position", "id": "field:positionId", "gate": "scope" },
+            { "as": "person", "handler": "record.read", "model": "organization.employee", "id": "field:employeeId" },
             { "as": "m", "handler": "record.measure", "measures": { "use": "primaries" }, "values": { "toEmployee": "field:employeeId" } },
             { "use": "kind" },
             { "use": "placed", "values": { "toPosition": "field:positionId", "toEmployee": "field:employeeId" } }
@@ -245,7 +245,7 @@
           "success": { "en": "Employee moved.", "fa": "کارمند منتقل شد." },
           "redirect": "/p/team-details?teamId={returnTeamId}",
           "steps": [
-            { "as": "post", "handler": "record.read", "recordType": "organization.position", "id": "field:fromPositionId", "gate": "scope" },
+            { "as": "post", "handler": "record.read", "model": "organization.position", "id": "field:fromPositionId", "gate": "scope" },
             {
               "as": "current",
               "handler": "record.read",
@@ -261,8 +261,8 @@
               "set": { "is-active": "false", "end-date": "now()", "notes": "isEmpty(values.notes) ? row.notes : values.notes" },
               "values": { "heldPosition": "field:fromPositionId" }
             },
-            { "as": "to", "handler": "record.read", "recordType": "organization.position", "id": "field:toPositionId", "gate": "scope" },
-            { "as": "person", "handler": "record.read", "recordType": "organization.employee", "id": "step:current.employee" },
+            { "as": "to", "handler": "record.read", "model": "organization.position", "id": "field:toPositionId", "gate": "scope" },
+            { "as": "person", "handler": "record.read", "model": "organization.employee", "id": "step:current.employee" },
             { "as": "m", "handler": "record.measure", "measures": { "use": "primaries" }, "values": { "toEmployee": "step:current.employee" } },
             { "use": "kind" },
             { "use": "placed", "values": { "toPosition": "field:toPositionId", "toEmployee": "step:current.employee" } }
@@ -301,7 +301,7 @@
             },
             "sort": ["team.name", "title"],
             "lookups": { "teamName": "team.name" },
-            "recordType": "organization.position"
+            "model": "organization.position"
           }
         }
       }
@@ -377,7 +377,7 @@
         "permission": "Team.Edit",
         "success": { "en": "Position is vacant.", "fa": "سمت خالی شد." },
         "steps": [
-          { "as": "post", "handler": "record.read", "recordType": "organization.position", "gate": "scope" },
+          { "as": "post", "handler": "record.read", "model": "organization.position", "gate": "scope" },
           {
             "as": "current",
             "handler": "record.read",

@@ -13,7 +13,7 @@ public sealed class EngineeringDocumentFlowShippedTests
     private static readonly string[] WorkflowActions =
         ["eng-doc-submit", "eng-doc-check", "eng-doc-idc-respond", "eng-doc-approve", "eng-doc-reject", "eng-doc-revise-resubmit", "eng-doc-issue", "eng-doc-client-response", "document-check", "document-approve", "document-reject"];
 
-    private static JsonObject Flow => ShippedDefinitions.Load("workflow", "documents.item")["payload"]!.AsObject();
+    private static JsonObject Flow => ShippedDefinitions.Load("flow", "documents.item")["payload"]!.AsObject();
 
     private static Dictionary<string, JsonObject> Transitions => Flow["transitions"]!.AsArray().ToDictionary(t => (string)t!["slug"]!, t => t!.AsObject());
 
@@ -161,7 +161,7 @@ public sealed class EngineeringDocumentFlowShippedTests
         var steps = Steps("eng-doc-issue");
         var made = steps.Where(s => (string?)s["handler"] == "record.create").ToArray();
 
-        Assert.Equal(["correspondence.letter", "correspondence.letter-recipient"], made.Select(s => (string)s["parameters"]!["recordType"]!));
+        Assert.Equal(["correspondence.letter", "correspondence.letter-recipient"], made.Select(s => (string)s["parameters"]!["model"]!));
         Assert.All(made, s => Assert.StartsWith("steps.v.letter == 'yes'", (string)s["when"]!));
         Assert.Equal(3, steps[0]["parameters"]!["refuse"]!.AsArray().Count);   // the unit, the receiver and subject, the department
         Assert.True(Array.IndexOf(steps, steps.Single(s => (string?)s["handler"] == "workflow.transition")) < Array.IndexOf(steps, made[0]));   // no letter for a refused issue

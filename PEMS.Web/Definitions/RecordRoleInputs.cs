@@ -65,7 +65,7 @@ public static class RecordRuleHolds
             : [];
 
     /// <summary>The definition check of a rule's <c>holds</c>; a rule that reads <c>holds.</c> declares it.</summary>
-    public static void Validate(JsonNode? node, RecordType type, string? when, string at, List<DefinitionFieldError> errors)
+    public static void Validate(JsonNode? node, RecordModel type, string? when, string at, List<DefinitionFieldError> errors)
     {
         if (node is null)
         {

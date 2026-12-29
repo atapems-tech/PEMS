@@ -66,12 +66,12 @@
         "description": { "en": "The active disciplines, for the filter of the reports", "fa": "دیسیپلین‌های فعال، برای فیلتر گزارش‌ها" },
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "organization.discipline",
+        "model": "organization.discipline",
         "label": "name",
-        "model": "documents.item",
+        "fieldOf": "documents.item",
         "field": "discipline"
       },
-      "report-projects": { "title": { "en": "Projects", "fa": "پروژه‌ها" }, "kind": "provider", "provider": "record-options", "recordType": "core.project", "label": "project-name" }
+      "report-projects": { "title": { "en": "Projects", "fa": "پروژه‌ها" }, "kind": "provider", "provider": "record-options", "model": "core.project", "label": "project-name" }
     }
   }
 }

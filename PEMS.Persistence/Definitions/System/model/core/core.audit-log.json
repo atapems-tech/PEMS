@@ -31,6 +31,8 @@
       "fixed": {
         "read": ["SystemAdmin"],
         "owns": [
+          "StorageProviders",
+          "StorageRoutes",
           "LicenseSeal",
           "LicenseEvent",
           "WorkflowConfigAudits",

@@ -8,7 +8,7 @@ namespace PEMS.Tests.Definitions;
 /// work order (<see cref="WorkOrderGatesShippedTests"/>).</summary>
 public sealed class RecordGateRefusalTests
 {
-    private static readonly RecordType Order = ModelRecords.Parse("shop", "order", """
+    private static readonly RecordModel Order = ModelRecords.Parse("shop", "order", """
         { "fields": [ { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" } }, { "slug": "stage", "type": "status", "title": { "fa": "مرحله", "en": "Stage" } } ] }
         """);
 
@@ -38,9 +38,9 @@ public sealed class RecordGateRefusalTests
         => Assert.Contains(Errors(gate), e => e.Pointer.StartsWith(at, StringComparison.Ordinal));
 
     [Theory]
-    [InlineData("""{ "recordType": "shop.order", "gate": "lines", "flowStep": true, "deny": [ { "when": "isEmpty(values.reason)", "message": { "en": "Why?", "fa": "چرا؟" } } ] }""", null)]
-    [InlineData("""{ "recordType": "shop.order", "flowStep": "yes" }""", "/flowStep")]
-    [InlineData("""{ "recordType": "shop.order", "deny": [ { "when": "isEmpty(values.reason)" } ] }""", "/deny")]
+    [InlineData("""{ "model": "shop.order", "gate": "lines", "flowStep": true, "deny": [ { "when": "isEmpty(values.reason)", "message": { "en": "Why?", "fa": "چرا؟" } } ] }""", null)]
+    [InlineData("""{ "model": "shop.order", "flowStep": "yes" }""", "/flowStep")]
+    [InlineData("""{ "model": "shop.order", "deny": [ { "when": "isEmpty(values.reason)" } ] }""", "/deny")]
     public void A_read_step_may_refuse_the_row_and_say_where_its_flow_stands(string parameters, string? at)
     {
         var errors = new RecordReadAction(null!).ValidateParameters((JsonObject)JsonNode.Parse(parameters)!);

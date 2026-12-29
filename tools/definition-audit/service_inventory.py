@@ -86,24 +86,24 @@ def operation_refs(node, kinds):
     Besides the operation providers and handler, any object that names a string `model` and `action` is a call, wherever it is
     nested: a form `load`, an entity action `validate`, an action step, an operation `precondition`, a dataset of the pdf provider
     (`datasets.<name>`) or any other wrapper (SCRUM-1148: the pdf datasets were missed, so called operations were reported as
-    having no caller). A nested pair counts only when both are plain names; `args` such as { "model": "field:model" } are bindings."""
+    having no caller). A nested pair counts only when both are plain names; `args` such as { "service": "field:service" } are bindings."""
     found = []
     counted = set()   # the parameters already counted as a provider's or handler's call
 
     def walk(n, path):
         if isinstance(n, dict):
             params = n.get("parameters") if isinstance(n.get("parameters"), dict) else None
-            if n.get("provider") in OP_PROVIDERS and params and isinstance(params.get("model"), str):
-                found.append((params["model"], params.get("action"), "provider:" + n["provider"]))
+            if n.get("provider") in OP_PROVIDERS and params and isinstance(params.get("service"), str):
+                found.append((params["service"], params.get("action"), "provider:" + n["provider"]))
                 counted.add(id(params))
-            if n.get("handler") == "operation.invoke" and params and isinstance(params.get("model"), str):
-                found.append((params["model"], params.get("action"), "handler:operation.invoke"))
+            if n.get("handler") == "operation.invoke" and params and isinstance(params.get("service"), str):
+                found.append((params["service"], params.get("action"), "handler:operation.invoke"))
                 counted.add(id(params))
-            if (id(n) not in counted and isinstance(n.get("model"), str) and isinstance(n.get("action"), str)
-                    and NAME.fullmatch(n["model"]) and NAME.fullmatch(n["action"])):
+            if (id(n) not in counted and isinstance(n.get("service"), str) and isinstance(n.get("action"), str)
+                    and NAME.fullmatch(n["service"]) and NAME.fullmatch(n["action"])):
                 parent = path[-1] if path else ""
                 how = parent if parent in ("load", "validate", "operation") else "nested:" + ".".join(path[-2:])
-                found.append((n["model"], n["action"], how))
+                found.append((n["service"], n["action"], how))
             for k, v in n.items():
                 walk(v, path + [k])
         elif isinstance(n, list):
@@ -129,7 +129,7 @@ def scan_operations(cs_files):
         for m in ATTR.finditer(text):
             owner = next(((kind, name) for pos, kind, name in reversed(decls) if pos < m.start()), ("?", "?"))
             sig = SIG.search(text, m.end())
-            ops[(m.group(1), m.group(2))] = {"model": m.group(1), "action": m.group(2), "permission": m.group(3),
+            ops[(m.group(1), m.group(2))] = {"service": m.group(1), "action": m.group(2), "permission": m.group(3),
                                             "owner": owner[1], "ownerKind": owner[0], "method": sig.group(1) if sig else None, "file": path}
     return ops
 
@@ -196,7 +196,7 @@ def main():
         for m, a, how in refs:
             called[(m, a)] += 1
             o = ops.get((m, a))
-            entry = fam["operations"].setdefault(f"{m}.{a}", {"model": m, "action": a, "known": o is not None, "uses": 0})
+            entry = fam["operations"].setdefault(f"{m}.{a}", {"service": m, "action": a, "known": o is not None, "uses": 0})
             entry["uses"] += 1
             if o:
                 entry.update({"owner": o["owner"], "method": o["method"], "file": o["file"], "permission": o["permission"]})
@@ -211,7 +211,7 @@ def main():
         result["families"][name] = {
             "batch": FAMILY_BATCH.get(name, "module" if name in MODULES else "other"),
             "definitions": fam["definitions"], "byKind": dict(fam["byKind"]), "g1": len(fam["calling"]),
-            "operations": sorted(fam["operations"].values(), key=lambda o: (o["model"], o["action"] or "")),
+            "operations": sorted(fam["operations"].values(), key=lambda o: (o["service"], o["action"] or "")),
             "owners": owners_here, "classes": [{"class": c, "file": f} for c, f in classes], "dbSets": sets,
             "seeders": [{"file": p, "dbSets": sorted(set(seeders[p]) & set(sets))} for p in seed],
             "calling": fam["calling"]}
@@ -276,7 +276,7 @@ def markdown(r):
               "links many families).", "", f"## Operations no definition calls ({t['unusedOperations']})", "",
               "Delete only after a grep for other callers (controllers, other services, AI tools, tests).", "", "| Model.Action | Owner | Method | File |", "|---|---|---|---|"]
     for o in r["unusedOperations"]:
-        lines.append(f"| {o['model']}.{o['action']} | {o['owner']} | {o['method'] or '?'} | `{o['file']}` |")
+        lines.append(f"| {o['service']}.{o['action']} | {o['owner']} | {o['method'] or '?'} | `{o['file']}` |")
     return "\n".join(lines) + "\n"
 
 

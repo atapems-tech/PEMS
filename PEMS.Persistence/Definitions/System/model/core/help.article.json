@@ -121,7 +121,7 @@
         "field": "category",
         "name": "helpCategoryId",
         "required": true,
-        "optionsSource": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "help.category", "value": "id", "label": "name", "order": "display-order" } },
+        "optionsSource": { "kind": "provider", "provider": "record-options", "parameters": { "model": "help.category", "value": "id", "label": "name", "order": "display-order" } },
         "optionsFrom": null
       }
     },
@@ -354,7 +354,7 @@
         {
           "when": "not isEmpty(values['std-identifier']) and counts.same > 0",
           "field": "std-identifier",
-          "counts": { "same": { "recordType": "help.article", "match": { "std-identifier": "std-identifier" } } },
+          "counts": { "same": { "model": "help.article", "match": { "std-identifier": "std-identifier" } } },
           "message": { "fa": "استانداردی با شناسه‌ی «{std-identifier}» از قبل ثبت شده.", "en": "A standard with the identifier «{std-identifier}» is already registered." }
         }
       ]
@@ -435,7 +435,7 @@
               { "linksTo": "related" },
               { "children": "HelpArticleTranslation" },
               { "children": "HelpStandardReference" },
-              { "recordType": "help.visual", "parent": "article" }
+              { "model": "help.visual", "parent": "article" }
             ]
           }
         }
@@ -560,7 +560,7 @@
               { "linksTo": "related" },
               { "children": "HelpArticleTranslation" },
               { "children": "HelpStandardReference" },
-              { "recordType": "help.visual", "parent": "article" }
+              { "model": "help.visual", "parent": "article" }
             ]
           }
         }
@@ -821,7 +821,7 @@
           "question": "question",
           "maxQuestion": 1000,
           "context": {
-            "recordType": "help.article",
+            "model": "help.article",
             "match": { "code": "articleCode" },
             "where": { "is-published": true },
             "text": "Help article: {code} (type: {article-type}, context key: {help-key})\n-- English --\nTitle: {title}\nSummary: {summary}\nContent: {content}\n-- Persian --\nTitle: {title-fa}\nSummary: {summary-fa}\nContent: {content-fa}",
@@ -901,10 +901,10 @@
             "fields": ["name", "display-order"],
             "where": { "is-active": true },
             "sort": ["display-order"],
-            "counts": [{ "name": "articleCount", "recordType": "help.article", "parent": "category", "where": { "is-published": true } }],
+            "counts": [{ "name": "articleCount", "model": "help.article", "parent": "category", "where": { "is-published": true } }],
             "labels": [{ "name": "label", "template": "{name} ({articleCount})" }],
             "as": { "value": "id" },
-            "recordType": "help.category"
+            "model": "help.category"
           }
         }
       },

@@ -23,5 +23,5 @@ public static class ModelSystemTables
     }
 
     /// <summary>The refusal of a record action (create, update, delete, toggle) on a system model; null for any other.</summary>
-    public static ActionOutcome? Refuse(RecordType type) => type.System ? ActionOutcome.Refused(Refusal) : null;
+    public static ActionOutcome? Refuse(RecordModel type) => type.System ? ActionOutcome.Refused(Refusal) : null;
 }

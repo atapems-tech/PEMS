@@ -75,7 +75,7 @@ public sealed class ModelNumberingSqlTests
         h.Workflow("request", Flow);
         var created = await h.CreateAsync("request", Map, Values(null, "One"));
         Assert.True(created.Ok);
-        var moved = await h.RunAsync(new WorkflowTransitionAction(h.Scopes), new JsonObject { ["recordType"] = h.Key("request") },
+        var moved = await h.RunAsync(new WorkflowTransitionAction(h.Scopes), new JsonObject { ["model"] = h.Key("request") },
             new Dictionary<string, string?>(StringComparer.Ordinal) { ["id"] = created.Returned!["id"], ["transition"] = "close" });
         Assert.True(moved.Ok);
         Assert.Equal(new[] { "NT-001" }, await h.ColumnAsync("note", "note-no"));

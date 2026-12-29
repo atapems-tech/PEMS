@@ -13,7 +13,7 @@ public sealed class OrganizationImportShippedTests
 {
     private const string Stage = "organization-import-stage";
     private static JsonObject Profile() => (JsonObject)ShippedDefinitions.Payload("action", Stage)["parameters"]!;
-    private static RecordType Type(string slug) => ModelRecords.Parse("organization", slug, ShippedDefinitions.Payload("model", "organization." + slug).ToJsonString());
+    private static RecordModel Type(string slug) => ModelRecords.Parse("organization", slug, ShippedDefinitions.Payload("model", "organization." + slug).ToJsonString());
 
     private static StagedImportClassifier.SourceRow Line(int row, string code, string? title = "A title", string? parent = null, string? department = null,
         string? holder = null, string? primary = null, string? type = null, string? from = null, string? to = null)
@@ -30,7 +30,7 @@ public sealed class OrganizationImportShippedTests
             ["parent-position"] = [new(50, "CEO", null)],
             ["holder.employee"] = [new(7, "P-7", null), new(8, "P-8", null)],
         },
-        Existing: existing, GroupTypes: new Dictionary<string, RecordType> { ["holder"] = Type("assignment") });
+        Existing: existing, GroupTypes: new Dictionary<string, RecordModel> { ["holder"] = Type("assignment") });
 
     private static IReadOnlyList<StagedImportClassifier.ClassifiedRow> Classify(params StagedImportClassifier.SourceRow[] lines)
         => StagedImportClassifier.Classify(Type("position"), Profile(), lines, Data()).Rows;

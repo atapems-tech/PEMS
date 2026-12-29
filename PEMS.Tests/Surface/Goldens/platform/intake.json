@@ -18,7 +18,7 @@
                 "en": "The file is not in the intake queue.",
                 "fa": "فایل در صف دریافت نیست."
               },
-              "recordType": "ai.file",
+              "model": "ai.file",
               "where": {
                 "intake-stage": "Classifying"
               }
@@ -97,8 +97,8 @@
               "match": {
                 "category": "category"
               },
+              "model": "ai.routing-rule",
               "optional": true,
-              "recordType": "ai.routing-rule",
               "where": {
                 "is-active": true
               }
@@ -113,8 +113,8 @@
             "parameters": {
               "measures": [
                 {
+                  "model": "ai.confidence-setting",
                   "name": "high",
-                  "recordType": "ai.confidence-setting",
                   "where": {
                     "high": {
                       "lte": "param:confidence"
@@ -122,8 +122,8 @@
                   }
                 },
                 {
+                  "model": "ai.confidence-setting",
                   "name": "medium",
-                  "recordType": "ai.confidence-setting",
                   "where": {
                     "medium": {
                       "lte": "param:confidence"
@@ -155,7 +155,7 @@
           {
             "handler": "record.update-where",
             "parameters": {
-              "recordType": "ai.file",
+              "model": "ai.file",
               "set": {
                 "ai-confidence": "values.confidence",
                 "ai-error": "''",
@@ -184,7 +184,7 @@
             "parameters": {
               "delete": true,
               "maxRows": 5000,
-              "recordType": "ai.classification",
+              "model": "ai.classification",
               "where": {
                 "file": "param:id",
                 "review-status": "Draft"
@@ -201,7 +201,7 @@
                 "id": "param:id"
               },
               "maxRows": 1,
-              "recordType": "ai.classification",
+              "model": "ai.classification",
               "source": "intake-read-head",
               "values": {
                 "area": "row.area",
@@ -277,7 +277,7 @@
           {
             "handler": "record.update-where",
             "parameters": {
-              "recordType": "ai.file",
+              "model": "ai.file",
               "set": {
                 "ai-error": "values.reason",
                 "ai-processed-at": "now()",
@@ -319,7 +319,7 @@
                 "en": "The file is not in the intake queue.",
                 "fa": "فایل در صف دریافت نیست."
               },
-              "recordType": "ai.file",
+              "model": "ai.file",
               "where": {
                 "intake-stage": {
                   "null": false
@@ -333,7 +333,7 @@
           {
             "handler": "record.update-where",
             "parameters": {
-              "recordType": "ai.file",
+              "model": "ai.file",
               "set": {
                 "intake-stage": "'Rejected'"
               },
@@ -352,7 +352,7 @@
                 "desc": true,
                 "order": "id"
               },
-              "recordType": "ai.classification",
+              "model": "ai.classification",
               "set": {
                 "review-status": "'Rejected'",
                 "reviewed-at": "now()",
@@ -395,7 +395,7 @@
                 "en": "The file is not in the intake queue.",
                 "fa": "فایل در صف دریافت نیست."
               },
-              "recordType": "ai.file",
+              "model": "ai.file",
               "where": {
                 "intake-stage": {
                   "null": false
@@ -461,8 +461,8 @@
               "match": {
                 "code": "code"
               },
+              "model": "organization.discipline",
               "optional": true,
-              "recordType": "organization.discipline",
               "where": {
                 "code": {
                   "null": false
@@ -495,7 +495,7 @@
                 "rev": "revision-no",
                 "title": "title"
               },
-              "recordType": "documents.item"
+              "model": "documents.item"
             },
             "values": {
               "area": "field:area",
@@ -543,7 +543,7 @@
           {
             "handler": "record.update-where",
             "parameters": {
-              "recordType": "ai.file",
+              "model": "ai.file",
               "set": {
                 "intake-stage": "'Routed'",
                 "routed-id": "values.made",
@@ -562,7 +562,7 @@
           {
             "handler": "record.update-where",
             "parameters": {
-              "recordType": "ai.file",
+              "model": "ai.file",
               "set": {
                 "document": "values.doc"
               },
@@ -583,7 +583,7 @@
                 "desc": true,
                 "order": "id"
               },
-              "recordType": "ai.classification",
+              "model": "ai.classification",
               "set": {
                 "document": "values.doc",
                 "review-status": "'Approved'",
@@ -611,7 +611,7 @@
                 "project": "param:project"
               },
               "maxRows": 2000,
-              "recordType": "reliability.engineering-relationship",
+              "model": "reliability.engineering-relationship",
               "source": "intake-named-documents",
               "values": {
                 "ai-proposed": "true",
@@ -640,7 +640,7 @@
                 "project": "param:project"
               },
               "maxRows": 2000,
-              "recordType": "reliability.engineering-relationship",
+              "model": "reliability.engineering-relationship",
               "source": "intake-named-vendor-documents",
               "values": {
                 "ai-proposed": "true",
@@ -669,7 +669,7 @@
                 "project": "param:project"
               },
               "maxRows": 2000,
-              "recordType": "reliability.engineering-relationship",
+              "model": "reliability.engineering-relationship",
               "source": "intake-named-equipment",
               "values": {
                 "ai-proposed": "true",
@@ -717,7 +717,7 @@
                 "en": "The file is not in the intake queue.",
                 "fa": "فایل در صف دریافت نیست."
               },
-              "recordType": "ai.file",
+              "model": "ai.file",
               "where": {
                 "intake-stage": "Uploaded"
               }
@@ -729,7 +729,7 @@
           {
             "handler": "record.update-where",
             "parameters": {
-              "recordType": "ai.file",
+              "model": "ai.file",
               "set": {
                 "ai-status": "'Processing'",
                 "intake-stage": "'Classifying'"
@@ -789,7 +789,7 @@
           "vendor-name"
         ],
         "limit": 1,
-        "recordType": "ai.classification",
+        "model": "ai.classification",
         "sort": [
           "-id"
         ],
@@ -921,7 +921,7 @@
       "parameters": {
         "byGrant": true,
         "label": "name",
-        "recordType": "organization.discipline",
+        "model": "organization.discipline",
         "value": "code"
       },
       "provider": "record-options",
@@ -949,7 +949,7 @@
             "name": "projectName"
           }
         ],
-        "recordType": "ai.file",
+        "model": "ai.file",
         "where": {
           "$all": [
             {
@@ -1098,7 +1098,7 @@
           "id",
           "document-no"
         ],
-        "recordType": "documents.item",
+        "model": "documents.item",
         "sort": [
           "id"
         ],
@@ -1119,7 +1119,7 @@
           "id",
           "tag-number"
         ],
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "sort": [
           "id"
         ],
@@ -1140,7 +1140,7 @@
           "id",
           "document-number"
         ],
-        "recordType": "vdr.item",
+        "model": "vdr.item",
         "sort": [
           "id"
         ],
@@ -1217,17 +1217,17 @@
             "everyRow": true,
             "field": "category",
             "measure": "latest",
+            "model": "ai.classification",
             "name": "predictedCategory",
-            "parent": "file",
-            "recordType": "ai.classification"
+            "parent": "file"
           },
           {
             "everyRow": true,
             "field": "target-module",
             "measure": "latest",
+            "model": "ai.classification",
             "name": "suggestedModule",
-            "parent": "file",
-            "recordType": "ai.classification"
+            "parent": "file"
           }
         ],
         "fields": [
@@ -1248,7 +1248,7 @@
             "name": "projectName"
           }
         ],
-        "recordType": "ai.file",
+        "model": "ai.file",
         "sort": [
           "-created-at"
         ],
@@ -1276,7 +1276,7 @@
           "file-name",
           "file-path"
         ],
-        "recordType": "ai.file",
+        "model": "ai.file",
         "where": {
           "id": "param:id",
           "intake-stage": {
@@ -1308,7 +1308,7 @@
           "id",
           "ai-summary"
         ],
-        "recordType": "ai.file",
+        "model": "ai.file",
         "where": {
           "id": "param:id",
           "intake-stage": {

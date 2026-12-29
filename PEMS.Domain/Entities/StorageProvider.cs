@@ -3,7 +3,7 @@ using PEMS.Domain.Common;
 namespace PEMS.Domain.Entities;
 
 /// <summary>A place where files are stored (Local, NetworkShare, Ftp, Sftp), set by the system administrator without a change of code or appsettings.json.
-/// It stands beside IFileStorageService, which stays as it is. EncryptedPassword is protected by ICredentialProtector and is never shown decrypted in a
+/// It stands beside IFileStorageService, which stays as it is. EncryptedPassword is encrypted; no code of the program reads it, and it is never shown decrypted in a
 /// DTO, view or log.</summary>
 public class StorageProvider : BaseEntity
 {
@@ -19,7 +19,7 @@ public class StorageProvider : BaseEntity
     public int? Port { get; set; }
     public string? Username { get; set; }
 
-    // هرگز متن‌خام - همیشه از طریق ICredentialProtector رمزنگاری/رمزگشایی می‌شود
+    // هرگز متن‌خام - رمزنگاری‌شده؛ برنامه آن را نمی‌خواند
     [Secret]
     public string? EncryptedPassword { get; set; }
 

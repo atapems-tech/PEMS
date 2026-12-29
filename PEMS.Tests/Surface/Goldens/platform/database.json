@@ -11,17 +11,17 @@
           "performedBy": "context:userName",
           "trigger": "literal:Admin"
         },
-        "model": "DatabaseUpdate",
         "precondition": {
           "action": "BuildEntitled",
-          "model": "Licence"
+          "service": "Licence"
         },
         "require": {
           "backupConfirmed": {
             "en": "Confirm that a database backup has been taken before applying.",
             "fa": "پیش از اعمال، تأیید کنید که از پایگاه داده نسخه‌ی پشتیبان گرفته شده است."
           }
-        }
+        },
+        "service": "DatabaseUpdate"
       },
       "redirect": "/p/database-update"
     },
@@ -35,11 +35,11 @@
         "args": {
           "performedBy": "context:userName"
         },
-        "model": "DatabaseUpdate",
         "precondition": {
           "action": "BuildEntitled",
-          "model": "Licence"
-        }
+          "service": "Licence"
+        },
+        "service": "DatabaseUpdate"
       },
       "redirect": "/p/database-update"
     },
@@ -48,8 +48,8 @@
       "kind": "data-source",
       "parameters": {
         "action": "Status",
-        "model": "DatabaseUpdate",
-        "path": "PendingMigrations"
+        "path": "PendingMigrations",
+        "service": "DatabaseUpdate"
       },
       "provider": "operation",
       "providerGate": true,
@@ -60,8 +60,8 @@
       "kind": "data-source",
       "parameters": {
         "action": "Status",
-        "model": "DatabaseUpdate",
-        "path": "RecentRuns"
+        "path": "RecentRuns",
+        "service": "DatabaseUpdate"
       },
       "provider": "operation",
       "providerGate": true,
@@ -72,7 +72,7 @@
       "kind": "data-source",
       "parameters": {
         "action": "Status",
-        "model": "DatabaseUpdate"
+        "service": "DatabaseUpdate"
       },
       "provider": "operation",
       "providerGate": true,

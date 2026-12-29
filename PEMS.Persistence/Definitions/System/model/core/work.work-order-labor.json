@@ -14,7 +14,7 @@
       "rate-of-day": {
         "as": "{as}",
         "handler": "record.read",
-        "recordType": "organization.employee-labor-rate",
+        "model": "organization.employee-labor-rate",
         "permission": "WorkOrder.Edit",
         "match": { "employee": "employeeId" },
         "where": {
@@ -112,7 +112,7 @@
             {
               "as": "order",
               "handler": "record.read",
-              "recordType": "work.work-order",
+              "model": "work.work-order",
               "id": "field:workOrderId",
               "permission": "WorkOrder.Edit",
               "missing": { "en": "The work order was not found.", "fa": "WorkOrder یافت نشد." }
@@ -120,7 +120,7 @@
             {
               "as": "employee",
               "handler": "record.read",
-              "recordType": "organization.employee",
+              "model": "organization.employee",
               "permission": "WorkOrder.Edit",
               "match": { "id": "employeeId" },
               "missing": { "en": "The employee was not found.", "fa": "کارمند یافت نشد." }
@@ -129,7 +129,7 @@
               "as": "team",
               "handler": "record.read",
               "when": "not isEmpty(values.teamId)",
-              "recordType": "organization.team",
+              "model": "organization.team",
               "permission": "WorkOrder.Edit",
               "match": { "id": "teamId" },
               "optional": true
@@ -138,7 +138,7 @@
               "as": "group",
               "handler": "record.read",
               "when": "not isEmpty(values.teamId)",
-              "recordType": "organization.maintenance-group",
+              "model": "organization.maintenance-group",
               "permission": "WorkOrder.Edit",
               "match": { "id": "groupId" },
               "optional": true,

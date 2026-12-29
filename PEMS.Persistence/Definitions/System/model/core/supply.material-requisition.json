@@ -14,7 +14,7 @@
       "stock-of-parts": {
         "permission": "MaterialRequisition.Create",
         "parameters": {
-          "recordType": "supply.material-part",
+          "model": "supply.material-part",
           "fields": ["id", "material-code", "description", { "name": "uom", "hidden": true }],
           "where": { "is-active": true },
           "limit": 60,
@@ -30,7 +30,7 @@
       "approved-parts": {
         "permission": "MaterialRequisition.Create",
         "parameters": {
-          "recordType": "supply.catalogue-part",
+          "model": "supply.catalogue-part",
           "fields": ["id", "partNumber", "description", { "name": "uom", "hidden": true }, { "name": "completed-date", "hidden": true }],
           "where": { "is-active": true, "status": "Completed", "part-number": { "null": false } },
           "sort": ["-completed-date"],
@@ -216,7 +216,7 @@
           ],
           "sort": ["-created-at", "-id"],
           "search": ["mr-number", "description"],
-          "counts": [{ "name": "quotations", "recordType": "supply.mr-quotation", "parent": "requisition" }],
+          "counts": [{ "name": "quotations", "model": "supply.mr-quotation", "parent": "requisition" }],
           "lookups": { "project": "project-id.project-name", "discipline": "discipline-id.name" },
           "computed": [{ "name": "status", "expression": "row.state", "texts": "supply.material-requisition.state" }],
           "as": { "mrId": "id", "createdDate": "created-at" }
@@ -278,8 +278,8 @@
             },
             "sort": ["-linked", "id"],
             "counts": [
-              { "name": "linked", "recordType": "assets.equipment", "parent": "related-mr", "on": "id", "where": { "id": "param:id" } },
-              { "name": "quotationsCount", "recordType": "supply.mr-quotation", "parent": "requisition" }
+              { "name": "linked", "model": "assets.equipment", "parent": "related-mr", "on": "id", "where": { "id": "param:id" } },
+              { "name": "quotationsCount", "model": "supply.mr-quotation", "parent": "requisition" }
             ],
             "computed": [{ "name": "status", "expression": "row.state", "texts": "supply.material-requisition.state" }],
             "permission": "Equipment.View|MaterialRequisition.View",
@@ -312,7 +312,7 @@
           "handler": "record.create",
           "lines": {
             "from": "items",
-            "recordType": "supply.mr-item",
+            "model": "supply.mr-item",
             "parent": "requisition",
             "separator": "|",
             "cells": ["description", "part", "quantity", "unit"],
@@ -334,7 +334,7 @@
             "permission": "MaterialRequisition.Create",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "organization.discipline",
+            "model": "organization.discipline",
             "label": "name"
           },
           "mr-engineers": {
@@ -342,7 +342,7 @@
             "permission": "MaterialRequisition.Create",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "organization.employee",
+            "model": "organization.employee",
             "label": "{first-name} {last-name}"
           },
           "mr-part-exact": {
@@ -430,7 +430,7 @@
             "permission": "MaterialRequisition.Create",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "core.project",
+            "model": "core.project",
             "label": "project-name"
           }
         },
@@ -484,7 +484,7 @@
               "as": "demand",
               "handler": "record.read",
               "when": "values.status == 'issue'",
-              "recordType": "supply.demand",
+              "model": "supply.demand",
               "match": { "source-requisition": "mrId" },
               "where": { "source-type": "MaterialRequisition", "status": "Open" },
               "order": "id",
@@ -495,7 +495,7 @@
               "as": "queue",
               "handler": "workflow.start",
               "when": "values.status == 'issue' && !isEmpty(steps.demand.id)",
-              "recordType": "supply.demand",
+              "model": "supply.demand",
               "flow": "supply.pre-procurement",
               "permission": "MaterialRequisition.Edit",
               "values": { "recordId": "step:demand.id" }
@@ -606,11 +606,11 @@
             ],
             "where": { "id": "param:id" },
             "counts": [
-              { "name": "itemCount", "recordType": "supply.mr-item", "parent": "requisition", "everyRow": true },
-              { "name": "itemsWithoutDemand", "recordType": "supply.mr-item", "parent": "requisition", "where": { "demand": { "null": true } }, "everyRow": true },
+              { "name": "itemCount", "model": "supply.mr-item", "parent": "requisition", "everyRow": true },
+              { "name": "itemsWithoutDemand", "model": "supply.mr-item", "parent": "requisition", "where": { "demand": { "null": true } }, "everyRow": true },
               {
                 "name": "openDemands",
-                "recordType": "supply.demand",
+                "model": "supply.demand",
                 "parent": "source-requisition",
                 "where": { "source-type": "MaterialRequisition", "status": "Open" },
                 "everyRow": true
@@ -634,7 +634,7 @@
             "title": { "en": "MR: related letters", "fa": "MR: نامه‌های مرتبط" },
             "permission": "MaterialRequisition.View",
             "parameters": {
-              "recordType": "correspondence.letter",
+              "model": "correspondence.letter",
               "fields": ["id", "letter-type", "letter-number", "subject", "letter-date", "status"],
               "permission": "MaterialRequisition.View",
               "where": { "related-mr": "param:id", "is-active": true },
@@ -645,7 +645,7 @@
           "mr-items": {
             "title": { "en": "MR items", "fa": "اقلام MR" },
             "permission": "MaterialRequisition.View",
-            "recordType": "supply.mr-item",
+            "model": "supply.mr-item",
             "fields": ["id", "description", "partNumber", "quantity", "unit", { "name": "material-item", "hidden": true }, { "name": "catalogue-request", "hidden": true }],
             "where": { "requisition": "param:id" },
             "sort": ["id"],

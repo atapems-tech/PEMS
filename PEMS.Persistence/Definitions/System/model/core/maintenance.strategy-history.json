@@ -14,7 +14,7 @@
       "read-tag": {
         "as": "tag",
         "handler": "record.read",
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "id": "step:a.equipment",
         "permission": "MaintenanceStrategy.Approve",
         "optional": true,
@@ -23,7 +23,7 @@
       "read-strategy": {
         "as": "s",
         "handler": "record.read",
-        "recordType": "maintenance.strategy",
+        "model": "maintenance.strategy",
         "permission": "MaintenanceStrategy.Approve",
         "match": { "id": "strategyKey" },
         "missing": { "fa": "استراتژی یافت نشد.", "en": "The strategy was not found." },
@@ -32,7 +32,7 @@
       "read-assignment": {
         "as": "a",
         "handler": "record.read",
-        "recordType": "maintenance.strategy-assignment",
+        "model": "maintenance.strategy-assignment",
         "permission": "MaintenanceStrategy.Approve",
         "match": { "id": "assignmentId" },
         "where": { "is-active": true },
@@ -59,7 +59,7 @@
       "decide": {
         "as": "done",
         "handler": "record.update-where",
-        "recordType": "maintenance.strategy-assignment",
+        "model": "maintenance.strategy-assignment",
         "permission": "MaintenanceStrategy.Approve",
         "where": { "id": "param:assignmentId", "is-active": true, "override-status": "Pending" },
         "set": { "override-status": "'Approved'", "override-approved-by": "values.employee", "override-approved-at": "now()" },
@@ -225,7 +225,7 @@
             {
               "as": "done",
               "handler": "record.update-where",
-              "recordType": "maintenance.strategy-assignment",
+              "model": "maintenance.strategy-assignment",
               "permission": "MaintenanceStrategy.Edit",
               "where": { "id": "param:assignmentId", "is-active": true },
               "set": {
@@ -268,7 +268,7 @@
             {
               "as": "s",
               "handler": "record.read",
-              "recordType": "maintenance.strategy",
+              "model": "maintenance.strategy",
               "permission": "MaintenanceStrategy.Approve",
               "match": { "id": "id" },
               "missing": { "fa": "استراتژی یافت نشد.", "en": "The strategy was not found." }
@@ -276,7 +276,7 @@
             {
               "as": "done",
               "handler": "record.update-where",
-              "recordType": "maintenance.strategy",
+              "model": "maintenance.strategy",
               "permission": "MaintenanceStrategy.Approve",
               "where": { "id": "param:id", "is-active": true },
               "set": { "status": "'Retired'", "is-active": "false", "retired-at": "now()" }
@@ -290,7 +290,7 @@
             {
               "as": "closed",
               "handler": "record.update-where",
-              "recordType": "maintenance.strategy-assignment",
+              "model": "maintenance.strategy-assignment",
               "permission": "MaintenanceStrategy.Approve",
               "where": { "strategy": "param:id", "is-active": true },
               "set": { "status": "'Retired'", "is-active": "false" }
@@ -325,7 +325,7 @@
             {
               "as": "done",
               "handler": "record.update-where",
-              "recordType": "maintenance.strategy-assignment",
+              "model": "maintenance.strategy-assignment",
               "permission": "MaintenanceStrategy.Approve",
               "where": { "id": "param:assignmentId", "is-active": true },
               "set": { "status": "'Retired'", "is-active": "false" }

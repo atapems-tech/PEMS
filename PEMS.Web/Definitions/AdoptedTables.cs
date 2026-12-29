@@ -41,7 +41,7 @@ public static class AdoptedTables
 
     /// <summary>The adopted tables that are no user table of the database, by model key; none where the database is not SQL Server, which reads no
     /// model.</summary>
-    public static async Task<ILookup<string, string>> NoTableAsync(PEMSDbContext db, IEnumerable<RecordType> models, CancellationToken ct)
+    public static async Task<ILookup<string, string>> NoTableAsync(PEMSDbContext db, IEnumerable<RecordModel> models, CancellationToken ct)
     {
         static string Name(string? schema, string table) => $"{schema ?? "dbo"}.{table}";
         var known = db.Model.GetEntityTypes().Where(t => t.GetTableName() is not null).Select(t => Name(t.GetSchema(), t.GetTableName()!))

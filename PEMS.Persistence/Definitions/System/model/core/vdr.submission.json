@@ -13,7 +13,7 @@
     "shared": {
       "item-id": { "field": "vdr-item", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "hidden": true, "optionsFrom": null },
       "of-this-item": { "when": "number(values.vdrItemId) != row['vdr-item']", "message": { "fa": "ارسال پیدا نشد.", "en": "The submission was not found." } },
-      "kept-file": { "recordType": "vdr.file", "map": ["fileName", "fileExtension", "filePath", "fileSize", "mimeType"], "defaults": { "ai-status": "NotApplicable" } },
+      "kept-file": { "model": "vdr.file", "map": ["fileName", "fileExtension", "filePath", "fileSize", "mimeType"], "defaults": { "ai-status": "NotApplicable" } },
       "file-of-the-kind": [
         {
           "as": "{kind}up",
@@ -429,7 +429,7 @@
           "success": { "fa": "روی FTP بارگذاری شد.", "en": "Uploaded to FTP." },
           "redirect": "/p/vdr-details?id={vdrItemId}",
           "steps": [
-            { "as": "item", "handler": "record.read", "recordType": "vdr.item", "id": "field:vdrItemId" },
+            { "as": "item", "handler": "record.read", "model": "vdr.item", "id": "field:vdrItemId" },
             {
               "as": "check",
               "handler": "record.update",
@@ -442,13 +442,13 @@
             {
               "handler": "record.number",
               "when": "isEmpty(steps.item['ftp-folder'])",
-              "recordType": "vdr.item",
+              "model": "vdr.item",
               "id": "field:vdrItemId",
               "gate": "edit",
               "into": ["ftp-folder"],
               "pattern": "{field:project.project-code}/{field:vendor.name}/{field:document-number}"
             },
-            { "as": "folder", "handler": "record.read", "recordType": "vdr.item", "id": "field:vdrItemId" },
+            { "as": "folder", "handler": "record.read", "model": "vdr.item", "id": "field:vdrItemId" },
             {
               "as": "ftp",
               "handler": "file.ftp",

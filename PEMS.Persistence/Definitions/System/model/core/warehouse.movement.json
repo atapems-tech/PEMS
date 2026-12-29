@@ -154,7 +154,7 @@
               "en": "The active warehouses, by code, for the warehouse filter of the transaction ledger",
               "fa": "انبارهای فعال به ترتیب کد، برای فیلتر انبار در دفتر تراکنش‌ها"
             },
-            "recordType": "warehouse.warehouse",
+            "model": "warehouse.warehouse",
             "fields": ["code"],
             "sort": ["code"],
             "where": { "is-active": true },

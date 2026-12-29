@@ -12,7 +12,7 @@
           "description": "description",
           "name": "name"
         },
-        "recordType": "warehouse.warehouse"
+        "model": "warehouse.warehouse"
       },
       "redirect": "/p/warehouses",
       "success": {
@@ -30,8 +30,8 @@
           "description": "description",
           "name": "name"
         },
+        "model": "warehouse.warehouse",
         "permission": "InventoryMasterData.Edit",
-        "recordType": "warehouse.warehouse",
         "required": [
           "name"
         ]
@@ -48,8 +48,8 @@
       "key": "warehouses-toggle",
       "kind": "action",
       "parameters": {
-        "permission": "InventoryMasterData.Edit",
-        "recordType": "warehouse.warehouse"
+        "model": "warehouse.warehouse",
+        "permission": "InventoryMasterData.Edit"
       },
       "redirect": "/p/warehouses",
       "success": {
@@ -71,7 +71,7 @@
           "description",
           "is-active"
         ],
-        "recordType": "warehouse.warehouse",
+        "model": "warehouse.warehouse",
         "search": [
           "code",
           "name",

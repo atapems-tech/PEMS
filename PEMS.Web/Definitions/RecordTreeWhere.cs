@@ -29,14 +29,14 @@ public static class RecordTreeWhere
     /// <summary>The form of <c>of</c> that names the field of a row: a model, one of its fields, the where that finds the row (never a tree again) and
     /// optional.</summary>
     private static bool IsRowField(JsonNode? of)
-        => RowField.Fit(of) is { } row && IsModelName(row["recordType"]) && RecordSql.IsName(Str(row["field"])) && IsFlag(row["optional"])
+        => RowField.Fit(of) is { } row && IsModelName(row["model"]) && RecordSql.IsName(Str(row["field"])) && IsFlag(row["optional"])
            && row["where"] is JsonObject { Count: > 0 } where && !Has(where) && RecordWhere.IsWhere(where, requireEntry: true);
 
     /// <summary>Whether a where has an entry of this part at its top level.</summary>
     public static bool Has(JsonObject where) => where.Any(w => (w.Value as JsonObject)?[Key] is JsonObject);
 
     /// <summary>The where with each entry of this part resolved to its ids, or left out when its optional node has no value.</summary>
-    public static async Task<JsonObject> ResolveAsync(IServiceProvider services, RecordType type, JsonObject where, Func<string, string?>? parameter,
+    public static async Task<JsonObject> ResolveAsync(IServiceProvider services, RecordModel type, JsonObject where, Func<string, string?>? parameter,
         CancellationToken ct)
     {
         var resolved = new JsonObject();
@@ -48,7 +48,7 @@ public static class RecordTreeWhere
         return resolved;
     }
 
-    private static async Task<IReadOnlyList<int>?> IdsAsync(IServiceProvider services, RecordType type, string name, JsonObject tree,
+    private static async Task<IReadOnlyList<int>?> IdsAsync(IServiceProvider services, RecordModel type, string name, JsonObject tree,
         Func<string, string?>? parameter, CancellationToken ct)
     {
         if (!IsShape(tree)) return [];
@@ -66,16 +66,16 @@ public static class RecordTreeWhere
     }
 
     /// <summary>The model whose tree is walked: the named one, the model itself for its <c>id</c>, else the one the lookup points to.</summary>
-    private static async Task<RecordType?> TreeAsync(IServiceProvider services, RecordType type, string name, string? named, CancellationToken ct)
+    private static async Task<RecordModel?> TreeAsync(IServiceProvider services, RecordModel type, string name, string? named, CancellationToken ct)
     {
         var target = named ?? (name == "id" ? type.Key : type.Field(name)?.Target);
-        var types = services.GetRequiredService<RecordTypeRegistry>();
+        var types = services.GetRequiredService<RecordModelRegistry>();
         if (target == type.Key) return type;
         return await types.GetAsync(target, ct);
     }
 
     /// <summary>The lookup of the model to itself that makes the tree: the named one, else the only one.</summary>
-    private static string? Lookup(RecordType owner, string? named)
+    private static string? Lookup(RecordModel owner, string? named)
         => owner.Fields.Where(f => f.Type == "lookup" && f.Target == owner.Key && (named is null || f.Name == named)).Select(f => f.Name).ToList() is [var one]
             ? one : null;
 
@@ -91,7 +91,7 @@ public static class RecordTreeWhere
     private static async Task<int?> HeldAsync(IServiceProvider services, JsonObject of, Func<string, string?>? parameter, CancellationToken ct)
     {
         var field = Str(of["field"])!;
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(of["recordType"]), ct) is not { } type || RecordFields.Of(type, field) is null)
+        if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(Str(of["model"]), ct) is not { } type || RecordFields.Of(type, field) is null)
             return null;
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);

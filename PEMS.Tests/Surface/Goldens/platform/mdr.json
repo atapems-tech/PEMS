@@ -6,8 +6,8 @@
       "key": "mdr-import-commit",
       "kind": "action",
       "parameters": {
+        "model": "documents.item",
         "profile": "mdr-import-stage",
-        "recordType": "documents.item",
         "redirect": "/p/staged-import-review?batchId={id}&import=mdr-import"
       }
     },
@@ -17,8 +17,8 @@
       "key": "mdr-import-discard",
       "kind": "action",
       "parameters": {
+        "model": "documents.item",
         "profile": "mdr-import-stage",
-        "recordType": "documents.item",
         "redirect": "/p/mdr-import"
       }
     },
@@ -29,8 +29,8 @@
       "kind": "action",
       "parameters": {
         "get": true,
-        "profile": "mdr-import-stage",
-        "recordType": "documents.item"
+        "model": "documents.item",
+        "profile": "mdr-import-stage"
       }
     },
     "/a/mdr-import-reject": {
@@ -39,8 +39,8 @@
       "key": "mdr-import-reject",
       "kind": "action",
       "parameters": {
+        "model": "documents.item",
         "profile": "mdr-import-stage",
-        "recordType": "documents.item",
         "redirect": "/p/mdr-import"
       }
     },
@@ -56,7 +56,7 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "core.staged-import-row",
+        "model": "core.staged-import-row",
         "required": [
           "decision"
         ]
@@ -78,7 +78,7 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "core.staged-import-row",
+        "model": "core.staged-import-row",
         "required": [
           "decision"
         ]
@@ -608,6 +608,7 @@
         },
         "mappingVersion": "mdr-register-v1",
         "maxRows": 20000,
+        "model": "documents.item",
         "normalizers": {
           "document-no": "trim",
           "mrq-number": "trim",
@@ -630,7 +631,6 @@
           "stage": "MDRImport.Create"
         },
         "profile": "mdr-import-stage",
-        "recordType": "documents.item",
         "redirect": "/p/staged-import-review?batchId={id}&import=mdr-import",
         "required": [
           "document-no"
@@ -682,8 +682,8 @@
       "kind": "action",
       "parameters": {
         "get": true,
-        "profile": "mdr-import-stage",
-        "recordType": "documents.item"
+        "model": "documents.item",
+        "profile": "mdr-import-stage"
       }
     },
     "/d/mdr-import-batches-grid": {
@@ -719,7 +719,7 @@
           "committed-at",
           "created-at"
         ],
-        "recordType": "core.staged-import-batch",
+        "model": "core.staged-import-batch",
         "search": [
           "file-name",
           "mapping-version",
@@ -741,7 +741,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "project-name",
-        "recordType": "core.project"
+        "model": "core.project"
       },
       "permission": "MDRImport.View",
       "provider": "record-options",

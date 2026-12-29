@@ -14,7 +14,7 @@ namespace PEMS.Tests.Definitions;
 /// </summary>
 public sealed class RecordOrderAndListTextTests
 {
-    private static RecordType Type() => ModelRecords.Parse("shop", "order", """
+    private static RecordModel Type() => ModelRecords.Parse("shop", "order", """
         { "fields": [
             { "slug": "number", "type": "text", "maxLength": 40, "title": { "fa": "شماره", "en": "Number" } },
             { "slug": "urgent", "type": "bool", "title": { "fa": "فوری", "en": "Urgent" } },
@@ -93,7 +93,7 @@ public sealed class RecordOrderAndListTextTests
         Assert.Equal(["draft", "check", "done"], FlowStatusesProvider.Rows(flow, false, "en").Select(r => r["slug"]));
         var row = Assert.Single(FlowStatusesProvider.Rows(flow, true, "fa"));
         Assert.Equal<(object?, object?, object?)>(("بررسی", "Checker", "record['cost'] > 10"), (row["title"], row["responsibilityKey"], row["condition"]));
-        Assert.Equal(["/recordType"], new FlowStatusesProvider(null!).ValidateParameters([]).Select(e => e.Pointer));
+        Assert.Equal(["/model"], new FlowStatusesProvider(null!).ValidateParameters([]).Select(e => e.Pointer));
     }
 
     [Fact]

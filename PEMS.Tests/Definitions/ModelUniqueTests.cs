@@ -6,7 +6,7 @@ namespace PEMS.Tests.Definitions;
 
 /// <summary>
 /// SCRUM-1284 (E1-A1 of SCRUM-1250): a model field may be <c>unique</c> and a model may declare <c>unique</c> rules over several fields, read by the record engine's unique check
-/// (<c>RecordWriteAction.CheckUniqueAsync</c>) as a record type's are. The definition check is the record type's. Synthetic data only.
+/// (<c>RecordWriteAction.CheckUniqueAsync</c>) as a model's are. The definition check is the model's. Synthetic data only.
 /// </summary>
 public sealed class ModelUniqueTests
 {
@@ -22,7 +22,7 @@ public sealed class ModelUniqueTests
 
     private static IReadOnlyList<DefinitionFieldError> Check(string payload) => new ModelDefinitionKind().Validate(payload, new DefinitionLimits());
 
-    private static RecordType Parse(string payload) => ModelRecords.Parse("desk", "ticket", payload);
+    private static RecordModel Parse(string payload) => ModelRecords.Parse("desk", "ticket", payload);
 
     private static IReadOnlyList<string?> Names(JsonNode? node) => (node as JsonArray ?? []).Select(n => (string?)n).ToList();
 
@@ -69,7 +69,6 @@ public sealed class ModelUniqueTests
         var error = Assert.Single(Check(WithRules("""[ { "fields": ["nope"] } ]""")), e => e.Pointer == "/unique/0/fields");
         Assert.Contains("of the model", error.Message, StringComparison.Ordinal);
         Assert.Contains("مدل", error.Message, StringComparison.Ordinal);
-        Assert.DoesNotContain("record type", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -79,7 +78,7 @@ public sealed class ModelUniqueTests
             { "fields": [
                 { "slug": "code", "type": "text", "maxLength": 30, "title": { "fa": "کد", "en": "Code" } },
                 { "slug": "line-count", "type": "number", "unique": true, "title": { "fa": "تعداد ردیف‌ها", "en": "Lines" },
-                  "rollup": { "recordType": "desk.ticket-line", "parent": "ticket", "measure": "count" } } ] }
+                  "rollup": { "model": "desk.ticket-line", "parent": "ticket", "measure": "count" } } ] }
             """;
         var errors = Check(payload);
         // RecordRollups.Validate reports the overlap on the field's rollup (RecordRollups.cs: at += "/rollup"), and unique is no longer an unknown property of a model field

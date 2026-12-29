@@ -275,11 +275,11 @@ public class WorkRequestFlowTests : WorkOrderGovernanceTestBase
     [Fact]
     public void Every_status_of_the_flow_has_its_stored_word_and_the_old_rows_are_mapped()
     {
-        var flow = ModelFlow.Parse("work.work-request", ShippedDefinitions.Payload("workflow", "work.work-request").ToJsonString())!;
+        var flow = ModelFlow.Parse("work.work-request", ShippedDefinitions.Payload("flow", "work.work-request").ToJsonString())!;
         var words = (JsonObject)ShippedDefinitions.Payload("model", "work.work-request")["adopt"]!["columns"]!["status"]!["values"]!;
         Assert.Equal(flow.Statuses.Select(s => s.Slug).Order(), words.Select(w => w.Key).Order());
         Assert.Equal(["Approved", "Cancelled", "Converted", "Draft", "Planned", "Rejected", "Submitted", "UnderReview"], words.Select(w => (string)w.Value!).Order());
         Assert.Equal("draft", flow.Initial?.Slug);
-        Assert.Equal("WorkRequest", (string?)ShippedDefinitions.Payload("workflow", "work.work-request")["legacy"]!["businessObjectType"]);
+        Assert.Equal("WorkRequest", (string?)ShippedDefinitions.Payload("flow", "work.work-request")["legacy"]!["businessObjectType"]);
     }
 }

@@ -10,7 +10,7 @@ public sealed class IntakeRightsShippedTests
 {
     private const string Right = "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create";
 
-    private static RecordType Shipped(string model, string[] held, params RecordType[] targets)
+    private static RecordModel Shipped(string model, string[] held, params RecordModel[] targets)
     {
         var type = ModelRecords.Parse("ai", model, ShippedDefinitions.Payload("model", "ai." + model));
         using var db = PemsDbContextFactory.CreateInMemory("intake-rights-" + Guid.NewGuid());
@@ -18,7 +18,7 @@ public sealed class IntakeRightsShippedTests
         return type with { RowBound = new RowAccessBound(held.ToHashSet(), new Dictionary<string, AdoptedTable?>()) { Targets = targets.ToDictionary(t => t.Key, t => t) } };
     }
 
-    private static string? Condition(RecordType type, string? user)
+    private static string? Condition(RecordModel type, string? user)
     {
         var count = 0;
         return RecordRowAccess.Condition(type, ["Clerk"], user, _ => "@p" + count++.ToString(CultureInfo.InvariantCulture));
@@ -70,8 +70,8 @@ public sealed class IntakeRightsShippedTests
         var payload = ShippedDefinitions.Payload("action", action);
         Assert.Equal((Right, Right), ((string?)payload["permission"], (string?)ShippedDefinitions.Payload("form", action)["permission"]));
         var steps = payload["parameters"]!["steps"]!.AsArray();
-        Assert.Equal(("record.read", "ai.file"), ((string?)steps[0]!["handler"], (string?)steps[0]!["parameters"]!["recordType"]));
-        Assert.All(steps.Where(s => ((string?)s!["parameters"]!["recordType"])?.StartsWith("ai.", StringComparison.Ordinal) == true), s =>
+        Assert.Equal(("record.read", "ai.file"), ((string?)steps[0]!["handler"], (string?)steps[0]!["parameters"]!["model"]));
+        Assert.All(steps.Where(s => ((string?)s!["parameters"]!["model"])?.StartsWith("ai.", StringComparison.Ordinal) == true), s =>
         {
             Assert.Null(s!["parameters"]!["permission"]);
             Assert.Null(s["parameters"]!["allRows"]);

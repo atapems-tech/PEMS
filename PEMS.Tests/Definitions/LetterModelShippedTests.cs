@@ -14,7 +14,7 @@ public sealed class LetterModelShippedTests
 {
     private static JsonObject Flat() => ShippedDefinitions.Payload("model", "correspondence.letter");   // the flat payload the engines read
 
-    private static RecordType Type() => ModelRecords.Parse("correspondence", "letter", Flat());
+    private static RecordModel Type() => ModelRecords.Parse("correspondence", "letter", Flat());
 
     private static Dictionary<string, object?> Row(bool required, DateTime? due, DateTime date)
         => new() { ["response-required"] = required, ["response-due-date"] = due, ["letter-date"] = date };

@@ -44,7 +44,7 @@ public class DefinitionGuardTests
             var payload = JsonNode.Parse(text)!["payload"]!.AsObject();
             if ((string?)payload["handler"] != "operation.invoke") continue;
             var p = payload["parameters"]!.AsObject();
-            var model = (string)p["model"]!;
+            var model = (string)p["service"]!;
             var name = model + "." + (string)p["action"]!;
             if (!Models.Contains(model)) continue;
             var op = operations.Get(model, (string)p["action"]!);

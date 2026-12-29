@@ -11,7 +11,7 @@
           "actor": "context:userName",
           "package": "file:file"
         },
-        "model": "Migrator",
+        "service": "Migrator",
         "upload": {
           "maxFileMb": 100,
           "profile": "migrationPackage"
@@ -35,7 +35,7 @@
           "confirm": "field:confirm",
           "package": "file:file"
         },
-        "model": "Migrator",
+        "service": "Migrator",
         "upload": {
           "maxFileMb": 100,
           "profile": "migrationPackage"

@@ -152,7 +152,7 @@
         "reads": {
           "equipment-class-filter": {
             "title": { "en": "Equipment classes (filter choices)", "fa": "کلاس‌های تجهیز (گزینه‌های فیلتر)" },
-            "recordType": "assets.equipment-class",
+            "model": "assets.equipment-class",
             "fields": ["name"],
             "sort": ["name"],
             "where": { "is-active": true },
@@ -164,7 +164,7 @@
             "title": { "en": "Equipment classes, for the names of the assessments", "fa": "کلاس‌های تجهیز، برای نام‌ها در ارزیابی‌ها" },
             "permission": "CriticalityAssessment.View",
             "opensRows": true,
-            "recordType": "assets.equipment-class",
+            "model": "assets.equipment-class",
             "fields": ["name"]
           },
           "criticality-assessment-rows": {
@@ -188,7 +188,7 @@
             {
               "as": "q",
               "handler": "record.read",
-              "recordType": "assets.equipment",
+              "model": "assets.equipment",
               "id": "field:equipmentId",
               "match": { "id": "id" },
               "where": { "is-active": true },
@@ -253,7 +253,7 @@
             {
               "as": "new",
               "handler": "record.create",
-              "recordType": "reliability.criticality-evidence",
+              "model": "reliability.criticality-evidence",
               "id": "literal:",
               "gate": "create",
               "values": { "assessment": "field:id", "sourceType": "step:c.source" },
@@ -348,7 +348,7 @@
             {
               "as": "old",
               "handler": "record.update-where",
-              "recordType": "assets.equipment-criticality",
+              "model": "assets.equipment-criticality",
               "where": { "equipment": "param:equipment", "is-active": true },
               "set": { "is-active": "false" },
               "permission": "CriticalityAssessment.Approve",
@@ -358,7 +358,7 @@
               "as": "new",
               "handler": "record.create",
               "parameters": {
-                "recordType": "assets.equipment-criticality",
+                "model": "assets.equipment-criticality",
                 "gate": "publish",
                 "map": {
                   "equipment": "equipment",
@@ -476,7 +476,7 @@
             {
               "as": "e",
               "handler": "record.read",
-              "recordType": "reliability.criticality-evidence",
+              "model": "reliability.criticality-evidence",
               "match": { "assessment": "assessment" },
               "optional": true,
               "permission": "CriticalityAssessment.Edit",
@@ -688,7 +688,7 @@
       "criticality-assessment-equipment-total": {
         "title": { "en": "Active equipment", "fa": "تجهیزهای فعال" },
         "permission": "CriticalityAssessment.View",
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "byGrant": true,
         "where": { "is-active": true },
         "measures": [{ "name": "total", "fn": "count" }]
@@ -697,7 +697,7 @@
         "title": { "en": "Published criticality per class", "fa": "بحرانیت منتشرشده در هر کلاس" },
         "permission": "CriticalityAssessment.View",
         "opensRows": true,
-        "recordType": "assets.equipment-criticality",
+        "model": "assets.equipment-criticality",
         "where": { "is-active": true },
         "measures": [
           { "name": "all", "fn": "count" },

@@ -13,7 +13,7 @@
           "name": "name",
           "parentCategoryId": "parent-category"
         },
-        "recordType": "warehouse.material-category"
+        "model": "warehouse.material-category"
       },
       "redirect": "/p/material-categories",
       "success": {
@@ -32,8 +32,8 @@
           "name": "name",
           "parentCategoryId": "parent-category"
         },
+        "model": "warehouse.material-category",
         "permission": "InventoryMasterData.Edit",
-        "recordType": "warehouse.material-category",
         "required": [
           "name"
         ]
@@ -50,8 +50,8 @@
       "key": "material-categories-toggle",
       "kind": "action",
       "parameters": {
-        "permission": "InventoryMasterData.Edit",
-        "recordType": "warehouse.material-category"
+        "model": "warehouse.material-category",
+        "permission": "InventoryMasterData.Edit"
       },
       "redirect": "/p/material-categories",
       "success": {
@@ -83,7 +83,7 @@
           "uomId": "uom",
           "vendorId": "vendor"
         },
-        "recordType": "warehouse.material-item",
+        "model": "warehouse.material-item",
         "required": [
           "material-code"
         ]
@@ -119,7 +119,7 @@
           "uomId": "uom",
           "vendorId": "vendor"
         },
-        "recordType": "warehouse.material-item",
+        "model": "warehouse.material-item",
         "required": [
           "material-code",
           "description"
@@ -138,7 +138,7 @@
       "key": "material-item-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "warehouse.material-item"
+        "model": "warehouse.material-item"
       },
       "permission": "MaterialItem.Edit",
       "redirect": "/p/material-items",
@@ -383,7 +383,7 @@
           "parent-category",
           "is-active"
         ],
-        "recordType": "warehouse.material-category",
+        "model": "warehouse.material-category",
         "search": [
           "code",
           "name",
@@ -399,7 +399,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "warehouse.material-category"
+        "model": "warehouse.material-category"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -410,7 +410,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "warehouse.material-category"
+        "model": "warehouse.material-category"
       },
       "permission": "MaterialItem.View",
       "provider": "record-options",
@@ -427,7 +427,7 @@
         "fields": [
           "name"
         ],
-        "recordType": "warehouse.material-category",
+        "model": "warehouse.material-category",
         "sort": [
           "name"
         ],
@@ -497,7 +497,7 @@
             "name": "vendorName"
           }
         ],
-        "recordType": "warehouse.material-item",
+        "model": "warehouse.material-item",
         "where": {
           "id": "param:id"
         }
@@ -512,7 +512,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "organization.discipline"
+        "model": "organization.discipline"
       },
       "permission": "MaterialItem.View",
       "provider": "record-options",
@@ -546,7 +546,7 @@
             "name": "sourceFile"
           }
         ],
-        "recordType": "warehouse.import-row",
+        "model": "warehouse.import-row",
         "sort": [
           "-batch.import-date",
           "-id"
@@ -624,7 +624,7 @@
             "name": "locationCode"
           }
         ],
-        "recordType": "warehouse.stock",
+        "model": "warehouse.stock",
         "sort": [
           "id"
         ],
@@ -700,7 +700,7 @@
             "name": "material"
           }
         ],
-        "recordType": "warehouse.movement",
+        "model": "warehouse.movement",
         "sort": [
           "-transaction-date"
         ],
@@ -718,7 +718,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
-        "recordType": "warehouse.unit"
+        "model": "warehouse.unit"
       },
       "permission": "MaterialItem.View",
       "provider": "record-options",
@@ -731,7 +731,7 @@
       "parameters": {
         "activeOnly": false,
         "label": "name",
-        "recordType": "supply.vendor"
+        "model": "supply.vendor"
       },
       "permission": "MaterialItem.View",
       "provider": "record-options",
@@ -743,7 +743,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
-        "recordType": "warehouse.warehouse"
+        "model": "warehouse.warehouse"
       },
       "permission": "MaterialItem.View",
       "provider": "record-options",
@@ -779,10 +779,10 @@
           {
             "field": "on-hand-quantity",
             "measure": "sum",
+            "model": "warehouse.stock",
             "name": "onHandSum",
             "on": "id",
             "parent": "material-item",
-            "recordType": "warehouse.stock",
             "where": {
               "is-active": true
             }
@@ -790,19 +790,19 @@
           {
             "field": "reserved-quantity",
             "measure": "sum",
+            "model": "warehouse.stock",
             "name": "reservedSum",
             "on": "id",
             "parent": "material-item",
-            "recordType": "warehouse.stock",
             "where": {
               "is-active": true
             }
           },
           {
+            "model": "warehouse.stock",
             "name": "lowRows",
             "on": "id",
             "parent": "material-item",
-            "recordType": "warehouse.stock",
             "where": {
               "$expr": "row['reorder-point'] != null && row['on-hand-quantity'] - row['reserved-quantity'] <= row['reorder-point']",
               "is-active": true
@@ -844,7 +844,7 @@
             "name": "vendorName"
           }
         ],
-        "recordType": "warehouse.material-item",
+        "model": "warehouse.material-item",
         "search": [
           "material-code",
           "description"

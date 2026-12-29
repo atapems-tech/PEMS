@@ -101,18 +101,18 @@ public sealed class FormDefinitionPart(OperationReader? reader = null) : IDefini
             if (load.Source is not null)
             {
                 // a grid data source; an unknown one loads nothing and answers not found when the form is read
-                if (!System.Text.RegularExpressions.Regex.IsMatch(load.Source, "^[a-z0-9][a-z0-9._-]{0,80}$") || load.Model is not null
+                if (!System.Text.RegularExpressions.Regex.IsMatch(load.Source, "^[a-z0-9][a-z0-9._-]{0,80}$") || load.Service is not null
                     || load.Action is not null)
-                    errors.WrongType("/load/source", "load.source is the key of a grid data source, given without model and action.");
+                    errors.WrongType("/load/source", "load.source is the key of a grid data source, given without service and action.");
             }
-            else if (string.IsNullOrWhiteSpace(load.Model) || string.IsNullOrWhiteSpace(load.Action))
-                errors.Required("/load", "load names the model and the action of a read operation.");
+            else if (string.IsNullOrWhiteSpace(load.Service) || string.IsNullOrWhiteSpace(load.Action))
+                errors.Required("/load", "load names the service and the action of a read operation.");
             else if (reader is not null)
             {
                 // the same check a data source gets: the operation exists, its arguments are its parameters, their sources are param:, literal: or context:
                 var args = new JsonObject();
                 foreach (var (name, source) in load.Args ?? new Dictionary<string, string> { ["id"] = "param:id" }) args[name] = source;
-                var parameters = new JsonObject { ["model"] = load.Model, ["action"] = load.Action, ["args"] = args };
+                var parameters = new JsonObject { ["service"] = load.Service, ["action"] = load.Action, ["args"] = args };
                 errors.AddRange(reader.Validate(parameters).Select(e => e with { Pointer = "/load" + e.Pointer }));
             }
         }
@@ -180,7 +180,6 @@ public sealed partial class PageDefinitionPart : IDefinitionPart
             "grant is the name of a row grant source: the page opens only for a user it grants a value.");
         errors.Expect(root["context"], context => Str(context) is { Length: <= 100 } key && !string.IsNullOrWhiteSpace(key), "/context",
             "context is a key of up to 100 characters: the topbar context button of the page asks the context drawer for it.");
-        errors.Expect(root["public"], IsYesNo, "/public", "public is true or false: a public page opens without signing in (the status page).");
         if (root["frame"] is { } frame && Str(frame) is not ("card" or "showcase"))
             errors.Add(new("/frame", "invalid", "Def_Err_Type",
                 "frame is card (a small card alone on the screen) or showcase (the card beside the product's name and features); "

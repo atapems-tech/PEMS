@@ -41,7 +41,7 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
         private readonly string _id;
         private readonly Type? _held;
         public Type Clr => _held ?? throw new InvalidOperationException($"No class holds the table of {Kind.Key}: seed its rows with SQL.");
-        public RecordType Kind { get; }
+        public RecordModel Kind { get; }
 
         public Model(PEMSDbContext db, string key)
         {
@@ -154,7 +154,7 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
 
     private static async Task<ActionOutcome> ReadAsync(IServiceProvider services, PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
-        var model = new Model(db, (string)p["recordType"]!);
+        var model = new Model(db, (string)p["model"]!);
         var rows = model.Rows(db).Select(e => Standing(services, model, e))
             .Where(r => p["match"] is JsonObject match ? match.All(m => Same(r[m.Key], invocation.Values.GetValueOrDefault((string)m.Value!))) : Same(r["id"], invocation.Values.GetValueOrDefault("id")))
             .Where(r => Fits(db, r, p["where"] as JsonObject, name => invocation.Values.GetValueOrDefault(name)))
@@ -189,7 +189,7 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
         var returned = new Dictionary<string, string?>(StringComparer.Ordinal);
         foreach (var measure in p["measures"]!.AsArray().OfType<JsonObject>())
         {
-            var model = new Model(db, (string)measure["recordType"]!);
+            var model = new Model(db, (string)measure["model"]!);
             var rows = model.Rows(db).Select(model.Row).Where(r => Fits(db, r, measure["where"] as JsonObject, name => invocation.Values.GetValueOrDefault(name))).ToList();
             var name = (string)measure["name"]!;
             if ((string?)measure["measure"] != RecordMeasureAction.Sum) { returned[name] = rows.Count.ToString(CultureInfo.InvariantCulture); continue; }
@@ -214,7 +214,7 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
             foreach (var count in guard.Counts)
             {
                 if (count.Parent is not { } parent) throw new NotSupportedException($"The count {count.Name} has no stand-in.");
-                var other = new Model(db, count.RecordType);
+                var other = new Model(db, count.RecordModel);
                 var rows = other.Rows(db).Select(other.Row).Where(r => Same(r[parent], id) && Fits(db, r, count.Where, name => values.GetValueOrDefault(name)));
                 counted[count.Name] = count.Measure == "list" ? rows.Select(r => r[count.Of!]).Distinct().ToList() : rows.Count();
             }
@@ -229,7 +229,7 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
     /// </summary>
     private static async Task<ActionOutcome> MoveAsync(IServiceProvider services, PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
-        var key = (string)p["recordType"]!;
+        var key = (string)p["model"]!;
         var model = new Model(db, key);
         if (model.Rows(db).SingleOrDefault(e => Same(model.Row(e)["id"], invocation.Values.GetValueOrDefault("id"))) is not { } entity)
             return model.Kind.NotFound();
@@ -259,6 +259,8 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
         };
         model.Set(entity, status, step.To);
         foreach (var effect in step.Effects)
+        {
+            root["texts"] = EffectTexts.Of(effect.Texts, invocation.Culture);
             switch (effect.Kind)
             {
                 case "set-field":
@@ -275,6 +277,7 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
                     break;
                 default: throw new NotSupportedException($"The effect {effect.Kind} has no stand-in.");
             }
+        }
         await db.SaveChangesAsync(ct);
         book?.Take(key, id, step.Slug, from, step.To, user.Employee, comment);
         if (overridden is not null) await FlowStepOverride.LogAsync(db, model.Kind, id, step, overridden, comment, invocation, ct);
@@ -283,7 +286,7 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
 
     private static async Task<ActionOutcome> CreateAsync(IServiceProvider services, PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
-        var key = (string)p["recordType"]!;
+        var key = (string)p["model"]!;
         var model = new Model(db, key);
         if (await GateAsync(services, db, model, (string?)p["gate"], null, invocation, ct) is { } shut) return shut;
         if (await RefusalTexts.DeniedAsync(services, db, model.Kind, p["deny"], null, invocation, ct) is { } denied) return ActionOutcome.Refused(denied);
@@ -310,7 +313,7 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
     /// <summary>record.save by its key (and keyWhere): the row that holds the key values is changed, or only named with onExisting keep; else a new one is written.</summary>
     private static async Task<ActionOutcome> SaveAsync(PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
-        var model = new Model(db, (string)p["recordType"]!);
+        var model = new Model(db, (string)p["model"]!);
         var map = (JsonObject)p["map"]!;
         string? Posted(string slug) => invocation.Values.GetValueOrDefault(map.Single(m => (string?)m.Value == slug).Key);
         var entity = model.Rows(db).FirstOrDefault(e => p["key"]!.AsArray().All(k => Same(model.Row(e)[(string)k!], Posted((string)k!)))
@@ -325,7 +328,7 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
     /// <summary>record.update, and view.move with its new start and end: the named gate's permission, the deny rules (the engine's own, with the user's discipline and domain), then the fields.</summary>
     private static async Task<ActionOutcome> ChangeAsync(IServiceProvider services, PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
-        var key = (string)p["recordType"]!;
+        var key = (string)p["model"]!;
         var model = new Model(db, key);
         var entity = model.Rows(db).SingleOrDefault(e => Same(model.Row(e)["id"], invocation.Values.GetValueOrDefault("id")));
         if (entity is null) return model.Kind.NotFound();
@@ -360,7 +363,7 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
     /// <summary>record.update-where: the rows the where keeps (with <c>first</c> only the first of them); <c>delete</c> removes them, else the engine's own <see cref="RecordUpdateWhereAction.Changes"/> runs on every one; gives the count.</summary>
     private static async Task<ActionOutcome> DeleteAsync(IServiceProvider services, PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
-        var model = new Model(db, (string)p["recordType"]!);
+        var model = new Model(db, (string)p["model"]!);
         if (model.Rows(db).SingleOrDefault(e => Same(model.Row(e)["id"], invocation.Values.GetValueOrDefault("id"))) is not { } entity)
             return model.Kind.NotFound();
         if (await RefusalTexts.DeniedAsync(services, db, model.Kind, p["deny"], model.Row(entity), invocation, ct) is { } denied) return ActionOutcome.Refused(denied);
@@ -371,7 +374,7 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
 
     private static async Task<ActionOutcome> ChangeWhereAsync(PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
-        var model = new Model(db, (string)p["recordType"]!);
+        var model = new Model(db, (string)p["model"]!);
         var rows = model.Rows(db).Where(e => Fits(db, model.Row(e), (JsonObject)p["where"]!, name => invocation.Values.GetValueOrDefault(name))).ToList();
         if (p["first"] is JsonObject first)
         {

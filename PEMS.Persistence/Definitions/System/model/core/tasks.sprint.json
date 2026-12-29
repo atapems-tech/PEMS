@@ -98,9 +98,9 @@
           "where": { "work-space.key": "param:key", "status": { "ne": "closed" } },
           "sort": ["status", "start-date"],
           "counts": [
-            { "name": "toDoCount", "recordType": "tasks.item", "parent": "sprint", "where": { "is-active": true, "status": "open" } },
-            { "name": "inProgressCount", "recordType": "tasks.item", "parent": "sprint", "where": { "is-active": true, "status": "in-progress" } },
-            { "name": "doneCount", "recordType": "tasks.item", "parent": "sprint", "where": { "is-active": true, "status": { "in": ["completed", "cancelled"] } } }
+            { "name": "toDoCount", "model": "tasks.item", "parent": "sprint", "where": { "is-active": true, "status": "open" } },
+            { "name": "inProgressCount", "model": "tasks.item", "parent": "sprint", "where": { "is-active": true, "status": "in-progress" } },
+            { "name": "doneCount", "model": "tasks.item", "parent": "sprint", "where": { "is-active": true, "status": { "in": ["completed", "cancelled"] } } }
           ],
           "computed": [
             { "name": "stateLabel", "expression": "row.stateCode", "texts": "tasks.sprint.status" },
@@ -187,7 +187,7 @@
                 "provider": "record-options",
                 "permission": "Task.View",
                 "parameters": {
-                  "recordType": "tasks.sprint",
+                  "model": "tasks.sprint",
                   "value": "id",
                   "label": "{name}",
                   "order": "start-date",

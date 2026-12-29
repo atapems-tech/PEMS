@@ -64,54 +64,35 @@
               "roles": ["Services.Manager"],
               "permissions": [
                 "services.accommodation-inspection-line.delete",
-                "services.accommodation-inspection.delete",
                 "services.accommodation-item.delete",
                 "services.accommodation-item.write",
                 "services.cleaning-checklist-line.delete",
-                "services.cleaning-checklist.delete",
                 "services.cleaning-item.delete",
                 "services.cleaning-item.write",
                 "services.day-labour-request.approve-services",
-                "services.day-labour-request.delete",
                 "services.day-labour-request.reject-services",
-                "services.flight-request.delete",
-                "services.grounds-log.delete",
                 "services.kitchen-inspection-line.delete",
-                "services.kitchen-inspection.delete",
                 "services.kitchen-item.delete",
                 "services.kitchen-item.write",
                 "services.meal-count-line.delete",
-                "services.meal-count.delete",
-                "services.menu-plan.delete",
                 "services.pantry-checklist-line.delete",
-                "services.pantry-checklist.delete",
                 "services.pantry-item.delete",
                 "services.pantry-item.write",
-                "services.person-group.delete",
                 "services.person-group.write",
-                "services.quota-delivery.delete",
-                "services.settings.delete",
                 "services.settings.write",
-                "services.shuttle-log.delete",
                 "services.sport-activity-plan.approve-plan",
-                "services.sport-activity-plan.delete",
                 "services.sport-activity-plan.reject-plan",
                 "services.staff-criterion.delete",
                 "services.staff-criterion.write",
                 "services.staff-evaluation-line.delete",
                 "services.staff-evaluation.approve",
-                "services.staff-evaluation.delete",
                 "services.staff-evaluation.return-for-review",
                 "services.taxi-request.approve",
-                "services.taxi-request.delete",
                 "services.taxi-request.reject",
                 "services.travel-cost-claim.approve-head",
-                "services.travel-cost-claim.delete",
                 "services.travel-cost-claim.paid",
                 "services.travel-cost-claim.reject-head",
-                "services.vehicle-handover.delete",
                 "services.vehicle-request.approve-head",
-                "services.vehicle-request.delete",
                 "services.vehicle-request.reject-head",
                 "services.work-time.delete",
                 "services.work-time.write"
@@ -303,43 +284,24 @@
             {
               "permission": "Services.Manage",
               "by": [
-                "services.accommodation-inspection.delete",
                 "services.accommodation-inspection-line.delete",
                 "services.accommodation-item.write",
                 "services.accommodation-item.delete",
-                "services.cleaning-checklist.delete",
                 "services.cleaning-checklist-line.delete",
                 "services.cleaning-item.write",
                 "services.cleaning-item.delete",
-                "services.day-labour-request.delete",
-                "services.flight-request.delete",
-                "services.grounds-log.delete",
-                "services.kitchen-inspection.delete",
                 "services.kitchen-inspection-line.delete",
                 "services.kitchen-item.write",
                 "services.kitchen-item.delete",
-                "services.meal-count.delete",
                 "services.meal-count-line.delete",
-                "services.menu-plan.delete",
-                "services.pantry-checklist.delete",
                 "services.pantry-checklist-line.delete",
                 "services.pantry-item.write",
                 "services.pantry-item.delete",
                 "services.person-group.write",
-                "services.person-group.delete",
-                "services.quota-delivery.delete",
                 "services.settings.write",
-                "services.settings.delete",
-                "services.shuttle-log.delete",
-                "services.sport-activity-plan.delete",
                 "services.staff-criterion.write",
                 "services.staff-criterion.delete",
-                "services.staff-evaluation.delete",
                 "services.staff-evaluation-line.delete",
-                "services.taxi-request.delete",
-                "services.travel-cost-claim.delete",
-                "services.vehicle-handover.delete",
-                "services.vehicle-request.delete",
                 "services.work-time.write",
                 "services.work-time.delete"
               ]
@@ -398,7 +360,7 @@
             {
               "key": "services-accommodation-item",
               "list": "services-accommodation-item",
-              "recordType": "services.accommodation-item",
+              "model": "services.accommodation-item",
               "owner": "platform",
               "columns": ["key", "title", "title-fa", "display-order"],
               "rows": [
@@ -417,7 +379,7 @@
             {
               "key": "services-cleaning-item",
               "list": "services-cleaning-item",
-              "recordType": "services.cleaning-item",
+              "model": "services.cleaning-item",
               "owner": "platform",
               "columns": ["key", "title", "title-fa", "display-order"],
               "rows": [
@@ -433,7 +395,7 @@
             {
               "key": "services-kitchen-item",
               "list": "services-kitchen-item",
-              "recordType": "services.kitchen-item",
+              "model": "services.kitchen-item",
               "owner": "platform",
               "columns": ["key", "title", "title-fa", "display-order"],
               "rows": [
@@ -452,7 +414,7 @@
             {
               "key": "services-pantry-item",
               "list": "services-pantry-item",
-              "recordType": "services.pantry-item",
+              "model": "services.pantry-item",
               "owner": "platform",
               "columns": ["key", "title", "title-fa", "display-order", "frequency"],
               "rows": [
@@ -467,7 +429,7 @@
             {
               "key": "services-person-group",
               "list": "services-person-group",
-              "recordType": "services.person-group",
+              "model": "services.person-group",
               "owner": "platform",
               "columns": ["key", "title", "title-fa", "display-order"],
               "rows": [
@@ -479,7 +441,7 @@
             {
               "key": "services-staff-criterion",
               "list": "services-staff-criterion",
-              "recordType": "services.staff-criterion",
+              "model": "services.staff-criterion",
               "owner": "platform",
               "columns": ["key", "title", "title-fa", "display-order", "max-score"],
               "rows": [
@@ -493,7 +455,7 @@
             {
               "key": "services-work-time",
               "list": "services-work-time",
-              "recordType": "services.work-time",
+              "model": "services.work-time",
               "owner": "platform",
               "rows": [
                 { "key": "DAY", "values": { "title": "Day", "title-fa": "روز", "display-order": 10 } },
@@ -503,7 +465,7 @@
             {
               "key": "services-sample-accommodation-inspection-1-heads",
               "list": "services-sample-accommodation-inspection-1-heads",
-              "recordType": "services.accommodation-inspection",
+              "model": "services.accommodation-inspection",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -512,7 +474,7 @@
             {
               "key": "services-sample-accommodation-inspection-2-rows",
               "list": "services-sample-accommodation-inspection-2-rows",
-              "recordType": "services.accommodation-inspection-line",
+              "model": "services.accommodation-inspection-line",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -526,7 +488,7 @@
             {
               "key": "services-sample-cleaning-1-heads",
               "list": "services-sample-cleaning-1-heads",
-              "recordType": "services.cleaning-checklist",
+              "model": "services.cleaning-checklist",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -535,7 +497,7 @@
             {
               "key": "services-sample-cleaning-2-rows",
               "list": "services-sample-cleaning-2-rows",
-              "recordType": "services.cleaning-checklist-line",
+              "model": "services.cleaning-checklist-line",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -553,7 +515,7 @@
             {
               "key": "services-sample-day-labour-1-requests",
               "list": "services-sample-day-labour-1-requests",
-              "recordType": "services.day-labour-request",
+              "model": "services.day-labour-request",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -576,7 +538,7 @@
             {
               "key": "services-sample-day-labour-2-workers",
               "list": "services-sample-day-labour-2-workers",
-              "recordType": "services.day-labour-worker",
+              "model": "services.day-labour-worker",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -594,7 +556,7 @@
             {
               "key": "services-sample-flights",
               "list": "services-sample-flights",
-              "recordType": "services.flight-request",
+              "model": "services.flight-request",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -630,7 +592,7 @@
             {
               "key": "services-sample-grounds-logs",
               "list": "services-sample-grounds-logs",
-              "recordType": "services.grounds-log",
+              "model": "services.grounds-log",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -652,7 +614,7 @@
             {
               "key": "services-sample-kitchen-inspection-1-heads",
               "list": "services-sample-kitchen-inspection-1-heads",
-              "recordType": "services.kitchen-inspection",
+              "model": "services.kitchen-inspection",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -661,7 +623,7 @@
             {
               "key": "services-sample-kitchen-inspection-2-rows",
               "list": "services-sample-kitchen-inspection-2-rows",
-              "recordType": "services.kitchen-inspection-line",
+              "model": "services.kitchen-inspection-line",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -675,7 +637,7 @@
             {
               "key": "services-sample-meal-count-1-heads",
               "list": "services-sample-meal-count-1-heads",
-              "recordType": "services.meal-count",
+              "model": "services.meal-count",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -684,7 +646,7 @@
             {
               "key": "services-sample-meal-count-2-rows",
               "list": "services-sample-meal-count-2-rows",
-              "recordType": "services.meal-count-line",
+              "model": "services.meal-count-line",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -698,7 +660,7 @@
             {
               "key": "services-sample-menu-plans",
               "list": "services-sample-menu-plans",
-              "recordType": "services.menu-plan",
+              "model": "services.menu-plan",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -713,7 +675,7 @@
             {
               "key": "services-sample-pantry-1-heads",
               "list": "services-sample-pantry-1-heads",
-              "recordType": "services.pantry-checklist",
+              "model": "services.pantry-checklist",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -722,7 +684,7 @@
             {
               "key": "services-sample-pantry-2-rows",
               "list": "services-sample-pantry-2-rows",
-              "recordType": "services.pantry-checklist-line",
+              "model": "services.pantry-checklist-line",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -734,7 +696,7 @@
             {
               "key": "services-sample-quota-1-deliveries",
               "list": "services-sample-quota-1-deliveries",
-              "recordType": "services.quota-delivery",
+              "model": "services.quota-delivery",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -748,7 +710,7 @@
             {
               "key": "services-sample-quota-2-items",
               "list": "services-sample-quota-2-items",
-              "recordType": "services.quota-delivery-line",
+              "model": "services.quota-delivery-line",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -762,7 +724,7 @@
             {
               "key": "services-sample-settings",
               "list": "services-sample-settings",
-              "recordType": "services.settings",
+              "model": "services.settings",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -771,7 +733,7 @@
             {
               "key": "services-sample-shuttle-logs",
               "list": "services-sample-shuttle-logs",
-              "recordType": "services.shuttle-log",
+              "model": "services.shuttle-log",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -809,7 +771,7 @@
             {
               "key": "services-sample-sport-1-activities",
               "list": "services-sample-sport-1-activities",
-              "recordType": "services.sport-activity-plan",
+              "model": "services.sport-activity-plan",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -834,7 +796,7 @@
             {
               "key": "services-sample-sport-2-registrations",
               "list": "services-sample-sport-2-registrations",
-              "recordType": "services.sport-registration",
+              "model": "services.sport-registration",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -868,7 +830,7 @@
             {
               "key": "services-sample-staff-evaluation-1-heads",
               "list": "services-sample-staff-evaluation-1-heads",
-              "recordType": "services.staff-evaluation",
+              "model": "services.staff-evaluation",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -877,7 +839,7 @@
             {
               "key": "services-sample-staff-evaluation-2-scores",
               "list": "services-sample-staff-evaluation-2-scores",
-              "recordType": "services.staff-evaluation-line",
+              "model": "services.staff-evaluation-line",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -893,7 +855,7 @@
             {
               "key": "services-sample-taxi-1-requests",
               "list": "services-sample-taxi-1-requests",
-              "recordType": "services.taxi-request",
+              "model": "services.taxi-request",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -916,7 +878,7 @@
             {
               "key": "services-sample-taxi-2-legs",
               "list": "services-sample-taxi-2-legs",
-              "recordType": "services.taxi-leg",
+              "model": "services.taxi-leg",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -934,7 +896,7 @@
             {
               "key": "services-sample-travel-cost-claims",
               "list": "services-sample-travel-cost-claims",
-              "recordType": "services.travel-cost-claim",
+              "model": "services.travel-cost-claim",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -948,7 +910,7 @@
             {
               "key": "services-sample-travel-cost-lines",
               "list": "services-sample-travel-cost-lines",
-              "recordType": "services.travel-cost-line",
+              "model": "services.travel-cost-line",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -982,7 +944,7 @@
             {
               "key": "services-sample-vehicle-requests",
               "list": "services-sample-vehicle-requests",
-              "recordType": "services.vehicle-request",
+              "model": "services.vehicle-request",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -1031,7 +993,7 @@
           "use": "help.articles-of-a-module",
           "ensure": [
             {
-              "recordType": "help.category",
+              "model": "help.category",
               "key": "services",
               "values": { "name": "Services and support", "name-fa": "خدمات و پشتیبانی", "icon": "bi-briefcase", "display-order": 900 }
             }

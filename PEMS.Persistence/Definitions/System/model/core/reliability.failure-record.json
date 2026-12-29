@@ -56,7 +56,7 @@
         ]
       },
       "equipment-with-class": {
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "fields": ["tag-number", "name", "equipment-type", "equipment-class", "parent-equipment", "discipline", "classification-confidence", "classification-source"],
         "permission": "Reliability.View",
         "as": {
@@ -442,11 +442,11 @@
           },
           "discipline-names": {
             "title": { "en": "Names of the disciplines", "fa": "نام دیسیپلین‌ها" },
-            "parameters": { "recordType": "organization.discipline", "permission": "Reliability.View", "fields": ["name"], "as": { "disciplineId": "id" } }
+            "parameters": { "model": "organization.discipline", "permission": "Reliability.View", "fields": ["name"], "as": { "disciplineId": "id" } }
           },
           "equipment-tags": {
             "title": { "en": "Tags of the equipment", "fa": "تگ تجهیزها" },
-            "parameters": { "recordType": "assets.equipment", "permission": "Reliability.View", "fields": ["tagNumber"], "as": { "equipmentId": "id" } }
+            "parameters": { "model": "assets.equipment", "permission": "Reliability.View", "fields": ["tagNumber"], "as": { "equipmentId": "id" } }
           },
           "condition-equipment-readings": {
             "title": { "en": "Readings per equipment", "fa": "قرائت‌های هر تجهیز" },
@@ -457,7 +457,7 @@
           "equipment-work-totals": {
             "title": { "en": "Work orders per equipment by type", "fa": "دستورکارهای هر تجهیز به تفکیک نوع" },
             "parameters": {
-              "recordType": "work.work-order",
+              "model": "work.work-order",
               "permission": "Reliability.View",
               "groupBy": "equipment",
               "as": { "equipmentId": "equipment" },
@@ -490,10 +490,10 @@
           },
           "equipment-latest-assessment": {
             "title": { "en": "Newest criticality assessment of an equipment", "fa": "تازه‌ترین ارزیابی بحرانیت یک تجهیز" },
-            "recordType": "reliability.criticality-assessment",
+            "model": "reliability.criticality-assessment",
             "fields": ["id", "frameworkVersion", "state", { "name": "equipment", "hidden": true }, { "name": "created-at", "hidden": true }],
             "sort": ["-created-at"],
-            "counts": [{ "name": "evidenceCount", "recordType": "reliability.criticality-evidence", "parent": "assessment", "everyRow": true }],
+            "counts": [{ "name": "evidenceCount", "model": "reliability.criticality-evidence", "parent": "assessment", "everyRow": true }],
             "as": { "equipmentId": "equipment" }
           },
           "weibull-fit": {
@@ -536,7 +536,7 @@
           },
           "equipment-plan-rows": {
             "title": { "en": "Active plans with the safety needs of their job plan", "fa": "برنامه‌های فعال با نیازهای ایمنی برنامه‌ی کار" },
-            "recordType": "work.pm-plan",
+            "model": "work.pm-plan",
             "fields": ["id", { "name": "job-plan", "hidden": true }, { "name": "equipment", "hidden": true }],
             "where": { "is-active": true, "equipment": { "null": false } },
             "sort": ["id"],
@@ -1491,14 +1491,14 @@
       },
       "equipment-maintenance-totals": {
         "title": { "en": "Maintenance records per equipment", "fa": "سوابق نگهداری هر تجهیز" },
-        "recordType": "work.maintenance-history",
+        "model": "work.maintenance-history",
         "where": { "is-active": true },
         "groupBy": ["equipment"],
         "measures": [{ "name": "count", "fn": "count" }]
       },
       "equipment-published-criticality": {
         "title": { "en": "Published criticality per equipment", "fa": "بحرانیت منتشرشده‌ی هر تجهیز" },
-        "recordType": "assets.equipment-criticality",
+        "model": "assets.equipment-criticality",
         "fields": ["id", { "name": "equipment", "hidden": true }, { "name": "criticalityClass", "hidden": true }, { "name": "riskLevel", "hidden": true }],
         "where": { "is-active": true },
         "sort": ["id"],
@@ -1569,7 +1569,7 @@
       "equipment-total": {
         "title": { "en": "Number of active equipment", "fa": "شمار تجهیزهای فعال" },
         "parameters": {
-          "recordType": "assets.equipment",
+          "model": "assets.equipment",
           "permission": "Reliability.View",
           "where": { "is-active": true },
           "measures": [{ "name": "totalActiveEquipment", "fn": "count" }]
@@ -1578,7 +1578,7 @@
       "work-order-quality": {
         "title": { "en": "Completeness of the work orders", "fa": "کامل بودن دستورکارها" },
         "parameters": {
-          "recordType": "work.work-order",
+          "model": "work.work-order",
           "permission": "Reliability.View",
           "where": { "is-active": true },
           "measures": [
@@ -1594,14 +1594,14 @@
         "maxRows": 50000,
         "stages": [{ "group": { "by": [], "measures": { "equipmentWithCriticality": { "calc": "countDistinct", "of": "equipmentId" } } } }]
       },
-      "equipment-strategy-links": { "use": "equipment-that-has-one", "title": { "en": "Equipment with a strategy", "fa": "تجهیزهای دارای استراتژی" }, "recordType": "maintenance.strategy" },
+      "equipment-strategy-links": { "use": "equipment-that-has-one", "title": { "en": "Equipment with a strategy", "fa": "تجهیزهای دارای استراتژی" }, "model": "maintenance.strategy" },
       "equipment-strategy-total": {
         "title": { "en": "Equipment with a strategy", "fa": "تجهیزهای دارای استراتژی" },
         "source": "equipment-strategy-links",
         "maxRows": 50000,
         "stages": [{ "group": { "by": [], "measures": { "equipmentWithMaintenanceStrategy": { "calc": "countDistinct", "of": "equipmentId" } } } }]
       },
-      "equipment-plan-links": { "use": "equipment-that-has-one", "title": { "en": "Equipment with a maintenance plan", "fa": "تجهیزهای دارای برنامه‌ی نگهداری" }, "recordType": "work.pm-plan" },
+      "equipment-plan-links": { "use": "equipment-that-has-one", "title": { "en": "Equipment with a maintenance plan", "fa": "تجهیزهای دارای برنامه‌ی نگهداری" }, "model": "work.pm-plan" },
       "equipment-plan-total": {
         "title": { "en": "Equipment with a maintenance plan", "fa": "تجهیزهای دارای برنامه‌ی نگهداری" },
         "source": "equipment-plan-links",
@@ -1654,7 +1654,7 @@
       "pm-work-orders": {
         "title": { "en": "Work orders a maintenance plan made", "fa": "دستورکارهای ساخته‌ی برنامه‌ی نگهداری" },
         "parameters": {
-          "recordType": "work.work-order",
+          "model": "work.work-order",
           "fields": ["equipment", "status", "dueDate", "completionDate"],
           "permission": "Reliability.View",
           "where": { "maintenance-plan": { "null": false } },
@@ -1733,7 +1733,7 @@
       "work-order-type-rows": {
         "title": { "en": "Work orders with their type and downtime", "fa": "دستورکارها با نوع و توقف" },
         "parameters": {
-          "recordType": "work.work-order",
+          "model": "work.work-order",
           "fields": ["workOrderType", "created-at", "downtimeHours"],
           "permission": "Reliability.View",
           "as": { "createdDate": "created-at", "workOrderId": "id" }
@@ -1742,7 +1742,7 @@
       "work-labour-rows": {
         "title": { "en": "Labour of the work orders", "fa": "نفرساعت دستورکارها" },
         "parameters": {
-          "recordType": "work.work-order-labor",
+          "model": "work.work-order-labor",
           "fields": ["work-order", "regularHours", "overtimeHours", "laborCost"],
           "permission": "Reliability.View",
           "where": { "is-active": true },
@@ -1927,7 +1927,7 @@
       "work-orders-by-type": {
         "title": { "en": "Work orders of each type", "fa": "دستور کارهای هر نوع" },
         "parameters": {
-          "recordType": "work.work-order",
+          "model": "work.work-order",
           "permission": "Reliability.View",
           "groupBy": "work-order-type",
           "as": ["workOrderType"],

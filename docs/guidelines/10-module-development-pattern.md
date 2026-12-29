@@ -152,7 +152,7 @@ The lock (section 4a) checks points 2 to 4 for `main`.
 | Data: the **definition-only model** (2026-11-19) | chapter 4 section 7 | hosts, kinds, ownership of fields, publish, packages, the definition catalogue |
 | The ladder: **robust flexibility** (2026-11-28/29) | this section 0.2 rule 5; for UI chapter 2 section 1; for a bug chapter 0 section 3a step 2a | use, extend, create; no fallback |
 | The Extend step for a look: **Typed Baseline** (2026-12-02/03) | chapter 2 section 1 | `variant` and `size` on every component, the default is the baseline |
-| Data for a module: **a module is data** (ADR-0017) | sections 1 to 8 below, the how-to | record types, lists, workflows, permissions, help, switch |
+| Data for a module: **a module is data** (ADR-0017) | sections 1 to 8 below, the how-to | models, lists, workflows, permissions, help, switch |
 | Restoring the baseline: **rebaselining** | chapter 7 section 6a, skill `pems-rebaselining` | Robust Flexible DEC applied to bring back every baseline capability |
 
 ### 0.4a Component and rendered component: name + settings + inputs (owner 2026-12-09, SCRUM-1215)
@@ -188,14 +188,14 @@ The state of `main` against Robust Flexible DEC is the audit snapshot [docs/audi
 
 ## 1. The rule in one paragraph
 
-A new PEMS module is **only definitions**: JSON files `PEMS.Persistence/Definitions/System/{model|module|flow|screen}/core/{key}.json`: `appKey` stays `core` (the page, form, action, data and file hosts resolve `core`) and the **module key** (lowercase letters, digits and `-`, for example `strategy`) is the prefix of every key, so `{module}-` names the module's files, addresses (`/p/{module}-...`) and record types that the system seeder ships into the database tables at every start (and the migrator package ships to a customer). Its records, value lists, sample records, forms, pages, reads, writes, routes, menu, process, permissions and help are all definitions. **Code changes are allowed only in the component library and the engines**, and only when no existing capability can express the need; every such change is generic and serves every module. Edits and creations for a module are limited to the **inputs** of components and engines that come from those definitions.
+A new PEMS module is **only definitions**: JSON files `PEMS.Persistence/Definitions/System/{model|module|flow|screen}/core/{key}.json`: `appKey` stays `core` (the page, form, action, data and file hosts resolve `core`) and the **module key** (lowercase letters, digits and `-`, for example `strategy`) is the prefix of every key, so `{module}-` names the module's files, addresses (`/p/{module}-...`) and models that the system seeder ships into the database tables at every start (and the migrator package ships to a customer). Its records, value lists, sample records, forms, pages, reads, writes, routes, menu, process, permissions and help are all definitions. **Code changes are allowed only in the component library and the engines**, and only when no existing capability can express the need; every such change is generic and serves every module. Edits and creations for a module are limited to the **inputs** of components and engines that come from those definitions.
 
 ## 2. What a module is made of
 
 | You need | Write it here | Notes |
 |---|---|---|
 | A table of records | `model` ([chapter 14](14-four-kinds-structure.md)) | table `[module].[slug]`, additive schema |
-| A value list (status, category, type) | `seed` of the module: a list with `recordType` (a model `m.x` keyed by its unique field, `keyField` or `record-key`; rule in [chapter 15](15-engine-inputs-wave2.md), SCRUM-1267) or a platform list | rows with stable `key`; customer rows are never touched |
+| A value list (status, category, type) | `seed` of the module: a list with `model` (a model `m.x` keyed by its unique field, `keyField` or `record-key`; rule in [chapter 15](15-engine-inputs-wave2.md), SCRUM-1267) or a platform list | rows with stable `key`; customer rows are never touched |
 | Demo rows | `seed` of the module with `sample: true` | synthetic only, applied when `Definitions:Samples:Apply` is on |
 | A list, detail, dashboard or text page | `list`, `detail`, `views` of the model; over several models a `screen` | page templates are components (ListPage, DetailPage, DashboardPage, content blocks) |
 | A form | `form` of the model it saves | fields, validation, messages, conditions, steps |
@@ -251,7 +251,7 @@ A controller, a Razor view or page, a static script or style, a domain entity cl
 
 ## 5a. Switching a module off (SCRUM-1023)
 
-- Every module can be switched off per installation; all others stay on. The switch is data of the module, never a setting in env (SCRUM-1030): the definition `module/core/{module}.json` (key = the module key, payload `{ "enabled": true | false }`, title and description in fa and en). A new module ships one with `enabled: true`. Switched off, every definition whose key is the module key or starts with `{module}-` is hidden (pages, forms, actions, data sources answer 404; menu, help, reference data, permissions, workflows and record types are not applied); nothing is deleted. An administrator publishes `enabled: true` to switch it on again; it takes effect within 30 seconds.
+- Every module can be switched off per installation; all others stay on. The switch is data of the module, never a setting in env (SCRUM-1030): the definition `module/core/{module}.json` (key = the module key, payload `{ "enabled": true | false }`, title and description in fa and en). A new module ships one with `enabled: true`. Switched off, every definition whose key is the module key or starts with `{module}-` is hidden (pages, forms, actions, data sources answer 404; menu, help, reference data, permissions, workflows and models are not applied); nothing is deleted. An administrator publishes `enabled: true` to switch it on again; it takes effect within 30 seconds.
 - A switched-off module is hidden by its key prefix: every definition whose key is the module key or starts with `{module}-` is "not found" for the runtime (pages, forms, actions and data sources answer 404) and is not shipped by the menu, help, reference-data, permission-set, workflow and record-type appliers. The sidebar also hides an item whose key, or whose `/p/`, `/f/`, `/a/` or `/d/` link, belongs to the module, so items synced before the switch disappear too.
 - Nothing is deleted. Remove the key and restart to switch the module on again; its definitions ship as before.
 - Limits: rows a module added to another module's list (for example indicators in the indicator bank), tables and permissions created before the switch stay in the database; they are not shown by the module's pages, because those pages are gone. A module whose data must not survive is retired by a migration, not by the switch.

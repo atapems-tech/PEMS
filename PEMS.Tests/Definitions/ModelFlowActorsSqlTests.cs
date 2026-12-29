@@ -52,7 +52,7 @@ public sealed class ModelFlowActorsSqlTests
         return r;
     }
 
-    private sealed record World(RecordType Type, ModelFlow Flow, int Requester, int Manager, int OtherManager, FakeResolver Resolver, IServiceProvider Services);
+    private sealed record World(RecordModel Type, ModelFlow Flow, int Requester, int Manager, int OtherManager, FakeResolver Resolver, IServiceProvider Services);
 
     private static async Task<World> SeedAsync(DisposableSqlDatabase sql, PEMSDbContext db)
     {
@@ -82,9 +82,9 @@ public sealed class ModelFlowActorsSqlTests
         var resolver = new FakeResolver(_ => ManagerIs(manager.EmployeeId));
         var services = new ServiceCollection()
             .AddSingleton(db)
-            .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("workflow", "desk.request", "core", 1, Workflow, "w1")))
+            .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("flow", "desk.request", "core", 1, Workflow, "w1")))
             .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
-            .AddSingleton(sp => new RecordTypeRegistry(sp.GetRequiredService<IDefinitionStore>()))   // SCRUM-1304 (B4): a move refreshes the rollups
+            .AddSingleton(sp => new RecordModelRegistry(sp.GetRequiredService<IDefinitionStore>()))   // SCRUM-1304 (B4): a move refreshes the rollups
             .AddSingleton<IEnterpriseActorResolver>(resolver)
             .BuildServiceProvider();
         return new World(ModelRecords.Parse("desk", "request", ModelPayload), ModelFlow.Parse("desk.request", Workflow)!, requester.EmployeeId, manager.EmployeeId, other.EmployeeId, resolver, services);

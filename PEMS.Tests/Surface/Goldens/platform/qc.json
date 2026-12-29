@@ -20,7 +20,7 @@
                 "referenceCodeStandard": "reference-standard",
                 "responsibleParty": "responsible-party"
               },
-              "recordType": "quality.itp-line"
+              "model": "quality.itp-line"
             },
             "values": {
               "id": "literal:"
@@ -46,7 +46,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "quality.itp"
+              "model": "quality.itp"
             },
             "values": {
               "id": "field:id",
@@ -84,7 +84,7 @@
                 "referenceCodeStandard": "reference-standard",
                 "title": "title"
               },
-              "recordType": "quality.itp"
+              "model": "quality.itp"
             },
             "values": {
               "id": "literal:"
@@ -110,7 +110,7 @@
             "as": "line",
             "handler": "record.read",
             "parameters": {
-              "recordType": "quality.itp-line"
+              "model": "quality.itp-line"
             },
             "values": {
               "id": "field:lineItemId"
@@ -124,7 +124,7 @@
                 "notifiedBy": "notified-by",
                 "notifiedDate": "notified-date"
               },
-              "recordType": "quality.itp-line"
+              "model": "quality.itp-line"
             },
             "values": {
               "id": "field:lineItemId",
@@ -136,7 +136,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "quality.itp-line"
+              "model": "quality.itp-line"
             },
             "values": {
               "id": "field:lineItemId",
@@ -164,7 +164,7 @@
             "as": "line",
             "handler": "record.read",
             "parameters": {
-              "recordType": "quality.itp-line"
+              "model": "quality.itp-line"
             },
             "values": {
               "id": "field:lineItemId"
@@ -174,7 +174,7 @@
             "as": "plan",
             "handler": "record.read",
             "parameters": {
-              "recordType": "quality.itp"
+              "model": "quality.itp"
             },
             "values": {
               "id": "step:line.itp"
@@ -205,7 +205,7 @@
                 "lineId": "itp-line",
                 "result": "result"
               },
-              "recordType": "quality.inspection-record"
+              "model": "quality.inspection-record"
             },
             "values": {
               "disciplineId": "step:line.discipline",
@@ -219,7 +219,7 @@
             "as": "passed",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "quality.itp-line"
+              "model": "quality.itp-line"
             },
             "values": {
               "id": "field:lineItemId",
@@ -231,7 +231,7 @@
             "as": "failed",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "quality.itp-line"
+              "model": "quality.itp-line"
             },
             "values": {
               "description": "field:description",
@@ -262,7 +262,7 @@
             "as": "approved",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "quality.ncr"
+              "model": "quality.ncr"
             },
             "values": {
               "id": "field:id",
@@ -274,7 +274,7 @@
             "as": "rejected",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "quality.ncr"
+              "model": "quality.ncr"
             },
             "values": {
               "comment": "field:comment",
@@ -304,7 +304,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "quality.ncr"
+              "model": "quality.ncr"
             },
             "values": {
               "id": "field:id",
@@ -340,7 +340,7 @@
                 "qcDisciplineId": "discipline",
                 "severity": "severity"
               },
-              "recordType": "quality.ncr"
+              "model": "quality.ncr"
             },
             "values": {
               "id": "literal:"
@@ -372,7 +372,7 @@
                 "preventiveAction": "preventive-action",
                 "rootCause": "root-cause"
               },
-              "recordType": "quality.ncr",
+              "model": "quality.ncr",
               "required": [
                 "disposition"
               ]
@@ -385,7 +385,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "quality.ncr"
+              "model": "quality.ncr"
             },
             "values": {
               "correctiveAction": "field:correctiveAction",
@@ -415,7 +415,7 @@
             "name": "activeItpCount"
           }
         ],
-        "recordType": "quality.itp",
+        "model": "quality.itp",
         "where": {
           "is-active": true,
           "status": "active"
@@ -431,10 +431,10 @@
       "kind": "data-source",
       "parameters": {
         "field": "contract",
+        "fieldOf": "quality.itp",
         "label": "contract-no",
-        "model": "quality.itp",
-        "order": "-created-at",
-        "recordType": "supply.contract"
+        "model": "supply.contract",
+        "order": "-created-at"
       },
       "permission": "Inspection.View",
       "provider": "record-options",
@@ -446,9 +446,9 @@
       "kind": "data-source",
       "parameters": {
         "field": "discipline",
+        "fieldOf": "quality.itp",
         "label": "name",
-        "model": "quality.itp",
-        "recordType": "quality.discipline"
+        "model": "quality.discipline"
       },
       "permission": "Inspection.View",
       "provider": "record-options",
@@ -460,10 +460,10 @@
       "kind": "data-source",
       "parameters": {
         "field": "equipment",
+        "fieldOf": "quality.itp",
         "label": "{tag-number} - {name}",
-        "model": "quality.itp",
-        "order": "tag-number",
-        "recordType": "assets.equipment"
+        "model": "assets.equipment",
+        "order": "tag-number"
       },
       "permission": "Inspection.View",
       "provider": "record-options",
@@ -531,7 +531,7 @@
             "name": "contractName"
           }
         ],
-        "recordType": "quality.itp"
+        "model": "quality.itp"
       },
       "permission": "Inspection.View",
       "provider": "record",
@@ -578,7 +578,7 @@
             "name": "statusName"
           }
         ],
-        "recordType": "quality.itp-line",
+        "model": "quality.itp-line",
         "sort": [
           "sequence-no"
         ],
@@ -596,11 +596,11 @@
       "kind": "data-source",
       "parameters": {
         "label": "{itp.itp-number} - {sequence-no} {activity}",
+        "model": "quality.itp-line",
         "order": [
           "itp",
           "sequence-no"
-        ],
-        "recordType": "quality.itp-line"
+        ]
       },
       "permission": "Inspection.Create",
       "provider": "record-options",
@@ -643,7 +643,7 @@
             "name": "statusName"
           }
         ],
-        "recordType": "quality.itp",
+        "model": "quality.itp",
         "sort": [
           "-created-at"
         ],
@@ -661,8 +661,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{itp-number} - {title}",
-        "order": "itp-number",
-        "recordType": "quality.itp"
+        "model": "quality.itp",
+        "order": "itp-number"
       },
       "permission": "IRN.Approve",
       "provider": "record-options",
@@ -698,7 +698,7 @@
             "name": "closedOnTimeRate"
           }
         ],
-        "recordType": "quality.ncr",
+        "model": "quality.ncr",
         "where": {
           "is-active": true
         }
@@ -755,7 +755,7 @@
             "name": "avgDaysToClose"
           }
         ],
-        "recordType": "quality.ncr",
+        "model": "quality.ncr",
         "sort": [
           "-total"
         ],
@@ -780,8 +780,8 @@
             "name": "total"
           }
         ],
+        "model": "quality.ncr",
         "months": 12,
-        "recordType": "quality.ncr",
         "where": {
           "is-active": true
         }
@@ -808,7 +808,7 @@
             "name": "total"
           }
         ],
-        "recordType": "quality.ncr",
+        "model": "quality.ncr",
         "where": {
           "is-active": true
         }
@@ -891,7 +891,7 @@
             "name": "lineItem"
           }
         ],
-        "recordType": "quality.ncr"
+        "model": "quality.ncr"
       },
       "permission": "Inspection.View",
       "provider": "record",
@@ -946,7 +946,7 @@
             "name": "dispositionName"
           }
         ],
-        "recordType": "quality.ncr",
+        "model": "quality.ncr",
         "sort": [
           "-raised-date"
         ],
@@ -969,7 +969,7 @@
             "name": "openNcrCount"
           }
         ],
-        "recordType": "quality.ncr",
+        "model": "quality.ncr",
         "where": {
           "is-active": true,
           "status": {
@@ -987,10 +987,10 @@
       "kind": "data-source",
       "parameters": {
         "field": "package",
+        "fieldOf": "quality.itp",
         "label": "package-number",
-        "model": "quality.itp",
-        "order": "-created-at",
-        "recordType": "supply.procurement-package"
+        "model": "supply.procurement-package",
+        "order": "-created-at"
       },
       "permission": "Inspection.View",
       "provider": "record-options",
@@ -1002,9 +1002,9 @@
       "kind": "data-source",
       "parameters": {
         "field": "project",
+        "fieldOf": "quality.itp",
         "label": "project-name",
-        "model": "quality.itp",
-        "recordType": "core.project"
+        "model": "core.project"
       },
       "permission": "Inspection.View",
       "provider": "record-options",
@@ -1048,7 +1048,7 @@
             "name": "statusName"
           }
         ],
-        "recordType": "quality.itp",
+        "model": "quality.itp",
         "sort": [
           "-created-at"
         ],
@@ -1110,7 +1110,7 @@
             "name": "dispositionName"
           }
         ],
-        "recordType": "quality.ncr",
+        "model": "quality.ncr",
         "sort": [
           "-raised-date"
         ],

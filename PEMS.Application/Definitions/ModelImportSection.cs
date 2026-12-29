@@ -47,9 +47,9 @@ public static class ModelImportSection
             if (entry["stage"] is not JsonObject stage || stage.Count == 0)
                 { problems.Add(new(at + "/stage", "required", "Def_Err_Required", "stage holds the parameters of the staging (file, folder, sheets, columns, "
                     + "...).")); continue; }
-            if (stage.Any(p => p.Key is "profile" or "recordType" or "redirect"))
+            if (stage.Any(p => p.Key is "profile" or "model" or "redirect"))
                 { problems.Add(new(at + "/stage", "overlap", "Def_Err_Overlap",
-                    "profile, recordType and redirect are given by the engine (key, model, review).")); continue; }
+                    "profile, model and redirect are given by the engine (key, model, review).")); continue; }
             if (bad) continue;
             foreach (var (verb, handler) in Verbs)
             {
@@ -62,7 +62,7 @@ public static class ModelImportSection
         }
     }
 
-    /// <summary>What the handler of a verb is given: the record type and the profile, the lines of <c>stage</c> for the staging, and where it leads.</summary>
+    /// <summary>What the handler of a verb is given: the model and the profile, the lines of <c>stage</c> for the staging, and where it leads.</summary>
     private static JsonObject Parameters(string verb, string key, string record, JsonObject entry, JsonObject stage)
     {
         var review = Word(entry["review"]) ?? $"/p/staged-import-review?batchId={{id}}&import={key}";
@@ -71,13 +71,13 @@ public static class ModelImportSection
         if (verb == "stage")
         {
             parameters["profile"] = Word(entry["batches"]) ?? Profile(key);
-            parameters["recordType"] = record;
+            parameters["model"] = record;
             foreach (var (name, v) in stage) parameters[name] = v?.DeepClone();
             parameters["redirect"] = review;
         }
         else
         {
-            parameters["recordType"] = record;
+            parameters["model"] = record;
             parameters["profile"] = Profile(key);
             if (verb is "template" or "errors") parameters["get"] = true;
             if (verb == "template" && Word(entry["templateName"]) is { } name) parameters["fileName"] = name;

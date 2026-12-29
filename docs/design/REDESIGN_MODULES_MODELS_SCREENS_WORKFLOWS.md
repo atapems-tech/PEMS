@@ -18,7 +18,7 @@ Status: proposal for the owner, 2026-12-11. Nothing is built.
 |---|---|
 | Definition store | One generic store already in the DB: `Definition` (kind, key, app, origin, title, published version), `DefinitionVersion` (payload JSON, status, hash, who/when), `DefinitionReference`, `DefinitionGrant`, `DefinitionStamp`. The JSON files only seed it. |
 | Definition kinds | 11 kinds, 3,820 files: data-source 1,351, action 924, form 756, page 478, record-type 221, workflow 32, permission-set 20, help-article 16, reference-data 11, module 10, route 1 |
-| Business data | Two systems side by side: about 346 EF tables in C# (with 224 `*Operations.cs` and 427 `*Service.cs`), and record types, which are real SQL tables read and written generically (`RecordData`) |
+| Business data | Two systems side by side: about 346 EF tables in C# (with 224 `*Operations.cs` and 427 `*Service.cs`), and models, which are real SQL tables read and written generically (`RecordData`) |
 | Workflow | Three places: the `workflow` definition kind, `RecordWorkflow`, and the WorkflowPlatform `WorkflowDefinitions` table |
 
 **The mess, in short:** the store is already generic. The problem is that one business object is spread over 8–10 definitions of different kinds, and that data and logic live in two systems.
@@ -75,7 +75,7 @@ If you want four physical tables after all, they can be thin heads over the same
 
 ### 3.4 Business data: one data engine
 
-- A Model names its table. The generic data engine, which today serves record types, reads and writes every model the same way. That covers permissions, rules, history and import.
+- A Model names its table. The generic data engine, which today serves models, reads and writes every model the same way. That covers permissions, rules, history and import.
 - **New fields from the UI.** Publishing a model generates the additive schema change, such as adding or widening a column, and the migrator applies it. Removing or renaming a column waits for a release.
   - This changes the code-first DB decision of 2026-10-22, for model tables only. You need to decide this.
 - **Schema rule (to settle before starting).** Main already does part of this under ADR-0017 / SCRUM-38: record tables live in SQL schema `mod`, and `RecordSchemaApplier` creates missing tables and adds missing nullable columns. It never drops or alters anything. It runs at start and after a migrator package, but not when a definition is published in the editor. The proposed rule:
@@ -281,7 +281,7 @@ It stays in its own table, `admin.Workflows`, keyed by (module, model), so it ca
 7. **Closed (SCRUM-766):** there is no named function any more; every need became a definition or a part of an engine. The question was: is the named function the only escape hatch for code, and is `survey` the pilot? Both are assumed as yes.
 8. **Module overlaps (owner, 2026-12-11).** For now the rollout uses the module slugs proposed in the rollout plan. SCRUM-1271 audits and proposes improvements separately, at low priority.
 9. **Export and import (owner, 2026-12-11).** One migrator service builds and reads packages. The change-set export and the migrator center both use it. Importing a package puts its definitions into the importer's open change set, so they go through the same check and admin publish.
-   - *Built (SCRUM-1272):* `IDefinitionPackages` is the service. The package is the migrator zip with a new kind, `definitions`, which may be unsigned and is still checksummed. The change-set export, the export of one version, `/f/definition-import`, the vendor packager and the migrator center all use the service. The older `pems.definitions/1` JSON file still imports. The definitions of any migrator package become drafts in the runner's open change set. The schema update and the data feed keep their path. Publishing a menu, permission set, record type, reference data or help article now applies it at once; before, the migrator did this after shipping.
+   - *Built (SCRUM-1272):* `IDefinitionPackages` is the service. The package is the migrator zip with a new kind, `definitions`, which may be unsigned and is still checksummed. The change-set export, the export of one version, `/f/definition-import`, the vendor packager and the migrator center all use the service. The older `pems.definitions/1` JSON file still imports. The definitions of any migrator package become drafts in the runner's open change set. The schema update and the data feed keep their path. Publishing a menu, permission set, model, reference data or help article now applies it at once; before, the migrator did this after shipping.
 
 ## 6. Expected result
 

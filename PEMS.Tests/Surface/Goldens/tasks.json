@@ -26,7 +26,7 @@
             "name": "author-employee_label"
           }
         ],
-        "recordType": "tasks.comment",
+        "model": "tasks.comment",
         "search": [
           "author-name",
           "body"
@@ -43,7 +43,7 @@
       "key": "tasks.comment.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "tasks.comment"
+        "model": "tasks.comment"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -120,7 +120,7 @@
             "name": "sprint_label"
           }
         ],
-        "recordType": "tasks.item",
+        "model": "tasks.item",
         "search": [
           "title",
           "description",
@@ -143,7 +143,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "tasks.item"
+        "model": "tasks.item"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -157,11 +157,11 @@
           "title",
           "parent"
         ],
+        "model": "tasks.item",
         "nodes": {
           "label": "title",
           "parent": "parent"
         },
-        "recordType": "tasks.item",
         "search": [
           "title"
         ],
@@ -180,7 +180,7 @@
       "key": "tasks.item.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "tasks.item"
+        "model": "tasks.item"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -209,7 +209,7 @@
             "name": "target_label"
           }
         ],
-        "recordType": "tasks.link",
+        "model": "tasks.link",
         "search": [
           "link-type"
         ],
@@ -225,7 +225,7 @@
       "key": "tasks.link.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "tasks.link"
+        "model": "tasks.link"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -254,7 +254,7 @@
             "name": "employee_label"
           }
         ],
-        "recordType": "tasks.member",
+        "model": "tasks.member",
         "search": [
           "role"
         ],
@@ -270,7 +270,7 @@
       "key": "tasks.member.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "tasks.member"
+        "model": "tasks.member"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -302,7 +302,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "tasks.sprint",
+        "model": "tasks.sprint",
         "search": [
           "name",
           "goal"
@@ -320,7 +320,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "tasks.sprint"
+        "model": "tasks.sprint"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -330,7 +330,7 @@
       "key": "tasks.sprint.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "tasks.sprint"
+        "model": "tasks.sprint"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -356,7 +356,7 @@
             "name": "work-space_label"
           }
         ],
-        "recordType": "tasks.status",
+        "model": "tasks.status",
         "search": [
           "name",
           "name-fa",
@@ -375,7 +375,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "tasks.status"
+        "model": "tasks.status"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -409,7 +409,7 @@
             "name": "to-status_label"
           }
         ],
-        "recordType": "tasks.transition",
+        "model": "tasks.transition",
         "search": [],
         "sort": [
           "-created-at"
@@ -423,7 +423,7 @@
       "key": "tasks.transition.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "tasks.transition"
+        "model": "tasks.transition"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -450,7 +450,7 @@
             "name": "work-space_label"
           }
         ],
-        "recordType": "tasks.type",
+        "model": "tasks.type",
         "search": [
           "name",
           "name-fa",
@@ -469,7 +469,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "tasks.type"
+        "model": "tasks.type"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -497,7 +497,7 @@
             "name": "employee_label"
           }
         ],
-        "recordType": "tasks.watcher",
+        "model": "tasks.watcher",
         "search": [],
         "sort": [
           "-created-at"
@@ -511,7 +511,7 @@
       "key": "tasks.watcher.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "tasks.watcher"
+        "model": "tasks.watcher"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -537,7 +537,7 @@
             "name": "owner-department_label"
           }
         ],
-        "recordType": "tasks.work-space",
+        "model": "tasks.work-space",
         "search": [
           "key",
           "name",
@@ -557,7 +557,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "key",
-        "recordType": "tasks.work-space"
+        "model": "tasks.work-space"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3552,6 +3552,10 @@
   },
   "appliers": {},
   "definitions": {
+    "flow": [
+      "tasks.item",
+      "tasks.sprint"
+    ],
     "menu": [
       "tasks.item-model-menu",
       "tasks.meeting-model-menu",
@@ -3576,10 +3580,6 @@
     ],
     "permission-set": [
       "tasks-access"
-    ],
-    "workflow": [
-      "tasks.item",
-      "tasks.sprint"
     ]
   },
   "facts": {
@@ -4007,7 +4007,7 @@
                   "id": "assigned-to"
                 },
                 "name": "active",
-                "recordType": "organization.employee",
+                "recordModel": "organization.employee",
                 "where": {
                   "is-active": true
                 }
@@ -4018,7 +4018,7 @@
                   "work-space": "work-space"
                 },
                 "name": "member",
-                "recordType": "tasks.member",
+                "recordModel": "tasks.member",
                 "where": {
                   "is-active": true
                 }
@@ -4028,7 +4028,7 @@
                   "id": "assigned-to"
                 },
                 "name": "department",
-                "recordType": "organization.employee",
+                "recordModel": "organization.employee",
                 "where": {
                   "department": "lookups.space.owner-department",
                   "is-active": true
@@ -4055,7 +4055,7 @@
                   "id": "assigned-to"
                 },
                 "name": "active",
-                "recordType": "organization.employee",
+                "recordModel": "organization.employee",
                 "where": {
                   "is-active": true
                 }
@@ -4342,7 +4342,7 @@
               {
                 "name": "inUse",
                 "parent": "work-item-status",
-                "recordType": "tasks.item",
+                "recordModel": "tasks.item",
                 "where": {
                   "is-active": true
                 }
@@ -4366,7 +4366,7 @@
                   "work-space": "work-space"
                 },
                 "name": "otherToDo",
-                "recordType": "tasks.status",
+                "recordModel": "tasks.status",
                 "where": {
                   "category": "ToDo",
                   "is-active": true
@@ -4578,7 +4578,7 @@
                   "work-space": "work-space"
                 },
                 "name": "others",
-                "recordType": "tasks.type",
+                "recordModel": "tasks.type",
                 "where": {
                   "is-active": true,
                   "is-subtask": false

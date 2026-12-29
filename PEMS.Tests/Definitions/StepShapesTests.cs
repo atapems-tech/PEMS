@@ -45,26 +45,26 @@ public class StepShapesTests
     // the parameters stand on the step itself; the parameter "values" is written "compute"
     [InlineData("""{ "as": "sum", "handler": "values.compute", "when": "values.a == '1'", "compute": { "b": "1 + 1" }, "values": { "a": "field:a" } }""",
         """{ "as": "sum", "handler": "values.compute", "when": "values.a == '1'", "parameters": { "values": { "b": "1 + 1" } }, "values": { "a": "field:a" } }""")]
-    [InlineData("""{ "handler": "record.read", "recordType": "shop.line", "match": { "order": "id" } }""",
-        """{ "handler": "record.read", "parameters": { "recordType": "shop.line", "match": { "order": "id" } } }""")]
+    [InlineData("""{ "handler": "record.read", "model": "shop.line", "match": { "order": "id" } }""",
+        """{ "handler": "record.read", "parameters": { "model": "shop.line", "match": { "order": "id" } } }""")]
     // the model the step stands in, and the posted record
     [InlineData("""{ "handler": "workflow.transition", "values": { "actionType": "literal:close" } }""",
-        """{ "handler": "workflow.transition", "parameters": { "recordType": "shop.order" }, "values": { "actionType": "literal:close", "id": "field:id" } }""")]
+        """{ "handler": "workflow.transition", "parameters": { "model": "shop.order" }, "values": { "actionType": "literal:close", "id": "field:id" } }""")]
     [InlineData("""{ "handler": "record.update-where", "where": { "owner": "param:id" }, "set": { "is-active": false } }""",
-        """{ "handler": "record.update-where", "parameters": { "recordType": "shop.order", "where": { "owner": "param:id" }, "set": { "is-active": false } } }""")]
+        """{ "handler": "record.update-where", "parameters": { "model": "shop.order", "where": { "owner": "param:id" }, "set": { "is-active": false } } }""")]
     // the record a step works on
-    [InlineData("""{ "handler": "record.read", "recordType": "shop.line", "id": "step:made.id" }""",
-        """{ "handler": "record.read", "parameters": { "recordType": "shop.line" }, "values": { "id": "step:made.id" } }""")]
+    [InlineData("""{ "handler": "record.read", "model": "shop.line", "id": "step:made.id" }""",
+        """{ "handler": "record.read", "parameters": { "model": "shop.line" }, "values": { "id": "step:made.id" } }""")]
     [InlineData("""{ "handler": "record.attach", "id": "made" }""", """{ "handler": "record.attach", "parameters": { "id": "made" } }""")]
     [InlineData("""{ "handler": "rows.read", "source": "lines", "first": [ "code", { "text": "name" } ] }""",
         """{ "handler": "rows.read", "parameters": { "source": "lines", "first": { "code": "code", "text": "name" } } }""")]
     // what the designer writes under "parameters" is joined with what stands on the step
-    [InlineData("""{ "handler": "record.create", "gate": "create", "map": { "a": "a" }, "parameters": { "recordType": "shop.order", "map": { "b": "b" } } }""",
-        """{ "handler": "record.create", "parameters": { "recordType": "shop.order", "map": { "b": "b", "a": "a" }, "gate": "create" } }""")]
+    [InlineData("""{ "handler": "record.create", "gate": "create", "map": { "a": "a" }, "parameters": { "model": "shop.order", "map": { "b": "b" } } }""",
+        """{ "handler": "record.create", "parameters": { "model": "shop.order", "map": { "b": "b", "a": "a" }, "gate": "create" } }""")]
     public void A_short_step_is_written_out(string written, string expected) => Same(expected, Whole(written));
 
     [Theory]
-    [InlineData("""{ "handler": "record.create", "parameters": { "recordType": "shop.line", "map": { "a": "a" } }, "values": { "a": "field:b" } }""")]
+    [InlineData("""{ "handler": "record.create", "parameters": { "model": "shop.line", "map": { "a": "a" } }, "values": { "a": "field:b" } }""")]
     [InlineData("""{ "handler": "values.compute", "parameters": { "values": { "a": "1" } } }""")]
     [InlineData("""{ "handler": "values.compute", "other": 1 }""")]             // no parameter of the handler: the check of the steps refuses it
     [InlineData("""{ "handler": "shop.unknown", "compute": { "a": "1" } }""")]
@@ -96,7 +96,7 @@ public class StepShapesTests
             { {{Head}}, "actions": { "shop-close": { "title": { "en": "Close", "fa": "بستن" }, "steps": [ { "as": "order", "handler": "record.read" } ] } } }
             """)).Definitions.Single(d => d.Key == "shop-close");
         var step = (JsonObject)JsonNode.Parse(held.PayloadJson)!["parameters"]!["steps"]![0]!;
-        Same("""{ "as": "order", "handler": "record.read", "parameters": { "recordType": "shop.order" }, "values": { "id": "field:id" } }""", step);
+        Same("""{ "as": "order", "handler": "record.read", "parameters": { "model": "shop.order" }, "values": { "id": "field:id" } }""", step);
     }
 
     [Fact]
@@ -112,7 +112,7 @@ public class StepShapesTests
         SectionedDefinition Action() => DefinitionSections.Expand("model", "shop.order", payload).Definitions.Single(d => d.Kind == "action");
         var before = O(Action().PayloadJson);
         Same("""
-            { "handler": "record.update", "parameters": { "recordType": "shop.order", "gate": "note", "map": { "note": "note", "by": "author" } },
+            { "handler": "record.update", "parameters": { "model": "shop.order", "gate": "note", "map": { "note": "note", "by": "author" } },
               "values": { "note": "field:note", "by": "context:employeeId", "id": "field:id" } }
             """, (JsonObject)before["parameters"]!["steps"]![1]!);
         var form = DefinitionSections.Expand("model", "shop.order", payload).Definitions.Single(d => d.Kind == "form");

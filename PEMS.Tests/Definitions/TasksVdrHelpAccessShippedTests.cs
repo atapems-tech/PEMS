@@ -40,7 +40,7 @@ public sealed class TasksVdrHelpAccessShippedTests
     private static JsonObject Access(string model) => ShippedDefinitions.Payload("model", model);
 
     /// <summary>The model as the record engine reads it, bound to a user who holds <paramref name="permissions"/> (and no looked-up model: a gate through a lookup fails closed).</summary>
-    private static RecordType Bound(string key, params string[] permissions)
+    private static RecordModel Bound(string key, params string[] permissions)
     {
         var payload = ShippedDefinitions.Payload("model", key);
         var access = Access(key);
@@ -70,7 +70,7 @@ public sealed class TasksVdrHelpAccessShippedTests
             "loop":   { "anyOf": ["loop"] } } }
         """;
 
-    private static RecordType Synthetic(params string[] permissions)
+    private static RecordModel Synthetic(params string[] permissions)
         => ModelRecords.Parse("wq", "item", Item) with { RowBound = new RowAccessBound(new HashSet<string>(permissions, StringComparer.Ordinal), new Dictionary<string, AdoptedTable?>()) };
 
     [Fact]
@@ -101,7 +101,7 @@ public sealed class TasksVdrHelpAccessShippedTests
         foreach (var key in ActionKeys())
             foreach (var (handler, parameters) in Steps(ShippedDefinitions.Payload("action", key)))
             {
-                if (parameters["gate"]?.GetValue<string>() is not { } gate || parameters["recordType"]?.GetValue<string>() is not { } model) continue;
+                if (parameters["gate"]?.GetValue<string>() is not { } gate || parameters["model"]?.GetValue<string>() is not { } model) continue;
                 var gates = Access(model)["gates"] as JsonObject;
                 Assert.True(gates?.ContainsKey(gate) == true, $"{key}: {handler} names gate '{gate}', which {model} does not define.");
                 Assert.False(RecordGates.Possible(Bound(model), gate), $"{key}: gate '{model}.{gate}' lets a user with no permission through.");
@@ -141,7 +141,7 @@ public sealed class TasksVdrHelpAccessShippedTests
             var action = ShippedDefinitions.Payload("action", key);
             foreach (var (handler, parameters) in Steps(action))
             {
-                if (!Writes.TryGetValue(handler, out var verbs) || parameters["recordType"]?.GetValue<string>() is not { } model) continue;
+                if (!Writes.TryGetValue(handler, out var verbs) || parameters["model"]?.GetValue<string>() is not { } model) continue;
                 if (parameters["gate"] is not null) continue;
                 var everyone = (Access(model)["everyone"] as JsonArray ?? []).Select(v => v?.GetValue<string>()).OfType<string>().ToList();
                 if (verbs.Any(everyone.Contains)) open.Add($"{key}|{handler}|{model}");

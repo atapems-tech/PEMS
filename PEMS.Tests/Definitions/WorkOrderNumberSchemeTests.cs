@@ -11,7 +11,7 @@ namespace PEMS.Tests.Definitions;
 /// <summary>SCRUM-1350: <c>numberingScheme</c> next to <c>numbering</c>: the administrator's active scheme numbers a work order, else the pattern of the SHIPPED model does.</summary>
 public sealed class WorkOrderNumberSchemeTests
 {
-    private static RecordType Type() => ModelRecords.Parse("work", "work-order", ShippedDefinitions.Payload("model", "work.work-order"));
+    private static RecordModel Type() => ModelRecords.Parse("work", "work-order", ShippedDefinitions.Payload("model", "work.work-order"));
 
     private sealed class Numbers(string answer) : INumberingService
     {

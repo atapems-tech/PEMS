@@ -14,11 +14,11 @@ public static class RecordLinkTargets
     private static TranslatableText Unknown => EngineText("engine.oneChosenItemsDoesNot");
 
     /// <summary>The link list of a field of an adopted model that names its target; null for every other field.</summary>
-    public static AdoptedLinks? Of(RecordType type, string? field)
+    public static AdoptedLinks? Of(RecordModel type, string? field)
         => field is not null && type.Adopt?.Links.GetValueOrDefault(field) is { Target: not null } links ? links : null;
 
     /// <summary>The refusal of a list that holds an id without an active target row, on that field; null when every id is known.</summary>
-    internal static async Task<RecordRule?> CheckAsync(IServiceProvider services, PEMSDbContext db, RecordType type, IReadOnlyDictionary<string, object?> row,
+    internal static async Task<RecordRule?> CheckAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, IReadOnlyDictionary<string, object?> row,
         IReadOnlyDictionary<string, object?>? stored, CancellationToken ct)
     {
         foreach (var (slug, links) in type.Adopt?.Links ?? new Dictionary<string, AdoptedLinks>())
@@ -30,7 +30,7 @@ public static class RecordLinkTargets
                     JsonSerializer.SerializeToNode(EngineText("engine.atMostItemsCanChosen", max), PemsJson.Options),
                     slug, null, []);
             if (ids.Count == 0 || stored is not null && links.Ids(RecordValues.Shown(stored.GetValueOrDefault(slug)), 0).SequenceEqual(ids)) continue;
-            if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(links.Target, ct) is not { } target) continue;
+            if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(links.Target, ct) is not { } target) continue;
             var active = RecordFields.Of(target, "is-active") is null ? "" : $" AND {RecordSql.Column(target, "is-active")} = 1";
             var known = 0;
             foreach (var part in ids.Chunk(Chunk))

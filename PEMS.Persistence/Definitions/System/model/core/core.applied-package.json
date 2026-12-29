@@ -100,7 +100,7 @@
           "success": { "en": "The package was read.", "fa": "بسته خوانده شد." },
           "redirect": "/f/migrator-inspect",
           "handler": "operation.invoke",
-          "model": "Migrator",
+          "service": "Migrator",
           "action": "Inspect",
           "args": { "package": "file:file", "actor": "context:userName" },
           "upload": { "profile": "migrationPackage", "maxFileMb": 100 }
@@ -124,7 +124,7 @@
           "success": { "en": "The package was run.", "fa": "بسته اجرا شد." },
           "redirect": "/p/migrator-history",
           "handler": "operation.invoke",
-          "model": "Migrator",
+          "service": "Migrator",
           "action": "Run",
           "args": { "package": "file:file", "confirm": "field:confirm", "actor": "context:userName" },
           "upload": { "profile": "migrationPackage", "maxFileMb": 100 }
@@ -153,7 +153,7 @@
         "save": {
           "title": { "en": "Build a package of definitions", "fa": "ساخت بستهٔ تعریف‌ها" },
           "handler": "operation.invoke",
-          "model": "Packager",
+          "service": "Packager",
           "action": "BuildDefinitions",
           "args": { "definitionRefs": "field:definitions" }
         },
@@ -177,7 +177,7 @@
         "save": {
           "title": { "en": "Build a feed package", "fa": "ساخت بسته داده" },
           "handler": "operation.invoke",
-          "model": "Packager",
+          "service": "Packager",
           "action": "BuildFeed",
           "args": { "toVersion": "field:toVersion", "entity": "field:entity", "mode": "field:mode", "rowsJson": "field:rows", "keyFields": "field:keyFields" }
         },
@@ -196,7 +196,7 @@
           "description": { "en": "What the feed package would contain, before it is signed and downloaded", "fa": "محتوای بسته پیش از امضا و دریافت" },
           "success": { "en": "The preview was made.", "fa": "پیش‌نمایش ساخته شد." },
           "handler": "operation.invoke",
-          "model": "Packager",
+          "service": "Packager",
           "action": "PreviewFeed",
           "args": { "toVersion": "field:toVersion", "entity": "field:entity", "mode": "field:mode", "rowsJson": "field:rows", "keyFields": "field:keyFields" }
         },
@@ -211,7 +211,7 @@
         "save": {
           "title": { "en": "Build an install package", "fa": "ساخت بسته نصب" },
           "handler": "operation.invoke",
-          "model": "Packager",
+          "service": "Packager",
           "action": "BuildInstall",
           "args": { "toVersion": "field:toVersion", "schemaLevel": "field:schemaLevel", "definitionRefs": "field:definitions" }
         },
@@ -236,7 +236,7 @@
         "save": {
           "title": { "en": "Build an update package", "fa": "ساخت بسته به‌روزرسانی" },
           "handler": "operation.invoke",
-          "model": "Packager",
+          "service": "Packager",
           "action": "BuildUpdate",
           "args": { "fromVersion": "field:fromVersion", "toVersion": "field:toVersion", "schemaLevel": "field:schemaLevel", "definitionRefs": "field:definitions" }
         },

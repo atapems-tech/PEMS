@@ -6,35 +6,35 @@ namespace PEMS.Web.Definitions;
 
 // The choices of a lookup field of another model, on record-options.
 
-/// <summary>The gate of the choices of another model's lookup field (<c>model</c> and <c>field</c> of record-options).</summary>
+/// <summary>The gate of the choices of another model's lookup field (<c>fieldOf</c> and <c>field</c> of record-options).</summary>
 public static class RecordChoicesOf
 {
-    public const string Model = "model", Field = "field";
+    public const string Of = "fieldOf", Field = "field";
 
     /// <summary>The definition check: the two come together, a model address and a field name.</summary>
     public static void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (parameters?[Model] is null && parameters?[Field] is null) return;
-        if (!IsModelName(parameters![Model]) || !RecordSql.IsName(Str(parameters[Field])))
-            errors.WrongType("/" + Model, "model (module.model) and field (its lookup field with labelWith model) come together.");
+        if (parameters?[Of] is null && parameters?[Field] is null) return;
+        if (!IsModelName(parameters![Of]) || !RecordSql.IsName(Str(parameters[Field])))
+            errors.WrongType("/" + Of, "fieldOf (module.model) and field (its lookup field with labelWith model) come together.");
     }
 
-    public static async Task<(RecordType? Type, bool May)> GateAsync(IServiceProvider services, IReadOnlyDictionary<string, string?> parameters,
+    public static async Task<(RecordModel? Type, bool May)> GateAsync(IServiceProvider services, IReadOnlyDictionary<string, string?> parameters,
         IReadOnlyCollection<string> roles, CancellationToken ct)
     {
-        var own = parameters.Where(p => p.Key != Model && p.Key != Field).ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
-        if (parameters.GetValueOrDefault(Model) is { Length: > 0 } modelKey && parameters.GetValueOrDefault(Field) is { Length: > 0 } fieldName)
+        var own = parameters.Where(p => p.Key != Of && p.Key != Field).ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
+        if (parameters.GetValueOrDefault(Of) is { Length: > 0 } modelKey && parameters.GetValueOrDefault(Field) is { Length: > 0 } fieldName)
         {
-            var registry = services.GetRequiredService<RecordTypeRegistry>();
+            var registry = services.GetRequiredService<RecordModelRegistry>();
             if (await registry.GetAsync(modelKey, ct) is { } model
-                && await registry.GetAsync(parameters.GetValueOrDefault("recordType"), ct) is { } type
+                && await registry.GetAsync(parameters.GetValueOrDefault("model"), ct) is { } type
                 && Covers(model.Field(fieldName), type, own)
                     && await RecordAccess.CanReadAsync(services, model, roles, ct)) return (RecordAccess.EveryRow(type), true);
         }
         return await RecordFieldGrants.GateAsync(services, own, roles, ct);
     }
 
-    private static bool Covers(RecordField? field, RecordType type, IReadOnlyDictionary<string, string?> parameters)
+    private static bool Covers(RecordField? field, RecordModel type, IReadOnlyDictionary<string, string?> parameters)
         => RecordFieldGrants.SourceNames(type, parameters) is { } names
             && ModelLabelWith.Covers(field, type, names.Where(n => n is not ("id" or "is-active")).ToList());
 }

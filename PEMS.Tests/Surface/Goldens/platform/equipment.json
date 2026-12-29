@@ -18,7 +18,7 @@
                 "en": "The equipment was not found.",
                 "fa": "تجهیز پیدا نشد."
               },
-              "recordType": "assets.equipment"
+              "model": "assets.equipment"
             },
             "values": {
               "id": "field:equipmentId"
@@ -30,8 +30,8 @@
             "parameters": {
               "measures": [
                 {
+                  "model": "assets.equipment",
                   "name": "parents",
-                  "recordType": "assets.equipment",
                   "where": {
                     "id": "param:parentEquipmentId",
                     "is-active": true
@@ -76,7 +76,7 @@
                 "installationDate": "installation-date",
                 "parentEquipmentId": "parent-equipment"
               },
-              "recordType": "assets.equipment"
+              "model": "assets.equipment"
             },
             "values": {
               "functionalLocationId": "field:functionalLocationId",
@@ -105,18 +105,18 @@
           "classification-source": "literal:RULE",
           "equipment-class": "result"
         },
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "result": {
           "code": "code",
-          "recordType": "assets.equipment-class"
+          "model": "assets.equipment-class"
         },
         "start": true,
         "suggest": {
+          "model": "assets.classification-suggestion",
           "once": [
             "equipment",
             "suggested-class"
           ],
-          "recordType": "assets.classification-suggestion",
           "set": {
             "confidence": "tier",
             "equipment": "record",
@@ -252,7 +252,7 @@
           "serialNumber": "serial-number",
           "tagNumber": "tag-number"
         },
-        "recordType": "assets.equipment"
+        "model": "assets.equipment"
       },
       "permission": "Equipment.Create",
       "redirect": "/p/equipments",
@@ -279,8 +279,8 @@
                 "en": "The chosen equipment is not valid or not active.",
                 "fa": "تجهیز انتخاب‌شده نامعتبر یا غیرفعال است."
               },
+              "model": "assets.equipment",
               "permission": "EquipmentCriticality.Create",
-              "recordType": "assets.equipment",
               "where": {
                 "is-active": true
               }
@@ -293,8 +293,8 @@
             "as": "old",
             "handler": "record.update-where",
             "parameters": {
+              "model": "assets.equipment-criticality",
               "permission": "EquipmentCriticality.Create",
-              "recordType": "assets.equipment-criticality",
               "set": {
                 "is-active": "false"
               },
@@ -321,7 +321,7 @@
                 "riskLevel": "risk-level",
                 "safetyImpact": "safety-impact"
               },
-              "recordType": "assets.equipment-criticality"
+              "model": "assets.equipment-criticality"
             },
             "values": {
               "criticalityClass": "field:criticalityClass",
@@ -361,7 +361,7 @@
                 "en": "The equipment was not found.",
                 "fa": "تجهیز پیدا نشد."
               },
-              "recordType": "assets.equipment"
+              "model": "assets.equipment"
             },
             "values": {
               "id": "field:equipmentId"
@@ -373,8 +373,8 @@
             "parameters": {
               "measures": [
                 {
+                  "model": "assets.equipment",
                   "name": "parents",
-                  "recordType": "assets.equipment",
                   "where": {
                     "id": "param:parentEquipmentId",
                     "is-active": true
@@ -446,7 +446,7 @@
                 "status": "status",
                 "tagNumber": "tag-number"
               },
-              "recordType": "assets.equipment"
+              "model": "assets.equipment"
             },
             "values": {
               "area": "step:v.area",
@@ -481,8 +481,8 @@
       "key": "equipment-import-commit",
       "kind": "action",
       "parameters": {
+        "model": "assets.equipment",
         "profile": "equipment-import-stage",
-        "recordType": "assets.equipment",
         "redirect": "/p/staged-import-review?batchId={id}&import=equipment-import"
       }
     },
@@ -492,8 +492,8 @@
       "key": "equipment-import-discard",
       "kind": "action",
       "parameters": {
+        "model": "assets.equipment",
         "profile": "equipment-import-stage",
-        "recordType": "assets.equipment",
         "redirect": "/p/equipment-import"
       }
     },
@@ -504,8 +504,8 @@
       "kind": "action",
       "parameters": {
         "get": true,
-        "profile": "equipment-import-stage",
-        "recordType": "assets.equipment"
+        "model": "assets.equipment",
+        "profile": "equipment-import-stage"
       }
     },
     "/a/equipment-import-reject": {
@@ -514,8 +514,8 @@
       "key": "equipment-import-reject",
       "kind": "action",
       "parameters": {
+        "model": "assets.equipment",
         "profile": "equipment-import-stage",
-        "recordType": "assets.equipment",
         "redirect": "/p/equipment-import"
       }
     },
@@ -531,7 +531,7 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "core.staged-import-row",
+        "model": "core.staged-import-row",
         "required": [
           "decision"
         ]
@@ -553,7 +553,7 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "core.staged-import-row",
+        "model": "core.staged-import-row",
         "required": [
           "decision"
         ]
@@ -670,6 +670,7 @@
         },
         "mappingVersion": "equipment-register-v1",
         "maxRows": 20000,
+        "model": "assets.equipment",
         "normalizers": {
           "area": "trim",
           "description": "trim",
@@ -694,7 +695,6 @@
         "previewSubtitle": "{name} | {equipment-type} | {area}",
         "previewTitle": "{tag-number}",
         "profile": "equipment-import-stage",
-        "recordType": "assets.equipment",
         "redirect": "/p/staged-import-review?batchId={id}&import=equipment-import",
         "required": [
           "tag-number"
@@ -718,8 +718,8 @@
       "kind": "action",
       "parameters": {
         "get": true,
-        "profile": "equipment-import-stage",
-        "recordType": "assets.equipment"
+        "model": "assets.equipment",
+        "profile": "equipment-import-stage"
       }
     },
     "/a/equipment-scan-commit": {
@@ -728,8 +728,8 @@
       "key": "equipment-scan-commit",
       "kind": "action",
       "parameters": {
+        "model": "assets.equipment",
         "profile": "equipment-scan-stage",
-        "recordType": "assets.equipment",
         "redirect": "/p/staged-import-review?batchId={id}&import=equipment-scan"
       }
     },
@@ -739,8 +739,8 @@
       "key": "equipment-scan-discard",
       "kind": "action",
       "parameters": {
+        "model": "assets.equipment",
         "profile": "equipment-scan-stage",
-        "recordType": "assets.equipment",
         "redirect": "/p/equipment-import"
       }
     },
@@ -751,8 +751,8 @@
       "kind": "action",
       "parameters": {
         "get": true,
-        "profile": "equipment-scan-stage",
-        "recordType": "assets.equipment"
+        "model": "assets.equipment",
+        "profile": "equipment-scan-stage"
       }
     },
     "/a/equipment-scan-reject": {
@@ -761,8 +761,8 @@
       "key": "equipment-scan-reject",
       "kind": "action",
       "parameters": {
+        "model": "assets.equipment",
         "profile": "equipment-scan-stage",
-        "recordType": "assets.equipment",
         "redirect": "/p/equipment-import"
       }
     },
@@ -778,7 +778,7 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "core.staged-import-row",
+        "model": "core.staged-import-row",
         "required": [
           "decision"
         ]
@@ -800,7 +800,7 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "core.staged-import-row",
+        "model": "core.staged-import-row",
         "required": [
           "decision"
         ]
@@ -832,6 +832,7 @@
         ],
         "mappingVersion": "equipment-tag-scan-v1",
         "maxRows": 5000,
+        "model": "assets.equipment",
         "onCreate": {
           "equipment-type": "Unspecified",
           "name": "{tag-number}"
@@ -845,7 +846,6 @@
         },
         "previewTitle": "{tag-number}",
         "profile": "equipment-scan-stage",
-        "recordType": "assets.equipment",
         "redirect": "/p/staged-import-review?batchId={id}&import=equipment-scan",
         "required": [
           "tag-number",
@@ -870,8 +870,8 @@
       "kind": "action",
       "parameters": {
         "get": true,
-        "profile": "equipment-scan-stage",
-        "recordType": "assets.equipment"
+        "model": "assets.equipment",
+        "profile": "equipment-scan-stage"
       }
     },
     "/d/equipment-active-plans": {
@@ -893,7 +893,7 @@
             "name": "job-plan"
           }
         ],
-        "recordType": "work.pm-plan",
+        "model": "work.pm-plan",
         "sort": [
           "id"
         ],
@@ -921,10 +921,10 @@
             "everyRow": true,
             "field": "criticality-class",
             "measure": "latest",
+            "model": "assets.equipment-criticality",
             "name": "criticalityClass",
             "on": "equipment",
             "parent": "equipment",
-            "recordType": "assets.equipment-criticality",
             "where": {
               "is-active": true
             }
@@ -948,7 +948,7 @@
             "path": true
           }
         ],
-        "recordType": "assets.asset",
+        "model": "assets.asset",
         "sort": [
           "id"
         ],
@@ -957,6 +957,7 @@
           "is-active": true
         }
       },
+      "permission": "Equipment.View",
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
@@ -989,7 +990,7 @@
             "name": "disciplineName"
           }
         ],
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "sort": [
           "tag-number"
         ],
@@ -1015,9 +1016,9 @@
             "everyRow": true,
             "field": "next-due-date",
             "measure": "min",
+            "model": "work.pm-plan",
             "name": "nextDueDate",
             "parent": "strategy",
-            "recordType": "work.pm-plan",
             "where": {
               "is-active": true
             }
@@ -1030,7 +1031,7 @@
             "name": "condition-point"
           }
         ],
-        "recordType": "maintenance.strategy",
+        "model": "maintenance.strategy",
         "where": {
           "condition-point.equipment": "param:id",
           "is-active": true
@@ -1054,7 +1055,7 @@
           "tag-number",
           "name"
         ],
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "sort": [
           "tag-number"
         ],
@@ -1084,7 +1085,7 @@
             "template": "{name}"
           }
         ],
-        "recordType": "assets.equipment-class",
+        "model": "assets.equipment-class",
         "sort": [
           "name"
         ],
@@ -1197,7 +1198,7 @@
             "name": "suggestedEquipmentClassName"
           }
         ],
-        "recordType": "assets.classification-suggestion",
+        "model": "assets.classification-suggestion",
         "sort": [
           "-created-at"
         ],
@@ -1320,7 +1321,7 @@
             "name": "count"
           }
         ],
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "where": {
           "is-active": true,
           "status": "Active"
@@ -1350,7 +1351,7 @@
             "name": "count"
           }
         ],
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "where": {
           "is-active": true
         }
@@ -1374,7 +1375,7 @@
             "name": "count"
           }
         ],
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "where": {
           "is-active": true,
           "status": "Inactive"
@@ -1399,7 +1400,7 @@
             "name": "count"
           }
         ],
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "where": {
           "is-active": true
         }
@@ -1476,7 +1477,7 @@
             "name": "total"
           }
         ],
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "where": {
           "is-active": true
         }
@@ -1539,7 +1540,7 @@
             "name": "equipmentTag"
           }
         ],
-        "recordType": "assets.equipment-criticality",
+        "model": "assets.equipment-criticality",
         "sort": [
           "criticality-class"
         ],
@@ -1609,9 +1610,9 @@
       "kind": "data-source",
       "parameters": {
         "field": "discipline",
+        "fieldOf": "assets.equipment",
         "label": "name",
-        "model": "assets.equipment",
-        "recordType": "organization.discipline"
+        "model": "organization.discipline"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1635,8 +1636,8 @@
           "revision-no",
           "status"
         ],
+        "model": "documents.item",
         "permission": "Equipment.View|EngineeringDocuments.View",
-        "recordType": "documents.item",
         "sort": [
           "id"
         ],
@@ -1824,8 +1825,8 @@
           "classification-confidence",
           "classification-source"
         ],
+        "model": "assets.equipment",
         "permission": "Reliability.View",
-        "recordType": "assets.equipment",
         "where": {
           "is-active": true
         }
@@ -1867,7 +1868,7 @@
           "description"
         ],
         "limit": 1,
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "where": {
           "id": "param:id"
         }
@@ -1890,40 +1891,40 @@
             "everyRow": true,
             "field": "criticality-class",
             "measure": "latest",
+            "model": "assets.equipment-criticality",
             "name": "criticalityClass",
             "on": "id",
             "parent": "equipment",
-            "recordType": "assets.equipment-criticality",
             "where": {
               "is-active": true
             }
           },
           {
             "everyRow": true,
+            "model": "documents.item",
             "name": "documentsCount",
             "on": "id",
             "parent": "equipment",
-            "recordType": "documents.item",
             "where": {
               "is-active": true
             }
           },
           {
             "everyRow": true,
+            "model": "vdr.item",
             "name": "vdrItemsCount",
             "on": "id",
             "parent": "equipment",
-            "recordType": "vdr.item",
             "where": {
               "is-active": true
             }
           },
           {
             "everyRow": true,
+            "model": "work.work-order",
             "name": "workOrdersCount",
             "on": "id",
             "parent": "equipment",
-            "recordType": "work.work-order",
             "where": {
               "is-active": true
             }
@@ -1961,7 +1962,7 @@
             "path": true
           }
         ],
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "search": [
           "tag-number",
           "name",
@@ -2005,93 +2006,93 @@
             "everyRow": true,
             "field": "criticality-class",
             "measure": "latest",
+            "model": "assets.equipment-criticality",
             "name": "criticalityClass",
             "on": "id",
             "parent": "equipment",
-            "recordType": "assets.equipment-criticality",
             "where": {
               "is-active": true
             }
           },
           {
             "everyRow": true,
+            "model": "documents.item",
             "name": "documentsCount",
             "on": "id",
             "parent": "equipment",
-            "recordType": "documents.item",
             "where": {
               "is-active": true
             }
           },
           {
             "everyRow": true,
+            "model": "assets.equipment",
             "name": "childEquipmentCount",
             "on": "id",
             "parent": "parent-equipment",
-            "recordType": "assets.equipment",
             "where": {
               "is-active": true
             }
           },
           {
             "everyRow": true,
+            "model": "assets.instrument",
             "name": "instruments",
             "on": "id",
-            "parent": "equipment",
-            "recordType": "assets.instrument"
+            "parent": "equipment"
           },
           {
             "everyRow": true,
             "field": "next-calibration-due",
             "measure": "latest",
+            "model": "assets.instrument",
             "name": "nextCalibrationDue",
             "on": "id",
-            "parent": "equipment",
-            "recordType": "assets.instrument"
+            "parent": "equipment"
           },
           {
             "everyRow": true,
+            "model": "vdr.item",
             "name": "vDRItemsCount",
             "on": "id",
             "parent": "equipment",
-            "recordType": "vdr.item",
             "where": {
               "is-active": true
             }
           },
           {
             "everyRow": true,
+            "model": "work.work-order",
             "name": "workOrdersCount",
             "on": "id",
-            "parent": "equipment",
-            "recordType": "work.work-order"
+            "parent": "equipment"
           },
           {
             "everyRow": true,
+            "model": "moc.change",
             "name": "mOCCount",
             "on": "id",
             "parent": "related-equipment",
-            "recordType": "moc.change",
             "where": {
               "is-active": true
             }
           },
           {
             "everyRow": true,
+            "model": "quality.ncr",
             "name": "nCRCount",
             "on": "id",
             "parent": "equipment",
-            "recordType": "quality.ncr",
             "where": {
               "is-active": true
             }
           },
           {
             "everyRow": true,
+            "model": "documents.technical-query",
             "name": "tQCount",
             "on": "id",
             "parent": "related-equipment",
-            "recordType": "documents.technical-query",
             "where": {
               "is-active": true
             }
@@ -2138,6 +2139,7 @@
             "name": "parentEquipmentTagNumber"
           }
         ],
+        "model": "assets.equipment",
         "nearest": [
           {
             "code": "document-no",
@@ -2146,14 +2148,13 @@
             "match": {
               "project": "project"
             },
+            "model": "documents.item",
             "name": "pIDDocumentId",
-            "recordType": "documents.item",
             "where": {
               "is-active": true
             }
           }
         ],
-        "recordType": "assets.equipment",
         "sourceCounts": [
           {
             "match": {
@@ -2201,7 +2202,7 @@
           "equipment-type",
           "status"
         ],
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "sort": [
           "tag-number"
         ],
@@ -2256,7 +2257,7 @@
           "committed-at",
           "created-at"
         ],
-        "recordType": "core.staged-import-batch",
+        "model": "core.staged-import-batch",
         "search": [
           "file-name"
         ],
@@ -2281,7 +2282,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "project-name",
-        "recordType": "core.project"
+        "model": "core.project"
       },
       "permission": "EquipmentImport.View",
       "provider": "record-options",
@@ -2334,7 +2335,7 @@
             "name": "tagNumber"
           }
         ],
-        "recordType": "assets.inspection",
+        "model": "assets.inspection",
         "sort": [
           "-inspection-date"
         ],
@@ -2379,7 +2380,7 @@
           "current-status"
         ],
         "limit": 1,
-        "recordType": "assets.instrument",
+        "model": "assets.instrument",
         "sort": [
           "id"
         ],
@@ -2387,6 +2388,7 @@
           "equipment": "param:id"
         }
       },
+      "permission": "Equipment.View",
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
@@ -2788,9 +2790,9 @@
         "counts": [
           {
             "everyRow": true,
+            "model": "reliability.criticality-evidence",
             "name": "evidenceCount",
-            "parent": "assessment",
-            "recordType": "reliability.criticality-evidence"
+            "parent": "assessment"
           }
         ],
         "fields": [
@@ -2806,7 +2808,7 @@
             "name": "created-at"
           }
         ],
-        "recordType": "reliability.criticality-assessment",
+        "model": "reliability.criticality-assessment",
         "sort": [
           "-created-at"
         ]
@@ -2967,7 +2969,7 @@
             "name": "count"
           }
         ],
-        "recordType": "work.maintenance-history",
+        "model": "work.maintenance-history",
         "where": {
           "is-active": true
         }
@@ -3001,18 +3003,18 @@
         "counts": [
           {
             "everyRow": true,
+            "model": "assets.rotating-equipment",
             "name": "rotatingCount",
             "parent": "mechanical-equipment",
-            "recordType": "assets.rotating-equipment",
             "where": {
               "is-active": true
             }
           },
           {
             "everyRow": true,
+            "model": "assets.static-equipment",
             "name": "staticCount",
             "parent": "mechanical-equipment",
-            "recordType": "assets.static-equipment",
             "where": {
               "is-active": true
             }
@@ -3021,9 +3023,9 @@
             "everyRow": true,
             "field": "flow-rate",
             "measure": "latest",
+            "model": "assets.rotating-equipment",
             "name": "flowRate",
             "parent": "mechanical-equipment",
-            "recordType": "assets.rotating-equipment",
             "where": {
               "is-active": true
             }
@@ -3032,9 +3034,9 @@
             "everyRow": true,
             "field": "speed-rpm",
             "measure": "latest",
+            "model": "assets.rotating-equipment",
             "name": "speedRPM",
             "parent": "mechanical-equipment",
-            "recordType": "assets.rotating-equipment",
             "where": {
               "is-active": true
             }
@@ -3043,9 +3045,9 @@
             "everyRow": true,
             "field": "power-kw",
             "measure": "latest",
+            "model": "assets.rotating-equipment",
             "name": "rotatingPowerKW",
             "parent": "mechanical-equipment",
-            "recordType": "assets.rotating-equipment",
             "where": {
               "is-active": true
             }
@@ -3054,9 +3056,9 @@
             "everyRow": true,
             "field": "volume",
             "measure": "latest",
+            "model": "assets.static-equipment",
             "name": "staticVolume",
             "parent": "mechanical-equipment",
-            "recordType": "assets.static-equipment",
             "where": {
               "is-active": true
             }
@@ -3071,7 +3073,7 @@
           "material"
         ],
         "limit": 1,
-        "recordType": "assets.mechanical-equipment",
+        "model": "assets.mechanical-equipment",
         "sort": [
           "id"
         ],
@@ -3080,6 +3082,7 @@
           "is-active": true
         }
       },
+      "permission": "Equipment.View",
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
@@ -3133,7 +3136,7 @@
             "name": "statusName"
           }
         ],
-        "recordType": "moc.change",
+        "model": "moc.change",
         "sort": [
           "-requested-date"
         ],
@@ -3142,6 +3145,7 @@
           "related-equipment": "param:id"
         }
       },
+      "permission": "Equipment.View",
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
@@ -3164,18 +3168,18 @@
         ],
         "counts": [
           {
+            "model": "assets.equipment",
             "name": "linked",
             "on": "id",
             "parent": "related-mr",
-            "recordType": "assets.equipment",
             "where": {
               "id": "param:id"
             }
           },
           {
+            "model": "supply.mr-quotation",
             "name": "quotationsCount",
-            "parent": "requisition",
-            "recordType": "supply.mr-quotation"
+            "parent": "requisition"
           }
         ],
         "fields": [
@@ -3188,8 +3192,8 @@
             "name": "state"
           }
         ],
+        "model": "supply.material-requisition",
         "permission": "Equipment.View|MaterialRequisition.View",
-        "recordType": "supply.material-requisition",
         "sort": [
           "-linked",
           "id"
@@ -3274,7 +3278,7 @@
             "name": "statusName"
           }
         ],
-        "recordType": "quality.ncr",
+        "model": "quality.ncr",
         "sort": [
           "-raised-date"
         ],
@@ -3283,6 +3287,7 @@
           "is-active": true
         }
       },
+      "permission": "Equipment.View",
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
@@ -3311,8 +3316,8 @@
           "classification-confidence",
           "classification-source"
         ],
+        "model": "assets.equipment",
         "permission": "Reliability.View",
-        "recordType": "assets.equipment",
         "where": {
           "id": "param:id"
         }
@@ -3335,7 +3340,7 @@
             "name": "openFindingCount"
           }
         ],
-        "recordType": "reliability.finding",
+        "model": "reliability.finding",
         "where": {
           "is-active": true,
           "status": "Open"
@@ -3352,7 +3357,7 @@
         "activeOnly": false,
         "byGrant": true,
         "label": "tag-number",
-        "recordType": "assets.equipment"
+        "model": "assets.equipment"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3437,7 +3442,7 @@
             "name": "equipment"
           }
         ],
-        "recordType": "work.pm-plan",
+        "model": "work.pm-plan",
         "sort": [
           "id"
         ],
@@ -3488,7 +3493,7 @@
             "name": "next-due-date"
           }
         ],
-        "recordType": "work.pm-plan",
+        "model": "work.pm-plan",
         "sort": [
           "next-due-date"
         ],
@@ -3531,7 +3536,7 @@
             "name": "jobPlanTitle"
           }
         ],
-        "recordType": "work.pm-plan",
+        "model": "work.pm-plan",
         "sort": [
           "id"
         ],
@@ -3645,66 +3650,66 @@
         "counts": [
           {
             "everyRow": true,
+            "model": "reliability.condition-reading",
             "name": "readingCount",
             "on": "id",
-            "parent": "point",
-            "recordType": "reliability.condition-reading"
+            "parent": "point"
           },
           {
             "everyRow": true,
             "field": "reading-date",
             "measure": "latest",
+            "model": "reliability.condition-reading",
             "name": "lastReadingDate",
             "on": "id",
             "order": "reading-date",
-            "parent": "point",
-            "recordType": "reliability.condition-reading"
+            "parent": "point"
           },
           {
             "everyRow": true,
             "field": "value",
             "measure": "latest",
+            "model": "reliability.condition-reading",
             "name": "lastValue",
             "on": "id",
             "order": "reading-date",
-            "parent": "point",
-            "recordType": "reliability.condition-reading"
+            "parent": "point"
           },
           {
             "everyRow": true,
             "field": "is-alarm",
             "measure": "latest",
+            "model": "reliability.condition-reading",
             "name": "lastIsAlarm",
             "on": "id",
             "order": "reading-date",
-            "parent": "point",
-            "recordType": "reliability.condition-reading"
+            "parent": "point"
           },
           {
             "everyRow": true,
             "field": "evaluation-status",
             "measure": "latest",
+            "model": "reliability.condition-reading",
             "name": "lastStatus",
             "on": "id",
             "order": "reading-date",
-            "parent": "point",
-            "recordType": "reliability.condition-reading"
+            "parent": "point"
           },
           {
             "everyRow": true,
             "field": "id",
             "measure": "latest",
+            "model": "reliability.condition-reading",
             "name": "lastReadingId",
             "on": "id",
             "order": "reading-date",
-            "parent": "point",
-            "recordType": "reliability.condition-reading"
+            "parent": "point"
           },
           {
             "everyRow": true,
+            "model": "maintenance.strategy",
             "name": "cbmStrategyCount",
             "parent": "condition-point",
-            "recordType": "maintenance.strategy",
             "where": {
               "is-active": true
             }
@@ -3721,7 +3726,7 @@
             "name": "equipment"
           }
         ],
-        "recordType": "reliability.condition-point",
+        "model": "reliability.condition-point",
         "where": {
           "equipment": "param:id",
           "is-active": true
@@ -3737,9 +3742,9 @@
       "kind": "data-source",
       "parameters": {
         "field": "project",
+        "fieldOf": "assets.equipment",
         "label": "project-name",
-        "model": "assets.equipment",
-        "recordType": "core.project"
+        "model": "core.project"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3769,7 +3774,7 @@
             "name": "risk-level"
           }
         ],
-        "recordType": "assets.equipment-criticality",
+        "model": "assets.equipment-criticality",
         "sort": [
           "id"
         ],
@@ -3861,7 +3866,7 @@
             "name": "equipmentClassName"
           }
         ],
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "sort": [
           "tag-number"
         ],
@@ -3972,7 +3977,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "organization.discipline"
+        "model": "organization.discipline"
       },
       "permission": "EquipmentImport.Create",
       "provider": "record-options",
@@ -4005,7 +4010,7 @@
             "name": "consequence-category"
           }
         ],
-        "recordType": "maintenance.strategy",
+        "model": "maintenance.strategy",
         "sort": [
           "strategy-type"
         ],
@@ -4058,7 +4063,7 @@
             "name": "equipment"
           }
         ],
-        "recordType": "maintenance.strategy",
+        "model": "maintenance.strategy",
         "sort": [
           "id"
         ],
@@ -4156,8 +4161,8 @@
         "fields": [
           "tag-number"
         ],
-        "permission": "Reliability.View",
-        "recordType": "assets.equipment"
+        "model": "assets.equipment",
+        "permission": "Reliability.View"
       },
       "provider": "record",
       "providerGate": true,
@@ -4173,8 +4178,8 @@
             "name": "totalActiveEquipment"
           }
         ],
+        "model": "assets.equipment",
         "permission": "Reliability.View",
-        "recordType": "assets.equipment",
         "where": {
           "is-active": true
         }
@@ -4227,7 +4232,7 @@
           "raised-date",
           "required-response-date"
         ],
-        "recordType": "documents.technical-query",
+        "model": "documents.technical-query",
         "sort": [
           "-raised-date"
         ],
@@ -4261,9 +4266,9 @@
         "counts": [
           {
             "everyRow": true,
+            "model": "vdr.submission",
             "name": "submissionCount",
-            "parent": "vdr-item",
-            "recordType": "vdr.submission"
+            "parent": "vdr-item"
           }
         ],
         "fields": [
@@ -4282,8 +4287,8 @@
             "name": "vendorName"
           }
         ],
+        "model": "vdr.item",
         "permission": "Equipment.View|VDR.View",
-        "recordType": "vdr.item",
         "sort": [
           "id"
         ],
@@ -4312,7 +4317,7 @@
           "status",
           "created-at"
         ],
-        "recordType": "work.work-order",
+        "model": "work.work-order",
         "sort": [
           "-created-at"
         ],
@@ -4338,9 +4343,9 @@
             "everyRow": true,
             "field": "work-order-number",
             "measure": "latest",
+            "model": "work.work-order",
             "name": "linkedWorkOrderNo",
-            "parent": "source-work-request",
-            "recordType": "work.work-order"
+            "parent": "source-work-request"
           }
         ],
         "fields": [
@@ -4351,7 +4356,7 @@
           "priority",
           "requested-date"
         ],
-        "recordType": "work.work-request",
+        "model": "work.work-request",
         "sort": [
           "-requested-date",
           "-id"
@@ -4425,8 +4430,8 @@
             }
           }
         ],
+        "model": "work.work-order",
         "permission": "Reliability.View",
-        "recordType": "work.work-order",
         "where": {
           "is-active": true
         }
@@ -13388,7 +13393,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -13403,12 +13407,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -13569,7 +13569,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -13584,12 +13583,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -13750,7 +13745,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -13766,12 +13760,8 @@
         "/d/equipment-hierarchy": true,
         "/d/equipment-import-batches": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -13932,7 +13922,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -13948,12 +13937,8 @@
         "/d/equipment-hierarchy": true,
         "/d/equipment-import-batches": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -14114,7 +14099,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -14130,12 +14114,8 @@
         "/d/equipment-hierarchy": true,
         "/d/equipment-import-batches": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -14296,7 +14276,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -14311,12 +14290,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -14477,7 +14452,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -14492,12 +14466,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -14658,7 +14628,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -14673,12 +14642,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -14839,7 +14804,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -14854,12 +14818,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -15020,7 +14980,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -15035,12 +14994,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -15201,7 +15156,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -15216,12 +15170,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -15382,7 +15332,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -15397,12 +15346,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -15563,7 +15508,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -15578,12 +15522,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -15744,7 +15684,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -15762,13 +15701,9 @@
         "/d/equipment-hierarchy": true,
         "/d/equipment-import-batches": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
         "/d/equipment-mrs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-options": true,
         "/d/equipment-plan-counts": true,
@@ -15934,7 +15869,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -15952,12 +15886,8 @@
         "/d/equipment-hierarchy": true,
         "/d/equipment-import-batches": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-options": true,
         "/d/equipment-plan-counts": true,
@@ -16137,7 +16067,6 @@
         "/a/equipment-scan-stage": true,
         "/a/equipment-scan-template": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -16164,15 +16093,11 @@
         "/d/equipment-import-batches": true,
         "/d/equipment-import-project-options": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-main-cause": true,
         "/d/equipment-main-mode": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
         "/d/equipment-mrs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-one": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-options": true,
@@ -16369,7 +16294,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -16395,14 +16319,10 @@
         "/d/equipment-hierarchy": true,
         "/d/equipment-import-batches": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-main-cause": true,
         "/d/equipment-main-mode": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-one": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-options": true,
@@ -16586,7 +16506,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -16601,12 +16520,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -16767,7 +16682,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -16782,12 +16696,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -16948,7 +16858,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -16963,12 +16872,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -17129,7 +17034,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -17144,12 +17048,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -17310,7 +17210,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -17325,12 +17224,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -17491,7 +17386,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -17506,12 +17400,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -17672,7 +17562,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -17687,12 +17576,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -17853,7 +17738,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -17868,12 +17752,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -18034,7 +17914,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -18049,12 +17928,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -18215,7 +18090,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -18230,12 +18104,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -18396,7 +18266,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -18411,12 +18280,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -18577,7 +18442,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -18592,12 +18456,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -18758,7 +18618,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -18773,12 +18632,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -18939,7 +18794,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -18954,12 +18808,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -19120,7 +18970,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -19135,12 +18984,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -19301,7 +19146,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -19316,12 +19160,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -19482,7 +19322,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -19497,12 +19336,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -19663,7 +19498,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -19678,12 +19512,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -19844,7 +19674,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -19859,12 +19688,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -20025,7 +19850,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -20040,12 +19864,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-options": true,
         "/d/equipment-plan-counts": true,
@@ -20207,7 +20027,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -20222,12 +20041,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-options": true,
         "/d/equipment-plan-counts": true,
@@ -20389,7 +20204,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -20404,12 +20218,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-options": true,
         "/d/equipment-plan-counts": true,
@@ -20571,7 +20381,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -20586,12 +20395,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-options": true,
         "/d/equipment-plan-counts": true,
@@ -20753,7 +20558,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -20768,12 +20572,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-options": true,
         "/d/equipment-plan-counts": true,
@@ -20935,7 +20735,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -20950,12 +20749,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-options": true,
         "/d/equipment-plan-counts": true,
@@ -21378,7 +21173,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -21393,12 +21187,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -21559,7 +21349,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -21574,12 +21363,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -21740,7 +21525,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -21755,12 +21539,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-options": true,
         "/d/equipment-plan-counts": true,
@@ -21922,7 +21702,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -21937,13 +21716,9 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
         "/d/equipment-mrs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -22104,7 +21879,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -22119,13 +21893,9 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
         "/d/equipment-mrs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -22286,7 +22056,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -22301,12 +22070,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -22467,7 +22232,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -22482,12 +22246,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -22648,7 +22408,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -22663,12 +22422,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -22829,7 +22584,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -22844,12 +22598,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -23010,7 +22760,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -23025,12 +22774,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -23191,7 +22936,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -23206,12 +22950,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -23372,7 +23112,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -23387,12 +23126,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -23554,7 +23289,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -23574,12 +23308,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-options": true,
         "/d/equipment-plan-counts": true,
@@ -23750,7 +23480,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -23765,12 +23494,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -23931,7 +23656,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -23946,12 +23670,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -24112,7 +23832,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -24127,12 +23846,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -24293,7 +24008,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -24308,12 +24022,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -24474,7 +24184,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -24489,12 +24198,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -24655,7 +24360,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -24670,12 +24374,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -24836,7 +24536,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -24851,12 +24550,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -25017,7 +24712,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -25032,12 +24726,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -25198,7 +24888,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -25213,12 +24902,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -25379,7 +25064,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -25394,12 +25078,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -25560,7 +25240,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -25575,12 +25254,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -25741,7 +25416,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -25756,12 +25430,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -25922,7 +25592,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -25937,12 +25606,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -26103,7 +25768,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -26118,12 +25782,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -26284,7 +25944,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -26299,12 +25958,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -26465,7 +26120,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -26480,12 +26134,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -26646,7 +26296,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -26661,12 +26310,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -26827,7 +26472,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -26842,12 +26486,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -27008,7 +26648,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -27023,12 +26662,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -27189,7 +26824,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -27204,12 +26838,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -27370,7 +27000,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -27385,12 +27014,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -27551,7 +27176,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -27566,12 +27190,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -27732,7 +27352,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -27747,12 +27366,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -28174,7 +27789,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -28201,14 +27815,10 @@
         "/d/equipment-import-batches": true,
         "/d/equipment-import-project-options": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-main-cause": true,
         "/d/equipment-main-mode": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-one": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-options": true,
@@ -28400,7 +28010,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -28415,12 +28024,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,
@@ -28581,7 +28186,6 @@
         "/a/equipment-scan-row-exclude": true,
         "/a/equipment-scan-row-include": true,
         "/d/equipment-active-plans": true,
-        "/d/equipment-asset": true,
         "/d/equipment-by-location": true,
         "/d/equipment-children": true,
         "/d/equipment-class-filter": true,
@@ -28596,12 +28200,8 @@
         "/d/equipment-head": true,
         "/d/equipment-hierarchy": true,
         "/d/equipment-inspections": true,
-        "/d/equipment-instrument": true,
         "/d/equipment-latest-assessment": true,
         "/d/equipment-maintenance-totals": true,
-        "/d/equipment-mechanical": true,
-        "/d/equipment-mocs": true,
-        "/d/equipment-ncrs": true,
         "/d/equipment-open-findings": true,
         "/d/equipment-plan-counts": true,
         "/d/equipment-plan-figures": true,

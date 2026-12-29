@@ -27,7 +27,7 @@
           "grants": [
             {
               "roles": ["Maturity.ProcessOwner", "SystemAdmin"],
-              "permissions": ["maturity.assessment.approve", "maturity.assessment.delete", "maturity.criterion.delete", "maturity.row.delete"]
+              "permissions": ["maturity.assessment.approve"]
             },
             {
               "roles": ["Maturity.Assessor", "Maturity.ProcessOwner", "SystemAdmin"],
@@ -38,7 +38,7 @@
           "replaces": [
             { "permission": "Maturity.View", "by": ["maturity.assessment.read", "maturity.criterion.read", "maturity.row.read"] },
             { "permission": "Maturity.Edit", "by": ["maturity.assessment.write", "maturity.criterion.write", "maturity.row.write"] },
-            { "permission": "Maturity.Approve", "by": ["maturity.assessment.delete", "maturity.criterion.delete", "maturity.row.delete", "maturity.assessment.approve"] }
+            { "permission": "Maturity.Approve", "by": ["maturity.assessment.approve"] }
           ]
         }
       }
@@ -51,7 +51,7 @@
             {
               "key": "maturity-sample-a-assessments",
               "list": "maturity-sample-a-assessments",
-              "recordType": "maturity.assessment",
+              "model": "maturity.assessment",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -73,7 +73,7 @@
             {
               "key": "maturity-sample-b-rows",
               "list": "maturity-sample-b-rows",
-              "recordType": "maturity.row",
+              "model": "maturity.row",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,

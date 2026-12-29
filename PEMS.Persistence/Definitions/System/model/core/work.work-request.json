@@ -355,7 +355,7 @@
           "counts": [
             {
               "name": "linkedWorkOrderNo",
-              "recordType": "work.work-order",
+              "model": "work.work-order",
               "parent": "source-work-request",
               "measure": "latest",
               "field": "work-order-number",
@@ -396,7 +396,7 @@
             "permission": "WorkRequest.Create",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "assets.asset",
+            "model": "assets.asset",
             "label": "asset-number",
             "order": "asset-number",
             "activeOnly": false
@@ -406,9 +406,9 @@
             "permission": "WorkRequest.Create",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "organization.discipline",
+            "model": "organization.discipline",
             "label": "name",
-            "model": "work.work-request",
+            "fieldOf": "work.work-request",
             "field": "suggested-discipline"
           },
           "work-request-failure-modes": {
@@ -417,7 +417,7 @@
             "kind": "provider",
             "provider": "record-options",
             "parameters": {
-              "recordType": "maintenance.failure-mode",
+              "model": "maintenance.failure-mode",
               "value": "id",
               "label": "{code} - {name}",
               "order": "display-order",
@@ -430,7 +430,7 @@
             "permission": "WorkRequest.Create",
             "kind": "provider",
             "provider": "record-options",
-            "parameters": { "recordType": "assets.functional-location", "value": "id", "label": "code", "path": { "own": true }, "permission": "WorkRequest.Create" }
+            "parameters": { "model": "assets.functional-location", "value": "id", "label": "code", "path": { "own": true }, "permission": "WorkRequest.Create" }
           }
         },
         "fields": [
@@ -513,7 +513,7 @@
             {
               "as": "equipment",
               "handler": "record.read",
-              "recordType": "assets.equipment",
+              "model": "assets.equipment",
               "permission": "WorkRequest.Approve",
               "match": { "id": "equipment" },
               "missing": { "fa": "تجهیز انتخاب‌شده یافت نشد.", "en": "The selected equipment was not found." },
@@ -523,7 +523,7 @@
               "as": "mode",
               "handler": "record.read",
               "when": "not isEmpty(steps.request['failure-mode'])",
-              "recordType": "maintenance.failure-mode",
+              "model": "maintenance.failure-mode",
               "permission": "WorkRequest.Approve",
               "match": { "id": "mode" },
               "optional": true,
@@ -533,7 +533,7 @@
               "as": "discipline",
               "handler": "record.read",
               "when": "not isEmpty(steps.request['suggested-discipline'])",
-              "recordType": "organization.discipline",
+              "model": "organization.discipline",
               "permission": "WorkRequest.Approve",
               "match": { "id": "discipline" },
               "where": { "is-active": true },
@@ -550,7 +550,7 @@
             {
               "as": "order",
               "handler": "record.create",
-              "recordType": "work.work-order",
+              "model": "work.work-order",
               "map": [
                 "equipment",
                 "priority",
@@ -810,7 +810,7 @@
             "success": { "en": "The action was completed.", "fa": "اقدام انجام شد." },
             "redirect": "/p/work-request-details?id={id}",
             "handler": "workflow.transition",
-            "recordType": "work.work-request",
+            "model": "work.work-request",
             "deny": [
               {
                 "when": "values.actionType == 'convert'",

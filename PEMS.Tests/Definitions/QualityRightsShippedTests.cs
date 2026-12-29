@@ -34,7 +34,7 @@ public sealed class QualityRightsShippedTests
     private static readonly string[] Models = ["itp", "itp-line", "ncr"];
     private static readonly string[] Screens = ["quality.qc"];
 
-    private static RecordType Type(string slug)
+    private static RecordModel Type(string slug)
     {
         var type = ModelRecords.Parse("quality", slug, ShippedDefinitions.Payload("model", "quality." + slug).ToJsonString());
         using var db = PemsDbContextFactory.CreateInMemory("quality-rights-" + Guid.NewGuid());
@@ -59,7 +59,7 @@ public sealed class QualityRightsShippedTests
     private static async Task<string> StepAsync(string flow, string step, string role)
     {
         var type = Type(flow);
-        var transition = ModelFlow.Parse("quality." + flow, ShippedDefinitions.Payload("workflow", "quality." + flow).ToJsonString())!.Transitions.Single(t => t.Slug == step);
+        var transition = ModelFlow.Parse("quality." + flow, ShippedDefinitions.Payload("flow", "quality." + flow).ToJsonString())!.Transitions.Single(t => t.Slug == step);
         if (await ModelFlows.RefusalAsync(Services, type, transition, [role], default) is not null) return "1 = 0";
         return transition.Gate is { } gate ? RecordGates.Sql(await RecordRowAccess.BindAsync(Services, type, [role], default), gate, "sara", _ => "@p") : "1 = 1";
     }
@@ -72,7 +72,7 @@ public sealed class QualityRightsShippedTests
     public async Task A_user_without_the_right_gets_no_page_no_rows_no_form_and_no_action()
     {
         foreach (var section in new[] { "pages", "forms", "actions" }) Assert.Empty(await OpenAsync(section, "Nobody"));
-        Assert.Equal(new[] { "equipment-ncrs" }, await OpenAsync("sources", "Nobody"));   // the list of the equipment page, which asks no right
+        Assert.Empty(await OpenAsync("sources", "Nobody"));
         Assert.Equal(6, Rights("pages").Count());
     }
 
@@ -80,8 +80,8 @@ public sealed class QualityRightsShippedTests
     public async Task A_viewer_reads_everything_and_writes_nothing()
     {
         Assert.Equal(Rights("pages").Count(), (await OpenAsync("pages", "Viewer")).Length);
-        // the choices of two forms ask the right of their form
-        Assert.Equal(["qc-itp-line-options", "qc-itp-options"], Rights("sources").Select(s => s.Key).Except(await OpenAsync("sources", "Viewer")).Order(StringComparer.Ordinal));
+        // the list of the equipment page asks the right of the equipment, the choices of two forms the right of their form
+        Assert.Equal(["equipment-ncrs", "qc-itp-line-options", "qc-itp-options"], Rights("sources").Select(s => s.Key).Except(await OpenAsync("sources", "Viewer")).Order(StringComparer.Ordinal));
         foreach (var section in new[] { "forms", "actions" }) Assert.Empty(await OpenAsync(section, "Viewer"));
     }
 
@@ -134,7 +134,7 @@ public sealed class QualityRightsShippedTests
     {
         var source = ShippedDefinitions.Payload("data-source", "contract-itps");
         Assert.Equal(Contracts, source["permission"]!.GetValue<string>());
-        Assert.Equal("quality.itp", source["parameters"]!["recordType"]!.GetValue<string>());
+        Assert.Equal("quality.itp", source["parameters"]!["model"]!.GetValue<string>());
         foreach (var model in Models)
         {
             var read = await RecordAccess.ReaderAsync(Services, Type(model), null, ["ContractReader"], default);
@@ -151,7 +151,7 @@ public sealed class QualityRightsShippedTests
             var errors = new List<DefinitionFieldError>();
             RecordGates.Validate(gates, null, Type(model), errors);
             Assert.Empty(errors);
-            foreach (var step in ShippedDefinitions.Payload("workflow", "quality." + model)["transitions"]!.AsArray().Where(t => t!["gate"] is not null))
+            foreach (var step in ShippedDefinitions.Payload("flow", "quality." + model)["transitions"]!.AsArray().Where(t => t!["gate"] is not null))
             {
                 var message = gates[step!["gate"]!.GetValue<string>()]!["message"]!;
                 Assert.False(string.IsNullOrWhiteSpace(message["fa"]?.GetValue<string>()) || string.IsNullOrWhiteSpace(message["en"]?.GetValue<string>()));

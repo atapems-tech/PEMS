@@ -13,7 +13,7 @@
           "parentLocationId": "parent-location",
           "warehouseId": "warehouse"
         },
-        "recordType": "warehouse.storage-location"
+        "model": "warehouse.storage-location"
       },
       "redirect": "/p/storage-locations",
       "success": {
@@ -31,8 +31,8 @@
           "name": "name",
           "parentLocationId": "parent-location"
         },
+        "model": "warehouse.storage-location",
         "permission": "InventoryMasterData.Edit",
-        "recordType": "warehouse.storage-location",
         "required": [
           "name"
         ]
@@ -49,283 +49,13 @@
       "key": "storage-locations-toggle",
       "kind": "action",
       "parameters": {
-        "permission": "InventoryMasterData.Edit",
-        "recordType": "warehouse.storage-location"
+        "model": "warehouse.storage-location",
+        "permission": "InventoryMasterData.Edit"
       },
       "redirect": "/p/storage-locations",
       "success": {
         "en": "Status updated.",
         "fa": "وضعیت به‌روز شد."
-      }
-    },
-    "/a/storage-providers-create": {
-      "handler": "operation.invoke",
-      "handlerGate": true,
-      "key": "storage-providers-create",
-      "kind": "action",
-      "parameters": {
-        "action": "Create",
-        "args": {
-          "createdBy": "context:userName",
-          "request": {
-            "AllowDelete": "literal:true",
-            "AllowRead": "literal:true",
-            "AllowWrite": "literal:true",
-            "BaseUrl": "field:baseUrl",
-            "Code": "field:code",
-            "Host": "field:host",
-            "IsEnabled": "literal:true",
-            "Name": "field:name",
-            "Password": "field:password",
-            "Port": "field:port",
-            "ProviderType": "field:providerType",
-            "RootPath": "field:rootPath",
-            "UsePassiveMode": "literal:true",
-            "UseSsl": "field:useSsl",
-            "Username": "field:username"
-          }
-        },
-        "model": "StorageProvider"
-      },
-      "redirect": "/p/storage-providers",
-      "success": {
-        "en": "Storage provider created.",
-        "fa": "ارائه‌دهنده‌ی ذخیره‌سازی ایجاد شد."
-      }
-    },
-    "/a/storage-providers-delete": {
-      "handler": "operation.invoke",
-      "handlerGate": true,
-      "key": "storage-providers-delete",
-      "kind": "action",
-      "parameters": {
-        "action": "Delete",
-        "args": {
-          "id": "field:id"
-        },
-        "model": "StorageProvider"
-      },
-      "redirect": "/p/storage-providers",
-      "success": {
-        "en": "Storage provider deleted.",
-        "fa": "ارائه‌دهنده‌ی ذخیره‌سازی حذف شد."
-      }
-    },
-    "/a/storage-providers-disable": {
-      "handler": "operation.invoke",
-      "handlerGate": true,
-      "key": "storage-providers-disable",
-      "kind": "action",
-      "parameters": {
-        "action": "SetEnabled",
-        "args": {
-          "enabled": "literal:false",
-          "id": "field:id",
-          "modifiedBy": "context:userName"
-        },
-        "model": "StorageProvider"
-      },
-      "redirect": "/p/storage-providers",
-      "success": {
-        "en": "Provider disabled.",
-        "fa": "ارائه‌دهنده غیرفعال شد."
-      }
-    },
-    "/a/storage-providers-edit": {
-      "handler": "operation.invoke",
-      "handlerGate": true,
-      "key": "storage-providers-edit",
-      "kind": "action",
-      "parameters": {
-        "action": "Update",
-        "args": {
-          "id": "field:id",
-          "modifiedBy": "context:userName",
-          "request": {
-            "AllowDelete": "field:allowDelete",
-            "AllowRead": "field:allowRead",
-            "AllowWrite": "field:allowWrite",
-            "BaseUrl": "field:baseUrl",
-            "Code": "field:code",
-            "Host": "field:host",
-            "IsEnabled": "field:isEnabled",
-            "Name": "field:name",
-            "Password": "field:password",
-            "Port": "field:port",
-            "ProviderType": "field:providerType",
-            "RootPath": "field:rootPath",
-            "UsePassiveMode": "field:usePassiveMode",
-            "UseSsl": "field:useSsl",
-            "Username": "field:username"
-          }
-        },
-        "load": {
-          "map": {
-            "allowDelete": "allow-delete",
-            "allowRead": "allow-read",
-            "allowWrite": "allow-write",
-            "baseUrl": "base-url",
-            "code": "code",
-            "host": "host",
-            "isEnabled": "is-enabled",
-            "name": "name",
-            "port": "port",
-            "providerType": "provider-type",
-            "rootPath": "root-path",
-            "usePassiveMode": "use-passive-mode",
-            "useSsl": "use-ssl",
-            "username": "username"
-          },
-          "recordType": "core.storage-provider"
-        },
-        "model": "StorageProvider"
-      },
-      "redirect": "/p/storage-providers",
-      "success": {
-        "en": "Storage provider saved.",
-        "fa": "ارائه‌دهنده‌ی ذخیره‌سازی ذخیره شد."
-      }
-    },
-    "/a/storage-providers-enable": {
-      "handler": "operation.invoke",
-      "handlerGate": true,
-      "key": "storage-providers-enable",
-      "kind": "action",
-      "parameters": {
-        "action": "SetEnabled",
-        "args": {
-          "enabled": "literal:true",
-          "id": "field:id",
-          "modifiedBy": "context:userName"
-        },
-        "model": "StorageProvider"
-      },
-      "redirect": "/p/storage-providers",
-      "success": {
-        "en": "Provider enabled.",
-        "fa": "ارائه‌دهنده فعال شد."
-      }
-    },
-    "/a/storage-providers-set-default": {
-      "handler": "operation.invoke",
-      "handlerGate": true,
-      "key": "storage-providers-set-default",
-      "kind": "action",
-      "parameters": {
-        "action": "SetDefault",
-        "args": {
-          "id": "field:id",
-          "modifiedBy": "context:userName"
-        },
-        "model": "StorageProvider"
-      },
-      "redirect": "/p/storage-providers",
-      "success": {
-        "en": "Default provider updated.",
-        "fa": "ارائه‌دهنده‌ی پیش‌فرض به‌روز شد."
-      }
-    },
-    "/a/storage-providers-test": {
-      "handler": "operation.invoke",
-      "handlerGate": true,
-      "key": "storage-providers-test",
-      "kind": "action",
-      "parameters": {
-        "action": "TestConnection",
-        "args": {
-          "id": "field:id"
-        },
-        "model": "StorageProvider"
-      },
-      "redirect": "/p/storage-providers",
-      "success": {
-        "en": "Connection tested.",
-        "fa": "اتصال آزموده شد."
-      }
-    },
-    "/a/storage-routing-create": {
-      "handler": "operation.invoke",
-      "handlerGate": true,
-      "key": "storage-routing-create",
-      "kind": "action",
-      "parameters": {
-        "action": "Create",
-        "args": {
-          "createdBy": "context:userName",
-          "request": {
-            "DocumentType": "field:documentType",
-            "IsDefault": "field:isDefault",
-            "IsEnabled": "field:isEnabled",
-            "Module": "field:module",
-            "Priority": "field:priority",
-            "RelativeRootPath": "field:relativeRootPath",
-            "StorageProviderId": "field:storageProviderId"
-          }
-        },
-        "model": "StorageRoute"
-      },
-      "redirect": "/p/storage-routing",
-      "success": {
-        "en": "Storage route created.",
-        "fa": "قانون مسیریابی ذخیره‌سازی ایجاد شد."
-      }
-    },
-    "/a/storage-routing-delete": {
-      "handler": "operation.invoke",
-      "handlerGate": true,
-      "key": "storage-routing-delete",
-      "kind": "action",
-      "parameters": {
-        "action": "Delete",
-        "args": {
-          "id": "field:id"
-        },
-        "model": "StorageRoute"
-      },
-      "redirect": "/p/storage-routing",
-      "success": {
-        "en": "Storage route deleted.",
-        "fa": "قانون مسیریابی ذخیره‌سازی حذف شد."
-      }
-    },
-    "/a/storage-routing-edit": {
-      "handler": "operation.invoke",
-      "handlerGate": true,
-      "key": "storage-routing-edit",
-      "kind": "action",
-      "parameters": {
-        "action": "Update",
-        "args": {
-          "id": "field:id",
-          "modifiedBy": "context:userName",
-          "request": {
-            "DocumentType": "field:documentType",
-            "IsDefault": "field:isDefault",
-            "IsEnabled": "field:isEnabled",
-            "Module": "field:module",
-            "Priority": "field:priority",
-            "RelativeRootPath": "field:relativeRootPath",
-            "StorageProviderId": "field:storageProviderId"
-          }
-        },
-        "load": {
-          "map": {
-            "documentType": "document-type",
-            "isDefault": "is-default",
-            "isEnabled": "is-enabled",
-            "module": "module",
-            "priority": "priority",
-            "relativeRootPath": "relative-root-path",
-            "storageProviderId": "storage-provider"
-          },
-          "recordType": "core.storage-route"
-        },
-        "model": "StorageRoute"
-      },
-      "redirect": "/p/storage-routing",
-      "success": {
-        "en": "Storage route saved.",
-        "fa": "قانون مسیریابی ذخیره‌سازی ذخیره شد."
       }
     },
     "/d/storage-locations-grid": {
@@ -358,7 +88,7 @@
             "name": "parent"
           }
         ],
-        "recordType": "warehouse.storage-location",
+        "model": "warehouse.storage-location",
         "search": [
           "code",
           "name"
@@ -373,7 +103,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "warehouse.storage-location"
+        "model": "warehouse.storage-location"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -384,108 +114,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "warehouse.warehouse"
-      },
-      "provider": "record-options",
-      "providerGate": true,
-      "serves": "provider"
-    },
-    "/d/storage-providers-grid": {
-      "key": "storage-providers-grid",
-      "kind": "data-source",
-      "parameters": {
-        "as": {
-          "isDefault": "is-default",
-          "isEnabled": "is-enabled",
-          "lastHealthCheckAt": "last-health-check-at",
-          "lastHealthStatus": "last-health-status",
-          "providerType": "provider-type",
-          "rootPath": "root-path",
-          "storageProviderId": "id"
-        },
-        "counts": [
-          {
-            "name": "activeRouteCount",
-            "parent": "storage-provider",
-            "recordType": "core.storage-route",
-            "where": {
-              "is-active": true
-            }
-          }
-        ],
-        "fields": [
-          "name",
-          "code",
-          "provider-type",
-          "root-path",
-          "is-enabled",
-          "is-default",
-          "last-health-status",
-          "last-health-check-at"
-        ],
-        "recordType": "core.storage-provider",
-        "search": [
-          "name",
-          "code",
-          "root-path"
-        ],
-        "sort": [
-          "name"
-        ]
-      },
-      "provider": "record",
-      "providerGate": true,
-      "serves": "grid"
-    },
-    "/d/storage-routing-grid": {
-      "key": "storage-routing-grid",
-      "kind": "data-source",
-      "parameters": {
-        "as": {
-          "documentType": "document-type",
-          "isDefault": "is-default",
-          "isEnabled": "is-enabled",
-          "relativeRootPath": "relative-root-path",
-          "storageProviderId": "storage-provider",
-          "storageRouteId": "id"
-        },
-        "fields": [
-          "module",
-          "document-type",
-          "relative-root-path",
-          "is-enabled",
-          "is-default",
-          "priority",
-          "storage-provider"
-        ],
-        "lookups": [
-          {
-            "field": "storage-provider",
-            "label": "name",
-            "name": "provider"
-          }
-        ],
-        "recordType": "core.storage-route",
-        "search": [
-          "module",
-          "document-type"
-        ],
-        "sort": [
-          "module",
-          "priority"
-        ]
-      },
-      "provider": "record",
-      "providerGate": true,
-      "serves": "grid"
-    },
-    "/d/storage-routing-storage-provider-id-options": {
-      "key": "storage-routing-storage-provider-id-options",
-      "kind": "data-source",
-      "parameters": {
-        "activeOnly": false,
-        "label": "name",
-        "recordType": "core.storage-provider"
+        "model": "warehouse.warehouse"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -763,1152 +392,6 @@
         "fa": "ویرایش محل نگهداری"
       }
     },
-    "/f/storage-providers": {
-      "fieldOrder": [
-        "name",
-        "code",
-        "providerType",
-        "host",
-        "port",
-        "username",
-        "password",
-        "rootPath",
-        "baseUrl",
-        "useSsl"
-      ],
-      "fields": {
-        "baseUrl": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Base URL (optional)",
-            "fa": "نشانی پایه (اختیاری)"
-          },
-          "labelHidden": false,
-          "maxLength": 500,
-          "multiple": false,
-          "name": "baseUrl",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "code": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Code (unique, used in routing)",
-            "fa": "کد (یکتا، برای مسیریابی)"
-          },
-          "labelHidden": false,
-          "maxLength": 50,
-          "messages": {
-            "required": {
-              "en": "Code (unique, used in routing) is required.",
-              "fa": "کد (یکتا، برای مسیریابی) الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "code",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "host": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Host",
-            "fa": "میزبان"
-          },
-          "labelHidden": false,
-          "maxLength": 300,
-          "multiple": false,
-          "name": "host",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "visible": "values.providerType in ['NetworkShare', 'Ftp', 'Sftp']"
-        },
-        "name": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Name",
-            "fa": "نام"
-          },
-          "labelHidden": false,
-          "maxLength": 200,
-          "messages": {
-            "required": {
-              "en": "Name is required.",
-              "fa": "نام الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "name",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "password": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "password",
-          "label": {
-            "en": "Password (blank keeps the current one)",
-            "fa": "گذرواژه (خالی = بدون تغییر)"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "password",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "visible": "values.providerType in ['NetworkShare', 'Ftp', 'Sftp']"
-        },
-        "port": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Port",
-            "fa": "درگاه"
-          },
-          "labelHidden": false,
-          "max": 65535,
-          "min": 1,
-          "multiple": false,
-          "name": "port",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "visible": "values.providerType in ['Ftp', 'Sftp']"
-        },
-        "providerType": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "select",
-          "label": {
-            "en": "Provider type",
-            "fa": "نوع ارائه‌دهنده"
-          },
-          "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Provider type is required.",
-              "fa": "نوع ارائه‌دهنده الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "providerType",
-          "optionsFrom": "core.storage-provider.provider-type.options",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "rootPath": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Root path (local folder, UNC path or server-side root)",
-            "fa": "مسیر ریشه (پوشه‌ی محلی، مسیر UNC یا ریشه‌ی سرور)"
-          },
-          "labelHidden": false,
-          "maxLength": 500,
-          "messages": {
-            "required": {
-              "en": "Root path (local folder, UNC path or server-side root) is required.",
-              "fa": "مسیر ریشه (پوشه‌ی محلی، مسیر UNC یا ریشه‌ی سرور) الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "rootPath",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "span": 2
-        },
-        "useSsl": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "switch",
-          "label": {
-            "en": "Use SSL/TLS",
-            "fa": "استفاده از SSL/TLS"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "useSsl",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "visible": "values.providerType == 'Ftp'"
-        },
-        "username": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "User name",
-            "fa": "نام کاربری"
-          },
-          "labelHidden": false,
-          "maxLength": 200,
-          "multiple": false,
-          "name": "username",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "visible": "values.providerType in ['NetworkShare', 'Ftp', 'Sftp']"
-        }
-      },
-      "key": "storage-providers",
-      "kind": "form",
-      "mode": "create",
-      "submits": "/a/storage-providers-create",
-      "title": {
-        "en": "New storage provider",
-        "fa": "ارائه‌دهنده‌ی ذخیره‌سازی جدید"
-      }
-    },
-    "/f/storage-providers/{id}": {
-      "fieldOrder": [
-        "name",
-        "code",
-        "providerType",
-        "host",
-        "port",
-        "username",
-        "password",
-        "rootPath",
-        "baseUrl",
-        "useSsl",
-        "usePassiveMode",
-        "allowRead",
-        "allowWrite",
-        "allowDelete",
-        "isEnabled"
-      ],
-      "fields": {
-        "allowDelete": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "switch",
-          "label": {
-            "en": "Allow delete",
-            "fa": "اجازه‌ی حذف"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "allowDelete",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "allowRead": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "switch",
-          "label": {
-            "en": "Allow read",
-            "fa": "اجازه‌ی خواندن"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "allowRead",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "allowWrite": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "switch",
-          "label": {
-            "en": "Allow write",
-            "fa": "اجازه‌ی نوشتن"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "allowWrite",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "baseUrl": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Base URL (optional)",
-            "fa": "نشانی پایه (اختیاری)"
-          },
-          "labelHidden": false,
-          "maxLength": 500,
-          "multiple": false,
-          "name": "baseUrl",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "code": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Code (unique, used in routing)",
-            "fa": "کد (یکتا، برای مسیریابی)"
-          },
-          "labelHidden": false,
-          "maxLength": 50,
-          "messages": {
-            "required": {
-              "en": "Code (unique, used in routing) is required.",
-              "fa": "کد (یکتا، برای مسیریابی) الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "code",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "host": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Host",
-            "fa": "میزبان"
-          },
-          "labelHidden": false,
-          "maxLength": 300,
-          "multiple": false,
-          "name": "host",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "visible": "values.providerType in ['NetworkShare', 'Ftp', 'Sftp']"
-        },
-        "isEnabled": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "switch",
-          "label": {
-            "en": "Enabled",
-            "fa": "فعال"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "isEnabled",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "name": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Name",
-            "fa": "نام"
-          },
-          "labelHidden": false,
-          "maxLength": 200,
-          "messages": {
-            "required": {
-              "en": "Name is required.",
-              "fa": "نام الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "name",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "password": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "password",
-          "label": {
-            "en": "Password (blank keeps the current one)",
-            "fa": "گذرواژه (خالی = بدون تغییر)"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "password",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "visible": "values.providerType in ['NetworkShare', 'Ftp', 'Sftp']"
-        },
-        "port": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Port",
-            "fa": "درگاه"
-          },
-          "labelHidden": false,
-          "max": 65535,
-          "min": 1,
-          "multiple": false,
-          "name": "port",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "visible": "values.providerType in ['Ftp', 'Sftp']"
-        },
-        "providerType": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "select",
-          "label": {
-            "en": "Provider type",
-            "fa": "نوع ارائه‌دهنده"
-          },
-          "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Provider type is required.",
-              "fa": "نوع ارائه‌دهنده الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "providerType",
-          "optionsFrom": "core.storage-provider.provider-type.options",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "rootPath": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Root path (local folder, UNC path or server-side root)",
-            "fa": "مسیر ریشه (پوشه‌ی محلی، مسیر UNC یا ریشه‌ی سرور)"
-          },
-          "labelHidden": false,
-          "maxLength": 500,
-          "messages": {
-            "required": {
-              "en": "Root path (local folder, UNC path or server-side root) is required.",
-              "fa": "مسیر ریشه (پوشه‌ی محلی، مسیر UNC یا ریشه‌ی سرور) الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "rootPath",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "span": 2
-        },
-        "usePassiveMode": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "switch",
-          "label": {
-            "en": "Passive mode",
-            "fa": "حالت Passive"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "usePassiveMode",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "visible": "values.providerType == 'Ftp'"
-        },
-        "useSsl": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "switch",
-          "label": {
-            "en": "Use SSL/TLS",
-            "fa": "استفاده از SSL/TLS"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "useSsl",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "visible": "values.providerType == 'Ftp'"
-        },
-        "username": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "User name",
-            "fa": "نام کاربری"
-          },
-          "labelHidden": false,
-          "maxLength": 200,
-          "multiple": false,
-          "name": "username",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "visible": "values.providerType in ['NetworkShare', 'Ftp', 'Sftp']"
-        }
-      },
-      "key": "storage-providers",
-      "kind": "form",
-      "mode": "edit",
-      "submits": "/a/storage-providers-edit",
-      "title": {
-        "en": "Edit storage provider",
-        "fa": "ویرایش ارائه‌دهنده‌ی ذخیره‌سازی"
-      }
-    },
-    "/f/storage-routing": {
-      "fieldOrder": [
-        "module",
-        "documentType",
-        "storageProviderId",
-        "relativeRootPath",
-        "isEnabled",
-        "isDefault",
-        "priority"
-      ],
-      "fields": {
-        "documentType": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "textArea",
-          "label": {
-            "en": "Document type (optional, blank = module-wide default)",
-            "fa": "نوع سند (اختیاری؛ خالی = پیش‌فرض ماژول)"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "multiple": false,
-          "name": "documentType",
-          "optionsFrom": "core.storage-route.document-type.options",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "span": 2
-        },
-        "isDefault": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "switch",
-          "label": {
-            "en": "Default route of the module",
-            "fa": "پیش‌فرض ماژول"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "isDefault",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "isEnabled": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "switch",
-          "label": {
-            "en": "Enabled",
-            "fa": "فعال"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "isEnabled",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "module": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Module (for example EngineeringDocuments, VDR, Contracts)",
-            "fa": "ماژول (مثلاً EngineeringDocuments، VDR، Contracts)"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "messages": {
-            "required": {
-              "en": "Module (for example EngineeringDocuments, VDR, Contracts) is required.",
-              "fa": "ماژول (مثلاً EngineeringDocuments، VDR، Contracts) الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "module",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "priority": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Priority",
-            "fa": "اولویت"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "priority",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "relativeRootPath": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Relative root path (optional subfolder)",
-            "fa": "مسیر نسبی (زیرپوشه‌ی اختیاری)"
-          },
-          "labelHidden": false,
-          "maxLength": 300,
-          "multiple": false,
-          "name": "relativeRootPath",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "storageProviderId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "select",
-          "label": {
-            "en": "Storage provider",
-            "fa": "ارائه‌دهنده‌ی ذخیره‌سازی"
-          },
-          "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Storage provider is required.",
-              "fa": "ارائه‌دهنده‌ی ذخیره‌سازی الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "storageProviderId",
-          "optionsFrom": "storage-routing-storage-provider-id-options",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        }
-      },
-      "key": "storage-routing",
-      "kind": "form",
-      "mode": "create",
-      "submits": "/a/storage-routing-create",
-      "title": {
-        "en": "New storage route",
-        "fa": "قانون مسیریابی ذخیره‌سازی جدید"
-      }
-    },
-    "/f/storage-routing/{id}": {
-      "fieldOrder": [
-        "module",
-        "documentType",
-        "storageProviderId",
-        "relativeRootPath",
-        "isEnabled",
-        "isDefault",
-        "priority"
-      ],
-      "fields": {
-        "documentType": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "textArea",
-          "label": {
-            "en": "Document type (optional, blank = module-wide default)",
-            "fa": "نوع سند (اختیاری؛ خالی = پیش‌فرض ماژول)"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "multiple": false,
-          "name": "documentType",
-          "optionsFrom": "core.storage-route.document-type.options",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "span": 2
-        },
-        "isDefault": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "switch",
-          "label": {
-            "en": "Default route of the module",
-            "fa": "پیش‌فرض ماژول"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "isDefault",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "isEnabled": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "switch",
-          "label": {
-            "en": "Enabled",
-            "fa": "فعال"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "isEnabled",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "module": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Module (for example EngineeringDocuments, VDR, Contracts)",
-            "fa": "ماژول (مثلاً EngineeringDocuments، VDR، Contracts)"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "messages": {
-            "required": {
-              "en": "Module (for example EngineeringDocuments, VDR, Contracts) is required.",
-              "fa": "ماژول (مثلاً EngineeringDocuments، VDR، Contracts) الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "module",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "priority": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Priority",
-            "fa": "اولویت"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "priority",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "relativeRootPath": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Relative root path (optional subfolder)",
-            "fa": "مسیر نسبی (زیرپوشه‌ی اختیاری)"
-          },
-          "labelHidden": false,
-          "maxLength": 300,
-          "multiple": false,
-          "name": "relativeRootPath",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "storageProviderId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "select",
-          "label": {
-            "en": "Storage provider",
-            "fa": "ارائه‌دهنده‌ی ذخیره‌سازی"
-          },
-          "labelHidden": false,
-          "messages": {
-            "required": {
-              "en": "Storage provider is required.",
-              "fa": "ارائه‌دهنده‌ی ذخیره‌سازی الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "storageProviderId",
-          "optionsFrom": "storage-routing-storage-provider-id-options",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        }
-      },
-      "key": "storage-routing",
-      "kind": "form",
-      "mode": "edit",
-      "submits": "/a/storage-routing-edit",
-      "title": {
-        "en": "Edit storage route",
-        "fa": "ویرایش قانون مسیریابی ذخیره‌سازی"
-      }
-    },
     "/p/storage-locations": {
       "key": "storage-locations",
       "kind": "page",
@@ -2081,755 +564,6 @@
         "en": "Storage locations",
         "fa": "محل‌های نگهداری"
       }
-    },
-    "/p/storage-providers": {
-      "key": "storage-providers",
-      "kind": "page",
-      "layout": "list-page",
-      "partOrder": [
-        "storage-providers-intro",
-        "new",
-        "grid"
-      ],
-      "parts": {
-        "grid": {
-          "columnOrder": [
-            "name",
-            "code",
-            "providerType",
-            "rootPath",
-            "activeRouteCount",
-            "isEnabled",
-            "isDefault",
-            "lastHealthStatus",
-            "lastHealthCheckAt",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "edit",
-                  "label": {
-                    "en": "Edit",
-                    "fa": "ویرایش"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/f/storage-providers/{id}",
-                  "values": {}
-                },
-                {
-                  "confirm": {
-                    "en": "Remove this record?",
-                    "fa": "این رکورد حذف شود؟"
-                  },
-                  "inDialog": false,
-                  "key": "delete",
-                  "label": {
-                    "en": "Remove",
-                    "fa": "حذف"
-                  },
-                  "method": "post",
-                  "tone": "danger",
-                  "url": "/a/storage-providers-delete",
-                  "values": {}
-                },
-                {
-                  "confirm": {
-                    "en": "Test the connection now?",
-                    "fa": "اتصال همین حالا آزموده شود؟"
-                  },
-                  "inDialog": false,
-                  "key": "test",
-                  "label": {
-                    "en": "Test connection",
-                    "fa": "آزمون اتصال"
-                  },
-                  "method": "post",
-                  "tone": "secondary",
-                  "url": "/a/storage-providers-test",
-                  "values": {}
-                },
-                {
-                  "confirm": {
-                    "en": "Make this the default provider?",
-                    "fa": "این ارائه‌دهنده پیش‌فرض شود؟"
-                  },
-                  "inDialog": false,
-                  "key": "set-default",
-                  "label": {
-                    "en": "Set as default",
-                    "fa": "تنظیم به‌عنوان پیش‌فرض"
-                  },
-                  "method": "post",
-                  "showWhen": "row.isDefault == false",
-                  "tone": "secondary",
-                  "url": "/a/storage-providers-set-default",
-                  "values": {}
-                },
-                {
-                  "confirm": {
-                    "en": "Enable this provider?",
-                    "fa": "این ارائه‌دهنده فعال شود؟"
-                  },
-                  "inDialog": false,
-                  "key": "enable",
-                  "label": {
-                    "en": "Enable",
-                    "fa": "فعال‌سازی"
-                  },
-                  "method": "post",
-                  "showWhen": "row.isEnabled == false",
-                  "tone": "secondary",
-                  "url": "/a/storage-providers-enable",
-                  "values": {}
-                },
-                {
-                  "confirm": {
-                    "en": "Disable this provider?",
-                    "fa": "این ارائه‌دهنده غیرفعال شود؟"
-                  },
-                  "inDialog": false,
-                  "key": "disable",
-                  "label": {
-                    "en": "Disable",
-                    "fa": "غیرفعال‌سازی"
-                  },
-                  "method": "post",
-                  "showWhen": "row.isEnabled == true",
-                  "tone": "secondary",
-                  "url": "/a/storage-providers-disable",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 280
-            },
-            "activeRouteCount": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Routes",
-                "fa": "مسیرها"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "activeRouteCount",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 90
-            },
-            "code": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Code",
-                "fa": "کد"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "code",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 120
-            },
-            "isDefault": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Default",
-                "fa": "پیش‌فرض"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "isDefault",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "bool",
-              "width": 100
-            },
-            "isEnabled": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Enabled",
-                "fa": "فعال"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "isEnabled",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "bool",
-              "width": 100
-            },
-            "lastHealthCheckAt": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Checked",
-                "fa": "آخرین بررسی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "lastHealthCheckAt",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "datetime",
-              "width": 170
-            },
-            "lastHealthStatus": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Health",
-                "fa": "وضعیت سلامت"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "lastHealthStatus",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 120
-            },
-            "name": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Name",
-                "fa": "نام"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "name",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 200
-            },
-            "providerType": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Type",
-                "fa": "نوع"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "providerType",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 120
-            },
-            "rootPath": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Root path",
-                "fa": "مسیر ریشه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "rootPath",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 260
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/storage-providers-grid"
-          }
-        },
-        "new": {
-          "component": "button",
-          "label": {
-            "en": "New storage provider",
-            "fa": "ارائه‌دهنده‌ی ذخیره‌سازی جدید"
-          },
-          "links": {
-            "href": "/f/storage-providers"
-          }
-        },
-        "storage-providers-intro": {
-          "component": "content-blocks"
-        }
-      },
-      "template": "entity-list",
-      "title": {
-        "en": "Storage providers",
-        "fa": "ارائه‌دهندگان ذخیره‌سازی"
-      }
-    },
-    "/p/storage-providers-details": {
-      "key": "storage-providers-details",
-      "kind": "page",
-      "layout": "detail-page",
-      "partOrder": [
-        "back",
-        "edit",
-        "record"
-      ],
-      "parts": {
-        "back": {
-          "component": "button",
-          "label": {
-            "en": "Back to the list",
-            "fa": "بازگشت به فهرست"
-          },
-          "links": {
-            "href": "/p/storage-providers"
-          }
-        },
-        "edit": {
-          "component": "button",
-          "label": {
-            "en": "Edit",
-            "fa": "ویرایش"
-          },
-          "links": {
-            "href": "/f/storage-providers/{{params.id|url}}"
-          }
-        },
-        "record": {
-          "component": "record-view",
-          "fieldOrder": [
-            "name",
-            "code",
-            "providerType",
-            "rootPath",
-            "isEnabled",
-            "isDefault",
-            "lastHealthStatus",
-            "lastHealthCheckAt"
-          ],
-          "fields": {
-            "code": {
-              "key": "code",
-              "label": {
-                "en": "Code",
-                "fa": "کد"
-              }
-            },
-            "isDefault": {
-              "key": "isDefault",
-              "label": {
-                "en": "Default",
-                "fa": "پیش‌فرض"
-              },
-              "type": "bool"
-            },
-            "isEnabled": {
-              "key": "isEnabled",
-              "label": {
-                "en": "Enabled",
-                "fa": "فعال"
-              },
-              "type": "bool"
-            },
-            "lastHealthCheckAt": {
-              "key": "lastHealthCheckAt",
-              "label": {
-                "en": "Checked",
-                "fa": "آخرین بررسی"
-              },
-              "type": "datetime"
-            },
-            "lastHealthStatus": {
-              "key": "lastHealthStatus",
-              "label": {
-                "en": "Health",
-                "fa": "وضعیت سلامت"
-              }
-            },
-            "name": {
-              "key": "name",
-              "label": {
-                "en": "Name",
-                "fa": "نام"
-              }
-            },
-            "providerType": {
-              "key": "providerType",
-              "label": {
-                "en": "Type",
-                "fa": "نوع"
-              }
-            },
-            "rootPath": {
-              "key": "rootPath",
-              "label": {
-                "en": "Root path",
-                "fa": "مسیر ریشه"
-              }
-            }
-          }
-        }
-      },
-      "problems": {
-        "Instance \"record\": the record cannot be read here.": true
-      },
-      "template": "entity-details",
-      "title": {
-        "en": "Storage providers details",
-        "fa": "جزئیات ارائه‌دهندگان ذخیره‌سازی"
-      }
-    },
-    "/p/storage-routing": {
-      "key": "storage-routing",
-      "kind": "page",
-      "layout": "list-page",
-      "partOrder": [
-        "storage-routing-intro",
-        "new",
-        "grid"
-      ],
-      "parts": {
-        "grid": {
-          "columnOrder": [
-            "module",
-            "documentType",
-            "provider",
-            "relativeRootPath",
-            "isEnabled",
-            "isDefault",
-            "priority",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "edit",
-                  "label": {
-                    "en": "Edit",
-                    "fa": "ویرایش"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/f/storage-routing/{id}",
-                  "values": {}
-                },
-                {
-                  "confirm": {
-                    "en": "Remove this record?",
-                    "fa": "این رکورد حذف شود؟"
-                  },
-                  "inDialog": false,
-                  "key": "delete",
-                  "label": {
-                    "en": "Remove",
-                    "fa": "حذف"
-                  },
-                  "method": "post",
-                  "tone": "danger",
-                  "url": "/a/storage-routing-delete",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 280
-            },
-            "documentType": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Document type",
-                "fa": "نوع سند"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "documentType",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 160
-            },
-            "isDefault": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Default",
-                "fa": "پیش‌فرض"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "isDefault",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "bool",
-              "width": 100
-            },
-            "isEnabled": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Enabled",
-                "fa": "فعال"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "isEnabled",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "bool",
-              "width": 100
-            },
-            "module": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Module",
-                "fa": "ماژول"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "module",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 180
-            },
-            "priority": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Priority",
-                "fa": "اولویت"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "priority",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 100
-            },
-            "provider": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Storage provider",
-                "fa": "ارائه‌دهنده‌ی ذخیره‌سازی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "provider",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 200
-            },
-            "relativeRootPath": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Relative root",
-                "fa": "مسیر نسبی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "relativeRootPath",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 200
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/storage-routing-grid"
-          }
-        },
-        "new": {
-          "component": "button",
-          "label": {
-            "en": "New storage route",
-            "fa": "قانون مسیریابی ذخیره‌سازی جدید"
-          },
-          "links": {
-            "href": "/f/storage-routing"
-          }
-        },
-        "storage-routing-intro": {
-          "component": "content-blocks"
-        }
-      },
-      "template": "entity-list",
-      "title": {
-        "en": "Storage routing",
-        "fa": "مسیریابی ذخیره‌سازی"
-      }
-    },
-    "/p/storage-routing-details": {
-      "key": "storage-routing-details",
-      "kind": "page",
-      "layout": "detail-page",
-      "partOrder": [
-        "back",
-        "edit",
-        "record"
-      ],
-      "parts": {
-        "back": {
-          "component": "button",
-          "label": {
-            "en": "Back to the list",
-            "fa": "بازگشت به فهرست"
-          },
-          "links": {
-            "href": "/p/storage-routing"
-          }
-        },
-        "edit": {
-          "component": "button",
-          "label": {
-            "en": "Edit",
-            "fa": "ویرایش"
-          },
-          "links": {
-            "href": "/f/storage-routing/{{params.id|url}}"
-          }
-        },
-        "record": {
-          "component": "record-view",
-          "fieldOrder": [
-            "module",
-            "documentType",
-            "provider",
-            "relativeRootPath",
-            "isEnabled",
-            "isDefault",
-            "priority"
-          ],
-          "fields": {
-            "documentType": {
-              "key": "documentType",
-              "label": {
-                "en": "Document type",
-                "fa": "نوع سند"
-              }
-            },
-            "isDefault": {
-              "key": "isDefault",
-              "label": {
-                "en": "Default",
-                "fa": "پیش‌فرض"
-              },
-              "type": "bool"
-            },
-            "isEnabled": {
-              "key": "isEnabled",
-              "label": {
-                "en": "Enabled",
-                "fa": "فعال"
-              },
-              "type": "bool"
-            },
-            "module": {
-              "key": "module",
-              "label": {
-                "en": "Module",
-                "fa": "ماژول"
-              }
-            },
-            "priority": {
-              "key": "priority",
-              "label": {
-                "en": "Priority",
-                "fa": "اولویت"
-              },
-              "type": "number"
-            },
-            "provider": {
-              "key": "provider",
-              "label": {
-                "en": "Storage provider",
-                "fa": "ارائه‌دهنده‌ی ذخیره‌سازی"
-              }
-            },
-            "relativeRootPath": {
-              "key": "relativeRootPath",
-              "label": {
-                "en": "Relative root",
-                "fa": "مسیر نسبی"
-              }
-            }
-          }
-        }
-      },
-      "problems": {
-        "Instance \"record\": the record cannot be read here.": true
-      },
-      "template": "entity-details",
-      "title": {
-        "en": "Storage routing details",
-        "fa": "جزئیات مسیریابی ذخیره‌سازی"
-      }
     }
   },
   "appliers": {},
@@ -2837,37 +571,18 @@
     "action": [
       "storage-locations-create",
       "storage-locations-edit",
-      "storage-locations-toggle",
-      "storage-providers-create",
-      "storage-providers-delete",
-      "storage-providers-disable",
-      "storage-providers-edit",
-      "storage-providers-enable",
-      "storage-providers-set-default",
-      "storage-providers-test",
-      "storage-routing-create",
-      "storage-routing-delete",
-      "storage-routing-edit"
+      "storage-locations-toggle"
     ],
     "data-source": [
       "storage-locations-grid",
       "storage-locations-parent-location-id-options",
-      "storage-locations-warehouse-id-options",
-      "storage-providers-grid",
-      "storage-routing-grid",
-      "storage-routing-storage-provider-id-options"
+      "storage-locations-warehouse-id-options"
     ],
     "form": [
-      "storage-locations",
-      "storage-providers",
-      "storage-routing"
+      "storage-locations"
     ],
     "page": [
-      "storage-locations",
-      "storage-providers",
-      "storage-providers-details",
-      "storage-routing",
-      "storage-routing-details"
+      "storage-locations"
     ]
   },
   "facts": {
@@ -2884,15 +599,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -2902,36 +609,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2942,15 +619,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -2960,36 +629,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -3000,15 +639,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -3018,36 +649,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -3058,15 +659,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -3076,36 +669,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -3116,15 +679,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -3134,36 +689,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -3174,15 +699,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -3192,36 +709,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -3232,15 +719,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -3250,36 +729,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -3290,15 +739,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -3308,36 +749,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -3348,15 +759,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -3366,36 +769,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -3406,15 +779,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -3424,36 +789,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -3464,15 +799,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -3482,36 +809,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -3522,15 +819,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -3540,36 +829,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -3580,15 +839,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -3598,36 +849,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -3638,15 +859,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -3656,36 +869,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -3696,15 +879,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -3714,36 +889,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -3757,15 +902,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -3775,36 +912,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -3818,15 +925,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -3836,36 +935,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -3876,15 +945,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -3894,36 +955,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -3934,15 +965,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -3952,36 +975,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -3992,15 +985,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -4010,36 +995,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -4050,15 +1005,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -4068,36 +1015,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -4108,15 +1025,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -4126,36 +1035,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -4166,15 +1045,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -4184,36 +1055,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -4224,15 +1065,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -4242,36 +1075,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -4282,15 +1085,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -4300,36 +1095,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -4340,15 +1105,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -4358,36 +1115,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -4398,15 +1125,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -4416,36 +1135,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -4456,15 +1145,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -4474,36 +1155,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -4514,15 +1165,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -4532,36 +1175,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -4572,15 +1185,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -4590,36 +1195,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -4630,15 +1205,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -4648,36 +1215,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -4688,15 +1225,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -4706,36 +1235,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -4746,15 +1245,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -4764,36 +1255,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -4804,15 +1265,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -4822,36 +1275,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -4862,15 +1285,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -4880,36 +1295,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -4920,15 +1305,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -4938,36 +1315,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -4978,15 +1325,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -4996,36 +1335,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5036,15 +1345,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -5054,36 +1355,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5094,15 +1365,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -5112,36 +1375,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5152,15 +1385,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -5170,36 +1395,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5210,15 +1405,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -5228,36 +1415,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5268,15 +1425,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -5286,36 +1435,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5329,15 +1448,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -5347,36 +1458,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5387,15 +1468,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -5405,36 +1478,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5445,15 +1488,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -5463,36 +1498,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5503,15 +1508,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -5521,36 +1518,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5561,15 +1528,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -5579,36 +1538,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5619,15 +1548,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -5637,36 +1558,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5677,15 +1568,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -5695,36 +1578,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5735,15 +1588,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -5753,36 +1598,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5793,15 +1608,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -5811,36 +1618,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5851,15 +1628,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -5869,36 +1638,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5909,15 +1648,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -5927,36 +1658,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5967,15 +1668,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -5985,36 +1678,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6025,15 +1688,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -6043,36 +1698,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6083,15 +1708,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -6101,36 +1718,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6141,15 +1728,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -6159,36 +1738,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6199,15 +1748,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -6217,36 +1758,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6257,15 +1768,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -6275,36 +1778,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6315,15 +1788,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -6333,36 +1798,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6373,15 +1808,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -6391,36 +1818,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6431,15 +1828,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -6449,36 +1838,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6489,15 +1848,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -6507,36 +1858,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6547,15 +1868,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -6565,36 +1878,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6605,15 +1888,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -6623,36 +1898,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6663,15 +1908,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -6681,36 +1918,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6721,15 +1928,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -6739,36 +1938,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6779,15 +1948,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -6797,36 +1958,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6837,15 +1968,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -6855,36 +1978,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6895,15 +1988,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -6913,36 +1998,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6953,15 +2008,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -6971,36 +2018,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7011,15 +2028,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -7029,36 +2038,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7069,15 +2048,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -7087,36 +2058,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7127,15 +2068,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -7145,36 +2078,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7185,15 +2088,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -7203,36 +2098,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7243,15 +2108,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -7261,36 +2118,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7301,15 +2128,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -7319,36 +2138,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7359,15 +2148,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -7377,36 +2158,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7417,15 +2168,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -7435,36 +2178,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7473,33 +2186,12 @@
         "/a/storage-locations-create": true,
         "/a/storage-locations-edit": true,
         "/a/storage-locations-toggle": true,
-        "/a/storage-providers-create": true,
-        "/a/storage-providers-delete": true,
-        "/a/storage-providers-disable": true,
-        "/a/storage-providers-edit": true,
-        "/a/storage-providers-enable": true,
-        "/a/storage-providers-set-default": true,
-        "/a/storage-providers-test": true,
-        "/a/storage-routing-create": true,
-        "/a/storage-routing-delete": true,
-        "/a/storage-routing-edit": true,
         "/d/storage-locations-grid": true,
         "/d/storage-locations-parent-location-id-options": true,
         "/d/storage-locations-warehouse-id-options": true,
-        "/d/storage-providers-grid": true,
-        "/d/storage-routing-grid": true,
-        "/d/storage-routing-storage-provider-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -7509,36 +2201,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7549,15 +2211,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -7567,36 +2221,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7609,15 +2233,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -7627,36 +2243,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7670,15 +2256,7 @@
         "/d/storage-locations-warehouse-id-options": true,
         "/f/storage-locations": true,
         "/f/storage-locations/{id}": true,
-        "/f/storage-providers": true,
-        "/f/storage-providers/{id}": true,
-        "/f/storage-routing": true,
-        "/f/storage-routing/{id}": true,
-        "/p/storage-locations": true,
-        "/p/storage-providers": true,
-        "/p/storage-providers-details": true,
-        "/p/storage-routing": true,
-        "/p/storage-routing-details": true
+        "/p/storage-locations": true
       },
       "menu": {},
       "shows": {
@@ -7688,36 +2266,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-providers": {
-          "grid": {
-            "delete": true,
-            "disable": true,
-            "edit": true,
-            "enable": true,
-            "set-default": true,
-            "test": true
-          },
-          "new": true,
-          "storage-providers-intro": true
-        },
-        "/p/storage-providers-details": {
-          "back": true,
-          "edit": true,
-          "record": true
-        },
-        "/p/storage-routing": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true,
-          "storage-routing-intro": true
-        },
-        "/p/storage-routing-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     }

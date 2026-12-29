@@ -530,7 +530,7 @@
         "payload": {
           "list": "maintenance-failure-causes",
           "owner": "platform",
-          "recordType": "maintenance.failure-cause",
+          "model": "maintenance.failure-cause",
           "addMissing": ["code"],
           "defaults": { "system-default": "true" },
           "columns": ["code", "name", "name-fa", "display-order"],
@@ -561,7 +561,7 @@
         "payload": {
           "list": "maintenance-failure-effects",
           "owner": "platform",
-          "recordType": "maintenance.failure-effect",
+          "model": "maintenance.failure-effect",
           "addMissing": ["code"],
           "defaults": { "system-default": "true" },
           "columns": ["code", "name", "name-fa", "display-order"],
@@ -583,7 +583,7 @@
         "payload": {
           "list": "maintenance-failure-consequences",
           "owner": "platform",
-          "recordType": "maintenance.failure-consequence",
+          "model": "maintenance.failure-consequence",
           "addMissing": ["code"],
           "defaults": { "system-default": "true" },
           "columns": ["code", "name", "name-fa", "category", "display-order"],
@@ -602,7 +602,7 @@
         "payload": {
           "list": "maintenance-strategy-types",
           "owner": "platform",
-          "recordType": "maintenance.strategy-type",
+          "model": "maintenance.strategy-type",
           "addMissing": ["code"],
           "defaults": { "system-default": "true" },
           "columns": ["code", "name", "name-fa", "display-order"],
@@ -1415,7 +1415,7 @@
         "title": { "en": "Equipment classes", "fa": "کلاس‌های تجهیز" },
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "assets.equipment-class",
+        "model": "assets.equipment-class",
         "label": "{name} ({code})",
         "order": "name"
       }

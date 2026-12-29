@@ -212,7 +212,7 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
   - A page, a source or an action without `title` has the title of its container, a page with its description too. A form and a table keep their own title.
   - A new standard text must be the plain name of the thing in both languages. Before one is changed or taken away, the definitions that rely on it get their label back (`tools/unify`).
 - **Short steps (SCRUM-1444, `StepShapes.cs`, `tools/unify/step_shapes.py`).** A parameter of the handler stands on the step itself, without `parameters` (its parameter `values` is written `compute` there, because `values` are what
-  the step is given). A step on the rows of the model it stands in names no `recordType`. `id` is the value `id`, and a step that works on one record and says none takes the posted one.
+  the step is given). A step on the rows of the model it stands in names no `model`. `id` is the value `id`, and a step that works on one record and says none takes the posted one.
 - **Names that repeat each other are a list** (`ModelFieldLines.cs`, `tools/unify/name_lists.py`). A name in camel case stands for the field of that name: `issueDate` is `issue-date`, `supplierId` the lookup
   `supplier` of the model. `"fields": ["issueDate"]` of a source reads the field under that name (a source without `fields` says it in `"as": ["issueDate"]`), and `"map": ["issueDate", "title"]` of a write fills
   both. `"columns": ["code"]` of a join or a union takes the column under its own name. An object in the list holds the names that say something else: `["code", { "itemName": "name" }]`. A figure bound to a `record` takes the `value` of the row by itself; `map` is written only for another column.
@@ -290,7 +290,7 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 | `actors` | responsible, chains, votes |
 | `timers` | timers |
 | `effects` | effects |
-| `legacy` | only for approvals that ran before the flow: old workflow key and stage map: `{ "workflow", "recordType", "stages": { "<stage key>": "<status slug>" } }`; a model flow cut over by C2 also has `completed`, `rejected`, `returned`, `cancelled` (`CutoverLegacy`, `ModelFlowCutover`) |
+| `legacy` | only for approvals that ran before the flow: old workflow key and stage map: `{ "workflow", "model", "stages": { "<stage key>": "<status slug>" } }`; a model flow cut over by C2 also has `completed`, `rejected`, `returned`, `cancelled` (`CutoverLegacy`, `ModelFlowCutover`) |
 
 ## 4. Screen, `screen/<appKey>/<module>.<slug>.json`
 
@@ -325,7 +325,7 @@ the platform permission sets.
 
 - **Parts.** A section of parts (`pages`, `forms`, `sources`, `actions`, `components`, `layouts`, `permissions`, `help`, `seed`) is an object by key. The kind word of a
   part is its section: pages page, forms form, sources data-source, actions action, permissions permission-set, help help-article, seed reference-data.
-- **Heads.** What is left, the sections that hold no parts, is the head: the definition itself (`DefinitionSections.Head`). A flow gives its head to the engine under the word `workflow`.
+- **Heads.** What is left, the sections that hold no parts, is the head: the definition itself (`DefinitionSections.Head`). The engines ask for it by the kind of the definition: model, flow, screen, module.
 - **Unread places (SCRUM-1250).** A filled section that nothing reads, and a
   property inside a read section that nothing reads (in a module `menu`, a property the menu does not read; in `contents`, a list
   other than `models`, `flows`, `screens`), has no effect. Saving or validating a container that adds one gets a problem in fa and en
@@ -407,7 +407,7 @@ screen has a page); each module menu is well formed (no property the engine does
   `"system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }`. `is-active` and `created-at` are always
   properties. A write stamps only the columns the table has (`ModelAdoptions.Stamp`, `HasSystem`); a name left out is still refused (the definition says what the table lacks).
 - **Audit and stamps of the record engine (SCRUM-1250).** Every write of the record engine leaves the same row in the audit log as a write through EF, in its transaction (`RecordAudit.cs`):
-  an adopted table under the name of its entity and properties, a model or record type under its key and field names. The stamps of an adopted table are local time, as the old services
+  an adopted table under the name of its entity and properties, a model under its key and field names. The stamps of an adopted table are local time, as the old services
   write them; the engine's own tables keep UTC. A field with read roles of its own shows `[changed]`, never its value. New SQL that writes a record goes through `RecordAudit`.
 - **G-WA, the entity's own stored values.** A field (a status, a choice) may keep the values the entity's services and readers store, while the model, its flow and its screens see slugs:
   `"columns": { "status": { "column": "Status", "values": { "under-review": "UnderReview", "approved": "Approved" } } }`. A read gives the slug of a listed stored value (an unlisted one as
@@ -449,9 +449,9 @@ Generic model inputs, so a module whose pages any signed-in user opens today con
 - **`storage.attachments`** (flat model: `attachments`) makes the files of a record a part of its model: `{ "link": "MOCId", "folder": "moc", "profile": "attachment", "maxFileMb": 20 }`.
   The files stay in the platform's one file table, `DocumentAttachments`; `link` is its nullable whole-number column that holds the record's id (not `AttachmentId` or
   `UploadedById`), `folder` the storage folder, `profile` an upload profile (default `attachment`), `maxFileMb` 1 to 500 (none: the setting's). `ModelAttachments.cs` reads it.
-- **List**: a data source `{ "kind": "grid", "provider": "record-attachments", "parameters": { "recordType": "m.x" } }`, asked as `/d/{key}?f.id={id}`; rows `attachmentId`, `fileName`,
+- **List**: a data source `{ "kind": "grid", "provider": "record-attachments", "parameters": { "model": "m.x" } }`, asked as `/d/{key}?f.id={id}`; rows `attachmentId`, `fileName`,
   `fileSize`, `uploadDate`, oldest first. Gate: the model's read right; a record the user does not see (row access) or that does not exist has no files.
-- **Upload**: an action `{ "kind": "handler", "handler": "record.attach", "parameters": { "recordType": "m.x", "id": "<posted id field>", "file": "file", "nameField": "<posted name field>" } }`
+- **Upload**: an action `{ "kind": "handler", "handler": "record.attach", "parameters": { "model": "m.x", "id": "<posted id field>", "file": "file", "nameField": "<posted name field>" } }`
   with its own `success` and `redirect`. Order: a file, the model's limit, the upload guard with the model's profile, then the record exists and is readable, then the storage provider
   (the model's folder) and the row (link column, the user's employee, local time, AI status `NotApplicable`). The refusals are the old upload path's texts.
 - **Download**: `/Files/Download/{id}` and `/Files/Preview/{id}` ask `ModelAttachmentAccess` first: a file whose link column a published model declares opens for whoever may read that

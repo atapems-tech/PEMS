@@ -22,7 +22,7 @@ public sealed class ModelFieldRuntimeTests
             { "slug": "total", "type": "decimal", "required": true, "formula": "values.qty * values['unit-price']", "title": { "fa": "جمع", "en": "Total" } } ] }
         """;
 
-    private static RecordType Model() => ModelRecords.Parse("shop", "order-line", Payload);
+    private static RecordModel Model() => ModelRecords.Parse("shop", "order-line", Payload);
 
     private static ModelInfo Info() => ModelInfo.From(new PublishedDefinition("model", "shop.order-line", "core", 1, Payload, "h1", """{ "fa": "ردیف سفارش", "en": "Order line" }"""))!;
 
@@ -49,7 +49,7 @@ public sealed class ModelFieldRuntimeTests
     {
         var price = Model().Field("unit-price")!;
         Assert.False(price.CanRead(["Staff"]));
-        Assert.True(price.CanRead(["finance"]));          // roles compare without case, as the record type's roles
+        Assert.True(price.CanRead(["finance"]));          // roles compare without case, as the model's roles
         Assert.False(price.CanWrite(["Finance"]));
         Assert.True(price.CanWrite(["Finance", "Finance.Lead"]));
         Assert.False(price.CanWrite(["Finance.Lead"]));   // writing needs reading
@@ -72,12 +72,12 @@ public sealed class ModelFieldRuntimeTests
     [Fact]
     public async Task SCRUM_1301_the_aggregate_gate_refuses_a_hidden_field_as_the_query_does()   // before a row is read
     {
-        var scopes = new ServiceCollection().AddSingleton<IDefinitionStore>(new OneModel()).AddSingleton(sp => new RecordTypeRegistry(sp.GetRequiredService<IDefinitionStore>()))
+        var scopes = new ServiceCollection().AddSingleton<IDefinitionStore>(new OneModel()).AddSingleton(sp => new RecordModelRegistry(sp.GetRequiredService<IDefinitionStore>()))
             .AddSingleton<IDefinitionAccess>(new Open()).BuildServiceProvider().GetRequiredService<IServiceScopeFactory>();
         var aggregate = new RecordAggregateProvider(scopes);
         GridDataRequest Request(string role, params (string Key, string Value)[] parameters)
         {
-            var p = new Dictionary<string, string?> { ["recordType"] = "shop.order-line", ["measures"] = """[{"name":"lines","fn":"count"}]""" };
+            var p = new Dictionary<string, string?> { ["model"] = "shop.order-line", ["measures"] = """[{"name":"lines","fn":"count"}]""" };
             foreach (var (k, v) in parameters) p[k] = v;
             return new(GridRequest.FromQuery([]), "en", [role], "x", p);
         }

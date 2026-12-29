@@ -89,7 +89,7 @@
           "as": { "displayName": "display-name", "id": "id" },
           "search": ["name", "display-name"],
           "sort": ["name"],
-          "counts": [{ "name": "configuredModules", "recordType": "core.role-permission-grant", "parent": "role", "where": { "is-active": true, "permission.action": "View" } }]
+          "counts": [{ "name": "configuredModules", "model": "core.role-permission-grant", "parent": "role", "where": { "is-active": true, "permission.action": "View" } }]
         }
       },
       "roles": {
@@ -118,8 +118,8 @@
           "search": ["name", "display-name", "description"],
           "sort": ["sort-order", "name"],
           "counts": [
-            { "name": "users", "recordType": "core.user-role", "parent": "role" },
-            { "name": "permissions", "recordType": "core.role-permission-grant", "parent": "role", "where": { "is-active": true } }
+            { "name": "users", "model": "core.user-role", "parent": "role" },
+            { "name": "permissions", "model": "core.role-permission-grant", "parent": "role", "where": { "is-active": true } }
           ]
         },
         "actions": {
@@ -128,7 +128,7 @@
             "success": { "en": "Role deleted.", "fa": "نقش حذف شد." },
             "redirect": "/p/roles",
             "handler": "operation.invoke",
-            "model": "Users",
+            "service": "Users",
             "action": "DeleteRole",
             "args": { "id": "field:id" }
           }
@@ -187,7 +187,7 @@
         "rows": {
           "description": { "en": "Effective permissions of a role rows", "fa": "ردیف‌های مجوزهای مؤثر یک نقش" },
           "provider": "operation",
-          "model": "Authorization",
+          "service": "Authorization",
           "action": "EffectiveForRole",
           "args": { "roleName": "param:roleName" }
         }
@@ -221,7 +221,7 @@
           "key": "navigation-visibility-role-rows",
           "description": { "en": "What a role sees", "fa": "آنچه یک نقش می‌بیند" },
           "provider": "operation",
-          "model": "NavigationVisibility",
+          "service": "NavigationVisibility",
           "action": "RoleRows",
           "args": { "roleName": "param:roleName" }
         }
@@ -238,7 +238,7 @@
           "success": { "en": "Role created.", "fa": "نقش ایجاد شد." },
           "redirect": "/p/permission-matrix",
           "handler": "operation.invoke",
-          "model": "Users",
+          "service": "Users",
           "action": "CreateRole"
         },
         "fields": [
@@ -269,10 +269,10 @@
           "success": { "en": "Overrides saved.", "fa": "استثناها ذخیره شد." },
           "redirect": "/p/navigation-visibility",
           "handler": "operation.invoke",
-          "model": "NavigationVisibility",
+          "service": "NavigationVisibility",
           "action": "SetRoleOverrides",
           "args": { "roleName": "field:id", "cells": "field:cells", "actingUser": "context:userName" },
-          "load": { "operation": { "model": "NavigationVisibility", "action": "OverridesOfRole", "args": { "roleName": "param:id" } } }
+          "load": { "operation": { "service": "NavigationVisibility", "action": "OverridesOfRole", "args": { "roleName": "param:id" } } }
         },
         "fields": [
           {
@@ -290,7 +290,7 @@
             "description": { "en": "The rows of the visibility matrix", "fa": "ردیف‌های ماتریس نمایش" },
             "kind": "provider",
             "provider": "operation-options",
-            "model": "NavigationVisibility",
+            "service": "NavigationVisibility",
             "action": "Nodes",
             "value": "node",
             "label": "label"
@@ -315,10 +315,10 @@
           "success": { "en": "Permissions saved.", "fa": "مجوزها ذخیره شد." },
           "redirect": "/p/permission-matrix",
           "handler": "operation.invoke",
-          "model": "PermissionMatrix",
+          "service": "PermissionMatrix",
           "action": "SetRole",
           "args": { "roleName": "field:id", "cells": "field:cells" },
-          "load": { "operation": { "model": "PermissionMatrix", "action": "CellsOfRole", "args": { "roleName": "param:id" } } }
+          "load": { "operation": { "service": "PermissionMatrix", "action": "CellsOfRole", "args": { "roleName": "param:id" } } }
         },
         "fields": [
           {
@@ -350,7 +350,7 @@
             "description": { "en": "The rows of the permission matrix", "fa": "ردیف‌های ماتریس مجوز" },
             "kind": "provider",
             "provider": "operation-options",
-            "model": "PermissionMatrix",
+            "service": "PermissionMatrix",
             "action": "Modules",
             "value": "module",
             "label": "module"

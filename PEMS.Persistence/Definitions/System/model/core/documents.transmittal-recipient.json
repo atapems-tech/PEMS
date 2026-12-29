@@ -108,7 +108,7 @@
     "form": {
       "transmittal-acknowledge": {
         "title": { "en": "Record the acknowledgement", "fa": "ثبت تأیید دریافت" },
-        "step": { "take": "acknowledge", "when": "number(steps.open.pending) == 0", "recordType": "documents.transmittal" },
+        "step": { "take": "acknowledge", "when": "number(steps.open.pending) == 0", "model": "documents.transmittal" },
         "success": { "fa": "تأیید دریافت ثبت شد.", "en": "Acknowledgement recorded" },
         "redirect": "/p/transmittal-details?id={id}",
         "save": {
@@ -116,7 +116,7 @@
             {
               "as": "issued",
               "handler": "record.read",
-              "recordType": "documents.transmittal",
+              "model": "documents.transmittal",
               "id": "field:id",
               "match": { "id": "id" },
               "where": { "state": { "in": ["sent", "acknowledged"] } },
@@ -144,7 +144,7 @@
               "handler": "record.measure",
               "id": "field:id",
               "measures": [
-                { "name": "pending", "recordType": "documents.transmittal-recipient", "where": { "transmittal": "param:id", "is-active": true, "acknowledged-at": null } }
+                { "name": "pending", "model": "documents.transmittal-recipient", "where": { "transmittal": "param:id", "is-active": true, "acknowledged-at": null } }
               ]
             }
           ]

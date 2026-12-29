@@ -10,11 +10,11 @@ namespace PEMS.Tests.Definitions;
 /// </summary>
 public sealed class QualityServicesGoneShippedTests
 {
-    private static RecordType Type(string slug)
+    private static RecordModel Type(string slug)
         => ModelRecords.Parse("quality", slug, ShippedDefinitions.Payload("model", "quality." + slug).ToJsonString());
 
     private static Dictionary<string, System.Text.Json.Nodes.JsonObject> Transitions(string flow)
-        => ShippedDefinitions.Load("workflow", flow)["payload"]!["transitions"]!.AsArray().ToDictionary(t => t!["slug"]!.GetValue<string>(), t => t!.AsObject());
+        => ShippedDefinitions.Load("flow", flow)["payload"]!["transitions"]!.AsArray().ToDictionary(t => t!["slug"]!.GetValue<string>(), t => t!.AsObject());
 
     [Theory]
     [InlineData("itp")]
@@ -27,7 +27,7 @@ public sealed class QualityServicesGoneShippedTests
     [Fact]
     public void The_quality_code_is_gone()
     {
-        var web = typeof(PEMS.Web.Definitions.RecordType).Assembly;
+        var web = typeof(PEMS.Web.Definitions.RecordModel).Assembly;
         Assert.DoesNotContain(web.GetTypes(), t => t.Namespace == "PEMS.Web.Functions.Quality");
     }
 
@@ -73,7 +73,7 @@ public sealed class QualityServicesGoneShippedTests
     [Fact]
     public void The_ncr_flow_cuts_the_running_critical_approvals_over()
     {
-        var legacy = ShippedDefinitions.Load("workflow", "quality.ncr")["payload"]!["legacy"]!;
+        var legacy = ShippedDefinitions.Load("flow", "quality.ncr")["payload"]!["legacy"]!;
 
         Assert.Equal("NonConformanceReport", legacy["businessObjectType"]!.GetValue<string>());
         Assert.Equal("pending-approval", legacy["stages"]!["QAApproval"]!.GetValue<string>());
@@ -85,7 +85,7 @@ public sealed class QualityServicesGoneShippedTests
         var steps = ShippedDefinitions.Load("action", "qc-itp-perform-inspection")["payload"]!["parameters"]!["steps"]!.AsArray();
         var create = steps.Single(s => s!["handler"]!.GetValue<string>() == "record.create")!;
 
-        Assert.Equal("quality.inspection-record", create["parameters"]!["recordType"]!.GetValue<string>());
+        Assert.Equal("quality.inspection-record", create["parameters"]!["model"]!.GetValue<string>());
         Assert.Equal("step:plan.equipment", create["values"]!["equipmentId"]!.GetValue<string>());
         Assert.Equal("isEmpty(values.equipment)", create["parameters"]!["deny"]![0]!["when"]!.GetValue<string>());
         Assert.Equal(new[] { "values.result == 'Acceptable'", "values.result != 'Acceptable'" },

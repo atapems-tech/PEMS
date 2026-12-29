@@ -572,7 +572,7 @@
           "pc-report-reader": {
             "title": { "en": "What the reader of the report may see", "fa": "خواننده‌ی گزارش چه می‌تواند ببیند" },
             "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-            "recordType": "part-catalogue.step",
+            "model": "part-catalogue.step",
             "fields": ["step-key"],
             "sort": ["step-key"],
             "computed": [
@@ -604,7 +604,7 @@
           "pc-report-requests": {
             "title": { "en": "Requests of the report", "fa": "درخواست‌های گزارش" },
             "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-            "recordType": "part-catalogue.request",
+            "model": "part-catalogue.request",
             "fields": [
               "requestNumber",
               "requestType",
@@ -640,7 +640,7 @@
             "counts": [
               {
                 "name": "freeText",
-                "recordType": "part-catalogue.request-attribute",
+                "model": "part-catalogue.request-attribute",
                 "parent": "request",
                 "measure": "list",
                 "text": "{value}",
@@ -648,7 +648,7 @@
               },
               {
                 "name": "otherText",
-                "recordType": "part-catalogue.request-attribute",
+                "model": "part-catalogue.request-attribute",
                 "parent": "request",
                 "measure": "list",
                 "text": "{name}: {value}",
@@ -669,7 +669,7 @@
           "pc-report-approvals": {
             "title": { "en": "Actions on the requests of the report", "fa": "اقدام‌های درخواست‌های گزارش" },
             "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-            "recordType": "part-catalogue.request-approval",
+            "model": "part-catalogue.request-approval",
             "fields": ["request", "actor", "action", "action-date", "stepKey"],
             "sort": ["id"],
             "lookups": { "employeeName": "actor.{first-name} {last-name}" },
@@ -678,7 +678,7 @@
           "pc-report-lines": {
             "title": { "en": "Equipment of the requests of the report", "fa": "تجهیزات درخواست‌های گزارش" },
             "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-            "recordType": "part-catalogue.request-equipment",
+            "model": "part-catalogue.request-equipment",
             "fields": ["request", "equipment", "equipmentText", "installedQuantity"],
             "where": { "equipment": "param:equipmentId?" },
             "sort": ["id"],

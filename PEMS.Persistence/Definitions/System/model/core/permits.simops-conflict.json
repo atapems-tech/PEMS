@@ -11,7 +11,7 @@
       "permit-of-the-pair": {
         "as": "first",
         "handler": "record.read",
-        "recordType": "permits.permit",
+        "model": "permits.permit",
         "match": { "id": "rowId" },
         "where": { "is-active": true },
         "missing": { "fa": "یکی از Permit ها پیدا نشد.", "en": "One of the permits was not found." },
@@ -21,7 +21,7 @@
       "rule-of-the-pair": {
         "as": "rule",
         "handler": "record.read",
-        "recordType": "permits.simops-rule",
+        "model": "permits.simops-rule",
         "match": { "permit-type-a": "a", "permit-type-b": "b" },
         "where": { "is-active": true },
         "optional": true,
@@ -199,7 +199,7 @@
             {
               "as": "history",
               "handler": "record.create",
-              "recordType": "permits.simops-history",
+              "model": "permits.simops-history",
               "gate": "create",
               "map": { "conflict": "simops-conflict", "to": "to-status", "by": "changed-by", "reason": "reason" },
               "defaults": { "changed-date": "$now" },

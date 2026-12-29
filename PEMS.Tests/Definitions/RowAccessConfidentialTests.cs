@@ -25,16 +25,16 @@ public sealed class RowAccessConfidentialTests
             { "everyone": true, "where": { "status": { "notIn": ["Draft", "Rejected"] }, "exists": { "entity": "LetterReferral", "match": { "LetterId": "id" }, "employee": "ReferredToEmployeeId" } } } ] } }
         """;
 
-    private static RecordType Type(string payload = Note) => ModelRecords.Parse("corr", "letter", payload);
+    private static RecordModel Type(string payload = Note) => ModelRecords.Parse("corr", "letter", payload);
 
-    private static (string? Sql, List<object?> Values) Condition(RecordType type, string role, string? user)
+    private static (string? Sql, List<object?> Values) Condition(RecordModel type, string role, string? user)
     {
         var values = new List<object?>();
         var sql = RecordRowAccess.Condition(type, [role], user, v => { values.Add(v); return "@p" + (values.Count - 1).ToString(CultureInfo.InvariantCulture); });
         return (sql, values);
     }
 
-    private static RecordType Bound(IEnumerable<string> held, bool withEntity)
+    private static RecordModel Bound(IEnumerable<string> held, bool withEntity)
         => Type() with
         {
             RowBound = new RowAccessBound(new HashSet<string>(held, StringComparer.Ordinal), withEntity

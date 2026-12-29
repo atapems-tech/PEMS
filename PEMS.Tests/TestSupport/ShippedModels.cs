@@ -5,7 +5,7 @@ namespace PEMS.Tests.TestSupport;
 /// <summary>The shipped models as they stand after a start: parsed, and an adopted one bound to the columns of its table.</summary>
 public static class ShippedModels
 {
-    public static RecordType Bound(string key)
+    public static RecordModel Bound(string key)
     {
         using var db = PemsDbContextFactory.CreateInMemory("shipped-models-" + Guid.NewGuid());
         var parts = key.Split('.');

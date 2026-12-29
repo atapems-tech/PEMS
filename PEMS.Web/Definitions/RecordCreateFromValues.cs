@@ -9,7 +9,7 @@ namespace PEMS.Web.Definitions;
 
 // Optional inputs of record.createFrom, for child rows that are worked out from the source rows rather than copied field by field (the lines of an order from
 // the items of a request: a cut text, a flag from two fields, a value of the step on every row, a field of the row a lookup of the source points to). "source":
-// { "recordType": "m.item", "match": { "request": "requestId" }, "where": { "notExists": { "model": "m.line", "match": { "item": "id" } }, "kind":
+// { "model": "m.item", "match": { "request": "requestId" }, "where": { "notExists": { "model": "m.line", "match": { "item": "id" } }, "kind":
 // "param:kind?" }, "lookups": [ { "name": "store", "field": "demand", "label": "store" } ] }, "map".
 
 public static class RecordCreateFromValues
@@ -55,7 +55,7 @@ public static class RecordCreateFromValues
     /// <summary>Writes the worked-out fields of one child row into <paramref name="row"/>: each expression of <c>values</c> over the source row and the step's
     /// values, converted as a posted text is. Null when all fit; else the name of the field whose value is unknown to the child, cannot be worked out or does
     /// not fit.</summary>
-    public static string? Work(RecordType child, JsonObject parameters, IReadOnlyDictionary<string, object?> source,
+    public static string? Work(RecordModel child, JsonObject parameters, IReadOnlyDictionary<string, object?> source,
         IReadOnlyDictionary<string, string?> values, string? userName, Dictionary<string, object?> row, DateTime now)
     {
         if (parameters[Values] is not JsonObject worked) return null;

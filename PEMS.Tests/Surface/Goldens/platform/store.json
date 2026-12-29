@@ -11,7 +11,7 @@
           "requestedQuantity": "requested-quantity",
           "storeRequisitionId": "store-requisition"
         },
-        "recordType": "warehouse.store-requisition-line"
+        "model": "warehouse.store-requisition-line"
       },
       "permission": "StoreRequisition.Create",
       "redirect": "/p/store-requisition-details?id={storeRequisitionId}",
@@ -54,7 +54,7 @@
                   "when": "user.employee == row['requested-by'] and (row.state == 'reserved' or row.state == 'partially-issued')"
                 }
               ],
-              "recordType": "warehouse.store-requisition"
+              "model": "warehouse.store-requisition"
             },
             "values": {
               "comment": "field:reason",
@@ -91,7 +91,7 @@
                   "when": "isEmpty(user.employee)"
                 }
               ],
-              "recordType": "warehouse.store-requisition"
+              "model": "warehouse.store-requisition"
             },
             "values": {
               "comment": "field:reason",
@@ -129,7 +129,7 @@
                   "when": "isEmpty(user.employee)"
                 }
               ],
-              "recordType": "warehouse.store-requisition"
+              "model": "warehouse.store-requisition"
             },
             "values": {
               "comment": "field:reason",
@@ -165,8 +165,8 @@
                 "en": "There is no work order with this number.",
                 "fa": "دستور کاری با این شماره پیدا نشد."
               },
-              "permission": "StoreRequisition.Create",
-              "recordType": "work.work-order"
+              "model": "work.work-order",
+              "permission": "StoreRequisition.Create"
             },
             "values": {
               "number": "field:workOrderNumber"
@@ -181,7 +181,7 @@
                 "purpose": "purpose",
                 "warehouseId": "warehouse"
               },
-              "recordType": "warehouse.store-requisition"
+              "model": "warehouse.store-requisition"
             },
             "values": {
               "order": "step:order.id"
@@ -223,7 +223,7 @@
                   "when": "user.employee == row['requested-by'] and (row.state == 'reserved' or row.state == 'partially-issued')"
                 }
               ],
-              "recordType": "warehouse.store-requisition"
+              "model": "warehouse.store-requisition"
             },
             "values": {
               "comment": "field:reason",
@@ -268,7 +268,7 @@
                   "when": "user.employee == row['requested-by'] and (row.state == 'reserved' or row.state == 'partially-issued')"
                 }
               ],
-              "recordType": "warehouse.store-requisition"
+              "model": "warehouse.store-requisition"
             },
             "values": {
               "comment": "field:reason",
@@ -308,7 +308,7 @@
                   "when": "isEmpty(user.employee)"
                 }
               ],
-              "recordType": "warehouse.store-requisition"
+              "model": "warehouse.store-requisition"
             },
             "values": {
               "comment": "field:reason",
@@ -360,7 +360,7 @@
                   "when": "user.employee == row['requested-by']"
                 }
               ],
-              "recordType": "warehouse.store-requisition"
+              "model": "warehouse.store-requisition"
             },
             "values": {
               "approved": "field:approved",
@@ -388,7 +388,7 @@
             "name": "count"
           }
         ],
-        "recordType": "warehouse.store-requisition",
+        "model": "warehouse.store-requisition",
         "where": {
           "is-active": true,
           "state": "submitted"
@@ -466,7 +466,7 @@
             "name": "workOrder"
           }
         ],
-        "recordType": "warehouse.store-requisition",
+        "model": "warehouse.store-requisition",
         "where": {
           "id": "param:id"
         }
@@ -503,7 +503,7 @@
             "name": "by"
           }
         ],
-        "recordType": "warehouse.store-requisition-history",
+        "model": "warehouse.store-requisition-history",
         "sort": [
           "-changed-date"
         ],
@@ -548,7 +548,7 @@
             "name": "material"
           }
         ],
-        "recordType": "warehouse.store-requisition-line",
+        "model": "warehouse.store-requisition-line",
         "sort": [
           "id"
         ],
@@ -567,8 +567,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{material-code} - {description}",
+        "model": "warehouse.material-item",
         "order": "material-code",
-        "recordType": "warehouse.material-item",
         "where": {
           "is-stock-item": true
         }
@@ -583,7 +583,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
-        "recordType": "warehouse.warehouse"
+        "model": "warehouse.warehouse"
       },
       "permission": "StoreRequisition.View",
       "provider": "record-options",
@@ -635,7 +635,7 @@
             "name": "requestedBy"
           }
         ],
-        "recordType": "warehouse.store-requisition",
+        "model": "warehouse.store-requisition",
         "sort": [
           "-requested-date",
           "-id"

@@ -198,7 +198,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
 
     /// <summary>The status of a record of <paramref name="type"/> whose stored place is <paramref name="stored"/>: a flow beside a record that was not started
     /// has none, not the initial one.</summary>
-    public string? At(RecordType type, object? stored) => type.Beside is null ? Current(stored) : stored as string;
+    public string? At(RecordModel type, object? stored) => type.Beside is null ? Current(stored) : stored as string;
 
     /// <summary>The step a request names: by its slug, else by the act it is (<see cref="FlowTransition.Action"/>); a Comment is an approval with a
     /// note.</summary>
@@ -216,7 +216,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
 
     /// <summary>The field the workflow drives: the model's field of type <c>status</c> (the one with the slug <c>status</c> when there are several); null when
     /// the model has none.</summary>
-    public static RecordField? StatusField(RecordType type)
+    public static RecordField? StatusField(RecordModel type)
         => type.Beside is not null ? FlowPlace.Field : type.Fields.FirstOrDefault(f => f.Type == "status" && f.Name == "status")
             ?? type.Fields.FirstOrDefault(f => f.Type == "status");
 }

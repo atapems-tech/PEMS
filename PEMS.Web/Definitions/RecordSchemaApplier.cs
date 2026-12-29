@@ -15,9 +15,9 @@ public static class RecordSchemaApplier
         var log = services.GetService<ILoggerFactory>()?.CreateLogger("RecordSchemaApplier");
         var db = services.GetRequiredService<PEMSDbContext>();
         var problems = new List<string>();
-        if (!db.Database.IsSqlServer()) { log?.LogInformation("Record types: skipped, the database is not SQL Server."); return problems; }
+        if (!db.Database.IsSqlServer()) { log?.LogInformation("Models: skipped, the database is not SQL Server."); return problems; }
         var store = services.GetRequiredService<IDefinitionStore>();
-        var models = await new RecordTypeRegistry(store).ModelsAsync(ct);
+        var models = await new RecordModelRegistry(store).ModelsAsync(ct);
         problems.AddRange(await ResolveAsync(db, models, ct));
         if (models.Count == 0) return problems;
         foreach (var adopted in models.Where(m => m.Adopt is not null)) await ViewAsync(db, adopted, problems, ct);
@@ -29,8 +29,8 @@ public static class RecordSchemaApplier
         problems.AddRange(models.SelectMany(t => RecordRowAccess.Problems(t, typesByKey)));   // the member models of exists
         problems.AddRange(models.SelectMany(t => RecordTrees.Problems(t)));   // a tree lookup points to its own model
         problems.AddRange(models.SelectMany(t => RecordRollups.Problems(t, typesByKey)));   // their child models exist and point back
-        log?.LogInformation("Record types: {Types} read.", models.Count);
-        foreach (var p in problems) log?.Log(InstallNote.Is(p) ? LogLevel.Information : LogLevel.Error, "Record types: {Problem}", p);
+        log?.LogInformation("Models: {Types} read.", models.Count);
+        foreach (var p in problems) log?.Log(InstallNote.Is(p) ? LogLevel.Information : LogLevel.Error, "Models: {Problem}", p);
         return problems;
     }
 
@@ -39,14 +39,14 @@ public static class RecordSchemaApplier
     {
         var store = services.GetRequiredService<IDefinitionStore>();
         var entities = services.GetService<EntityCatalog>();
-        var models = (await new RecordTypeRegistry(store).ModelsAsync(ct)).Where(m => m.Adopt is not null).ToList();
+        var models = (await new RecordModelRegistry(store).ModelsAsync(ct)).Where(m => m.Adopt is not null).ToList();
         var problems = await ResolveAsync(services.GetRequiredService<PEMSDbContext>(), models, ct);
         if (entities is not null) problems.AddRange(await entities.ReadAsync(store, ct));   // the published write rights, in place of the shipped ones
-        foreach (var problem in problems) log.Log(InstallNote.Is(problem) ? LogLevel.Information : LogLevel.Error, "Record types: {Problem}", problem);
+        foreach (var problem in problems) log.Log(InstallNote.Is(problem) ? LogLevel.Information : LogLevel.Error, "Models: {Problem}", problem);
         return $"{models.Count} adopted model(s), {problems.Count} problem(s)";
     }
 
-    private static async Task<List<string>> ResolveAsync(PEMSDbContext db, IReadOnlyList<RecordType> models, CancellationToken ct)
+    private static async Task<List<string>> ResolveAsync(PEMSDbContext db, IReadOnlyList<RecordModel> models, CancellationToken ct)
     {
         RecordWhere.UseModel(db.Model);
         var noTable = await AdoptedTables.NoTableAsync(db, models, ct);
@@ -76,8 +76,8 @@ public static class RecordSchemaApplier
     {
         var db = services.GetRequiredService<PEMSDbContext>();
         if (!db.Database.IsSqlServer()) return [];
-        static string? View(RecordType type) => ModelAdoptions.TableOf(type.Key) is { Parts: not null } split ? ModelAdoptions.ViewSql(split) : null;
-        var models = (await new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>()).ModelsAsync(ct)).Where(m => m.Adopt is not null).ToList();
+        static string? View(RecordModel type) => ModelAdoptions.TableOf(type.Key) is { Parts: not null } split ? ModelAdoptions.ViewSql(split) : null;
+        var models = (await new RecordModelRegistry(services.GetRequiredService<IDefinitionStore>()).ModelsAsync(ct)).Where(m => m.Adopt is not null).ToList();
         var before = models.ToDictionary(m => m.Key, View, StringComparer.Ordinal);
         var problems = await ResolveAsync(db, models, ct);
         foreach (var changed in models.Where(m => View(m) != before[m.Key])) await ViewAsync(db, changed, problems, ct);
@@ -85,7 +85,7 @@ public static class RecordSchemaApplier
     }
 
     /// <summary>The view a table-per-type adoption reads, made again by every install (CREATE OR ALTER), so a changed column map is followed.</summary>
-    private static async Task ViewAsync(PEMSDbContext db, RecordType adopted, List<string> problems, CancellationToken ct)
+    private static async Task ViewAsync(PEMSDbContext db, RecordModel adopted, List<string> problems, CancellationToken ct)
     {
         if (ModelAdoptions.TableOf(adopted.Key) is not { Parts: not null } split) return;
         try
@@ -102,7 +102,7 @@ public static class RecordSchemaApplier
             .ToHashSet(StringComparer.Ordinal);
 
     /// <summary>The record names used by data sources and actions (steps included) that the models do not have.</summary>
-    public static async Task<IReadOnlyList<string>> CheckUsagesAsync(IDefinitionStore store, IReadOnlyList<RecordType> types, CancellationToken ct,
+    public static async Task<IReadOnlyList<string>> CheckUsagesAsync(IDefinitionStore store, IReadOnlyList<RecordModel> types, CancellationToken ct,
         Func<Task<IReadOnlySet<string>>>? hidden = null)
     {
         IReadOnlySet<string>? closed = null;
@@ -124,7 +124,7 @@ public static class RecordSchemaApplier
                     continue;
                 }
                 var overrides = (root["parameters"] as JsonObject)?.DeepClone() as JsonObject ?? [];
-                overrides["recordType"] = (await ActionConventions.ModelOfAsync(store, entry, "core", ct))?.Key ?? entry;
+                overrides["model"] = (await ActionConventions.ModelOfAsync(store, entry, "core", ct))?.Key ?? entry;
                 root = new JsonObject { ["handler"] = ActionConventions.HandlerOf(verb), ["parameters"] = overrides };
             }
             root = ParameterSettings.Checked(root);
@@ -134,7 +134,7 @@ public static class RecordSchemaApplier
                 // record.bulk names no model of its own
                 if (Str(step["handler"]) is { } h && h.StartsWith("record.", StringComparison.Ordinal) && h != RecordBulkAction.HandlerKey)
                 {
-                    if (hidden is not null && Str((step["parameters"] as JsonObject)?["recordType"]) is { } named && !byKey.ContainsKey(named)
+                    if (hidden is not null && Str((step["parameters"] as JsonObject)?["model"]) is { } named && !byKey.ContainsKey(named)
                         && (closed ??= await hidden()).Contains(named))
                     {
                         problems.Add(InstallNote.Kept($"action {d.Key}: '{named}' belongs to a module that is switched off, so the action does nothing."));
@@ -150,19 +150,19 @@ public static class RecordSchemaApplier
     }
 
     /// <summary>Why the handler <paramref name="handler"/> does not apply to the model its parameters name (not-applicable).</summary>
-    public static string? NotApplicable(string handler, JsonObject? parameters, IReadOnlyDictionary<string, RecordType> types)
+    public static string? NotApplicable(string handler, JsonObject? parameters, IReadOnlyDictionary<string, RecordModel> types)
     {
-        if (Str(parameters?["recordType"]) is not { } key || !types.TryGetValue(key, out var type) || !ModelAdoptions.LacksActive(type)) return null;
+        if (Str(parameters?["model"]) is not { } key || !types.TryGetValue(key, out var type) || !ModelAdoptions.LacksActive(type)) return null;
         var switchesOff = handler == "record.toggle" || handler == "record.delete" && On(parameters!["deactivate"]);
         return switchesOff ? $"not-applicable: {handler} cannot switch off a record of {type.Key}, whose table has no active column (\"is-active\": null)."
             : null;
     }
 
-    public static IEnumerable<string> Usage(string where, JsonObject? parameters, IReadOnlyDictionary<string, RecordType> types)
+    public static IEnumerable<string> Usage(string where, JsonObject? parameters, IReadOnlyDictionary<string, RecordModel> types)
     {
         // a step that reads several models or none (record.measure); the handler tells at publish when it needs one
-        if (Str(parameters?["recordType"]) is not { } key) yield break;
-        if (!types.TryGetValue(key, out var type)) { yield return $"{where}: the record type '{key}' does not exist."; yield break; }
+        if (Str(parameters?["model"]) is not { } key) yield break;
+        if (!types.TryGetValue(key, out var type)) { yield return $"{where}: the model '{key}' does not exist."; yield break; }
         var names = new List<string>();
         names.AddRange(EntityJson.Names(parameters!["fields"]));
         // lookup.property names the lookup
@@ -170,7 +170,7 @@ public static class RecordSchemaApplier
         // transient: a column of the file that is no field
         names.AddRange(EntityJson.Names(parameters["required"]).Except(EntityJson.Names(parameters["transient"])));
         if (parameters["rowsFrom"] is JsonObject rowsFrom) names.AddRange(EntityJson.Names(rowsFrom["columns"]));
-        if (Str(parameters[RecordChoicesOf.Model]) is { } asked)   // the field is one of that model
+        if (Str(parameters[RecordChoicesOf.Of]) is { } asked)   // the field is one of that model
         {
             if (types.TryGetValue(asked, out var chooser) && chooser.Field(Str(parameters[RecordChoicesOf.Field])) is not { Type: "lookup" })
                 yield return $"{where}: '{Str(parameters[RecordChoicesOf.Field])}' is not a lookup of {asked}.";
@@ -196,23 +196,23 @@ public static class RecordSchemaApplier
             foreach (var u in unique.OfType<JsonObject>()) names.AddRange(EntityJson.Names(u["fields"]).Concat(EntityJson.Names(u["against"])));
         if (parameters["measures"] is JsonArray measures) foreach (var m in measures.OfType<JsonObject>()) if (Str(m["field"]) is { } f) names.Add(f);
         foreach (var n in names.Distinct(StringComparer.Ordinal))
-            if (RecordFields.Of(type, n) is null) yield return $"{where}: '{n}' is not a field of the record type {type.Key}.";
+            if (RecordFields.Of(type, n) is null) yield return $"{where}: '{n}' is not a field of the model {type.Key}.";
         // the child of each count
         foreach (var problem in RecordReadColumns.Problems(where, parameters, type, types)) yield return problem;
     }
 
     /// <summary>The names record.createFrom reads from its source model (the keys of map, where, match, and order).</summary>
-    public static IEnumerable<string> SourceUsage(string where, JsonObject? parameters, IReadOnlyDictionary<string, RecordType> types)
+    public static IEnumerable<string> SourceUsage(string where, JsonObject? parameters, IReadOnlyDictionary<string, RecordModel> types)
     {
         if (parameters?["source"] is not JsonObject source) yield break;
-        var key = Str(source["recordType"]);
-        if (key is null || !types.TryGetValue(key, out var type)) { yield return $"{where}: the source record type '{key}' does not exist."; yield break; }
+        var key = Str(source["model"]);
+        if (key is null || !types.TryGetValue(key, out var type)) { yield return $"{where}: the source model '{key}' does not exist."; yield break; }
         var names = new List<string>();
         if (parameters["map"] is JsonObject map) names.AddRange(map.Select(m => m.Key));
         if (source["match"] is JsonObject matched) names.AddRange(matched.Select(x => x.Key));
         names.AddRange(RecordWhere.FieldNames(source["where"] as JsonObject));
         if (Str(source["order"]) is { } order) names.Add(order);
         foreach (var n in names.Distinct(StringComparer.Ordinal))
-            if (RecordFields.Of(type, n) is null) yield return $"{where}: '{n}' is not a field of the source record type {type.Key}.";
+            if (RecordFields.Of(type, n) is null) yield return $"{where}: '{n}' is not a field of the source model {type.Key}.";
     }
 }

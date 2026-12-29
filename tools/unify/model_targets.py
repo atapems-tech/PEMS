@@ -95,7 +95,7 @@ class Walk:
             return node
         if path[:1] == ("import",) or path[-1:] == ("import",):
             return node   # the mapping of an import names columns until it is read by the model too
-        own = next((node[k] for k in ("recordType", "of") if isinstance(node.get(k), str) and node[k] in self.t.points), model)
+        own = next((node[k] for k in ("model", "of") if isinstance(node.get(k), str) and node[k] in self.t.points), model)
         out = dict(node)
         if isinstance(node.get("target"), str) and node["target"].startswith(OLD):
             out = self.pointing(node, node["target"][len(OLD):])

@@ -176,7 +176,7 @@ def bring_tables(docs: dict[str, dict], records: dict[str, str], chosen: set[str
                 if part.get("component") not in TABLES or part is own or not isinstance(inputs.get("columns"), list) or key not in sources:
                     continue
                 source_of, source = sources[key]
-                home = records.get((source.get("parameters") or {}).get("recordType"))
+                home = records.get((source.get("parameters") or {}).get("model"))
                 if home not in chosen or "${" in ms.norm(part):
                     continue
                 title = inputs.get("title") or next(e["title"] for e in cv.unpack(docs[source_of]) if (e["kind"], e["key"]) == ("data-source", key))

@@ -166,7 +166,7 @@ public static partial class ModelDefaults
             foreach (var f in fields.Where(Saved)) map[f.Slug] = f.Slug;
             return map;
         }
-        var parameters = new JsonObject { ["recordType"] = model.Key };
+        var parameters = new JsonObject { ["model"] = model.Key };
         if (exposure is null) parameters["map"] = Map(model.Fields);
         else
         {

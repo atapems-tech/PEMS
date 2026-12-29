@@ -20,7 +20,7 @@
           "permissionAId": "permission-a",
           "permissionBId": "permission-b"
         },
-        "recordType": "core.sod-policy",
+        "model": "core.sod-policy",
         "required": [
           "permission-a",
           "permission-b"
@@ -54,7 +54,7 @@
       "key": "sod-policies-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "core.sod-policy"
+        "model": "core.sod-policy"
       },
       "redirect": "/p/sod-policies",
       "success": {
@@ -90,7 +90,7 @@
             "name": "permissionB"
           }
         ],
-        "recordType": "core.sod-policy"
+        "model": "core.sod-policy"
       },
       "provider": "record",
       "providerGate": true,
@@ -101,7 +101,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "core.permission"
+        "model": "core.permission"
       },
       "provider": "record-options",
       "providerGate": true,

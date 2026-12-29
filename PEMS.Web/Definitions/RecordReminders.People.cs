@@ -23,14 +23,14 @@ public static partial class RecordReminders
         return users;
     }
 
-    private static async Task PeopleAsync(IServiceProvider services, PEMSDbContext db, RecordType type, RecordReminder reminder,
+    private static async Task PeopleAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, RecordReminder reminder,
         IReadOnlyCollection<Dictionary<string, object?>> rows, CancellationToken ct)
     {
         await LookedUpAsync(services, db, type, reminder.To.Where(t => t.Contains('.')), rows, ct);
         foreach (var to in reminder.To)
         {
             var field = to.Split('.') is [var lookup, var there]
-                ? type.Field(lookup)?.Target is { } key && await services.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct) is { } target
+                ? type.Field(lookup)?.Target is { } key && await services.GetRequiredService<RecordModelRegistry>().GetAsync(key, ct) is { } target
                     ? target.Field(there) : null
                 : type.Field(to);
             if (field?.Type != "lookup" || OldTargets.TableOf(field.Target) != EmployeeEntity) continue;
@@ -42,7 +42,7 @@ public static partial class RecordReminders
         }
     }
 
-    private static async Task<Dictionary<int, Dictionary<string, object?>>> ByIdAsync(PEMSDbContext db, RecordType type, IReadOnlyCollection<object?> ids,
+    private static async Task<Dictionary<int, Dictionary<string, object?>>> ByIdAsync(PEMSDbContext db, RecordModel type, IReadOnlyCollection<object?> ids,
         CancellationToken ct)
     {
         if (ids.Count == 0) return new();
@@ -54,7 +54,7 @@ public static partial class RecordReminders
         return (await RecordDb.RowsAsync(db, sql, parameters, names, ct)).ToDictionary(RecordDb.IdOf);
     }
 
-    private static async Task LookedUpAsync(IServiceProvider services, PEMSDbContext db, RecordType type, RecordReminder reminder,
+    private static async Task LookedUpAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, RecordReminder reminder,
         IReadOnlyCollection<Dictionary<string, object?>> rows, CancellationToken ct)
     {
         var paths = new[] { reminder.Title, reminder.Message }.SelectMany(t => t.Texts.Values).Append(reminder.Url)
@@ -62,13 +62,13 @@ public static partial class RecordReminders
         await LookedUpAsync(services, db, type, paths, rows, ct);
     }
 
-    private static async Task LookedUpAsync(IServiceProvider services, PEMSDbContext db, RecordType type, IEnumerable<string> names,
+    private static async Task LookedUpAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, IEnumerable<string> names,
         IReadOnlyCollection<Dictionary<string, object?>> rows, CancellationToken ct)
     {
         var paths = names.Distinct(StringComparer.Ordinal).Select(n => (Name: n, Parts: n.Split('.'))).ToList();
         foreach (var lookup in paths.GroupBy(p => p.Parts[0], StringComparer.Ordinal))
         {
-            if (type.Field(lookup.Key)?.Target is not { } key || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct) is not { } target)
+            if (type.Field(lookup.Key)?.Target is not { } key || await services.GetRequiredService<RecordModelRegistry>().GetAsync(key, ct) is not { } target)
                 continue;
             var ids = rows.Select(r => RecordLookups.Id(r.GetValueOrDefault(lookup.Key))).OfType<int>().Distinct().Select(id => (object?)id).ToList();
             var found = await ByIdAsync(db, target, ids, ct);

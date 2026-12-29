@@ -38,7 +38,7 @@ public static partial class ModelAdoptions
 
     /// <summary>Whether the model adopts a table without an active column (<c>"is-active": null</c>): no toggle, no deactivating delete, no write of
     /// is-active.</summary>
-    public static bool LacksActive(RecordType type) => type.Adopt?.Absent.Contains("is-active") == true;
+    public static bool LacksActive(RecordModel type) => type.Adopt?.Absent.Contains("is-active") == true;
 
     /// <summary>The refusal of switching off a record whose table has no active column.</summary>
     public static TranslatableText NoActive => EngineText("model.theseRecordsCannotSwitchedOff");
@@ -100,7 +100,7 @@ public static partial class ModelAdoptions
     }
 
     /// <summary>The columns a write of the field <paramref name="name"/> sets, with their values: its own column.</summary>
-    public static IReadOnlyList<(string Column, object? Value)> WriteColumns(RecordType type, string name, object? value)
+    public static IReadOnlyList<(string Column, object? Value)> WriteColumns(RecordModel type, string name, object? value)
     {
         if (type.Adopt is { } adopt && adopt.IsSide(name)) return [];   // stored outside the record's own row (RecordSideRows writes it)
         if (type.Adopt is not null && TableOf(type.Key) is { } table)
@@ -112,13 +112,13 @@ public static partial class ModelAdoptions
     }
 
     /// <summary>The one column a write of the field <paramref name="name"/> sets, with its value as stored.</summary>
-    public static (string Column, object? Value) WriteColumn(RecordType type, string name, object? value) => WriteColumns(type, name, value)[0];
+    public static (string Column, object? Value) WriteColumn(RecordModel type, string name, object? value) => WriteColumns(type, name, value)[0];
 
     /// <summary>Whether the field's own column is not in the adopted table yet: it reads empty and a save that gives it a value is refused
     /// (<see cref="RecordWrites.CheckRequired"/>).</summary>
-    public static bool Waits(RecordType type, string field) => type.Adopt?.IsOwn(field) == true && TableOf(type.Key)?.Constants.Contains(field) == true;
+    public static bool Waits(RecordModel type, string field) => type.Adopt?.IsOwn(field) == true && TableOf(type.Key)?.Constants.Contains(field) == true;
 
-    private static void OwnColumns(RecordType type, ModelAdoption adopt, string table, IReadOnlySet<string>? present, Dictionary<string, string> columns,
+    private static void OwnColumns(RecordModel type, ModelAdoption adopt, string table, IReadOnlySet<string>? present, Dictionary<string, string> columns,
         HashSet<string> constants)
     {
         foreach (var field in type.Fields.Where(f => adopt.IsOwn(f.Name)))
@@ -131,7 +131,7 @@ public static partial class ModelAdoptions
         }
     }
 
-    private static (string Module, string Model, string Key)? FlowOf(RecordType type, string slug, IReadOnlyDictionary<string, string> columns)
+    private static (string Module, string Model, string Key)? FlowOf(RecordModel type, string slug, IReadOnlyDictionary<string, string> columns)
         => type.Field(slug)?.Type == "status" && RecordSql.IsModelKey(type.Key, out var module, out var model) && columns.TryGetValue("id", out var key)
             ? (module, model, key) : null;
 
@@ -158,19 +158,19 @@ public static partial class ModelAdoptions
 
     /// <summary>Whether the record has the system column the engine names <paramref name="name"/>: a model and
     /// a model with its own table have every one.</summary>
-    public static bool HasSystem(RecordType type, string name)
+    public static bool HasSystem(RecordModel type, string name)
         // a constant is no column
         => type.Adopt is null || TableOf(type.Key) is { } table && table.Columns.ContainsKey(name)
             && !table.Constants.Contains(name);
 
     /// <summary>The time of a stamp, as SQL: UTC on the engine's own tables.</summary>
-    public static string Now(RecordType type)
+    public static string Now(RecordModel type)
         => type.Adopt is null ? "SYSUTCDATETIME()"
             : $"CAST(N'{Clock.Now.ToString("yyyy-MM-dd'T'HH:mm:ss.fffffff", CultureInfo.InvariantCulture)}' AS datetime2)";
 
     /// <summary>The change stamp of an update, <c>, [UpdatedAtUtc] = SYSUTCDATETIME, [UpdatedBy] = @p0</c> with <paramref name="user"/> the parameter (or
     /// literal) of the user.</summary>
-    public static string Stamp(RecordType type, string user)
+    public static string Stamp(RecordModel type, string user)
         => (HasSystem(type, "updated-at") ? $", {RecordSql.Column(type, "updated-at")} = {Now(type)}" : "")
             + (HasSystem(type, "updated-by") ? $", {RecordSql.Column(type, "updated-by")} = {user}" : "");
 

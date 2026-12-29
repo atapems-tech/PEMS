@@ -21,7 +21,7 @@ public sealed class IntakeShippedTests
         var payload = ShippedDefinitions.Payload("action", "inspection-raise-work-request");
         var parameters = payload["parameters"]!;
         Assert.Equal("record.create", (string?)payload["handler"]);   // SCRUM-1250 (wave 3): the record engine, no longer WorkRequestPage.Create
-        Assert.Equal("work.work-request", (string?)parameters["recordType"]);
+        Assert.Equal("work.work-request", (string?)parameters["model"]);
         Assert.Equal("High", (string?)parameters["defaults"]!["requested-priority"]);
         Assert.Equal("reported-condition", (string?)parameters["map"]!["reportedCondition"]);
         foreach (var text in new[] { ShippedDefinitions.ContainerText("model", "assets.inspection"), ShippedDefinitions.Text("page", "equipment-passport") })

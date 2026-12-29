@@ -931,6 +931,12 @@ Words that changed (page or form: before → now):
 | PG23 | Improvement | The page of a purchase order, a material requisition, a demand, an intake review and a warehouse intake said "The record was not found" since 28 December | They open their record again | Details button of these lists |
 | PG24 | Improvement | A page whose side column is empty showed nothing at all since 28 December, for example the maintenance organization chart | It shows its content; only a row in which everything is empty is hidden | Pages of the layout "Detail page" |
 | PG25 | Limitation | A changed copy of the maintenance organization chart coloured sub-teams and units like a shift | They have no colour of their own until the line of the legend names them (`also`) | Only installations that changed this page |
+| PG26 | Limitation | The lists of the asset, the instrument, the mechanical data, the changes and the non-conformances of an equipment were open to every signed-in user who knew the address | They ask for the right to see equipment | Page of an equipment, seen with a role without that right |
+| PG27 | Limitation | The pages "Storage providers" and "Storage routing" and their two cards under Settings; they said themselves that uploads do not use them | They are gone; the stored rows stay in their tables | Settings |
+| PG28 | Limitation | 54 rights to delete in indicators, maturity, productivity, services and survey opened nothing | A new installation does not give them; whoever adds a delete gives the right with it. Rights already given stay stored | Permission matrix of these modules |
+| PG29 | Improvement | Who may write a table behind a model could only be read in the editor | It is edited in the permission sets of a module; a table of users, roles, rights, logs or definitions is refused there with the reason | Definition editor, module, permission sets |
+| PG30 | Improvement | An entry of the approved vendor list took the number of the vendor | The vendor is searched by name; whoever manages the list reads the names of vendors and nothing else of them | Approved vendor list, new entry |
+| PG31 | Limitation | A page could be marked to open without sign-in; no page of the product was | Every page asks for sign-in; a page an installation marked itself loses the mark at the update | Only installations with such a page |
 
 ## ERP definitions, fourth round (SCRUM-1501)
 

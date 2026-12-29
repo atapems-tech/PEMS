@@ -39,25 +39,25 @@
           "on": "create",
           "when": "counts.person == 0",
           "message": { "en": "The employee was not found.", "fa": "کارمند یافت نشد." },
-          "counts": { "person": { "recordType": "organization.employee", "match": { "id": "employee" } } }
+          "counts": { "person": { "model": "organization.employee", "match": { "id": "employee" } } }
         },
         {
           "on": "create",
           "when": "counts.activePerson == 0",
           "message": { "en": "This employee is inactive and cannot be added to a crew.", "fa": "این کارمند غیرفعال است و نمی‌تواند به Crew جدید اضافه شود." },
-          "counts": { "activePerson": { "recordType": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } } }
+          "counts": { "activePerson": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } } }
         },
         {
           "on": "update",
           "when": "values['is-active'] == true and counts.person == 0",
           "message": { "en": "The employee was not found.", "fa": "کارمند یافت نشد." },
-          "counts": { "person": { "recordType": "organization.employee", "match": { "id": "employee" } } }
+          "counts": { "person": { "model": "organization.employee", "match": { "id": "employee" } } }
         },
         {
           "on": "update",
           "when": "values['is-active'] == true and counts.activePerson == 0",
           "message": { "en": "This employee is inactive and cannot be added to a crew.", "fa": "این کارمند غیرفعال است و نمی‌تواند به Crew جدید اضافه شود." },
-          "counts": { "activePerson": { "recordType": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } } }
+          "counts": { "activePerson": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } } }
         }
       ],
       "unique": [
@@ -102,7 +102,7 @@
           "redirect": "/p/crews",
           "transaction": false,
           "steps": [
-            { "as": "crew", "handler": "record.read", "recordType": "organization.crew", "id": "field:crewId" },
+            { "as": "crew", "handler": "record.read", "model": "organization.crew", "id": "field:crewId" },
             {
               "use": "work.part-check",
               "with": { "part": "Crew", "action": "Add", "gate": "requirements" },
@@ -146,14 +146,14 @@
             "title": { "en": "People", "fa": "افراد" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "organization.employee",
+            "model": "organization.employee",
             "label": "{first-name} {last-name}"
           },
           "crew-roles": {
             "title": { "en": "Maintenance roles", "fa": "نقش‌های نگهداری" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "maintenance.role",
+            "model": "maintenance.role",
             "label": "name"
           }
         },
@@ -170,7 +170,7 @@
           "transaction": false,
           "steps": [
             { "as": "member", "handler": "record.read", "id": "field:crewMemberId" },
-            { "as": "crew", "handler": "record.read", "recordType": "organization.crew", "id": "step:member.crew" },
+            { "as": "crew", "handler": "record.read", "model": "organization.crew", "id": "step:member.crew" },
             {
               "use": "work.part-check",
               "with": { "part": "Crew", "action": "Remove", "gate": "requirements" },

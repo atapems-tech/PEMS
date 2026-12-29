@@ -18,7 +18,7 @@
           "quotedAmount": "quoted-amount",
           "vendorName": "vendor-name"
         },
-        "recordType": "supply.mr-quotation"
+        "model": "supply.mr-quotation"
       },
       "permission": "MaterialRequisition.Edit",
       "redirect": "/p/mr-details?id={mrId}",
@@ -38,7 +38,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "supply.material-requisition"
+              "model": "supply.material-requisition"
             },
             "values": {
               "id": "field:mrId",
@@ -53,9 +53,9 @@
               "match": {
                 "source-requisition": "mrId"
               },
+              "model": "supply.demand",
               "order": "id",
               "permission": "MaterialRequisition.Edit",
-              "recordType": "supply.demand",
               "where": {
                 "source-type": "MaterialRequisition",
                 "status": "Open"
@@ -68,8 +68,8 @@
             "handler": "workflow.start",
             "parameters": {
               "flow": "supply.pre-procurement",
-              "permission": "MaterialRequisition.Edit",
-              "recordType": "supply.demand"
+              "model": "supply.demand",
+              "permission": "MaterialRequisition.Edit"
             },
             "values": {
               "recordId": "step:demand.id"
@@ -104,8 +104,8 @@
             "source": "mr-part-exact"
           },
           "from": "items",
+          "model": "supply.mr-item",
           "parent": "requisition",
-          "recordType": "supply.mr-item",
           "separator": "|",
           "skip": "isEmpty(line.description) and isEmpty(found.description)",
           "values": {
@@ -126,7 +126,7 @@
           "requiredDate": "required-date",
           "responsibleEngineerId": "engineer-id"
         },
-        "recordType": "supply.material-requisition"
+        "model": "supply.material-requisition"
       },
       "permission": "MaterialRequisition.Create",
       "redirect": "/p/material-requisitions",
@@ -152,7 +152,7 @@
                 "quotationStatus": "quotation-status",
                 "technical": "technical"
               },
-              "recordType": "supply.mr-quotation"
+              "model": "supply.mr-quotation"
             },
             "values": {
               "approval": "field:approval",
@@ -195,15 +195,15 @@
         "counts": [
           {
             "everyRow": true,
+            "model": "supply.mr-item",
             "name": "itemCount",
-            "parent": "requisition",
-            "recordType": "supply.mr-item"
+            "parent": "requisition"
           },
           {
             "everyRow": true,
+            "model": "supply.mr-item",
             "name": "itemsWithoutDemand",
             "parent": "requisition",
-            "recordType": "supply.mr-item",
             "where": {
               "demand": {
                 "null": true
@@ -212,9 +212,9 @@
           },
           {
             "everyRow": true,
+            "model": "supply.demand",
             "name": "openDemands",
             "parent": "source-requisition",
-            "recordType": "supply.demand",
             "where": {
               "source-type": "MaterialRequisition",
               "status": "Open"
@@ -265,7 +265,7 @@
             "name": "responsible"
           }
         ],
-        "recordType": "supply.material-requisition",
+        "model": "supply.material-requisition",
         "where": {
           "id": "param:id"
         }
@@ -280,7 +280,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "organization.discipline"
+        "model": "organization.discipline"
       },
       "permission": "MaterialRequisition.Create",
       "provider": "record-options",
@@ -292,7 +292,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "{first-name} {last-name}",
-        "recordType": "organization.employee"
+        "model": "organization.employee"
       },
       "permission": "MaterialRequisition.Create",
       "provider": "record-options",
@@ -318,9 +318,9 @@
         ],
         "counts": [
           {
+            "model": "supply.mr-quotation",
             "name": "quotations",
-            "parent": "requisition",
-            "recordType": "supply.mr-quotation"
+            "parent": "requisition"
           }
         ],
         "fields": [
@@ -354,7 +354,7 @@
             "name": "discipline"
           }
         ],
-        "recordType": "supply.material-requisition",
+        "model": "supply.material-requisition",
         "search": [
           "mr-number",
           "description"
@@ -398,7 +398,7 @@
             "name": "catalogue-request"
           }
         ],
-        "recordType": "supply.mr-item",
+        "model": "supply.mr-item",
         "sort": [
           "id"
         ],
@@ -428,8 +428,8 @@
           "letter-date",
           "status"
         ],
+        "model": "correspondence.letter",
         "permission": "MaterialRequisition.View",
-        "recordType": "correspondence.letter",
         "sort": [
           "-letter-date"
         ],
@@ -502,8 +502,8 @@
             "name": "unit"
           }
         ],
+        "model": "supply.catalogue-part",
         "permission": "MaterialRequisition.Create",
-        "recordType": "supply.catalogue-part",
         "sort": [
           "-completed-date"
         ],
@@ -556,8 +556,8 @@
             "name": "unit"
           }
         ],
+        "model": "supply.material-part",
         "permission": "MaterialRequisition.Create",
-        "recordType": "supply.material-part",
         "sort": [
           "id"
         ],
@@ -647,8 +647,8 @@
             "name": "unit"
           }
         ],
+        "model": "supply.catalogue-part",
         "permission": "MaterialRequisition.Create",
-        "recordType": "supply.catalogue-part",
         "sort": [
           "-completed-date"
         ],
@@ -726,8 +726,8 @@
             "name": "unit"
           }
         ],
+        "model": "supply.material-part",
         "permission": "MaterialRequisition.Create",
-        "recordType": "supply.material-part",
         "sort": [
           "material-code"
         ],
@@ -791,8 +791,8 @@
             "name": "unit"
           }
         ],
+        "model": "supply.material-part",
         "permission": "MaterialRequisition.Create",
-        "recordType": "supply.material-part",
         "search": [
           "description",
           "long-description"
@@ -815,7 +815,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "project-name",
-        "recordType": "core.project"
+        "model": "core.project"
       },
       "permission": "MaterialRequisition.Create",
       "provider": "record-options",
@@ -856,7 +856,7 @@
             "name": "mrNumber"
           }
         ],
-        "recordType": "supply.mr-quotation",
+        "model": "supply.mr-quotation",
         "sort": [
           "id"
         ],

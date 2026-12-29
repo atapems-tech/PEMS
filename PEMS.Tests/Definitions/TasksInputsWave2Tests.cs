@@ -38,10 +38,10 @@ public sealed class TasksInputsWave2Tests
     public void A_step_value_may_be_the_employee_or_the_user_id_of_the_actor()
     {
         var steps = JsonNode.Parse("""
-            { "steps": [ { "handler": "record.save", "parameters": { "recordType": "x.y", "map": { "a": "a" } }, "values": { "employeeId": "context:employeeId", "userId": "context:userId" } } ] }
+            { "steps": [ { "handler": "record.save", "parameters": { "model": "x.y", "map": { "a": "a" } }, "values": { "employeeId": "context:employeeId", "userId": "context:userId" } } ] }
             """)!.AsObject();
         Assert.DoesNotContain(Steps(steps), e => e.Pointer.Contains("/values/"));
-        var wrong = JsonNode.Parse("""{ "steps": [ { "handler": "record.save", "parameters": { "recordType": "x.y" }, "values": { "a": "context:roles" } } ] }""")!.AsObject();
+        var wrong = JsonNode.Parse("""{ "steps": [ { "handler": "record.save", "parameters": { "model": "x.y" }, "values": { "a": "context:roles" } } ] }""")!.AsObject();
         Assert.Contains(Steps(wrong), e => e.Pointer.EndsWith("/values/a", StringComparison.Ordinal));
     }
 
@@ -81,7 +81,7 @@ public sealed class TasksInputsWave2Tests
             [ { "when": "values['assigned-to'] != null and (counts.active == 0 or (counts.member == 0 and counts.department == 0))", "field": "assigned-to", "message": { "fa": "م", "en": "M" },
                 "counts": { "active": { "entity": "Employee", "match": { "EmployeeId": "assigned-to" }, "where": { "IsActive": true } },
                             "department": { "entity": "Employee", "match": { "EmployeeId": "assigned-to" }, "where": { "DepartmentId": "lookups.space.owner-department" } },
-                            "member": { "recordType": "wq.member", "match": { "employee": "assigned-to" } } } } ]
+                            "member": { "model": "wq.member", "match": { "employee": "assigned-to" } } } } ]
             """;
         var errors = new List<DefinitionFieldError>();
         RecordRules.Validate(JsonNode.Parse(json), type, errors);
@@ -96,9 +96,9 @@ public sealed class TasksInputsWave2Tests
         Assert.Same(rules[0], RecordRules.Broken(rules, values, None, Counts(0, 1, 1), DateTime.Today));    // not active
         Assert.Null(RecordRules.Broken(rules, values, None, Counts(1, 1, 0), DateTime.Today));              // a member
         Assert.Null(RecordRules.Broken(rules, values, None, Counts(1, 0, 1), DateTime.Today));              // in the owner department
-        // a count names an entity or a record type, never both
+        // a count names an entity or a model, never both
         var both = new List<DefinitionFieldError>();
-        RecordRules.Validate(JsonNode.Parse("""[ { "when": "counts.a == 0", "message": { "fa": "م", "en": "M" }, "counts": { "a": { "entity": "Employee", "recordType": "wq.member" } } } ]"""), type, both);
+        RecordRules.Validate(JsonNode.Parse("""[ { "when": "counts.a == 0", "message": { "fa": "م", "en": "M" }, "counts": { "a": { "entity": "Employee", "model": "wq.member" } } } ]"""), type, both);
         Assert.NotEmpty(both);
     }
 

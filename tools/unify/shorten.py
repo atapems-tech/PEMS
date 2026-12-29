@@ -78,14 +78,14 @@ def short_step(m: ms.Model, written, asked: list):
         return written
     p, values = dict(full.get("parameters") or {}), dict(full.get("values") or {})
     out = {k: v for k, v in full.items() if k not in ("parameters", "values")}
-    if m.record and full.get("handler") in ms.ON_ROWS and p.get("recordType") == m.record:
-        p.pop("recordType")
+    if m.record and full.get("handler") in ms.ON_ROWS and p.get("model") == m.record:
+        p.pop("model")
     names, fields, posted = p.get("map") if isinstance(p.get("map"), dict) else {}, [], {a.slug: a.name for a in asked}
     for name, slug in names.items():
         if isinstance(slug, str) and (full["handler"] == ms.CREATE or values.get(name) == "field:" + name) and name == (posted.get(slug) or m.filled(slug)):
             fields.append(slug)
     found, own = [], ms.own_names(full.get("handler"), asked)
-    said = short_map(m, full.get("handler"), names, own) if (full.get("parameters") or {}).get("recordType") == m.record else None
+    said = short_map(m, full.get("handler"), names, own) if (full.get("parameters") or {}).get("model") == m.record else None
     if said is not None:
         q = {k: v for k, v in p.items() if k != "map"} | ({"map": said} if said else {})
         s = {**out, **({"parameters": q} if q else {}), **({"values": values} if values else {})}
@@ -106,7 +106,7 @@ def short_steps(m: ms.Model, entry: dict, asked: list) -> dict:
     """A save or an action with its steps, or its own map, written short."""
     at = entry["parameters"] if isinstance(entry.get("parameters"), dict) else entry
     handler = entry.get("handler")
-    if isinstance(at.get("map"), (dict, list)) and at.get("recordType", m.record) == m.record and ms.ALL not in at["map"]:
+    if isinstance(at.get("map"), (dict, list)) and at.get("model", m.record) == m.record and ms.ALL not in at["map"]:
         names = m.with_map(at)["map"]
         said = short_map(m, handler, names, ms.own_names(handler, asked)) if isinstance(names, dict) else None
         new = {**{k: v for k, v in at.items() if k != "map"}, **({"map": said} if said else {})} if said is not None else at

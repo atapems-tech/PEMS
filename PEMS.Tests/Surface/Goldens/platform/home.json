@@ -26,8 +26,8 @@
             }
           }
         ],
-        "openCounts": true,
-        "recordType": "ai.file"
+        "model": "ai.file",
+        "openCounts": true
       },
       "provider": "record-aggregate",
       "providerGate": true,
@@ -170,8 +170,8 @@
             "name": "number"
           }
         ],
+        "model": "supply.contract",
         "openCounts": true,
-        "recordType": "supply.contract",
         "where": {
           "state": {
             "in": [
@@ -228,8 +228,8 @@
             "name": "approvedPercent"
           }
         ],
+        "model": "documents.item",
         "openCounts": true,
-        "recordType": "documents.item",
         "sort": [
           "-total"
         ],
@@ -309,8 +309,8 @@
             }
           }
         ],
-        "openCounts": true,
-        "recordType": "documents.item"
+        "model": "documents.item",
+        "openCounts": true
       },
       "provider": "record-aggregate",
       "providerGate": true,
@@ -327,8 +327,8 @@
             "name": "number"
           }
         ],
+        "model": "documents.item",
         "openCounts": true,
-        "recordType": "documents.item",
         "sort": [
           "-number"
         ]
@@ -385,7 +385,7 @@
           }
         ],
         "limit": 5,
-        "recordType": "documents.item",
+        "model": "documents.item",
         "sort": [
           "-created-at"
         ],
@@ -407,8 +407,8 @@
             "name": "number"
           }
         ],
-        "openCounts": true,
-        "recordType": "assets.equipment"
+        "model": "assets.equipment",
+        "openCounts": true
       },
       "provider": "record-aggregate",
       "providerGate": true,
@@ -528,8 +528,8 @@
             "name": "number"
           }
         ],
+        "model": "core.project",
         "openCounts": true,
-        "recordType": "core.project",
         "where": {
           "is-active": true
         }
@@ -560,8 +560,8 @@
             }
           }
         ],
+        "model": "correspondence.letter-referral",
         "openCounts": true,
-        "recordType": "correspondence.letter-referral",
         "where": {
           "status": {
             "ne": "Completed"
@@ -582,8 +582,8 @@
             "name": "number"
           }
         ],
+        "model": "supply.material-requisition",
         "openCounts": true,
-        "recordType": "supply.material-requisition",
         "where": {
           "is-active": true,
           "state": {
@@ -608,8 +608,8 @@
             "name": "number"
           }
         ],
+        "model": "documents.item",
         "openCounts": true,
-        "recordType": "documents.item",
         "where": {
           "$or": [
             {
@@ -635,8 +635,8 @@
             "name": "number"
           }
         ],
+        "model": "documents.revision",
         "openCounts": true,
-        "recordType": "documents.revision",
         "where": {
           "is-active": true,
           "status": {
@@ -776,8 +776,8 @@
             "name": "number"
           }
         ],
+        "model": "documents.transmittal",
         "openCounts": true,
-        "recordType": "documents.transmittal",
         "where": {
           "is-active": true
         }
@@ -930,8 +930,8 @@
             }
           }
         ],
+        "model": "work.work-order",
         "openCounts": true,
-        "recordType": "work.work-order",
         "where": {
           "is-active": true,
           "status": {

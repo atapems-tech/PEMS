@@ -69,7 +69,7 @@ public static class StagedImportFill
     /// <summary>The <c>set</c> of the fill worked out into <paramref name="row"/> from the rows read (<paramref name="read"/>, by name): each field in order, a
     /// later one sees the earlier results. Null when done, else why the line cannot be written (an expression that fails, a result that does not fit its
     /// field).</summary>
-    public static TranslatableText? Set(RecordType target, JsonObject spec, Dictionary<string, object?> row,
+    public static TranslatableText? Set(RecordModel target, JsonObject spec, Dictionary<string, object?> row,
         IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>> read, string? userName, DateTime now)
     {
         foreach (var (name, node) in spec["set"] as JsonObject ?? [])
@@ -104,7 +104,7 @@ public static class StagedImportFill
         public static Run? From(JsonNode? node, StagedImportEntities entities) => node is JsonObject o ? new Run(o, entities) : null;
 
         /// <summary>Fills <paramref name="row"/> (the record about to be written). Null when done, else why the line cannot be written.</summary>
-        public async Task<TranslatableText?> ApplyAsync(RecordType target, Dictionary<string, object?> row, string? userName, CancellationToken ct)
+        public async Task<TranslatableText?> ApplyAsync(RecordModel target, Dictionary<string, object?> row, string? userName, CancellationToken ct)
         {
             var now = Clock.Now;
             var read = new Dictionary<string, IReadOnlyDictionary<string, object?>>(StringComparer.Ordinal);

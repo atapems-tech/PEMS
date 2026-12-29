@@ -5,7 +5,7 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Navigation;
 
-/// <summary>The search of the command palette, the search page and the form pickers. It knows no record type: the models declare the types (<see
+/// <summary>The search of the command palette, the search page and the form pickers. It knows no model: the models declare the types (<see
 /// cref="ITypedSearch"/>), and a registered <see cref="ISearchableEntityProvider"/> may add a group with an access rule of its own.</summary>
 public sealed class GlobalSearchService(IEnumerable<ISearchableEntityProvider> providers, IPermissionService permissions, ICurrentUserService currentUser,
     ILogger<GlobalSearchService>? logger = null,

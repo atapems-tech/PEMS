@@ -11,7 +11,7 @@
             "as": "d",
             "handler": "record.read",
             "parameters": {
-              "recordType": "supply.demand"
+              "model": "supply.demand"
             },
             "values": {
               "id": "field:id"
@@ -58,7 +58,7 @@
                 "decidedByUser": "decided-by-user",
                 "status": "status"
               },
-              "recordType": "supply.demand"
+              "model": "supply.demand"
             },
             "values": {
               "decidedAt": "step:c.now",
@@ -74,7 +74,7 @@
             "parameters": {
               "flow": "supply.pre-procurement",
               "idle": "skip",
-              "recordType": "supply.demand"
+              "model": "supply.demand"
             },
             "values": {
               "actionType": "literal:Complete",
@@ -103,7 +103,7 @@
             "as": "d",
             "handler": "record.read",
             "parameters": {
-              "recordType": "supply.demand"
+              "model": "supply.demand"
             },
             "values": {
               "id": "field:id"
@@ -158,8 +158,8 @@
                 "en": "MR not found.",
                 "fa": "MR پیدا نشد."
               },
+              "model": "supply.material-requisition",
               "permission": "PreProcurement.Edit",
-              "recordType": "supply.material-requisition",
               "where": {
                 "is-active": true
               }
@@ -194,9 +194,9 @@
               "match": {
                 "id": "id"
               },
+              "model": "warehouse.material-item",
               "optional": true,
-              "permission": "PreProcurement.Edit",
-              "recordType": "warehouse.material-item"
+              "permission": "PreProcurement.Edit"
             },
             "values": {
               "id": "step:d.material-item"
@@ -210,9 +210,9 @@
               "match": {
                 "id": "id"
               },
+              "model": "warehouse.unit",
               "optional": true,
-              "permission": "PreProcurement.Edit",
-              "recordType": "warehouse.unit"
+              "permission": "PreProcurement.Edit"
             },
             "values": {
               "id": "step:d.uom-id"
@@ -234,7 +234,7 @@
                 "requisition": "requisition",
                 "unit": "unit"
               },
-              "recordType": "supply.mr-item"
+              "model": "supply.mr-item"
             },
             "values": {
               "demand": "field:id",
@@ -259,7 +259,7 @@
                 "requisition": "requisition",
                 "status": "status"
               },
-              "recordType": "supply.demand"
+              "model": "supply.demand"
             },
             "values": {
               "decidedAt": "step:c.now",
@@ -276,7 +276,7 @@
             "parameters": {
               "flow": "supply.pre-procurement",
               "idle": "skip",
-              "recordType": "supply.demand"
+              "model": "supply.demand"
             },
             "values": {
               "actionType": "literal:Complete",
@@ -305,7 +305,7 @@
             "as": "d",
             "handler": "record.read",
             "parameters": {
-              "recordType": "supply.demand"
+              "model": "supply.demand"
             },
             "values": {
               "id": "field:id"
@@ -356,7 +356,7 @@
                 "projectId": "project-id",
                 "requiredDate": "required-date"
               },
-              "recordType": "supply.material-requisition"
+              "model": "supply.material-requisition"
             },
             "values": {
               "mrDescription": "step:c.description"
@@ -369,9 +369,9 @@
               "match": {
                 "id": "id"
               },
+              "model": "warehouse.material-item",
               "optional": true,
-              "permission": "PreProcurement.Edit",
-              "recordType": "warehouse.material-item"
+              "permission": "PreProcurement.Edit"
             },
             "values": {
               "id": "step:d.material-item"
@@ -385,9 +385,9 @@
               "match": {
                 "id": "id"
               },
+              "model": "warehouse.unit",
               "optional": true,
-              "permission": "PreProcurement.Edit",
-              "recordType": "warehouse.unit"
+              "permission": "PreProcurement.Edit"
             },
             "values": {
               "id": "step:d.uom-id"
@@ -408,7 +408,7 @@
                 "requisition": "requisition",
                 "unit": "unit"
               },
-              "recordType": "supply.mr-item"
+              "model": "supply.mr-item"
             },
             "values": {
               "demand": "field:id",
@@ -433,7 +433,7 @@
                 "requisition": "requisition",
                 "status": "status"
               },
-              "recordType": "supply.demand"
+              "model": "supply.demand"
             },
             "values": {
               "decidedAt": "step:c.now",
@@ -450,7 +450,7 @@
             "parameters": {
               "flow": "supply.pre-procurement",
               "idle": "skip",
-              "recordType": "supply.demand"
+              "model": "supply.demand"
             },
             "values": {
               "actionType": "literal:Complete",
@@ -479,7 +479,7 @@
             "as": "d",
             "handler": "record.read",
             "parameters": {
-              "recordType": "supply.demand"
+              "model": "supply.demand"
             },
             "values": {
               "id": "field:id"
@@ -530,7 +530,7 @@
                 "decisionReason": "decision-reason",
                 "status": "status"
               },
-              "recordType": "supply.demand"
+              "model": "supply.demand"
             },
             "values": {
               "decidedAt": "step:c.now",
@@ -545,8 +545,8 @@
             "as": "mr",
             "handler": "record.read",
             "parameters": {
-              "permission": "PreProcurement.Edit",
-              "recordType": "supply.material-requisition"
+              "model": "supply.material-requisition",
+              "permission": "PreProcurement.Edit"
             },
             "values": {
               "id": "step:c.returned"
@@ -557,8 +557,8 @@
             "as": "back",
             "handler": "workflow.transition",
             "parameters": {
-              "permission": "PreProcurement.Edit",
-              "recordType": "supply.material-requisition"
+              "model": "supply.material-requisition",
+              "permission": "PreProcurement.Edit"
             },
             "values": {
               "id": "step:c.returned",
@@ -572,7 +572,7 @@
             "parameters": {
               "flow": "supply.pre-procurement",
               "idle": "skip",
-              "recordType": "supply.demand"
+              "model": "supply.demand"
             },
             "values": {
               "actionType": "literal:Cancel",
@@ -651,7 +651,7 @@
               "args": {
                 "id": "param:id"
               },
-              "recordType": "supply.demand",
+              "model": "supply.demand",
               "source": "replenishment-demand-line",
               "start": {
                 "flow": "supply.pre-procurement",
@@ -680,7 +680,7 @@
           {
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "warehouse.replenishment"
+              "model": "warehouse.replenishment"
             },
             "values": {
               "id": "field:recommendationId",
@@ -814,7 +814,7 @@
             "permission": "PreProcurement.View"
           }
         ],
-        "recordType": "supply.demand",
+        "model": "supply.demand",
         "where": {
           "id": "param:id"
         }
@@ -830,8 +830,8 @@
       "parameters": {
         "byGrant": true,
         "label": "{code} - {name}",
-        "order": "code",
-        "recordType": "organization.discipline"
+        "model": "organization.discipline",
+        "order": "code"
       },
       "permission": "PreProcurement.View",
       "provider": "record-options",
@@ -844,8 +844,8 @@
       "parameters": {
         "activeOnly": false,
         "label": "{mr-number} - {description}",
+        "model": "supply.material-requisition",
         "order": "-id",
-        "recordType": "supply.material-requisition",
         "where": {
           "is-active": true,
           "state": "draft"
@@ -861,8 +861,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{project-code} - {project-name}",
-        "order": "project-code",
-        "recordType": "core.project"
+        "model": "core.project",
+        "order": "project-code"
       },
       "permission": "PreProcurement.View",
       "provider": "record-options",
@@ -952,13 +952,13 @@
             "permission": "PreProcurement.View"
           }
         ],
+        "model": "supply.demand",
         "orderBy": [
           {
             "desc": true,
             "expression": "row.status == 'Open'"
           }
         ],
-        "recordType": "supply.demand",
         "sort": [
           "-raised-at",
           "-id"

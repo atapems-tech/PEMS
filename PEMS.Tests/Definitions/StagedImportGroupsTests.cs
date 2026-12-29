@@ -10,7 +10,7 @@ namespace PEMS.Tests.Definitions;
 
 /// <summary>
 /// SCRUM-1250 (wave 2, E1): the staged import parts the VDR register import is built from, as spec tests on the SHIPPED definition (action vdr-import-stage of the model vdr.item) and on a
-/// synthetic record type: repeated column blocks (groups), lookups that create a missing row, the loose match and the "else first" fallback, the "*" value, derived fields, lenient fields.
+/// synthetic model: repeated column blocks (groups), lookups that create a missing row, the loose match and the "else first" fallback, the "*" value, derived fields, lenient fields.
 /// Pure: a workbook built in the test, no database.
 /// </summary>
 public sealed class StagedImportGroupsTests
@@ -90,13 +90,13 @@ public sealed class StagedImportGroupsTests
             { "slug": "rev", "type": "number", "title": { "fa": "نسخه", "en": "Rev" } },
             { "slug": "category", "type": "text", "maxLength": 10, "title": { "fa": "دسته", "en": "Category" } } ] }
         """;
-    private static readonly RecordType Ticket = ModelRecords.Parse("desk", "ticket", TicketJson);
-    private static readonly RecordType Step = ModelRecords.Parse("desk", "step", StepJson);
+    private static readonly RecordModel Ticket = ModelRecords.Parse("desk", "ticket", TicketJson);
+    private static readonly RecordModel Step = ModelRecords.Parse("desk", "step", StepJson);
 
     private static JsonObject P(string json) => JsonNode.Parse(json)!.AsObject();
 
     private static C.Data Data(IReadOnlyDictionary<string, IReadOnlyList<C.LookupCandidate>> lookups)
-        => new(null, lookups, null, null, new Dictionary<string, RecordType> { ["steps"] = Step });
+        => new(null, lookups, null, null, new Dictionary<string, RecordModel> { ["steps"] = Step });
 
     private static readonly IReadOnlyDictionary<string, IReadOnlyList<C.LookupCandidate>> Pools = new Dictionary<string, IReadOnlyList<C.LookupCandidate>>
     {
@@ -149,7 +149,7 @@ public sealed class StagedImportGroupsTests
     {
         var p = P("""
             { "lenient": ["grade"],
-              "groups": { "steps": { "recordType": "desk.step", "link": "ticket" } },
+              "groups": { "steps": { "model": "desk.step", "link": "ticket" } },
               "derive": [
                 { "field": "last-status", "group": "steps", "from": "category", "pick": "last-filled", "order": "rev", "ifGroup": "steps" },
                 { "field": "state", "from": "last-status", "ifGroup": "steps", "blank": "Submitted", "else": "UnderReview", "cases": { "AP": "Closed", "CO": "Pending" } } ] }

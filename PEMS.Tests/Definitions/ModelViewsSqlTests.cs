@@ -33,7 +33,7 @@ public sealed class ModelViewsSqlTests
             { "slug": "close", "from": [ "doing" ], "to": "closed" } ] }
         """;
 
-    private static async Task<(RecordType Type, int Ticket, IServiceProvider Services)> SeedAsync(DisposableSqlDatabase sql, PEMSDbContext db)
+    private static async Task<(RecordModel Type, int Ticket, IServiceProvider Services)> SeedAsync(DisposableSqlDatabase sql, PEMSDbContext db)
     {
         var history = ModelTable.From(AdminModule.ShippedModels().Single(d => d.Key == "admin.workflow-history"))!;
         var ticket = ModelTable.Parse("desk", "ticket", JsonNode.Parse(ModelPayload)!.AsObject());
@@ -46,9 +46,9 @@ public sealed class ModelViewsSqlTests
         var id = await sql.ScalarIntAsync("INSERT INTO [desk].[ticket] ([title], [status], [created-by]) VALUES (N'Printer', N'open', N'desk.agent'); SELECT CAST(SCOPE_IDENTITY() AS int);");
         var services = new ServiceCollection()
             .AddSingleton(db)
-            .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("workflow", "desk.ticket", "core", 1, Workflow, "w1")))
+            .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("flow", "desk.ticket", "core", 1, Workflow, "w1")))
             .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
-            .AddSingleton(sp => new RecordTypeRegistry(sp.GetRequiredService<IDefinitionStore>()))   // SCRUM-1304 (B4): a move refreshes the rollups
+            .AddSingleton(sp => new RecordModelRegistry(sp.GetRequiredService<IDefinitionStore>()))   // SCRUM-1304 (B4): a move refreshes the rollups
             .BuildServiceProvider();
         // SCRUM-1304: the start takes the services (a responsible status resolves its candidates) and the row
         await ModelFlows.StartedAsync(services, db, flow, type, new Dictionary<string, object?> { ["id"] = id, ["title"] = "Printer", ["status"] = "open" },
@@ -110,7 +110,7 @@ public sealed class ModelViewsSqlTests
                 { ["title"] = "Pump service", ["state"] = state, ["planned-start"] = "2026-03-02T08:30:00", ["planned-finish"] = "2026-03-02T12:00:00" })).Ok);
         var ids = await h.ColumnAsync("job", "id");
         var move = JsonNode.Parse($$"""
-            { "recordType": "{{h.Key("job")}}", "start": "planned-start", "end": "planned-finish", "mode": "day",
+            { "model": "{{h.Key("job")}}", "start": "planned-start", "end": "planned-finish", "mode": "day",
               "deny": [ { "when": "row.state != 'assigned'", "message": { "en": "Scheduling is only allowed during Preparation / Assignment.", "fa": "زمان‌بندی فقط در مرحله‌ی آماده‌سازی/تخصیص مجاز است." } } ] }
             """)!.AsObject();
         Dictionary<string, string?> Drop(string id, string? version = null) => new() { ["id"] = id, ["date"] = "2026-03-04", ["version"] = version };

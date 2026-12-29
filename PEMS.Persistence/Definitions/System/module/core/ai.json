@@ -14,7 +14,7 @@
       "file-being-read": {
         "as": "f",
         "handler": "record.read",
-        "recordType": "ai.file",
+        "model": "ai.file",
         "id": "field:id",
         "match": { "id": "id" },
         "missing": { "en": "The file was not found.", "fa": "فایل پیدا نشد." },
@@ -112,7 +112,7 @@
         "payload": {
           "list": "ai-confidence-settings",
           "owner": "platform",
-          "recordType": "ai.confidence-setting",
+          "model": "ai.confidence-setting",
           "addMissing": ["high"],
           "onlyEmpty": true,
           "rows": [{ "key": "default", "values": { "high": 0.85, "medium": 0.5 } }]
@@ -123,7 +123,7 @@
         "payload": {
           "list": "ai-routing-rules",
           "owner": "platform",
-          "recordType": "ai.routing-rule",
+          "model": "ai.routing-rule",
           "addMissing": ["category"],
           "onlyEmpty": true,
           "columns": ["key", "category", "target-module", "auto-route"],
@@ -153,7 +153,7 @@
       "ai-file-content": {
         "title": { "en": "File to analyse", "fa": "فایل برای تحلیل" },
         "parameters": {
-          "recordType": "ai.file",
+          "model": "ai.file",
           "fields": ["id", "file-name", "file-path"],
           "where": { "id": "param:id" },
           "gate": "analyse",
@@ -244,7 +244,7 @@
       },
       "ai-tag-register": {
         "title": { "en": "Active equipment tags by number", "fa": "تگ‌های فعال تجهیز بر پایه شماره" },
-        "recordType": "assets.equipment-tag",
+        "model": "assets.equipment-tag",
         "fields": ["id", "tag-number"],
         "where": { "tag-number": "param:tag", "is-active": true },
         "sort": ["id"],
@@ -259,14 +259,14 @@
           {
             "as": "f",
             "handler": "record.read",
-            "recordType": "ai.file",
+            "model": "ai.file",
             "missing": { "en": "The file was not found.", "fa": "فایل پیدا نشد." },
             "gate": "analyse",
             "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
           },
           {
             "handler": "record.update-where",
-            "recordType": "ai.file",
+            "model": "ai.file",
             "id": "field:id",
             "where": { "id": "param:id" },
             "set": { "ai-status": "'Processing'" },
@@ -275,7 +275,7 @@
           {
             "handler": "record.update-where",
             "when": "not isEmpty(steps.f.document)",
-            "recordType": "documents.item",
+            "model": "documents.item",
             "id": "step:f.document",
             "where": { "id": "param:id" },
             "set": { "ai-stage": "'AIProcessing'" }
@@ -290,7 +290,7 @@
           { "use": "file-being-read" },
           {
             "handler": "record.update-where",
-            "recordType": "ai.file",
+            "model": "ai.file",
             "id": "field:id",
             "where": { "id": "param:id" },
             "set": { "ai-status": "'Failed'", "ai-error": "values.reason", "ai-processed-at": "now()" },
@@ -300,7 +300,7 @@
           {
             "handler": "record.update-where",
             "when": "not isEmpty(steps.f.document)",
-            "recordType": "documents.item",
+            "model": "documents.item",
             "id": "step:f.document",
             "where": { "id": "param:id" },
             "set": { "ai-stage": "'Uploaded'" }
@@ -330,7 +330,7 @@
           },
           {
             "handler": "record.update-where",
-            "recordType": "ai.file",
+            "model": "ai.file",
             "id": "field:id",
             "where": { "id": "param:id" },
             "set": {
@@ -347,7 +347,7 @@
           },
           {
             "handler": "record.update-where",
-            "recordType": "ai.extracted-tag",
+            "model": "ai.extracted-tag",
             "id": "field:id",
             "where": { "file": "param:id", "review-status": "Draft" },
             "delete": true,
@@ -356,7 +356,7 @@
           },
           {
             "handler": "record.update-where",
-            "recordType": "ai.extracted-spec",
+            "model": "ai.extracted-spec",
             "id": "field:id",
             "where": { "file": "param:id", "review-status": "Draft" },
             "delete": true,
@@ -365,7 +365,7 @@
           },
           {
             "handler": "record.create-rows",
-            "recordType": "ai.extracted-tag",
+            "model": "ai.extracted-tag",
             "id": "field:id",
             "source": "ai-file-read-tags",
             "args": { "id": "param:id" },
@@ -384,7 +384,7 @@
           },
           {
             "handler": "record.create-rows",
-            "recordType": "ai.extracted-spec",
+            "model": "ai.extracted-spec",
             "id": "field:id",
             "source": "ai-file-read-specifications",
             "args": { "id": "param:id" },
@@ -403,7 +403,7 @@
           {
             "handler": "record.update-where",
             "when": "not isEmpty(steps.f.document)",
-            "recordType": "ai.classification",
+            "model": "ai.classification",
             "id": "field:id",
             "where": { "file": "param:id", "review-status": "Draft" },
             "delete": true,
@@ -413,7 +413,7 @@
           {
             "handler": "record.create-rows",
             "when": "not isEmpty(steps.f.document)",
-            "recordType": "ai.classification",
+            "model": "ai.classification",
             "id": "field:id",
             "source": "ai-file-read-head",
             "args": { "id": "param:id" },
@@ -436,7 +436,7 @@
           {
             "handler": "record.update-where",
             "when": "not isEmpty(steps.f.document)",
-            "recordType": "documents.tag-link",
+            "model": "documents.tag-link",
             "where": { "document": "param:document", "ai-proposed": true, "review-status": "Draft" },
             "delete": true,
             "maxRows": 5000,
@@ -445,7 +445,7 @@
           {
             "handler": "record.create-rows",
             "when": "not isEmpty(steps.f.document)",
-            "recordType": "documents.tag-link",
+            "model": "documents.tag-link",
             "id": "field:id",
             "source": "ai-file-known-tags",
             "args": { "id": "param:id" },
@@ -456,7 +456,7 @@
           {
             "handler": "record.update-where",
             "when": "not isEmpty(steps.f.document)",
-            "recordType": "documents.item",
+            "model": "documents.item",
             "id": "step:f.document",
             "where": { "id": "param:id" },
             "set": { "ai-stage": "'Classified'" }

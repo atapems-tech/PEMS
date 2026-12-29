@@ -147,14 +147,12 @@ public static class DefinitionCatalog
     /// <summary>The schema of a container kind as it is stored (its sections); null for another kind.</summary>
     public static JsonNode? Schema(string kind) => (Loaded.Value["kinds"] as JsonObject)?[kind];
 
-    /// <summary>The schema of the head the engines read as <paramref name="head"/> (model, workflow, screen, module): each property with the schema of the
+    /// <summary>The schema of the head the engines read as <paramref name="head"/> (model, flow, screen, module): each property with the schema of the
     /// place it stands in. Null for anything else.</summary>
     public static JsonNode? HeadSchema(string head) => HeadSchemas.GetOrAdd(head, static kind =>
     {
-        if ((Loaded.Value["heads"] as JsonObject)?[kind]?.ToString() is not { Length: > 0 } container
-            || Schema(container)?["properties"] is not JsonObject sections) return null;
-        if (!DefinitionSections.Heads.TryGetValue(kind, out var rows)) return null;
-        if (rows is null) return sections[container]?.DeepClone();
+        if (!DefinitionSections.Heads.TryGetValue(kind, out var rows) || Schema(kind)?["properties"] is not JsonObject sections) return null;
+        if (rows is null) return sections[kind]?.DeepClone();
         var properties = new JsonObject();
         foreach (var (name, (section, property)) in rows)
         {

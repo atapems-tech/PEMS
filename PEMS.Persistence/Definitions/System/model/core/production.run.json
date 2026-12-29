@@ -96,8 +96,8 @@
           "where": { "order": "param:id" },
           "sort": ["-created-at"],
           "counts": [
-            { "name": "totalOutputQuantity", "recordType": "production.output", "parent": "run", "measure": "sum", "field": "quantity" },
-            { "name": "totalLossQuantity", "recordType": "production.loss", "parent": "run", "measure": "sum", "field": "quantity" }
+            { "name": "totalOutputQuantity", "model": "production.output", "parent": "run", "measure": "sum", "field": "quantity" },
+            { "name": "totalLossQuantity", "model": "production.loss", "parent": "run", "measure": "sum", "field": "quantity" }
           ],
           "more": { "fields": ["created-at"] }
         }
@@ -255,7 +255,7 @@
             "title": { "en": "Shifts", "fa": "شیفت‌ها" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "production.shift",
+            "model": "production.shift",
             "label": "{code} {name}",
             "order": "code"
           }
@@ -371,21 +371,21 @@
               "en": "One run with its order, work center, equipment, operator and shift, and the reconciliation of input, output and loss."
             },
             "counts": [
-              { "name": "totalInput", "recordType": "production.input", "parent": "run", "measure": "sum", "field": "quantity" },
-              { "name": "totalOutput", "recordType": "production.output", "parent": "run", "measure": "sum", "field": "quantity" },
-              { "name": "totalLoss", "recordType": "production.loss", "parent": "run", "measure": "sum", "field": "quantity" },
-              { "name": "inRows", "recordType": "production.input", "parent": "run" },
-              { "name": "inNoUnit", "recordType": "production.input", "parent": "run", "where": { "uom": null } },
-              { "name": "inLow", "recordType": "production.input", "parent": "run", "measure": "min", "field": "uom" },
-              { "name": "inHigh", "recordType": "production.input", "parent": "run", "measure": "max", "field": "uom" },
-              { "name": "outRows", "recordType": "production.output", "parent": "run" },
-              { "name": "outNoUnit", "recordType": "production.output", "parent": "run", "where": { "uom": null } },
-              { "name": "outLow", "recordType": "production.output", "parent": "run", "measure": "min", "field": "uom" },
-              { "name": "outHigh", "recordType": "production.output", "parent": "run", "measure": "max", "field": "uom" },
-              { "name": "lossRows", "recordType": "production.loss", "parent": "run" },
-              { "name": "lossNoUnit", "recordType": "production.loss", "parent": "run", "where": { "uom": null } },
-              { "name": "lossLow", "recordType": "production.loss", "parent": "run", "measure": "min", "field": "uom" },
-              { "name": "lossHigh", "recordType": "production.loss", "parent": "run", "measure": "max", "field": "uom" }
+              { "name": "totalInput", "model": "production.input", "parent": "run", "measure": "sum", "field": "quantity" },
+              { "name": "totalOutput", "model": "production.output", "parent": "run", "measure": "sum", "field": "quantity" },
+              { "name": "totalLoss", "model": "production.loss", "parent": "run", "measure": "sum", "field": "quantity" },
+              { "name": "inRows", "model": "production.input", "parent": "run" },
+              { "name": "inNoUnit", "model": "production.input", "parent": "run", "where": { "uom": null } },
+              { "name": "inLow", "model": "production.input", "parent": "run", "measure": "min", "field": "uom" },
+              { "name": "inHigh", "model": "production.input", "parent": "run", "measure": "max", "field": "uom" },
+              { "name": "outRows", "model": "production.output", "parent": "run" },
+              { "name": "outNoUnit", "model": "production.output", "parent": "run", "where": { "uom": null } },
+              { "name": "outLow", "model": "production.output", "parent": "run", "measure": "min", "field": "uom" },
+              { "name": "outHigh", "model": "production.output", "parent": "run", "measure": "max", "field": "uom" },
+              { "name": "lossRows", "model": "production.loss", "parent": "run" },
+              { "name": "lossNoUnit", "model": "production.loss", "parent": "run", "where": { "uom": null } },
+              { "name": "lossLow", "model": "production.loss", "parent": "run", "measure": "min", "field": "uom" },
+              { "name": "lossHigh", "model": "production.loss", "parent": "run", "measure": "max", "field": "uom" }
             ],
             "computed": [
               { "name": "isComparable", "expression": "let.one-unit", "sortable": false },

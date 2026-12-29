@@ -21,7 +21,7 @@ public sealed class RecordPilotInputsTests
           "search": { "fields": ["number", "title"], "label": "number", "subLabel": ["title", "risk"], "project": "project" } }
         """;
 
-    private static RecordType Type() => ModelRecords.Parse("desk", "change", Change);
+    private static RecordModel Type() => ModelRecords.Parse("desk", "change", Change);
 
     [Fact]
     public void The_model_with_the_new_inputs_is_valid()
@@ -84,7 +84,7 @@ public sealed class RecordPilotInputsTests
 
         // a count measure of its own where: the open ones (status is not one of closed, rejected)
         var aggregate = new RecordAggregateProvider(null!);
-        JsonObject Counts(string where) => JsonNode.Parse("""{ "recordType": "desk.change", "measures": [ { "name": "total", "fn": "count" }, { "name": "open", "fn": "count", "where": """ + where + " } ] }")!.AsObject();
+        JsonObject Counts(string where) => JsonNode.Parse("""{ "model": "desk.change", "measures": [ { "name": "total", "fn": "count" }, { "name": "open", "fn": "count", "where": """ + where + " } ] }")!.AsObject();
         Assert.DoesNotContain(aggregate.ValidateParameters(Counts("""{ "risk": { "notIn": ["high", "low"] } }""")), e => e.Pointer == "/measures/1/where");
         Assert.Contains(aggregate.ValidateParameters(Counts("{}")), e => e.Pointer == "/measures/1/where");
     }
@@ -105,7 +105,7 @@ public sealed class RecordPilotInputsTests
     {
         // SCRUM-1250 (wave 2, Help): the list of help articles is ordered by the name of the category (as the reader sees it), then by the order of the article
         var provider = new RecordGridProvider(null!);
-        JsonObject P(string sort) => JsonNode.Parse("""{ "recordType": "desk.change", "fields": ["number", "project"], "sort": """ + sort + " }")!.AsObject();
+        JsonObject P(string sort) => JsonNode.Parse("""{ "model": "desk.change", "fields": ["number", "project"], "sort": """ + sort + " }")!.AsObject();
         Assert.DoesNotContain(provider.ValidateParameters(P("""["project.name", "-number"]""")), e => e.Pointer == "/sort");
         Assert.DoesNotContain(provider.ValidateParameters(P("""["-project.name"]""")), e => e.Pointer == "/sort");
         Assert.Contains(provider.ValidateParameters(P("""["owner.name"]""")), e => e.Pointer == "/sort");     // the lookup is one of the fields
@@ -126,7 +126,7 @@ public sealed class RecordPilotInputsTests
     {
         var provider = new RecordGridProvider(null!);
         JsonObject P(string alias) => JsonNode.Parse("""
-            { "recordType": "desk.change", "fields": ["number", "title", "project"], "lookups": [ { "name": "projectName", "field": "project", "label": "project-name" } ], "as":
+            { "model": "desk.change", "fields": ["number", "title", "project"], "lookups": [ { "name": "projectName", "field": "project", "label": "project-name" } ], "as":
             """ + alias + " }")!.AsObject();
         Assert.DoesNotContain(provider.ValidateParameters(P("""{ "changeNumber": "number", "changeId": "id", "project": "projectName" }""")), e => e.Pointer == "/as");
         Assert.Contains(provider.ValidateParameters(P("""{ "changeNumber": "risk" }""")), e => e.Pointer == "/as");

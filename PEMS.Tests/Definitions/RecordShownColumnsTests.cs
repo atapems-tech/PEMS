@@ -14,12 +14,12 @@ public sealed class RecordShownColumnsTests
             { "slug": "points", "type": "decimal", "title": { "fa": "امتیاز", "en": "Points" } } ] }
         """;
 
-    private static RecordType Type() => ModelRecords.Parse("wq", "item", Item);
+    private static RecordModel Type() => ModelRecords.Parse("wq", "item", Item);
 
     private static JsonObject Source(string more) => JsonNode.Parse($$"""
-        { "recordType": "wq.item", "fields": ["id", "code", "place"],
+        { "model": "wq.item", "fields": ["id", "code", "place"],
           "lookups": [ { "name": "placeCode", "field": "place", "label": "code" }, { "name": "placePath", "field": "place", "label": "code", "path": true }, { "name": "placeText", "field": "place", "label": "{code}!" } ],
-          "counts": [ { "name": "children", "recordType": "wq.item", "parent": "place" }, { "name": "texts", "recordType": "wq.item", "parent": "place", "measure": "list", "field": "code" } ]
+          "counts": [ { "name": "children", "model": "wq.item", "parent": "place" }, { "name": "texts", "model": "wq.item", "parent": "place", "measure": "list", "field": "code" } ]
           {{more}} }
         """)!.AsObject();
 
@@ -41,7 +41,7 @@ public sealed class RecordShownColumnsTests
     public void A_count_without_ids_reads_every_parent_and_is_matched_to_the_row()
     {
         var p = new List<object?>();
-        var sql = RecordReadColumns.CountSql(Type(), JsonNode.Parse("""{ "name": "n", "recordType": "wq.item", "parent": "place", "where": { "code": "A" } }""")!.AsObject(), null, [], null, p);
+        var sql = RecordReadColumns.CountSql(Type(), JsonNode.Parse("""{ "name": "n", "model": "wq.item", "parent": "place", "where": { "code": "A" } }""")!.AsObject(), null, [], null, p);
         Assert.Contains("[place] IS NOT NULL", sql, StringComparison.Ordinal);
         Assert.DoesNotContain(" IN (", sql, StringComparison.Ordinal);
         Assert.Equal(new object?[] { "A" }, p);

@@ -36,7 +36,7 @@ public sealed class RecordResolveTests
     [Fact]
     public void Resolve_is_checked_when_the_definition_is_saved()
     {
-        Assert.Empty(Pointers(RecordResolve.Check, """{ "recordType": "wq.item" }"""));
+        Assert.Empty(Pointers(RecordResolve.Check, """{ "model": "wq.item" }"""));
         Assert.Empty(Pointers(RecordResolve.Check, """{ "resolve": { "equipmentId": { "from": "equipmentTag", "field": "equipment", "by": "TagNumber", "prefer": { "ProjectId": "project" }, "message": { "fa": "ن", "en": "No" } } } }"""));
         Assert.Equal(["/resolve"], Pointers(RecordResolve.Check, """{ "resolve": [] }"""));
         Assert.Equal(["/resolve"], Pointers(RecordResolve.Check, """{ "resolve": { } }"""));
@@ -53,7 +53,7 @@ public sealed class RecordResolveTests
         Assert.Equal("Reason: dupl", RecordAuditNote.Text("Reason: {reason}", values, 4));
         Assert.Equal("a  b ", RecordAuditNote.Text("a {empty} b {unknown}", values, 10));
         Assert.Empty(Pointers(RecordAuditNote.Check, """{ "note": { "action": "Deactivate", "text": "Reason: {reason}", "max": 1000 } }"""));
-        Assert.Empty(Pointers(RecordAuditNote.Check, """{ "recordType": "wq.item" }"""));
+        Assert.Empty(Pointers(RecordAuditNote.Check, """{ "model": "wq.item" }"""));
         Assert.Equal(["/note"], Pointers(RecordAuditNote.Check, """{ "note": { "text": "Reason: {reason}" } }"""));
         Assert.Equal(["/note"], Pointers(RecordAuditNote.Check, """{ "note": { "action": "Deactivate", "text": "x", "max": 0 } }"""));
         Assert.Equal(["/note"], Pointers(RecordAuditNote.Check, """{ "note": { "action": "Deactivate", "text": "x", "to": "y" } }"""));
@@ -77,7 +77,7 @@ public sealed class RecordResolveTests
     [Fact]
     public void A_gate_that_names_only_a_permission_gates_a_create_too()
     {
-        RecordType Bound(params string[] permissions)
+        RecordModel Bound(params string[] permissions)
             => ModelRecords.Parse("wq", "item", Item) with { RowBound = new RowAccessBound(permissions.ToHashSet(StringComparer.Ordinal), new Dictionary<string, AdoptedTable?>()) };
         var none = new Dictionary<string, object?>();
         Assert.Equal("1 = 1", RecordGates.ValuesSql(Bound("Doc.Create"), "create", none, "sara", _ => "@p"));
@@ -92,9 +92,9 @@ public sealed class RecordResolveTests
     public void The_read_step_may_answer_its_own_text_when_no_row_fits()
     {
         var read = new RecordReadAction(null!);
-        Assert.Empty(read.ValidateParameters(Obj("""{ "recordType": "wq.link", "match": { "source": "itemId" }, "missing": { "fa": "ن", "en": "None" } }""")));
+        Assert.Empty(read.ValidateParameters(Obj("""{ "model": "wq.link", "match": { "source": "itemId" }, "missing": { "fa": "ن", "en": "None" } }""")));
         // SCRUM-1250 (ERP round 1): without a match it is the text for a posted id that names no row; it is a text in both languages either way
-        Assert.Empty(read.ValidateParameters(Obj("""{ "recordType": "wq.link", "missing": { "fa": "ن", "en": "None" } }""")));
-        Assert.Contains(read.ValidateParameters(Obj("""{ "recordType": "wq.link", "missing": { "en": "None" } }""")), e => e.Pointer.StartsWith("/missing"));
+        Assert.Empty(read.ValidateParameters(Obj("""{ "model": "wq.link", "missing": { "fa": "ن", "en": "None" } }""")));
+        Assert.Contains(read.ValidateParameters(Obj("""{ "model": "wq.link", "missing": { "en": "None" } }""")), e => e.Pointer.StartsWith("/missing"));
     }
 }

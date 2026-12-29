@@ -5,7 +5,7 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>Grid rows of a model: <c>{ "kind": "grid", "provider": "record", "parameters": { "recordType": "tool-loans-loan", "fields": ["code", "toolName",
+/// <summary>Grid rows of a model: <c>{ "kind": "grid", "provider": "record", "parameters": { "model": "tool-loans-loan", "fields": ["code", "toolName",
 /// "dueDate", "isActive"], "search": ["code", "toolName"], "sort": ["-dueDate"], "where": { "borrower": "$user" }, "lookups": [ { "name": "categoryName",
 /// "field": "categoryId", "label": "title" } ] } }</c>.</summary>
 public sealed class RecordGridProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey), IGridDataProvider, IAccessGate<GridDataRequest>,
@@ -147,17 +147,17 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : Definition
     /// <summary>The order of <see cref="LabelSort"/>: the value of <paramref name="field"/> of the row of <paramref name="target"/> the lookup points to, as a
     /// reader in <paramref name="culture"/> sees it (the Persian twin for a Persian reader). The target's columns are read inside their own select, so a column
     /// of the same name in both tables stays the row's.</summary>
-    public static string LabelOrderSql(RecordType type, string lookup, RecordType target, string field, string? culture)
+    public static string LabelOrderSql(RecordModel type, string lookup, RecordModel target, string field, string? culture)
         => $"(SELECT TOP (1) t.[v] FROM (SELECT {RecordSql.Column(target, "id")} AS [k], {RecordFields.Shown(target, field, culture)} AS [v] FROM "
             + $"{RecordSql.Quoted(target.Key)}) t WHERE t.[k] = {RecordSql.Column(type, lookup)})";
 
     /// <summary>The SQL value of <paramref name="field"/> of the row a lookup field points to (a text field of the target model that the reader may read), for
     /// a search over <c>lookup.property</c>.</summary>
-    public static async Task<string?> SearchViaSqlAsync(IServiceProvider services, RecordType type, string lookup, string field,
+    public static async Task<string?> SearchViaSqlAsync(IServiceProvider services, RecordModel type, string lookup, string field,
         IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         return type.Field(lookup) is { Type: "lookup", Target: { } viaKey } && RecordSql.IsModel(viaKey)
-            && await services.GetRequiredService<RecordTypeRegistry>().GetAsync(viaKey, ct) is { } viaTarget
+            && await services.GetRequiredService<RecordModelRegistry>().GetAsync(viaKey, ct) is { } viaTarget
                 && RecordFields.Of(viaTarget, field) is { IsText: true } && !viaTarget.HiddenFrom(roles).Contains(field)
             ? LabelOrderSql(type, lookup, viaTarget, field, null) : null;
     }

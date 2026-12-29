@@ -94,7 +94,7 @@ public class StartConversionTests
     {
         await ModuleAsync();
         await PutAsync("model", "desk.item", """{"model":{"titleField":"name","legacy":{"recordType":"desk-thing"}},"fields":[{"slug":"name","type":"text"}]}""", customized: true);
-        await PutAsync("screen", "desk.board", """{"screen":{},"sources":{"rows":{"payload":{"provider":"record","parameters":{"recordType":"desk-thing"}}}}}""", customized: true);
+        await PutAsync("screen", "desk.board", """{"screen":{},"sources":{"rows":{"payload":{"provider":"record","parameters":{"model":"desk-thing"}}}}}""", customized: true);
         await using (var db = Db())
         {
             db.DefinitionGrants.Add(new DefinitionGrant { Kind = "record-type", DefinitionKey = "desk-thing", RoleName = "Viewer", Effect = "deny" });
@@ -105,7 +105,7 @@ public class StartConversionTests
         await RunAsync();
 
         Assert.Null(Served(await RowAsync("model", "desk.item"))["model"]!["legacy"]);
-        Assert.Equal("desk.item", (string?)Served(await RowAsync("screen", "desk.board"))["sources"]!["rows"]!["payload"]!["parameters"]!["recordType"]);
+        Assert.Equal("desk.item", (string?)Served(await RowAsync("screen", "desk.board"))["sources"]!["rows"]!["payload"]!["parameters"]!["model"]);
         await using var now = Db();
         var grants = await now.DefinitionGrants.ToListAsync();
         Assert.Equal(("model", "desk.item"), grants.Where(g => g.Effect == "deny").Select(g => (g.Kind, g.DefinitionKey)).Single());

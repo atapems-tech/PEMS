@@ -47,7 +47,7 @@
           "titleEn": "title",
           "titleFa": "title-fa"
         },
-        "recordType": "help.article",
+        "model": "help.article",
         "unique": [
           {
             "fields": [
@@ -86,13 +86,13 @@
             "children": "HelpStandardReference"
           },
           {
-            "parent": "article",
-            "recordType": "help.visual"
+            "model": "help.visual",
+            "parent": "article"
           }
         ],
         "deactivate": false,
         "missing": "ok",
-        "recordType": "help.article"
+        "model": "help.article"
       },
       "redirect": "/p/help-admin",
       "success": {
@@ -147,7 +147,7 @@
           "titleEn": "title",
           "titleFa": "title-fa"
         },
-        "recordType": "help.article",
+        "model": "help.article",
         "unique": [
           {
             "fields": [
@@ -180,7 +180,7 @@
               "map": {
                 "isPublished": "is-published"
               },
-              "recordType": "help.article"
+              "model": "help.article"
             },
             "values": {
               "id": "field:id",
@@ -209,7 +209,7 @@
               "map": {
                 "isPublished": "is-published"
               },
-              "recordType": "help.article"
+              "model": "help.article"
             },
             "values": {
               "id": "field:id",
@@ -255,8 +255,8 @@
             "code": "articleCode"
           },
           "missing": "No matching Help article was found for the given context.",
+          "model": "help.article",
           "none": "No specific Help article is open right now; answer using only general, already-documented PEMS Help concepts if you are certain, otherwise say you don't have that documented yet.",
-          "recordType": "help.article",
           "text": "Help article: {code} (type: {article-type}, context key: {help-key})\n-- English --\nTitle: {title}\nSummary: {summary}\nContent: {content}\n-- Persian --\nTitle: {title-fa}\nSummary: {summary-fa}\nContent: {content-fa}",
           "where": {
             "is-published": true
@@ -390,7 +390,7 @@
           "titleFa": "title-fa",
           "verificationStatus": "std-verification"
         },
-        "recordType": "help.article",
+        "model": "help.article",
         "unique": [
           {
             "fields": [
@@ -429,13 +429,13 @@
             "children": "HelpStandardReference"
           },
           {
-            "parent": "article",
-            "recordType": "help.visual"
+            "model": "help.visual",
+            "parent": "article"
           }
         ],
         "deactivate": false,
         "missing": "ok",
-        "recordType": "help.article"
+        "model": "help.article"
       },
       "redirect": "/p/help-standards",
       "success": {
@@ -544,7 +544,7 @@
           "titleFa": "title-fa",
           "verificationStatus": "std-verification"
         },
-        "recordType": "help.article",
+        "model": "help.article",
         "unique": [
           {
             "fields": [
@@ -577,7 +577,7 @@
               "map": {
                 "isPublished": "is-published"
               },
-              "recordType": "help.article"
+              "model": "help.article"
             },
             "values": {
               "id": "field:id",
@@ -606,7 +606,7 @@
               "map": {
                 "isPublished": "is-published"
               },
-              "recordType": "help.article"
+              "model": "help.article"
             },
             "values": {
               "id": "field:id",
@@ -679,7 +679,7 @@
           "sourceWorkflowModule": "source-module",
           "visualType": "visual-type"
         },
-        "recordType": "help.visual"
+        "model": "help.visual"
       },
       "redirect": "/p/help-admin",
       "success": {
@@ -695,7 +695,7 @@
       "parameters": {
         "deactivate": false,
         "missing": "ok",
-        "recordType": "help.visual"
+        "model": "help.visual"
       },
       "redirect": "/p/help-admin",
       "success": {
@@ -760,7 +760,7 @@
           "sourceWorkflowModule": "source-module",
           "visualType": "visual-type"
         },
-        "recordType": "help.visual"
+        "model": "help.visual"
       },
       "redirect": "/p/help-admin",
       "success": {
@@ -782,7 +782,7 @@
               "map": {
                 "isPublished": "is-published"
               },
-              "recordType": "help.visual"
+              "model": "help.visual"
             },
             "values": {
               "id": "field:id",
@@ -811,7 +811,7 @@
               "map": {
                 "isPublished": "is-published"
               },
-              "recordType": "help.visual"
+              "model": "help.visual"
             },
             "values": {
               "id": "field:id",
@@ -838,7 +838,7 @@
           "title",
           "article-type"
         ],
-        "recordType": "help.article",
+        "model": "help.article",
         "where": {
           "id": {
             "linkedFrom": {
@@ -890,7 +890,7 @@
             "name": "categoryName"
           }
         ],
-        "recordType": "help.article",
+        "model": "help.article",
         "where": {
           "code": "param:code",
           "is-published": true
@@ -927,7 +927,7 @@
             "name": "categoryName"
           }
         ],
-        "recordType": "help.article",
+        "model": "help.article",
         "search": [
           "title",
           "summary",
@@ -983,7 +983,7 @@
             "name": "categoryName"
           }
         ],
-        "recordType": "help.article",
+        "model": "help.article",
         "search": [
           "code",
           "title",
@@ -1008,9 +1008,9 @@
         },
         "counts": [
           {
+            "model": "help.article",
             "name": "articleCount",
             "parent": "category",
-            "recordType": "help.article",
             "where": {
               "is-published": true
             }
@@ -1026,7 +1026,7 @@
             "template": "{name} ({articleCount})"
           }
         ],
-        "recordType": "help.category",
+        "model": "help.category",
         "sort": [
           "display-order"
         ],
@@ -1054,8 +1054,8 @@
         },
         "flags": {
           "hasVisual": {
+            "model": "help.visual",
             "parent": "article",
-            "recordType": "help.visual",
             "where": {
               "is-published": true
             }
@@ -1074,7 +1074,7 @@
             }
           }
         },
-        "recordType": "help.article",
+        "model": "help.article",
         "require": [
           "key"
         ],
@@ -1103,7 +1103,7 @@
           "HelpArticleTranslation"
         ],
         "limit": 100,
-        "recordType": "help.article"
+        "model": "help.article"
       },
       "permission": "help.article.write",
       "provider": "record-audit",
@@ -1148,7 +1148,7 @@
           "std-evidence",
           "std-notes"
         ],
-        "recordType": "help.article",
+        "model": "help.article",
         "search": [
           "code",
           "std-identifier",
@@ -1203,7 +1203,7 @@
           "accessibility-fa",
           "related-help-key"
         ],
-        "recordType": "help.visual",
+        "model": "help.visual",
         "sort": [
           "display-order"
         ],
@@ -1264,7 +1264,7 @@
             "name": "category_label"
           }
         ],
-        "recordType": "help.article",
+        "model": "help.article",
         "search": [
           "code",
           "article-type",
@@ -1303,7 +1303,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
-        "recordType": "help.article"
+        "model": "help.article"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1338,7 +1338,7 @@
             "name": "article_label"
           }
         ],
-        "recordType": "help.visual",
+        "model": "help.visual",
         "search": [
           "visual-type",
           "source-category",
@@ -1365,7 +1365,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "caption",
-        "recordType": "help.visual"
+        "model": "help.visual"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1659,8 +1659,8 @@
             "kind": "provider",
             "parameters": {
               "label": "name",
+              "model": "help.category",
               "order": "display-order",
-              "recordType": "help.category",
               "value": "id"
             },
             "provider": "record-options"
@@ -2181,8 +2181,8 @@
             "kind": "provider",
             "parameters": {
               "label": "name",
+              "model": "help.category",
               "order": "display-order",
-              "recordType": "help.category",
               "value": "id"
             },
             "provider": "record-options"
@@ -2861,8 +2861,8 @@
             "kind": "provider",
             "parameters": {
               "label": "name",
+              "model": "help.category",
               "order": "display-order",
-              "recordType": "help.category",
               "value": "id"
             },
             "provider": "record-options"
@@ -3563,8 +3563,8 @@
             "kind": "provider",
             "parameters": {
               "label": "name",
+              "model": "help.category",
               "order": "display-order",
-              "recordType": "help.category",
               "value": "id"
             },
             "provider": "record-options"
@@ -7254,7 +7254,7 @@
                   "std-identifier": "std-identifier"
                 },
                 "name": "same",
-                "recordType": "help.article"
+                "recordModel": "help.article"
               }
             ],
             "field": "std-identifier",

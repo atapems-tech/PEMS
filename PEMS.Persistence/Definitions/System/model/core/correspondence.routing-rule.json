@@ -108,7 +108,7 @@
           "on": "create",
           "when": "counts.mine >= settings['personal-rules-max']",
           "settings": "correspondence.settings",
-          "counts": { "mine": { "recordType": "correspondence.routing-rule", "match": { "owner": "owner" } } },
+          "counts": { "mine": { "model": "correspondence.routing-rule", "match": { "owner": "owner" } } },
           "message": { "fa": "حداکثر {settings.personal-rules-max} قانون می‌توانید داشته باشید.", "en": "You can keep at most {settings.personal-rules-max} rules." }
         }
       ]

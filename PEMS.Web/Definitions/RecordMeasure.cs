@@ -23,7 +23,7 @@ public sealed class RecordMeasureAction(IServiceScopeFactory scopes) : Definitio
     {
         if (parameters?["measures"] is not JsonArray { Count: > 0 } list || list.Count > MaxMeasures || list.Any(m => m is not JsonObject))
         {
-            errors.Required("/measures", $"measures is a list of 1 to {MaxMeasures} objects with name, recordType and where.");
+            errors.Required("/measures", $"measures is a list of 1 to {MaxMeasures} objects with name, model and where.");
             return;
         }
         var names = new HashSet<string>(StringComparer.Ordinal);
@@ -32,8 +32,8 @@ public sealed class RecordMeasureAction(IServiceScopeFactory scopes) : Definitio
             var m = (JsonObject)list[i]!;
             if (Str(m["name"]) is not { } name || !RecordSql.IsName(name) || !names.Add(name))
                 errors.InvalidName($"/measures/{i}/name", "A measure has a name of letters and digits, each once.");
-            if (Str(m["recordType"]) is not { Length: > 0 })
-                errors.Required($"/measures/{i}/recordType", "A measure names the record type it counts.");
+            if (Str(m["model"]) is not { Length: > 0 })
+                errors.Required($"/measures/{i}/model", "A measure names the model it counts.");
             if (m["where"] is { } where && (where is not JsonObject || !RecordFilter.IsWhere(where)))
                 errors.WrongType($"/measures/{i}/where", RecordFilter.WhereShape);
             // "measure": "sum" with "expr", an expression over row that has a database form (the $expr subset): the sum over the rows the where keeps (0 when
@@ -61,7 +61,7 @@ public sealed class RecordMeasureAction(IServiceScopeFactory scopes) : Definitio
 
     /// <summary>The SELECT list of a measure: COUNT(*), or the sum of its expression over the columns of <paramref name="type"/>; null when a name is not a
     /// field of it. Pure.</summary>
-    public static string? Select(RecordType type, JsonObject measure)
+    public static string? Select(RecordModel type, JsonObject measure)
     {
         if (Str(measure["measure"]) != Sum) return "COUNT(*)";
         return SumSql(type, Str(measure["expr"])) is { } sql ? $"COALESCE(SUM({sql}), 0)" : null;
@@ -69,7 +69,7 @@ public sealed class RecordMeasureAction(IServiceScopeFactory scopes) : Definitio
 
     /// <summary>The database form of a sum expression over the columns of <paramref name="type"/>, as a decimal; null when it has none or names a field the
     /// type does not have. Pure.</summary>
-    public static string? SumSql(RecordType type, string? expr)
+    public static string? SumSql(RecordModel type, string? expr)
     {
         if (SumNames(expr) is not { } names || names.Any(n => RecordFields.Of(type, n) is null)) return null;
         var (sql, _) = PEMS.Application.Expressions.ExpressionCompiler.Compile(expr!, ["row"])
@@ -85,7 +85,7 @@ public sealed class RecordMeasureAction(IServiceScopeFactory scopes) : Definitio
         var returned = new Dictionary<string, string?>(StringComparer.Ordinal);
         foreach (var measure in Measures(invocation.Parameters))
         {
-            var type = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(measure["recordType"]), ct);
+            var type = await services.GetRequiredService<RecordModelRegistry>().GetAsync(Str(measure["model"]), ct);
             if (type is null || Str(measure["name"]) is not { } name) return ActionOutcome.NotSetUp;
             var parameters = new List<object?>();
             var filter = new RecordFilter(type, parameters);

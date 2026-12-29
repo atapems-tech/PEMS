@@ -95,10 +95,10 @@ public sealed class DatabaseUpdateDefinitionsTests
         var (scopes, _) = Setup(entitled: true);
         var provider = new OperationGridProvider(new OperationReader(scopes, Operations));
         var runs = await provider.QueryAsync(new GridDataRequest(PEMS.Application.Grids.GridRequest.FromQuery([]), "en", Admin, "hamid",
-            new Dictionary<string, string?> { ["model"] = "DatabaseUpdate", ["action"] = "Status", ["path"] = "RecentRuns" }), CancellationToken.None);
+            new Dictionary<string, string?> { ["service"] = "DatabaseUpdate", ["action"] = "Status", ["path"] = "RecentRuns" }), CancellationToken.None);
         Assert.Equal(1, runs.Total);
         var pending = await provider.QueryAsync(new GridDataRequest(PEMS.Application.Grids.GridRequest.FromQuery([]), "en", Admin, "hamid",
-            new Dictionary<string, string?> { ["model"] = "DatabaseUpdate", ["action"] = "Status", ["path"] = "PendingMigrations" }), CancellationToken.None);
+            new Dictionary<string, string?> { ["service"] = "DatabaseUpdate", ["action"] = "Status", ["path"] = "PendingMigrations" }), CancellationToken.None);
         Assert.Equal(2, pending.Total);
         Assert.Equal("20261101_A", ((IDictionary<string, object?>)pending.Items[0])["value"]);
     }
@@ -108,7 +108,7 @@ public sealed class DatabaseUpdateDefinitionsTests
     {
         var invoke = new OperationInvokeAction(null!, Operations);
         Assert.Empty(invoke.ValidateParameters(Params("database-update-apply")));
-        Assert.Contains(invoke.ValidateParameters((JsonObject)JsonNode.Parse("""{"model":"DatabaseUpdate","action":"Apply","args":{"trigger":"literal:Admin"},"precondition":{"model":"Nope","action":"X"}}""")!), e => e.Pointer.StartsWith("/precondition"));
-        Assert.Contains(invoke.ValidateParameters((JsonObject)JsonNode.Parse("""{"model":"DatabaseUpdate","action":"Apply","require":"yes"}""")!), e => e.Pointer == "/require");
+        Assert.Contains(invoke.ValidateParameters((JsonObject)JsonNode.Parse("""{"service":"DatabaseUpdate","action":"Apply","args":{"trigger":"literal:Admin"},"precondition":{"service":"Nope","action":"X"}}""")!), e => e.Pointer.StartsWith("/precondition"));
+        Assert.Contains(invoke.ValidateParameters((JsonObject)JsonNode.Parse("""{"service":"DatabaseUpdate","action":"Apply","require":"yes"}""")!), e => e.Pointer == "/require");
     }
 }

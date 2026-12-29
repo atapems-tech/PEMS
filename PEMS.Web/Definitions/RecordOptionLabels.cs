@@ -21,14 +21,14 @@ public static class RecordOptionLabels
             && !names.Aggregate(label!, (text, n) => text.Replace("{" + n + "}", "", StringComparison.Ordinal)).AsSpan().ContainsAny('{', '}');
 
     /// <summary>The start check of the <c>lookup.label</c> parts: a lookup of the model, and a label its row has or the model gives.</summary>
-    public static IEnumerable<string> Problems(string where, string label, RecordType type, IReadOnlyDictionary<string, RecordType> types)
+    public static IEnumerable<string> Problems(string where, string label, RecordModel type, IReadOnlyDictionary<string, RecordModel> types)
         => RecordLookups.Names(label).Where(n => RecordGridProvider.LabelSort(n) is { } part && !Fits(type.Field(part.Lookup), part.Field, types))
             .Select(n => $"{where}: '{n}' of the label is not a label of a lookup of {type.Key}.");
 
-    private static bool Fits(RecordField? lookup, string label, IReadOnlyDictionary<string, RecordType> types)
+    private static bool Fits(RecordField? lookup, string label, IReadOnlyDictionary<string, RecordModel> types)
         => lookup is { Type: "lookup", Target: { } target } && types.TryGetValue(target, out var row) && RecordFields.Of(row, label) is not null;
 
-    public static async Task<IReadOnlyDictionary<string, string>> SqlAsync(IServiceProvider services, RecordType type, string label,
+    public static async Task<IReadOnlyDictionary<string, string>> SqlAsync(IServiceProvider services, RecordModel type, string label,
         IReadOnlySet<string> hidden, IReadOnlyCollection<string> roles, string culture, CancellationToken ct)
     {
         var shown = new Dictionary<string, string>(StringComparer.Ordinal);

@@ -18,26 +18,26 @@
         "slug": "internal-score",
         "type": "decimal",
         "title": { "fa": "جمع امتیاز وزنی داخلی", "en": "Internal weighted sum" },
-        "rollup": { "recordType": "corp-strategy.factor", "parent": "cycle", "measure": "sum", "field": "weighted-base", "where": { "side": "INTERNAL", "is-active": true } }
+        "rollup": { "model": "corp-strategy.factor", "parent": "cycle", "measure": "sum", "field": "weighted-base", "where": { "side": "INTERNAL", "is-active": true } }
       },
       {
         "slug": "internal-confirmations",
         "type": "number",
         "title": { "fa": "جمع تأیید عوامل داخلی", "en": "Internal confirmations" },
-        "rollup": { "recordType": "corp-strategy.factor", "parent": "cycle", "measure": "sum", "field": "confirmations", "where": { "side": "INTERNAL", "is-active": true } }
+        "rollup": { "model": "corp-strategy.factor", "parent": "cycle", "measure": "sum", "field": "confirmations", "where": { "side": "INTERNAL", "is-active": true } }
       },
       {
         "scale": 4,
         "slug": "external-score",
         "type": "decimal",
         "title": { "fa": "جمع امتیاز وزنی خارجی", "en": "External weighted sum" },
-        "rollup": { "recordType": "corp-strategy.factor", "parent": "cycle", "measure": "sum", "field": "weighted-base", "where": { "side": "EXTERNAL", "is-active": true } }
+        "rollup": { "model": "corp-strategy.factor", "parent": "cycle", "measure": "sum", "field": "weighted-base", "where": { "side": "EXTERNAL", "is-active": true } }
       },
       {
         "slug": "external-confirmations",
         "type": "number",
         "title": { "fa": "جمع تأیید عوامل خارجی", "en": "External confirmations" },
-        "rollup": { "recordType": "corp-strategy.factor", "parent": "cycle", "measure": "sum", "field": "confirmations", "where": { "side": "EXTERNAL", "is-active": true } }
+        "rollup": { "model": "corp-strategy.factor", "parent": "cycle", "measure": "sum", "field": "confirmations", "where": { "side": "EXTERNAL", "is-active": true } }
       },
       {
         "precision": 5,

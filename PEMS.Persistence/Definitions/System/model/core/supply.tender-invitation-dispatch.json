@@ -106,13 +106,13 @@
             {
               "as": "tender",
               "handler": "record.read",
-              "recordType": "supply.tender",
+              "model": "supply.tender",
               "match": { "id": "tenderKey" },
               "where": { "is-active": true },
               "missing": { "fa": "مناقصه پیدا نشد.", "en": "Tender not found." },
               "values": { "tenderKey": "field:tenderId" }
             },
-            { "as": "package", "handler": "record.read", "recordType": "supply.procurement-package", "id": "step:tender.package", "permission": "Tender.Edit" },
+            { "as": "package", "handler": "record.read", "model": "supply.procurement-package", "id": "step:tender.package", "permission": "Tender.Edit" },
             {
               "as": "x",
               "handler": "values.compute",
@@ -190,7 +190,7 @@
               "as": "rows",
               "handler": "record.createFrom",
               "source": {
-                "recordType": "supply.vendor",
+                "model": "supply.vendor",
                 "order": "name",
                 "where": {
                   "exists": { "model": "supply.tender-invited-vendor", "match": { "vendor": "id" }, "where": { "tender": "param:tenderId", "is-active": true } },
@@ -263,12 +263,12 @@
               "measures": [
                 {
                   "name": "queued",
-                  "recordType": "supply.tender-invitation-dispatch",
+                  "model": "supply.tender-invitation-dispatch",
                   "where": { "tender": "param:tenderId", "queued-at": "param:stamp", "dispatch-status": "Queued" }
                 },
                 {
                   "name": "skipped",
-                  "recordType": "supply.tender-invitation-dispatch",
+                  "model": "supply.tender-invitation-dispatch",
                   "where": { "tender": "param:tenderId", "queued-at": "param:stamp", "dispatch-status": "Skipped" }
                 }
               ],
@@ -277,7 +277,7 @@
             {
               "as": "mail",
               "handler": "record.mail",
-              "recordType": "supply.tender-invitation-dispatch",
+              "model": "supply.tender-invitation-dispatch",
               "where": { "tender": "param:tenderId", "queued-at": "param:stamp" },
               "fields": {
                 "to": "to-address",
@@ -296,7 +296,7 @@
             {
               "handler": "record.note",
               "when": "isEmpty(values.vendorIds)",
-              "recordType": "supply.tender",
+              "model": "supply.tender",
               "id": "field:tenderId",
               "action": "SendInvitations",
               "text": "Queued: {queued}\nSkipped (no email): {skipped}",
@@ -305,7 +305,7 @@
             {
               "handler": "record.note",
               "when": "!isEmpty(values.vendorIds)",
-              "recordType": "supply.tender",
+              "model": "supply.tender",
               "id": "field:tenderId",
               "action": "ResendInvitations",
               "text": "Queued: {queued}\nSkipped (no email): {skipped}\nVendor: {vendorIds}",

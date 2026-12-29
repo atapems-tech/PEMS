@@ -12,7 +12,7 @@ namespace PEMS.Tests.Definitions;
 /// </summary>
 public sealed class AssetsAssignmentImportShippedTests
 {
-    private static readonly RecordType Equipment = ModelRecords.Parse("assets", "equipment", ShippedDefinitions.Payload("model", "assets.equipment").ToJsonString());
+    private static readonly RecordModel Equipment = ModelRecords.Parse("assets", "equipment", ShippedDefinitions.Payload("model", "assets.equipment").ToJsonString());
 
     private static JsonObject Profile(string import) => (JsonObject)ShippedDefinitions.Payload("action", import + "-stage")["parameters"]!;
 

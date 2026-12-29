@@ -111,7 +111,7 @@ public sealed class PipelinePermissionTests
         static JsonObject Obj(string json) => JsonNode.Parse(json)!.AsObject();
         Assert.Empty(new RowsPipelineProvider(null!).ValidateParameters(Obj($$"""{ "source": "a", "permission": "Shop.View", {{Stages}} }""")));
         Assert.Equal(["/permission"], new RowsPipelineProvider(null!).ValidateParameters(Obj($$"""{ "source": "a", "permission": "shop", {{Stages}} }""")).Select(e => e.Pointer));
-        Assert.Contains(new RecordAggregateProvider(null!).ValidateParameters(Obj("""{ "recordType": "a.b", "permission": "shop" }""")), e => e.Pointer == "/permission");
+        Assert.Contains(new RecordAggregateProvider(null!).ValidateParameters(Obj("""{ "model": "a.b", "permission": "shop" }""")), e => e.Pointer == "/permission");
     }
 
     // ---------------------------------------------------------------- the shipped models
@@ -173,6 +173,7 @@ public sealed class PipelinePermissionTests
         {
             if (where == "work-order-workflow-action" && (string?)part?["permission"] == "WorkOrder.FinalApprove") return;   // written at the close only, under the right of that step
             if (where == "ai-insights-planned-vendor-documents") return;   // SCRUM-1342: the delay figures count only the vendor documents the reader may open
+            if (where is "condition-point-choices" or "condition-reading-choices") return;   // the form asks Reliability.Edit, its choices also the right to see them
             if (where == "numbering-vdr-rows") return;   // the numbering page has always asked VDR.Edit for the page and VDR.View for its rows
             if (type is null || permission is null || !Own.TryGetValue(type, out var own) || own == permission) return;
             read++;
@@ -186,17 +187,17 @@ public sealed class PipelinePermissionTests
             var (permission, parameters) = ((string?)source["permission"], source["parameters"] as JsonObject);
             if (parameters is null) continue;
             foreach (var count in (parameters["counts"] as JsonArray ?? []).OfType<JsonObject>())
-                if (permission is null && (string?)count["recordType"] is { } counted && Own.ContainsKey(counted) && (bool?)count["everyRow"] != true) wrong.Add($"{key}, count {count["name"]}: a source without a permission counts closed rows");
-                else Check(count, (string?)count["recordType"], permission, $"{key}, count {count["name"]}");
+                if (permission is null && (string?)count["model"] is { } counted && Own.ContainsKey(counted) && (bool?)count["everyRow"] != true) wrong.Add($"{key}, count {count["name"]}: a source without a permission counts closed rows");
+                else Check(count, (string?)count["model"], permission, $"{key}, count {count["name"]}");
             foreach (var asked in (parameters["stages"] as JsonArray ?? []).Select(s => (s!["join"] ?? s["union"])?["read"]).OfType<JsonObject>())
-                Check(parameters, (string?)asked["recordType"], permission, key);   // a model a stage reads itself is read under the permission of the pipeline
-            if (parameters["recordType"] is JsonValue type) Check(parameters, (string)type!, permission, key);
-            else foreach (var b in Base(key).Distinct().Where(b => sources[b]["permission"] is null && sources[b]["parameters"]?["recordType"] is JsonValue)) Check(parameters, (string?)sources[b]["parameters"]!["recordType"], permission, $"{key} over {b}");
+                Check(parameters, (string?)asked["model"], permission, key);   // a model a stage reads itself is read under the permission of the pipeline
+            if (parameters["model"] is JsonValue type) Check(parameters, (string)type!, permission, key);
+            else foreach (var b in Base(key).Distinct().Where(b => sources[b]["permission"] is null && sources[b]["parameters"]?["model"] is JsonValue)) Check(parameters, (string?)sources[b]["parameters"]!["model"], permission, $"{key} over {b}");
         }
         foreach (var (key, action) in Of("actions"))
             foreach (var step in (action["parameters"]?["steps"] as JsonArray ?? []).OfType<JsonObject>())
-                if ((string?)step["handler"] is "record.read" or "record.update" or "record.update-where" or "workflow.start" or "workflow.transition") Check(step["parameters"], (string?)step["parameters"]!["recordType"], (string?)action["permission"], key);
-                else if ((string?)step["handler"] == "record.createFrom") Check(step["parameters"]!["source"], (string?)step["parameters"]!["source"]!["recordType"], (string?)action["permission"], key);
+                if ((string?)step["handler"] is "record.read" or "record.update" or "record.update-where" or "workflow.start" or "workflow.transition") Check(step["parameters"], (string?)step["parameters"]!["model"], (string?)action["permission"], key);
+                else if ((string?)step["handler"] == "record.createFrom") Check(step["parameters"]!["source"], (string?)step["parameters"]!["source"]!["model"], (string?)action["permission"], key);
         Assert.True(wrong.Count == 0, string.Join("\n", wrong));
         Assert.True(read > 60, $"Only {read} parts were found.");
     }

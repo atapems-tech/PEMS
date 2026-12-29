@@ -82,7 +82,7 @@ public static class ModelAttachments
     private static List<string>? Names(JsonNode? node) => node is JsonArray list ? list.Select(Str).OfType<string>().ToList() : null;
 
     /// <summary>The start check of a model's <c>attachments</c> (pointers under <c>/attachments</c>).</summary>
-    public static void Validate(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
+    public static void Validate(JsonNode? node, RecordModel type, List<DefinitionFieldError> errors)
     {
         const string at = "/" + Property;
         if (node is null) return;
@@ -106,7 +106,7 @@ public static class ModelAttachments
         errors.ExpectRange(o["maxFileMb"], 1, MaxFileMb, at + "/maxFileMb", $"maxFileMb is a whole number from 1 to {MaxFileMb}.");
     }
 
-    private static void ValidateHolder(JsonObject o, bool fields, RecordType type, List<DefinitionFieldError> errors, string at)
+    private static void ValidateHolder(JsonObject o, bool fields, RecordModel type, List<DefinitionFieldError> errors, string at)
     {
         var name = fields ? FieldsProperty : OwnProperty;
         foreach (var other in o.Select(p => p.Key).Where(p => p != name && p != AccessProperty && Allowed.Contains(p)))
@@ -154,7 +154,7 @@ public static class ModelAttachments
     public static async Task<bool> MayReadRecordAsync(IServiceProvider services, string modelKey, int id, IReadOnlyCollection<string> roles, string? userName,
         CancellationToken ct)
     {
-        var (type, may) = await RecordAccess.ReadGateAsync(services, new Dictionary<string, string?> { ["recordType"] = modelKey }, roles, ct);
+        var (type, may) = await RecordAccess.ReadGateAsync(services, new Dictionary<string, string?> { ["model"] = modelKey }, roles, ct);
         if (type is not { } || !may) return false;
         var db = services.GetRequiredService<PEMSDbContext>();
         return IsThere(await RecordFields.RowAsync(db, type, id, ct)) && await RecordRowAccess.CanSeeAsync(db, type, id, roles, userName, ct);
@@ -174,13 +174,13 @@ public static class ModelAttachments
 
     /// <summary>The model as the reader of its files sees it: under its <paramref name="access"/> of the files, else under its own read right and row access;
     /// null when the reader may open none.</summary>
-    private static async Task<RecordType?> FileReaderAsync(IServiceProvider services, string modelKey, JsonObject? access, IReadOnlyCollection<string> roles,
+    private static async Task<RecordModel?> FileReaderAsync(IServiceProvider services, string modelKey, JsonObject? access, IReadOnlyCollection<string> roles,
         CancellationToken ct)
     {
         if (access is null)
-            return await RecordAccess.ReadGateAsync(services, new Dictionary<string, string?> { ["recordType"] = modelKey }, roles,
+            return await RecordAccess.ReadGateAsync(services, new Dictionary<string, string?> { ["model"] = modelKey }, roles,
                 ct) is ({ } read, true) ? read : null;
-        return await services.GetRequiredService<RecordTypeRegistry>().GetAsync(modelKey, ct) is { } type
+        return await services.GetRequiredService<RecordModelRegistry>().GetAsync(modelKey, ct) is { } type
             ? await RecordRowAccess.BindAsync(services, RecordRowAccess.With(type, access), roles, ct) : null;
     }
 
@@ -189,7 +189,7 @@ public static class ModelAttachments
     public static async Task<(bool Held, bool May)> HeldAsync(IServiceProvider services, ModelFileHolder holder, int id, IReadOnlyCollection<string> roles,
         string? userName, CancellationToken ct)
     {
-        if (holder.Fields.Count == 0 || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(holder.Model, ct) is not { } type)
+        if (holder.Fields.Count == 0 || await services.GetRequiredService<RecordModelRegistry>().GetAsync(holder.Model, ct) is not { } type)
             return (false, false);
         var db = services.GetRequiredService<PEMSDbContext>();
         var holds = new JsonObject { [RecordRowAccess.Or] = new JsonArray(holder.Fields.Select(f => (JsonNode)new JsonObject { [f] = id }).ToArray()) };

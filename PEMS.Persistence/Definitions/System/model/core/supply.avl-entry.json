@@ -62,7 +62,7 @@
       { "slug": "source-page", "type": "number", "title": { "fa": "صفحه‌ی منبع", "en": "Source page" } },
       { "slug": "source-row", "type": "number", "title": { "fa": "ردیف منبع", "en": "Source row" } },
       { "slug": "identity-key", "title": { "fa": "کلید یکتا", "en": "Identity key" }, "maxLength": 400 },
-      { "slug": "vendor-id", "type": "lookup", "title": { "fa": "شناسه فروشنده در سیستم", "en": "Linked Vendor ID" }, "target": "supply.vendor", "targetLabel": "name" },
+      { "slug": "vendor-id", "type": "lookup", "title": { "fa": "فروشنده‌ی مرتبط در سیستم", "en": "Linked vendor" }, "target": "supply.vendor", "targetLabel": "name" },
       {
         "slug": "match-status",
         "type": "choice",
@@ -171,11 +171,11 @@
         "warnOnLeave": true,
         "create": {
           "title": { "fa": "ثبت ردیف AVL", "en": "New AVL entry" },
-          "fields": { "vendor-id": { "label": { "fa": "شناسه فروشنده در سیستم (اختیاری)", "en": "Linked Vendor ID (optional)" } } }
+          "fields": { "vendor-id": { "label": { "fa": "فروشنده‌ی مرتبط در سیستم (اختیاری)", "en": "Linked vendor (optional)" } } }
         },
         "edit": {
           "title": { "fa": "ویرایش ردیف AVL", "en": "Edit AVL entry" },
-          "fields": { "list-version": null, "vendor-id": { "label": { "fa": "شناسه فروشنده در سیستم", "en": "Linked Vendor ID" } } }
+          "fields": { "list-version": null, "vendor-id": { "label": { "fa": "فروشنده‌ی مرتبط در سیستم", "en": "Linked vendor" } } }
         },
         "fields": [
           "list-version",
@@ -189,7 +189,7 @@
           "expiry-date",
           { "name": "source-page", "label": { "fa": "صفحه‌ی منبع PDF", "en": "Source PDF page" } },
           "source-row",
-          { "name": "vendor-id", "label": null, "kind": "number" },
+          { "name": "vendor-id", "label": null, "optionsFrom": "avl-vendors", "searched": true },
           { "name": "match-status" },
           "notes"
         ]

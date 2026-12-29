@@ -188,7 +188,7 @@
             "title": { "en": "Active equipment for the coverage", "fa": "تجهیزات فعال برای پوشش" },
             "permission": "MaintenanceStrategy.View",
             "parameters": {
-              "recordType": "assets.equipment",
+              "model": "assets.equipment",
               "permission": "MaintenanceStrategy.View",
               "fields": ["tagNumber", "name", "equipment-class", "functional-location", "area"],
               "where": { "is-active": true },
@@ -198,13 +198,13 @@
           "strategy-coverage-places": {
             "title": { "en": "Places of the equipment", "fa": "محل‌های تجهیزات" },
             "permission": "MaintenanceStrategy.View",
-            "parameters": { "recordType": "assets.functional-location", "permission": "MaintenanceStrategy.View", "fields": ["area", "unit"], "as": { "functionalLocationId": "id" } }
+            "parameters": { "model": "assets.functional-location", "permission": "MaintenanceStrategy.View", "fields": ["area", "unit"], "as": { "functionalLocationId": "id" } }
           },
           "strategy-coverage-usable": {
             "title": { "en": "Approved and active strategies", "fa": "استراتژی‌های تأییدشده و فعال" },
             "permission": "MaintenanceStrategy.View",
             "parameters": {
-              "recordType": "maintenance.strategy",
+              "model": "maintenance.strategy",
               "permission": "MaintenanceStrategy.View",
               "fields": ["status"],
               "where": { "is-active": true, "status": { "in": ["Approved", "Active"] } }
@@ -214,7 +214,7 @@
             "title": { "en": "Active assignments of tags", "fa": "تخصیص‌های فعال تگ‌ها" },
             "permission": "MaintenanceStrategy.View",
             "parameters": {
-              "recordType": "maintenance.strategy-assignment",
+              "model": "maintenance.strategy-assignment",
               "permission": "MaintenanceStrategy.View",
               "fields": ["equipment", "strategy"],
               "where": { "is-active": true, "status": "Active" },

@@ -23,7 +23,7 @@
           "unit": "unit",
           "unit-fa": "unit-fa"
         },
-        "recordType": "km.bank-item"
+        "model": "km.bank-item"
       },
       "redirect": "/p/km-bank",
       "success": {
@@ -52,7 +52,7 @@
           "unit": "unit",
           "unit-fa": "unit-fa"
         },
-        "recordType": "km.bank-item"
+        "model": "km.bank-item"
       },
       "redirect": "/p/km-bank",
       "success": {
@@ -66,7 +66,7 @@
       "key": "km-bank-item-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "km.bank-item"
+        "model": "km.bank-item"
       },
       "redirect": "/p/km-bank",
       "success": {
@@ -86,7 +86,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "km.category"
+        "model": "km.category"
       },
       "redirect": "/p/km-category-list",
       "success": {
@@ -106,7 +106,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "km.category"
+        "model": "km.category"
       },
       "redirect": "/p/km-category-list",
       "success": {
@@ -120,7 +120,7 @@
       "key": "km-category-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "km.category"
+        "model": "km.category"
       },
       "redirect": "/p/km-category-list",
       "success": {
@@ -140,7 +140,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "km.criterion"
+        "model": "km.criterion"
       },
       "redirect": "/p/km-criterion-list",
       "success": {
@@ -160,7 +160,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "km.criterion"
+        "model": "km.criterion"
       },
       "redirect": "/p/km-criterion-list",
       "success": {
@@ -174,7 +174,7 @@
       "key": "km-criterion-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "km.criterion"
+        "model": "km.criterion"
       },
       "redirect": "/p/km-criterion-list",
       "success": {
@@ -202,7 +202,7 @@
           "unit": "unit",
           "unit-fa": "unit-fa"
         },
-        "recordType": "km.critical-item"
+        "model": "km.critical-item"
       },
       "redirect": "/p/km-critical-map",
       "success": {
@@ -229,7 +229,7 @@
           "unit": "unit",
           "unit-fa": "unit-fa"
         },
-        "recordType": "km.critical-item"
+        "model": "km.critical-item"
       },
       "redirect": "/p/km-critical-map",
       "success": {
@@ -243,7 +243,7 @@
       "key": "km-critical-item-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "km.critical-item"
+        "model": "km.critical-item"
       },
       "redirect": "/p/km-critical-map",
       "success": {
@@ -263,7 +263,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "km.exit-check"
+        "model": "km.exit-check"
       },
       "redirect": "/p/km-exit-check-list",
       "success": {
@@ -283,7 +283,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "km.exit-check"
+        "model": "km.exit-check"
       },
       "redirect": "/p/km-exit-check-list",
       "success": {
@@ -297,7 +297,7 @@
       "key": "km-exit-check-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "km.exit-check"
+        "model": "km.exit-check"
       },
       "redirect": "/p/km-exit-check-list",
       "success": {
@@ -318,7 +318,7 @@
           "done": "done",
           "key-employee": "key-employee"
         },
-        "recordType": "km.exit-item"
+        "model": "km.exit-item"
       },
       "redirect": "/p/km-key-employees",
       "success": {
@@ -339,7 +339,7 @@
           "done": "done",
           "key-employee": "key-employee"
         },
-        "recordType": "km.exit-item"
+        "model": "km.exit-item"
       },
       "redirect": "/p/km-key-employees",
       "success": {
@@ -358,7 +358,7 @@
           "interview": "interview",
           "question": "question"
         },
-        "recordType": "km.interview-answer"
+        "model": "km.interview-answer"
       },
       "redirect": "/p/km-interviews",
       "success": {
@@ -377,7 +377,7 @@
           "interview": "interview",
           "question": "question"
         },
-        "recordType": "km.interview-answer"
+        "model": "km.interview-answer"
       },
       "redirect": "/p/km-interviews",
       "success": {
@@ -400,7 +400,7 @@
           "outputs": "outputs",
           "recording-consent": "recording-consent"
         },
-        "recordType": "km.interview"
+        "model": "km.interview"
       },
       "redirect": "/p/km-interviews",
       "success": {
@@ -431,7 +431,7 @@
           "outputs": "outputs",
           "recording-consent": "recording-consent"
         },
-        "recordType": "km.interview"
+        "model": "km.interview"
       },
       "redirect": "/p/km-interviews",
       "success": {
@@ -445,7 +445,7 @@
       "key": "km-interview-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "km.interview"
+        "model": "km.interview"
       },
       "redirect": "/p/km-interviews",
       "success": {
@@ -459,7 +459,7 @@
       "key": "km-interview-workflow-execute",
       "kind": "action",
       "parameters": {
-        "recordType": "km.interview"
+        "model": "km.interview"
       },
       "success": {
         "en": "Action recorded.",
@@ -483,7 +483,7 @@
           "unit": "unit",
           "unit-fa": "unit-fa"
         },
-        "recordType": "km.key-employee"
+        "model": "km.key-employee"
       },
       "redirect": "/p/km-key-employees",
       "success": {
@@ -507,7 +507,7 @@
           "unit": "unit",
           "unit-fa": "unit-fa"
         },
-        "recordType": "km.key-employee"
+        "model": "km.key-employee"
       },
       "redirect": "/p/km-key-employees",
       "success": {
@@ -521,7 +521,7 @@
       "key": "km-key-employee-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "km.key-employee"
+        "model": "km.key-employee"
       },
       "redirect": "/p/km-key-employees",
       "success": {
@@ -540,7 +540,7 @@
           "key-employee": "key-employee",
           "note": "note"
         },
-        "recordType": "km.key-knowledge"
+        "model": "km.key-knowledge"
       },
       "redirect": "/p/km-key-employees",
       "success": {
@@ -559,7 +559,7 @@
           "key-employee": "key-employee",
           "note": "note"
         },
-        "recordType": "km.key-knowledge"
+        "model": "km.key-knowledge"
       },
       "redirect": "/p/km-key-employees",
       "success": {
@@ -592,7 +592,7 @@
           "unit": "unit",
           "unit-fa": "unit-fa"
         },
-        "recordType": "km.lesson"
+        "model": "km.lesson"
       },
       "redirect": "/p/km-lessons",
       "success": {
@@ -633,7 +633,7 @@
           "unit": "unit",
           "unit-fa": "unit-fa"
         },
-        "recordType": "km.lesson"
+        "model": "km.lesson"
       },
       "redirect": "/p/km-lessons",
       "success": {
@@ -652,7 +652,7 @@
           "lesson": "lesson",
           "score": "score"
         },
-        "recordType": "km.lesson-score"
+        "model": "km.lesson-score"
       },
       "redirect": "/p/km-lesson-review",
       "success": {
@@ -671,7 +671,7 @@
           "lesson": "lesson",
           "score": "score"
         },
-        "recordType": "km.lesson-score"
+        "model": "km.lesson-score"
       },
       "redirect": "/p/km-lesson-review",
       "success": {
@@ -685,7 +685,7 @@
       "key": "km-lesson-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "km.lesson"
+        "model": "km.lesson"
       },
       "redirect": "/p/km-lessons",
       "success": {
@@ -699,7 +699,7 @@
       "key": "km-lesson-workflow-execute",
       "kind": "action",
       "parameters": {
-        "recordType": "km.lesson"
+        "model": "km.lesson"
       },
       "success": {
         "en": "Action recorded.",
@@ -718,7 +718,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "km.question"
+        "model": "km.question"
       },
       "redirect": "/p/km-question-list",
       "success": {
@@ -738,7 +738,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "km.question"
+        "model": "km.question"
       },
       "redirect": "/p/km-question-list",
       "success": {
@@ -752,7 +752,7 @@
       "key": "km-question-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "km.question"
+        "model": "km.question"
       },
       "redirect": "/p/km-question-list",
       "success": {
@@ -771,7 +771,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "km.rejection-reason"
+        "model": "km.rejection-reason"
       },
       "redirect": "/p/km-rejection-reason-list",
       "success": {
@@ -790,7 +790,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "km.rejection-reason"
+        "model": "km.rejection-reason"
       },
       "redirect": "/p/km-rejection-reason-list",
       "success": {
@@ -804,7 +804,7 @@
       "key": "km-rejection-reason-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "km.rejection-reason"
+        "model": "km.rejection-reason"
       },
       "redirect": "/p/km-rejection-reason-list",
       "success": {
@@ -827,7 +827,7 @@
           "unit": "unit",
           "unit-fa": "unit-fa"
         },
-        "recordType": "km.round"
+        "model": "km.round"
       },
       "redirect": "/p/km-rounds",
       "success": {
@@ -858,7 +858,7 @@
           "unit": "unit",
           "unit-fa": "unit-fa"
         },
-        "recordType": "km.round"
+        "model": "km.round"
       },
       "redirect": "/p/km-rounds",
       "success": {
@@ -872,7 +872,7 @@
       "key": "km-round-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "km.round"
+        "model": "km.round"
       },
       "redirect": "/p/km-rounds",
       "success": {
@@ -886,7 +886,7 @@
       "key": "km-round-workflow-execute",
       "kind": "action",
       "parameters": {
-        "recordType": "km.round"
+        "model": "km.round"
       },
       "success": {
         "en": "Action recorded.",
@@ -918,7 +918,7 @@
           "unit": "unit",
           "unit-fa": "unit-fa"
         },
-        "recordType": "km.session"
+        "model": "km.session"
       },
       "redirect": "/p/km-sessions",
       "success": {
@@ -951,7 +951,7 @@
           "unit": "unit",
           "unit-fa": "unit-fa"
         },
-        "recordType": "km.session"
+        "model": "km.session"
       },
       "redirect": "/p/km-sessions",
       "success": {
@@ -965,7 +965,7 @@
       "key": "km-session-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "km.session"
+        "model": "km.session"
       },
       "redirect": "/p/km-sessions",
       "success": {
@@ -992,7 +992,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "km.settings"
+        "model": "km.settings"
       },
       "redirect": "/km/settings",
       "success": {
@@ -1019,7 +1019,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "km.settings"
+        "model": "km.settings"
       },
       "redirect": "/km/settings",
       "success": {
@@ -1033,7 +1033,7 @@
       "key": "km-settings-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "km.settings"
+        "model": "km.settings"
       },
       "redirect": "/km/settings",
       "success": {
@@ -1079,7 +1079,7 @@
           "unit-fa": "unit-fa",
           "yearly-quantity": "yearly-quantity"
         },
-        "recordType": "km.suggestion"
+        "model": "km.suggestion"
       },
       "redirect": "/p/km-suggestions",
       "success": {
@@ -1133,7 +1133,7 @@
           "unit-fa": "unit-fa",
           "yearly-quantity": "yearly-quantity"
         },
-        "recordType": "km.suggestion"
+        "model": "km.suggestion"
       },
       "redirect": "/p/km-suggestions",
       "success": {
@@ -1153,7 +1153,7 @@
           "score": "score",
           "suggestion": "suggestion"
         },
-        "recordType": "km.suggestion-score"
+        "model": "km.suggestion-score"
       },
       "redirect": "/p/km-suggestions",
       "success": {
@@ -1173,7 +1173,7 @@
           "score": "score",
           "suggestion": "suggestion"
         },
-        "recordType": "km.suggestion-score"
+        "model": "km.suggestion-score"
       },
       "redirect": "/p/km-suggestions",
       "success": {
@@ -1187,7 +1187,7 @@
       "key": "km-suggestion-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "km.suggestion"
+        "model": "km.suggestion"
       },
       "redirect": "/p/km-suggestions",
       "success": {
@@ -1201,7 +1201,7 @@
       "key": "km-suggestion-workflow-execute",
       "kind": "action",
       "parameters": {
-        "recordType": "km.suggestion"
+        "model": "km.suggestion"
       },
       "success": {
         "en": "Action recorded.",
@@ -1221,7 +1221,7 @@
           "start-date": "start-date",
           "successor": "successor"
         },
-        "recordType": "km.transfer-plan"
+        "model": "km.transfer-plan"
       },
       "redirect": "/p/km-transfer-plans",
       "success": {
@@ -1241,7 +1241,7 @@
           "start-date": "start-date",
           "successor": "successor"
         },
-        "recordType": "km.transfer-plan"
+        "model": "km.transfer-plan"
       },
       "redirect": "/p/km-transfer-plans",
       "success": {
@@ -1255,7 +1255,7 @@
       "key": "km-transfer-plan-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "km.transfer-plan"
+        "model": "km.transfer-plan"
       },
       "redirect": "/p/km-transfer-plans",
       "success": {
@@ -1278,7 +1278,7 @@
           "progress": "progress",
           "topic": "topic"
         },
-        "recordType": "km.transfer-step"
+        "model": "km.transfer-step"
       },
       "redirect": "/p/km-transfer-plans",
       "success": {
@@ -1301,7 +1301,7 @@
           "progress": "progress",
           "topic": "topic"
         },
-        "recordType": "km.transfer-step"
+        "model": "km.transfer-step"
       },
       "redirect": "/p/km-transfer-plans",
       "success": {
@@ -1315,7 +1315,7 @@
       "key": "km.limits.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "km.limits"
+        "model": "km.limits"
       },
       "permission": "Knowledge.Admin",
       "success": {
@@ -1380,7 +1380,7 @@
           "years-first-under": "years-first-under",
           "years-second-up-to": "years-second-up-to"
         },
-        "recordType": "km.limits"
+        "model": "km.limits"
       },
       "permission": "Knowledge.Admin",
       "redirect": "/km/limits/{id}",
@@ -1425,7 +1425,7 @@
             "name": "categoryLabel"
           }
         ],
-        "recordType": "km.bank-item",
+        "model": "km.bank-item",
         "search": [
           "code",
           "title",
@@ -1463,7 +1463,7 @@
           "next-review-date",
           "is-active"
         ],
-        "recordType": "km.bank-item",
+        "model": "km.bank-item",
         "search": [
           "code",
           "title"
@@ -1489,7 +1489,7 @@
           "priority",
           "is-active"
         ],
-        "recordType": "km.category",
+        "model": "km.category",
         "search": [
           "code",
           "title"
@@ -1516,7 +1516,7 @@
           "max-score",
           "is-active"
         ],
-        "recordType": "km.criterion",
+        "model": "km.criterion",
         "search": [
           "code",
           "title"
@@ -1540,7 +1540,7 @@
             "name": "items"
           }
         ],
-        "recordType": "km.critical-item",
+        "model": "km.critical-item",
         "where": {
           "is-active": true
         }
@@ -1570,7 +1570,7 @@
             "name": "maxRisk"
           }
         ],
-        "recordType": "km.critical-item",
+        "model": "km.critical-item",
         "where": {
           "is-active": true
         }
@@ -1611,7 +1611,7 @@
             "name": "categoryLabel"
           }
         ],
-        "recordType": "km.critical-item",
+        "model": "km.critical-item",
         "search": [
           "code",
           "unit",
@@ -1639,7 +1639,7 @@
           "display-order",
           "is-active"
         ],
-        "recordType": "km.exit-check",
+        "model": "km.exit-check",
         "search": [
           "code",
           "title"
@@ -1683,7 +1683,7 @@
             "name": "checkLabel"
           }
         ],
-        "recordType": "km.exit-item",
+        "model": "km.exit-item",
         "search": [],
         "sort": [
           "key-employee"
@@ -1719,7 +1719,7 @@
             "name": "questionLabel"
           }
         ],
-        "recordType": "km.interview-answer",
+        "model": "km.interview-answer",
         "search": [],
         "sort": [
           "interview"
@@ -1762,7 +1762,7 @@
             "name": "criticalItemLabel"
           }
         ],
-        "recordType": "km.interview",
+        "model": "km.interview",
         "search": [
           "code"
         ],
@@ -1778,7 +1778,7 @@
       "key": "km-interview-workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "km.interview"
+        "model": "km.interview"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -1806,7 +1806,7 @@
           "transfer-status",
           "is-active"
         ],
-        "recordType": "km.key-employee",
+        "model": "km.key-employee",
         "search": [
           "code",
           "job-title",
@@ -1847,7 +1847,7 @@
             "name": "criticalItemLabel"
           }
         ],
-        "recordType": "km.key-knowledge",
+        "model": "km.key-knowledge",
         "search": [],
         "sort": [
           "key-employee"
@@ -1891,7 +1891,7 @@
             "name": "categoryLabel"
           }
         ],
-        "recordType": "km.lesson",
+        "model": "km.lesson",
         "search": [
           "code",
           "subject",
@@ -1935,7 +1935,7 @@
             "name": "categoryLabel"
           }
         ],
-        "recordType": "km.lesson",
+        "model": "km.lesson",
         "search": [
           "code",
           "subject"
@@ -1972,7 +1972,7 @@
             "name": "lessonLabel"
           }
         ],
-        "recordType": "km.lesson-score",
+        "model": "km.lesson-score",
         "search": [],
         "sort": [
           "lesson"
@@ -1986,7 +1986,7 @@
       "key": "km-lesson-workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "km.lesson"
+        "model": "km.lesson"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -2008,7 +2008,7 @@
             "name": "averageRank"
           }
         ],
-        "recordType": "km.lesson",
+        "model": "km.lesson",
         "where": {
           "is-active": true
         }
@@ -2022,8 +2022,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
+        "model": "tasks.meeting",
         "order": "title",
-        "recordType": "tasks.meeting",
         "value": "id",
         "where": {
           "is-active": true
@@ -2051,7 +2051,7 @@
           "status",
           "created-at"
         ],
-        "recordType": "km.suggestion",
+        "model": "km.suggestion",
         "search": [
           "code",
           "title"
@@ -2081,7 +2081,7 @@
           "display-order",
           "is-active"
         ],
-        "recordType": "km.question",
+        "model": "km.question",
         "search": [
           "code",
           "title"
@@ -2106,7 +2106,7 @@
           "title",
           "is-active"
         ],
-        "recordType": "km.rejection-reason",
+        "model": "km.rejection-reason",
         "search": [
           "code",
           "title"
@@ -2137,7 +2137,7 @@
           "status",
           "is-active"
         ],
-        "recordType": "km.round",
+        "model": "km.round",
         "search": [
           "code",
           "unit"
@@ -2154,7 +2154,7 @@
       "key": "km-round-workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "km.round"
+        "model": "km.round"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -2196,7 +2196,7 @@
             "name": "categoryLabel"
           }
         ],
-        "recordType": "km.session",
+        "model": "km.session",
         "search": [
           "code",
           "topic",
@@ -2241,7 +2241,7 @@
           "horizon-years",
           "is-active"
         ],
-        "recordType": "km.settings",
+        "model": "km.settings",
         "search": [
           "title",
           "title-fa"
@@ -2317,7 +2317,7 @@
             "name": "rejectionReasonLabel"
           }
         ],
-        "recordType": "km.suggestion",
+        "model": "km.suggestion",
         "search": [
           "code",
           "unit",
@@ -2359,7 +2359,7 @@
             "name": "criterionLabel"
           }
         ],
-        "recordType": "km.suggestion-score",
+        "model": "km.suggestion-score",
         "search": [],
         "sort": [
           "suggestion"
@@ -2373,7 +2373,7 @@
       "key": "km-suggestion-workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "km.suggestion"
+        "model": "km.suggestion"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -2395,7 +2395,7 @@
             "name": "adjustedSaving"
           }
         ],
-        "recordType": "km.suggestion",
+        "model": "km.suggestion",
         "where": {
           "is-active": true
         }
@@ -2418,7 +2418,7 @@
             "name": "value"
           }
         ],
-        "recordType": "km.bank-item",
+        "model": "km.bank-item",
         "where": {
           "is-active": true
         }
@@ -2441,7 +2441,7 @@
             "name": "value"
           }
         ],
-        "recordType": "km.critical-item",
+        "model": "km.critical-item",
         "where": {
           "is-active": true
         }
@@ -2464,7 +2464,7 @@
             "name": "value"
           }
         ],
-        "recordType": "km.lesson",
+        "model": "km.lesson",
         "where": {
           "is-active": true
         }
@@ -2492,7 +2492,7 @@
             "name": "saving"
           }
         ],
-        "recordType": "km.suggestion",
+        "model": "km.suggestion",
         "where": {
           "is-active": true
         }
@@ -2515,7 +2515,7 @@
             "name": "employees"
           }
         ],
-        "recordType": "km.key-employee",
+        "model": "km.key-employee",
         "where": {
           "is-active": true
         }
@@ -2549,7 +2549,7 @@
             "name": "keyEmployeeLabel"
           }
         ],
-        "recordType": "km.transfer-plan",
+        "model": "km.transfer-plan",
         "search": [
           "code"
         ],
@@ -2589,7 +2589,7 @@
             "name": "planLabel"
           }
         ],
-        "recordType": "km.transfer-step",
+        "model": "km.transfer-step",
         "search": [
           "topic"
         ],
@@ -2634,7 +2634,7 @@
             "name": "category_label"
           }
         ],
-        "recordType": "km.bank-item",
+        "model": "km.bank-item",
         "search": [
           "code",
           "title",
@@ -2777,7 +2777,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "km.bank-item"
+        "model": "km.bank-item"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2796,7 +2796,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "km.category",
+        "model": "km.category",
         "search": [
           "code",
           "title",
@@ -2816,7 +2816,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "km.category"
+        "model": "km.category"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2835,7 +2835,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "km.criterion",
+        "model": "km.criterion",
         "search": [
           "code",
           "title",
@@ -2855,7 +2855,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "km.criterion"
+        "model": "km.criterion"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2892,7 +2892,7 @@
             "name": "category_label"
           }
         ],
-        "recordType": "km.critical-item",
+        "model": "km.critical-item",
         "search": [
           "code",
           "unit",
@@ -3060,7 +3060,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "km.critical-item"
+        "model": "km.critical-item"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3079,7 +3079,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "km.exit-check",
+        "model": "km.exit-check",
         "search": [
           "code",
           "title",
@@ -3099,7 +3099,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "km.exit-check"
+        "model": "km.exit-check"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3130,7 +3130,7 @@
             "name": "check_label"
           }
         ],
-        "recordType": "km.exit-item",
+        "model": "km.exit-item",
         "search": [],
         "sort": [
           "-created-at"
@@ -3146,7 +3146,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "confirmed-by",
-        "recordType": "km.exit-item"
+        "model": "km.exit-item"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3184,7 +3184,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "km.interview",
+        "model": "km.interview",
         "search": [
           "code",
           "outputs"
@@ -3221,7 +3221,7 @@
             "name": "question_label"
           }
         ],
-        "recordType": "km.interview-answer",
+        "model": "km.interview-answer",
         "search": [
           "answer"
         ],
@@ -3239,7 +3239,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "answer",
-        "recordType": "km.interview-answer"
+        "model": "km.interview-answer"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3250,7 +3250,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
-        "recordType": "km.interview"
+        "model": "km.interview"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3260,7 +3260,7 @@
       "key": "km.interview.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "km.interview"
+        "model": "km.interview"
       },
       "permission": "Knowledge.View",
       "provider": "model-workflow",
@@ -3288,7 +3288,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "km.key-employee",
+        "model": "km.key-employee",
         "search": [
           "code",
           "job-title",
@@ -3312,7 +3312,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
-        "recordType": "km.key-employee"
+        "model": "km.key-employee"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3369,7 +3369,7 @@
             "name": "critical-item_label"
           }
         ],
-        "recordType": "km.key-knowledge",
+        "model": "km.key-knowledge",
         "search": [
           "note"
         ],
@@ -3387,7 +3387,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "note",
-        "recordType": "km.key-knowledge"
+        "model": "km.key-knowledge"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3434,7 +3434,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "km.lesson",
+        "model": "km.lesson",
         "search": [
           "code",
           "subject",
@@ -3479,7 +3479,7 @@
             "name": "lesson_label"
           }
         ],
-        "recordType": "km.lesson-score",
+        "model": "km.lesson-score",
         "search": [
           "comment"
         ],
@@ -3497,7 +3497,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "comment",
-        "recordType": "km.lesson-score"
+        "model": "km.lesson-score"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3564,7 +3564,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "subject",
-        "recordType": "km.lesson"
+        "model": "km.lesson"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3707,7 +3707,7 @@
       "key": "km.lesson.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "km.lesson"
+        "model": "km.lesson"
       },
       "permission": "Knowledge.View",
       "provider": "model-workflow",
@@ -3727,7 +3727,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "km.limits",
+        "model": "km.limits",
         "search": [],
         "sort": [
           "-created-at"
@@ -3742,7 +3742,7 @@
       "key": "km.limits.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "km.limits"
+        "model": "km.limits"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3761,7 +3761,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "km.question",
+        "model": "km.question",
         "search": [
           "code",
           "title",
@@ -3781,7 +3781,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "km.question"
+        "model": "km.question"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3799,7 +3799,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "km.rejection-reason",
+        "model": "km.rejection-reason",
         "search": [
           "code",
           "title",
@@ -3819,7 +3819,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "km.rejection-reason"
+        "model": "km.rejection-reason"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3847,7 +3847,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "km.round",
+        "model": "km.round",
         "search": [
           "code",
           "unit",
@@ -3868,7 +3868,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
-        "recordType": "km.round"
+        "model": "km.round"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3878,7 +3878,7 @@
       "key": "km.round.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "km.round"
+        "model": "km.round"
       },
       "permission": "Knowledge.View",
       "provider": "model-workflow",
@@ -3922,7 +3922,7 @@
             "name": "category_label"
           }
         ],
-        "recordType": "km.session",
+        "model": "km.session",
         "search": [
           "code",
           "topic",
@@ -3950,7 +3950,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "topic",
-        "recordType": "km.session"
+        "model": "km.session"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3976,7 +3976,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "km.settings",
+        "model": "km.settings",
         "search": [
           "title",
           "title-fa"
@@ -3995,7 +3995,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "km.settings"
+        "model": "km.settings"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4060,7 +4060,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "km.suggestion",
+        "model": "km.suggestion",
         "search": [
           "code",
           "kind",
@@ -4114,7 +4114,7 @@
             "name": "criterion_label"
           }
         ],
-        "recordType": "km.suggestion-score",
+        "model": "km.suggestion-score",
         "search": [
           "comment"
         ],
@@ -4132,7 +4132,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "comment",
-        "recordType": "km.suggestion-score"
+        "model": "km.suggestion-score"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4255,7 +4255,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "km.suggestion"
+        "model": "km.suggestion"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4265,7 +4265,7 @@
       "key": "km.suggestion.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "km.suggestion"
+        "model": "km.suggestion"
       },
       "permission": "Knowledge.SuggestionView",
       "provider": "model-workflow",
@@ -4293,7 +4293,7 @@
             "name": "key-employee_label"
           }
         ],
-        "recordType": "km.transfer-plan",
+        "model": "km.transfer-plan",
         "search": [
           "code",
           "plan-status",
@@ -4313,7 +4313,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
-        "recordType": "km.transfer-plan"
+        "model": "km.transfer-plan"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4371,7 +4371,7 @@
             "name": "plan_label"
           }
         ],
-        "recordType": "km.transfer-step",
+        "model": "km.transfer-step",
         "search": [
           "topic",
           "method",
@@ -4471,7 +4471,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "topic",
-        "recordType": "km.transfer-step"
+        "model": "km.transfer-step"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -29702,6 +29702,12 @@
       "km-transfer-plan-grid",
       "km-transfer-step-grid"
     ],
+    "flow": [
+      "km.interview",
+      "km.lesson",
+      "km.round",
+      "km.suggestion"
+    ],
     "form": [
       "km-bank-item",
       "km-category",
@@ -29806,12 +29812,6 @@
     "reference-data": [
       "km-help",
       "km-reference-data"
-    ],
-    "workflow": [
-      "km.interview",
-      "km.lesson",
-      "km.round",
-      "km.suggestion"
     ]
   },
   "facts": {
@@ -30792,7 +30792,7 @@
             "counts": [
               {
                 "name": "active",
-                "recordType": "km.limits",
+                "recordModel": "km.limits",
                 "where": {
                   "is-active": true
                 }

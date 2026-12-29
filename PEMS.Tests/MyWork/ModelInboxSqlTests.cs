@@ -69,8 +69,8 @@ public sealed class ModelInboxSqlTests
 
     private sealed record World(IServiceProvider Services, Person Requester, Person Manager, Person Clerk);
 
-    private static readonly RecordType Request = ModelRecords.Parse("desk", "request", RequestPayload);
-    private static readonly RecordType Note = ModelRecords.Parse("desk", "note", NotePayload);
+    private static readonly RecordModel Request = ModelRecords.Parse("desk", "request", RequestPayload);
+    private static readonly RecordModel Note = ModelRecords.Parse("desk", "note", NotePayload);
 
     private static async Task<World> SeedAsync(DisposableSqlDatabase sql, PEMSDbContext db)
     {
@@ -105,9 +105,9 @@ public sealed class ModelInboxSqlTests
                 new PublishedDefinition("module", "desk", "core", 1, "{}", "d1", """{ "en": "Help desk", "fa": "میز خدمت" }"""),
                 new PublishedDefinition("model", "desk.request", "core", 1, RequestPayload, "m1"),
                 new PublishedDefinition("model", "desk.note", "core", 1, NotePayload, "m2"),
-                new PublishedDefinition("workflow", "desk.request", "core", 1, RequestFlow, "w1"),
-                new PublishedDefinition("workflow", "desk.note", "core", 1, NoteFlow, "w2")))
-            .AddSingleton<RecordTypeRegistry>()
+                new PublishedDefinition("flow", "desk.request", "core", 1, RequestFlow, "w1"),
+                new PublishedDefinition("flow", "desk.note", "core", 1, NoteFlow, "w2")))
+            .AddSingleton<RecordModelRegistry>()
             .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
             .AddSingleton<IEnterpriseActorResolver>(new FakeResolver(people[1].Employee))
             .BuildServiceProvider();
@@ -115,7 +115,7 @@ public sealed class ModelInboxSqlTests
     }
 
     /// <summary>A record as record.create makes it (the row, then its start, in one transaction); <paramref name="start"/> false leaves it with no task, as a record from before the flow.</summary>
-    private static async Task<int> CreateAsync(PEMSDbContext db, World w, RecordType type, string title, Person by, bool start = true)
+    private static async Task<int> CreateAsync(PEMSDbContext db, World w, RecordModel type, string title, Person by, bool start = true)
     {
         var flow = (await ModelFlows.ForAsync(w.Services, type, default))!;
         var row = new Dictionary<string, object?>(StringComparer.Ordinal) { ["title"] = title };

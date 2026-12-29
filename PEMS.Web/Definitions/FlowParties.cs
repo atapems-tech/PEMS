@@ -75,7 +75,7 @@ public sealed class ModelFlowResponsiblesOnPublish(IServiceProvider services) : 
     {
         if (appKey != "core" || kind != PEMS.Application.Definitions.DefinitionSections.Flow || !RecordSql.IsModelKey(key, out _, out _)) return [];
         if (await services.GetRequiredService<PEMS.Application.Definitions.IDefinitionStore>()
-            .GetPublishedAsync(PEMS.Application.Definitions.SlugKinds.Workflow, key, appKey, ct) is not { } published) return [];
+            .GetPublishedAsync(PEMS.Application.Definitions.SlugKinds.Flow, key, appKey, ct) is not { } published) return [];
         await PEMS.Persistence.Workflow.ResponsibilityRows.EnsureAsync(services.GetRequiredService<PEMSDbContext>(),
             PEMS.Persistence.Workflow.ResponsibilityRows.OfModelFlow(published.PayloadJson), ct);
         return [];

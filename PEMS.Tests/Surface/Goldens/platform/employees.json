@@ -77,7 +77,7 @@
             "name": "vendorName"
           }
         ],
-        "recordType": "organization.employee",
+        "model": "organization.employee",
         "search": [
           "first-name",
           "last-name",

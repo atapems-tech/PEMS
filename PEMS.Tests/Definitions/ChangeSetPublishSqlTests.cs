@@ -100,7 +100,7 @@ public sealed class ChangeSetPublishSqlTests
     [InlineData("screen", "desk.board", "form", "board.new", "/fields/0/label")]
     [InlineData("model", "desk.task", "model", "desk.task", "/fields/0/title")]
     [InlineData("module", "desk", "form", "desk.new", "/fields/0/label")]
-    [InlineData("flow", "desk.item", "workflow", "desk.item", "/statuses/0/label")]
+    [InlineData("flow", "desk.item", "flow", "desk.item", "/statuses/0/label")]
     public async Task A_container_is_published_undone_and_published_again_through_its_change_set(string kind, string key, string partKind, string partKey, string pointer)
     {
         var (sql, cache, follows) = await ShippedAsync();

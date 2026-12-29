@@ -10,7 +10,7 @@ public class RecordReadPickTests
 {
     private static JsonObject Obj(string json) => (JsonObject)JsonNode.Parse(json)!;
 
-    private static RecordType Shelf() => ModelRecords.Parse("shop", "shelf", Obj("""
+    private static RecordModel Shelf() => ModelRecords.Parse("shop", "shelf", Obj("""
         { "module": "shop", "slug": "shelf", "titleField": "code", "fields": [
           { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" } },
           { "slug": "item", "type": "number", "title": { "en": "Item", "fa": "قلم" } },
@@ -25,7 +25,7 @@ public class RecordReadPickTests
     [Fact]
     public void OrderExpr_orders_the_match_by_the_expression_and_ties_by_the_lowest_id()
     {
-        var p = Obj("""{ "recordType": "shop.shelf", "match": { "item": "itemId" }, "orderExpr": "row.held - row.kept", "desc": true }""");
+        var p = Obj("""{ "model": "shop.shelf", "match": { "item": "itemId" }, "orderExpr": "row.held - row.kept", "desc": true }""");
         Assert.Empty(new RecordReadAction(null!).ValidateParameters(p));
         var (sql, parameters) = RecordReadAction.PickSql(Shelf(), p, Values, [], "sara")!.Value;
         Assert.StartsWith("SELECT TOP (1) ", sql);
@@ -35,20 +35,20 @@ public class RecordReadPickTests
     }
 
     [Theory]
-    [InlineData("""{ "recordType": "shop.shelf", "orderExpr": "row.held" }""", "/orderExpr")]
-    [InlineData("""{ "recordType": "shop.shelf", "match": { "item": "itemId" }, "order": "held", "orderExpr": "row.held" }""", "/orderExpr")]
-    [InlineData("""{ "recordType": "shop.shelf", "match": { "item": "itemId" }, "orderExpr": "values.held" }""", "/orderExpr")]
-    [InlineData("""{ "recordType": "shop.shelf", "agree": { "fields": ["store"], "message": { "en": "x", "fa": "x" } } }""", "/agree")]
-    [InlineData("""{ "recordType": "shop.shelf", "match": { "item": "itemId" }, "agree": { "fields": [], "message": { "en": "x", "fa": "x" } } }""", "/agree")]
-    [InlineData("""{ "recordType": "shop.shelf", "match": { "item": "itemId" }, "agree": { "fields": ["store"] } }""", "/agree")]
-    [InlineData("""{ "recordType": "shop.shelf", "match": { "item": "itemId" }, "agree": { "fields": ["store"], "message": { "en": "x", "fa": "x" }, "other": 1 } }""", "/agree")]
+    [InlineData("""{ "model": "shop.shelf", "orderExpr": "row.held" }""", "/orderExpr")]
+    [InlineData("""{ "model": "shop.shelf", "match": { "item": "itemId" }, "order": "held", "orderExpr": "row.held" }""", "/orderExpr")]
+    [InlineData("""{ "model": "shop.shelf", "match": { "item": "itemId" }, "orderExpr": "values.held" }""", "/orderExpr")]
+    [InlineData("""{ "model": "shop.shelf", "agree": { "fields": ["store"], "message": { "en": "x", "fa": "x" } } }""", "/agree")]
+    [InlineData("""{ "model": "shop.shelf", "match": { "item": "itemId" }, "agree": { "fields": [], "message": { "en": "x", "fa": "x" } } }""", "/agree")]
+    [InlineData("""{ "model": "shop.shelf", "match": { "item": "itemId" }, "agree": { "fields": ["store"] } }""", "/agree")]
+    [InlineData("""{ "model": "shop.shelf", "match": { "item": "itemId" }, "agree": { "fields": ["store"], "message": { "en": "x", "fa": "x" }, "other": 1 } }""", "/agree")]
     public void A_wrong_input_is_refused_at_load(string parameters, string pointer)
         => Assert.Contains(pointer, new RecordReadAction(null!).ValidateParameters(Obj(parameters)).Select(e => e.Pointer));
 
     [Fact]
     public void Agree_counts_the_rows_of_the_match_that_hold_other_values_and_an_empty_value_is_a_value()
     {
-        var p = Obj("""{ "recordType": "shop.shelf", "match": { "item": "itemId" }, "agree": { "fields": ["store", "bin"], "message": { "en": "Several stores.", "fa": "چند انبار." } } }""");
+        var p = Obj("""{ "model": "shop.shelf", "match": { "item": "itemId" }, "agree": { "fields": ["store", "bin"], "message": { "en": "Several stores.", "fa": "چند انبار." } } }""");
         Assert.Empty(new RecordReadAction(null!).ValidateParameters(p));
         var (sql, parameters) = RecordReadPick.DiffersSql(Shelf(), p, null, Values, new Dictionary<string, object?> { ["store"] = 7, ["bin"] = null }, [], "sara")!.Value;
         Assert.StartsWith("SELECT COUNT(*) FROM ", sql);

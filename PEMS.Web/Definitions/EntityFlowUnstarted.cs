@@ -52,7 +52,7 @@ public sealed record EntityUnstarted(string? Initiator, string Otherwise, IReadO
 
     /// <summary>The row <paramref name="id"/> enters its status <paramref name="status"/> as a move does; a refusal (nobody can take the step) undoes only this
     /// row and gives it the status of <c>otherwise</c>.</summary>
-    public async Task TakeUpAsync(IServiceProvider services, PEMSDbContext db, RecordType type, ModelFlow flow, int id, string status, CancellationToken ct)
+    public async Task TakeUpAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, ModelFlow flow, int id, string status, CancellationToken ct)
     {
         if (await RecordFields.RowAsync(db, type, id, ct) is not { } row) return;
         var initiator = Initiator is { } field ? ModelFlowActors.Employee(row.GetValueOrDefault(field)) : null;
@@ -69,7 +69,7 @@ public sealed record EntityUnstarted(string? Initiator, string Otherwise, IReadO
 
     private static async Task<int?> AssignedAsync(IServiceProvider services, PEMSDbContext db, EntityAssigned step, int id, CancellationToken ct)
     {
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(step.Model, ct) is not { } type) return null;
+        if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(step.Model, ct) is not { } type) return null;
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         filter.Add($"{RecordSql.Column(type, step.Match)} = {filter.Param(id)}");

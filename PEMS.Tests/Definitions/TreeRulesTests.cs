@@ -107,7 +107,7 @@ public sealed class TreeRulesTests
         Assert.Equal("grid", (string?)source["kind"]);
         Assert.Equal("record", (string?)source["provider"]);
         Assert.Equal("assets.location.read", (string?)source["permission"]);
-        Assert.Equal("assets.location", (string?)source["parameters"]!["recordType"]);
+        Assert.Equal("assets.location", (string?)source["parameters"]!["model"]);
         Assert.Equal(("parent", "name"), ((string?)source["parameters"]!["nodes"]!["parent"], (string?)source["parameters"]!["nodes"]!["label"]));
         Assert.Equal(["name", "parent"], source["parameters"]!["fields"]!.AsArray().Select(n => (string?)n).ToArray());
         Assert.Equal(["name"], source["parameters"]!["search"]!.AsArray().Select(n => (string?)n).ToArray());
@@ -124,7 +124,7 @@ public sealed class TreeRulesTests
         var grid = new RecordGridProvider(null!);
         JsonObject Parameters(string nodes, string? tree = null)
         {
-            var p = new JsonObject { ["recordType"] = "assets.location", ["fields"] = new JsonArray("name", "parent"), ["nodes"] = JsonNode.Parse(nodes) };
+            var p = new JsonObject { ["model"] = "assets.location", ["fields"] = new JsonArray("name", "parent"), ["nodes"] = JsonNode.Parse(nodes) };
             if (tree is not null) p["tree"] = JsonNode.Parse(tree);
             return p;
         }

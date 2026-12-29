@@ -70,14 +70,11 @@ public sealed class Wave2gGenericPartsTests
     }
 
     [Fact]
-    public void The_shipped_matchers_name_entities_and_properties_of_the_product()
+    public void The_shipped_matchers_name_known_steps()
     {
         foreach (var (key, node) in ShippedDefinitions.Settings("codeMatchers"))
         {
             var spec = node!.AsObject();
-            var table = EntityCatalog.Default().Get((string)spec["entity"]!)!;
-            foreach (var property in new[] { "code", "name", "aliases", "active" }.Select(p => (string?)spec[p]).OfType<string>())
-                Assert.Contains(property, table.Readable);
             Assert.All(spec["steps"]!.AsArray(), step => Assert.Contains((string)step!, CodeListSteps.All));
         }
     }
@@ -134,7 +131,7 @@ public sealed class Wave2gGenericPartsTests
         string[] Pointers(string value)
         {
             var errors = new List<DefinitionFieldError>();
-            RecordSeeds.Check(JsonNode.Parse("""{ "seed": [ { "recordType": "x.child", "parent": "item", "values": { "file": """ + value + " } } ] }")!.AsObject(), errors);
+            RecordSeeds.Check(JsonNode.Parse("""{ "seed": [ { "model": "x.child", "parent": "item", "values": { "file": """ + value + " } } ] }")!.AsObject(), errors);
             return errors.Select(e => e.Pointer).ToArray();
         }
         Assert.Empty(Pointers("\"field:attachmentId\""));
@@ -154,7 +151,7 @@ public sealed class Wave2gGenericPartsTests
         // found on a running main: the table is adopted without an entity, so nothing gives the not-null columns their initial value; the action states them (the item was refused with a null SequenceNo)
         Assert.Equal(0, (int?)action["defaults"]!["sequence-no"]);
         Assert.False((bool?)action["defaults"]!["multi-discipline"]);
-        Assert.Equal("vdr.submission", (string?)action["seed"]![0]!["recordType"]);
+        Assert.Equal("vdr.submission", (string?)action["seed"]![0]!["model"]);
         Assert.Equal("field:attachmentId", (string?)action["seed"]![0]!["values"]!["main-file"]);
     }
 

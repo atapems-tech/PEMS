@@ -26,8 +26,8 @@ class NameLists(unittest.TestCase):
         self.assertEqual({"issueDate": "issue-date", "orderId": "id"}, ms.source(M, {"as": ["issueDate", {"orderId": "id"}]})["parameters"]["as"])
 
     def test_rows_of_another_model_name_their_lookup_in_full(self):
-        self.assertEqual({"supplierId": "supplier-id"}, ms.source(M, {"recordType": "shop.invoice", "fields": ["supplierId"]})["parameters"]["as"])
-        self.assertEqual(["issueDate"], ms.source(M, {"recordType": "shop-invoice", "fields": ["issueDate"]})["parameters"]["fields"])
+        self.assertEqual({"supplierId": "supplier-id"}, ms.source(M, {"model": "shop.invoice", "fields": ["supplierId"]})["parameters"]["as"])
+        self.assertEqual(["issueDate"], ms.source(M, {"model": "shop-invoice", "fields": ["issueDate"]})["parameters"]["fields"])
 
     def test_a_join_and_a_union_take_columns_under_their_own_names(self):
         whole = [{"join": {"source": "b", "columns": {"code": "code", "id": "id", "itemName": "name"}}}, {"union": {"source": "c", "columns": {"id": "id"}}}]
@@ -36,7 +36,7 @@ class NameLists(unittest.TestCase):
         self.assertEqual(short, nl.short_source(M, {"stages": whole})["stages"])
 
     def test_a_stage_written_short_is_written_out(self):
-        read = {"recordType": "shop.item", "as": {"itemCode": "code"}, "computed": [{"name": "text", "expression": "row.code"}]}
+        read = {"model": "shop.item", "as": {"itemCode": "code"}, "computed": [{"name": "text", "expression": "row.code"}]}
         for short, whole in (
             ({"select": ["id", "code", {"name": "title"}]}, {"select": {"id": "id", "code": "code", "name": "title"}}),
             ({"group": {"by": ["area"], "first": ["code"], "measures": {"all": {"calc": "count"}}}},
@@ -47,7 +47,7 @@ class NameLists(unittest.TestCase):
             with self.subTest(short=short):
                 self.assertEqual([whole], ms.source(M, {"stages": [short]})["parameters"]["stages"])
                 self.assertEqual([short], nl.short_source(M, {"stages": [whole]})["stages"])
-        said = {"union": {"read": {"recordType": "shop.item", "fields": ["id", "code", "more"]}, "columns": {"k": "code"}}}
+        said = {"union": {"read": {"model": "shop.item", "fields": ["id", "code", "more"]}, "columns": {"k": "code"}}}
         self.assertEqual([said], ms.source(M, {"stages": [said]})["parameters"]["stages"])
 
     def test_a_write_fills_the_fields_its_list_names(self):

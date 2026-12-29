@@ -129,7 +129,7 @@ public sealed class CriticalityShippedTests
         var old = Step(action, "old");
 
         Assert.True(names.IndexOf("old") < names.IndexOf("new"));
-        Assert.Equal("assets.equipment-criticality", (string?)old["parameters"]!["recordType"]);
+        Assert.Equal("assets.equipment-criticality", (string?)old["parameters"]!["model"]);
         Assert.Equal("""{"equipment":"param:equipment","is-active":true}""", old["parameters"]!["where"]!.ToJsonString());
         Assert.Equal("false", (string?)old["parameters"]!["set"]!["is-active"]);
     }

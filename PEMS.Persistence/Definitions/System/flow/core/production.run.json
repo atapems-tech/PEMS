@@ -81,7 +81,7 @@
           {
             "when": "counts.outputs == 0",
             "message": { "fa": "این اجرا بدون ثبت هیچ خروجی تولیدی قابل تکمیل نیست.", "en": "A run without a recorded output cannot be completed." },
-            "counts": { "outputs": { "recordType": "production.output", "match": { "run": "id" } } }
+            "counts": { "outputs": { "model": "production.output", "match": { "run": "id" } } }
           }
         ]
       },

@@ -303,7 +303,7 @@
         "permission": "IRN.Create",
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "supply.vendor",
+        "model": "supply.vendor",
         "label": "name"
       }
     },

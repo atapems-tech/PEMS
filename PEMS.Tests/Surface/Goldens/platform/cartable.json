@@ -35,7 +35,7 @@
           "note": "note",
           "toDate": "to-date"
         },
-        "recordType": "correspondence.delegation"
+        "model": "correspondence.delegation"
       },
       "redirect": "/p/letter-delegations",
       "success": {
@@ -60,7 +60,7 @@
               "map": {
                 "active": "active"
               },
-              "recordType": "correspondence.delegation"
+              "model": "correspondence.delegation"
             },
             "values": {
               "active": "literal:false",
@@ -91,7 +91,7 @@
           }
         ],
         "gate": "edit",
-        "recordType": "correspondence.contact-group"
+        "model": "correspondence.contact-group"
       },
       "success": {
         "en": "Saved.",
@@ -117,7 +117,7 @@
                 "name": "name",
                 "partyIds": "parties"
               },
-              "recordType": "correspondence.contact-group"
+              "model": "correspondence.contact-group"
             },
             "when": "isEmpty(values.id) and values.personal == 'true'"
           },
@@ -140,7 +140,7 @@
                 "name": "name",
                 "partyIds": "parties"
               },
-              "recordType": "correspondence.contact-group"
+              "model": "correspondence.contact-group"
             },
             "when": "isEmpty(values.id) and values.personal != 'true'"
           },
@@ -154,7 +154,7 @@
                 "name": "name",
                 "partyIds": "parties"
               },
-              "recordType": "correspondence.contact-group"
+              "model": "correspondence.contact-group"
             },
             "values": {
               "id": "field:id"
@@ -180,7 +180,7 @@
             "as": "letter",
             "handler": "record.read",
             "parameters": {
-              "recordType": "correspondence.letter"
+              "model": "correspondence.letter"
             },
             "values": {
               "id": "field:letterId"
@@ -199,7 +199,7 @@
                 "note": "note",
                 "remindAt": "remind-at"
               },
-              "recordType": "correspondence.letter-reminder"
+              "model": "correspondence.letter-reminder"
             },
             "values": {
               "id": "literal:"
@@ -235,7 +235,7 @@
               "map": {
                 "done": "is-done"
               },
-              "recordType": "correspondence.letter-reminder"
+              "model": "correspondence.letter-reminder"
             },
             "values": {
               "done": "literal:true",
@@ -255,7 +255,7 @@
       "key": "cartable-reminder-delete",
       "kind": "action",
       "parameters": {
-        "recordType": "correspondence.letter-reminder"
+        "model": "correspondence.letter-reminder"
       },
       "success": {
         "en": "Saved.",
@@ -268,7 +268,7 @@
       "key": "cartable-rule-delete",
       "kind": "action",
       "parameters": {
-        "recordType": "correspondence.routing-rule"
+        "model": "correspondence.routing-rule"
       },
       "success": {
         "en": "Saved.",
@@ -297,7 +297,7 @@
               "map": {
                 "active": "active"
               },
-              "recordType": "correspondence.routing-rule"
+              "model": "correspondence.routing-rule"
             },
             "values": {
               "active": "literal:false",
@@ -333,7 +333,7 @@
               "map": {
                 "active": "active"
               },
-              "recordType": "correspondence.routing-rule"
+              "model": "correspondence.routing-rule"
             },
             "values": {
               "active": "literal:true",
@@ -375,7 +375,7 @@
                 "referToEmployeeId": "refer-to",
                 "starLetter": "star"
               },
-              "recordType": "correspondence.routing-rule"
+              "model": "correspondence.routing-rule"
             },
             "when": "isEmpty(values.id)"
           },
@@ -397,7 +397,7 @@
                 "referToEmployeeId": "refer-to",
                 "starLetter": "star"
               },
-              "recordType": "correspondence.routing-rule"
+              "model": "correspondence.routing-rule"
             },
             "values": {
               "id": "field:id"
@@ -436,8 +436,8 @@
                 "pageSize": "page-size",
                 "view": "view"
               },
-              "onExisting": "update",
-              "recordType": "correspondence.cartable-setting"
+              "model": "correspondence.cartable-setting",
+              "onExisting": "update"
             },
             "values": {
               "owner": "context:userId"
@@ -467,7 +467,7 @@
           }
         ],
         "gate": "edit",
-        "recordType": "correspondence.tag"
+        "model": "correspondence.tag"
       },
       "success": {
         "en": "Saved.",
@@ -494,7 +494,7 @@
                 "name": "name",
                 "parentTagId": "parent"
               },
-              "recordType": "correspondence.tag"
+              "model": "correspondence.tag"
             },
             "when": "isEmpty(values.id) and values.personal == 'true'"
           },
@@ -519,7 +519,7 @@
                 "name": "name",
                 "parentTagId": "parent"
               },
-              "recordType": "correspondence.tag"
+              "model": "correspondence.tag"
             },
             "when": "isEmpty(values.id) and values.personal != 'true'"
           },
@@ -534,7 +534,7 @@
                 "parentTagId": "parent",
                 "sortOrder": "sort-order"
               },
-              "recordType": "correspondence.tag"
+              "model": "correspondence.tag"
             },
             "values": {
               "id": "field:id"
@@ -597,7 +597,7 @@
             "name": "delegatePosition"
           }
         ],
-        "recordType": "correspondence.delegation",
+        "model": "correspondence.delegation",
         "sort": [
           "-from-date"
         ],
@@ -641,7 +641,7 @@
             "name": "delegatorName"
           }
         ],
-        "recordType": "correspondence.delegation",
+        "model": "correspondence.delegation",
         "sort": [
           "-from-date"
         ],
@@ -694,7 +694,7 @@
             "name": "partyNames"
           }
         ],
-        "recordType": "correspondence.contact-group",
+        "model": "correspondence.contact-group",
         "sort": [
           "owner",
           "name"
@@ -730,7 +730,7 @@
           "parties"
         ],
         "gate": "edit",
-        "recordType": "correspondence.contact-group",
+        "model": "correspondence.contact-group",
         "where": {
           "id": "param:id",
           "is-active": true
@@ -774,7 +774,7 @@
             "name": "subject"
           }
         ],
-        "recordType": "correspondence.letter-reminder",
+        "model": "correspondence.letter-reminder",
         "sort": [
           "remind-at"
         ],
@@ -853,7 +853,7 @@
             "name": "referToName"
           }
         ],
-        "recordType": "correspondence.routing-rule",
+        "model": "correspondence.routing-rule",
         "sort": [
           "sort-order",
           "id"
@@ -896,7 +896,7 @@
           "refer-to",
           "instruction"
         ],
-        "recordType": "correspondence.routing-rule",
+        "model": "correspondence.routing-rule",
         "where": {
           "id": "param:id"
         }
@@ -929,7 +929,7 @@
           "mark-read",
           "page-size"
         ],
-        "recordType": "correspondence.cartable-setting",
+        "model": "correspondence.cartable-setting",
         "where": {
           "owner": "$userId"
         }
@@ -967,9 +967,9 @@
           {
             "distinct": true,
             "field": "letter",
+            "model": "correspondence.letter-tag",
             "name": "letterCount",
             "parent": "tag",
-            "recordType": "correspondence.letter-tag",
             "tree": "parent",
             "where": {
               "letter.is-active": true
@@ -984,7 +984,7 @@
           "owner",
           "sort-order"
         ],
-        "recordType": "correspondence.tag",
+        "model": "correspondence.tag",
         "sort": [
           "owner",
           "sort-order",
@@ -1008,8 +1008,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
+        "model": "correspondence.tag",
         "order": "owner",
-        "recordType": "correspondence.tag",
         "value": "id"
       },
       "permission": "Correspondence.View",
@@ -1040,7 +1040,7 @@
           "sort-order"
         ],
         "gate": "edit",
-        "recordType": "correspondence.tag",
+        "model": "correspondence.tag",
         "where": {
           "id": "param:id",
           "is-active": true

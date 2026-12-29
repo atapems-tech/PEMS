@@ -12,9 +12,7 @@
         "administration": {
           "component": "content-blocks",
           "links": {
-            "blocks[1].cards[0].links[0].href": "/p/permission-matrix",
-            "blocks[1].cards[1].links[0].href": "/p/storage-providers",
-            "blocks[1].cards[2].links[0].href": "/p/storage-routing"
+            "blocks[1].cards[0].links[0].href": "/p/permission-matrix"
           },
           "visible": "'SystemAdmin' in user.roles or 'EngineeringManager' in user.roles"
         },

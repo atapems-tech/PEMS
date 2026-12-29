@@ -38,7 +38,7 @@
             "name": "mrNumber"
           }
         ],
-        "recordType": "supply.mr-quotation",
+        "model": "supply.mr-quotation",
         "sort": [
           "-created-at",
           "-id"

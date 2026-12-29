@@ -69,8 +69,8 @@ public sealed class LetterReadPartsTests
         Assert.Null(RecordAuditProvider.Only("Subject: a -> b", ["ResponseRequired"]));
         Assert.Null(RecordAuditProvider.Only(null, ["ResponseRequired"]));
         var provider = new RecordAuditProvider(null!);
-        Assert.Empty(provider.ValidateParameters(J("""{ "recordType": "correspondence.letter", "fields": ["ResponseRequired"], "gate": "audit" }""")));
-        Assert.Equal(["/fields", "/gate"], provider.ValidateParameters(J("""{ "recordType": "correspondence.letter", "fields": [], "gate": 5 }""")).Select(e => e.Pointer).Order(StringComparer.Ordinal));
+        Assert.Empty(provider.ValidateParameters(J("""{ "model": "correspondence.letter", "fields": ["ResponseRequired"], "gate": "audit" }""")));
+        Assert.Equal(["/fields", "/gate"], provider.ValidateParameters(J("""{ "model": "correspondence.letter", "fields": [], "gate": 5 }""")).Select(e => e.Pointer).Order(StringComparer.Ordinal));
     }
 
     [Fact]
@@ -104,14 +104,14 @@ public sealed class LetterReadPartsTests
         Assert.Equal(["/other", "/relatedType"], action.ValidateParameters(J("""{ "other": 1 }""")).Select(e => e.Pointer).Order(StringComparer.Ordinal));
     }
 
-    private static RecordType Model(string key, string fields) => ModelRecords.Parse(key.Split('.')[0], key.Split('.')[1], $$"""{ "fields": [ {{fields}} ] }""");
+    private static RecordModel Model(string key, string fields) => ModelRecords.Parse(key.Split('.')[0], key.Split('.')[1], $$"""{ "fields": [ {{fields}} ] }""");
 
     [Fact]
     public void A_list_text_names_a_field_of_the_model_row_a_lookup_points_to()
     {
         var tag = Model("shop.tag", """{ "slug": "name", "type": "text", "maxLength": 40, "title": { "fa": "نام", "en": "Name" } }""");
         var link = Model("shop.order-tag", """{ "slug": "tag", "type": "lookup", "target": "shop.tag", "targetLabel": "name", "title": { "fa": "برچسب", "en": "Tag" } }""");
-        var models = new Dictionary<string, RecordType> { [tag.Key] = tag };
+        var models = new Dictionary<string, RecordModel> { [tag.Key] = tag };
         Assert.Equal(["name"], RecordListTexts.Models(link, "{tag.name} {tag}")["shop.tag"]);
         Assert.Null(RecordListTexts.Unknown(link, "{tag.name}", models));
         Assert.Equal("{tag.colour}", RecordListTexts.Unknown(link, "{tag.colour}", models));

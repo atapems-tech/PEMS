@@ -25,10 +25,10 @@ public static class RecordAudit
     public const int MaxRows = 200;
 
     /// <summary>The entity name of the log: the EF entity of an adopted table, else the key of the model.</summary>
-    public static string EntityOf(RecordType type) => type.Adopt?.Entity ?? type.Key;
+    public static string EntityOf(RecordModel type) => type.Adopt?.Entity ?? type.Key;
 
     /// <summary>The columns the log compares for a write of <paramref name="changes"/> (field or system column to its new value).</summary>
-    public static IReadOnlyList<RecordAuditColumn> Columns(RecordType type, IReadOnlyDictionary<string, object?> changes)
+    public static IReadOnlyList<RecordAuditColumn> Columns(RecordModel type, IReadOnlyDictionary<string, object?> changes)
     {
         var columns = new List<RecordAuditColumn>();
         void Add(string column, string name, object? given, bool masked)
@@ -51,7 +51,7 @@ public static class RecordAudit
 
     /// <summary>The names the log gives a field, one for each column a write of it sets: the entity's properties for an adopted table, else the field's own
     /// name.</summary>
-    private static IReadOnlyList<string> Names(RecordType type, string field)
+    private static IReadOnlyList<string> Names(RecordModel type, string field)
     {
         if (type.Adopt is not { } adopt) return [field];
         if (adopt.Values.GetValueOrDefault(field) is { } values) return [values.Column];
@@ -65,7 +65,7 @@ public static class RecordAudit
     }
 
     /// <summary>The OUTPUT clause of an audited UPDATE: the id, then the old and the new value of each column.</summary>
-    public static string Output(RecordType type, IReadOnlyList<RecordAuditColumn> columns)
+    public static string Output(RecordModel type, IReadOnlyList<RecordAuditColumn> columns)
         => $" OUTPUT INSERTED.{RecordSql.Column(type, "id")}{string.Concat(columns.Select(c => $", DELETED.{c.Column}, INSERTED.{c.Column}"))}";
 
     /// <summary>The changed fields of one row as the EF audit writes them (<c>Prop: old -> new | Prop: old -> new</c>, "null" for no value); null when nothing
@@ -115,7 +115,7 @@ public static class RecordAudit
         => db.Database.IsSqlServer() ? RecordTransaction.RunAsync(db, body, _ => true, ct) : body();   // another provider is refused by RecordDb
 
     /// <summary>Runs an INSERT of one row whose OUTPUT gives <paramref name="names"/> (the first is <c>id</c>), and writes its audit row.</summary>
-    internal static Task<Dictionary<string, object?>> InsertAsync(PEMSDbContext db, RecordType type, string sql, IReadOnlyList<object?> parameters,
+    internal static Task<Dictionary<string, object?>> InsertAsync(PEMSDbContext db, RecordModel type, string sql, IReadOnlyList<object?> parameters,
         IReadOnlyList<string> names, string? userName, CancellationToken ct)
         => TogetherAsync(db, async () =>
         {
@@ -125,7 +125,7 @@ public static class RecordAudit
         }, ct);
 
     /// <summary>Runs <c>UPDATE table SET set WHERE where</c> and writes an audit row for each row it changed.</summary>
-    internal static Task<int> UpdateAsync(PEMSDbContext db, RecordType type, string set, string where, IReadOnlyList<object?> parameters,
+    internal static Task<int> UpdateAsync(PEMSDbContext db, RecordModel type, string set, string where, IReadOnlyList<object?> parameters,
         IReadOnlyDictionary<string, object?> changes, string? userName, CancellationToken ct)
     {
         var columns = Columns(type, changes);
@@ -157,7 +157,7 @@ public static class RecordAudit
         return plan;
     }
 
-    private static Task<int> UpdateSplitAsync(PEMSDbContext db, RecordType type, AdoptedTable table, string set, string where,
+    private static Task<int> UpdateSplitAsync(PEMSDbContext db, RecordModel type, AdoptedTable table, string set, string where,
         IReadOnlyList<object?> parameters, IReadOnlyList<RecordAuditColumn> columns,
         string? userName, CancellationToken ct)
         => TogetherAsync(db, async () =>
@@ -210,7 +210,7 @@ public static class RecordAudit
 
     /// <summary>Runs <see cref="SplitInsertPlan"/> and writes ONE audit row; the output as <see cref="InsertAsync"/> gives it (<c>id</c>, then the
     /// number).</summary>
-    internal static Task<Dictionary<string, object?>> InsertSplitAsync(PEMSDbContext db, RecordType type, AdoptedTable table, IReadOnlyList<string> columns,
+    internal static Task<Dictionary<string, object?>> InsertSplitAsync(PEMSDbContext db, RecordModel type, AdoptedTable table, IReadOnlyList<string> columns,
         IReadOnlyList<string> values, IReadOnlyList<object?> parameters,
         string? numberColumn, string? numberName, string? userName, CancellationToken ct)
         => TogetherAsync(db, async () =>
@@ -228,7 +228,7 @@ public static class RecordAudit
         }, ct);
 
     /// <summary>Runs an UPDATE that carries <see cref="Output"/> of <paramref name="columns"/> and writes its audit rows; the number of rows it met.</summary>
-    internal static Task<int> RunAsync(PEMSDbContext db, RecordType type, IReadOnlyList<RecordAuditColumn> columns, string sql,
+    internal static Task<int> RunAsync(PEMSDbContext db, RecordModel type, IReadOnlyList<RecordAuditColumn> columns, string sql,
         IReadOnlyList<object?> parameters, string? userName, CancellationToken ct)
         => TogetherAsync(db, async () =>
         {
@@ -246,7 +246,7 @@ public static class RecordAudit
         }, ct);
 
     /// <summary>Deletes the row <paramref name="id"/> and writes its audit row; the number of rows deleted.</summary>
-    internal static Task<int> DeleteAsync(PEMSDbContext db, RecordType type, int id, string? userName, CancellationToken ct)
+    internal static Task<int> DeleteAsync(PEMSDbContext db, RecordModel type, int id, string? userName, CancellationToken ct)
         => TogetherAsync(db, async () =>
         {
             int deleted;

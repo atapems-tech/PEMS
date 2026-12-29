@@ -15,7 +15,7 @@ public sealed class OrganizationEmployeeRecordsShippedTests
 
     private static readonly string[] Actions = ["employee-skill-add", "employee-skill-remove", "employee-qualification-add", "employee-qualification-remove", "employee-certification-add", "employee-certification-remove", "employee-labor-rate"];
 
-    private static RecordType Type(string model) => ModelRecords.Parse("organization", model, ShippedDefinitions.Payload("model", "organization." + model).ToJsonString());
+    private static RecordModel Type(string model) => ModelRecords.Parse("organization", model, ShippedDefinitions.Payload("model", "organization." + model).ToJsonString());
 
     private static JsonArray Steps(string action) => ShippedDefinitions.Payload("action", action)["parameters"]!["steps"]!.AsArray();
 
@@ -25,13 +25,13 @@ public sealed class OrganizationEmployeeRecordsShippedTests
         var handler = new RecordUpdateWhereAction(null!);
 
         Assert.Equal(new[] { "count" }, handler.ReturnedKeys(null));
-        Assert.Empty(handler.ValidateParameters(JsonNode.Parse("""{ "recordType": "shop.price", "where": { "owner": "param:ownerId", "valid-to": null }, "set": { "valid-to": "addDays(values.from, -1)" }, "first": { "order": "valid-from", "desc": true } }""")!.AsObject()));
-        var errors = handler.ValidateParameters(JsonNode.Parse("""{ "recordType": "shop.price", "set": { "valid-to": "addDays(values.from" }, "first": { "by": "x" }, "other": 1 }""")!.AsObject());
+        Assert.Empty(handler.ValidateParameters(JsonNode.Parse("""{ "model": "shop.price", "where": { "owner": "param:ownerId", "valid-to": null }, "set": { "valid-to": "addDays(values.from, -1)" }, "first": { "order": "valid-from", "desc": true } }""")!.AsObject()));
+        var errors = handler.ValidateParameters(JsonNode.Parse("""{ "model": "shop.price", "set": { "valid-to": "addDays(values.from" }, "first": { "by": "x" }, "other": 1 }""")!.AsObject());
         Assert.Contains(errors, e => e.Pointer == "/where");            // never every row
         Assert.Contains(errors, e => e.Pointer == "/set/valid-to");     // an expression that does not compile
         Assert.Contains(errors, e => e.Pointer == "/first");
         Assert.Contains(errors, e => e.Pointer == "/other");
-        Assert.Contains(handler.ValidateParameters(JsonNode.Parse("""{ "recordType": "shop.price", "where": { "owner": 1 } }""")!.AsObject()), e => e.Pointer == "/set");
+        Assert.Contains(handler.ValidateParameters(JsonNode.Parse("""{ "model": "shop.price", "where": { "owner": 1 } }""")!.AsObject()), e => e.Pointer == "/set");
     }
 
     [Fact]

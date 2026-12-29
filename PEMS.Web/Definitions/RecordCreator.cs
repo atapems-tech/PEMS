@@ -8,11 +8,11 @@ namespace PEMS.Web.Definitions;
 /// transaction the caller holds is the write's too) and names no model: the model comes from the caller.</summary>
 public sealed class RecordCreator(IServiceProvider services) : IRecordCreator
 {
-    public async Task<RecordCreateResult> CreateAsync(string recordType, IReadOnlyDictionary<string, object?> values, string? userName = null,
+    public async Task<RecordCreateResult> CreateAsync(string recordModel, IReadOnlyDictionary<string, object?> values, string? userName = null,
         IReadOnlyCollection<string>? roles = null, CancellationToken ct = default)
     {
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(recordType, ct) is not { } type)
-            return new(null, $"The record type '{recordType}' is not defined.");
+        if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(recordModel, ct) is not { } type)
+            return new(null, $"The model '{recordModel}' is not defined.");
         var row = new Dictionary<string, object?>(values, StringComparer.Ordinal);
         // server code that names no user writes as the signed-in one, so CreatedBy and the audit actor are kept
         userName ??= services.GetService<ICurrentUserService>()?.UserName;

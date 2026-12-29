@@ -7,13 +7,13 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// writes of models, with the parameter vocabulary of the entity handlers (chapter 4 section 7) so a module builder learns one language: recordType; map (form
+// writes of models, with the parameter vocabulary of the entity handlers (chapter 4 section 7) so a module builder learns one language: model; map (form
 // field to record field, create and update); required. The new row's id is returned as "id", so a following step reads it as step:{as}.id.
 
 public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key) : DefinitionHandler(key), IActionHandler, IAccessGate<ActionInvocation>
 {
     protected virtual bool NeedsMap => true;
-    protected abstract string? PermissionOf(RecordType t);
+    protected abstract string? PermissionOf(RecordModel t);
 
     /// <summary>Whether the verb stores the posted files of a model's file fields before its run, and whether it changes a row (an edit keeps a file it gets
     /// none for).</summary>
@@ -88,12 +88,12 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
         return type is null || Str(invocation.Parameters?["gate"]) is not { } named || RecordGates.Possible(type, named);
     }
 
-    private async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
+    private async Task<(RecordModel? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
         if (p is null) return (null, GateResult.Stop(ActionOutcome.NotSetUp));
-        var type = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(p["recordType"]), ct);
-        if (type is null || RecordSchemaApplier.Usage("action", p, new Dictionary<string, RecordType> { [type.Key] = type }).Any())
+        var type = await services.GetRequiredService<RecordModelRegistry>().GetAsync(Str(p["model"]), ct);
+        if (type is null || RecordSchemaApplier.Usage("action", p, new Dictionary<string, RecordModel> { [type.Key] = type }).Any())
             return (null, GateResult.Stop(ActionOutcome.NotSetUp));
         // a definition writes fields and isActive only: the id, the record key and the stamps are the engine's
         var targets = ((p["map"] as JsonObject)?.Select(m => Str(m.Value) ?? "") ?? []).Concat((p["defaults"] as JsonObject)?.Select(d => d.Key) ?? []);
@@ -115,17 +115,17 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
     }
 
     /// <summary>A verb's own checks before its run, no row read (the template list of createFrom); <see cref="GateResult.Pass"/> by default.</summary>
-    protected virtual Task<GateResult> GateMoreAsync(IServiceProvider services, RecordType type, JsonObject p, ActionInvocation invocation,
+    protected virtual Task<GateResult> GateMoreAsync(IServiceProvider services, RecordModel type, JsonObject p, ActionInvocation invocation,
         CancellationToken ct) => Task.FromResult(GateResult.Pass);
 
-    protected abstract Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, ActionInvocation invocation,
+    protected abstract Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject p, ActionInvocation invocation,
         CancellationToken ct);
 
     protected static int? Id(ActionInvocation invocation)
         => int.TryParse(invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id) && id > 0 ? id : null;
 
     /// <summary>Applies the mapped form values to <paramref name="row"/>; the first value that does not fit refuses on its form field.</summary>
-    protected static ActionOutcome? Apply(RecordType type, JsonObject p, ActionInvocation invocation, Dictionary<string, object?> row,
+    protected static ActionOutcome? Apply(RecordModel type, JsonObject p, ActionInvocation invocation, Dictionary<string, object?> row,
         IReadOnlyDictionary<string, object?>? current = null)
     {
         foreach (var (formField, target) in p["map"] as JsonObject ?? [])
@@ -169,7 +169,7 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
 
 public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWriteAction(scopes, "record.create")
 {
-    protected override string? PermissionOf(RecordType t) => t.CreatePermission;
+    protected override string? PermissionOf(RecordModel t) => t.CreatePermission;
     protected override bool StoresFiles => true;
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
@@ -179,7 +179,7 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
         RecordLines.Check(parameters, errors);   // lines (child rows typed as lines of text)
     }
 
-    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p,
+    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject p,
         ActionInvocation invocation, CancellationToken ct)
     {
         var row = new Dictionary<string, object?>(StringComparer.Ordinal);
@@ -218,17 +218,17 @@ public sealed partial class RecordCreateFromAction(IServiceScopeFactory scopes) 
     public const int MaxRows = 500;
     /// <summary>The most rows a definition may ask for with <c>limit</c>; without it the step copies at most <see cref="MaxRows"/>.</summary>
     public const int MostRows = 5000;
-    protected override string? PermissionOf(RecordType t) => t.CreatePermission;
+    protected override string? PermissionOf(RecordModel t) => t.CreatePermission;
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         base.Check(parameters, errors);
         if (parameters is null) return;
         if (parameters["source"] is not JsonObject source)
-            { errors.Required("/source", "source is { recordType, where, match, order }: the template rows."); return; }
-        if (!RecordSql.IsTypeKey(Str(source["recordType"])))
-            errors.Required("/source/recordType",
-                "source.recordType is the key of the template record type or the address of a template model (module.model).");
+            { errors.Required("/source", "source is { model, where, match, order }: the template rows."); return; }
+        if (!RecordSql.IsTypeKey(Str(source["model"])))
+            errors.Required("/source/model",
+                "source.model is the key of the template model or the address of a template model (module.model).");
         if (source["where"] is { } w && (w is not JsonObject || !RecordFilter.IsWhere(w))) errors.WrongType("/source/where", RecordFilter.WhereShape);
         RecordCreateFromValues.Check(parameters, errors);   // values, empty, source.lookups
         if (source["match"] is { } m)
@@ -253,7 +253,7 @@ public sealed partial class RecordCreateFromAction(IServiceScopeFactory scopes) 
 
     /// <summary>One child row from one source row through <c>map</c> (source field to child field); null in <paramref name="row"/> and the source field name
     /// when a value does not fit its child field.</summary>
-    public static string? MapRow(RecordType child, JsonObject map, IReadOnlyDictionary<string, object?> source, string? userName,
+    public static string? MapRow(RecordModel child, JsonObject map, IReadOnlyDictionary<string, object?> source, string? userName,
         Dictionary<string, object?> row)
     {
         foreach (var (from, target) in map)
@@ -271,12 +271,12 @@ public sealed partial class RecordCreateFromAction(IServiceScopeFactory scopes) 
 
     /// <summary>The template list must be readable, and the copied fields readable in it and writable in the child (the checks the run made first, moved into
     /// the gate).</summary>
-    protected override async Task<GateResult> GateMoreAsync(IServiceProvider services, RecordType type, JsonObject p, ActionInvocation invocation,
+    protected override async Task<GateResult> GateMoreAsync(IServiceProvider services, RecordModel type, JsonObject p, ActionInvocation invocation,
         CancellationToken ct)
     {
         if (p["source"] is not JsonObject source || p["map"] is not JsonObject map) return GateResult.Stop(ActionOutcome.NotSetUp);
-        var sourceType = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(source["recordType"]), ct);
-        if (sourceType is null || RecordSchemaApplier.SourceUsage("action", p, new Dictionary<string, RecordType> { [sourceType.Key] = sourceType }).Any())
+        var sourceType = await services.GetRequiredService<RecordModelRegistry>().GetAsync(Str(source["model"]), ct);
+        if (sourceType is null || RecordSchemaApplier.SourceUsage("action", p, new Dictionary<string, RecordModel> { [sourceType.Key] = sourceType }).Any())
             return GateResult.Stop(ActionOutcome.NotSetUp);
         if (await RecordAccess.ReaderAsync(services, sourceType, Str(source[RecordAccess.Permission]), invocation.Roles, ct) is null)
             return GateResult.Deny(ActionOutcome.Refused(EngineText("record.youMayNotReadTemplate")));

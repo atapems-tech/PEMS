@@ -32,7 +32,7 @@ class AskedFields(unittest.TestCase):
     def test_a_step_has_the_posted_values_without_naming_them_and_a_step_on_another_model_says_its_own(self):
         steps = given("actions x", form={"x": {**X, "fields": LINES, "save": {"steps": [
             {"handler": "record.create", "map": ["*", {"dueDate": None}], "values": {"code": "step:n.code"}},
-            {"handler": "record.create", "recordType": "shop.note", "map": {"note": "text"}, "values": {"field": ["note"]}}]}}})["parameters"]["steps"]
+            {"handler": "record.create", "model": "shop.note", "map": {"note": "text"}, "values": {"field": ["note"]}}]}}})["parameters"]["steps"]
         self.assertEqual({"code": "code", "supplierId": "supplier"}, steps[0]["parameters"]["map"])
         self.assertEqual({"code": "step:n.code"}, steps[0]["values"])
         self.assertEqual(({"note": "text"}, {"note": "field:note"}), (steps[1]["parameters"]["map"], steps[1]["values"]))

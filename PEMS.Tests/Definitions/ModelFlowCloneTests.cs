@@ -36,7 +36,7 @@ public sealed class ModelFlowCloneTests
               "effects": [ { "kind": "clone-record", "children": [ { "model": "plan.task", "parent": "strategy" } ], "link": "previous-version", "set": { "version": "record.version + 1" } } ] } ] }
         """;
 
-    private static RecordType Strategy() => ModelRecords.Parse("plan", "strategy", StrategyPayload);
+    private static RecordModel Strategy() => ModelRecords.Parse("plan", "strategy", StrategyPayload);
     private static FlowEffect Effect() => ModelFlow.Parse("plan.strategy", Workflow)!.Transitions.Single().Effects.Single();
 
     private static readonly Dictionary<string, object?> Source = new()
@@ -66,7 +66,7 @@ public sealed class ModelFlowCloneTests
     [Fact]
     public void link_must_be_a_self_lookup()
     {
-        var models = new Dictionary<string, RecordType> { ["plan.task"] = ModelRecords.Parse("plan", "task", TaskPayload) };
+        var models = new Dictionary<string, RecordModel> { ["plan.task"] = ModelRecords.Parse("plan", "task", TaskPayload) };
         Assert.Empty(SlugWorkflowShape.Validate(JsonNode.Parse(Workflow)!.AsObject()));
         Assert.Empty(SlugWorkflowShape.CloneAgainstModels(JsonNode.Parse(Workflow)!.AsObject(), Strategy(), models));
         foreach (var link in new[] { "owner", "title", "nothing" })
@@ -74,6 +74,6 @@ public sealed class ModelFlowCloneTests
             var json = Workflow.Replace("\"link\": \"previous-version\"", $"\"link\": \"{link}\"", StringComparison.Ordinal);
             Assert.Equal("/transitions/0/effects/0/link", Assert.Single(SlugWorkflowShape.CloneAgainstModels(JsonNode.Parse(json)!.AsObject(), Strategy(), models)).Pointer);
         }
-        Assert.Equal("/transitions/0/effects/0/children/0", Assert.Single(SlugWorkflowShape.CloneAgainstModels(JsonNode.Parse(Workflow)!.AsObject(), Strategy(), new Dictionary<string, RecordType>())).Pointer);
+        Assert.Equal("/transitions/0/effects/0/children/0", Assert.Single(SlugWorkflowShape.CloneAgainstModels(JsonNode.Parse(Workflow)!.AsObject(), Strategy(), new Dictionary<string, RecordModel>())).Pointer);
     }
 }

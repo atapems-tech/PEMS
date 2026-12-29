@@ -111,7 +111,7 @@
               {
                 "as": "equipment",
                 "handler": "record.update-where",
-                "recordType": "assets.equipment",
+                "model": "assets.equipment",
                 "where": { "id": "param:equipment", "equipment-class": null },
                 "set": {
                   "equipment-class": "values.class",

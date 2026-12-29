@@ -118,7 +118,7 @@ public sealed record RecordField(string Name, string Type, int? MaxLength = null
     /// <summary>The rank of a decimal field (<see cref="RecordRanks"/>): a new row, or one moved to another scope, goes last in its scope.</summary>
     public RankSpec? Rank { get; init; }
 
-    /// <summary>The Persian twin a model's text field names (<c>"twin": "name-fa"</c>, <see cref="RecordType.Twin"/>); null when it names none.</summary>
+    /// <summary>The Persian twin a model's text field names (<c>"twin": "name-fa"</c>, <see cref="RecordModel.Twin"/>); null when it names none.</summary>
     public string? TwinField { get; init; }
 
     /// <summary>The steps a posted text goes through before its size is checked (<see cref="FieldNormalize"/>); null = stored as posted.</summary>
@@ -158,7 +158,7 @@ public sealed record RecordChoice(string Slug, string? En, string? Fa)
 }
 
 /// <summary>A model as the record engine uses it: its key, fields, title field and who may read and write it.</summary>
-public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, string? TitleField, string? ReadPermission, string? CreatePermission,
+public sealed record RecordModel(string Key, IReadOnlyList<RecordField> Fields, string? TitleField, string? ReadPermission, string? CreatePermission,
     string? EditPermission, string? DeletePermission,
     IReadOnlyCollection<string>? ReadRoles, IReadOnlyCollection<string>? WriteRoles)
 {

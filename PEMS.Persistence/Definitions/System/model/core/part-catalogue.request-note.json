@@ -71,7 +71,7 @@
           "success": { "en": "The note was added.", "fa": "یادداشت افزوده شد." },
           "redirect": "/p/pc-request-details?id={id}",
           "steps": [
-            { "as": "req", "handler": "record.read", "recordType": "part-catalogue.request" },
+            { "as": "req", "handler": "record.read", "model": "part-catalogue.request" },
             {
               "as": "v",
               "handler": "values.compute",

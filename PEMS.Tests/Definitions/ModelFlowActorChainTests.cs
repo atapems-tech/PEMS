@@ -35,7 +35,7 @@ public sealed class ModelFlowActorChainTests
             { "slug": "approve", "title": { "en": "Approve", "fa": "تأیید" }, "from": [ "approval" ], "to": "approved" } ] }
         """;
 
-    private static RecordType Type() => ModelRecords.Parse("buy", "order", ModelPayload);
+    private static RecordModel Type() => ModelRecords.Parse("buy", "order", ModelPayload);
     private static ModelFlow Flow() => ModelFlow.Parse("buy.order", Workflow)!;
 
     private sealed class FakeResolver : IEnterpriseActorResolver

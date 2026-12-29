@@ -12,6 +12,6 @@ public sealed record RecordCreateResult(int? Id, string? Refusal)
 /// must not write a model's table itself.</summary>
 public interface IRecordCreator
 {
-    Task<RecordCreateResult> CreateAsync(string recordType, IReadOnlyDictionary<string, object?> values, string? userName = null,
+    Task<RecordCreateResult> CreateAsync(string recordModel, IReadOnlyDictionary<string, object?> values, string? userName = null,
         IReadOnlyCollection<string>? roles = null, CancellationToken ct = default);
 }

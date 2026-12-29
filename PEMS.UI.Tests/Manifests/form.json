@@ -1130,7 +1130,7 @@
               "null"
             ],
             "properties": {
-              "model": {
+              "service": {
                 "type": [
                   "string",
                   "null"

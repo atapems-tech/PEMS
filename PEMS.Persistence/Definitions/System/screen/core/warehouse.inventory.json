@@ -71,7 +71,7 @@
           "inventory-summary-materials": {
             "title": { "fa": "جمع مواد", "en": "Material totals" },
             "permission": "MaterialItem.View",
-            "recordType": "warehouse.material-item",
+            "model": "warehouse.material-item",
             "where": { "is-active": true },
             "measures": [
               { "name": "materials", "fn": "count" },
@@ -82,28 +82,28 @@
           "inventory-summary-stock": {
             "title": { "fa": "ردیف‌های بدون موجودی", "en": "Stock rows out of stock" },
             "permission": "MaterialItem.View",
-            "recordType": "warehouse.stock",
+            "model": "warehouse.stock",
             "where": { "is-active": true, "on-hand-quantity": { "lte": 0 } },
             "measures": [{ "name": "outOfStock", "fn": "count" }]
           },
           "inventory-summary-reservations": {
             "title": { "fa": "رزروهای فعال", "en": "Active reservations" },
             "permission": "MaterialItem.View",
-            "recordType": "warehouse.reservation",
+            "model": "warehouse.reservation",
             "where": { "status": "Active" },
             "measures": [{ "name": "reservations", "fn": "count" }]
           },
           "inventory-summary-requisitions": {
             "title": { "fa": "درخواست‌های باز انبار", "en": "Open store requisitions" },
             "permission": "MaterialItem.View",
-            "recordType": "warehouse.store-requisition",
+            "model": "warehouse.store-requisition",
             "where": { "is-active": true, "state": { "notIn": ["closed", "rejected", "cancelled"] } },
             "measures": [{ "name": "pendingRequisitions", "fn": "count" }]
           },
           "inventory-summary-warehouses": {
             "title": { "fa": "انبارهای فعال", "en": "Active warehouses" },
             "permission": "MaterialItem.View",
-            "recordType": "warehouse.warehouse",
+            "model": "warehouse.warehouse",
             "where": { "is-active": true },
             "measures": [{ "name": "warehouses", "fn": "count" }]
           }

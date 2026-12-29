@@ -33,34 +33,9 @@
             {
               "roles": ["Productivity.Specialist", "Productivity.ProcessOwner", "Productivity.Committee", "SystemAdmin"],
               "permissions": [
-                "productivity.adherence.delete",
-                "productivity.assessment-service.delete",
-                "productivity.assessment.delete",
-                "productivity.award-decision.delete",
                 "productivity.award-decision.write",
-                "productivity.behaviour-code.delete",
-                "productivity.benchmark.delete",
-                "productivity.change-need.delete",
-                "productivity.evidence-question.delete",
-                "productivity.finding.delete",
-                "productivity.input.delete",
-                "productivity.program-indicator.delete",
-                "productivity.program-step.delete",
-                "productivity.program.delete",
-                "productivity.project-member.delete",
-                "productivity.project-step.delete",
-                "productivity.project.delete",
-                "productivity.readiness-action.delete",
-                "productivity.readiness.delete",
-                "productivity.redesign.delete",
-                "productivity.saving.delete",
-                "productivity.settings.delete",
                 "productivity.settings.write",
-                "productivity.stage.delete",
-                "productivity.stage.write",
-                "productivity.standardization.delete",
-                "productivity.value.delete",
-                "productivity.working-group.delete"
+                "productivity.stage.write"
               ]
             },
             {
@@ -230,31 +205,6 @@
                 "productivity.award-decision.write",
                 "productivity.settings.write",
                 "productivity.stage.write",
-                "productivity.adherence.delete",
-                "productivity.assessment.delete",
-                "productivity.assessment-service.delete",
-                "productivity.award-decision.delete",
-                "productivity.behaviour-code.delete",
-                "productivity.benchmark.delete",
-                "productivity.change-need.delete",
-                "productivity.evidence-question.delete",
-                "productivity.finding.delete",
-                "productivity.input.delete",
-                "productivity.program.delete",
-                "productivity.program-indicator.delete",
-                "productivity.program-step.delete",
-                "productivity.project.delete",
-                "productivity.project-member.delete",
-                "productivity.project-step.delete",
-                "productivity.readiness.delete",
-                "productivity.readiness-action.delete",
-                "productivity.redesign.delete",
-                "productivity.saving.delete",
-                "productivity.settings.delete",
-                "productivity.stage.delete",
-                "productivity.standardization.delete",
-                "productivity.value.delete",
-                "productivity.working-group.delete",
                 "productivity.assessment.approve-the-result",
                 "productivity.benchmark.approve-the-visit",
                 "productivity.program.approve-the-charter"
@@ -274,7 +224,7 @@
             {
               "key": "productivity-sample-a-values",
               "list": "productivity-sample-a-values",
-              "recordType": "productivity.value",
+              "model": "productivity.value",
               "owner": "application",
               "sample": true,
               "columns": ["key", "name", "name-fa", "display-order"],
@@ -283,7 +233,7 @@
             {
               "key": "productivity-sample-b-codes",
               "list": "productivity-sample-b-codes",
-              "recordType": "productivity.behaviour-code",
+              "model": "productivity.behaviour-code",
               "owner": "application",
               "sample": true,
               "columns": ["key", "value", "statement", "statement-fa", "display-order"],
@@ -296,7 +246,7 @@
             {
               "key": "productivity-sample-c-assessments",
               "list": "productivity-sample-c-assessments",
-              "recordType": "productivity.assessment",
+              "model": "productivity.assessment",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -349,7 +299,7 @@
             {
               "key": "productivity-sample-d-findings",
               "list": "productivity-sample-d-findings",
-              "recordType": "productivity.finding",
+              "model": "productivity.finding",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -379,7 +329,7 @@
             {
               "key": "productivity-sample-e-inputs",
               "list": "productivity-sample-e-inputs",
-              "recordType": "productivity.input",
+              "model": "productivity.input",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -409,7 +359,7 @@
             {
               "key": "productivity-sample-f-projects",
               "list": "productivity-sample-f-projects",
-              "recordType": "productivity.project",
+              "model": "productivity.project",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -439,7 +389,7 @@
             {
               "key": "productivity-sample-g-members",
               "list": "productivity-sample-g-members",
-              "recordType": "productivity.project-member",
+              "model": "productivity.project-member",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -454,7 +404,7 @@
             {
               "key": "productivity-sample-h-savings",
               "list": "productivity-sample-h-savings",
-              "recordType": "productivity.saving",
+              "model": "productivity.saving",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -489,7 +439,7 @@
             {
               "key": "productivity-sample-i-changes",
               "list": "productivity-sample-i-changes",
-              "recordType": "productivity.change-need",
+              "model": "productivity.change-need",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -510,7 +460,7 @@
             {
               "key": "productivity-sample-j-programs",
               "list": "productivity-sample-j-programs",
-              "recordType": "productivity.program",
+              "model": "productivity.program",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -532,7 +482,7 @@
             {
               "key": "productivity-sample-k-program-steps",
               "list": "productivity-sample-k-program-steps",
-              "recordType": "productivity.program-step",
+              "model": "productivity.program-step",
               "keyField": "record-key",
               "owner": "application",
               "sample": true,
@@ -550,7 +500,7 @@
             {
               "key": "productivity-sample-l-readiness",
               "list": "productivity-sample-l-readiness",
-              "recordType": "productivity.readiness",
+              "model": "productivity.readiness",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -575,7 +525,7 @@
             {
               "key": "productivity-sample-m-benchmarks",
               "list": "productivity-sample-m-benchmarks",
-              "recordType": "productivity.benchmark",
+              "model": "productivity.benchmark",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -595,7 +545,7 @@
             {
               "key": "productivity-settings",
               "list": "productivity-settings",
-              "recordType": "productivity.settings",
+              "model": "productivity.settings",
               "keyField": "record-key",
               "owner": "application",
               "rows": [
@@ -624,7 +574,7 @@
             {
               "key": "productivity-stages",
               "list": "productivity-stages",
-              "recordType": "productivity.stage",
+              "model": "productivity.stage",
               "owner": "platform",
               "columns": ["key", "approach", "name", "name-fa", "display-order"],
               "rows": [
@@ -649,7 +599,7 @@
           "use": "help.articles-of-a-module",
           "ensure": [
             {
-              "recordType": "help.category",
+              "model": "help.category",
               "key": "productivity",
               "values": { "name": "Productivity and transformation", "name-fa": "بهره‌وری و تحول", "icon": "bi-graph-up-arrow", "display-order": 900 }
             }

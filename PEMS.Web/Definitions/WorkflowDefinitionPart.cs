@@ -7,7 +7,7 @@ namespace PEMS.Web.Definitions;
 /// <see cref="SlugWorkflowShape"/>).</summary>
 public sealed class WorkflowDefinitionPart : IDefinitionPart
 {
-    public string Key => "workflow";
+    public string Key => "flow";
 
     public IReadOnlyList<DefinitionFieldError> Validate(string payloadJson, DefinitionLimits limits)
         => JsonNode.Parse(payloadJson) is not JsonObject root ? [new("", "wrong-type", "Def_Err_Type", "A workflow is an object.")]

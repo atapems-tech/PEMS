@@ -55,7 +55,7 @@ public sealed class ModelSchemaTests
     [Fact]
     public void The_size_a_decimal_leaves_out_is_that_of_its_column()   // SCRUM-1446: a shipped model leaves 18 and 2 out, a stored one may write them: the same table, the same record
     {
-        static (ModelTable Table, RecordType Type) Read(string key, bool written)
+        static (ModelTable Table, RecordModel Type) Read(string key, bool written)
         {
             var payload = (JsonObject)JsonNode.Parse(ShippedDefinitions.ContainerText("model", key))!["payload"]!;
             foreach (var field in (payload["fields"] as JsonArray ?? []).OfType<JsonObject>().Where(f => (string?)f["type"] == "decimal"))

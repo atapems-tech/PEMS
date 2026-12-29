@@ -79,7 +79,7 @@ public sealed partial class ModelDefinitionKind : IDefinitionPart
         RecordFollows.Validate(root["follows"], parsed, errors);
         ModelPersons.Validate(root, parsed, errors);
         RecordIndex.Validate(root["index"], parsed, errors);
-        // the rows each role sees (as a record type's rowAccess), and the record type the model was converted from (its table moves once, ModelSchemaApplier)
+        // the rows each role sees (as a model's rowAccess), and the model the model was converted from (its table moves once, ModelSchemaApplier)
         RecordRowAccess.Validate(root["rowAccess"], parsed, errors);
         RecordGates.Validate(root["gates"], root["conditions"], parsed, errors);   // the named row gates
         // a model may adopt a table that is there

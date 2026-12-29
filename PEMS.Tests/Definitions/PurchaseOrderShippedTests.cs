@@ -63,7 +63,7 @@ public sealed class PurchaseOrderShippedTests
             "PurchaseOrder.View", "PurchaseOrder.Approve"], Actions.Select(a => (string)Section("actions", a)["permission"]!).ToArray());
         // no page or model calls the deleted operations any more
         var called = Directory.EnumerateFiles(ShippedDefinitions.Folder, "*.json", SearchOption.AllDirectories)
-            .SelectMany(file => System.Text.RegularExpressions.Regex.Matches(System.IO.File.ReadAllText(file), "\"model\":\\s*\"PurchaseOrder\",\\s*\"action\":\\s*\"(\\w+)\"").Select(m => m.Groups[1].Value))
+            .SelectMany(file => System.Text.RegularExpressions.Regex.Matches(System.IO.File.ReadAllText(file), "\"service\":\\s*\"PurchaseOrder\",\\s*\"action\":\\s*\"(\\w+)\"").Select(m => m.Groups[1].Value))
             .Distinct().Order().ToArray();
         Assert.Empty(called);
     }
@@ -92,7 +92,7 @@ public sealed class PurchaseOrderShippedTests
             Assert.Equal("issued", (string)mr["where"]!["$or"]![0]!["state"]!);
             Assert.Equal("supply.demand", (string)mr["where"]!["notExists"]!["model"]!);
             var lines = (JsonObject)Step(action, "lines")["parameters"]!;
-            Assert.Equal((Line, "order", "supply.mr-item"), ((string)lines["recordType"]!, (string)lines["parent"]!, (string)lines["source"]!["recordType"]!));
+            Assert.Equal((Line, "order", "supply.mr-item"), ((string)lines["model"]!, (string)lines["parent"]!, (string)lines["source"]!["model"]!));
             Assert.Equal(Line, (string)lines["source"]!["where"]!["notExists"]!["model"]!);   // an item already on an order is not taken again
             Assert.Equal("Every item of this MR is already on a purchase order.", (string)lines["empty"]!["en"]!);
             Assert.Equal("left(source.description, 500)", (string)lines["values"]!["description"]!);
@@ -132,7 +132,7 @@ public sealed class PurchaseOrderShippedTests
         // the total is the sum over the lines; the rule is the lowest active level of the currency whose range holds it
         Assert.Equal("row.quantity * row['unit-price']", (string)Step("po-submit", "sum")["parameters"]!["measures"]![0]!["expr"]!);
         var rule = (JsonObject)Step("po-submit", "rule")["parameters"]!;
-        Assert.Equal(("supply.po-authority-rule", "level", true), ((string)rule["recordType"]!, (string)rule["order"]!, (bool)rule["optional"]!));
+        Assert.Equal(("supply.po-authority-rule", "level", true), ((string)rule["model"]!, (string)rule["order"]!, (bool)rule["optional"]!));
         Assert.Equal("param:total", (string)rule["where"]!["min-amount"]!["lte"]!);
         Assert.Equal("param:total", (string)rule["where"]!["$or"]![1]!["max-amount"]!["gte"]!);
         // no rule: the order is submitted and waits (responsible not set); a rule: its role is the participant of the approval task
@@ -219,7 +219,7 @@ public sealed class PurchaseOrderShippedTests
             .Concat((p["lookups"] as JsonArray ?? []).SelectMany(l => new[] { (string)l!["name"]! }.Concat((l["columns"] as JsonObject ?? []).Select(c => c.Key))))
             .Concat((p["counts"] as JsonArray ?? []).Select(c => (string)c!["name"]!)).Concat((p["computed"] as JsonArray ?? []).Select(c => (string)c!["name"]!)).ToHashSet();
         var list = Section("sources", "purchase-orders-grid");
-        Assert.Equal(("record", "PurchaseOrder.View", Order), ((string)list["provider"]!, (string)list["permission"]!, (string)list["parameters"]!["recordType"]!));
+        Assert.Equal(("record", "PurchaseOrder.View", Order), ((string)list["provider"]!, (string)list["permission"]!, (string)list["parameters"]!["model"]!));
         foreach (var column in new[] { "poId", "poNumber", "project", "vendor", "contract", "description", "value", "status", "vdrItems" }) Assert.Contains(column, Shown((JsonObject)list["parameters"]!));
         var detail = (JsonObject)Section("sources", "purchase-order-detail")["parameters"]!;
         Assert.Equal("param:id", (string)detail["where"]!["id"]!);

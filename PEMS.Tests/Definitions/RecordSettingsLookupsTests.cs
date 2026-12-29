@@ -14,13 +14,13 @@ public sealed class RecordSettingsLookupsTests
             { "slug": "cost", "type": "decimal", "formula": "values.hours * settings['hour-rate']", "settings": "svc.settings", "title": { "fa": "هزینه", "en": "Cost" } },
             { "slug": "group-id", "type": "lookup", "target": "svc.group", "title": { "fa": "گروه", "en": "Group" } } ],
           "rules": [ { "when": "counts.mine >= lookups.group.quota", "lookups": { "group": "group-id" },
-                       "counts": { "mine": { "recordType": "svc.request", "match": { "group-id": "group-id" } } },
+                       "counts": { "mine": { "model": "svc.request", "match": { "group-id": "group-id" } } },
                        "message": { "fa": "سهمیه‌ی گروه پر شده است.", "en": "The group's quota is used up." } } ] }
         """;
 
     private static IReadOnlyList<DefinitionFieldError> Check(string payload) => new ModelDefinitionKind().Validate(payload, new DefinitionLimits());
-    private static RecordType Type(string payload = Quota) => ModelRecords.Parse("svc", "request", payload);
-    private static RecordType Model(string slug) => ModelRecords.Parse("supply", slug, ShippedDefinitions.Payload("model", "supply." + slug).ToJsonString());
+    private static RecordModel Type(string payload = Quota) => ModelRecords.Parse("svc", "request", payload);
+    private static RecordModel Model(string slug) => ModelRecords.Parse("supply", slug, ShippedDefinitions.Payload("model", "supply." + slug).ToJsonString());
 
     [Fact]
     public void A_computed_field_reads_the_settings_row_and_is_empty_while_there_is_none()
@@ -66,10 +66,10 @@ public sealed class RecordSettingsLookupsTests
     }
 
     [Theory]
-    [InlineData("""{ "recordType": "svc.settings", "upTo": "limit", "of": "nothing" }""", "/fields/2/settings/of")]
-    [InlineData("""{ "recordType": "svc.settings", "upTo": "limit" }""", "/fields/2/settings")]
-    [InlineData("""{ "recordType": "svc.settings", "upTo": "limit", "of": "hours", "more": 1 }""", "/fields/2/settings/more")]
-    [InlineData("""{ "recordType": "svc.settings", "upTo": "limit", "of": "hours" }""", null)]
+    [InlineData("""{ "model": "svc.settings", "upTo": "limit", "of": "nothing" }""", "/fields/2/settings/of")]
+    [InlineData("""{ "model": "svc.settings", "upTo": "limit" }""", "/fields/2/settings")]
+    [InlineData("""{ "model": "svc.settings", "upTo": "limit", "of": "hours", "more": 1 }""", "/fields/2/settings/more")]
+    [InlineData("""{ "model": "svc.settings", "upTo": "limit", "of": "hours" }""", null)]
     public void The_step_settings_are_checked(string settings, string? pointer)
     {
         var errors = Check(Quota.Replace("\"svc.settings\"", settings, StringComparison.Ordinal));
@@ -80,7 +80,7 @@ public sealed class RecordSettingsLookupsTests
     [Fact]
     public void The_start_check_names_a_missing_settings_record_type()
     {
-        var types = new Dictionary<string, RecordType> { ["svc.request"] = Type(), ["svc.group"] = ModelRecords.Parse("svc", "group", Quota) };
+        var types = new Dictionary<string, RecordModel> { ["svc.request"] = Type(), ["svc.group"] = ModelRecords.Parse("svc", "group", Quota) };
         Assert.Contains(RecordRules.Problems(Type(), types), p => p.Contains("'svc.settings' of the computed field 'cost'", StringComparison.Ordinal));
     }
 

@@ -307,7 +307,7 @@
                 "as": "made",
                 "handler": "record.create-rows",
                 "parameters": {
-                  "recordType": "reliability.rcm-recommendation",
+                  "model": "reliability.rcm-recommendation",
                   "gate": "generate",
                   "source": "rcm-evidence-due",
                   "maxRows": 2000,
@@ -346,14 +346,14 @@
     "sources": {
       "rcm-strategies-own": {
         "title": { "en": "Active strategies of one equipment", "fa": "استراتژی‌های فعال یک تجهیز" },
-        "recordType": "maintenance.strategy",
+        "model": "maintenance.strategy",
         "fields": ["failure-mode-code", { "name": "equipment", "hidden": true }],
         "where": { "is-active": true },
         "as": { "equipmentId": "equipment", "code": "failure-mode-code" }
       },
       "rcm-strategies-assigned": {
         "title": { "en": "Active strategies assigned to equipment", "fa": "استراتژی‌های فعال تخصیص‌یافته به تجهیزها" },
-        "recordType": "maintenance.strategy-assignment",
+        "model": "maintenance.strategy-assignment",
         "fields": ["status", { "name": "strategy", "hidden": true }, { "name": "equipment", "hidden": true }],
         "where": { "is-active": true, "status": "Active" },
         "as": { "strategyId": "strategy", "equipmentId": "equipment" }

@@ -93,7 +93,7 @@ public interface ICutoverTarget
     /// <summary>Opens the task of the record's status, with the old stage's resolution state and details; returns its id.</summary>
     Task<int> OpenTaskAsync(int id, string status, DateTime enteredAtUtc, string? state, string? details, CancellationToken ct);
 
-    Task<IReadOnlyList<Dictionary<string, object?>>> ReviewsAsync(string recordType, string match, int id, CancellationToken ct);
+    Task<IReadOnlyList<Dictionary<string, object?>>> ReviewsAsync(string recordModel, string match, int id, CancellationToken ct);
 
     /// <summary>Whether the record has an open task of this flow.</summary>
     Task<bool> HasTaskAsync(int id, CancellationToken ct);
@@ -204,7 +204,7 @@ public static class ModelFlowCutover
 /// <summary>The keyed check of a flow's <c>legacy</c> block (<see cref="ModelFlowCutover.Problems"/>); an EF entity block is left to E2 IC1's check.</summary>
 public sealed class ModelFlowCutoverCheck : IDefinitionKeyedCheck
 {
-    public string Kind => SlugKinds.Workflow;
+    public string Kind => SlugKinds.Flow;
 
     public Task<IReadOnlyList<DefinitionFieldError>> CheckAsync(string appKey, string key, string payloadJson, CancellationToken ct = default)
     {

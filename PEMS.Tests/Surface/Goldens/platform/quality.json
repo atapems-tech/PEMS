@@ -6,7 +6,7 @@
       "key": "quality.settings.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "quality.settings"
+        "model": "quality.settings"
       },
       "permission": "quality.settings.delete",
       "success": {
@@ -47,7 +47,7 @@
         "map": {
           "ncr-close-days": "ncr-close-days"
         },
-        "recordType": "quality.settings"
+        "model": "quality.settings"
       },
       "permission": "quality.settings.write",
       "redirect": "/quality/settings/{id}",
@@ -93,7 +93,7 @@
             "name": "result_label"
           }
         ],
-        "recordType": "quality.inspection-record",
+        "model": "quality.inspection-record",
         "search": [
           "inspection-type",
           "inspector",
@@ -112,7 +112,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "inspection-type",
-        "recordType": "quality.inspection-record"
+        "model": "quality.inspection-record"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -128,7 +128,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "quality.settings",
+        "model": "quality.settings",
         "search": [],
         "sort": [
           "-created-at"
@@ -143,7 +143,7 @@
       "key": "quality.settings.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "quality.settings"
+        "model": "quality.settings"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -906,6 +906,11 @@
   },
   "appliers": {},
   "definitions": {
+    "flow": [
+      "quality.itp",
+      "quality.itp-line",
+      "quality.ncr"
+    ],
     "menu": [
       "quality.qc-screen-menu",
       "quality.settings-model-menu"
@@ -917,11 +922,6 @@
       "quality.itp-line",
       "quality.ncr",
       "quality.settings"
-    ],
-    "workflow": [
-      "quality.itp",
-      "quality.itp-line",
-      "quality.ncr"
     ]
   },
   "facts": {
@@ -1290,7 +1290,7 @@
             "counts": [
               {
                 "name": "active",
-                "recordType": "quality.settings",
+                "recordModel": "quality.settings",
                 "where": {
                   "is-active": true
                 }

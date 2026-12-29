@@ -139,7 +139,7 @@
             "counts": [
               {
                 "name": "responses",
-                "recordType": "supply.procurement-communication-response",
+                "model": "supply.procurement-communication-response",
                 "parent": "communication",
                 "measure": "list",
                 "text": "{response-date} {responded-by-name}: {response-text}",

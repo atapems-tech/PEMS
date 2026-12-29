@@ -14,19 +14,19 @@ public sealed class RecordLookupsTests
     [Fact]
     public void An_aggregate_lookup_names_a_group_field()
     {
-        Assert.Empty(Aggregate("""{ "recordType": "risk", "groupBy": "categoryId", "measures": [ { "name": "n", "fn": "count" } ], "lookups": [ { "name": "category", "field": "categoryId", "label": "title" } ] }"""));
-        Assert.Empty(Aggregate("""{ "recordType": "risk", "groupBy": ["perspectiveId", "level"], "measures": [ { "name": "n", "fn": "count" } ], "lookups": [ { "name": "perspective", "field": "perspectiveId", "label": "code" } ] }"""));
-        Assert.Contains(Aggregate("""{ "recordType": "risk", "groupBy": "level", "measures": [ { "name": "n", "fn": "count" } ], "lookups": [ { "name": "category", "field": "categoryId", "label": "title" } ] }"""), e => e.Pointer == "/lookups/0");
-        Assert.Contains(Aggregate("""{ "recordType": "risk", "groupBy": "categoryId", "measures": [ { "name": "n", "fn": "count" } ], "lookups": [ { "name": "category", "field": "categoryId", "label": "the title" } ] }"""), e => e.Pointer == "/lookups/0");
-        Assert.Contains(Aggregate("""{ "recordType": "risk", "groupBy": "categoryId", "measures": [ { "name": "n", "fn": "count" } ], "lookups": { "name": "category" } }"""), e => e.Pointer == "/lookups");
+        Assert.Empty(Aggregate("""{ "model": "risk", "groupBy": "categoryId", "measures": [ { "name": "n", "fn": "count" } ], "lookups": [ { "name": "category", "field": "categoryId", "label": "title" } ] }"""));
+        Assert.Empty(Aggregate("""{ "model": "risk", "groupBy": ["perspectiveId", "level"], "measures": [ { "name": "n", "fn": "count" } ], "lookups": [ { "name": "perspective", "field": "perspectiveId", "label": "code" } ] }"""));
+        Assert.Contains(Aggregate("""{ "model": "risk", "groupBy": "level", "measures": [ { "name": "n", "fn": "count" } ], "lookups": [ { "name": "category", "field": "categoryId", "label": "title" } ] }"""), e => e.Pointer == "/lookups/0");
+        Assert.Contains(Aggregate("""{ "model": "risk", "groupBy": "categoryId", "measures": [ { "name": "n", "fn": "count" } ], "lookups": [ { "name": "category", "field": "categoryId", "label": "the title" } ] }"""), e => e.Pointer == "/lookups/0");
+        Assert.Contains(Aggregate("""{ "model": "risk", "groupBy": "categoryId", "measures": [ { "name": "n", "fn": "count" } ], "lookups": { "name": "category" } }"""), e => e.Pointer == "/lookups");
     }
 
     [Fact]
     public void A_grid_lookup_still_names_one_of_its_fields()
     {
         var grid = new RecordGridProvider(null!);
-        Assert.Empty(grid.ValidateParameters(Json("""{ "recordType": "loan", "fields": ["code", "categoryId"], "lookups": [ { "name": "categoryName", "field": "categoryId", "label": "title" } ] }""")));
-        Assert.Contains(grid.ValidateParameters(Json("""{ "recordType": "loan", "fields": ["code"], "lookups": [ { "name": "categoryName", "field": "categoryId", "label": "title" } ] }""")), e => e.Pointer == "/lookups/0");
+        Assert.Empty(grid.ValidateParameters(Json("""{ "model": "loan", "fields": ["code", "categoryId"], "lookups": [ { "name": "categoryName", "field": "categoryId", "label": "title" } ] }""")));
+        Assert.Contains(grid.ValidateParameters(Json("""{ "model": "loan", "fields": ["code"], "lookups": [ { "name": "categoryName", "field": "categoryId", "label": "title" } ] }""")), e => e.Pointer == "/lookups/0");
     }
 
     [Theory]
@@ -52,7 +52,7 @@ public sealed class RecordLookupsTests
         Assert.Equal(["Pumps", "8", "9", null], rows.Select(r => r["vendorName"]));
 
         IReadOnlyList<DefinitionFieldError> Checked(string orId) => new RecordGridProvider(null!).ValidateParameters(Json(
-            $$"""{ "recordType": "shop.order", "fields": ["vendor"], "lookups": [ { "name": "vendorName", "field": "vendor", "label": "name", "orId": {{orId}} } ] }"""));
+            $$"""{ "model": "shop.order", "fields": ["vendor"], "lookups": [ { "name": "vendorName", "field": "vendor", "label": "name", "orId": {{orId}} } ] }"""));
         Assert.Empty(Checked("true"));
         Assert.Contains(Checked("\"yes\""), e => e.Pointer == "/lookups/0/orId");
     }
@@ -63,9 +63,9 @@ public sealed class RecordLookupsTests
     [Fact]
     public void A_choice_or_status_lookup_may_leave_out_its_label()   // SCRUM-1203
     {
-        Assert.Empty(Aggregate("""{ "recordType": "risk", "groupBy": "status", "measures": [ { "name": "n", "fn": "count" } ], "lookups": [ { "name": "statusName", "field": "status" } ] }"""));
-        Assert.Empty(Aggregate("""{ "recordType": "risk", "groupBy": "criterion", "measures": [ { "name": "n", "fn": "count" } ], "lookups": [ { "name": "criterionName", "field": "criterion", "label": "name" } ] }"""));
-        Assert.Contains(Aggregate("""{ "recordType": "risk", "groupBy": "status", "measures": [ { "name": "n", "fn": "count" } ], "lookups": [ { "name": "statusName", "field": "status", "label": "" } ] }"""), e => e.Pointer == "/lookups/0");
+        Assert.Empty(Aggregate("""{ "model": "risk", "groupBy": "status", "measures": [ { "name": "n", "fn": "count" } ], "lookups": [ { "name": "statusName", "field": "status" } ] }"""));
+        Assert.Empty(Aggregate("""{ "model": "risk", "groupBy": "criterion", "measures": [ { "name": "n", "fn": "count" } ], "lookups": [ { "name": "criterionName", "field": "criterion", "label": "name" } ] }"""));
+        Assert.Contains(Aggregate("""{ "model": "risk", "groupBy": "status", "measures": [ { "name": "n", "fn": "count" } ], "lookups": [ { "name": "statusName", "field": "status", "label": "" } ] }"""), e => e.Pointer == "/lookups/0");
     }
 
     [Fact]
@@ -90,9 +90,9 @@ public sealed class RecordLookupsTests
     [Fact]
     public void An_aggregate_names_the_fields_a_page_may_filter()   // SCRUM-1204
     {
-        Assert.Empty(Aggregate("""{ "recordType": "row", "groupBy": "level", "measures": [ { "name": "n", "fn": "count" } ], "filterable": ["assessmentId"] }"""));
-        Assert.Contains(Aggregate("""{ "recordType": "row", "groupBy": "level", "measures": [ { "name": "n", "fn": "count" } ], "filterable": "assessmentId" }"""), e => e.Pointer == "/filterable");
-        Assert.Contains(Aggregate("""{ "recordType": "row", "groupBy": "level", "measures": [ { "name": "n", "fn": "count" } ], "filterable": ["the id"] }"""), e => e.Pointer == "/filterable");
+        Assert.Empty(Aggregate("""{ "model": "row", "groupBy": "level", "measures": [ { "name": "n", "fn": "count" } ], "filterable": ["assessmentId"] }"""));
+        Assert.Contains(Aggregate("""{ "model": "row", "groupBy": "level", "measures": [ { "name": "n", "fn": "count" } ], "filterable": "assessmentId" }"""), e => e.Pointer == "/filterable");
+        Assert.Contains(Aggregate("""{ "model": "row", "groupBy": "level", "measures": [ { "name": "n", "fn": "count" } ], "filterable": ["the id"] }"""), e => e.Pointer == "/filterable");
     }
 
     [Fact]

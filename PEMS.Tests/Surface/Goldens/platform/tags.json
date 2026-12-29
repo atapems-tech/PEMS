@@ -10,9 +10,9 @@
         "counts": [
           {
             "everyRow": true,
+            "model": "correspondence.letter-tag",
             "name": "letterCount",
-            "parent": "tag",
-            "recordType": "correspondence.letter-tag"
+            "parent": "tag"
           }
         ],
         "fields": [
@@ -20,7 +20,7 @@
           "name",
           "color"
         ],
-        "recordType": "correspondence.tag",
+        "model": "correspondence.tag",
         "sort": [
           "name"
         ],

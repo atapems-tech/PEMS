@@ -52,7 +52,7 @@
           "list": "help-administration",
           "ensure": [
             {
-              "recordType": "help.category",
+              "model": "help.category",
               "key": "administration",
               "values": { "name": "Administration", "name-fa": "مدیریت سامانه", "icon": "bi-shield-lock", "display-order": 4 }
             }
@@ -242,7 +242,7 @@
         "payload": {
           "use": "articles-of-the-program",
           "list": "help-cmms",
-          "ensure": [{ "recordType": "help.category", "key": "cmms", "values": { "name": "CMMS", "name-fa": "نگهداری و تعمیرات", "icon": "bi-tools", "display-order": 2 } }],
+          "ensure": [{ "model": "help.category", "key": "cmms", "values": { "name": "CMMS", "name-fa": "نگهداری و تعمیرات", "icon": "bi-tools", "display-order": 2 } }],
           "columns": { "use": "keyed-columns" },
           "rows": [
             [
@@ -687,7 +687,7 @@
           "list": "help-concepts",
           "ensure": [
             {
-              "recordType": "help.category",
+              "model": "help.category",
               "key": "concepts",
               "values": { "name": "Concepts & Glossary", "name-fa": "مفاهیم و واژه‌نامه", "icon": "bi-book", "display-order": 6 }
             }
@@ -958,7 +958,7 @@
           "list": "help-disciplines",
           "ensure": [
             {
-              "recordType": "help.category",
+              "model": "help.category",
               "key": "disciplines",
               "values": { "name": "Discipline Guides", "name-fa": "راهنمای دیسیپلین‌ها", "icon": "bi-diagram-2", "display-order": 8 }
             }
@@ -1034,7 +1034,7 @@
           "list": "help-engineering",
           "ensure": [
             {
-              "recordType": "help.category",
+              "model": "help.category",
               "key": "engineering",
               "values": { "name": "Engineering", "name-fa": "مهندسی", "icon": "bi-file-earmark-text", "display-order": 1 }
             }
@@ -1305,7 +1305,7 @@
         "payload": {
           "use": "articles-of-the-program",
           "list": "help-general",
-          "ensure": [{ "recordType": "help.category", "key": "general", "values": { "name": "General", "name-fa": "عمومی", "icon": "bi-info-circle", "display-order": 0 } }],
+          "ensure": [{ "model": "help.category", "key": "general", "values": { "name": "General", "name-fa": "عمومی", "icon": "bi-info-circle", "display-order": 0 } }],
           "rows": [
             [
               "welcome-to-pems",
@@ -1375,13 +1375,13 @@
         "payload": {
           "list": "help-operations",
           "owner": "platform",
-          "recordType": "help.article",
+          "model": "help.article",
           "keyField": "code",
           "retire": { "field": "is-published", "value": "false" },
           "defaults": { "is-published": "true" },
           "ensure": [
             {
-              "recordType": "help.category",
+              "model": "help.category",
               "key": "operations",
               "values": { "name": "Operations & Production", "name-fa": "عملیات و تولید", "icon": "bi-diagram-3", "display-order": 3 }
             }
@@ -1414,7 +1414,7 @@
           "list": "help-standards",
           "ensure": [
             {
-              "recordType": "help.category",
+              "model": "help.category",
               "key": "standards",
               "values": { "name": "Standards Reference", "name-fa": "مرجع استانداردها", "icon": "bi-award", "display-order": 7 }
             }
@@ -1637,7 +1637,7 @@
           "list": "help-troubleshooting",
           "ensure": [
             {
-              "recordType": "help.category",
+              "model": "help.category",
               "key": "troubleshooting",
               "values": { "name": "Troubleshooting", "name-fa": "رفع اشکال", "icon": "bi-life-preserver", "display-order": 5 }
             }
@@ -1696,13 +1696,13 @@
         "payload": {
           "list": "procurement-help",
           "owner": "platform",
-          "recordType": "help.article",
+          "model": "help.article",
           "keyField": "code",
           "retire": { "field": "is-published", "value": "false" },
           "defaults": { "is-published": "true" },
           "ensure": [
             {
-              "recordType": "help.category",
+              "model": "help.category",
               "key": "procurement",
               "values": { "name": "Procurement and supply", "name-fa": "تدارکات و تأمین", "icon": "bi-patch-check", "display-order": 900 }
             }
@@ -1733,7 +1733,7 @@
         "payload": {
           "list": "help-visuals",
           "owner": "platform",
-          "recordType": "help.visual",
+          "model": "help.visual",
           "addMissing": ["article", "visual-type", "caption"],
           "defaults": { "is-published": "true" },
           "columns": [
@@ -1947,15 +1947,15 @@
         "fields": { "code": "code", "title": "title", "summary": "summary", "content": "content" },
         "add": { "languageCode": "$language", "articleUrl": "/p/help-article-view?code={code|url}" },
         "lists": { "relatedArticles": { "linkedFrom": "related", "where": { "is-published": true }, "fields": { "code": "code", "title": "title" } } },
-        "flags": { "hasVisual": { "recordType": "help.visual", "parent": "article", "where": { "is-published": true } } },
+        "flags": { "hasVisual": { "model": "help.visual", "parent": "article", "where": { "is-published": true } } },
         "found": "found",
-        "recordType": "help.article"
+        "model": "help.article"
       }
     },
     "shared": {
       "articles-of-a-module": {
         "owner": "platform",
-        "recordType": "help.article",
+        "model": "help.article",
         "keyField": "code",
         "retire": { "field": "is-published", "value": "false" },
         "defaults": { "is-published": "true" },
@@ -1978,7 +1978,7 @@
       },
       "articles-of-the-program": {
         "owner": "platform",
-        "recordType": "help.article",
+        "model": "help.article",
         "keyField": "code",
         "retire": { "field": "is-published", "value": "false" },
         "defaults": { "is-published": "true" },

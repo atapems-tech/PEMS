@@ -18,8 +18,8 @@
                 "en": "The strategy was not found.",
                 "fa": "استراتژی یافت نشد."
               },
-              "permission": "MaintenanceStrategy.Approve",
-              "recordType": "maintenance.strategy"
+              "model": "maintenance.strategy",
+              "permission": "MaintenanceStrategy.Approve"
             }
           },
           {
@@ -35,6 +35,12 @@
                   "when": "values.status != 'Approved'"
                 }
               ],
+              "texts": {
+                "moved": {
+                  "en": "{{tag}} (moved from v{{version}})",
+                  "fa": "{{tag}} (منتقل‌شده از نسخه‌ی {{version}})"
+                }
+              },
               "values": {
                 "move": "if(lower(coalesce(values.moveAssignments, '')) in ['true', 'on', '1'], 'true', 'false')"
               }
@@ -50,9 +56,9 @@
               "match": {
                 "id": "previous"
               },
+              "model": "maintenance.strategy",
               "optional": true,
-              "permission": "MaintenanceStrategy.Approve",
-              "recordType": "maintenance.strategy"
+              "permission": "MaintenanceStrategy.Approve"
             },
             "values": {
               "previous": "step:s.supersedes"
@@ -65,9 +71,9 @@
               "match": {
                 "criticality-class": "critical"
               },
+              "model": "assets.equipment-criticality",
               "optional": true,
               "permission": "MaintenanceStrategy.Approve",
-              "recordType": "assets.equipment-criticality",
               "where": {
                 "exists": {
                   "match": {
@@ -115,8 +121,8 @@
               "map": {
                 "toStatus": "status"
               },
-              "permission": "MaintenanceStrategy.Approve",
-              "recordType": "maintenance.strategy"
+              "model": "maintenance.strategy",
+              "permission": "MaintenanceStrategy.Approve"
             },
             "values": {
               "id": "field:id",
@@ -133,7 +139,7 @@
                 "toStatus": "to-status",
                 "version": "version-number"
               },
-              "recordType": "maintenance.strategy-history"
+              "model": "maintenance.strategy-history"
             },
             "values": {
               "action": "literal:Activated",
@@ -150,8 +156,8 @@
               "map": {
                 "toStatus": "status"
               },
-              "permission": "MaintenanceStrategy.Approve",
-              "recordType": "maintenance.strategy"
+              "model": "maintenance.strategy",
+              "permission": "MaintenanceStrategy.Approve"
             },
             "values": {
               "id": "step:p.id",
@@ -170,7 +176,7 @@
                 "toStatus": "to-status",
                 "version": "version-number"
               },
-              "recordType": "maintenance.strategy-history"
+              "model": "maintenance.strategy-history"
             },
             "values": {
               "action": "literal:Superseded",
@@ -190,24 +196,19 @@
               "args": {
                 "strategyId": "param:previous"
               },
-              "recordType": "maintenance.strategy-history",
+              "model": "maintenance.strategy-history",
               "source": "strategy-active-tags",
               "values": {
                 "action": "'Assigned'",
                 "assignment": "row.id",
-                "comment": "fillTokens(step.texts.moved, 'tag', coalesce(row.tag, ''), 'version', text(values.before))",
+                "comment": "fillTokens(values.moved, 'tag', coalesce(row.tag, ''), 'version', text(values.before))",
                 "strategy": "values.id",
                 "version-number": "values.version"
               }
             },
-            "texts": {
-              "moved": {
-                "en": "{{tag}} (moved from v{{version}})",
-                "fa": "{{tag}} (منتقل‌شده از نسخه‌ی {{version}})"
-              }
-            },
             "values": {
               "before": "step:p.version-number",
+              "moved": "step:v.moved",
               "previous": "step:p.id",
               "version": "step:s.version-number"
             },
@@ -218,8 +219,8 @@
             "handler": "record.update-where",
             "parameters": {
               "all": true,
+              "model": "maintenance.strategy-assignment",
               "permission": "MaintenanceStrategy.Approve",
-              "recordType": "maintenance.strategy-assignment",
               "set": {
                 "strategy": "values.id"
               },
@@ -282,8 +283,8 @@
                 "en": "The strategy was not found.",
                 "fa": "استراتژی یافت نشد."
               },
-              "permission": "MaintenanceStrategy.Approve",
-              "recordType": "maintenance.strategy"
+              "model": "maintenance.strategy",
+              "permission": "MaintenanceStrategy.Approve"
             }
           },
           {
@@ -386,7 +387,7 @@
               },
               "gate": "assign",
               "maxRows": 2000,
-              "recordType": "maintenance.strategy-assignment",
+              "model": "maintenance.strategy-assignment",
               "source": "strategy-assign-plan",
               "values": {
                 "assigned-by": "values.actor",
@@ -410,7 +411,7 @@
                 "summary": "changes-summary",
                 "version": "version-number"
               },
-              "recordType": "maintenance.strategy-history"
+              "model": "maintenance.strategy-history"
             },
             "values": {
               "action": "literal:Assigned",
@@ -456,8 +457,8 @@
       "key": "strategy-assignment-import-commit",
       "kind": "action",
       "parameters": {
+        "model": "maintenance.strategy-assignment",
         "profile": "strategy-assignment-import-stage",
-        "recordType": "maintenance.strategy-assignment",
         "redirect": "/p/staged-import-review?batchId={id}&import=strategy-assignment-import"
       }
     },
@@ -467,8 +468,8 @@
       "key": "strategy-assignment-import-discard",
       "kind": "action",
       "parameters": {
+        "model": "maintenance.strategy-assignment",
         "profile": "strategy-assignment-import-stage",
-        "recordType": "maintenance.strategy-assignment",
         "redirect": "/p/strategy-import"
       }
     },
@@ -479,8 +480,8 @@
       "kind": "action",
       "parameters": {
         "get": true,
-        "profile": "strategy-assignment-import-stage",
-        "recordType": "maintenance.strategy-assignment"
+        "model": "maintenance.strategy-assignment",
+        "profile": "strategy-assignment-import-stage"
       }
     },
     "/a/strategy-assignment-import-reject": {
@@ -489,8 +490,8 @@
       "key": "strategy-assignment-import-reject",
       "kind": "action",
       "parameters": {
+        "model": "maintenance.strategy-assignment",
         "profile": "strategy-assignment-import-stage",
-        "recordType": "maintenance.strategy-assignment",
         "redirect": "/p/strategy-import"
       }
     },
@@ -506,7 +507,7 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "core.staged-import-row",
+        "model": "core.staged-import-row",
         "required": [
           "decision"
         ]
@@ -528,7 +529,7 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "core.staged-import-row",
+        "model": "core.staged-import-row",
         "required": [
           "decision"
         ]
@@ -668,6 +669,7 @@
         },
         "mappingVersion": "strategy-assignment-v1",
         "maxRows": 20000,
+        "model": "maintenance.strategy-assignment",
         "normalizers": {
           "strategy-type": "compact"
         },
@@ -680,7 +682,6 @@
         "previewSubtitle": "{strategy-id:text} {class-code:text} {mode-code:text} {strategy-type:text}",
         "previewTitle": "{equipment:text}",
         "profile": "strategy-assignment-import-stage",
-        "recordType": "maintenance.strategy-assignment",
         "redirect": "/p/staged-import-review?batchId={id}&import=strategy-assignment-import",
         "sheets": {
           "mode": "first",
@@ -761,8 +762,8 @@
       "parameters": {
         "fileName": "rcm-assignments-template",
         "get": true,
-        "profile": "strategy-assignment-import-stage",
-        "recordType": "maintenance.strategy-assignment"
+        "model": "maintenance.strategy-assignment",
+        "profile": "strategy-assignment-import-stage"
       }
     },
     "/a/strategy-create": {
@@ -796,9 +797,9 @@
               "match": {
                 "id": "failureModeId"
               },
+              "model": "maintenance.failure-mode",
               "optional": true,
-              "permission": "MaintenanceStrategy.Create",
-              "recordType": "maintenance.failure-mode"
+              "permission": "MaintenanceStrategy.Create"
             }
           },
           {
@@ -808,9 +809,9 @@
               "match": {
                 "code": "typeCode"
               },
+              "model": "maintenance.strategy-type",
               "optional": true,
-              "permission": "MaintenanceStrategy.Create",
-              "recordType": "maintenance.strategy-type"
+              "permission": "MaintenanceStrategy.Create"
             },
             "values": {
               "typeCode": "step:c.typeCode"
@@ -855,7 +856,7 @@
                 "tripThreshold": "trip-threshold",
                 "typeRef": "type-ref"
               },
-              "recordType": "maintenance.strategy",
+              "model": "maintenance.strategy",
               "rules": "content"
             },
             "values": {
@@ -880,7 +881,7 @@
                 "toStatus": "to-status",
                 "version": "version-number"
               },
-              "recordType": "maintenance.strategy-history"
+              "model": "maintenance.strategy-history"
             },
             "values": {
               "action": "literal:Created",
@@ -904,8 +905,8 @@
       "key": "strategy-import-commit",
       "kind": "action",
       "parameters": {
+        "model": "maintenance.strategy",
         "profile": "strategy-import-stage",
-        "recordType": "maintenance.strategy",
         "redirect": "/p/staged-import-review?batchId={id}&import=strategy-import"
       }
     },
@@ -915,8 +916,8 @@
       "key": "strategy-import-discard",
       "kind": "action",
       "parameters": {
+        "model": "maintenance.strategy",
         "profile": "strategy-import-stage",
-        "recordType": "maintenance.strategy",
         "redirect": "/p/strategy-import"
       }
     },
@@ -927,8 +928,8 @@
       "kind": "action",
       "parameters": {
         "get": true,
-        "profile": "strategy-import-stage",
-        "recordType": "maintenance.strategy"
+        "model": "maintenance.strategy",
+        "profile": "strategy-import-stage"
       }
     },
     "/a/strategy-import-reject": {
@@ -937,8 +938,8 @@
       "key": "strategy-import-reject",
       "kind": "action",
       "parameters": {
+        "model": "maintenance.strategy",
         "profile": "strategy-import-stage",
-        "recordType": "maintenance.strategy",
         "redirect": "/p/strategy-import"
       }
     },
@@ -954,7 +955,7 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "core.staged-import-row",
+        "model": "core.staged-import-row",
         "required": [
           "decision"
         ]
@@ -976,7 +977,7 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "core.staged-import-row",
+        "model": "core.staged-import-row",
         "required": [
           "decision"
         ]
@@ -1156,6 +1157,7 @@
         },
         "mappingVersion": "strategy-v1",
         "maxRows": 20000,
+        "model": "maintenance.strategy",
         "normalizers": {
           "alarm-threshold": "number",
           "consequence-category": "compact",
@@ -1173,7 +1175,6 @@
         "previewSubtitle": "{title:text}",
         "previewTitle": "{equipment-class:text}/{failure-mode:text}/{strategy-type}",
         "profile": "strategy-import-stage",
-        "recordType": "maintenance.strategy",
         "redirect": "/p/staged-import-review?batchId={id}&import=strategy-import",
         "required": [
           "equipment-class",
@@ -1349,8 +1350,8 @@
       "parameters": {
         "fileName": "rcm-strategies-template",
         "get": true,
-        "profile": "strategy-import-stage",
-        "recordType": "maintenance.strategy"
+        "model": "maintenance.strategy",
+        "profile": "strategy-import-stage"
       }
     },
     "/a/strategy-override-approve": {
@@ -1371,8 +1372,8 @@
                 "en": "The assignment was not found.",
                 "fa": "تخصیص یافت نشد."
               },
+              "model": "maintenance.strategy-assignment",
               "permission": "MaintenanceStrategy.Approve",
-              "recordType": "maintenance.strategy-assignment",
               "where": {
                 "is-active": true
               }
@@ -1409,8 +1410,8 @@
             "as": "done",
             "handler": "record.update-where",
             "parameters": {
+              "model": "maintenance.strategy-assignment",
               "permission": "MaintenanceStrategy.Approve",
-              "recordType": "maintenance.strategy-assignment",
               "set": {
                 "override-approved-at": "now()",
                 "override-approved-by": "values.employee",
@@ -1451,9 +1452,9 @@
               "match": {
                 "id": "id"
               },
+              "model": "assets.equipment",
               "optional": true,
-              "permission": "MaintenanceStrategy.Approve",
-              "recordType": "assets.equipment"
+              "permission": "MaintenanceStrategy.Approve"
             },
             "values": {
               "id": "step:a.equipment"
@@ -1470,8 +1471,8 @@
                 "en": "The strategy was not found.",
                 "fa": "استراتژی یافت نشد."
               },
-              "permission": "MaintenanceStrategy.Approve",
-              "recordType": "maintenance.strategy"
+              "model": "maintenance.strategy",
+              "permission": "MaintenanceStrategy.Approve"
             },
             "values": {
               "strategyKey": "step:a.strategy"
@@ -1488,7 +1489,7 @@
                 "summary": "changes-summary",
                 "version": "version-number"
               },
-              "recordType": "maintenance.strategy-history"
+              "model": "maintenance.strategy-history"
             },
             "values": {
               "action": "literal:OverrideApproved",
@@ -1526,8 +1527,8 @@
                 "en": "The assignment was not found.",
                 "fa": "تخصیص یافت نشد."
               },
+              "model": "maintenance.strategy-assignment",
               "permission": "MaintenanceStrategy.Approve",
-              "recordType": "maintenance.strategy-assignment",
               "where": {
                 "is-active": true
               }
@@ -1571,8 +1572,8 @@
             "as": "done",
             "handler": "record.update-where",
             "parameters": {
+              "model": "maintenance.strategy-assignment",
               "permission": "MaintenanceStrategy.Approve",
-              "recordType": "maintenance.strategy-assignment",
               "set": {
                 "override-approved-at": "now()",
                 "override-approved-by": "values.employee",
@@ -1613,9 +1614,9 @@
               "match": {
                 "id": "id"
               },
+              "model": "assets.equipment",
               "optional": true,
-              "permission": "MaintenanceStrategy.Approve",
-              "recordType": "assets.equipment"
+              "permission": "MaintenanceStrategy.Approve"
             },
             "values": {
               "id": "step:a.equipment"
@@ -1632,8 +1633,8 @@
                 "en": "The strategy was not found.",
                 "fa": "استراتژی یافت نشد."
               },
-              "permission": "MaintenanceStrategy.Approve",
-              "recordType": "maintenance.strategy"
+              "model": "maintenance.strategy",
+              "permission": "MaintenanceStrategy.Approve"
             },
             "values": {
               "strategyKey": "step:a.strategy"
@@ -1650,7 +1651,7 @@
                 "summary": "changes-summary",
                 "version": "version-number"
               },
-              "recordType": "maintenance.strategy-history"
+              "model": "maintenance.strategy-history"
             },
             "values": {
               "action": "literal:OverrideRejected",
@@ -1688,8 +1689,8 @@
                 "en": "The assignment was not found.",
                 "fa": "تخصیص یافت نشد."
               },
+              "model": "maintenance.strategy-assignment",
               "permission": "MaintenanceStrategy.Edit",
-              "recordType": "maintenance.strategy-assignment",
               "where": {
                 "is-active": true
               }
@@ -1702,9 +1703,9 @@
               "match": {
                 "id": "id"
               },
+              "model": "assets.equipment",
               "optional": true,
-              "permission": "MaintenanceStrategy.Edit",
-              "recordType": "assets.equipment"
+              "permission": "MaintenanceStrategy.Edit"
             },
             "values": {
               "id": "step:a.equipment"
@@ -1721,8 +1722,8 @@
                 "en": "The strategy was not found.",
                 "fa": "استراتژی یافت نشد."
               },
-              "permission": "MaintenanceStrategy.Edit",
-              "recordType": "maintenance.strategy"
+              "model": "maintenance.strategy",
+              "permission": "MaintenanceStrategy.Edit"
             },
             "values": {
               "strategyKey": "step:a.strategy"
@@ -1769,8 +1770,8 @@
             "as": "done",
             "handler": "record.update-where",
             "parameters": {
+              "model": "maintenance.strategy-assignment",
               "permission": "MaintenanceStrategy.Edit",
-              "recordType": "maintenance.strategy-assignment",
               "set": {
                 "override-approved-at": "null",
                 "override-approved-by": "null",
@@ -1802,7 +1803,7 @@
                 "summary": "changes-summary",
                 "version": "version-number"
               },
-              "recordType": "maintenance.strategy-history"
+              "model": "maintenance.strategy-history"
             },
             "values": {
               "action": "literal:OverrideRequested",
@@ -1840,16 +1841,16 @@
                 "en": "The strategy was not found.",
                 "fa": "استراتژی یافت نشد."
               },
-              "permission": "MaintenanceStrategy.Approve",
-              "recordType": "maintenance.strategy"
+              "model": "maintenance.strategy",
+              "permission": "MaintenanceStrategy.Approve"
             }
           },
           {
             "as": "done",
             "handler": "record.update-where",
             "parameters": {
+              "model": "maintenance.strategy",
               "permission": "MaintenanceStrategy.Approve",
-              "recordType": "maintenance.strategy",
               "set": {
                 "is-active": "false",
                 "retired-at": "now()",
@@ -1883,8 +1884,8 @@
             "as": "closed",
             "handler": "record.update-where",
             "parameters": {
+              "model": "maintenance.strategy-assignment",
               "permission": "MaintenanceStrategy.Approve",
-              "recordType": "maintenance.strategy-assignment",
               "set": {
                 "is-active": "false",
                 "status": "'Retired'"
@@ -1906,7 +1907,7 @@
                 "toStatus": "to-status",
                 "version": "version-number"
               },
-              "recordType": "maintenance.strategy-history"
+              "model": "maintenance.strategy-history"
             },
             "values": {
               "action": "literal:Retired",
@@ -1944,8 +1945,8 @@
                 "en": "The strategy was not found.",
                 "fa": "استراتژی یافت نشد."
               },
-              "permission": "MaintenanceStrategy.Approve",
-              "recordType": "maintenance.strategy"
+              "model": "maintenance.strategy",
+              "permission": "MaintenanceStrategy.Approve"
             }
           },
           {
@@ -1985,8 +1986,8 @@
             "handler": "workflow.transition",
             "parameters": {
               "flow": "maintenance.strategy-approval",
-              "permission": "MaintenanceStrategy.Approve",
-              "recordType": "maintenance.strategy"
+              "model": "maintenance.strategy",
+              "permission": "MaintenanceStrategy.Approve"
             },
             "values": {
               "actionType": "literal:Approve",
@@ -2005,8 +2006,8 @@
                 "byName": "approved-by",
                 "toStatus": "status"
               },
-              "permission": "MaintenanceStrategy.Approve",
-              "recordType": "maintenance.strategy"
+              "model": "maintenance.strategy",
+              "permission": "MaintenanceStrategy.Approve"
             },
             "values": {
               "at": "step:v.now",
@@ -2027,7 +2028,7 @@
                 "toStatus": "to-status",
                 "version": "version-number"
               },
-              "recordType": "maintenance.strategy-history"
+              "model": "maintenance.strategy-history"
             },
             "values": {
               "action": "literal:Approved",
@@ -2065,8 +2066,8 @@
                 "en": "The strategy was not found.",
                 "fa": "استراتژی یافت نشد."
               },
-              "permission": "MaintenanceStrategy.Approve",
-              "recordType": "maintenance.strategy"
+              "model": "maintenance.strategy",
+              "permission": "MaintenanceStrategy.Approve"
             }
           },
           {
@@ -2113,8 +2114,8 @@
             "handler": "workflow.transition",
             "parameters": {
               "flow": "maintenance.strategy-approval",
-              "permission": "MaintenanceStrategy.Approve",
-              "recordType": "maintenance.strategy"
+              "model": "maintenance.strategy",
+              "permission": "MaintenanceStrategy.Approve"
             },
             "values": {
               "actionType": "literal:Reject",
@@ -2130,8 +2131,8 @@
               "map": {
                 "toStatus": "status"
               },
-              "permission": "MaintenanceStrategy.Approve",
-              "recordType": "maintenance.strategy"
+              "model": "maintenance.strategy",
+              "permission": "MaintenanceStrategy.Approve"
             },
             "values": {
               "id": "field:id",
@@ -2149,7 +2150,7 @@
                 "toStatus": "to-status",
                 "version": "version-number"
               },
-              "recordType": "maintenance.strategy-history"
+              "model": "maintenance.strategy-history"
             },
             "values": {
               "action": "literal:Rejected",
@@ -2187,8 +2188,8 @@
                 "en": "The strategy was not found.",
                 "fa": "استراتژی یافت نشد."
               },
-              "permission": "MaintenanceStrategy.Edit",
-              "recordType": "maintenance.strategy"
+              "model": "maintenance.strategy",
+              "permission": "MaintenanceStrategy.Edit"
             }
           },
           {
@@ -2237,9 +2238,9 @@
               "match": {
                 "id": "failureModeId"
               },
+              "model": "maintenance.failure-mode",
               "optional": true,
-              "permission": "MaintenanceStrategy.Edit",
-              "recordType": "maintenance.failure-mode"
+              "permission": "MaintenanceStrategy.Edit"
             }
           },
           {
@@ -2249,9 +2250,9 @@
               "match": {
                 "code": "typeCode"
               },
+              "model": "maintenance.strategy-type",
               "optional": true,
-              "permission": "MaintenanceStrategy.Edit",
-              "recordType": "maintenance.strategy-type"
+              "permission": "MaintenanceStrategy.Edit"
             },
             "values": {
               "typeCode": "step:c.typeCode"
@@ -2325,8 +2326,8 @@
                 "tripThreshold": "trip-threshold",
                 "typeRef": "type-ref"
               },
+              "model": "maintenance.strategy",
               "permission": "MaintenanceStrategy.Edit",
-              "recordType": "maintenance.strategy",
               "rules": "content",
               "stale": {
                 "en": "The strategy was changed by another user. Reload the page and apply your changes again.",
@@ -2361,7 +2362,7 @@
                 "toStatus": "to-status",
                 "version": "version-number"
               },
-              "recordType": "maintenance.strategy-history"
+              "model": "maintenance.strategy-history"
             },
             "values": {
               "action": "literal:Edited",
@@ -2381,9 +2382,9 @@
               "match": {
                 "family-id": "family"
               },
+              "model": "maintenance.strategy",
               "order": "version-number",
-              "permission": "MaintenanceStrategy.Edit",
-              "recordType": "maintenance.strategy"
+              "permission": "MaintenanceStrategy.Edit"
             },
             "values": {
               "family": "step:s.family-id"
@@ -2480,7 +2481,7 @@
                 "typeRef": "type-ref",
                 "versionNumber": "version-number"
               },
-              "recordType": "maintenance.strategy",
+              "model": "maintenance.strategy",
               "rules": "content"
             },
             "values": {
@@ -2514,7 +2515,7 @@
                 "toStatus": "to-status",
                 "version": "version-number"
               },
-              "recordType": "maintenance.strategy-history"
+              "model": "maintenance.strategy-history"
             },
             "values": {
               "action": "literal:NewVersion",
@@ -2565,8 +2566,8 @@
                 "en": "The strategy was not found.",
                 "fa": "استراتژی یافت نشد."
               },
-              "permission": "MaintenanceStrategy.Edit",
-              "recordType": "maintenance.strategy"
+              "model": "maintenance.strategy",
+              "permission": "MaintenanceStrategy.Edit"
             }
           },
           {
@@ -2600,8 +2601,8 @@
                 "by": "submitted-by-employee",
                 "toStatus": "status"
               },
+              "model": "maintenance.strategy",
               "permission": "MaintenanceStrategy.Edit",
-              "recordType": "maintenance.strategy",
               "rules": "content"
             },
             "values": {
@@ -2616,8 +2617,8 @@
             "handler": "workflow.start",
             "parameters": {
               "flow": "maintenance.strategy-approval",
-              "permission": "MaintenanceStrategy.Edit",
-              "recordType": "maintenance.strategy"
+              "model": "maintenance.strategy",
+              "permission": "MaintenanceStrategy.Edit"
             },
             "values": {
               "recordId": "field:id"
@@ -2633,7 +2634,7 @@
                 "toStatus": "to-status",
                 "version": "version-number"
               },
-              "recordType": "maintenance.strategy-history"
+              "model": "maintenance.strategy-history"
             },
             "values": {
               "action": "literal:Submitted",
@@ -2670,16 +2671,16 @@
                 "en": "The assignment was not found.",
                 "fa": "تخصیص یافت نشد."
               },
-              "permission": "MaintenanceStrategy.Approve",
-              "recordType": "maintenance.strategy-assignment"
+              "model": "maintenance.strategy-assignment",
+              "permission": "MaintenanceStrategy.Approve"
             }
           },
           {
             "as": "done",
             "handler": "record.update-where",
             "parameters": {
+              "model": "maintenance.strategy-assignment",
               "permission": "MaintenanceStrategy.Approve",
-              "recordType": "maintenance.strategy-assignment",
               "set": {
                 "is-active": "false",
                 "status": "'Retired'"
@@ -2715,9 +2716,9 @@
               "match": {
                 "id": "id"
               },
+              "model": "assets.equipment",
               "optional": true,
-              "permission": "MaintenanceStrategy.Approve",
-              "recordType": "assets.equipment"
+              "permission": "MaintenanceStrategy.Approve"
             },
             "values": {
               "id": "step:a.equipment"
@@ -2734,8 +2735,8 @@
                 "en": "The strategy was not found.",
                 "fa": "استراتژی یافت نشد."
               },
-              "permission": "MaintenanceStrategy.Approve",
-              "recordType": "maintenance.strategy"
+              "model": "maintenance.strategy",
+              "permission": "MaintenanceStrategy.Approve"
             },
             "values": {
               "strategyKey": "step:a.strategy"
@@ -2752,7 +2753,7 @@
                 "summary": "changes-summary",
                 "version": "version-number"
               },
-              "recordType": "maintenance.strategy-history"
+              "model": "maintenance.strategy-history"
             },
             "values": {
               "action": "literal:Unassigned",
@@ -2853,8 +2854,8 @@
             "name": "strategyType"
           }
         ],
+        "model": "maintenance.strategy-assignment",
         "permission": "MaintenanceStrategy.Approve",
-        "recordType": "maintenance.strategy-assignment",
         "where": {
           "is-active": true,
           "status": "Active"
@@ -2881,7 +2882,7 @@
             "name": "tag"
           }
         ],
-        "recordType": "maintenance.strategy-assignment",
+        "model": "maintenance.strategy-assignment",
         "where": {
           "is-active": true,
           "strategy": "param:strategyId"
@@ -3003,7 +3004,7 @@
           "committed-at",
           "created-at"
         ],
-        "recordType": "core.staged-import-batch",
+        "model": "core.staged-import-batch",
         "search": [
           "file-name",
           "mapping-version",
@@ -3055,9 +3056,9 @@
         "counts": [
           {
             "everyRow": true,
+            "model": "work.pm-plan",
             "name": "planCount",
             "parent": "strategy-assignment",
-            "recordType": "work.pm-plan",
             "where": {
               "is-active": true
             }
@@ -3105,7 +3106,7 @@
             "target": "assets.equipment-class"
           }
         ],
-        "recordType": "maintenance.strategy-assignment",
+        "model": "maintenance.strategy-assignment",
         "sort": [
           "equipment.tag-number"
         ],
@@ -3130,8 +3131,8 @@
             "name": "rows"
           }
         ],
+        "model": "assets.functional-location",
         "permission": "MaintenanceStrategy.Approve",
-        "recordType": "assets.functional-location",
         "where": {
           "$expr": "row.area != null and row.area != ''",
           "is-active": true
@@ -3147,8 +3148,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{name} ({code})",
-        "order": "name",
-        "recordType": "assets.equipment-class"
+        "model": "assets.equipment-class",
+        "order": "name"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3165,8 +3166,8 @@
             "name": "rows"
           }
         ],
+        "model": "assets.functional-location",
         "permission": "MaintenanceStrategy.Approve",
-        "recordType": "assets.functional-location",
         "where": {
           "$expr": "row.plant != null and row.plant != ''",
           "is-active": true
@@ -3191,8 +3192,8 @@
             "name": "rows"
           }
         ],
+        "model": "assets.equipment",
         "permission": "MaintenanceStrategy.Approve",
-        "recordType": "assets.equipment",
         "where": {
           "$expr": "row['equipment-type'] != null and row['equipment-type'] != ''",
           "is-active": true
@@ -3214,8 +3215,8 @@
             "name": "rows"
           }
         ],
+        "model": "assets.functional-location",
         "permission": "MaintenanceStrategy.Approve",
-        "recordType": "assets.functional-location",
         "where": {
           "$expr": "row.unit != null and row.unit != ''",
           "is-active": true
@@ -3368,8 +3369,8 @@
           "equipment",
           "strategy"
         ],
+        "model": "maintenance.strategy-assignment",
         "permission": "MaintenanceStrategy.View",
-        "recordType": "maintenance.strategy-assignment",
         "where": {
           "is-active": true,
           "status": "Active"
@@ -3557,8 +3558,8 @@
           "functional-location",
           "area"
         ],
+        "model": "assets.equipment",
         "permission": "MaintenanceStrategy.View",
-        "recordType": "assets.equipment",
         "where": {
           "is-active": true
         }
@@ -3579,8 +3580,8 @@
           "area",
           "unit"
         ],
-        "permission": "MaintenanceStrategy.View",
-        "recordType": "assets.functional-location"
+        "model": "assets.functional-location",
+        "permission": "MaintenanceStrategy.View"
       },
       "permission": "MaintenanceStrategy.View",
       "provider": "record",
@@ -3703,8 +3704,8 @@
         "fields": [
           "status"
         ],
+        "model": "maintenance.strategy",
         "permission": "MaintenanceStrategy.View",
-        "recordType": "maintenance.strategy",
         "where": {
           "is-active": true,
           "status": {
@@ -3732,8 +3733,8 @@
           "name",
           "is-active"
         ],
-        "permission": "MaintenanceStrategy.Approve",
-        "recordType": "organization.discipline"
+        "model": "organization.discipline",
+        "permission": "MaintenanceStrategy.Approve"
       },
       "permission": "MaintenanceStrategy.Approve",
       "provider": "record",
@@ -3760,8 +3761,8 @@
           "equipment-type",
           "discipline"
         ],
+        "model": "assets.equipment",
         "permission": "MaintenanceStrategy.Approve",
-        "recordType": "assets.equipment",
         "where": {
           "is-active": true
         }
@@ -3788,7 +3789,7 @@
             "template": "{code} {name}"
           }
         ],
-        "recordType": "maintenance.failure-cause",
+        "model": "maintenance.failure-cause",
         "sort": [
           "name"
         ],
@@ -3814,9 +3815,9 @@
       "kind": "data-source",
       "parameters": {
         "label": "{code} {name}",
+        "model": "maintenance.failure-cause",
         "order": "name",
         "permission": "MaintenanceStrategy.View",
-        "recordType": "maintenance.failure-cause",
         "value": "id",
         "where": {
           "is-active": true
@@ -3847,8 +3848,8 @@
             "template": "{code} {name}"
           }
         ],
+        "model": "maintenance.failure-mode",
         "permission": "MaintenanceStrategy.View",
-        "recordType": "maintenance.failure-mode",
         "sort": [
           "name"
         ],
@@ -3874,9 +3875,9 @@
       "kind": "data-source",
       "parameters": {
         "label": "{code} {name}",
+        "model": "maintenance.failure-mode",
         "order": "name",
         "permission": "MaintenanceStrategy.View",
-        "recordType": "maintenance.failure-mode",
         "value": "id",
         "where": {
           "is-active": true
@@ -3957,7 +3958,7 @@
           "justification",
           "description"
         ],
-        "recordType": "maintenance.strategy",
+        "model": "maintenance.strategy",
         "versionAs": "rowVersion",
         "where": {
           "id": "param:id"
@@ -4192,7 +4193,7 @@
             "name": "legacyTag"
           }
         ],
-        "recordType": "maintenance.strategy"
+        "model": "maintenance.strategy"
       },
       "permission": "MaintenanceStrategy.View",
       "provider": "record",
@@ -4223,7 +4224,7 @@
             "name": "strategy"
           }
         ],
-        "recordType": "maintenance.strategy-history",
+        "model": "maintenance.strategy-history",
         "sort": [
           "-timestamp"
         ],
@@ -4277,7 +4278,7 @@
           "committed-at",
           "created-at"
         ],
-        "recordType": "core.staged-import-batch",
+        "model": "core.staged-import-batch",
         "search": [
           "file-name",
           "mapping-version",
@@ -4329,9 +4330,9 @@
         ],
         "counts": [
           {
+            "model": "maintenance.strategy-assignment",
             "name": "assignedTags",
             "parent": "strategy",
-            "recordType": "maintenance.strategy-assignment",
             "where": {
               "is-active": true,
               "status": "Active"
@@ -4399,7 +4400,7 @@
             "name": "modeName"
           }
         ],
-        "recordType": "maintenance.strategy",
+        "model": "maintenance.strategy",
         "search": [
           "title",
           "failure-mode-code",
@@ -4439,8 +4440,8 @@
           "area",
           "unit"
         ],
-        "permission": "MaintenanceStrategy.Approve",
-        "recordType": "assets.functional-location"
+        "model": "assets.functional-location",
+        "permission": "MaintenanceStrategy.Approve"
       },
       "permission": "MaintenanceStrategy.Approve",
       "provider": "record",
@@ -4504,7 +4505,7 @@
             "name": "assignmentStatus"
           }
         ],
-        "recordType": "work.pm-plan",
+        "model": "work.pm-plan",
         "sort": [
           "plan-number"
         ],
@@ -4551,9 +4552,9 @@
         "counts": [
           {
             "everyRow": true,
+            "model": "work.pm-plan",
             "name": "planCount",
             "parent": "strategy-assignment",
-            "recordType": "work.pm-plan",
             "where": {
               "is-active": true
             }
@@ -4575,7 +4576,7 @@
             "name": "strategyVersion"
           }
         ],
-        "recordType": "maintenance.strategy-assignment",
+        "model": "maintenance.strategy-assignment",
         "sort": [
           "strategy"
         ],
@@ -4603,8 +4604,8 @@
             "name": "equipment"
           }
         ],
+        "model": "assets.equipment-criticality",
         "permission": "MaintenanceStrategy.View",
-        "recordType": "assets.equipment-criticality",
         "sort": [
           "id"
         ],
@@ -4635,8 +4636,8 @@
           "functional-location",
           "area"
         ],
+        "model": "assets.equipment",
         "permission": "MaintenanceStrategy.View",
-        "recordType": "assets.equipment",
         "where": {
           "id": "param:equipmentId"
         }
@@ -4864,7 +4865,7 @@
             "name": "strategyVersion"
           }
         ],
-        "recordType": "work.pm-plan",
+        "model": "work.pm-plan",
         "sort": [
           "next-due-date"
         ],
@@ -4899,7 +4900,7 @@
             "name": "created-at"
           }
         ],
-        "recordType": "work.work-order",
+        "model": "work.work-order",
         "sort": [
           "-created-at"
         ],
@@ -4939,8 +4940,8 @@
           "strategy-type",
           "equipment-class"
         ],
+        "model": "maintenance.strategy",
         "permission": "MaintenanceStrategy.Approve",
-        "recordType": "maintenance.strategy",
         "where": {
           "id": "param:strategyId"
         }
@@ -5071,8 +5072,8 @@
             "name": "modeName"
           }
         ],
+        "model": "maintenance.strategy",
         "permission": "MaintenanceStrategy.Approve",
-        "recordType": "maintenance.strategy",
         "sort": [
           "equipment-class.name",
           "failure-mode-code"
@@ -5124,8 +5125,8 @@
             "name": "modeCode"
           }
         ],
+        "model": "maintenance.strategy",
         "permission": "MaintenanceStrategy.Approve",
-        "recordType": "maintenance.strategy",
         "where": {
           "is-active": true,
           "status": {
@@ -5166,7 +5167,7 @@
             "name": "family-id"
           }
         ],
-        "recordType": "maintenance.strategy",
+        "model": "maintenance.strategy",
         "sort": [
           "version-number"
         ],

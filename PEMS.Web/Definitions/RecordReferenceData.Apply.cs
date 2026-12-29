@@ -12,7 +12,7 @@ namespace PEMS.Web.Definitions;
 public static partial class RecordReferenceDataApplier
 {
     /// <summary>What the lists of one run share, and what was written so far.</summary>
-    private sealed record SeedRun(PEMSDbContext Db, RecordTypeRegistry Registry, IRichTextSanitizerService? Sanitizer, List<string> Problems)
+    private sealed record SeedRun(PEMSDbContext Db, RecordModelRegistry Registry, IRichTextSanitizerService? Sanitizer, List<string> Problems)
     {
         /// <summary>The links go in after every list is applied: a row may link to a row of another list.</summary>
         public List<PendingLinks> Pending { get; } = [];
@@ -30,16 +30,16 @@ public static partial class RecordReferenceDataApplier
         var problems = new List<string>();
         if (!db.Database.IsSqlServer()) return problems;
         var samplesOn = string.Equals(services.GetService<IConfiguration>()?[SamplesSetting], "true", StringComparison.OrdinalIgnoreCase);
-        var registry = new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>());
+        var registry = new RecordModelRegistry(services.GetRequiredService<IDefinitionStore>());
         var published = await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync("reference-data", "core", ct);
         var lists = ReferenceDataCatalog.Effective(published, problems)
             .Select(d => (Definition: d, Target: ReferenceDataPart.Target(d.PayloadJson)))
-            .Where(l => l.Target.RecordType is not null && (samplesOn || !l.Target.Sample))
-            .OrderBy(l => l.Target.Sample).ThenBy(l => IsForeign(l.Definition.Key, l.Target.RecordType!))
+            .Where(l => l.Target.RecordModel is not null && (samplesOn || !l.Target.Sample))
+            .OrderBy(l => l.Target.Sample).ThenBy(l => IsForeign(l.Definition.Key, l.Target.RecordModel!))
             .ThenBy(l => l.Definition.Key, StringComparer.Ordinal).ToList();
         var run = new SeedRun(db, registry, services.GetService<IRichTextSanitizerService>(), problems);
-        foreach (var (definition, recordTypeKey) in await TargetsFirstAsync(registry, lists.Select(l => (l.Definition, l.Target.RecordType!)).ToList(), ct))
-            await ApplyListAsync(run, definition, recordTypeKey, ct);
+        foreach (var (definition, recordModelKey) in await TargetsFirstAsync(registry, lists.Select(l => (l.Definition, l.Target.RecordModel!)).ToList(), ct))
+            await ApplyListAsync(run, definition, recordModelKey, ct);
 
         var linked = 0;
         foreach (var batch in run.Pending.GroupBy(p => p.Type.Key))
@@ -52,17 +52,17 @@ public static partial class RecordReferenceDataApplier
         return problems;
     }
 
-    private static async Task<IReadOnlyList<(PublishedDefinition Definition, string RecordType)>> TargetsFirstAsync(RecordTypeRegistry registry,
-        List<(PublishedDefinition Definition, string RecordType)> lists, CancellationToken ct)
+    private static async Task<IReadOnlyList<(PublishedDefinition Definition, string RecordModel)>> TargetsFirstAsync(RecordModelRegistry registry,
+        List<(PublishedDefinition Definition, string RecordModel)> lists, CancellationToken ct)
     {
         var targets = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
-        foreach (var key in lists.Select(l => l.RecordType).Distinct())
+        foreach (var key in lists.Select(l => l.RecordModel).Distinct())
             targets[key] = (await registry.GetAsync(key, ct))?.Fields.Where(f => f.Type == "lookup" && f.Target != key).Select(f => f.Target)
                 .OfType<string>().ToHashSet(StringComparer.Ordinal) ?? [];
         var ordered = new List<(PublishedDefinition, string)>();
         while (lists.Count > 0)
         {
-            var next = Math.Max(0, lists.FindIndex(l => !lists.Any(other => targets[l.RecordType].Contains(other.RecordType))));
+            var next = Math.Max(0, lists.FindIndex(l => !lists.Any(other => targets[l.RecordModel].Contains(other.RecordModel))));
             ordered.Add(lists[next]);
             lists.RemoveAt(next);
         }
@@ -72,11 +72,11 @@ public static partial class RecordReferenceDataApplier
     private static bool IsRefusedWrite(Exception ex) => ex is System.Data.Common.DbException or GridQueryException or ArgumentException;
 
     /// <summary>One list: what keeps it from being written is a problem, else its rows are written.</summary>
-    private static async Task ApplyListAsync(SeedRun run, PublishedDefinition definition, string recordTypeKey, CancellationToken ct)
+    private static async Task ApplyListAsync(SeedRun run, PublishedDefinition definition, string recordModelKey, CancellationToken ct)
     {
         void Problem(string text) => run.Problems.Add($"reference-data {definition.Key}: {text}");
-        var type = await run.Registry.GetAsync(recordTypeKey, ct);
-        if (type is null) { Problem($"the record type '{recordTypeKey}' does not exist."); return; }
+        var type = await run.Registry.GetAsync(recordModelKey, ct);
+        if (type is null) { Problem($"the model '{recordModelKey}' does not exist."); return; }
         if (type.Fixed) { Problem($"the access of {type.Key} is fixed; no list writes it."); return; }
         var options = ReferenceDataPart.Options(definition.PayloadJson);
         var key = KeyName(type, ReferenceDataPart.KeyField(definition.PayloadJson));
@@ -91,7 +91,7 @@ public static partial class RecordReferenceDataApplier
 
     /// <summary>Writes the rows of a list: only the missing ones when it names an identity (<c>addMissing</c>), else by the plan over the stored
     /// rows.</summary>
-    private static async Task WriteListAsync(SeedRun run, RecordType type, string? key, string list, SeedOptions options,
+    private static async Task WriteListAsync(SeedRun run, RecordModel type, string? key, string list, SeedOptions options,
         IReadOnlyList<ShippedRow> rows, CancellationToken ct)
     {
         var (db, registry, sanitizer, problems) = run;

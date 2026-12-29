@@ -18,7 +18,7 @@
           "storageLocation": "storage-location",
           "unit": "unit"
         },
-        "recordType": "warehouse.spare-part"
+        "model": "warehouse.spare-part"
       },
       "redirect": "/p/spare-parts",
       "success": {
@@ -33,7 +33,7 @@
       "kind": "action",
       "parameters": {
         "deactivate": true,
-        "recordType": "warehouse.spare-part"
+        "model": "warehouse.spare-part"
       },
       "redirect": "/p/spare-parts",
       "success": {
@@ -59,7 +59,7 @@
           "storageLocation": "storage-location",
           "unit": "unit"
         },
-        "recordType": "warehouse.spare-part",
+        "model": "warehouse.spare-part",
         "required": [
           "part-number",
           "part-name"
@@ -95,7 +95,7 @@
           "reorder-point",
           "storage-location"
         ],
-        "recordType": "warehouse.spare-part",
+        "model": "warehouse.spare-part",
         "search": [
           "part-number",
           "part-name",
@@ -134,7 +134,7 @@
           "reorder-point",
           "storage-location"
         ],
-        "recordType": "warehouse.spare-part",
+        "model": "warehouse.spare-part",
         "search": [
           "part-number",
           "part-name",

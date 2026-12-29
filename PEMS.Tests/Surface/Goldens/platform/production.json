@@ -24,7 +24,7 @@
               "map": {
                 "reason": "quality-status-reason"
               },
-              "recordType": "production.batch"
+              "model": "production.batch"
             },
             "values": {
               "id": "field:id",
@@ -35,7 +35,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "production.batch"
+              "model": "production.batch"
             },
             "values": {
               "id": "field:id",
@@ -88,7 +88,7 @@
               "map": {
                 "reason": "quality-status-reason"
               },
-              "recordType": "production.batch"
+              "model": "production.batch"
             },
             "values": {
               "id": "field:id",
@@ -99,7 +99,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "production.batch"
+              "model": "production.batch"
             },
             "values": {
               "id": "field:id",
@@ -139,7 +139,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "production.batch"
+              "model": "production.batch"
             },
             "values": {
               "id": "field:id",
@@ -166,7 +166,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "production.batch"
+              "model": "production.batch"
             },
             "values": {
               "id": "field:id",
@@ -193,7 +193,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "production.batch"
+              "model": "production.batch"
             },
             "values": {
               "id": "field:id",
@@ -233,7 +233,7 @@
               "map": {
                 "reason": "cancellation-reason"
               },
-              "recordType": "production.order"
+              "model": "production.order"
             },
             "values": {
               "id": "field:id",
@@ -244,7 +244,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "production.order"
+              "model": "production.order"
             },
             "values": {
               "id": "field:id",
@@ -284,7 +284,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "production.order"
+              "model": "production.order"
             },
             "values": {
               "id": "field:id",
@@ -323,7 +323,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "production.order"
+              "model": "production.order"
             },
             "values": {
               "id": "field:id",
@@ -363,7 +363,7 @@
                 "responsibleEmployeeId": "responsible",
                 "uomId": "uom"
               },
-              "recordType": "production.order"
+              "model": "production.order"
             },
             "values": {
               "id": "literal:"
@@ -379,7 +379,7 @@
                 "eventType": "event-type",
                 "orderId": "order"
               },
-              "recordType": "production.event"
+              "model": "production.event"
             },
             "values": {
               "details": {
@@ -425,7 +425,7 @@
               "map": {
                 "reason": "hold-reason"
               },
-              "recordType": "production.order"
+              "model": "production.order"
             },
             "values": {
               "id": "field:id",
@@ -436,7 +436,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "production.order"
+              "model": "production.order"
             },
             "values": {
               "id": "field:id",
@@ -464,7 +464,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "production.order"
+              "model": "production.order"
             },
             "values": {
               "id": "field:id",
@@ -503,7 +503,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "production.order"
+              "model": "production.order"
             },
             "values": {
               "id": "field:id",
@@ -530,7 +530,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "production.order"
+              "model": "production.order"
             },
             "values": {
               "id": "field:id",
@@ -561,7 +561,7 @@
           "name": "name",
           "notes": "notes"
         },
-        "recordType": "production.product"
+        "model": "production.product"
       },
       "redirect": "/p/production-products",
       "success": {
@@ -607,7 +607,7 @@
           "sequence": "sequence-no",
           "unit": "unit"
         },
-        "recordType": "production.recipe-item",
+        "model": "production.recipe-item",
         "required": [
           "standard-quantity-per-base"
         ]
@@ -646,7 +646,7 @@
           "productionProductId": "production-product",
           "versionNumber": "version-number"
         },
-        "recordType": "production.recipe",
+        "model": "production.recipe",
         "required": [
           "base-output-quantity"
         ]
@@ -681,7 +681,7 @@
               "map": {
                 "reason": "cancellation-reason"
               },
-              "recordType": "production.run"
+              "model": "production.run"
             },
             "values": {
               "id": "field:id",
@@ -692,7 +692,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "production.run"
+              "model": "production.run"
             },
             "values": {
               "id": "field:id",
@@ -720,7 +720,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "production.run"
+              "model": "production.run"
             },
             "values": {
               "id": "field:id",
@@ -755,7 +755,7 @@
                 "productionOrderId": "order",
                 "shiftDefinitionId": "shift"
               },
-              "recordType": "production.run"
+              "model": "production.run"
             },
             "values": {
               "id": "literal:"
@@ -794,7 +794,7 @@
               "map": {
                 "reason": "hold-reason"
               },
-              "recordType": "production.run"
+              "model": "production.run"
             },
             "values": {
               "id": "field:id",
@@ -805,7 +805,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "production.run"
+              "model": "production.run"
             },
             "values": {
               "id": "field:id",
@@ -833,7 +833,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "production.run"
+              "model": "production.run"
             },
             "values": {
               "id": "field:id",
@@ -860,7 +860,7 @@
             "as": "row",
             "handler": "record.read",
             "parameters": {
-              "recordType": "production.input"
+              "model": "production.input"
             },
             "values": {
               "id": "field:productionInputId"
@@ -870,7 +870,7 @@
             "as": "run",
             "handler": "record.read",
             "parameters": {
-              "recordType": "production.run"
+              "model": "production.run"
             },
             "values": {
               "id": "step:row.run"
@@ -882,8 +882,8 @@
             "parameters": {
               "measures": [
                 {
+                  "model": "warehouse.movement",
                   "name": "count",
-                  "recordType": "warehouse.movement",
                   "where": {
                     "reference-id": "param:productionInputId",
                     "reference-type": "ProductionInput"
@@ -948,7 +948,7 @@
                   "stamp": "last-updated"
                 }
               ],
-              "recordType": "production.input",
+              "model": "production.input",
               "refuse": [
                 {
                   "message": {
@@ -985,7 +985,7 @@
               "map": {
                 "ledger": "inventory-transaction"
               },
-              "recordType": "production.input"
+              "model": "production.input"
             },
             "values": {
               "id": "field:productionInputId",
@@ -1012,7 +1012,7 @@
             "as": "row",
             "handler": "record.read",
             "parameters": {
-              "recordType": "production.output"
+              "model": "production.output"
             },
             "values": {
               "id": "field:productionOutputId"
@@ -1022,7 +1022,7 @@
             "as": "batch",
             "handler": "record.read",
             "parameters": {
-              "recordType": "production.batch"
+              "model": "production.batch"
             },
             "values": {
               "id": "step:row.batch"
@@ -1034,8 +1034,8 @@
             "parameters": {
               "measures": [
                 {
+                  "model": "warehouse.movement",
                   "name": "count",
-                  "recordType": "warehouse.movement",
                   "where": {
                     "reference-id": "param:productionOutputId",
                     "reference-type": "ProductionOutput"
@@ -1081,7 +1081,7 @@
                   "stamp": "last-updated"
                 }
               ],
-              "recordType": "production.output",
+              "model": "production.output",
               "refuse": [
                 {
                   "message": {
@@ -1126,7 +1126,7 @@
               "map": {
                 "ledger": "inventory-transaction"
               },
-              "recordType": "production.output"
+              "model": "production.output"
             },
             "values": {
               "id": "field:productionOutputId",
@@ -1153,7 +1153,7 @@
             "as": "run",
             "handler": "record.read",
             "parameters": {
-              "recordType": "production.run"
+              "model": "production.run"
             },
             "values": {
               "id": "field:productionRunId"
@@ -1173,7 +1173,7 @@
                 "sourceProductionBatchId": "source-batch",
                 "uomId": "uom"
               },
-              "recordType": "production.input"
+              "model": "production.input"
             },
             "values": {
               "employeeId": "context:employeeId",
@@ -1191,7 +1191,7 @@
                 "orderId": "order",
                 "runId": "run"
               },
-              "recordType": "production.event"
+              "model": "production.event"
             },
             "values": {
               "details": {
@@ -1225,7 +1225,7 @@
             "as": "run",
             "handler": "record.read",
             "parameters": {
-              "recordType": "production.run"
+              "model": "production.run"
             },
             "values": {
               "id": "field:productionRunId"
@@ -1244,7 +1244,7 @@
                 "quantity": "quantity",
                 "uomId": "uom"
               },
-              "recordType": "production.loss"
+              "model": "production.loss"
             },
             "values": {
               "employeeId": "context:employeeId",
@@ -1262,7 +1262,7 @@
                 "orderId": "order",
                 "runId": "run"
               },
-              "recordType": "production.event"
+              "model": "production.event"
             },
             "values": {
               "details": "text:{quantity} ({lossCategory})",
@@ -1293,7 +1293,7 @@
             "as": "run",
             "handler": "record.read",
             "parameters": {
-              "recordType": "production.run"
+              "model": "production.run"
             },
             "values": {
               "id": "field:productionRunId"
@@ -1310,7 +1310,7 @@
                 "productionRunId": "run",
                 "uomId": "uom"
               },
-              "recordType": "production.batch"
+              "model": "production.batch"
             },
             "values": {
               "id": "literal:",
@@ -1322,7 +1322,7 @@
             "as": "given",
             "handler": "record.read",
             "parameters": {
-              "recordType": "production.batch"
+              "model": "production.batch"
             },
             "values": {
               "id": "field:productionBatchId"
@@ -1344,7 +1344,7 @@
                 "quantity": "quantity",
                 "uomId": "uom"
               },
-              "recordType": "production.output"
+              "model": "production.output"
             },
             "values": {
               "batchId": "field:productionBatchId",
@@ -1368,7 +1368,7 @@
                 "quantity": "quantity",
                 "uomId": "uom"
               },
-              "recordType": "production.output"
+              "model": "production.output"
             },
             "values": {
               "batchId": "step:made.id",
@@ -1388,7 +1388,7 @@
                 "orderId": "order",
                 "runId": "run"
               },
-              "recordType": "production.event"
+              "model": "production.event"
             },
             "values": {
               "details": {
@@ -1422,7 +1422,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "production.run"
+              "model": "production.run"
             },
             "values": {
               "id": "field:id",
@@ -1449,7 +1449,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "production.run"
+              "model": "production.run"
             },
             "values": {
               "id": "field:id",
@@ -1479,7 +1479,7 @@
           "functionalLocationId": "functional-location",
           "name": "name"
         },
-        "recordType": "production.work-center"
+        "model": "production.work-center"
       },
       "redirect": "/p/production-work-centers",
       "success": {
@@ -1493,7 +1493,7 @@
       "key": "production.settings.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "production.settings"
+        "model": "production.settings"
       },
       "permission": "production.settings.delete",
       "success": {
@@ -1534,7 +1534,7 @@
         "map": {
           "near-capacity-from": "near-capacity-from"
         },
-        "recordType": "production.settings"
+        "model": "production.settings"
       },
       "permission": "production.settings.write",
       "redirect": "/production/settings/{id}",
@@ -1569,10 +1569,10 @@
         ],
         "counts": [
           {
+            "model": "production.run",
             "name": "runCount",
             "parent": "order",
-            "permission": "Production.View",
-            "recordType": "production.run"
+            "permission": "Production.View"
           }
         ],
         "fields": [
@@ -1609,8 +1609,8 @@
             "name": "workCenter"
           }
         ],
+        "model": "production.order",
         "permission": "Production.View",
-        "recordType": "production.order",
         "sort": [
           "-id"
         ],
@@ -1640,7 +1640,7 @@
             "name": "activeRunCount"
           }
         ],
-        "recordType": "production.run",
+        "model": "production.run",
         "where": {
           "status": {
             "in": [
@@ -1717,7 +1717,7 @@
             "name": "changedByName"
           }
         ],
-        "recordType": "production.batch"
+        "model": "production.batch"
       },
       "permission": "Production.View",
       "provider": "record",
@@ -1729,8 +1729,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "batch-number",
-        "order": "-id",
-        "recordType": "production.batch"
+        "model": "production.batch",
+        "order": "-id"
       },
       "permission": "Production.Create",
       "provider": "record-options",
@@ -1742,8 +1742,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{first-name} {last-name}",
-        "order": "first-name",
-        "recordType": "organization.employee"
+        "model": "organization.employee",
+        "order": "first-name"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1755,8 +1755,8 @@
       "parameters": {
         "byGrant": true,
         "label": "{tag-number} {name}",
-        "order": "tag-number",
-        "recordType": "assets.equipment"
+        "model": "assets.equipment",
+        "order": "tag-number"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1769,8 +1769,8 @@
         "activeOnly": false,
         "byGrant": true,
         "label": "{code} - {name}",
-        "order": "code",
-        "recordType": "assets.functional-location"
+        "model": "assets.functional-location",
+        "order": "code"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1786,7 +1786,7 @@
             "name": "heldRunCount"
           }
         ],
-        "recordType": "production.run",
+        "model": "production.run",
         "where": {
           "status": "on-hold"
         }
@@ -1807,7 +1807,7 @@
             "name": "todaysLossQuantity"
           }
         ],
-        "recordType": "production.loss",
+        "model": "production.loss",
         "where": {
           "transaction-date": {
             "gte": "$today"
@@ -1824,8 +1824,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{material-code} {description}",
-        "order": "material-code",
-        "recordType": "warehouse.material-item"
+        "model": "warehouse.material-item",
+        "order": "material-code"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1851,7 +1851,7 @@
           "oeePercent",
           "oeeBand"
         ],
-        "recordType": "production.run",
+        "model": "production.run",
         "rows": "rows",
         "sets": {
           "asked": {
@@ -2136,7 +2136,7 @@
             "name": "activeOrderCount"
           }
         ],
-        "recordType": "production.order",
+        "model": "production.order",
         "where": {
           "is-active": true,
           "status": {
@@ -2233,7 +2233,7 @@
             "name": "catalogProduct"
           }
         ],
-        "recordType": "production.order"
+        "model": "production.order"
       },
       "permission": "Production.View",
       "provider": "record",
@@ -2255,16 +2255,16 @@
           {
             "field": "quantity",
             "measure": "sum",
+            "model": "production.output",
             "name": "totalOutputQuantity",
-            "parent": "run",
-            "recordType": "production.output"
+            "parent": "run"
           },
           {
             "field": "quantity",
             "measure": "sum",
+            "model": "production.loss",
             "name": "totalLossQuantity",
-            "parent": "run",
-            "recordType": "production.loss"
+            "parent": "run"
           }
         ],
         "fields": [
@@ -2286,7 +2286,7 @@
             "name": "statusName"
           }
         ],
-        "recordType": "production.run",
+        "model": "production.run",
         "sort": [
           "-created-at"
         ],
@@ -2313,7 +2313,7 @@
           "isCritical",
           "status"
         ],
-        "recordType": "production.order",
+        "model": "production.order",
         "rows": "rows",
         "sets": {
           "items": {
@@ -2476,9 +2476,9 @@
         },
         "counts": [
           {
+            "model": "production.run",
             "name": "runCount",
-            "parent": "order",
-            "recordType": "production.run"
+            "parent": "order"
           }
         ],
         "fields": [
@@ -2518,7 +2518,7 @@
             "name": "workCenterCode"
           }
         ],
-        "recordType": "production.order",
+        "model": "production.order",
         "search": [
           "order-number"
         ],
@@ -2547,7 +2547,7 @@
             "name": "todaysOutputQuantity"
           }
         ],
-        "recordType": "production.output",
+        "model": "production.output",
         "where": {
           "transaction-date": {
             "gte": "$today"
@@ -2564,8 +2564,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{code} - {name}",
-        "order": "code",
-        "recordType": "production.product"
+        "model": "production.product",
+        "order": "code"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2591,7 +2591,7 @@
           "notes",
           "created-at"
         ],
-        "recordType": "production.product",
+        "model": "production.product",
         "search": [
           "code",
           "name",
@@ -2662,8 +2662,8 @@
             "name": "uomText"
           }
         ],
+        "model": "production.batch",
         "permission": "Production.View",
-        "recordType": "production.batch",
         "sort": [
           "-id"
         ]
@@ -2706,8 +2706,8 @@
             "name": "employeeText"
           }
         ],
+        "model": "production.loss",
         "permission": "Production.View",
-        "recordType": "production.loss",
         "sort": [
           "-id"
         ]
@@ -2761,7 +2761,7 @@
             "name": "catalogProduct"
           }
         ],
-        "recordType": "production.recipe"
+        "model": "production.recipe"
       },
       "provider": "record",
       "providerGate": true,
@@ -2794,7 +2794,7 @@
           "is-critical",
           "notes"
         ],
-        "recordType": "production.recipe-item",
+        "model": "production.recipe-item",
         "search": [
           "material-code",
           "material-name"
@@ -2829,9 +2829,9 @@
         ],
         "counts": [
           {
+            "model": "production.recipe-item",
             "name": "itemCount",
-            "parent": "production-recipe",
-            "recordType": "production.recipe-item"
+            "parent": "production-recipe"
           }
         ],
         "fields": [
@@ -2845,7 +2845,7 @@
           "base-output-unit",
           "is-active"
         ],
-        "recordType": "production.recipe",
+        "model": "production.recipe",
         "search": [
           "code",
           "name",
@@ -2874,7 +2874,7 @@
             "name": "releasedOrderCount"
           }
         ],
-        "recordType": "production.order",
+        "model": "production.order",
         "where": {
           "is-active": true,
           "status": "released"
@@ -2911,8 +2911,8 @@
             "name": "employeeText"
           }
         ],
+        "model": "production.event",
         "permission": "Production.View",
-        "recordType": "production.event",
         "sort": [
           "-id"
         ]
@@ -2965,98 +2965,98 @@
           {
             "field": "quantity",
             "measure": "sum",
+            "model": "production.input",
             "name": "totalInput",
-            "parent": "run",
-            "recordType": "production.input"
+            "parent": "run"
           },
           {
             "field": "quantity",
             "measure": "sum",
+            "model": "production.output",
             "name": "totalOutput",
-            "parent": "run",
-            "recordType": "production.output"
+            "parent": "run"
           },
           {
             "field": "quantity",
             "measure": "sum",
+            "model": "production.loss",
             "name": "totalLoss",
-            "parent": "run",
-            "recordType": "production.loss"
+            "parent": "run"
           },
           {
+            "model": "production.input",
             "name": "inRows",
-            "parent": "run",
-            "recordType": "production.input"
+            "parent": "run"
           },
           {
+            "model": "production.input",
             "name": "inNoUnit",
             "parent": "run",
-            "recordType": "production.input",
             "where": {}
           },
           {
             "field": "uom",
             "measure": "min",
+            "model": "production.input",
             "name": "inLow",
-            "parent": "run",
-            "recordType": "production.input"
+            "parent": "run"
           },
           {
             "field": "uom",
             "measure": "max",
+            "model": "production.input",
             "name": "inHigh",
-            "parent": "run",
-            "recordType": "production.input"
+            "parent": "run"
           },
           {
+            "model": "production.output",
             "name": "outRows",
-            "parent": "run",
-            "recordType": "production.output"
+            "parent": "run"
           },
           {
+            "model": "production.output",
             "name": "outNoUnit",
             "parent": "run",
-            "recordType": "production.output",
             "where": {}
           },
           {
             "field": "uom",
             "measure": "min",
+            "model": "production.output",
             "name": "outLow",
-            "parent": "run",
-            "recordType": "production.output"
+            "parent": "run"
           },
           {
             "field": "uom",
             "measure": "max",
+            "model": "production.output",
             "name": "outHigh",
-            "parent": "run",
-            "recordType": "production.output"
+            "parent": "run"
           },
           {
+            "model": "production.loss",
             "name": "lossRows",
-            "parent": "run",
-            "recordType": "production.loss"
+            "parent": "run"
           },
           {
+            "model": "production.loss",
             "name": "lossNoUnit",
             "parent": "run",
-            "recordType": "production.loss",
             "where": {}
           },
           {
             "field": "uom",
             "measure": "min",
+            "model": "production.loss",
             "name": "lossLow",
-            "parent": "run",
-            "recordType": "production.loss"
+            "parent": "run"
           },
           {
             "field": "uom",
             "measure": "max",
+            "model": "production.loss",
             "name": "lossHigh",
-            "parent": "run",
-            "recordType": "production.loss"
+            "parent": "run"
           }
         ],
         "fields": [
@@ -3103,7 +3103,7 @@
             "name": "shiftName"
           }
         ],
-        "recordType": "production.run"
+        "model": "production.run"
       },
       "permission": "Production.View",
       "provider": "record",
@@ -3167,8 +3167,8 @@
             "permission": "Production.View"
           }
         ],
+        "model": "production.input",
         "permission": "Production.View",
-        "recordType": "production.input",
         "sort": [
           "-id"
         ]
@@ -3212,8 +3212,8 @@
             "name": "employeeText"
           }
         ],
+        "model": "production.loss",
         "permission": "Production.View",
-        "recordType": "production.loss",
         "sort": [
           "-id"
         ]
@@ -3281,8 +3281,8 @@
             "permission": "Production.View"
           }
         ],
+        "model": "production.output",
         "permission": "Production.View",
-        "recordType": "production.output",
         "sort": [
           "-id"
         ]
@@ -3305,7 +3305,7 @@
           "variancePercent",
           "status"
         ],
-        "recordType": "production.run",
+        "model": "production.run",
         "rows": "rows",
         "sets": {
           "compared": {
@@ -3637,7 +3637,7 @@
           "plannedFinishDate",
           "scheduleHealth"
         ],
-        "recordType": "production.order",
+        "model": "production.order",
         "rows": "rows",
         "sets": {
           "centers": {
@@ -3750,8 +3750,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{code} {name}",
-        "order": "code",
-        "recordType": "production.shift"
+        "model": "production.shift",
+        "order": "code"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3762,8 +3762,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{warehouse.code} - {code} {name}",
-        "order": "code",
-        "recordType": "warehouse.storage-location"
+        "model": "warehouse.storage-location",
+        "order": "code"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3774,7 +3774,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
-        "recordType": "warehouse.unit"
+        "model": "warehouse.unit"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3785,8 +3785,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{code} {name}",
-        "order": "code",
-        "recordType": "warehouse.warehouse"
+        "model": "warehouse.warehouse",
+        "order": "code"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3807,7 +3807,7 @@
           "utilizationPercent",
           "loadStatus"
         ],
-        "recordType": "production.order",
+        "model": "production.order",
         "rows": "rows",
         "sets": {
           "booked": {
@@ -3921,8 +3921,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{code} {name}",
-        "order": "code",
-        "recordType": "production.work-center"
+        "model": "production.work-center",
+        "order": "code"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3963,7 +3963,7 @@
             "name": "equipmentText"
           }
         ],
-        "recordType": "production.work-center",
+        "model": "production.work-center",
         "search": [
           "code",
           "name",
@@ -4028,7 +4028,7 @@
             "name": "quality-status-changed-by_label"
           }
         ],
-        "recordType": "production.batch",
+        "model": "production.batch",
         "search": [
           "batch-number",
           "quality-status-reason",
@@ -4047,7 +4047,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "batch-number",
-        "recordType": "production.batch"
+        "model": "production.batch"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4057,7 +4057,7 @@
       "key": "production.batch.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "production.batch"
+        "model": "production.batch"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -4101,7 +4101,7 @@
             "name": "source-work-request_label"
           }
         ],
-        "recordType": "production.downtime",
+        "model": "production.downtime",
         "search": [
           "cause",
           "description"
@@ -4119,7 +4119,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "cause",
-        "recordType": "production.downtime"
+        "model": "production.downtime"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4156,7 +4156,7 @@
             "name": "employee_label"
           }
         ],
-        "recordType": "production.event",
+        "model": "production.event",
         "search": [
           "event-type",
           "details"
@@ -4174,7 +4174,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "event-type",
-        "recordType": "production.event"
+        "model": "production.event"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4224,7 +4224,7 @@
             "name": "employee_label"
           }
         ],
-        "recordType": "production.input",
+        "model": "production.input",
         "search": [
           "notes"
         ],
@@ -4241,7 +4241,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "quantity",
-        "recordType": "production.input"
+        "model": "production.input"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4283,7 +4283,7 @@
             "name": "employee_label"
           }
         ],
-        "recordType": "production.loss",
+        "model": "production.loss",
         "search": [
           "notes"
         ],
@@ -4349,7 +4349,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "quantity",
-        "recordType": "production.loss"
+        "model": "production.loss"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4420,7 +4420,7 @@
             "name": "responsible_label"
           }
         ],
-        "recordType": "production.order",
+        "model": "production.order",
         "search": [
           "order-number",
           "notes",
@@ -4440,7 +4440,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "order-number",
-        "recordType": "production.order"
+        "model": "production.order"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4450,7 +4450,7 @@
       "key": "production.order.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "production.order"
+        "model": "production.order"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -4501,7 +4501,7 @@
             "name": "employee_label"
           }
         ],
-        "recordType": "production.output",
+        "model": "production.output",
         "search": [
           "classification",
           "notes"
@@ -4540,7 +4540,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "quantity",
-        "recordType": "production.output"
+        "model": "production.output"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4688,7 +4688,7 @@
             "name": "shift_label"
           }
         ],
-        "recordType": "production.run",
+        "model": "production.run",
         "search": [
           "run-number",
           "notes",
@@ -4708,7 +4708,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "run-number",
-        "recordType": "production.run"
+        "model": "production.run"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4718,7 +4718,7 @@
       "key": "production.run.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "production.run"
+        "model": "production.run"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -4734,7 +4734,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "production.settings",
+        "model": "production.settings",
         "search": [],
         "sort": [
           "-created-at"
@@ -4749,7 +4749,7 @@
       "key": "production.settings.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "production.settings"
+        "model": "production.settings"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4797,7 +4797,7 @@
             "name": "uom_label"
           }
         ],
-        "recordType": "production.target",
+        "model": "production.target",
         "search": [],
         "sort": [
           "-created-at"
@@ -4812,7 +4812,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "target-date",
-        "recordType": "production.target"
+        "model": "production.target"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -19431,6 +19431,11 @@
       "production-work-centers",
       "production-work-centers-list"
     ],
+    "flow": [
+      "production.batch",
+      "production.order",
+      "production.run"
+    ],
     "form": [
       "production-batch-block",
       "production-batch-reject",
@@ -19502,11 +19507,6 @@
       "production-defaults",
       "production-entities",
       "production-governance"
-    ],
-    "workflow": [
-      "production.batch",
-      "production.order",
-      "production.run"
     ]
   },
   "facts": {
@@ -19806,7 +19806,7 @@
               "field": "quantity",
               "measure": "sum",
               "parent": "batch",
-              "recordType": "production.output"
+              "recordModel": "production.output"
             }
           },
           "run": {},
@@ -20652,7 +20652,7 @@
             "counts": [
               {
                 "name": "active",
-                "recordType": "production.settings",
+                "recordModel": "production.settings",
                 "where": {
                   "is-active": true
                 }

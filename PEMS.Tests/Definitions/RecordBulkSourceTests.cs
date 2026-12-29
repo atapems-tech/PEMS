@@ -66,7 +66,7 @@ public sealed class RecordBulkSourceTests
         Assert.Contains("/ids", Pointers("""{ "source": "late-orders", "action": "order-remind", "ids": "ids" }"""));
         Assert.Contains("/action", Pointers("""{ "source": "late-orders" }"""));
         Assert.Contains("/maxRows", Pointers("""{ "source": "late-orders", "action": "order-remind", "maxRows": 20001 }"""));
-        Assert.Contains("/label", Pointers("""{ "source": "late-orders", "action": "order-remind", "label": { "recordType": "shop.order", "field": "title" } }"""));
+        Assert.Contains("/label", Pointers("""{ "source": "late-orders", "action": "order-remind", "label": { "model": "shop.order", "field": "title" } }"""));
         Assert.Contains("/partial", Pointers("""{ "ids": "ids", "choose": "action", "actions": { "a": "k" }, "partial": { "fa": "ا", "en": "A" } }"""));
     }
 }

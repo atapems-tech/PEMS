@@ -31,7 +31,7 @@
           "lowValue": "low-value",
           "status": "status"
         },
-        "recordType": "maintenance.evaluation-limit"
+        "model": "maintenance.evaluation-limit"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -51,7 +51,7 @@
           "disciplineId": "discipline",
           "name": "name"
         },
-        "recordType": "maintenance.certification"
+        "model": "maintenance.certification"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -70,7 +70,7 @@
           "condition": "condition",
           "priority": "priority"
         },
-        "recordType": "maintenance.condition-priority",
+        "model": "maintenance.condition-priority",
         "required": [
           "priority"
         ]
@@ -94,7 +94,7 @@
           "name": "name",
           "nameFa": "name-fa"
         },
-        "recordType": "assets.equipment-class"
+        "model": "assets.equipment-class"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -128,7 +128,7 @@
           "standardReferenceId": "standard-reference",
           "variableType": "variable-type"
         },
-        "recordType": "maintenance.evaluation-profile"
+        "model": "maintenance.evaluation-profile"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -149,7 +149,7 @@
           "disciplineId": "discipline",
           "name": "name"
         },
-        "recordType": "organization.maintenance-group",
+        "model": "organization.maintenance-group",
         "rules": "mmd"
       },
       "redirect": "/p/maintenance-master-data",
@@ -182,7 +182,7 @@
           "name": "name",
           "nameFa": "name-fa"
         },
-        "recordType": "maintenance.activity"
+        "model": "maintenance.activity"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -203,7 +203,7 @@
           "name": "name",
           "nameFa": "name-fa"
         },
-        "recordType": "maintenance.strategy-type"
+        "model": "maintenance.strategy-type"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -224,7 +224,7 @@
           "name": "name",
           "nameFa": "name-fa"
         },
-        "recordType": "maintenance.type"
+        "model": "maintenance.type"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -244,7 +244,7 @@
           "disciplineId": "discipline",
           "name": "name"
         },
-        "recordType": "maintenance.qualification"
+        "model": "maintenance.qualification"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -264,7 +264,7 @@
           "disciplineId": "discipline",
           "name": "name"
         },
-        "recordType": "maintenance.skill"
+        "model": "maintenance.skill"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -287,7 +287,7 @@
           "standardNumber": "standard-number",
           "title": "title"
         },
-        "recordType": "maintenance.standard-reference"
+        "model": "maintenance.standard-reference"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -318,7 +318,7 @@
           "name": "name",
           "parentMaintenanceGroupId": "parent-group"
         },
-        "recordType": "organization.maintenance-group",
+        "model": "organization.maintenance-group",
         "required": [
           "parent-group"
         ],
@@ -339,8 +339,8 @@
         "map": {
           "newParentMaintenanceGroupId": "parent-group"
         },
-        "permission": "MaintenanceMasterData.Edit",
-        "recordType": "organization.maintenance-group"
+        "model": "organization.maintenance-group",
+        "permission": "MaintenanceMasterData.Edit"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -354,8 +354,8 @@
       "key": "mmd-toggle-certification-active",
       "kind": "action",
       "parameters": {
-        "permission": "MaintenanceMasterData.Edit",
-        "recordType": "maintenance.certification"
+        "model": "maintenance.certification",
+        "permission": "MaintenanceMasterData.Edit"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -369,8 +369,8 @@
       "key": "mmd-toggle-condition-priority-mapping-active",
       "kind": "action",
       "parameters": {
-        "permission": "MaintenanceMasterData.Edit",
-        "recordType": "maintenance.condition-priority"
+        "model": "maintenance.condition-priority",
+        "permission": "MaintenanceMasterData.Edit"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -384,8 +384,8 @@
       "key": "mmd-toggle-equipment-class-active",
       "kind": "action",
       "parameters": {
-        "permission": "MaintenanceMasterData.Edit",
-        "recordType": "assets.equipment-class"
+        "model": "assets.equipment-class",
+        "permission": "MaintenanceMasterData.Edit"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -399,8 +399,8 @@
       "key": "mmd-toggle-evaluation-limit-active",
       "kind": "action",
       "parameters": {
-        "permission": "MaintenanceMasterData.Edit",
-        "recordType": "maintenance.evaluation-limit"
+        "model": "maintenance.evaluation-limit",
+        "permission": "MaintenanceMasterData.Edit"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -414,8 +414,8 @@
       "key": "mmd-toggle-evaluation-profile-active",
       "kind": "action",
       "parameters": {
-        "permission": "MaintenanceMasterData.Edit",
-        "recordType": "maintenance.evaluation-profile"
+        "model": "maintenance.evaluation-profile",
+        "permission": "MaintenanceMasterData.Edit"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -429,8 +429,8 @@
       "key": "mmd-toggle-failure-mode-active",
       "kind": "action",
       "parameters": {
-        "permission": "MaintenanceMasterData.Edit",
-        "recordType": "maintenance.failure-mode"
+        "model": "maintenance.failure-mode",
+        "permission": "MaintenanceMasterData.Edit"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -444,8 +444,8 @@
       "key": "mmd-toggle-group-active",
       "kind": "action",
       "parameters": {
-        "permission": "MaintenanceMasterData.Edit",
-        "recordType": "organization.maintenance-group"
+        "model": "organization.maintenance-group",
+        "permission": "MaintenanceMasterData.Edit"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -459,8 +459,8 @@
       "key": "mmd-toggle-maintenance-activity-active",
       "kind": "action",
       "parameters": {
-        "permission": "MaintenanceMasterData.Edit",
-        "recordType": "maintenance.activity"
+        "model": "maintenance.activity",
+        "permission": "MaintenanceMasterData.Edit"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -474,8 +474,8 @@
       "key": "mmd-toggle-maintenance-strategy-type-active",
       "kind": "action",
       "parameters": {
-        "permission": "MaintenanceMasterData.Edit",
-        "recordType": "maintenance.strategy-type"
+        "model": "maintenance.strategy-type",
+        "permission": "MaintenanceMasterData.Edit"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -489,8 +489,8 @@
       "key": "mmd-toggle-maintenance-type-active",
       "kind": "action",
       "parameters": {
-        "permission": "MaintenanceMasterData.Edit",
-        "recordType": "maintenance.type"
+        "model": "maintenance.type",
+        "permission": "MaintenanceMasterData.Edit"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -504,8 +504,8 @@
       "key": "mmd-toggle-p-m-template-active",
       "kind": "action",
       "parameters": {
-        "permission": "MaintenanceMasterData.Edit",
-        "recordType": "maintenance.pm-template"
+        "model": "maintenance.pm-template",
+        "permission": "MaintenanceMasterData.Edit"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -519,8 +519,8 @@
       "key": "mmd-toggle-qualification-active",
       "kind": "action",
       "parameters": {
-        "permission": "MaintenanceMasterData.Edit",
-        "recordType": "maintenance.qualification"
+        "model": "maintenance.qualification",
+        "permission": "MaintenanceMasterData.Edit"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -534,8 +534,8 @@
       "key": "mmd-toggle-skill-active",
       "kind": "action",
       "parameters": {
-        "permission": "MaintenanceMasterData.Edit",
-        "recordType": "maintenance.skill"
+        "model": "maintenance.skill",
+        "permission": "MaintenanceMasterData.Edit"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -549,8 +549,8 @@
       "key": "mmd-toggle-standard-reference-active",
       "kind": "action",
       "parameters": {
-        "permission": "MaintenanceMasterData.Edit",
-        "recordType": "maintenance.standard-reference"
+        "model": "maintenance.standard-reference",
+        "permission": "MaintenanceMasterData.Edit"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -567,8 +567,8 @@
         "map": {
           "priority": "priority"
         },
+        "model": "maintenance.condition-priority",
         "permission": "MaintenanceMasterData.Edit",
-        "recordType": "maintenance.condition-priority",
         "required": [
           "priority"
         ]
@@ -611,7 +611,7 @@
             "name": "maintenanceType"
           }
         ],
-        "recordType": "maintenance.activity",
+        "model": "maintenance.activity",
         "search": [
           "code",
           "name"
@@ -650,7 +650,7 @@
             "name": "detail"
           }
         ],
-        "recordType": "maintenance.certification",
+        "model": "maintenance.certification",
         "search": [
           "name"
         ],
@@ -678,7 +678,7 @@
           "priority",
           "is-active"
         ],
-        "recordType": "maintenance.condition-priority",
+        "model": "maintenance.condition-priority",
         "search": [
           "condition",
           "priority"
@@ -697,7 +697,7 @@
       "parameters": {
         "activeOnly": false,
         "label": "condition",
-        "recordType": "maintenance.condition-priority"
+        "model": "maintenance.condition-priority"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -708,7 +708,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "organization.discipline"
+        "model": "organization.discipline"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -732,7 +732,7 @@
           "is-active",
           "display-order"
         ],
-        "recordType": "assets.equipment-class",
+        "model": "assets.equipment-class",
         "search": [
           "code",
           "name",
@@ -755,7 +755,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "assets.equipment-class"
+        "model": "assets.equipment-class"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -790,7 +790,7 @@
             "name": "evaluationProfile"
           }
         ],
-        "recordType": "maintenance.evaluation-limit",
+        "model": "maintenance.evaluation-limit",
         "search": [
           "status"
         ],
@@ -817,9 +817,9 @@
         "asStored": true,
         "counts": [
           {
+            "model": "maintenance.evaluation-limit",
             "name": "limitCount",
-            "parent": "evaluation-profile",
-            "recordType": "maintenance.evaluation-limit"
+            "parent": "evaluation-profile"
           }
         ],
         "fields": [
@@ -842,7 +842,7 @@
             "name": "equipmentClass"
           }
         ],
-        "recordType": "maintenance.evaluation-profile",
+        "model": "maintenance.evaluation-profile",
         "search": [
           "code",
           "name",
@@ -904,7 +904,7 @@
             "name": "failureConsequence"
           }
         ],
-        "recordType": "maintenance.failure-mode",
+        "model": "maintenance.failure-mode",
         "search": [
           "code",
           "name"
@@ -945,8 +945,8 @@
             "name": "detail"
           }
         ],
+        "model": "organization.maintenance-group",
         "permission": "MaintenanceMasterData.View",
-        "recordType": "organization.maintenance-group",
         "search": [
           "code",
           "name"
@@ -967,7 +967,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "organization.maintenance-group"
+        "model": "organization.maintenance-group"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -991,7 +991,7 @@
           "is-active",
           "display-order"
         ],
-        "recordType": "maintenance.type",
+        "model": "maintenance.type",
         "search": [
           "code",
           "name",
@@ -1014,7 +1014,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "maintenance.type"
+        "model": "maintenance.type"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1053,7 +1053,7 @@
             "name": "maintenanceStrategyType"
           }
         ],
-        "recordType": "maintenance.pm-template",
+        "model": "maintenance.pm-template",
         "search": [
           "code",
           "name"
@@ -1077,7 +1077,7 @@
       "parameters": {
         "activeOnly": false,
         "label": "code",
-        "recordType": "maintenance.evaluation-profile"
+        "model": "maintenance.evaluation-profile"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1104,7 +1104,7 @@
             "name": "detail"
           }
         ],
-        "recordType": "maintenance.qualification",
+        "model": "maintenance.qualification",
         "search": [
           "name"
         ],
@@ -1140,7 +1140,7 @@
             "name": "detail"
           }
         ],
-        "recordType": "maintenance.skill",
+        "model": "maintenance.skill",
         "search": [
           "name"
         ],
@@ -1172,7 +1172,7 @@
           "standard-number",
           "is-active"
         ],
-        "recordType": "maintenance.standard-reference",
+        "model": "maintenance.standard-reference",
         "search": [
           "code",
           "title",
@@ -1196,7 +1196,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
-        "recordType": "maintenance.standard-reference"
+        "model": "maintenance.standard-reference"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1220,8 +1220,8 @@
           "is-active",
           "display-order"
         ],
+        "model": "maintenance.strategy-type",
         "permission": "MaintenanceMasterData.View",
-        "recordType": "maintenance.strategy-type",
         "search": [
           "code",
           "name",

@@ -134,7 +134,7 @@ internal static class RecordFileRig
         (file.FileName, file.FileExtension, file.FilePath, file.MimeType, file.AIStatus) = ("note.txt", ".txt", "files/note.txt", "text/plain", "NotApplicable");
         db.DocumentAttachments.Add(file);
         await db.SaveChangesAsync();
-        await using var services = new ServiceCollection().AddSingleton(db).AddSingleton(definitions).AddSingleton<IDefinitionAccess, Rights>().AddScoped<RecordTypeRegistry>().BuildServiceProvider();
+        await using var services = new ServiceCollection().AddSingleton(db).AddSingleton(definitions).AddSingleton<IDefinitionAccess, Rights>().AddScoped<RecordModelRegistry>().BuildServiceProvider();
         FilesController Files() => new(db, new FakeCurrentUserService { UserName = userName, Roles = [role] }, new Storage(), new ModelAttachmentAccess(services))
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },

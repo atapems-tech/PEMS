@@ -16,7 +16,7 @@ public sealed class ModelFlowEffectsSqlTests
             { "slug": "stage", "type": "status", "title": { "fa": "مرحله", "en": "Stage" } },
             { "slug": "done-flag", "type": "number", "formula": "values.stage == 'done' ? 1 : 0", "title": { "fa": "انجام‌شده", "en": "Done" } },
             { "slug": "total", "type": "decimal", "title": { "fa": "جمع", "en": "Total" },
-              "rollup": { "recordType": "@module.line", "parent": "request", "measure": "sum", "field": "amount" } } ] }
+              "rollup": { "model": "@module.line", "parent": "request", "measure": "sum", "field": "amount" } } ] }
         """;
 
     private const string Line = """
@@ -64,7 +64,7 @@ public sealed class ModelFlowEffectsSqlTests
     }
 
     private static Task<ActionOutcome> MoveAsync(ModelSqlHarness h, string model, string id, string transition)
-        => h.RunAsync(new WorkflowTransitionAction(h.Scopes), new JsonObject { ["recordType"] = h.Key(model) },
+        => h.RunAsync(new WorkflowTransitionAction(h.Scopes), new JsonObject { ["model"] = h.Key(model) },
             new Dictionary<string, string?>(StringComparer.Ordinal) { ["id"] = id, ["transition"] = transition });
 
     [Fact]

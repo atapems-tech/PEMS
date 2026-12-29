@@ -37,7 +37,7 @@
         "slug": "unit-importance",
         "type": "decimal",
         "title": { "fa": "میانگین اهمیت از دید واحدها", "en": "Mean importance by the units" },
-        "rollup": { "recordType": "corp-strategy.unit-importance", "parent": "objective", "measure": "avg", "field": "score", "where": { "is-active": true } }
+        "rollup": { "model": "corp-strategy.unit-importance", "parent": "objective", "measure": "avg", "field": "score", "where": { "is-active": true } }
       },
       { "slug": "status", "type": "status", "title": { "fa": "وضعیت تصویب", "en": "Approval status" } }
     ],
@@ -248,14 +248,14 @@
           ]
         },
         "reads": {
-          "corp-strategy-objective-workflow": { "title": { "fa": "گردش کار هدف راهبردی", "en": "Strategic objective workflow" }, "provider": "model-workflow", "recordType": "corp-strategy.objective" }
+          "corp-strategy-objective-workflow": { "title": { "fa": "گردش کار هدف راهبردی", "en": "Strategic objective workflow" }, "provider": "model-workflow", "model": "corp-strategy.objective" }
         },
         "actions": {
           "corp-strategy-objective-workflow-execute": {
             "title": { "fa": "اقدام گردش کار: هدف راهبردی", "en": "Workflow action: Strategic objective" },
             "success": { "fa": "اقدام ثبت شد.", "en": "Action recorded." },
             "handler": "workflow.transition",
-            "recordType": "corp-strategy.objective"
+            "model": "corp-strategy.objective"
           }
         }
       }

@@ -69,7 +69,7 @@
         {
           "on": "delete",
           "when": "counts.children > 0",
-          "counts": { "children": { "recordType": "correspondence.tag", "parent": "parent", "where": { "is-active": true } } },
+          "counts": { "children": { "model": "correspondence.tag", "parent": "parent", "where": { "is-active": true } } },
           "message": { "fa": "ابتدا زیرمجموعه‌های برچسب را حذف یا منتقل کنید.", "en": "Remove or move the sub-tags first." }
         }
       ],
@@ -115,7 +115,7 @@
           "fields": ["id", "name", "color"],
           "where": { "is-active": true },
           "sort": ["name"],
-          "counts": [{ "name": "letterCount", "recordType": "correspondence.letter-tag", "parent": "tag", "everyRow": true }],
+          "counts": [{ "name": "letterCount", "model": "correspondence.letter-tag", "parent": "tag", "everyRow": true }],
           "as": { "tagId": "id" }
         },
         "actions": {
@@ -193,7 +193,7 @@
           "counts": [
             {
               "name": "letterCount",
-              "recordType": "correspondence.letter-tag",
+              "model": "correspondence.letter-tag",
               "parent": "tag",
               "field": "letter",
               "distinct": true,

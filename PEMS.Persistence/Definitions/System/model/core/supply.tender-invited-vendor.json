@@ -63,10 +63,10 @@
               "as": "m",
               "handler": "record.measure",
               "measures": [
-                { "name": "vendor", "recordType": "supply.vendor", "where": { "id": "param:vendorKey" } },
+                { "name": "vendor", "model": "supply.vendor", "where": { "id": "param:vendorKey" } },
                 {
                   "name": "qualified",
-                  "recordType": "supply.vendor",
+                  "model": "supply.vendor",
                   "where": {
                     "id": "param:vendorKey",
                     "qualification-status": "Qualified",

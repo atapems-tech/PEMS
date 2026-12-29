@@ -36,7 +36,7 @@ public sealed class ModelFlowInputsTests
         """;
 
     private static readonly ModelFlow Flow = ModelFlow.Parse("desk.request", Workflow)!;
-    private static readonly RecordType Type = ModelRecords.Parse("desk", "request", ModelPayload);
+    private static readonly RecordModel Type = ModelRecords.Parse("desk", "request", ModelPayload);
 
     private static InboxRow Row(int id, string stage, int discipline)
         => new(new Dictionary<string, object?> { ["id"] = id, ["title"] = "Request " + id, ["stage"] = stage, ["discipline"] = discipline }, id * 10, stage, DateTime.Now.AddHours(-1), null, false);
@@ -126,8 +126,8 @@ public sealed class ModelFlowInputsTests
     public void The_workflow_transition_action_checks_its_deny_rules()
     {
         var action = new WorkflowTransitionAction(null!);
-        Assert.Empty(action.ValidateParameters(new JsonObject { ["recordType"] = "desk.request", ["deny"] = JsonNode.Parse("""[ { "when": "row.stage == 'done'", "message": { "en": "Closed.", "fa": "بسته است." } } ]""") }));
-        Assert.Contains(action.ValidateParameters(new JsonObject { ["recordType"] = "desk.request", ["deny"] = JsonNode.Parse("""[ { "message": { "en": "Closed.", "fa": "بسته است." } } ]""") }),
+        Assert.Empty(action.ValidateParameters(new JsonObject { ["model"] = "desk.request", ["deny"] = JsonNode.Parse("""[ { "when": "row.stage == 'done'", "message": { "en": "Closed.", "fa": "بسته است." } } ]""") }));
+        Assert.Contains(action.ValidateParameters(new JsonObject { ["model"] = "desk.request", ["deny"] = JsonNode.Parse("""[ { "message": { "en": "Closed.", "fa": "بسته است." } } ]""") }),
             e => e.Pointer == "/deny/0/when");
     }
 

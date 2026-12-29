@@ -90,7 +90,7 @@
             "title": { "en": "Profiles", "fa": "پروفایل‌های ارزیابی" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "maintenance.evaluation-profile",
+            "model": "maintenance.evaluation-profile",
             "label": "code",
             "activeOnly": false
           }

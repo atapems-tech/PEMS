@@ -62,7 +62,7 @@ public static class RecordThreads
         return rows;
     }
 
-    private static Task<Dictionary<int, IReadOnlySet<int>>> ReadAsync(PEMSDbContext db, RecordType type, string parent, IReadOnlyCollection<int> ids,
+    private static Task<Dictionary<int, IReadOnlySet<int>>> ReadAsync(PEMSDbContext db, RecordModel type, string parent, IReadOnlyCollection<int> ids,
         CancellationToken ct, bool upOnly = false)
     {
         var (table, id, up, active) = (RecordSql.Quoted(type.Key), RecordSql.Column(type, "id"), RecordSql.Column(type, parent),
@@ -87,7 +87,7 @@ public static class RecordThreads
     }
 
     /// <summary>The where with each thread entry replaced by the ids of its rows.</summary>
-    internal static async Task<JsonObject> ResolveAsync(IServiceProvider services, RecordType type, JsonObject where, Func<string, string?>? parameter,
+    internal static async Task<JsonObject> ResolveAsync(IServiceProvider services, RecordModel type, JsonObject where, Func<string, string?>? parameter,
         CancellationToken ct)
     {
         if (!where.Any(w => w.Value is JsonObject { Count: 1 } o && o.ContainsKey(Key))) return where;
@@ -107,7 +107,7 @@ public static class RecordThreads
     }
 
     /// <summary>For each asked row how many rows of its thread the reader may see.</summary>
-    internal static async Task<IReadOnlyDictionary<int, object?>> CountAsync(PEMSDbContext db, RecordType type, string parent, IReadOnlyCollection<int> ids,
+    internal static async Task<IReadOnlyDictionary<int, object?>> CountAsync(PEMSDbContext db, RecordModel type, string parent, IReadOnlyCollection<int> ids,
         IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
     {
         if (ids.Count == 0) return new Dictionary<int, object?>();

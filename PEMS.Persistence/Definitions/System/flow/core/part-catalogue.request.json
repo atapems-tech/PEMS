@@ -166,7 +166,7 @@
         {
           "when": "values['is-new-equipment'] == true and counts.lines == 0",
           "message": { "fa": "برای تجهیز جدید حداقل یک ردیف تجهیز متنی وارد کنید.", "en": "For a new equipment, enter at least one equipment line as text." },
-          "counts": { "lines": { "recordType": "part-catalogue.request-equipment", "parent": "request" } }
+          "counts": { "lines": { "model": "part-catalogue.request-equipment", "parent": "request" } }
         },
         { "use": "drawing-needed", "when": "isEmpty(values['manufacturer-part-number']) and values.manufacturer == null and let.only-position" },
         {
@@ -195,8 +195,8 @@
           "when": "values['request-type'] == 'Change' and not isEmpty(values['existing-part-number']) and counts.requests == 0 and counts.materials == 0",
           "message": { "fa": "شماره قطعه موجود یافت نشد.", "en": "The existing part number was not found." },
           "counts": {
-            "requests": { "recordType": "part-catalogue.request", "match": { "assigned-part-number": "existing-part-number" }, "where": { "is-active": true, "status": "Completed" } },
-            "materials": { "recordType": "warehouse.material-item", "match": { "material-code": "existing-part-number" } }
+            "requests": { "model": "part-catalogue.request", "match": { "assigned-part-number": "existing-part-number" }, "where": { "is-active": true, "status": "Completed" } },
+            "materials": { "model": "warehouse.material-item", "match": { "material-code": "existing-part-number" } }
           }
         },
         {
@@ -207,19 +207,19 @@
           "when": "values['request-type'] == 'Change' and not isEmpty(values['existing-part-number']) and values['unit-of-measure'] != null and (let.other-in-requests or let.other-in-materials)",
           "message": { "fa": "واحد اندازه‌گیری در درخواست Change قابل تغییر نیست.", "en": "Unit of Measure cannot be changed on a Change request." },
           "counts": {
-            "requests": { "recordType": "part-catalogue.request", "match": { "assigned-part-number": "existing-part-number" }, "where": { "is-active": true, "status": "Completed" } },
+            "requests": { "model": "part-catalogue.request", "match": { "assigned-part-number": "existing-part-number" }, "where": { "is-active": true, "status": "Completed" } },
             "same": {
-              "recordType": "part-catalogue.request",
+              "model": "part-catalogue.request",
               "match": { "assigned-part-number": "existing-part-number", "unit-of-measure": "unit-of-measure" },
               "where": { "is-active": true, "status": "Completed" }
             },
             "none": {
-              "recordType": "part-catalogue.request",
+              "model": "part-catalogue.request",
               "match": { "assigned-part-number": "existing-part-number" },
               "where": { "is-active": true, "status": "Completed", "unit-of-measure": { "null": true } }
             },
-            "materials": { "recordType": "warehouse.material-item", "match": { "material-code": "existing-part-number" }, "where": { "uom": { "null": false } } },
-            "material": { "recordType": "warehouse.material-item", "match": { "material-code": "existing-part-number", "uom": "unit-of-measure" } }
+            "materials": { "model": "warehouse.material-item", "match": { "material-code": "existing-part-number" }, "where": { "uom": { "null": false } } },
+            "material": { "model": "warehouse.material-item", "match": { "material-code": "existing-part-number", "uom": "unit-of-measure" } }
           }
         },
         {
@@ -227,7 +227,7 @@
           "message": { "fa": "درخواست Change نیازمند پیوست مستند پشتیبان است.", "en": "A Change request needs a supporting document attachment." },
           "counts": {
             "support": {
-              "recordType": "part-catalogue.request-attachment",
+              "model": "part-catalogue.request-attachment",
               "parent": "request",
               "where": { "is-active": true, "kind": { "in": ["Support", "Drawing", "Document"] } }
             }
@@ -240,7 +240,7 @@
         },
         "message": { "fa": "ارجاع Pos/Item نیازمند پیوست نقشه یا سند است.", "en": "A Pos/Item reference needs a drawing or document attachment." },
         "counts": {
-          "drawings": { "recordType": "part-catalogue.request-attachment", "parent": "request", "where": { "is-active": true, "kind": { "in": ["Drawing", "Document"] } } }
+          "drawings": { "model": "part-catalogue.request-attachment", "parent": "request", "where": { "is-active": true, "kind": { "in": ["Drawing", "Document"] } } }
         }
       },
       "submitted": {

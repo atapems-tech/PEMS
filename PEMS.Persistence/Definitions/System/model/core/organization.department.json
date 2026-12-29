@@ -81,7 +81,7 @@
           "as": ["isActive", { "departmentId": "id" }],
           "search": ["code", "name", "description"],
           "sort": ["name"],
-          "counts": [{ "name": "employees", "recordType": "organization.employee", "parent": "department", "on": "id", "where": { "is-active": true } }]
+          "counts": [{ "name": "employees", "model": "organization.employee", "parent": "department", "on": "id", "where": { "is-active": true } }]
         },
         "actions": {
           "departments-export": {

@@ -9,11 +9,11 @@ namespace PEMS.Web.Definitions;
 
 public sealed class RecordUpdateAction(IServiceScopeFactory scopes) : RecordWriteAction(scopes, "record.update")
 {
-    protected override string? PermissionOf(RecordType t) => t.EditPermission;
+    protected override string? PermissionOf(RecordModel t) => t.EditPermission;
     protected override bool StoresFiles => true;
     protected override bool Changes => true;
 
-    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p,
+    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject p,
         ActionInvocation invocation, CancellationToken ct)
     {
         if (RecordWrites.ReadOnly(type) is { } readOnly) return readOnly;   // a read-only adoption
@@ -98,7 +98,7 @@ public sealed class RecordSaveAction(IServiceScopeFactory scopes) : DefinitionHa
         }
         // Without an id and without "key", a save on a singleton model is the save of its one active row (none yet: a create).
         else if (!update && !Off(invocation.Parameters?["create"])
-            && Str(invocation.Parameters?["recordType"]) is { } singleton)
+            && Str(invocation.Parameters?["model"]) is { } singleton)
         {
             using var scope = ActionScope.Open(_scopes);
             if (await ModelSingletons.NewestAsync(scope.ServiceProvider, singleton, ct) is (true, { } row))
@@ -133,7 +133,7 @@ public sealed class RecordSaveAction(IServiceScopeFactory scopes) : DefinitionHa
 
 public sealed class RecordDeleteAction(IServiceScopeFactory scopes) : RecordWriteAction(scopes, "record.delete")
 {
-    protected override string? PermissionOf(RecordType t) => t.DeletePermission;
+    protected override string? PermissionOf(RecordModel t) => t.DeletePermission;
     protected override bool NeedsMap => false;
     protected override bool FindsRow => true;   // "permission", as record.update has it
 
@@ -143,7 +143,7 @@ public sealed class RecordDeleteAction(IServiceScopeFactory scopes) : RecordWrit
         RecordCascade.Check(parameters, errors);
     }
 
-    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p,
+    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject p,
         ActionInvocation invocation, CancellationToken ct)
     {
         if (RecordWrites.ReadOnly(type) is { } readOnly) return readOnly;   // a read-only adoption
@@ -190,7 +190,7 @@ public sealed class RecordDeleteAction(IServiceScopeFactory scopes) : RecordWrit
 
     /// <summary>Removes one row without parts of its own, with its log of changes and the roll-ups; the refusal when another record still points to it, else
     /// null.</summary>
-    internal static async Task<ActionOutcome?> RemoveAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id,
+    internal static async Task<ActionOutcome?> RemoveAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, int id,
         IReadOnlyDictionary<string, object?> current, string? userName, CancellationToken ct)
     {
         if (await RecordCascade.InUseAsync(services, db, type, id, RecordCascade.Covered([]), ct)) return InUse();
@@ -203,11 +203,11 @@ public sealed class RecordDeleteAction(IServiceScopeFactory scopes) : RecordWrit
 
 public sealed class RecordToggleAction(IServiceScopeFactory scopes) : RecordWriteAction(scopes, "record.toggle")
 {
-    protected override string? PermissionOf(RecordType t) => t.EditPermission;
+    protected override string? PermissionOf(RecordModel t) => t.EditPermission;
     protected override bool NeedsMap => false;
     protected override bool FindsRow => true;   // the step may name the permission the row is found under
 
-    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p,
+    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, JsonObject p,
         ActionInvocation invocation, CancellationToken ct)
     {
         const string name = "is-active";
@@ -235,7 +235,7 @@ public sealed class RecordFormLoader(IServiceScopeFactory scopes, IHttpContextAc
     {
         if (source["map"] is not JsonObject map || !int.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var rowId)) return null;
         using var scope = ActionScope.Open(scopes);
-        var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(source["recordType"]), ct);
+        var type = await scope.ServiceProvider.GetRequiredService<RecordModelRegistry>().GetAsync(Str(source["model"]), ct);
         if (type is null || !await RecordAccess.CanReadAsync(scope.ServiceProvider, type, roles, ct)) return null;
         type = await RecordRowAccess.BindAsync(scope.ServiceProvider, type, roles, ct);   // the row grant of the user
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();

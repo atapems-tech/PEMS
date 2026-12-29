@@ -40,7 +40,7 @@ public static class FlowStepOverride
     }
 
     /// <summary>Writes the override to the authorization log, in the running transaction of the step.</summary>
-    public static async Task LogAsync(PEMSDbContext db, RecordType type, int id, FlowTransition step, TranslatableText rule, string? comment,
+    public static async Task LogAsync(PEMSDbContext db, RecordModel type, int id, FlowTransition step, TranslatableText rule, string? comment,
         ActionInvocation invocation, CancellationToken ct)
     {
         var user = invocation.UserName is null ? null

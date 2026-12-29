@@ -22,9 +22,9 @@ public sealed class RecordNoteStep(IServiceScopeFactory scopes) : DefinitionHand
             errors.Required("/text", "text is the line of the audit row (1 to 500 characters); {name} is a value of the step.");
     }
 
-    private static async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
+    private static async Task<(RecordModel? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(invocation.Parameters?["recordType"]), ct) is not { } type)
+        if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(Str(invocation.Parameters?["model"]), ct) is not { } type)
             return (null, GateResult.Stop(ActionOutcome.NotSetUp));
         return await RecordAccess.CanWriteAsync(services, type, type.EditPermission, invocation.Roles, ct) ? (type, GateResult.Pass)
             : (null, GateResult.Deny(ActionOutcome.NotPermitted));

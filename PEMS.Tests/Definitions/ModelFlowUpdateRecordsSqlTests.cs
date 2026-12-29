@@ -39,7 +39,7 @@ public sealed class ModelFlowUpdateRecordsSqlTests
     }
 
     private static Task<ActionOutcome> ActivateAsync(ModelSqlHarness h, string id)
-        => h.RunAsync(new WorkflowTransitionAction(h.Scopes), new JsonObject { ["recordType"] = h.Key("strategy") },
+        => h.RunAsync(new WorkflowTransitionAction(h.Scopes), new JsonObject { ["model"] = h.Key("strategy") },
             new Dictionary<string, string?>(StringComparer.Ordinal) { ["id"] = id, ["transition"] = "activate" });
 
     [Fact]

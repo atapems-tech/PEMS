@@ -37,7 +37,7 @@ public sealed class OperationIdListTests
 
     private static Task<ActionOutcome> Run(string action, JsonObject args, params (string, string?)[] values)
         => new OperationInvokeAction(Scopes(), Operations).ExecuteAsync(new ActionInvocation(values.ToDictionary(v => v.Item1, v => v.Item2), "en", ["Planner"], "hamid",
-            new JsonObject { ["model"] = "IdListTest", ["action"] = action, ["args"] = args }), CancellationToken.None);
+            new JsonObject { ["service"] = "IdListTest", ["action"] = action, ["args"] = args }), CancellationToken.None);
 
     [Fact]
     public async Task A_list_of_numbers_is_bound_from_the_comma_separated_field()
@@ -68,7 +68,7 @@ public sealed class OperationIdListTests
     [Fact]
     public void The_definition_check_accepts_a_list_parameter_with_a_field_source()
     {
-        var errors = new OperationInvokeAction(Scopes(), Operations).ValidateParameters(new JsonObject { ["model"] = "IdListTest", ["action"] = "Take", ["args"] = new JsonObject { ["workOrderId"] = "field:workOrderId", ["disciplineIds"] = "field:disciplineIds" } });
+        var errors = new OperationInvokeAction(Scopes(), Operations).ValidateParameters(new JsonObject { ["service"] = "IdListTest", ["action"] = "Take", ["args"] = new JsonObject { ["workOrderId"] = "field:workOrderId", ["disciplineIds"] = "field:disciplineIds" } });
         Assert.Empty(errors);
     }
 }

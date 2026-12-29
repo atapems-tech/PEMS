@@ -15,7 +15,7 @@ public sealed class AssetsLocationImportShippedTests
 {
     private static JsonObject Profile() => (JsonObject)ShippedDefinitions.Payload("action", "fl-import-stage")["parameters"]!;
 
-    private static readonly RecordType Location = ModelRecords.Parse("assets", "functional-location", ShippedDefinitions.Payload("model", "assets.functional-location").ToJsonString());
+    private static readonly RecordModel Location = ModelRecords.Parse("assets", "functional-location", ShippedDefinitions.Payload("model", "assets.functional-location").ToJsonString());
 
     [Fact]
     public void The_shipped_profile_is_valid_and_its_actions_forms_and_batch_lists_exist()

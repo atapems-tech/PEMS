@@ -47,7 +47,7 @@
         "title": { "en": "Correspondents (letter compose)", "fa": "طرف‌های مکاتبه (نگارش نامه)" },
         "kind": "provider",
         "provider": "record-options",
-        "parameters": { "recordType": "correspondence.party", "label": "name", "permission": "Correspondence.Create" }
+        "parameters": { "model": "correspondence.party", "label": "name", "permission": "Correspondence.Create" }
       }
     }
   }

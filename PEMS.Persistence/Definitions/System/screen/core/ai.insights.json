@@ -219,7 +219,7 @@
       "ai-insights-ncr-rows": {
         "title": { "en": "NCRs of equipment in the last 180 days", "fa": "NCRهای تجهیزات در ۱۸۰ روز اخیر" },
         "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
-        "recordType": "quality.ncr",
+        "model": "quality.ncr",
         "fields": ["id", "ncr-number", "equipment", { "name": "discipline", "hidden": true }],
         "where": { "is-active": true, "equipment": { "null": false }, "raised-date": { "gte": "$today-180d" } },
         "lookups": { "tag": "equipment.{tag-number}", "equipmentName": "equipment.{name}", "qc": "discipline.{name}" },
@@ -239,7 +239,7 @@
       "ai-insights-open-mocs": {
         "title": { "en": "Equipment with an open MOC", "fa": "تجهیزات دارای MOC باز" },
         "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
-        "recordType": "moc.change",
+        "model": "moc.change",
         "fields": ["id", "related-equipment"],
         "where": { "is-active": true, "related-equipment": { "null": false }, "status": { "notIn": ["closed", "rejected"] } },
         "sort": ["id"]
@@ -247,7 +247,7 @@
       "ai-insights-planned-documents": {
         "title": { "en": "Engineering documents with a planned date", "fa": "مدارک مهندسی دارای تاریخ برنامه‌ای" },
         "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
-        "recordType": "documents.item",
+        "model": "documents.item",
         "fields": ["id", "status", "planned-date", "actual-date", { "name": "discipline", "hidden": true }],
         "where": { "is-active": true, "planned-date": { "null": false } },
         "lookups": { "disciplineName": "discipline.{name}" },
@@ -256,7 +256,7 @@
       "ai-insights-planned-vendor-documents": {
         "title": { "en": "Vendor documents with a planned date", "fa": "مدارک فروشنده دارای تاریخ برنامه‌ای" },
         "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
-        "recordType": "vdr.item",
+        "model": "vdr.item",
         "fields": ["id", "status", "planned-date", "actual-date", { "name": "discipline", "hidden": true }, { "name": "vendor", "hidden": true }],
         "where": { "is-active": true, "planned-date": { "null": false } },
         "lookups": { "disciplineName": "discipline.{name}", "vendorName": "vendor.{name}" },

@@ -65,7 +65,7 @@ public static class RecordPersonalRules
         { ["row"] = RecordPosting.Shown(rule), ["record"] = RecordPosting.Shown(record), ["user"] = owner.Root(), ["lookups"] = lookups }, now));
     }
 
-    internal static Task RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> record,
+    internal static Task RunAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, int id, IReadOnlyDictionary<string, object?> record,
         JsonObject spec, ActionInvocation invocation,
         Func<JsonObject, IReadOnlyDictionary<string, object?>, ActionInvocation, Task<ActionOutcome?>> effect, CancellationToken ct)
         => AloneAsync(services, db, $"the personal rules of {Str(spec["model"])} on {type.Key}", id,
@@ -90,11 +90,11 @@ public static class RecordPersonalRules
         }
     }
 
-    private static async Task ApplyAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> record,
+    private static async Task ApplyAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, int id, IReadOnlyDictionary<string, object?> record,
         JsonObject spec, ActionInvocation invocation,
         Func<JsonObject, IReadOnlyDictionary<string, object?>, ActionInvocation, Task<ActionOutcome?>> effect, CancellationToken ct)
     {
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        var registry = services.GetRequiredService<RecordModelRegistry>();
         if (spec["rules"] is not JsonObject rules || await registry.GetAsync(Str(spec["model"]), ct) is not { } ruleType
             || ruleType.Field(Str(rules["owner"])) is not { } owner) return;
         var people = await RecordNotify.FindAsync(services, db, type, id, record, (rules["to"] as JsonArray ?? []).OfType<JsonObject>(), ct);
@@ -131,7 +131,8 @@ public static class RecordPersonalRules
         }
     }
 
-    private static async Task OneAsync(IServiceProvider services, PEMSDbContext db, RecordTypeRegistry registry, RecordType type, RecordType ruleType, int one,
+    private static async Task OneAsync(IServiceProvider services, PEMSDbContext db, RecordModelRegistry registry, RecordModel type, RecordModel ruleType,
+        int one,
         IReadOnlyDictionary<string, object?> record, JsonObject rules,
         FlowUser person, string name, Func<Task<IReadOnlySet<int>>> below,
             Func<JsonObject, IReadOnlyDictionary<string, object?>, ActionInvocation, Task<ActionOutcome?>> effect, ActionInvocation asOwner,

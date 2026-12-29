@@ -81,34 +81,33 @@ public sealed class RecordEngineTests
     [Fact]
     public void The_record_providers_check_their_parameters()
     {
-        Assert.Empty(new RecordGridProvider(null!).ValidateParameters(Obj("""{ "recordType": "tool-loans.loan", "fields": ["code", "category", "is-active"], "search": ["code"], "sort": ["-code"], "where": { "borrower": "$user" }, "lookups": [ { "name": "categoryName", "field": "category", "label": "title" } ] }""")));
-        Assert.Contains(new RecordGridProvider(null!).ValidateParameters(Obj("""{ "recordType": "ToolLoans", "fields": ["code"] }""")), e => e.Pointer == "/recordType");
-        Assert.Contains(new RecordGridProvider(null!).ValidateParameters(Obj("""{ "recordType": "tool-loans.loan", "fields": ["code"], "search": ["tool-name"] }""")), e => e.Pointer == "/search");
-        Assert.Contains(new RecordGridProvider(null!).ValidateParameters(Obj("""{ "recordType": "tool-loans.loan", "fields": ["code; drop"] }""")), e => e.Pointer == "/fields");
-        Assert.Empty(new RecordOptionsProvider(null!).ValidateParameters(Obj("""{ "recordType": "tool-loans.tool-category", "label": "title" }""")));
-        Assert.Empty(new RecordAggregateProvider(null!).ValidateParameters(Obj("""{ "recordType": "tool-loans.loan", "groupBy": "status", "measures": [ { "name": "loans", "fn": "count" }, { "name": "items", "fn": "sum", "field": "quantity" } ] }""")));
-        Assert.Contains(new RecordAggregateProvider(null!).ValidateParameters(Obj("""{ "recordType": "tool-loans.loan", "groupBy": "status", "measures": [ { "name": "items", "fn": "sum" } ] }""")), e => e.Pointer == "/measures/0/field");
+        Assert.Empty(new RecordGridProvider(null!).ValidateParameters(Obj("""{ "model": "tool-loans.loan", "fields": ["code", "category", "is-active"], "search": ["code"], "sort": ["-code"], "where": { "borrower": "$user" }, "lookups": [ { "name": "categoryName", "field": "category", "label": "title" } ] }""")));
+        Assert.Contains(new RecordGridProvider(null!).ValidateParameters(Obj("""{ "model": "ToolLoans", "fields": ["code"] }""")), e => e.Pointer == "/model");
+        Assert.Contains(new RecordGridProvider(null!).ValidateParameters(Obj("""{ "model": "tool-loans.loan", "fields": ["code"], "search": ["tool-name"] }""")), e => e.Pointer == "/search");
+        Assert.Contains(new RecordGridProvider(null!).ValidateParameters(Obj("""{ "model": "tool-loans.loan", "fields": ["code; drop"] }""")), e => e.Pointer == "/fields");
+        Assert.Empty(new RecordOptionsProvider(null!).ValidateParameters(Obj("""{ "model": "tool-loans.tool-category", "label": "title" }""")));
+        Assert.Empty(new RecordAggregateProvider(null!).ValidateParameters(Obj("""{ "model": "tool-loans.loan", "groupBy": "status", "measures": [ { "name": "loans", "fn": "count" }, { "name": "items", "fn": "sum", "field": "quantity" } ] }""")));
+        Assert.Contains(new RecordAggregateProvider(null!).ValidateParameters(Obj("""{ "model": "tool-loans.loan", "groupBy": "status", "measures": [ { "name": "items", "fn": "sum" } ] }""")), e => e.Pointer == "/measures/0/field");
     }
 
     [Fact]
     public void The_record_handlers_check_their_parameters()
     {
-        Assert.Empty(new RecordCreateAction(null!).ValidateParameters(Obj("""{ "recordType": "tool-loans.loan", "map": { "code": "code", "tool-name": "tool-name" }, "defaults": { "borrower": "$user" }, "required": ["code"], "unique": [ { "fields": ["code"], "message": { "fa": "تکراری", "en": "Exists" } } ] }""")));
-        Assert.Contains(new RecordCreateAction(null!).ValidateParameters(Obj("""{ "recordType": "tool-loans.loan" }""")), e => e.Pointer == "/map");
-        Assert.Contains(new RecordCreateAction(null!).ValidateParameters(Obj("""{ "recordType": "tool-loans.loan", "map": { "a": "a" }, "redirect": "https://elsewhere" }""")), e => e.Pointer == "/redirect");
-        Assert.Contains(new RecordUpdateAction(null!).ValidateParameters(Obj("""{ "recordType": "tool-loans.loan", "map": { "a": "a" }, "unique": [ { "fields": [] } ] }""")), e => e.Pointer == "/unique/0");
-        Assert.Empty(new RecordDeleteAction(null!).ValidateParameters(Obj("""{ "recordType": "tool-loans.loan", "deactivate": true }""")));
-        Assert.Empty(new RecordToggleAction(null!).ValidateParameters(Obj("""{ "recordType": "tool-loans.loan", "field": "returned" }""")));
-        Assert.Contains(new RecordToggleAction(null!).ValidateParameters(Obj("""{ "recordType": "tool-loans.loan", "field": "Returned!" }""")), e => e.Pointer == "/field");
+        Assert.Empty(new RecordCreateAction(null!).ValidateParameters(Obj("""{ "model": "tool-loans.loan", "map": { "code": "code", "tool-name": "tool-name" }, "defaults": { "borrower": "$user" }, "required": ["code"], "unique": [ { "fields": ["code"], "message": { "fa": "تکراری", "en": "Exists" } } ] }""")));
+        Assert.Contains(new RecordCreateAction(null!).ValidateParameters(Obj("""{ "model": "tool-loans.loan" }""")), e => e.Pointer == "/map");
+        Assert.Contains(new RecordCreateAction(null!).ValidateParameters(Obj("""{ "model": "tool-loans.loan", "map": { "a": "a" }, "redirect": "https://elsewhere" }""")), e => e.Pointer == "/redirect");
+        Assert.Contains(new RecordUpdateAction(null!).ValidateParameters(Obj("""{ "model": "tool-loans.loan", "map": { "a": "a" }, "unique": [ { "fields": [] } ] }""")), e => e.Pointer == "/unique/0");
+        Assert.Empty(new RecordDeleteAction(null!).ValidateParameters(Obj("""{ "model": "tool-loans.loan", "deactivate": true }""")));
+        Assert.Empty(new RecordToggleAction(null!).ValidateParameters(Obj("""{ "model": "tool-loans.loan" }""")));
     }
 
     [Fact]
     public void A_data_source_or_action_naming_a_missing_field_is_reported_at_start()
     {
-        var types = new Dictionary<string, RecordType> { ["tool-loans.loan"] = ModelRecords.Parse("tool-loans", "loan", Sample) };
-        Assert.Empty(RecordSchemaApplier.Usage("data-source x", Obj("""{ "recordType": "tool-loans.loan", "fields": ["code", "is-active", "created-by"], "where": { "borrower": "$user" } }"""), types));
-        Assert.Contains(RecordSchemaApplier.Usage("action y", Obj("""{ "recordType": "tool-loans.loan", "map": { "name": "toolname" } }"""), types), p => p.Contains("'toolname'", StringComparison.Ordinal));
-        Assert.Contains(RecordSchemaApplier.Usage("action z", Obj("""{ "recordType": "tool-loans.missing", "map": { "a": "a" } }"""), types), p => p.Contains("does not exist", StringComparison.Ordinal));
+        var types = new Dictionary<string, RecordModel> { ["tool-loans.loan"] = ModelRecords.Parse("tool-loans", "loan", Sample) };
+        Assert.Empty(RecordSchemaApplier.Usage("data-source x", Obj("""{ "model": "tool-loans.loan", "fields": ["code", "is-active", "created-by"], "where": { "borrower": "$user" } }"""), types));
+        Assert.Contains(RecordSchemaApplier.Usage("action y", Obj("""{ "model": "tool-loans.loan", "map": { "name": "toolname" } }"""), types), p => p.Contains("'toolname'", StringComparison.Ordinal));
+        Assert.Contains(RecordSchemaApplier.Usage("action z", Obj("""{ "model": "tool-loans.missing", "map": { "a": "a" } }"""), types), p => p.Contains("does not exist", StringComparison.Ordinal));
     }
 
     private static JsonObject Obj(string json) => (JsonObject)JsonNode.Parse(json)!;

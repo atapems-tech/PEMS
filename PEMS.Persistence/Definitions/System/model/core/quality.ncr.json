@@ -218,6 +218,7 @@
         "rows": {
           "title": { "en": "Non-conformance reports of an equipment", "fa": "گزارش‌های عدم انطباق یک تجهیز" },
           "description": { "en": "The active non-conformance reports of one equipment, newest first.", "fa": "گزارش‌های فعال عدم انطباق یک تجهیز، جدیدترین اول." },
+          "permission": "Equipment.View",
           "fields": ["id", "ncr-number", "severity", "status", "raised-date"],
           "where": { "equipment": "param:id", "is-active": true },
           "sort": ["-raised-date"],

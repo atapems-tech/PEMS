@@ -88,6 +88,6 @@ public sealed class LicenceDefinitionsTests
         var invoke = new OperationInvokeAction(null!, Operations);
         Assert.Empty(invoke.ValidateParameters(Params("license-upload")));
         Assert.Empty(invoke.ValidateParameters(Params("license-request")));
-        Assert.Contains(invoke.ValidateParameters((JsonObject)JsonNode.Parse("""{"model":"Licence","action":"Apply","args":{"file":"file:file"}}""")!), e => e.Pointer == "/upload");
+        Assert.Contains(invoke.ValidateParameters((JsonObject)JsonNode.Parse("""{"service":"Licence","action":"Apply","args":{"file":"file:file"}}""")!), e => e.Pointer == "/upload");
     }
 }

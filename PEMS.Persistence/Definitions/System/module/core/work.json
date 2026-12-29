@@ -12,7 +12,7 @@
       "criticality-of-equipment": [
         {
           "name": "criticalityClass",
-          "recordType": "assets.equipment-criticality",
+          "model": "assets.equipment-criticality",
           "parent": "equipment",
           "on": "equipment",
           "measure": "min",
@@ -56,13 +56,13 @@
       },
       "first-status": {
         "handler": "record.create",
-        "parameters": { "recordType": "work.work-order-status", "map": ["reason", { "order": "work-order", "from": "from-status", "to": "to-status" }], "defaults": {} },
+        "parameters": { "model": "work.work-order-status", "map": ["reason", { "order": "work-order", "from": "from-status", "to": "to-status" }], "defaults": {} },
         "values": { "order": "step:order.id", "from": "literal:", "to": "literal:Open" }
       },
       "part-check": {
         "as": "phase",
         "handler": "record.read",
-        "recordType": "work.work-order",
+        "model": "work.work-order",
         "id": "field:workOrderId",
         "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
         "gate": "{gate}",
@@ -78,7 +78,7 @@
       },
       "part-note": {
         "handler": "record.create",
-        "recordType": "work.order-change",
+        "model": "work.order-change",
         "map": {
           "order": "work-order",
           "part": "section",
@@ -260,12 +260,12 @@
       "linkTargets": { "work.work-order-review": "/p/work-order-details?id={id}" }
     },
     "sources": {
-      "job-plan-skills": { "title": { "en": "Skills", "fa": "مهارت‌ها" }, "kind": "provider", "provider": "record-options", "recordType": "maintenance.skill", "label": "name" },
+      "job-plan-skills": { "title": { "en": "Skills", "fa": "مهارت‌ها" }, "kind": "provider", "provider": "record-options", "model": "maintenance.skill", "label": "name" },
       "work-order-material-item-options-opts": {
         "title": { "en": "Stock material items", "fa": "اقلام انباری" },
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "warehouse.material-item",
+        "model": "warehouse.material-item",
         "label": "{material-code} - {description}",
         "order": "material-code",
         "where": { "is-stock-item": true }

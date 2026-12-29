@@ -27,14 +27,14 @@ public sealed class OrganizationCrewShippedTests
     [Fact]
     public void A_list_count_takes_a_text_of_placeholders_instead_of_a_field()
     {
-        Assert.Empty(Checked("""{ "name": "people", "recordType": "shop.line", "parent": "order", "measure": "list", "text": "{buyer.first-name} ({kind})", "separator": "; ", "order": "line-no" }"""));
-        Assert.Empty(Checked("""{ "name": "ids", "recordType": "shop.line", "parent": "order", "measure": "list", "field": "kind" }"""));   // the plain list, as before
+        Assert.Empty(Checked("""{ "name": "people", "model": "shop.line", "parent": "order", "measure": "list", "text": "{buyer.first-name} ({kind})", "separator": "; ", "order": "line-no" }"""));
+        Assert.Empty(Checked("""{ "name": "ids", "model": "shop.line", "parent": "order", "measure": "list", "field": "kind" }"""));   // the plain list, as before
 
-        Assert.Contains(Checked("""{ "name": "people", "recordType": "shop.line", "parent": "order", "measure": "list", "text": "{kind}", "field": "kind" }"""), e => e.Pointer.EndsWith("/field"));
-        Assert.Contains(Checked("""{ "name": "people", "recordType": "shop.line", "parent": "order", "measure": "list", "text": "no placeholder" }"""), e => e.Pointer.EndsWith("/text"));
-        Assert.Contains(Checked("""{ "name": "people", "recordType": "shop.line", "parent": "order", "measure": "list", "text": "{kind} {" }"""), e => e.Pointer.EndsWith("/text"));
-        Assert.Contains(Checked("""{ "name": "people", "recordType": "shop.line", "parent": "order", "measure": "list", "text": "{kind}", "separator": "" }"""), e => e.Pointer.EndsWith("/separator"));
-        Assert.Contains(Checked("""{ "name": "people", "recordType": "shop.line", "parent": "order", "text": "{kind}" }"""), e => e.Pointer.EndsWith("/text"));   // only a list has a text
+        Assert.Contains(Checked("""{ "name": "people", "model": "shop.line", "parent": "order", "measure": "list", "text": "{kind}", "field": "kind" }"""), e => e.Pointer.EndsWith("/field"));
+        Assert.Contains(Checked("""{ "name": "people", "model": "shop.line", "parent": "order", "measure": "list", "text": "no placeholder" }"""), e => e.Pointer.EndsWith("/text"));
+        Assert.Contains(Checked("""{ "name": "people", "model": "shop.line", "parent": "order", "measure": "list", "text": "{kind} {" }"""), e => e.Pointer.EndsWith("/text"));
+        Assert.Contains(Checked("""{ "name": "people", "model": "shop.line", "parent": "order", "measure": "list", "text": "{kind}", "separator": "" }"""), e => e.Pointer.EndsWith("/separator"));
+        Assert.Contains(Checked("""{ "name": "people", "model": "shop.line", "parent": "order", "text": "{kind}" }"""), e => e.Pointer.EndsWith("/text"));   // only a list has a text
     }
 
     [Fact]
@@ -85,7 +85,7 @@ public sealed class OrganizationCrewShippedTests
         var steps = Steps(action);
         var gate = steps.ToList().FindIndex(s => (string?)s!["parameters"]!["gate"] == "requirements");
         Assert.InRange(gate, 0, Array.FindIndex(Handlers(action), h => h is "record.create" or "record.save" or "record.update-where") - 1);   // the gate of the work order decides before any write
-        Assert.Equal(("record.create", "work.order-change"), ((string?)steps[^1]!["handler"], (string?)steps[^1]!["parameters"]!["recordType"]));
+        Assert.Equal(("record.create", "work.order-change"), ((string?)steps[^1]!["handler"], (string?)steps[^1]!["parameters"]!["model"]));
     }
 
     [Fact]
@@ -111,7 +111,7 @@ public sealed class OrganizationCrewShippedTests
         // a person who is gone or switched off joins no crew: the model's own rules, on the new row and on the row that is switched on again
         var rules = ShippedDefinitions.Payload("model", "organization.crew-member")["rules"]!.AsArray();
         Assert.Equal(4, rules.Count);
-        Assert.All(rules, r => Assert.Equal("organization.employee", r!["counts"]!.AsObject().Single().Value!["recordType"]!.GetValue<string>()));
+        Assert.All(rules, r => Assert.Equal("organization.employee", r!["counts"]!.AsObject().Single().Value!["model"]!.GetValue<string>()));
     }
 
     [Fact]

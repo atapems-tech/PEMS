@@ -35,7 +35,7 @@ public sealed partial class DefinitionDesigner
             var (_, document, _) = await ReadAsync($"core:{SlugKinds.Model}:{model.Key}");
             foreach (var verb in (document?["rights"] as JsonArray ?? []).Select(Str).OfType<string>().Where(OwnVerbs.Contains))
                 Add(model.Key, owner, verb, Text(verb));
-            var (_, flow, _) = await ReadAsync($"core:{SlugKinds.Workflow}:{model.Key}");
+            var (_, flow, _) = await ReadAsync($"core:{SlugKinds.Flow}:{model.Key}");
             foreach (var step in Items(flow, "transitions"))
                 if (Str(step["slug"]) is { } slug) Add(model.Key, owner, slug, Label(slug, step["title"], culture));
         }

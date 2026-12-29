@@ -36,14 +36,14 @@ public sealed class ModelDefaultsTests
     [Fact]
     public void A_model_says_how_it_offers_its_rows_and_a_choice_field_names_it_as_its_list()
     {
-        Assert.Equal("""{"recordType":"survey.question","label":"title"}""", ModelDefaults.Options(Info())["parameters"]!.ToJsonString());
+        Assert.Equal("""{"model":"survey.question","label":"title"}""", ModelDefaults.Options(Info())["parameters"]!.ToJsonString());
         const string State = """
             { "titleField": "title", "options": { "value": "code", "order": "-rank" }, "fields": [
                 { "slug": "code", "type": "text" }, { "slug": "title", "type": "text" }, { "slug": "rank", "type": "number" },
                 { "slug": "group", "type": "choice", "list": "survey.group" }, { "slug": "old", "type": "choice", "list": "survey-old" } ] }
             """;
         var info = ModelInfo.From(new("model", "survey.state", "core", 1, State, "h", """{ "fa": "وضعیت", "en": "State" }"""))!;
-        Assert.Equal("""{"recordType":"survey.state","label":"title","value":"code","order":"-rank"}""", ModelDefaults.Options(info)["parameters"]!.ToJsonString());
+        Assert.Equal("""{"model":"survey.state","label":"title","value":"code","order":"-rank"}""", ModelDefaults.Options(info)["parameters"]!.ToJsonString());
         var form = (JsonArray)ModelDefaults.Form(info)["fields"]!;
         Assert.Equal(["survey.group.options", "survey-old.options"], form.Select(f => (string?)f!["optionsFrom"]).OfType<string>());
         Assert.Contains(new ModelDefinitionKind().References(State), r => r is { ToKind: "model", ToKey: "survey.group" });
@@ -99,7 +99,7 @@ public sealed class ModelDefaultsTests
     {
         var grid = ModelDefaults.Grid(Info(), null, new Dictionary<string, string?> { ["survey.project"] = "name" });
         var p = grid["parameters"]!.AsObject();
-        Assert.Equal("survey.question", (string?)p["recordType"]);
+        Assert.Equal("survey.question", (string?)p["model"]);
         Assert.Contains("is-active", p["fields"]!.AsArray().Select(f => (string?)f));
         Assert.Equal("-created-at", (string?)p["sort"]![0]);
         Assert.Equal(new[] { "title", "note" }, p["search"]!.AsArray().Select(f => (string?)f));
@@ -433,11 +433,11 @@ public sealed class ModelDefaultsTests
     [Fact]
     public async Task A_save_refuses_the_mode_no_form_offers()   // SCRUM-1270
     {
-        var parameters = JsonNode.Parse("""{ "recordType": "survey.question", "map": { "note": "note" }, "create": false, "update": { "map": { "note": "note" } } }""")!.AsObject();
+        var parameters = JsonNode.Parse("""{ "model": "survey.question", "map": { "note": "note" }, "create": false, "update": { "map": { "note": "note" } } }""")!.AsObject();
         var created = await new RecordSaveAction(null!).ExecuteAsync(new ActionInvocation(new Dictionary<string, string?> { ["note"] = "x", ["title"] = "y" }, "en", ["Survey.Respondent"], "u1", parameters), default);
         Assert.False(created.Ok);
         Assert.NotNull(created.FormError);
-        Assert.Contains(new RecordSaveAction(null!).ValidateParameters(JsonNode.Parse("""{ "recordType": "survey.question", "map": { "note": "note" }, "update": "yes" }""")!.AsObject()), e => e.Pointer == "/update");
+        Assert.Contains(new RecordSaveAction(null!).ValidateParameters(JsonNode.Parse("""{ "model": "survey.question", "map": { "note": "note" }, "update": "yes" }""")!.AsObject()), e => e.Pointer == "/update");
     }
 
     [Fact]

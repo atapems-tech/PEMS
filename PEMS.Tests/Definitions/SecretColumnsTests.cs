@@ -210,11 +210,11 @@ public sealed class SecretColumnsTests
         if (column == "PasswordHash") Assert.EndsWith("a secret column is never adopted: QaAccounts.PasswordHash.", Assert.Single(refused), StringComparison.Ordinal);
         else Assert.Empty(refused);
         var connection = new OneRowConnection();
-        await using var services = new ServiceCollection().AddSingleton<IDefinitionStore>(new Store(key, payload)).AddSingleton<RecordTypeRegistry>().AddSingleton<IDefinitionAccess, Everything>()
+        await using var services = new ServiceCollection().AddSingleton<IDefinitionStore>(new Store(key, payload)).AddSingleton<RecordModelRegistry>().AddSingleton<IDefinitionAccess, Everything>()
             .AddScoped(_ => Context(connection)).BuildServiceProvider();
         var scopes = services.GetRequiredService<IServiceScopeFactory>();
         using var scope = services.CreateScope();
-        Dictionary<string, string?> With(params (string Key, string Value)[] more) => more.Append((Key: "recordType", Value: key)).ToDictionary(p => p.Key, p => (string?)p.Value, StringComparer.Ordinal);
+        Dictionary<string, string?> With(params (string Key, string Value)[] more) => more.Append((Key: "model", Value: key)).ToDictionary(p => p.Key, p => (string?)p.Value, StringComparer.Ordinal);
         GridDataRequest Rows(Dictionary<string, string?> parameters, int size = 20, string? search = null) => new(new GridRequest(1, size, [], [], search), "en", ["Reader"], "sara", parameters);
         try
         {
@@ -260,8 +260,22 @@ public sealed class SecretColumnsTests
     {
         var errors = new List<DefinitionFieldError>();
         EntityCatalog.Check(JsonNode.Parse("""{ "entities": { "StorageProvider": { "fields": ["EncryptedPassword"] } } }""")!.AsObject(), errors);
-        Assert.Equal("/entities/StorageProvider/fields", Assert.Single(errors).Pointer);
+        Assert.StartsWith("/entities/StorageProvider", Assert.Single(errors).Pointer, StringComparison.Ordinal);
         Assert.All(EntityCatalog.Default().Names, n => Assert.DoesNotContain(EntityCatalog.Default().Get(n)!.Readable, p => p is "PasswordHash" or "SecurityStamp" or "EncryptedPassword"));
+    }
+
+    [Theory]
+    [InlineData(nameof(ApplicationRole), "core.role")]
+    [InlineData(nameof(ApplicationUser), "core.user")]
+    [InlineData(nameof(StorageProvider), "core.audit-log")]
+    public void A_permission_set_gives_nobody_a_right_on_a_table_of_a_model_with_fixed_access(string table, string owner)
+    {
+        RecordWhere.UseModel(Database);
+        var errors = new List<DefinitionFieldError>();
+        EntityCatalog.Check(JsonNode.Parse($$"""{ "entities": { "{{table}}": { "create": "Work.Edit", "fields": ["Name"] } } }""")!.AsObject(), errors);
+        var refused = Assert.Single(errors);
+        Assert.Equal(($"/entities/{table}", "owned-table"), (refused.Pointer, refused.Code));
+        Assert.Contains(owner, refused.MessageFa, StringComparison.Ordinal);
     }
 
     [Fact]

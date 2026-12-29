@@ -59,7 +59,7 @@ public sealed class AssetsLocationShippedTests
         Assert.Equal("FunctionalLocation.View", payload["permission"]!.GetValue<string>());
         Assert.Equal(new[] { "parentCode", "path" }, parameters["lookups"]!.AsArray().Select(l => l!["name"]!.GetValue<string>()).ToArray());
         Assert.True(RecordLookupPaths.IsPath(parameters["lookups"]![1]!["path"]));
-        Assert.Equal(new[] { "assets.equipment", "assets.asset" }, parameters["counts"]!.AsArray().Select(c => c!["recordType"]!.GetValue<string>()).ToArray());
+        Assert.Equal(new[] { "assets.equipment", "assets.asset" }, parameters["counts"]!.AsArray().Select(c => c!["model"]!.GetValue<string>()).ToArray());
         Assert.All(parameters["counts"]!.AsArray(), c => Assert.Equal("functional-location", c!["parent"]!.GetValue<string>()));
     }
 
@@ -82,7 +82,7 @@ public sealed class AssetsLocationShippedTests
         var parameters = (JsonObject)ShippedDefinitions.Payload("action", key)["parameters"]!;
 
         Assert.Null(parameters["validate"]);
-        Assert.Equal("assets.functional-location", parameters["recordType"]!.GetValue<string>());   // the model holds the tree, the unique active code and the active parent
+        Assert.Equal("assets.functional-location", parameters["model"]!.GetValue<string>());   // the model holds the tree, the unique active code and the active parent
         Assert.Equal("parent", parameters["map"]!["parentId"]!.GetValue<string>());
         var fields = ShippedDefinitions.Payload("model", "assets.functional-location")["fields"]!.AsArray();
         Assert.All(new[] { "code", "name" }, name => Assert.True((bool?)fields.Single(f => (string?)f!["slug"] == name)!["required"]));   // of every write
@@ -162,8 +162,8 @@ public sealed class AssetsLocationShippedTests
     }
 
     [Theory]
-    [InlineData("""{ "recordType": "assets.functional-location", "label": "code", "path": true }""", true)]
-    [InlineData("""{ "recordType": "assets.functional-location", "label": "{code} {name}", "path": true }""", false)]
+    [InlineData("""{ "model": "assets.functional-location", "label": "code", "path": true }""", true)]
+    [InlineData("""{ "model": "assets.functional-location", "label": "{code} {name}", "path": true }""", false)]
     public void The_path_of_the_options_is_checked(string parameters, bool fits)
     {
         var errors = new List<DefinitionFieldError>();

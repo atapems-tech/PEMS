@@ -45,9 +45,9 @@ public sealed class WorkflowDefinitionPartTests
     public void Workflow_start_names_the_record_type_and_the_flow()
     {
         static IEnumerable<string> Pointers(string json) => new WorkflowStartAction(null!).ValidateParameters((JsonObject)JsonNode.Parse(json)!).Select(e => e.Pointer);
-        Assert.Empty(Pointers("""{ "recordType": "tool-loans.loan", "flow": "tool-loans.loan-approval" }"""));
-        Assert.Contains("/flow", Pointers("""{ "recordType": "tool-loans.loan" }"""));
-        Assert.Contains("/recordType", Pointers("""{ "flow": "tool-loans.loan-approval" }"""));
-        Assert.Contains("/workflow", Pointers("""{ "recordType": "tool-loans.loan", "flow": "tool-loans.loan-approval", "workflow": "tool-loans-loan-approval" }"""));
+        Assert.Empty(Pointers("""{ "model": "tool-loans.loan", "flow": "tool-loans.loan-approval" }"""));
+        Assert.Contains("/flow", Pointers("""{ "model": "tool-loans.loan" }"""));
+        Assert.Contains("/model", Pointers("""{ "flow": "tool-loans.loan-approval" }"""));
+        Assert.Contains("/workflow", Pointers("""{ "model": "tool-loans.loan", "flow": "tool-loans.loan-approval", "workflow": "tool-loans-loan-approval" }"""));
     }
 }

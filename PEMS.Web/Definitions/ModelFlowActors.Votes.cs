@@ -78,7 +78,7 @@ public static partial class ModelFlowActors
     /// <summary>The review list of a record: the lines of the newest task of the flow's first vote status (open or closed), as rows <c>value</c> (the voter
     /// group's value, a role or user), <c>title</c> (the label of the title entity's row for the value, else the value), <c>status</c> (Pending, Approve,
     /// Comment, Reject), <c>by</c> and <c>at</c>.</summary>
-    public static async Task<List<object>> VoteLinesAsync(PEMSDbContext db, ModelFlow flow, RecordType type, int id, CancellationToken ct)
+    public static async Task<List<object>> VoteLinesAsync(PEMSDbContext db, ModelFlow flow, RecordModel type, int id, CancellationToken ct)
     {
         if (flow.Statuses.FirstOrDefault(s => s.Vote is not null) is not { } status || !RecordSql.IsModelKey(type.FlowKey, out var module, out var model))
             return [];
@@ -114,7 +114,7 @@ public static partial class ModelFlowActors
             .ToDictionary(r => Convert.ToString(r["key"], CultureInfo.InvariantCulture)!, r => (string)r["title"]!, StringComparer.Ordinal);
     }
 
-    public static async Task<IReadOnlyList<VoteSlot>> SlotsAsync(PEMSDbContext db, RecordType type, int id, string status, CancellationToken ct)
+    public static async Task<IReadOnlyList<VoteSlot>> SlotsAsync(PEMSDbContext db, RecordModel type, int id, string status, CancellationToken ct)
     {
         RecordSql.IsModelKey(type.FlowKey, out var module, out var model);
         var rows = await RecordDb.RowsAsync(db, VoteSelect, [module, model, id, status], ["id", "participant", "decision", "who", "when"], ct);

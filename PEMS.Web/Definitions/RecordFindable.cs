@@ -18,29 +18,29 @@ public static class RecordFindable
 
     /// <summary>Keeps the rows of <paramref name="type"/> the reader may find: with their parents when the model names some; an <paramref name="open"/> picker
     /// leaves out the row access.</summary>
-    public static async Task NarrowAsync(IServiceProvider services, RecordFilter filter, RecordType type, RecordFinder finder, bool open, CancellationToken ct)
+    public static async Task NarrowAsync(IServiceProvider services, RecordFilter filter, RecordModel type, RecordFinder finder, bool open, CancellationToken ct)
     {
         if (open || Parents(type).Count == 0) await OwnAsync(services, filter, type, finder, open, ct);
         else filter.Add(await ConditionAsync(services, filter, type, finder, ct, 0));
     }
 
     /// <summary>The query of the ids the reader may find, its values added to <paramref name="parameters"/>.</summary>
-    public static async Task<string> IdsAsync(IServiceProvider services, RecordType type, RecordFinder finder, List<object?> parameters, CancellationToken ct)
+    public static async Task<string> IdsAsync(IServiceProvider services, RecordModel type, RecordFinder finder, List<object?> parameters, CancellationToken ct)
         => Ids(type, await ConditionAsync(services, new RecordFilter(type, parameters), type, finder, ct, 0));
 
-    private static string Ids(RecordType type, string condition)
+    private static string Ids(RecordModel type, string condition)
         => $"SELECT {RecordSql.Column(type, "id")} FROM {RecordSql.Quoted(type.Key)} WHERE {condition}";
 
-    private static IReadOnlyList<RecordIndexParent> Parents(RecordType type) => type.Index?.Parents ?? [];
+    private static IReadOnlyList<RecordIndexParent> Parents(RecordModel type) => type.Index?.Parents ?? [];
 
-    private static async Task OwnAsync(IServiceProvider services, RecordFilter filter, RecordType type, RecordFinder finder, bool open, CancellationToken ct)
+    private static async Task OwnAsync(IServiceProvider services, RecordFilter filter, RecordModel type, RecordFinder finder, bool open, CancellationToken ct)
     {
         if (!open) RecordRowAccess.Apply(filter, await RecordRowAccess.BindAsync(services, type, finder.Roles, ct), finder.Roles, finder.UserName);
         filter.Add(RecordSql.Column(type, "is-active") + " = 1");
         await filter.WhereAsync(services, type.Search?.Where, null, finder.UserName, ct);
     }
 
-    private static async Task<string> ConditionAsync(IServiceProvider services, RecordFilter over, RecordType type, RecordFinder finder, CancellationToken ct,
+    private static async Task<string> ConditionAsync(IServiceProvider services, RecordFilter over, RecordModel type, RecordFinder finder, CancellationToken ct,
         int depth)
     {
         var own = over.Branch();
@@ -49,12 +49,12 @@ public static class RecordFindable
         return Parents(type) is { Count: > 0 } parents ? await FollowAsync(services, over, type, parents, own.Condition, finder, ct, depth) : own.Condition;
     }
 
-    private static bool HasRule(RecordType type) => type.ReadPermission is not null || type.ReadRoles is not null || type.RowAccess is not null;
+    private static bool HasRule(RecordModel type) => type.ReadPermission is not null || type.ReadRoles is not null || type.RowAccess is not null;
 
-    private static async Task<string> FollowAsync(IServiceProvider services, RecordFilter over, RecordType type, IReadOnlyList<RecordIndexParent> parents,
+    private static async Task<string> FollowAsync(IServiceProvider services, RecordFilter over, RecordModel type, IReadOnlyList<RecordIndexParent> parents,
         string own, RecordFinder finder, CancellationToken ct, int depth)
     {
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        var registry = services.GetRequiredService<RecordModelRegistry>();
         List<string> hidden = [], held = [];
         foreach (var parent in parents)
         {

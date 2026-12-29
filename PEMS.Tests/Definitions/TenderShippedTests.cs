@@ -20,7 +20,7 @@ public sealed class TenderShippedTests
 
     private static readonly string[] Sources = ["tender-list", "tender-head", "tender-bids", "tender-invitation-log", "tender-clarifications"];
 
-    private static RecordType Type(string slug) => ModelRecords.Parse("supply", slug, ShippedDefinitions.Payload("model", "supply." + slug).ToJsonString());
+    private static RecordModel Type(string slug) => ModelRecords.Parse("supply", slug, ShippedDefinitions.Payload("model", "supply." + slug).ToJsonString());
 
     private static JsonArray Steps(string action) => ShippedDefinitions.Payload("action", action)["parameters"]!["steps"]!.AsArray();
 
@@ -135,9 +135,9 @@ public sealed class TenderShippedTests
         Assert.Equal(2, rules.Count);
         Assert.All(rules, r => Assert.Equal("update", r.On));
         Assert.Contains("counts.invited == 0", rules[0].When);
-        Assert.Equal("supply.tender-invited-vendor", rules[0].Counts.Single().RecordType);
+        Assert.Equal("supply.tender-invited-vendor", rules[0].Counts.Single().RecordModel);
         Assert.Contains("counts.bids == 0", rules[1].When);
-        Assert.Equal("supply.bid", rules[1].Counts.Single().RecordType);
+        Assert.Equal("supply.bid", rules[1].Counts.Single().RecordModel);
     }
 
     [Fact]
@@ -229,7 +229,7 @@ public sealed class TenderShippedTests
 
         // the contract takes the project and the inspection need of the package and the vendor and the final value of the winning bid; the right to create is the contract model's own gate
         var contract = Named("tender-create-contract", "c");
-        Assert.Equal("supply.contract", contract["parameters"]!["recordType"]!.GetValue<string>());
+        Assert.Equal("supply.contract", contract["parameters"]!["model"]!.GetValue<string>());
         Assert.Equal("create", contract["parameters"]!["gate"]!.GetValue<string>());
         Assert.Equal("step:package.project", contract["values"]!["projectId"]!.GetValue<string>());
         Assert.Equal("step:bid.vendor", contract["values"]!["vendorId"]!.GetValue<string>());

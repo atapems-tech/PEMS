@@ -46,7 +46,7 @@
             "fa": "این تجهیز از قبل زیررده‌ی ثابت دارد؛ یک تجهیز نمی‌تواند هم دوار و هم ثابت باشد.",
             "en": "This equipment is already classified as static; equipment cannot be both rotating and static."
           },
-          "counts": { "other": { "recordType": "assets.static-equipment", "match": { "mechanical-equipment": "mechanical-equipment" } } }
+          "counts": { "other": { "model": "assets.static-equipment", "match": { "mechanical-equipment": "mechanical-equipment" } } }
         }
       ]
     },

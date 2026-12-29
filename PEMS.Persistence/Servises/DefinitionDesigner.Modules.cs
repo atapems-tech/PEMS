@@ -8,7 +8,7 @@ namespace PEMS.Persistence.Services;
 /// <summary>The page of a module: its settings, its parts and a new model.</summary>
 public sealed partial class DefinitionDesigner
 {
-    private static readonly string[] PartKinds = [SlugKinds.Model, SlugKinds.Workflow, SlugKinds.Screen];
+    private static readonly string[] PartKinds = [SlugKinds.Model, SlugKinds.Flow, SlugKinds.Screen];
 
     public async Task<List<ModuleRow>> ModulesAsync(string? module = null, string? culture = null)
     {
@@ -24,7 +24,7 @@ public sealed partial class DefinitionDesigner
             var (en, fa) = Texts(ParseOrNull(d.TitleJson));
             rows.Add(new ModuleRow(d.Key, en, fa, payload is null || On(payload["enabled"]),
                 WholeNumber(payload?["order"]) is { } n ? n.ToString(CultureInfo.InvariantCulture) : "",
-                Str(payload?["license"]) ?? "", parts[SlugKinds.Model].Count(m => m == d.Key), parts[SlugKinds.Workflow].Count(m => m == d.Key),
+                Str(payload?["license"]) ?? "", parts[SlugKinds.Model].Count(m => m == d.Key), parts[SlugKinds.Flow].Count(m => m == d.Key),
                     parts[SlugKinds.Screen].Count(m => m == d.Key),
                 d.PublishedVersion is not null, d.HasDraft));
         }
@@ -129,7 +129,7 @@ public sealed partial class DefinitionDesigner
             .OfType<string>().ToList();
 
     private async Task<IReadOnlyList<DefinitionSummary>> AllAsync(string kind)
-        => (await definitions.ListAsync(new DefinitionListQuery(DefinitionSections.HeadedBy(kind), "core", null, null, [], 1, 5000))).Items;
+        => (await definitions.ListAsync(new DefinitionListQuery(kind, "core", null, null, [], 1, 5000))).Items;
 
     /// <summary>The settings of a module: of its draft, else of its published version; null when it says none, which means enabled.</summary>
     private async Task<JsonObject?> SettingsOfAsync(DefinitionSummary d)

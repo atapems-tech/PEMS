@@ -25,7 +25,7 @@ public sealed record RuleTableTier(string Name, string Label, bool Fill, IReadOn
 }
 
 /// <summary>A rule table read from the parameters of its action (see the head of the file).</summary>
-public sealed record RuleTable(string RecordType, JsonObject Where, string ResultType, string ResultCode, IReadOnlyList<RuleTableTier> Tiers, JsonObject Fill,
+public sealed record RuleTable(string RecordModel, JsonObject Where, string ResultType, string ResultCode, IReadOnlyList<RuleTableTier> Tiers, JsonObject Fill,
     JsonObject? Suggest)
 {
     public const int MaxRules = 2000;
@@ -36,10 +36,10 @@ public sealed record RuleTable(string RecordType, JsonObject Where, string Resul
 
     public static RuleTable? Of(JsonObject? p)
     {
-        if (Str(p?["recordType"]) is not { } type || p!["where"] is not JsonObject where || p["result"] is not JsonObject result
+        if (Str(p?["model"]) is not { } type || p!["where"] is not JsonObject where || p["result"] is not JsonObject result
             || p["tiers"] is not JsonArray tiers || p["fill"] is not JsonObject fill)
             return null;
-        return new(type, where, Str(result["recordType"]) ?? "", Str(result["code"])
+        return new(type, where, Str(result["model"]) ?? "", Str(result["code"])
             ?? "", tiers.OfType<JsonObject>().Select(Tier).ToList(), fill, p["suggest"] as JsonObject);
     }
 
@@ -138,7 +138,7 @@ public static class RuleTableRun
         {
             var where = (JsonObject)table.Where.DeepClone();
             where["id"] = new JsonObject { ["gt"] = last };   // page by id: a row no rule fits stays undecided and must not come back
-            var page = await rows.RowsAsync(table.RecordType, table.Inputs, where, "id", PageRows, null, ct);
+            var page = await rows.RowsAsync(table.RecordModel, table.Inputs, where, "id", PageRows, null, ct);
             foreach (var row in page)
             {
                 if (RecordLookups.Id(row["id"]) is not { } id) continue;
@@ -147,13 +147,13 @@ public static class RuleTableRun
                 string? refused;
                 if (match.Tier.Fill)
                 {
-                    refused = await rows.UpdateAsync(table.RecordType, id, RuleTable.Written(table.Fill, id, codes[match.Rule.Result], match.Tier, match.Rule),
+                    refused = await rows.UpdateAsync(table.RecordModel, id, RuleTable.Written(table.Fill, id, codes[match.Rule.Result], match.Tier, match.Rule),
                         userName, ct);
                     if (refused is null) filled++;
                 }
                 else
                 {
-                    if (table.Suggest is not { } suggest || Str(suggest["recordType"]) is not { } to || suggest["set"] is not JsonObject set) continue;
+                    if (table.Suggest is not { } suggest || Str(suggest["model"]) is not { } to || suggest["set"] is not JsonObject set) continue;
                     var values = RuleTable.Written(set, id, codes[match.Rule.Result], match.Tier, match.Rule);
                     var same = new JsonObject();
                     foreach (var name in (suggest["once"] as JsonArray ?? []).Select(Str).OfType<string>())
@@ -162,7 +162,7 @@ public static class RuleTableRun
                     refused = (await services.GetRequiredService<IRecordCreator>().CreateAsync(to, values, userName, null, ct)).Refusal;
                     if (refused is null) suggested++;
                 }
-                if (refused is not null && problems.Count < 10) problems.Add($"{table.RecordType} {id.ToString(CultureInfo.InvariantCulture)}: {refused}");
+                if (refused is not null && problems.Count < 10) problems.Add($"{table.RecordModel} {id.ToString(CultureInfo.InvariantCulture)}: {refused}");
             }
             if (page.Count < PageRows) break;
         }
@@ -214,13 +214,13 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : DefinitionHa
 
         if (parameters["where"] is not JsonObject { Count: > 0 } where || !RecordFilter.IsWhere(where))
             errors.Required("/where", "where names the rows still to be decided. " + RecordFilter.WhereShape);
-        if (parameters["result"] is not JsonObject result || !RecordSql.IsTypeKey(Str(result["recordType"])) || !RecordSql.IsName(Str(result["code"])))
-            errors.Required("/result", "result is { recordType, code }: the coded list the rules give a row of.");
+        if (parameters["result"] is not JsonObject result || !RecordSql.IsTypeKey(Str(result["model"])) || !RecordSql.IsName(Str(result["code"])))
+            errors.Required("/result", "result is { model, code }: the coded list the rules give a row of.");
         Set(parameters["fill"], "/fill");
         if (parameters["suggest"] is { } s)
         {
-            if (s is not JsonObject suggest || !RecordSql.IsTypeKey(Str(suggest["recordType"])))
-                errors.WrongType("/suggest", "suggest is { recordType, once, set }.");
+            if (s is not JsonObject suggest || !RecordSql.IsTypeKey(Str(suggest["model"])))
+                errors.WrongType("/suggest", "suggest is { model, once, set }.");
             else
             {
                 Set(suggest["set"], "/suggest/set");
@@ -265,7 +265,7 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : DefinitionHa
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
         return RuleTable.Of(invocation.Parameters) is not { } table
-            || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(table.RecordType, ct) is not { } type
+            || await services.GetRequiredService<RecordModelRegistry>().GetAsync(table.RecordModel, ct) is not { } type
             || await RecordAccess.CanWriteAsync(services, type, type.EditPermission, invocation.Roles, ct);
     }
 
@@ -275,7 +275,7 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : DefinitionHa
         var services = scope.ServiceProvider;
         if (!await MayAsync(invocation, ct)) return ActionOutcome.NotPermitted;
         if (await RuleTable.ReadAsync(services.GetRequiredService<IRecordRows>(), invocation.Parameters, ct) is not { } table
-            || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(table.RecordType, ct) is null)
+            || await services.GetRequiredService<RecordModelRegistry>().GetAsync(table.RecordModel, ct) is null)
             return ActionOutcome.NotSetUp;
         var (filled, suggested, problems) = await RuleTableRun.RunAsync(services, table, invocation.UserName ?? "system:rules", ct);
         if (problems.Count > 0)
@@ -298,13 +298,13 @@ public sealed class RuleMatchProvider(IServiceScopeFactory scopes) : DefinitionH
     }
 
     // the table without its rules: who may ask is a matter of the model alone
-    private static async Task<(RuleTable? Table, RecordType? Type)> TableAsync(IServiceProvider services, IReadOnlyDictionary<string, string?> parameters,
+    private static async Task<(RuleTable? Table, RecordModel? Type)> TableAsync(IServiceProvider services, IReadOnlyDictionary<string, string?> parameters,
         CancellationToken ct)
     {
         var action = await services.GetRequiredService<IDefinitionStore>()
             .GetPublishedAsync("action", parameters.GetValueOrDefault("action") ?? "", "core", ct);
         var table = action is null ? null : RuleTable.Of((JsonNode.Parse(action.PayloadJson) as JsonObject)?["parameters"] as JsonObject);
-        return (table, table is null ? null : await services.GetRequiredService<RecordTypeRegistry>().GetAsync(table.RecordType, ct));
+        return (table, table is null ? null : await services.GetRequiredService<RecordModelRegistry>().GetAsync(table.RecordModel, ct));
     }
 
     public async Task<bool> MayAsync(GridDataRequest request, CancellationToken ct)

@@ -45,7 +45,7 @@ public sealed class DefinitionEditorPageTests
     public void Each_action_runs_an_operation_of_the_catalog_and_returns_to_the_editor(string action, string model, string operation)
     {
         var payload = Read("action", action)["payload"]!;
-        Assert.Equal((model, operation), ((string)payload["parameters"]!["model"]!, (string)payload["parameters"]!["action"]!));
+        Assert.Equal((model, operation), ((string)payload["parameters"]!["service"]!, (string)payload["parameters"]!["action"]!));
         var registered = PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly).Get(model, operation);
         Assert.NotNull(registered);
         var parameters = registered!.Method.GetParameters().Select(p => p.Name).ToHashSet();

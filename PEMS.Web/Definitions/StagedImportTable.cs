@@ -3,16 +3,16 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>One of the two tables of the staged import (the batches, their rows).</summary>
-public sealed class StagedImportTable(RecordType type)
+public sealed class StagedImportTable(RecordModel type)
 {
-    public RecordType Type => type;
+    public RecordModel Type => type;
 
     public string Name { get; } = RecordSql.Quoted(type.Key);
 
     /// <summary>The column of a field, or of a system column by its slug, in brackets.</summary>
     public string this[string slug] => RecordSql.Column(type, slug);
 
-    public static async Task<StagedImportTable> OfAsync(RecordTypeRegistry registry, string key, CancellationToken ct)
+    public static async Task<StagedImportTable> OfAsync(RecordModelRegistry registry, string key, CancellationToken ct)
         => new((await registry.GetAsync(key, ct))!);   // the actions refuse without it
 
     public bool Has(string slug) => type.Readable(slug);

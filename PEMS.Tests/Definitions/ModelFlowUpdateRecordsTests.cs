@@ -31,9 +31,9 @@ public sealed class ModelFlowUpdateRecordsTests
             { "slug": "supersede", "title": { "en": "Supersede", "fa": "جایگزینی" }, "from": [ "active" ], "to": "superseded" } ] }
         """;
 
-    private static RecordType Strategy() => ModelRecords.Parse("plan", "strategy", StrategyPayload);
+    private static RecordModel Strategy() => ModelRecords.Parse("plan", "strategy", StrategyPayload);
     private static JsonObject Root(string json = Workflow) => JsonNode.Parse(json)!.AsObject();
-    private static IReadOnlyDictionary<string, RecordType> Models() => new Dictionary<string, RecordType> { ["plan.strategy"] = Strategy() };
+    private static IReadOnlyDictionary<string, RecordModel> Models() => new Dictionary<string, RecordModel> { ["plan.strategy"] = Strategy() };
 
     [Fact]
     public void A_valid_update_records_effect()

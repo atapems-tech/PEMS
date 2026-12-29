@@ -90,7 +90,7 @@ public class BorrowedModelPartsTests
             """;
         var store = new BorrowedPartsStore(new Held(new PublishedDefinition("model", "shop.order", "core", 1, order, "h1"),
             new PublishedDefinition("model", "shop.line", "core", 1, line, "h2"),
-            new PublishedDefinition(SlugKinds.Workflow, "shop.order", "core", 1, flow, "h3")));
+            new PublishedDefinition(SlugKinds.Flow, "shop.order", "core", 1, flow, "h3")));
         var whole = (await store.GetPublishedAsync("model", "shop.line"))!;
         Assert.Equal("h2:h1h3", whole.ContentHash);
         var type = ModelRecords.Parse("shop", "line", O(whole.PayloadJson));

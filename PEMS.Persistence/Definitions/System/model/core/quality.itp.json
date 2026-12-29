@@ -152,10 +152,10 @@
             "title": { "fa": "بسته‌های خرید", "en": "Procurement packages" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "supply.procurement-package",
+            "model": "supply.procurement-package",
             "permission": "Inspection.View",
             "label": "package-number",
-            "model": "quality.itp",
+            "fieldOf": "quality.itp",
             "field": "package",
             "order": "-created-at"
           },
@@ -163,10 +163,10 @@
             "title": { "fa": "قراردادها", "en": "Contracts" },
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "supply.contract",
+            "model": "supply.contract",
             "permission": "Inspection.View",
             "label": "contract-no",
-            "model": "quality.itp",
+            "fieldOf": "quality.itp",
             "field": "contract",
             "order": "-created-at"
           }
@@ -273,7 +273,7 @@
         "permission": "IRN.Approve",
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "quality.itp",
+        "model": "quality.itp",
         "label": "{itp-number} - {title}",
         "order": "itp-number"
       },
@@ -282,7 +282,7 @@
         "permission": "Inspection.Create",
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "quality.itp-line",
+        "model": "quality.itp-line",
         "label": "{itp.itp-number} - {sequence-no} {activity}",
         "order": ["itp", "sequence-no"]
       },
@@ -291,9 +291,9 @@
         "permission": "Inspection.View",
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "core.project",
+        "model": "core.project",
         "label": "project-name",
-        "model": "quality.itp",
+        "fieldOf": "quality.itp",
         "field": "project"
       },
       "qc-discipline-options": {
@@ -301,9 +301,9 @@
         "permission": "Inspection.View",
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "quality.discipline",
+        "model": "quality.discipline",
         "label": "name",
-        "model": "quality.itp",
+        "fieldOf": "quality.itp",
         "field": "discipline"
       },
       "qc-equipment-options": {
@@ -311,9 +311,9 @@
         "permission": "Inspection.View",
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "label": "{tag-number} - {name}",
-        "model": "quality.itp",
+        "fieldOf": "quality.itp",
         "field": "equipment",
         "order": "tag-number"
       }

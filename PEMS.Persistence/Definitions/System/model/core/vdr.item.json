@@ -42,7 +42,7 @@
       "code-of-the-project": {
         "handler": "record.update",
         "when": "not isEmpty(values.{code}) and not isEmpty(steps.item.project)",
-        "recordType": "core.project",
+        "model": "core.project",
         "id": "step:item.project",
         "permission": "VDR.Edit",
         "writes": ["{column}"]
@@ -314,9 +314,9 @@
           "sort": ["-created-at"],
           "lookups": { "vendorName": "vendor.name", "projectName": "project.project-name", "disciplineName": "discipline.name" },
           "counts": [
-            { "name": "submissionCount", "recordType": "vdr.submission", "parent": "vdr-item" },
-            { "name": "revision", "recordType": "vdr.submission", "parent": "vdr-item", "measure": "max", "field": "revision-no" },
-            { "name": "latestCategory", "recordType": "vdr.submission", "parent": "vdr-item", "measure": "latest", "field": "review-category", "order": "revision-no" }
+            { "name": "submissionCount", "model": "vdr.submission", "parent": "vdr-item" },
+            { "name": "revision", "model": "vdr.submission", "parent": "vdr-item", "measure": "max", "field": "revision-no" },
+            { "name": "latestCategory", "model": "vdr.submission", "parent": "vdr-item", "measure": "latest", "field": "review-category", "order": "revision-no" }
           ],
           "computed": [
             { "name": "disciplineText", "expression": "coalesce(row.disciplineName, row['discipline-code'])" },
@@ -349,7 +349,7 @@
           "vdr-projects": {
             "title": { "en": "Projects", "fa": "پروژه‌ها" },
             "permission": "VDR.View",
-            "recordType": "core.project",
+            "model": "core.project",
             "fields": ["projectName"],
             "sort": ["project-name"],
             "as": { "projectId": "id" }
@@ -357,7 +357,7 @@
           "vdr-vendors": {
             "title": { "en": "Vendors", "fa": "فروشندگان" },
             "permission": "VDR.View",
-            "recordType": "supply.vendor",
+            "model": "supply.vendor",
             "fields": ["name"],
             "sort": ["name"],
             "as": { "vendorId": "id" }
@@ -533,7 +533,7 @@
             "title": { "en": "VDR report submissions", "fa": "ارسال‌های گزارش VDR" },
             "description": { "en": "The submissions of the active vendor documents that pass the filters", "fa": "ارسال‌های مدارک فعال فروشندگان که فیلترها را می‌گذرانند" },
             "permission": "VDR.View",
-            "recordType": "vdr.submission",
+            "model": "vdr.submission",
             "where": {
               "vdr-item.is-active": true,
               "vdr-item.project": "param:projectId?",
@@ -549,7 +549,7 @@
               "fa": "ارسال‌های صادرشده در هر یک از ۱۲ ماه اخیر؛ ماه بدون ارسال صفر شمرده می‌شود"
             },
             "permission": "VDR.View",
-            "recordType": "vdr.submission",
+            "model": "vdr.submission",
             "where": {
               "vdr-item.is-active": true,
               "vdr-item.project": "param:projectId?",
@@ -573,7 +573,7 @@
           "report-vdr-chart-by-review-category": {
             "title": { "en": "Submissions by review category", "fa": "ارسال‌ها به تفکیک دسته بازبینی" },
             "permission": "VDR.View",
-            "recordType": "vdr.submission",
+            "model": "vdr.submission",
             "groupBy": "review-category",
             "where": {
               "vdr-item.is-active": true,
@@ -762,17 +762,17 @@
             "stage": "review-step.title"
           },
           "counts": [
-            { "name": "submissionCount", "recordType": "vdr.submission", "parent": "vdr-item" },
+            { "name": "submissionCount", "model": "vdr.submission", "parent": "vdr-item" },
             {
               "name": "holdReason",
-              "recordType": "vdr.hold-cycle",
+              "model": "vdr.hold-cycle",
               "parent": "document",
               "measure": "latest",
               "field": "reason",
               "order": "created-at",
               "where": { "release-date": null }
             },
-            { "name": "latestRevision", "recordType": "vdr.submission", "parent": "vdr-item", "measure": "max", "field": "revision-no" }
+            { "name": "latestRevision", "model": "vdr.submission", "parent": "vdr-item", "measure": "max", "field": "revision-no" }
           ],
           "computed": [
             { "name": "disciplineText", "expression": "coalesce(row['discipline-code'], '')" },
@@ -870,7 +870,7 @@
             "where": { "equipment": "param:id", "is-active": true },
             "sort": ["id"],
             "lookups": { "vendorName": "vendor.name" },
-            "counts": [{ "name": "submissionCount", "recordType": "vdr.submission", "parent": "vdr-item", "everyRow": true }],
+            "counts": [{ "name": "submissionCount", "model": "vdr.submission", "parent": "vdr-item", "everyRow": true }],
             "computed": [{ "use": "first-issue-late", "name": "isOverdue" }],
             "permission": "Equipment.View|VDR.View",
             "as": { "vdrItemId": "id" }
@@ -892,7 +892,7 @@
             {
               "handler": "record.update",
               "when": "not isEmpty(values.vendorCode) and not isEmpty(steps.item.vendor)",
-              "recordType": "supply.vendor",
+              "model": "supply.vendor",
               "id": "step:item.vendor",
               "permission": "VDR.Edit",
               "writes": ["vendor-code"]
@@ -1151,7 +1151,7 @@
             },
             {
               "handler": "record.create",
-              "recordType": "vdr.hold-cycle",
+              "model": "vdr.hold-cycle",
               "id": "literal:",
               "gate": "hold",
               "values": { "document": "field:vdrItemId", "holdBy": "context:employeeId" },
@@ -1209,7 +1209,7 @@
             {
               "as": "open",
               "handler": "record.read",
-              "recordType": "vdr.hold-cycle",
+              "model": "vdr.hold-cycle",
               "id": "field:vdrItemId",
               "match": { "document": "id" },
               "where": { "release-date": { "null": true } },
@@ -1219,7 +1219,7 @@
             },
             {
               "handler": "record.update",
-              "recordType": "vdr.hold-cycle",
+              "model": "vdr.hold-cycle",
               "id": "step:open.id",
               "gate": "release",
               "values": { "releaseReason": "field:reason", "releaseBy": "context:employeeId" },
@@ -1265,7 +1265,7 @@
             "permission": "VDR.View",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "organization.discipline",
+            "model": "organization.discipline",
             "label": "name"
           }
         },
@@ -1585,7 +1585,7 @@
           },
           "groups": {
             "submissions": {
-              "recordType": "vdr.submission",
+              "model": "vdr.submission",
               "link": "vdr-item",
               "replace": true,
               "start": { "header": "vendortransmittal", "match": "starts-with", "skip": 1 },
@@ -1720,7 +1720,7 @@
               "sequence-no": 0,
               "ai-stage": "Uploaded"
             },
-            "seed": [{ "recordType": "vdr.submission", "parent": "vdr-item", "values": { "revision-no": 0, "vendor-issued-date": "$now", "main-file": "field:attachmentId" } }],
+            "seed": [{ "model": "vdr.submission", "parent": "vdr-item", "values": { "revision-no": 0, "vendor-issued-date": "$now", "main-file": "field:attachmentId" } }],
             "map": ["vendorId"]
           }
         ]

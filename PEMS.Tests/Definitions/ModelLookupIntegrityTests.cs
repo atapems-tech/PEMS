@@ -5,7 +5,7 @@ namespace PEMS.Tests.Definitions;
 
 /// <summary>
 /// SCRUM-1302 (E1-A1 of SCRUM-1250, "parent exists and is active"): a model lookup with <c>"requireActive": true</c> needs a row that exists and is active when its value is set or changed;
-/// an empty value is required's, and a value left as it is keeps a parent deactivated later. Record types keep their steps (opt-in only). Synthetic data only.
+/// an empty value is required's, and a value left as it is keeps a parent deactivated later. Models keep their steps (opt-in only). Synthetic data only.
 /// </summary>
 public sealed class ModelLookupIntegrityTests
 {

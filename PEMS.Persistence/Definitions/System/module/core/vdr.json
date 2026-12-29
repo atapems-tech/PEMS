@@ -24,7 +24,7 @@
         "as": "{step}",
         "handler": "record.create",
         "when": "!isEmpty(steps.{upload}.key)",
-        "parameters": { "recordType": "vdr.file", "map": ["fileName", "fileExtension", "filePath", "fileSize", "mimeType"], "defaults": { "ai-status": "NotApplicable" } },
+        "parameters": { "model": "vdr.file", "map": ["fileName", "fileExtension", "filePath", "fileSize", "mimeType"], "defaults": { "ai-status": "NotApplicable" } },
         "values": {
           "id": "literal:",
           "fileName": "step:{upload}.fileName",

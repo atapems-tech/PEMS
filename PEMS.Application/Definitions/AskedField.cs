@@ -26,7 +26,7 @@ public sealed record AskedField(string Name, string Slug, bool ReadOnly)
     public static void WriteMap(JsonObject parameters, string? handler, IReadOnlyList<AskedField> asked, Lines model)
     {
         var own = asked.Where(a => !a.ReadOnly || handler == Create).Select(a => KeyValuePair.Create(a.Name, (JsonNode?)a.Slug)).ToList();
-        if (own.Count == 0 || Word(parameters["recordType"]) != model.Model || !SavedBy(handler, parameters))
+        if (own.Count == 0 || Word(parameters["model"]) != model.Model || !SavedBy(handler, parameters))
         {
             model.WriteMap(parameters);
             return;

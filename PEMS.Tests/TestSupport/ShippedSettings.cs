@@ -36,6 +36,6 @@ public static class ShippedSettings
         if (!ShippedDefinitions.Exists("model", key)) return null;
         var type = ModelRecords.Parse(parts[0], parts[1], ShippedDefinitions.Payload("model", key));
         return type.Field(parts[2]) is not { } field ? null
-            : ParameterSettings.TextsOf(type, field, field.Type == "status" && ShippedDefinitions.Exists("workflow", type.FlowKey) ? ShippedDefinitions.Payload("workflow", type.FlowKey).ToJsonString() : null, parts.Length > 3);
+            : ParameterSettings.TextsOf(type, field, field.Type == "status" && ShippedDefinitions.Exists("flow", type.FlowKey) ? ShippedDefinitions.Payload("flow", type.FlowKey).ToJsonString() : null, parts.Length > 3);
     }
 }

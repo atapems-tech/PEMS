@@ -10,7 +10,7 @@ namespace PEMS.Tests.Definitions;
 /// <summary>
 /// SCRUM-1310: the read gate of staged-import-batch and staged-import-row. Their row access names the grant <c>staged-import.read</c>: a batch, and the rows of a batch, are read only by the
 /// holders of the right that stages the batch's import profile (or its <c>permissions.read</c>) and by SystemAdmin; a Viewer reads none and the data sources over them refuse. The grant is a
-/// generic row access gate (a field, or a lookup's field, whose values a named source grants). Synthetic record type <c>desk-ticket</c>, and the shipped AVL profile for parity.
+/// generic row access gate (a field, or a lookup's field, whose values a named source grants). Synthetic model <c>desk-ticket</c>, and the shipped AVL profile for parity.
 /// </summary>
 public sealed class StagedImportReadGateTests
 {
@@ -42,7 +42,7 @@ public sealed class StagedImportReadGateTests
 
     private const string DeskStage = """
         { "kind": "handler", "handler": "record.import.stage",
-          "parameters": { "profile": "desk-ticket-stage", "recordType": "desk.ticket", "mappingVersion": "desk-v1", "columns": { "Tag": "tag" },
+          "parameters": { "profile": "desk-ticket-stage", "model": "desk.ticket", "mappingVersion": "desk-v1", "columns": { "Tag": "tag" },
                           "permissions": { "stage": "Desk.Import", "read": "Desk.Audit" } } }
         """;
 
@@ -63,18 +63,18 @@ public sealed class StagedImportReadGateTests
                 .. Staged.Select(key => Published("model", key, Shipped("model", key).ToJsonString())),
                 .. extra]))
             .AddSingleton<IDefinitionAccess>(new Held(rights))
-            .AddScoped<RecordTypeRegistry>()
+            .AddScoped<RecordModelRegistry>()
             .AddSingleton<IRowGrantSource, StagedImportReadGrant>()
             .BuildServiceProvider();
 
     private static ServiceProvider Desk() => Services(DeskRights, Published("model", "desk.ticket", DeskTicket), Published("action", "desk-ticket-stage", DeskStage),
-        Published("action", "desk-ticket-commit", """{ "kind": "handler", "handler": "record.import.commit", "parameters": { "recordType": "desk.ticket", "profile": "desk-ticket-stage" } }"""));
+        Published("action", "desk-ticket-commit", """{ "kind": "handler", "handler": "record.import.commit", "parameters": { "model": "desk.ticket", "profile": "desk-ticket-stage" } }"""));
 
     /// <summary>The row access condition the reads of <paramref name="roles"/> get (bound to them as the read gate binds it) and its values.</summary>
     private static async Task<(string? Sql, List<object?> Values)> ConditionAsync(ServiceProvider services, string typeKey, string[] roles, bool bind = true)
     {
         using var scope = services.CreateScope();
-        var type = (await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(typeKey, CancellationToken.None))!;
+        var type = (await scope.ServiceProvider.GetRequiredService<RecordModelRegistry>().GetAsync(typeKey, CancellationToken.None))!;
         if (bind) type = await RecordRowAccess.BindAsync(scope.ServiceProvider, type, roles, CancellationToken.None);
         var values = new List<object?>();
         var sql = RecordRowAccess.Condition(type, roles, "reader", v => { values.Add(v); return "@p" + (values.Count - 1).ToString(CultureInfo.InvariantCulture); });
@@ -84,7 +84,7 @@ public sealed class StagedImportReadGateTests
     /// <summary>Whether a data source over <paramref name="typeKey"/> opens for <paramref name="roles"/> (the record grid's gate, the one its run asks).</summary>
     private static Task<bool> MayAsync(ServiceProvider services, string typeKey, string[] roles)
         => new RecordGridProvider(services.GetRequiredService<IServiceScopeFactory>()).MayAsync(new GridDataRequest(new GridRequest(1, 50, [], [], null), "en", roles, "reader",
-            new Dictionary<string, string?> { ["recordType"] = typeKey, ["fields"] = """["id"]""" }), CancellationToken.None);
+            new Dictionary<string, string?> { ["model"] = typeKey, ["fields"] = """["id"]""" }), CancellationToken.None);
 
     private const string BatchIn = "([profile-key] IN (@p0))";
     private const string RowIn = "([batch] IN (SELECT g_t.[id] FROM [core].[staged-import-batch] g_t WHERE g_t.[profile-key] IN (@p0)))";
@@ -92,7 +92,7 @@ public sealed class StagedImportReadGateTests
     [Fact]
     public void The_shipped_staged_types_validate_and_name_the_grant()
     {
-        static RecordType Type(string key) => ModelRecords.Parse("core", key.Split('.')[1], Shipped("model", key).ToJsonString());
+        static RecordModel Type(string key) => ModelRecords.Parse("core", key.Split('.')[1], Shipped("model", key).ToJsonString());
         foreach (var key in Staged) Assert.Empty(new ModelDefinitionKind().Validate(Shipped("model", key).ToJsonString(), new DefinitionLimits()));
         Assert.Equal(new RowAccessGrant("profile-key", StagedImportReadGrant.SourceName, null), Type(Batches).RowGrant);
         Assert.Equal(new RowAccessGrant("batch", StagedImportReadGrant.SourceName, "profile-key"), Type(Rows).RowGrant);

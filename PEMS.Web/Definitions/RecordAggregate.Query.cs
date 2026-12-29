@@ -57,7 +57,7 @@ public sealed partial class RecordAggregateProvider
     private static DerivedMeasure DerivedOf(JsonObject m)
         => new(Str(m["name"])!, Str(m["fn"])!, Str(m["of"]) ?? "", Str(m["by"]), Str(m["expr"]), Str(m["settings"]));
 
-    private static void CheckFields(RecordType type, Reads reads, MonthBucket? bucket)
+    private static void CheckFields(RecordModel type, Reads reads, MonthBucket? bucket)
     {
         var groups = reads.Groups;
         if (groups.Count > 2) throw new GridQueryException("groupBy names at most two fields");
@@ -69,7 +69,7 @@ public sealed partial class RecordAggregateProvider
             throw new GridQueryException($"'{notNumber}' is not a number field.");
     }
 
-    private static List<(JsonObject Node, string Sql)> WorkedColumns(RecordType type, Reads reads, List<JsonObject> measureNodes, GridDataRequest request)
+    private static List<(JsonObject Node, string Sql)> WorkedColumns(RecordModel type, Reads reads, List<JsonObject> measureNodes, GridDataRequest request)
     {
         var picks = RecordChildPick.Read(request.Parameters.GetValueOrDefault("with"));
         if (RecordFields.Unknown(type, RecordChildPick.OwnFields(picks)) is { } notTied)
@@ -103,7 +103,7 @@ public sealed partial class RecordAggregateProvider
             m["where"] is JsonObject where ? firstWhere + measureWheres.IndexOf(where.ToJsonString()) : null)).ToList();
     }
 
-    private static async Task<RecordFilter> FilterAsync(IServiceProvider services, RecordType type, Reads reads, GridDataRequest request,
+    private static async Task<RecordFilter> FilterAsync(IServiceProvider services, RecordModel type, Reads reads, GridDataRequest request,
         List<object?> parameters, CancellationToken ct)
     {
         var filter = new RecordFilter(type, parameters);
@@ -120,7 +120,7 @@ public sealed partial class RecordAggregateProvider
     }
 
     /// <summary>How the database groups by a field; a month bucket is read as a date (not its text), so the months are cut from the value.</summary>
-    private static RecordAggregateSql.GroupKey KeyOf(RecordType type, string group, MonthBucket? bucket)
+    private static RecordAggregateSql.GroupKey KeyOf(RecordModel type, string group, MonthBucket? bucket)
     {
         if (bucket is not null) return RecordAggregateSql.GroupKey.Month;
         return RecordFields.Of(type, group) is { Type: "date" or "datetime" } ? RecordAggregateSql.GroupKey.Second : RecordAggregateSql.GroupKey.Plain;

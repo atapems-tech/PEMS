@@ -58,11 +58,11 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
 
     /// <summary>The <c>TOP (1) </c> prefix and the ORDER BY of the read of the rows: with <c>first</c> one row, the first in that order, else every row by id.
     /// Pure.</summary>
-    public static (string Top, string Order) FirstOrder(RecordType type, JsonObject parameters) => OrderOf(type, parameters["first"] as JsonObject);
+    public static (string Top, string Order) FirstOrder(RecordModel type, JsonObject parameters) => OrderOf(type, parameters["first"] as JsonObject);
 
     /// <summary>The same for the <c>first</c> of a step or an effect; the id breaks ties the same way and stands once, also when it is the order itself (SQL
     /// Server refuses a column that stands twice).</summary>
-    public static (string Top, string Order) OrderOf(RecordType type, JsonObject? first)
+    public static (string Top, string Order) OrderOf(RecordModel type, JsonObject? first)
     {
         var id = RecordSql.Column(type, "id");
         if (first is null || RecordFields.Of(type, Str(first["order"])) is not { } field) return ("", id);
@@ -72,7 +72,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
 
     /// <summary>The changes of one matched row: each <c>set</c> expression over the step's values and the row, converted as a write converts a posted text.
     /// Pure.</summary>
-    public static (Dictionary<string, object?>? Changes, TranslatableText? Problem) Changes(RecordType type, JsonObject set,
+    public static (Dictionary<string, object?>? Changes, TranslatableText? Problem) Changes(RecordModel type, JsonObject set,
         IReadOnlyDictionary<string, string?> values, IReadOnlyDictionary<string, object?> row, string? userName,
         IReadOnlyDictionary<string, object?>? found = null)
     {
@@ -105,13 +105,13 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
         return (changes, null);
     }
 
-    private static async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
+    private static async Task<(RecordModel? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
         var deletes = Deletes(p);
         if ((deletes ? new JsonObject() : p?["set"] as JsonObject) is not { } set || p!["where"] is not JsonObject)
             return (null, GateResult.Stop(ActionOutcome.NotSetUp));
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(p["recordType"]), ct) is not { } type)
+        if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(Str(p["model"]), ct) is not { } type)
             return (null, GateResult.Stop(ActionOutcome.NotSetUp));
         if (ModelSystemTables.Refuse(type) is { } kept) return (null, GateResult.Deny(kept));
         if (ModelAdoptions.LacksActive(type) && set.ContainsKey("is-active"))
@@ -168,7 +168,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
     }
 
     // changes or deletes one of the rows; false when it is gone
-    private static async Task<(ActionOutcome? Refused, bool Done)> ChangeAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id,
+    private static async Task<(ActionOutcome? Refused, bool Done)> ChangeAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, int id,
         JsonObject set, IReadOnlySet<string>? unread, ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters!;

@@ -11,7 +11,7 @@
             "as": "post",
             "handler": "record.read",
             "parameters": {
-              "recordType": "organization.position"
+              "model": "organization.position"
             },
             "values": {
               "id": "field:id"
@@ -21,7 +21,7 @@
             "as": "person",
             "handler": "record.read",
             "parameters": {
-              "recordType": "organization.employee"
+              "model": "organization.employee"
             },
             "values": {
               "id": "field:employeeId"
@@ -73,7 +73,7 @@
                 "startDate": "start-date",
                 "type": "assignment-type"
               },
-              "recordType": "organization.assignment"
+              "model": "organization.assignment"
             },
             "values": {
               "id": "literal:",
@@ -110,7 +110,7 @@
                 "en": "The change was rejected.",
                 "fa": "تغییر پذیرفته نشد."
               },
-              "recordType": "organization.assignment",
+              "model": "organization.assignment",
               "where": {
                 "is-active": true
               }
@@ -145,7 +145,7 @@
                 "startDate": "start-date",
                 "type": "assignment-type"
               },
-              "recordType": "organization.assignment"
+              "model": "organization.assignment"
             },
             "values": {
               "id": "step:current.id",
@@ -179,7 +179,7 @@
                 "en": "The change was rejected.",
                 "fa": "تغییر پذیرفته نشد."
               },
-              "recordType": "organization.assignment",
+              "model": "organization.assignment",
               "where": {
                 "is-active": true
               }
@@ -189,7 +189,7 @@
             "as": "ended",
             "handler": "record.update-where",
             "parameters": {
-              "recordType": "organization.assignment",
+              "model": "organization.assignment",
               "set": {
                 "end-date": "now()",
                 "is-active": "false",
@@ -217,8 +217,8 @@
       "key": "organization-import-commit",
       "kind": "action",
       "parameters": {
+        "model": "organization.position",
         "profile": "organization-import-stage",
-        "recordType": "organization.position",
         "redirect": "/p/organization-import-review?batchId={id}"
       }
     },
@@ -228,8 +228,8 @@
       "key": "organization-import-discard",
       "kind": "action",
       "parameters": {
+        "model": "organization.position",
         "profile": "organization-import-stage",
-        "recordType": "organization.position",
         "redirect": "/p/organization-import"
       }
     },
@@ -240,8 +240,8 @@
       "kind": "action",
       "parameters": {
         "get": true,
-        "profile": "organization-import-stage",
-        "recordType": "organization.position"
+        "model": "organization.position",
+        "profile": "organization-import-stage"
       }
     },
     "/a/organization-import-reject": {
@@ -250,8 +250,8 @@
       "key": "organization-import-reject",
       "kind": "action",
       "parameters": {
+        "model": "organization.position",
         "profile": "organization-import-stage",
-        "recordType": "organization.position",
         "redirect": "/p/organization-import"
       }
     },
@@ -370,10 +370,10 @@
                 ]
               }
             },
+            "model": "organization.assignment",
             "onCreate": {
               "start-date": "{today}"
             },
-            "recordType": "organization.assignment",
             "refuse": [
               {
                 "message": {
@@ -443,6 +443,7 @@
         },
         "mappingVersion": "organization-structure-v1",
         "maxRows": 5000,
+        "model": "organization.position",
         "normalizers": {
           "department": "trim",
           "holder-code": "trim",
@@ -462,7 +463,6 @@
         "previewSubtitle": "{title} | {holder-code}",
         "previewTitle": "{position-code}",
         "profile": "organization-import-stage",
-        "recordType": "organization.position",
         "redirect": "/p/organization-import-review?batchId={id}",
         "refuse": [
           {
@@ -566,8 +566,8 @@
       "kind": "action",
       "parameters": {
         "get": true,
-        "profile": "organization-import-stage",
-        "recordType": "organization.position"
+        "model": "organization.position",
+        "profile": "organization-import-stage"
       }
     },
     "/a/organization-position-activate": {
@@ -584,7 +584,7 @@
               "map": {
                 "isActive": "is-active"
               },
-              "recordType": "organization.position"
+              "model": "organization.position"
             },
             "values": {
               "id": "field:id",
@@ -621,7 +621,7 @@
           "positionCode": "position-code",
           "title": "title"
         },
-        "recordType": "organization.position"
+        "model": "organization.position"
       },
       "redirect": "/p/organization-positions",
       "success": {
@@ -642,8 +642,8 @@
             "parameters": {
               "measures": [
                 {
+                  "model": "organization.assignment",
                   "name": "holders",
-                  "recordType": "organization.assignment",
                   "where": {
                     "is-active": true,
                     "position": "param:id"
@@ -668,7 +668,7 @@
               "map": {
                 "isActive": "is-active"
               },
-              "recordType": "organization.position"
+              "model": "organization.position"
             },
             "values": {
               "holders": "step:held.holders",
@@ -705,7 +705,7 @@
           "positionCode": "position-code",
           "title": "title"
         },
-        "recordType": "organization.position"
+        "model": "organization.position"
       },
       "redirect": "/p/organization-positions",
       "success": {
@@ -723,7 +723,7 @@
           "parentPositionId": "parent-position",
           "positionCode": "position-code"
         },
-        "recordType": "organization.position"
+        "model": "organization.position"
       },
       "redirect": "/p/organization-positions",
       "success": {
@@ -737,7 +737,7 @@
       "key": "organization.settings.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "organization.settings"
+        "model": "organization.settings"
       },
       "permission": "organization.settings.delete",
       "success": {
@@ -778,7 +778,7 @@
         "map": {
           "certificate-soon-days": "certificate-soon-days"
         },
-        "recordType": "organization.settings"
+        "model": "organization.settings"
       },
       "permission": "organization.settings.write",
       "redirect": "/organization/settings/{id}",
@@ -811,7 +811,7 @@
           "end-date"
         ],
         "limit": 1,
-        "recordType": "organization.assignment",
+        "model": "organization.assignment",
         "sort": [
           "id"
         ],
@@ -853,7 +853,7 @@
             "name": "requesterName"
           }
         ],
-        "recordType": "organization.blocked-request",
+        "model": "organization.blocked-request",
         "sort": [
           "submitted-date"
         ],
@@ -891,18 +891,18 @@
         ],
         "counts": [
           {
+            "model": "organization.position",
             "name": "childCount",
             "parent": "parent-position",
-            "recordType": "organization.position",
             "where": {
               "$expr": "row['parent-position'] == null or row['parent-position'] != row.id",
               "is-active": true
             }
           },
           {
+            "model": "organization.assignment",
             "name": "holderCount",
             "parent": "position",
-            "recordType": "organization.assignment",
             "where": {
               "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
               "exists": {
@@ -919,9 +919,9 @@
           },
           {
             "measure": "list",
+            "model": "organization.assignment",
             "name": "employeeName",
             "parent": "position",
-            "recordType": "organization.assignment",
             "text": "{employee.first-name} {employee.last-name}",
             "where": {
               "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
@@ -940,9 +940,9 @@
           {
             "field": "start-date",
             "measure": "min",
+            "model": "organization.assignment",
             "name": "heldFrom",
             "parent": "position",
-            "recordType": "organization.assignment",
             "where": {
               "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
               "exists": {
@@ -960,9 +960,9 @@
           {
             "field": "end-date",
             "measure": "max",
+            "model": "organization.assignment",
             "name": "heldTo",
             "parent": "position",
-            "recordType": "organization.assignment",
             "where": {
               "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
               "exists": {
@@ -999,7 +999,7 @@
             "name": "teamName"
           }
         ],
-        "recordType": "organization.position",
+        "model": "organization.position",
         "sort": [
           "sort-order",
           "title"
@@ -1033,9 +1033,9 @@
         "counts": [
           {
             "measure": "list",
+            "model": "organization.assignment",
             "name": "employeeId",
             "parent": "position",
-            "recordType": "organization.assignment",
             "text": "{employee}",
             "where": {
               "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
@@ -1054,9 +1054,9 @@
           },
           {
             "measure": "list",
+            "model": "organization.assignment",
             "name": "employeeName",
             "parent": "position",
-            "recordType": "organization.assignment",
             "text": "{employee.first-name} {employee.last-name}",
             "where": {
               "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
@@ -1076,9 +1076,9 @@
           {
             "labelAccess": "grid",
             "measure": "list",
+            "model": "organization.assignment",
             "name": "employeeDepartment",
             "parent": "position",
-            "recordType": "organization.assignment",
             "text": "{employee.department.name}",
             "where": {
               "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
@@ -1108,7 +1108,7 @@
             "name": "positionDepartment"
           }
         ],
-        "recordType": "organization.position",
+        "model": "organization.position",
         "sort": [
           "id"
         ],
@@ -1151,7 +1151,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "organization.department"
+        "model": "organization.department"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1162,11 +1162,11 @@
       "kind": "data-source",
       "parameters": {
         "label": "{first-name} {last-name} · {personnel-code}",
+        "model": "organization.employee",
         "order": [
           "last-name",
           "first-name"
-        ],
-        "recordType": "organization.employee"
+        ]
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1207,7 +1207,7 @@
           "committed-at",
           "created-at"
         ],
-        "recordType": "core.staged-import-batch",
+        "model": "core.staged-import-batch",
         "search": [
           "file-name"
         ],
@@ -1232,7 +1232,7 @@
         "fields": [
           "name"
         ],
-        "recordType": "organization.department",
+        "model": "organization.department",
         "sort": [
           "name"
         ],
@@ -1294,7 +1294,7 @@
             "name": "holder"
           }
         ],
-        "recordType": "organization.assignment",
+        "model": "organization.assignment",
         "sort": [
           "id"
         ],
@@ -1357,7 +1357,7 @@
             "name": "holder"
           }
         ],
-        "recordType": "organization.assignment",
+        "model": "organization.assignment",
         "sort": [
           "id"
         ],
@@ -1415,7 +1415,7 @@
             "name": "parentName"
           }
         ],
-        "recordType": "organization.position",
+        "model": "organization.position",
         "sort": [
           "id"
         ],
@@ -1477,7 +1477,7 @@
             "name": "parentName"
           }
         ],
-        "recordType": "organization.position",
+        "model": "organization.position",
         "sort": [
           "id"
         ],
@@ -1545,7 +1545,7 @@
             "name": "holder"
           }
         ],
-        "recordType": "organization.assignment",
+        "model": "organization.assignment",
         "sort": [
           "id"
         ],
@@ -1612,7 +1612,7 @@
             "name": "parentName"
           }
         ],
-        "recordType": "organization.position",
+        "model": "organization.position",
         "sort": [
           "id"
         ],
@@ -1657,7 +1657,7 @@
           "first-name",
           "last-name"
         ],
-        "recordType": "organization.employee",
+        "model": "organization.employee",
         "sort": [
           "id"
         ],
@@ -1734,7 +1734,7 @@
             "name": "parentName"
           }
         ],
-        "recordType": "organization.position",
+        "model": "organization.position",
         "sort": [
           "id"
         ],
@@ -1793,7 +1793,7 @@
             "name": "parentName"
           }
         ],
-        "recordType": "organization.position",
+        "model": "organization.position",
         "sort": [
           "id"
         ],
@@ -1863,7 +1863,7 @@
             "name": "holder"
           }
         ],
-        "recordType": "organization.assignment",
+        "model": "organization.assignment",
         "sort": [
           "id"
         ],
@@ -1923,7 +1923,7 @@
             "name": "parentName"
           }
         ],
-        "recordType": "organization.position",
+        "model": "organization.position",
         "sort": [
           "id"
         ],
@@ -1990,7 +1990,7 @@
             "name": "parentName"
           }
         ],
-        "recordType": "organization.position",
+        "model": "organization.position",
         "sort": [
           "id"
         ],
@@ -2055,10 +2055,10 @@
           {
             "field": "position",
             "measure": "list",
+            "model": "organization.assignment",
             "name": "primaryPositionId",
             "on": "id",
             "parent": "employee",
-            "recordType": "organization.assignment",
             "where": {
               "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
               "is-active": true,
@@ -2082,7 +2082,7 @@
             "name": "legacyTitle"
           }
         ],
-        "recordType": "organization.employee",
+        "model": "organization.employee",
         "sort": [
           "id"
         ],
@@ -2135,23 +2135,23 @@
         ],
         "counts": [
           {
+            "model": "organization.position",
             "name": "childCount",
-            "parent": "parent-position",
-            "recordType": "organization.position"
+            "parent": "parent-position"
           },
           {
+            "model": "organization.assignment",
             "name": "holderCount",
             "parent": "position",
-            "recordType": "organization.assignment",
             "where": {
               "is-active": true
             }
           },
           {
             "measure": "list",
+            "model": "organization.assignment",
             "name": "holderName",
             "parent": "position",
-            "recordType": "organization.assignment",
             "text": "{employee.first-name} {employee.last-name}",
             "where": {
               "is-active": true
@@ -2180,7 +2180,7 @@
             "name": "parentLabel"
           }
         ],
-        "recordType": "organization.position",
+        "model": "organization.position",
         "sort": [
           "department.name",
           "sort-order",
@@ -2205,8 +2205,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{position-code} - {title}",
+        "model": "organization.position",
         "order": "sort-order",
-        "recordType": "organization.position",
         "where": {
           "is-active": true
         }
@@ -2291,7 +2291,7 @@
             }
           }
         ],
-        "recordType": "organization.employee",
+        "model": "organization.employee",
         "where": {
           "is-active": true
         }
@@ -2345,7 +2345,7 @@
             "where": {}
           }
         ],
-        "recordType": "organization.position",
+        "model": "organization.position",
         "where": {
           "is-active": true
         }
@@ -2387,7 +2387,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "organization.settings",
+        "model": "organization.settings",
         "search": [],
         "sort": [
           "-created-at"
@@ -2402,7 +2402,7 @@
       "key": "organization.settings.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "organization.settings"
+        "model": "organization.settings"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7016,7 +7016,7 @@
                   "id": "employee"
                 },
                 "name": "person",
-                "recordType": "organization.employee"
+                "recordModel": "organization.employee"
               }
             ],
             "holds": [],
@@ -7037,7 +7037,7 @@
                   "id": "employee"
                 },
                 "name": "activePerson",
-                "recordType": "organization.employee",
+                "recordModel": "organization.employee",
                 "where": {
                   "is-active": true
                 }
@@ -7061,7 +7061,7 @@
                   "id": "employee"
                 },
                 "name": "person",
-                "recordType": "organization.employee"
+                "recordModel": "organization.employee"
               }
             ],
             "holds": [],
@@ -7082,7 +7082,7 @@
                   "id": "employee"
                 },
                 "name": "activePerson",
-                "recordType": "organization.employee",
+                "recordModel": "organization.employee",
                 "where": {
                   "is-active": true
                 }
@@ -7692,7 +7692,7 @@
             "counts": [
               {
                 "name": "active",
-                "recordType": "organization.settings",
+                "recordModel": "organization.settings",
                 "where": {
                   "is-active": true
                 }

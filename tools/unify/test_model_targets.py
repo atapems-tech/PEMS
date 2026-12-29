@@ -56,8 +56,8 @@ class ModelTargets(unittest.TestCase):
             ({"sort": ["seller.Name"], "search": ["code", "seller.VendorCode"]}, {"sort": ["seller.name"], "search": ["code", "seller.vendor-code"]}),
             ({"text": "{worker.FirstName} ({code})"}, {"text": "{worker.first-name} ({code})"}),
             ({"require": {"worker.Position": "x"}}, {"require": {"worker.job-title": "x"}}),
-            ({"recordType": "desk.bill", "sort": ["vendor.Name"]}, {"recordType": "desk.bill", "sort": ["vendor.name"]}),
-            ({"recordType": "desk.bill", "sort": ["job.worker.LastName"]}, {"recordType": "desk.bill", "sort": ["job.worker.last-name"]}),
+            ({"model": "desk.bill", "sort": ["vendor.Name"]}, {"model": "desk.bill", "sort": ["vendor.name"]}),
+            ({"model": "desk.bill", "sort": ["job.worker.LastName"]}, {"model": "desk.bill", "sort": ["job.worker.last-name"]}),
             ({"sort": ["place.Name"]}, {"sort": ["place.Name"]}),   # the field names a model already
             ({"note": "seller.Name"}, {"note": "seller.Name"}),   # not a text that names fields
         ]:

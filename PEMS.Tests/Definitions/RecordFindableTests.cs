@@ -12,9 +12,9 @@ namespace PEMS.Tests.Definitions;
 /// <summary>SCRUM-1342: who finds a record in the semantic search, without a database: the input <c>index.parents</c>, the models behind the entries, and the rights of the pages (the rows: RecordFindableSqlTests).</summary>
 public sealed class RecordFindableTests
 {
-    private static RecordType Type(string payload) => ModelRecords.Parse("shop", "note", (JsonObject)JsonNode.Parse(payload)!);
+    private static RecordModel Type(string payload) => ModelRecords.Parse("shop", "note", (JsonObject)JsonNode.Parse(payload)!);
 
-    private static List<RecordType> ShippedModels()
+    private static List<RecordModel> ShippedModels()
         => ShippedDefinitions.All("model").Select(m => ModelRecords.Parse(m.Key.Split('.')[0], m.Key.Split('.')[1], ShippedDefinitions.Payload("model", m.Key))).ToList();
 
     private const string Fields = """ "fields": [ { "slug": "name", "type": "text", "maxLength": 50 }, { "slug": "order", "type": "lookup", "target": "shop.order" }, { "slug": "target-id", "type": "number" }, { "slug": "kind", "type": "text", "maxLength": 20 } ] """;
@@ -67,7 +67,7 @@ public sealed class RecordFindableTests
               "index": { "target": "knowledge-base", "type": "File", "text": ["name"], "parents": [ { "field": "order" } ] } }
             """;
         var services = new ServiceCollection().AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("model", "shop.order", "core", 1, order, "o")))
-            .AddSingleton<RecordTypeRegistry>().AddSingleton<IDefinitionAccess>(new NoRight()).BuildServiceProvider();
+            .AddSingleton<RecordModelRegistry>().AddSingleton<IDefinitionAccess>(new NoRight()).BuildServiceProvider();
         var type = ModelRecords.Parse("shop", "file", file);
         async Task<string> Sql(bool open)
         {

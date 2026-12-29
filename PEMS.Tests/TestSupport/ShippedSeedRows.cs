@@ -8,7 +8,7 @@ using PEMS.Persistence.Context;
 namespace PEMS.Tests.TestSupport;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1): the rows of a shipped seed list of a module (a reference-data list with <c>recordType</c> a model and <c>addMissing</c>) written into an EF context of a test.
+/// SCRUM-1250 (ERP round 1): the rows of a shipped seed list of a module (a reference-data list with <c>model</c> a model and <c>addMissing</c>) written into an EF context of a test.
 /// At start-up the record engine adds these rows with SQL; a test on the in-memory provider needs the same rows as entities: the model's adopted table names the entity, its columns the
 /// properties, and a row is added when no stored row has the same values of the <c>addMissing</c> fields (so a second call adds nothing).
 /// </summary>
@@ -22,7 +22,7 @@ public static class ShippedSeedRows
         foreach (var name in lists)
         {
             var list = ShippedDefinitions.Payload("reference-data", name);
-            var adopt = (JsonObject)ShippedDefinitions.Payload("model", list["recordType"]!.GetValue<string>())["adopt"]!;
+            var adopt = (JsonObject)ShippedDefinitions.Payload("model", list["model"]!.GetValue<string>())["adopt"]!;
             var table = adopt["table"]!["name"]!.GetValue<string>();
             var type = Tables.Value.GetEntityTypes().Single(t => t.GetTableName() == table).ClrType;
             var columns = ((JsonObject)adopt["columns"]!).Where(c => c.Value is JsonValue).ToDictionary(c => c.Key, c => c.Value!.GetValue<string>(), StringComparer.Ordinal);

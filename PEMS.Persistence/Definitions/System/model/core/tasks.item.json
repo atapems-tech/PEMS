@@ -24,7 +24,7 @@
       ],
       "watcher-added": {
         "handler": "record.save",
-        "parameters": { "recordType": "tasks.watcher", "gate": "watch", "key": ["item", "employee"], "onExisting": "keep", "map": { "itemId": "item", "employeeId": "employee" } },
+        "parameters": { "model": "tasks.watcher", "gate": "watch", "key": ["item", "employee"], "onExisting": "keep", "map": { "itemId": "item", "employeeId": "employee" } },
         "values": { "itemId": "step:item.id", "id": "literal:", "employeeId": "context:employeeId" }
       },
       "new-task-of-a-space": [
@@ -168,7 +168,7 @@
             "label": { "en": "Move to", "fa": "انتقال به" },
             "kind": "select",
             "required": true,
-            "optionsSource": { "kind": "provider", "provider": "transition-options", "permission": "Task.View", "parameters": { "recordType": "tasks.item" } },
+            "optionsSource": { "kind": "provider", "provider": "transition-options", "permission": "Task.View", "parameters": { "model": "tasks.item" } },
             "optionsArgs": { "id": "id" }
           },
           { "name": "note", "label": { "en": "Completion note (optional)", "fa": "یادداشت پایان (اختیاری)" }, "maxLength": 2000, "span": 2 }
@@ -321,9 +321,9 @@
           "field": "assigned-to",
           "lookups": { "space": "work-space" },
           "counts": {
-            "active": { "recordType": "organization.employee", "match": { "id": "assigned-to" }, "where": { "is-active": true } },
-            "member": { "recordType": "tasks.member", "match": { "work-space": "work-space", "employee": "assigned-to" }, "where": { "is-active": true } },
-            "department": { "recordType": "organization.employee", "match": { "id": "assigned-to" }, "where": { "is-active": true, "department": "lookups.space.owner-department" } }
+            "active": { "model": "organization.employee", "match": { "id": "assigned-to" }, "where": { "is-active": true } },
+            "member": { "model": "tasks.member", "match": { "work-space": "work-space", "employee": "assigned-to" }, "where": { "is-active": true } },
+            "department": { "model": "organization.employee", "match": { "id": "assigned-to" }, "where": { "is-active": true, "department": "lookups.space.owner-department" } }
           },
           "message": {
             "fa": "مسئول باید کارمند فعال و عضو فضا یا عضو واحد مالک فضا باشد.",
@@ -333,7 +333,7 @@
         {
           "when": "values['work-space'] == null and values['assigned-to'] != null and (row['assigned-to'] == null or values['assigned-to'] != row['assigned-to'] or row['work-space'] != null) and counts.active == 0",
           "field": "assigned-to",
-          "counts": { "active": { "recordType": "organization.employee", "match": { "id": "assigned-to" }, "where": { "is-active": true } } },
+          "counts": { "active": { "model": "organization.employee", "match": { "id": "assigned-to" }, "where": { "is-active": true } } },
           "message": { "fa": "مسئول باید کارمند فعال باشد.", "en": "The assignee must be an active employee." }
         }
       ]
@@ -577,9 +577,9 @@
             "permission": "Task.View",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "organization.employee",
+            "model": "organization.employee",
             "label": "{first-name} {last-name}",
-            "model": "tasks.item",
+            "fieldOf": "tasks.item",
             "field": "assigned-to",
             "order": ["first-name", "last-name"],
             "first": [
@@ -593,7 +593,7 @@
             "permission": "Task.View",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "tasks.type",
+            "model": "tasks.type",
             "value": "id",
             "label": "{name}",
             "order": "sort-order",
@@ -604,7 +604,7 @@
             "permission": "Task.View",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "tasks.work-space",
+            "model": "tasks.work-space",
             "value": "key",
             "label": "{key} - {name}",
             "first": [{ "value": "", "label": { "fa": "همه", "en": "Any" } }]
@@ -706,11 +706,11 @@
             { "name": "reporterName", "field": "reporter", "label": "{first-name} {last-name}" }
           ],
           "counts": [
-            { "name": "watching", "recordType": "tasks.watcher", "parent": "item", "where": { "employee": "$userEmployee" } },
-            { "name": "watcherCount", "recordType": "tasks.watcher", "parent": "item", "everyRow": true },
+            { "name": "watching", "model": "tasks.watcher", "parent": "item", "where": { "employee": "$userEmployee" } },
+            { "name": "watcherCount", "model": "tasks.watcher", "parent": "item", "everyRow": true },
             {
               "name": "subtaskIds",
-              "recordType": "tasks.type",
+              "model": "tasks.type",
               "parent": "work-space",
               "on": "work-space",
               "measure": "min",
@@ -913,9 +913,9 @@
           "tm-assignee-options-opts": {
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "organization.employee",
+            "model": "organization.employee",
             "label": "{first-name} {last-name}",
-            "model": "tasks.item",
+            "fieldOf": "tasks.item",
             "field": "assigned-to",
             "order": ["first-name", "last-name"],
             "first": [{ "value": "", "label": { "fa": "بدون مسئول", "en": "Unassigned" } }],
@@ -933,7 +933,7 @@
               "kind": "provider",
               "provider": "record-options",
               "permission": "Task.Create",
-              "parameters": { "recordType": "tasks.type", "value": "id", "label": "{name}", "order": "sort-order", "where": { "work-space": "param:id", "is-active": true } }
+              "parameters": { "model": "tasks.type", "value": "id", "label": "{name}", "order": "sort-order", "where": { "work-space": "param:id", "is-active": true } }
             },
             "optionsArgs": { "id": "workSpaceId" },
             "optionsFrom": null
@@ -1039,9 +1039,9 @@
             "permission": "Task.Create",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "organization.employee",
+            "model": "organization.employee",
             "label": "{first-name} {last-name}",
-            "model": "tasks.item",
+            "fieldOf": "tasks.item",
             "field": "assigned-to",
             "order": ["first-name", "last-name"]
           }
@@ -1112,9 +1112,9 @@
             "permission": "Task.View",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "organization.employee",
+            "model": "organization.employee",
             "label": "{first-name} {last-name}",
-            "model": "tasks.item",
+            "fieldOf": "tasks.item",
             "field": "assigned-to",
             "order": ["first-name", "last-name"],
             "first": [{ "value": "", "label": { "fa": "بدون مسئول", "en": "Unassigned" } }],
@@ -1174,7 +1174,7 @@
             "permission": "Task.View",
             "kind": "provider",
             "provider": "record-options",
-            "recordType": "tasks.type",
+            "model": "tasks.type",
             "value": "id",
             "label": "{name}",
             "order": "sort-order",
@@ -1285,9 +1285,9 @@
         "permission": "Task.View",
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "organization.employee",
+        "model": "organization.employee",
         "label": "{first-name} {last-name}",
-        "model": "tasks.item",
+        "fieldOf": "tasks.item",
         "field": "assigned-to",
         "order": ["first-name", "last-name"],
         "where": {
@@ -1315,7 +1315,7 @@
       "meeting-action-items": {
         "title": { "fa": "اقدام‌های یک جلسه", "en": "Action items of a meeting" },
         "parameters": {
-          "recordType": "tasks.item",
+          "model": "tasks.item",
           "fields": ["title", "assigned-to", "dueDate", "priority", "status", "is-active", { "name": "created-at", "hidden": true }],
           "where": { "related-type": "Meeting", "related-id": "param:id", "is-active": true },
           "sort": ["-created-at"],
@@ -1411,7 +1411,7 @@
         "success": { "en": "The task was moved down.", "fa": "وظیفه پایین‌تر رفت." },
         "redirect": "/p/task-manager",
         "handler": "rank.down",
-        "recordType": "tasks.item",
+        "model": "tasks.item",
         "field": "rank"
       },
       "tm-rank-up": {
@@ -1419,7 +1419,7 @@
         "success": { "en": "The task was moved up.", "fa": "وظیفه بالاتر رفت." },
         "redirect": "/p/task-manager",
         "handler": "rank.up",
-        "recordType": "tasks.item",
+        "model": "tasks.item",
         "field": "rank"
       }
     }

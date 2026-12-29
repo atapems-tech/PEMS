@@ -15,7 +15,7 @@ public sealed class LetterSideModelsShippedTests
 {
     private static readonly DateTime Now = new(2026, 10, 24, 9, 30, 0);
 
-    private static RecordType Type(string slug) => ModelRecords.Parse("correspondence", slug, ShippedDefinitions.Payload("model", "correspondence." + slug));
+    private static RecordModel Type(string slug) => ModelRecords.Parse("correspondence", slug, ShippedDefinitions.Payload("model", "correspondence." + slug));
 
     private static Dictionary<string, object?> Row(params (string Key, object? Value)[] values) => values.ToDictionary(v => v.Key, v => v.Value, StringComparer.Ordinal);
 
@@ -217,7 +217,7 @@ public sealed class LetterSideModelsShippedTests
         Assert.Null(Of(Now.AddDays(-1), letter, on: "update"));   // completing a due reminder is no new time
         // the letter is read under its own row rules before the reminder is kept
         var steps = Action("cartable-reminder-add")["parameters"]!["steps"]!.AsArray();
-        Assert.Equal(("record.read", "correspondence.letter"), (steps[0]!["handler"]!.GetValue<string>(), steps[0]!["parameters"]!["recordType"]!.GetValue<string>()));
+        Assert.Equal(("record.read", "correspondence.letter"), (steps[0]!["handler"]!.GetValue<string>(), steps[0]!["parameters"]!["model"]!.GetValue<string>()));
     }
 
     [Fact]

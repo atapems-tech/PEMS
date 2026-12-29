@@ -24,7 +24,7 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
 
     public string EntityType => "Record";
     public string DisplayName => Say(Language == "fa", "record.ofModules");
-    public SearchAccessRule Access => SearchAccessRule.AnyUser(rowScope: "read permission, rowAccess, active rows and the search.where of each record type");
+    public SearchAccessRule Access => SearchAccessRule.AnyUser(rowScope: "read permission, rowAccess, active rows and the search.where of each model");
 
     private RecordFinder Finder => new(currentUser.Roles, http?.HttpContext?.User.Identity?.Name);
 
@@ -57,9 +57,9 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
         return Paged(hits.OrderByDescending(h => h.Score), page, pageSize);   // a stable order: rows of one score keep the order of the definition
     }
 
-    private async Task<IReadOnlyList<RecordType>> SearchedAsync(CancellationToken ct)
+    private async Task<IReadOnlyList<RecordModel>> SearchedAsync(CancellationToken ct)
     {
-        var registry = services.GetRequiredService<RecordTypeRegistry>();
+        var registry = services.GetRequiredService<RecordModelRegistry>();
         // the models [m].[x] that declare search too
         return (await registry.ModelsAsync(ct)).Where(t => t.Search is not null).ToList();
     }
@@ -76,7 +76,7 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
     private sealed record Columns(string Label, IReadOnlyList<(string Field, string Sql)> Subs,
         IReadOnlyList<(string Field, double Weight, string Sql)> Searched, IReadOnlyList<(string Field, string Sql)> Address, string? Mark);
 
-    private async Task<List<GlobalSearchResultItemDto>> FindAsync(RecordType type, RecordSearchSpec spec, string term, int? projectId, bool pick,
+    private async Task<List<GlobalSearchResultItemDto>> FindAsync(RecordModel type, RecordSearchSpec spec, string term, int? projectId, bool pick,
         CancellationToken ct)
     {
         var open = pick && spec.Typed is { Pick: true };
@@ -104,11 +104,11 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
         }
         catch (Exception ex) when (ex is GridQueryException or ArgumentException or System.Data.Common.DbException)
         {
-            return [];   // a record type whose table or fields are not set up yet answers nothing; the start-up log already names it
+            return [];   // a model whose table or fields are not set up yet answers nothing; the start-up log already names it
         }
     }
 
-    private async Task<Columns> ColumnsAsync(RecordType type, RecordSearchSpec spec, CancellationToken ct)
+    private async Task<Columns> ColumnsAsync(RecordModel type, RecordSearchSpec spec, CancellationToken ct)
     {
         var culture = CultureInfo.CurrentUICulture.Name;
         var hidden = type.HiddenFrom(currentUser.Roles);
@@ -160,7 +160,7 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
     private static bool IsCode(RecordSearchSpec spec, string field) => spec.Typed?.Codes.Contains(field) == true;
     private static string Bare(string text) => string.Concat(RecordSearchWords.Split(text));
 
-    private async Task<List<Dictionary<string, object?>>> ReadAsync(RecordType type, RecordSearchSpec spec, Columns columns, bool open, int? projectId,
+    private async Task<List<Dictionary<string, object?>>> ReadAsync(RecordModel type, RecordSearchSpec spec, Columns columns, bool open, int? projectId,
         Action<RecordFilter>? narrow, CancellationToken ct)
     {
         var parameters = new List<object?>();
@@ -187,7 +187,7 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
         return await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(), sql, parameters, select.Select(c => c.Name).ToList(), ct);
     }
 
-    private async Task<IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>?> TitlesAsync(RecordType type, RecordSearchSpec spec,
+    private async Task<IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>?> TitlesAsync(RecordModel type, RecordSearchSpec spec,
         CancellationToken ct)
     {
         if (spec.SubLabels is null) return null;

@@ -82,7 +82,7 @@
         "missing": { "en": "The strategy was not found.", "fa": "استراتژی یافت نشد." }
       },
       "log": {
-        "recordType": "maintenance.strategy-history",
+        "model": "maintenance.strategy-history",
         "map": ["action", "fromStatus", "toStatus", { "strategyKey": "strategy", "version": "version-number", "note": "comment" }]
       },
       "read-to-edit": {
@@ -414,7 +414,7 @@
           "when": "not isEmpty(values['start-date']) and diffDays(values['start-date'], today()) < 0 and coalesce(dateOf(values['start-date']), '') != coalesce(dateOf(row['start-date']), '') and counts.held == 0",
           "message": { "en": "The start date cannot be in the past.", "fa": "تاریخ شروع نمی‌تواند در گذشته باشد." },
           "field": "start-date",
-          "counts": { "held": { "recordType": "maintenance.strategy", "match": { "family-id": "family-id", "start-date": "start-date" } } }
+          "counts": { "held": { "model": "maintenance.strategy", "match": { "family-id": "family-id", "start-date": "start-date" } } }
         },
         {
           "set": "content",
@@ -496,14 +496,14 @@
           "when": "not isEmpty(values['equipment-class']) and counts.active == 0",
           "message": { "en": "The equipment class was not found or is inactive.", "fa": "کلاس تجهیز یافت نشد یا غیرفعال است." },
           "field": "equipment-class",
-          "counts": { "active": { "recordType": "assets.equipment-class", "match": { "id": "equipment-class" }, "where": { "is-active": true } } }
+          "counts": { "active": { "model": "assets.equipment-class", "match": { "id": "equipment-class" }, "where": { "is-active": true } } }
         },
         {
           "set": "content",
           "when": "not isEmpty(values['failure-mode']) and counts.active == 0",
           "message": { "en": "The failure mode was not found in the catalogue or is inactive.", "fa": "حالت خرابی در کاتالوگ یافت نشد یا غیرفعال است." },
           "field": "failure-mode",
-          "counts": { "active": { "recordType": "maintenance.failure-mode", "match": { "id": "failure-mode" }, "where": { "is-active": true } } }
+          "counts": { "active": { "model": "maintenance.failure-mode", "match": { "id": "failure-mode" }, "where": { "is-active": true } } }
         },
         {
           "set": "content",
@@ -512,7 +512,7 @@
           "field": "failure-mode",
           "counts": {
             "fits": {
-              "recordType": "maintenance.failure-mode",
+              "model": "maintenance.failure-mode",
               "where": { "id": "param:failure-mode", "equipment-class": { "tree": { "model": "assets.equipment-class", "of": "param:equipment-class", "orEmpty": true } } }
             }
           }
@@ -522,14 +522,14 @@
           "when": "not isEmpty(values['failure-cause']) and counts.active == 0",
           "message": { "en": "The failure cause was not found or is inactive.", "fa": "علت خرابی یافت نشد یا غیرفعال است." },
           "field": "failure-cause",
-          "counts": { "active": { "recordType": "maintenance.failure-cause", "match": { "id": "failure-cause" }, "where": { "is-active": true } } }
+          "counts": { "active": { "model": "maintenance.failure-cause", "match": { "id": "failure-cause" }, "where": { "is-active": true } } }
         },
         {
           "set": "content",
           "when": "not isEmpty(values['owner-discipline']) and counts.active == 0",
           "message": { "en": "The discipline was not found or is inactive.", "fa": "رشته یافت نشد یا غیرفعال است." },
           "field": "owner-discipline",
-          "counts": { "active": { "recordType": "organization.discipline", "match": { "id": "owner-discipline" }, "where": { "is-active": true } } }
+          "counts": { "active": { "model": "organization.discipline", "match": { "id": "owner-discipline" }, "where": { "is-active": true } } }
         },
         {
           "set": "content",
@@ -541,7 +541,7 @@
           "field": "failure-mode",
           "counts": {
             "same": {
-              "recordType": "maintenance.strategy",
+              "model": "maintenance.strategy",
               "match": { "equipment-class": "equipment-class", "failure-mode": "failure-mode", "strategy-type": "strategy-type" },
               "where": { "is-active": true, "status": { "in": ["Draft", "InReview", "Approved", "Active"] }, "family-id": { "ne": "param:family-id" } }
             }
@@ -675,7 +675,7 @@
             { "name": "modeShown", "field": "failure-mode", "label": { "fa": "{name-fa}", "en": "{name}" }, "labelAccess": "grid" },
             { "name": "modeName", "field": "failure-mode", "label": "name", "labelAccess": "grid" }
           ],
-          "counts": [{ "name": "assignedTags", "recordType": "maintenance.strategy-assignment", "parent": "strategy", "where": { "is-active": true, "status": "Active" } }],
+          "counts": [{ "name": "assignedTags", "model": "maintenance.strategy-assignment", "parent": "strategy", "where": { "is-active": true, "status": "Active" } }],
           "computed": [
             {
               "name": "noMode",
@@ -860,7 +860,7 @@
               },
               {
                 "handler": "record.create",
-                "recordType": "maintenance.strategy-history",
+                "model": "maintenance.strategy-history",
                 "map": ["action", "fromStatus", "toStatus", { "strategyKey": "strategy", "version": "version-number" }],
                 "values": {
                   "strategyKey": "field:id",
@@ -908,6 +908,7 @@
             {
               "as": "v",
               "handler": "values.compute",
+              "texts": { "moved": { "fa": "{{tag}} (منتقل‌شده از نسخه‌ی {{version}})", "en": "{{tag}} (moved from v{{version}})" } },
               "refuse": [
                 {
                   "when": "values.status != 'Approved'",
@@ -929,7 +930,7 @@
               "as": "a",
               "handler": "record.read",
               "when": "steps.p.found == 'true' and steps.v.move == 'true' and steps.s['strategy-type'] in ['RunToFailure', 'Corrective']",
-              "recordType": "assets.equipment-criticality",
+              "model": "assets.equipment-criticality",
               "permission": "MaintenanceStrategy.Approve",
               "match": { "criticality-class": "critical" },
               "where": {
@@ -960,7 +961,7 @@
             },
             {
               "handler": "record.create",
-              "recordType": "maintenance.strategy-history",
+              "model": "maintenance.strategy-history",
               "map": ["action", "fromStatus", "toStatus", { "strategyKey": "strategy", "version": "version-number" }],
               "values": {
                 "strategyKey": "field:id",
@@ -996,25 +997,24 @@
               "as": "h",
               "handler": "record.create-rows",
               "when": "steps.p.found == 'true' and steps.v.move == 'true'",
-              "recordType": "maintenance.strategy-history",
+              "model": "maintenance.strategy-history",
               "source": "strategy-active-tags",
               "args": { "strategyId": "param:previous" },
               "all": true,
-              "texts": { "moved": { "fa": "{{tag}} (منتقل‌شده از نسخه‌ی {{version}})", "en": "{{tag}} (moved from v{{version}})" } },
               "compute": {
                 "strategy": "values.id",
                 "version-number": "values.version",
                 "action": "'Assigned'",
                 "assignment": "row.id",
-                "comment": "fillTokens(step.texts.moved, 'tag', coalesce(row.tag, ''), 'version', text(values.before))"
+                "comment": "fillTokens(values.moved, 'tag', coalesce(row.tag, ''), 'version', text(values.before))"
               },
-              "values": { "previous": "step:p.id", "version": "step:s.version-number", "before": "step:p.version-number" }
+              "values": { "previous": "step:p.id", "version": "step:s.version-number", "before": "step:p.version-number", "moved": "step:v.moved" }
             },
             {
               "as": "k",
               "handler": "record.update-where",
               "when": "steps.p.found == 'true' and steps.v.move == 'true'",
-              "recordType": "maintenance.strategy-assignment",
+              "model": "maintenance.strategy-assignment",
               "permission": "MaintenanceStrategy.Approve",
               "all": true,
               "where": { "strategy": "param:previous", "is-active": true },
@@ -1031,7 +1031,7 @@
               "fa": "تخصیص‌های فعال یک نسخه‌ی استراتژی با تگ‌ها، برای انتقال به نسخه‌ی بعدی"
             },
             "permission": "MaintenanceStrategy.Approve",
-            "recordType": "maintenance.strategy-assignment",
+            "model": "maintenance.strategy-assignment",
             "fields": ["equipment"],
             "where": { "strategy": "param:strategyId", "is-active": true },
             "allRows": true,
@@ -1124,7 +1124,7 @@
               {
                 "as": "m",
                 "handler": "record.read",
-                "recordType": "maintenance.failure-mode",
+                "model": "maintenance.failure-mode",
                 "permission": "MaintenanceStrategy.Create",
                 "match": { "id": "failureModeId" },
                 "optional": true
@@ -1132,7 +1132,7 @@
               {
                 "as": "t",
                 "handler": "record.read",
-                "recordType": "maintenance.strategy-type",
+                "model": "maintenance.strategy-type",
                 "permission": "MaintenanceStrategy.Create",
                 "match": { "code": "typeCode" },
                 "optional": true,
@@ -1153,7 +1153,7 @@
               },
               {
                 "handler": "record.create",
-                "recordType": "maintenance.strategy-history",
+                "model": "maintenance.strategy-history",
                 "map": ["action", "toStatus", { "strategyKey": "strategy", "version": "version-number" }],
                 "values": { "strategyKey": "step:n.id", "version": "step:n.version-number", "action": "literal:Created", "toStatus": "step:n.status" }
               }
@@ -1257,7 +1257,7 @@
           "strategy-form-causes": {
             "title": { "en": "Failure causes of the mode", "fa": "علت‌های خرابی حالت" },
             "permission": "MaintenanceStrategy.View",
-            "recordType": "maintenance.failure-cause",
+            "model": "maintenance.failure-cause",
             "fields": ["code", "name"],
             "asStored": true,
             "where": { "is-active": true, "id": { "linkedFrom": { "model": "maintenance.failure-mode", "field": "causes", "id": "param:modeId" } } },
@@ -1273,7 +1273,7 @@
             "kind": "provider",
             "provider": "record-options",
             "parameters": {
-              "recordType": "maintenance.failure-cause",
+              "model": "maintenance.failure-cause",
               "value": "id",
               "label": "{code} {name}",
               "order": "name",
@@ -1287,7 +1287,7 @@
             "kind": "provider",
             "provider": "record-options",
             "parameters": {
-              "recordType": "maintenance.failure-mode",
+              "model": "maintenance.failure-mode",
               "value": "id",
               "label": "{code} {name}",
               "order": "name",
@@ -1342,7 +1342,7 @@
             "title": { "en": "Failure modes of the class", "fa": "حالت‌های خرابی کلاس" },
             "permission": "MaintenanceStrategy.View",
             "parameters": {
-              "recordType": "maintenance.failure-mode",
+              "model": "maintenance.failure-mode",
               "fields": ["code", "name", { "name": "equipment-class", "hidden": true }],
               "asStored": true,
               "where": { "is-active": true, "equipment-class": { "tree": { "model": "assets.equipment-class", "of": "param:classId?", "orEmpty": true } } },
@@ -1384,7 +1384,7 @@
               {
                 "as": "m",
                 "handler": "record.read",
-                "recordType": "maintenance.failure-mode",
+                "model": "maintenance.failure-mode",
                 "permission": "MaintenanceStrategy.Edit",
                 "match": { "id": "failureModeId" },
                 "optional": true
@@ -1392,7 +1392,7 @@
               {
                 "as": "t",
                 "handler": "record.read",
-                "recordType": "maintenance.strategy-type",
+                "model": "maintenance.strategy-type",
                 "permission": "MaintenanceStrategy.Edit",
                 "match": { "code": "typeCode" },
                 "optional": true,
@@ -1417,7 +1417,7 @@
               {
                 "handler": "record.create",
                 "when": "steps.s.status == 'Draft'",
-                "recordType": "maintenance.strategy-history",
+                "model": "maintenance.strategy-history",
                 "map": ["action", "fromStatus", "toStatus", { "strategyKey": "strategy", "version": "version-number", "summary": "changes-summary" }],
                 "values": {
                   "strategyKey": "field:id",
@@ -1497,7 +1497,7 @@
               {
                 "handler": "record.create",
                 "when": "steps.s.status != 'Draft'",
-                "recordType": "maintenance.strategy-history",
+                "model": "maintenance.strategy-history",
                 "map": ["action", "toStatus", { "strategyKey": "strategy", "version": "version-number", "summary": "changes-summary", "note": "comment" }],
                 "values": {
                   "strategyKey": "step:n.id",

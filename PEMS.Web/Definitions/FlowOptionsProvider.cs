@@ -15,7 +15,7 @@ public sealed class FlowOptionsProvider(IServiceScopeFactory scopes) : Definitio
     public async Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct)
     {
         using var scope = scopes.CreateScope();
-        var published = await scope.ServiceProvider.GetRequiredService<IDefinitionStore>().ListPublishedAsync(SlugKinds.Workflow, "core", ct);
+        var published = await scope.ServiceProvider.GetRequiredService<IDefinitionStore>().ListPublishedAsync(SlugKinds.Flow, "core", ct);
         return Options(published.Where(p => ModelFlow.Parse(p.Key, p.PayloadJson) is not null).Select(p => p.Key));
     }
 }

@@ -44,7 +44,7 @@ public sealed class AuthorizationReportDefinitionsTests
     private static GridDataRequest Ask(string source, params GridFilter[] filters)
     {
         var p = Source(source);
-        return new GridDataRequest(new GridRequest(1, 50, [], filters, null), "en", Admin, "hamid", new Dictionary<string, string?> { ["model"] = (string)p["model"]!, ["action"] = (string)p["action"]!, ["args"] = p["args"]!.ToJsonString() });
+        return new GridDataRequest(new GridRequest(1, 50, [], filters, null), "en", Admin, "hamid", new Dictionary<string, string?> { ["service"] = (string)p["service"]!, ["action"] = (string)p["action"]!, ["args"] = p["args"]!.ToJsonString() });
     }
 
     [Fact]

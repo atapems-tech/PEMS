@@ -17,10 +17,10 @@ public sealed class OperationReader(IServiceScopeFactory scopes, OperationCatalo
 {
     public IReadOnlyList<DefinitionFieldError> Validate(JsonObject? parameters)
     {
-        var model = Str(parameters?["model"]);
+        var model = Str(parameters?["service"]);
         if (catalog.Get(model, Str(parameters?["action"])) is not { } op)
-            return [new("/model", "unknown-operation", "Def_Err_UnknownOperation",
-                $"parameters.model and parameters.action must name a registered operation (models: {string.Join(", ", catalog.Models)}).")];
+            return [new("/service", "unknown-operation", "Def_Err_UnknownOperation",
+                $"parameters.service and parameters.action must name a registered operation (services: {string.Join(", ", catalog.Models)}).")];
         var errors = new List<DefinitionFieldError>();
         var args = parameters!["args"] as JsonObject ?? [];
         var names = op.Method.GetParameters().Select(p => p.Name!).ToHashSet(StringComparer.Ordinal);
@@ -61,7 +61,7 @@ public sealed class OperationReader(IServiceScopeFactory scopes, OperationCatalo
     /// user).</summary>
     public async Task<bool> MayReadAsync(IReadOnlyDictionary<string, string?> parameters, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
-        if (catalog.Get(parameters.GetValueOrDefault("model"), parameters.GetValueOrDefault("action")) is not { } op) return true;
+        if (catalog.Get(parameters.GetValueOrDefault("service"), parameters.GetValueOrDefault("action")) is not { } op) return true;
         using var scope = scopes.CreateScope();
         return await MayRunAsync(scope.ServiceProvider, op, roles, ct);
     }
@@ -75,7 +75,7 @@ public sealed class OperationReader(IServiceScopeFactory scopes, OperationCatalo
     public async Task<Invoked> InvokeAsync(IReadOnlyDictionary<string, string?> parameters, string culture, IReadOnlyCollection<string> roles, string? userName,
         CancellationToken ct, IReadOnlyDictionary<string, string?>? query = null)
     {
-        var op = catalog.Get(parameters.GetValueOrDefault("model"), parameters.GetValueOrDefault("action"))
+        var op = catalog.Get(parameters.GetValueOrDefault("service"), parameters.GetValueOrDefault("action"))
             ?? throw new InvalidOperationException("unknown operation");
         using var scope = scopes.CreateScope();
         if (!await MayRunAsync(scope.ServiceProvider, op, roles, ct)) return new(false, false, null);
@@ -161,7 +161,7 @@ public sealed class OperationReader(IServiceScopeFactory scopes, OperationCatalo
     }
 }
 
-/// <summary>Grid rows from a read operation (parameters: model, action, args, path).</summary>
+/// <summary>Grid rows from a read operation (parameters: service, action, args, path).</summary>
 public sealed class OperationGridProvider(OperationReader reader) : DefinitionHandler("operation"), IGridDataProvider, IAccessGate<GridDataRequest>
 {
     public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => reader.MayReadAsync(request.Parameters, request.Roles, ct);
@@ -194,7 +194,7 @@ public sealed class OperationGridProvider(OperationReader reader) : DefinitionHa
     }
 }
 
-/// <summary>Choices from a read operation (parameters: model, action, args, and value and label unless the answer is a list of text).</summary>
+/// <summary>Choices from a read operation (parameters: service, action, args, and value and label unless the answer is a list of text).</summary>
 public sealed class OperationOptionsProvider(OperationReader reader) : DefinitionHandler("operation-options"), IDataSourceProvider,
     IAccessGate<DataSourceRequest>
 {

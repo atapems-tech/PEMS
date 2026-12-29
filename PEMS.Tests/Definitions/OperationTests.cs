@@ -91,7 +91,7 @@ public sealed class OperationTests
     public async Task Arguments_come_from_the_form_a_literal_or_the_context_and_an_actor_record_is_built_from_the_user()
     {
         var handler = Handler();
-        var outcome = await handler.ExecuteAsync(Invoke("""{"model":"Test","action":"Run","args":{"id":"field:recordId","kind":"literal:approve"}}""", ("recordId", "5"), ("note", " hello ")), CancellationToken.None);
+        var outcome = await handler.ExecuteAsync(Invoke("""{"service":"Test","action":"Run","args":{"id":"field:recordId","kind":"literal:approve"}}""", ("recordId", "5"), ("note", " hello ")), CancellationToken.None);
         Assert.True(outcome.Ok);
         Assert.Equal("5|approve|hello|7|Reviewer", OpTestService.Last);     // note: the field of the same name; actor: employee id of the user (from the database) and the roles
     }
@@ -100,14 +100,14 @@ public sealed class OperationTests
     public async Task The_answer_of_the_service_becomes_the_outcome_and_a_refusal_shows_the_services_own_message()
     {
         var handler = Handler();
-        var refused = await handler.ExecuteAsync(Invoke("""{"model":"Test","action":"Run","args":{"id":"literal:1","kind":"literal:refuse"}}"""), CancellationToken.None);
+        var refused = await handler.ExecuteAsync(Invoke("""{"service":"Test","action":"Run","args":{"id":"literal:1","kind":"literal:refuse"}}"""), CancellationToken.None);
         Assert.False(refused.Ok);
         Assert.Equal("The service said no.", refused.FormError!.Resolve(new System.Globalization.CultureInfo("en")));
-        Assert.True((await handler.ExecuteAsync(Invoke("""{"model":"Test","action":"Flag","args":{"id":"field:id","on":"literal:true"}}""", ("id", "3")), CancellationToken.None)).Ok);
+        Assert.True((await handler.ExecuteAsync(Invoke("""{"service":"Test","action":"Flag","args":{"id":"field:id","on":"literal:true"}}""", ("id", "3")), CancellationToken.None)).Ok);
         Assert.Equal("flag 3 True", OpTestService.Last);
-        Assert.False((await handler.ExecuteAsync(Invoke("""{"model":"Test","action":"Flag","args":{"id":"literal:0","on":"literal:false"}}"""), CancellationToken.None)).Ok);    // a bool false answer
-        Assert.True((await handler.ExecuteAsync(Invoke("""{"model":"Test","action":"Void","args":{"text":"field:t"}}""", ("t", "x")), CancellationToken.None)).Ok);                  // no answer = done
-        var boom = await handler.ExecuteAsync(Invoke("""{"model":"Test","action":"Boom"}"""), CancellationToken.None);                                                            // a rule of the service that throws
+        Assert.False((await handler.ExecuteAsync(Invoke("""{"service":"Test","action":"Flag","args":{"id":"literal:0","on":"literal:false"}}"""), CancellationToken.None)).Ok);    // a bool false answer
+        Assert.True((await handler.ExecuteAsync(Invoke("""{"service":"Test","action":"Void","args":{"text":"field:t"}}""", ("t", "x")), CancellationToken.None)).Ok);                  // no answer = done
+        var boom = await handler.ExecuteAsync(Invoke("""{"service":"Test","action":"Boom"}"""), CancellationToken.None);                                                            // a rule of the service that throws
         Assert.Equal("Segregation of duties.", boom.FormError!.Resolve(new System.Globalization.CultureInfo("en")));
     }
 
@@ -116,10 +116,10 @@ public sealed class OperationTests
     {
         var handler = Handler();
         OpTestService.Last = "untouched";
-        Assert.False((await handler.ExecuteAsync(Invoke("""{"model":"Test","action":"Flag"}"""), CancellationToken.None)).Ok);                                   // id is a required number
-        Assert.False((await handler.ExecuteAsync(Invoke("""{"model":"Test","action":"Flag"}""", ("id", "abc"), ("on", "true")), CancellationToken.None)).Ok);      // not a number
-        Assert.False((await handler.ExecuteAsync(Invoke("""{"model":"Test","action":"Flag"}""", ("id", "1"), ("on", "perhaps")), CancellationToken.None)).Ok);    // not a bool
-        Assert.False((await handler.ExecuteAsync(Invoke("""{"model":"Nope","action":"X"}"""), CancellationToken.None)).Ok);
+        Assert.False((await handler.ExecuteAsync(Invoke("""{"service":"Test","action":"Flag"}"""), CancellationToken.None)).Ok);                                   // id is a required number
+        Assert.False((await handler.ExecuteAsync(Invoke("""{"service":"Test","action":"Flag"}""", ("id", "abc"), ("on", "true")), CancellationToken.None)).Ok);      // not a number
+        Assert.False((await handler.ExecuteAsync(Invoke("""{"service":"Test","action":"Flag"}""", ("id", "1"), ("on", "perhaps")), CancellationToken.None)).Ok);    // not a bool
+        Assert.False((await handler.ExecuteAsync(Invoke("""{"service":"Nope","action":"X"}"""), CancellationToken.None)).Ok);
         Assert.Equal("untouched", OpTestService.Last);
     }
 
@@ -128,7 +128,7 @@ public sealed class OperationTests
     {
         var handler = Handler(permission => permission != "Test.Run");
         OpTestService.Last = "untouched";
-        var refused = await handler.ExecuteAsync(Invoke("""{"model":"Test","action":"Run","args":{"id":"literal:1","kind":"literal:x"},"permission":null}"""), CancellationToken.None);
+        var refused = await handler.ExecuteAsync(Invoke("""{"service":"Test","action":"Run","args":{"id":"literal:1","kind":"literal:x"},"permission":null}"""), CancellationToken.None);
         Assert.False(refused.Ok);
         Assert.Equal("untouched", OpTestService.Last);
     }
@@ -138,28 +138,29 @@ public sealed class OperationTests
     {
         var handler = Handler();
         var invocation = new ActionInvocation(new Dictionary<string, string?>(), "en", ["Reviewer", "Admin"], "hamid",
-            JsonNode.Parse("""{"model":"Test","action":"Trace","args":{"id":"literal:4","roles":"context:roles","ipAddress":"context:ip","userAgent":"context:userAgent"}}""")!.AsObject(), "10.0.0.5", "UA/1");
+            JsonNode.Parse("""{"service":"Test","action":"Trace","args":{"id":"literal:4","roles":"context:roles","ipAddress":"context:ip","userAgent":"context:userAgent"}}""")!.AsObject(), "10.0.0.5", "UA/1");
         Assert.True((await handler.ExecuteAsync(invocation, CancellationToken.None)).Ok);
         Assert.Equal("trace 4|Reviewer,Admin|10.0.0.5|UA/1", OpTestService.Last);
-        Assert.Contains("wrong-source", handler.ValidateParameters(JsonNode.Parse("""{"model":"Test","action":"Trace","args":{"roles":"literal:Admin"}}""")!.AsObject()).Select(e => e.Code));
+        Assert.Contains("wrong-source", handler.ValidateParameters(JsonNode.Parse("""{"service":"Test","action":"Trace","args":{"roles":"literal:Admin"}}""")!.AsObject()).Select(e => e.Code));
     }
 
     [Fact]
     public async Task An_options_object_is_filled_from_form_values_of_the_same_name_or_the_listed_sources_and_is_null_when_not_named()
     {
         var handler = Handler();
-        Assert.True((await handler.ExecuteAsync(Invoke("""{"model":"Test","action":"Bag","args":{"id":"field:id"}}""", ("id", "2"), ("code", "x")), CancellationToken.None)).Ok);
+        Assert.True((await handler.ExecuteAsync(Invoke("""{"service":"Test","action":"Bag","args":{"id":"field:id"}}""", ("id", "2"), ("code", "x")), CancellationToken.None)).Ok);
         Assert.Equal("bag none", OpTestService.Last);
-        Assert.True((await handler.ExecuteAsync(Invoke("""{"model":"Test","action":"Bag","args":{"id":"field:id","data":{"By":"context:employeeId","Hours":"literal:2.5"}}}""", ("id", "2"), ("code", "x")), CancellationToken.None)).Ok);
+        Assert.True((await handler.ExecuteAsync(Invoke("""{"service":"Test","action":"Bag","args":{"id":"field:id","data":{"By":"context:employeeId","Hours":"literal:2.5"}}}""", ("id", "2"), ("code", "x")), CancellationToken.None)).Ok);
         Assert.Equal("bag 2|x|2.5|7", OpTestService.Last);
-        Assert.Empty(handler.ValidateParameters(JsonNode.Parse("""{"model":"Test","action":"Bag","args":{"data":{}}}""")!.AsObject()));
-        Assert.Contains("unknown-parameter", handler.ValidateParameters(JsonNode.Parse("""{"model":"Test","action":"Bag","args":{"data":{"Nope":"field:x"}}}""")!.AsObject()).Select(e => e.Code));
-        Assert.Contains("wrong-source", handler.ValidateParameters(JsonNode.Parse("""{"model":"Test","action":"Bag","args":{"id":{"A":"field:x"}}}""")!.AsObject()).Select(e => e.Code));
+        Assert.Empty(handler.ValidateParameters(JsonNode.Parse("""{"service":"Test","action":"Bag","args":{"data":{}}}""")!.AsObject()));
+        Assert.Contains("unknown-parameter", handler.ValidateParameters(JsonNode.Parse("""{"service":"Test","action":"Bag","args":{"data":{"Nope":"field:x"}}}""")!.AsObject()).Select(e => e.Code));
+        Assert.Contains("wrong-source", handler.ValidateParameters(JsonNode.Parse("""{"service":"Test","action":"Bag","args":{"id":{"A":"field:x"}}}""")!.AsObject()).Select(e => e.Code));
     }
 
     [Theory]
-    [InlineData("""{"model":"Test","action":"Flag","guard":{"resource":"Production","action":"Approve"},"args":{"id":"field:id","on":"literal:true"}}""")]
-    [InlineData("""{"model":"Test","action":"Flag","args":{"id":"field:id","on":"literal:true"},"precondition":{"model":"Test","action":"Flag","guard":{}}}""")]
+    [InlineData("""{"service":"Test","action":"Flag","guard":{"resource":"Production","action":"Approve"},"args":{"id":"field:id","on":"literal:true"}}""")]
+    [InlineData(
+        """{"service":"Test","action":"Flag","args":{"id":"field:id","on":"literal:true"},"precondition":{"service":"Test","action":"Flag","guard":{}}}""")]
     public async Task An_action_with_a_check_this_version_does_not_have_is_refused(string parameters)
     {
         OpTestService.Last = "untouched";
@@ -172,11 +173,11 @@ public sealed class OperationTests
     public async Task A_posted_checkbox_value_in_either_case_is_a_bool_and_a_blank_optional_number_is_null()
     {
         var handler = Handler();
-        Assert.True((await handler.ExecuteAsync(Invoke("""{"model":"Test","action":"Flag","args":{"id":"field:id","on":"field:attended"}}""", ("id", "3"), ("attended", "True")), CancellationToken.None)).Ok);
+        Assert.True((await handler.ExecuteAsync(Invoke("""{"service":"Test","action":"Flag","args":{"id":"field:id","on":"field:attended"}}""", ("id", "3"), ("attended", "True")), CancellationToken.None)).Ok);
         Assert.Equal("flag 3 True", OpTestService.Last);
-        Assert.True((await handler.ExecuteAsync(Invoke("""{"model":"Test","action":"Flag","args":{"id":"field:id","on":"field:attended"}}""", ("id", "3"), ("attended", "False")), CancellationToken.None)).Ok);
+        Assert.True((await handler.ExecuteAsync(Invoke("""{"service":"Test","action":"Flag","args":{"id":"field:id","on":"field:attended"}}""", ("id", "3"), ("attended", "False")), CancellationToken.None)).Ok);
         Assert.Equal("flag 3 False", OpTestService.Last);
-        Assert.True((await handler.ExecuteAsync(Invoke("""{"model":"Test","action":"Bag","args":{"id":"field:id"}}""", ("id", "3"), ("by", "")), CancellationToken.None)).Ok);
+        Assert.True((await handler.ExecuteAsync(Invoke("""{"service":"Test","action":"Bag","args":{"id":"field:id"}}""", ("id", "3"), ("by", "")), CancellationToken.None)).Ok);
     }
 
     [Fact]
@@ -184,19 +185,19 @@ public sealed class OperationTests
     {
         var handler = Handler();
         JsonObject P(string json) => JsonNode.Parse(json)!.AsObject();
-        Assert.Empty(handler.ValidateParameters(P("""{"model":"Test","action":"Run","args":{"id":"field:id","kind":"literal:a","note":"context:userName"}}""")));
-        Assert.Contains("unknown-model", handler.ValidateParameters(P("""{"model":"Drop","action":"Database"}""")).Select(e => e.Code));
-        Assert.Contains("unknown-action", handler.ValidateParameters(P("""{"model":"Test","action":"Nope"}""")).Select(e => e.Code));
+        Assert.Empty(handler.ValidateParameters(P("""{"service":"Test","action":"Run","args":{"id":"field:id","kind":"literal:a","note":"context:userName"}}""")));
+        Assert.Contains("unknown-model", handler.ValidateParameters(P("""{"service":"Drop","action":"Database"}""")).Select(e => e.Code));
+        Assert.Contains("unknown-action", handler.ValidateParameters(P("""{"service":"Test","action":"Nope"}""")).Select(e => e.Code));
         Assert.Contains("unknown-model", handler.ValidateParameters(null).Select(e => e.Code));
-        Assert.Contains("unknown-parameter", handler.ValidateParameters(P("""{"model":"Test","action":"Run","args":{"secret":"field:x"}}""")).Select(e => e.Code));
-        Assert.Contains("wrong-source", handler.ValidateParameters(P("""{"model":"Test","action":"Run","args":{"id":"x"}}""")).Select(e => e.Code));
-        Assert.Contains("wrong-source", handler.ValidateParameters(P("""{"model":"Test","action":"Run","args":{"id":"context:password"}}""")).Select(e => e.Code));
+        Assert.Contains("unknown-parameter", handler.ValidateParameters(P("""{"service":"Test","action":"Run","args":{"secret":"field:x"}}""")).Select(e => e.Code));
+        Assert.Contains("wrong-source", handler.ValidateParameters(P("""{"service":"Test","action":"Run","args":{"id":"x"}}""")).Select(e => e.Code));
+        Assert.Contains("wrong-source", handler.ValidateParameters(P("""{"service":"Test","action":"Run","args":{"id":"context:password"}}""")).Select(e => e.Code));
     }
 
     [Fact]
     public async Task A_redirect_takes_its_placeholders_from_the_values_of_the_request()
     {
-        var store = new InlineStore("action", "go", """{"kind":"handler","handler":"operation.invoke","parameters":{"model":"Test","action":"Void","args":{"text":"field:id"}},"redirect":"/Thing/Details/{id}","success":{"en":"Done","fa":"شد"}}""");
+        var store = new InlineStore("action", "go", """{"kind":"handler","handler":"operation.invoke","parameters":{"service":"Test","action":"Void","args":{"text":"field:id"}},"redirect":"/Thing/Details/{id}","success":{"en":"Done","fa":"شد"}}""");
         var executor = new ActionExecutor(store, new Access(_ => true), [Handler()]);
         var result = await executor.RunAsync("go", Invoke("{}", ("id", "42")));
         Assert.Equal(ActionStatus.Ok, result.Status);

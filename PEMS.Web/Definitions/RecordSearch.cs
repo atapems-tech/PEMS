@@ -93,7 +93,7 @@ public static class RecordSearch
         => Slot.Matches(url).Select(m => m.Groups[1].Value).Where(n => n != "id").Distinct(StringComparer.Ordinal).ToList();
 
     /// <summary>The definition check of <c>search</c>; <paramref name="type"/> is the model parsed from the same payload.</summary>
-    public static void Validate(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
+    public static void Validate(JsonNode? node, RecordModel type, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
         if (node is not JsonObject o)
@@ -103,7 +103,7 @@ public static class RecordSearch
         if (o["subLabel"] is JsonArray subLabels) CheckSubLabels(subLabels, type, errors);
         if (o["project"] is { } projectNode
             && (Str(projectNode) is not { } projectName || RecordFields.Of(type, projectName) is not { Type: "lookup" or "number" }))
-            errors.UnknownField("/search/project", "search.project is a lookup or number field of the record type: the project a search is narrowed by.");
+            errors.UnknownField("/search/project", "search.project is a lookup or number field of the model: the project a search is narrowed by.");
         if (o["fields"] is not JsonArray fields || fields.Count is 0 || fields.Count > MaxFields)
             errors.Required("/search/fields", $"search.fields lists 1 to {MaxFields} text fields that are searched.");
         else
@@ -112,7 +112,7 @@ public static class RecordSearch
                     || !(RecordFields.Of(type, name) is { IsText: true }
                     || (RecordGridProvider.LabelSort(name) is { } via && RecordFields.Of(type, via.Lookup) is { Type: "lookup" })))
                     errors.UnknownField($"/search/fields/{i}",
-                        "A searched field is a text field of the record type, or lookup.property: a property of the row a lookup field points to.");
+                        "A searched field is a text field of the model, or lookup.property: a property of the row a lookup field points to.");
         // weights = one positive number per searched field, in the order of fields
         if (o["weights"] is { } weights
             && !(weights is JsonArray list && o["fields"] is JsonArray searchedFields && list.Count == searchedFields.Count
@@ -130,7 +130,7 @@ public static class RecordSearch
     }
 
     // label and subLabel may name one field per language ({ "fa": field, "en": field })
-    private static void CheckLabels(JsonObject o, RecordType type, List<DefinitionFieldError> errors)
+    private static void CheckLabels(JsonObject o, RecordModel type, List<DefinitionFieldError> errors)
     {
         foreach (var k in new[] { "label", "subLabel" })
         {
@@ -138,28 +138,28 @@ public static class RecordSearch
             {
                 foreach (var (lang, fieldNode) in byLanguage)
                     if (lang is not ("fa" or "en") || Str(fieldNode) is not { } langField || RecordFields.Of(type, langField) is null)
-                        errors.UnknownField($"/search/{k}/{lang}", $"search.{k} by language names a field of the record type for fa and en.");
+                        errors.UnknownField($"/search/{k}/{lang}", $"search.{k} by language names a field of the model for fa and en.");
             }
             if (o[k] is { } n && n is not JsonArray && n is not JsonObject
                 && !(k == "label" && RecordSearchTyped.LabelTemplate(Str(n)) is { } parts && parts.All(f => RecordSearchTyped.IsField(type, f)))
                 && (Str(n) is not { } name || RecordFields.Of(type, name) is null))
-                errors.UnknownField($"/search/{k}", $"search.{k} is a field of the record type.");
+                errors.UnknownField($"/search/{k}", $"search.{k} is a field of the model.");
         }
     }
 
     // a model's hit opens its detail /m/x/{id} when url is left out
-    private static void CheckAddress(JsonObject o, RecordType type, List<DefinitionFieldError> errors)
+    private static void CheckAddress(JsonObject o, RecordModel type, List<DefinitionFieldError> errors)
     {
         if (!RecordSearchTyped.OwnAddress(o, type) && o["url"] is not null
             && (Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\')
             || System.Text.RegularExpressions.Regex.IsMatch(url, @"^/\{(?!id\})[^|}]*\}")
             || !(url.Contains("{id}", StringComparison.Ordinal) || UrlFields(url).Any(f => RecordFields.Of(type, f) is not null))
             || UrlFields(url).Any(f => RecordFields.Of(type, f) is null) || url.Length > 300))
-            errors.Required("/search/url", "search.url is a local address with {id} or {field} of the record type ({field|url} escaped; a raw {field} may not "
+            errors.Required("/search/url", "search.url is a local address with {id} or {field} of the model ({field|url} escaped; a raw {field} may not "
                 + "be the first part of the address, where a value could turn it into //host), for example /p/x-view?id={id}.");
     }
 
-    private static void CheckSubLabels(JsonArray subLabels, RecordType type, List<DefinitionFieldError> errors)
+    private static void CheckSubLabels(JsonArray subLabels, RecordModel type, List<DefinitionFieldError> errors)
     {
         if (subLabels.Count is 0 or > MaxSubLabels)
             errors.WrongType("/search/subLabel", $"search.subLabel is a field or a list of 1 to {MaxSubLabels} fields.");
@@ -167,15 +167,15 @@ public static class RecordSearch
             if (Str(subLabels[i]) is not { } name
                 || !(RecordFields.Of(type, name) is not null
                 || (RecordGridProvider.LabelSort(name) is { } via && RecordFields.Of(type, via.Lookup) is { Type: "lookup" })))
-                errors.UnknownField($"/search/subLabel/{i}", "search.subLabel lists fields of the record type, or lookup.property.");
+                errors.UnknownField($"/search/subLabel/{i}", "search.subLabel lists fields of the model, or lookup.property.");
     }
 
-    private static void CheckWhere(JsonObject where, RecordType type, List<DefinitionFieldError> errors)
+    private static void CheckWhere(JsonObject where, RecordModel type, List<DefinitionFieldError> errors)
     {
         foreach (var (name, value) in where)
         {
             if (RecordFields.Of(type, name) is not { } field)
-                { errors.UnknownField($"/search/where/{name}", $"'{name}' is not a field of the record type."); continue; }
+                { errors.UnknownField($"/search/where/{name}", $"'{name}' is not a field of the model."); continue; }
             if (value is JsonObject or JsonArray
                 || (value is not null && Str(value) is not "$user" && RecordValues.Convert(field, AsText(value)!, null) is EntityJson.NotConvertible))
                 errors.WrongType($"/search/where/{name}", "A value of search.where is a value of the field, \"$user\" or null.");
@@ -184,7 +184,7 @@ public static class RecordSearch
 
     /// <summary>The titles a sub-label field shows for its values, by field: the choices of a field (also of a text) and the statuses of the flow
     /// of the model, in <paramref name="culture"/>; other fields are not listed and show their value.</summary>
-    public static async Task<IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>> SubLabelTitlesAsync(IServiceProvider services, RecordType type,
+    public static async Task<IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>> SubLabelTitlesAsync(IServiceProvider services, RecordModel type,
         IReadOnlyList<string> fields, string culture, CancellationToken ct)
     {
         var titles = new Dictionary<string, IReadOnlyDictionary<string, object?>>(StringComparer.Ordinal);
@@ -196,7 +196,7 @@ public static class RecordSearch
                     .ToDictionary(g => g.Key, g => (object?)g.First().Title(culture), StringComparer.Ordinal);
             else if (field.Type == "status")
                 titles[name] = RecordLookups.StatusLabels((await services.GetRequiredService<IDefinitionStore>()
-                    .GetPublishedAsync(SlugKinds.Workflow, type.FlowKey, "core", ct))?.PayloadJson, culture);
+                    .GetPublishedAsync(SlugKinds.Flow, type.FlowKey, "core", ct))?.PayloadJson, culture);
         }
         return titles;
     }

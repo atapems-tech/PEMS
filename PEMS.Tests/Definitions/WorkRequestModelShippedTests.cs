@@ -18,7 +18,7 @@ public sealed class WorkRequestModelShippedTests
 
     private static JsonObject Flat() => ShippedDefinitions.Payload("model", "work.work-request");
 
-    private static RecordType Type() => ModelRecords.Parse("work", "work-request", Flat());
+    private static RecordModel Type() => ModelRecords.Parse("work", "work-request", Flat());
 
     private static Dictionary<string, object?> Worked(int? likelihood, int? severity, bool hse, bool emergency, string? requested)
     {
@@ -180,11 +180,11 @@ public sealed class WorkRequestModelShippedTests
     public async Task Who_holds_the_create_permission_makes_a_request_and_nobody_else(string action, string held, bool may)
     {
         var access = new Holds(held);
-        await using var services = new ServiceCollection().AddSingleton<IDefinitionAccess>(access).AddSingleton(new RecordTypeRegistry(new ModelStore(
+        await using var services = new ServiceCollection().AddSingleton<IDefinitionAccess>(access).AddSingleton(new RecordModelRegistry(new ModelStore(
             new PublishedDefinition("model", "work.work-request", "core", 1, ShippedDefinitions.Payload("model", "work.work-request").ToJsonString(), "h")))).BuildServiceProvider();
         var payload = ShippedDefinitions.Payload("action", action);
         var create = payload["parameters"]!["steps"] is JsonArray steps ? (JsonObject)steps.Single(x => (string?)x!["handler"] == "record.create")!["parameters"]! : (JsonObject)payload["parameters"]!;
-        Assert.Equal("work.work-request", (string?)create["recordType"]);
+        Assert.Equal("work.work-request", (string?)create["model"]);
 
         var step = await new RecordCreateAction(services.GetRequiredService<IServiceScopeFactory>()).MayAsync(new ActionInvocation(new Dictionary<string, string?>(), "en", ["Requester"], "ali", create, null, null), default);
         Assert.True(step);   // the model asks no right of its own: the action's permission decides
@@ -200,7 +200,7 @@ public sealed class WorkRequestModelShippedTests
             Assert.Equal("record.create", (string?)payload["handler"]);
             Assert.Equal("WorkRequest.Create", (string?)payload["permission"]);
             var parameters = payload["parameters"]!;
-            Assert.Equal("work.work-request", (string?)parameters["recordType"]);
+            Assert.Equal("work.work-request", (string?)parameters["model"]);
             var type = Type();
             Assert.All(((JsonObject)parameters["map"]!).Select(m => (string?)m.Value), slug => Assert.NotNull(type.Field(slug!)));
             Assert.Equal(hse, parameters["after"] is JsonArray { Count: 2 });
@@ -234,6 +234,6 @@ public sealed class WorkRequestModelShippedTests
     {
         // the old service had no way to make a request but the model: no shipped definition names WorkRequestPage Create
         foreach (var file in Directory.EnumerateFiles(Path.Combine(ShippedDefinitions.Folder, "module"), "*.json", SearchOption.AllDirectories))
-            Assert.DoesNotContain("\"model\": \"WorkRequestPage\",\n            \"action\": \"Create\"", File.ReadAllText(file).Replace("\r\n", "\n"));
+            Assert.DoesNotContain("\"service\": \"WorkRequestPage\",\n            \"action\": \"Create\"", File.ReadAllText(file).Replace("\r\n", "\n"));
     }
 }

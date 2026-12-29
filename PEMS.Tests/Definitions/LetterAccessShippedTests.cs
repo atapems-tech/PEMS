@@ -18,7 +18,7 @@ public sealed class LetterAccessShippedTests
     }
 
     /// <summary>The rows a user with the permissions finds, as SQL; null = every row.</summary>
-    private static (string? Rows, RecordType Type) Letters(params string[] permissions)
+    private static (string? Rows, RecordModel Type) Letters(params string[] permissions)
     {
         using var db = PemsDbContextFactory.CreateInMemory("letter-access-" + Guid.NewGuid());
         var plain = ModelRecords.Parse("correspondence", "letter", ShippedDefinitions.Payload("model", "correspondence.letter"));
@@ -53,7 +53,7 @@ public sealed class LetterAccessShippedTests
     {
         var steps = ShippedDefinitions.Payload("action", "cartable-reminder-add")["parameters"]!["steps"]!.AsArray();
         var letter = steps[0]!["parameters"]!.AsObject();
-        Assert.Equal(("record.read", "correspondence.letter"), ((string?)steps[0]!["handler"], (string?)letter["recordType"]));
+        Assert.Equal(("record.read", "correspondence.letter"), ((string?)steps[0]!["handler"], (string?)letter["model"]));
         Assert.Null(letter["permission"]);   // a named permission would read a letter the user may not see
         Assert.Null(letter["allRows"]);
         Assert.Equal("record.create", (string?)steps[1]!["handler"]);   // the read comes first: refused there, nothing is written
@@ -84,7 +84,7 @@ public sealed class LetterAccessShippedTests
     public async Task A_reader_of_requisitions_sees_the_related_letters_without_the_letter_right()   // SCRUM-1367, owner 2026-12-24: as before
     {
         var asked = (string?)ShippedDefinitions.Payload("data-source", "mr-letters")["parameters"]!["permission"];
-        async Task<RecordType?> As(string held, string? permission)
+        async Task<RecordModel?> As(string held, string? permission)
             => await RecordAccess.ReaderAsync(new ServiceCollection().AddSingleton<IDefinitionAccess>(new Holds(held)).BuildServiceProvider(), Letters().Type, permission, ["DisciplineEngineer"], default);
 
         Assert.Null(RecordRowAccess.Condition((await As("MaterialRequisition.View", asked))!, ["DisciplineEngineer"], "sara", _ => "@p"));   // every related letter

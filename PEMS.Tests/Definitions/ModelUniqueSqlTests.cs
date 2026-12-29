@@ -133,8 +133,8 @@ public sealed class ModelUniqueSqlTests
         Assert.True((await h.CreateAsync("template", new JsonObject { ["code"] = "code", ["name"] = "name" }, new Dictionary<string, string?>(StringComparer.Ordinal) { ["code"] = "t1 ", ["name"] = "Two" })).Ok);
         var copy = await h.RunAsync(new RecordCreateFromAction(h.Scopes), new JsonObject
         {
-            ["recordType"] = h.Key("ticket"), ["map"] = new JsonObject { ["code"] = "code", ["name"] = "name" },
-            ["source"] = new JsonObject { ["recordType"] = h.Key("template") },
+            ["model"] = h.Key("ticket"), ["map"] = new JsonObject { ["code"] = "code", ["name"] = "name" },
+            ["source"] = new JsonObject { ["model"] = h.Key("template") },
         }, new Dictionary<string, string?>(StringComparer.Ordinal));
         Assert.False(copy.Ok);   // the second template row has the first one's code
         Assert.Empty(await h.ColumnAsync("ticket", "id"));   // nothing of the copy is kept
@@ -172,7 +172,7 @@ internal sealed class ModelSqlHarness : IAsyncDisposable
             .AddScoped(_ => PemsDbContextFactory.CreateSqlServerOrThrow())
             .AddSingleton<IDefinitionStore>(new Store(_definitions))
             .AddSingleton<IDefinitionAccess>(new Access())
-            .AddScoped<RecordTypeRegistry>()
+            .AddScoped<RecordModelRegistry>()
             .AddSingleton<PEMS.Application.Interfaces.INumberingService>(new PEMS.Tests.TestSupport.FakeNumberingService())   // the platform counters of {counter:..} patterns
             .AddScoped<PEMS.Application.Interfaces.IRichTextSanitizerService, PEMS.Persistence.Services.RichTextSanitizerService>()   // SCRUM-1302 (A13): rich-text fields
             .BuildServiceProvider();
@@ -199,24 +199,24 @@ internal sealed class ModelSqlHarness : IAsyncDisposable
     public string Own(string payload) => payload.Replace("@module", Module, StringComparison.Ordinal);
 
     /// <summary>Publishes the redesign workflow of a model (key <c>m.x</c>).</summary>
-    public void Workflow(string model, string payload) => _definitions.Add(new PublishedDefinition(SlugKinds.Workflow, Key(model), "core", 1, Own(payload), "w-" + model));
+    public void Workflow(string model, string payload) => _definitions.Add(new PublishedDefinition(SlugKinds.Flow, Key(model), "core", 1, Own(payload), "w-" + model));
 
     /// <summary>Publishes a value list whose rows are those of a model.</summary>
     public void List(string key, string model) => _definitions.Add(new PublishedDefinition("reference-data", key, "core", 1,
-        new JsonObject { ["list"] = key, ["recordType"] = Key(model), ["keyField"] = "code", ["rows"] = new JsonArray() }.ToJsonString(), "r-" + key));
+        new JsonObject { ["list"] = key, ["model"] = Key(model), ["keyField"] = "code", ["rows"] = new JsonArray() }.ToJsonString(), "r-" + key));
 
     /// <summary>Publishes the grid of a model (key <c>m.x</c>) with these fields.</summary>
     public void Grid(string model, params string[] fields) => _definitions.Add(new PublishedDefinition("data-source", Key(model), "core", 1,
-        new JsonObject { ["provider"] = "record", ["parameters"] = new JsonObject { ["recordType"] = Key(model), ["fields"] = new JsonArray([.. fields.Select(f => (JsonNode)f)]) } }.ToJsonString(), "g-" + model));
+        new JsonObject { ["provider"] = "record", ["parameters"] = new JsonObject { ["model"] = Key(model), ["fields"] = new JsonArray([.. fields.Select(f => (JsonNode)f)]) } }.ToJsonString(), "g-" + model));
 
     public Task<ActionOutcome> RunAsync(IActionHandler handler, JsonObject parameters, IReadOnlyDictionary<string, string?> values)
         => handler.ExecuteAsync(new ActionInvocation(values, "en", ["Tester"], "tester", parameters), CancellationToken.None);
 
     public Task<ActionOutcome> CreateAsync(string model, JsonObject map, IReadOnlyDictionary<string, string?> values)
-        => RunAsync(new RecordCreateAction(Scopes), new JsonObject { ["recordType"] = Key(model), ["map"] = map.DeepClone() }, values);
+        => RunAsync(new RecordCreateAction(Scopes), new JsonObject { ["model"] = Key(model), ["map"] = map.DeepClone() }, values);
 
     public Task<ActionOutcome> UpdateAsync(string model, JsonObject map, IReadOnlyDictionary<string, string?> values)
-        => RunAsync(new RecordUpdateAction(Scopes), new JsonObject { ["recordType"] = Key(model), ["map"] = map.DeepClone() }, values);
+        => RunAsync(new RecordUpdateAction(Scopes), new JsonObject { ["model"] = Key(model), ["map"] = map.DeepClone() }, values);
 
     /// <summary>The values of one column of a model table, in the order of the rows.</summary>
     public async Task<IReadOnlyList<string?>> ColumnAsync(string model, string field)

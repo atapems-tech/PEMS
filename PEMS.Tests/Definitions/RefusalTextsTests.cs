@@ -37,13 +37,13 @@ public sealed class RefusalTextsTests
         public Task<bool> CanOpenAsync(string kind, string key, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(allowed);
     }
 
-    private static RecordType Type() => ModelRecords.Parse("desk", "ticket", Ticket);
+    private static RecordModel Type() => ModelRecords.Parse("desk", "ticket", Ticket);
     private static readonly Dictionary<string, object?> Row = new(StringComparer.Ordinal) { ["number"] = "T-1", ["status"] = "closed", ["hours"] = -2, ["cost"] = 500 };
 
     private static ServiceProvider Services(bool reads, params string[] roles)
     {
-        var store = new StubDefinitionStore(new PublishedDefinition(SlugKinds.Workflow, "desk.ticket", "core", 1, Flow, ""), new PublishedDefinition(SlugKinds.Model, "desk.ticket", "core", 1, Ticket, "", """{ "en": "Ticket", "fa": "تیکت" }"""));
-        return new ServiceCollection().AddSingleton<IDefinitionStore>(store).AddSingleton<IDefinitionAccess>(new Reads(reads)).AddSingleton<RecordTypeRegistry>()
+        var store = new StubDefinitionStore(new PublishedDefinition(SlugKinds.Flow, "desk.ticket", "core", 1, Flow, ""), new PublishedDefinition(SlugKinds.Model, "desk.ticket", "core", 1, Ticket, "", """{ "en": "Ticket", "fa": "تیکت" }"""));
+        return new ServiceCollection().AddSingleton<IDefinitionStore>(store).AddSingleton<IDefinitionAccess>(new Reads(reads)).AddSingleton<RecordModelRegistry>()
             .AddSingleton<ICurrentUserService>(new FakeCurrentUserService { Roles = roles }).BuildServiceProvider();
     }
 
@@ -102,7 +102,7 @@ public sealed class RefusalTextsTests
     [Fact]
     public async Task A_row_that_is_gone_names_its_model()
     {
-        var type = await Services(true).GetRequiredService<RecordTypeRegistry>().GetAsync("desk.ticket", default);
+        var type = await Services(true).GetRequiredService<RecordModelRegistry>().GetAsync("desk.ticket", default);
         Assert.Equal(("Ticket: The record no longer exists.", "تیکت: رکورد دیگر وجود ندارد."), (type!.NotFound().FormError!.Texts["en"], type.NotFound().FormError!.Texts["fa"]));
     }
 

@@ -101,20 +101,20 @@
         "slug": "survey-responses",
         "type": "number",
         "title": { "fa": "تعداد پاسخ نظرسنجی", "en": "Survey answers" },
-        "rollup": { "recordType": "corp-strategy.survey-response", "parent": "factor", "measure": "count", "where": { "is-active": true } }
+        "rollup": { "model": "corp-strategy.survey-response", "parent": "factor", "measure": "count", "where": { "is-active": true } }
       },
       {
         "slug": "survey-agree",
         "type": "number",
         "title": { "fa": "تأیید در نظرسنجی", "en": "Agreeing answers" },
-        "rollup": { "recordType": "corp-strategy.survey-response", "parent": "factor", "measure": "count", "where": { "is-active": true, "agree": true } }
+        "rollup": { "model": "corp-strategy.survey-response", "parent": "factor", "measure": "count", "where": { "is-active": true, "agree": true } }
       },
       {
         "precision": 6,
         "slug": "survey-mean",
         "type": "decimal",
         "title": { "fa": "میانگین رتبه‌ی نظرسنجی", "en": "Survey mean rating" },
-        "rollup": { "recordType": "corp-strategy.survey-response", "parent": "factor", "measure": "avg", "field": "rating", "where": { "is-active": true } }
+        "rollup": { "model": "corp-strategy.survey-response", "parent": "factor", "measure": "avg", "field": "rating", "where": { "is-active": true } }
       }
     ],
     "rules": {

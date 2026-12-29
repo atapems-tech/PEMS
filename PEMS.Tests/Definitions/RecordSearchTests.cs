@@ -5,7 +5,7 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1014 (ADR-0017): a record type declares how its rows are found by the global search: the definition check of <c>search</c>, its parsed form, the address of a hit, and the provider's contract.</summary>
+/// <summary>SCRUM-1014 (ADR-0017): a model declares how its rows are found by the global search: the definition check of <c>search</c>, its parsed form, the address of a hit, and the provider's contract.</summary>
 public sealed class RecordSearchTests
 {
     private static string Payload(string search) => $$"""

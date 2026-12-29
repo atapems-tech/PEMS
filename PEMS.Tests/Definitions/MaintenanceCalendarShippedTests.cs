@@ -124,7 +124,7 @@ public sealed class MaintenanceCalendarShippedTests
     public void The_shipped_source_reads_the_work_orders_of_its_days(string key, string conditions)
     {
         Assert.Equal("record", (string?)ShippedDefinitions.Payload("data-source", key)["provider"]);
-        Assert.Equal("work.work-order", (string?)Source(key)["recordType"]);
+        Assert.Equal("work.work-order", (string?)Source(key)["model"]);
         Assert.Empty(new RecordGridProvider(null!).ValidateParameters(Source(key)));
         Assert.True((bool)Source(key)["where"]!["is-active"]!);
         Assert.All((JsonObject)JsonNode.Parse(conditions)!, c => Assert.True(JsonNode.DeepEquals(c.Value, Source(key)["where"]![c.Key]), c.Key));
@@ -162,7 +162,7 @@ public sealed class MaintenanceCalendarShippedTests
                 ((string?)view["inputs"]!["fields"]!["id"], (string?)view["inputs"]!["fields"]!["title"], (string?)view["inputs"]!["fields"]!["badge"], (string?)view["inputs"]!["fields"]!["date"],
                     (string?)view["inputs"]!["fields"]!["end"], (string?)view["inputs"]!["fields"]!["flags"]));
 
-        var web = typeof(RecordTypeRegistry).Assembly;
+        var web = typeof(RecordModelRegistry).Assembly;
         Assert.Null(web.GetType("PEMS.Web.Functions.Work.CmmsCalendarService"));
         Assert.Null(web.GetType("PEMS.Web.Functions.Work.CalendarFunctions"));
         Assert.Null(typeof(IPermissionService).Assembly.GetType("PEMS.Application.Interfaces.ICmmsCalendarService"));

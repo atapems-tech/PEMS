@@ -70,7 +70,7 @@
           "field": "responsibility-key",
           "on": "create",
           "counts": {
-            "responsibility": { "recordType": "part-catalogue.responsibility", "match": { "responsibility-key": "responsibility-key" }, "where": { "kind": "CommodityPosition" } }
+            "responsibility": { "model": "part-catalogue.responsibility", "match": { "responsibility-key": "responsibility-key" }, "where": { "kind": "CommodityPosition" } }
           },
           "message": { "fa": "انتخاب نامعتبر است.", "en": "Invalid selection." }
         }
@@ -113,7 +113,7 @@
           "counts": [
             {
               "name": "positionText",
-              "recordType": "part-catalogue.position",
+              "model": "part-catalogue.position",
               "parent": "position-no",
               "on": "position",
               "measure": "list",
@@ -179,7 +179,7 @@
         "permission": "PartCatalogue.Admin",
         "kind": "provider",
         "provider": "record-options",
-        "recordType": "part-catalogue.position",
+        "model": "part-catalogue.position",
         "label": "{position-no} - {title}",
         "order": "title"
       }

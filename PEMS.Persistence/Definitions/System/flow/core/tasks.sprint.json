@@ -26,7 +26,7 @@
           {
             "when": "counts.active > 0",
             "message": { "fa": "این فضا از قبل یک اسپرینت فعال دارد.", "en": "This space already has an active sprint." },
-            "counts": { "active": { "recordType": "tasks.sprint", "match": { "work-space": "work-space" }, "where": { "status": "active" } } }
+            "counts": { "active": { "model": "tasks.sprint", "match": { "work-space": "work-space" }, "where": { "status": "active" } } }
           }
         ],
         "effects": [{ "kind": "update-records", "model": "tasks.sprint", "match": { "id": "id" }, "set": { "start-date": "coalesce(record['start-date'], today())" } }]

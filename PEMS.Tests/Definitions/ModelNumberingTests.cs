@@ -6,7 +6,7 @@ namespace PEMS.Tests.Definitions;
 
 /// <summary>
 /// SCRUM-1284 (E1-A6 part a of SCRUM-1250): a text field of a model may be numbered (<c>numbering</c>, the record engine's <see cref="RecordNumbering"/> pattern); the engine fills it inside the
-/// insert as it does for a record type, and the derived form shows it read-only and not required. Synthetic data only.
+/// insert as it does for a model, and the derived form shows it read-only and not required. Synthetic data only.
 /// </summary>
 public sealed class ModelNumberingTests
 {
@@ -31,7 +31,7 @@ public sealed class ModelNumberingTests
     private const string Counted = """
         { "fields": [
             { "slug": "line-count", "type": "number", "numbering": "LC-{seq:3}", "title": { "fa": "تعداد", "en": "Lines" },
-              "rollup": { "recordType": "desk.request-line", "parent": "request", "measure": "count" } } ] }
+              "rollup": { "model": "desk.request-line", "parent": "request", "measure": "count" } } ] }
         """;
 
     public static TheoryData<string, string, string> BadNumbering => new()

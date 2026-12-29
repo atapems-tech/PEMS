@@ -34,7 +34,7 @@ public static class RecordGateRefusals
     }
 
     /// <summary>Keeps the refusal of <paramref name="gate"/> for the row <paramref name="id"/>, when the gate says so.</summary>
-    public static async Task KeepAsync(IServiceProvider services, PEMSDbContext db, RecordType type, string gate, int id, ActionInvocation invocation,
+    public static async Task KeepAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, string gate, int id, ActionInvocation invocation,
         bool byRule = false)
     {
         if (type.Gates?.Gates.GetValueOrDefault(gate)?.Refused is not { } refused) return;
@@ -49,7 +49,7 @@ public static class RecordGateRefusals
         else await SideWork.TryAsync(services.GetService<ILoggerFactory>(), What, Write);
     }
 
-    private static async Task WriteAsync(IServiceProvider services, RecordType type, string gate, JsonObject refused, int id, ActionInvocation invocation,
+    private static async Task WriteAsync(IServiceProvider services, RecordModel type, string gate, JsonObject refused, int id, ActionInvocation invocation,
         bool byRule)
     {
         var db = services.GetRequiredService<PEMSDbContext>();

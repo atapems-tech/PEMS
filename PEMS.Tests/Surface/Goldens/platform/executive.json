@@ -10,7 +10,7 @@
             "name": "bids"
           }
         ],
-        "recordType": "supply.bid",
+        "model": "supply.bid",
         "where": {
           "tender": {
             "inRows": {
@@ -105,7 +105,7 @@
             "name": "withIssuedRevisionPercent"
           }
         ],
-        "recordType": "documents.item",
+        "model": "documents.item",
         "where": {
           "$when": [
             {
@@ -138,7 +138,7 @@
             "name": "contracts"
           }
         ],
-        "recordType": "supply.contract",
+        "model": "supply.contract",
         "where": {
           "id": {
             "inRows": {
@@ -619,7 +619,7 @@
             "name": "approvedPercent"
           }
         ],
-        "recordType": "documents.item",
+        "model": "documents.item",
         "sort": [
           "-total"
         ],
@@ -751,7 +751,7 @@
             }
           }
         ],
-        "recordType": "documents.item",
+        "model": "documents.item",
         "where": {
           "$when": [
             {
@@ -784,8 +784,8 @@
             "name": "equipment"
           }
         ],
-        "openCounts": true,
-        "recordType": "assets.equipment"
+        "model": "assets.equipment",
+        "openCounts": true
       },
       "provider": "record-aggregate",
       "providerGate": true,
@@ -832,7 +832,7 @@
             "name": "number"
           }
         ],
-        "recordType": "documents.revision",
+        "model": "documents.revision",
         "where": {
           "$when": [
             {
@@ -907,8 +907,8 @@
             }
           }
         ],
+        "model": "correspondence.letter",
         "permission": "Correspondence.View",
-        "recordType": "correspondence.letter",
         "where": {
           "is-active": true,
           "project": "param:projectId?"
@@ -929,7 +929,7 @@
             "name": "ntpsIssued"
           }
         ],
-        "recordType": "supply.contract-ntp",
+        "model": "supply.contract-ntp",
         "where": {
           "contract": {
             "inRows": {
@@ -970,7 +970,7 @@
             "name": "number"
           }
         ],
-        "recordType": "supply.purchase-order",
+        "model": "supply.purchase-order",
         "sort": [
           "-amount"
         ],
@@ -999,7 +999,7 @@
             "name": "purchaseOrders"
           }
         ],
-        "recordType": "supply.purchase-order",
+        "model": "supply.purchase-order",
         "where": {
           "is-active": true,
           "project-id": "param:projectId?",
@@ -1025,7 +1025,7 @@
             "name": "packages"
           }
         ],
-        "recordType": "supply.procurement-package",
+        "model": "supply.procurement-package",
         "where": {
           "is-active": true,
           "project": "param:projectId?"
@@ -1064,7 +1064,7 @@
             "name": "number"
           }
         ],
-        "recordType": "documents.revision",
+        "model": "documents.revision",
         "sort": [
           "-number",
           "document"
@@ -1128,7 +1128,7 @@
             }
           }
         ],
-        "recordType": "documents.item",
+        "model": "documents.item",
         "sort": [
           "-total"
         ],
@@ -1164,8 +1164,8 @@
             "name": "overdueReferrals"
           }
         ],
+        "model": "correspondence.letter-referral",
         "permission": "Correspondence.View",
-        "recordType": "correspondence.letter-referral",
         "where": {
           "due-date": {
             "lt": "$now",
@@ -1194,7 +1194,7 @@
             "name": "number"
           }
         ],
-        "recordType": "supply.material-requisition",
+        "model": "supply.material-requisition",
         "sort": [
           "-number"
         ],
@@ -1236,7 +1236,7 @@
             }
           }
         ],
-        "recordType": "supply.material-requisition",
+        "model": "supply.material-requisition",
         "where": {
           "is-active": true,
           "project-id": "param:projectId?"
@@ -1258,7 +1258,7 @@
             "name": "number"
           }
         ],
-        "recordType": "documents.item",
+        "model": "documents.item",
         "sort": [
           "-number"
         ],
@@ -1307,7 +1307,7 @@
             }
           }
         ],
-        "recordType": "documents.revision",
+        "model": "documents.revision",
         "where": {
           "$when": [
             {
@@ -1341,7 +1341,7 @@
             "name": "tenders"
           }
         ],
-        "recordType": "supply.tender",
+        "model": "supply.tender",
         "where": {
           "package": {
             "inRows": {
@@ -1444,7 +1444,7 @@
             "name": "number"
           }
         ],
-        "recordType": "documents.transmittal",
+        "model": "documents.transmittal",
         "where": {
           "is-active": true,
           "project-id": "param:projectId?"
@@ -1499,7 +1499,7 @@
             }
           }
         ],
-        "recordType": "documents.transmittal",
+        "model": "documents.transmittal",
         "where": {
           "is-active": true,
           "project-id": "param:projectId?"
@@ -1520,7 +1520,7 @@
             "name": "number"
           }
         ],
-        "recordType": "work.work-order",
+        "model": "work.work-order",
         "sort": [
           "-number"
         ],
@@ -1570,7 +1570,7 @@
             "name": "avgCompletionDays"
           }
         ],
-        "recordType": "work.work-order",
+        "model": "work.work-order",
         "where": {
           "is-active": true
         }
