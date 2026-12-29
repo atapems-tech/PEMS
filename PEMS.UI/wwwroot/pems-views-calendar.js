@@ -91,7 +91,7 @@
             var n = f.dayCount ? items.filter(function (item) { return Views.flagsOf(v, item).indexOf(f) >= 0; }).length : 0;
             if (!n) return;
             var count = tpl('dv-day-count', { count: Dom.fmt(f.dayCount, n) });
-            count.classList.add('text-bg-' + Views.toneOf(f.tone));
+            count.classList.add('pems-badge--' + Views.toneOf(f.tone));
             box.appendChild(count);
         });
         return box.childElementCount ? box : null;

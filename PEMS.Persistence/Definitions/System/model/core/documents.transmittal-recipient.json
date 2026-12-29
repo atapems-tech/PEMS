@@ -121,7 +121,7 @@
               "match": { "id": "id" },
               "where": { "state": { "in": ["sent", "acknowledged"] } },
               "missing": {
-                "fa": "فقط گیرندگان یک ترانسمیتال صادرشده (Sent) قابل تایید دریافت هستند.",
+                "fa": "فقط گیرندگان یک ترانسمیتال صادرشده قابل تایید دریافت هستند.",
                 "en": "Only the recipients of an issued (Sent) transmittal can acknowledge receipt."
               }
             },

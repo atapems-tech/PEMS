@@ -101,7 +101,7 @@
           "fields": { "jobPlanId": null },
           "save": {
             "permission": "JobPlan.Create",
-            "success": { "en": "The job plan was created.", "fa": "Job Plan ساخته شد." },
+            "success": { "en": "The job plan was created.", "fa": "طرح کار ساخته شد." },
             "redirect": "/p/job-plans",
             "handler": "record.create",
             "gate": "create"
@@ -113,7 +113,7 @@
           "save": {
             "title": { "en": "Edit the job plan", "fa": "ویرایش طرح کار" },
             "permission": "JobPlan.Edit",
-            "success": { "en": "The job plan was updated.", "fa": "Job Plan ویرایش شد." },
+            "success": { "en": "The job plan was updated.", "fa": "طرح کار ویرایش شد." },
             "redirect": "/p/job-plan-details?id={jobPlanId}",
             "steps": [{ "as": "plan", "handler": "record.update", "id": "field:jobPlanId", "gate": "edit", "required": ["title"] }]
           }
@@ -188,7 +188,7 @@
         },
         "reads": {
           "job-plan-head": {
-            "title": { "en": "Job plan: Job plan", "fa": "طرح کار: Job plan" },
+            "title": { "en": "Job plan: Job plan", "fa": "طرح کار" },
             "parameters": {
               "as": [
                 "jobPlanNumber",

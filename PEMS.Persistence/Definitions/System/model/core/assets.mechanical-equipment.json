@@ -45,7 +45,7 @@
           "fields": ["equipment"],
           "ignoreEmpty": true,
           "whenChanged": true,
-          "message": { "en": "This equipment already has a mechanical equipment profile.", "fa": "این تجهیز از قبل یک پروفایل Mechanical Equipment دارد." }
+          "message": { "en": "This equipment already has a mechanical equipment profile.", "fa": "این تجهیز از قبل یک پروفایل تجهیز مکانیکی دارد." }
         }
       ]
     },
@@ -196,7 +196,7 @@
           "fields": { "material": null, "designPressure": null, "designTemperature": null, "operatingPressure": null, "operatingTemperature": null },
           "save": {
             "title": { "en": "Create mechanical equipment", "fa": "ایجاد تجهیز مکانیکی" },
-            "success": { "en": "Mechanical equipment created.", "fa": "Mechanical Equipment ساخته شد." },
+            "success": { "en": "Mechanical equipment created.", "fa": "تجهیز مکانیکی ساخته شد." },
             "redirect": "/p/mechanical-equipments",
             "handler": "record.create"
           }
@@ -206,7 +206,7 @@
           "fields": { "equipmentId": null, "tagNumber": null },
           "save": {
             "title": { "en": "Edit mechanical equipment", "fa": "ویرایش تجهیز مکانیکی" },
-            "success": { "en": "Mechanical equipment updated.", "fa": "Mechanical Equipment به‌روزرسانی شد." },
+            "success": { "en": "Mechanical equipment updated.", "fa": "تجهیز مکانیکی به‌روزرسانی شد." },
             "redirect": "/p/mechanical-equipment-passport?id={id}",
             "handler": "record.update",
             "required": ["equipment-type"]
@@ -259,11 +259,11 @@
                 { "href": "/f/mechanical-equipment/{{params.id}}", "text": { "en": "Edit", "fa": "ویرایش" } },
                 {
                   "href": "/f/mechanical-equipment-classify-rotating?mechanicalEquipmentId={{params.id}}",
-                  "text": { "en": "Classify as rotating", "fa": "ثبت زیررده Rotating" }
+                  "text": { "en": "Classify as rotating", "fa": "ثبت زیررده‌ی دوار" }
                 },
                 {
                   "href": "/f/mechanical-equipment-classify-static?mechanicalEquipmentId={{params.id}}",
-                  "text": { "en": "Classify as static", "fa": "ثبت زیررده Static" }
+                  "text": { "en": "Classify as static", "fa": "ثبت زیررده‌ی ثابت" }
                 },
                 { "href": "/p/mechanical-equipments", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]

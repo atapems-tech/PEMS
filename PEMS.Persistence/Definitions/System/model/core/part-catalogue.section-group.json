@@ -33,7 +33,7 @@
     "access": { "everyone": ["read", "create", "delete"], "derived": "none" },
     "list": {
       "pc-admin-section-groups": {
-        "title": { "en": "Part Catalogue admin: Section commodity groups", "fa": "مدیریت کاتالوگ قطعه: Section commodity groups" },
+        "title": { "en": "Part Catalogue admin: Section commodity groups", "fa": "مدیریت کاتالوگ قطعه: گروه‌های کالای بخش" },
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 420 },
         "columns": ["section", { "key": "group", "width": 320 }, { "key": "needsConfirmation" }],

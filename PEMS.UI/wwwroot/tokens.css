@@ -65,6 +65,14 @@
     --bs-link-hover-color-rgb: 18, 64, 140;
     --bs-primary: #1d4ed8;
     --bs-primary-rgb: 29, 78, 216;
+    /* the master colour of each tone; fill, text and border of a badge are worked out from it (pems-ui.css) */
+    --pems-tone-success: #137333;
+    --pems-tone-danger: #b3261e;
+    --pems-tone-warning: #a15c00;
+    --pems-tone-info: #0b63b0;
+    --pems-tone-primary: #1f4e78;
+    --pems-tone-accent: #6a3fb5;
+    --pems-tone-neutral: #5c6f85;
 }
 
 /* dark */
@@ -145,19 +153,14 @@
     --auth-card-label: #cbd6e4;
     --auth-card-border: #2a3444;
 
-    /* badges */
-    --pems-badge-danger-bg: #5a1d19;
-    --pems-badge-danger-text: #ffd0cb;
-    --pems-badge-info-bg: #12365a;
-    --pems-badge-info-text: #cfe4ff;
-    --pems-badge-neutral-bg: #2a3444;
-    --pems-badge-neutral-text: #e4e9f0;
-    --pems-badge-primary-bg: #12365a;
-    --pems-badge-primary-text: #cfe4ff;
-    --pems-badge-success-bg: #143d24;
-    --pems-badge-success-text: #b8e6c6;
-    --pems-badge-warning-bg: #4a3210;
-    --pems-badge-warning-text: #ffd9a3;
+    /* the master colour of each tone; fill, text and border of a badge are worked out from it (pems-ui.css) */
+    --pems-tone-success: #4fc37a;
+    --pems-tone-danger: #ff7a70;
+    --pems-tone-warning: #f0ab45;
+    --pems-tone-info: #5fa8ff;
+    --pems-tone-primary: #7aa7e8;
+    --pems-tone-accent: #b69bf2;
+    --pems-tone-neutral: #94a5bb;
 }
 
 /* turquoise */
@@ -276,17 +279,12 @@
     --auth-card-label: #cfe4e3;
     --auth-card-border: #4a7a8c;
 
-    /* badges */
-    --pems-badge-danger-bg: #5a211d;
-    --pems-badge-danger-text: #ffd6d1;
-    --pems-badge-info-bg: #1b3566;
-    --pems-badge-info-text: #d3e3ff;
-    --pems-badge-neutral-bg: #1b3441;
-    --pems-badge-neutral-text: #dcebea;
-    --pems-badge-primary-bg: #0a4a4a;
-    --pems-badge-primary-text: #c3f5ee;
-    --pems-badge-success-bg: #123f2e;
-    --pems-badge-success-text: #bdf2d3;
-    --pems-badge-warning-bg: #4d3a12;
-    --pems-badge-warning-text: #ffe0a6;
+    /* the master colour of each tone; fill, text and border of a badge are worked out from it (pems-ui.css) */
+    --pems-tone-success: #52d08e;
+    --pems-tone-danger: #ff8078;
+    --pems-tone-warning: #f2b84b;
+    --pems-tone-info: #6fa9ff;
+    --pems-tone-primary: #2fc7bb;
+    --pems-tone-accent: #bda4f5;
+    --pems-tone-neutral: #9bb8bb;
 }

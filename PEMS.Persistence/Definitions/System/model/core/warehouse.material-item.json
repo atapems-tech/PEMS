@@ -326,7 +326,7 @@
           { "name": "rows", "kind": "multiSelect", "label": { "en": "Rows", "fa": "ردیف‌ها" }, "optionsFrom": "staged-import-row-choices", "searched": true },
           {
             "name": "status",
-            "label": { "fa": "یا وضعیت ردیف‌ها (New، MatchedExisting یا DuplicateInBatch)", "en": "Or the status of the rows (New, MatchedExisting or DuplicateInBatch)" },
+            "label": { "fa": "یا وضعیت ردیف‌ها (جدید، MatchedExisting یا DuplicateInBatch)", "en": "Or the status of the rows (New, MatchedExisting or DuplicateInBatch)" },
             "maxLength": 60
           }
         ]
@@ -349,7 +349,7 @@
           {
             "name": "status",
             "label": {
-              "fa": "یا وضعیت ردیف‌ها (New، MatchedExisting، DuplicateInBatch یا Invalid)",
+              "fa": "یا وضعیت ردیف‌ها (جدید، MatchedExisting، DuplicateInBatch یا نامعتبر)",
               "en": "Or the status of the rows (New, MatchedExisting, DuplicateInBatch or Invalid)"
             },
             "maxLength": 60

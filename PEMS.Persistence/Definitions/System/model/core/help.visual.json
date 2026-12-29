@@ -18,18 +18,18 @@
         },
         {
           "when": "isEmpty(values.captionEn) or isEmpty(values.captionFa)",
-          "message": { "fa": "عنوان کوتاه (Caption) به هر دو زبان الزامی است.", "en": "The caption is required in both languages." }
+          "message": { "fa": "عنوان کوتاه به هر دو زبان الزامی است.", "en": "The caption is required in both languages." }
         },
         {
           "when": "isEmpty(values.accessibilityDescriptionEn) or isEmpty(values.accessibilityDescriptionFa)",
           "message": {
-            "fa": "توضیح دسترس‌پذیری (Accessibility Description) به هر دو زبان الزامی است - این تنها راه فهمیدن نمودار برای صفحه‌خوان‌هاست.",
+            "fa": "توضیح دسترس‌پذیری به هر دو زبان الزامی است - این تنها راه فهمیدن نمودار برای صفحه‌خوان‌هاست.",
             "en": "The accessibility description is required in both languages - it is the only way a screen reader can convey the diagram."
           }
         },
         {
           "when": "values.visualType == 'WorkflowDiagram' and (isEmpty(values.sourceWorkflowModule) or isEmpty(before(values.sourceWorkflowModule, '|')) or isEmpty(after(values.sourceWorkflowModule, '|')))",
-          "message": { "fa": "برای Workflow Diagram، انتخاب Module/Category واقعی الزامی است.", "en": "A workflow diagram needs a real Module/Category." }
+          "message": { "fa": "برای نمودار گردش‌کار، انتخاب Module/Category واقعی الزامی است.", "en": "A workflow diagram needs a real Module/Category." }
         },
         {
           "when": "values.visualType != 'WorkflowDiagram' and isEmpty(values.manualDefinitionText)",

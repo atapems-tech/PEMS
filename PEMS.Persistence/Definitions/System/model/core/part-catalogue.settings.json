@@ -25,7 +25,7 @@
           {
             "slug": "manual",
             "value": "MANUAL",
-            "title": { "fa": "دستی - Part Cataloguer شماره‌ی IFS را وارد می‌کند", "en": "Manual - the Part Cataloguer enters the IFS number" }
+            "title": { "fa": "دستی - کاتالوگ‌نویس قطعه شماره‌ی IFS را وارد می‌کند", "en": "Manual - the Part Cataloguer enters the IFS number" }
           },
           { "slug": "api", "value": "API", "title": { "fa": "خودکار از طریق API", "en": "Automatic via API" } }
         ],
@@ -69,7 +69,7 @@
     },
     "list": {
       "pc-admin-settings": {
-        "title": { "en": "Part Catalogue admin: Settings", "fa": "مدیریت کاتالوگ قطعه: Settings" },
+        "title": { "en": "Part Catalogue admin: Settings", "fa": "مدیریت کاتالوگ قطعه: تنظیمات" },
         "table": "data-grid",
         "settings": { "pageSize": 5, "height": 160 },
         "columns": [

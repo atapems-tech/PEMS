@@ -47,10 +47,10 @@
         "relatedArticleIds": "related"
       },
       "standard-checks": [
-        { "when": "isEmpty(values.identifier)", "message": { "fa": "شناسه‌ی استاندارد (Identifier) الزامی است.", "en": "The standard identifier is required." } },
+        { "when": "isEmpty(values.identifier)", "message": { "fa": "شناسه‌ی استاندارد الزامی است.", "en": "The standard identifier is required." } },
         {
           "when": "isEmpty(values.issuingOrganization)",
-          "message": { "fa": "سازمان صادرکننده (Issuing Organization) الزامی است.", "en": "The issuing organization is required." }
+          "message": { "fa": "سازمان صادرکننده الزامی است.", "en": "The issuing organization is required." }
         },
         {
           "when": "values.applicabilityStatus != 'Applicable' and values.applicabilityStatus != 'PotentiallyApplicable' and values.applicabilityStatus != 'ContextDependent' and values.applicabilityStatus != 'ReferenceOnly' and values.applicabilityStatus != 'NotVerified' and values.applicabilityStatus != 'NotApplicable'",
@@ -74,7 +74,7 @@
         {
           "when": "not isEmpty(values.officialReferenceUrl) and not isUrl(trim(values.officialReferenceUrl))",
           "message": {
-            "fa": "آدرس مرجع رسمی (Official Reference URL) باید یک URL مطلقِ http یا https معتبر باشد.",
+            "fa": "آدرس مرجع رسمی باید یک URL مطلقِ http یا https معتبر باشد.",
             "en": "The official reference URL must be a valid absolute http or https URL."
           }
         },

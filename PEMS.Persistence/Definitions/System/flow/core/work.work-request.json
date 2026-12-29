@@ -49,7 +49,7 @@
           {
             "when": "isEmpty(values.equipment) and isEmpty(values.asset) and isEmpty(values['functional-location'])",
             "message": {
-              "fa": "پیش از ارسال، تجهیز، Asset یا Functional Location باید مشخص شود.",
+              "fa": "پیش از ارسال، تجهیز، دارایی یا محل عملکردی باید مشخص شود.",
               "en": "An equipment, asset or functional location must be set before submitting."
             }
           }

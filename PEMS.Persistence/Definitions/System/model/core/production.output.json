@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "خروجی تولید", "en": "Production output" },
   "description": {
-    "fa": "خروجی‌های یک اجرا روی جدول ProductionOutputs؛ هر خروجی به یک بچ افزوده می‌شود و پس از Release بچ به موجودی ارسال می‌شود.",
+    "fa": "خروجی‌های یک اجرا روی جدول ProductionOutputs؛ هر خروجی به یک بچ افزوده می‌شود و پس از آزادسازی بچ به موجودی ارسال می‌شود.",
     "en": "The outputs of a run on the ProductionOutputs table; each output adds to a batch and is posted to stock once the batch is released."
   },
   "payload": {
@@ -67,7 +67,7 @@
           "when": "lookups.run.status != 'in-progress'",
           "on": "create",
           "lookups": { "run": "run" },
-          "message": { "fa": "ثبت خروجی فقط برای اجرای در حال انجام (InProgress) مجاز است.", "en": "An output is recorded only on a run in progress." }
+          "message": { "fa": "ثبت خروجی فقط برای اجرای در حال انجام مجاز است.", "en": "An output is recorded only on a run in progress." }
         },
         {
           "when": "isEmpty(lookups.batch['batch-number'])",
@@ -117,7 +117,7 @@
         "args": { "id": "outputs", "idField": "productionOutputId" },
         "rows": {
           "use": "production.lines-of-a-run",
-          "title": { "en": "Production: Run outputs", "fa": "تولید: Run outputs" },
+          "title": { "en": "Production: Run outputs", "fa": "تولید: خروجی‌های اجرا" },
           "parameters": { "as": { "productionBatchId": "batch", "outputClassification": "classification", "productionOutputId": "id" } },
           "more": {
             "parameters": { "fields": ["batch", "classification"], "lookups": [{ "name": "batchNumber", "field": "batch", "label": "batch-number", "permission": "Production.View" }] }
@@ -216,7 +216,7 @@
                 {
                   "when": "posted.batchStatus != 'released'",
                   "message": {
-                    "fa": "این خروجی قابل ارسال به موجودی نیست - بچ مربوطه هنوز Released نشده (وضعیت فعلی: {posted.batchStatus}). فقط بچ‌های Released قابل ارسال به موجودی هستند.",
+                    "fa": "این خروجی قابل ارسال به موجودی نیست - بچ مربوطه هنوز آزادشده نشده (وضعیت فعلی: {posted.batchStatus}). فقط بچ‌های آزادشده قابل ارسال به موجودی هستند.",
                     "en": "This output cannot be posted to stock: its batch is not released yet (status: {posted.batchStatus}). Only a released batch is posted to stock."
                   }
                 },

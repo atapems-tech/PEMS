@@ -3,7 +3,7 @@
   "key": "warehouse.irn-hold-resolution",
   "appKey": "core",
   "version": 1,
-  "title": { "fa": "رفع Hold دریافت کالا", "en": "Goods receipt - Hold resolution" },
+  "title": { "fa": "رفع تعلیق دریافت کالا", "en": "Goods receipt - Hold resolution" },
   "payload": {
     "flow": { "slug": "irn-hold-resolution", "of": "warehouse.irn" },
     "statuses": [

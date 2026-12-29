@@ -197,19 +197,19 @@
                 },
                 {
                   "when": "row['status'] == 'Draft'",
-                  "message": { "fa": "گذار از وضعیت «Draft» به «Acknowledged» مجاز نیست.", "en": "The step from «Draft» to «Acknowledged» is not allowed." }
+                  "message": { "fa": "گذار از وضعیت «پیش‌نویس» به «دریافت تأییدشده» مجاز نیست.", "en": "The step from «Draft» to «Acknowledged» is not allowed." }
                 },
                 {
                   "when": "row['status'] == 'Acknowledged'",
-                  "message": { "fa": "گذار از وضعیت «Acknowledged» به «Acknowledged» مجاز نیست.", "en": "The step from «Acknowledged» to «Acknowledged» is not allowed." }
+                  "message": { "fa": "گذار از وضعیت «دریافت تأییدشده» به «دریافت تأییدشده» مجاز نیست.", "en": "The step from «Acknowledged» to «Acknowledged» is not allowed." }
                 },
                 {
                   "when": "row['status'] == 'Completed'",
-                  "message": { "fa": "گذار از وضعیت «Completed» به «Acknowledged» مجاز نیست.", "en": "The step from «Completed» to «Acknowledged» is not allowed." }
+                  "message": { "fa": "گذار از وضعیت «تکمیل‌شده» به «دریافت تأییدشده» مجاز نیست.", "en": "The step from «Completed» to «Acknowledged» is not allowed." }
                 },
                 {
                   "when": "row['status'] != 'Prepared'",
-                  "message": { "fa": "گذار به «Acknowledged» از این وضعیت مجاز نیست.", "en": "The step to «Acknowledged» is not allowed from this status." }
+                  "message": { "fa": "گذار به «دریافت تأییدشده» از این وضعیت مجاز نیست.", "en": "The step to «Acknowledged» is not allowed from this status." }
                 }
               ],
               "map": ["status", "acknowledgedDate"],
@@ -247,19 +247,19 @@
                 },
                 {
                   "when": "row['status'] == 'Draft'",
-                  "message": { "fa": "گذار از وضعیت «Draft» به «Completed» مجاز نیست.", "en": "The step from «Draft» to «Completed» is not allowed." }
+                  "message": { "fa": "گذار از وضعیت «پیش‌نویس» به «تکمیل‌شده» مجاز نیست.", "en": "The step from «Draft» to «Completed» is not allowed." }
                 },
                 {
                   "when": "row['status'] == 'Prepared'",
-                  "message": { "fa": "گذار از وضعیت «Prepared» به «Completed» مجاز نیست.", "en": "The step from «Prepared» to «Completed» is not allowed." }
+                  "message": { "fa": "گذار از وضعیت «آماده» به «تکمیل‌شده» مجاز نیست.", "en": "The step from «Prepared» to «Completed» is not allowed." }
                 },
                 {
                   "when": "row['status'] == 'Completed'",
-                  "message": { "fa": "گذار از وضعیت «Completed» به «Completed» مجاز نیست.", "en": "The step from «Completed» to «Completed» is not allowed." }
+                  "message": { "fa": "گذار از وضعیت «تکمیل‌شده» به «تکمیل‌شده» مجاز نیست.", "en": "The step from «Completed» to «Completed» is not allowed." }
                 },
                 {
                   "when": "row['status'] != 'Acknowledged'",
-                  "message": { "fa": "گذار به «Completed» از این وضعیت مجاز نیست.", "en": "The step to «Completed» is not allowed from this status." }
+                  "message": { "fa": "گذار به «تکمیل‌شده» از این وضعیت مجاز نیست.", "en": "The step to «Completed» is not allowed from this status." }
                 }
               ],
               "map": ["status", "completedDate"],
@@ -297,19 +297,19 @@
                 },
                 {
                   "when": "row['status'] == 'Prepared'",
-                  "message": { "fa": "گذار از وضعیت «Prepared» به «Prepared» مجاز نیست.", "en": "The step from «Prepared» to «Prepared» is not allowed." }
+                  "message": { "fa": "گذار از وضعیت «آماده» به «آماده» مجاز نیست.", "en": "The step from «Prepared» to «Prepared» is not allowed." }
                 },
                 {
                   "when": "row['status'] == 'Acknowledged'",
-                  "message": { "fa": "گذار از وضعیت «Acknowledged» به «Prepared» مجاز نیست.", "en": "The step from «Acknowledged» to «Prepared» is not allowed." }
+                  "message": { "fa": "گذار از وضعیت «دریافت تأییدشده» به «آماده» مجاز نیست.", "en": "The step from «Acknowledged» to «Prepared» is not allowed." }
                 },
                 {
                   "when": "row['status'] == 'Completed'",
-                  "message": { "fa": "گذار از وضعیت «Completed» به «Prepared» مجاز نیست.", "en": "The step from «Completed» to «Prepared» is not allowed." }
+                  "message": { "fa": "گذار از وضعیت «تکمیل‌شده» به «آماده» مجاز نیست.", "en": "The step from «Completed» to «Prepared» is not allowed." }
                 },
                 {
                   "when": "row['status'] != 'Draft'",
-                  "message": { "fa": "گذار به «Prepared» از این وضعیت مجاز نیست.", "en": "The step to «Prepared» is not allowed from this status." }
+                  "message": { "fa": "گذار به «آماده» از این وضعیت مجاز نیست.", "en": "The step to «Prepared» is not allowed from this status." }
                 }
               ],
               "map": ["status", "preparedDate"],

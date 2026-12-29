@@ -187,14 +187,14 @@
         "save": {
           "title": { "en": "Apply RCM decision", "fa": "اعمال تصمیم RCM" },
           "permission": "RCMFMEA.Approve",
-          "success": { "en": "The maintenance strategy was created or updated.", "fa": "Maintenance Strategy ساخته یا به‌روزرسانی شد." },
+          "success": { "en": "The maintenance strategy was created or updated.", "fa": "استراتژی نگهداری ساخته یا به‌روزرسانی شد." },
           "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
           "steps": [
             {
               "as": "d",
               "handler": "record.read",
               "id": "field:rcmDecisionId",
-              "missing": { "en": "The RCM decision was not found.", "fa": "RCM Decision یافت نشد." },
+              "missing": { "en": "The RCM decision was not found.", "fa": "تصمیم RCM یافت نشد." },
               "permission": "RCMFMEA.Approve"
             },
             {
@@ -236,7 +236,7 @@
                   "when": "values.status != 'approved'",
                   "message": {
                     "en": "Only RCM decisions in the APPROVED status can be applied (current status: {= upper(values.status)}).",
-                    "fa": "فقط تصمیمات RCM با وضعیت APPROVED قابل اعمال هستند (وضعیت فعلی: {= upper(values.status)})."
+                    "fa": "فقط تصمیمات RCM با وضعیت تأییدشده قابل اعمال هستند (وضعیت فعلی: {= upper(values.status)})."
                   }
                 },
                 {

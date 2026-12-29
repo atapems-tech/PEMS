@@ -29,11 +29,11 @@
         { "use": "member" },
         {
           "when": "user.domain != 'Operations'",
-          "message": { "en": "Issue / release is performed only by the Operations authority.", "fa": "صدور/آزادسازی فقط با مرجع عملیات (Operations) انجام می‌شود." }
+          "message": { "en": "Issue / release is performed only by the Operations authority.", "fa": "صدور/آزادسازی فقط با مرجع عملیات انجام می‌شود." }
         },
         {
           "when": "'start' in user.steps or 'record-completion' in user.steps or 'send-verification' in user.steps or 'return-execution' in user.steps",
-          "message": { "en": "Separation of duties: the executor cannot issue the same Work Order.", "fa": "تفکیک وظایف: مجری نمی‌تواند صادرکننده‌ی همان Work Order باشد." }
+          "message": { "en": "Separation of duties: the executor cannot issue the same Work Order.", "fa": "تفکیک وظایف: مجری نمی‌تواند صادرکننده‌ی همان دستور کار باشد." }
         }
       ],
       "discipline": [
@@ -44,20 +44,20 @@
         },
         {
           "when": "user.discipline != row['responsible-discipline']",
-          "message": { "en": "You are not a member of this Work Order's responsible maintenance discipline.", "fa": "شما عضو دیسیپلین مسئول نگهداری این Work Order نیستید." }
+          "message": { "en": "You are not a member of this Work Order's responsible maintenance discipline.", "fa": "شما عضو دیسیپلین مسئول نگهداری این دستور کار نیستید." }
         }
       ],
       "executor": [
         { "use": "discipline" },
         {
           "when": "'complete-planning' in user.steps or 'request-issue' in user.steps or 'return-planning' in user.steps",
-          "message": { "en": "Separation of duties: the planner cannot execute the same Work Order.", "fa": "تفکیک وظایف: برنامه‌ریز نمی‌تواند مجری همان Work Order باشد." }
+          "message": { "en": "Separation of duties: the planner cannot execute the same Work Order.", "fa": "تفکیک وظایف: برنامه‌ریز نمی‌تواند مجری همان دستور کار باشد." }
         },
         {
           "when": "'issue' in user.steps or 'issue-start' in user.steps or 'decline' in user.steps or 'decline-reject' in user.steps",
           "message": {
             "en": "Separation of duties: the Operations issuer cannot execute the same Work Order.",
-            "fa": "تفکیک وظایف: صادرکننده (Operations) نمی‌تواند مجری همان Work Order باشد."
+            "fa": "تفکیک وظایف: صادرکننده نمی‌تواند مجری همان دستور کار باشد."
           }
         }
       ],
@@ -65,7 +65,7 @@
         { "use": "member" },
         {
           "when": "isEmpty(row['originating-organization']) or row['originating-discipline'] == null",
-          "message": { "en": "The originating discipline of this Work Order is not recorded.", "fa": "دیسیپلین مبدأ این Work Order ثبت نشده است." }
+          "message": { "en": "The originating discipline of this Work Order is not recorded.", "fa": "دیسیپلین مبدأ این دستور کار ثبت نشده است." }
         },
         {
           "when": "user.domain != row['originating-organization']",
@@ -76,7 +76,7 @@
         },
         {
           "when": "user.discipline != row['originating-discipline'] and not (row['originating-organization'] == 'Maintenance' and 'MNT.Manager' in user.roles)",
-          "message": { "en": "You are not a member of this Work Order's originating discipline.", "fa": "شما عضو دیسیپلین مبدأ این Work Order نیستید." }
+          "message": { "en": "You are not a member of this Work Order's originating discipline.", "fa": "شما عضو دیسیپلین مبدأ این دستور کار نیستید." }
         }
       ],
       "verifier": [

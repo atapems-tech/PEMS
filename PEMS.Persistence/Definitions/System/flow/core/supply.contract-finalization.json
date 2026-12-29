@@ -3,7 +3,7 @@
   "key": "supply.contract-finalization",
   "appKey": "core",
   "version": 1,
-  "title": { "fa": "نهایی‌سازی قرارداد (Multi-Discipline Review → Final Approval)", "en": "Contract finalization" },
+  "title": { "fa": "نهایی‌سازی قرارداد (بازبینی چنددیسیپلینه → تصویب نهایی)", "en": "Contract finalization" },
   "payload": {
     "flow": { "slug": "contract-finalization", "of": "supply.contract" },
     "statuses": [

@@ -428,7 +428,7 @@
               "fa": "گیرندگان (هر خط یکی: نام | نوع | سازمان | yes اگر پاسخ لازم است)"
             },
             "span": 2,
-            "helpText": { "en": "Type is External, Internal, Vendor or Client.", "fa": "نوع: External، Internal، Vendor یا Client." }
+            "helpText": { "en": "Type is External, Internal, Vendor or Client.", "fa": "نوع: خارجی، داخلی، فروشنده یا کارفرما." }
           },
           {
             "name": "documentIds",
@@ -451,7 +451,7 @@
               "as": "reason",
               "handler": "record.update",
               "gate": "cancel",
-              "deny": [{ "when": "isEmpty(values.reason)", "message": { "fa": "دلیل لغو (Cancel Reason) الزامی است.", "en": "A cancel reason is required." } }],
+              "deny": [{ "when": "isEmpty(values.reason)", "message": { "fa": "دلیل لغو الزامی است.", "en": "A cancel reason is required." } }],
               "map": { "reason": "cancelled-reason" },
               "values": { "reason": "field:reason" }
             }

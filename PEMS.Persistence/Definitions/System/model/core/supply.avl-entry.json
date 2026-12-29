@@ -22,15 +22,15 @@
       {
         "slug": "discipline",
         "choices": [
-          { "slug": "mechanical", "value": "Mechanical", "title": { "fa": "مکانیک (Mechanical)", "en": "Mechanical" } },
-          { "slug": "electrical", "value": "Electrical", "title": { "fa": "برق (Electrical)", "en": "Electrical" } },
-          { "slug": "instrumentation", "value": "Instrumentation", "title": { "fa": "ابزار دقیق (Instrumentation)", "en": "Instrumentation" } },
-          { "slug": "telecommunication", "value": "Telecommunication", "title": { "fa": "مخابرات (Telecommunication)", "en": "Telecommunication" } },
+          { "slug": "mechanical", "value": "Mechanical", "title": { "fa": "مکانیک", "en": "Mechanical" } },
+          { "slug": "electrical", "value": "Electrical", "title": { "fa": "برق", "en": "Electrical" } },
+          { "slug": "instrumentation", "value": "Instrumentation", "title": { "fa": "ابزار دقیق", "en": "Instrumentation" } },
+          { "slug": "telecommunication", "value": "Telecommunication", "title": { "fa": "مخابرات", "en": "Telecommunication" } },
           { "slug": "hseq", "value": "HSEQ", "title": { "fa": "ایمنی و کیفیت (HSEQ)", "en": "HSEQ" } },
-          { "slug": "civil-and-structure", "value": "Civil & Structure", "title": { "fa": "عمران و سازه (Civil & Structure)", "en": "Civil & Structure" } },
+          { "slug": "civil-and-structure", "value": "Civil & Structure", "title": { "fa": "عمران و سازه", "en": "Civil & Structure" } },
           { "slug": "catalyst-chemicals-oil", "value": "Catalyst/Chemicals/Oil", "title": { "fa": "کاتالیست / مواد شیمیایی / روغن", "en": "Catalyst/Chemicals/Oil" } },
-          { "slug": "laboratory", "value": "Laboratory", "title": { "fa": "آزمایشگاه (Laboratory)", "en": "Laboratory" } },
-          { "slug": "workshop", "value": "Workshop", "title": { "fa": "کارگاه (Workshop)", "en": "Workshop" } },
+          { "slug": "laboratory", "value": "Laboratory", "title": { "fa": "آزمایشگاه", "en": "Laboratory" } },
+          { "slug": "workshop", "value": "Workshop", "title": { "fa": "کارگاه", "en": "Workshop" } },
           {
             "slug": "catalyst-chemicals-and-oil",
             "value": "Catalyst, Chemicals & Oil",

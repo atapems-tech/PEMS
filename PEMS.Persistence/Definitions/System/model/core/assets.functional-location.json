@@ -36,13 +36,13 @@
           "missing": true,
           "lookups": { "above": "parent" },
           "field": "parent",
-          "message": { "en": "The selected parent was not found.", "fa": "Parent انتخاب‌شده پیدا نشد." }
+          "message": { "en": "The selected parent was not found.", "fa": "والد انتخاب‌شده پیدا نشد." }
         },
         {
           "when": "lookups.above['is-active'] != true",
           "lookups": { "above": "parent" },
           "field": "parent",
-          "message": { "en": "The selected parent {= lookups.above.code} is inactive.", "fa": "Parent انتخاب‌شده ({= lookups.above.code}) غیرفعال است." }
+          "message": { "en": "The selected parent {= lookups.above.code} is inactive.", "fa": "والد انتخاب‌شده ({= lookups.above.code}) غیرفعال است." }
         }
       ]
     },

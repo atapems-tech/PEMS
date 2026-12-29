@@ -6,7 +6,7 @@
   "title": { "en": "Finding", "fa": "یافته" },
   "description": {
     "en": "What a condition reading or an inspection found on an equipment, on the Findings table.",
-    "fa": "آنچه یک قرائت پایش وضعیت یا بازرسی روی تجهیز یافته است، روی جدول Findings."
+    "fa": "آنچه یک قرائت پایش وضعیت یا بازرسی روی تجهیز یافته است، روی جدول یافته‌ها."
   },
   "payload": {
     "model": { "module": "reliability", "slug": "finding", "titleField": "description" },
@@ -143,7 +143,7 @@
         "save": {
           "title": { "en": "Raise a work request", "fa": "ایجاد درخواست کار" },
           "permission": "WorkRequest.Create",
-          "success": { "en": "The work request was created from the finding.", "fa": "Work Request از یافته ساخته شد." },
+          "success": { "en": "The work request was created from the finding.", "fa": "درخواست کار از یافته ساخته شد." },
           "redirect": "/p/findings?f.equipmentId={equipmentId}",
           "steps": [
             { "as": "f", "handler": "record.read", "id": "field:findingId", "permission": "WorkRequest.Create" },
@@ -154,7 +154,7 @@
               "refuse": [
                 {
                   "when": "not isEmpty(values.workRequest)",
-                  "message": { "fa": "این یافته از قبل به یک Work Request متصل است.", "en": "This finding is already linked to a work request." }
+                  "message": { "fa": "این یافته از قبل به یک درخواست کار متصل است.", "en": "This finding is already linked to a work request." }
                 },
                 { "when": "isEmpty(values.employeeId)", "message": { "fa": "کارمند مرتبط با این کاربر پیدا نشد.", "en": "No employee is linked to this user." } }
               ],

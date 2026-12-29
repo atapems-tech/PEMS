@@ -50,7 +50,7 @@
         "openIn": "dialog",
         "save": {
           "title": { "en": "Create functional failure", "fa": "ایجاد شکست عملکردی" },
-          "success": { "en": "Functional failure created.", "fa": "Functional Failure ساخته شد." },
+          "success": { "en": "Functional failure created.", "fa": "خرابی کارکردی ساخته شد." },
           "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
           "handler": "record.create",
           "gate": "create"

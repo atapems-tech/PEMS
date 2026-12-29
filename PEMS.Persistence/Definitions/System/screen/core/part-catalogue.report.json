@@ -335,7 +335,7 @@
         "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
         "reads": {
           "pc-report-activity": {
-            "title": { "en": "Part Catalogue report: Activity", "fa": "گزارش کاتالوگ قطعه: Activity" },
+            "title": { "en": "Part Catalogue report: Activity", "fa": "گزارش کاتالوگ قطعه: فعالیت" },
             "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
             "source": "pc-report-activity-rows",
             "args": { "use": "part-catalogue.period" },
@@ -346,7 +346,7 @@
             "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
             "args": { "use": "part-catalogue.period" },
             "maxRows": 50000,
-            "title": { "en": "Part Catalogue report: By status", "fa": "گزارش کاتالوگ قطعه: By status" },
+            "title": { "en": "Part Catalogue report: By status", "fa": "گزارش کاتالوگ قطعه: به تفکیک وضعیت" },
             "source": "pc-report-scope",
             "stages": [
               {
@@ -372,7 +372,7 @@
             "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
             "args": { "use": "part-catalogue.period" },
             "maxRows": 50000,
-            "title": { "en": "Part Catalogue report: By step", "fa": "گزارش کاتالوگ قطعه: By step" },
+            "title": { "en": "Part Catalogue report: By step", "fa": "گزارش کاتالوگ قطعه: به تفکیک گام" },
             "source": "pc-report-scope",
             "stages": [
               { "where": "row.createdIn == true and row.own == true and row.status == 'InApproval'" },
@@ -403,7 +403,7 @@
             "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
             "args": { "use": "part-catalogue.period" },
             "maxRows": 50000,
-            "title": { "en": "Part Catalogue report: Equipment", "fa": "گزارش کاتالوگ قطعه: Equipment" },
+            "title": { "en": "Part Catalogue report: Equipment", "fa": "گزارش کاتالوگ قطعه: تجهیز" },
             "source": "pc-report-part-rows",
             "stages": [
               {
@@ -425,7 +425,7 @@
             ]
           },
           "pc-report-months": {
-            "title": { "en": "Part Catalogue report: By month", "fa": "گزارش کاتالوگ قطعه: By month" },
+            "title": { "en": "Part Catalogue report: By month", "fa": "گزارش کاتالوگ قطعه: به تفکیک ماه" },
             "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
             "source": "pc-report-calendar",
             "args": { "period": "param:period?", "from": "param:from?", "to": "param:to?" },
@@ -456,7 +456,7 @@
             "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
             "args": { "use": "part-catalogue.period" },
             "maxRows": 50000,
-            "title": { "en": "Part Catalogue report: Open age", "fa": "گزارش کاتالوگ قطعه: Open age" },
+            "title": { "en": "Part Catalogue report: Open age", "fa": "گزارش کاتالوگ قطعه: سن موارد باز" },
             "source": "pc-report-scope",
             "stages": [
               {
@@ -502,7 +502,7 @@
             "args": { "use": "part-catalogue.period" },
             "maxRows": 50000,
             "stages": [{ "limit": 500 }],
-            "title": { "en": "Part Catalogue report: Parts per equipment", "fa": "گزارش کاتالوگ قطعه: Parts per equipment" },
+            "title": { "en": "Part Catalogue report: Parts per equipment", "fa": "گزارش کاتالوگ قطعه: قطعه‌های هر تجهیز" },
             "source": "pc-report-part-rows"
           },
           "pc-report-people": {
@@ -510,7 +510,7 @@
             "source": "pc-report-activity-rows",
             "args": { "use": "part-catalogue.period" },
             "maxRows": 50000,
-            "title": { "en": "Part Catalogue report: People", "fa": "گزارش کاتالوگ قطعه: People" },
+            "title": { "en": "Part Catalogue report: People", "fa": "گزارش کاتالوگ قطعه: افراد" },
             "stages": [
               {
                 "group": {
@@ -534,7 +534,7 @@
             "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
             "args": { "use": "part-catalogue.period" },
             "maxRows": 50000,
-            "title": { "en": "Part Catalogue report: Summary", "fa": "گزارش کاتالوگ قطعه: Summary" },
+            "title": { "en": "Part Catalogue report: Summary", "fa": "گزارش کاتالوگ قطعه: خلاصه" },
             "source": "pc-report-scope",
             "stages": [
               {

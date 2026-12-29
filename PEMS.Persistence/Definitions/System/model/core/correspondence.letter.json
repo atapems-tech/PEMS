@@ -1897,7 +1897,7 @@
                   { "when": "row['is-active'] != true", "message": { "fa": "نامه یافت نشد.", "en": "The letter was not found." } },
                   {
                     "when": "row.status != 'Draft'",
-                    "message": { "fa": "فقط پیش‌نویس (Draft) قابل دور انداختن است (وضعیت فعلی: {state}).", "en": "Only a draft can be discarded (current status: {state})." }
+                    "message": { "fa": "فقط پیش‌نویس قابل دور انداختن است (وضعیت فعلی: {state}).", "en": "Only a draft can be discarded (current status: {state})." }
                   }
                 ],
                 "note": { "action": "Discard", "text": "Draft discarded", "max": 1000 }
@@ -2123,7 +2123,7 @@
                   },
                   {
                     "when": "not (row.status in ['Draft', 'Rejected'])",
-                    "message": { "fa": "فقط نامه‌های «Draft» یا «Rejected» قابل آرشیو هستند.", "en": "Only draft or rejected letters can be archived." }
+                    "message": { "fa": "فقط نامه‌های «پیش‌نویس» یا «ردشده» قابل آرشیو هستند.", "en": "Only draft or rejected letters can be archived." }
                   }
                 ],
                 "note": { "action": "Archive", "text": "Reason: {reason}", "max": 500 },

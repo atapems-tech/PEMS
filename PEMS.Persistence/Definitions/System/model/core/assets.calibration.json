@@ -77,7 +77,7 @@
         "width": 100,
         "args": { "id": "calibrations" },
         "rows": {
-          "title": { "en": "Instrument calibrations", "fa": "ابزار Calibrations" },
+          "title": { "en": "Instrument calibrations", "fa": "کالیبراسیون‌های ابزار" },
           "fields": ["id", "calibrationDate", "calibrationType", "standardReference", "asFound", "asLeft", "result", "technician-employee", "certificateNo", "nextDue", "remarks"],
           "where": { "instrument": "param:id" },
           "sort": ["-calibration-date"],

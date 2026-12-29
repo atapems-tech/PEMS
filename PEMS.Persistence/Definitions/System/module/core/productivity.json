@@ -16,7 +16,7 @@
         "title": { "en": "Productivity and transformation: access", "fa": "بهره‌وری و تحول: دسترسی" },
         "description": {
           "en": "Productivity and transformation: the roles and what each may do, through the permissions the productivity models derive (productivity.x.read, write, delete, the steps of their flows; productivity.dashboard.read). Grants of the old Productivity.View, Edit, Approve and Finance, to any role, are carried to them.",
-          "fa": "بهره‌وری و تحول: نقش‌ها و آنچه هر کدام می‌تواند، با مجوزهایی که مدل‌های بهره‌وری می‌سازند (productivity.x.read، write، delete، گام‌های گردش‌کارشان و productivity.dashboard.read). دسترسی‌هایی که پیش‌تر با Productivity.View، Edit، Approve و Finance داده شده بود، به هر نقشی، به این مجوزها منتقل می‌شود."
+          "fa": "بهره‌وری و تحول: نقش‌ها و آنچه هر کدام می‌تواند، با مجوزهایی که مدل‌های بهره‌وری می‌سازند (productivity.x.read، write، delete، گام‌های گردش‌کارشان و productivity.dashboard.read). دسترسی‌هایی که پیش‌تر با Productivity.View، Edit، تأیید و Finance داده شده بود، به هر نقشی، به این مجوزها منتقل می‌شود."
         },
         "payload": {
           "module": "Productivity",

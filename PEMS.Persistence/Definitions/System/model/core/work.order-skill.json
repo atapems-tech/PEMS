@@ -30,7 +30,7 @@
         {
           "set": "form",
           "fields": ["work-order", "skill"],
-          "message": { "fa": "این مهارت از قبل به‌عنوان پیش‌نیاز این WorkOrder ثبت شده.", "en": "This skill is already a required skill of this work order." }
+          "message": { "fa": "این مهارت از قبل به‌عنوان پیش‌نیاز این دستور کار ثبت شده.", "en": "This skill is already a required skill of this work order." }
         }
       ]
     },

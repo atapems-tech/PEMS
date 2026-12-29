@@ -462,7 +462,7 @@
           {
             "columns": {
               "key": "'backlog_count'",
-              "name": { "en": "Open backlog (work orders)", "fa": "دستورکارهای باز (Backlog)" },
+              "name": { "en": "Open backlog (work orders)", "fa": "دستورکارهای باز" },
               "section": { "en": "Maintenance", "fa": "نگهداری و تعمیرات" },
               "sectionKey": "'Maintenance'",
               "unit": "'count'",
@@ -476,7 +476,7 @@
           {
             "columns": {
               "key": "'backlog_hours'",
-              "name": { "en": "Backlog planned hours", "fa": "ساعت برنامه‌ریزی‌شده‌ی Backlog" },
+              "name": { "en": "Backlog planned hours", "fa": "ساعت برنامه‌ریزی‌شده‌ی بک‌لاگ" },
               "section": { "en": "Maintenance", "fa": "نگهداری و تعمیرات" },
               "sectionKey": "'Maintenance'",
               "unit": "'h'",
@@ -490,7 +490,7 @@
           {
             "columns": {
               "key": "'backlog_overdue_pct'",
-              "name": { "en": "Backlog past due date", "fa": "سهم Backlog عقب‌افتاده" },
+              "name": { "en": "Backlog past due date", "fa": "سهم بک‌لاگ عقب‌افتاده" },
               "section": { "en": "Maintenance", "fa": "نگهداری و تعمیرات" },
               "sectionKey": "'Maintenance'",
               "unit": "'%'",
@@ -504,7 +504,7 @@
           {
             "columns": {
               "key": "'wo_aging_days'",
-              "name": { "en": "Average backlog age", "fa": "میانگین سن Backlog" },
+              "name": { "en": "Average backlog age", "fa": "میانگین سن بک‌لاگ" },
               "section": { "en": "Maintenance", "fa": "نگهداری و تعمیرات" },
               "sectionKey": "'Maintenance'",
               "unit": "'d'",

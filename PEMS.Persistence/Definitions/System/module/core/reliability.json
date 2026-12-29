@@ -104,7 +104,7 @@
           "record": "{record}",
           "right": "RCMFMEA.Edit",
           "from": "draft",
-          "refusal": { "en": "This analysis is not in the DRAFT status.", "fa": "این تحلیل در وضعیت DRAFT نیست." }
+          "refusal": { "en": "This analysis is not in the DRAFT status.", "fa": "این تحلیل در وضعیت پیش‌نویس نیست." }
         },
         "success": { "en": "Submitted for review.", "fa": "برای بازبینی ارسال شد." }
       },
@@ -127,7 +127,7 @@
           "from": "under-review",
           "refusal": { "en": "This analysis is not ready to be returned.", "fa": "این تحلیل آماده‌ی رد نیست." }
         },
-        "success": { "en": "Returned to DRAFT.", "fa": "به DRAFT بازگشت داده شد." }
+        "success": { "en": "Returned to DRAFT.", "fa": "به پیش‌نویس بازگشت داده شد." }
       }
     },
     "access": {

@@ -38,7 +38,7 @@
         "columns": [{ "key": "name", "width": 240 }, { "key": "value", "width": 360 }],
         "args": { "id": "attributes", "idField": "name" },
         "rows": {
-          "title": { "en": "Part Catalogue request: Attributes", "fa": "درخواست کاتالوگ قطعه: Attributes" },
+          "title": { "en": "Part Catalogue request: Attributes", "fa": "درخواست کاتالوگ قطعه: ویژگی‌ها" },
           "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "fields": ["name", "value", { "name": "sort-order", "hidden": true }],
           "where": { "request": "param:id" },

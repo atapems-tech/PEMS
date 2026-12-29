@@ -3,7 +3,7 @@
   "key": "work.work-order-review",
   "appKey": "core",
   "version": 1,
-  "title": { "fa": "بازبینی چند-دیسیپلینه WorkOrder", "en": "Work order multi-discipline review" },
+  "title": { "fa": "بازبینی چند-دیسیپلینه دستور کار", "en": "Work order multi-discipline review" },
   "payload": {
     "flow": { "slug": "work-order-review", "of": "work.work-order" },
     "statuses": [

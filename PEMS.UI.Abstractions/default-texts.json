@@ -821,7 +821,7 @@
     "model.atMostFilesAllowed": { "en": "At most {0} files are allowed.", "fa": "حداکثر {0} فایل مجاز است." },
     "model.automaticStageSkipLoopExceeded": {
       "en": "The automatic stage-skip loop exceeded its limit.",
-      "fa": "حلقه‌ی Skip خودکار مراحل گردش‌کار از حد مجاز گذشت."
+      "fa": "حلقه‌ی رد شدن خودکار مراحل گردش‌کار از حد مجاز گذشت."
     },
     "model.choiceNumberFieldNumberAs": { "en": "A choice of a number field has the number as its value.", "fa": "گزینهٔ یک فیلد عددی، عدد را در value دارد." },
     "model.newValuesTextWithChoices": {
@@ -1261,7 +1261,7 @@
     "stagedImport.invalid": { "en": "Invalid", "fa": "نامعتبر" },
     "stagedImport.invalidRowsCannotCommittedThey": {
       "en": "Invalid rows cannot be committed; they can only be rejected.",
-      "fa": "ردیف‌های Invalid قابل Commit نیستند - فقط قابل Reject هستند."
+      "fa": "ردیف‌های نامعتبر قابل ثبت نهایی نیستند - فقط قابل رد هستند."
     },
     "stagedImport.invalidValue": { "en": "{0}: invalid value '{1}'", "fa": "{0}: مقدار «{1}» معتبر نیست" },
     "stagedImport.invalidValueFieldLeftEmpty": {
@@ -2195,7 +2195,7 @@
     },
     "ui.orgChart.vacant": {
       "en": "Vacant",
-      "fa": "خالی (Vacant)"
+      "fa": "خالی"
     },
     "ui.orgChart.viewDetails": "rowActions.open",
     "ui.orgChart.filterEmpty": {
@@ -2748,32 +2748,32 @@
     },
     "passkey.registerStopped": {
       "en": "The passkey was not registered: it was cancelled or did not succeed.",
-      "fa": "ثبت Passkey لغو شد یا ناموفق بود."
+      "fa": "ثبت کلید عبور لغو شد یا ناموفق بود."
     },
     "passkey.none": {
       "en": "No passkey is registered for this account. Register one under Manage passkeys before this action.",
-      "fa": "هیچ Passkey ای برای این حساب ثبت نشده - قبل از این اقدام از بخش مدیریت پس‌کی‌ها یک Passkey ثبت کنید."
+      "fa": "هیچ کلید عبوری برای این حساب ثبت نشده - قبل از این اقدام از بخش مدیریت پس‌کی‌ها یک کلید عبور ثبت کنید."
     },
     "passkey.confirmStopped": {
       "en": "The confirmation with the passkey was cancelled or did not succeed.",
-      "fa": "احراز هویت Passkey لغو شد یا ناموفق بود."
+      "fa": "احراز هویت کلید عبور لغو شد یا ناموفق بود."
     },
     "passkey.responseInvalid": { "en": "The response is invalid.", "fa": "پاسخ نامعتبر است." },
     "passkey.registrationFailed": {
       "en": "The passkey was not registered. Try again; the reason is in the log of the program.",
-      "fa": "Passkey ثبت نشد. دوباره تلاش کنید؛ علت در گزارش برنامه آمده است."
+      "fa": "کلید عبور ثبت نشد. دوباره تلاش کنید؛ علت در گزارش برنامه آمده است."
     },
     "passkey.noneOfUser": {
       "en": "No registered passkey was found for this user.",
-      "fa": "Passkey ثبت‌شده‌ای برای این کاربر یافت نشد."
+      "fa": "کلید عبور ثبت‌شده‌ای برای این کاربر یافت نشد."
     },
     "passkey.verificationFailed": {
       "en": "The passkey was not accepted. Try again; the reason is in the log of the program.",
-      "fa": "Passkey پذیرفته نشد. دوباره تلاش کنید؛ علت در گزارش برنامه آمده است."
+      "fa": "کلید عبور پذیرفته نشد. دوباره تلاش کنید؛ علت در گزارش برنامه آمده است."
     },
     "passkey.noneOfAccount": {
       "en": "No passkey is registered for this account.",
-      "fa": "هیچ Passkey ای برای این حساب ثبت نشده."
+      "fa": "هیچ کلید عبوری برای این حساب ثبت نشده."
     },
     "ui.uploader.preview": "texts.changeSet.section.preview",
     "ui.uploader.close": "texts.ui.contextDrawer.closeLabel",

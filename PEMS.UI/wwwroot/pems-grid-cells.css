@@ -25,13 +25,6 @@
 .pems-grid__icon-btn { cursor: pointer; border-radius: .4rem; transition: background-color 160ms ease, color 160ms ease; }
 .pems-grid__icon-btn:focus-visible { outline: 2px solid var(--pems-focus, var(--pems-primary)); outline-offset: 1px; }
 /* the tone the definition gives a value is the line around its badge */
-.pems-grid__badge--success { border: 1px solid var(--bs-success-border-subtle); }
-.pems-grid__badge--danger { border: 1px solid var(--bs-danger-border-subtle); }
-.pems-grid__badge--warning { border: 1px solid var(--bs-warning-border-subtle); }
-.pems-grid__badge--info { border: 1px solid var(--bs-info-border-subtle); }
-.pems-grid__badge--primary { border: 1px solid var(--bs-primary-border-subtle); }
-.pems-grid__badge--accent { border: 1px solid color-mix(in srgb, var(--bs-indigo, var(--bs-primary)) 30%, transparent); }
-.pems-grid__badge--neutral { border: 1px solid var(--grid-border); }
 .pems-grid__badge-pill { display: inline-flex; align-items: center; gap: .3rem; font-weight: 500; }
 .pems-grid__badge-icon { font-size: .82em; line-height: 1; }
 /* avatar initials cell, due-date warning cell, and reading pane title */

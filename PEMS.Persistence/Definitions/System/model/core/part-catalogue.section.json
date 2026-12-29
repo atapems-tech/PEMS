@@ -28,7 +28,7 @@
     "access": { "everyone": ["read", "edit"], "derived": "none" },
     "list": {
       "pc-admin-sections": {
-        "title": { "en": "Part Catalogue admin: Sections", "fa": "مدیریت کاتالوگ قطعه: Sections" },
+        "title": { "en": "Part Catalogue admin: Sections", "fa": "مدیریت کاتالوگ قطعه: بخش‌ها" },
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 420 },
         "columns": [

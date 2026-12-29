@@ -3,9 +3,9 @@
   "key": "warehouse.irn-disposition",
   "appKey": "core",
   "version": 1,
-  "title": { "fa": "ثبت Disposition رسید ورودی", "en": "Incoming receipt disposition" },
+  "title": { "fa": "ثبت تعیین تکلیف رسید ورودی", "en": "Incoming receipt disposition" },
   "description": {
-    "fa": "ثبت‌های Disposition یک رسید ورودی روی جدول IrnDispositionRecords، فقط برای خواندن.",
+    "fa": "ثبت‌های تعیین تکلیف یک رسید ورودی روی جدول IrnDispositionRecords، فقط برای خواندن.",
     "en": "The disposition records of a goods receipt on the table IrnDispositionRecords, read only."
   },
   "payload": {
@@ -49,7 +49,7 @@
     "access": { "everyone": ["read", "create", "edit"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "IRN.View" }] } },
     "list": {
       "irn-dispositions": {
-        "title": { "en": "Dispositions", "fa": "Dispositionها" },
+        "title": { "en": "Dispositions", "fa": "تعیین تکلیف‌ها" },
         "table": "def:related-table",
         "columns": [
           { "key": "date", "type": "date" },
@@ -61,7 +61,7 @@
         "width": 150,
         "args": { "id": "irnDispositions" },
         "rows": {
-          "title": { "fa": "ثبت‌های Disposition", "en": "Disposition records" },
+          "title": { "fa": "ثبت‌های تعیین تکلیف", "en": "Disposition records" },
           "permission": "IRN.View",
           "fields": ["id", "dispositioned-date", "overall-result", "notes", "workflowOutcome", { "name": "dispositioned-by", "hidden": true }],
           "where": { "irn": "param:id" },

@@ -38,7 +38,7 @@
       ],
       "include-row": {
         "title": { "en": "Include row for commit", "fa": "پذیرش ردیف برای ثبت نهایی" },
-        "description": { "en": "Marks a staged import row as Include.", "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد." },
+        "description": { "en": "Marks a staged import row as Include.", "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی «وارد شود» قرار می‌دهد." },
         "success": { "en": "Row included for commit.", "fa": "ردیف برای ثبت نهایی انتخاب شد." },
         "handler": "record.update",
         "model": "core.staged-import-row",
@@ -48,7 +48,7 @@
       },
       "exclude-row": {
         "title": { "en": "Exclude row from commit", "fa": "حذف ردیف از ثبت نهایی" },
-        "description": { "en": "Marks a staged import row as Exclude.", "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد." },
+        "description": { "en": "Marks a staged import row as Exclude.", "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی «کنار گذاشته شود» قرار می‌دهد." },
         "success": { "en": "Row excluded from commit.", "fa": "ردیف از ثبت نهایی کنار گذاشته شد." },
         "handler": "record.update",
         "model": "core.staged-import-row",

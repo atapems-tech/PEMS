@@ -528,7 +528,7 @@
         }
       },
       "pc-admin-stages": {
-        "title": { "en": "Part Catalogue admin: Workflow stages", "fa": "مدیریت کاتالوگ قطعه: Workflow stages" },
+        "title": { "en": "Part Catalogue admin: Workflow stages", "fa": "مدیریت کاتالوگ قطعه: مراحل گردش‌کار" },
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 360 },
         "columns": [
@@ -1127,7 +1127,7 @@
           {
             "field": "unit-of-measure",
             "optionsFrom": "pc-form-units-opts",
-            "helpText": { "en": "Unit of Measure is locked on a Change request.", "fa": "واحد اندازه‌گیری در درخواست Change قفل است." }
+            "helpText": { "en": "Unit of Measure is locked on a Change request.", "fa": "واحد اندازه‌گیری در درخواست تغییر قفل است." }
           },
           {
             "field": "manufacturer",
@@ -1209,7 +1209,7 @@
               "as": "v",
               "handler": "values.compute",
               "refuse": [
-                { "when": "values.type != 'Change'", "message": { "en": "This is not a Change request.", "fa": "این درخواست از نوع Change نیست." } },
+                { "when": "values.type != 'Change'", "message": { "en": "This is not a Change request.", "fa": "این درخواست از نوع تغییر نیست." } },
                 { "when": "isEmpty(trim(coalesce(values.existingPartNumber, '')))", "message": { "en": "This field is required.", "fa": "این فیلد الزامی است." } }
               ],
               "compute": { "part": "trim(values.existingPartNumber)" },
@@ -1648,7 +1648,7 @@
                     "prefix": { "en": "Organization Resolution Required", "fa": "نیازمند تکمیل ساختار سازمانی" },
                     "text": {
                       "en": "The request was received, but your Direct Manager cannot be determined from the organization structure. It has not been rejected or approved. An organization administrator must complete the structure; then routing can be retried. Approvers are never chosen manually: after the structure is repaired the central resolver decides.",
-                      "fa": "درخواست دریافت شد ولی مدیر مستقیم شما از ساختار سازمانی قابل‌تعیین نیست. درخواست نه رد شده و نه تأیید. مدیر سازمان باید ساختار را تکمیل کند؛ سپس می‌توان مسیریابی را دوباره انجام داد. تأییدکننده هرگز دستی انتخاب نمی‌شود: پس از اصلاح ساختار، Resolver مرکزی تصمیم می‌گیرد."
+                      "fa": "درخواست دریافت شد ولی مدیر مستقیم شما از ساختار سازمانی قابل‌تعیین نیست. درخواست نه رد شده و نه تأیید. مدیر سازمان باید ساختار را تکمیل کند؛ سپس می‌توان مسیریابی را دوباره انجام داد. تأییدکننده هرگز دستی انتخاب نمی‌شود: پس از اصلاح ساختار، تعیین‌کننده مرکزی تصمیم می‌گیرد."
                     },
                     "when": "isOrganizationBlocked",
                     "tone": "warning",
@@ -1731,7 +1731,7 @@
         },
         "reads": {
           "pc-request-head": {
-            "title": { "en": "Part Catalogue request: Request", "fa": "درخواست کاتالوگ قطعه: Request" },
+            "title": { "en": "Part Catalogue request: Request", "fa": "درخواست کاتالوگ قطعه: درخواست" },
             "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
             "fields": [
               "requestNumber",
@@ -1814,7 +1814,7 @@
             "as": { "requester": "requesterName", "createdDate": "created-at", "section": "sectionCode", "manufacturer": "maker", "supplier": "supplierName" }
           },
           "pc-request-steps": {
-            "title": { "en": "Part Catalogue request: Route", "fa": "درخواست کاتالوگ قطعه: Route" },
+            "title": { "en": "Part Catalogue request: Route", "fa": "درخواست کاتالوگ قطعه: مسیر" },
             "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
             "source": "pc-request-step-rows",
             "args": { "id": "param:id" },

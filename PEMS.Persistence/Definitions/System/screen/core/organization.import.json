@@ -25,7 +25,7 @@
                 {
                   "text": {
                     "en": "Required columns: PositionCode and PositionTitle (or Position). Optional: Department (blank = no department; if given it must already exist), ParentPositionCode, EmployeePersonnelCode, IsPrimary, AssignmentType (Primary/Secondary), EffectiveFrom, EffectiveTo.",
-                    "fa": "ستون‌های الزامی: PositionCode و PositionTitle (یا Position). اختیاری: Department (خالی = بدون دپارتمان؛ اگر پر باشد باید از قبل موجود باشد)، ParentPositionCode، EmployeePersonnelCode، IsPrimary، AssignmentType (Primary/Secondary)، EffectiveFrom، EffectiveTo."
+                    "fa": "ستون‌های الزامی: PositionCode و PositionTitle (یا سمت). اختیاری: واحد سازمانی (خالی = بدون دپارتمان؛ اگر پر باشد باید از قبل موجود باشد)، ParentPositionCode، EmployeePersonnelCode، IsPrimary، AssignmentType (Primary/Secondary)، EffectiveFrom، EffectiveTo."
                   }
                 },
                 { "href": "/a/organization-import-template", "text": { "en": "Download template", "fa": "دانلود قالب" } },

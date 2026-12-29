@@ -215,7 +215,7 @@
               "handler": "record.read",
               "id": "field:classificationId",
               "permission": "EngineeringDocuments.Approve",
-              "missing": { "fa": "رکورد Classification یافت نشد.", "en": "The classification was not found." }
+              "missing": { "fa": "رکورد طبقه‌بندی یافت نشد.", "en": "The classification was not found." }
             },
             {
               "as": "d",

@@ -48,11 +48,11 @@
       "point-count": { "model": "reliability.condition-reading", "parent": "point", "on": "id", "everyRow": true },
       "not-own-parent": {
         "when": "not isEmpty(values.parentEquipmentId) and text(values.parentEquipmentId) == text(values.equipmentId)",
-        "message": { "en": "An equipment cannot be its own parent.", "fa": "یک تجهیز نمی‌تواند Parent خودش باشد." }
+        "message": { "en": "An equipment cannot be its own parent.", "fa": "یک تجهیز نمی‌تواند والد خودش باشد." }
       },
       "valid-parent": {
         "when": "not isEmpty(values.parentEquipmentId) and number(values.parents) == 0",
-        "message": { "en": "The chosen parent equipment is not valid.", "fa": "تجهیز Parent انتخاب‌شده نامعتبر است." }
+        "message": { "en": "The chosen parent equipment is not valid.", "fa": "تجهیز والد انتخاب‌شده نامعتبر است." }
       },
       "import-rights": {
         "stage": "EquipmentImport.Create",

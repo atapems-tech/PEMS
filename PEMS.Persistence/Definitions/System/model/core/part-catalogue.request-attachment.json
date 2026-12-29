@@ -49,7 +49,7 @@
     "access": { "use": "part-catalogue.access-while-editable" },
     "list": {
       "pc-request-attachments": {
-        "title": { "en": "Part Catalogue request: Attachments", "fa": "درخواست کاتالوگ قطعه: Attachments" },
+        "title": { "en": "Part Catalogue request: Attachments", "fa": "درخواست کاتالوگ قطعه: پیوست‌ها" },
         "table": "data-grid",
         "columns": [
           { "key": "fileName", "header": { "en": "File", "fa": "فایل" }, "width": 300 },

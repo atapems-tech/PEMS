@@ -179,7 +179,7 @@
           "inspection-raise-work-request": {
             "title": { "en": "Raise a work request", "fa": "ایجاد درخواست کار" },
             "permission": "WorkRequest.Create",
-            "success": { "en": "The work request was created.", "fa": "Work Request ساخته شد." },
+            "success": { "en": "The work request was created.", "fa": "درخواست کار ساخته شد." },
             "redirect": "/p/equipments",
             "handler": "record.create",
             "model": "work.work-request",

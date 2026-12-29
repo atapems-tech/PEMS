@@ -177,7 +177,7 @@
             "when": "values['requires-inspection'] == true and counts.open > 0",
             "message": {
               "en": "{counts.open} ITP(s) of this contract are not Closed yet: completion is blocked until every mandatory inspection is complete.",
-              "fa": "{counts.open} ITP این قرارداد هنوز به وضعیت Closed نرسیده است - تکمیل مسدود است تا همه‌ی بازرسی‌های الزامی کامل شوند."
+              "fa": "{counts.open} ITP این قرارداد هنوز به وضعیت بسته‌شده نرسیده است - تکمیل مسدود است تا همه‌ی بازرسی‌های الزامی کامل شوند."
             },
             "counts": { "open": { "model": "quality.itp", "match": { "contract": "id" }, "where": { "status": { "notIn": ["closed"] } } } }
           }
@@ -195,7 +195,7 @@
       },
       {
         "slug": "kickoff-signed",
-        "title": { "en": "Schedule the kick-off meeting", "fa": "برنامه‌ریزی جلسه‌ی Kick-off" },
+        "title": { "en": "Schedule the kick-off meeting", "fa": "برنامه‌ریزی جلسه‌ی آغاز به کار" },
         "from": ["signed"],
         "to": "signed",
         "gate": "edit",
@@ -204,7 +204,7 @@
       },
       {
         "slug": "kickoff-effective",
-        "title": { "en": "Schedule the kick-off meeting", "fa": "برنامه‌ریزی جلسه‌ی Kick-off" },
+        "title": { "en": "Schedule the kick-off meeting", "fa": "برنامه‌ریزی جلسه‌ی آغاز به کار" },
         "from": ["effective"],
         "to": "effective",
         "gate": "edit",

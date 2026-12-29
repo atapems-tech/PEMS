@@ -18,7 +18,7 @@
             },
             {
               "source": "/d/production-released-order-count",
-              "tiles": [{ "id": "k-released", "value": "releasedOrderCount", "label": { "en": "Released orders", "fa": "سفارش‌های Release" }, "icon": "bi-send-check" }]
+              "tiles": [{ "id": "k-released", "value": "releasedOrderCount", "label": { "en": "Released orders", "fa": "سفارش‌های آزادسازی" }, "icon": "bi-send-check" }]
             },
             {
               "source": "/d/production-active-run-count",
@@ -70,7 +70,7 @@
             "measures": [{ "name": "activeOrderCount", "fn": "count" }]
           },
           "production-released-order-count": {
-            "title": { "fa": "سفارش‌های Release‌شده", "en": "Released orders" },
+            "title": { "fa": "سفارش‌های آزادسازی‌شده", "en": "Released orders" },
             "permission": "Production.View",
             "model": "production.order",
             "where": { "is-active": true, "status": "released" },

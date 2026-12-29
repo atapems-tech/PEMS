@@ -1282,10 +1282,10 @@
               "expression": "if(row.status == 'Issued' and not isEmpty(row['client-status']) or row.status in ['Client Approved', 'Archived', 'Superseded'], null, coalesce(row.status, 'Draft'))",
               "texts": {
                 "Draft": {
-                  "fa": "برای شروع مرحله‌ی Check، مدرک را برای بازبینی ارسال کنید. دیسیپلین‌هایی که در پنجره‌ی ارسال برای IDC انتخاب کنید، پیش از تایید مدرک را بررسی می‌کنند.",
+                  "fa": "برای شروع مرحله‌ی بررسی، مدرک را برای بازبینی ارسال کنید. دیسیپلین‌هایی که در پنجره‌ی ارسال برای IDC انتخاب کنید، پیش از تایید مدرک را بررسی می‌کنند.",
                   "en": "Submit for review to start the Check stage. Any IDC disciplines you select in the submit dialog review the document before Approval."
                 },
-                "Submitted": { "fa": "منتظر بررسی (Check) توسط سرپرست / مدیر مهندسی.", "en": "Waiting for the Check by the Eng. Supervisor / Manager." },
+                "Submitted": { "fa": "منتظر بررسی توسط سرپرست / مدیر مهندسی.", "en": "Waiting for the Check by the Eng. Supervisor / Manager." },
                 "IDC Review": { "fa": "منتظر پایان بازبینی IDC توسط دیسیپلین‌ها.", "en": "Waiting for the disciplines to finish their IDC review." },
                 "Checked": { "fa": "منتظر تایید توسط مدیر مهندسی.", "en": "Waiting for Approval by the Eng. Manager." },
                 "Approved": {
@@ -1350,7 +1350,7 @@
           "eng-doc-reject": { "use": "reject-the-document" },
           "eng-doc-analyze": {
             "title": { "en": "Analyse the relationships", "fa": "تحلیل روابط" },
-            "success": { "en": "The relationship analysis finished; see the Relationship Explorer.", "fa": "تحلیل روابط انجام شد؛ در Relationship Explorer ببینید." },
+            "success": { "en": "The relationship analysis finished; see the Relationship Explorer.", "fa": "تحلیل روابط انجام شد؛ در کاوشگر روابط ببینید." },
             "redirect": "/p/eng-doc-details?id={id}",
             "steps": [
               { "as": "d", "handler": "record.read", "missing": { "en": "The document was not found.", "fa": "مدرک پیدا نشد." } },
@@ -1997,7 +1997,7 @@
               "refuse": [
                 {
                   "when": "values.type != 'Incoming'",
-                  "message": { "fa": "پاسخ کارفرما فقط می‌تواند از روی یک نامه‌ی وارده (Incoming) ثبت شود.", "en": "A client response is recorded from an incoming letter only." }
+                  "message": { "fa": "پاسخ کارفرما فقط می‌تواند از روی یک نامه‌ی وارده ثبت شود.", "en": "A client response is recorded from an incoming letter only." }
                 },
                 {
                   "when": "not isEmpty(values.of) and text(values.of) != text(values.id)",
@@ -2201,7 +2201,7 @@
         "openIn": "dialog",
         "submitLabel": { "en": "Freeze the document", "fa": "انجماد مدرک" },
         "save": {
-          "success": { "en": "The document is frozen.", "fa": "مدرک منجمد (Frozen) شد." },
+          "success": { "en": "The document is frozen.", "fa": "مدرک منجمد شد." },
           "redirect": "/p/eng-doc-details?id={id}",
           "steps": [
             {
@@ -2209,7 +2209,7 @@
               "handler": "record.update",
               "gate": "freeze",
               "deny": [
-                { "when": "isEmpty(values.reason)", "message": { "en": "A freeze reason is required.", "fa": "دلیل انجماد (Freeze Reason) الزامی است." } },
+                { "when": "isEmpty(values.reason)", "message": { "en": "A freeze reason is required.", "fa": "دلیل انجماد الزامی است." } },
                 { "when": "row.frozen == true", "message": { "en": "The document {document-no} is already frozen.", "fa": "مدرک {document-no} از قبل منجمد است." } }
               ],
               "map": { "frozen": "frozen", "reason": "freeze-reason", "by": "frozen-by" },
@@ -2227,8 +2227,8 @@
         "openIn": "dialog",
         "submitLabel": { "en": "Put the document on hold", "fa": "نگه‌داشتن مدرک" },
         "save": {
-          "title": { "en": "Put the document on hold", "fa": "Hold مدرک" },
-          "success": { "en": "The document is on hold.", "fa": "مدرک در وضعیت Hold قرار گرفت." },
+          "title": { "en": "Put the document on hold", "fa": "تعلیق مدرک" },
+          "success": { "en": "The document is on hold.", "fa": "مدرک در وضعیت تعلیق قرار گرفت." },
           "redirect": "/p/eng-doc-details?id={id}",
           "steps": [
             {
@@ -2240,20 +2240,20 @@
                 {
                   "when": "row.frozen == true",
                   "message": {
-                    "fa": "مدرک {document-no} منجمد (Frozen) است - Hold روی مدرک منجمد بی‌معناست.",
+                    "fa": "مدرک {document-no} منجمد است - تعلیق روی مدرک منجمد بی‌معناست.",
                     "en": "The document {document-no} is frozen: a hold on a frozen document means nothing."
                   }
                 },
                 {
                   "when": "row.status == 'Issued'",
                   "message": {
-                    "fa": "مدرک {document-no} صادر شده (Issued) است - برای اصلاح، رویژن جدید بسازید نه Hold.",
+                    "fa": "مدرک {document-no} صادر شده است - برای اصلاح، رویژن جدید بسازید نه تعلیق.",
                     "en": "The document {document-no} is issued: create a new revision to correct it, not a hold."
                   }
                 },
                 {
                   "when": "row['on-hold'] == true",
-                  "message": { "fa": "مدرک {document-no} از قبل در وضعیت Hold است.", "en": "The document {document-no} is already on hold." }
+                  "message": { "fa": "مدرک {document-no} از قبل در وضعیت تعلیق است.", "en": "The document {document-no} is already on hold." }
                 }
               ],
               "values": { "onHold": "literal:true", "reason": "field:reason" },
@@ -2511,8 +2511,8 @@
         "title": { "en": "Release the hold", "fa": "رفع نگه‌داشتن" },
         "submitLabel": { "en": "Release the hold", "fa": "رفع نگه‌داشتن" },
         "save": {
-          "title": { "en": "Release the hold of the document", "fa": "رفع Hold مدرک" },
-          "success": { "en": "The hold of the document is released.", "fa": "Hold مدرک رفع شد." },
+          "title": { "en": "Release the hold of the document", "fa": "رفع تعلیق مدرک" },
+          "success": { "en": "The hold of the document is released.", "fa": "تعلیق مدرک رفع شد." },
           "redirect": "/p/eng-doc-details?id={id}",
           "steps": [
             {
@@ -2521,7 +2521,7 @@
               "gate": "release",
               "deny": [
                 { "when": "isEmpty(values.reason)", "message": { "fa": "دلیل الزامی است.", "en": "A reason is required." } },
-                { "when": "row['on-hold'] != true", "message": { "fa": "مدرک {document-no} در وضعیت Hold نیست.", "en": "The document {document-no} is not on hold." } }
+                { "when": "row['on-hold'] != true", "message": { "fa": "مدرک {document-no} در وضعیت تعلیق نیست.", "en": "The document {document-no} is not on hold." } }
               ],
               "values": { "onHold": "literal:false", "reason": "field:reason" },
               "map": ["onHold"]
@@ -2535,7 +2535,7 @@
               "where": { "release-date": { "null": true } },
               "order": "created-at",
               "desc": true,
-              "missing": { "fa": "رکورد Hold باز برای این مدرک یافت نشد.", "en": "No open hold record was found for this document." }
+              "missing": { "fa": "رکورد تعلیق باز برای این مدرک یافت نشد.", "en": "No open hold record was found for this document." }
             },
             {
               "handler": "record.update",
@@ -2607,7 +2607,7 @@
             "kind": "multiSelect",
             "label": {
               "en": "Disciplines to review (IDC); none goes straight to the final approval after the check",
-              "fa": "دیسیپلین‌های بازبین (IDC)؛ بدون انتخاب بعد از Check مستقیم به تأیید نهایی می‌رود"
+              "fa": "دیسیپلین‌های بازبین (IDC)؛ بدون انتخاب بعد از بررسی مستقیم به تأیید نهایی می‌رود"
             },
             "searchable": true,
             "optionsFrom": "eng-doc-submit-disciplines-opts",
@@ -2632,7 +2632,7 @@
               "handler": "record.update",
               "gate": "unfreeze",
               "deny": [
-                { "when": "isEmpty(values.reason)", "message": { "en": "An unfreeze reason is required.", "fa": "دلیل رفع انجماد (Unfreeze Reason) الزامی است." } },
+                { "when": "isEmpty(values.reason)", "message": { "en": "An unfreeze reason is required.", "fa": "دلیل رفع انجماد الزامی است." } },
                 { "when": "row.frozen != true", "message": { "en": "The document {document-no} is not frozen.", "fa": "مدرک {document-no} منجمد نیست." } }
               ],
               "map": { "frozen": "frozen", "reason": "unfreeze-reason", "by": "unfrozen-by" },
@@ -3068,7 +3068,7 @@
                   { "when": "row['is-active'] == false", "message": { "en": "The document was not found.", "fa": "مدرک یافت نشد." } },
                   {
                     "when": "row.frozen == true",
-                    "message": { "en": "The document {document-no} is frozen and cannot be edited.", "fa": "مدرک {document-no} منجمد (Frozen) است و قابل ویرایش نیست." }
+                    "message": { "en": "The document {document-no} is frozen and cannot be edited.", "fa": "مدرک {document-no} منجمد است و قابل ویرایش نیست." }
                   }
                 ],
                 "map": { "preparedBy": "prepared-by-name", "approvedBy": "approved-by-name", "relatedMRId": "related-mr" }
@@ -4178,7 +4178,7 @@
               "group": "revisions",
               "count": 0,
               "message": {
-                "fa": "وضعیت نهایی ISSUED است اما هیچ رویژنی از ستون‌های Rev استخراج نشد؛ هدر ستون‌های رویژن را بررسی کنید.",
+                "fa": "وضعیت نهایی صادرشده است اما هیچ رویژنی از ستون‌های Rev استخراج نشد؛ هدر ستون‌های رویژن را بررسی کنید.",
                 "en": "The final status is ISSUED but no revision was found in the Rev columns; check the revision headers."
               }
             }

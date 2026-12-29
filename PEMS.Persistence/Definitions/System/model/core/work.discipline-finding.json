@@ -132,12 +132,12 @@
                   "when": "number(values.mine) == 0",
                   "message": {
                     "en": "Your discipline was not asked about this work order; you cannot record an opinion.",
-                    "fa": "دیسیپلین شما برای این WorkOrder ارجاع نشده - نمی‌تونی نظر ثبت کنی."
+                    "fa": "دیسیپلین شما برای این دستور کار ارجاع نشده - نمی‌تونی نظر ثبت کنی."
                   }
                 },
                 {
                   "when": "number(values.referred) <= number(values.answered)",
-                  "message": { "en": "This work order has no active multi-discipline review.", "fa": "این WorkOrder بازبینی چند-دیسیپلینه‌ی فعالی نداره." }
+                  "message": { "en": "This work order has no active multi-discipline review.", "fa": "این دستور کار بازبینی چند-دیسیپلینه‌ی فعالی نداره." }
                 }
               ],
               "compute": { "decision": "values.decision" },

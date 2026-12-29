@@ -31,7 +31,7 @@
         "record": "mechanicalEquipmentId",
         "save": {
           "title": { "en": "Classify as {kind}", "fa": "ثبت زیررده {Kind}" },
-          "success": { "en": "{Kind} sub-class recorded.", "fa": "زیررده‌ی {Kind} Equipment ثبت شد." },
+          "success": { "en": "{Kind} sub-class recorded.", "fa": "زیررده‌ی {Kind} تجهیز ثبت شد." },
           "redirect": "/p/mechanical-equipment-passport?id={mechanicalEquipmentId}",
           "handler": "record.save",
           "key": ["mechanical-equipment"],

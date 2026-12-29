@@ -131,7 +131,7 @@
     "actions": {
       "instrument-add-cause-effect": {
         "title": { "en": "Add cause and effect", "fa": "ثبت علت و معلول" },
-        "success": { "en": "Cause and effect recorded.", "fa": "Cause & Effect ثبت شد." },
+        "success": { "en": "Cause and effect recorded.", "fa": "علت و معلول ثبت شد." },
         "redirect": "/p/instruments",
         "handler": "record.create",
         "map": ["alarmId", "cause", "effect", "actionType", "tripSignal", "description"]

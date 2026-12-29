@@ -134,7 +134,7 @@
                       }
                     }
                   ],
-                  "texts": { "why": { "fa": "مصرف در WorkOrder #{{order}}", "en": "Used in WorkOrder #{{order}}" } },
+                  "texts": { "why": { "fa": "مصرف در دستور کار #{{order}}", "en": "Used in WorkOrder #{{order}}" } },
                   "ledger": {
                     "model": "warehouse.movement",
                     "values": {
@@ -215,7 +215,7 @@
                   "message": { "en": "The returned quantity must be greater than zero.", "fa": "مقدار برگشتی باید بزرگ‌تر از صفر باشه." }
                 }
               ],
-              "texts": { "back": { "fa": "برگشت از WorkOrder #{{order}}", "en": "Returned from WorkOrder #{{order}}" } },
+              "texts": { "back": { "fa": "برگشت از دستور کار #{{order}}", "en": "Returned from WorkOrder #{{order}}" } },
               "compute": { "why": "isEmpty(values.reason) ? fillTokens(step.texts.back, 'order', text(values.workOrderId)) : values.reason" }
             },
             {
@@ -236,12 +236,12 @@
                 "fields": ["warehouse", "storage-location"],
                 "message": {
                   "en": "The issues of this material for work order {workOrderId} came from several warehouses or locations (warehouses {rows.warehouse}{= isEmpty(rows['storage-location']) ? '' : '; locations ' + rows['storage-location']}) and the usage is not linked to one of them; the return destination is not guessed. Record the return in the right warehouse by hand.",
-                  "fa": "مصرف‌های این متریال برای Work Order {workOrderId} از چند انبار/محل خارج شده‌اند (انبارها {rows.warehouse}{= isEmpty(rows['storage-location']) ? '' : '؛ محل‌ها ' + rows['storage-location']}) و ثبت مصرف به یک تراکنش مشخص لینک نیست؛ مقصد برگشت حدس زده نمی‌شود. برگشت را دستی در انبار درست ثبت کنید."
+                  "fa": "مصرف‌های این متریال برای دستور کار {workOrderId} از چند انبار/محل خارج شده‌اند (انبارها {rows.warehouse}{= isEmpty(rows['storage-location']) ? '' : '؛ محل‌ها ' + rows['storage-location']}) و ثبت مصرف به یک تراکنش مشخص لینک نیست؛ مقصد برگشت حدس زده نمی‌شود. برگشت را دستی در انبار درست ثبت کنید."
                 }
               },
               "missing": {
                 "en": "No Issue transaction was found for this usage (work order {workOrderId}, material {material}), so the origin warehouse cannot be determined and nothing is returned automatically. Record the return by hand from the stock page.",
-                "fa": "تراکنش خروج (Issue) این مصرف برای Work Order {workOrderId} و متریال {material} پیدا نشد؛ انبار مبدأ مشخص نیست و برگشت خودکار انجام نمی‌شود. ورود دستی برگشت را از صفحه‌ی موجودی انجام دهید."
+                "fa": "تراکنش خروج این مصرف برای دستور کار {workOrderId} و متریال {material} پیدا نشد؛ انبار مبدأ مشخص نیست و برگشت خودکار انجام نمی‌شود. ورود دستی برگشت را از صفحه‌ی موجودی انجام دهید."
               },
               "values": { "material": "step:usage.material-item" }
             },

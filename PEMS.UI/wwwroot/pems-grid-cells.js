@@ -63,7 +63,7 @@
             ? tpl('dg-cell-badge-icon', { text: text, icon: { attrs: { class: 'bi ' + name + ' pems-grid__badge-icon' } } })
             : tpl('dg-cell-badge', { text: text });
         if (!name) Dom.markBadge(cell.querySelector('.badge'));
-        if (TONES.test(tone)) cell.querySelector('.badge').classList.add('pems-grid__badge--' + tone);   // unknown word: no colour
+        if (TONES.test(tone)) cell.querySelector('.badge').classList.replace('pems-badge--neutral', 'pems-badge--' + tone);   // unknown word: grey
         return cell;
     }
 

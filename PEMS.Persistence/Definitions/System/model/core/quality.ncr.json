@@ -292,7 +292,7 @@
         ]
       },
       "qc-ncr-approve": {
-        "title": { "en": "Approve or reject the NCR disposition", "fa": "تأیید یا رد Disposition" },
+        "title": { "en": "Approve or reject the NCR disposition", "fa": "تأیید یا رد تعیین تکلیف" },
         "openIn": "dialog",
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
         "permission": "Inspection.Create|Inspection.Approve",
@@ -322,7 +322,7 @@
         "save": { "permission": "Inspection.Create|Inspection.Approve", "success": { "fa": "NCR بسته شد.", "en": "NCR closed." } }
       },
       "qc-ncr-disposition": {
-        "title": { "en": "Record the NCR disposition", "fa": "ثبت Disposition" },
+        "title": { "en": "Record the NCR disposition", "fa": "ثبت تعیین تکلیف" },
         "submitLabel": null,
         "permission": "Inspection.Create",
         "warnOnLeave": true,
@@ -373,12 +373,12 @@
               "blocks": [
                 {
                   "href": "/f/qc-ncr-disposition?id={{params.id}}",
-                  "text": { "en": "Record the disposition", "fa": "ثبت Disposition" },
+                  "text": { "en": "Record the disposition", "fa": "ثبت تعیین تکلیف" },
                   "showWhen": "record.canDisposition == true"
                 },
                 {
                   "href": "/f/qc-ncr-approve?id={{params.id}}",
-                  "text": { "en": "Approve or reject the disposition (QA manager)", "fa": "تأیید یا رد Disposition (مدیر QA)" },
+                  "text": { "en": "Approve or reject the disposition (QA manager)", "fa": "تأیید یا رد تعیین تکلیف (مدیر QA)" },
                   "showWhen": "'SystemAdmin' in user.roles or 'QAManager' in user.roles"
                 },
                 { "href": "/f/qc-ncr-close?id={{params.id}}", "text": { "en": "Close the NCR", "fa": "بستن NCR" }, "showWhen": "record.canClose == true" },

@@ -292,7 +292,7 @@
               "blocks": [
                 {
                   "href": "/p/reliability",
-                  "text": { "en": "Full reliability details (MTBF/MTTR per equipment)", "fa": "جزئیات کامل Reliability (MTBF/MTTR در سطح تجهیز)" }
+                  "text": { "en": "Full reliability details (MTBF/MTTR per equipment)", "fa": "جزئیات کامل قابلیت اطمینان (MTBF/MTTR در سطح تجهیز)" }
                 }
               ]
             }

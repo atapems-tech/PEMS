@@ -162,7 +162,7 @@
         "when": "startsWith(values.action, 'legacy-') and not isEmpty(values.since) and values.since != '0'",
         "message": {
           "en": "This Work Order must be governed by the central workflow but has no instance; it cannot advance through the legacy path.",
-          "fa": "این Work Order باید تحت گردش‌کار مرکزی باشد و Instance ندارد؛ از مسیر Legacy قابل پیشروی نیست."
+          "fa": "این دستور کار باید تحت گردش‌کار مرکزی باشد و نمونه‌ی در جریان ندارد؛ از مسیر قدیمی قابل پیشروی نیست."
         }
       },
       "equipment-not-found": {
@@ -199,7 +199,7 @@
         },
         "filtered": true
       },
-      "under-workflow": { "when": "coalesce(values.stage, '') == ''", "message": { "fa": "Work Order تحت گردش‌کار فعال نیست.", "en": "The Work Order is not under an active workflow." } },
+      "under-workflow": { "when": "coalesce(values.stage, '') == ''", "message": { "fa": "دستور کار تحت گردش‌کار فعال نیست.", "en": "The Work Order is not under an active workflow." } },
       "move": { "as": "move", "handler": "workflow.transition", "values": { "actionType": "step:asked.action" } },
       "team-name": { "name": "team", "field": "assigned-team", "label": "name", "labelAccess": "grid" },
       "calendar-link": { "href": "/p/maintenance-calendar", "text": { "en": "Maintenance calendar", "fa": "تقویم نگهداری" } }
@@ -356,7 +356,7 @@
       "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] },
       "gates": {
-        "create": { "permission": "WorkOrder.Create", "message": { "fa": "شما اختیار ایجاد Work Order را ندارید.", "en": "You do not have Work Order creation authority." } },
+        "create": { "permission": "WorkOrder.Create", "message": { "fa": "شما اختیار ایجاد دستور کار را ندارید.", "en": "You do not have Work Order creation authority." } },
         "plan": { "permission": "WorkOrder.Plan", "message": { "fa": "شما اختیار برنامه‌ریزی ندارید.", "en": "You do not have planning authority." } },
         "assign": {
           "permission": "WorkOrder.Assign",
@@ -1218,7 +1218,7 @@
           "success": { "en": "The action was completed.", "fa": "اقدام انجام شد." },
           "redirect": "/p/work-order-details?id={id}",
           "steps": [
-            { "as": "order", "handler": "record.read", "missing": { "en": "Work Order not found.", "fa": "Work Order یافت نشد." } },
+            { "as": "order", "handler": "record.read", "missing": { "en": "Work Order not found.", "fa": "دستور کار یافت نشد." } },
             { "use": "live-steps" },
             {
               "as": "asked",
@@ -1292,7 +1292,7 @@
           "success": { "en": "The action was completed.", "fa": "اقدام انجام شد." },
           "redirect": "/p/work-order-details?id={id}",
           "steps": [
-            { "as": "order", "handler": "record.read", "missing": { "en": "Work Order not found.", "fa": "Work Order یافت نشد." } },
+            { "as": "order", "handler": "record.read", "missing": { "en": "Work Order not found.", "fa": "دستور کار یافت نشد." } },
             { "use": "live-steps" },
             {
               "as": "asked",
@@ -1368,7 +1368,7 @@
               "parameters": {
                 "values": {
                   "en": "(values.permitneeded == 'true' and values.status != 'Active' ? '\\n• Permit is required for this Job Plan but no Active permit is linked to this Work Order.' : '') + (values.lotoneeded == 'true' and isEmpty(values.permit) ? '\\n• LOTO (Isolation) is required for this Job Plan but no permit is linked to this Work Order.' : '') + (values.lotoneeded == 'true' and values.points == '0' ? '\\n• LOTO (Isolation) is required but no Isolation Point on the linked permit has been Verified.' : '') + (values.lotoneeded == 'true' and not isEmpty(values.points) and values.points != '0' and values.points != values.verified ? '\\n• LOTO (Isolation) is required but not all Isolation Points are Verified (' + values.verified + '/' + values.points + ').' : '') + ((values.permitneeded == 'true' or values.lotoneeded == 'true') and not isEmpty(values.rules) and values.rules != '0' and values.gas == '0' ? '\\n• A valid (Passed, not expired) Gas Test is required for this permit type but none exists.' : '')",
-                  "fa": "(values.permitneeded == 'true' and values.status != 'Active' ? '\\n• این دستورالعمل کار پرمیت لازم دارد ولی پرمیت فعالی به این Work Order متصل نیست.' : '') + (values.lotoneeded == 'true' and isEmpty(values.permit) ? '\\n• این دستورالعمل کار ایزولاسیون (LOTO) لازم دارد ولی پرمیتی به این Work Order متصل نیست.' : '') + (values.lotoneeded == 'true' and values.points == '0' ? '\\n• ایزولاسیون (LOTO) لازم است ولی هیچ نقطه‌ی ایزوله‌ای روی پرمیت متصل تأیید نشده است.' : '') + (values.lotoneeded == 'true' and not isEmpty(values.points) and values.points != '0' and values.points != values.verified ? '\\n• ایزولاسیون (LOTO) لازم است ولی همه‌ی نقاط ایزوله تأیید نشده‌اند (' + values.verified + '/' + values.points + ').' : '') + ((values.permitneeded == 'true' or values.lotoneeded == 'true') and not isEmpty(values.rules) and values.rules != '0' and values.gas == '0' ? '\\n• این نوع پرمیت تست گاز معتبر (قبول و منقضی‌نشده) لازم دارد ولی چنین تستی ثبت نشده است.' : '')"
+                  "fa": "(values.permitneeded == 'true' and values.status != 'Active' ? '\\n• این دستورالعمل کار پرمیت لازم دارد ولی پرمیت فعالی به این دستور کار متصل نیست.' : '') + (values.lotoneeded == 'true' and isEmpty(values.permit) ? '\\n• این دستورالعمل کار ایزولاسیون (LOTO) لازم دارد ولی پرمیتی به این دستور کار متصل نیست.' : '') + (values.lotoneeded == 'true' and values.points == '0' ? '\\n• ایزولاسیون (LOTO) لازم است ولی هیچ نقطه‌ی ایزوله‌ای روی پرمیت متصل تأیید نشده است.' : '') + (values.lotoneeded == 'true' and not isEmpty(values.points) and values.points != '0' and values.points != values.verified ? '\\n• ایزولاسیون (LOTO) لازم است ولی همه‌ی نقاط ایزوله تأیید نشده‌اند (' + values.verified + '/' + values.points + ').' : '') + ((values.permitneeded == 'true' or values.lotoneeded == 'true') and not isEmpty(values.rules) and values.rules != '0' and values.gas == '0' ? '\\n• این نوع پرمیت تست گاز معتبر (قبول و منقضی‌نشده) لازم دارد ولی چنین تستی ثبت نشده است.' : '')"
                 }
               },
               "values": {
@@ -1656,7 +1656,7 @@
               "deny": [
                 {
                   "when": "values.type != 'Preventive' and values.type != 'Corrective' and values.type != 'Emergency' and values.type != 'Predictive'",
-                  "message": { "fa": "نوع WorkOrder نامعتبره.", "en": "Invalid Work Order type." }
+                  "message": { "fa": "نوع دستور کار نامعتبره.", "en": "Invalid Work Order type." }
                 },
                 {
                   "when": "values.priority != 'Low' and values.priority != 'Medium' and values.priority != 'High' and values.priority != 'Critical'",
@@ -1692,12 +1692,12 @@
         ]
       },
       "work-order-create-crew": {
-        "title": { "en": "Create a crew for this work order", "fa": "ساخت Crew برای این WorkOrder" },
-        "submitLabel": { "en": "Create a crew for this work order", "fa": "ساخت Crew برای این WorkOrder" },
+        "title": { "en": "Create a crew for this work order", "fa": "ساخت گروه کاری برای این دستور کار" },
+        "submitLabel": { "en": "Create a crew for this work order", "fa": "ساخت گروه کاری برای این دستور کار" },
         "record": "workOrderId",
         "fields": [
-          { "name": "code", "label": { "en": "Crew code", "fa": "کد Crew" }, "required": true, "maxLength": 50 },
-          { "name": "name", "label": { "en": "Crew name", "fa": "نام Crew" }, "required": true, "maxLength": 200 }
+          { "name": "code", "label": { "en": "Crew code", "fa": "کد گروه کاری" }, "required": true, "maxLength": 50 },
+          { "name": "name", "label": { "en": "Crew name", "fa": "نام گروه کاری" }, "required": true, "maxLength": 200 }
         ]
       },
       "work-order-request-review": {
@@ -1733,7 +1733,7 @@
               "refuse": [
                 {
                   "when": "number(values.referred) > number(values.answered)",
-                  "message": { "en": "This work order already has an active multi-discipline review.", "fa": "این WorkOrder از قبل یک بازبینی چند-دیسیپلینه‌ی فعال داره." }
+                  "message": { "en": "This work order already has an active multi-discipline review.", "fa": "این دستور کار از قبل یک بازبینی چند-دیسیپلینه‌ی فعال داره." }
                 }
               ],
               "compute": { "state": "'none'" },
@@ -1786,7 +1786,7 @@
         "title": { "en": "Planned schedule", "fa": "زمان‌بندی برنامه‌ریزی‌شده" },
         "submitLabel": { "en": "Planned schedule", "fa": "زمان‌بندی برنامه‌ریزی‌شده" },
         "save": {
-          "title": { "en": "Set work order schedule", "fa": "ثبت زمان‌بندی Work Order" },
+          "title": { "en": "Set work order schedule", "fa": "ثبت زمان‌بندی دستور کار" },
           "permission": "WorkOrder.View",
           "success": { "en": "Schedule saved.", "fa": "زمان‌بندی ثبت شد." },
           "redirect": "/p/work-order-details?id={id}",
@@ -1840,7 +1840,7 @@
           "success": { "en": "The completion was recorded.", "fa": "تکمیل کار ثبت شد." },
           "redirect": "/p/work-order-details?id={id}",
           "steps": [
-            { "as": "order", "handler": "record.read", "missing": { "en": "Work Order not found.", "fa": "Work Order یافت نشد." } },
+            { "as": "order", "handler": "record.read", "missing": { "en": "Work Order not found.", "fa": "دستور کار یافت نشد." } },
             { "use": "live-steps" },
             {
               "as": "asked",

@@ -77,7 +77,7 @@
         ],
         "args": { "id": "events", "idField": "productionEventId" },
         "rows": {
-          "title": { "en": "Production: Run events", "fa": "تولید: Run events" },
+          "title": { "en": "Production: Run events", "fa": "تولید: رویدادهای اجرا" },
           "parameters": {
             "fields": ["run", "eventType", "eventDate", "employeeId", "details"],
             "sort": ["-id"],

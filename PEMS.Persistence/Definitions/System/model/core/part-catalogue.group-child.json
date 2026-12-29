@@ -39,7 +39,7 @@
     "access": { "everyone": ["read", "create", "delete"], "derived": "none" },
     "list": {
       "pc-admin-group2-maps": {
-        "title": { "en": "Part Catalogue admin: Group 2 maps", "fa": "مدیریت کاتالوگ قطعه: Group 2 maps" },
+        "title": { "en": "Part Catalogue admin: Group 2 maps", "fa": "مدیریت کاتالوگ قطعه: نگاشت‌های گروه ۲" },
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 420 },
         "columns": [

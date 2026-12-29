@@ -257,10 +257,10 @@
                     "when": "not (values.type in choices['reliability.condition-point.variable-type'])",
                     "message": {
                       "en": "The variable type is not valid. Allowed values: Vibration, Temperature, Pressure, Flow, Current, Voltage, Lubrication, OilAnalysis, Thermography, Acoustic, ProcessDeviation",
-                      "fa": "نوع متغیر نامعتبر است. مقادیر مجاز: Vibration, Temperature, Pressure, Flow, Current, Voltage, Lubrication, OilAnalysis, Thermography, Acoustic, ProcessDeviation"
+                      "fa": "نوع متغیر نامعتبر است. مقادیر مجاز: ارتعاش، دما، فشار، جریان سیال، جریان الکتریکی، ولتاژ، روانکاری، آنالیز روغن، ترموگرافی، آکوستیک، انحراف فرآیند"
                     }
                   },
-                  { "when": "isEmpty(values.tag)", "message": { "en": "The tag of the monitoring point is required.", "fa": "Tag نقطه‌ی پایش الزامی است." } }
+                  { "when": "isEmpty(values.tag)", "message": { "en": "The tag of the monitoring point is required.", "fa": "تگ نقطه‌ی پایش الزامی است." } }
                 ],
                 "values": { "ok": "'true'" }
               },
@@ -513,7 +513,7 @@
               "id": "field:evaluationProfileId",
               "match": { "id": "id" },
               "where": { "is-active": true },
-              "missing": { "en": "The evaluation profile is not valid.", "fa": "Evaluation Profile معتبر نیست." },
+              "missing": { "en": "The evaluation profile is not valid.", "fa": "پروفایل ارزیابی معتبر نیست." },
               "permission": "Reliability.Edit"
             },
             {
@@ -540,7 +540,7 @@
           "permission": "Reliability.Edit",
           "success": {
             "en": "CBM strategy created; build a plan from Maintenance Strategies to schedule it.",
-            "fa": "استراتژی CBM ساخته شد - برای زمان‌بندی واقعی، از Maintenance Strategies یک Plan بسازید."
+            "fa": "استراتژی CBM ساخته شد - برای زمان‌بندی واقعی، از استراتژی‌های نگهداری یک برنامه بسازید."
           },
           "redirect": "/p/reliability-condition-monitoring?equipmentId={equipmentId}",
           "steps": [

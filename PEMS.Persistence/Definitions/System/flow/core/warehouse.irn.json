@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "چرخه‌ی رسید ورودی (IRN)", "en": "Incoming receipt (IRN) lifecycle" },
   "description": {
-    "fa": "پیش‌نویس، ارسال برای بازرسی، ثبت Disposition (همه‌ی اقلام با یک حالت، یا قلم به قلم)، تصمیم QA: تأیید مقدار پذیرفته را به موجودی می‌برد و رسید را می‌بندد، رد آن را برای بازرسی دوباره برمی‌گرداند؛ پس از بستن، مدیر انبار تعلیق هر قلم را رفع می‌کند. هر گام یک ردیف تاریخچه‌ی وضعیت می‌نویسد.",
+    "fa": "پیش‌نویس، ارسال برای بازرسی، ثبت تعیین تکلیف (همه‌ی اقلام با یک حالت، یا قلم به قلم)، تصمیم QA: تأیید مقدار پذیرفته را به موجودی می‌برد و رسید را می‌بندد، رد آن را برای بازرسی دوباره برمی‌گرداند؛ پس از بستن، مدیر انبار تعلیق هر قلم را رفع می‌کند. هر گام یک ردیف تاریخچه‌ی وضعیت می‌نویسد.",
     "en": "Draft, submitted for inspection, disposition (every line by one mode, or line by line), the QA decision: an approval posts the accepted quantity to stock and closes the receipt, a rejection sends it back for re-inspection; after closing, the warehouse manager resolves the hold of a line. Every step writes a status history row."
   },
   "payload": {
@@ -16,7 +16,7 @@
       "disposition-ready": [
         {
           "when": "counts.pending == 0",
-          "message": { "fa": "رکورد Disposition این IRN پیدا نشد.", "en": "The disposition record of this IRN was not found." },
+          "message": { "fa": "رکورد تعیین تکلیف این IRN پیدا نشد.", "en": "The disposition record of this IRN was not found." },
           "counts": { "pending": { "model": "warehouse.irn-disposition", "match": { "irn": "id" }, "where": { "workflow-outcome": "Pending" } } }
         }
       ],
@@ -67,7 +67,7 @@
       { "slug": "cancel", "title": { "fa": "لغو", "en": "Cancel" }, "from": ["draft", "submitted"], "to": "cancelled", "gate": "cancel", "effects": { "use": "log" } },
       {
         "slug": "disposition-line",
-        "title": { "fa": "ثبت Disposition یک قلم", "en": "Record the disposition of one line" },
+        "title": { "fa": "ثبت تعیین تکلیف یک قلم", "en": "Record the disposition of one line" },
         "from": ["submitted"],
         "to": "submitted",
         "gate": "disposition",
@@ -87,7 +87,7 @@
       },
       {
         "slug": "disposition-given",
-        "title": { "en": "Record the disposition of the lines", "fa": "ثبت Disposition اقلام" },
+        "title": { "en": "Record the disposition of the lines", "fa": "ثبت تعیین تکلیف اقلام" },
         "from": ["submitted"],
         "to": "submitted",
         "gate": "disposition",
@@ -107,7 +107,7 @@
       },
       {
         "slug": "disposition",
-        "title": { "fa": "ثبت Disposition همه‌ی اقلام", "en": "Record the disposition of every line" },
+        "title": { "fa": "ثبت تعیین تکلیف همه‌ی اقلام", "en": "Record the disposition of every line" },
         "from": ["submitted"],
         "to": "pending-approval",
         "gate": "disposition",
@@ -119,7 +119,7 @@
           },
           {
             "when": "counts.inactive > 0",
-            "message": { "fa": "باید برای همه‌ی خطوط این IRN، Disposition ثبت شود.", "en": "A disposition must be recorded for every line of this IRN." },
+            "message": { "fa": "باید برای همه‌ی خطوط این IRN، تعیین تکلیف ثبت شود.", "en": "A disposition must be recorded for every line of this IRN." },
             "counts": { "inactive": { "model": "warehouse.irn-line", "match": { "irn": "id" }, "where": { "is-active": false } } }
           }
         ],
@@ -152,7 +152,7 @@
       },
       {
         "slug": "disposition-recorded",
-        "title": { "fa": "ارسال Disposition ثبت‌شده‌ی اقلام", "en": "Send the recorded disposition of the lines" },
+        "title": { "fa": "ارسال تعیین تکلیف ثبت‌شده‌ی اقلام", "en": "Send the recorded disposition of the lines" },
         "from": ["submitted"],
         "to": "pending-approval",
         "gate": "disposition",
@@ -165,7 +165,7 @@
           {
             "when": "counts.unset > 0",
             "message": {
-              "fa": "باید برای همه‌ی خطوط این IRN، Disposition ثبت شود؛ {counts.unset} خط هنوز ندارد.",
+              "fa": "باید برای همه‌ی خطوط این IRN، تعیین تکلیف ثبت شود؛ {counts.unset} خط هنوز ندارد.",
               "en": "A disposition must be recorded for every line of this IRN: {counts.unset} line(s) have none."
             },
             "counts": { "unset": { "model": "warehouse.irn-line", "match": { "irn": "id" }, "where": { "accepted-quantity": null } } }
@@ -301,12 +301,12 @@
                   "refuse": [
                     {
                       "when": "coalesce(line['hold-quantity'], 0) <= 0 or not isEmpty(line['hold-resolved-at'])",
-                      "message": { "fa": "این ردیف Hold باز ندارد.", "en": "This line has no open Hold." }
+                      "message": { "fa": "این ردیف تعلیق باز ندارد.", "en": "This line has no open Hold." }
                     },
                     {
                       "when": "coalesce(number(posted.accepted), 0) + coalesce(number(posted.rejected), 0) != line['hold-quantity']",
                       "message": {
-                        "fa": "جمع پذیرفته و ردشده ({= coalesce(number(posted.accepted), 0) + coalesce(number(posted.rejected), 0)}) باید برابر مقدار Hold ({line.hold-quantity}) باشد.",
+                        "fa": "جمع پذیرفته و ردشده ({= coalesce(number(posted.accepted), 0) + coalesce(number(posted.rejected), 0)}) باید برابر مقدار تعلیق ({line.hold-quantity}) باشد.",
                         "en": "Accepted plus rejected ({= coalesce(number(posted.accepted), 0) + coalesce(number(posted.rejected), 0)}) must equal the Hold quantity ({line.hold-quantity})."
                       }
                     }

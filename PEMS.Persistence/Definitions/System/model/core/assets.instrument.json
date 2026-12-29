@@ -65,7 +65,7 @@
       { "slug": "zone", "title": { "fa": "زون", "en": "Zone" } },
       { "slug": "gas-group", "title": { "fa": "گروه گاز", "en": "Gas group" } },
       { "slug": "temp-class", "title": { "fa": "کلاس دما", "en": "Temperature class" }, "choices": "used" },
-      { "slug": "fail-action", "title": { "fa": "وضعیت Fail-Safe", "en": "Fail action" } },
+      { "slug": "fail-action", "title": { "fa": "وضعیت ایمن در خرابی", "en": "Fail action" } },
       { "slug": "sil", "title": { "fa": "SIL", "en": "SIL" } },
       { "slug": "junction-box", "title": { "en": "Junction box", "fa": "جانکشن باکس" } },
       { "slug": "marshalling-cabinet", "title": { "fa": "کابینت مارشالینگ", "en": "Marshalling cabinet" } },
@@ -519,7 +519,7 @@
         "reads": {
           "instrument-head": {
             "use": "row",
-            "title": { "en": "Instrument head", "fa": "ابزار Head" },
+            "title": { "en": "Instrument head", "fa": "سربرگ ابزار" },
             "where": { "id": "param:id" },
             "lookups": { "equipmentName": "equipment.name", "description": "equipment.description" },
             "counts": [

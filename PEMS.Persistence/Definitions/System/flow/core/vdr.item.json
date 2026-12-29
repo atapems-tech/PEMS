@@ -19,7 +19,7 @@
         {
           "when": "values['on-hold'] == true",
           "message": {
-            "fa": "این مدرک VDR {document-number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
+            "fa": "این مدرک VDR {document-number} در وضعیت توقف است - اول توقف را رفع کنید.",
             "en": "This VDR item {document-number} is on hold - release the hold first."
           }
         }

@@ -108,10 +108,10 @@
         "save": { "success": { "en": "The batch was submitted for QC.", "fa": "بچ برای بازرسی کیفیت ارسال شد." }, "permission": "Production.Create" }
       },
       "production-batch-release": {
-        "title": { "en": "Release the batch", "fa": "Release بچ" },
+        "title": { "en": "Release the batch", "fa": "آزادسازی بچ" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "release",
-        "save": { "success": { "en": "The batch was released.", "fa": "بچ Release شد." }, "permission": "Production.Approve", "steps": [{ "use": "duties" }] }
+        "save": { "success": { "en": "The batch was released.", "fa": "بچ آزادسازی شد." }, "permission": "Production.Approve", "steps": [{ "use": "duties" }] }
       },
       "production-batch-block": {
         "title": { "en": "Block the batch", "fa": "توقف بچ" },

@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "گردش‌کار کیفیت بچ", "en": "Batch quality workflow" },
   "description": {
-    "fa": "تولیدشده، در انتظار QC، سپس Release، توقف (و رفع توقف) یا رد؛ هر تغییر با زمان، کاربر و دلیل آن ثبت می‌شود.",
+    "fa": "تولیدشده، در انتظار QC، سپس آزادسازی، توقف (و رفع توقف) یا رد؛ هر تغییر با زمان، کاربر و دلیل آن ثبت می‌شود.",
     "en": "Produced, awaiting QC, then released, blocked (and unblocked) or rejected; each change is kept with its time, user and reason."
   },
   "payload": {

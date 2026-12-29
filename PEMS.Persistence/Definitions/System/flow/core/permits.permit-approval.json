@@ -3,7 +3,7 @@
   "key": "permits.permit-approval",
   "appKey": "core",
   "version": 1,
-  "title": { "fa": "تایید Permit to Work", "en": "Permit to work approval" },
+  "title": { "fa": "تایید مجوز کار", "en": "Permit to work approval" },
   "payload": {
     "flow": { "slug": "permit-approval", "of": "permits.permit" },
     "statuses": [

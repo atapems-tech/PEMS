@@ -217,13 +217,25 @@ public class ThemeContrastTests
     [Fact]
     public void Every_tone_of_a_badge_is_AA_in_every_theme()
     {
+        // the shares of the formula as pems-ui.css says them: the fill over the surface, the text over the text colour
+        var rule = Rules().Single(r => r.Selector.Contains("[class*=\"pems-badge--\"]", StringComparison.Ordinal)).Body;
+        double Share(string of) => double.Parse(Regex.Match(rule, of + @": color-mix\(in srgb, var\(--badge-tone\) (\d+)%").Groups[1].Value, CultureInfo.InvariantCulture) / 100;
         foreach (var theme in new[] { "light", "dark", "turquoise" })
-            foreach (var tone in new[] { "success", "danger", "warning", "info", "primary", "neutral" })
+            foreach (var tone in new[] { "success", "danger", "warning", "info", "primary", "accent", "neutral" })
             {
                 var tokens = EffectiveTokens(theme);
-                var ratio = Contrast(T(tokens, $"--pems-badge-{tone}-text"), T(tokens, $"--pems-badge-{tone}-bg"));
+                string Mixed(double share, string over) => Mix(T(tokens, $"--pems-tone-{tone}"), T(tokens, over), share);
+                var ratio = Contrast(Mixed(Share("[^-]color"), "--pems-text"), Mixed(Share("background"), "--pems-surface"));
                 Assert.True(ratio >= 4.5, $"{theme}, badge {tone}: {ratio:0.00}:1");
             }
+
+        static string Mix(string colour, string over, double share)
+        {
+            var (x, y) = (Rgb(colour), Rgb(over));
+            int Of(double a, double b) => (int)Math.Round(a * share + b * (1 - share));
+            return $"#{Of(x.r, y.r):x2}{Of(x.g, y.g):x2}{Of(x.b, y.b):x2}";
+        }
+    }
     }
 
     // ------------------------------------------------------------------ 3) structural layout contracts

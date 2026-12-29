@@ -55,7 +55,7 @@
     "access": { "use": "part-catalogue.access-while-editable" },
     "list": {
       "pc-request-equipment": {
-        "title": { "en": "Part Catalogue request: Equipment", "fa": "درخواست کاتالوگ قطعه: Equipment" },
+        "title": { "en": "Part Catalogue request: Equipment", "fa": "درخواست کاتالوگ قطعه: تجهیز" },
         "table": "data-grid",
         "columns": [{ "key": "text", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 320 }, { "key": "installedQuantity", "width": 130 }],
         "buttons": [

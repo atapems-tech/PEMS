@@ -393,7 +393,7 @@
             ]
           },
           "barcode-target-equipment": {
-            "title": { "en": "Whether the target exists: Equipment", "fa": "وجود رکورد هدف: Equipment" },
+            "title": { "en": "Whether the target exists: Equipment", "fa": "وجود رکورد هدف: تجهیز" },
             "permission": "Barcode.Create",
             "parameters": { "model": "assets.equipment", "fields": ["id"], "permission": "Barcode.Create", "where": { "id": "param:id" } }
           },
@@ -408,7 +408,7 @@
             "parameters": { "model": "production.batch", "fields": ["id"], "permission": "Barcode.Create", "where": { "id": "param:id" } }
           },
           "barcode-target-warehouse": {
-            "title": { "en": "Whether the target exists: Warehouse", "fa": "وجود رکورد هدف: Warehouse" },
+            "title": { "en": "Whether the target exists: Warehouse", "fa": "وجود رکورد هدف: انبار" },
             "permission": "Barcode.Create",
             "model": "warehouse.warehouse",
             "fields": ["code"],

@@ -578,7 +578,7 @@
           {
             "when": "values['letter-type'] != 'Internal'",
             "message": {
-              "fa": "فقط نامه‌ی داخلی «ارسال» می‌شود؛ نامه‌ی خارجی با «صدور» (Issue) منتشر می‌شود.",
+              "fa": "فقط نامه‌ی داخلی «ارسال» می‌شود؛ نامه‌ی خارجی با «صدور» (صدور) منتشر می‌شود.",
               "en": "Only an internal letter is sent; an outgoing letter is issued."
             }
           },

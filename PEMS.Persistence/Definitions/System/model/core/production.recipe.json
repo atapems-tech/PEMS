@@ -39,9 +39,9 @@
         "type": "choice",
         "title": { "en": "Manufacturing mode", "fa": "حالت تولید" },
         "choices": [
-          { "slug": "hybrid", "value": "Hybrid", "title": { "fa": "ترکیبی (Hybrid)", "en": "Hybrid" } },
-          { "slug": "process", "value": "Process", "title": { "fa": "فرآیندی / بچ (Process)", "en": "Process / Batch" } },
-          { "slug": "discrete", "value": "Discrete", "title": { "fa": "گسسته (Discrete)", "en": "Discrete" } }
+          { "slug": "hybrid", "value": "Hybrid", "title": { "fa": "ترکیبی", "en": "Hybrid" } },
+          { "slug": "process", "value": "Process", "title": { "fa": "فرآیندی / بچ", "en": "Process / Batch" } },
+          { "slug": "discrete", "value": "Discrete", "title": { "fa": "گسسته", "en": "Discrete" } }
         ],
         "default": "Hybrid"
       },

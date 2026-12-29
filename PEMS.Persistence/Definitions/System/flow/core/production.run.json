@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "گردش‌کار اجرای تولید", "en": "Production run workflow" },
   "description": {
-    "fa": "برنامه‌ریزی‌شده، در حال انجام، توقف یا تعلیق و ازسرگیری، تکمیل (با دست‌کم یک خروجی) یا لغو؛ شروع نخستین اجرا سفارش Release‌شده را در جریان می‌کند.",
+    "fa": "برنامه‌ریزی‌شده، در حال انجام، توقف یا تعلیق و ازسرگیری، تکمیل (با دست‌کم یک خروجی) یا لغو؛ شروع نخستین اجرا سفارش آزادسازی‌شده را در جریان می‌کند.",
     "en": "Planned, in progress, paused or on hold and resumed, completed (with at least one output) or cancelled; the start of the first run moves a released order to in progress."
   },
   "payload": {

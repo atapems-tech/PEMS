@@ -205,7 +205,7 @@
             "other-in-materials": "counts.requests == 0 and counts.materials > 0 and counts.material == 0"
           },
           "when": "values['request-type'] == 'Change' and not isEmpty(values['existing-part-number']) and values['unit-of-measure'] != null and (let.other-in-requests or let.other-in-materials)",
-          "message": { "fa": "واحد اندازه‌گیری در درخواست Change قابل تغییر نیست.", "en": "Unit of Measure cannot be changed on a Change request." },
+          "message": { "fa": "واحد اندازه‌گیری در درخواست تغییر قابل تغییر نیست.", "en": "Unit of Measure cannot be changed on a Change request." },
           "counts": {
             "requests": { "model": "part-catalogue.request", "match": { "assigned-part-number": "existing-part-number" }, "where": { "is-active": true, "status": "Completed" } },
             "same": {
@@ -224,7 +224,7 @@
         },
         {
           "when": "values['request-type'] == 'Change' and values['changes-match-inventory'] == false and counts.support == 0",
-          "message": { "fa": "درخواست Change نیازمند پیوست مستند پشتیبان است.", "en": "A Change request needs a supporting document attachment." },
+          "message": { "fa": "درخواست تغییر نیازمند پیوست مستند پشتیبان است.", "en": "A Change request needs a supporting document attachment." },
           "counts": {
             "support": {
               "model": "part-catalogue.request-attachment",

@@ -836,7 +836,7 @@
                 "refuse": [
                   {
                     "when": "values.status != 'Draft'",
-                    "message": { "en": "The transition from {status} to InReview is not allowed.", "fa": "گذار از وضعیت {status} به InReview مجاز نیست." }
+                    "message": { "en": "The transition from {status} to InReview is not allowed.", "fa": "گذار از وضعیت {status} به در حال بازبینی مجاز نیست." }
                   }
                 ],
                 "compute": { "now": "now()" },
@@ -912,7 +912,7 @@
               "refuse": [
                 {
                   "when": "values.status != 'Approved'",
-                  "message": { "en": "The transition from {status} to Active is not allowed.", "fa": "گذار از وضعیت {status} به Active مجاز نیست." }
+                  "message": { "en": "The transition from {status} to Active is not allowed.", "fa": "گذار از وضعیت {status} به فعال مجاز نیست." }
                 }
               ],
               "compute": { "move": "if(lower(coalesce(values.moveAssignments, '')) in ['true', 'on', '1'], 'true', 'false')" },
@@ -1060,7 +1060,7 @@
             "refuse": [
               {
                 "when": "values.status != 'InReview'",
-                "message": { "en": "The transition from {status} to Approved is not allowed.", "fa": "گذار از وضعیت {status} به Approved مجاز نیست." }
+                "message": { "en": "The transition from {status} to Approved is not allowed.", "fa": "گذار از وضعیت {status} به تأییدشده مجاز نیست." }
               },
               { "use": "not-own" }
             ],
@@ -1089,7 +1089,7 @@
             "refuse": [
               {
                 "when": "values.status != 'InReview'",
-                "message": { "en": "The transition from {status} to Draft is not allowed.", "fa": "گذار از وضعیت {status} به Draft مجاز نیست." }
+                "message": { "en": "The transition from {status} to Draft is not allowed.", "fa": "گذار از وضعیت {status} به پیش‌نویس مجاز نیست." }
               },
               { "use": "not-own" },
               { "when": "isEmpty(values.comment)", "message": { "en": "A comment is required when rejecting.", "fa": "هنگام رد، نوشتن توضیح الزامی است." } }

@@ -40,7 +40,7 @@
       "services-access": {
         "title": { "fa": "خدمات و پشتیبانی: مجوزها", "en": "Services and support: permissions" },
         "description": {
-          "fa": "خدمات و پشتیبانی: نقش‌ها و آنچه هر کدام می‌تواند، با مجوزهایی که مدل‌ها، جریان‌ها و صفحه‌های خدمات می‌سازند (services.x.read، write، delete، مجوز هر گام جریان و services.s.read داشبوردها و گزارش). دسترسی‌هایی که پیش‌تر با Services.View، Request، Vehicle، Travel، Manage، Catering، Accommodation، General و Sport داده شده بود، به هر نقشی، به این مجوزها منتقل می‌شود.",
+          "fa": "خدمات و پشتیبانی: نقش‌ها و آنچه هر کدام می‌تواند، با مجوزهایی که مدل‌ها، جریان‌ها و صفحه‌های خدمات می‌سازند (services.x.read، write، delete، مجوز هر گام جریان و services.s.read داشبوردها و گزارش). دسترسی‌هایی که پیش‌تر با Services.View، درخواست، Vehicle، Travel، Manage، Catering، Accommodation، General و Sport داده شده بود، به هر نقشی، به این مجوزها منتقل می‌شود.",
           "en": "Services and support: the roles and what each may do, through the permissions the services models, flows and screens derive (services.x.read, write, delete, one per flow step, and services.s.read of the dashboards and the report). Grants of the old Services.View, Request, Vehicle, Travel, Manage, Catering, Accommodation, General and Sport, to any role, are carried to them."
         },
         "payload": {

@@ -29,10 +29,10 @@
         "target": "work.work-order",
         "targetLabel": "work-order-number",
         "labelWith": "model",
-        "mustExist": { "message": { "en": "The chosen work order was not found.", "fa": "Work Order انتخاب‌شده یافت نشد." } }
+        "mustExist": { "message": { "en": "The chosen work order was not found.", "fa": "دستور کار انتخاب‌شده یافت نشد." } }
       }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "A crew with the code \"{code}\" already exists.", "fa": "Crew با کد «{code}» قبلاً وجود دارد." } }] },
+    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "A crew with the code \"{code}\" already exists.", "fa": "گروه کاری با کد «{code}» قبلاً وجود دارد." } }] },
     "access": {
       "everyone": ["read", "create", "edit"],
       "rowAccess": { "default": "none", "rules": [{ "permission": "Crew.View" }, { "permission": "Crew.Create" }, { "permission": "Crew.Edit" }] },
@@ -109,7 +109,7 @@
         "submitLabel": { "en": "Create", "fa": "ایجاد" },
         "save": {
           "permission": "Crew.Create",
-          "success": { "en": "The crew was created.", "fa": "Crew ساخته شد." },
+          "success": { "en": "The crew was created.", "fa": "گروه کاری ساخته شد." },
           "redirect": "/p/crews",
           "transaction": false,
           "steps": [
@@ -122,7 +122,7 @@
             {
               "as": "crew",
               "handler": "record.create",
-              "deny": [{ "when": "isEmpty(values.code) or isEmpty(values.name)", "message": { "en": "Crew code and name are required.", "fa": "کد و نام Crew الزامی هستند." } }]
+              "deny": [{ "when": "isEmpty(values.code) or isEmpty(values.name)", "message": { "en": "Crew code and name are required.", "fa": "کد و نام گروه کاری الزامی هستند." } }]
             },
             {
               "use": "work.part-note",
@@ -169,9 +169,9 @@
     },
     "actions": {
       "work-order-create-crew": {
-        "title": { "en": "Create crew for work order", "fa": "ساخت Crew برای Work Order" },
+        "title": { "en": "Create crew for work order", "fa": "ساخت گروه کاری برای دستور کار" },
         "permission": "WorkOrder.Edit",
-        "success": { "en": "Crew created.", "fa": "Crew ساخته شد." },
+        "success": { "en": "Crew created.", "fa": "گروه کاری ساخته شد." },
         "redirect": "/p/work-order-details?id={workOrderId}",
         "transaction": false,
         "steps": [
@@ -180,7 +180,7 @@
             "as": "crew",
             "handler": "record.create",
             "writes": ["code", "name", "work-order"],
-            "deny": [{ "when": "isEmpty(values.code) or isEmpty(values.name)", "message": { "en": "Crew code and name are required.", "fa": "کد و نام Crew الزامی هستند." } }]
+            "deny": [{ "when": "isEmpty(values.code) or isEmpty(values.name)", "message": { "en": "Crew code and name are required.", "fa": "کد و نام گروه کاری الزامی هستند." } }]
           },
           { "use": "work.part-note", "with": { "part": "Crew", "action": "Add" }, "values": { "row": "step:crew.id", "after": "text:Code={code}; Name={name}" } }
         ]

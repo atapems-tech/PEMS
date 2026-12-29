@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "گردش‌کار سفارش تولید", "en": "Production order workflow" },
   "description": {
-    "fa": "پیش‌نویس، برنامه‌ریزی، Release، در جریان (با شروع نخستین اجرا)، تکمیل و بستن؛ تعلیق وضعیت پیشین را نگه می‌دارد و ازسرگیری به همان بازمی‌گردد.",
+    "fa": "پیش‌نویس، برنامه‌ریزی، آزادسازی، در جریان (با شروع نخستین اجرا)، تکمیل و بستن؛ تعلیق وضعیت پیشین را نگه می‌دارد و ازسرگیری به همان بازمی‌گردد.",
     "en": "Draft, planned, released, in progress (when its first run starts), completed and closed; a hold keeps the status before it and a resume returns to it."
   },
   "payload": {
@@ -113,7 +113,7 @@
           {
             "when": "counts.unfinished > 0",
             "message": {
-              "fa": "این سفارش دارای اجرای ناتمام است - همه‌ی اجراها باید Completed یا Cancelled باشند.",
+              "fa": "این سفارش دارای اجرای ناتمام است - همه‌ی اجراها باید تکمیل‌شده یا لغوشده باشند.",
               "en": "This order has an unfinished run; every run must be completed or cancelled."
             },
             "counts": {

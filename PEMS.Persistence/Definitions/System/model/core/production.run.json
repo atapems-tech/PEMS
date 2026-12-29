@@ -69,7 +69,7 @@
           "on": "create",
           "lookups": { "order": "order" },
           "field": "order",
-          "message": { "fa": "فقط سفارش‌های «Released» یا «InProgress» می‌توانند اجرای جدید داشته باشند.", "en": "Only a released or in-progress order can have a new run." }
+          "message": { "fa": "فقط سفارش‌های «آزادشده» یا «در حال انجام» می‌توانند اجرای جدید داشته باشند.", "en": "Only a released or in-progress order can have a new run." }
         }
       ]
     },

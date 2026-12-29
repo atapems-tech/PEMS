@@ -47,7 +47,7 @@
           }
         },
         "texts": {
-          "why": { "fa": "آزادسازی رزرو StoreRequisition #{{number}}", "en": "Reservation released: StoreRequisition #{{number}}" },
+          "why": { "fa": "آزادسازی رزرو درخواست کالا #{{number}}", "en": "Reservation released: StoreRequisition #{{number}}" },
           "ambiguous": { "use": "ambiguous-lot" }
         }
       },
@@ -197,7 +197,7 @@
               }
             },
             "texts": {
-              "why": { "fa": "رزرو برای StoreRequisition #{{number}}", "en": "Reserved for StoreRequisition #{{number}}" },
+              "why": { "fa": "رزرو برای درخواست کالا #{{number}}", "en": "Reserved for StoreRequisition #{{number}}" },
               "short": { "fa": "موجودی قابل‌رزرو کافی نیست برای ردیف {line}.", "en": "There is not enough stock to reserve for line {line}." },
               "ambiguous": { "use": "ambiguous-lot" }
             }
@@ -236,7 +236,7 @@
               }
             },
             "texts": {
-              "why": { "fa": "تحویل برای StoreRequisition #{{number}}", "en": "Issued for StoreRequisition #{{number}}" },
+              "why": { "fa": "تحویل برای درخواست کالا #{{number}}", "en": "Issued for StoreRequisition #{{number}}" },
               "ambiguous": { "use": "ambiguous-lot" },
               "noBalance": { "fa": "ردیف موجودی متریال ردیف {line} یافت نشد.", "en": "The stock row of the material of line {line} was not found." },
               "insufficient": {

@@ -184,11 +184,11 @@
         "guards": [
           {
             "when": "values['is-active'] != true",
-            "message": { "en": "The purchase order is inactive and cannot be issued.", "fa": "Purchase Order غیرفعال است و قابل صدور نیست." }
+            "message": { "en": "The purchase order is inactive and cannot be issued.", "fa": "سفارش خرید غیرفعال است و قابل صدور نیست." }
           },
           {
             "when": "isEmpty(trim(coalesce(values['po-number'], '')))",
-            "message": { "en": "A purchase order without a number cannot be issued.", "fa": "Purchase Order بدون شماره قابل صدور نیست." }
+            "message": { "en": "A purchase order without a number cannot be issued.", "fa": "سفارش خرید بدون شماره قابل صدور نیست." }
           }
         ]
       }

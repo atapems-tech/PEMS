@@ -30,7 +30,7 @@
             {
               "when": "row['on-hold'] == true",
               "message": {
-                "fa": "این مدرک VDR {row.document-number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
+                "fa": "این مدرک VDR {row.document-number} در وضعیت توقف است - اول توقف را رفع کنید.",
                 "en": "This VDR item {row.document-number} is on hold - release the hold first."
               }
             }
@@ -203,7 +203,7 @@
         "width": 200,
         "buttons": [
           { "key": "official", "label": { "en": "Official number", "fa": "شماره‌ی رسمی" }, "url": "/f/numbering-vdr-official/{id}" },
-          { "key": "vendor", "label": { "en": "Vendor-format number", "fa": "شماره‌ی فرمت Vendor" }, "url": "/f/numbering-vdr-vendor/{id}" }
+          { "key": "vendor", "label": { "en": "Vendor-format number", "fa": "شماره‌ی فرمت فروشنده" }, "url": "/f/numbering-vdr-vendor/{id}" }
         ],
         "buttonsWidth": 380,
         "args": { "idField": "vdrItemId", "viewsKey": null },
@@ -909,7 +909,7 @@
               "pattern": "{field:project.plant-code}-{field:project.unit-code}-{field:vendor.vendor-code}-{code:discipline:discipline.code|discipline-code}-{code:document-type:document-type-code}-{field:material-code}-{tail:mr.mr-number:4:digits}-{counter:VdrDocument:VDRItem:{id}:3}-{field:revision-no:int}",
               "require": {
                 "mr": {
-                  "fa": "این مدرک هنوز به یک MR واقعی وصل نشده (فقط شماره‌ی خام MR ثبت شده). طبق روال پروژه، پیش از شماره‌گذاری رسمی باید این ارتباط از طریق Relationship Explorer تأیید شود.",
+                  "fa": "این مدرک هنوز به یک MR واقعی وصل نشده (فقط شماره‌ی خام MR ثبت شده). طبق روال پروژه، پیش از شماره‌گذاری رسمی باید این ارتباط از طریق کاوشگر روابط تأیید شود.",
                   "en": "This document is not linked to a real MR yet (only the raw MR number is recorded). Per the project procedure, confirm the link in the Relationship Explorer before the official numbering."
                 },
                 "project.plant-code": { "fa": "پروژه‌ی این مدرک کد پلنت (PlantCode) ندارد.", "en": "The project of this document has no plant code (PlantCode)." },
@@ -928,12 +928,12 @@
         ]
       },
       "numbering-vdr-vendor": {
-        "title": { "en": "Vendor-format number of a VDR item", "fa": "شماره‌ی فرمت Vendor مدرک VDR" },
+        "title": { "en": "Vendor-format number of a VDR item", "fa": "شماره‌ی فرمت فروشنده مدرک VDR" },
         "submitLabel": { "en": "Generate", "fa": "تولید شماره" },
         "warnOnLeave": true,
         "save": {
-          "title": { "fa": "تولید شماره‌ی فرمت Vendor", "en": "Generate the vendor-format number" },
-          "success": { "fa": "شماره‌ی فرمت Vendor ساخته شد.", "en": "The vendor-format number was created." },
+          "title": { "fa": "تولید شماره‌ی فرمت فروشنده", "en": "Generate the vendor-format number" },
+          "success": { "fa": "شماره‌ی فرمت فروشنده ساخته شد.", "en": "The vendor-format number was created." },
           "redirect": "/p/numbering-vdr",
           "steps": [
             { "as": "item", "handler": "record.read" },
@@ -949,13 +949,13 @@
               "pattern": "{field:project.job-number}-{code:discipline:discipline.code|discipline-code}-VD-{code:typology:typology-code}-{field:project.unit-code}-{tail:mr.mr-number:4:digits}-{tail:equipment.tag-number:6:upper}-{counter:VdrVendorDocument:VDRItem:{id}:3}",
               "require": {
                 "mr": {
-                  "fa": "این مدرک هنوز به یک MR واقعی وصل نشده (فقط شماره‌ی خام MR ثبت شده). طبق روال پروژه، پیش از شماره‌گذاری رسمی باید این ارتباط از طریق Relationship Explorer تأیید شود.",
+                  "fa": "این مدرک هنوز به یک MR واقعی وصل نشده (فقط شماره‌ی خام MR ثبت شده). طبق روال پروژه، پیش از شماره‌گذاری رسمی باید این ارتباط از طریق کاوشگر روابط تأیید شود.",
                   "en": "This document is not linked to a real MR yet (only the raw MR number is recorded). Per the project procedure, confirm the link in the Relationship Explorer before the official numbering."
                 },
                 "project.job-number": { "fa": "پروژه‌ی این مدرک شماره‌ی کار (JobNumber) ندارد.", "en": "The project of this document has no job number (JobNumber)." },
                 "project.unit-code": { "fa": "پروژه‌ی این مدرک کد واحد (UnitCode) ندارد.", "en": "The project of this document has no unit code (UnitCode)." },
                 "typology-code": {
-                  "fa": "کد تایپولوژی مدرک فروشنده (TypologyCode - Appendix 3) برای این مدرک ثبت نشده.",
+                  "fa": "کد تایپولوژی مدرک فروشنده (TypologyCode - پیوست 3) برای این مدرک ثبت نشده.",
                   "en": "The vendor document typology code (TypologyCode - Appendix 3) is not recorded for this document."
                 }
               }
@@ -1116,8 +1116,8 @@
         "openIn": "dialog",
         "submitLabel": { "en": "Put on hold", "fa": "نگه‌داشتن" },
         "save": {
-          "title": { "fa": "Hold مدرک", "en": "Put the document on hold" },
-          "success": { "fa": "مدرک در وضعیت Hold قرار گرفت.", "en": "The document is on hold." },
+          "title": { "fa": "تعلیق مدرک", "en": "Put the document on hold" },
+          "success": { "fa": "مدرک در وضعیت تعلیق قرار گرفت.", "en": "The document is on hold." },
           "redirect": "/p/vdr-details?id={vdrItemId}",
           "steps": [
             {
@@ -1130,20 +1130,20 @@
                 {
                   "when": "row.frozen == true",
                   "message": {
-                    "fa": "مدرک {document-number} منجمد (Frozen) است - Hold روی مدرک منجمد بی‌معناست.",
+                    "fa": "مدرک {document-number} منجمد است - تعلیق روی مدرک منجمد بی‌معناست.",
                     "en": "The document {document-number} is frozen: a hold on a frozen document means nothing."
                   }
                 },
                 {
                   "when": "row.status == 'Issued'",
                   "message": {
-                    "fa": "مدرک {document-number} صادر شده (Issued) است - برای اصلاح، رویژن جدید بسازید نه Hold.",
+                    "fa": "مدرک {document-number} صادر شده است - برای اصلاح، رویژن جدید بسازید نه تعلیق.",
                     "en": "The document {document-number} is issued: create a new revision to correct it, not a hold."
                   }
                 },
                 {
                   "when": "row['on-hold'] == true",
-                  "message": { "fa": "مدرک {document-number} از قبل در وضعیت Hold است.", "en": "The document {document-number} is already on hold." }
+                  "message": { "fa": "مدرک {document-number} از قبل در وضعیت تعلیق است.", "en": "The document {document-number} is already on hold." }
                 }
               ],
               "values": { "onHold": "literal:true", "reason": "field:reason" },
@@ -1187,8 +1187,8 @@
         "openIn": "dialog",
         "submitLabel": { "en": "Release the hold", "fa": "رفع نگه‌داشتن" },
         "save": {
-          "title": { "fa": "رفع Hold", "en": "Release the hold" },
-          "success": { "fa": "Hold رفع شد.", "en": "The hold is released." },
+          "title": { "fa": "رفع تعلیق", "en": "Release the hold" },
+          "success": { "fa": "تعلیق رفع شد.", "en": "The hold is released." },
           "redirect": "/p/vdr-details?id={vdrItemId}",
           "steps": [
             {
@@ -1200,7 +1200,7 @@
                 { "when": "isEmpty(values.reason)", "message": { "fa": "دلیل الزامی است.", "en": "A reason is required." } },
                 {
                   "when": "row['on-hold'] != true",
-                  "message": { "fa": "مدرک {document-number} در وضعیت Hold نیست.", "en": "The document {document-number} is not on hold." }
+                  "message": { "fa": "مدرک {document-number} در وضعیت تعلیق نیست.", "en": "The document {document-number} is not on hold." }
                 }
               ],
               "values": { "onHold": "literal:false", "reason": "field:reason" },
@@ -1215,7 +1215,7 @@
               "where": { "release-date": { "null": true } },
               "order": "created-at",
               "desc": true,
-              "missing": { "fa": "رکورد Hold باز برای این مدرک یافت نشد.", "en": "No open hold record was found for this document." }
+              "missing": { "fa": "رکورد تعلیق باز برای این مدرک یافت نشد.", "en": "No open hold record was found for this document." }
             },
             {
               "handler": "record.update",

@@ -22,7 +22,7 @@
             "refuse": [
               {
                 "when": "values.status != 'Draft'",
-                "message": { "en": "Only Draft insights can be reviewed (current status: {status}).", "fa": "فقط بینش‌های Draft قابل‌بازبینی هستند (وضعیت فعلی: {status})." }
+                "message": { "en": "Only Draft insights can be reviewed (current status: {status}).", "fa": "فقط بینش‌های پیش‌نویس قابل‌بازبینی هستند (وضعیت فعلی: {status})." }
               }
             ],
             "compute": { "status": "{verdict}", "now": "now()" },
@@ -175,7 +175,7 @@
           "reliability-ai-insights-generate": {
             "title": { "en": "Generate AI insights", "fa": "تولید بینش هوشمند" },
             "permission": "Reliability.Edit",
-            "success": { "en": "New draft insights were generated; an engineer must review them.", "fa": "بینش‌های جدید (Draft) تولید شد - نیازمند بازبینی مهندس است." },
+            "success": { "en": "New draft insights were generated; an engineer must review them.", "fa": "بینش‌های جدید تولید شد - نیازمند بازبینی مهندس است." },
             "redirect": "/p/reliability-ai-insights",
             "steps": [
               {
@@ -210,7 +210,7 @@
                     "when": "values.bn == '0' and values.mn == '0' and number(coalesce(values.total, 0)) == 0",
                     "message": {
                       "en": "There is not enough real data (bad actors, Pareto, PM compliance) for an insight; nothing was sent to the AI model.",
-                      "fa": "داده‌ی واقعی کافی (Bad Actor/Pareto/PM Compliance) برای تولید بینش وجود ندارد - هیچ درخواستی به مدل هوش‌مصنوعی ارسال نشد."
+                      "fa": "داده‌ی واقعی کافی (تجهیزات پرخرابی، Pareto، انطباق PM) برای تولید بینش وجود ندارد - هیچ درخواستی به مدل هوش‌مصنوعی ارسال نشد."
                     }
                   }
                 ],

@@ -90,8 +90,8 @@ public sealed class PermitModelsShippedTests
     }
 
     [Theory]
-    [InlineData(0, 0, false, "ایزوله‌سازی برای این نوع Permit الزامی است ولی نقطه‌ای ثبت نشده.")]
-    [InlineData(3, 1, false, "همه‌ی نقاط ایزوله‌سازی هنوز Verified نیستند.")]
+    [InlineData(0, 0, false, "ایزوله‌سازی برای این نوع مجوز کار الزامی است ولی نقطه‌ای ثبت نشده.")]
+    [InlineData(3, 1, false, "همه‌ی نقاط ایزوله‌سازی هنوز تأییدشده نیستند.")]
     [InlineData(3, 0, true, "همه‌ی 3 نقطه‌ی ایزوله‌سازی Verified است.")]
     public void A_required_isolation_needs_points_and_all_of_them_verified(int points, int unverified, bool passed, string text)
     {
@@ -100,7 +100,7 @@ public sealed class PermitModelsShippedTests
     }
 
     [Theory]
-    [InlineData(null, null, null, false, "تست گاز برای این نوع Permit الزامی است ولی ثبت نشده.")]
+    [InlineData(null, null, null, false, "تست گاز برای این نوع مجوز کار الزامی است ولی ثبت نشده.")]
     [InlineData("failed", "Failed", "2026-12-24T11:00:00", false, "آخرین تست گاز «Failed» است.")]
     [InlineData("passed", "Passed", "2026-12-24T09:59:00", false, "آخرین تست گاز منقضی شده است.")]
     [InlineData("passed", "Passed", "2026-12-24T10:30:00", true, "آخرین تست گاز معتبر است.")]
@@ -148,7 +148,7 @@ public sealed class PermitModelsShippedTests
         Assert.Equal("", Authority(both, certifications: 1));
         var second = Row(("certification", null), ("qualification", 4), ("qualificationName", "HSE"));
         Assert.Equal(name + "صلاحیت الزامی «HSE» یافت نشد یا منقضی شده.", Authority(second));
-        Assert.Equal(name + "کارمند مرتبط با این کاربر پیدا نشد - ارزیابی Competency ممکن نیست.", Authority(second, employee: null, qualifications: 1));
+        Assert.Equal(name + "کارمند مرتبط با این کاربر پیدا نشد - ارزیابی صلاحیت ممکن نیست.", Authority(second, employee: null, qualifications: 1));
         Assert.Equal("", Authority(Row(("certification", null), ("qualification", null))));
     }
 

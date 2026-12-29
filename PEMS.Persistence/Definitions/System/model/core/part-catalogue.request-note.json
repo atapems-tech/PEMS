@@ -42,7 +42,7 @@
     },
     "list": {
       "pc-request-notes": {
-        "title": { "en": "Part Catalogue request: Notes", "fa": "درخواست کاتالوگ قطعه: Notes" },
+        "title": { "en": "Part Catalogue request: Notes", "fa": "درخواست کاتالوگ قطعه: یادداشت‌ها" },
         "table": "data-grid",
         "columns": [
           { "key": "createdDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 150, "type": "date" },

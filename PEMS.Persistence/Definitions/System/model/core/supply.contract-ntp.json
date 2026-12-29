@@ -102,7 +102,7 @@
                     "when": "!(values.state in ['signed', 'effective'])",
                     "message": {
                       "en": "An NTP is only issued after the contract is signed or effective (current status: {state}).",
-                      "fa": "صدور NTP فقط پس از امضا (Signed) یا اثربخشی (Effective) قرارداد مجاز است (وضعیت فعلی: {state})."
+                      "fa": "صدور NTP فقط پس از امضا یا اثربخشی قرارداد مجاز است (وضعیت فعلی: {state})."
                     }
                   }
                 ],

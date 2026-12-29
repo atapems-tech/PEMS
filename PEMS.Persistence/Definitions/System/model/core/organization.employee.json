@@ -321,11 +321,11 @@
                   },
                   {
                     "when": "!isEmpty(values.kind) and values.kind != 'Internal' and isEmpty(values.vendorId)",
-                    "message": { "en": "Choose a vendor for personnel who are not internal.", "fa": "برای پرسنل غیر-Internal، انتخاب Vendor الزامی است." }
+                    "message": { "en": "Choose a vendor for personnel who are not internal.", "fa": "برای پرسنل غیر-Internal، انتخاب فروشنده الزامی است." }
                   },
                   {
                     "when": "(isEmpty(values.kind) or values.kind == 'Internal') and !isEmpty(values.vendorId)",
-                    "message": { "en": "Internal personnel have no vendor; leave it empty.", "fa": "برای پرسنل Internal نباید Vendor انتخاب شود؛ آن را خالی کنید." }
+                    "message": { "en": "Internal personnel have no vendor; leave it empty.", "fa": "برای پرسنل داخلی نباید فروشنده انتخاب شود؛ آن را خالی کنید." }
                   },
                   { "use": "name-needed" }
                 ],
@@ -384,11 +384,11 @@
               },
               {
                 "when": "!isEmpty(values.personnelType) and values.personnelType != 'Internal' and isEmpty(values.vendorId)",
-                "message": { "en": "Choose a vendor for personnel who are not internal.", "fa": "برای پرسنل غیر-Internal، انتخاب Vendor الزامی است." }
+                "message": { "en": "Choose a vendor for personnel who are not internal.", "fa": "برای پرسنل غیر-Internal، انتخاب فروشنده الزامی است." }
               },
               {
                 "when": "(isEmpty(values.personnelType) or values.personnelType == 'Internal') and !isEmpty(values.vendorId)",
-                "message": { "en": "Internal personnel have no vendor; leave it empty.", "fa": "برای پرسنل Internal نباید Vendor انتخاب شود؛ آن را خالی کنید." }
+                "message": { "en": "Internal personnel have no vendor; leave it empty.", "fa": "برای پرسنل داخلی نباید فروشنده انتخاب شود؛ آن را خالی کنید." }
               },
               { "use": "name-needed" }
             ]
