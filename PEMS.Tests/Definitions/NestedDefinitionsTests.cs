@@ -121,6 +121,23 @@ public sealed class NestedDefinitionsTests
         Assert.Equal("Mine", (string?)(await world.New().PublishedAsync("model", "desk.item"))["workflows"]!["desk.item"]!["payload"]!["statuses"]![0]!["label"]!["en"]);
     }
 
+    /// <summary>A workflow row somebody had only a draft of does not stay in front of the workflow its model holds now.</summary>
+    [Fact]
+    public async Task A_row_with_an_open_draft_gives_way_too_and_its_draft_stays_in_the_history()
+    {
+        var world = await HeldMemberWorld.ShippedAsync();
+        var (saved, error) = await ServedDefinitions.EditAsync(world.New().Definitions, "core:flow:desk.item", HeldMemberWorld.User, null,
+            (document, _) => { document["statuses"]![0]!["label"]!["en"] = "Mine"; return null; });
+        Assert.True(saved, error);
+        var package = Package();
+        Assert.True((await world.New().Definitions.ShipAsync(package, "system")).Ok);
+        Assert.Equal(["flow desk.item: its open draft."], (await world.New().Definitions.CarryMovedAsync(package, "system")).Left);
+        var row = await world.New().RowAsync("flow", "desk.item");
+        Assert.Null(row.PublishedVersion);
+        Assert.False(row.HasDraft);
+        Assert.NotNull(await world.New().Store.GetPublishedAsync("flow", "desk.item"));   // the one of the model
+    }
+
     [Fact]
     public void Every_shipped_workflow_stands_in_its_model_and_every_screen_in_its_module()
     {

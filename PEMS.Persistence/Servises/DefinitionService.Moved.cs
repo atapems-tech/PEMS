@@ -14,7 +14,8 @@ public sealed partial class DefinitionService
     {
         var (carried, left) = (new List<string>(), new List<string>());
         var rows = await _db.Definitions.AsNoTracking().Where(OfFourKinds)
-            .Where(d => d.PublishedVersionId != null && d.Origin == DefinitionOrigin.System && d.IsCustomized)
+            .Where(d => d.PublishedVersionId != null && d.Origin == DefinitionOrigin.System
+                && (d.IsCustomized || d.Versions.Any(v => v.Status == DefinitionStatus.Draft || v.Status == DefinitionStatus.Validated)))
             .Select(d => new CustomizedRow(d.DefinitionId,
                 new StoredContainer(d.Kind, d.Key, d.AppKey, d.PublishedVersion!.VersionNumber, d.PublishedVersion.PayloadJson, d.TitleJson, d.DescriptionJson),
                 d.Versions.Where(v => v.DefinitionVersionId == d.ShippedVersionId).Select(v => v.PayloadJson).FirstOrDefault())).ToListAsync(ct);
@@ -97,5 +98,14 @@ public sealed partial class DefinitionService
                 Clock.UtcNow, ct)) _store.Evict(row.Kind);
         }
         await ArchiveRowsAsync(empty, ct);
+        // an open draft of a row that holds nothing any more is not worked on either
+        var drafts = await _db.DefinitionVersions.Include(v => v.Definition).Where(v => empty.Contains(v.DefinitionId)
+            && (v.Status == DefinitionStatus.Draft || v.Status == DefinitionStatus.Validated)).ToListAsync(ct);
+        foreach (var draft in drafts)
+        {
+            (draft.Status, draft.RetiredAtUtc) = (DefinitionStatus.Retired, Clock.UtcNow);
+            left.Add($"{draft.Definition!.Kind} {draft.Definition.Key}: its open draft.");
+        }
+        await _db.SaveChangesAsync(ct);
     }
 }
