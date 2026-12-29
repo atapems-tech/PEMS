@@ -506,7 +506,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/definition-problems-grid?f.ref=eq:core:model:{{params.key|url}}&f.with=eq:flows"
+            "url": "/d/definition-problems-grid?f.ref=eq:core:model:{{params.key|url}}"
           },
           "visible": "!isEmpty(params.key) && params.part == 'advanced'"
         },
@@ -820,7 +820,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/definition-problems-grid?f.ref=eq:core:module:{{params.module|url}}&f.with=eq:flows"
+            "url": "/d/definition-problems-grid?f.ref=eq:core:module:{{params.module|url}}"
           },
           "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'advanced'"
         },

@@ -23,8 +23,7 @@ public sealed class DraftPreview(IDefinitionStore published, DraftedDefinitions 
     IEnumerable<string> gridKeys,
     IEnumerable<string> optionKeys, Func<string, string, string?>? texts = null)
 {
-    private readonly IDefinitionStore _store = new DerivedModelStore(new DraftedDefinitionStore(published, drafts), texts,
-        new DerivedModelStore.OfferCache());
+    private readonly DerivedModelStore _store = new(new DraftedDefinitionStore(published, drafts), texts, new DerivedModelStore.OfferCache());
     private readonly IReadOnlyCollection<PublishedDefinition> _given = drafts.All;
     private readonly List<string> _gridKeys = gridKeys.ToList();
     private readonly List<string> _optionKeys = optionKeys.ToList();
@@ -81,13 +80,20 @@ public sealed class DraftPreview(IDefinitionStore published, DraftedDefinitions 
         }
     }
 
-    private Task<RenderedPage> PageAsync(PublishedDefinition definition, JsonObject payload, PipelineRequest request, CultureInfo culture, CancellationToken ct)
+    /// <summary>The choices a screen names by a field, as the drafts have them.</summary>
+    private ParameterSettings Choices() => new(new ServiceCollection().AddSingleton<IDefinitionStore>(_store).AddSingleton<RecordModelRegistry>()
+        .BuildServiceProvider());
+
+    private async Task<RenderedPage> PageAsync(PublishedDefinition definition, JsonObject payload, PipelineRequest request, CultureInfo culture, CancellationToken ct)
     {
         var rows = new DataSourceExecutor(_store, EveryRight.Instance, _gridKeys.Select(k => new SampleRowsProvider(k, _store)));
-        var pages = new PageRenderer(new SampleComponentRenderer(renderer), catalog, _store, rows, access: EveryRight.Instance, optionLists: Options());
+        var choices = Choices();
+        var pages = new PageRenderer(new SampleComponentRenderer(renderer), catalog, _store, rows, access: EveryRight.Instance, optionLists: Options(),
+            choices: choices);
         var sample = new Dictionary<string, string>(request.Parameters ?? new Dictionary<string, string>(), StringComparer.Ordinal);
         sample.TryAdd("id", "1");   // the page of one record shows the first sample row
-        return pages.RenderAsync(new ResolvedDefinition(definition, payload), request with { Parameters = sample }, culture, ct);
+        return await pages.RenderAsync(new ResolvedDefinition(definition, (await choices.WithTextsAsync(payload, ct))!),
+            request with { Parameters = sample }, culture, ct);
     }
 
     private FormOptionsHydrator Options() => new(_store, EveryRight.Instance, _optionKeys.Select(k => new SampleOptionsProvider(k)));
@@ -96,7 +102,7 @@ public sealed class DraftPreview(IDefinitionStore published, DraftedDefinitions 
     {
         var parameters = new Dictionary<string, string>(request.Parameters ?? new Dictionary<string, string>(), StringComparer.Ordinal);
         if (FormModes.Offered(payload).FirstOrDefault() is { } mode) parameters.TryAdd(FormModes.Parameter, mode);
-        var result = await new DefinitionPipeline(_store, EveryRight.Instance, [Options()]).RunAsync(request with { Parameters = parameters }, ct);
+        var result = await new DefinitionPipeline(_store, EveryRight.Instance, [new ChoicesHydrator(Choices()), Options()]).RunAsync(request with { Parameters = parameters }, ct);
         if (result.Resolved is not { } resolved || resolved.Payload.Deserialize<FormDefinition>(PemsJson.Options) is not { } read)
             return new RenderedPage("", null, []);
         var form = read with { Id = request.Key, Action = "" };

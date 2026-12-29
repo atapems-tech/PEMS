@@ -977,6 +977,7 @@ Words that changed (page or form: before → now):
 | PG57 | Improvement | A reissued transmittal was called T-1-R48201733, from the clock | It is T-1-R1, the next one T-1-R2; a number in use is skipped | Cancel a transmittal, reissue it, cancel the copy and reissue that one |
 | PG58 | Improvement | The refusal "you requested this yourself" had four wordings, and a store requisition step only said that its condition does not hold | One wording on store requisitions and work requests. An administrator may still decide their own work request, as before | Approve, set the quantity of, or issue your own store requisition; review your own work request |
 | PG59 | Improvement | Who may approve or reject the disposition of a critical NCR stood in three places | It stands once, in the rights of the NCR, and the button, the step and My Work follow it. Who may do it is unchanged: the quality manager and the administrator | An NCR of critical severity as quality manager and as engineering manager |
+| PG60 | Improvement | Some lists showed the stored word of a status or a kind (UnderMaintenance) | They show its title in the language of the user, once written in the model | Equipment in a functional location, employees, awards, the work orders of a strategy |
 
 ## ERP definitions, fourth round (SCRUM-1501)
 

@@ -1604,7 +1604,7 @@
                   "fa": "واحد"
                 }
               }
-            ],
+            ],
             "movable": false
           },
           "kind": "textArea",
@@ -1871,7 +1871,7 @@
                   "fa": "واحد"
                 }
               }
-            ],
+            ],
             "movable": false
           },
           "kind": "textArea",
@@ -2855,6 +2855,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "approval",
+              "labels": "supply.mr-quotation.approval",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2877,6 +2878,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "commercial",
+              "labels": "supply.mr-quotation.commercial",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2984,6 +2986,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "technical",
+              "labels": "supply.mr-quotation.technical",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3077,6 +3080,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "approval",
+              "labels": "supply.mr-quotation.approval",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3099,6 +3103,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "commercial",
+              "labels": "supply.mr-quotation.commercial",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3206,6 +3211,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "technical",
+              "labels": "supply.mr-quotation.technical",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3399,6 +3405,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "approval",
+              "labels": "supply.mr-quotation.approval",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3421,6 +3428,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "commercial",
+              "labels": "supply.mr-quotation.commercial",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3549,6 +3557,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "technical",
+              "labels": "supply.mr-quotation.technical",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3639,6 +3648,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "approval",
+              "labels": "supply.mr-quotation.approval",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3661,6 +3671,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "commercial",
+              "labels": "supply.mr-quotation.commercial",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3789,6 +3800,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "technical",
+              "labels": "supply.mr-quotation.technical",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

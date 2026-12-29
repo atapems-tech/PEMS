@@ -50,6 +50,7 @@ internal sealed partial class SurfaceExtractor(SurfaceWorld world)
     private readonly DefinitionPipeline _open = world.Pipeline(open: true);
     private readonly DefinitionPipeline _pipeline = world.Pipeline();
     private readonly PageRenderer _openRenderer = world.Renderer(open: true);
+    private readonly PageRenderer _choicesRenderer = world.Renderer(open: true, choices: true);
     private readonly PageRenderer _renderer = world.Renderer();
     private readonly ActionExecutor _actions = world.Actions();
     private readonly DataSourceExecutor _data = world.Data();
@@ -302,7 +303,7 @@ internal sealed partial class SurfaceExtractor(SurfaceWorld world)
         var culture = CultureInfo.GetCultureInfo(SurfaceWorld.Culture);
         var problems = (await _openRenderer.RenderAsync(result.Resolved, Request("page", key, []), culture, observer, ct)).Problems;
         if (problems.Count > 0)   // the parts keep the names of the choices; what is wrong is told with their texts read, as the product shows the page
-            problems = (await _openRenderer.RenderAsync(new ResolvedDefinition(result.Resolved.Source, JsonNode.Parse(ParameterSettings.CheckedLists(payload.ToJsonString()))!),
+            problems = (await _choicesRenderer.RenderAsync(new ResolvedDefinition(result.Resolved.Source, JsonNode.Parse(ParameterSettings.CheckedLists(payload.ToJsonString()))!),
                 Request("page", key, []), culture, null, ct)).Problems;
         var parts = new SortedDictionary<string, JsonNode?>(StringComparer.Ordinal);
         foreach (var (id, component, instance, _, _) in observer.Parts) parts[Unique(parts, id)] = Part(component, instance);

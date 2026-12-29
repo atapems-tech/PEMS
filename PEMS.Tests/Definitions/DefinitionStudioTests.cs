@@ -27,7 +27,7 @@ public sealed class DefinitionStudioTests
         """;
 
     private static readonly string WithLife = Order.TrimEnd()[..^1] + """, "workflows": { "shop.order": { "title": { "en": "Life", "fa": "چرخه" }, "payload": """
-        + Life.Replace("\"slug\": \"order-life\", \"model\": \"order\"", "") + " } } }";
+        + Life.Replace(", \"model\": \"order\"", "") + " } } }";
 
     internal sealed record World(DefinitionService Definitions, DefinitionDesigner Designer, DefinitionWorkbench Workbench, IServiceScopeFactory Scopes)
     {

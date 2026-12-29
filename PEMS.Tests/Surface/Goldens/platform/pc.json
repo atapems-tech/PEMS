@@ -13407,6 +13407,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "kind",
+              "labels": "part-catalogue.responsibility.kind",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -13509,6 +13510,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "scopeType",
+              "labels": "part-catalogue.responsibility.scope-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -13878,6 +13880,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "partNoGenerationMethod",
+              "labels": "part-catalogue.settings.part-no-generation-method",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -14045,6 +14048,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "approverSource",
+              "labels": "part-catalogue.step.approver-source",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -14096,6 +14100,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "kind",
+              "labels": "part-catalogue.step.kind",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -15821,6 +15826,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "kind",
+              "labels": "part-catalogue.request-attachment.kind",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -16214,6 +16220,7 @@
                 "en": "Asset type",
                 "fa": "نوع دارایی"
               },
+              "labels": "part-catalogue.request.asset-type",
               "section": {
                 "en": "Request Information",
                 "fa": "اطلاعات درخواست"
@@ -16461,6 +16468,7 @@
                 "en": "Type",
                 "fa": "نوع"
               },
+              "labels": "part-catalogue.request.request-type",
               "section": {
                 "en": "Request Information",
                 "fa": "اطلاعات درخواست"
@@ -16505,6 +16513,7 @@
                 "en": "Status",
                 "fa": "وضعیت"
               },
+              "labels": "part-catalogue.request.status",
               "section": {
                 "en": "Request Information",
                 "fa": "اطلاعات درخواست"
@@ -17102,6 +17111,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "requestType",
+              "labels": "part-catalogue.request.request-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -17153,6 +17163,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "part-catalogue.request.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

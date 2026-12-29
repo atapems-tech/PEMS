@@ -10321,6 +10321,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "maintenance.strategy.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,
@@ -10544,6 +10545,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "maintenance.strategy-assignment.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -10781,6 +10783,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "maintenance.strategy-assignment.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -10893,7 +10896,8 @@
               "label": {
                 "en": "Frequency",
                 "fa": "تناوب"
-              }
+              },
+              "labels": "maintenance.strategy.frequency"
             },
             "functionalFailure": {
               "key": "functionalFailure",
@@ -10953,28 +10957,32 @@
               "label": {
                 "en": "Source",
                 "fa": "منبع"
-              }
+              },
+              "labels": "maintenance.strategy.source"
             },
             "status": {
               "key": "status",
               "label": {
                 "en": "Status",
                 "fa": "وضعیت"
-              }
+              },
+              "labels": "maintenance.strategy.status"
             },
             "strategyType": {
               "key": "strategyType",
               "label": {
                 "en": "Strategy type",
                 "fa": "نوع استراتژی"
-              }
+              },
+              "labels": "maintenance.strategy.strategy-type"
             },
             "taskType": {
               "key": "taskType",
               "label": {
                 "en": "Task type",
                 "fa": "نوع وظیفه"
-              }
+              },
+              "labels": "maintenance.strategy.task-type"
             },
             "thresholds": {
               "key": "thresholds",
@@ -11547,6 +11555,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "maintenance.strategy.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -11642,6 +11651,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "maintenance.strategy.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -11839,6 +11849,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "core.staged-import-batch.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -12041,6 +12052,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "core.staged-import-batch.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -12207,12 +12219,20 @@
               "width": 90
             },
             "consequence": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Consequence",
                 "fa": "پیامد"
               },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
               "key": "consequence",
               "labels": "maintenance.strategy.consequence-category",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
               "tones": {
                 "Environmental": "warning",
                 "Operational": "info",
@@ -12273,12 +12293,20 @@
               "width": 200
             },
             "frequency": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Frequency",
                 "fa": "تناوب"
               },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
               "key": "frequency",
               "labels": "maintenance.strategy.frequency",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
               "type": "badge",
               "width": 110
             },
@@ -12317,12 +12345,20 @@
               "width": 110
             },
             "status": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Status",
                 "fa": "وضعیت"
               },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
               "key": "status",
               "labels": "maintenance.strategy.status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
               "tones": {
                 "Active": "success",
                 "Approved": "info",
@@ -12333,12 +12369,20 @@
               "width": 120
             },
             "strategyType": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Strategy type",
                 "fa": "نوع استراتژی"
               },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
               "key": "strategyType",
               "labels": "maintenance.strategy.strategy-type",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
               "type": "badge",
               "width": 130
             },
@@ -12443,12 +12487,20 @@
               "width": 90
             },
             "consequence": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Consequence",
                 "fa": "پیامد"
               },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
               "key": "consequence",
               "labels": "maintenance.strategy.consequence-category",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
               "tones": {
                 "Environmental": "warning",
                 "Operational": "info",
@@ -12509,12 +12561,20 @@
               "width": 200
             },
             "frequency": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Frequency",
                 "fa": "تناوب"
               },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
               "key": "frequency",
               "labels": "maintenance.strategy.frequency",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
               "type": "badge",
               "width": 110
             },
@@ -12553,12 +12613,20 @@
               "width": 110
             },
             "status": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Status",
                 "fa": "وضعیت"
               },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
               "key": "status",
               "labels": "maintenance.strategy.status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
               "tones": {
                 "Active": "success",
                 "Approved": "info",
@@ -12569,12 +12637,20 @@
               "width": 120
             },
             "strategyType": {
+              "actions": [],
+              "filterable": true,
               "header": {
                 "en": "Strategy type",
                 "fa": "نوع استراتژی"
               },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
               "key": "strategyType",
               "labels": "maintenance.strategy.strategy-type",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
               "type": "badge",
               "width": 130
             },
@@ -12613,9 +12689,6 @@
         }
       },
       "permission": "MaintenanceStrategy.View",
-      "problems": {
-        "Instance \"list.grid\": The options are not valid for 'data-grid': /columns/0/header type; /columns/1/header type; /columns/2/header type; /columns/2/labels type; /columns/3/header type; /columns/4/header type; /columns/4/labels type; /columns/5/header type; /columns/5/labels type; /columns/6/header type; /columns/6/labels type; /columns/7/header type; /columns/8/header type; /columns/9/header type; /columns/10/header type; /texts/search type; /texts/columns type; /texts/density type; /texts/compact type; /texts/comfortable type; /texts/export type; /texts/views type; /texts/saveView type; /texts/viewName type; /texts/loading type; /texts/empty type; /texts/error type; /texts/rows type; /texts/selected type; /texts/selectAllMatching type; /texts/clearSelection type; /texts/filter type; /texts/delete type (Parameter 'optionsJson')": true
-      },
       "title": {
         "en": "Maintenance strategies",
         "fa": "استراتژی‌های نگهداری"
@@ -12728,6 +12801,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "overrideStatus",
+              "labels": "maintenance.strategy-assignment.override-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -12853,6 +12927,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "overrideStatus",
+              "labels": "maintenance.strategy-assignment.override-status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -13165,6 +13240,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": "work.work-order.priority",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -13182,6 +13258,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "work.work-order.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -13260,6 +13337,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "priority",
+              "labels": "work.work-order.priority",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -13277,6 +13355,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "work.work-order.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

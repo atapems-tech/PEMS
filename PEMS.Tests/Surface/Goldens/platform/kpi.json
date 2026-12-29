@@ -1770,12 +1770,7 @@
             "fn": "count",
             "name": "documentsInReview",
             "where": {
-              "status": {
-                "in": [
-                  "Submitted",
-                  "Under Review"
-                ]
-              }
+              "status": "Submitted"
             }
           },
           {

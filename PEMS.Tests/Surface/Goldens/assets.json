@@ -1657,6 +1657,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "assets.asset.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

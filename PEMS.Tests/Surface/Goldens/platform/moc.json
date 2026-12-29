@@ -1967,6 +1967,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "changeType",
+              "labels": "moc.change.change-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2018,6 +2019,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "riskLevel",
+              "labels": "moc.change.risk-level",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2367,7 +2369,8 @@
               "label": {
                 "en": "Documents updated",
                 "fa": "مدارک به‌روز"
-              }
+              },
+              "type": "bool"
             },
             "implementation-plan": {
               "key": "implementation-plan",
@@ -2486,14 +2489,16 @@
               "label": {
                 "en": "Training completed",
                 "fa": "آموزش تکمیل شد"
-              }
+              },
+              "type": "bool"
             },
             "training-required": {
               "key": "training-required",
               "label": {
                 "en": "Training required",
                 "fa": "نیاز به آموزش"
-              }
+              },
+              "type": "bool"
             },
             "updated-documents-note": {
               "key": "updated-documents-note",

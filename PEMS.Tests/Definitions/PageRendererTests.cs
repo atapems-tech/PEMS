@@ -315,6 +315,19 @@ public sealed class PageRendererTests
         Assert.DoesNotContain("NewButton", (await _renderer.RenderAsync(page, Request("Manager"), En)).Html);   // no access service: a gated part is left out
     }
 
+    [Fact]
+    public async Task A_shared_list_a_page_draws_shows_the_choices_it_names_by_a_field()
+    {
+        var provider = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
+        var models = new ServiceCollection().AddSingleton<IDefinitionStore>(Files).AddSingleton<RecordModelRegistry>().BuildServiceProvider();
+        var renderer = new PageRenderer(provider.GetRequiredService<IPemsComponentRenderer>(), provider.GetRequiredService<ComponentManifestCatalog>(), Files,
+            choices: new ParameterSettings(models));
+        var list = Page("""{ "content": [ { "id": "list", "component": "def:equipment-by-location" } ] }""");
+        var shown = await renderer.RenderAsync(list, Request("SystemAdmin"), En);
+        Assert.Empty(shown.Problems);
+        Assert.Contains("Under Maintenance", shown.Html);   // the title of the choice, which the list itself does not hold
+    }
+
     /// <summary>SCRUM-1270: grants a permission to the roles named for it, and denies the definitions named (the per-definition grants).</summary>
     private sealed class DefinitionGrants(Dictionary<string, string[]> byPermission, params (string Kind, string Key)[] denied) : IDefinitionAccess
     {

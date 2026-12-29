@@ -214,8 +214,7 @@
         "action": "Publish",
         "args": {
           "actor": "context:userName",
-          "reference": "field:ref",
-          "withFlows": "literal:true"
+          "reference": "field:ref"
         },
         "service": "Definition"
       },
@@ -565,8 +564,7 @@
         "action": "UndoDraft",
         "args": {
           "actor": "context:userName",
-          "reference": "field:id",
-          "withFlows": "literal:true"
+          "reference": "field:id"
         },
         "service": "Designer"
       },

@@ -15150,6 +15150,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "documents.idc-referral.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -15250,6 +15251,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "documents.idc-referral.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -15542,7 +15544,8 @@
               "label": {
                 "en": "Comments",
                 "fa": "وضعیت نظرات"
-              }
+              },
+              "labels": "documents.item.comment-status"
             },
             "frozen": {
               "key": "frozen",
@@ -16743,6 +16746,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "documentType",
+              "labels": "documents.item.document-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -17024,6 +17028,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "documentType",
+              "labels": "documents.item.document-type",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

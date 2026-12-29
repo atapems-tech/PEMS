@@ -2895,14 +2895,16 @@
               "label": {
                 "en": "Environment",
                 "fa": "محیط‌زیست"
-              }
+              },
+              "labels": "reliability.criticality-assessment.environment-score"
             },
             "productionScore": {
               "key": "productionScore",
               "label": {
                 "en": "Production / availability",
                 "fa": "تولید / دسترس‌پذیری"
-              }
+              },
+              "labels": "reliability.criticality-assessment.production-score"
             },
             "proposedClass": {
               "key": "proposedClass",
@@ -2924,7 +2926,8 @@
               "label": {
                 "en": "Safety",
                 "fa": "ایمنی"
-              }
+              },
+              "labels": "reliability.criticality-assessment.safety-score"
             }
           }
         }

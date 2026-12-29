@@ -881,6 +881,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "core.staged-import-batch.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

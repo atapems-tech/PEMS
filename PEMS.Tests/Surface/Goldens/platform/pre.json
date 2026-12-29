@@ -1944,6 +1944,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "supply.demand.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2168,6 +2169,7 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "status",
+              "labels": "supply.demand.status",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2346,6 +2348,7 @@
                 "en": "Status",
                 "fa": "وضعیت"
               },
+              "labels": "supply.demand.status",
               "type": "badge"
             },
             "unit": {
