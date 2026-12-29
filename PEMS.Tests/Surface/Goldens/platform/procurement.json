@@ -581,7 +581,7 @@
             "name": "isOpen"
           },
           {
-            "expression": "row['package-status'] != \"Closed\" and row['package-status'] != \"Cancelled\" and row.stage == \"Closeout\"",
+            "expression": "row['package-status'] != \"Closed\" and row['package-status'] != \"Cancelled\"",
             "name": "canCloseout"
           }
         ],

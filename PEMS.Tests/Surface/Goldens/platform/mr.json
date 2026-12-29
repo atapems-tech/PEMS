@@ -2016,7 +2016,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Approval status",
             "fa": "وضعیت تأیید"
@@ -2025,6 +2025,7 @@
           "maxLength": 50,
           "multiple": false,
           "name": "approval",
+          "optionsFrom": "supply.mr-quotation.approval.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2041,7 +2042,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Commercial",
             "fa": "بازرگانی"
@@ -2050,6 +2051,7 @@
           "maxLength": 50,
           "multiple": false,
           "name": "commercial",
+          "optionsFrom": "supply.mr-quotation.commercial.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2114,7 +2116,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Technical",
             "fa": "فنی"
@@ -2123,6 +2125,7 @@
           "maxLength": 50,
           "multiple": false,
           "name": "technical",
+          "optionsFrom": "supply.mr-quotation.technical.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2158,7 +2161,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Approval status",
             "fa": "وضعیت تأیید"
@@ -2167,6 +2170,7 @@
           "maxLength": 50,
           "multiple": false,
           "name": "approval",
+          "optionsFrom": "supply.mr-quotation.approval.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2183,7 +2187,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Commercial",
             "fa": "بازرگانی"
@@ -2192,6 +2196,7 @@
           "maxLength": 50,
           "multiple": false,
           "name": "commercial",
+          "optionsFrom": "supply.mr-quotation.commercial.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2256,7 +2261,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Technical",
             "fa": "فنی"
@@ -2265,6 +2270,7 @@
           "maxLength": 50,
           "multiple": false,
           "name": "technical",
+          "optionsFrom": "supply.mr-quotation.technical.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2850,7 +2856,12 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
+              "tones": {
+                "Approved": "success",
+                "Pending": "warning",
+                "Rejected": "danger"
+              },
+              "type": "badge",
               "width": 120
             },
             "commercial": {
@@ -2867,7 +2878,12 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
+              "tones": {
+                "Failed": "danger",
+                "Passed": "success",
+                "Pending": "warning"
+              },
+              "type": "badge",
               "width": 120
             },
             "currency": {
@@ -2969,7 +2985,12 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
+              "tones": {
+                "Failed": "danger",
+                "Passed": "success",
+                "Pending": "warning"
+              },
+              "type": "badge",
               "width": 120
             },
             "vendor": {
@@ -3057,7 +3078,12 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
+              "tones": {
+                "Approved": "success",
+                "Pending": "warning",
+                "Rejected": "danger"
+              },
+              "type": "badge",
               "width": 120
             },
             "commercial": {
@@ -3074,7 +3100,12 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
+              "tones": {
+                "Failed": "danger",
+                "Passed": "success",
+                "Pending": "warning"
+              },
+              "type": "badge",
               "width": 120
             },
             "currency": {
@@ -3176,7 +3207,12 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
+              "tones": {
+                "Failed": "danger",
+                "Passed": "success",
+                "Pending": "warning"
+              },
+              "type": "badge",
               "width": 120
             },
             "vendor": {
@@ -3364,7 +3400,12 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
+              "tones": {
+                "Approved": "success",
+                "Pending": "warning",
+                "Rejected": "danger"
+              },
+              "type": "badge",
               "width": 120
             },
             "commercial": {
@@ -3381,7 +3422,12 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
+              "tones": {
+                "Failed": "danger",
+                "Passed": "success",
+                "Pending": "warning"
+              },
+              "type": "badge",
               "width": 120
             },
             "currency": {
@@ -3504,7 +3550,12 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
+              "tones": {
+                "Failed": "danger",
+                "Passed": "success",
+                "Pending": "warning"
+              },
+              "type": "badge",
               "width": 120
             },
             "vendor": {
@@ -3589,7 +3640,12 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
+              "tones": {
+                "Approved": "success",
+                "Pending": "warning",
+                "Rejected": "danger"
+              },
+              "type": "badge",
               "width": 120
             },
             "commercial": {
@@ -3606,7 +3662,12 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
+              "tones": {
+                "Failed": "danger",
+                "Passed": "success",
+                "Pending": "warning"
+              },
+              "type": "badge",
               "width": 120
             },
             "currency": {
@@ -3729,7 +3790,12 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
+              "tones": {
+                "Failed": "danger",
+                "Passed": "success",
+                "Pending": "warning"
+              },
+              "type": "badge",
               "width": 120
             },
             "vendor": {

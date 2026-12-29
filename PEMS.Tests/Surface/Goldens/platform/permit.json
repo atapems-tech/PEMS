@@ -4574,6 +4574,12 @@
         "add-gas-test",
         "head",
         "actions",
+        "candidate-work-orders",
+        "candidate-work-orders.table",
+        "handovers",
+        "handovers.table",
+        "status-history",
+        "status-history.table",
         "gate-checks",
         "gate-checks.table",
         "gate-decisions",
@@ -4587,13 +4593,7 @@
         "gas-tests",
         "gas-tests.table",
         "simops-conflicts",
-        "simops-candidates",
-        "candidate-work-orders",
-        "candidate-work-orders.table",
-        "handovers",
-        "handovers.table",
-        "status-history",
-        "status-history.table"
+        "simops-candidates"
       ],
       "parts": {
         "actions": {
@@ -5073,7 +5073,10 @@
         },
         "back": {
           "component": "button",
-          "label": "Back to the list",
+          "label": {
+            "en": "Back to list",
+            "fa": "بازگشت به فهرست"
+          },
           "links": {
             "href": "/p/permits"
           }

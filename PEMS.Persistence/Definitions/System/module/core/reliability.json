@@ -1295,7 +1295,7 @@
                 "where": { "is-active": true },
                 "measures": [
                   { "name": "documents", "fn": "count" },
-                  { "name": "documentsInReview", "fn": "count", "where": { "status": { "in": ["Submitted", "Under Review"] } } },
+                  { "name": "documentsInReview", "fn": "count", "where": { "status": "Submitted" } },
                   { "name": "documentsRejected", "fn": "count", "where": { "status": "Rejected" } }
                 ]
               }

@@ -1306,31 +1306,6 @@
       "providerGate": true,
       "serves": "grid"
     },
-    "/d/equipment-count-active": {
-      "key": "equipment-count-active",
-      "kind": "data-source",
-      "parameters": {
-        "as": {
-          "isActive": "is-active"
-        },
-        "byGrant": true,
-        "groupBy": "is-active",
-        "measures": [
-          {
-            "fn": "count",
-            "name": "count"
-          }
-        ],
-        "model": "assets.equipment",
-        "where": {
-          "is-active": true,
-          "status": "Active"
-        }
-      },
-      "provider": "record-aggregate",
-      "providerGate": true,
-      "serves": "grid"
-    },
     "/d/equipment-count-discipline": {
       "key": "equipment-count-discipline",
       "kind": "data-source",
@@ -1345,55 +1320,6 @@
             "name": "disciplineName"
           }
         ],
-        "measures": [
-          {
-            "fn": "count",
-            "name": "count"
-          }
-        ],
-        "model": "assets.equipment",
-        "where": {
-          "is-active": true
-        }
-      },
-      "provider": "record-aggregate",
-      "providerGate": true,
-      "serves": "grid"
-    },
-    "/d/equipment-count-inactive": {
-      "key": "equipment-count-inactive",
-      "kind": "data-source",
-      "parameters": {
-        "as": {
-          "isActive": "is-active"
-        },
-        "byGrant": true,
-        "groupBy": "is-active",
-        "measures": [
-          {
-            "fn": "count",
-            "name": "count"
-          }
-        ],
-        "model": "assets.equipment",
-        "where": {
-          "is-active": true,
-          "status": "Inactive"
-        }
-      },
-      "provider": "record-aggregate",
-      "providerGate": true,
-      "serves": "grid"
-    },
-    "/d/equipment-count-total": {
-      "key": "equipment-count-total",
-      "kind": "data-source",
-      "parameters": {
-        "as": {
-          "isActive": "is-active"
-        },
-        "byGrant": true,
-        "groupBy": "is-active",
         "measures": [
           {
             "fn": "count",
@@ -6748,92 +6674,23 @@
       "kind": "page",
       "layout": "detail-page",
       "partOrder": [
+        "btn-assess",
+        "k-class-a",
+        "k-class-b",
+        "k-class-c",
+        "k-unassessed",
         "filters",
-        "links",
-        "counts",
         "list"
       ],
       "parts": {
-        "counts": {
-          "columnOrder": [
-            "classA",
-            "classB",
-            "classC",
-            "unassessed"
-          ],
-          "columns": {
-            "classA": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Class A",
-                "fa": "کلاس A"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "classA",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 100
-            },
-            "classB": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Class B",
-                "fa": "کلاس B"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "classB",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 100
-            },
-            "classC": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Class C",
-                "fa": "کلاس C"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "classC",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 100
-            },
-            "unassessed": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Unassessed",
-                "fa": "بدون تحلیل"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "unassessed",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 120
-            }
+        "btn-assess": {
+          "component": "button",
+          "label": {
+            "en": "Assess an equipment",
+            "fa": "ارزیابی بحرانی‌بودن تجهیز"
           },
-          "component": "data-grid",
           "links": {
-            "url": "/d/equipment-criticality-counts"
+            "href": "/f/equipment-criticality-assess"
           }
         },
         "filters": {
@@ -6856,10 +6713,41 @@
             "resetUrl": "/p/equipment-criticalities"
           }
         },
-        "links": {
-          "component": "content-blocks",
+        "k-class-a": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Class A (Critical)",
+            "fa": "کلاس A (بحرانی)"
+          },
           "links": {
-            "blocks[1].href": "/f/equipment-criticality-assess"
+            "href": "/p/equipment-criticalities?criticalityClass=A"
+          }
+        },
+        "k-class-b": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Class B (Important)",
+            "fa": "کلاس B (مهم)"
+          },
+          "links": {
+            "href": "/p/equipment-criticalities?criticalityClass=B"
+          }
+        },
+        "k-class-c": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Class C (Normal)",
+            "fa": "کلاس C (عادی)"
+          },
+          "links": {
+            "href": "/p/equipment-criticalities?criticalityClass=C"
+          }
+        },
+        "k-unassessed": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Unassessed",
+            "fa": "بدون تحلیل"
           }
         },
         "list": {
@@ -6886,8 +6774,13 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 90
+              "tones": {
+                "A": "danger",
+                "B": "warning",
+                "C": "neutral"
+              },
+              "type": "badge",
+              "width": 100
             },
             "environmentImpact": {
               "actions": [],
@@ -6904,7 +6797,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 180
+              "width": 220
             },
             "equipmentTag": {
               "actions": [],
@@ -6915,13 +6808,14 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/equipment-passport?id={raw.equipmentId}",
               "inlineActions": 1,
               "key": "equipmentTag",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 160
+              "width": 170
             },
             "productionImpact": {
               "actions": [],
@@ -6938,7 +6832,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 180
+              "width": 220
             },
             "riskLevel": {
               "actions": [],
@@ -6954,8 +6848,13 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 100
+              "tones": {
+                "High": "danger",
+                "Low": "success",
+                "Medium": "warning"
+              },
+              "type": "badge",
+              "width": 110
             },
             "safetyImpact": {
               "actions": [],
@@ -6972,7 +6871,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 180
+              "width": 220
             }
           },
           "component": "data-grid",
@@ -6983,7 +6882,11 @@
       },
       "permission": "EquipmentCriticality.View",
       "problems": {
-        "Instance \"filters\": the filter choices cannot be read here.": true
+        "Instance \"filters\": the filter choices cannot be read here.": true,
+        "Instance \"k-class-a\": the record cannot be read here.": true,
+        "Instance \"k-class-b\": the record cannot be read here.": true,
+        "Instance \"k-class-c\": the record cannot be read here.": true,
+        "Instance \"k-unassessed\": the record cannot be read here.": true
       },
       "title": {
         "en": "Equipment criticality analysis",
@@ -13278,10 +13181,7 @@
       "equipment-classification-suggestion",
       "equipment-condition-monitoring",
       "equipment-condition-points",
-      "equipment-count-active",
       "equipment-count-discipline",
-      "equipment-count-inactive",
-      "equipment-count-total",
       "equipment-criticality-counts",
       "equipment-criticality-equipment-total",
       "equipment-criticality-list",
@@ -15690,7 +15590,6 @@
         "/d/equipment-classification-explanation": true,
         "/d/equipment-classification-suggestion": true,
         "/d/equipment-count-discipline": true,
-        "/d/equipment-count-total": true,
         "/d/equipment-criticality-total": true,
         "/d/equipment-discipline-counts": true,
         "/d/equipment-discipline-options": true,
@@ -15875,7 +15774,6 @@
         "/d/equipment-classification-explanation": true,
         "/d/equipment-classification-suggestion": true,
         "/d/equipment-count-discipline": true,
-        "/d/equipment-count-total": true,
         "/d/equipment-criticality-total": true,
         "/d/equipment-discipline-counts": true,
         "/d/equipment-discipline-options": true,
@@ -16074,7 +15972,6 @@
         "/d/equipment-classification-explanation": true,
         "/d/equipment-classification-suggestion": true,
         "/d/equipment-count-discipline": true,
-        "/d/equipment-count-total": true,
         "/d/equipment-criticality-counts": true,
         "/d/equipment-criticality-equipment-total": true,
         "/d/equipment-criticality-list": true,
@@ -16156,9 +16053,12 @@
       },
       "shows": {
         "/p/equipment-criticalities": {
-          "counts": true,
+          "btn-assess": true,
           "filters": true,
-          "links": true,
+          "k-class-a": true,
+          "k-class-b": true,
+          "k-class-c": true,
+          "k-unassessed": true,
           "list": true
         },
         "/p/equipment-hierarchy": {
@@ -16301,7 +16201,6 @@
         "/d/equipment-classification-explanation": true,
         "/d/equipment-classification-suggestion": true,
         "/d/equipment-count-discipline": true,
-        "/d/equipment-count-total": true,
         "/d/equipment-criticality-counts": true,
         "/d/equipment-criticality-equipment-total": true,
         "/d/equipment-criticality-list": true,
@@ -16377,9 +16276,12 @@
       },
       "shows": {
         "/p/equipment-criticalities": {
-          "counts": true,
+          "btn-assess": true,
           "filters": true,
-          "links": true,
+          "k-class-a": true,
+          "k-class-b": true,
+          "k-class-c": true,
+          "k-unassessed": true,
           "list": true
         },
         "/p/equipment-hierarchy": {
@@ -20939,10 +20841,7 @@
         "/d/equipment-classification-suggestion": true,
         "/d/equipment-condition-monitoring": true,
         "/d/equipment-condition-points": true,
-        "/d/equipment-count-active": true,
         "/d/equipment-count-discipline": true,
-        "/d/equipment-count-inactive": true,
-        "/d/equipment-count-total": true,
         "/d/equipment-criticality-counts": true,
         "/d/equipment-criticality-equipment-total": true,
         "/d/equipment-criticality-list": true,
@@ -21037,9 +20936,12 @@
       },
       "shows": {
         "/p/equipment-criticalities": {
-          "counts": true,
+          "btn-assess": true,
           "filters": true,
-          "links": true,
+          "k-class-a": true,
+          "k-class-b": true,
+          "k-class-c": true,
+          "k-unassessed": true,
           "list": true
         },
         "/p/equipment-hierarchy": {
@@ -23295,7 +23197,6 @@
         "/d/equipment-classification-explanation": true,
         "/d/equipment-classification-suggestion": true,
         "/d/equipment-count-discipline": true,
-        "/d/equipment-count-total": true,
         "/d/equipment-criticality-counts": true,
         "/d/equipment-criticality-equipment-total": true,
         "/d/equipment-criticality-list": true,
@@ -23354,9 +23255,12 @@
       },
       "shows": {
         "/p/equipment-criticalities": {
-          "counts": true,
+          "btn-assess": true,
           "filters": true,
-          "links": true,
+          "k-class-a": true,
+          "k-class-b": true,
+          "k-class-c": true,
+          "k-unassessed": true,
           "list": true
         },
         "/p/equipment-hierarchy": {
@@ -27555,10 +27459,7 @@
         "/d/equipment-classification-suggestion": true,
         "/d/equipment-condition-monitoring": true,
         "/d/equipment-condition-points": true,
-        "/d/equipment-count-active": true,
         "/d/equipment-count-discipline": true,
-        "/d/equipment-count-inactive": true,
-        "/d/equipment-count-total": true,
         "/d/equipment-criticality-counts": true,
         "/d/equipment-criticality-equipment-total": true,
         "/d/equipment-criticality-list": true,
@@ -27653,9 +27554,12 @@
       },
       "shows": {
         "/p/equipment-criticalities": {
-          "counts": true,
+          "btn-assess": true,
           "filters": true,
-          "links": true,
+          "k-class-a": true,
+          "k-class-b": true,
+          "k-class-c": true,
+          "k-unassessed": true,
           "list": true
         },
         "/p/equipment-hierarchy": {
@@ -27796,7 +27700,6 @@
         "/d/equipment-classification-explanation": true,
         "/d/equipment-classification-suggestion": true,
         "/d/equipment-count-discipline": true,
-        "/d/equipment-count-total": true,
         "/d/equipment-criticality-counts": true,
         "/d/equipment-criticality-equipment-total": true,
         "/d/equipment-criticality-list": true,
@@ -27874,9 +27777,12 @@
       },
       "shows": {
         "/p/equipment-criticalities": {
-          "counts": true,
+          "btn-assess": true,
           "filters": true,
-          "links": true,
+          "k-class-a": true,
+          "k-class-b": true,
+          "k-class-c": true,
+          "k-unassessed": true,
           "list": true
         },
         "/p/equipment-hierarchy": {
