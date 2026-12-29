@@ -204,7 +204,7 @@ legend.pems-field__label {
 .vs-page, .lp-page { min-block-size: calc(100dvh - var(--pems-topbar-h, 58px) - 2rem); display: flex; flex-direction: column; }
 .lp-page > .lp-panel { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; }
 .lp-page > .lp-panel > .btn { align-self: flex-start; margin-block-end: .5rem; }
-.vs-page > a.btn, .vs-page > button.btn { align-self: flex-start; margin-block-end: .65rem; }
+.vs-page > a.btn, .vs-page > button.btn, .vs-page main > a.btn, .vs-page main > button.btn { align-self: flex-start; margin-block-end: .65rem; }
 .vs-page > .row:not(:has(> :not(:empty))) { display: none; }
 /* suppress native browser select arrow when Bootstrap .form-select chevron is applied. */
 select.form-select { -webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important; }
