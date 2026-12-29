@@ -952,7 +952,7 @@
         }
       },
       "help-disciplines": {
-        "title": { "fa": "راهنمای راهنمای دیسیپلین‌ها", "en": "Help articles: Discipline Guides" },
+        "title": { "fa": "راهنمای دیسیپلین‌ها", "en": "Help articles: Discipline Guides" },
         "payload": {
           "use": "articles-of-the-program",
           "list": "help-disciplines",

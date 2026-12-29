@@ -353,7 +353,7 @@
         "submitLabel": { "en": "Close out", "fa": "بستن" },
         "save": {
           "permission": "ProcurementPackage.Approve",
-          "success": { "fa": "بسته بسته شد.", "en": "The package was closed out." },
+          "success": { "fa": "بسته‌ی تدارکات بسته شد.", "en": "The package was closed out." },
           "redirect": "/p/procurement-package-details?id={packageId}",
           "steps": [
             { "handler": "access.check", "resource": "ProcurementPackage", "action": "Approve", "mode": "strict", "values": { "resourceId": "field:packageId" } },
