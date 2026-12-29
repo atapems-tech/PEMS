@@ -16,7 +16,7 @@
         "table": { "name": "ReplenishmentRecommendationHistories", "key": "ReplenishmentRecommendationHistoryId" },
         "columns": { "replenishment": "ReplenishmentRecommendationId", "run": "RunId", "actor": "ActorEmployeeId" },
         "write": true,
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
+        "system": []
       }
     },
     "fields": [

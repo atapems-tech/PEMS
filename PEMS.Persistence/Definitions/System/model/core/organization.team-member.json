@@ -38,12 +38,7 @@
       }
     },
     "storage": {
-      "adopt": {
-        "entity": "TeamMember",
-        "table": { "name": "TeamMembers", "key": "TeamMemberId" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
-        "write": true
-      },
+      "adopt": { "entity": "TeamMember", "table": { "name": "TeamMembers", "key": "TeamMemberId" }, "system": ["created-at", "is-active"], "write": true },
       "persons": { "scope": "Team", "group": "team", "employee": "employee", "where": { "is-active": true, "left-date": null } }
     },
     "fields": [

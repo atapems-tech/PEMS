@@ -17,7 +17,7 @@
           "fmea-analysis": "FMEAAnalysisId",
           "state": { "column": "Status", "values": { "draft": "DRAFT", "under-review": "UNDER_REVIEW", "approved": "APPROVED", "superseded": "SUPERSEDED" } }
         },
-        "system": { "use": "reliability.system-columns" },
+        "system": ["created-at", "created-by", "is-active", "updated-by"],
         "write": true
       }
     },

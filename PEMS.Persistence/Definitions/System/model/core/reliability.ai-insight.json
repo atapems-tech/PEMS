@@ -51,7 +51,7 @@
           "reviewer": "ReviewedById",
           "reviewed-at": "ReviewedDate"
         },
-        "system": { "use": "reliability.system-columns" },
+        "system": ["created-at", "created-by", "is-active", "updated-by"],
         "write": true
       }
     },

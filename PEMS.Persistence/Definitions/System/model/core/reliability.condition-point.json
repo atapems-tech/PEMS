@@ -35,13 +35,7 @@
               "order": "reading-date"
             }
           },
-          {
-            "name": "cbmStrategyCount",
-            "model": "maintenance.strategy",
-            "parent": "condition-point",
-            "where": { "is-active": true },
-            "permission": "Reliability.View"
-          }
+          { "name": "cbmStrategyCount", "model": "maintenance.strategy", "parent": "condition-point", "where": { "is-active": true }, "permission": "Reliability.View" }
         ],
         "as": { "alarmThresholdLow": "alarm-low", "alarmThresholdHigh": "alarm-high" }
       },
@@ -70,7 +64,7 @@
       "adopt": {
         "table": { "name": "ConditionMonitoringPoints", "key": "ConditionMonitoringPointId" },
         "columns": { "alarm-low": "AlarmThresholdLow", "alarm-high": "AlarmThresholdHigh" },
-        "system": { "use": "reliability.system-columns" },
+        "system": ["created-at", "created-by", "is-active", "updated-by"],
         "write": true
       }
     },
@@ -529,7 +523,14 @@
         },
         "columns": 1,
         "record": "pointId",
-        "fields": [{ "field": "evaluation-profile", "label": { "en": "Evaluation profile (empty to clear)", "fa": "پروفایل ارزیابی (خالی برای حذف)" }, "optionsFrom": "condition-point-profiles", "searched": true }]
+        "fields": [
+          {
+            "field": "evaluation-profile",
+            "label": { "en": "Evaluation profile (empty to clear)", "fa": "پروفایل ارزیابی (خالی برای حذف)" },
+            "optionsFrom": "condition-point-profiles",
+            "searched": true
+          }
+        ]
       },
       "reliability-cbm-strategy-create": {
         "title": { "en": "Create a CBM strategy", "fa": "ایجاد استراتژی CBM" },

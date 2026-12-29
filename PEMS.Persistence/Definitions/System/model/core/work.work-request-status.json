@@ -10,13 +10,7 @@
   },
   "payload": {
     "model": { "module": "work", "slug": "work-request-status", "titleField": "to-status" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "WorkRequestStatusHistories", "key": "WorkRequestStatusHistoryId" },
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
-        "write": true
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "WorkRequestStatusHistories", "key": "WorkRequestStatusHistoryId" }, "system": [], "write": true } },
     "fields": [
       { "slug": "work-request", "type": "lookup", "title": { "en": "Work request", "fa": "درخواست کار" }, "target": "work.work-request" },
       { "slug": "from-status", "choices": "work.work-request.status" },

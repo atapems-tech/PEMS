@@ -16,7 +16,7 @@
         "table": { "name": "MaterialReservations", "key": "MaterialReservationId" },
         "columns": { "maintenance-plan": "MaintenancePlanId" },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": ["created-at", "created-by", "is-active", "updated-by"]
       }
     },
     "fields": [
@@ -29,11 +29,11 @@
         "maxLength": 30,
         "default": "Active",
         "choices": [
-          { "slug": "active", "value": "Active", "title": { "fa": "فعال", "en": "Active" } },
+          { "slug": "active", "value": "Active" },
           { "slug": "partially-issued", "value": "PartiallyIssued", "title": { "fa": "تحویل بخشی", "en": "Partially issued" } },
           { "slug": "fully-issued", "value": "FullyIssued", "title": { "fa": "تحویل کامل", "en": "Fully issued" } },
           { "slug": "released", "value": "Released", "title": { "fa": "آزادشده", "en": "Released" } },
-          { "slug": "cancelled", "value": "Cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" } }
+          { "slug": "cancelled", "value": "Cancelled" }
         ]
       },
       { "slug": "work-order", "type": "lookup", "target": "work.work-order", "targetLabel": "work-order-number", "labelWith": "model" },

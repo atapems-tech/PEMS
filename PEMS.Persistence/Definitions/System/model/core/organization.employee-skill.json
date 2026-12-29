@@ -10,14 +10,7 @@
   },
   "payload": {
     "model": { "module": "organization", "slug": "employee-skill" },
-    "storage": {
-      "adopt": {
-        "entity": "EmployeeSkill",
-        "table": { "name": "EmployeeSkills", "key": "EmployeeSkillId" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
-        "write": true
-      }
-    },
+    "storage": { "adopt": { "entity": "EmployeeSkill", "table": { "name": "EmployeeSkills", "key": "EmployeeSkillId" }, "system": ["created-at", "is-active"], "write": true } },
     "fields": [
       { "slug": "employee", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model", "required": true },
       { "slug": "skill", "use": "maintenance.skill" },

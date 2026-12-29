@@ -7,10 +7,7 @@
   "payload": {
     "model": { "module": "services", "slug": "pantry-item", "titleField": "title" },
     "fields": [
-      { "slug": "code", "maxLength": 30, "required": true, "unique": true },
-      { "slug": "title", "maxLength": 100, "required": true },
-      { "slug": "title-fa", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100 },
-      { "slug": "display-order", "type": "number" },
+      { "use": "services.fields-of-an-item" },
       { "slug": "frequency", "type": "choice", "title": { "fa": "تناوب معمول", "en": "Usual frequency" }, "choices": "services.pantry-checklist-line.frequency" }
     ]
   }

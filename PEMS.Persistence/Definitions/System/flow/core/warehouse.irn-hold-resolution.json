@@ -12,8 +12,8 @@
       { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true, "aside": true }
     ],
     "transitions": [
-      { "slug": "complete", "title": { "fa": "تکمیل", "en": "Complete" }, "from": ["holdresolution"], "to": "completed", "action": "Complete", "roles": ["WH.Manager"] },
-      { "slug": "cancel", "title": { "fa": "لغو", "en": "Cancel" }, "from": ["holdresolution"], "to": "cancelled", "action": "Cancel", "roles": ["WH.Manager"] }
+      { "slug": "complete", "from": ["holdresolution"], "to": "completed", "action": "Complete", "roles": ["WH.Manager"] },
+      { "slug": "cancel", "from": ["holdresolution"], "to": "cancelled", "action": "Cancel", "roles": ["WH.Manager"] }
     ],
     "legacy": {
       "workflow": "warehouse-irn-hold-resolution",

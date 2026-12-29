@@ -83,7 +83,7 @@
       "adopt": {
         "table": { "name": "MaintenanceStrategyHistories", "key": "MaintenanceStrategyHistoryId" },
         "columns": { "strategy": "MaintenanceStrategyId", "assignment": "MaintenanceStrategyAssignmentId" },
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
+        "system": [],
         "write": true
       }
     },

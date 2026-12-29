@@ -25,7 +25,7 @@ import shorten
 import part_shapes
 import shared_pieces
 import step_shapes
-from section_words import DEFAULT_TEXTS as STANDARD
+from section_words import DEFAULT_TEXTS as STANDARD, STATES
 
 GRID = {"idField": "id", "pageSize": 100, "height": 480, "selectable": False}                 # DataGridOptions.cs: DataGridOptions
 COLUMN = {"type": "text", "width": 140, "sortable": True, "filterable": True}                 # DataGridOptions.cs: GridColumn
@@ -131,8 +131,15 @@ def spare(doc: dict, short: bool = False):
         for below in node.values() if isinstance(node, dict) else node if isinstance(node, list) else ():
             yield from walk(below)
 
+    def states(lines):   # StandardTexts.cs: WriteStates
+        yield from each("state", lines, lambda line: {"title": STATES.get(line.get("slug"))})
+
     payload = doc["payload"]
     yield from walk(payload)
+    if short and doc.get("kind") == "flow":
+        yield from states(payload.get("transitions"))
+    if short and doc.get("kind") == "model" and isinstance(payload.get("fields"), list):
+        yield from (found for field in payload["fields"] if isinstance(field, dict) for found in states(field.get("choices")))
 
 
 def drop(doc: dict, chosen=None, short: bool = False) -> dict:

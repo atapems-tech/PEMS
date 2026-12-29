@@ -46,8 +46,12 @@
         { "slug": "urgent", "value": "Urgent", "title": { "fa": "فوری", "en": "Urgent" } }
       ],
       "person": { "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
-      "system-columns": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
-      "task-ids": { "name": "ids", "label": { "en": "Tasks", "fa": "وظایف" }, "required": true, "hidden": true }
+      "task-ids": { "name": "ids", "label": { "en": "Tasks", "fa": "وظایف" }, "required": true, "hidden": true },
+      "people-of-its-space": [
+        { "permission": "Task.View", "where": { "work-space.is-active": true, "exists": { "use": "tasks.member-of-its-space" } } },
+        { "permission": "Task.View", "where": { "work-space.is-active": true, "work-space.owner-department": "$userDepartment", "activeEmployee": true } }
+      ],
+      "member-of-its-space": { "model": "tasks.member", "match": { "work-space": "work-space" }, "employee": "employee", "where": { "is-active": true }, "activeEmployee": true }
     },
     "access": {
       "meetings": { "models": ["tasks.attendee", "tasks.meeting"], "everyone": ["read", "create", "edit"], "derived": "none" },
@@ -55,20 +59,7 @@
         "models": ["tasks.member", "tasks.transition"],
         "everyone": ["read"],
         "derived": "read",
-        "rowAccess": {
-          "default": "none",
-          "rules": [
-            { "roles": ["SystemAdmin"] },
-            {
-              "permission": "Task.View",
-              "where": {
-                "work-space.is-active": true,
-                "exists": { "model": "tasks.member", "match": { "work-space": "work-space" }, "employee": "employee", "where": { "is-active": true }, "activeEmployee": true }
-              }
-            },
-            { "permission": "Task.View", "where": { "work-space.is-active": true, "work-space.owner-department": "$userDepartment", "activeEmployee": true } }
-          ]
-        }
+        "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "use": "tasks.people-of-its-space" }] }
       }
     },
     "permissions": {

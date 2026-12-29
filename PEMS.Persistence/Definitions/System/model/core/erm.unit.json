@@ -23,7 +23,7 @@
         "title": { "fa": "واحد سازمانی", "en": "Organization department" }
       }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
+    "rules": { "unique": [{ "use": "erm.unique-code" }] },
     "list": {
       "erm-unit": {
         "columns": ["code", { "key": "title", "width": 280 }, "category", "departmentName", "specialistOwner", "isActive"],

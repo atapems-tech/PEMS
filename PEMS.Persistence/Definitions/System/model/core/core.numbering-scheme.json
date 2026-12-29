@@ -11,13 +11,7 @@
   "payload": {
     "model": { "module": "core", "slug": "numbering-scheme", "titleField": "document-type" },
     "menu": { "in": "sec.admin", "order": 15, "key": "admin.numbering", "icon": "bi-123", "page": "numbering" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "NumberingSchemes", "key": "NumberingSchemeId" },
-        "write": false,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": "ModifiedDate", "updated-by": null }
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "NumberingSchemes", "key": "NumberingSchemeId" }, "write": false, "system": ["created-at", "is-active", "updated-at"] } },
     "fields": [
       { "slug": "document-type", "title": { "en": "Document type", "fa": "نوع سند" }, "maxLength": 50, "required": true, "choices": "used" },
       { "slug": "pattern", "title": { "en": "Pattern", "fa": "الگو" }, "maxLength": 60, "required": true },

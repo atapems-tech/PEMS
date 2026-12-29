@@ -240,11 +240,11 @@
       {
         "slug": "status",
         "choices": [
-          { "slug": "draft", "value": "Draft", "title": { "en": "Draft", "fa": "پیش‌نویس" } },
+          { "slug": "draft", "value": "Draft" },
           { "slug": "in-review", "value": "InReview", "title": { "en": "In review", "fa": "در حال بازبینی" } },
-          { "slug": "approved", "value": "Approved", "title": { "en": "Approved", "fa": "تأییدشده" } },
-          { "slug": "active", "value": "Active", "title": { "en": "Active", "fa": "فعال" } },
-          { "slug": "superseded", "value": "Superseded", "title": { "en": "Superseded", "fa": "جایگزین‌شده" } },
+          { "slug": "approved", "value": "Approved" },
+          { "slug": "active", "value": "Active" },
+          { "slug": "superseded", "value": "Superseded" },
           { "slug": "retired", "value": "Retired", "title": { "en": "Retired", "fa": "بایگانی‌شده" } }
         ],
         "required": true,
@@ -598,14 +598,7 @@
             "sortable": false,
             "filterable": false
           },
-          {
-            "key": "reviewOverdue",
-            "width": 110,
-            "type": "bool",
-            "header": { "en": "Review Overdue", "fa": "بازبینی معوق" },
-            "sortable": false,
-            "filterable": false
-          },
+          { "key": "reviewOverdue", "width": 110, "type": "bool", "header": { "en": "Review Overdue", "fa": "بازبینی معوق" }, "sortable": false, "filterable": false },
           { "key": "justification", "width": 280 }
         ],
         "width": 130,

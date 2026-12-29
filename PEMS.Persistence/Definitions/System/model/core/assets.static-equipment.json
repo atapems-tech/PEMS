@@ -11,12 +11,7 @@
   "payload": {
     "model": { "module": "assets", "slug": "static-equipment", "titleField": "equipment-type" },
     "storage": {
-      "adopt": {
-        "entity": "StaticEquipment",
-        "table": { "name": "StaticEquipments", "key": "StaticEquipmentId" },
-        "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
-      }
+      "adopt": { "entity": "StaticEquipment", "table": { "name": "StaticEquipments", "key": "StaticEquipmentId" }, "write": true, "system": ["created-at", "is-active"] }
     },
     "fields": [
       {

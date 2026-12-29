@@ -67,7 +67,7 @@
             "always": { "name": "FREE FORMAT TEXT", "text": " " }
           }
         },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+        "system": ["created-at", "created-by", "is-active", "updated-by"],
         "write": true
       }
     },
@@ -87,12 +87,12 @@
       {
         "slug": "status",
         "choices": [
-          { "slug": "draft", "value": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },
+          { "slug": "draft", "value": "Draft" },
           { "slug": "in-approval", "value": "InApproval", "title": { "en": "In approval", "fa": "در حال تأیید" } },
           { "slug": "returned", "value": "Returned", "title": { "fa": "بازگشتی", "en": "Returned" } },
           { "slug": "org-resolution", "value": "OrgResolution", "title": { "en": "Organization resolution required", "fa": "نیازمند تکمیل ساختار سازمانی" } },
-          { "slug": "completed", "value": "Completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" } },
-          { "slug": "cancelled", "value": "Cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" } }
+          { "slug": "completed", "value": "Completed" },
+          { "slug": "cancelled", "value": "Cancelled" }
         ],
         "maxLength": 20,
         "default": "Draft"
@@ -1418,10 +1418,7 @@
                   "when": "values.action != 'Cancel' and values.status != 'InApproval'",
                   "message": { "en": "This request has no step you can act on.", "fa": "این درخواست گامی ندارد که شما بتوانید روی آن اقدام کنید." }
                 },
-                {
-                  "when": "values.action == 'Cancel' and isEmpty(values.comment)",
-                  "message": { "en": "A comment is required.", "fa": "توضیح الزامی است." }
-                }
+                { "when": "values.action == 'Cancel' and isEmpty(values.comment)", "message": { "en": "A comment is required.", "fa": "توضیح الزامی است." } }
               ],
               "compute": {
                 "transition": "if(values.action == 'Approve', 'approve-' + coalesce(values.route, ''), lower(values.action))",

@@ -10,7 +10,13 @@
   },
   "payload": {
     "model": { "module": "reliability", "slug": "functional-requirement", "titleField": "title" },
-    "storage": { "adopt": { "table": { "name": "FunctionalRequirements", "key": "FunctionalRequirementId" }, "write": true, "system": { "use": "reliability.system-columns" } } },
+    "storage": {
+      "adopt": {
+        "table": { "name": "FunctionalRequirements", "key": "FunctionalRequirementId" },
+        "write": true,
+        "system": ["created-at", "created-by", "is-active", "updated-by"]
+      }
+    },
     "fields": [
       { "slug": "equipment-class", "type": "lookup", "target": "assets.equipment-class", "required": true },
       { "slug": "code", "maxLength": 50, "required": true },
@@ -46,10 +52,7 @@
           "unique": [
             {
               "fields": ["equipment-class", "code"],
-              "message": {
-                "en": "A functional requirement with this code already exists on this class.",
-                "fa": "الزام کارکردی‌ای با همین کد از قبل روی این کلاس وجود دارد."
-              }
+              "message": { "en": "A functional requirement with this code already exists on this class.", "fa": "الزام کارکردی‌ای با همین کد از قبل روی این کلاس وجود دارد." }
             }
           ]
         },

@@ -15,7 +15,7 @@ public static class DefaultTexts
     public static IReadOnlyList<string> Languages { get; } = ["en", "fa"];
 
     // where the standard header of a column and the standard label of a row action stand among the texts: columns.status, rowActions.edit
-    private const string Columns = "columns", RowActions = "rowActions";
+    private const string Columns = "columns", RowActions = "rowActions", States = "states";
 
     private sealed record Resources(Dictionary<string, TranslatableText> Texts, Dictionary<string, string> RowActionIcons,
         Dictionary<string, FlowActLook> FlowActs);
@@ -49,6 +49,9 @@ public static class DefaultTexts
 
     /// <summary>The label of a grid row action left out of its definition, by action key; null when there is no standard text.</summary>
     public static TranslatableText? RowActionLabel(string? key) => Find($"{RowActions}.{key}");
+
+    /// <summary>The text of a common status, step or choice left out of its definition, by slug; null when there is no standard text.</summary>
+    public static TranslatableText? State(string? slug) => Find($"{States}.{slug}");
 
     /// <summary>The icon of a grid row action that names none, by action key; null when there is no standard icon (the action shows its label).</summary>
     public static string? RowActionIcon(string? key) => key is not null && Data.RowActionIcons.TryGetValue(key, out var icon) ? icon : null;
@@ -113,7 +116,7 @@ public static class DefaultTexts
         }
         var icons = root["rowActionIcons"]!.AsObject().ToDictionary(i => i.Key, i => i.Value!.GetValue<string>(), StringComparer.Ordinal);
         var texts = Group("texts");
-        foreach (var standard in new[] { Columns, RowActions })
+        foreach (var standard in new[] { Columns, RowActions, States })
             foreach (var (key, text) in Group(standard)) texts.Add($"{standard}.{key}", text);
         var acts = new Dictionary<string, FlowActLook>(StringComparer.OrdinalIgnoreCase);
         foreach (var (key, look) in root["flowActs"]!.AsObject())

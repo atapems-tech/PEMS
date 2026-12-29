@@ -4,10 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Transformation program", "fa": "برنامه‌ی تحول" },
-  "description": {
-    "en": "A transformation program from the approval of its charter to its close.",
-    "fa": "برنامه‌ی تحول از تأیید منشور تا پایان برنامه."
-  },
+  "description": { "en": "A transformation program from the approval of its charter to its close.", "fa": "برنامه‌ی تحول از تأیید منشور تا پایان برنامه." },
   "payload": {
     "flow": { "slug": "program", "model": "program" },
     "statuses": [
@@ -28,7 +25,7 @@
         "forbidInitiator": true,
         "requirePermission": true
       },
-      { "slug": "reject", "title": { "en": "Reject", "fa": "رد" }, "from": ["approval"], "to": "rejected", "roles": ["Productivity.Committee"] },
+      { "slug": "reject", "from": ["approval"], "to": "rejected", "roles": ["Productivity.Committee"] },
       { "slug": "goal-reached", "title": { "en": "Goal reached", "fa": "هدف محقق شد" }, "from": ["running"], "to": "sustaining", "roles": ["Productivity.Specialist"] },
       {
         "slug": "close-the-program",

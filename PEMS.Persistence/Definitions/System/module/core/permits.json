@@ -4,10 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Permits to work", "fa": "مجوزهای کار" },
-  "description": {
-    "en": "Permits to work, with their approvals, isolations and gas tests.",
-    "fa": "مجوزهای کار، با تأییدها، ایزوله‌سازی‌ها و گازسنجی‌هایشان."
-  },
+  "description": { "en": "Permits to work, with their approvals, isolations and gas tests.", "fa": "مجوزهای کار، با تأییدها، ایزوله‌سازی‌ها و گازسنجی‌هایشان." },
   "payload": {
     "module": { "slug": "permits", "enabled": true },
     "shared": {
@@ -34,7 +31,6 @@
           "values": { "failed": "step:authority.failed", "text": "step:authority.text" }
         }
       ],
-      "system-columns": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
       "the-change": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" },
       "step-of-its-permit": { "warnOnLeave": true, "redirect": "/p/permit-details?id={permitId}" },
       "reason": { "name": "reason", "maxLength": 1000 }
@@ -76,23 +72,10 @@
                 "Simops.Resolve"
               ]
             },
-            {
-              "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "QAManager", "Viewer"],
-              "permissions": ["Permit.View"]
-            },
+            { "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "QAManager", "Viewer"], "permissions": ["Permit.View"] },
             {
               "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer"],
-              "permissions": [
-                "GasTest.Create",
-                "LOTO.Cancel",
-                "LOTO.Create",
-                "LOTO.Deisolate",
-                "LOTO.Isolate",
-                "Permit.Cancel",
-                "Permit.Create",
-                "Permit.Submit",
-                "Simops.Create"
-              ]
+              "permissions": ["GasTest.Create", "LOTO.Cancel", "LOTO.Create", "LOTO.Deisolate", "LOTO.Isolate", "Permit.Cancel", "Permit.Create", "Permit.Submit", "Simops.Create"]
             },
             { "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "QAManager"], "permissions": ["Permit.Approve", "Permit.Reject"] },
             { "roles": ["EngineeringManager"], "permissions": ["Permit.Close", "Permit.Revoke"] }

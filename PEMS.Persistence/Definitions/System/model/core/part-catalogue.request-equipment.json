@@ -15,7 +15,7 @@
         "entity": "PartCatalogueRequestEquipment",
         "table": { "name": "PartCatalogueRequestEquipment", "key": "RequestEquipmentId" },
         "columns": { "request": "PartCatalogueRequestId" },
-        "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+        "system": ["created-by", "updated-by"],
         "write": true
       }
     },

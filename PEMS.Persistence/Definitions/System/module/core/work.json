@@ -76,20 +76,8 @@
         ],
         "values": { "part": "literal:{part}", "action": "literal:{action}" }
       },
-      "created": {
-        "handler": "access.record",
-        "resource": "WorkOrder",
-        "action": "Create",
-        "reason": "Created the work order",
-        "values": { "resourceId": "step:order.id" }
-      },
-      "edited": {
-        "handler": "access.record",
-        "resource": "WorkOrder",
-        "action": "Edit",
-        "reason": "Edited the work order",
-        "values": { "resourceId": "step:phase.id" }
-      },
+      "created": { "handler": "access.record", "resource": "WorkOrder", "action": "Create", "reason": "Created the work order", "values": { "resourceId": "step:order.id" } },
+      "edited": { "handler": "access.record", "resource": "WorkOrder", "action": "Edit", "reason": "Edited the work order", "values": { "resourceId": "step:phase.id" } },
       "part-note": {
         "handler": "record.create",
         "model": "work.order-change",
@@ -119,7 +107,8 @@
       "of-another-order": {
         "when": "row['work-order'] != number(values.workOrderId)",
         "message": { "en": "This row does not belong to this work order.", "fa": "این ردیف به این دستور کار تعلق ندارد." }
-      }
+      },
+      "read-by-work-orders": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] }
     },
     "access": {
       "job-plan-parts": {

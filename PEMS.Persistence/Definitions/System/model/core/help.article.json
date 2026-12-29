@@ -48,10 +48,7 @@
       },
       "standard-checks": [
         { "when": "isEmpty(values.identifier)", "message": { "fa": "شناسه‌ی استاندارد الزامی است.", "en": "The standard identifier is required." } },
-        {
-          "when": "isEmpty(values.issuingOrganization)",
-          "message": { "fa": "سازمان صادرکننده الزامی است.", "en": "The issuing organization is required." }
-        },
+        { "when": "isEmpty(values.issuingOrganization)", "message": { "fa": "سازمان صادرکننده الزامی است.", "en": "The issuing organization is required." } },
         {
           "when": "values.applicabilityStatus != 'Applicable' and values.applicabilityStatus != 'PotentiallyApplicable' and values.applicabilityStatus != 'ContextDependent' and values.applicabilityStatus != 'ReferenceOnly' and values.applicabilityStatus != 'NotVerified' and values.applicabilityStatus != 'NotApplicable'",
           "message": { "fa": "کاربردپذیری نامعتبر است.", "en": "The applicability is not valid." }
@@ -73,10 +70,7 @@
         },
         {
           "when": "not isEmpty(values.officialReferenceUrl) and not isUrl(trim(values.officialReferenceUrl))",
-          "message": {
-            "fa": "آدرس مرجع رسمی باید یک URL مطلقِ http یا https معتبر باشد.",
-            "en": "The official reference URL must be a valid absolute http or https URL."
-          }
+          "message": { "fa": "آدرس مرجع رسمی باید یک URL مطلقِ http یا https معتبر باشد.", "en": "The official reference URL must be a valid absolute http or https URL." }
         },
         { "when": "isEmpty(values.code)", "message": { "fa": "کد مقاله الزامی است.", "en": "The article code is required." } },
         {
@@ -173,7 +167,7 @@
           "std-evidence": { "use": "standard-reference", "column": "EvidencePath" },
           "std-notes": { "use": "standard-reference", "column": "Notes" }
         },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": "ModifiedDate", "updated-by": "ModifiedBy" },
+        "system": ["created-at", "created-by", "updated-at", "updated-by"],
         "write": true
       }
     },
@@ -281,10 +275,7 @@
           "search": ["code", "title", "summary"],
           "sort": ["category", "display-order"],
           "lookups": [{ "name": "categoryName", "field": "category", "label": "name", "columns": { "categoryCode": "code" } }],
-          "as": {
-            "helpArticleId": "id",
-            "helpCategoryId": "category"
-          }
+          "as": { "helpArticleId": "id", "helpCategoryId": "category" }
         },
         "actions": {
           "help-article-publish": {
@@ -737,10 +728,7 @@
     "detail": {
       "help": {
         "title": { "en": "Help Center", "fa": "مرکز راهنما" },
-        "description": {
-          "en": "Browse Help by module or search all articles in English and Persian",
-          "fa": "راهنما را بر اساس ماژول مرور کنید یا در همه مقالات جستجو کنید"
-        },
+        "description": { "en": "Browse Help by module or search all articles in English and Persian", "fa": "راهنما را بر اساس ماژول مرور کنید یا در همه مقالات جستجو کنید" },
         "parts": {
           "content": [
             {

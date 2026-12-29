@@ -160,7 +160,7 @@
           "approved-by": "ApprovedByUserName"
         },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": ["created-at", "created-by", "is-active", "updated-by"]
       }
     },
     "fields": [
@@ -335,10 +335,7 @@
             {
               "as": "c",
               "handler": "values.compute",
-              "refuse": [
-                { "use": "requisition-not-open" },
-                { "when": "isEmpty(values.currency)", "message": { "en": "Enter the currency.", "fa": "ارز را وارد کنید." } }
-              ],
+              "refuse": [{ "use": "requisition-not-open" }, { "when": "isEmpty(values.currency)", "message": { "en": "Enter the currency.", "fa": "ارز را وارد کنید." } }],
               "compute": { "currency": "upper(trim(values.currency))", "description": "left('From ' + values.mrNumber + ': ' + coalesce(values.mrDescription, ''), 1000)" },
               "values": { "found": "step:mr.found", "mrNumber": "step:mr.mr-number", "mrDescription": "step:mr.description" }
             },
@@ -648,7 +645,10 @@
               "when": "steps.c.routed == 'true'",
               "flow": "supply.purchase-order-approval",
               "transition": "cancel",
-              "values": { "recordId": "field:id", "reason": { "en": "Re-routed: the routed role is no longer a valid approver", "fa": "ارجاع دوباره: نقش پیشین دیگر تأییدکننده‌ی معتبر نیست" } }
+              "values": {
+                "recordId": "field:id",
+                "reason": { "en": "Re-routed: the routed role is no longer a valid approver", "fa": "ارجاع دوباره: نقش پیشین دیگر تأییدکننده‌ی معتبر نیست" }
+              }
             },
             { "use": "authority-rule", "values": { "total": "step:c.total" } },
             {
@@ -1014,14 +1014,7 @@
             "map": ["quantity", "unitPrice", "requiredDate", "isStockLine", "commodityGroupId", { "reason": "free-text-reason" }],
             "values": { "reason": "step:c.reason" }
           },
-          {
-            "as": "place",
-            "handler": "record.update",
-            "when": "!isEmpty(values.warehouseId)",
-            "model": "supply.po-line",
-            "id": "field:lineId",
-            "map": ["warehouseId"]
-          }
+          { "as": "place", "handler": "record.update", "when": "!isEmpty(values.warehouseId)", "model": "supply.po-line", "id": "field:lineId", "map": ["warehouseId"] }
         ]
       },
       "po-remove-line": {

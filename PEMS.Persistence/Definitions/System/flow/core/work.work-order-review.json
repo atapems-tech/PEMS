@@ -18,9 +18,9 @@
       { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true, "aside": true }
     ],
     "transitions": [
-      { "slug": "approve", "title": { "fa": "تأیید", "en": "Approve" }, "from": ["discipline-review"], "to": "completed", "action": "Approve" },
-      { "slug": "reject", "title": { "fa": "رد", "en": "Reject" }, "from": ["discipline-review"], "to": "rejected", "action": "Reject" },
-      { "slug": "cancel", "title": { "fa": "لغو", "en": "Cancel" }, "from": ["discipline-review"], "to": "cancelled", "action": "Cancel", "by": "step" }
+      { "slug": "approve", "from": ["discipline-review"], "to": "completed", "action": "Approve" },
+      { "slug": "reject", "from": ["discipline-review"], "to": "rejected", "action": "Reject" },
+      { "slug": "cancel", "from": ["discipline-review"], "to": "cancelled", "action": "Cancel", "by": "step" }
     ],
     "legacy": {
       "workflow": "work-work-order-review",

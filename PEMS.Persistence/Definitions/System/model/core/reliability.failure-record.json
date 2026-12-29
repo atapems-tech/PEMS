@@ -59,12 +59,7 @@
         "model": "assets.equipment",
         "fields": ["tagNumber", "name", "equipmentType", "equipment-class", "parent-equipment", "discipline", "classificationConfidence", "classificationSource"],
         "permission": "Reliability.View",
-        "as": {
-          "equipmentClassId": "equipment-class",
-          "parentEquipmentId": "parent-equipment",
-          "disciplineId": "discipline",
-          "equipmentId": "id"
-        }
+        "as": { "equipmentClassId": "equipment-class", "parentEquipmentId": "parent-equipment", "disciplineId": "discipline", "equipmentId": "id" }
       },
       "equipment-that-has-one": {
         "fields": ["id", { "name": "equipment", "hidden": true }],
@@ -114,7 +109,7 @@
       "adopt": {
         "table": { "name": "FailureRecords", "key": "FailureRecordId" },
         "columns": { "mode": "FailureModeId", "mode-text": "FailureMode", "cause": "FailureCauseId", "cause-text": "FailureCause", "effect": "FailureEffect" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": ["created-at", "is-active"],
         "write": false
       }
     },
@@ -1564,12 +1559,7 @@
       },
       "equipment-total": {
         "title": { "en": "Number of active equipment", "fa": "شمار تجهیزهای فعال" },
-        "parameters": {
-          "model": "assets.equipment",
-          "permission": "Reliability.View",
-          "where": { "is-active": true },
-          "measures": [{ "name": "totalActiveEquipment", "fn": "count" }]
-        }
+        "parameters": { "model": "assets.equipment", "permission": "Reliability.View", "where": { "is-active": true }, "measures": [{ "name": "totalActiveEquipment", "fn": "count" }] }
       },
       "work-order-quality": {
         "title": { "en": "Completeness of the work orders", "fa": "کامل بودن دستور کارها" },

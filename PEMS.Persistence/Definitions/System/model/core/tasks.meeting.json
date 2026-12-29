@@ -23,7 +23,7 @@
         "entity": "Meeting",
         "table": { "name": "Meetings", "key": "MeetingId" },
         "columns": { "package": "ProcurementPackageId" },
-        "system": { "use": "tasks.system-columns" },
+        "system": ["created-at", "created-by", "is-active", "updated-by"],
         "write": true
       }
     },
@@ -61,7 +61,7 @@
         "choices": [
           { "slug": "scheduled", "value": "Scheduled", "title": { "fa": "برنامه‌ریزی‌شده", "en": "Scheduled" } },
           { "slug": "completed", "value": "Completed", "title": { "fa": "انجام‌شده", "en": "Completed" } },
-          { "slug": "cancelled", "value": "Cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" } }
+          { "slug": "cancelled", "value": "Cancelled" }
         ]
       }
     ],
@@ -133,7 +133,7 @@
           {
             "field": "meeting-date",
             "kind": "text",
-            "messages": { "pattern": { "en": "Type the date and the time as YYYY-MM-DD HH:mm.", "fa": "تاریخ و ساعت را به شکل YYYY-MM-DD HH:mm بنویسید." } },
+            "messages": { "use": "core.date-and-time" },
             "placeholder": { "en": "YYYY-MM-DD HH:mm", "fa": "YYYY-MM-DD HH:mm" },
             "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?"
           },
@@ -169,7 +169,17 @@
         "actionKey": "task-add-meeting-item",
         "columns": 1,
         "record": "relatedId",
-        "fields": ["title", { "name": "assignedToEmployeeId", "kind": "select", "label": { "en": "Employee", "fa": "کارمند" }, "optionsFrom": "task-assignee-options-opts", "searched": true }, { "name": "dueDate", "kind": "date" }]
+        "fields": [
+          "title",
+          {
+            "name": "assignedToEmployeeId",
+            "kind": "select",
+            "label": { "en": "Employee", "fa": "کارمند" },
+            "optionsFrom": "task-assignee-options-opts",
+            "searched": true
+          },
+          { "name": "dueDate", "kind": "date" }
+        ]
       },
       "meeting-mark-attended": {
         "title": { "en": "Mark attendance", "fa": "ثبت حضور" },

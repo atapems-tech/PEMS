@@ -15,7 +15,7 @@
         "entity": "StoreRequisitionStatusHistory",
         "table": { "name": "StoreRequisitionStatusHistories", "key": "StoreRequisitionStatusHistoryId" },
         "write": true,
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
+        "system": []
       }
     },
     "fields": [

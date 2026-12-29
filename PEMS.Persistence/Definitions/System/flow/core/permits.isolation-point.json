@@ -61,7 +61,6 @@
       },
       {
         "slug": "cancel",
-        "title": { "fa": "لغو", "en": "Cancel" },
         "from": ["requested"],
         "to": "cancelled",
         "gate": "cancel",

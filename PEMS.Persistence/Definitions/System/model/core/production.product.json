@@ -8,11 +8,7 @@
   "payload": {
     "model": { "module": "production", "slug": "product", "titleField": "name" },
     "storage": {
-      "adopt": {
-        "table": { "name": "ProductionProducts", "key": "ProductionProductId" },
-        "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
-      }
+      "adopt": { "table": { "name": "ProductionProducts", "key": "ProductionProductId" }, "write": true, "system": ["created-at", "created-by", "is-active", "updated-by"] }
     },
     "fields": [
       { "slug": "code", "title": { "en": "Product code", "fa": "کد محصول" }, "maxLength": 64, "required": true },

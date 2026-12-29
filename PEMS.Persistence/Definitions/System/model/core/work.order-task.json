@@ -20,7 +20,7 @@
         "entity": "WorkOrderTask",
         "table": { "name": "WorkOrderTasks", "key": "WorkOrderTaskId" },
         "columns": { "completed-at": "CompletedDate" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": ["created-at"],
         "write": true
       }
     },
@@ -36,7 +36,7 @@
     "access": {
       "everyone": ["read", "create", "edit"],
       "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] },
+      "rowAccess": { "use": "work.read-by-work-orders" },
       "gates": { "checklist": { "anyOf": [{ "on": "work-order", "gate": "checklist" }] } }
     },
     "list": {

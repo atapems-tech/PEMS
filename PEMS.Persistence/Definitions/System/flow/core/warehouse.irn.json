@@ -64,7 +64,7 @@
         ],
         "effects": { "use": "log" }
       },
-      { "slug": "cancel", "title": { "fa": "لغو", "en": "Cancel" }, "from": ["draft", "submitted"], "to": "cancelled", "gate": "cancel", "effects": { "use": "log" } },
+      { "slug": "cancel", "from": ["draft", "submitted"], "to": "cancelled", "gate": "cancel", "effects": { "use": "log" } },
       {
         "slug": "disposition-line",
         "title": { "fa": "ثبت تعیین تکلیف یک قلم", "en": "Record the disposition of one line" },

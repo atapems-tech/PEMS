@@ -11,7 +11,7 @@
         "entity": "LetterApprovalStep",
         "table": { "name": "LetterApprovalSteps", "key": "LetterApprovalStepId" },
         "columns": { "approver": "ApproverUserId" },
-        "system": { "use": "correspondence.system-columns" },
+        "system": ["created-at"],
         "write": true
       }
     },
@@ -29,11 +29,7 @@
       {
         "slug": "status",
         "maxLength": 20,
-        "choices": [
-          { "slug": "pending", "value": "Pending", "title": { "fa": "در انتظار", "en": "Pending" } },
-          { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
-          { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
-        ]
+        "choices": [{ "slug": "pending", "value": "Pending" }, { "slug": "approved", "value": "Approved" }, { "slug": "rejected", "value": "Rejected" }]
       },
       { "slug": "decided-date", "type": "datetime", "title": { "fa": "تصمیم‌گیری", "en": "Decided" } },
       { "slug": "comment" }

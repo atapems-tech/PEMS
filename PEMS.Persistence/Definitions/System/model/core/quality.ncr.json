@@ -54,7 +54,7 @@
           "status": { "column": "Status", "values": { "open": "Open", "pending-approval": "PendingApproval", "dispositioned": "Dispositioned", "closed": "Closed" } }
         },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+        "system": ["created-at", "is-active"]
       }
     },
     "fields": [
@@ -84,7 +84,7 @@
           { "slug": "use-as-is", "title": { "fa": "استفاده با همین وضعیت", "en": "Use as is" } },
           { "slug": "rework", "title": { "fa": "دوباره‌کاری", "en": "Rework" } },
           { "slug": "repair", "title": { "fa": "تعمیر", "en": "Repair" } },
-          { "slug": "reject", "title": { "fa": "رد", "en": "Reject" } },
+          { "slug": "reject" },
           { "slug": "concession", "title": { "fa": "ارفاق", "en": "Concession" } }
         ]
       },

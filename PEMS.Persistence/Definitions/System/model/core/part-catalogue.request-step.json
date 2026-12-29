@@ -15,7 +15,7 @@
         "entity": "PartCatalogueRequestStep",
         "table": { "name": "PartCatalogueRequestSteps", "key": "RequestStepId" },
         "columns": { "request": "PartCatalogueRequestId" },
-        "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+        "system": ["created-by", "updated-by"],
         "write": true
       }
     },
@@ -28,12 +28,12 @@
         "maxLength": 20,
         "default": "Pending",
         "choices": [
-          { "slug": "pending", "value": "Pending", "title": { "fa": "در انتظار", "en": "Pending" } },
+          { "slug": "pending", "value": "Pending" },
           { "slug": "active", "value": "Active", "title": { "fa": "در جریان", "en": "Active" } },
-          { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
+          { "slug": "approved", "value": "Approved" },
           { "slug": "skipped", "value": "Skipped", "title": { "fa": "ردشده از گام", "en": "Skipped" } },
           { "slug": "returned", "value": "Returned", "title": { "fa": "برگشت‌خورده", "en": "Returned" } },
-          { "slug": "cancelled", "value": "Cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" } }
+          { "slug": "cancelled", "value": "Cancelled" }
         ]
       },
       { "slug": "skip-reason", "title": { "fa": "دلیل رد شدن", "en": "Skip reason" }, "maxLength": 200 },

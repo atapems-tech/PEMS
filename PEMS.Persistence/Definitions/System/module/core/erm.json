@@ -49,7 +49,12 @@
         { "slug": "title-fa", "maxLength": 200, "required": true },
         { "slug": "display-order", "type": "number" }
       ],
-      "list-of-values": { "buttons": ["new", "edit", "toggle"], "columns": ["code", "title", "title-fa", "display-order", "is-active"] }
+      "list-of-values": { "buttons": ["new", "edit", "toggle"], "columns": ["code", "title", "title-fa", "display-order", "is-active"] },
+      "statuses-of-a-paper": [
+        { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
+        { "slug": "review", "title": { "fa": "بررسی کمیته", "en": "Committee review" } },
+        { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true }
+      ]
     },
     "access": {
       "audits": {

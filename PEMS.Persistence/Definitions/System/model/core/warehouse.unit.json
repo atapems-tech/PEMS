@@ -7,13 +7,7 @@
   "description": { "en": "The units materials are counted in, on the MaterialUOMs table.", "fa": "واحدهایی که کالاها با آن‌ها شمرده می‌شوند، روی جدول MaterialUOMs." },
   "payload": {
     "model": { "module": "warehouse", "slug": "unit", "titleField": "name" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "MaterialUOMs", "key": "MaterialUOMId" },
-        "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "MaterialUOMs", "key": "MaterialUOMId" }, "write": true, "system": ["created-at", "created-by", "is-active", "updated-by"] } },
     "fields": [
       { "slug": "code", "maxLength": 20, "required": true },
       { "slug": "name", "maxLength": 100, "required": true },

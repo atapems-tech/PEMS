@@ -14,13 +14,7 @@
       "title": { "en": "Security Events", "fa": "رویدادهای امنیتی" },
       "icon": "bi-shield-exclamation"
     },
-    "storage": {
-      "adopt": {
-        "table": { "name": "SecurityEvents", "key": "SecurityEventId" },
-        "write": false,
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "SecurityEvents", "key": "SecurityEventId" }, "write": false, "system": [] } },
     "fields": [
       {
         "slug": "event-type",
@@ -76,9 +70,7 @@
           "title": { "en": "Security events rows", "fa": "ردیف‌های رویدادهای امنیتی" },
           "description": { "en": "The rows of the security events grid", "fa": "ردیف‌های جدول رویدادهای امنیتی" },
           "fields": ["occurredAtUtc", "eventType", "method", "result", "failureReason", "actorUserName", "targetUserName", "ipAddress", "forwardedToSiemAt"],
-          "as": {
-            "securityEventId": "id"
-          },
+          "as": { "securityEventId": "id" },
           "search": ["event-type", "method", "failure-reason", "actor-user-name", "target-user-name"],
           "sort": ["-occurred-at-utc"]
         }

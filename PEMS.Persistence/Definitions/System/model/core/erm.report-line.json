@@ -58,18 +58,12 @@
         "warnOnLeave": true,
         "create": {
           "title": { "fa": "جدید: عکس فوری ثبت ریسک در گزارش", "en": "New: Report register snapshot" },
-          "save": {
-            "title": { "fa": "ثبت: عکس فوری ثبت ریسک در گزارش", "en": "Create: Report register snapshot" },
-            "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }]
-          }
+          "save": { "title": { "fa": "ثبت: عکس فوری ثبت ریسک در گزارش", "en": "Create: Report register snapshot" }, "unique": [{ "use": "erm.unique-code" }] }
         },
         "edit": {
           "title": { "fa": "ویرایش: عکس فوری ثبت ریسک در گزارش", "en": "Edit: Report register snapshot" },
           "actionKey": "erm-report-line-update",
-          "save": {
-            "title": { "fa": "ویرایش: عکس فوری ثبت ریسک در گزارش", "en": "Edit: Report register snapshot" },
-            "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }]
-          }
+          "save": { "title": { "fa": "ویرایش: عکس فوری ثبت ریسک در گزارش", "en": "Edit: Report register snapshot" }, "unique": [{ "use": "erm.unique-code" }] }
         },
         "fields": ["report", "code", "unit", "entry-type", "description", "description-fa", "rpn", "level", "strategy", "entry-status"]
       }

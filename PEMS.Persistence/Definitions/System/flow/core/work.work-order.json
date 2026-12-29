@@ -55,10 +55,7 @@
         },
         {
           "when": "'issue' in user.steps or 'issue-start' in user.steps or 'decline' in user.steps or 'decline-reject' in user.steps",
-          "message": {
-            "en": "Separation of duties: the Operations issuer cannot execute the same Work Order.",
-            "fa": "تفکیک وظایف: صادرکننده نمی‌تواند مجری همان دستور کار باشد."
-          }
+          "message": { "en": "Separation of duties: the Operations issuer cannot execute the same Work Order.", "fa": "تفکیک وظایف: صادرکننده نمی‌تواند مجری همان دستور کار باشد." }
         }
       ],
       "originator": [
@@ -115,10 +112,7 @@
             "en": "An open multi-discipline review exists; all referred disciplines must respond before completion.",
             "fa": "یک بازبینی چند-دیسیپلینه‌ی باز وجود دارد؛ قبل از تکمیل همه‌ی دیسیپلین‌ها باید پاسخ دهند."
           },
-          "counts": {
-            "referred": { "model": "work.discipline-referral", "parent": "work-order" },
-            "answered": { "model": "work.discipline-finding", "parent": "work-order" }
-          }
+          "counts": { "referred": { "model": "work.discipline-referral", "parent": "work-order" }, "answered": { "model": "work.discipline-finding", "parent": "work-order" } }
         }
       ],
       "approver": [
@@ -251,7 +245,6 @@
       },
       {
         "slug": "reject",
-        "title": { "en": "Reject", "fa": "رد" },
         "from": ["planning", "preparation"],
         "to": "rejected",
         "lifecycle": "flow",
@@ -263,7 +256,6 @@
       },
       {
         "slug": "cancel",
-        "title": { "en": "Cancel", "fa": "لغو" },
         "from": ["created", "planning", "preparation", "operations-issue"],
         "to": "cancelled",
         "lifecycle": "flow",

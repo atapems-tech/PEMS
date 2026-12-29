@@ -15,7 +15,7 @@
         "entity": "LetterTemplate",
         "table": { "name": "LetterTemplates", "key": "LetterTemplateId" },
         "columns": { "confidentiality": "ConfidentialityLevel" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+        "system": ["created-at", "created-by", "is-active", "updated-by"],
         "write": true
       }
     },
@@ -26,7 +26,8 @@
         "title": { "fa": "نوع", "en": "Type" },
         "maxLength": 20,
         "normalize": ["trim", "emptyNull"],
-        "choices": "correspondence.letter.letter-type", "newValues": false
+        "choices": "correspondence.letter.letter-type",
+        "newValues": false
       },
       { "slug": "subject", "required": true, "maxLength": 300, "normalize": ["trim"] },
       { "slug": "body", "multiline": true, "sanitize": "rich-text" },

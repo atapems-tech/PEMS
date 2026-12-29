@@ -31,12 +31,7 @@
     },
     "menu": { "in": "sec.procurement", "order": 10, "key": "proc.vendors", "icon": "bi-building", "page": "vendors" },
     "storage": {
-      "adopt": {
-        "entity": "Vendor",
-        "table": { "name": "Vendors", "key": "VendorId" },
-        "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
-      }
+      "adopt": { "entity": "Vendor", "table": { "name": "Vendors", "key": "VendorId" }, "write": true, "system": ["created-at", "created-by", "is-active", "updated-by"] }
     },
     "fields": [
       { "slug": "name", "required": true, "multiline": true },
@@ -51,9 +46,9 @@
         "default": "Unknown",
         "choices": [
           { "slug": "unknown", "value": "Unknown", "title": { "en": "Unknown", "fa": "نامشخص" } },
-          { "slug": "low", "value": "Low", "title": { "en": "Low", "fa": "کم" } },
-          { "slug": "medium", "value": "Medium", "title": { "en": "Medium", "fa": "متوسط" } },
-          { "slug": "high", "value": "High", "title": { "en": "High", "fa": "زیاد" } }
+          { "slug": "low", "value": "Low" },
+          { "slug": "medium", "value": "Medium" },
+          { "slug": "high", "value": "High" }
         ]
       },
       { "slug": "risk-score", "type": "number", "title": { "fa": "امتیاز ریسک", "en": "Risk score" } },
@@ -444,13 +439,7 @@
         "provider": "record-options",
         "label": "name"
       },
-      "avl-vendors": {
-        "title": { "en": "Vendors", "fa": "فروشندگان" },
-        "permission": "Avl.Manage",
-        "kind": "provider",
-        "provider": "record-options",
-        "label": "name"
-      },
+      "avl-vendors": { "title": { "en": "Vendors", "fa": "فروشندگان" }, "permission": "Avl.Manage", "kind": "provider", "provider": "record-options", "label": "name" },
       "tender-vendor-options": {
         "title": { "en": "Vendors", "fa": "فروشندگان" },
         "description": { "en": "Active vendors", "fa": "فروشندگان فعال" },

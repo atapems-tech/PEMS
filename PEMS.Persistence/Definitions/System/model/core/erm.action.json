@@ -32,7 +32,7 @@
       { "slug": "action-state", "type": "choice", "list": "erm.action-state", "title": { "fa": "وضعیت", "en": "State" }, "default": "PLANNED" },
       { "slug": "evidence", "type": "file", "title": { "fa": "مستند", "en": "Evidence" } }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
+    "rules": { "unique": [{ "use": "erm.unique-code" }] },
     "list": {
       "erm-action": {
         "columns": ["code", "entryCode", { "key": "description", "width": 280 }, "doer", "dueOn", "progress", "actionState"],

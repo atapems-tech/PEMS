@@ -157,7 +157,7 @@
                 {
                   "width": 300,
                   "actions": [
-                    { "key": "open", "url": "{raw.openUrl}", "showWhen": "row.openUrl != ''", "icon": "bi-box-arrow-in-down-right" },
+                    { "use": "core.open-problem" },
                     { "key": "edit", "url": "{raw.editUrl}", "showWhen": "row.editUrl != ''" },
                     { "key": "up", "url": "/a/designer-move-up", "showWhen": "row.readOnly == ''", "method": "post", "icon": "bi-arrow-up" },
                     { "key": "down", "url": "/a/designer-move-down", "showWhen": "row.readOnly == ''", "method": "post", "icon": "bi-arrow-down" },
@@ -200,13 +200,7 @@
                 { "key": "examples", "header": { "en": "Examples", "fa": "نمونه‌ها" }, "width": 240 },
                 { "key": "description", "header": { "en": "Description", "fa": "توضیح" }, "width": 280 },
                 { "field": "source", "width": 110 },
-                {
-                  "width": 160,
-                  "actions": [
-                    { "key": "open", "url": "{raw.openUrl}", "showWhen": "row.openUrl != ''", "icon": "bi-box-arrow-in-down-right" },
-                    { "key": "edit", "url": "{raw.editUrl}", "showWhen": "row.editUrl != ''" }
-                  ]
-                }
+                { "width": 160, "actions": [{ "use": "core.open-problem" }, { "key": "edit", "url": "{raw.editUrl}", "showWhen": "row.editUrl != ''" }] }
               ],
               "texts": { "empty": { "en": "No known properties here", "fa": "ویژگی شناخته‌شده‌ای اینجا نیست" } }
             },
@@ -230,13 +224,7 @@
                 { "field": "pointer", "width": 240 },
                 { "key": "code", "type": "badge" },
                 { "field": "message", "width": 420 },
-                {
-                  "width": 160,
-                  "actions": [
-                    { "key": "open", "url": "{raw.openUrl}", "showWhen": "row.openUrl != ''", "icon": "bi-box-arrow-in-down-right" },
-                    { "key": "edit", "url": "{raw.editUrl}", "showWhen": "row.editUrl != ''" }
-                  ]
-                }
+                { "width": 160, "actions": [{ "use": "core.open-problem" }, { "key": "edit", "url": "{raw.editUrl}", "showWhen": "row.editUrl != ''" }] }
               ],
               "texts": { "empty": { "en": "No problems", "fa": "مشکلی نیست" } }
             },
@@ -262,7 +250,7 @@
                 { "field": "published", "width": 280 },
                 { "key": "shipped", "header": { "en": "Shipped", "fa": "عرضه‌شده" }, "width": 280 },
                 { "key": "upstreamChanged", "header": { "en": "Newer shipped", "fa": "عرضه تازه‌تر" }, "width": 110, "type": "bool" },
-                { "width": 120, "actions": [{ "key": "open", "url": "{raw.openUrl}", "showWhen": "row.openUrl != ''", "icon": "bi-box-arrow-in-down-right" }] }
+                { "width": 120, "actions": [{ "use": "core.open-problem" }] }
               ],
               "texts": { "empty": { "en": "Same as shipped, or not shipped by the product", "fa": "همانند نسخه عرضه‌شده، یا عرضه‌نشده توسط محصول" } }
             }

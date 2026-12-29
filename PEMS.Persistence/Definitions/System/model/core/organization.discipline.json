@@ -20,14 +20,7 @@
       ]
     },
     "menu": { "in": "admin.sub.org", "order": 30, "key": "admin.disciplines", "title": { "en": "Discipline Master Data", "fa": "داده‌ی پایه‌ی دیسیپلین" }, "icon": "bi-sliders" },
-    "storage": {
-      "adopt": {
-        "entity": "Discipline",
-        "table": { "name": "Disciplines", "key": "DisciplineId" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
-        "write": true
-      }
-    },
+    "storage": { "adopt": { "entity": "Discipline", "table": { "name": "Disciplines", "key": "DisciplineId" }, "system": ["created-at", "is-active"], "write": true } },
     "fields": [
       { "slug": "name", "multiline": true, "required": true },
       { "slug": "code", "multiline": true, "required": true, "normalize": ["trim", "upper"] },

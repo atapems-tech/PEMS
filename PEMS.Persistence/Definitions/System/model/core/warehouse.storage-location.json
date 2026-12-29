@@ -7,13 +7,7 @@
   "description": { "en": "The places inside a warehouse, on the StorageLocations table.", "fa": "جاهای درون یک انبار، روی جدول StorageLocations." },
   "payload": {
     "model": { "module": "warehouse", "slug": "storage-location", "titleField": "name" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "StorageLocations", "key": "StorageLocationId" },
-        "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "StorageLocations", "key": "StorageLocationId" }, "write": true, "system": ["created-at", "created-by", "is-active", "updated-by"] } },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true },
       { "slug": "name", "maxLength": 150, "required": true },

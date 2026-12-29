@@ -6,11 +6,6 @@
   "title": { "fa": "اقلام بازرسی اسکان", "en": "Accommodation inspection items" },
   "payload": {
     "model": { "module": "services", "slug": "accommodation-item", "titleField": "title" },
-    "fields": [
-      { "slug": "code", "maxLength": 30, "required": true, "unique": true },
-      { "slug": "title", "maxLength": 100, "required": true },
-      { "slug": "title-fa", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100 },
-      { "slug": "display-order", "type": "number" }
-    ]
+    "fields": { "use": "services.fields-of-an-item" }
   }
 }

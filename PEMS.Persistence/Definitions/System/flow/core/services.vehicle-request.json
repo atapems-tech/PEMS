@@ -4,10 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "تأیید درخواست خودرو", "en": "Vehicle request approval" },
-  "description": {
-    "en": "A vehicle request from its two approvals through the allocation to the return of the vehicle.",
-    "fa": "درخواست خودرو از دو تأیید و تخصیص تا بازگشت خودرو."
-  },
+  "description": { "en": "A vehicle request from its two approvals through the allocation to the return of the vehicle.", "fa": "درخواست خودرو از دو تأیید و تخصیص تا بازگشت خودرو." },
   "payload": {
     "flow": { "slug": "approval", "model": "vehicle-request" },
     "statuses": [

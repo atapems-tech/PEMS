@@ -16,7 +16,7 @@
         "table": { "name": "NetDemandRuns", "key": "NetDemandRunId" },
         "columns": { "requested-by": "RequestedByEmployeeId", "not-comparable": "NotComparableNoWarehouse" },
         "write": true,
-        "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": ["created-by", "updated-by"]
       }
     },
     "fields": [

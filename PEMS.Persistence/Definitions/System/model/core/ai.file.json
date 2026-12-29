@@ -10,6 +10,7 @@
   },
   "payload": {
     "model": { "module": "ai", "slug": "file", "titleField": "file-name" },
+    "shared": { "readers": ["SystemAdmin", "EngineeringManager", "DisciplineEngineer", "DocumentController", "ContractManager"] },
     "menu": {
       "links": [
         {
@@ -84,7 +85,7 @@
             "title": { "fa": "در انتظار طبقه‌بندی دستی", "en": "Pending manual classification" }
           },
           { "slug": "routed", "value": "Routed", "title": { "fa": "مسیریابی‌شده", "en": "Routed" } },
-          { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
+          { "slug": "rejected", "value": "Rejected" }
         ],
         "maxLength": 50
       },
@@ -474,7 +475,7 @@
         "submitLabel": { "en": "Upload to the AI intake queue", "fa": "بارگذاری در صف ورودی هوشمند" },
         "save": {
           "title": { "en": "Upload documents into the AI intake queue", "fa": "بارگذاری مدارک در صف ورودی هوشمند" },
-          "roles": ["SystemAdmin", "EngineeringManager", "DisciplineEngineer", "DocumentController", "ContractManager"],
+          "roles": { "use": "readers" },
           "success": { "en": "Uploaded.", "fa": "بارگذاری شد." },
           "redirect": "/p/intake",
           "steps": [
@@ -522,7 +523,7 @@
         "reads": {
           "intake-read-head": {
             "title": { "en": "What was read in an intake file", "fa": "آنچه در فایل دریافتی خوانده شد" },
-            "roles": ["SystemAdmin", "EngineeringManager", "DisciplineEngineer", "DocumentController", "ContractManager"],
+            "roles": { "use": "readers" },
             "provider": "file-analysis",
             "setup": "ai-file-read-head",
             "source": "intake-read-file",
@@ -530,7 +531,7 @@
           },
           "intake-read-file": {
             "title": { "en": "Intake file to read", "fa": "فایل دریافتی برای خواندن" },
-            "roles": ["SystemAdmin", "EngineeringManager", "DisciplineEngineer", "DocumentController", "ContractManager"],
+            "roles": { "use": "readers" },
             "fields": ["id", "file-name", "file-path"],
             "where": { "id": "param:id", "intake-stage": { "null": false } }
           }
@@ -538,7 +539,7 @@
         "actions": {
           "intake-start": {
             "title": { "en": "Read an intake file", "fa": "خواندن فایل دریافتی" },
-            "roles": ["SystemAdmin", "EngineeringManager", "DisciplineEngineer", "DocumentController", "ContractManager"],
+            "roles": { "use": "readers" },
             "success": { "en": "The file is being read.", "fa": "فایل در حال خوانده شدن است." },
             "steps": [
               {
@@ -560,7 +561,7 @@
           },
           "intake-failed": {
             "title": { "en": "Note a failed reading of an intake file", "fa": "ثبت خطای خواندن فایل دریافتی" },
-            "roles": ["SystemAdmin", "EngineeringManager", "DisciplineEngineer", "DocumentController", "ContractManager"],
+            "roles": { "use": "readers" },
             "success": { "en": "Noted.", "fa": "ثبت شد." },
             "steps": [
               {
@@ -574,7 +575,7 @@
           },
           "intake-classify": {
             "title": { "en": "Classify an intake file", "fa": "طبقه‌بندی فایل دریافتی" },
-            "roles": ["SystemAdmin", "EngineeringManager", "DisciplineEngineer", "DocumentController", "ContractManager"],
+            "roles": { "use": "readers" },
             "success": { "en": "The file was classified.", "fa": "فایل طبقه‌بندی شد." },
             "steps": [
               {

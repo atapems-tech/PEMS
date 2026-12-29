@@ -173,7 +173,7 @@
           "dismissed-shortage": "DismissedShortageQuantity"
         },
         "write": true,
-        "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": ["created-by", "updated-by"]
       }
     },
     "fields": [
@@ -1271,10 +1271,7 @@
                     "use": "run-history",
                     "texts": {
                       "more": { "fa": "کمبود از {{before}} (هنگام رد) به {{now}} رسید", "en": "shortage increased from {{before}} (at dismissal) to {{now}}" },
-                      "newSource": {
-                        "fa": "منبع تقاضایی که هنگام رد نبود اکنون سهم دارد",
-                        "en": "a demand source that did not exist at dismissal now contributes"
-                      }
+                      "newSource": { "fa": "منبع تقاضایی که هنگام رد نبود اکنون سهم دارد", "en": "a demand source that did not exist at dismissal now contributes" }
                     },
                     "values": {
                       "let": { "dismissed": "coalesce(current['dismissed-shortage'], 0)" },

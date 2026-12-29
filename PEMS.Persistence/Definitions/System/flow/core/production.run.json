@@ -68,7 +68,6 @@
       },
       {
         "slug": "complete",
-        "title": { "fa": "تکمیل", "en": "Complete" },
         "from": ["in-progress"],
         "to": "completed",
         "gate": "create",
@@ -87,7 +86,6 @@
       },
       {
         "slug": "cancel",
-        "title": { "fa": "لغو", "en": "Cancel" },
         "from": ["planned", "in-progress", "paused", "on-hold"],
         "to": "cancelled",
         "gate": "delete",

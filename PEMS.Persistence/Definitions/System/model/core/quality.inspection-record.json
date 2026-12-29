@@ -16,7 +16,7 @@
         "table": { "name": "InspectionRecords", "key": "InspectionRecordId" },
         "columns": { "itp-line": "ITPLineItemId", "discipline": "QCDisciplineId" },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+        "system": ["created-at", "is-active"]
       }
     },
     "fields": [
@@ -31,8 +31,8 @@
         "type": "choice",
         "choices": [
           { "slug": "acceptable", "value": "Acceptable", "title": { "fa": "قابل قبول", "en": "Acceptable" } },
-          { "slug": "reject", "value": "Reject", "title": { "fa": "رد", "en": "Reject" } },
-          { "slug": "warning", "value": "Warning", "title": { "fa": "هشدار", "en": "Warning" } }
+          { "slug": "reject", "value": "Reject" },
+          { "slug": "warning", "value": "Warning" }
         ]
       },
       { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 2000, "multiline": true }

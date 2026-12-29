@@ -43,7 +43,7 @@
           "override-approved-by": "OverrideApprovedByEmployeeId",
           "assigned-by": "AssignedByEmployeeId"
         },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+        "system": ["created-at", "created-by", "is-active", "updated-by"],
         "write": true
       }
     },
@@ -53,7 +53,7 @@
       {
         "slug": "status",
         "choices": [
-          { "slug": "active", "value": "Active", "title": { "en": "Active", "fa": "فعال" } },
+          { "slug": "active", "value": "Active" },
           { "slug": "suspended", "value": "Suspended", "title": { "en": "Suspended", "fa": "معلق" } },
           { "slug": "retired", "value": "Retired", "title": { "en": "Retired", "fa": "بایگانی‌شده" } }
         ],
@@ -67,8 +67,8 @@
         "choices": [
           { "slug": "none", "value": "None", "title": { "en": "None", "fa": "ندارد" } },
           { "slug": "pending", "value": "Pending", "title": { "en": "Pending approval", "fa": "در انتظار تأیید" } },
-          { "slug": "approved", "value": "Approved", "title": { "en": "Approved", "fa": "تأییدشده" } },
-          { "slug": "rejected", "value": "Rejected", "title": { "en": "Rejected", "fa": "ردشده" } }
+          { "slug": "approved", "value": "Approved" },
+          { "slug": "rejected", "value": "Rejected" }
         ],
         "required": true,
         "maxLength": 20,

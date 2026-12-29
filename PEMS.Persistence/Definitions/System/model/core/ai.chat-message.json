@@ -19,9 +19,7 @@
       "icon": "bi-chat-dots",
       "roles": ["SystemAdmin", "EngineeringManager", "DisciplineEngineer", "DocumentController", "ContractManager"]
     },
-    "storage": {
-      "adopt": { "table": { "name": "ChatMessages", "key": "ChatMessageId" }, "columns": { "owner": "UserId" }, "system": { "use": "ai.system-columns" }, "write": true }
-    },
+    "storage": { "adopt": { "table": { "name": "ChatMessages", "key": "ChatMessageId" }, "columns": { "owner": "UserId" }, "system": ["created-at"], "write": true } },
     "fields": [
       { "slug": "owner", "type": "number", "title": { "en": "User", "fa": "کاربر" }, "required": true },
       { "slug": "role", "required": true, "maxLength": 20, "default": "User" },

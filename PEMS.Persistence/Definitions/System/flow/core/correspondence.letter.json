@@ -384,7 +384,6 @@
       },
       {
         "slug": "approve",
-        "title": { "fa": "تأیید", "en": "Approve" },
         "from": ["pending-approval"],
         "to": "approved",
         "gate": "decide",
@@ -464,7 +463,6 @@
       },
       {
         "slug": "reject",
-        "title": { "fa": "رد", "en": "Reject" },
         "from": ["pending-approval"],
         "to": "rejected",
         "gate": "decide",
@@ -540,7 +538,6 @@
       },
       {
         "slug": "issue",
-        "title": { "fa": "صدور", "en": "Issue" },
         "from": ["approved"],
         "to": "issued",
         "gate": "manage",
@@ -577,10 +574,7 @@
         "guards": [
           {
             "when": "values['letter-type'] != 'Internal'",
-            "message": {
-              "fa": "فقط نامه‌ی داخلی «ارسال» می‌شود؛ نامه‌ی خارجی با «صدور» منتشر می‌شود.",
-              "en": "Only an internal letter is sent; an outgoing letter is issued."
-            }
+            "message": { "fa": "فقط نامه‌ی داخلی «ارسال» می‌شود؛ نامه‌ی خارجی با «صدور» منتشر می‌شود.", "en": "Only an internal letter is sent; an outgoing letter is issued." }
           },
           {
             "when": "values.state == 'draft' and values['approval-required'] == true",
@@ -674,7 +668,6 @@
       },
       {
         "slug": "close",
-        "title": { "fa": "بستن", "en": "Close" },
         "from": ["registered", "under-review", "referred", "sent", "acknowledged", "issued"],
         "to": "closed",
         "gate": "manage",

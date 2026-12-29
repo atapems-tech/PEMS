@@ -14,7 +14,7 @@
       "adopt": {
         "table": { "name": "AIExtractedTags", "key": "ExtractedTagId" },
         "columns": { "file": "AttachmentId", "equipment": "LinkedEquipmentId", "reviewed-at": "ReviewedDate" },
-        "system": { "use": "ai.system-columns" },
+        "system": ["created-at"],
         "write": true
       }
     },

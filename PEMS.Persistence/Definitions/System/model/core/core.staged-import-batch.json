@@ -257,9 +257,7 @@
           "search": ["file-name"],
           "sort": ["-created-at"],
           "where": { "profile-key": { "in": ["equipment-import-stage", "equipment-scan-stage"] } },
-          "as": {
-            "createdAtUtc": "created-at"
-          }
+          "as": { "createdAtUtc": "created-at" }
         }
       },
       "history-import": {
@@ -512,9 +510,7 @@
           "search": ["file-name"],
           "sort": ["-created-at"],
           "where": { "profile-key": "efla-stage" },
-          "as": {
-            "createdAtUtc": "created-at"
-          }
+          "as": { "createdAtUtc": "created-at" }
         }
       },
       "mrs-import-batches-grid": {
@@ -575,9 +571,7 @@
           "search": ["file-name"],
           "sort": ["-created-at"],
           "where": { "profile-key": "organization-import-stage" },
-          "as": {
-            "createdAtUtc": "created-at"
-          }
+          "as": { "createdAtUtc": "created-at" }
         }
       },
       "fl-import": {
@@ -627,9 +621,7 @@
           "search": ["file-name"],
           "sort": ["-created-at"],
           "where": { "target-record-type": "assets.functional-location" },
-          "as": {
-            "createdAtUtc": "created-at"
-          }
+          "as": { "createdAtUtc": "created-at" }
         }
       }
     },
@@ -690,13 +682,7 @@
         "record": "id",
         "columns": 1
       },
-      "equipment-import-discard": {
-        "title": { "en": "Discard the batch", "fa": "حذف دسته" },
-        "openIn": "dialog",
-        "submitLabel": { "en": "Discard the whole batch", "fa": "حذف کل دسته" },
-        "record": "id",
-        "columns": 1
-      },
+      "equipment-import-discard": { "use": "core.discard-import" },
       "equipment-import-reject": { "use": "reject-form", "title": { "en": "Reject equipment import rows", "fa": "رد ردیف‌های ورود تجهیزات" } },
       "equipment-scan-commit": {
         "title": { "en": "Commit the batch", "fa": "ثبت دسته" },
@@ -705,19 +691,13 @@
         "record": "id",
         "columns": 1
       },
-      "equipment-scan-discard": {
-        "title": { "en": "Discard the batch", "fa": "حذف دسته" },
-        "openIn": "dialog",
-        "submitLabel": { "en": "Discard the whole batch", "fa": "حذف کل دسته" },
-        "record": "id",
-        "columns": 1
-      },
+      "equipment-scan-discard": { "use": "core.discard-import" },
       "equipment-scan-reject": { "use": "reject-form", "title": { "en": "Reject scanned tags", "fa": "رد تگ‌های اسکن‌شده" } },
       "fl-import-upload": {
         "title": { "en": "Upload a workbook", "fa": "بارگذاری فایل" },
         "submitLabel": { "en": "Upload", "fa": "بارگذاری" },
         "actionKey": "fl-import-stage",
-        "fields": [{ "name": "file", "label": { "en": "Excel file (.xlsx)", "fa": "فایل Excel (.xlsx)" }, "kind": "file", "required": true }],
+        "fields": [{ "use": "core.excel-file" }],
         "columns": 1
       },
       "fl-import-commit": {
@@ -727,19 +707,13 @@
         "record": "id",
         "columns": 1
       },
-      "fl-import-discard": {
-        "title": { "en": "Discard the batch", "fa": "حذف دسته" },
-        "openIn": "dialog",
-        "submitLabel": { "en": "Discard the whole batch", "fa": "حذف کل دسته" },
-        "record": "id",
-        "columns": 1
-      },
+      "fl-import-discard": { "use": "core.discard-import" },
       "fl-import-reject": { "use": "reject-form", "title": { "en": "Reject functional location import rows", "fa": "رد ردیف‌های ورود محل‌های عملکردی" } },
       "history-import-upload": {
         "title": { "fa": "بارگذاری فایل سوابق نگهداری", "en": "Upload a maintenance history workbook" },
         "submitLabel": { "fa": "بارگذاری فایل سوابق نگهداری", "en": "Upload a maintenance history workbook" },
         "actionKey": "history-import-stage",
-        "fields": [{ "name": "file", "label": { "en": "Excel file (.xlsx)", "fa": "فایل Excel (.xlsx)" }, "kind": "file", "required": true }],
+        "fields": [{ "use": "core.excel-file" }],
         "columns": 1
       },
       "history-import-commit": {
@@ -771,10 +745,7 @@
             "label": "project-name"
           }
         },
-        "fields": [
-          { "name": "projectId", "kind": "select", "required": true, "optionsFrom": "mdr-import-project-options-opts" },
-          { "name": "file", "kind": "file", "label": { "en": "Excel file (.xlsx)", "fa": "فایل Excel (.xlsx)" }, "required": true }
-        ]
+        "fields": [{ "name": "projectId", "kind": "select", "required": true, "optionsFrom": "mdr-import-project-options-opts" }, { "use": "core.excel-file" }]
       },
       "mdr-import-commit": {
         "title": { "fa": "ثبت نهایی دسته‌ی ایمپورت MDR", "en": "Commit MDR import batch" },
@@ -795,7 +766,7 @@
         "title": { "fa": "بارگذاری فایل قرائت‌های وضعیت", "en": "Upload a condition reading workbook" },
         "submitLabel": { "fa": "بارگذاری فایل قرائت‌های وضعیت", "en": "Upload a condition reading workbook" },
         "actionKey": "reading-import-stage",
-        "fields": [{ "name": "file", "label": { "en": "Excel file (.xlsx)", "fa": "فایل Excel (.xlsx)" }, "kind": "file", "required": true }],
+        "fields": [{ "use": "core.excel-file" }],
         "columns": 1
       },
       "reading-import-commit": {
@@ -871,10 +842,7 @@
             "label": "project-name"
           }
         },
-        "fields": [
-          { "name": "projectId", "kind": "select", "required": true, "optionsFrom": "vdr-import-project-options-opts" },
-          { "name": "file", "kind": "file", "label": { "en": "Excel file (.xlsx)", "fa": "فایل Excel (.xlsx)" }, "required": true }
-        ]
+        "fields": [{ "name": "projectId", "kind": "select", "required": true, "optionsFrom": "vdr-import-project-options-opts" }, { "use": "core.excel-file" }]
       },
       "vdr-import-commit": {
         "title": { "fa": "ثبت نهایی دسته‌ی ایمپورت VDR", "en": "Commit VDR import batch" },
@@ -993,9 +961,7 @@
         ],
         "search": ["file-name", "profile-key", "mapping-version"],
         "sort": ["-created-at"],
-        "as": {
-          "createdAtUtc": "created-at"
-        }
+        "as": { "createdAtUtc": "created-at" }
       }
     }
   }

@@ -33,7 +33,7 @@
           "shift": "ShiftDefinitionId"
         },
         "write": true,
-        "system": { "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "is-active": null }
+        "system": ["created-at", "created-by", "updated-by"]
       }
     },
     "fields": [

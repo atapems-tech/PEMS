@@ -7,18 +7,8 @@
   "description": { "en": "The certificates a job may ask of a person, on the Certifications table.", "fa": "گواهینامه‌هایی که یک کار می‌تواند از نفر بخواهد، روی جدول Certifications." },
   "payload": {
     "model": { "module": "maintenance", "slug": "certification", "titleField": "name" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "Certifications", "key": "CertificationId" },
-        "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
-      }
-    },
-    "fields": [
-      { "slug": "name", "maxLength": 150, "required": true },
-      { "slug": "discipline", "type": "lookup", "target": "organization.discipline" },
-      { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true }
-    ],
+    "storage": { "adopt": { "table": { "name": "Certifications", "key": "CertificationId" }, "write": true, "system": ["created-at", "created-by", "is-active", "updated-by"] } },
+    "fields": { "use": "maintenance.fields-of-a-proof" },
     "rules": { "unique": [{ "fields": ["name"], "message": { "en": "A certification with the same name already exists.", "fa": "گواهینامه‌ای با همین نام از قبل وجود دارد." } }] },
     "list": {
       "mmd-certifications": {

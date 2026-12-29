@@ -4,10 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Correspondence", "fa": "مکاتبات" },
-  "description": {
-    "en": "Incoming, outgoing and internal letters, with their referrals and approvals.",
-    "fa": "نامه‌های وارده، صادره و داخلی، با ارجاع‌ها و تأییدهایشان."
-  },
+  "description": { "en": "Incoming, outgoing and internal letters, with their referrals and approvals.", "fa": "نامه‌های وارده، صادره و داخلی، با ارجاع‌ها و تأییدهایشان." },
   "payload": {
     "module": { "slug": "correspondence", "enabled": true },
     "shared": {
@@ -37,7 +34,6 @@
           "link": "/p/letter-details?id={id}"
         }
       ],
-      "system-columns": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
       "back-to-letters": {
         "id": "back",
         "component": "button",

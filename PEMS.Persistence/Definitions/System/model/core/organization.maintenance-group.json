@@ -21,11 +21,7 @@
       "new-group": {
         "use": "maintenance.new-name",
         "save": { "map": null, "rules": "mmd" },
-        "fields": [
-          { "field": "code" },
-          { "field": "name" },
-          { "field": "discipline", "optionsFrom": "mmd-disciplines-choices" }
-        ]
+        "fields": [{ "field": "code" }, { "field": "name" }, { "field": "discipline", "optionsFrom": "mmd-disciplines-choices" }]
       }
     },
     "storage": {
@@ -33,7 +29,7 @@
         "entity": "MaintenanceGroup",
         "table": { "name": "MaintenanceGroups", "key": "MaintenanceGroupId" },
         "columns": { "parent-group": "ParentMaintenanceGroupId" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": ["created-at", "is-active"],
         "write": true
       },
       "persons": { "scope": "MaintenanceGroup", "discipline": "discipline" }
@@ -130,9 +126,7 @@
           { "key": "detail", "header": { "en": "Details", "fa": "جزئیات" }, "width": 300 },
           { "key": "isActive", "width": 80 }
         ],
-        "rows": {
-          "parameters": { "use": "rows-of-groups", "with": { "discipline": "detail" }, "sort": ["name"], "where": { "is-active": true } }
-        }
+        "rows": { "parameters": { "use": "rows-of-groups", "with": { "discipline": "detail" }, "sort": ["name"], "where": { "is-active": true } } }
       }
     },
     "form": {

@@ -43,7 +43,7 @@
       },
       { "slug": "indicator", "type": "lookup", "target": "indicators.indicator", "title": { "fa": "شاخص (بانک شاخص‌ها)", "en": "Indicator (indicator bank)" } }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
+    "rules": { "unique": [{ "use": "erm.unique-code" }] },
     "list": {
       "erm-kri": {
         "columns": [
@@ -130,10 +130,7 @@
               ]
             },
             { "id": "kri-value", "component": "def:erm-kri-value-grid", "inputs": { "asked": "?f.kriId={{params.id|url}}" } },
-            {
-              "id": "kri-value-new",
-              "blocks": [{ "href": "/f/erm-kri-value?kri={{params.id|url}}", "text": { "fa": "جدید: مقدار شاخص", "en": "New: KRI value" } }]
-            }
+            { "id": "kri-value-new", "blocks": [{ "href": "/f/erm-kri-value?kri={{params.id|url}}", "text": { "fa": "جدید: مقدار شاخص", "en": "New: KRI value" } }] }
           ]
         }
       }

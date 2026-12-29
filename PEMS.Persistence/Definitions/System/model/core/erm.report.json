@@ -31,7 +31,7 @@
         "rollup": { "model": "erm.report-line", "parent": "report", "measure": "count", "where": { "is-active": true, "level": "HIGH" } }
       }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
+    "rules": { "unique": [{ "use": "erm.unique-code" }] },
     "list": {
       "erm-report": {
         "columns": ["code", { "key": "title", "width": 280 }, "reportDate", "validity", "lineCount", "highCount"],
@@ -60,7 +60,7 @@
               {
                 "as": "row",
                 "handler": "record.create",
-                "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }],
+                "unique": [{ "use": "erm.unique-code" }],
                 "values": { "fileKey": "step:file.key" },
                 "map": ["code", "title", "title-fa", "report-date", "author", "framework", "validity", "remark", { "fileKey": "file" }]
               },

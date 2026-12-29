@@ -42,7 +42,7 @@
           "instruction": "ReferInstruction",
           "last-matched": "LastMatchedDate"
         },
-        "system": { "use": "correspondence.system-columns" },
+        "system": ["created-at"],
         "write": true
       }
     },

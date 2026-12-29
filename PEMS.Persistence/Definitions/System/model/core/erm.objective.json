@@ -14,7 +14,7 @@
       { "slug": "title-fa", "maxLength": 200, "required": true },
       { "slug": "parent", "type": "lookup", "target": "erm.objective", "title": { "fa": "والد", "en": "Parent" } }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
+    "rules": { "unique": [{ "use": "erm.unique-code" }] },
     "list": {
       "erm-objective": {
         "columns": ["code", { "key": "treeLabel", "header": { "fa": "عنوان", "en": "Title" }, "width": 320, "sortable": false, "filterable": false }, "parentName", "isActive"],

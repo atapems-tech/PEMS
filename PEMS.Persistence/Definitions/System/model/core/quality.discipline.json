@@ -7,13 +7,7 @@
   "description": { "en": "The disciplines of quality control, on the QCDisciplines table; read only.", "fa": "دیسیپلین‌های کنترل کیفیت، روی جدول QCDisciplines؛ فقط خواندنی." },
   "payload": {
     "model": { "module": "quality", "slug": "discipline", "titleField": "name" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "QCDisciplines", "key": "QCDisciplineId" },
-        "write": false,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "QCDisciplines", "key": "QCDisciplineId" }, "write": false, "system": ["created-at", "created-by", "is-active", "updated-by"] } },
     "fields": [{ "slug": "code", "maxLength": 30, "required": true }, { "slug": "name", "maxLength": 150, "required": true }],
     "access": { "everyone": ["read"], "derived": "none" }
   }

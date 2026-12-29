@@ -52,7 +52,7 @@
         "table": { "name": "Assets", "key": "AssetId" },
         "columns": { "location-text": "FunctionalLocation" },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+        "system": ["created-at", "is-active"]
       }
     },
     "fields": [
@@ -65,7 +65,7 @@
       {
         "slug": "status",
         "choices": [
-          { "slug": "active", "value": "Active", "title": { "en": "Active", "fa": "فعال" } },
+          { "slug": "active", "value": "Active" },
           { "slug": "standby", "value": "Standby", "title": { "en": "Standby", "fa": "آماده‌به‌کار" } },
           { "slug": "retired", "value": "Retired", "title": { "en": "Retired", "fa": "بازنشسته" } }
         ],
@@ -105,7 +105,11 @@
           { "key": "functionalLocation", "width": 260 }
         ],
         "width": 100,
-        "buttons": [{ "key": "details", "url": "/p/asset-details?id={id}" }, { "key": "edit", "url": "/f/asset/{id}", "permission": "Equipment.Edit" }, { "key": "toggle", "url": "/a/asset-toggle-active", "permission": "Equipment.Edit" }],
+        "buttons": [
+          { "key": "details", "url": "/p/asset-details?id={id}" },
+          { "key": "edit", "url": "/f/asset/{id}", "permission": "Equipment.Edit" },
+          { "key": "toggle", "url": "/a/asset-toggle-active", "permission": "Equipment.Edit" }
+        ],
         "buttonsWidth": 300,
         "args": { "newUrl": "/f/asset", "newPermission": "Equipment.Create", "newLabel": { "en": "New asset", "fa": "دارایی جدید" } },
         "rows": {
@@ -133,7 +137,8 @@
             "success": { "en": "Asset status updated", "fa": "وضعیت دارایی به‌روز شد" },
             "redirect": "/p/assets",
             "redirectBack": true,
-            "permission": "Equipment.Edit", "handler": "record.toggle"
+            "permission": "Equipment.Edit",
+            "handler": "record.toggle"
           }
         }
       },
@@ -174,7 +179,8 @@
             "title": { "en": "Create asset", "fa": "ایجاد دارایی" },
             "success": { "en": "Asset created.", "fa": "دارایی ایجاد شد." },
             "redirect": "/p/assets",
-            "permission": "Equipment.Create", "handler": "record.create",
+            "permission": "Equipment.Create",
+            "handler": "record.create",
             "map": ["*", { "functionalLocation": "location-text" }]
           }
         },
@@ -185,7 +191,8 @@
             "title": { "en": "Edit asset", "fa": "ویرایش دارایی" },
             "success": { "en": "Asset updated.", "fa": "دارایی به‌روز شد." },
             "redirect": "/p/assets",
-            "permission": "Equipment.Edit", "handler": "record.update",
+            "permission": "Equipment.Edit",
+            "handler": "record.update",
             "map": ["*", { "functionalLocation": "location-text" }],
             "required": ["asset-number"]
           }

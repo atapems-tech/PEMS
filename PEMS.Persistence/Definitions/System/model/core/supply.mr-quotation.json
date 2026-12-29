@@ -23,7 +23,7 @@
           "approval": "ApprovalStatus"
         },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+        "system": ["created-at", "is-active"]
       }
     },
     "fields": [
@@ -41,7 +41,7 @@
         "default": "Not Sent",
         "choices": [
           { "slug": "not-sent", "value": "Not Sent", "title": { "en": "Not sent", "fa": "ارسال‌نشده" } },
-          { "slug": "sent", "value": "Sent", "title": { "en": "Sent", "fa": "ارسال‌شده" } },
+          { "slug": "sent", "value": "Sent" },
           { "slug": "received", "value": "Received", "title": { "en": "Received", "fa": "دریافت‌شده" } },
           { "slug": "under-evaluation", "value": "Under Evaluation", "title": { "en": "Under evaluation", "fa": "در حال ارزیابی" } },
           { "slug": "evaluated", "value": "Evaluated", "title": { "en": "Evaluated", "fa": "ارزیابی‌شده" } }

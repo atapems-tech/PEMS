@@ -27,8 +27,8 @@
         "slug": "status",
         "type": "choice",
         "choices": [
-          { "slug": "active", "value": "Active", "title": { "fa": "فعال", "en": "Active" } },
-          { "slug": "draft", "value": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },
+          { "slug": "active", "value": "Active" },
+          { "slug": "draft", "value": "Draft" },
           { "slug": "superseded", "value": "Superseded", "title": { "fa": "جایگزین‌شده (آرشیو)", "en": "Superseded" } }
         ],
         "required": true,

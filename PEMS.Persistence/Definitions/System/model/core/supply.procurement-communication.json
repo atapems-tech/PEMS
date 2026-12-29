@@ -16,7 +16,7 @@
         "table": { "name": "ProcurementCommunications", "key": "ProcurementCommunicationId" },
         "columns": { "package": "ProcurementPackageId", "tender": "TenderId", "attachment": "AttachmentId" },
         "write": true,
-        "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": ["created-by", "updated-by"]
       },
       "attachments": { "fields": ["attachment"] }
     },
@@ -46,9 +46,9 @@
         "maxLength": 50,
         "default": "Open",
         "choices": [
-          { "slug": "open", "value": "Open", "title": { "en": "Open", "fa": "باز" } },
+          { "slug": "open", "value": "Open" },
           { "slug": "answered", "value": "Answered", "title": { "en": "Answered", "fa": "پاسخ داده‌شده" } },
-          { "slug": "closed", "value": "Closed", "title": { "en": "Closed", "fa": "بسته‌شده" } }
+          { "slug": "closed", "value": "Closed" }
         ]
       },
       { "slug": "response-text", "multiline": true },

@@ -8,12 +8,7 @@
   "payload": {
     "model": { "module": "work", "slug": "job-plan-material", "titleField": "material-item" },
     "storage": {
-      "adopt": {
-        "table": { "name": "JobPlanRequiredMaterials", "key": "JobPlanRequiredMaterialId" },
-        "columns": { "uom": "UomId" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
-        "write": true
-      }
+      "adopt": { "table": { "name": "JobPlanRequiredMaterials", "key": "JobPlanRequiredMaterialId" }, "columns": { "uom": "UomId" }, "system": ["created-at"], "write": true }
     },
     "fields": [
       { "slug": "job-plan", "type": "lookup", "target": "work.job-plan", "required": true },

@@ -12,8 +12,8 @@
       { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
     ],
     "transitions": [
-      { "slug": "approve", "title": { "fa": "تأیید", "en": "Approve" }, "from": ["opened"], "to": "completed", "action": "Approve", "roles": ["Supply.Committee"] },
-      { "slug": "reject", "title": { "fa": "رد", "en": "Reject" }, "from": ["opened"], "to": "rejected", "action": "Reject", "roles": ["Supply.Committee"] }
+      { "slug": "approve", "from": ["opened"], "to": "completed", "action": "Approve", "roles": ["Supply.Committee"] },
+      { "slug": "reject", "from": ["opened"], "to": "rejected", "action": "Reject", "roles": ["Supply.Committee"] }
     ],
     "legacy": {
       "workflow": "supply-opening-signoff",

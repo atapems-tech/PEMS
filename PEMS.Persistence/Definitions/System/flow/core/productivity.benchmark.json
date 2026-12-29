@@ -4,10 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Benchmarking", "fa": "هم‌طرازی" },
-  "description": {
-    "en": "The approval of a benchmarking visit and the recording of its report.",
-    "fa": "تأیید بازدید هم‌طرازی و ثبت گزارش آن."
-  },
+  "description": { "en": "The approval of a benchmarking visit and the recording of its report.", "fa": "تأیید بازدید هم‌طرازی و ثبت گزارش آن." },
   "payload": {
     "flow": { "slug": "benchmark", "model": "benchmark" },
     "statuses": [
@@ -26,7 +23,7 @@
         "roles": ["Productivity.Committee"],
         "requirePermission": true
       },
-      { "slug": "reject", "title": { "en": "Reject", "fa": "رد" }, "from": ["approval"], "to": "rejected", "roles": ["Productivity.Committee"] },
+      { "slug": "reject", "from": ["approval"], "to": "rejected", "roles": ["Productivity.Committee"] },
       {
         "slug": "report-recorded",
         "title": { "en": "Report recorded", "fa": "گزارش ثبت شد" },

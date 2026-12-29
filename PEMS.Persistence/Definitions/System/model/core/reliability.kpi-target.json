@@ -10,14 +10,7 @@
   },
   "payload": {
     "model": { "module": "reliability", "slug": "kpi-target", "titleField": "kpi-key" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "KpiTargets", "key": "KpiTargetId" },
-        "columns": { "enabled": "IsActive" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": "ModifiedDate", "updated-by": null },
-        "write": true
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "KpiTargets", "key": "KpiTargetId" }, "columns": { "enabled": "IsActive" }, "system": ["created-at", "updated-at"], "write": true } },
     "fields": [
       { "slug": "kpi-key", "title": { "en": "KPI", "fa": "شاخص" }, "required": true, "maxLength": 60 },
       { "scale": 4, "slug": "target-value", "type": "decimal", "title": { "en": "Target", "fa": "هدف" } },

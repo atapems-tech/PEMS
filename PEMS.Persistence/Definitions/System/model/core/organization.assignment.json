@@ -70,12 +70,7 @@
       }
     },
     "storage": {
-      "adopt": {
-        "entity": "EmployeeAssignment",
-        "table": { "name": "EmployeeAssignments", "key": "EmployeeAssignmentId" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
-        "write": true
-      }
+      "adopt": { "entity": "EmployeeAssignment", "table": { "name": "EmployeeAssignments", "key": "EmployeeAssignmentId" }, "system": ["created-at", "is-active"], "write": true }
     },
     "fields": [
       { "slug": "position", "type": "lookup", "target": "organization.position", "required": true },

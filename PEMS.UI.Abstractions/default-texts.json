@@ -1,5 +1,5 @@
 {
-  "$comment": "SCRUM-1247, SCRUM-1279 (ADR-0008, guideline 10 section 7a): the standard texts of the engines, each in fa and en, read by DefaultTexts (an embedded resource). columns: grid column headers by column key; rowActions: grid row action labels by action key; rowActionIcons: their icons (Bootstrap classes); texts: other engine texts by key. A text with {0}, {1}, ... is a template: both languages have the same placeholders (DefaultTexts.Format). A text two places share is written at one of them; the other says where it stands (\"columns.status\"). A text written in a definition always wins over these.",
+  "$comment": "SCRUM-1247, SCRUM-1279 (ADR-0008, guideline 10 section 7a): the standard texts of the engines, each in fa and en, read by DefaultTexts (an embedded resource). columns: grid column headers by column key; states: common statuses, steps and choices by slug; rowActions: grid row action labels by action key; rowActionIcons: their icons (Bootstrap classes); texts: other engine texts by key. A text with {0}, {1}, ... is a template: both languages have the same placeholders (DefaultTexts.Format). A text two places share is written at one of them; the other says where it stands (\"columns.status\"). A text written in a definition always wins over these.",
   "columns": {
     "status": { "en": "Status", "fa": "وضعیت" },
     "code": { "en": "Code", "fa": "کد" },
@@ -176,6 +176,36 @@
     "deactivate": { "en": "Deactivate", "fa": "غیرفعال‌سازی" },
     "up": { "en": "Up", "fa": "بالا" },
     "down": { "en": "Down", "fa": "پایین" }
+  },
+  "states": {
+    "active": "columns.isActive",
+    "approve": "rowActions.approve",
+    "approved": { "en": "Approved", "fa": "تأییدشده" },
+    "cancel": { "en": "Cancel", "fa": "لغو" },
+    "cancelled": { "en": "Cancelled", "fa": "لغوشده" },
+    "close": "texts.ui.contextDrawer.closeLabel",
+    "closed": { "en": "Closed", "fa": "بسته‌شده" },
+    "complete": { "en": "Complete", "fa": "تکمیل" },
+    "completed": { "en": "Completed", "fa": "تکمیل‌شده" },
+    "draft": "texts.changeSet.status.draft",
+    "high": { "en": "High", "fa": "زیاد" },
+    "in-progress": { "en": "In progress", "fa": "در حال انجام" },
+    "internal": { "en": "Internal", "fa": "داخلی" },
+    "issue": { "en": "Issue", "fa": "صدور" },
+    "issued": { "en": "Issued", "fa": "صادرشده" },
+    "low": { "en": "Low", "fa": "کم" },
+    "manual": { "en": "Manual", "fa": "دستی" },
+    "medium": { "en": "Medium", "fa": "متوسط" },
+    "open": "texts.changeSet.status.open",
+    "other": "texts.screen.other",
+    "pending": { "en": "Pending", "fa": "در انتظار" },
+    "planned": { "en": "Planned", "fa": "برنامه‌ریزی‌شده" },
+    "reject": "rowActions.reject",
+    "rejected": { "en": "Rejected", "fa": "ردشده" },
+    "sent": { "en": "Sent", "fa": "ارسال‌شده" },
+    "submitted": { "en": "Submitted", "fa": "ارسال‌شده" },
+    "superseded": { "en": "Superseded", "fa": "جایگزین‌شده" },
+    "warning": "texts.changeSet.severity.warning"
   },
   "flowActs": {
     "Approve": { "tone": "success" },

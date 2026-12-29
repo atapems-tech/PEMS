@@ -37,7 +37,9 @@
       "space-key": { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "maxLength": null }
     },
     "menu": { "in": "sec.projctrl", "order": 15, "key": "proj.taskmanager", "page": "task-manager", "title": { "en": "Task Manager", "fa": "مدیریت وظایف" }, "icon": "bi-kanban" },
-    "storage": { "adopt": { "entity": "WorkSpace", "table": { "name": "WorkSpaces", "key": "WorkSpaceId" }, "system": { "use": "tasks.system-columns" }, "write": true } },
+    "storage": {
+      "adopt": { "entity": "WorkSpace", "table": { "name": "WorkSpaces", "key": "WorkSpaceId" }, "system": ["created-at", "created-by", "is-active", "updated-by"], "write": true }
+    },
     "fields": [
       { "slug": "key", "maxLength": 10, "normalize": ["trim", "upper"] },
       { "slug": "name", "maxLength": 150, "normalize": ["trim"], "twin": "name-fa", "required": true },
@@ -362,12 +364,7 @@
           ],
           "unique": [{ "fields": ["key"], "message": { "fa": "این کلید قبلاً استفاده شده است.", "en": "This key is already used." } }],
           "seed": [
-            {
-              "model": "tasks.status",
-              "parent": "work-space",
-              "as": "todo",
-              "values": { "name": "To Do", "name-fa": "برای انجام", "category": "ToDo", "sort-order": 1 }
-            },
+            { "model": "tasks.status", "parent": "work-space", "as": "todo", "values": { "name": "To Do", "name-fa": "برای انجام", "category": "ToDo", "sort-order": 1 } },
             {
               "model": "tasks.status",
               "parent": "work-space",
@@ -380,12 +377,7 @@
               "as": "review",
               "values": { "name": "In Review", "name-fa": "در حال بررسی", "category": "InProgress", "sort-order": 3 }
             },
-            {
-              "model": "tasks.status",
-              "parent": "work-space",
-              "as": "done",
-              "values": { "name": "Done", "name-fa": "انجام‌شده", "category": "Done", "sort-order": 4 }
-            },
+            { "model": "tasks.status", "parent": "work-space", "as": "done", "values": { "name": "Done", "name-fa": "انجام‌شده", "category": "Done", "sort-order": 4 } },
             {
               "model": "tasks.type",
               "parent": "work-space",
@@ -396,11 +388,7 @@
               "parent": "work-space",
               "values": { "name": "Story", "name-fa": "داستان کاربر", "icon": "bi-bookmark", "is-subtask": false, "sort-order": 2 }
             },
-            {
-              "model": "tasks.type",
-              "parent": "work-space",
-              "values": { "name": "Bug", "name-fa": "اشکال", "icon": "bi-bug", "is-subtask": false, "sort-order": 3 }
-            },
+            { "model": "tasks.type", "parent": "work-space", "values": { "name": "Bug", "name-fa": "اشکال", "icon": "bi-bug", "is-subtask": false, "sort-order": 3 } },
             {
               "model": "tasks.type",
               "parent": "work-space",
@@ -622,22 +610,12 @@
           "task-admin-transitions": {
             "title": { "en": "Transitions of a space", "fa": "گذارهای فضا" },
             "permission": "tasks.work-space.write",
-            "read": {
-              "model": "tasks.status",
-              "fields": ["name", "sort-order"],
-              "where": { "work-space": "param:id", "is-active": true },
-              "sort": ["sort-order"]
-            },
+            "read": { "model": "tasks.status", "fields": ["name", "sort-order"], "where": { "work-space": "param:id", "is-active": true }, "sort": ["sort-order"] },
             "stages": [
               { "select": { "from": "id", "fromLabel": "name" } },
               {
                 "join": {
-                  "read": {
-                    "model": "tasks.status",
-                    "fields": ["name", "sort-order"],
-                    "where": { "work-space": "param:id", "is-active": true },
-                    "sort": ["sort-order"]
-                  },
+                  "read": { "model": "tasks.status", "fields": ["name", "sort-order"], "where": { "work-space": "param:id", "is-active": true }, "sort": ["sort-order"] },
                   "many": true,
                   "columns": { "to": "id", "toLabel": "name" }
                 }

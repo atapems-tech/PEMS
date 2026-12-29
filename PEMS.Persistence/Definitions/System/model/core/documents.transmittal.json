@@ -24,7 +24,7 @@
           "supersedes": "SupersedesTransmittalId"
         },
         "write": true,
-        "system": { "use": "documents.system-columns" }
+        "system": ["created-at", "is-active"]
       }
     },
     "fields": [
@@ -200,10 +200,7 @@
             { "name": "status", "expression": "row.state", "texts": "documents.transmittal.state" },
             { "name": "purpose", "expression": "row['purpose-code']", "texts": "documents.item.issue-purpose" },
             { "name": "responseOverdue", "expression": "row['response-required'] == true and row['response-received-date'] == null and row['response-due-date'] < now()" },
-            {
-              "name": "cancelled",
-              "expression": "if(row.state == 'cancelled', dateOf(row['cancelled-date']) + ' - ' + coalesce(row['cancelled-reason'], ''), null)"
-            },
+            { "name": "cancelled", "expression": "if(row.state == 'cancelled', dateOf(row['cancelled-date']) + ' - ' + coalesce(row['cancelled-reason'], ''), null)" },
             { "name": "canSend", "gate": "send" },
             { "name": "canCancel", "gate": "cancel" },
             { "name": "canRecordResponse", "gate": "respond" },

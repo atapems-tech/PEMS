@@ -49,7 +49,7 @@
         "slug": "approval-status",
         "title": { "fa": "وضعیت تأیید", "en": "Approval status" },
         "choices": [
-          { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
+          { "slug": "approved", "value": "Approved" },
           { "slug": "conditional", "value": "Conditional", "title": { "fa": "مشروط", "en": "Conditional" } },
           { "slug": "suspended", "value": "Suspended", "title": { "fa": "تعلیق‌شده", "en": "Suspended" } },
           { "slug": "expired", "value": "Expired", "title": { "fa": "منقضی‌شده", "en": "Expired" } }

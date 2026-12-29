@@ -91,7 +91,6 @@
         "gate": "reject",
         "effects": [{ "kind": "set-field", "field": "reviewed-by", "value": "user.name" }]
       },
-      "system-columns": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
       "step-of-the-class": {
         "step": { "take": "{take}", "id": "{record}", "permission": "{right}", "deny": [{ "when": "row.state != '{from}'", "message": "{refusal}" }] },
         "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
@@ -128,7 +127,13 @@
           "refusal": { "en": "This analysis is not ready to be returned.", "fa": "این تحلیل آماده‌ی رد نیست." }
         },
         "success": { "en": "Returned to DRAFT.", "fa": "به پیش‌نویس بازگشت داده شد." }
-      }
+      },
+      "statuses-of-an-analysis": [
+        { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true },
+        { "slug": "under-review", "title": { "en": "Under review", "fa": "در حال بازبینی" } },
+        { "slug": "approved", "title": { "en": "Approved", "fa": "تأییدشده" } },
+        { "slug": "superseded", "title": { "en": "Superseded", "fa": "جایگزین‌شده" }, "final": true }
+      ]
     },
     "access": {
       "functions-of-an-asset": {
@@ -196,17 +201,17 @@
         }
       },
       "reliability-entities": {
-        "title": { "en": "Tables of the module: who may write which fields from a feed or an import", "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد" },
+        "title": {
+          "en": "Tables of the module: who may write which fields from a feed or an import",
+          "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد"
+        },
         "payload": {
           "module": "Reliability",
           "entities": {
             "Finding": {
               "create": "CMFinding.Create",
               "edit": "CMFinding.Create",
-              "fields": [
-                "ConditionReadingId", "InspectionRecordId", "Description", "RecommendedAction", "FailureModeId", "FailureCauseId", "WorkRequestId",
-                "Status"
-              ]
+              "fields": ["ConditionReadingId", "InspectionRecordId", "Description", "RecommendedAction", "FailureModeId", "FailureCauseId", "WorkRequestId", "Status"]
             },
             "FunctionalRequirement": { "create": "RCMFMEA.Edit", "fields": ["EquipmentClassId", "Code", "Title", "Description", "RequiredFunction"] },
             "FunctionalFailure": { "create": "RCMFMEA.Edit", "fields": ["FunctionalRequirementId", "Code", "Title", "FailureDefinition"] }

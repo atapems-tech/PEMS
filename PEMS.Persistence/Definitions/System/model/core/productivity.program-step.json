@@ -34,10 +34,10 @@
         "type": "choice",
         "title": { "en": "State", "fa": "وضعیت" },
         "choices": [
-          { "slug": "planned", "title": { "en": "Planned", "fa": "برنامه‌ریزی‌شده" } },
+          { "slug": "planned" },
           { "slug": "running", "title": { "en": "In progress", "fa": "در حال انجام" } },
           { "slug": "done", "title": { "en": "Done", "fa": "انجام‌شده" } },
-          { "slug": "cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" } }
+          { "slug": "cancelled" }
         ]
       }
     ],

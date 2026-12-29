@@ -16,7 +16,7 @@
         "table": { "name": "ContractDisciplineReviews", "key": "ContractDisciplineReviewId" },
         "columns": { "discipline": "DisciplineRole" },
         "write": true,
-        "system": { "is-active": "IsActive", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "created-at": null }
+        "system": ["created-by", "is-active", "updated-by"]
       }
     },
     "fields": [
@@ -42,9 +42,9 @@
         "maxLength": 30,
         "default": "Pending",
         "choices": [
-          { "slug": "pending", "value": "Pending", "title": { "en": "Pending", "fa": "در انتظار" } },
-          { "slug": "approved", "value": "Approved", "title": { "en": "Approved", "fa": "تأییدشده" } },
-          { "slug": "rejected", "value": "Rejected", "title": { "en": "Rejected", "fa": "ردشده" } },
+          { "slug": "pending", "value": "Pending" },
+          { "slug": "approved", "value": "Approved" },
+          { "slug": "rejected", "value": "Rejected" },
           { "slug": "returned-for-revision", "value": "ReturnedForRevision", "title": { "en": "Returned for revision", "fa": "برگشت برای اصلاح" } }
         ]
       },

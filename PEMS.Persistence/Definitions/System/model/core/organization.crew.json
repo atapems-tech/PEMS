@@ -11,14 +11,7 @@
   "payload": {
     "model": { "module": "organization", "slug": "crew" },
     "menu": { "in": "sec.cmms", "order": 100, "key": "cmms.crew", "title": { "en": "Crews", "fa": "خدمه" }, "icon": "bi-people-fill" },
-    "storage": {
-      "adopt": {
-        "entity": "Crew",
-        "table": { "name": "Crews", "key": "CrewId" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
-        "write": true
-      }
-    },
+    "storage": { "adopt": { "entity": "Crew", "table": { "name": "Crews", "key": "CrewId" }, "system": ["created-at", "is-active"], "write": true } },
     "fields": [
       { "slug": "code", "required": true, "maxLength": 50 },
       { "slug": "name", "required": true, "maxLength": 200 },
@@ -122,7 +115,12 @@
             {
               "as": "crew",
               "handler": "record.create",
-              "deny": [{ "when": "isEmpty(values.code) or isEmpty(values.name)", "message": { "en": "Crew code and name are required.", "fa": "کد و نام گروه کاری الزامی هستند." } }]
+              "deny": [
+                {
+                  "when": "isEmpty(values.code) or isEmpty(values.name)",
+                  "message": { "en": "Crew code and name are required.", "fa": "کد و نام گروه کاری الزامی هستند." }
+                }
+              ]
             },
             { "use": "work.edited", "when": "not isEmpty(values.workOrderId)" },
             {
@@ -181,7 +179,12 @@
             "as": "crew",
             "handler": "record.create",
             "writes": ["code", "name", "work-order"],
-            "deny": [{ "when": "isEmpty(values.code) or isEmpty(values.name)", "message": { "en": "Crew code and name are required.", "fa": "کد و نام گروه کاری الزامی هستند." } }]
+            "deny": [
+              {
+                "when": "isEmpty(values.code) or isEmpty(values.name)",
+                "message": { "en": "Crew code and name are required.", "fa": "کد و نام گروه کاری الزامی هستند." }
+              }
+            ]
           },
           { "use": "work.edited" },
           { "use": "work.part-note", "with": { "part": "Crew", "action": "Add" }, "values": { "row": "step:crew.id", "after": "text:Code={code}; Name={name}" } }

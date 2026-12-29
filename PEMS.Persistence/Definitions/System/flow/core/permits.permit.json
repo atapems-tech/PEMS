@@ -60,7 +60,6 @@
       },
       {
         "slug": "approve",
-        "title": { "fa": "تأیید", "en": "Approve" },
         "from": ["under-review"],
         "to": "approved",
         "inbox": false,
@@ -72,14 +71,7 @@
           }
         ]
       },
-      {
-        "slug": "reject",
-        "title": { "fa": "رد", "en": "Reject" },
-        "from": ["under-review"],
-        "to": "rejected",
-        "inbox": false,
-        "effects": [{ "use": "in-the-history", "values": { "reason": "posted.comment" } }]
-      },
+      { "slug": "reject", "from": ["under-review"], "to": "rejected", "inbox": false, "effects": [{ "use": "in-the-history", "values": { "reason": "posted.comment" } }] },
       {
         "slug": "rework",
         "title": { "fa": "بازگشت برای اصلاح", "en": "Return for rework" },
@@ -97,7 +89,6 @@
       },
       {
         "slug": "issue",
-        "title": { "fa": "صدور", "en": "Issue" },
         "from": ["approved"],
         "to": "issued",
         "gate": "issue",
@@ -147,7 +138,6 @@
       },
       {
         "slug": "close",
-        "title": { "fa": "بستن", "en": "Close" },
         "from": ["active"],
         "to": "closed",
         "gate": "close",
@@ -156,7 +146,6 @@
       },
       {
         "slug": "cancel",
-        "title": { "fa": "لغو", "en": "Cancel" },
         "from": ["draft", "submitted"],
         "to": "cancelled",
         "gate": "cancel",

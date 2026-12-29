@@ -7,18 +7,8 @@
   "description": { "en": "The qualifications a job may ask of a person, on the Qualifications table.", "fa": "صلاحیت‌هایی که یک کار می‌تواند از نفر بخواهد، روی جدول Qualifications." },
   "payload": {
     "model": { "module": "maintenance", "slug": "qualification", "titleField": "name" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "Qualifications", "key": "QualificationId" },
-        "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
-      }
-    },
-    "fields": [
-      { "slug": "name", "maxLength": 150, "required": true },
-      { "slug": "discipline", "type": "lookup", "target": "organization.discipline" },
-      { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true }
-    ],
+    "storage": { "adopt": { "table": { "name": "Qualifications", "key": "QualificationId" }, "write": true, "system": ["created-at", "created-by", "is-active", "updated-by"] } },
+    "fields": { "use": "maintenance.fields-of-a-proof" },
     "rules": { "unique": [{ "fields": ["name"], "message": { "en": "A qualification with this name already exists.", "fa": "صلاحیتی با همین نام از قبل وجود دارد." } }] },
     "list": {
       "qualifications": { "use": "maintenance.names-list", "with": { "id": "qualificationId", "page": "qualifications", "one": "qualification", "en": "Qualification", "fa": "صلاحیت" } },

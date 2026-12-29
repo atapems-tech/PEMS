@@ -21,13 +21,7 @@
       ]
     },
     "menu": { "in": "admin.sub.access", "order": 20, "key": "admin.roles", "icon": "bi-shield-check", "page": "roles" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "AspNetRoles", "key": "Id" },
-        "write": false,
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "AspNetRoles", "key": "Id" }, "write": false, "system": [] } },
     "fields": [
       { "slug": "name", "maxLength": 256 },
       { "slug": "display-name", "multiline": true },
