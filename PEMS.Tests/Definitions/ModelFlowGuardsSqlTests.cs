@@ -56,7 +56,7 @@ public sealed class ModelFlowGuardsSqlTests
         var services = new ServiceCollection()
             .AddSingleton(db)
             .AddSingleton<IDefinitionStore>(new StubDefinitionStore(
-                new PublishedDefinition("workflow", "docs.document", "core", 1, Workflow, "w1"),
+                new PublishedDefinition("flow", "docs.document", "core", 1, Workflow, "w1"),
                 new PublishedDefinition(SlugKinds.Model, "docs.document", "core", 1, DocumentPayload, "m1"),
                 new PublishedDefinition(SlugKinds.Model, "docs.hold", "core", 1, HoldPayload, "m2")))
             .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())

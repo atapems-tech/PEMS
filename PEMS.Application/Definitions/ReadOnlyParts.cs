@@ -66,7 +66,7 @@ public static class ReadOnlyParts
     {
         var names = part.At.Split('/')[1..];
         if (sectioned) return [names];
-        if (DefinitionSections.Heads[DefinitionSections.HeadNames[part.Kind]] is not { } rows) return [names[1..]];
+        if (DefinitionSections.Heads[part.Kind] is not { } rows) return [names[1..]];
         return rows.Where(r => r.Value.Section == names[0] && (r.Value.Property is null || names.Length == 1 || r.Value.Property == names[1]))
             .Select(r => (string[])[r.Key, .. names.Skip(r.Value.Property is null ? 1 : 2)]);
     }

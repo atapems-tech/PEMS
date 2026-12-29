@@ -15,7 +15,7 @@ public sealed partial class EditableModelsShippedTests
     [GeneratedRegex(@"""parameters"":\{[^{}]*""model"":""[^"".]*""")]
     private static partial Regex OtherRecordModel();
 
-    private static readonly string[] Users = ["form", "page", "data-source", "action", "workflow"];
+    private static readonly string[] Users = ["form", "page", "data-source", "action", "flow"];
 
     private static readonly IReadOnlyList<(string Key, JsonObject Payload)> Named =
         ShippedDefinitions.All("model").Select(d => (d.Key, (JsonObject)d.Envelope["payload"]!)).Where(m => ModelRights.NamedOf(m.Item2).Count > 0).ToList();
@@ -36,12 +36,12 @@ public sealed partial class EditableModelsShippedTests
 
     [Fact]
     public void No_shipped_definition_asks_for_rows_by_anything_but_the_key_of_a_model()
-        => Assert.Empty(Users.Where(k => k != "workflow").SelectMany(k => ShippedDefinitions.All(k)).SelectMany(d => OtherRecordModel().Matches(d.PayloadJson).Select(m => $"{d.Kind} {d.Key}: {m.Value}")));
+        => Assert.Empty(Users.Where(k => k != "flow").SelectMany(k => ShippedDefinitions.All(k)).SelectMany(d => OtherRecordModel().Matches(d.PayloadJson).Select(m => $"{d.Kind} {d.Key}: {m.Value}")));
 
     [Fact]
     public async Task Every_list_a_shipped_form_or_filter_takes_from_a_model_has_options()
     {
-        var kinds = new[] { "model", "workflow" };
+        var kinds = new[] { "model", "flow" };
         var store = new DerivedModelStore(new StubDefinitionStore([.. kinds.SelectMany(k => ShippedDefinitions.All(k)).Select(d => new PublishedDefinition(d.Kind, d.Key, d.AppKey, 1, d.PayloadJson, "h", d.Envelope["title"]?.ToJsonString()))]));
         var asked = Users.SelectMany(k => ShippedDefinitions.All(k)).SelectMany(d => OptionSource().Matches(d.PayloadJson).Select(m => (Model: m.Groups["model"].Value, Field: m.Groups["field"].Value, Place: $"{d.Kind} {d.Key}"))).ToList();
         Assert.True(asked.Count > 60);

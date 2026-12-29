@@ -10,10 +10,10 @@ namespace PEMS.Application.Definitions;
 /// <summary>The objects that carry a slug, and so the sibling scopes of the uniqueness rule.</summary>
 public static class SlugKinds
 {
-    public const string Module = "module", Model = "model", Screen = "screen", Field = "field", Workflow = "workflow", Status = "status",
+    public const string Module = "module", Model = "model", Screen = "screen", Field = "field", Flow = "flow", Status = "status",
         Transition = "transition", Choice = "choice";
 
-    public static readonly IReadOnlyList<string> All = [Module, Model, Screen, Field, Workflow, Status, Transition, Choice];
+    public static readonly IReadOnlyList<string> All = [Module, Model, Screen, Field, Flow, Status, Transition, Choice];
 
     public static bool IsKnown(string? kind) => kind is not null && All.Contains(kind, StringComparer.Ordinal);
 }
@@ -128,7 +128,7 @@ public static class Slug
             var fixedUp = FromName(slug);
             return new SlugCheck(slug, false, fixedUp.Length == 0 ? null : Free(kind, fixedUp, taken), SlugProblem.Format);
         }
-        if (kind == SlugKinds.Workflow && workflowExists) return new SlugCheck(slug, false, null, SlugProblem.OnePerModel);
+        if (kind == SlugKinds.Flow && workflowExists) return new SlugCheck(slug, false, null, SlugProblem.OnePerModel);
         if (IsReserved(kind, slug)) return new SlugCheck(slug, false, Free(kind, slug, taken), SlugProblem.Reserved);
         if (taken.Contains(slug, StringComparer.Ordinal)) return new SlugCheck(slug, false, Free(kind, slug, taken), SlugProblem.Taken);
         return new SlugCheck(slug, true, slug, SlugProblem.None);
@@ -145,7 +145,7 @@ public static class Slug
         SlugKinds.Module => module,
         SlugKinds.Model => Address(module, slug),
         SlugKinds.Screen => Address(module, model, slug),
-        SlugKinds.Workflow or DefinitionSections.Flow => string.IsNullOrEmpty(model) ? null : Address(module, model),
+        SlugKinds.Flow => string.IsNullOrEmpty(model) ? null : Address(module, model),
         _ => null,
     };
 
@@ -163,7 +163,7 @@ public static class Slug
             case (SlugKinds.Model, 2): module = parts[0]; slug = parts[1]; return true;
             case (SlugKinds.Screen, 2): module = parts[0]; slug = parts[1]; return true;
             case (SlugKinds.Screen, 3): module = parts[0]; model = parts[1]; slug = parts[2]; return true;
-            case (SlugKinds.Workflow or DefinitionSections.Flow, 2): module = parts[0]; model = slug = parts[1]; return true;
+            case (SlugKinds.Flow, 2): module = parts[0]; model = slug = parts[1]; return true;
             default: return false;
         }
     }

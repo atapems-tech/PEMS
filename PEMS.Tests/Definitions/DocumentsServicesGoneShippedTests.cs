@@ -29,7 +29,7 @@ public sealed class DocumentsServicesGoneShippedTests
     [Fact]
     public void The_transmittal_flow_sends_with_the_response_due_date_and_reissues_by_cloning_with_its_documents_and_recipients()
     {
-        var flow = ShippedDefinitions.Load("workflow", "documents.transmittal")["payload"]!;
+        var flow = ShippedDefinitions.Load("flow", "documents.transmittal")["payload"]!;
         var transitions = flow["transitions"]!.AsArray().ToDictionary(t => t!["slug"]!.GetValue<string>(), t => t!.AsObject());
 
         Assert.Equal(new[] { "send", "acknowledge", "cancel", "reissue" }, transitions.Keys.ToArray());
@@ -44,7 +44,7 @@ public sealed class DocumentsServicesGoneShippedTests
     [Fact]
     public void The_mdb_flow_moves_planned_to_index_submitted_final_issued_and_delivered()
     {
-        var flow = ShippedDefinitions.Load("workflow", "documents.mdb")["payload"]!;
+        var flow = ShippedDefinitions.Load("flow", "documents.mdb")["payload"]!;
 
         Assert.Equal(new[] { "submit-index", "issue-final", "deliver" }, flow["transitions"]!.AsArray().Select(t => t!["slug"]!.GetValue<string>()).ToArray());
         Assert.True(flow["statuses"]![0]!["initial"]!.GetValue<bool>());

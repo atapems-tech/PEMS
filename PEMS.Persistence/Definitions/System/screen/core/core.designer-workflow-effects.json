@@ -29,7 +29,7 @@
               "settings": {},
               "inputs": {
                 "label": { "en": "Add an effect", "fa": "افزودن اثر" },
-                "href": "/f/designer-workflow-effect?ref=core:workflow:{{params.key|url}}&item={{params.transition|url}}"
+                "href": "/f/designer-workflow-effect?ref=core:flow:{{params.key|url}}&item={{params.transition|url}}"
               }
             }
           ],
@@ -52,7 +52,7 @@
               },
               "col": { "lg": 8 },
               "bindings": {
-                "fill": { "source": "/d/designer-effect-cards?f.ref=eq:core:workflow:{{params.key|url}}&f.list=eq:effects&f.item=eq:{{params.transition|url}}", "into": "items" }
+                "fill": { "source": "/d/designer-effect-cards?f.ref=eq:core:flow:{{params.key|url}}&f.list=eq:effects&f.item=eq:{{params.transition|url}}", "into": "items" }
               }
             },
             {

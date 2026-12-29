@@ -1828,7 +1828,7 @@ Every approval runs on the flow of its model. The old workflow runtime, its hand
 ## SCRUM-88: votes, responsible, gates and time limits of a flow, without JSON
 
 - **All its inputs** on a row of the statuses, the steps and the fields opens that row in the form of a part: the vote, the responsible, the time limit, the gate, the comment and so on, each with its description.
-- `core:workflow:<key>@stored` opens the flow that holds the workflow with all its sections; a workflow made on the designer, which has a row of its own, opens as it is. So the parts of a flow (timers, facts) are found on the page of the flow in both cases.
+- `core:flow:<key>@stored` opens the flow that holds the workflow with all its sections; a workflow made on the designer, which has a row of its own, opens as it is. So the parts of a flow (timers, facts) are found on the page of the flow in both cases.
 - The picture of the flow is the preview of the draft (SCRUM-1269).
 - Test: `DefinitionCatalogTests.A_container_is_shown_and_changed_as_it_is_stored_under_the_stored_mark`.
 

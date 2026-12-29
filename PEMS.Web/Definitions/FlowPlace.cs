@@ -114,7 +114,7 @@ public static class FlowPlace
         var found = new List<(RecordModel, ModelFlow)>();
         foreach (var type in await registry.ModelsAsync(ct))
             if (await ModelFlows.ForAsync(services, type, ct) is { } flow) found.Add((type, flow));
-        foreach (var published in await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync(SlugKinds.Workflow, "core", ct))
+        foreach (var published in await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync(SlugKinds.Flow, "core", ct))
             if (Parent(published.PayloadJson) is not null && ModelFlow.Parse(published.Key, published.PayloadJson) is { } beside
                 && await TypeAsync(registry, published.Key, published.PayloadJson, ct) is { } type)
                 found.Add((type, beside));

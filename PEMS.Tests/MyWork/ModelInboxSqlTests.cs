@@ -105,8 +105,8 @@ public sealed class ModelInboxSqlTests
                 new PublishedDefinition("module", "desk", "core", 1, "{}", "d1", """{ "en": "Help desk", "fa": "میز خدمت" }"""),
                 new PublishedDefinition("model", "desk.request", "core", 1, RequestPayload, "m1"),
                 new PublishedDefinition("model", "desk.note", "core", 1, NotePayload, "m2"),
-                new PublishedDefinition("workflow", "desk.request", "core", 1, RequestFlow, "w1"),
-                new PublishedDefinition("workflow", "desk.note", "core", 1, NoteFlow, "w2")))
+                new PublishedDefinition("flow", "desk.request", "core", 1, RequestFlow, "w1"),
+                new PublishedDefinition("flow", "desk.note", "core", 1, NoteFlow, "w2")))
             .AddSingleton<RecordModelRegistry>()
             .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
             .AddSingleton<IEnterpriseActorResolver>(new FakeResolver(people[1].Employee))

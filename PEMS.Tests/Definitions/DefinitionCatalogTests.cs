@@ -98,8 +98,8 @@ public sealed class DefinitionCatalogTests
         Assert.Equal(DefinitionSections.Heads["model"]!.Keys.ToHashSet(), Names(At("model", "/")));
         Assert.Contains("numberingScope", Names(At("model", "/fields/2")));
         Assert.False(string.IsNullOrWhiteSpace(At("model", "/").Single(p => p.Name == "gates").Description));
-        Assert.Contains("effects", Names(At("workflow", "/transitions/0")));
-        Assert.Contains("vote", Names(At("workflow", "/statuses/0")));
+        Assert.Contains("effects", Names(At("flow", "/transitions/0")));
+        Assert.Contains("vote", Names(At("flow", "/statuses/0")));
         Assert.Contains("numberingTypes", Names(At("module", "/settings")));
         Assert.Contains("purpose", Names(At("screen", "/")));
         Assert.Null(DefinitionCatalog.HeadSchema("form"));
@@ -196,7 +196,7 @@ public sealed class DefinitionCatalogTests
         Assert.Contains("This part cannot be changed: ", refused.Error);
 
         // SCRUM-88: a flow is opened with all its sections by the name of the workflow it holds
-        var flow = await ServedDefinitions.FindAsync(world.New().Definitions, "core:workflow:desk.item" + ServedDefinitions.StoredMark);
+        var flow = await ServedDefinitions.FindAsync(world.New().Definitions, "core:flow:desk.item" + ServedDefinitions.StoredMark);
         Assert.Equal(("flow", null), (flow!.Row.Kind, flow.Held));
 
         // a reference that names nothing is refused with the plain name

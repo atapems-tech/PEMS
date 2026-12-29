@@ -62,7 +62,7 @@ public sealed class DefaultTextPrefixKeysTests
     {
         AllIn("designer.right.", DefinitionDesigner.ModelVerbs.Concat(DefinitionDesigner.OwnVerbs).Append("open"));
         AllIn("recovery.method.", RecoveryMethods.All);
-        AllIn("preview.", ["page", "form", "workflow"]);
+        AllIn("preview.", ["page", "form", "flow"]);
     }
 
     [Fact]

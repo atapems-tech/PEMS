@@ -113,7 +113,7 @@ public sealed class ModelFlowActorsTests
     {
         var services = new ServiceCollection()
             .AddSingleton(db)
-            .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("workflow", "desk.request", "core", 1, Workflow, "w1")))
+            .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("flow", "desk.request", "core", 1, Workflow, "w1")))
             .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess());
         if (resolver is not null) services.AddSingleton(resolver);
         return services.BuildServiceProvider();

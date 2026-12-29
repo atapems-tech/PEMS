@@ -104,8 +104,7 @@ public sealed class FourKindsStep() : ConversionStep("four-kinds")
         if (!Sectioned(def.Kind, payload))
         {
             var sectioned = new JsonObject();
-            var head = DefinitionSections.HeadNames[def.Kind];
-            if (DefinitionSections.Edit(def.Kind, def.Key, sectioned, head, def.Key, flat => Fill(flat, payload)) is { } problem)
+            if (DefinitionSections.Edit(def.Kind, def.Key, sectioned, def.Kind, def.Key, flat => Fill(flat, payload)) is { } problem)
             {
                 told.Add($"{where} is not carried: {problem}");
                 return;
@@ -130,24 +129,27 @@ public sealed class FourKindsStep() : ConversionStep("four-kinds")
 
     private static readonly IReadOnlyList<string> OfModule = ["permission-set", "reference-data", "layout"];
 
+    // the version before stored a flow as a "workflow"
+    private static string KindOf(Definition row) => row.Kind == "workflow" ? DefinitionSections.Flow : row.Kind;
+
     /// <summary>The definition an old row of a customer goes into, or null when it is only taken out of publication.</summary>
     private (string Kind, string Key, string AppKey)? IntoOf(Definition row, DefinitionSectionIndex index)
     {
         var name = $"{row.Kind} {row.Key}";
         if (!row.IsCustomized && row.Origin == DefinitionOrigin.System && !row.Versions.Any(Open))
         {
-            if (index.Find(row.Kind, row.Key, row.AppKey) is null) _lost.Add($"{name}: the product gives it no more.");
+            if (index.Find(KindOf(row), row.Key, row.AppKey) is null) _lost.Add($"{name}: the product gives it no more.");
             return null;
         }
         if (Gone.Contains(row.Kind)) { _lost.Add($"{name}: this kind is gone; the row stays in the history."); return null; }
-        if (index.Find(row.Kind, row.Key, row.AppKey) is { } held)
+        if (index.Find(KindOf(row), row.Key, row.AppKey) is { } held)
         {
             // a menu an administrator changed was served in place of the product's; of the other kinds the definition was
             if (row.Kind == MenuSection.Kind || row.Versions.Any(Open)) return (held.ContainerKind, held.ContainerKey, held.ContainerAppKey);
             _lost.Add($"{name}: {held.ContainerKind} {held.ContainerKey} holds it already, and that one is served; the row stays in the history.");
             return null;
         }
-        if (DefinitionSections.HeadedBy(row.Kind) is { } own) return (own, row.Key, row.AppKey);
+        if (DefinitionSections.IsContainerKind(KindOf(row))) return (KindOf(row), row.Key, row.AppKey);
         var module = row.Key.Split('.', '-')[0];
         if (row.Kind == MenuSection.Kind || OfModule.Contains(row.Kind))
             return (DefinitionSections.Module, index.IsContainer(DefinitionSections.Module, module, row.AppKey) ? module : "core", row.AppKey);
@@ -202,7 +204,7 @@ public sealed class FourKindsStep() : ConversionStep("four-kinds")
         {
             if (of(part) is not { } version || ServedDefinitions.Parse(version.PayloadJson) is not { } flat) continue;
             var where = $"{part.Kind} {part.Key}";
-            flat = StoredWords.Read(part.Kind, flat, names, new Lines(_lost, where));
+            flat = StoredWords.Read(KindOf(part), flat, names, new Lines(_lost, where));
             if (Put(into, payload, part, flat) is { } problem) _lost.Add($"{where} is not carried into {into.Kind} {into.Key}: {problem}");
             else any = true;
         }
@@ -211,8 +213,8 @@ public sealed class FourKindsStep() : ConversionStep("four-kinds")
 
     private static string? Put((string Kind, string Key, string AppKey) into, JsonObject payload, Definition part, JsonObject flat)
     {
-        if (DefinitionSections.HeadedBy(part.Kind) is not null)
-            return DefinitionSections.Edit(into.Kind, into.Key, payload, part.Kind, part.Key, head => { head.Clear(); return Fill(head, flat); });
+        if (DefinitionSections.IsContainerKind(KindOf(part)))
+            return DefinitionSections.Edit(into.Kind, into.Key, payload, into.Kind, part.Key, head => { head.Clear(); return Fill(head, flat); });
         if (DefinitionSections.Locate(into.Kind, into.Key, payload, part.Kind, part.Key) is { } there)
             return DefinitionSections.Replace(into.Kind, payload, there, flat);
         if (part.Kind == MenuSection.Kind) return "its module has no menu.";

@@ -107,7 +107,7 @@ public static class ModelPermissions
             if (!RecordSql.IsModelKey(model.Key, out _, out _)) continue;
             if (model.Key.Length > MaxResource)
                 { problems.Add($"model {model.Key}: the key is longer than {MaxResource} characters; its permissions are not added."); continue; }
-            var workflow = await store.GetPublishedAsync(SlugKinds.Workflow, model.Key, "core", ct);
+            var workflow = await store.GetPublishedAsync(SlugKinds.Flow, model.Key, "core", ct);
             entries.AddRange(Of(model.Key, TitleEn(model.TitleJson), workflow?.PayloadJson, model.PayloadJson));
         }
         var modelKeys = models.Select(m => m.Key).ToHashSet(StringComparer.Ordinal);

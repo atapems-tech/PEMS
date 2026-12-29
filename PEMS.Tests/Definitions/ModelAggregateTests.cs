@@ -90,7 +90,7 @@ public sealed class ModelAggregateTests
         Assert.Empty(Check(parameters));
         Assert.Empty(Usage(parameters));
         // the titles come from the model's own flow, the workflow definition keyed by the model (m.x)
-        var flow = new PublishedDefinition("workflow", "desk.ticket", "core", 1, FlowPayload, "h");
+        var flow = new PublishedDefinition("flow", "desk.ticket", "core", 1, FlowPayload, "h");
         Assert.Equal("باز", RecordLookups.Labelled("open", RecordLookups.StatusLabels(FlowPayload, "fa")));
         object?[][] rows = [["open", 1m], ["closed", 2m], ["open", 3m], ["gone", 4m]];
         var en = await RunAsync(rows, "stage", """[ { "name": "stageTitle", "field": "stage" } ]""", "en", flow);

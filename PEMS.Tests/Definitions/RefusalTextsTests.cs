@@ -42,7 +42,7 @@ public sealed class RefusalTextsTests
 
     private static ServiceProvider Services(bool reads, params string[] roles)
     {
-        var store = new StubDefinitionStore(new PublishedDefinition(SlugKinds.Workflow, "desk.ticket", "core", 1, Flow, ""), new PublishedDefinition(SlugKinds.Model, "desk.ticket", "core", 1, Ticket, "", """{ "en": "Ticket", "fa": "تیکت" }"""));
+        var store = new StubDefinitionStore(new PublishedDefinition(SlugKinds.Flow, "desk.ticket", "core", 1, Flow, ""), new PublishedDefinition(SlugKinds.Model, "desk.ticket", "core", 1, Ticket, "", """{ "en": "Ticket", "fa": "تیکت" }"""));
         return new ServiceCollection().AddSingleton<IDefinitionStore>(store).AddSingleton<IDefinitionAccess>(new Reads(reads)).AddSingleton<RecordModelRegistry>()
             .AddSingleton<ICurrentUserService>(new FakeCurrentUserService { Roles = roles }).BuildServiceProvider();
     }

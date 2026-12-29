@@ -199,7 +199,7 @@ internal sealed class ModelSqlHarness : IAsyncDisposable
     public string Own(string payload) => payload.Replace("@module", Module, StringComparison.Ordinal);
 
     /// <summary>Publishes the redesign workflow of a model (key <c>m.x</c>).</summary>
-    public void Workflow(string model, string payload) => _definitions.Add(new PublishedDefinition(SlugKinds.Workflow, Key(model), "core", 1, Own(payload), "w-" + model));
+    public void Workflow(string model, string payload) => _definitions.Add(new PublishedDefinition(SlugKinds.Flow, Key(model), "core", 1, Own(payload), "w-" + model));
 
     /// <summary>Publishes a value list whose rows are those of a model.</summary>
     public void List(string key, string model) => _definitions.Add(new PublishedDefinition("reference-data", key, "core", 1,

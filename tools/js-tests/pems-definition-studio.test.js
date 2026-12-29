@@ -64,7 +64,7 @@ const context = {
 page.run(context);
 context.Dom = context.window.PemsDom;
 vm.runInContext(helper.join('\n'), context);
-const rows = { area: { form: { elements: { ref: { value: 'core:workflow:a.b' } } } }, offered: {} };
+const rows = { area: { form: { elements: { ref: { value: 'core:flow:a.b' } } } }, offered: {} };
 const shown = (select) => select.options.map((o) => [o.value, o.text]);
 
 (async function () {
@@ -73,7 +73,7 @@ const shown = (select) => select.options.map((o) => [o.value, o.text]);
     const second = context.choices(rows, column, 'gone');
     const fixed = context.choices(rows, { key: 'operator', kind: 'select', options: [{ value: 'is', label: 'is' }] }, '');
     await new Promise((done) => setTimeout(done, 10));
-    assert.deepStrictEqual(asked, ['/d/fields?f.ref=eq:core%3Aworkflow%3Aa.b']);
+    assert.deepStrictEqual(asked, ['/d/fields?f.ref=eq:core%3Aflow%3Aa.b']);
     assert.deepStrictEqual(shown(first), [['', ''], ['amount', 'Amount']]);
     assert.deepStrictEqual(shown(second), [['', ''], ['gone', 'gone'], ['amount', 'Amount']]);
     assert.deepStrictEqual(shown(fixed), [['', ''], ['is', 'is']]);

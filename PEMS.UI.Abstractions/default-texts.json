@@ -2953,7 +2953,7 @@
     },
     "preview.form": { "en": "Form", "fa": "فرم" },
     "preview.page": "texts.ui.filePreview.page",
-    "preview.workflow": { "en": "Flow", "fa": "گردش‌کار" },
+    "preview.flow": { "en": "Flow", "fa": "گردش‌کار" },
     "search.typeNotSearchableTypes": {
       "en": "The type \"{0}\" is not searchable. The types are: {1}",
       "fa": "نوع «{0}» در جستجو تعریف نشده است. نوع‌های موجود: {1}"

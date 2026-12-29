@@ -213,7 +213,7 @@ public sealed class CorrespondenceActionsShippedTests
     [Fact]
     public void An_old_letter_is_archived_by_its_flow_after_the_years_of_the_setting()
     {
-        var flow = ModelFlow.Parse("correspondence.letter", ShippedDefinitions.Payload("workflow", "correspondence.letter").ToJsonString())!;
+        var flow = ModelFlow.Parse("correspondence.letter", ShippedDefinitions.Payload("flow", "correspondence.letter").ToJsonString())!;
         var timer = Assert.Single(flow.Timers);
         Assert.Equal(("LetterReminders:AutoArchiveAfterYears", "years", "archive"), (timer.AgeSetting, timer.AgeUnit, timer.Transition));
         Assert.Contains("param:cutoff", timer.Where!.ToJsonString());

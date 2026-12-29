@@ -325,7 +325,7 @@ the platform permission sets.
 
 - **Parts.** A section of parts (`pages`, `forms`, `sources`, `actions`, `components`, `layouts`, `permissions`, `help`, `seed`) is an object by key. The kind word of a
   part is its section: pages page, forms form, sources data-source, actions action, permissions permission-set, help help-article, seed reference-data.
-- **Heads.** What is left, the sections that hold no parts, is the head: the definition itself (`DefinitionSections.Head`). A flow gives its head to the engine under the word `workflow`.
+- **Heads.** What is left, the sections that hold no parts, is the head: the definition itself (`DefinitionSections.Head`). The engines ask for it by the kind of the definition: model, flow, screen, module.
 - **Unread places (SCRUM-1250).** A filled section that nothing reads, and a
   property inside a read section that nothing reads (in a module `menu`, a property the menu does not read; in `contents`, a list
   other than `models`, `flows`, `screens`), has no effect. Saving or validating a container that adds one gets a problem in fa and en

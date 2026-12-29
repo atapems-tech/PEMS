@@ -70,9 +70,9 @@ public sealed class DesignerStudioPagesTests : IDisposable
     public async Task The_workflow_page_is_the_picture_with_a_panel_beside_it()
     {
         var html = await DrawAsync("designer-workflow", Asked(), ("model", Model), ("flow", Life));
-        Assert.Contains("/f/designer-workflow-status?ref=core%3Aworkflow%3Ashop.order&slug=draft", html);
-        Assert.Contains("/f/designer-workflow-transition?ref=core%3Aworkflow%3Ashop.order&slug=finish", html);
-        Assert.Contains("/f/designer-next-status?ref=core%3Aworkflow%3Ashop.order&after=draft", html);
+        Assert.Contains("/f/designer-workflow-status?ref=core%3Aflow%3Ashop.order&slug=draft", html);
+        Assert.Contains("/f/designer-workflow-transition?ref=core%3Aflow%3Ashop.order&slug=finish", html);
+        Assert.Contains("/f/designer-next-status?ref=core%3Aflow%3Ashop.order&after=draft", html);
         Assert.Contains("data-pems-side-panel=", html);
         Assert.Contains("Not published yet", html);
         Assert.DoesNotContain("Everything the workflow is made of", html);                       // stands behind Advanced

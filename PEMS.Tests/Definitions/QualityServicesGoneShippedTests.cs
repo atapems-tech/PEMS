@@ -14,7 +14,7 @@ public sealed class QualityServicesGoneShippedTests
         => ModelRecords.Parse("quality", slug, ShippedDefinitions.Payload("model", "quality." + slug).ToJsonString());
 
     private static Dictionary<string, System.Text.Json.Nodes.JsonObject> Transitions(string flow)
-        => ShippedDefinitions.Load("workflow", flow)["payload"]!["transitions"]!.AsArray().ToDictionary(t => t!["slug"]!.GetValue<string>(), t => t!.AsObject());
+        => ShippedDefinitions.Load("flow", flow)["payload"]!["transitions"]!.AsArray().ToDictionary(t => t!["slug"]!.GetValue<string>(), t => t!.AsObject());
 
     [Theory]
     [InlineData("itp")]
@@ -73,7 +73,7 @@ public sealed class QualityServicesGoneShippedTests
     [Fact]
     public void The_ncr_flow_cuts_the_running_critical_approvals_over()
     {
-        var legacy = ShippedDefinitions.Load("workflow", "quality.ncr")["payload"]!["legacy"]!;
+        var legacy = ShippedDefinitions.Load("flow", "quality.ncr")["payload"]!["legacy"]!;
 
         Assert.Equal("NonConformanceReport", legacy["businessObjectType"]!.GetValue<string>());
         Assert.Equal("pending-approval", legacy["stages"]!["QAApproval"]!.GetValue<string>());

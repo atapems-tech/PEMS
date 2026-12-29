@@ -15,7 +15,7 @@ public static partial class RecordLookups
     {
         if (source.Type == "status")   // the statuses of the flow of the record
         {
-            var flow = await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Workflow, type.FlowKey, "core", ct);
+            var flow = await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Flow, type.FlowKey, "core", ct);
             return StatusLabels(flow?.PayloadJson, culture);
         }
         if (source.Choices is { } own)   // a model's choice field holds its own choices

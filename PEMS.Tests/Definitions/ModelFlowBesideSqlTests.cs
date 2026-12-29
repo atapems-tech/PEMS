@@ -28,7 +28,7 @@ public sealed class ModelFlowBesideSqlTests
 
     private static ServiceProvider Services(PEMSDbContext db) => new ServiceCollection()
         .AddSingleton(db)
-        .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("workflow", "buy.order-review", "core", 1, Review, "w1")))
+        .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("flow", "buy.order-review", "core", 1, Review, "w1")))
         .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
         .AddSingleton(sp => new RecordModelRegistry(sp.GetRequiredService<IDefinitionStore>()))
         .BuildServiceProvider();
@@ -100,8 +100,8 @@ public sealed class ModelFlowBesideSqlTests
         .AddSingleton(db)
         .AddSingleton<IDefinitionStore>(new StubDefinitionStore(
             new PublishedDefinition("model", "buy.bill", "core", 1, BillPayload, "m1"),
-            new PublishedDefinition("workflow", "buy.bill", "core", 1, BillFlow, "w1"),
-            new PublishedDefinition("workflow", "buy.bill-review", "core", 1, Review.Replace("order-review", "bill-review").Replace("buy.order", "buy.bill"), "w2")))
+            new PublishedDefinition("flow", "buy.bill", "core", 1, BillFlow, "w1"),
+            new PublishedDefinition("flow", "buy.bill-review", "core", 1, Review.Replace("order-review", "bill-review").Replace("buy.order", "buy.bill"), "w2")))
         .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
         .AddSingleton(sp => new RecordModelRegistry(sp.GetRequiredService<IDefinitionStore>()))
         .AddSingleton<IActionHandler>(sp => new WorkflowTransitionAction(sp.GetRequiredService<IServiceScopeFactory>()))

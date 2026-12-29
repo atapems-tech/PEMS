@@ -165,7 +165,7 @@ public sealed class EveryModelEditedTests
             var store = new DefinitionStore(db, new MemoryCache(new MemoryCacheOptions()));
             var service = new DefinitionService(db, Kinds, new DefinitionLimits(), store, null, null, ShippedPackageWorld.ModelChecks(store));
             var payload = (JsonObject)JsonNode.Parse(ShippedDefinitions.ContainerText(kind, key))!["payload"]!;   // as the file holds it, with its short entries
-            if (DefinitionSections.Expand(kind, key, payload).Definitions.FirstOrDefault(d => d.Kind == (DefinitionSections.HeadNames[kind])) is not { } shown) continue;   // it holds lists and actions only
+            if (DefinitionSections.Expand(kind, key, payload).Definitions.FirstOrDefault(d => d.Kind == kind) is not { } shown) continue;   // it holds lists and actions only
             var made = await service.CreateAsync(new CreateDefinition(kind, key, "core", """{"en":"Trial","fa":"آزمایش"}""", null, payload.ToJsonString(), "shipped"), User);
             if (!made.Success) { refused.Add($"{kind} {key}, stored: {string.Join("; ", made.Errors?.Select(e => $"{e.Pointer} {e.Message}") ?? [])}"); continue; }
             var editor = new Editor(service, kind, key, $"core:{shown.Kind}:{shown.Key}");

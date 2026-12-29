@@ -16,7 +16,7 @@ public sealed class ProductionServicesGoneShippedTests
         => ModelRecords.Parse("production", slug, ShippedDefinitions.Payload("model", "production." + slug).ToJsonString());
 
     private static Dictionary<string, JsonObject> Transitions(string flow)
-        => ShippedDefinitions.Load("workflow", flow)["payload"]!["transitions"]!.AsArray().ToDictionary(t => t!["slug"]!.GetValue<string>(), t => t!.AsObject());
+        => ShippedDefinitions.Load("flow", flow)["payload"]!["transitions"]!.AsArray().ToDictionary(t => t!["slug"]!.GetValue<string>(), t => t!.AsObject());
 
     // the texts of rules hold quotes and comparison signs: read them as written, not escaped
     private static readonly System.Text.Json.JsonSerializerOptions Plain = new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };

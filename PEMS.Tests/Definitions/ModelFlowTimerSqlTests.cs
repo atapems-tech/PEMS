@@ -47,7 +47,7 @@ public sealed class ModelFlowTimerSqlTests
             .AddSingleton(db)
             .AddSingleton<IDefinitionStore>(new StubDefinitionStore(
                 new PublishedDefinition(SlugKinds.Model, "mail.letter", "core", 1, ModelPayload, "m1"),
-                new PublishedDefinition(SlugKinds.Workflow, "mail.letter", "core", 1, Workflow, "w1")))
+                new PublishedDefinition(SlugKinds.Flow, "mail.letter", "core", 1, Workflow, "w1")))
             .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
             .AddSingleton(sp => new RecordModelRegistry(sp.GetRequiredService<IDefinitionStore>()))
             .AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Letters:CloseAfterDays"] = days }).Build())

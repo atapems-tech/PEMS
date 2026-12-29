@@ -42,7 +42,7 @@ internal static class SurfaceFacts
             Put(records, Record(type, lists, AfterSave(type, save)));
         }
         var flows = new SortedDictionary<string, JsonNode?>(StringComparer.Ordinal);
-        foreach (var d in (await world.Store.ListPublishedAsync(SlugKinds.Workflow, SurfaceWorld.AppKey, ct)).Where(d => mine(d.Key)))
+        foreach (var d in (await world.Store.ListPublishedAsync(SlugKinds.Flow, SurfaceWorld.AppKey, ct)).Where(d => mine(d.Key)))
         {
             // the key of a model's workflow is the model key m.x (as the surface's workflows section reads it)
             if (Parse(d.PayloadJson) is { } root && ModelFlow.Parse(d.Key, d.PayloadJson) is { } flow) Put(flows, ModelFlowFacts(d.Key, flow, root));

@@ -94,8 +94,8 @@ public sealed class DraftPreviewTests : IDisposable
     public async Task Two_drafts_of_one_set_are_shown_together_and_the_flow_is_a_picture()
     {
         var preview = Preview(("model", Model), ("flow", Flow));
-        Assert.Contains("workflow:preview-shop.order", (await preview.ScreensAsync()).Select(s => s.Reference));
-        var html = await HtmlAsync(preview, "workflow", "preview-shop.order", English);
+        Assert.Contains("flow:preview-shop.order", (await preview.ScreensAsync()).Select(s => s.Reference));
+        var html = await HtmlAsync(preview, "flow", "preview-shop.order", English);
         Assert.Contains("Checked", html);
         Assert.Contains("<svg", html);
     }

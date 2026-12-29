@@ -196,7 +196,7 @@ public static class RecordSearch
                     .ToDictionary(g => g.Key, g => (object?)g.First().Title(culture), StringComparer.Ordinal);
             else if (field.Type == "status")
                 titles[name] = RecordLookups.StatusLabels((await services.GetRequiredService<IDefinitionStore>()
-                    .GetPublishedAsync(SlugKinds.Workflow, type.FlowKey, "core", ct))?.PayloadJson, culture);
+                    .GetPublishedAsync(SlugKinds.Flow, type.FlowKey, "core", ct))?.PayloadJson, culture);
         }
         return titles;
     }

@@ -139,8 +139,8 @@ def module_report(root: Path, key: str, patterns: dict) -> list[str]:
         if isinstance(node, dict):
             call = (f"handler {node['handler']}" if isinstance(node.get("handler"), str) else
                     f"provider {node['provider']}" if isinstance(node.get("provider"), str) else call)
-            if isinstance(node.get("model"), str) and isinstance(node.get("action"), str):
-                callers.setdefault(f"{node['model']}.{node['action']}", []).append(f"{rel} ({call or 'call'})")
+            if (service := mc.service_of(node)) and isinstance(node.get("action"), str):
+                callers.setdefault(f"{service}.{node['action']}", []).append(f"{rel} ({call or 'call'})")
             for k, v in node.items():
                 if isinstance(v, str) and v in names and k in mc.KEYS:
                     callers.setdefault(v, []).append(f"{rel} ({k})")
@@ -260,8 +260,8 @@ def self_test() -> int:
             "PEMS.Application/Interfaces/IShopOps.cs": 'public interface IShopOps\n{\n    [PemsOperation("Shop", "Approve")]\n    int ApproveAsync();\n}\n',
             f"{DEFS}/module/core/shop.json": "{}",
             "PEMS.Persistence/Seed/ShopSeeder.cs": "public class ShopSeeder { }\n",
-            f"{DEFS}/screen/core/shop.list.json": json.dumps({"payload": {"sources": {"a": {"provider": "operation", "parameters": {"model": "ShopPage", "action": "List"}}},
-                                                                          "actions": {"b": {"handler": "operation.invoke", "parameters": {"model": "Shop", "action": "Approve"}}},
+            f"{DEFS}/screen/core/shop.list.json": json.dumps({"payload": {"sources": {"a": {"provider": "operation", "parameters": {"service": "ShopPage", "action": "List"}}},
+                                                                          "actions": {"b": {"handler": "operation.invoke", "parameters": {"service": "Shop", "action": "Approve"}}},
                                                                           "c": {"provider": "computed", "parameters": {"query": "shop.tags"}}}}),
         }
         for rel, text in files.items():

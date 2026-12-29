@@ -121,11 +121,11 @@ public sealed class MovedMembersTests
     public async Task A_definition_changed_elsewhere_is_carried_once_and_not_over_a_change_in_its_container()
     {
         var world = await HeldMemberWorld.ShippedAsync();
-        Task<MovedMembersResult> CarryAsync(string title) => world.New().Definitions.CarryAsync(new StoredContainer("workflow", "Desk/Item", "core", 2, "{}", null),
+        Task<MovedMembersResult> CarryAsync(string title) => world.New().Definitions.CarryAsync(new StoredContainer("flow", "Desk/Item", "core", 2, "{}", null),
             new MovedMember("form", "item.edit", new SectionedDefinition("form", "item.edit", HeldMemberWorld.Form(title), null, null, null, ""),
                 new HeldDefinition(new PublishedDefinition("form", "item.edit", "core", 1, "{}", ""), "model", "desk.item", "core", null)), "system");
 
-        Assert.Equal(["workflow Desk/Item: form item.edit (now in model desk.item)"], (await CarryAsync("Mine")).Carried);
+        Assert.Equal(["flow Desk/Item: form item.edit (now in model desk.item)"], (await CarryAsync("Mine")).Carried);
         Assert.Contains("Mine", (await world.New().Store.GetPublishedAsync("form", "item.edit"))!.PayloadJson);
         var again = await CarryAsync("Mine");
         Assert.Equal((0, 0), (again.Carried.Count, again.Left.Count));

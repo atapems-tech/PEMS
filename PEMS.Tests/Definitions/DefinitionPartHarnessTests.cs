@@ -16,7 +16,7 @@ public sealed class DefinitionPartHarnessTests
     {
         ["menu"] = typeof(MenuDefinitionsTests),
         ["permission-set"] = typeof(PermissionSetTests),
-        ["workflow"] = typeof(WorkflowDefinitionPartTests),
+        ["flow"] = typeof(WorkflowDefinitionPartTests),
         ["model"] = typeof(ModelSchemaTests),    // SCRUM-1252; the admin module ships models too
         ["screen"] = typeof(ModelSchemaTests),   // SCRUM-1252
     };
@@ -41,7 +41,7 @@ public sealed class DefinitionPartHarnessTests
         "MenuDefinitionPart" => "menu",
         nameof(ReferenceDataPart) => "reference-data",
         nameof(PermissionSetPart) => "permission-set",
-        nameof(WorkflowDefinitionPart) => "workflow",
+        nameof(WorkflowDefinitionPart) => "flow",
         nameof(ModuleDefinitionKind) => "module",   // SCRUM-1030; shipped in module/core (SCRUM-1037)
         nameof(ModelDefinitionKind) => "model",     // SCRUM-1252
         nameof(ScreenDefinitionKind) => "screen",   // SCRUM-1252

@@ -96,7 +96,7 @@ public sealed class StoreRequisitionShippedTests
 
     // ------------------------------------------------------------------ the shipped definitions
 
-    private static JsonObject Flow => ShippedDefinitions.Load("workflow", "warehouse.store-requisition")["payload"]!.AsObject();
+    private static JsonObject Flow => ShippedDefinitions.Load("flow", "warehouse.store-requisition")["payload"]!.AsObject();
 
     private static Dictionary<string, JsonObject> Transitions => Flow["transitions"]!.AsArray().ToDictionary(t => t!["slug"]!.GetValue<string>(), t => t!.AsObject());
 

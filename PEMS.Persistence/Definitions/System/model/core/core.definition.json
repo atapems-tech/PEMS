@@ -1084,7 +1084,7 @@
               "fa": "از نام انگلیسی ساخته می‌شود. هر مدل یک گردش‌کار دارد و وضعیت‌هایش مقدارهای وضعیت مدل‌اند."
             },
             "slugFrom": "titleEn",
-            "slugCheck": { "url": "/d/slug-available?f.kind=eq:workflow", "scope": { "module": "module", "model": "model" } }
+            "slugCheck": { "url": "/d/slug-available?f.kind=eq:flow", "scope": { "module": "module", "model": "model" } }
           }
         ]
       },

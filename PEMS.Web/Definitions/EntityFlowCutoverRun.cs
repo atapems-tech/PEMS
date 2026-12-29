@@ -22,7 +22,7 @@ public static class EntityFlowCutoverRun
         var store = services.GetRequiredService<IDefinitionStore>();
         var registry = new RecordModelRegistry(store);
         var problems = new List<string>();
-        foreach (var published in await store.ListPublishedAsync(SlugKinds.Workflow, "core", ct))
+        foreach (var published in await store.ListPublishedAsync(SlugKinds.Flow, "core", ct))
         {
             JsonObject? root;
             try { root = JsonNode.Parse(published.PayloadJson) as JsonObject; }

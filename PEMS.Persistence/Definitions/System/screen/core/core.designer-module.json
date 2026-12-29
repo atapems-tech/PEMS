@@ -124,7 +124,7 @@
             },
             {
               "id": "workflows",
-              "grid": "/d/designer-module-parts?f.module=eq:{{params.module|url}}&f.kind=eq:workflow",
+              "grid": "/d/designer-module-parts?f.module=eq:{{params.module|url}}&f.kind=eq:flow",
               "idField": "key",
               "columns": [
                 { "key": "slug", "header": { "en": "Slug", "fa": "شناسه" }, "width": 150, "sortable": false, "filterable": false },

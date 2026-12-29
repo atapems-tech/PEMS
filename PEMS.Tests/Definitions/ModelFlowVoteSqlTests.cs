@@ -47,7 +47,7 @@ public sealed class ModelFlowVoteSqlTests
             await db.Database.ExecuteSqlRawAsync(statement);
         var services = new ServiceCollection()
             .AddSingleton(db)
-            .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("workflow", "docs.document", "core", 1, Workflow, "w1")))
+            .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("flow", "docs.document", "core", 1, Workflow, "w1")))
             .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
             .AddSingleton(sp => new RecordModelRegistry(sp.GetRequiredService<IDefinitionStore>()))
             .BuildServiceProvider();

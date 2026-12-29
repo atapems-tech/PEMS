@@ -129,7 +129,7 @@ public sealed class EntityFlowCutoverSqlTests
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
 
-        var services = Services(db, new PublishedDefinition("workflow", "desk.moc", "core", 1, MocFlow, "w1"), new PublishedDefinition("model", "desk.moc", "core", 1, MocModel, "m1"));
+        var services = Services(db, new PublishedDefinition("flow", "desk.moc", "core", 1, MocFlow, "w1"), new PublishedDefinition("model", "desk.moc", "core", 1, MocModel, "m1"));
         var problems = await EntityFlowCutoverRun.ApplyAsync(services, default);
 
         // the column decides: mapped, kept with a report, or reported and left unchanged
@@ -168,7 +168,7 @@ public sealed class EntityFlowCutoverSqlTests
         await using var db = sql.NewContext();
         await SeedAsync(sql, db, ("isolation-point", IsolationModel));
         var point = await InsertAsync(sql, db, "isolation-point", "Verified");
-        var services = Services(db, new PublishedDefinition("workflow", "desk.isolation-point", "core", 1, IsolationFlow, "w1"),
+        var services = Services(db, new PublishedDefinition("flow", "desk.isolation-point", "core", 1, IsolationFlow, "w1"),
             new PublishedDefinition("model", "desk.isolation-point", "core", 1, IsolationModel, "m1"));
         Assert.Empty(await EntityFlowCutoverRun.ApplyAsync(services, default));
 
@@ -201,7 +201,7 @@ public sealed class EntityFlowCutoverSqlTests
         db.ChangeTracker.Clear();
         var flow = JsonNode.Parse(MocFlow)!.AsObject();
         flow["legacy"]!["cases"] = JsonNode.Parse("""[ { "stage": "Approval", "status": "pending-approval" }, { "value": "Approved", "stage": null, "status": "approved" } ]""");   // strict, as the work orders
-        var services = Services(db, new PublishedDefinition("workflow", "desk.moc", "core", 1, flow.ToJsonString(), "w1"), new PublishedDefinition("model", "desk.moc", "core", 1, MocModel, "m1"));
+        var services = Services(db, new PublishedDefinition("flow", "desk.moc", "core", 1, flow.ToJsonString(), "w1"), new PublishedDefinition("model", "desk.moc", "core", 1, MocModel, "m1"));
 
         Assert.Contains("Legal check", Assert.Single(await EntityFlowCutoverRun.ApplyAsync(services, default)));
         Assert.Empty(await EntityFlowCutoverRun.ApplyAsync(services, default));
@@ -234,7 +234,7 @@ public sealed class EntityFlowCutoverSqlTests
         var nobody = await InsertAsync(sql, db, "order", "InReview");
         await db.Database.ExecuteSqlRawAsync("INSERT INTO [desk].[order-step] ([order], [state], [assigned-to]) VALUES ({0}, N'Done', {1}), ({0}, N'Active', {2}), ({3}, N'Active', NULL);", held, p.Deputy, p.Manager, nobody);
         var services = new ServiceCollection().AddSingleton(db).AddSingleton<IDefinitionStore>(new StubDefinitionStore(
-            [new PublishedDefinition("workflow", "desk.order", "core", 1, flow, "w1"), new PublishedDefinition("model", "desk.order", "core", 1, order, "m1"), new PublishedDefinition("model", "desk.order-step", "core", 1, step, "m2")]))
+            [new PublishedDefinition("flow", "desk.order", "core", 1, flow, "w1"), new PublishedDefinition("model", "desk.order", "core", 1, order, "m1"), new PublishedDefinition("model", "desk.order-step", "core", 1, step, "m2")]))
             .AddSingleton<RecordModelRegistry>().BuildServiceProvider();
 
         await EntityFlowCutoverRun.ApplyAsync(services, default);
@@ -253,7 +253,7 @@ public sealed class EntityFlowCutoverSqlTests
         await using var db = sql.NewContext();
         await SeedAsync(sql, db, ("isolation-point", IsolationModel));
         var point = await InsertAsync(sql, db, "isolation-point", "Isolated");
-        var services = Services(db, new PublishedDefinition("workflow", "desk.isolation-point", "core", 1, IsolationFlow, "w1"),
+        var services = Services(db, new PublishedDefinition("flow", "desk.isolation-point", "core", 1, IsolationFlow, "w1"),
             new PublishedDefinition("model", "desk.isolation-point", "core", 1, IsolationModel, "m1"));
 
         await EntityFlowCutoverRun.ApplyAsync(services, default);

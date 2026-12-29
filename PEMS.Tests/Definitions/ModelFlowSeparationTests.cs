@@ -246,7 +246,7 @@ public sealed class ModelFlowSeparationTests
 
     private static IServiceProvider Services(PEMSDbContext db, string json = Workflow) => new ServiceCollection()
         .AddSingleton(db)
-        .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("workflow", "desk.ticket", "core", 1, json, "w1")))
+        .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("flow", "desk.ticket", "core", 1, json, "w1")))
         .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
         .BuildServiceProvider();
 

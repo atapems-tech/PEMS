@@ -64,7 +64,7 @@ public static class ServedDefinitions
     {
         var holder = await definitions.HolderAsync(appKey, kind, key, ct) is { SameRow: false } held
             ? await definitions.FindAsync(held.ContainerAppKey, held.ContainerKind, held.ContainerKey, ct) : null;
-        var row = holder ?? await definitions.FindAsync(appKey, DefinitionSections.HeadedBy(kind) ?? kind, key, ct);
+        var row = holder ?? await definitions.FindAsync(appKey, kind, key, ct);
         return row is null ? null : new(row, null);
     }
 
@@ -75,7 +75,7 @@ public static class ServedDefinitions
             && await definitions.FindAsync(held.ContainerAppKey, held.ContainerKind, held.ContainerKey, ct) is { } container)
             return new(container, held);
         // a part made on its own stands in a screen of its key (DefinitionSections.ScreenOf)
-        var row = await definitions.FindAsync(appKey, DefinitionSections.HeadedBy(kind) ?? kind, key, ct)
+        var row = await definitions.FindAsync(appKey, kind, key, ct)
             ?? await definitions.FindAsync(appKey, DefinitionSections.Screen, key, ct);
         if (row is null) return null;
         // before the first publish the head and the parts are found as the open draft has them
@@ -86,7 +86,7 @@ public static class ServedDefinitions
     }
 
     private static string? PartOf(DefinitionSummary row, string payloadJson, string kind, string key)
-        => DefinitionSections.HeadNames.GetValueOrDefault(row.Kind) == kind ? DefinitionSections.HeadOf(row.Kind, row.Key, payloadJson)
+        => row.Kind == kind ? DefinitionSections.HeadOf(row.Kind, row.Key, payloadJson)
             : Parse(payloadJson) is { } root ? DefinitionSections.Locate(row.Kind, row.Key, root, kind, key)?.PayloadJson : null;
 
     /// <summary>The open draft of a served definition, otherwise its published version; null when the row has neither.</summary>

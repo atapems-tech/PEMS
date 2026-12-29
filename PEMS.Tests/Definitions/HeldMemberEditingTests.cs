@@ -35,7 +35,7 @@ public sealed class HeldMemberEditingTests
     [InlineData("model", "desk.item", "form", "item.new", "/fields/0/label")]
     [InlineData("model", "desk.item", "model", "desk.item", "/fields/0/title")]   // the head, under the key of its row
     [InlineData("module", "desk", "form", "desk.new", "/fields/0/label")]
-    [InlineData("flow", "desk.item", "workflow", "desk.item", "/statuses/0/label")]
+    [InlineData("flow", "desk.item", "flow", "desk.item", "/statuses/0/label")]
     public async Task A_part_is_edited_checked_published_and_taken_back_by_its_own_key(string kind, string key, string partKind, string partKey, string pointer)
     {
         var world = await HeldMemberWorld.ShippedAsync();
@@ -235,7 +235,7 @@ public sealed class HeldMemberEditingTests
     [Theory]
     [InlineData("core:form:board.new", "/")]
     [InlineData("core:form:board.new", "/fields/0")]
-    [InlineData("core:workflow:desk.item", "/")]
+    [InlineData("core:flow:desk.item", "/")]
     [InlineData("core:model:desk.task", "/")]
     public async Task Every_row_of_the_editor_opens_the_value_it_shows(string reference, string pointer)
     {
@@ -274,7 +274,7 @@ public sealed class HeldMemberEditingTests
 
     [Theory]
     [InlineData("screen", "desk.board", "form", "board.new", "/fields/0/label")]
-    [InlineData("flow", "desk.item", "workflow", "desk.item", "/statuses/0/label")]
+    [InlineData("module", "desk", "form", "desk.new", "/fields/0/label")]
     public async Task A_part_leaves_and_comes_in_as_the_definition_that_holds_it(string kind, string key, string partKind, string partKey, string pointer)
     {
         var source = await HeldMemberWorld.ShippedAsync();

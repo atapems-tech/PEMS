@@ -26,7 +26,7 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
     {
         var title = JsonSerializer.Serialize(new Dictionary<string, string> { ["en"] = titleEn?.Trim() ?? "", ["fa"] = titleFa?.Trim() ?? "" });
         var screen = ServedDefinitions.Parse(payloadJson) is { } part ? DefinitionSections.ScreenOf(kind, key, part) : null;
-        var outcome = await definitions.CreateAsync(new CreateDefinition(screen is null ? DefinitionSections.HeadedBy(kind) ?? kind : DefinitionSections.Screen,
+        var outcome = await definitions.CreateAsync(new CreateDefinition(screen is null ? kind : DefinitionSections.Screen,
             key, string.IsNullOrWhiteSpace(appKey) ? "core" : appKey.Trim(), title, null, screen?.ToJsonString() ?? payloadJson, changeSummary), actor);
         return ServedDefinitions.Answer(outcome);
     }

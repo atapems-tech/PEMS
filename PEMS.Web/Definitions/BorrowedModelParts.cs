@@ -124,7 +124,7 @@ public sealed class BorrowedPartsStore(IDefinitionStore inner) : IDefinitionStor
         {
             var other = key == stored.Key ? stored : await read(SlugKinds.Model, key);
             var model = other is null ? null : JsonNode.Parse(other.PayloadJson) as JsonObject;
-            var flow = BorrowedModelParts.HasStatus(model) ? await read(SlugKinds.Workflow, key) : null;
+            var flow = BorrowedModelParts.HasStatus(model) ? await read(SlugKinds.Flow, key) : null;
             models[key] = BorrowedModelParts.WithStatuses(model, flow is null ? null : JsonNode.Parse(flow.PayloadJson) as JsonObject);
             hash += ":" + other?.ContentHash + flow?.ContentHash;
         }
@@ -142,7 +142,7 @@ public sealed class BorrowedPartsCheck(IDefinitionStore store) : IDefinitionKeye
     public async Task<IReadOnlyList<DefinitionFieldError>> CheckAsync(string appKey, string key, string payloadJson, CancellationToken ct = default)
     {
         if (JsonNode.Parse(payloadJson) is not JsonObject draft) return [];
-        var (published, flows) = (await PayloadsAsync(Kind, appKey, ct), await PayloadsAsync(SlugKinds.Workflow, appKey, ct));
+        var (published, flows) = (await PayloadsAsync(Kind, appKey, ct), await PayloadsAsync(SlugKinds.Flow, appKey, ct));
         published[key] = draft;
         JsonObject? Given(string model) => BorrowedModelParts.WithStatuses(published.GetValueOrDefault(model), flows.GetValueOrDefault(model));
         var errors = BorrowedModelParts.Problems(key, draft, Given).ToList();

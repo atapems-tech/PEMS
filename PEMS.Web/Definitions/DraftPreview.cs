@@ -48,7 +48,7 @@ public sealed class DraftPreview(IDefinitionStore published, DraftedDefinitions 
         var parts = draft.Key.Split('.');
         return draft.Kind switch
         {
-            "page" or "form" or SlugKinds.Workflow => [(draft.Kind, draft.Key)],
+            "page" or "form" or SlugKinds.Flow => [(draft.Kind, draft.Key)],
             SlugKinds.Model => OfModel(draft.Key),
             SlugKinds.Screen => [("page", draft.Key), ("form", draft.Key), .. parts.Length > 2 ? OfModel(parts[0] + "." + parts[1]) : []],
             SlugKinds.Module => (await _store.ListPublishedAsync(SlugKinds.Model, draft.AppKey, ct))

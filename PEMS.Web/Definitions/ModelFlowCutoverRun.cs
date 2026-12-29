@@ -244,7 +244,7 @@ public sealed class ModelFlowCutoverStep(IServiceScopeFactory scopes, ILogger<Mo
         // under the start lock, so two instances that start together never both carry a model over
         await using var startLock = await PEMS.Persistence.Initialization.StartLock.AcquireAsync(db,
             services.GetService<PEMS.Persistence.Initialization.StartLockOptions>(), logger, cancellationToken);
-        foreach (var published in await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync(SlugKinds.Workflow, "core", cancellationToken))
+        foreach (var published in await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync(SlugKinds.Flow, "core", cancellationToken))
         {
             if (ModelFlow.Parse(published.Key, published.PayloadJson) is null)
                 logger.LogWarning("The workflow {Flow} is of the engine before the flows and runs no more; draw it again as a flow in the workflow designer.",

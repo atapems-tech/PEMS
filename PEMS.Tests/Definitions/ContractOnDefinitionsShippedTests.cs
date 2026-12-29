@@ -15,7 +15,7 @@ public sealed class ContractOnDefinitionsShippedTests
         => ModelRecords.Parse("supply", slug, ShippedDefinitions.Payload("model", "supply." + slug).ToJsonString());
 
     private static Dictionary<string, JsonObject> Transitions()
-        => ShippedDefinitions.Load("workflow", "supply.contract")["payload"]!["transitions"]!.AsArray().ToDictionary(t => t!["slug"]!.GetValue<string>(), t => t!.AsObject());
+        => ShippedDefinitions.Load("flow", "supply.contract")["payload"]!["transitions"]!.AsArray().ToDictionary(t => t!["slug"]!.GetValue<string>(), t => t!.AsObject());
 
     /// <summary>The container as the package ships it, its pages, forms, sources and actions by their keys.</summary>
     private static JsonObject Container(string kind, string key)

@@ -112,7 +112,7 @@ public sealed class ModelWorkflowRuntimeTests
     public async Task A_model_with_a_workflow_gets_its_workflow_source_transition_action_and_buttons_on_the_detail_screen()
     {
         var model = new PublishedDefinition("model", "desk.ticket", "core", 2, ModelPayload, "h1", """{ "fa": "تیکت", "en": "Ticket" }""");
-        var workflow = new PublishedDefinition("workflow", "desk.ticket", "core", 1, Workflow, "w1");
+        var workflow = new PublishedDefinition("flow", "desk.ticket", "core", 1, Workflow, "w1");
         var plain = new DerivedModelStore(new Store(model));
         var flowing = new DerivedModelStore(new Store(model, workflow));
 
@@ -140,7 +140,7 @@ public sealed class ModelWorkflowRuntimeTests
     {
         var off = new PublishedDefinition("model", "desk.ticket", "core", 2, ModelPayload.Replace("{ \"fields\": [", "{ \"derivedOff\": [\"transition\"], \"fields\": [", StringComparison.Ordinal), "h2",
             """{ "fa": "تیکت", "en": "Ticket" }""");
-        var store = new DerivedModelStore(new Store(off, new PublishedDefinition("workflow", "desk.ticket", "core", 1, Workflow, "w1")));
+        var store = new DerivedModelStore(new Store(off, new PublishedDefinition("flow", "desk.ticket", "core", 1, Workflow, "w1")));
 
         Assert.DoesNotContain(new ModelDefinitionKind().Validate(off.PayloadJson, new DefinitionLimits()), e => e.Pointer == "/derivedOff");
         Assert.Null(await store.GetPublishedAsync("action", "desk.ticket.transition"));

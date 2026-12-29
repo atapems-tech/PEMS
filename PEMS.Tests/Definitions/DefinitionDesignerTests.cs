@@ -40,8 +40,7 @@ public sealed class DefinitionDesignerTests
     /// <summary>The head of the open draft, as the designers read and write it.</summary>
     private static async Task<JsonObject> DraftAsync(DefinitionService service, string key, string kind = "model")
     {
-        var row = DefinitionSections.HeadedBy(kind)!;
-        return (JsonObject)JsonNode.Parse(DefinitionSections.HeadOf(row, key, (await StoredAsync(service, key, row)).ToJsonString())!)!;
+        return (JsonObject)JsonNode.Parse(DefinitionSections.HeadOf(kind, key, (await StoredAsync(service, key, kind)).ToJsonString())!)!;
     }
 
     private static async Task<JsonObject> StoredAsync(DefinitionService service, string key, string kind = "model")
@@ -212,17 +211,17 @@ public sealed class DefinitionDesignerTests
 
         // a status renamed before it is published: the transitions that leave or reach it follow
         Assert.True((await designer.CreateWorkflowAsync(Model, null, "Order life", "چرخه‌ی سفارش", User)).Success);
-        const string Flow = "core:workflow:shop.order";
+        const string Flow = "core:flow:shop.order";
         Assert.True((await designer.SaveWorkflowStatusAsync(Flow, null, null, "New", "تازه", "true", null, User)).Success);
         Assert.True((await designer.SaveWorkflowStatusAsync(Flow, null, null, "Done", "انجام‌شده", null, "true", User)).Success);
         Assert.True((await designer.SaveWorkflowTransitionAsync(Flow, null, null, "Finish", "پایان", "new", "done", null, null, User)).Success);
         Assert.True((await designer.SaveWorkflowStatusAsync(Flow, "new", "open", "Open", "باز", "true", null, User)).Success);
-        var flow = await DraftAsync(service, "shop.order", "workflow");
+        var flow = await DraftAsync(service, "shop.order", "flow");
         Assert.Equal(["open", "done"], Slug.SlugsIn(flow["statuses"]));
         var finish = (JsonObject)((JsonArray)flow["transitions"]!)[0]!;
         Assert.Equal(["open"], ((JsonArray)finish["from"]!).Select(x => (string)x!));
         Assert.True((await designer.SaveWorkflowTransitionAsync(Flow, "finish", "close", "Close", "بستن", "open", "done", null, null, User)).Success);
-        Assert.Equal(["close"], Slug.SlugsIn((await DraftAsync(service, "shop.order", "workflow"))["transitions"]));
+        Assert.Equal(["close"], Slug.SlugsIn((await DraftAsync(service, "shop.order", "flow"))["transitions"]));
     }
 
     [Fact]
@@ -234,7 +233,7 @@ public sealed class DefinitionDesignerTests
         Assert.False(again.Success);
         Assert.Contains("one workflow per model", again.Error);
 
-        const string Flow = "core:workflow:shop.order";
+        const string Flow = "core:flow:shop.order";
         Assert.True((await designer.SaveWorkflowStatusAsync(Flow, null, null, "Draft", "پیش‌نویس", "true", null, User)).Success);
         Assert.True((await designer.SaveWorkflowStatusAsync(Flow, null, null, "Done", "انجام‌شده", "on", "true", User)).Success);   // the new initial one clears the first
         Assert.False((await designer.SaveWorkflowStatusAsync(Flow, null, "done", "Done", "انجام‌شده", null, null, User)).Success);
@@ -247,7 +246,7 @@ public sealed class DefinitionDesignerTests
         Assert.True((await designer.AddWorkflowEffectAsync(Flow, "finish", "notify", null, null, null, "Shop.Clerk", "Done", "انجام شد", User)).Success);
         Assert.False((await designer.AddWorkflowEffectAsync(Flow, "finish", "call", null, null, null, null, null, null, User)).Success);   // no such kind
 
-        var flow = await DraftAsync(service, "shop.order", "workflow");
+        var flow = await DraftAsync(service, "shop.order", "flow");
         Assert.Equal(("order-life", "order"), ((string?)flow["slug"], (string?)flow["model"]));
         var statuses = (JsonArray)flow["statuses"]!;
         Assert.False(((JsonObject)statuses[0]!).ContainsKey("initial"));

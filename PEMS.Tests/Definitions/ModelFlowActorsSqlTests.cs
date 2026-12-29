@@ -82,7 +82,7 @@ public sealed class ModelFlowActorsSqlTests
         var resolver = new FakeResolver(_ => ManagerIs(manager.EmployeeId));
         var services = new ServiceCollection()
             .AddSingleton(db)
-            .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("workflow", "desk.request", "core", 1, Workflow, "w1")))
+            .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("flow", "desk.request", "core", 1, Workflow, "w1")))
             .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
             .AddSingleton(sp => new RecordModelRegistry(sp.GetRequiredService<IDefinitionStore>()))   // SCRUM-1304 (B4): a move refreshes the rollups
             .AddSingleton<IEnterpriseActorResolver>(resolver)

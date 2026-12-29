@@ -172,7 +172,7 @@ public sealed class EntityFlowCutoverTests
     public async Task The_workflow_keyed_check_checks_an_entity_block_against_the_flows_statuses_and_leaves_other_blocks_to_C2()
     {
         var check = new EntityFlowCheck();
-        Assert.Equal("workflow", check.Kind);
+        Assert.Equal("flow", check.Kind);
         var flow = new JsonObject
         {
             ["slug"] = "moc", ["model"] = "moc", ["transitions"] = new JsonArray(), ["legacy"] = JsonNode.Parse(Moc),

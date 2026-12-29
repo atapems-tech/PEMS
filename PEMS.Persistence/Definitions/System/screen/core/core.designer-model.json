@@ -13,7 +13,7 @@
     "pages": {
       "designer-model": {
         "parts": {
-          "header": [{ "use": "core.studio-bar", "with": { "kind": "model", "tab": "{{params.part}}" } }],
+          "header": [{ "use": "core.studio-bar", "with": { "kind": "model", "page": "designer-model", "tab": "{{params.part}}" } }],
           "content": [
             {
               "id": "add-field",

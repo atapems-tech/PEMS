@@ -59,7 +59,7 @@ public sealed class QualityRightsShippedTests
     private static async Task<string> StepAsync(string flow, string step, string role)
     {
         var type = Type(flow);
-        var transition = ModelFlow.Parse("quality." + flow, ShippedDefinitions.Payload("workflow", "quality." + flow).ToJsonString())!.Transitions.Single(t => t.Slug == step);
+        var transition = ModelFlow.Parse("quality." + flow, ShippedDefinitions.Payload("flow", "quality." + flow).ToJsonString())!.Transitions.Single(t => t.Slug == step);
         if (await ModelFlows.RefusalAsync(Services, type, transition, [role], default) is not null) return "1 = 0";
         return transition.Gate is { } gate ? RecordGates.Sql(await RecordRowAccess.BindAsync(Services, type, [role], default), gate, "sara", _ => "@p") : "1 = 1";
     }
@@ -151,7 +151,7 @@ public sealed class QualityRightsShippedTests
             var errors = new List<DefinitionFieldError>();
             RecordGates.Validate(gates, null, Type(model), errors);
             Assert.Empty(errors);
-            foreach (var step in ShippedDefinitions.Payload("workflow", "quality." + model)["transitions"]!.AsArray().Where(t => t!["gate"] is not null))
+            foreach (var step in ShippedDefinitions.Payload("flow", "quality." + model)["transitions"]!.AsArray().Where(t => t!["gate"] is not null))
             {
                 var message = gates[step!["gate"]!.GetValue<string>()]!["message"]!;
                 Assert.False(string.IsNullOrWhiteSpace(message["fa"]?.GetValue<string>()) || string.IsNullOrWhiteSpace(message["en"]?.GetValue<string>()));

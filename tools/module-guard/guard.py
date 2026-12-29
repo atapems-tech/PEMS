@@ -194,7 +194,7 @@ def check_bilingual(kind: str, payload: dict, bad, twins: dict[str, set[str]]) -
                 if isinstance(step, dict) and (section == "statuses" or "title" in step) and not isinstance(step.get("title"), dict):
                     bad(f"/payload/{section}/{i}/title", "a status has a title, and a title is a text in fa and en")
     for at, rows in _row_lists(payload, "/payload"):
-        pairs = twins.get(rows.get("recordType") or "", set())
+        pairs = twins.get(rows.get("model") or "", set())
         for i, row in enumerate(rows["rows"]):
             values = row.get("values") if isinstance(row, dict) else None
             if not isinstance(values, dict):
@@ -208,9 +208,9 @@ def check_bilingual(kind: str, payload: dict, bad, twins: dict[str, set[str]]) -
 
 
 def _row_lists(node, at: str):
-    """Every list of shipped rows a definition holds: { recordType, rows }."""
+    """Every list of shipped rows a definition holds: { model, rows }."""
     if isinstance(node, dict):
-        if isinstance(node.get("rows"), list) and "recordType" in node:
+        if isinstance(node.get("rows"), list) and "model" in node:
             yield at, node
         for name, child in node.items():
             yield from _row_lists(child, f"{at}/{name}")
@@ -376,7 +376,7 @@ def self_test() -> int:
     expect(flow({"slug": "a", "title": text}, {"slug": "go"}) == [], "a status with both languages passes")
     expect(len(flow({"slug": "a"}, {"slug": "go", "title": "Go"})) == 2, "a status without a title and a one-language transition refused")
     expect(model_twins({"fields": [{"slug": "title"}, {"slug": "title-fa"}, {"slug": "note-fa"}]}) == {"title"}, "the twins of a model are read from its fields")
-    rows = lambda values: json.dumps(dict(good, kind="module", payload={"seed": {"x": {"items": [{"recordType": "m.cat", "rows": [{"key": "A", "values": values}]}]}}}))
+    rows = lambda values: json.dumps(dict(good, kind="module", payload={"seed": {"x": {"items": [{"model": "m.cat", "rows": [{"key": "A", "values": values}]}]}}}))
     tw = {"m.cat": {"title"}}
     expect(check_definition("module/m/a.json", rows({"title": "Hand", "title-fa": "دستی"}), four, True, tw) == [], "a row with both languages passes")
     expect(any("title-fa" in p for p in check_definition("module/m/a.json", rows({"title": "Hand"}), four, True, tw)), "a row without the Persian twin refused")

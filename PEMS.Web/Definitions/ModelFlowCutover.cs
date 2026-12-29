@@ -204,7 +204,7 @@ public static class ModelFlowCutover
 /// <summary>The keyed check of a flow's <c>legacy</c> block (<see cref="ModelFlowCutover.Problems"/>); an EF entity block is left to E2 IC1's check.</summary>
 public sealed class ModelFlowCutoverCheck : IDefinitionKeyedCheck
 {
-    public string Kind => SlugKinds.Workflow;
+    public string Kind => SlugKinds.Flow;
 
     public Task<IReadOnlyList<DefinitionFieldError>> CheckAsync(string appKey, string key, string payloadJson, CancellationToken ct = default)
     {

@@ -118,8 +118,8 @@ public sealed partial class ParameterTextsTests
     public void No_shipped_source_or_action_repeats_the_names_of_the_statuses_of_a_flow()
     {
         var fields = ShippedDefinitions.All("model").Select(d => ModelRecords.Parse(d.Key.Split('.')[0], d.Key.Split('.')[1], (JsonObject)JsonNode.Parse(d.PayloadJson)!))
-            .SelectMany(t => t.Fields.Where(f => f.Type == "status" && ShippedDefinitions.Exists("workflow", t.FlowKey)).Select(f => (Field: $"{t.Key}.{f.Name}", Flow: t.FlowKey)))
-            .Select(f => (f.Field, Slugs: ShippedDefinitions.Payload("workflow", f.Flow)["statuses"]!.AsArray().Select(s => (string)s!["slug"]!).ToHashSet()))
+            .SelectMany(t => t.Fields.Where(f => f.Type == "status" && ShippedDefinitions.Exists("flow", t.FlowKey)).Select(f => (Field: $"{t.Key}.{f.Name}", Flow: t.FlowKey)))
+            .Select(f => (f.Field, Slugs: ShippedDefinitions.Payload("flow", f.Flow)["statuses"]!.AsArray().Select(s => (string)s!["slug"]!).ToHashSet()))
             .Where(f => f.Slugs.Count > 3).ToList();   // three names may be the same by chance
         static IEnumerable<HashSet<string>> Written(JsonNode? node) => node switch
         {

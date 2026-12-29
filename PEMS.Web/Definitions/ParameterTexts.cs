@@ -103,7 +103,7 @@ public sealed partial class ParameterSettings
         if (await services.GetRequiredService<RecordModelRegistry>().GetAsync($"{named[0]}.{named[1]}", ct) is not { } type
             || type.Field(named[2]) is not { } field) return null;
         var flow = field.Type != "status" ? null
-            : await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Workflow, type.FlowKey, "core", ct);
+            : await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Flow, type.FlowKey, "core", ct);
         return (type, field, flow?.PayloadJson);
     }
 

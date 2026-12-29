@@ -206,7 +206,7 @@ public static partial class SlugWorkflowShape
 /// <summary>The keyed check of a model flow (kind workflow, key <c>m.x</c>).</summary>
 public sealed class ModelFlowKeyedCheck(PEMSDbContext db, IServiceProvider services) : IDefinitionKeyedCheck
 {
-    public string Kind => SlugKinds.Workflow;
+    public string Kind => SlugKinds.Flow;
 
     public async Task<IReadOnlyList<DefinitionFieldError>> CheckAsync(string appKey, string key, string payloadJson, CancellationToken ct = default)
     {

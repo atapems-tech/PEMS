@@ -131,14 +131,14 @@ public sealed partial class DefinitionDesigner
 
     /// <summary>The model of a workflow reference (a workflow has its model's key); any other reference as it is.</summary>
     public static string ModelOf(string reference)
-        => (reference ?? "").Split(':', 3) is [var app, SlugKinds.Workflow or DefinitionSections.Flow, var key]
+        => (reference ?? "").Split(':', 3) is [var app, SlugKinds.Flow, var key]
             ? $"{app}:{SlugKinds.Model}:{key}" : reference ?? "";
 
     /// <summary>The reference of the workflow of the model at <paramref name="reference"/> (its own for a workflow), so a part of the model
     /// names its statuses.</summary>
     internal static string WorkflowOf(string reference)
         => (reference ?? "").Split(':', 3) is [var app, SlugKinds.Model, var key]
-            ? $"{app}:{SlugKinds.Workflow}:{key.Replace(ServedDefinitions.StoredMark, "", StringComparison.Ordinal)}" : reference ?? "";
+            ? $"{app}:{SlugKinds.Flow}:{key.Replace(ServedDefinitions.StoredMark, "", StringComparison.Ordinal)}" : reference ?? "";
 
     /// <summary>
     /// Adds (<paramref name="self"/> empty) or renames an item of a slug list: the slug is made from the English name when it is not given, it must be free

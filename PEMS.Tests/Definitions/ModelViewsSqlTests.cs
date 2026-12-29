@@ -46,7 +46,7 @@ public sealed class ModelViewsSqlTests
         var id = await sql.ScalarIntAsync("INSERT INTO [desk].[ticket] ([title], [status], [created-by]) VALUES (N'Printer', N'open', N'desk.agent'); SELECT CAST(SCOPE_IDENTITY() AS int);");
         var services = new ServiceCollection()
             .AddSingleton(db)
-            .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("workflow", "desk.ticket", "core", 1, Workflow, "w1")))
+            .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("flow", "desk.ticket", "core", 1, Workflow, "w1")))
             .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
             .AddSingleton(sp => new RecordModelRegistry(sp.GetRequiredService<IDefinitionStore>()))   // SCRUM-1304 (B4): a move refreshes the rollups
             .BuildServiceProvider();

@@ -62,7 +62,7 @@ public static partial class ModelFlows
     public static async Task<ModelFlow?> ForAsync(IServiceProvider services, RecordModel type, CancellationToken ct)
     {
         if (ModelFlow.StatusField(type) is null || !RecordSql.IsModelKey(type.FlowKey, out _, out _)) return null;
-        var published = await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Workflow, type.FlowKey, "core", ct);
+        var published = await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Flow, type.FlowKey, "core", ct);
         var payload = published?.PayloadJson;
         if (ParameterSettings.Asks(payload))
             payload = (await new ParameterSettings(services).WithSettingsAsync(JsonNode.Parse(payload!), ct))!.ToJsonString(PemsJson.Options);

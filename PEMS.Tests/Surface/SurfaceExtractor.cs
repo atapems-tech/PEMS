@@ -442,14 +442,14 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
     // ------------------------------------------------------------------ workflows, menus
 
     private async Task<IReadOnlyList<(string Key, ModelFlow Flow)>> ModelFlowsAsync(Func<string?, bool> mine, CancellationToken ct)
-        => (await ListAsync(SlugKinds.Workflow, ct))
+        => (await ListAsync(SlugKinds.Flow, ct))
             .Where(d => mine(d.Key))
             .Select(d => (d.Key, Flow: ModelFlow.Parse(d.Key, d.PayloadJson))).Where(f => f.Flow is not null).Select(f => (f.Key, f.Flow!)).ToList();
 
     private async Task<JsonObject> WorkflowsAsync(Func<string?, bool> mine, CancellationToken ct)
     {
         var result = new SortedDictionary<string, JsonNode?>(StringComparer.Ordinal);
-        foreach (var d in (await ListAsync(SlugKinds.Workflow, ct)).Where(d => mine(d.Key)))
+        foreach (var d in (await ListAsync(SlugKinds.Flow, ct)).Where(d => mine(d.Key)))
         {
             if (ModelFlow.Parse(d.Key, d.PayloadJson) is not { } flow) { result[d.Key] = new JsonObject { ["kind"] = "model", ["parses"] = false }; continue; }
             RecordSql.IsModelKey(flow.ModelKey, out var m, out var x);
@@ -525,7 +525,7 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
             foreach (var r in (root["roles"] as JsonArray ?? []).OfType<JsonObject>()) Add(Str(r["name"]));
             foreach (var g in (root["grants"] as JsonArray ?? []).OfType<JsonObject>()) foreach (var r in g["roles"] as JsonArray ?? []) Add(Str(r));
         }
-        foreach (var d in await world.Store.ListPublishedAsync(SlugKinds.Workflow, SurfaceWorld.AppKey, ct))
+        foreach (var d in await world.Store.ListPublishedAsync(SlugKinds.Flow, SurfaceWorld.AppKey, ct))
             foreach (var t in ModelFlow.Parse(d.Key, d.PayloadJson)?.Transitions ?? []) AddAll(t.Roles);
         foreach (var h in world.Handlers.Values) AddAll(h.AllowedRoles);
         foreach (var p in world.GridProviders) AddAll(p.AllowedRoles);

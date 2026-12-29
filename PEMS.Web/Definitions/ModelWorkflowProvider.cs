@@ -183,7 +183,7 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
         var two = flow.Transitions.Any(t => t.Lifecycle is not null);
         var started = !two || await ModelFlowActors.StartedAsync(db, flow, type, id, ct);
         var published = part is null or "instance"
-            ? await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Workflow, type.FlowKey, "core", ct) : null;
+            ? await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Flow, type.FlowKey, "core", ct) : null;
         return new FlowInfo(TextOf(published?.TitleJson, culture), published?.VersionNumber, current is null ? [] : WaitingFor(type, flow, current),
             two && part is null or "stages" ? flow.StatusesOf(started) : null) { Started = started };
     }

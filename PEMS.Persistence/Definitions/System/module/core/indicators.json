@@ -28,8 +28,7 @@
             {
               "roles": ["Indicators.Owner", "Indicators.BankKeeper", "SystemAdmin"],
               "permissions": ["indicators.dashboard.read", "indicators.indicator.read", "indicators.indicator.write", "indicators.value.read", "indicators.value.write"]
-            },
-            { "roles": ["Indicators.BankKeeper", "SystemAdmin"], "permissions": [] }
+            }
           ],
           "replaces": [
             { "permission": "Indicators.View", "by": ["indicators.indicator.read", "indicators.value.read", "indicators.dashboard.read"] },

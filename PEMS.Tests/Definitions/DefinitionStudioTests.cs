@@ -12,7 +12,7 @@ namespace PEMS.Tests.Definitions;
 /// <summary>SCRUM-1419: what the graphical editor does with a draft and what its sources show of it, over the real definition service. Synthetic definitions only.</summary>
 public sealed class DefinitionStudioTests
 {
-    private const string User = "tester", Model = "core:model:shop.order", Flow = "core:workflow:shop.order";
+    private const string User = "tester", Model = "core:model:shop.order", Flow = "core:flow:shop.order";
 
     private const string Order = """
         { "fields": [ { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 20 }, { "slug": "amount", "type": "decimal", "title": { "en": "Amount", "fa": "مبلغ" } },
@@ -256,12 +256,12 @@ public sealed class DefinitionStudioTests
         Assert.NotEmpty(provider.ValidateParameters(new JsonObject { ["nothing"] = "x" }));
 
         var flow = Assert.Single(await world.RowsAsync(provider, parameters, ("ref", Flow)));
-        Assert.Equal("/f/box?ref=core%3Aworkflow%3Ashop.order&slug=draft", (string?)flow["boxes"]![0]!["url"]);
+        Assert.Equal("/f/box?ref=core%3Aflow%3Ashop.order&slug=draft", (string?)flow["boxes"]![0]!["url"]);
         Assert.Equal(("primary", true, "success"), ((string?)flow["boxes"]![0]!["tone"], (bool)flow["boxes"]![0]!["first"]!, (string?)flow["boxes"]![1]!["tone"]));
         Assert.Equal("/f/step?from={from}&to={to}", (string?)flow["joinUrl"]);
         Assert.Equal("Buyer, with its condition, effects after it: 1", (string?)flow["steps"]![0]!["note"]);
 
-        var missing = Assert.Single(await world.RowsAsync(provider, parameters, ("ref", "core:workflow:shop.other")));
+        var missing = Assert.Single(await world.RowsAsync(provider, parameters, ("ref", "core:flow:shop.other")));
         Assert.Equal("/f/make?ref=core:model:shop.other", (string?)missing["start"]!["url"]);
     }
 

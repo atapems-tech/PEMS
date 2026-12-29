@@ -37,7 +37,7 @@ public static class LegacyFlowChanges
         if (flow?.ToJsonString() is not { } payload) return null;
 
         var done = await services.GetRequiredService<IDefinitionShipper>()
-            .CarryAsync(new StoredContainer(SlugKinds.Workflow, $"{old.Module}/{old.Context}", published.AppKey, version.VersionNumber, "{}", null),
+            .CarryAsync(new StoredContainer(SlugKinds.Flow, $"{old.Module}/{old.Context}", published.AppKey, version.VersionNumber, "{}", null),
             new MovedMember(published.Kind, published.Key, new SectionedDefinition(published.Kind, published.Key, payload, null, null, null, ""),
                 new HeldDefinition(published, DefinitionSections.Flow, published.Key, published.AppKey, null)), "system", ct);
         foreach (var left in done.Left) logger.LogWarning("The changes this installation made in {Left} They stay readable in the old workflow tables.", left);

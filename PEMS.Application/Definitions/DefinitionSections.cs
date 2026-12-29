@@ -46,7 +46,7 @@ public static partial class DefinitionSections
                 ("follows", "storage", "follows"),   // a row for every row of a platform table (storage.follows, RecordFollows)
                 ("persons", "storage", "persons"),   // the rows name responsible persons (storage.persons, PersonSources)
                 ("link", "link", null), ("palette", "palette", null)),   // the page of a record by document type and the palette actions (ModelLinks)
-            ["workflow"] = Rows(("module", "flow", "module"), ("context", "flow", "context"), ("name", "flow", "name"), ("description", "flow", "description"),
+            ["flow"] = Rows(("module", "flow", "module"), ("context", "flow", "context"), ("name", "flow", "name"), ("description", "flow", "description"),
                 ("slug", "flow", "slug"),
                 ("model", "flow", "model"), ("of", "flow", "of"), ("start", "flow", "start"), ("statuses", "statuses", null),
                     ("transitions", "transitions", null), ("legacy", "legacy", null), ("timers", "timers", null), ("rows", "rows", null),
@@ -64,12 +64,6 @@ public static partial class DefinitionSections
     public static string PlaceOf(string section, string key) => "/" + section + "/" + Escape(key);
 
     public static IReadOnlyList<string> Parts(string pointer) => pointer.Length == 0 ? [] : pointer.Split('/').Skip(1).Select(Unescape).ToList();
-
-    /// <summary>The name the engines ask the head of a kind by.</summary>
-    public static readonly IReadOnlyDictionary<string, string> HeadNames = new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        [Model] = "model", [Flow] = "workflow", [Screen] = "screen", [Module] = "module",
-    };
 
     // what a head section says of the definition itself, not of what the engines read
     private static readonly HashSet<string> HeadOwn = new(StringComparer.Ordinal) { "module", "slug" };
@@ -147,7 +141,7 @@ public static partial class DefinitionSections
         if (payload[kind] is not (null or JsonObject)) { problems.Add(new("/" + kind, "wrong-type", "Def_Err_Type", $"{kind} is an object.")); return null; }
 
         var flat = new JsonObject();
-        if (Heads[HeadNames[kind]] is { } rows)
+        if (Heads[kind] is { } rows)
         {
             foreach (var (prop, row) in rows)
                 if (row.Property is not null && payload[row.Section] is not (null or JsonObject)) NoObject(problems, row, prop);
@@ -155,7 +149,7 @@ public static partial class DefinitionSections
         }
         else
             foreach (var (prop, value) in payload[kind] as JsonObject ?? []) if (!HeadOwn.Contains(prop)) Take(prop, value);
-        return flat.Count == 0 ? null : new(HeadNames[kind], key, flat.ToJsonString(), null, null, null, "");
+        return flat.Count == 0 ? null : new(kind, key, flat.ToJsonString(), null, null, null, "");
 
         void Take(string prop, JsonNode? value)
         {

@@ -67,7 +67,7 @@ public sealed class FixedModelCheck(FixedModels package) : IDefinitionKeyedCheck
 /// <see cref="RecordAccess.RowsForAsync"/>).</summary>
 public sealed class FixedPartCheck(string kind, FixedModels package) : IDefinitionKeyedCheck
 {
-    public static readonly IReadOnlyList<string> Kinds = ["model", "workflow", "screen", "page", "form", "data-source", "action"];
+    public static readonly IReadOnlyList<string> Kinds = ["model", "flow", "screen", "page", "form", "data-source", "action"];
 
     private static readonly string[] Lifts = [RecordAccess.Permission, "allRows", "everyRow", OpenCounts.Key];
 

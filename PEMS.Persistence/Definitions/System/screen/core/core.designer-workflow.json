@@ -13,7 +13,7 @@
     "pages": {
       "designer-workflow": {
         "parts": {
-          "header": [{ "use": "core.studio-bar", "with": { "kind": "workflow", "tab": "workflow" } }],
+          "header": [{ "use": "core.studio-bar", "with": { "kind": "flow", "page": "designer-workflow", "tab": "workflow" } }],
           "content": [
             {
               "id": "flow",
@@ -28,7 +28,7 @@
               },
               "visible": "params.part != 'advanced'",
               "col": { "lg": 8 },
-              "bindings": { "fill": { "source": "/d/designer-flow-diagram?f.ref=eq:core:workflow:{{params.key|url}}" } }
+              "bindings": { "fill": { "source": "/d/designer-flow-diagram?f.ref=eq:core:flow:{{params.key|url}}" } }
             },
             {
               "id": "panel",
@@ -58,8 +58,8 @@
                 }
               ]
             },
-            { "use": "core.studio-editor", "with": { "shown": "core:workflow:{{params.key" }, "visible": "params.part == 'advanced'" },
-            { "use": "core.studio-fixed", "with": { "shown": "core:workflow:{{params.key" }, "visible": "params.part == 'advanced'" },
+            { "use": "core.studio-editor", "with": { "shown": "core:flow:{{params.key" }, "visible": "params.part == 'advanced'" },
+            { "use": "core.studio-fixed", "with": { "shown": "core:flow:{{params.key" }, "visible": "params.part == 'advanced'" },
             {
               "id": "parts-title",
               "visible": "params.part == 'advanced'",
@@ -73,9 +73,9 @@
                 }
               ]
             },
-            { "use": "core.studio-parts", "with": { "shown": "core:workflow:{{params.key" }, "visible": "params.part == 'advanced'" },
+            { "use": "core.studio-parts", "with": { "shown": "core:flow:{{params.key" }, "visible": "params.part == 'advanced'" },
             { "use": "core.studio-problems-title", "visible": "params.part == 'advanced'" },
-            { "use": "core.studio-problems", "with": { "shown": "core:workflow:{{params.key" }, "visible": "params.part == 'advanced'" }
+            { "use": "core.studio-problems", "with": { "shown": "core:flow:{{params.key" }, "visible": "params.part == 'advanced'" }
           ]
         },
         "layout": "detail-page",
