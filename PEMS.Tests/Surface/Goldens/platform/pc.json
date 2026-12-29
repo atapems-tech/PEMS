@@ -13298,7 +13298,7 @@
         "h-steps": {
           "component": "content-blocks",
           "links": {
-            "blocks[2].href": "/p/designer-workflow?key=part-catalogue.request&module=part-catalogue"
+            "blocks[2].href": "/p/definition-studio?module=part-catalogue&key=part-catalogue.request&part=workflow"
           }
         },
         "responsibilities": {

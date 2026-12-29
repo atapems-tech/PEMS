@@ -34,7 +34,7 @@
         },
         "service": "Designer"
       },
-      "redirect": "/p/designer-workflow-effects?key={module}.{model}&module={module}&transition={item}",
+      "redirect": "/p/definition-studio?module={module}&key={module}.{model}&part=workflow&flow={ref}&step={item}",
       "success": {
         "en": "The effect was added to the transition.",
         "fa": "اثر به گذار افزوده شد."
@@ -73,7 +73,7 @@
         },
         "service": "Designer"
       },
-      "redirect": "/p/designer-model?key={module}.{slug}&module={module}",
+      "redirect": "/p/definition-studio?module={module}&key={module}.{slug}",
       "success": {
         "en": "The model was created as a draft; add its fields.",
         "fa": "مدل به‌صورت پیش‌نویس ساخته شد؛ فیلدهایش را بیفزایید."
@@ -96,7 +96,7 @@
         },
         "service": "Designer"
       },
-      "redirect": "/p/designer-module?module={slug}",
+      "redirect": "/p/definition-studio?module={slug}",
       "success": {
         "en": "The module was created as a draft.",
         "fa": "ماژول به‌صورت پیش‌نویس ساخته شد."
@@ -118,7 +118,7 @@
         },
         "service": "Designer"
       },
-      "redirect": "/p/designer-workflow?key={module}.{model}&module={module}",
+      "redirect": "/p/definition-studio?module={module}&key={module}.{model}&part=workflow",
       "success": {
         "en": "The workflow was created as a draft.",
         "fa": "گردش‌کار به‌صورت پیش‌نویس ساخته شد."
@@ -214,11 +214,12 @@
         "action": "Publish",
         "args": {
           "actor": "context:userName",
-          "reference": "field:ref"
+          "reference": "field:ref",
+          "withFlows": "literal:true"
         },
         "service": "Definition"
       },
-      "redirect": "/p/{back}?key={module}.{model}&module={module}&ref={ref}&done=published",
+      "redirect": "/p/definition-studio?module={module}&key={key}&done=published",
       "success": {
         "en": "Published.",
         "fa": "منتشر شد."
@@ -239,7 +240,7 @@
         },
         "service": "Designer"
       },
-      "redirect": "/p/{back}?key={module}.{model}&module={module}",
+      "redirect": "/p/definition-studio?module={module}&key={module}.{model}&part={back}",
       "success": {
         "en": "Saved in the draft.",
         "fa": "در پیش‌نویس ذخیره شد."
@@ -319,7 +320,7 @@
         },
         "service": "Designer"
       },
-      "redirect": "/p/designer-model?key={module}.{model}&module={module}",
+      "redirect": "/p/definition-studio?module={module}&key={module}.{model}",
       "success": {
         "en": "The type was changed in the draft. The data is converted when you publish.",
         "fa": "نوع در پیش‌نویس تغییر کرد. داده‌ها هنگام انتشار تبدیل می‌شوند."
@@ -342,35 +343,10 @@
         },
         "service": "Designer"
       },
-      "redirect": "/p/designer-model?key={module}.{model}&module={module}&part={part}&view={view}",
+      "redirect": "/p/definition-studio?module={module}&key={module}.{model}&part=views&{part}={view}",
       "success": {
         "en": "Saved in the draft.",
         "fa": "در پیش‌نویس ذخیره شد."
-      }
-    },
-    "/a/designer-save-model-choice": {
-      "handler": "operation.invoke",
-      "handlerGate": true,
-      "key": "designer-save-model-choice",
-      "kind": "action",
-      "parameters": {
-        "action": "SaveModelChoice",
-        "args": {
-          "actor": "context:userName",
-          "item": "field:item",
-          "reference": "field:ref",
-          "self": "field:self",
-          "slug": "field:slug",
-          "titleEn": "field:titleEn",
-          "titleFa": "field:titleFa",
-          "value": "field:value"
-        },
-        "service": "Designer"
-      },
-      "redirect": "/p/designer-model-choices?key={module}.{model}&module={module}&field={item}",
-      "success": {
-        "en": "The choice was saved in the draft of the model.",
-        "fa": "گزینه در پیش‌نویس مدل ذخیره شد."
       }
     },
     "/a/designer-save-model-field": {
@@ -386,7 +362,7 @@
         },
         "service": "Designer"
       },
-      "redirect": "/p/designer-model?key={module}.{model}&module={module}",
+      "redirect": "/p/definition-studio?module={module}&key={module}.{model}",
       "success": {
         "en": "The field was saved in the draft.",
         "fa": "فیلد در پیش‌نویس ذخیره شد."
@@ -410,10 +386,31 @@
         },
         "service": "Designer"
       },
-      "redirect": "/p/designer-module?module={module}",
+      "redirect": "/p/definition-studio?module={module}",
       "success": {
         "en": "The settings were saved in the draft of the module.",
         "fa": "تنظیمات در پیش‌نویس ماژول ذخیره شد."
+      }
+    },
+    "/a/designer-save-name": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "designer-save-name",
+      "kind": "action",
+      "parameters": {
+        "action": "SaveName",
+        "args": {
+          "actor": "context:userName",
+          "reference": "field:ref",
+          "titleEn": "field:titleEn",
+          "titleFa": "field:titleFa"
+        },
+        "service": "Designer"
+      },
+      "redirect": "/p/definition-studio?module={module}&key={key}&part=texts",
+      "success": {
+        "en": "The name was saved.",
+        "fa": "نام ذخیره شد."
       }
     },
     "/a/designer-save-next-status": {
@@ -429,7 +426,7 @@
         },
         "service": "Designer"
       },
-      "redirect": "/p/designer-workflow?key={module}.{model}&module={module}",
+      "redirect": "/p/definition-studio?module={module}&key={module}.{model}&part=workflow",
       "success": {
         "en": "The status and its step were saved in the draft.",
         "fa": "وضعیت و گام آن در پیش‌نویس ذخیره شد."
@@ -450,7 +447,7 @@
         },
         "service": "Designer"
       },
-      "redirect": "/p/designer-module?module={module}",
+      "redirect": "/p/definition-studio?module={module}",
       "success": {
         "en": "Saved in the draft; it counts once the module is published.",
         "fa": "در پیش‌نویس ذخیره شد؛ با انتشار ماژول اثر می‌کند."
@@ -469,7 +466,7 @@
         },
         "service": "Designer"
       },
-      "redirect": "/p/designer-workflow?key={module}.{model}&module={module}",
+      "redirect": "/p/definition-studio?module={module}&key={module}.{model}&part=workflow",
       "success": {
         "en": "The status was saved in the draft.",
         "fa": "وضعیت در پیش‌نویس ذخیره شد."
@@ -488,7 +485,7 @@
         },
         "service": "Designer"
       },
-      "redirect": "/p/designer-workflow?key={module}.{model}&module={module}",
+      "redirect": "/p/definition-studio?module={module}&key={module}.{model}&part=workflow",
       "success": {
         "en": "The step was saved in the draft.",
         "fa": "گام در پیش‌نویس ذخیره شد."
@@ -568,11 +565,12 @@
         "action": "UndoDraft",
         "args": {
           "actor": "context:userName",
-          "reference": "field:id"
+          "reference": "field:id",
+          "withFlows": "literal:true"
         },
         "service": "Designer"
       },
-      "redirect": "/p/{back}?key={key}&module={module}",
+      "redirect": "/p/definition-studio?module={module}&key={key}&part={part}",
       "success": {
         "en": "The last step was undone.",
         "fa": "آخرین گام بازگردانده شد."
@@ -772,14 +770,20 @@
       "provider": "flow-diagram",
       "serves": "grid"
     },
-    "/d/designer-form-views": {
-      "key": "designer-form-views",
+    "/d/designer-flows": {
+      "key": "designer-flows",
       "kind": "data-source",
       "parameters": {
-        "url": "/p/designer-model?key={module}.{model}&module={module}&part=form&view={view}"
+        "action": "Flows",
+        "args": {
+          "culture": "context:culture",
+          "reference": "param:ref"
+        },
+        "service": "Designer"
       },
       "permission": "Definitions.View",
-      "provider": "definition-lines",
+      "provider": "operation",
+      "providerGate": true,
       "serves": "grid"
     },
     "/d/designer-lines": {
@@ -812,14 +816,15 @@
       "provider": "definition-lines",
       "serves": "grid"
     },
-    "/d/designer-list-views": {
-      "key": "designer-list-views",
+    "/d/designer-menu-cards": {
+      "key": "designer-menu-cards",
       "kind": "data-source",
       "parameters": {
-        "url": "/p/designer-model?key={module}.{model}&module={module}&part=list&view={view}"
+        "icon": "bi-signpost",
+        "url": "/f/designer-part?ref={ref}&pointer={pointer}&back=%2F"
       },
       "permission": "Definitions.View",
-      "provider": "definition-lines",
+      "provider": "definition-cards",
       "serves": "grid"
     },
     "/d/designer-model-options": {
@@ -842,9 +847,11 @@
       "key": "designer-model-state",
       "kind": "data-source",
       "parameters": {
+        "homeUrl": "/p/definition-studio",
+        "moduleUrl": "/p/definition-studio?module={module}",
         "olderUrl": "/p/definition-editor?ref={ref}&pointer=%2F",
         "page": "core:model:{module}.{model}@stored",
-        "problemsUrl": "/p/designer-model?key={module}.{model}&module={module}&part=advanced"
+        "problemsUrl": "/p/definition-studio?module={module}&key={module}.{model}&part=advanced"
       },
       "permission": "Definitions.View",
       "provider": "definition-state",
@@ -874,6 +881,7 @@
         "action": "ModuleRights",
         "args": {
           "culture": "context:culture",
+          "model": "param:model",
           "module": "param:module"
         },
         "service": "Designer"
@@ -891,6 +899,21 @@
         "args": {
           "culture": "context:culture",
           "module": "param:module"
+        },
+        "service": "Designer"
+      },
+      "permission": "Definitions.View",
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/designer-names": {
+      "key": "designer-names",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Name",
+        "args": {
+          "reference": "param:ref"
         },
         "service": "Designer"
       },
@@ -951,28 +974,12 @@
       "provider": "definition-cards",
       "serves": "grid"
     },
-    "/d/designer-slug-items": {
-      "key": "designer-slug-items",
-      "kind": "data-source",
-      "parameters": {
-        "action": "SlugItems",
-        "args": {
-          "item": "param:item",
-          "list": "param:list",
-          "reference": "param:ref"
-        },
-        "service": "Designer"
-      },
-      "permission": "Definitions.View",
-      "provider": "operation",
-      "providerGate": true,
-      "serves": "grid"
-    },
     "/d/designer-state": {
       "key": "designer-state",
       "kind": "data-source",
       "parameters": {
-        "problemsUrl": "/p/definition-editor?ref={ref}&pointer=%2F"
+        "homeUrl": "/p/definition-studio",
+        "problemsUrl": "/p/definition-studio?module={module}&part=advanced"
       },
       "permission": "Definitions.View",
       "provider": "definition-state",
@@ -996,15 +1003,44 @@
       "providerGate": true,
       "serves": "provider"
     },
-    "/d/designer-workflow-state": {
-      "key": "designer-workflow-state",
+    "/d/designer-steps": {
+      "key": "designer-steps",
       "kind": "data-source",
       "parameters": {
-        "page": "core:model:{module}.{model}@stored",
-        "problemsUrl": "/p/designer-workflow?key={module}.{model}&module={module}&part=advanced"
+        "action": "SlugOptions",
+        "args": {
+          "culture": "context:culture",
+          "list": "literal:transitions",
+          "reference": "param:ref"
+        },
+        "service": "Designer"
       },
       "permission": "Definitions.View",
-      "provider": "definition-state",
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/designer-tree": {
+      "key": "designer-tree",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Tree",
+        "args": {
+          "culture": "context:culture",
+          "module": "param:module"
+        },
+        "service": "Designer"
+      },
+      "permission": "Definitions.View",
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/designer-views": {
+      "key": "designer-views",
+      "kind": "data-source",
+      "permission": "Definitions.View",
+      "provider": "definition-lines",
       "serves": "grid"
     },
     "/f/designer-field-type": {
@@ -2789,701 +2825,6 @@
         "fa": "چگونه نشان داده می‌شود"
       }
     },
-    "/f/designer-model-choice": {
-      "fieldOrder": [
-        "ref",
-        "module",
-        "model",
-        "item",
-        "self",
-        "published",
-        "taken",
-        "titleEn",
-        "titleFa",
-        "slug",
-        "number",
-        "value"
-      ],
-      "fields": {
-        "item": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": true,
-          "kind": "text",
-          "label": {
-            "en": "Field",
-            "fa": "فیلد"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "item",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "model": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": true,
-          "kind": "text",
-          "label": {
-            "en": "Model slug",
-            "fa": "شناسه‌ی مدل"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "model",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "module": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": true,
-          "kind": "text",
-          "label": {
-            "en": "Module",
-            "fa": "ماژول"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "module",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "number": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": true,
-          "kind": "text",
-          "label": {
-            "en": "The field holds numbers",
-            "fa": "فیلد عدد نگه می‌دارد"
-          },
-          "labelHidden": false,
-          "maxLength": 5,
-          "multiple": false,
-          "name": "number",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "published": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": true,
-          "kind": "text",
-          "label": {
-            "en": "Published",
-            "fa": "منتشرشده"
-          },
-          "labelHidden": false,
-          "maxLength": 5,
-          "multiple": false,
-          "name": "published",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "ref": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": true,
-          "kind": "text",
-          "label": {
-            "en": "Model",
-            "fa": "مدل"
-          },
-          "labelHidden": false,
-          "maxLength": 300,
-          "multiple": false,
-          "name": "ref",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "self": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": true,
-          "kind": "text",
-          "label": {
-            "en": "Choice being edited",
-            "fa": "گزینه در حال ویرایش"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "self",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "slug": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "helpText": {
-            "en": "Made from the English name; unique among the choices of this field. It is the stored value, so it is fixed once published.",
-            "fa": "از نام انگلیسی ساخته می‌شود و در میان گزینه‌های همین فیلد یکتاست. مقدار ذخیره‌شده است، پس پس از انتشار ثابت می‌ماند."
-          },
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Slug",
-            "fa": "شناسه"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "slug",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugCheck": {
-            "scope": {
-              "model": "model",
-              "module": "module",
-              "parent": "item",
-              "taken": "taken"
-            },
-            "url": "/d/slug-available?f.kind=eq:choice"
-          },
-          "slugFrom": "titleEn",
-          "slugFrozen": false
-        },
-        "taken": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": true,
-          "kind": "text",
-          "label": {
-            "en": "Slugs of the other choices",
-            "fa": "شناسه‌ی گزینه‌های دیگر"
-          },
-          "labelHidden": false,
-          "maxLength": 4000,
-          "multiple": false,
-          "name": "taken",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "titleEn": {
-          "autoFocus": true,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Name (English)",
-            "fa": "نام (انگلیسی)"
-          },
-          "labelHidden": false,
-          "maxLength": 200,
-          "multiple": false,
-          "name": "titleEn",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "titleFa": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Name (Persian)",
-            "fa": "نام (فارسی)"
-          },
-          "labelHidden": false,
-          "maxLength": 200,
-          "multiple": false,
-          "name": "titleFa",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "value": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "helpText": {
-            "en": "Users see the name; the record keeps this number. It is fixed once published.",
-            "fa": "کاربر نام را می‌بیند و رکورد این عدد را نگه می‌دارد. پس از انتشار ثابت می‌ماند."
-          },
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Number the record keeps",
-            "fa": "عددی که رکورد نگه می‌دارد"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "value",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "requiredWhen": "values.number == 'true'",
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "step": "any",
-          "visible": "values.number == 'true'"
-        }
-      },
-      "key": "designer-model-choice",
-      "kind": "form",
-      "mode": "create",
-      "permission": "Definitions.Edit",
-      "submits": "/a/designer-save-model-choice",
-      "title": {
-        "en": "Add a choice to the field",
-        "fa": "افزودن گزینه به فیلد"
-      }
-    },
-    "/f/designer-model-choice/{id}": {
-      "fieldOrder": [
-        "ref",
-        "module",
-        "model",
-        "item",
-        "self",
-        "published",
-        "taken",
-        "titleEn",
-        "titleFa",
-        "slug",
-        "number",
-        "value"
-      ],
-      "fields": {
-        "item": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": true,
-          "kind": "text",
-          "label": {
-            "en": "Field",
-            "fa": "فیلد"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "item",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "model": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": true,
-          "kind": "text",
-          "label": {
-            "en": "Model slug",
-            "fa": "شناسه‌ی مدل"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "model",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "module": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": true,
-          "kind": "text",
-          "label": {
-            "en": "Module",
-            "fa": "ماژول"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "module",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "number": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": true,
-          "kind": "text",
-          "label": {
-            "en": "The field holds numbers",
-            "fa": "فیلد عدد نگه می‌دارد"
-          },
-          "labelHidden": false,
-          "maxLength": 5,
-          "multiple": false,
-          "name": "number",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "published": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": true,
-          "kind": "text",
-          "label": {
-            "en": "Published",
-            "fa": "منتشرشده"
-          },
-          "labelHidden": false,
-          "maxLength": 5,
-          "multiple": false,
-          "name": "published",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "ref": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": true,
-          "kind": "text",
-          "label": {
-            "en": "Model",
-            "fa": "مدل"
-          },
-          "labelHidden": false,
-          "maxLength": 300,
-          "multiple": false,
-          "name": "ref",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "self": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": true,
-          "kind": "text",
-          "label": {
-            "en": "Choice being edited",
-            "fa": "گزینه در حال ویرایش"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "self",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "slug": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "helpText": {
-            "en": "Made from the English name; unique among the choices of this field. It is the stored value, so it is fixed once published.",
-            "fa": "از نام انگلیسی ساخته می‌شود و در میان گزینه‌های همین فیلد یکتاست. مقدار ذخیره‌شده است، پس پس از انتشار ثابت می‌ماند."
-          },
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Slug",
-            "fa": "شناسه"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "slug",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugCheck": {
-            "scope": {
-              "model": "model",
-              "module": "module",
-              "parent": "item",
-              "taken": "taken"
-            },
-            "url": "/d/slug-available?f.kind=eq:choice"
-          },
-          "slugFrom": "titleEn",
-          "slugFrozen": false,
-          "slugFrozenWhen": "values.published == 'true'"
-        },
-        "taken": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": true,
-          "kind": "text",
-          "label": {
-            "en": "Slugs of the other choices",
-            "fa": "شناسه‌ی گزینه‌های دیگر"
-          },
-          "labelHidden": false,
-          "maxLength": 4000,
-          "multiple": false,
-          "name": "taken",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "titleEn": {
-          "autoFocus": true,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Name (English)",
-            "fa": "نام (انگلیسی)"
-          },
-          "labelHidden": false,
-          "maxLength": 200,
-          "multiple": false,
-          "name": "titleEn",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "titleFa": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Name (Persian)",
-            "fa": "نام (فارسی)"
-          },
-          "labelHidden": false,
-          "maxLength": 200,
-          "multiple": false,
-          "name": "titleFa",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "value": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "helpText": {
-            "en": "Users see the name; the record keeps this number. It is fixed once published.",
-            "fa": "کاربر نام را می‌بیند و رکورد این عدد را نگه می‌دارد. پس از انتشار ثابت می‌ماند."
-          },
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Number the record keeps",
-            "fa": "عددی که رکورد نگه می‌دارد"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "value",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "requiredWhen": "values.number == 'true'",
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "step": "any",
-          "visible": "values.number == 'true'"
-        }
-      },
-      "key": "designer-model-choice",
-      "kind": "form",
-      "mode": "edit",
-      "permission": "Definitions.Edit",
-      "submits": "/a/designer-save-model-choice",
-      "title": {
-        "en": "Rename a choice",
-        "fa": "تغییر نام گزینه"
-      }
-    },
     "/f/designer-model-field": {
       "fieldOrder": [
         "ref",
@@ -3509,6 +2850,7 @@
         "required",
         "choicesOf",
         "choices",
+        "retiredChoices",
         "defaultValue",
         "formula",
         "readRoles",
@@ -3522,8 +2864,8 @@
           "autoFocus": false,
           "columnToggles": false,
           "helpText": {
-            "en": "One row for each choice. The short name is made from the English name and stays once it is published.",
-            "fa": "برای هر گزینه یک ردیف. نام کوتاه از نام انگلیسی ساخته می‌شود و پس از انتشار ثابت می‌ماند."
+            "en": "One row for each choice, in the order the users see. The short name is made from the English name. A number field needs what the record keeps. Both stay once they are published.",
+            "fa": "برای هر گزینه یک ردیف، به ترتیبی که کاربران می‌بینند. نام کوتاه از نام انگلیسی ساخته می‌شود. فیلد عددی به آنچه رکورد نگه می‌دارد نیاز دارد. هر دو پس از انتشار ثابت می‌مانند."
           },
           "hidden": false,
           "itemRows": {
@@ -3555,8 +2897,17 @@
                   "en": "Short name",
                   "fa": "نام کوتاه"
                 }
+              },
+              {
+                "key": "value",
+                "kind": "text",
+                "label": {
+                  "en": "The record keeps",
+                  "fa": "رکورد نگه می‌دارد"
+                }
               }
             ],
+            "movable": true,
             "remove": {
               "en": "Remove",
               "fa": "حذف"
@@ -3582,7 +2933,7 @@
           "searched": false,
           "secret": false,
           "slugFrozen": false,
-          "visible": "isEmpty(values.choicesOf) && (values.type == 'choice' || values.fixedType == 'choice' || ((values.type == 'text' || values.fixedType == 'text') && values.chosen == 'true'))"
+          "visible": "isEmpty(values.choicesOf) && (values.type == 'choice' || values.fixedType == 'choice' || (values.chosen == 'true' && (values.type == 'text' || values.type == 'number' || values.type == 'decimal' || values.fixedType != '')))"
         },
         "choicesField": {
           "autoFocus": false,
@@ -4078,6 +3429,37 @@
           "searched": false,
           "secret": false,
           "slugFrozen": false
+        },
+        "retiredChoices": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "Records may still have them. Add a row with the same short name to offer one again.",
+            "fa": "شاید رکوردها هنوز آن‌ها را داشته باشند. برای عرضه‌ی دوباره، ردیفی با همان نام کوتاه بیفزایید."
+          },
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Choices no longer offered",
+            "fa": "گزینه‌هایی که دیگر عرضه نمی‌شوند"
+          },
+          "labelHidden": false,
+          "maxLength": 20000,
+          "multiple": false,
+          "name": "retiredChoices",
+          "ordered": false,
+          "readOnly": true,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "rows": 2,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "visible": "!isEmpty(values.retiredChoices)"
         },
         "scale": {
           "autoFocus": false,
@@ -4484,6 +3866,7 @@
         "required",
         "choicesOf",
         "choices",
+        "retiredChoices",
         "defaultValue",
         "formula",
         "readRoles",
@@ -4497,8 +3880,8 @@
           "autoFocus": false,
           "columnToggles": false,
           "helpText": {
-            "en": "One row for each choice. The short name is made from the English name and stays once it is published.",
-            "fa": "برای هر گزینه یک ردیف. نام کوتاه از نام انگلیسی ساخته می‌شود و پس از انتشار ثابت می‌ماند."
+            "en": "One row for each choice, in the order the users see. The short name is made from the English name. A number field needs what the record keeps. Both stay once they are published.",
+            "fa": "برای هر گزینه یک ردیف، به ترتیبی که کاربران می‌بینند. نام کوتاه از نام انگلیسی ساخته می‌شود. فیلد عددی به آنچه رکورد نگه می‌دارد نیاز دارد. هر دو پس از انتشار ثابت می‌مانند."
           },
           "hidden": false,
           "itemRows": {
@@ -4530,8 +3913,17 @@
                   "en": "Short name",
                   "fa": "نام کوتاه"
                 }
+              },
+              {
+                "key": "value",
+                "kind": "text",
+                "label": {
+                  "en": "The record keeps",
+                  "fa": "رکورد نگه می‌دارد"
+                }
               }
             ],
+            "movable": true,
             "remove": {
               "en": "Remove",
               "fa": "حذف"
@@ -4557,7 +3949,7 @@
           "searched": false,
           "secret": false,
           "slugFrozen": false,
-          "visible": "isEmpty(values.choicesOf) && (values.type == 'choice' || values.fixedType == 'choice' || ((values.type == 'text' || values.fixedType == 'text') && values.chosen == 'true'))"
+          "visible": "isEmpty(values.choicesOf) && (values.type == 'choice' || values.fixedType == 'choice' || (values.chosen == 'true' && (values.type == 'text' || values.type == 'number' || values.type == 'decimal' || values.fixedType != '')))"
         },
         "choicesField": {
           "autoFocus": false,
@@ -5053,6 +4445,37 @@
           "searched": false,
           "secret": false,
           "slugFrozen": false
+        },
+        "retiredChoices": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "Records may still have them. Add a row with the same short name to offer one again.",
+            "fa": "شاید رکوردها هنوز آن‌ها را داشته باشند. برای عرضه‌ی دوباره، ردیفی با همان نام کوتاه بیفزایید."
+          },
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Choices no longer offered",
+            "fa": "گزینه‌هایی که دیگر عرضه نمی‌شوند"
+          },
+          "labelHidden": false,
+          "maxLength": 20000,
+          "multiple": false,
+          "name": "retiredChoices",
+          "ordered": false,
+          "readOnly": true,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "rows": 2,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "visible": "!isEmpty(values.retiredChoices)"
         },
         "scale": {
           "autoFocus": false,
@@ -6781,6 +6204,296 @@
         "fa": "تنظیمات ماژول"
       }
     },
+    "/f/designer-name": {
+      "fieldOrder": [
+        "ref",
+        "module",
+        "key",
+        "titleEn",
+        "titleFa"
+      ],
+      "fields": {
+        "key": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Key",
+            "fa": "کلید"
+          },
+          "labelHidden": false,
+          "maxLength": 180,
+          "multiple": false,
+          "name": "key",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "module": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Module",
+            "fa": "ماژول"
+          },
+          "labelHidden": false,
+          "maxLength": 60,
+          "multiple": false,
+          "name": "module",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "ref": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Definition",
+            "fa": "تعریف"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "ref",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "titleEn": {
+          "autoFocus": true,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name (English)",
+            "fa": "نام (انگلیسی)"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "titleEn",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "titleFa": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name (Persian)",
+            "fa": "نام (فارسی)"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "titleFa",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "designer-name",
+      "kind": "form",
+      "mode": "create",
+      "permission": "Definitions.Edit",
+      "submits": "/a/designer-save-name",
+      "title": {
+        "en": "The name",
+        "fa": "نام"
+      }
+    },
+    "/f/designer-name/{id}": {
+      "fieldOrder": [
+        "ref",
+        "module",
+        "key",
+        "titleEn",
+        "titleFa"
+      ],
+      "fields": {
+        "key": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Key",
+            "fa": "کلید"
+          },
+          "labelHidden": false,
+          "maxLength": 180,
+          "multiple": false,
+          "name": "key",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "module": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Module",
+            "fa": "ماژول"
+          },
+          "labelHidden": false,
+          "maxLength": 60,
+          "multiple": false,
+          "name": "module",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "ref": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Definition",
+            "fa": "تعریف"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "ref",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "titleEn": {
+          "autoFocus": true,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name (English)",
+            "fa": "نام (انگلیسی)"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "titleEn",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "titleFa": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name (Persian)",
+            "fa": "نام (فارسی)"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "titleFa",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "designer-name",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "Definitions.Edit",
+      "submits": "/a/designer-save-name",
+      "title": {
+        "en": "The name",
+        "fa": "نام"
+      }
+    },
     "/f/designer-next-status": {
       "fieldOrder": [
         "ref",
@@ -7699,38 +7412,12 @@
       "fieldOrder": [
         "ref",
         "module",
-        "model",
-        "back",
+        "key",
         "count",
         "changes",
         "nothing"
       ],
       "fields": {
-        "back": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": true,
-          "kind": "text",
-          "label": {
-            "en": "Page",
-            "fa": "صفحه"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "back",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
         "changes": {
           "autoFocus": false,
           "columnToggles": false,
@@ -7786,23 +7473,23 @@
           "secret": false,
           "slugFrozen": false
         },
-        "model": {
+        "key": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": true,
           "kind": "text",
           "label": {
-            "en": "Model",
-            "fa": "مدل"
+            "en": "Key",
+            "fa": "کلید"
           },
           "labelHidden": false,
-          "maxLength": 120,
+          "maxLength": 180,
           "multiple": false,
-          "name": "model",
+          "name": "key",
           "ordered": false,
           "readOnly": false,
           "reload": false,
-          "required": false,
+          "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -7905,38 +7592,12 @@
       "fieldOrder": [
         "ref",
         "module",
-        "model",
-        "back",
+        "key",
         "count",
         "changes",
         "nothing"
       ],
       "fields": {
-        "back": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": true,
-          "kind": "text",
-          "label": {
-            "en": "Page",
-            "fa": "صفحه"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "back",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
         "changes": {
           "autoFocus": false,
           "columnToggles": false,
@@ -7992,23 +7653,23 @@
           "secret": false,
           "slugFrozen": false
         },
-        "model": {
+        "key": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": true,
           "kind": "text",
           "label": {
-            "en": "Model",
-            "fa": "مدل"
+            "en": "Key",
+            "fa": "کلید"
           },
           "labelHidden": false,
-          "maxLength": 120,
+          "maxLength": 180,
           "multiple": false,
-          "name": "model",
+          "name": "key",
           "ordered": false,
           "readOnly": false,
           "reload": false,
-          "required": false,
+          "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -8125,8 +7786,8 @@
           "hidden": true,
           "kind": "text",
           "label": {
-            "en": "Page",
-            "fa": "صفحه"
+            "en": "Tab",
+            "fa": "زبانه"
           },
           "labelHidden": false,
           "maxLength": 60,
@@ -8350,8 +8011,8 @@
           "hidden": true,
           "kind": "text",
           "label": {
-            "en": "Page",
-            "fa": "صفحه"
+            "en": "Tab",
+            "fa": "زبانه"
           },
           "labelHidden": false,
           "maxLength": 60,
@@ -10253,6 +9914,7 @@
                 }
               }
             ],
+            "movable": false,
             "remove": {
               "en": "Remove",
               "fa": "حذف"
@@ -10518,6 +10180,7 @@
                 }
               }
             ],
+            "movable": false,
             "remove": {
               "en": "Remove",
               "fa": "حذف"
@@ -10800,6 +10463,7 @@
                 }
               }
             ],
+            "movable": false,
             "remove": {
               "en": "Remove",
               "fa": "حذف"
@@ -11065,6 +10729,7 @@
                 }
               }
             ],
+            "movable": false,
             "remove": {
               "en": "Remove",
               "fa": "حذف"
@@ -12043,6 +11708,7 @@
                 }
               }
             ],
+            "movable": false,
             "remove": {
               "en": "Remove",
               "fa": "حذف"
@@ -12621,6 +12287,7 @@
                 }
               }
             ],
+            "movable": false,
             "remove": {
               "en": "Remove",
               "fa": "حذف"
@@ -13038,2454 +12705,6 @@
         "en": "Step",
         "fa": "گام"
       }
-    },
-    "/p/designer-model": {
-      "key": "designer-model",
-      "kind": "page",
-      "layout": "detail-page",
-      "partOrder": [
-        "bar",
-        "add-field",
-        "fields",
-        "panel-fields",
-        "basic-fields",
-        "list-title",
-        "list-views",
-        "list-page",
-        "list-lines",
-        "panel-list",
-        "list-rest",
-        "form-title",
-        "form-views",
-        "form-lines",
-        "panel-form",
-        "form-rest",
-        "rules-title",
-        "rules-add",
-        "rules",
-        "unique-rules",
-        "unique-rules-add",
-        "access-title",
-        "access-of",
-        "access-fixed",
-        "rights",
-        "usages-title",
-        "usages",
-        "editor",
-        "fixed",
-        "parts-title",
-        "parts",
-        "problems-title",
-        "problems"
-      ],
-      "parts": {
-        "access-fixed": {
-          "component": "card-list",
-          "label": {
-            "en": "What cannot be changed",
-            "fa": "آنچه تغییر نمی‌کند"
-          },
-          "visible": "params.part == 'access'"
-        },
-        "access-of": {
-          "component": "button",
-          "label": {
-            "en": "Access of another model",
-            "fa": "دسترسی مدلی دیگر"
-          },
-          "links": {
-            "href": "/p/designer-model"
-          },
-          "visible": "params.part == 'access'"
-        },
-        "access-title": {
-          "component": "content-blocks",
-          "visible": "params.part == 'access'"
-        },
-        "add-field": {
-          "component": "button",
-          "label": {
-            "en": "Add a field",
-            "fa": "افزودن فیلد"
-          },
-          "links": {
-            "href": "/f/designer-model-field?ref=core:model:{{params.key|url}}"
-          },
-          "visible": "isEmpty(params.part) || params.part == 'fields'"
-        },
-        "bar": {
-          "component": "state-bar",
-          "links": {
-            "links[0].url": "/p/designer-module?module={{params.module|url}}",
-            "links[1].url": "/p/definition-history?ref=core:model:{{params.key|url}}",
-            "links[2].url": "/preview/definition?ref=core:model:{{params.key|url}}",
-            "links[3].url": "/f/designer-publish?ref=core:model:{{params.key|url}}&back=designer-model",
-            "tabs[access].url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=access",
-            "tabs[advanced].url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=advanced",
-            "tabs[fields].url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=fields",
-            "tabs[form].url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=form",
-            "tabs[list].url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=list",
-            "tabs[rules].url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=rules",
-            "tabs[workflow].url": "/p/designer-workflow?key={{params.key|url}}&module={{params.module|url}}"
-          }
-        },
-        "basic-fields": {
-          "component": "card-list",
-          "label": {
-            "en": "Basic fields",
-            "fa": "فیلدهای پایه"
-          },
-          "visible": "isEmpty(params.part) || params.part == 'fields'"
-        },
-        "editor": {
-          "component": "button",
-          "label": {
-            "en": "Open in the definition editor",
-            "fa": "باز کردن در ویرایشگر تعریف"
-          },
-          "links": {
-            "href": "/p/definition-editor?ref=core:model:{{params.key|url}}&pointer=%2F"
-          },
-          "visible": "params.part == 'advanced'"
-        },
-        "fields": {
-          "component": "card-list",
-          "label": {
-            "en": "Fields",
-            "fa": "فیلدها"
-          },
-          "links": {
-            "moveUrl": "/a/designer-move-to"
-          },
-          "visible": "isEmpty(params.part) || params.part == 'fields'"
-        },
-        "fixed": {
-          "component": "card-list",
-          "label": {
-            "en": "What cannot be changed",
-            "fa": "آنچه تغییر نمی‌کند"
-          },
-          "visible": "params.part == 'advanced'"
-        },
-        "form-lines": {
-          "component": "card-list",
-          "label": {
-            "en": "Fields of the form",
-            "fa": "فیلدهای فرم"
-          },
-          "links": {
-            "moveUrl": "/a/designer-move-to"
-          },
-          "visible": "params.part == 'form'"
-        },
-        "form-rest": {
-          "component": "card-list",
-          "label": {
-            "en": "Fields that are not shown yet",
-            "fa": "فیلدهایی که هنوز نشان داده نمی‌شوند"
-          },
-          "visible": "params.part == 'form'"
-        },
-        "form-title": {
-          "component": "content-blocks",
-          "visible": "params.part == 'form'"
-        },
-        "form-views": {
-          "component": "card-list",
-          "label": {
-            "en": "Which one",
-            "fa": "کدام یک"
-          },
-          "visible": "params.part == 'form'"
-        },
-        "list-lines": {
-          "component": "card-list",
-          "label": {
-            "en": "Columns",
-            "fa": "ستون‌ها"
-          },
-          "links": {
-            "moveUrl": "/a/designer-move-to"
-          },
-          "visible": "params.part == 'list'"
-        },
-        "list-page": {
-          "component": "card-list",
-          "label": {
-            "en": "The page of the users",
-            "fa": "صفحه کاربران"
-          },
-          "visible": "params.part == 'list'"
-        },
-        "list-rest": {
-          "component": "card-list",
-          "label": {
-            "en": "Fields that are not shown yet",
-            "fa": "فیلدهایی که هنوز نشان داده نمی‌شوند"
-          },
-          "visible": "params.part == 'list'"
-        },
-        "list-title": {
-          "component": "content-blocks",
-          "visible": "params.part == 'list'"
-        },
-        "list-views": {
-          "component": "card-list",
-          "label": {
-            "en": "Which one",
-            "fa": "کدام یک"
-          },
-          "visible": "params.part == 'list'"
-        },
-        "panel-fields": {
-          "component": "side-panel",
-          "label": {
-            "en": "Properties",
-            "fa": "ویژگی‌ها"
-          },
-          "visible": "isEmpty(params.part) || params.part == 'fields'"
-        },
-        "panel-form": {
-          "component": "side-panel",
-          "label": {
-            "en": "Properties",
-            "fa": "ویژگی‌ها"
-          },
-          "visible": "params.part == 'form'"
-        },
-        "panel-list": {
-          "component": "side-panel",
-          "label": {
-            "en": "Properties",
-            "fa": "ویژگی‌ها"
-          },
-          "visible": "params.part == 'list'"
-        },
-        "parts": {
-          "columnOrder": [
-            "title",
-            "description",
-            "present",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "icon": "bi-box-arrow-in-down-right",
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "showWhen": "row.openUrl != ''",
-                  "tone": "secondary",
-                  "url": "{raw.openUrl}",
-                  "values": {}
-                },
-                {
-                  "inDialog": false,
-                  "key": "edit",
-                  "label": {
-                    "en": "Edit",
-                    "fa": "ویرایش"
-                  },
-                  "method": "get",
-                  "showWhen": "row.editUrl != ''",
-                  "tone": "secondary",
-                  "url": "{raw.editUrl}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 160
-            },
-            "description": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "What it says",
-                "fa": "چه می‌گوید"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "description",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 420
-            },
-            "present": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Written",
-                "fa": "نوشته‌شده"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "present",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "bool",
-              "width": 100
-            },
-            "title": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Part",
-                "fa": "بخش"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "title",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 140
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/definition-schema-grid?f.ref=eq:core:model:{{params.key|url}}@stored&f.pointer=eq:/"
-          },
-          "visible": "params.part == 'advanced'"
-        },
-        "parts-title": {
-          "component": "content-blocks",
-          "visible": "params.part == 'advanced'"
-        },
-        "problems": {
-          "columnOrder": [
-            "pointer",
-            "message",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "icon": "bi-box-arrow-in-down-right",
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "showWhen": "row.openUrl != ''",
-                  "tone": "secondary",
-                  "url": "{raw.openUrl}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
-            "message": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Problem",
-                "fa": "مشکل"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "message",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 420
-            },
-            "pointer": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Where",
-                "fa": "کجا"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "pointer",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 200
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/definition-problems-grid?f.ref=eq:core:model:{{params.key|url}}"
-          },
-          "visible": "params.part == 'advanced'"
-        },
-        "problems-title": {
-          "component": "content-blocks",
-          "visible": "params.part == 'advanced'"
-        },
-        "rights": {
-          "columnOrder": [
-            "part",
-            "right",
-            "roles",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "edit",
-                  "label": {
-                    "en": "Choose roles",
-                    "fa": "انتخاب نقش‌ها"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/f/designer-module-right?module={raw.module}&permission={raw.permission}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
-            "part": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Part",
-                "fa": "بخش"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "part",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 240
-            },
-            "right": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Right",
-                "fa": "حق"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "right",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 220
-            },
-            "roles": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Roles",
-                "fa": "نقش‌ها"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "roles",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 320
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/designer-module-rights?f.module=eq:{{params.module|url}}"
-          },
-          "visible": "params.part == 'access'"
-        },
-        "rules": {
-          "component": "card-list",
-          "label": {
-            "en": "Rules",
-            "fa": "قاعده‌ها"
-          },
-          "visible": "params.part == 'rules'"
-        },
-        "rules-add": {
-          "component": "button",
-          "label": {
-            "en": "Add a rule",
-            "fa": "افزودن قاعده"
-          },
-          "links": {
-            "href": "/f/designer-part?ref=core:model:{{params.key|url}}@stored&pointer=/rules/validation&add=yes&back=%2Frules"
-          },
-          "visible": "params.part == 'rules'"
-        },
-        "rules-title": {
-          "component": "content-blocks",
-          "visible": "params.part == 'rules'"
-        },
-        "unique-rules": {
-          "component": "card-list",
-          "label": {
-            "en": "What may not repeat",
-            "fa": "آنچه نباید تکرار شود"
-          },
-          "visible": "params.part == 'rules'"
-        },
-        "unique-rules-add": {
-          "component": "button",
-          "label": {
-            "en": "Add fields that may not repeat",
-            "fa": "افزودن فیلدهای بدون تکرار"
-          },
-          "links": {
-            "href": "/f/designer-part?ref=core:model:{{params.key|url}}@stored&pointer=/rules/unique&add=yes&back=%2Frules"
-          },
-          "visible": "params.part == 'rules'"
-        },
-        "usages": {
-          "columnOrder": [
-            "fromKind",
-            "fromKey",
-            "role"
-          ],
-          "columns": {
-            "fromKey": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Key",
-                "fa": "کلید"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "fromKey",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 260
-            },
-            "fromKind": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Kind",
-                "fa": "نوع"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "fromKind",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 140
-            },
-            "role": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Role",
-                "fa": "نقش"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "role",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 140
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/definition-usages-grid?f.ref=eq:core:model:{{params.key|url}}"
-          },
-          "visible": "params.part == 'advanced'"
-        },
-        "usages-title": {
-          "component": "content-blocks",
-          "visible": "params.part == 'advanced'"
-        }
-      },
-      "permission": "Definitions.View",
-      "problems": {
-        "Instance \"bar\": the fill cannot be read here.": true,
-        "Instance \"basic-fields\": the fill cannot be read here.": true,
-        "Instance \"fields\": the fill cannot be read here.": true
-      },
-      "title": {
-        "en": "Model designer",
-        "fa": "طراح مدل"
-      }
-    },
-    "/p/designer-model-choices": {
-      "key": "designer-model-choices",
-      "kind": "page",
-      "layout": "detail-page",
-      "partOrder": [
-        "back",
-        "add-choice",
-        "choices-title",
-        "choices"
-      ],
-      "parts": {
-        "add-choice": {
-          "component": "button",
-          "label": {
-            "en": "Add a choice",
-            "fa": "افزودن گزینه"
-          },
-          "links": {
-            "href": "/f/designer-model-choice?ref=core:model:{{params.key|url}}&item={{params.field|url}}"
-          }
-        },
-        "back": {
-          "component": "button",
-          "label": {
-            "en": "Back to the model",
-            "fa": "بازگشت به مدل"
-          },
-          "links": {
-            "href": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}"
-          }
-        },
-        "choices": {
-          "columnOrder": [
-            "slug",
-            "en",
-            "fa",
-            "published",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "edit",
-                  "label": {
-                    "en": "Edit",
-                    "fa": "ویرایش"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/f/designer-model-choice?ref=core:model:{{params.key|url}}&item={{params.field|url}}&slug={raw.slug}&formMode=edit",
-                  "values": {}
-                },
-                {
-                  "icon": "bi-arrow-up",
-                  "inDialog": false,
-                  "key": "up",
-                  "label": {
-                    "en": "Up",
-                    "fa": "بالا"
-                  },
-                  "method": "post",
-                  "tone": "secondary",
-                  "url": "/a/designer-move-up",
-                  "values": {}
-                },
-                {
-                  "icon": "bi-arrow-down",
-                  "inDialog": false,
-                  "key": "down",
-                  "label": {
-                    "en": "Down",
-                    "fa": "پایین"
-                  },
-                  "method": "post",
-                  "tone": "secondary",
-                  "url": "/a/designer-move-down",
-                  "values": {}
-                },
-                {
-                  "confirm": {
-                    "en": "Remove this choice from the draft? Records that hold it keep the value.",
-                    "fa": "این گزینه از پیش‌نویس حذف شود؟ رکوردهایی که آن را دارند مقدار را نگه می‌دارند."
-                  },
-                  "inDialog": false,
-                  "key": "remove",
-                  "label": {
-                    "en": "Remove",
-                    "fa": "حذف"
-                  },
-                  "method": "post",
-                  "tone": "danger",
-                  "url": "/a/designer-remove-row",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 300
-            },
-            "en": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "English",
-                "fa": "انگلیسی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "en",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 220
-            },
-            "fa": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Persian",
-                "fa": "فارسی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "fa",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 220
-            },
-            "published": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Published",
-                "fa": "منتشرشده"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "published",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "bool",
-              "width": 90
-            },
-            "slug": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Slug",
-                "fa": "شناسه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "slug",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 180
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/designer-slug-items?f.ref=eq:core:model:{{params.key|url}}&f.list=eq:choices&f.item=eq:{{params.field|url}}"
-          }
-        },
-        "choices-title": {
-          "component": "content-blocks"
-        }
-      },
-      "permission": "Definitions.View",
-      "title": {
-        "en": "Model designer: choices of a field",
-        "fa": "طراح مدل: گزینه‌های یک فیلد"
-      }
-    },
-    "/p/designer-module": {
-      "key": "designer-module",
-      "kind": "page",
-      "layout": "detail-page",
-      "partOrder": [
-        "bar",
-        "module",
-        "fixed",
-        "models-title",
-        "models",
-        "workflows-title",
-        "workflows",
-        "screens-title",
-        "screens",
-        "rights-title",
-        "rights",
-        "parts-title",
-        "parts",
-        "problems-title",
-        "problems"
-      ],
-      "parts": {
-        "bar": {
-          "component": "state-bar",
-          "links": {
-            "links[0].url": "/p/designer-modules",
-            "links[1].url": "/f/designer-module-settings?module={{params.module|url}}",
-            "links[2].url": "/f/designer-module-model?module={{params.module|url}}",
-            "links[3].url": "/p/definition-editor?ref=core:module:{{params.module|url}}&pointer=%2F",
-            "links[4].url": "/preview/definition?ref=core:module:{{params.module|url}}",
-            "links[5].url": "/f/designer-publish?ref=core:module:{{params.module|url}}&back=designer-module"
-          }
-        },
-        "fixed": {
-          "component": "card-list",
-          "label": {
-            "en": "What cannot be changed",
-            "fa": "آنچه تغییر نمی‌کند"
-          }
-        },
-        "models": {
-          "columnOrder": [
-            "slug",
-            "key",
-            "en",
-            "fa",
-            "published",
-            "draft",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "icon": "bi-list-columns",
-                  "inDialog": false,
-                  "key": "fields",
-                  "label": {
-                    "en": "Fields",
-                    "fa": "فیلدها"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/designer-model?key={raw.key}&module={{params.module|url}}",
-                  "values": {}
-                },
-                {
-                  "icon": "bi-diagram-3",
-                  "inDialog": false,
-                  "key": "workflow",
-                  "label": {
-                    "en": "Workflow",
-                    "fa": "گردش‌کار"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/designer-workflow?key={raw.key}&module={{params.module|url}}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 200
-            },
-            "draft": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Draft",
-                "fa": "پیش‌نویس"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "draft",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "bool",
-              "width": 90
-            },
-            "en": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "English",
-                "fa": "انگلیسی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "en",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 200
-            },
-            "fa": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Persian",
-                "fa": "فارسی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "fa",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 200
-            },
-            "key": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Address",
-                "fa": "نشانی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "key",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 180
-            },
-            "published": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Published",
-                "fa": "منتشرشده"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "published",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "bool",
-              "width": 90
-            },
-            "slug": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Slug",
-                "fa": "شناسه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "slug",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 150
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/designer-module-parts?f.module=eq:{{params.module|url}}&f.kind=eq:model"
-          }
-        },
-        "models-title": {
-          "component": "content-blocks"
-        },
-        "module": {
-          "columnOrder": [
-            "module",
-            "en",
-            "fa",
-            "enabled",
-            "order",
-            "license",
-            "published",
-            "draft"
-          ],
-          "columns": {
-            "draft": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Draft",
-                "fa": "پیش‌نویس"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "draft",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "bool",
-              "width": 90
-            },
-            "en": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "English",
-                "fa": "انگلیسی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "en",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 200
-            },
-            "enabled": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Enabled",
-                "fa": "روشن"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "enabled",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "bool",
-              "width": 80
-            },
-            "fa": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Persian",
-                "fa": "فارسی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "fa",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 200
-            },
-            "license": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Licence key",
-                "fa": "کلید مجوز"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "license",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 140
-            },
-            "module": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Slug",
-                "fa": "شناسه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "module",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 150
-            },
-            "order": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Menu order",
-                "fa": "ترتیب منو"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "order",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 100
-            },
-            "published": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Published",
-                "fa": "منتشرشده"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "published",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "bool",
-              "width": 90
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/designer-modules?f.module=eq:{{params.module|url}}"
-          }
-        },
-        "parts": {
-          "columnOrder": [
-            "title",
-            "description",
-            "present",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "icon": "bi-box-arrow-in-down-right",
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "showWhen": "row.openUrl != ''",
-                  "tone": "secondary",
-                  "url": "{raw.openUrl}",
-                  "values": {}
-                },
-                {
-                  "inDialog": false,
-                  "key": "edit",
-                  "label": {
-                    "en": "Edit",
-                    "fa": "ویرایش"
-                  },
-                  "method": "get",
-                  "showWhen": "row.editUrl != ''",
-                  "tone": "secondary",
-                  "url": "{raw.editUrl}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 160
-            },
-            "description": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "What it says",
-                "fa": "چه می‌گوید"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "description",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 420
-            },
-            "present": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Written",
-                "fa": "نوشته‌شده"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "present",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "bool",
-              "width": 100
-            },
-            "title": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Part",
-                "fa": "بخش"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "title",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 140
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/definition-schema-grid?f.ref=eq:core:module:{{params.module|url}}@stored&f.pointer=eq:/"
-          }
-        },
-        "parts-title": {
-          "component": "content-blocks"
-        },
-        "problems": {
-          "columnOrder": [
-            "pointer",
-            "message",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "icon": "bi-box-arrow-in-down-right",
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "showWhen": "row.openUrl != ''",
-                  "tone": "secondary",
-                  "url": "{raw.openUrl}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
-            "message": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Problem",
-                "fa": "مشکل"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "message",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 420
-            },
-            "pointer": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Where",
-                "fa": "کجا"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "pointer",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 200
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/definition-problems-grid?f.ref=eq:core:module:{{params.module|url}}"
-          }
-        },
-        "problems-title": {
-          "component": "content-blocks"
-        },
-        "rights": {
-          "columnOrder": [
-            "part",
-            "right",
-            "roles",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "edit",
-                  "label": {
-                    "en": "Choose roles",
-                    "fa": "انتخاب نقش‌ها"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/f/designer-module-right?module={raw.module}&permission={raw.permission}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
-            "part": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Part",
-                "fa": "بخش"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "part",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 240
-            },
-            "right": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Right",
-                "fa": "حق"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "right",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 220
-            },
-            "roles": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Roles",
-                "fa": "نقش‌ها"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "roles",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 320
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/designer-module-rights?f.module=eq:{{params.module|url}}"
-          }
-        },
-        "rights-title": {
-          "component": "content-blocks"
-        },
-        "screens": {
-          "columnOrder": [
-            "slug",
-            "model",
-            "key",
-            "en",
-            "fa",
-            "published",
-            "draft",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "icon": "bi-box-arrow-in-right",
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open in the definition editor",
-                    "fa": "باز کردن در ویرایشگر تعریف"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/definition-editor?ref=core:screen:{raw.key}&pointer=%2F",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 200
-            },
-            "draft": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Draft",
-                "fa": "پیش‌نویس"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "draft",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "bool",
-              "width": 90
-            },
-            "en": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "English",
-                "fa": "انگلیسی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "en",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 200
-            },
-            "fa": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Persian",
-                "fa": "فارسی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "fa",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 200
-            },
-            "key": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Address",
-                "fa": "نشانی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "key",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 180
-            },
-            "model": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Model",
-                "fa": "مدل"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "model",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 130
-            },
-            "published": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Published",
-                "fa": "منتشرشده"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "published",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "bool",
-              "width": 90
-            },
-            "slug": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Slug",
-                "fa": "شناسه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "slug",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 150
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/designer-module-parts?f.module=eq:{{params.module|url}}&f.kind=eq:screen"
-          }
-        },
-        "screens-title": {
-          "component": "content-blocks"
-        },
-        "workflows": {
-          "columnOrder": [
-            "slug",
-            "key",
-            "en",
-            "fa",
-            "published",
-            "draft",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "icon": "bi-box-arrow-in-right",
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/designer-workflow?key={raw.key}&module={{params.module|url}}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 200
-            },
-            "draft": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Draft",
-                "fa": "پیش‌نویس"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "draft",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "bool",
-              "width": 90
-            },
-            "en": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "English",
-                "fa": "انگلیسی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "en",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 200
-            },
-            "fa": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Persian",
-                "fa": "فارسی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "fa",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 200
-            },
-            "key": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Address",
-                "fa": "نشانی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "key",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 180
-            },
-            "published": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Published",
-                "fa": "منتشرشده"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "published",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "bool",
-              "width": 90
-            },
-            "slug": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Slug",
-                "fa": "شناسه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "slug",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 150
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/designer-module-parts?f.module=eq:{{params.module|url}}&f.kind=eq:flow"
-          }
-        },
-        "workflows-title": {
-          "component": "content-blocks"
-        }
-      },
-      "permission": "Definitions.View",
-      "problems": {
-        "Instance \"bar\": the fill cannot be read here.": true,
-        "Instance \"fixed\": the fill cannot be read here.": true
-      },
-      "title": {
-        "en": "Module page",
-        "fa": "صفحه‌ی ماژول"
-      }
-    },
-    "/p/designer-modules": {
-      "key": "designer-modules",
-      "kind": "page",
-      "layout": "detail-page",
-      "partOrder": [
-        "back",
-        "create",
-        "modules-title",
-        "modules"
-      ],
-      "parts": {
-        "back": {
-          "component": "button",
-          "label": {
-            "en": "Definition workbench",
-            "fa": "میز کار تعریف‌ها"
-          },
-          "links": {
-            "href": "/p/definition-workbench"
-          }
-        },
-        "create": {
-          "component": "button",
-          "label": {
-            "en": "Create a module",
-            "fa": "ساخت ماژول"
-          },
-          "links": {
-            "href": "/f/designer-module-create"
-          }
-        },
-        "modules": {
-          "columnOrder": [
-            "module",
-            "en",
-            "fa",
-            "enabled",
-            "order",
-            "license",
-            "models",
-            "workflows",
-            "screens",
-            "published",
-            "draft",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "icon": "bi-box-arrow-in-right",
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/designer-module?module={raw.module}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
-            "draft": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Draft",
-                "fa": "پیش‌نویس"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "draft",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "bool",
-              "width": 90
-            },
-            "en": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "English",
-                "fa": "انگلیسی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "en",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 200
-            },
-            "enabled": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Enabled",
-                "fa": "روشن"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "enabled",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "bool",
-              "width": 80
-            },
-            "fa": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Persian",
-                "fa": "فارسی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "fa",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 200
-            },
-            "license": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Licence key",
-                "fa": "کلید مجوز"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "license",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 140
-            },
-            "models": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Models",
-                "fa": "مدل‌ها"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "models",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "number",
-              "width": 80
-            },
-            "module": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Slug",
-                "fa": "شناسه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "module",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 150
-            },
-            "order": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Menu order",
-                "fa": "ترتیب منو"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "order",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 100
-            },
-            "published": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Published",
-                "fa": "منتشرشده"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "published",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "bool",
-              "width": 90
-            },
-            "screens": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Screens",
-                "fa": "صفحه‌ها"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "screens",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "number",
-              "width": 80
-            },
-            "workflows": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Workflows",
-                "fa": "گردش‌کارها"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "workflows",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "number",
-              "width": 90
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/designer-modules"
-          }
-        },
-        "modules-title": {
-          "component": "content-blocks"
-        }
-      },
-      "permission": "Definitions.View",
-      "title": {
-        "en": "Modules",
-        "fa": "ماژول‌ها"
-      }
-    },
-    "/p/designer-workflow": {
-      "key": "designer-workflow",
-      "kind": "page",
-      "layout": "detail-page",
-      "partOrder": [
-        "bar",
-        "flow",
-        "panel",
-        "advanced-title",
-        "editor",
-        "fixed",
-        "parts-title",
-        "parts",
-        "problems-title",
-        "problems"
-      ],
-      "parts": {
-        "advanced-title": {
-          "component": "content-blocks",
-          "visible": "params.part == 'advanced'"
-        },
-        "bar": {
-          "component": "state-bar",
-          "links": {
-            "links[0].url": "/p/designer-module?module={{params.module|url}}",
-            "links[1].url": "/p/definition-history?ref=core:flow:{{params.key|url}}",
-            "links[2].url": "/preview/definition?ref=core:flow:{{params.key|url}}",
-            "links[3].url": "/f/designer-publish?ref=core:flow:{{params.key|url}}&back=designer-workflow",
-            "tabs[access].url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=access",
-            "tabs[advanced].url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=advanced",
-            "tabs[fields].url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=fields",
-            "tabs[form].url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=form",
-            "tabs[list].url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=list",
-            "tabs[rules].url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=rules",
-            "tabs[workflow].url": "/p/designer-workflow?key={{params.key|url}}&module={{params.module|url}}"
-          }
-        },
-        "editor": {
-          "component": "button",
-          "label": {
-            "en": "Open in the definition editor",
-            "fa": "باز کردن در ویرایشگر تعریف"
-          },
-          "links": {
-            "href": "/p/definition-editor?ref=core:flow:{{params.key|url}}&pointer=%2F"
-          },
-          "visible": "params.part == 'advanced'"
-        },
-        "fixed": {
-          "component": "card-list",
-          "label": {
-            "en": "What cannot be changed",
-            "fa": "آنچه تغییر نمی‌کند"
-          },
-          "visible": "params.part == 'advanced'"
-        },
-        "flow": {
-          "component": "step-diagram",
-          "label": {
-            "en": "Statuses and the steps between them",
-            "fa": "وضعیت‌ها و گام‌های میان آن‌ها"
-          },
-          "visible": "params.part != 'advanced'"
-        },
-        "panel": {
-          "component": "side-panel",
-          "label": {
-            "en": "Properties",
-            "fa": "ویژگی‌ها"
-          }
-        },
-        "parts": {
-          "columnOrder": [
-            "title",
-            "description",
-            "present",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "icon": "bi-box-arrow-in-down-right",
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "showWhen": "row.openUrl != ''",
-                  "tone": "secondary",
-                  "url": "{raw.openUrl}",
-                  "values": {}
-                },
-                {
-                  "inDialog": false,
-                  "key": "edit",
-                  "label": {
-                    "en": "Edit",
-                    "fa": "ویرایش"
-                  },
-                  "method": "get",
-                  "showWhen": "row.editUrl != ''",
-                  "tone": "secondary",
-                  "url": "{raw.editUrl}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 160
-            },
-            "description": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "What it says",
-                "fa": "چه می‌گوید"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "description",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 420
-            },
-            "present": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Written",
-                "fa": "نوشته‌شده"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "present",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "bool",
-              "width": 100
-            },
-            "title": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Part",
-                "fa": "بخش"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "title",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 140
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/definition-schema-grid?f.ref=eq:core:flow:{{params.key|url}}@stored&f.pointer=eq:/"
-          },
-          "visible": "params.part == 'advanced'"
-        },
-        "parts-title": {
-          "component": "content-blocks",
-          "visible": "params.part == 'advanced'"
-        },
-        "problems": {
-          "columnOrder": [
-            "pointer",
-            "message",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "icon": "bi-box-arrow-in-down-right",
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "showWhen": "row.openUrl != ''",
-                  "tone": "secondary",
-                  "url": "{raw.openUrl}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
-            "message": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Problem",
-                "fa": "مشکل"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "message",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 420
-            },
-            "pointer": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Where",
-                "fa": "کجا"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "pointer",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 200
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/definition-problems-grid?f.ref=eq:core:flow:{{params.key|url}}"
-          },
-          "visible": "params.part == 'advanced'"
-        },
-        "problems-title": {
-          "component": "content-blocks",
-          "visible": "params.part == 'advanced'"
-        }
-      },
-      "permission": "Definitions.View",
-      "problems": {
-        "Instance \"bar\": the fill cannot be read here.": true,
-        "Instance \"flow\": the fill cannot be read here.": true
-      },
-      "title": {
-        "en": "Workflow designer",
-        "fa": "طراح گردش‌کار"
-      }
-    },
-    "/p/designer-workflow-effects": {
-      "key": "designer-workflow-effects",
-      "kind": "page",
-      "layout": "detail-page",
-      "partOrder": [
-        "back",
-        "add-effect",
-        "effects-title",
-        "effects",
-        "panel"
-      ],
-      "parts": {
-        "add-effect": {
-          "component": "button",
-          "label": {
-            "en": "Add an effect",
-            "fa": "افزودن اثر"
-          },
-          "links": {
-            "href": "/f/designer-workflow-effect?ref=core:flow:{{params.key|url}}&item={{params.transition|url}}"
-          }
-        },
-        "back": {
-          "component": "button",
-          "label": {
-            "en": "Back to the workflow",
-            "fa": "بازگشت به گردش‌کار"
-          },
-          "links": {
-            "href": "/p/designer-workflow?key={{params.key|url}}&module={{params.module|url}}"
-          }
-        },
-        "effects": {
-          "component": "card-list",
-          "label": {
-            "en": "Effects",
-            "fa": "اثرها"
-          },
-          "links": {
-            "moveUrl": "/a/designer-move-to"
-          }
-        },
-        "effects-title": {
-          "component": "content-blocks"
-        },
-        "panel": {
-          "component": "side-panel",
-          "label": {
-            "en": "Properties",
-            "fa": "ویژگی‌ها"
-          }
-        }
-      },
-      "permission": "Definitions.View",
-      "problems": {
-        "Instance \"effects\": the fill cannot be read here.": true
-      },
-      "title": {
-        "en": "Workflow designer: effects of a transition",
-        "fa": "طراح گردش‌کار: اثرهای یک گذار"
-      }
     }
   },
   "appliers": {},
@@ -15508,9 +12727,9 @@
       "designer-remove-row",
       "designer-save-field-type",
       "designer-save-line",
-      "designer-save-model-choice",
       "designer-save-model-field",
       "designer-save-module",
+      "designer-save-name",
       "designer-save-next-status",
       "designer-save-right",
       "designer-save-workflow-status",
@@ -15528,33 +12747,35 @@
       "designer-field-list",
       "designer-field-options",
       "designer-flow-diagram",
-      "designer-form-views",
+      "designer-flows",
       "designer-lines",
       "designer-list-page",
-      "designer-list-views",
+      "designer-menu-cards",
       "designer-model-options",
       "designer-model-state",
       "designer-module-parts",
       "designer-module-rights",
       "designer-modules",
+      "designer-names",
       "designer-read-only",
       "designer-rest",
       "designer-rule-cards",
-      "designer-slug-items",
       "designer-state",
       "designer-status-options",
-      "designer-workflow-state"
+      "designer-steps",
+      "designer-tree",
+      "designer-views"
     ],
     "form": [
       "designer-field-type",
       "designer-field-type-values",
       "designer-line",
-      "designer-model-choice",
       "designer-model-field",
       "designer-module-create",
       "designer-module-model",
       "designer-module-right",
       "designer-module-settings",
+      "designer-name",
       "designer-next-status",
       "designer-part",
       "designer-publish",
@@ -15566,14 +12787,6 @@
       "designer-workflow-effect",
       "designer-workflow-status",
       "designer-workflow-transition"
-    ],
-    "page": [
-      "designer-model",
-      "designer-model-choices",
-      "designer-module",
-      "designer-modules",
-      "designer-workflow",
-      "designer-workflow-effects"
     ]
   },
   "facts": {
@@ -15581,20 +12794,7 @@
     "records": {}
   },
   "group": "platform/designer",
-  "menus": {
-    "definition-studio.modules": {
-      "kind": "Link",
-      "order": 80,
-      "parent": "definition-studio",
-      "rule": "Always",
-      "title": {
-        "en": "Modules and models",
-        "fa": "ماژول‌ها و مدل‌ها"
-      },
-      "titleKey": "Modules and models",
-      "url": "/p/designer-modules"
-    }
-  },
+  "menus": {},
   "roles": {
     "Definitions.Editor": {
       "may": {
@@ -15614,9 +12814,9 @@
         "/a/designer-remove-row": true,
         "/a/designer-save-field-type": true,
         "/a/designer-save-line": true,
-        "/a/designer-save-model-choice": true,
         "/a/designer-save-model-field": true,
         "/a/designer-save-module": true,
+        "/a/designer-save-name": true,
         "/a/designer-save-next-status": true,
         "/a/designer-save-right": true,
         "/a/designer-save-workflow-status": true,
@@ -15632,30 +12832,30 @@
         "/d/designer-field-list": true,
         "/d/designer-field-options": true,
         "/d/designer-flow-diagram": true,
-        "/d/designer-form-views": true,
+        "/d/designer-flows": true,
         "/d/designer-lines": true,
         "/d/designer-list-page": true,
-        "/d/designer-list-views": true,
+        "/d/designer-menu-cards": true,
         "/d/designer-model-options": true,
         "/d/designer-model-state": true,
         "/d/designer-module-parts": true,
         "/d/designer-module-rights": true,
         "/d/designer-modules": true,
+        "/d/designer-names": true,
         "/d/designer-read-only": true,
         "/d/designer-rest": true,
         "/d/designer-rule-cards": true,
-        "/d/designer-slug-items": true,
         "/d/designer-state": true,
         "/d/designer-status-options": true,
-        "/d/designer-workflow-state": true,
+        "/d/designer-steps": true,
+        "/d/designer-tree": true,
+        "/d/designer-views": true,
         "/f/designer-field-type": true,
         "/f/designer-field-type-values": true,
         "/f/designer-field-type-values/{id}": true,
         "/f/designer-field-type/{id}": true,
         "/f/designer-line": true,
         "/f/designer-line/{id}": true,
-        "/f/designer-model-choice": true,
-        "/f/designer-model-choice/{id}": true,
         "/f/designer-model-field": true,
         "/f/designer-model-field/{id}": true,
         "/f/designer-module-create": true,
@@ -15666,6 +12866,8 @@
         "/f/designer-module-right/{id}": true,
         "/f/designer-module-settings": true,
         "/f/designer-module-settings/{id}": true,
+        "/f/designer-name": true,
+        "/f/designer-name/{id}": true,
         "/f/designer-next-status": true,
         "/f/designer-next-status/{id}": true,
         "/f/designer-part": true,
@@ -15685,88 +12887,10 @@
         "/f/designer-workflow-status": true,
         "/f/designer-workflow-status/{id}": true,
         "/f/designer-workflow-transition": true,
-        "/f/designer-workflow-transition/{id}": true,
-        "/p/designer-model": true,
-        "/p/designer-model-choices": true,
-        "/p/designer-module": true,
-        "/p/designer-modules": true,
-        "/p/designer-workflow": true,
-        "/p/designer-workflow-effects": true
+        "/f/designer-workflow-transition/{id}": true
       },
-      "menu": {
-        "definition-studio.modules": true
-      },
-      "shows": {
-        "/p/designer-model": {
-          "add-field": true,
-          "bar": true,
-          "basic-fields": true,
-          "fields": true,
-          "panel-fields": true
-        },
-        "/p/designer-model-choices": {
-          "add-choice": true,
-          "back": true,
-          "choices": {
-            "down": true,
-            "edit": true,
-            "remove": true,
-            "up": true
-          },
-          "choices-title": true
-        },
-        "/p/designer-module": {
-          "bar": true,
-          "fixed": true,
-          "models": {
-            "fields": true,
-            "workflow": true
-          },
-          "models-title": true,
-          "module": true,
-          "parts": {
-            "edit": true,
-            "open": true
-          },
-          "parts-title": true,
-          "problems": {
-            "open": true
-          },
-          "problems-title": true,
-          "rights": {
-            "edit": true
-          },
-          "rights-title": true,
-          "screens": {
-            "open": true
-          },
-          "screens-title": true,
-          "workflows": {
-            "open": true
-          },
-          "workflows-title": true
-        },
-        "/p/designer-modules": {
-          "back": true,
-          "create": true,
-          "modules": {
-            "open": true
-          },
-          "modules-title": true
-        },
-        "/p/designer-workflow": {
-          "bar": true,
-          "flow": true,
-          "panel": true
-        },
-        "/p/designer-workflow-effects": {
-          "add-effect": true,
-          "back": true,
-          "effects": true,
-          "effects-title": true,
-          "panel": true
-        }
-      }
+      "menu": {},
+      "shows": {}
     },
     "SystemAdmin": {
       "may": {
@@ -15787,9 +12911,9 @@
         "/a/designer-remove-row": true,
         "/a/designer-save-field-type": true,
         "/a/designer-save-line": true,
-        "/a/designer-save-model-choice": true,
         "/a/designer-save-model-field": true,
         "/a/designer-save-module": true,
+        "/a/designer-save-name": true,
         "/a/designer-save-next-status": true,
         "/a/designer-save-right": true,
         "/a/designer-save-workflow-status": true,
@@ -15805,30 +12929,30 @@
         "/d/designer-field-list": true,
         "/d/designer-field-options": true,
         "/d/designer-flow-diagram": true,
-        "/d/designer-form-views": true,
+        "/d/designer-flows": true,
         "/d/designer-lines": true,
         "/d/designer-list-page": true,
-        "/d/designer-list-views": true,
+        "/d/designer-menu-cards": true,
         "/d/designer-model-options": true,
         "/d/designer-model-state": true,
         "/d/designer-module-parts": true,
         "/d/designer-module-rights": true,
         "/d/designer-modules": true,
+        "/d/designer-names": true,
         "/d/designer-read-only": true,
         "/d/designer-rest": true,
         "/d/designer-rule-cards": true,
-        "/d/designer-slug-items": true,
         "/d/designer-state": true,
         "/d/designer-status-options": true,
-        "/d/designer-workflow-state": true,
+        "/d/designer-steps": true,
+        "/d/designer-tree": true,
+        "/d/designer-views": true,
         "/f/designer-field-type": true,
         "/f/designer-field-type-values": true,
         "/f/designer-field-type-values/{id}": true,
         "/f/designer-field-type/{id}": true,
         "/f/designer-line": true,
         "/f/designer-line/{id}": true,
-        "/f/designer-model-choice": true,
-        "/f/designer-model-choice/{id}": true,
         "/f/designer-model-field": true,
         "/f/designer-model-field/{id}": true,
         "/f/designer-module-create": true,
@@ -15839,6 +12963,8 @@
         "/f/designer-module-right/{id}": true,
         "/f/designer-module-settings": true,
         "/f/designer-module-settings/{id}": true,
+        "/f/designer-name": true,
+        "/f/designer-name/{id}": true,
         "/f/designer-next-status": true,
         "/f/designer-next-status/{id}": true,
         "/f/designer-part": true,
@@ -15860,88 +12986,10 @@
         "/f/designer-workflow-status": true,
         "/f/designer-workflow-status/{id}": true,
         "/f/designer-workflow-transition": true,
-        "/f/designer-workflow-transition/{id}": true,
-        "/p/designer-model": true,
-        "/p/designer-model-choices": true,
-        "/p/designer-module": true,
-        "/p/designer-modules": true,
-        "/p/designer-workflow": true,
-        "/p/designer-workflow-effects": true
+        "/f/designer-workflow-transition/{id}": true
       },
-      "menu": {
-        "definition-studio.modules": true
-      },
-      "shows": {
-        "/p/designer-model": {
-          "add-field": true,
-          "bar": true,
-          "basic-fields": true,
-          "fields": true,
-          "panel-fields": true
-        },
-        "/p/designer-model-choices": {
-          "add-choice": true,
-          "back": true,
-          "choices": {
-            "down": true,
-            "edit": true,
-            "remove": true,
-            "up": true
-          },
-          "choices-title": true
-        },
-        "/p/designer-module": {
-          "bar": true,
-          "fixed": true,
-          "models": {
-            "fields": true,
-            "workflow": true
-          },
-          "models-title": true,
-          "module": true,
-          "parts": {
-            "edit": true,
-            "open": true
-          },
-          "parts-title": true,
-          "problems": {
-            "open": true
-          },
-          "problems-title": true,
-          "rights": {
-            "edit": true
-          },
-          "rights-title": true,
-          "screens": {
-            "open": true
-          },
-          "screens-title": true,
-          "workflows": {
-            "open": true
-          },
-          "workflows-title": true
-        },
-        "/p/designer-modules": {
-          "back": true,
-          "create": true,
-          "modules": {
-            "open": true
-          },
-          "modules-title": true
-        },
-        "/p/designer-workflow": {
-          "bar": true,
-          "flow": true,
-          "panel": true
-        },
-        "/p/designer-workflow-effects": {
-          "add-effect": true,
-          "back": true,
-          "effects": true,
-          "effects-title": true,
-          "panel": true
-        }
-      }
+      "menu": {},
+      "shows": {}
     }
   },
   "workflows": {}
