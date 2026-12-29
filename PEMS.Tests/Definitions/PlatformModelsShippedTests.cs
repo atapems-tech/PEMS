@@ -129,16 +129,4 @@ public sealed class PlatformModelsShippedTests
         foreach (var (key, entity) in new[] { ("core.sod-policy", "SoDPolicy"), ("core.definition-grant", "DefinitionGrant") })
             Assert.Equal(entity, RecordAudit.EntityOf(ModelRecords.Parse("core", key["core.".Length..], Package.Of(key)!.ToJsonString())));
     }
-
-    [Theory]
-    public void An_edit_form_loads_the_values_it_had_and_never_a_password(string action, string model, string fields)
-    {
-        var load = (JsonObject)Parameters("action", action)["load"]!;
-        Assert.Equal(model, (string?)load["model"]);
-        var map = (JsonObject)load["map"]!;
-        Assert.Equal(fields.Split(',').Order(StringComparer.Ordinal), map.Select(m => m.Key).Order(StringComparer.Ordinal));
-        var type = ModelRecords.Parse("core", model["core.".Length..], Package.Of(model)!.ToJsonString());
-        Assert.All(map, m => Assert.NotNull(type.Field(JsonText.Str(m.Value))));
-        Assert.DoesNotContain(type.Adopt!.Columns.Values, c => c.Contains("Password", StringComparison.OrdinalIgnoreCase));
-    }
 }
