@@ -122,7 +122,7 @@
                     "en": "The response may not be empty.",
                     "fa": "متن پاسخ نمی‌تواند خالی باشد."
                   },
-                  "when": "trim(coalesce(values.text, '')) == ''"
+                  "when": "isEmpty(values.text)"
                 }
               ],
               "values": {

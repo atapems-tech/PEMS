@@ -92314,13 +92314,13 @@
         "discipline-review": {
           "initial": true,
           "title": {
-            "en": "DisciplineReview",
+            "en": "Discipline review",
             "fa": "بازبینی دیسیپلین‌ها"
           }
         },
         "final-approval": {
           "title": {
-            "en": "FinalApproval",
+            "en": "Final approval",
             "fa": "تأیید نهایی"
           }
         },
@@ -92622,7 +92622,7 @@
         "buyerreview": {
           "initial": true,
           "title": {
-            "en": "BuyerReview",
+            "en": "Buyer review",
             "fa": "بررسی کارشناس خرید"
           }
         },

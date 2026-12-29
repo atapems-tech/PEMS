@@ -1085,41 +1085,40 @@
             "link": "vdr-item",
             "links": [
               {
-                "entity": "TransmittalItem",
+                "model": "documents.transmittal-item",
                 "unique": [
-                  "TransmittalId",
-                  "DocumentId"
+                  "transmittal",
+                  "document"
                 ],
                 "values": {
-                  "DocumentId": "{parent.id}",
-                  "RevisionNo": "{revision-no:00}",
-                  "TransmittalId": "{client-transmittal}"
+                  "document": "{parent.id}",
+                  "revision-no": "{revision-no:00}",
+                  "transmittal": "{client-transmittal}"
                 },
                 "when": "client-transmittal"
               }
             ],
             "lookups": {
               "client-transmittal": {
-                "code": "TransmittalNo",
+                "code": "transmittal-no",
                 "create": {
                   "values": {
-                    "From": "VDR Import",
-                    "IsActive": true,
-                    "ProjectId": "{project}",
-                    "Purpose": "For Information",
-                    "Status": "Sent",
-                    "To": "-",
-                    "TransmittalDate": "{now}",
-                    "TransmittalNo": "{text}"
+                    "from-party": "VDR Import",
+                    "project-id": "{project}",
+                    "purpose-code": "For Information",
+                    "state": "sent",
+                    "to-party": "-",
+                    "transmittal-date": "{now}",
+                    "transmittal-no": "{text}"
                   }
                 },
                 "match": [
                   "code"
                 ],
                 "missing": "create",
-                "name": "TransmittalNo",
+                "name": "transmittal-no",
                 "scope": {
-                  "ProjectId": "project"
+                  "project-id": "project"
                 }
               }
             },
@@ -1154,8 +1153,8 @@
         ],
         "lookups": {
           "discipline": {
-            "aliases": "ImportAliases",
-            "code": "Code",
+            "aliases": "import-aliases",
+            "code": "code",
             "else": "first",
             "match": [
               "code",
@@ -1163,68 +1162,62 @@
               "name",
               "loose"
             ],
-            "name": "Name"
+            "name": "name"
           },
           "mr": {
-            "code": "MRNumber",
+            "code": "mr-number",
             "create": {
               "requires": [
                 "discipline"
               ],
               "values": {
-                "CreatedDate": "{now}",
-                "Description": "Auto-created from VDR import (MR/MRQ No: {text})",
-                "DisciplineId": "{discipline}",
-                "IsActive": true,
-                "MRNumber": "{text}",
-                "ProjectId": "{project}",
-                "Status": "Draft"
+                "description": "Auto-created from VDR import (MR/MRQ No: {text})",
+                "discipline-id": "{discipline}",
+                "mr-number": "{text}",
+                "project-id": "{project}",
+                "state": "draft"
               }
             },
             "match": [
               "code"
             ],
             "missing": "create",
-            "name": "MRNumber",
+            "name": "mr-number",
             "scope": {
-              "ProjectId": "project"
+              "project-id": "project"
             }
           },
           "po": {
-            "code": "PoNumber",
+            "code": "po-number",
             "create": {
               "values": {
-                "CreatedDate": "{now}",
-                "IsActive": true,
-                "PoNumber": "{text}",
-                "ProjectId": "{project}",
-                "Status": "Issued",
-                "VendorId": "{vendor}"
+                "po-number": "{text}",
+                "project-id": "{project}",
+                "state": "issued",
+                "vendor-id": "{vendor}"
               }
             },
             "match": [
               "code"
             ],
             "missing": "create",
-            "name": "PoNumber",
+            "name": "po-number",
             "scope": {
-              "ProjectId": "project"
+              "project-id": "project"
             }
           },
           "vendor": {
             "create": {
               "values": {
-                "CreatedDate": "{now}",
-                "IsActive": true,
-                "Name": "{text}",
-                "RiskLevel": "Unknown"
+                "name": "{text}",
+                "risk-level": "Unknown"
               }
             },
             "match": [
               "name"
             ],
             "missing": "create",
-            "name": "Name",
+            "name": "name",
             "whenBlank": "Unknown Vendor"
           }
         },
@@ -1319,13 +1312,11 @@
               "model": "vdr.item",
               "resolve": {
                 "vendorId": {
-                  "by": "Name",
+                  "by": "name",
                   "create": {
                     "values": {
-                      "CreatedDate": "{now}",
-                      "IsActive": true,
-                      "Name": "{text}",
-                      "RiskLevel": "Unknown"
+                      "name": "{text}",
+                      "risk-level": "Unknown"
                     }
                   },
                   "field": "vendor",
@@ -1891,7 +1882,7 @@
               "model": "vdr.item",
               "resolve": {
                 "equipmentId": {
-                  "by": "TagNumber",
+                  "by": "tag-number",
                   "field": "equipment",
                   "from": "equipmentTag",
                   "message": {
@@ -1899,7 +1890,7 @@
                     "fa": "تجهیزی با این شماره‌ی تگ وجود ندارد."
                   },
                   "prefer": {
-                    "ProjectId": "project"
+                    "project": "project"
                   }
                 }
               }

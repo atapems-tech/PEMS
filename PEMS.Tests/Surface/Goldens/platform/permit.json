@@ -430,7 +430,7 @@
               "refuse": [
                 {
                   "message": {
-                    "en": "This permit is not in \"UnderReview\" (now: \"{status}\").",
+                    "en": "This permit is not under review (now: \"{status}\").",
                     "fa": "این مجوز کار در وضعیت «در حال بازبینی» نیست (وضعیت فعلی: «{status}»)."
                   },
                   "when": "values.state != 'under-review'"
@@ -577,7 +577,7 @@
               "refuse": [
                 {
                   "message": {
-                    "en": "This permit is not in \"UnderReview\" (now: \"{status}\").",
+                    "en": "This permit is not under review (now: \"{status}\").",
                     "fa": "این مجوز کار در وضعیت «در حال بازبینی» نیست (وضعیت فعلی: «{status}»)."
                   },
                   "when": "values.state != 'under-review'"

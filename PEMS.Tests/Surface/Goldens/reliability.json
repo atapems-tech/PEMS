@@ -395,7 +395,7 @@
               "refuse": [
                 {
                   "message": {
-                    "en": "The variable type is not valid. Allowed values: Vibration, Temperature, Pressure, Flow, Current, Voltage, Lubrication, OilAnalysis, Thermography, Acoustic, ProcessDeviation",
+                    "en": "The variable type is not valid. Allowed values: vibration, temperature, pressure, flow, current, voltage, lubrication, oil analysis, thermography, acoustic, process deviation",
                     "fa": "نوع متغیر نامعتبر است. مقادیر مجاز: ارتعاش، دما، فشار، جریان سیال، جریان الکتریکی، ولتاژ، روانکاری، آنالیز روغن، ترموگرافی، آکوستیک، انحراف فرآیند"
                   },
                   "when": "not (values.type in choices['reliability.condition-point.variable-type'])"

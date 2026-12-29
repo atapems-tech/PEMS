@@ -137,7 +137,7 @@
                 {
                   "message": {
                     "en": "Choose a vendor for personnel who are not internal.",
-                    "fa": "برای پرسنل غیر-Internal، انتخاب فروشنده الزامی است."
+                    "fa": "برای پرسنل غیرداخلی، انتخاب فروشنده الزامی است."
                   },
                   "when": "!isEmpty(values.kind) and values.kind != 'Internal' and isEmpty(values.vendorId)"
                 },
@@ -280,7 +280,7 @@
           {
             "message": {
               "en": "Choose a vendor for personnel who are not internal.",
-              "fa": "برای پرسنل غیر-Internal، انتخاب فروشنده الزامی است."
+              "fa": "برای پرسنل غیرداخلی، انتخاب فروشنده الزامی است."
             },
             "when": "!isEmpty(values.personnelType) and values.personnelType != 'Internal' and isEmpty(values.vendorId)"
           },
@@ -426,13 +426,13 @@
         "keyOptional": true,
         "lookups": {
           "department": {
-            "code": "Code",
-            "name": "Name"
+            "code": "code",
+            "name": "name"
           },
           "discipline": {
-            "aliases": "ImportAliases",
-            "code": "Code",
-            "name": "Name"
+            "aliases": "import-aliases",
+            "code": "code",
+            "name": "name"
           }
         },
         "maxFileMb": 20,
@@ -1859,8 +1859,8 @@
           "hidden": false,
           "kind": "select",
           "label": {
-            "en": "Organizational position (SystemAdmin only)",
-            "fa": "سمت سازمانی (فقط SystemAdmin)"
+            "en": "Organizational position (system administrator only)",
+            "fa": "سمت سازمانی (فقط مدیر سامانه)"
           },
           "labelHidden": false,
           "multiple": false,

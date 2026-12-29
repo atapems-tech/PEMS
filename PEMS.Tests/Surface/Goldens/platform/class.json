@@ -187,7 +187,7 @@
                 "of": "noFailureMode",
                 "texts": {
                   "yes": {
-                    "en": "Missing failure taxonomy: equipment exists but no FailureMode is defined for this class (direct or inherited).",
+                    "en": "Missing failure taxonomy: equipment exists but no failure mode is defined for this class (direct or inherited).",
                     "fa": "نبود طبقه‌بندی خرابی: تجهیز وجود دارد ولی هیچ حالت خرابی برای این کلاس تعریف نشده است (مستقیم یا ارثی)."
                   }
                 }

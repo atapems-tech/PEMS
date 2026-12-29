@@ -229,8 +229,8 @@
       "permission": "CriticalityAssessment.Approve",
       "redirect": "/p/criticality-assessment-details?id={id}",
       "success": {
-        "en": "The assessment was approved and published to EquipmentCriticality.",
-        "fa": "ارزیابی تایید و در EquipmentCriticality منتشر شد."
+        "en": "The assessment was approved and published as the criticality of the equipment.",
+        "fa": "ارزیابی تأیید و به‌عنوان بحرانی‌بودن تجهیز منتشر شد."
       }
     },
     "/a/criticality-assessment-create": {
@@ -1373,8 +1373,8 @@
       "mode": "create",
       "submits": "/a/criticality-assessment-approve",
       "title": {
-        "en": "Approve and publish (writes the result to EquipmentCriticality)",
-        "fa": "تأیید و انتشار (نتیجه در EquipmentCriticality نوشته می‌شود)"
+        "en": "Approve and publish (writes the result to the criticality of the equipment)",
+        "fa": "تأیید و انتشار (نتیجه در بحرانی‌بودن تجهیز نوشته می‌شود)"
       }
     },
     "/f/criticality-assessment-approve/{id}": {
@@ -1412,8 +1412,8 @@
       "mode": "edit",
       "submits": "/a/criticality-assessment-approve",
       "title": {
-        "en": "Approve and publish (writes the result to EquipmentCriticality)",
-        "fa": "تأیید و انتشار (نتیجه در EquipmentCriticality نوشته می‌شود)"
+        "en": "Approve and publish (writes the result to the criticality of the equipment)",
+        "fa": "تأیید و انتشار (نتیجه در بحرانی‌بودن تجهیز نوشته می‌شود)"
       }
     },
     "/f/criticality-assessment-create": {

@@ -254,7 +254,7 @@ public sealed class DefinitionDesignerTests
 
         Assert.Equal(["notify"], (await designer.SlugItemsAsync(Flow, "effects", "finish")).Select(r => r.Slug));
         var transition = Assert.IsType<TransitionItemValues>(Assert.Single(await designer.SlugItemAsync(Flow, "transitions", "finish")));
-        Assert.Equal(("draft,done", "done", "Shop.Manager", "record.total > 0"), (transition.From, transition.To, transition.Roles, transition.ConditionText is "" ? transition.ConditionRows : transition.ConditionText));
+        Assert.Equal(("draft,done", "done", "Shop.Manager", "total | more | 0"), (transition.From, transition.To, transition.Roles, transition.ConditionRows));
         Assert.Equal(["code"], (await designer.SlugOptionsAsync(Flow, "fields")).Select(o => o.Value));   // the fields of a workflow are its model's
         Assert.True((await workbench.PublishAsync(Flow, User)).Success);
     }
@@ -272,13 +272,13 @@ public sealed class DefinitionDesignerTests
         Assert.Null(await Add("set-field", "code | nothing | "));
         Assert.Null(await Add("create-record", theirs: "order | this | \ncode | field | code\nnote | posted | note"));
         Assert.Null(await Add("update-records", theirs: "order | this | \ncloser | user | \ntotal | expression | record.code == 'A' ? 1 : 2"));
-        var effects = ((JsonArray)((JsonObject)((JsonArray)(await DraftAsync(service, "shop.order", "flow"))["transitions"]!)[0]!)["effects"]!).Select(e => e!.ToJsonString().Replace("\\u0027", "'")).ToList();
-        Assert.Equal(
-        [
-            """{"kind":"set-field","field":"code","value":"'it\\'s done'"}""", """{"kind":"set-field","field":"closed-on","value":"now()"}""", """{"kind":"set-field","field":"code"}""",
-            """{"kind":"create-record","model":"shop.line","field":"order","values":{"code":"record.code","note":"posted.note"}}""",
-            """{"kind":"update-records","model":"shop.line","match":{"order":"id"},"set":{"closer":"user.name","total":"record.code == 'A' ? 1 : 2"}}""",
-        ], effects);
+        var effects = ((JsonArray)((JsonObject)((JsonArray)(await DraftAsync(service, "shop.order", "flow"))["transitions"]!)[0]!)["effects"]!;
+        var expected = (JsonArray)JsonNode.Parse("""
+            [{"kind":"set-field","field":"code","value":"'it\\'s done'"}, {"kind":"set-field","field":"closed-on","value":"now()"}, {"kind":"set-field","field":"code"},
+            {"kind":"create-record","model":"shop.line","field":"order","values":{"code":"record.code","note":"posted.note"}},
+            {"kind":"update-records","model":"shop.line","match":{"order":"id"},"set":{"closer":"user.name","total":"record.code == 'A' ? 1 : 2"}}]
+            """)!;
+        Assert.True(JsonNode.DeepEquals(expected, effects), effects.ToJsonString());
 
         // nothing is cut or half kept: the whole effect is refused
         Assert.Contains("2000", await Add("set-field", "code | text | " + new string('x', 2001)));

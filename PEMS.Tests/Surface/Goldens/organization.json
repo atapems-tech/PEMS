@@ -364,7 +364,7 @@
             "link": "position",
             "lookups": {
               "employee": {
-                "code": "PersonnelCode",
+                "code": "personnel-code",
                 "match": [
                   "code"
                 ]
@@ -431,7 +431,7 @@
             "match": [
               "name"
             ],
-            "name": "Name"
+            "name": "name"
           },
           "parent-position": {
             "code": "position-code",
@@ -5706,8 +5706,8 @@
           },
           "component": "def:related-table",
           "label": {
-            "en": "Legacy Employee.PositionId vs active primary assignment",
-            "fa": "Employee.PositionId قدیمی در برابر انتصاب اصلی فعال"
+            "en": "Position kept on the employee vs active primary assignment",
+            "fa": "سمت ثبت‌شده روی کارمند در برابر انتصاب اصلی فعال"
           },
           "links": {
             "url": "/d/organization-legacy-positions-rows"

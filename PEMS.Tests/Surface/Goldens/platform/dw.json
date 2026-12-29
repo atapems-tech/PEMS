@@ -148,8 +148,7 @@
       "kind": "data-source",
       "parameters": {
         "as": {
-          "mRId": "id",
-          "mRNumber": "mr-number"
+          "mrNumber": "mr-number"
         },
         "computed": [
           {

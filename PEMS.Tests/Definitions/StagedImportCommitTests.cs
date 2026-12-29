@@ -215,7 +215,7 @@ public sealed class StagedImportCommitTests
               "header": { "detect": { "scan": 6, "keys": ["tag", "itemname"], "match": "contains" }, "missing": "skip-sheet", "required": ["tag"] },
               "skipRowWhen": { "blank": "tag" },
               "columns": { "tag": ["Tag No", "Tag"], "name": ["Item Name", "Description"], "interval": 4 },
-              "lookups": { "discipline": { "match": ["code", "name", "import-aliases"], "missing": "warn", "code": "code", "aliases": "importAliases" } },
+              "lookups": { "discipline": { "match": ["code", "name", "import-aliases"], "missing": "warn", "code": "code", "aliases": "import-aliases" } },
               "values": { "interval": { "1M": "30" } },
               "split": { "field": "tag", "separators": [",", ";"], "parent": { "name": "{area}" }, "link": "parentCode" },
               "identityKey": ["project", "tag", { "coalesce": ["description", "name"] }, { "date": "performedAt" }],

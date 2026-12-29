@@ -20294,7 +20294,7 @@
               "by-product",
               "primary"
             ],
-            "formula": "isEmpty(trim(coalesce(values.classification, ''))) ? 'Primary' : values.classification"
+            "formula": "isEmpty(values.classification) ? 'Primary' : values.classification"
           },
           "employee": {},
           "inventory-transaction": {},
@@ -44308,7 +44308,7 @@
       "statuses": {
         "awaiting-qc": {
           "title": {
-            "en": "AwaitingQC",
+            "en": "Awaiting QC",
             "fa": "در انتظار کنترل کیفیت"
           }
         },
@@ -44466,7 +44466,7 @@
         },
         "on-hold": {
           "title": {
-            "en": "OnHold",
+            "en": "On hold",
             "fa": "معلق"
           }
         },
@@ -44675,7 +44675,7 @@
         },
         "on-hold": {
           "title": {
-            "en": "OnHold",
+            "en": "On hold",
             "fa": "معلق"
           }
         },

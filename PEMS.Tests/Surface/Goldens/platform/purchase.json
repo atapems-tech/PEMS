@@ -51,7 +51,7 @@
             "name": "canRoute"
           },
           {
-            "expression": "row.state == 'submitted' && (!isEmpty(row['approver-role']) && hasRole(row['approver-role'])) && !((!isEmpty(trim(coalesce(row['created-by'], ''))) && !isEmpty(user.name) && lower(trim(row['created-by'])) == lower(trim(user.name))) || (!isEmpty(trim(coalesce(row['submitted-by'], ''))) && !isEmpty(user.name) && lower(trim(row['submitted-by'])) == lower(trim(user.name))))",
+            "expression": "row.state == 'submitted' && (!isEmpty(row['approver-role']) && hasRole(row['approver-role'])) && !((!isEmpty(row['created-by']) && !isEmpty(user.name) && lower(trim(row['created-by'])) == lower(trim(user.name))) || (!isEmpty(row['submitted-by']) && !isEmpty(user.name) && lower(trim(row['submitted-by'])) == lower(trim(user.name))))",
             "name": "canApprove"
           },
           {
@@ -63,7 +63,7 @@
             "name": "canIssue"
           },
           {
-            "expression": "row.state == 'submitted' && (!isEmpty(row['approver-role']) && hasRole(row['approver-role'])) && ((!isEmpty(trim(coalesce(row['created-by'], ''))) && !isEmpty(user.name) && lower(trim(row['created-by'])) == lower(trim(user.name))) || (!isEmpty(trim(coalesce(row['submitted-by'], ''))) && !isEmpty(user.name) && lower(trim(row['submitted-by'])) == lower(trim(user.name))))",
+            "expression": "row.state == 'submitted' && (!isEmpty(row['approver-role']) && hasRole(row['approver-role'])) && ((!isEmpty(row['created-by']) && !isEmpty(user.name) && lower(trim(row['created-by'])) == lower(trim(user.name))) || (!isEmpty(row['submitted-by']) && !isEmpty(user.name) && lower(trim(row['submitted-by'])) == lower(trim(user.name))))",
             "name": "ownOrderNote"
           }
         ],

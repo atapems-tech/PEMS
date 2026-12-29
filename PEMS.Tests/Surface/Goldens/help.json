@@ -312,29 +312,29 @@
           },
           {
             "message": {
-              "en": "Invalid ApplicabilityStatus.",
-              "fa": "ApplicabilityStatus نامعتبر است."
+              "en": "The applicability is not valid.",
+              "fa": "کاربردپذیری نامعتبر است."
             },
             "when": "values.applicabilityStatus != 'Applicable' and values.applicabilityStatus != 'PotentiallyApplicable' and values.applicabilityStatus != 'ContextDependent' and values.applicabilityStatus != 'ReferenceOnly' and values.applicabilityStatus != 'NotVerified' and values.applicabilityStatus != 'NotApplicable'"
           },
           {
             "message": {
-              "en": "Invalid VerificationStatus.",
-              "fa": "VerificationStatus نامعتبر است."
+              "en": "The verification is not valid.",
+              "fa": "راستی‌آزمایی نامعتبر است."
             },
             "when": "values.verificationStatus != 'OfficialSourceVerified' and values.verificationStatus != 'PublisherMetadataVerified' and values.verificationStatus != 'RepositoryMappingVerified' and values.verificationStatus != 'ExpertReviewRequired' and values.verificationStatus != 'NotVerified'"
           },
           {
             "message": {
-              "en": "Invalid PEMSImplementationStatus.",
-              "fa": "PEMSImplementationStatus نامعتبر است."
+              "en": "The PEMS implementation is not valid.",
+              "fa": "پیاده‌سازی در PEMS نامعتبر است."
             },
             "when": "values.pEMSImplementationStatus != 'NotImplemented' and values.pEMSImplementationStatus != 'PartiallyRelated' and values.pEMSImplementationStatus != 'ConceptuallyMapped' and values.pEMSImplementationStatus != 'ImplementedButNotComplianceVerified' and values.pEMSImplementationStatus != 'ComplianceEvidenceAvailable' and values.pEMSImplementationStatus != 'NotApplicable' and values.pEMSImplementationStatus != 'NotVerified'"
           },
           {
             "message": {
-              "en": "PEMSImplementationStatus=ComplianceEvidenceAvailable needs an EvidencePath (a real path in the repository).",
-              "fa": "برای PEMSImplementationStatus=ComplianceEvidenceAvailable، ثبت EvidencePath (مسیر واقعی در مخزن) الزامی است."
+              "en": "When evidence of compliance is available, the evidence path is required (a real path in the repository).",
+              "fa": "وقتی شواهد انطباق موجود است، ثبت مسیر شواهد (مسیر واقعی در مخزن) الزامی است."
             },
             "when": "values.pEMSImplementationStatus == 'ComplianceEvidenceAvailable' and isEmpty(values.evidencePath)"
           },
@@ -466,29 +466,29 @@
           },
           {
             "message": {
-              "en": "Invalid ApplicabilityStatus.",
-              "fa": "ApplicabilityStatus نامعتبر است."
+              "en": "The applicability is not valid.",
+              "fa": "کاربردپذیری نامعتبر است."
             },
             "when": "values.applicabilityStatus != 'Applicable' and values.applicabilityStatus != 'PotentiallyApplicable' and values.applicabilityStatus != 'ContextDependent' and values.applicabilityStatus != 'ReferenceOnly' and values.applicabilityStatus != 'NotVerified' and values.applicabilityStatus != 'NotApplicable'"
           },
           {
             "message": {
-              "en": "Invalid VerificationStatus.",
-              "fa": "VerificationStatus نامعتبر است."
+              "en": "The verification is not valid.",
+              "fa": "راستی‌آزمایی نامعتبر است."
             },
             "when": "values.verificationStatus != 'OfficialSourceVerified' and values.verificationStatus != 'PublisherMetadataVerified' and values.verificationStatus != 'RepositoryMappingVerified' and values.verificationStatus != 'ExpertReviewRequired' and values.verificationStatus != 'NotVerified'"
           },
           {
             "message": {
-              "en": "Invalid PEMSImplementationStatus.",
-              "fa": "PEMSImplementationStatus نامعتبر است."
+              "en": "The PEMS implementation is not valid.",
+              "fa": "پیاده‌سازی در PEMS نامعتبر است."
             },
             "when": "values.pEMSImplementationStatus != 'NotImplemented' and values.pEMSImplementationStatus != 'PartiallyRelated' and values.pEMSImplementationStatus != 'ConceptuallyMapped' and values.pEMSImplementationStatus != 'ImplementedButNotComplianceVerified' and values.pEMSImplementationStatus != 'ComplianceEvidenceAvailable' and values.pEMSImplementationStatus != 'NotApplicable' and values.pEMSImplementationStatus != 'NotVerified'"
           },
           {
             "message": {
-              "en": "PEMSImplementationStatus=ComplianceEvidenceAvailable needs an EvidencePath (a real path in the repository).",
-              "fa": "برای PEMSImplementationStatus=ComplianceEvidenceAvailable، ثبت EvidencePath (مسیر واقعی در مخزن) الزامی است."
+              "en": "When evidence of compliance is available, the evidence path is required (a real path in the repository).",
+              "fa": "وقتی شواهد انطباق موجود است، ثبت مسیر شواهد (مسیر واقعی در مخزن) الزامی است."
             },
             "when": "values.pEMSImplementationStatus == 'ComplianceEvidenceAvailable' and isEmpty(values.evidencePath)"
           },
@@ -651,15 +651,15 @@
           },
           {
             "message": {
-              "en": "A workflow diagram needs a real Module/Category.",
-              "fa": "برای نمودار گردش‌کار، انتخاب Module/Category واقعی الزامی است."
+              "en": "A workflow diagram needs a real module and category.",
+              "fa": "برای نمودار گردش‌کار، انتخاب ماژول و دسته‌ی واقعی الزامی است."
             },
             "when": "values.visualType == 'WorkflowDiagram' and (isEmpty(values.sourceWorkflowModule) or isEmpty(before(values.sourceWorkflowModule, '|')) or isEmpty(after(values.sourceWorkflowModule, '|')))"
           },
           {
             "message": {
-              "en": "This visual type needs Node/Edge definitions.",
-              "fa": "برای این نوع محتوای بصری، تعریف Node/Edge الزامی است."
+              "en": "This visual type needs the definition of its nodes and edges.",
+              "fa": "برای این نوع محتوای بصری، تعریف گره‌ها و یال‌ها الزامی است."
             },
             "when": "values.visualType != 'WorkflowDiagram' and isEmpty(values.manualDefinitionText)"
           }
@@ -733,15 +733,15 @@
           },
           {
             "message": {
-              "en": "A workflow diagram needs a real Module/Category.",
-              "fa": "برای نمودار گردش‌کار، انتخاب Module/Category واقعی الزامی است."
+              "en": "A workflow diagram needs a real module and category.",
+              "fa": "برای نمودار گردش‌کار، انتخاب ماژول و دسته‌ی واقعی الزامی است."
             },
             "when": "values.visualType == 'WorkflowDiagram' and (isEmpty(values.sourceWorkflowModule) or isEmpty(before(values.sourceWorkflowModule, '|')) or isEmpty(after(values.sourceWorkflowModule, '|')))"
           },
           {
             "message": {
-              "en": "This visual type needs Node/Edge definitions.",
-              "fa": "برای این نوع محتوای بصری، تعریف Node/Edge الزامی است."
+              "en": "This visual type needs the definition of its nodes and edges.",
+              "fa": "برای این نوع محتوای بصری، تعریف گره‌ها و یال‌ها الزامی است."
             },
             "when": "values.visualType != 'WorkflowDiagram' and isEmpty(values.manualDefinitionText)"
           }
@@ -4278,7 +4278,7 @@
           "hidden": false,
           "kind": "select",
           "label": {
-            "en": "Real workflow source (WorkflowDiagram)",
+            "en": "Real workflow source",
             "fa": "منبع گردش‌کار"
           },
           "labelHidden": false,
@@ -4605,7 +4605,7 @@
           "hidden": false,
           "kind": "select",
           "label": {
-            "en": "Real workflow source (WorkflowDiagram)",
+            "en": "Real workflow source",
             "fa": "منبع گردش‌کار"
           },
           "labelHidden": false,

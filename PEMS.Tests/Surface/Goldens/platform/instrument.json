@@ -429,7 +429,7 @@
         "key": "equipment",
         "lookups": {
           "equipment": {
-            "name": "TagNumber"
+            "name": "tag-number"
           }
         },
         "maxFileMb": 20,
@@ -994,10 +994,10 @@
       "parameters": {
         "as": {
           "iOPointId": "id",
-          "iOType": "io-type",
           "instrumentId": "instrument",
+          "ioType": "io-type",
           "isActive": "is-active",
-          "pLCName": "plc-name",
+          "plcName": "plc-name",
           "signalType": "signal-type",
           "tagNumber": "tag-number"
         },
@@ -6547,9 +6547,9 @@
         "io-points.table": {
           "columnOrder": [
             "tagNumber",
-            "iOType",
+            "ioType",
             "signalType",
-            "pLCName",
+            "plcName",
             "rack",
             "slot",
             "channel",
@@ -6608,9 +6608,10 @@
               "type": "text",
               "width": 220
             },
-            "iOType": {
+            "ioType": {
               "actions": [],
               "filterable": true,
+              "formerKey": "iOType",
               "header": {
                 "en": "IO type",
                 "fa": "نوع IO"
@@ -6618,16 +6619,17 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "iOType",
+              "key": "ioType",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
               "width": 100
             },
-            "pLCName": {
+            "plcName": {
               "actions": [],
               "filterable": true,
+              "formerKey": "pLCName",
               "header": {
                 "en": "PLC",
                 "fa": "PLC"
@@ -6635,7 +6637,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "pLCName",
+              "key": "plcName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -6723,9 +6725,9 @@
         "io-points.table.grid": {
           "columnOrder": [
             "tagNumber",
-            "iOType",
+            "ioType",
             "signalType",
-            "pLCName",
+            "plcName",
             "rack",
             "slot",
             "channel",
@@ -6784,9 +6786,10 @@
               "type": "text",
               "width": 220
             },
-            "iOType": {
+            "ioType": {
               "actions": [],
               "filterable": true,
+              "formerKey": "iOType",
               "header": {
                 "en": "IO type",
                 "fa": "نوع IO"
@@ -6794,16 +6797,17 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "iOType",
+              "key": "ioType",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
               "width": 100
             },
-            "pLCName": {
+            "plcName": {
               "actions": [],
               "filterable": true,
+              "formerKey": "pLCName",
               "header": {
                 "en": "PLC",
                 "fa": "PLC"
@@ -6811,7 +6815,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "pLCName",
+              "key": "plcName",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

@@ -660,11 +660,11 @@
         "inFileDuplicate": "warn",
         "lookups": {
           "equipment": {
-            "code": "TagNumber",
+            "code": "tag-number",
             "match": [
               "code"
             ],
-            "name": "Name"
+            "name": "name"
           }
         },
         "mappingVersion": "strategy-assignment-v1",
@@ -786,7 +786,7 @@
                 "recommendedTriggerType": "if(isEmpty(values.recommendedTriggerType), 'Calendar', trim(values.recommendedTriggerType))",
                 "strategyType": "if(isEmpty(values.strategyType), '', trim(values.strategyType))",
                 "title": "if(isEmpty(values.title), '', trim(values.title))",
-                "typeCode": "pick(trim(coalesce(values.strategyType, '')), 'Preventive', (settings['maintenance.settings']['preventive-type']), 'Predictive', (settings['maintenance.settings']['predictive-type']), 'CBM', (settings['maintenance.settings']['cbm-type']), 'Corrective', (settings['maintenance.settings']['corrective-type']), 'RunToFailure', (settings['maintenance.settings']['run-to-failure-type']), '')"
+                "typeCode": "pick(trim(values.strategyType), 'Preventive', (settings['maintenance.settings']['preventive-type']), 'Predictive', (settings['maintenance.settings']['predictive-type']), 'CBM', (settings['maintenance.settings']['cbm-type']), 'Corrective', (settings['maintenance.settings']['corrective-type']), 'RunToFailure', (settings['maintenance.settings']['run-to-failure-type']), '')"
               }
             }
           },
@@ -1134,25 +1134,25 @@
         "inFileDuplicate": "error",
         "lookups": {
           "equipment-class": {
-            "code": "Code",
+            "code": "code",
             "match": [
               "code"
             ],
-            "name": "Name"
+            "name": "name"
           },
           "failure-mode": {
-            "code": "Code",
+            "code": "code",
             "match": [
               "code"
             ],
-            "name": "Name"
+            "name": "name"
           },
           "owner-discipline": {
-            "code": "Code",
+            "code": "code",
             "match": [
               "code"
             ],
-            "name": "Name"
+            "name": "name"
           }
         },
         "mappingVersion": "strategy-v1",
@@ -1753,7 +1753,7 @@
                     "en": "The justification is mandatory and must be at least 20 characters.",
                     "fa": "توجیه الزامی است و باید حداقل 20 نویسه باشد."
                   },
-                  "when": "len(trim(coalesce(values.overrideJustification, ''))) < 20"
+                  "when": "len(trim(values.overrideJustification)) < 20"
                 }
               ],
               "values": {
@@ -2222,7 +2222,7 @@
                 "recommendedTriggerType": "if(isEmpty(values.recommendedTriggerType), 'Calendar', trim(values.recommendedTriggerType))",
                 "strategyType": "if(isEmpty(values.strategyType), '', trim(values.strategyType))",
                 "title": "if(isEmpty(values.title), '', trim(values.title))",
-                "typeCode": "pick(trim(coalesce(values.strategyType, '')), 'Preventive', (settings['maintenance.settings']['preventive-type']), 'Predictive', (settings['maintenance.settings']['predictive-type']), 'CBM', (settings['maintenance.settings']['cbm-type']), 'Corrective', (settings['maintenance.settings']['corrective-type']), 'RunToFailure', (settings['maintenance.settings']['run-to-failure-type']), '')"
+                "typeCode": "pick(trim(values.strategyType), 'Preventive', (settings['maintenance.settings']['preventive-type']), 'Predictive', (settings['maintenance.settings']['predictive-type']), 'CBM', (settings['maintenance.settings']['cbm-type']), 'Corrective', (settings['maintenance.settings']['corrective-type']), 'RunToFailure', (settings['maintenance.settings']['run-to-failure-type']), '')"
               }
             },
             "values": {
@@ -2577,7 +2577,7 @@
               "refuse": [
                 {
                   "message": {
-                    "en": "The transition from {status} to InReview is not allowed.",
+                    "en": "The transition from {status} to in review is not allowed.",
                     "fa": "گذار از وضعیت {status} به در حال بازبینی مجاز نیست."
                   },
                   "when": "values.status != 'Draft'"

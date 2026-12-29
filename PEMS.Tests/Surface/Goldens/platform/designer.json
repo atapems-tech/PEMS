@@ -30,15 +30,7 @@
         "action": "AddWorkflowEffect",
         "args": {
           "actor": "context:userName",
-          "field": "field:field",
-          "item": "field:item",
-          "kind": "field:kind",
-          "model": "field:target",
-          "reference": "field:ref",
-          "roles": "field:roles",
-          "textEn": "field:textEn",
-          "textFa": "field:textFa",
-          "value": "field:value"
+          "reference": "field:ref"
         },
         "service": "Designer"
       },
@@ -390,25 +382,7 @@
         "action": "SaveModelField",
         "args": {
           "actor": "context:userName",
-          "choices": "field:choices",
-          "defaultValue": "field:defaultValue",
-          "formula": "field:formula",
-          "helpEn": "field:helpEn",
-          "helpFa": "field:helpFa",
-          "maxLength": "field:maxLength",
-          "precision": "field:precision",
-          "readRoles": "field:readRoles",
-          "reference": "field:ref",
-          "required": "field:required",
-          "scale": "field:scale",
-          "self": "field:self",
-          "slug": "field:slug",
-          "target": "field:target",
-          "titleEn": "field:titleEn",
-          "titleFa": "field:titleFa",
-          "type": "field:type",
-          "values": "field:values",
-          "writeRoles": "field:writeRoles"
+          "reference": "field:ref"
         },
         "service": "Designer"
       },
@@ -451,15 +425,7 @@
         "action": "SaveNextStatus",
         "args": {
           "actor": "context:userName",
-          "after": "field:after",
-          "final": "field:final",
-          "reference": "field:ref",
-          "roles": "field:roles",
-          "stepEn": "field:stepEn",
-          "stepFa": "field:stepFa",
-          "titleEn": "field:titleEn",
-          "titleFa": "field:titleFa",
-          "tone": "field:tone"
+          "reference": "field:ref"
         },
         "service": "Designer"
       },
@@ -499,14 +465,7 @@
         "action": "SaveWorkflowStatus",
         "args": {
           "actor": "context:userName",
-          "final": "field:final",
-          "initial": "field:initial",
-          "reference": "field:ref",
-          "self": "field:self",
-          "slug": "field:slug",
-          "titleEn": "field:titleEn",
-          "titleFa": "field:titleFa",
-          "tone": "field:tone"
+          "reference": "field:ref"
         },
         "service": "Designer"
       },
@@ -525,17 +484,7 @@
         "action": "SaveWorkflowTransition",
         "args": {
           "actor": "context:userName",
-          "condition": "field:conditionText",
-          "conditionMatch": "field:conditionMatch",
-          "conditionRows": "field:conditionRows",
-          "fromStatuses": "field:from",
-          "reference": "field:ref",
-          "roles": "field:roles",
-          "self": "field:self",
-          "slug": "field:slug",
-          "titleEn": "field:titleEn",
-          "titleFa": "field:titleFa",
-          "toStatus": "field:to"
+          "reference": "field:ref"
         },
         "service": "Designer"
       },
@@ -10069,44 +10018,14 @@
         "model",
         "item",
         "kind",
-        "field",
-        "value",
+        "own",
         "target",
+        "theirs",
         "roles",
         "textEn",
         "textFa"
       ],
       "fields": {
-        "field": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "select",
-          "label": {
-            "en": "Field",
-            "fa": "فیلد"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "field",
-          "optionsArgs": {
-            "ref": "ref"
-          },
-          "optionsFrom": "designer-field-options",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "requiredWhen": "values.kind == 'set-field'",
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "visible": "values.kind == 'set-field'"
-        },
         "item": {
           "autoFocus": false,
           "columnToggles": false,
@@ -10148,8 +10067,8 @@
           "options": [
             {
               "label": {
-                "en": "Set a field",
-                "fa": "تنظیم یک فیلد"
+                "en": "Set fields",
+                "fa": "تنظیم فیلدها"
               },
               "value": "set-field"
             },
@@ -10159,6 +10078,13 @@
                 "fa": "ساخت یک رکورد"
               },
               "value": "create-record"
+            },
+            {
+              "label": {
+                "en": "Change the records that belong to it",
+                "fa": "تغییر رکوردهای وابسته به آن"
+              },
+              "value": "update-records"
             },
             {
               "label": {
@@ -10231,6 +10157,131 @@
           "secret": false,
           "slugFrozen": false
         },
+        "own": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "itemRows": {
+            "add": {
+              "en": "Add a field",
+              "fa": "افزودن فیلد"
+            },
+            "columns": [
+              {
+                "key": "field",
+                "kind": "select",
+                "label": {
+                  "en": "Field",
+                  "fa": "فیلد"
+                },
+                "labelField": "label",
+                "source": "/d/designer-field-list?f.ref=eq:{ref}&pageSize=200",
+                "valueField": "value"
+              },
+              {
+                "key": "from",
+                "kind": "select",
+                "label": {
+                  "en": "Gets",
+                  "fa": "می‌گیرد"
+                },
+                "options": [
+                  {
+                    "label": {
+                      "en": "this text",
+                      "fa": "این متن"
+                    },
+                    "value": "text"
+                  },
+                  {
+                    "label": {
+                      "en": "the field of this record",
+                      "fa": "فیلد این رکورد"
+                    },
+                    "value": "field"
+                  },
+                  {
+                    "label": {
+                      "en": "what the form of the step asks",
+                      "fa": "آنچه فرم گام می‌پرسد"
+                    },
+                    "value": "posted"
+                  },
+                  {
+                    "label": {
+                      "en": "the time of the step",
+                      "fa": "زمان گام"
+                    },
+                    "value": "now"
+                  },
+                  {
+                    "label": {
+                      "en": "who does the step",
+                      "fa": "کسی که گام را انجام می‌دهد"
+                    },
+                    "value": "user"
+                  },
+                  {
+                    "label": {
+                      "en": "the employee who does the step",
+                      "fa": "کارمندی که گام را انجام می‌دهد"
+                    },
+                    "value": "employee"
+                  },
+                  {
+                    "label": {
+                      "en": "the result of a formula",
+                      "fa": "نتیجهٔ یک فرمول"
+                    },
+                    "value": "expression"
+                  },
+                  {
+                    "label": {
+                      "en": "nothing (emptied)",
+                      "fa": "هیچ (خالی می‌شود)"
+                    },
+                    "value": "nothing"
+                  }
+                ]
+              },
+              {
+                "key": "value",
+                "kind": "text",
+                "label": {
+                  "en": "Text, field or formula",
+                  "fa": "متن، فیلد یا فرمول"
+                }
+              }
+            ],
+            "remove": {
+              "en": "Remove",
+              "fa": "حذف"
+            }
+          },
+          "kind": "textArea",
+          "label": {
+            "en": "Fields it sets",
+            "fa": "فیلدهایی که تنظیم می‌کند"
+          },
+          "labelHidden": false,
+          "maxLength": 8000,
+          "multiple": false,
+          "name": "own",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "requiredWhen": "values.kind == 'set-field'",
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "span": 2,
+          "visible": "values.kind == 'set-field'"
+        },
         "ref": {
           "autoFocus": false,
           "columnToggles": false,
@@ -10290,8 +10341,8 @@
           "hidden": false,
           "kind": "select",
           "label": {
-            "en": "Model of the new record",
-            "fa": "مدل رکورد تازه"
+            "en": "Model it writes to",
+            "fa": "مدلی که در آن می‌نویسد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10301,7 +10352,7 @@
           "readOnly": false,
           "reload": false,
           "required": false,
-          "requiredWhen": "values.kind == 'create-record'",
+          "requiredWhen": "values.kind == 'create-record' || values.kind == 'update-records'",
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -10310,7 +10361,7 @@
           "secret": false,
           "slugFrozen": false,
           "span": 2,
-          "visible": "values.kind == 'create-record'"
+          "visible": "values.kind == 'create-record' || values.kind == 'update-records'"
         },
         "textEn": {
           "autoFocus": false,
@@ -10364,24 +10415,128 @@
           "slugFrozen": false,
           "visible": "values.kind == 'notify'"
         },
-        "value": {
+        "theirs": {
           "autoFocus": false,
           "columnToggles": false,
-          "dir": "ltr",
           "hidden": false,
-          "kind": "text",
+          "itemRows": {
+            "add": {
+              "en": "Add a field",
+              "fa": "افزودن فیلد"
+            },
+            "columns": [
+              {
+                "key": "field",
+                "kind": "select",
+                "label": {
+                  "en": "Field",
+                  "fa": "فیلد"
+                },
+                "labelField": "label",
+                "source": "/d/designer-field-list?f.ref=eq:core:model:{target}&pageSize=200",
+                "valueField": "value"
+              },
+              {
+                "key": "from",
+                "kind": "select",
+                "label": {
+                  "en": "Gets",
+                  "fa": "می‌گیرد"
+                },
+                "options": [
+                  {
+                    "label": {
+                      "en": "this record (the link to it)",
+                      "fa": "این رکورد (پیوند به آن)"
+                    },
+                    "value": "this"
+                  },
+                  {
+                    "label": {
+                      "en": "this text",
+                      "fa": "این متن"
+                    },
+                    "value": "text"
+                  },
+                  {
+                    "label": {
+                      "en": "the field of this record",
+                      "fa": "فیلد این رکورد"
+                    },
+                    "value": "field"
+                  },
+                  {
+                    "label": {
+                      "en": "what the form of the step asks",
+                      "fa": "آنچه فرم گام می‌پرسد"
+                    },
+                    "value": "posted"
+                  },
+                  {
+                    "label": {
+                      "en": "the time of the step",
+                      "fa": "زمان گام"
+                    },
+                    "value": "now"
+                  },
+                  {
+                    "label": {
+                      "en": "who does the step",
+                      "fa": "کسی که گام را انجام می‌دهد"
+                    },
+                    "value": "user"
+                  },
+                  {
+                    "label": {
+                      "en": "the employee who does the step",
+                      "fa": "کارمندی که گام را انجام می‌دهد"
+                    },
+                    "value": "employee"
+                  },
+                  {
+                    "label": {
+                      "en": "the result of a formula",
+                      "fa": "نتیجهٔ یک فرمول"
+                    },
+                    "value": "expression"
+                  },
+                  {
+                    "label": {
+                      "en": "nothing (emptied)",
+                      "fa": "هیچ (خالی می‌شود)"
+                    },
+                    "value": "nothing"
+                  }
+                ]
+              },
+              {
+                "key": "value",
+                "kind": "text",
+                "label": {
+                  "en": "Text, field or formula",
+                  "fa": "متن، فیلد یا فرمول"
+                }
+              }
+            ],
+            "remove": {
+              "en": "Remove",
+              "fa": "حذف"
+            }
+          },
+          "kind": "textArea",
           "label": {
-            "en": "Value",
-            "fa": "مقدار"
+            "en": "Fields it writes there",
+            "fa": "فیلدهایی که در آن می‌نویسد"
           },
           "labelHidden": false,
-          "maxLength": 2000,
+          "maxLength": 8000,
           "multiple": false,
-          "name": "value",
+          "name": "theirs",
           "ordered": false,
           "readOnly": false,
           "reload": false,
           "required": false,
+          "requiredWhen": "values.kind == 'create-record' || values.kind == 'update-records'",
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -10389,7 +10544,8 @@
           "searched": false,
           "secret": false,
           "slugFrozen": false,
-          "visible": "values.kind == 'set-field'"
+          "span": 2,
+          "visible": "values.kind == 'create-record' || values.kind == 'update-records'"
         }
       },
       "key": "designer-workflow-effect",
@@ -10409,44 +10565,14 @@
         "model",
         "item",
         "kind",
-        "field",
-        "value",
+        "own",
         "target",
+        "theirs",
         "roles",
         "textEn",
         "textFa"
       ],
       "fields": {
-        "field": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "select",
-          "label": {
-            "en": "Field",
-            "fa": "فیلد"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "field",
-          "optionsArgs": {
-            "ref": "ref"
-          },
-          "optionsFrom": "designer-field-options",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "requiredWhen": "values.kind == 'set-field'",
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "visible": "values.kind == 'set-field'"
-        },
         "item": {
           "autoFocus": false,
           "columnToggles": false,
@@ -10488,8 +10614,8 @@
           "options": [
             {
               "label": {
-                "en": "Set a field",
-                "fa": "تنظیم یک فیلد"
+                "en": "Set fields",
+                "fa": "تنظیم فیلدها"
               },
               "value": "set-field"
             },
@@ -10499,6 +10625,13 @@
                 "fa": "ساخت یک رکورد"
               },
               "value": "create-record"
+            },
+            {
+              "label": {
+                "en": "Change the records that belong to it",
+                "fa": "تغییر رکوردهای وابسته به آن"
+              },
+              "value": "update-records"
             },
             {
               "label": {
@@ -10571,6 +10704,131 @@
           "secret": false,
           "slugFrozen": false
         },
+        "own": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "itemRows": {
+            "add": {
+              "en": "Add a field",
+              "fa": "افزودن فیلد"
+            },
+            "columns": [
+              {
+                "key": "field",
+                "kind": "select",
+                "label": {
+                  "en": "Field",
+                  "fa": "فیلد"
+                },
+                "labelField": "label",
+                "source": "/d/designer-field-list?f.ref=eq:{ref}&pageSize=200",
+                "valueField": "value"
+              },
+              {
+                "key": "from",
+                "kind": "select",
+                "label": {
+                  "en": "Gets",
+                  "fa": "می‌گیرد"
+                },
+                "options": [
+                  {
+                    "label": {
+                      "en": "this text",
+                      "fa": "این متن"
+                    },
+                    "value": "text"
+                  },
+                  {
+                    "label": {
+                      "en": "the field of this record",
+                      "fa": "فیلد این رکورد"
+                    },
+                    "value": "field"
+                  },
+                  {
+                    "label": {
+                      "en": "what the form of the step asks",
+                      "fa": "آنچه فرم گام می‌پرسد"
+                    },
+                    "value": "posted"
+                  },
+                  {
+                    "label": {
+                      "en": "the time of the step",
+                      "fa": "زمان گام"
+                    },
+                    "value": "now"
+                  },
+                  {
+                    "label": {
+                      "en": "who does the step",
+                      "fa": "کسی که گام را انجام می‌دهد"
+                    },
+                    "value": "user"
+                  },
+                  {
+                    "label": {
+                      "en": "the employee who does the step",
+                      "fa": "کارمندی که گام را انجام می‌دهد"
+                    },
+                    "value": "employee"
+                  },
+                  {
+                    "label": {
+                      "en": "the result of a formula",
+                      "fa": "نتیجهٔ یک فرمول"
+                    },
+                    "value": "expression"
+                  },
+                  {
+                    "label": {
+                      "en": "nothing (emptied)",
+                      "fa": "هیچ (خالی می‌شود)"
+                    },
+                    "value": "nothing"
+                  }
+                ]
+              },
+              {
+                "key": "value",
+                "kind": "text",
+                "label": {
+                  "en": "Text, field or formula",
+                  "fa": "متن، فیلد یا فرمول"
+                }
+              }
+            ],
+            "remove": {
+              "en": "Remove",
+              "fa": "حذف"
+            }
+          },
+          "kind": "textArea",
+          "label": {
+            "en": "Fields it sets",
+            "fa": "فیلدهایی که تنظیم می‌کند"
+          },
+          "labelHidden": false,
+          "maxLength": 8000,
+          "multiple": false,
+          "name": "own",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "requiredWhen": "values.kind == 'set-field'",
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "span": 2,
+          "visible": "values.kind == 'set-field'"
+        },
         "ref": {
           "autoFocus": false,
           "columnToggles": false,
@@ -10630,8 +10888,8 @@
           "hidden": false,
           "kind": "select",
           "label": {
-            "en": "Model of the new record",
-            "fa": "مدل رکورد تازه"
+            "en": "Model it writes to",
+            "fa": "مدلی که در آن می‌نویسد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -10641,7 +10899,7 @@
           "readOnly": false,
           "reload": false,
           "required": false,
-          "requiredWhen": "values.kind == 'create-record'",
+          "requiredWhen": "values.kind == 'create-record' || values.kind == 'update-records'",
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -10650,7 +10908,7 @@
           "secret": false,
           "slugFrozen": false,
           "span": 2,
-          "visible": "values.kind == 'create-record'"
+          "visible": "values.kind == 'create-record' || values.kind == 'update-records'"
         },
         "textEn": {
           "autoFocus": false,
@@ -10704,24 +10962,128 @@
           "slugFrozen": false,
           "visible": "values.kind == 'notify'"
         },
-        "value": {
+        "theirs": {
           "autoFocus": false,
           "columnToggles": false,
-          "dir": "ltr",
           "hidden": false,
-          "kind": "text",
+          "itemRows": {
+            "add": {
+              "en": "Add a field",
+              "fa": "افزودن فیلد"
+            },
+            "columns": [
+              {
+                "key": "field",
+                "kind": "select",
+                "label": {
+                  "en": "Field",
+                  "fa": "فیلد"
+                },
+                "labelField": "label",
+                "source": "/d/designer-field-list?f.ref=eq:core:model:{target}&pageSize=200",
+                "valueField": "value"
+              },
+              {
+                "key": "from",
+                "kind": "select",
+                "label": {
+                  "en": "Gets",
+                  "fa": "می‌گیرد"
+                },
+                "options": [
+                  {
+                    "label": {
+                      "en": "this record (the link to it)",
+                      "fa": "این رکورد (پیوند به آن)"
+                    },
+                    "value": "this"
+                  },
+                  {
+                    "label": {
+                      "en": "this text",
+                      "fa": "این متن"
+                    },
+                    "value": "text"
+                  },
+                  {
+                    "label": {
+                      "en": "the field of this record",
+                      "fa": "فیلد این رکورد"
+                    },
+                    "value": "field"
+                  },
+                  {
+                    "label": {
+                      "en": "what the form of the step asks",
+                      "fa": "آنچه فرم گام می‌پرسد"
+                    },
+                    "value": "posted"
+                  },
+                  {
+                    "label": {
+                      "en": "the time of the step",
+                      "fa": "زمان گام"
+                    },
+                    "value": "now"
+                  },
+                  {
+                    "label": {
+                      "en": "who does the step",
+                      "fa": "کسی که گام را انجام می‌دهد"
+                    },
+                    "value": "user"
+                  },
+                  {
+                    "label": {
+                      "en": "the employee who does the step",
+                      "fa": "کارمندی که گام را انجام می‌دهد"
+                    },
+                    "value": "employee"
+                  },
+                  {
+                    "label": {
+                      "en": "the result of a formula",
+                      "fa": "نتیجهٔ یک فرمول"
+                    },
+                    "value": "expression"
+                  },
+                  {
+                    "label": {
+                      "en": "nothing (emptied)",
+                      "fa": "هیچ (خالی می‌شود)"
+                    },
+                    "value": "nothing"
+                  }
+                ]
+              },
+              {
+                "key": "value",
+                "kind": "text",
+                "label": {
+                  "en": "Text, field or formula",
+                  "fa": "متن، فیلد یا فرمول"
+                }
+              }
+            ],
+            "remove": {
+              "en": "Remove",
+              "fa": "حذف"
+            }
+          },
+          "kind": "textArea",
           "label": {
-            "en": "Value",
-            "fa": "مقدار"
+            "en": "Fields it writes there",
+            "fa": "فیلدهایی که در آن می‌نویسد"
           },
           "labelHidden": false,
-          "maxLength": 2000,
+          "maxLength": 8000,
           "multiple": false,
-          "name": "value",
+          "name": "theirs",
           "ordered": false,
           "readOnly": false,
           "reload": false,
           "required": false,
+          "requiredWhen": "values.kind == 'create-record' || values.kind == 'update-records'",
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -10729,7 +11091,8 @@
           "searched": false,
           "secret": false,
           "slugFrozen": false,
-          "visible": "values.kind == 'set-field'"
+          "span": 2,
+          "visible": "values.kind == 'create-record' || values.kind == 'update-records'"
         }
       },
       "key": "designer-workflow-effect",

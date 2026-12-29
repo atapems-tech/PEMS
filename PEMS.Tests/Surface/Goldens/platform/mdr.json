@@ -410,65 +410,60 @@
             ],
             "links": [
               {
-                "chain": "SupersededRevisionId",
-                "entity": "DocumentRevision",
+                "chain": "superseded-revision",
+                "model": "documents.revision",
                 "name": "revision",
                 "unique": [
-                  "DocumentId",
-                  "RevisionNo"
+                  "document",
+                  "revision-no"
                 ],
                 "values": {
-                  "Comment": "{comment}",
-                  "CreatedDate": "{now}",
-                  "DocumentId": "{parent.id}",
-                  "IsActive": true,
-                  "IssuePurpose": "{poi}",
-                  "IssuedDate": "{transmittal-date}",
-                  "PreviousRevisionNo": "{previous.revision-no}",
-                  "RevisionDate": "{transmittal-date|now}",
-                  "RevisionNo": "{revision-no}",
-                  "Status": "{status}"
+                  "comment": "{comment}",
+                  "document": "{parent.id}",
+                  "issue-purpose": "{poi}",
+                  "issued-date": "{transmittal-date}",
+                  "previous-revision-no": "{previous.revision-no}",
+                  "revision-date": "{transmittal-date|now}",
+                  "revision-no": "{revision-no}",
+                  "status": "{status}"
                 }
               },
               {
-                "entity": "DocumentWorkflow",
                 "ifMade": "revision",
+                "model": "documents.import-step",
                 "values": {
-                  "ActionDate": "{transmittal-date|now}",
-                  "ActionType": "Submit",
-                  "Comment": "MDR Import: Submitted via Transmittal {transmittal-no}",
-                  "DocumentId": "{parent.id}",
-                  "FromStatus": "Draft",
-                  "IsActive": true,
-                  "ToStatus": "Submitted"
+                  "action": "Submit",
+                  "comment": "MDR Import: Submitted via Transmittal {transmittal-no}",
+                  "created-at": "{transmittal-date|now}",
+                  "document": "{parent.id}",
+                  "from-status": "Draft",
+                  "to-status": "Submitted"
                 },
                 "when": "transmittal-no"
               },
               {
-                "entity": "DocumentWorkflow",
                 "ifMade": "revision",
+                "model": "documents.import-step",
                 "values": {
-                  "ActionDate": "{comment-date|transmittal-date|now}",
-                  "ActionType": "Review",
-                  "Comment": "MDR Import: Client Status {comment-status}. Comment Sheet: {comment-no|'N/A'}",
-                  "DocumentId": "{parent.id}",
-                  "FromStatus": "Submitted",
-                  "IsActive": true,
-                  "ToStatus": "{status}"
+                  "action": "Review",
+                  "comment": "MDR Import: Client Status {comment-status}. Comment Sheet: {comment-no|'N/A'}",
+                  "created-at": "{comment-date|transmittal-date|now}",
+                  "document": "{parent.id}",
+                  "from-status": "Submitted",
+                  "to-status": "{status}"
                 },
                 "when": "comment-status"
               },
               {
-                "entity": "DocumentWorkflow",
                 "ifMade": "revision",
+                "model": "documents.import-step",
                 "values": {
-                  "ActionDate": "{reply-date|comment-date|now}",
-                  "ActionType": "ReplyToClient",
-                  "Comment": "MDR Import: Reply Transmittal {reply-transmittal-no|'N/A'}, Reply No {reply-no|'N/A'}, Status {reply-status|'N/A'}",
-                  "DocumentId": "{parent.id}",
-                  "FromStatus": "{status}",
-                  "IsActive": true,
-                  "ToStatus": "{status}"
+                  "action": "ReplyToClient",
+                  "comment": "MDR Import: Reply Transmittal {reply-transmittal-no|'N/A'}, Reply No {reply-no|'N/A'}, Status {reply-status|'N/A'}",
+                  "created-at": "{reply-date|comment-date|now}",
+                  "document": "{parent.id}",
+                  "from-status": "{status}",
+                  "to-status": "{status}"
                 },
                 "when": [
                   "reply-status",
@@ -476,36 +471,35 @@
                 ]
               },
               {
-                "entity": "Transmittal",
+                "model": "documents.transmittal",
                 "name": "transmittal",
                 "only": "last",
                 "unique": [
-                  "TransmittalNo",
-                  "ProjectId"
+                  "transmittal-no",
+                  "project-id"
                 ],
                 "values": {
-                  "From": "MDR Import",
-                  "IsActive": true,
-                  "ProjectId": "{project}",
-                  "Purpose": "For Information",
-                  "Status": "Sent",
-                  "To": "-",
-                  "TransmittalDate": "{now}",
-                  "TransmittalNo": "{transmittal-no}"
+                  "from-party": "MDR Import",
+                  "project-id": "{project}",
+                  "purpose-code": "For Information",
+                  "state": "sent",
+                  "to-party": "-",
+                  "transmittal-date": "{now}",
+                  "transmittal-no": "{transmittal-no}"
                 },
                 "when": "transmittal-no"
               },
               {
-                "entity": "TransmittalItem",
+                "model": "documents.transmittal-item",
                 "only": "last",
                 "unique": [
-                  "TransmittalId",
-                  "DocumentId"
+                  "transmittal",
+                  "document"
                 ],
                 "values": {
-                  "DocumentId": "{parent.id}",
-                  "RevisionNo": "{revision-no}",
-                  "TransmittalId": "{transmittal}"
+                  "document": "{parent.id}",
+                  "revision-no": "{revision-no}",
+                  "transmittal": "{transmittal}"
                 },
                 "when": "transmittal-no"
               }
@@ -541,45 +535,41 @@
         "inFileDuplicate": "warn",
         "links": [
           {
-            "entity": "MaterialRequisition",
             "into": "related-mr",
+            "model": "supply.material-requisition",
             "name": "mr",
             "unique": [
-              "MRNumber",
-              "ProjectId"
+              "mr-number",
+              "project-id"
             ],
             "values": {
-              "CreatedDate": "{now}",
-              "Description": "Auto-created from MDR/VDR import (MR/MRQ No: {mrq-number})",
-              "DisciplineId": "{mr-discipline}",
-              "IsActive": true,
-              "MRNumber": "{mrq-number}",
-              "ProjectId": "{project}",
-              "Status": "Draft"
+              "description": "Auto-created from MDR/VDR import (MR/MRQ No: {mrq-number})",
+              "discipline-id": "{mr-discipline}",
+              "mr-number": "{mrq-number}",
+              "project-id": "{project}",
+              "state": "draft"
             },
             "when": "mrq-number"
           },
           {
-            "entity": "MaterialRequisitionQuotation",
+            "model": "supply.mr-quotation",
             "unique": [
-              "MRId",
-              "MRQNumber"
+              "requisition",
+              "mrq-number"
             ],
             "values": {
-              "CreatedDate": "{now}",
-              "IsActive": true,
-              "MRId": "{mr}",
-              "MRQNumber": "{mrq-number}",
-              "QuotationStatus": "Not Sent",
-              "VendorName": "Unknown (from import)"
+              "mrq-number": "{mrq-number}",
+              "quotation-status": "Not Sent",
+              "requisition": "{mr}",
+              "vendor-name": "Unknown (from import)"
             },
             "when": "mrq-number"
           }
         ],
         "lookups": {
           "discipline": {
-            "aliases": "ImportAliases",
-            "code": "Code",
+            "aliases": "import-aliases",
+            "code": "code",
             "match": [
               "code",
               "aliases",
@@ -587,14 +577,13 @@
               "loose"
             ],
             "missing": "ignore",
-            "name": "Name",
+            "name": "name",
             "warnWhenBlank": true
           },
           "mr-discipline": {
-            "aliases": "ImportAliases",
-            "code": "Code",
+            "aliases": "import-aliases",
+            "code": "code",
             "else": "first",
-            "entity": "Discipline",
             "match": [
               "code",
               "aliases",
@@ -602,7 +591,8 @@
               "loose"
             ],
             "missing": "ignore",
-            "name": "Name",
+            "model": "organization.discipline",
+            "name": "name",
             "source": "discipline"
           }
         },

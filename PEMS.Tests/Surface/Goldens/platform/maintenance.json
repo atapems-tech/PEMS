@@ -13554,7 +13554,7 @@
             "missing": false,
             "set": "content",
             "show": {},
-            "when": "len(trim(coalesce(values.justification, ''))) < 20"
+            "when": "len(trim(values.justification)) < 20"
           },
           {
             "counts": [],
@@ -30510,7 +30510,7 @@
         "strategyreview": {
           "initial": true,
           "title": {
-            "en": "StrategyReview",
+            "en": "Strategy review",
             "fa": "بازبینی استراتژی"
           }
         }

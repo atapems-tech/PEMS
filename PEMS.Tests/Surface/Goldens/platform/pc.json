@@ -573,7 +573,7 @@
                     "en": "Enter the equipment as text.",
                     "fa": "تجهیز را به‌صورت متن وارد کنید."
                   },
-                  "when": "(lower(text(coalesce(values.isNew, ''))) == 'true' or lower(text(coalesce(values.isNew, ''))) == 'on') and isEmpty(trim(coalesce(values.equipmentText, '')))"
+                  "when": "(lower(text(coalesce(values.isNew, ''))) == 'true' or lower(text(coalesce(values.isNew, ''))) == 'on') and isEmpty(values.equipmentText)"
                 },
                 {
                   "message": {
@@ -657,7 +657,7 @@
                     "en": "This field is required.",
                     "fa": "این فیلد الزامی است."
                   },
-                  "when": "isEmpty(trim(coalesce(values.text, '')))"
+                  "when": "isEmpty(values.text)"
                 }
               ],
               "values": {
@@ -773,10 +773,10 @@
                 "capital": "if(lower(coalesce(values.capital, '')) == 'true', 'true', 'false')",
                 "critical": "if(lower(coalesce(values.critical, '')) == 'true', 'true', 'false')",
                 "manufacturerId": "if((lower(text(coalesce(values.isNewManufacturer, ''))) in ['true', 'on']), '', coalesce(values.manufacturerId, ''))",
-                "maximum": "if(upper(trim(coalesce(values.method, ''))) == 'A', '0', coalesce(values.maxConsumptionRate, ''))",
-                "minimum": "if(upper(trim(coalesce(values.method, ''))) == 'A', '0', coalesce(values.minimumStock, ''))",
+                "maximum": "if(upper(trim(values.method)) == 'A', '0', coalesce(values.maxConsumptionRate, ''))",
+                "minimum": "if(upper(trim(values.method)) == 'A', '0', coalesce(values.minimumStock, ''))",
                 "newName": "if((lower(text(coalesce(values.isNewManufacturer, ''))) in ['true', 'on']), upper(collapse(coalesce(values.newManufacturerName, ''))), '')",
-                "number": "if(lower(coalesce(values.local, '')) == 'true', 'NO_PART_NR', trim(coalesce(values.manufacturerPartNumber, '')))"
+                "number": "if(lower(coalesce(values.local, '')) == 'true', 'NO_PART_NR', trim(values.manufacturerPartNumber))"
               }
             },
             "values": {
@@ -865,8 +865,8 @@
             "parameters": {
               "values": {
                 "base": "collapse(coalesce(values.fft, ''))",
-                "code": "if((values.type == 'Change' and not isEmpty(trim(coalesce(values.oldCode, ''))) and upper(alphanumeric(values.oldCode)) != upper(alphanumeric(coalesce(values.number, '')))) and not contains((upper(coalesce(values.fft, ''))), 'VENDOR CODE:'), ' VENDOR CODE: ' + trim(values.oldCode), '')",
-                "vendor": "if((values.type == 'Change' and not isEmpty(trim(coalesce(values.oldName, ''))) and upper(alphanumeric(values.oldName)) != upper(alphanumeric(coalesce(values.makerName, values.newName, '')))) and not contains((upper(coalesce(values.fft, ''))), 'VENDOR NAME:'), ' VENDOR NAME: ' + trim(values.oldName), '')"
+                "code": "if((values.type == 'Change' and not isEmpty(values.oldCode) and upper(alphanumeric(values.oldCode)) != upper(alphanumeric(coalesce(values.number, '')))) and not contains((upper(coalesce(values.fft, ''))), 'VENDOR CODE:'), ' VENDOR CODE: ' + trim(values.oldCode), '')",
+                "vendor": "if((values.type == 'Change' and not isEmpty(values.oldName) and upper(alphanumeric(values.oldName)) != upper(alphanumeric(coalesce(values.makerName, values.newName, '')))) and not contains((upper(coalesce(values.fft, ''))), 'VENDOR NAME:'), ' VENDOR NAME: ' + trim(values.oldName), '')"
               }
             },
             "values": {
@@ -984,11 +984,11 @@
                     "en": "A comment is required.",
                     "fa": "توضیح الزامی است."
                   },
-                  "when": "values.action == 'Cancel' and isEmpty(trim(coalesce(values.comment, '')))"
+                  "when": "values.action == 'Cancel' and isEmpty(values.comment)"
                 }
               ],
               "values": {
-                "number": "if(isEmpty(trim(coalesce(values.partNumber, ''))) and values.type == 'Change', coalesce(values.existing, ''), trim(coalesce(values.partNumber, '')))",
+                "number": "if(isEmpty(values.partNumber) and values.type == 'Change', coalesce(values.existing, ''), trim(values.partNumber))",
                 "transition": "if(values.action == 'Approve', 'approve-' + coalesce(values.route, ''), lower(values.action))"
               }
             },
@@ -1117,7 +1117,7 @@
                     "en": "This field is required.",
                     "fa": "این فیلد الزامی است."
                   },
-                  "when": "isEmpty(trim(coalesce(values.existingPartNumber, '')))"
+                  "when": "isEmpty(values.existingPartNumber)"
                 }
               ],
               "values": {
@@ -6229,19 +6229,19 @@
             "compute": {
               "addBox": "if(row.requestType == 'Change', '☐ ADD', '☒ ADD')",
               "allAttributes": "trim(trim(coalesce(row.fft, '')) + ' ' + coalesce(row.otherText, ''))",
-              "attributes": "if(isEmpty(trim(coalesce(row.allAttributes, ''))), 'N/A', row.allAttributes)",
+              "attributes": "if(isEmpty(row.allAttributes), 'N/A', row.allAttributes)",
               "changeBox": "if(row.requestType == 'Change', '☒ CHANGE', '☐ CHANGE')",
-              "equipmentDocNo": "if(isEmpty(trim(coalesce(row.documentNo, ''))), 'N/A', row.documentNo)",
-              "equipmentSerial": "if(isEmpty(trim(coalesce(row.equipmentSerialNo, ''))), 'N/A', row.equipmentSerialNo)",
+              "equipmentDocNo": "if(isEmpty(row.documentNo), 'N/A', row.documentNo)",
+              "equipmentSerial": "if(isEmpty(row.equipmentSerialNo), 'N/A', row.equipmentSerialNo)",
               "maker": "if(row.isNewMaker == true, row.newMaker, row.makerName)",
-              "manufacturerDwgNo": "if(isEmpty(trim(coalesce(row.drawingNo, ''))), 'N/A', row.drawingNo)",
-              "manufacturerName": "if(isEmpty(trim(coalesce(row.maker, ''))), 'N/A', row.maker)",
-              "manufacturerPartNo": "if(isEmpty(trim(coalesce(row.makerNumber, ''))), 'N/A', row.makerNumber)",
-              "material": "if(isEmpty(trim(coalesce(row.materialText, ''))), 'N/A', row.materialText)",
+              "manufacturerDwgNo": "if(isEmpty(row.drawingNo), 'N/A', row.drawingNo)",
+              "manufacturerName": "if(isEmpty(row.maker), 'N/A', row.maker)",
+              "manufacturerPartNo": "if(isEmpty(row.makerNumber), 'N/A', row.makerNumber)",
+              "material": "if(isEmpty(row.materialText), 'N/A', row.materialText)",
               "partNumber": "coalesce(row.assigned, row.existing, '')",
-              "relatedTags": "if(isEmpty(trim(coalesce(row.tags, ''))), 'N/A', row.tags)",
-              "sparePartSerial": "if(isEmpty(trim(coalesce(row.spareSerialNo, ''))), 'N/A', row.spareSerialNo)",
-              "supplierPartNo": "if(isEmpty(trim(coalesce(row.supplierNumber, ''))), 'N/A', row.supplierNumber)",
+              "relatedTags": "if(isEmpty(row.tags), 'N/A', row.tags)",
+              "sparePartSerial": "if(isEmpty(row.spareSerialNo), 'N/A', row.spareSerialNo)",
+              "supplierPartNo": "if(isEmpty(row.supplierNumber), 'N/A', row.supplierNumber)",
               "supplierShown": "coalesce(row.supplierName, '')",
               "technicalClass": "coalesce(row.className, '')"
             }
@@ -6264,7 +6264,7 @@
               "spareSpecialistDate": "dateOf(row.spareSpecialistAt)",
               "spareSpecialistTel": "''",
               "storageVolume": "coalesce(row.volume, '')",
-              "supplierName": "if(isEmpty(trim(coalesce(row.supplierShown, ''))), 'N/A', row.supplierShown)",
+              "supplierName": "if(isEmpty(row.supplierShown), 'N/A', row.supplierShown)",
               "unplannedLine": "if(isEmpty(row.wanted), 'UnPlaned  ✔', '')",
               "wantedDay": "dateOf(row.wanted)",
               "wantedReceiptDate": "if(isEmpty(row.wanted), 'UnPlaned', row.wantedDay)"
@@ -14899,28 +14899,28 @@
               "options": [
                 {
                   "label": {
-                    "en": "ThisMonth",
+                    "en": "This month",
                     "fa": "این ماه"
                   },
                   "value": "ThisMonth"
                 },
                 {
                   "label": {
-                    "en": "LastMonth",
+                    "en": "Last month",
                     "fa": "ماه گذشته"
                   },
                   "value": "LastMonth"
                 },
                 {
                   "label": {
-                    "en": "ThisQuarter",
+                    "en": "This quarter",
                     "fa": "این فصل"
                   },
                   "value": "ThisQuarter"
                 },
                 {
                   "label": {
-                    "en": "ThisYear",
+                    "en": "This year",
                     "fa": "امسال"
                   },
                   "value": "ThisYear"

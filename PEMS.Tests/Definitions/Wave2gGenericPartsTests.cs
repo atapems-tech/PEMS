@@ -108,21 +108,21 @@ public sealed class Wave2gGenericPartsTests
     private static IReadOnlyList<DefinitionFieldError> ResolveErrors(string create)
     {
         var errors = new List<DefinitionFieldError>();
-        RecordResolve.Check(JsonNode.Parse("""{ "resolve": { "vendorId": { "from": "vendorName", "field": "vendor", "by": "Name", "create": """ + create + " } } }")!.AsObject(), errors);
+        RecordResolve.Check(JsonNode.Parse("""{ "resolve": { "vendorId": { "from": "vendorName", "field": "vendor", "by": "name", "create": """ + create + " } } }")!.AsObject(), errors);
         return errors;
     }
 
     [Fact]
     public void A_resolve_entry_may_create_the_row_it_does_not_find_and_a_wrong_create_is_refused()
     {
-        Assert.Empty(ResolveErrors("""{ "values": { "Name": "{text}", "RiskLevel": "Unknown", "IsActive": true, "CreatedDate": "{now}" }, "permission": "Vendors.Create" }"""));
-        Assert.Empty(ResolveErrors("""{ "values": { "Name": "{text}" } }"""));
+        Assert.Empty(ResolveErrors("""{ "values": { "name": "{text}", "risk-level": "Unknown", "is-active": true }, "permission": "Vendors.Create" }"""));
+        Assert.Empty(ResolveErrors("""{ "values": { "name": "{text}" } }"""));
         Assert.Equal(["/resolve/vendorId/create"], ResolveErrors("""{ }""").Select(e => e.Pointer));
         Assert.Equal(["/resolve/vendorId/create"], ResolveErrors("""{ "values": { } }""").Select(e => e.Pointer));
         Assert.Equal(["/resolve/vendorId/create"], ResolveErrors("""{ "values": { "Na me": "x" } }""").Select(e => e.Pointer));
-        Assert.Equal(["/resolve/vendorId/create"], ResolveErrors("""{ "values": { "Name": { "a": 1 } } }""").Select(e => e.Pointer));
-        Assert.Equal(["/resolve/vendorId/create"], ResolveErrors("""{ "values": { "Name": "{text}" }, "sql": "x" }""").Select(e => e.Pointer));
-        Assert.Equal(["/resolve/vendorId/create/permission"], ResolveErrors("""{ "values": { "Name": "{text}" }, "permission": "Vendors" }""").Select(e => e.Pointer));
+        Assert.Equal(["/resolve/vendorId/create"], ResolveErrors("""{ "values": { "name": { "a": 1 } } }""").Select(e => e.Pointer));
+        Assert.Equal(["/resolve/vendorId/create"], ResolveErrors("""{ "values": { "name": "{text}" }, "sql": "x" }""").Select(e => e.Pointer));
+        Assert.Equal(["/resolve/vendorId/create/permission"], ResolveErrors("""{ "values": { "name": "{text}" }, "permission": "Vendors" }""").Select(e => e.Pointer));
     }
 
     [Fact]

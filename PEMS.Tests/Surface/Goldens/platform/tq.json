@@ -17,14 +17,14 @@
                     "en": "The type is TQ, TSR or RFI.",
                     "fa": "نوع نامعتبر است (باید TQ/TSR/RFI باشد)."
                   },
-                  "when": "not (upper(trim(coalesce(values.type, ''))) in choices['documents.technical-query.query-type'])"
+                  "when": "not (upper(trim(values.type)) in choices['documents.technical-query.query-type'])"
                 },
                 {
                   "message": {
                     "en": "A subject is required.",
                     "fa": "موضوع الزامی است."
                   },
-                  "when": "trim(coalesce(values.subject, '')) == ''"
+                  "when": "isEmpty(values.subject)"
                 }
               ],
               "values": {

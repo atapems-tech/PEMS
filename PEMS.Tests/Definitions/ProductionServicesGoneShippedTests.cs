@@ -42,8 +42,8 @@ public sealed class ProductionServicesGoneShippedTests
 
         Assert.Equal(new[] { "released" }, From(t["hold"]));
         Assert.Equal(new[] { "in-progress" }, From(t["hold-running"]));
-        Assert.Contains("\"value\":\"released\"", t["hold"]["effects"]!.ToJsonString(Plain));
-        Assert.Contains("\"value\":\"in-progress\"", t["hold-running"]["effects"]!.ToJsonString(Plain));
+        Assert.Contains("\"value\":\"'released'\"", t["hold"]["effects"]!.ToJsonString(Plain));
+        Assert.Contains("\"value\":\"'in-progress'\"", t["hold-running"]["effects"]!.ToJsonString(Plain));
         Assert.Equal("released", t["resume"]["to"]!.GetValue<string>());
         Assert.Equal("record['pre-hold-status'] == 'released'", t["resume"]["condition"]!.GetValue<string>());
         Assert.Equal("in-progress", t["resume-running"]["to"]!.GetValue<string>());

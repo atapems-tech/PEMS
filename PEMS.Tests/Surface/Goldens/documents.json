@@ -14905,14 +14905,14 @@
         },
         "pending-confirmation": {
           "title": {
-            "en": "PendingConfirmation",
+            "en": "Pending confirmation",
             "fa": "در انتظار تأیید ثبت‌کننده"
           }
         },
         "pending-response": {
           "initial": true,
           "title": {
-            "en": "PendingResponse",
+            "en": "Pending response",
             "fa": "در انتظار پاسخ"
           }
         }

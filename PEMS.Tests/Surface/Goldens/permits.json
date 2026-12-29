@@ -32720,19 +32720,19 @@
         "hse-review": {
           "initial": true,
           "title": {
-            "en": "HSEReview",
+            "en": "HSE review",
             "fa": "بازبینی HSE"
           }
         },
         "maintenance-approval": {
           "title": {
-            "en": "MaintenanceApproval",
+            "en": "Maintenance approval",
             "fa": "تأیید نگهداری"
           }
         },
         "operations-approval": {
           "title": {
-            "en": "OperationsApproval",
+            "en": "Operations approval",
             "fa": "تأیید عملیات"
           }
         },

@@ -740,7 +740,7 @@
                   "stamp": "last-updated",
                   "texts": {
                     "why": {
-                      "en": "Used in WorkOrder #{{order}}",
+                      "en": "Used in work order #{{order}}",
                       "fa": "مصرف در دستور کار #{{order}}"
                     }
                   }
@@ -1099,7 +1099,7 @@
                     "en": "The failure mode (ISO 14224) is required for Corrective/Emergency Work Orders.",
                     "fa": "برای کار اصلاحی/اضطراری حالت خرابی (ISO 14224) الزامی است."
                   },
-                  "when": "(values.type == 'Corrective' or values.type == 'Emergency') and isEmpty(trim(coalesce(values.mode, '')))"
+                  "when": "(values.type == 'Corrective' or values.type == 'Emergency') and isEmpty(values.mode)"
                 },
                 {
                   "message": {
@@ -1325,7 +1325,7 @@
                 "cause": "isEmpty(values.causecode) ? coalesce(values.causetext, '') : values.causecode",
                 "causeid": "isEmpty(values.causeid) ? coalesce(values.oldcause, '') : values.causeid",
                 "cost": "round(number(values.labor) + number(values.spares) + (isEmpty(values.contractor) ? 0 : number(values.contractor)), 2)",
-                "effect": "isEmpty(trim(coalesce(values.effect, ''))) ? coalesce(values.oldeffect, '') : values.effect",
+                "effect": "isEmpty(values.effect) ? coalesce(values.oldeffect, '') : values.effect",
                 "hours": "number(values.hours) > 0 ? values.hours : ''",
                 "mode": "isEmpty(values.modecode) ? coalesce(values.modetext, '') : values.modecode",
                 "modeid": "isEmpty(values.modeid) ? coalesce(values.oldmode, '') : values.modeid",
@@ -3148,7 +3148,7 @@
               ],
               "texts": {
                 "back": {
-                  "en": "Returned from WorkOrder #{{order}}",
+                  "en": "Returned from work order #{{order}}",
                   "fa": "برگشت از دستور کار #{{order}}"
                 }
               },
@@ -6720,21 +6720,21 @@
         },
         {
           "label": {
-            "en": "OperatorError",
+            "en": "Operator error",
             "fa": "خطای اپراتور"
           },
           "value": "OperatorError"
         },
         {
           "label": {
-            "en": "DesignDeficiency",
+            "en": "Design deficiency",
             "fa": "نقص طراحی"
           },
           "value": "DesignDeficiency"
         },
         {
           "label": {
-            "en": "MaterialDefect",
+            "en": "Material defect",
             "fa": "عیب جنس"
           },
           "value": "MaterialDefect"
@@ -6790,7 +6790,7 @@
         },
         {
           "label": {
-            "en": "ElectricalFault",
+            "en": "Electrical fault",
             "fa": "خرابی برقی"
           },
           "value": "ElectricalFault"
@@ -77344,7 +77344,7 @@
         "discipline-review": {
           "initial": true,
           "title": {
-            "en": "DisciplineReview",
+            "en": "Discipline review",
             "fa": "بازبینی دیسیپلین‌ها"
           }
         },

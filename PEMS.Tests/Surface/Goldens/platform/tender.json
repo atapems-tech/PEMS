@@ -788,7 +788,7 @@
                 {
                   "message": {
                     "en": "The decision is Pending, Passed or Failed.",
-                    "fa": "تصمیم ارزیابی باید Pending/Passed/Failed باشد."
+                    "fa": "تصمیم ارزیابی باید در انتظار، قبول یا مردود باشد."
                   },
                   "when": "values.decision != 'Pending' and values.decision != 'Passed' and values.decision != 'Failed'"
                 },

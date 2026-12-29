@@ -656,7 +656,7 @@
       "parameters": {
         "as": {
           "mRId": "id",
-          "mRNumber": "mr-number",
+          "mrNumber": "mr-number",
           "procurementPackageId": "package",
           "requiredDate": "required-date"
         },
@@ -704,7 +704,7 @@
           "approvalStatus": "approval",
           "mRId": "requisition",
           "mRQId": "id",
-          "mRQNumber": "mrq-number",
+          "mrqNumber": "mrq-number",
           "procurementPackageId": "package",
           "quotationStatus": "quotation-status",
           "quotedAmount": "quoted-amount",
@@ -2985,7 +2985,7 @@
         },
         "pkgMrqs.table": {
           "columnOrder": [
-            "mRQNumber",
+            "mrqNumber",
             "mrNumber",
             "vendorName",
             "quotedAmount",
@@ -3010,23 +3010,6 @@
               "type": "text",
               "width": 120
             },
-            "mRQNumber": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "MRQ",
-                "fa": "درخواست استعلام بها"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "mRQNumber",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 130
-            },
             "mrNumber": {
               "actions": [],
               "filterable": true,
@@ -3038,6 +3021,24 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "mrNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "mrqNumber": {
+              "actions": [],
+              "filterable": true,
+              "formerKey": "mRQNumber",
+              "header": {
+                "en": "MRQ",
+                "fa": "درخواست استعلام بها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "mrqNumber",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3107,7 +3108,7 @@
         },
         "pkgMrqs.table.grid": {
           "columnOrder": [
-            "mRQNumber",
+            "mrqNumber",
             "mrNumber",
             "vendorName",
             "quotedAmount",
@@ -3132,23 +3133,6 @@
               "type": "text",
               "width": 120
             },
-            "mRQNumber": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "MRQ",
-                "fa": "درخواست استعلام بها"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "mRQNumber",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 130
-            },
             "mrNumber": {
               "actions": [],
               "filterable": true,
@@ -3160,6 +3144,24 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "mrNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "mrqNumber": {
+              "actions": [],
+              "filterable": true,
+              "formerKey": "mRQNumber",
+              "header": {
+                "en": "MRQ",
+                "fa": "درخواست استعلام بها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "mrqNumber",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3231,7 +3233,7 @@
         },
         "pkgMrs.table": {
           "columnOrder": [
-            "mRNumber",
+            "mrNumber",
             "description",
             "status",
             "requiredDate",
@@ -3285,9 +3287,10 @@
               "type": "text",
               "width": 300
             },
-            "mRNumber": {
+            "mrNumber": {
               "actions": [],
               "filterable": true,
+              "formerKey": "mRNumber",
               "header": {
                 "en": "MR",
                 "fa": "MR"
@@ -3295,7 +3298,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "mRNumber",
+              "key": "mrNumber",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3348,7 +3351,7 @@
         },
         "pkgMrs.table.grid": {
           "columnOrder": [
-            "mRNumber",
+            "mrNumber",
             "description",
             "status",
             "requiredDate",
@@ -3402,9 +3405,10 @@
               "type": "text",
               "width": 300
             },
-            "mRNumber": {
+            "mrNumber": {
               "actions": [],
               "filterable": true,
+              "formerKey": "mRNumber",
               "header": {
                 "en": "MR",
                 "fa": "MR"
@@ -3412,7 +3416,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "mRNumber",
+              "key": "mrNumber",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

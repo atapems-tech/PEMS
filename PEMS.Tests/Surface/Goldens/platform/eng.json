@@ -1232,7 +1232,7 @@
                 {
                   "message": {
                     "en": "The decision is not valid (Approve, Comment or Reject).",
-                    "fa": "تصمیم نامعتبر است (باید Approve/Comment/Reject باشد)."
+                    "fa": "تصمیم نامعتبر است (باید تأیید، نظر یا رد باشد)."
                   },
                   "when": "not (trim(values.decision) in ['Approve', 'Comment', 'Reject'])"
                 }
@@ -2228,13 +2228,11 @@
               "model": "documents.item",
               "resolve": {
                 "vendorId": {
-                  "by": "Name",
+                  "by": "name",
                   "create": {
                     "values": {
-                      "CreatedDate": "{now}",
-                      "IsActive": true,
-                      "Name": "{text}",
-                      "RiskLevel": "Unknown"
+                      "name": "{text}",
+                      "risk-level": "Unknown"
                     }
                   },
                   "field": "vendor",

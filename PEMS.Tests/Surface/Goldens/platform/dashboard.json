@@ -57,8 +57,8 @@
                 }
               ],
               "values": {
-                "order": "if(isEmpty(trim(coalesce(values.newOrder, ''))), values.order, trim(values.newOrder))",
-                "shown": "lower(if(isEmpty(trim(coalesce(values.newShown, ''))), values.shown, trim(values.newShown)))",
+                "order": "if(isEmpty(values.newOrder), values.order, trim(values.newOrder))",
+                "shown": "lower(if(isEmpty(values.newShown), values.shown, trim(values.newShown)))",
                 "size": "if(values.newSize in ['Small', 'Medium', 'Large'], values.newSize, values.size)"
               }
             },
