@@ -28,13 +28,13 @@
         <div class="pems-calendar__nav">
             @if (OfThisSite(Options.PrevHref))
             {
-                <a class="btn btn-sm btn-outline-secondary pems-calendar__nav-btn" href="@Options.PrevHref" aria-label="@Locale.Text(DefaultTexts.Text("ui.calendar.previous"))">
+                <a class="btn btn-sm btn-outline-secondary pems-calendar__nav-btn" href="@Options.PrevHref" aria-label="@Locale.Text(Previous)">
                     <i class="bi bi-chevron-left" aria-hidden="true"></i>
                 </a>
             }
             @if (OfThisSite(Options.NextHref))
             {
-                <a class="btn btn-sm btn-outline-secondary pems-calendar__nav-btn" href="@Options.NextHref" aria-label="@Locale.Text(DefaultTexts.Text("ui.calendar.next"))">
+                <a class="btn btn-sm btn-outline-secondary pems-calendar__nav-btn" href="@Options.NextHref" aria-label="@Locale.Text(Next)">
                     <i class="bi bi-chevron-right" aria-hidden="true"></i>
                 </a>
             }
@@ -71,6 +71,10 @@
 </section>
 @code {
     [Parameter, EditorRequired] public CalendarOptions Options { get; set; } = default!;
+
+    private static TranslatableText Previous => DefaultTexts.Text("ui.calendar.previous");
+
+    private static TranslatableText Next => DefaultTexts.Text("ui.calendar.next");
 
     private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
 

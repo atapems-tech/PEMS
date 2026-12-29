@@ -35,6 +35,7 @@ public sealed class PemsComponentRegistry : IPemsComponentRegistry
         Register(UiKeys.SidePanelNav, typeof(PemsSidePanelNav));
         Register(UiKeys.Card, typeof(PemsCard));
         Register(UiKeys.KpiTile, typeof(PemsKpiTile));
+        Register(UiKeys.Calendar, typeof(PemsCalendar));
         Register(UiKeys.Chart, typeof(PemsChart));
         Register(UiKeys.Date, typeof(PemsDate));
         Register(UiKeys.ButtonFrame, typeof(PemsButtonFrame));

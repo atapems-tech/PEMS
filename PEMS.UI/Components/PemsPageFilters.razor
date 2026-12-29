@@ -38,30 +38,30 @@ else
     private RenderFragment Form =>
         @<form method="get" action="@FormAction" role="search" class="@Join("pems-page-filters", "row", "g-2", "align-items-end", Options.Css)" id="@Options.Id"
             @attributes="Options.Attributes">
-            @foreach (var field in Options.Fields.Where(f => f.Hidden))
+            @foreach (var item in Options.Fields.Where(f => f.Hidden))
             {
                 @* A value the page keeps (the record id of a details page) when the filters are applied *@
-                <input type="hidden" name="@field.Name" value="@field.Value" />
+                <input type="hidden" name="@item.Name" value="@item.Value" />
             }
-            @foreach (var field in Options.Fields.Where(f => !f.Hidden))
+            @foreach (var item in Options.Fields.Where(f => !f.Hidden))
             {
                 <div class="col-12 col-md-3">
-                    <label class="form-label small mb-1" for="@InputId(field)">@Locale.Text(field.Label)</label>
-                    @if (field.Kind == "select")
+                    <label class="form-label small mb-1" for="@InputId(item)">@Locale.Text(item.Label)</label>
+                    @if (item.Kind == "select")
                     {
-                        <select class="form-select form-select-sm" id="@InputId(field)" name="@field.Name"
-                            data-pems-select-url="@(OfThisSite(field.SearchUrl) ? field.SearchUrl : null)">
-                            <option value="">@Locale.Text(field.AllText ?? Options.All)</option>
-                            @foreach (var option in field.Options)
+                        <select class="form-select form-select-sm" id="@InputId(item)" name="@item.Name"
+                            data-pems-select-url="@(OfThisSite(item.SearchUrl) ? item.SearchUrl : null)">
+                            <option value="">@Locale.Text(item.AllText ?? Options.All)</option>
+                            @foreach (var option in item.Options)
                             {
-                                <option value="@option.Value" selected="@(option.Value == field.Value)">@Locale.Stored(option.Label)</option>
+                                <option value="@option.Value" selected="@(option.Value == item.Value)">@Locale.Stored(option.Label)</option>
                             }
                         </select>
                     }
                     else
                     {
-                        <input class="form-control form-control-sm" id="@InputId(field)" name="@field.Name" type="@(field.Kind == "date" ? "date" : "text")"
-                            value="@field.Value" />
+                        <input class="form-control form-control-sm" id="@InputId(item)" name="@item.Name" type="@(item.Kind == "date" ? "date" : "text")"
+                            value="@item.Value" />
                     }
                 </div>
             }

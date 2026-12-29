@@ -17,12 +17,8 @@
             {
               "id": "btn-backlog",
               "component": "button",
-              "settings": { "tone": "primary" },
-              "inputs": {
-                "label": { "en": "Maintenance Backlog", "fa": "بک‌لاگ نگهداری" },
-                "icon": "bi-list-task",
-                "href": "/p/maintenance-backlog"
-              }
+              "settings": {},
+              "inputs": { "label": { "en": "Maintenance Backlog", "fa": "بک‌لاگ نگهداری" }, "icon": "bi-list-task", "href": "/p/maintenance-backlog" }
             }
           ],
           "kpis": [
@@ -72,7 +68,14 @@
           "footer": [
             {
               "id": "wo-status",
-              "tab": { "key": "wo", "label": { "en": "Work orders by status", "fa": "وضعیت دستور کارها" }, "icon": "bi-tools", "variant": "minimal", "default": true, "showCount": true },
+              "tab": {
+                "key": "wo",
+                "label": { "en": "Work orders by status", "fa": "وضعیت دستور کارها" },
+                "icon": "bi-tools",
+                "variant": "minimal",
+                "default": true,
+                "showCount": true
+              },
               "component": "def:cmms-ops-wo-status"
             },
             {
