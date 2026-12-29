@@ -445,8 +445,7 @@
           {
             "field": "key",
             "readOnly": true,
-            "helpText": { "en": "The key is fixed because existing task keys depend on it.", "fa": "کلید ثابت است چون کلید وظایف موجود به آن وابسته است." },
-            "maxLength": null
+            "helpText": { "en": "The key is fixed because existing task keys depend on it.", "fa": "کلید ثابت است چون کلید وظایف موجود به آن وابسته است." }
           },
           "name",
           { "field": "name-fa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
@@ -786,7 +785,7 @@
               { "name": "cardTitle", "expression": "if(isEmpty(row['item-key']), row.title, row['item-key'] + ' ' + row.title)" },
               { "name": "who", "expression": "coalesce(row.assigneeName, '@unassigned')", "texts": { "@unassigned": { "fa": "بدون مسئول", "en": "Unassigned" } } },
               { "name": "late", "expression": "row['due-date'] < today() and row['is-active'] == true and row.statusCategory != 'Done'" },
-              { "name": "lateWord", "expression": "if(row.late == true, '@overdue', '')", "texts": { "@overdue": { "fa": "عقب‌افتاده", "en": "Overdue" } } },
+              { "name": "lateWord", "expression": "if(row.late == true, '@overdue', '')", "texts": { "@overdue": { "fa": "معوق", "en": "Overdue" } } },
               {
                 "name": "cardDue",
                 "expression": "if(row['due-date'] == null, '', ' - ' + dateOf(row['due-date']) + if(row.late == true, ' (' + row.lateWord + ')', ''))"

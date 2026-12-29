@@ -355,7 +355,7 @@
           { "field": "statusText", "header": { "fa": "وضعیت", "en": "Status" } },
           { "field": "attachments", "header": { "fa": "پیوست‌ها", "en": "Attachments" } },
           { "field": "openReferrals", "header": { "fa": "ارجاع‌های باز", "en": "Open Referrals" } },
-          { "field": "lateReferral", "header": { "fa": "ارجاع عقب‌افتاده", "en": "Overdue Referral" } },
+          { "field": "lateReferral", "header": { "fa": "ارجاع معوق", "en": "Overdue Referral" } },
           { "field": "nextReferralDue", "header": { "fa": "مهلت پاسخ", "en": "Response Due" }, "format": "yyyy-MM-dd" },
           { "field": "lastActivity", "header": { "fa": "آخرین فعالیت", "en": "Last Activity" }, "format": "yyyy-MM-dd" }
         ],
@@ -587,7 +587,7 @@
         ]
       },
       { "slug": "priority", "maxLength": 50, "default": "Normal", "choices": [{ "use": "tasks.priorities" }] },
-      { "slug": "sender", "maxLength": 200 },
+      { "slug": "sender", "maxLength": 250 },
       { "slug": "receiver", "title": { "fa": "گیرنده", "en": "Receiver" }, "maxLength": 200 },
       {
         "slug": "registered-by",
@@ -634,7 +634,7 @@
           { "slug": "information", "value": "Information", "title": { "fa": "اطلاع‌رسانی", "en": "Information" } },
           { "slug": "request", "value": "Request", "title": { "fa": "درخواست", "en": "Request" } },
           { "slug": "instruction", "value": "Instruction", "title": { "fa": "دستور", "en": "Instruction" } },
-          { "slug": "approval", "value": "Approval", "title": { "fa": "تایید", "en": "Approval" } },
+          { "slug": "approval", "value": "Approval", "title": { "fa": "تأیید", "en": "Approval" } },
           { "slug": "recommendation", "value": "Recommendation", "title": { "fa": "پیشنهاد", "en": "Recommendation" } },
           { "slug": "notice", "value": "Notice", "title": { "fa": "ابلاغیه", "en": "Notice" } },
           { "slug": "status-report", "value": "StatusReport", "title": { "fa": "گزارش وضعیت", "en": "Status report" } }
@@ -715,7 +715,7 @@
       { "slug": "to", "title": { "fa": "گیرندگان (به)", "en": "To" }, "maxLength": 4000 },
       { "slug": "cc", "title": { "fa": "رونوشت", "en": "Cc" }, "maxLength": 4000 },
       { "slug": "bcc", "title": { "fa": "رونوشت پنهان", "en": "Bcc" }, "maxLength": 4000, "derived": false },
-      { "slug": "approvers", "title": { "fa": "زنجیره‌ی تایید", "en": "Approval chain" }, "maxLength": 1000 },
+      { "slug": "approvers", "title": { "fa": "زنجیره‌ی تأیید", "en": "Approval chain" }, "maxLength": 1000 },
       { "slug": "linked-documents", "title": { "fa": "مدارک مهندسی مرتبط", "en": "Linked engineering documents" }, "maxLength": 400, "derived": false },
       { "slug": "linked-vdr-items", "title": { "fa": "اقلام VDR مرتبط", "en": "Linked VDR items" }, "maxLength": 400, "derived": false },
       { "slug": "linked-requisitions", "title": { "fa": "درخواست‌های خرید مرتبط", "en": "Linked material requisitions" }, "maxLength": 400, "derived": false },
@@ -740,14 +740,14 @@
           "when": "not isEmpty(values.approvers) and counts.holds == 0",
           "field": "approvers",
           "counts": { "holds": { "holder": { "user": "approvers", "permission": "Correspondence.Approve" } } },
-          "message": { "fa": "یکی از تاییدکنندگان اجازه‌ی تایید مکاتبات را ندارد.", "en": "One of the approvers is not allowed to approve correspondence." }
+          "message": { "fa": "یکی از تأییدکنندگان اجازه‌ی تأیید مکاتبات را ندارد.", "en": "One of the approvers is not allowed to approve correspondence." }
         },
         {
           "on": "update",
           "when": "not isEmpty(values.approvers) and values.approvers != row.approvers and counts.holds == 0",
           "field": "approvers",
           "counts": { "holds": { "holder": { "user": "approvers", "permission": "Correspondence.Approve" } } },
-          "message": { "fa": "یکی از تاییدکنندگان اجازه‌ی تایید مکاتبات را ندارد.", "en": "One of the approvers is not allowed to approve correspondence." }
+          "message": { "fa": "یکی از تأییدکنندگان اجازه‌ی تأیید مکاتبات را ندارد.", "en": "One of the approvers is not allowed to approve correspondence." }
         }
       ],
       "unique": [{ "fields": ["letter-number"], "message": { "fa": "این شماره‌ی نامه از قبل ثبت شده است.", "en": "This letter number is already registered." } }]
@@ -2335,7 +2335,7 @@
         "fields": [
           { "name": "templateId", "kind": "select", "label": { "en": "Template", "fa": "قالب نامه" }, "optionsFrom": "letter-compose-templates-opts", "reload": true },
           { "field": "letter-date", "kind": "date", "label": { "en": "Date", "fa": "تاریخ" }, "required": true },
-          { "field": "sender", "label": { "en": "From (external sender)", "fa": "از (فرستنده‌ی بیرونی)" }, "maxLength": 250, "required": true },
+          { "field": "sender", "label": { "en": "From (external sender)", "fa": "از (فرستنده‌ی بیرونی)" }, "required": true },
           { "field": "subject", "required": true, "span": 2 },
           { "field": "body", "label": { "en": "Letter text", "fa": "متن نامه" }, "kind": "richText", "uploadUrl": "/a/letter-editor-image" },
           { "field": "response-required", "kind": "switch", "label": { "en": "A response is required", "fa": "پاسخ لازم است" } },
@@ -2702,7 +2702,7 @@
         },
         "reads": {
           "letter-approvers-opts": {
-            "title": { "en": "Approvers (letter)", "fa": "تاییدکنندگان (نامه)" },
+            "title": { "en": "Approvers (letter)", "fa": "تأییدکنندگان (نامه)" },
             "permission": "Correspondence.View",
             "kind": "provider",
             "provider": "user-options",
@@ -2984,7 +2984,7 @@
           },
           {
             "key": "approval",
-            "title": { "en": "Approval", "fa": "تایید" },
+            "title": { "en": "Approval", "fa": "تأیید" },
             "region": "aside",
             "columns": 1,
             "presentation": "card",
@@ -2998,7 +2998,7 @@
         },
         "submitConfirm": {
           "en": "Submit this letter? It is sent, or sent for approval when approval is required. Check the recipients first, above all people outside the organisation.",
-          "fa": "این نامه ارسال شود؟ نامه ارسال می‌شود، یا اگر تایید لازم باشد برای تایید فرستاده می‌شود. پیش از آن گیرندگان، به‌ویژه گیرندگان بیرون از سازمان، را بررسی کنید."
+          "fa": "این نامه ارسال شود؟ نامه ارسال می‌شود، یا اگر تأیید لازم باشد برای تأیید فرستاده می‌شود. پیش از آن گیرندگان، به‌ویژه گیرندگان بیرون از سازمان، را بررسی کنید."
         },
         "links": [
           { "label": { "en": "View the original", "fa": "مشاهده‌ی نامه‌ی اصلی" }, "href": "/p/letter-details?id={parentLetterId}" },
@@ -3171,7 +3171,7 @@
             ]
           },
           "letter-compose-approvers-opts": {
-            "title": { "en": "Approvers (letter compose)", "fa": "تاییدکنندگان (نگارش نامه)" },
+            "title": { "en": "Approvers (letter compose)", "fa": "تأییدکنندگان (نگارش نامه)" },
             "permission": "Correspondence.Create",
             "kind": "provider",
             "provider": "user-options",
@@ -3543,7 +3543,7 @@
                   },
                   {
                     "when": "contains(',' + values.approverIds + ',', ',' + text(user.id) + ',')",
-                    "message": { "fa": "نویسنده نمی‌تواند تاییدکننده‌ی نامه‌ی خود باشد.", "en": "You cannot be an approver of your own letter." }
+                    "message": { "fa": "نویسنده نمی‌تواند تأییدکننده‌ی نامه‌ی خود باشد.", "en": "You cannot be an approver of your own letter." }
                   },
                   {
                     "when": "values.isReferral == 'true' and isEmpty(values.parentId)",
@@ -3603,7 +3603,7 @@
           "letter-compose-store": {
             "title": { "fa": "ذخیره‌ی پیش‌نویس نامه", "en": "Store of a letter draft" },
             "description": {
-              "fa": "نامه را می‌سازد یا تغییر می‌دهد، با گیرندگان، زنجیره‌ی تایید، نسخه، برچسب ارجاع و پیوست‌ها.",
+              "fa": "نامه را می‌سازد یا تغییر می‌دهد، با گیرندگان، زنجیره‌ی تأیید، نسخه، برچسب ارجاع و پیوست‌ها.",
               "en": "Makes or changes the letter with its recipients, approval chain, version, referral tag and files."
             },
             "permission": "Correspondence.Create",
@@ -3771,7 +3771,7 @@
           { "name": "letterNumber", "label": { "en": "Number", "fa": "شماره" }, "readOnly": true, "visible": "isEmpty(values.letterNumber) == false" },
           { "field": "status", "readOnly": true, "visible": "isEmpty(values.status) == false", "maxLength": null },
           { "name": "senderName", "label": { "en": "Name", "fa": "نام" }, "readOnly": true, "span": 2 },
-          { "field": "sender-title", "label": { "en": "Position", "fa": "سمت" }, "readOnly": true, "maxLength": null },
+          { "field": "sender-title", "label": { "en": "Position", "fa": "سمت" }, "readOnly": true },
           { "name": "senderDepartment", "label": { "en": "Department", "fa": "واحد سازمانی" }, "readOnly": true },
           { "name": "senderEmail", "label": { "en": "E-mail", "fa": "ایمیل" }, "readOnly": true, "hidden": true },
           { "name": "senderPhone", "label": { "en": "Phone", "fa": "تلفن" }, "readOnly": true, "hidden": true },
@@ -3949,21 +3949,21 @@
           {
             "field": "approval-required",
             "kind": "switch",
-            "label": { "en": "Approval is required", "fa": "تایید لازم است" },
+            "label": { "en": "Approval is required", "fa": "تأیید لازم است" },
             "visible": "values.isReferral != 'true'",
-            "helpText": { "en": "An outgoing letter always goes through approval.", "fa": "نامه‌ی صادره همیشه تایید می‌شود." }
+            "helpText": { "en": "An outgoing letter always goes through approval.", "fa": "نامه‌ی صادره همیشه تأیید می‌شود." }
           },
           {
             "name": "approverUserIds",
             "kind": "multiSelect",
-            "label": { "en": "Approval chain", "fa": "زنجیره‌ی تایید" },
+            "label": { "en": "Approval chain", "fa": "زنجیره‌ی تأیید" },
             "optionsFrom": "letter-compose-approvers-opts",
             "span": 2,
             "visible": "values.isReferral != 'true' and (values.approvalRequired == 'true' or values.letterType == 'Outgoing')",
             "ordered": true,
             "helpText": {
               "en": "The approvers sign in the order they are chosen; remove and choose again to change the order.",
-              "fa": "تاییدکنندگان به ترتیب انتخاب امضا می‌کنند؛ برای تغییر ترتیب حذف و دوباره انتخاب کنید."
+              "fa": "تأییدکنندگان به ترتیب انتخاب امضا می‌کنند؛ برای تغییر ترتیب حذف و دوباره انتخاب کنید."
             }
           },
           {
@@ -4502,7 +4502,7 @@
           },
           { "field": "project", "optionsFrom": "dcc-incoming-projects-opts" },
           { "field": "contract", "name": "contractId", "kind": "select", "searchSource": "Contract" },
-          { "field": "sender-reference", "label": { "en": "Sender reference number", "fa": "شماره ارجاع فرستنده" }, "maxLength": null },
+          { "field": "sender-reference", "label": { "en": "Sender reference number", "fa": "شماره ارجاع فرستنده" } },
           { "field": "receipt-channel", "required": true, "default": "OfficialLetter", "maxLength": null },
           { "field": "subject", "maxLength": 300, "required": true, "span": 2 },
           { "field": "letter-date", "name": "documentDate", "kind": "date" },
@@ -4742,7 +4742,7 @@
                   "key": "responseOverdue",
                   "type": "bool",
                   "section": { "en": "Response & signature", "fa": "پاسخ و امضا" },
-                  "label": { "en": "Response overdue", "fa": "مهلت گذشته" }
+                  "label": { "en": "Response overdue", "fa": "پاسخ معوق" }
                 },
                 { "key": "signedBy", "section": { "en": "Response & signature", "fa": "پاسخ و امضا" } },
                 {
@@ -5159,7 +5159,7 @@
             { "key": "unread", "label": { "en": "Unread", "fa": "خوانده‌نشده" }, "icon": "bi-envelope" },
             { "key": "sent", "label": { "en": "Sent", "fa": "ارسال‌شده" }, "icon": "bi-send" },
             { "key": "openReferrals", "label": { "en": "Open referrals", "fa": "ارجاع‌های باز" }, "icon": "bi-arrow-return-right" },
-            { "key": "overdueReferrals", "label": { "en": "Overdue referrals", "fa": "ارجاع‌های عقب‌افتاده" }, "icon": "bi-exclamation-triangle", "tone": "danger" },
+            { "key": "overdueReferrals", "label": { "en": "Overdue referrals", "fa": "ارجاع‌های معوق" }, "icon": "bi-exclamation-triangle", "tone": "danger" },
             { "key": "completedReferrals", "label": { "en": "Completed referrals", "fa": "ارجاع‌های انجام‌شده" }, "icon": "bi-check-circle", "tone": "success" },
             { "key": "avgReferralDays", "label": { "en": "Average referral time (days)", "fa": "میانگین زمان ارجاع (روز)" }, "icon": "bi-clock" },
             { "key": "responseRequired", "label": { "en": "Response required", "fa": "نیاز به پاسخ" }, "icon": "bi-reply" },
@@ -5288,7 +5288,7 @@
                 { "key": "received", "width": 90, "type": "number", "header": { "en": "Received", "fa": "دریافت‌شده" } },
                 { "key": "unread", "width": 90, "type": "number", "header": { "en": "Unread", "fa": "خوانده‌نشده" } },
                 { "key": "openReferrals", "width": 120, "type": "number", "header": { "en": "Open referrals", "fa": "ارجاع‌های باز" } },
-                { "key": "overdueReferrals", "width": 130, "type": "number", "header": { "en": "Overdue referrals", "fa": "ارجاع‌های عقب‌افتاده" } },
+                { "key": "overdueReferrals", "width": 130, "type": "number", "header": { "en": "Overdue referrals", "fa": "ارجاع‌های معوق" } },
                 { "key": "completedReferrals", "type": "number", "header": { "en": "Completed referrals", "fa": "ارجاع‌های انجام‌شده" } },
                 { "key": "avgReferralDays", "width": 130, "header": { "en": "Average referral days", "fa": "میانگین روز ارجاع" } }
               ],
@@ -5362,7 +5362,7 @@
                     "texts": {
                       "answeredOnTime": { "fa": "پاسخ به‌موقع", "en": "Answered on time" },
                       "answeredLate": { "fa": "پاسخ با تأخیر", "en": "Answered late" },
-                      "openOverdue": { "fa": "باز و عقب‌افتاده", "en": "Open and overdue" },
+                      "openOverdue": { "fa": "باز و معوق", "en": "Open and overdue" },
                       "openWithinSla": { "fa": "باز در محدوده SLA", "en": "Open within the SLA" }
                     }
                   }
@@ -5663,7 +5663,7 @@
                   "header": { "en": "Reason", "fa": "علت" }
                 },
                 { "field": "due", "width": 130, "type": "due-date" },
-                { "key": "daysOverdue", "width": 115, "type": "number", "header": { "en": "Days overdue", "fa": "روز عقب‌افتادگی" } }
+                { "key": "daysOverdue", "width": 115, "type": "number", "header": { "en": "Days overdue", "fa": "روزهای تأخیر" } }
               ]
             }
           ]
@@ -6138,7 +6138,7 @@
         "name": "response-overdue",
         "daily": "LetterReminders:Enabled",
         "to": ["registered-by"],
-        "title": { "fa": "یادآوری: پاسخ عقب‌افتاده", "en": "Reminder: response overdue" },
+        "title": { "fa": "یادآوری: پاسخ معوق", "en": "Reminder: response overdue" },
         "show": { "days": "max(1, diffDays(today(), values['response-due-date']))" },
         "message": {
           "fa": "{letter-number} - {subject}: {days} روز تأخیر از {response-due-date}",
@@ -6614,7 +6614,7 @@
           { "field": "statusText", "header": { "fa": "وضعیت", "en": "Status" } },
           { "field": "attachments", "header": { "fa": "پیوست‌ها", "en": "Attachments" } },
           { "field": "openReferrals", "header": { "fa": "ارجاع‌های باز", "en": "Open Referrals" } },
-          { "field": "lateReferral", "header": { "fa": "ارجاع عقب‌افتاده", "en": "Overdue Referral" } },
+          { "field": "lateReferral", "header": { "fa": "ارجاع معوق", "en": "Overdue Referral" } },
           { "field": "nextReferralDue", "header": { "fa": "مهلت پاسخ", "en": "Response Due" }, "format": "yyyy-MM-dd" },
           { "field": "lastActivity", "header": { "fa": "آخرین فعالیت", "en": "Last Activity" }, "format": "yyyy-MM-dd" }
         ]

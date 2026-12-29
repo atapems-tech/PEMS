@@ -18,7 +18,8 @@ public sealed partial class DefinitionDesigner
     public async Task<List<RightRow>> ModuleRightsAsync(string module, string? permission = null, string? culture = null)
     {
         if (Clean(module) is not { } m || await ReadAsync(Stored(m)) is not { Found: { } found, Current: { } root }) return [];
-        var given = Sets(GrantShapes.Whole(root)).SelectMany(GrantsOf).ToLookup(g => Str(g["permission"]) ?? "", g => Join(g["roles"]));
+        var sets = Sets(GrantShapes.Whole(root)).ToList();
+        var given = sets.SelectMany(GrantsOf).ToLookup(g => Str(g["permission"]) ?? "", g => Join(g["roles"]));
         var rows = new List<RightRow>();
         void AddRight(string right, string owner, string text)
         {
@@ -32,7 +33,7 @@ public sealed partial class DefinitionDesigner
         bool Asked(string key) => Clean(permission) is not { } only || only.StartsWith(key + ".", StringComparison.Ordinal);
 
         var name = Label(m, ParseOrNull(found.TitleJson), culture);
-        foreach (var set in Sets(root))
+        foreach (var set in sets)
         {
             foreach (var declared in Items(set, "permissions"))
                 if (Str(declared["name"]) is { } right) AddRight(right, name, Label(right, declared["title"], culture));

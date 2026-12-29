@@ -175,9 +175,9 @@
         },
         "record": ["mrId", "mrqId"],
         "fields": [
-          { "field": "technical", "required": true, "maxLength": null },
-          { "field": "commercial", "required": true, "maxLength": null },
-          { "field": "approval", "label": { "en": "Approval status", "fa": "وضعیت تأیید" }, "required": true, "maxLength": null }
+          { "field": "technical", "required": true },
+          { "field": "commercial", "required": true },
+          { "field": "approval", "label": { "en": "Approval status", "fa": "وضعیت تأیید" }, "required": true }
         ]
       },
       "mr-add-quotation": {

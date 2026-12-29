@@ -17,7 +17,7 @@
           "account": "isEmpty(values.employee) and not isEmpty(values.maker) and lower(values.maker) == lower(coalesce(user.name, ''))"
         },
         "when": "let.employee or let.account",
-        "message": { "en": "Separation of duties: you cannot approve or reject your own work.", "fa": "تفکیک وظایف: امکان تایید یا رد کار خودتان وجود ندارد." }
+        "message": { "en": "Separation of duties: you cannot approve or reject your own work.", "fa": "تفکیک وظایف: امکان تأیید یا رد کار خودتان وجود ندارد." }
       },
       "schedule": {
         "as": "c",
@@ -242,7 +242,7 @@
         "choices": [
           { "slug": "draft", "value": "Draft", "title": { "en": "Draft", "fa": "پیش‌نویس" } },
           { "slug": "in-review", "value": "InReview", "title": { "en": "In review", "fa": "در حال بازبینی" } },
-          { "slug": "approved", "value": "Approved", "title": { "en": "Approved", "fa": "تاییدشده" } },
+          { "slug": "approved", "value": "Approved", "title": { "en": "Approved", "fa": "تأییدشده" } },
           { "slug": "active", "value": "Active", "title": { "en": "Active", "fa": "فعال" } },
           { "slug": "superseded", "value": "Superseded", "title": { "en": "Superseded", "fa": "جایگزین‌شده" } },
           { "slug": "retired", "value": "Retired", "title": { "en": "Retired", "fa": "بایگانی‌شده" } }
@@ -321,7 +321,7 @@
       { "scale": 4, "slug": "trip-threshold", "type": "decimal", "title": { "fa": "آستانه توقف", "en": "Trip threshold" } },
       { "slug": "pf-interval-days", "type": "number", "title": { "fa": "فاصله‌ی P-F (روز)", "en": "P-F interval (days)" } },
       { "slug": "review-date", "type": "datetime", "title": { "fa": "تاریخ بازبینی", "en": "Review date" } },
-      { "slug": "approved-by", "title": { "fa": "تاییدکننده", "en": "Approved by" }, "maxLength": 200 },
+      { "slug": "approved-by", "title": { "fa": "تأییدکننده", "en": "Approved by" }, "maxLength": 200 },
       { "slug": "approved-at", "type": "datetime", "title": { "fa": "زمان تأیید", "en": "Approved at" } },
       { "slug": "family-id", "title": { "fa": "خانواده‌ی نسخه‌ها", "en": "Version family" }, "default": "$guid", "maxLength": 36 },
       { "slug": "retired-at", "type": "datetime", "title": { "fa": "تاریخ بایگانی", "en": "Retired at" } },
@@ -602,7 +602,7 @@
             "key": "reviewOverdue",
             "width": 110,
             "type": "bool",
-            "header": { "en": "Review Overdue", "fa": "بازبینی عقب‌افتاده" },
+            "header": { "en": "Review Overdue", "fa": "بازبینی معوق" },
             "sortable": false,
             "filterable": false
           },
@@ -620,7 +620,7 @@
                 {
                   "text": {
                     "en": "Each strategy is a template defined per equipment class and failure mode (SAE JA1011). It is assigned to tags only after review and approval.",
-                    "fa": "هر استراتژی یک الگو بر اساس کلاس تجهیز و حالت خرابی است (SAE JA1011) و فقط پس از بازبینی و تایید به تگ‌ها تخصیص داده می‌شود."
+                    "fa": "هر استراتژی یک الگو بر اساس کلاس تجهیز و حالت خرابی است (SAE JA1011) و فقط پس از بازبینی و تأیید به تگ‌ها تخصیص داده می‌شود."
                   }
                 }
               ]
@@ -1049,8 +1049,8 @@
         ]
       },
       "strategy-review-approve": {
-        "title": { "en": "Approve the strategy", "fa": "تایید استراتژی" },
-        "submitLabel": { "en": "Approve the strategy", "fa": "تایید استراتژی" },
+        "title": { "en": "Approve the strategy", "fa": "تأیید استراتژی" },
+        "submitLabel": { "en": "Approve the strategy", "fa": "تأیید استراتژی" },
         "save": {
           "use": "reviewed",
           "with": {
@@ -1557,7 +1557,7 @@
                 { "key": "inspectionIntervalDays", "label": { "en": "Inspection interval", "fa": "فاصله‌ی بازرسی" } },
                 "justification",
                 { "key": "reviewDate", "type": "date" },
-                { "key": "approved", "label": { "en": "Approved by", "fa": "تاییدکننده" } },
+                { "key": "approved", "label": { "en": "Approved by", "fa": "تأییدکننده" } },
                 { "key": "legacyTag", "label": { "en": "Legacy tag", "fa": "تگ قدیمی" } }
               ]
             },

@@ -28,8 +28,8 @@
       { "slug": "state", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } },
       { "slug": "prepared-by", "maxLength": 200 },
       { "slug": "reviewed-by", "maxLength": 200 },
-      { "slug": "approved-by", "title": { "en": "Approved by", "fa": "تاییدکننده" }, "maxLength": 200 },
-      { "slug": "approved-at", "type": "datetime", "title": { "en": "Approved on", "fa": "زمان تایید" } }
+      { "slug": "approved-by", "title": { "en": "Approved by", "fa": "تأییدکننده" }, "maxLength": 200 },
+      { "slug": "approved-at", "type": "datetime", "title": { "en": "Approved on", "fa": "زمان تأیید" } }
     ],
     "form": {
       "rcm-create-draft": {
@@ -45,7 +45,7 @@
         "fields": [
           {
             "field": "fmea-analysis",
-            "label": { "en": "Based on the approved FMEA", "fa": "بر اساس FMEA تاییدشده" },
+            "label": { "en": "Based on the approved FMEA", "fa": "بر اساس FMEA تأییدشده" },
             "optionsFrom": "rcm-approved-fmea-options",
             "optionsArgs": { "equipmentClassId": "equipmentClassId" }
           }
@@ -62,7 +62,7 @@
         "use": "reliability.analysis-approved",
         "with": { "record": "rcmAnalysisId" },
         "title": { "en": "Approve the RCM", "fa": "تأیید RCM" },
-        "success": { "en": "RCM approved.", "fa": "RCM تایید شد." },
+        "success": { "en": "RCM approved.", "fa": "RCM تأیید شد." },
         "record": "equipment-class",
         "fields": []
       },

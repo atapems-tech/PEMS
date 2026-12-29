@@ -36,7 +36,7 @@
       "erm-report": {
         "columns": ["code", { "key": "title", "width": 280 }, "reportDate", "validity", "lineCount", "highCount"],
         "buttons": ["open", "edit", "toggle"],
-        "new": { "fa": "جدید: فهرست گزارش‌های ریسک", "en": "New: Risk report register" },
+        "new": { "fa": "جدید: گزارش ریسک", "en": "New: Risk report" },
         "rows": {
           "title": { "fa": "فهرست گزارش‌های ریسک", "en": "Risk report register list" },
           "fields": ["code", "title", "titleFa", "reportDate", "author", "framework", "validity", "remark", "lineCount", "highCount", "isActive"],
@@ -50,9 +50,9 @@
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": {
-          "title": { "fa": "جدید: فهرست گزارش‌های ریسک", "en": "New: Risk report register" },
+          "title": { "fa": "جدید: گزارش ریسک", "en": "New: Risk report" },
           "save": {
-            "title": { "fa": "ثبت: فهرست گزارش‌های ریسک", "en": "Create: Risk report register" },
+            "title": { "fa": "ثبت: گزارش ریسک", "en": "Create: Risk report" },
             "success": { "fa": "ذخیره شد.", "en": "Saved." },
             "redirect": "/p/erm-report",
             "steps": [
@@ -77,7 +77,7 @@
             ]
           }
         },
-        "edit": { "title": { "fa": "ویرایش: فهرست گزارش‌های ریسک", "en": "Edit: Risk report register" }, "actionKey": "erm-report-update", "fields": { "file": null } },
+        "edit": { "title": { "fa": "ویرایش: گزارش ریسک", "en": "Edit: Risk report" }, "actionKey": "erm-report-update", "fields": { "file": null } },
         "fields": [
           "code",
           "title",

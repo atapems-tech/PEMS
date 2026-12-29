@@ -62,7 +62,7 @@
         "record": "employee",
         "fields": [
           { "field": "qualification", "optionsFrom": "employee-qualification-choices" },
-          { "field": "issuer", "maxLength": 200 },
+          { "field": "issuer" },
           { "field": "issue-date" },
           { "field": "expiry-date" }
         ]

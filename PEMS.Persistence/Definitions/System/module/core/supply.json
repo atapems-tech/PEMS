@@ -244,12 +244,12 @@
             {
               "first": "Contracts.Create",
               "second": "Contracts.Approve",
-              "description": { "fa": "کاربر نمی‌تواند قراردادی را که خودش ایجاد کرده، خودش تایید کند.", "en": "A user cannot approve a contract they created." }
+              "description": { "fa": "کاربر نمی‌تواند قراردادی را که خودش ایجاد کرده، خودش تأیید کند.", "en": "A user cannot approve a contract they created." }
             },
             {
               "first": "Contracts.Edit",
               "second": "Contracts.Approve",
-              "description": { "fa": "کاربر نمی‌تواند قراردادی را که خودش ویرایش کرده، خودش تایید کند.", "en": "A user cannot approve a contract they edited." }
+              "description": { "fa": "کاربر نمی‌تواند قراردادی را که خودش ویرایش کرده، خودش تأیید کند.", "en": "A user cannot approve a contract they edited." }
             }
           ]
         }
@@ -266,7 +266,7 @@
             {
               "first": "ProcurementPackage.Create",
               "second": "ProcurementPackage.Approve",
-              "description": { "fa": "کاربر نمی‌تواند بسته‌ی تدارکاتی را که خودش ایجاد کرده، خودش تایید کند.", "en": "A user cannot approve a procurement package they created." }
+              "description": { "fa": "کاربر نمی‌تواند بسته‌ی تدارکاتی را که خودش ایجاد کرده، خودش تأیید کند.", "en": "A user cannot approve a procurement package they created." }
             }
           ]
         }

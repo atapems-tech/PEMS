@@ -22,8 +22,8 @@
         "use": "maintenance.new-name",
         "save": { "map": null, "rules": "mmd" },
         "fields": [
-          { "field": "code", "maxLength": 500 },
-          { "field": "name", "maxLength": 500 },
+          { "field": "code" },
+          { "field": "name" },
           { "field": "discipline", "optionsFrom": "mmd-disciplines-choices" }
         ]
       }

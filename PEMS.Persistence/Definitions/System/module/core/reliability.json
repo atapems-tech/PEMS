@@ -115,7 +115,7 @@
           "record": "{record}",
           "right": "RCMFMEA.Approve",
           "from": "under-review",
-          "refusal": { "en": "This analysis is not ready for approval.", "fa": "این تحلیل آماده‌ی تایید نیست." }
+          "refusal": { "en": "This analysis is not ready for approval.", "fa": "این تحلیل آماده‌ی تأیید نیست." }
         }
       },
       "analysis-back-to-draft": {
@@ -182,9 +182,7 @@
                 "CriticalityAssessment.Edit",
                 "MaintenanceStrategy.Create",
                 "MaintenanceStrategy.Edit",
-                "RCMFMEA.Create",
                 "RCMFMEA.Edit",
-                "Reliability.Create",
                 "Reliability.Edit"
               ]
             },

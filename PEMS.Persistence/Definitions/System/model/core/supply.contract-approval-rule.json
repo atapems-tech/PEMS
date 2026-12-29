@@ -14,7 +14,7 @@
       "in": "admin.sub.ai",
       "order": 70,
       "key": "admin.contractauthority",
-      "title": { "en": "Contract Approval Authority", "fa": "اختیار تایید قرارداد" },
+      "title": { "en": "Contract Approval Authority", "fa": "اختیار تأیید قرارداد" },
       "icon": "bi-shield-check"
     },
     "storage": {

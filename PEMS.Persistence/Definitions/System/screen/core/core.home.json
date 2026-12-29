@@ -89,7 +89,7 @@
                 {
                   "id": "t-work-orders",
                   "value": "openWorkOrders",
-                  "label": { "en": "Open Work Orders (CMMS)", "fa": "دستورکارهای باز (CMMS)" },
+                  "label": { "en": "Open Work Orders (CMMS)", "fa": "دستور کارهای باز (CMMS)" },
                   "icon": "bi-clipboard-check",
                   "settings": { "variant": "minimal" }
                 },
@@ -183,8 +183,8 @@
         "openCounts": true
       },
       "home-revisions": {
-        "title": { "en": "Open document revisions", "fa": "ویرایش‌های باز مدارک" },
-        "description": { "en": "Active revisions that are not approved", "fa": "ویرایش‌های فعال تأییدنشده" },
+        "title": { "en": "Open document revisions", "fa": "بازنگری‌های باز مدارک" },
+        "description": { "en": "Active revisions that are not approved", "fa": "بازنگری‌های فعال تأییدنشده" },
         "model": "documents.revision",
         "where": { "is-active": true, "status": { "ne": "Approved" } },
         "measures": [{ "name": "number", "fn": "count" }],
@@ -207,8 +207,8 @@
         "openCounts": true
       },
       "home-work-orders": {
-        "title": { "en": "Open work orders", "fa": "دستورکارهای باز" },
-        "description": { "en": "Active work orders that are not closed or completed", "fa": "دستورکارهای فعال که بسته یا تکمیل نشده‌اند" },
+        "title": { "en": "Open work orders", "fa": "دستور کارهای باز" },
+        "description": { "en": "Active work orders that are not closed or completed", "fa": "دستور کارهای فعال که بسته یا تکمیل نشده‌اند" },
         "model": "work.work-order",
         "where": { "is-active": true, "status": { "notIn": ["Closed", "Completed"] } },
         "measures": [{ "name": "number", "fn": "count" }, { "name": "mine", "fn": "count", "where": { "assigned-employee": "$userEmployee" } }],
@@ -256,7 +256,7 @@
       },
       "home-referrals": {
         "title": { "en": "Open referrals", "fa": "ارجاعات باز" },
-        "description": { "en": "Referrals that are not completed: mine, and the overdue ones of everyone", "fa": "ارجاعات تکمیل‌نشده: مال من و همه سررسیدگذشته‌ها" },
+        "description": { "en": "Referrals that are not completed: mine, and the overdue ones of everyone", "fa": "ارجاعات تکمیل‌نشده: مال من و همه معوق‌ها" },
         "model": "correspondence.letter-referral",
         "where": { "status": { "ne": "Completed" } },
         "measures": [{ "name": "mine", "fn": "count", "where": { "employee": "$userEmployee" } }, { "name": "overdue", "fn": "count", "where": { "due-date": { "lt": "$now" } } }],
@@ -360,7 +360,7 @@
           },
           {
             "when": "figures.employee == 'yes' and hasPermission('WorkOrder.View')",
-            "columns": { "name": { "en": "Work orders assigned to you", "fa": "دستورکارهای واگذارشده به شما" }, "count": "figures.workOrders", "url": "'/p/work-orders-mine'" }
+            "columns": { "name": { "en": "Work orders assigned to you", "fa": "دستور کارهای واگذارشده به شما" }, "count": "figures.workOrders", "url": "'/p/work-orders-mine'" }
           },
           {
             "when": "figures.employee == 'yes'",

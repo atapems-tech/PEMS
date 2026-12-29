@@ -6,7 +6,7 @@
   "title": { "en": "Engineering documents", "fa": "مدارک مهندسی" },
   "description": {
     "en": "Engineering documents, with their revisions, reviews and transmittals.",
-    "fa": "مدارک مهندسی، با ویرایش‌ها، بررسی‌ها و ترنسمیتال‌هایشان."
+    "fa": "مدارک مهندسی، با بازنگری‌ها، بررسی‌ها و ترنسمیتال‌هایشان."
   },
   "payload": {
     "module": { "slug": "documents", "enabled": true },
@@ -217,7 +217,7 @@
             {
               "first": "EngineeringDocuments.Create",
               "second": "EngineeringDocuments.Approve",
-              "description": { "fa": "کاربر نمی‌تواند مدرک را خودش ایجاد و سپس همان رکورد را تایید کند.", "en": "A user cannot create a document and then approve the same record." }
+              "description": { "fa": "کاربر نمی‌تواند مدرک را خودش ایجاد و سپس همان رکورد را تأیید کند.", "en": "A user cannot create a document and then approve the same record." }
             },
             {
               "first": "EngineeringDocuments.Edit",

@@ -102,7 +102,7 @@
             },
             {
               "when": "values.chain != 'Running'",
-              "message": { "fa": "زنجیره‌ی تایید فعالی برای این مجوز کار یافت نشد.", "en": "No running approval chain was found for this permit." }
+              "message": { "fa": "زنجیره‌ی تأیید فعالی برای این مجوز کار یافت نشد.", "en": "No running approval chain was found for this permit." }
             }
           ],
           "values": { "state": "step:permit.state", "status": "step:permit.state.stored", "chain": "step:chain.status" }
@@ -168,7 +168,7 @@
           { "slug": "other", "value": "Other", "title": { "fa": "سایر", "en": "Other" } }
         ]
       },
-      { "slug": "title", "required": true },
+      { "slug": "title", "maxLength": 300, "required": true },
       { "slug": "description", "multiline": true },
       { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model" },
       { "slug": "functional-location", "type": "lookup", "title": { "fa": "محل عملیاتی", "en": "Functional location" }, "target": "assets.functional-location" },
@@ -523,7 +523,7 @@
                 { "when": "isEmpty(values.title)", "message": { "fa": "عنوان مجوز کار الزامی است.", "en": "The title of the permit is required." } },
                 {
                   "when": "not (coalesce(values.type, '') in choices['permits.permit.permit-type'])",
-                  "message": { "fa": "نوع مجوز کار نامعتبره.", "en": "The permit type is not valid." }
+                  "message": { "fa": "نوع مجوز کار نامعتبر است.", "en": "The permit type is not valid." }
                 }
               ],
               "compute": { "title": "trim(values.title)" },
@@ -535,7 +535,7 @@
               "model": "organization.employee",
               "match": { "id": "employee" },
               "where": { "is-active": true },
-              "missing": { "fa": "کارمند درخواست‌دهنده نامعتبره.", "en": "The requesting employee is not valid." },
+              "missing": { "fa": "کارمند درخواست‌دهنده نامعتبر است.", "en": "The requesting employee is not valid." },
               "permission": "Permit.Create",
               "values": { "employee": "context:employeeId" }
             },
@@ -562,7 +562,7 @@
         },
         "reads": {
           "permit-work-orders": {
-            "title": { "en": "Work orders", "fa": "دستورکارها" },
+            "title": { "en": "Work orders", "fa": "دستور کارها" },
             "permission": "Permit.Create",
             "kind": "provider",
             "provider": "record-options",
@@ -604,7 +604,7 @@
         },
         "fields": [
           { "field": "permit-type" },
-          { "field": "title", "maxLength": 300 },
+          { "field": "title" },
           { "field": "priority", "required": true },
           { "field": "description", "kind": "text", "maxLength": 4000, "span": null },
           { "field": "equipment", "optionsFrom": "equipment-options", "searched": true },
@@ -752,7 +752,7 @@
               "as": "decision",
               "handler": "values.compute",
               "texts": { "rejected": { "fa": "رد شد", "en": "Rejected" } },
-              "refuse": [{ "when": "not (values.decision in ['Approve', 'Reject'])", "message": { "fa": "تصمیم نامعتبره.", "en": "The decision is not valid." } }],
+              "refuse": [{ "when": "not (values.decision in ['Approve', 'Reject'])", "message": { "fa": "تصمیم نامعتبر است.", "en": "The decision is not valid." } }],
               "compute": {
                 "case": "lower(values.decision)",
                 "comment": "if(values.decision == 'Reject' and isEmpty(values.comment), values.rejected, coalesce(values.comment, ''))"
@@ -1306,8 +1306,8 @@
             "step": { "take": "issue", "as": "issue", "when": "steps.permit.state == 'approved'", "values": { "reason": "field:reason" } }
           },
           "permit-submit-for-approval": {
-            "title": { "en": "Submit permit for approval", "fa": "ارسال مجوز برای تایید" },
-            "success": { "en": "The approval chain was started.", "fa": "زنجیره‌ی تایید شروع شد." },
+            "title": { "en": "Submit permit for approval", "fa": "ارسال مجوز برای تأیید" },
+            "success": { "en": "The approval chain was started.", "fa": "زنجیره‌ی تأیید شروع شد." },
             "redirect": "/p/permit-details?id={id}",
             "permission": "Permit.Submit",
             "steps": [
@@ -1326,7 +1326,7 @@
                   {
                     "when": "values.state != 'submitted'",
                     "message": {
-                      "fa": "فقط از وضعیت «ارسال‌شده» می‌توان زنجیره‌ی تایید را شروع کرد (وضعیت فعلی: «{status}»).",
+                      "fa": "فقط از وضعیت «ارسال‌شده» می‌توان زنجیره‌ی تأیید را شروع کرد (وضعیت فعلی: «{status}»).",
                       "en": "The approval chain starts only from \"Submitted\" (now: \"{status}\")."
                     }
                   }

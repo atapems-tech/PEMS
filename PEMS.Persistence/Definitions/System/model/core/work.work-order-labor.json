@@ -57,7 +57,7 @@
     },
     "list": {
       "work-order-labor": {
-        "title": { "en": "Work order labor", "fa": "ساعت‌کار دستورکار" },
+        "title": { "en": "Work order labor", "fa": "ساعت‌کار دستور کار" },
         "table": "def:related-table",
         "columns": [
           { "key": "workDate", "width": 120, "type": "date" },

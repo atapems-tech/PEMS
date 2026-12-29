@@ -78,6 +78,11 @@ public sealed record RecordField(string Name, string Type, int? MaxLength = null
     /// <summary>The choices of a choice field of a model, kept in the model itself; null for a model, whose choice field names a value list.</summary>
     public IReadOnlyList<RecordChoice>? Choices { get; init; }
 
+    /// <summary>A text field takes one of its choices only (<c>"newValues": false</c>), as a choice field always does.</summary>
+    public bool Closed { get; init; }
+
+    public bool OnlyChoices => Type == "choice" || Closed;
+
     /// <summary>The roles that may read the field (null = everyone who may read the record).</summary>
     public IReadOnlyCollection<string>? ReadRoles { get; init; }
 

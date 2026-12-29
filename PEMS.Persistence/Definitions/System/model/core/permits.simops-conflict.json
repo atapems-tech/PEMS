@@ -124,7 +124,7 @@
         "title": { "en": "Confirm the SIMOPS conflict", "fa": "تأیید تعارض SIMOPS" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": { "take": "confirm", "permission": "Simops.Confirm", "deny": [{ "use": "conflict-of-this-permit" }] },
-        "success": { "en": "The conflict was confirmed.", "fa": "تعارض تایید شد." },
+        "success": { "en": "The conflict was confirmed.", "fa": "تعارض تأیید شد." },
         "stepUp": { "resource": "Simops", "action": "Confirm" },
         "save": { "steps": [{ "use": "permits.allowed-by-the-permit-rules", "with": { "permit": "permitId", "case": "literal:confirm" } }] },
         "record": "permitId",

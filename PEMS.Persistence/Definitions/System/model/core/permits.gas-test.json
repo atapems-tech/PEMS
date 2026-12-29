@@ -24,7 +24,7 @@
       { "slug": "permit", "type": "lookup", "title": { "fa": "مجوز کار", "en": "Permit" }, "target": "permits.permit", "required": true },
       { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model" },
       { "slug": "functional-location", "type": "lookup", "title": { "fa": "محل عملیاتی", "en": "Functional location" }, "target": "assets.functional-location" },
-      { "slug": "location", "title": { "fa": "محل تست", "en": "Location" }, "required": true },
+      { "slug": "location", "maxLength": 300, "title": { "fa": "محل تست", "en": "Location" }, "required": true },
       { "slug": "tested-at", "type": "datetime", "title": { "fa": "زمان تست", "en": "Tested at" }, "required": true },
       { "slug": "tester", "type": "lookup", "title": { "fa": "تست‌کننده", "en": "Tester" }, "use": "tasks.person", "required": true, "default": "$employee" },
       { "slug": "instrument-tag", "title": { "fa": "شماره دستگاه", "en": "Instrument tag" } },
@@ -109,7 +109,7 @@
               "expression": "row.calibrationStatus",
               "texts": {
                 "Unknown": { "fa": "نامعلوم", "en": "Unknown" },
-                "Overdue": { "fa": "سررسید گذشته", "en": "Overdue" },
+                "Overdue": { "fa": "معوق", "en": "Overdue" },
                 "DueSoon": { "fa": "نزدیک سررسید", "en": "Due soon" },
                 "OK": { "fa": "معتبر", "en": "OK" }
               }
@@ -195,7 +195,7 @@
                 },
                 {
                   "when": "isEmpty(addHours(replace(coalesce(values.tested, ''), ' ', 'T'), 0))",
-                  "message": { "fa": "زمان تست نامعتبره.", "en": "The time of the test is not valid." }
+                  "message": { "fa": "زمان تست نامعتبر است.", "en": "The time of the test is not valid." }
                 }
               ],
               "compute": { "until": "addHours(replace(values.tested, ' ', 'T'), number(values.minutes) / 60)" },
@@ -270,7 +270,7 @@
         },
         "record": "permit",
         "fields": [
-          { "field": "location", "maxLength": 300 },
+          { "field": "location" },
           { "field": "tested-at", "label": { "en": "Tested at (yyyy-MM-dd HH:mm)", "fa": "زمان تست (yyyy-MM-dd HH:mm)" }, "kind": "text", "maxLength": 20 },
           { "field": "instrument-tag", "maxLength": 100 },
           { "name": "instrumentCalibrationDueDate", "kind": "date", "label": { "en": "Instrument calibration due", "fa": "سررسید کالیبراسیون ابزار" } },

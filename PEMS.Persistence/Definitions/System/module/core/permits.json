@@ -70,7 +70,6 @@
                 "GasTest.Invalidate",
                 "LOTO.Verify",
                 "Permit.Issue",
-                "Permit.Resume",
                 "Permit.Suspend",
                 "Simops.AcceptRisk",
                 "Simops.Confirm",
@@ -79,7 +78,7 @@
             },
             {
               "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "QAManager", "Viewer"],
-              "permissions": ["ExecutionGate.View", "GasTest.View", "LOTO.View", "Permit.View", "Simops.View"]
+              "permissions": ["Permit.View"]
             },
             {
               "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer"],
@@ -91,7 +90,6 @@
                 "LOTO.Isolate",
                 "Permit.Cancel",
                 "Permit.Create",
-                "Permit.Edit",
                 "Permit.Submit",
                 "Simops.Create"
               ]

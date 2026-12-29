@@ -6,7 +6,7 @@
   "title": { "en": "AI insight", "fa": "بینش هوشمند" },
   "description": {
     "en": "A suggestion of the AI model over calculated reliability figures, on the AIReliabilityInsights table; it stays a draft until an engineer approves or rejects it.",
-    "fa": "پیشنهاد مدل هوش مصنوعی بر پایه‌ی شاخص‌های محاسبه‌شده، روی جدول AIReliabilityInsights؛ تا تایید یا رد مهندس پیش‌نویس می‌ماند."
+    "fa": "پیشنهاد مدل هوش مصنوعی بر پایه‌ی شاخص‌های محاسبه‌شده، روی جدول AIReliabilityInsights؛ تا تأیید یا رد مهندس پیش‌نویس می‌ماند."
   },
   "payload": {
     "model": { "module": "reliability", "slug": "ai-insight", "titleField": "type" },

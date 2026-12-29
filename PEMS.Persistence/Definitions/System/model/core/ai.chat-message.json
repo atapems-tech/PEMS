@@ -271,7 +271,7 @@
                   "css": "text-muted small",
                   "text": {
                     "en": "Answers from the real data of the system (documents, statuses, projects, MRs ...). Example: how many documents are waiting for approval?",
-                    "fa": "بر اساس داده‌ی واقعی سیستم (مدارک، وضعیت‌ها، پروژه‌ها، MR ها و ...) پاسخ می‌دهد. مثال: چند مدرک در انتظار تایید داریم؟"
+                    "fa": "بر اساس داده‌ی واقعی سیستم (مدارک، وضعیت‌ها، پروژه‌ها، MR ها و ...) پاسخ می‌دهد. مثال: چند مدرک در انتظار تأیید داریم؟"
                   }
                 }
               ]

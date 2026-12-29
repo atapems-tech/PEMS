@@ -160,7 +160,7 @@
             "validation": { "type": "array", "items": { "$ref": "#/inputs/rule" }, "description": { "en": "Expressions that must hold on save, each with its message.", "fa": "عبارت‌هایی که هنگام ذخیره باید برقرار باشند، هرکدام با پیام خود." } },
             "unique": { "type": "array", "items": { "type": "object", "properties": {
               "fields": { "type": "array", "items": { "type": "string" }, "description": { "en": "The fields that together may not repeat.", "fa": "فیلدهایی که با هم نباید تکرار شوند." } },
-              "message": { "$ref": "#/definitions/texts", "description": { "en": "What the user reads when it does not hold.", "fa": "آنچه کاربر می‌خواند وقتی برقرار نیست." } },
+              "message": { "$ref": "#/definitions/texts", "description": { "en": "What the user reads when they repeat.", "fa": "آنچه کاربر هنگام تکرار می‌خواند." } },
               "where": { "type": "object", "description": { "en": "Only the rows with these values count.", "fa": "فقط ردیف‌هایی با این مقدارها شمرده می‌شوند." } },
               "own": { "type": "boolean", "description": { "en": "Asked only for a row that is one of them itself.", "fa": "فقط برای ردیفی پرسیده می‌شود که خودش یکی از آن‌هاست." } },
               "ignoreEmpty": { "type": "boolean", "description": { "en": "Rows with an empty value may repeat.", "fa": "ردیف‌های دارای مقدار خالی می‌توانند تکرار شوند." } },
@@ -1040,7 +1040,7 @@
       "normalize": { "type": "array", "description": { "en": "Cleaning on every write: trim, upper, emptyNull, collapse, alphanumeric, { cut: n }, { list: \",\" }.", "fa": "پاک‌سازی در هر نوشتن: trim، upper، emptyNull، collapse، alphanumeric، { cut: n }، { list: \",\" }." } },
       "sanitize": { "type": "string", "description": { "en": "Server-side cleaning of the text on every write, for example rich-text.", "fa": "پاک‌سازی سمت سرور روی متن در هر نوشتن، مانند rich-text." } },
       "codec": { "type": "string", "description": { "en": "A named codec: the stored form differs from the edited text.", "fa": "کدک نام‌دار: شکل ذخیره‌شده با متن ویرایش‌شده فرق دارد." } },
-      "newValues": { "type": "boolean", "description": { "en": "Beside the choices of a text field: forms show a box that offers them and takes a new word too.", "fa": "کنار گزینه‌های یک فیلد متنی: فرم‌ها کادری نشان می‌دهند که گزینه‌ها را پیشنهاد می‌کند و واژه‌ی تازه هم می‌پذیرد." } },
+      "newValues": { "type": "boolean", "description": { "en": "Beside the choices of a text field: forms show a box that offers them and takes a new word too. False: only one of the choices is saved.", "fa": "کنار گزینه‌های یک فیلد متنی: فرم‌ها کادری نشان می‌دهند که گزینه‌ها را پیشنهاد می‌کند و واژه‌ی تازه هم می‌پذیرد. false: فقط یکی از گزینه‌ها ذخیره می‌شود." } },
       "clampInsteadOfRefuse": { "type": "boolean", "description": { "en": "A value outside min and max is moved to the limit instead of refused.", "fa": "مقدار بیرون از min و max به‌جای ردشدن به حد نزدیک برده می‌شود." } },
       "defaultInsteadOfRefuse": { "type": "boolean", "description": { "en": "A posted value that does not fit (no choice of the field, outside min and max) is stored as the default instead of refused.", "fa": "مقدار ارسالیِ نامناسب (خارج از گزینه‌های فیلد یا بیرون از min و max) به‌جای رد شدن، با مقدار پیش‌فرض ذخیره می‌شود." } },
       "mustExist": { "$ref": "#/inputs/model.field.mustExist", "description": { "en": "A lookup is refused when the target row does not exist or does not hold the values of where.", "fa": "ارجاع وقتی ردیف مقصد وجود ندارد یا مقدارهای where را ندارد رد می‌شود." } },

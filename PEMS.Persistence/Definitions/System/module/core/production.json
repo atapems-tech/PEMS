@@ -275,7 +275,7 @@
               "first": "Production.Create",
               "second": "Production.Approve",
               "description": {
-                "fa": "کاربر نمی‌تواند سفارش/بچ تولیدی را که خودش ایجاد کرده، خودش Release/تایید کیفیت کند.",
+                "fa": "کاربر نمی‌تواند سفارش/بچ تولیدی را که خودش ایجاد کرده، خودش Release/تأیید کیفیت کند.",
                 "en": "A user cannot release or quality-approve a production order or batch they created."
               }
             },

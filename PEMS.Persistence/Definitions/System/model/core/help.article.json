@@ -669,8 +669,8 @@
               { "value": "NotVerified" }
             ]
           },
-          { "field": "std-evidence", "name": "evidencePath", "maxLength": 500, "kind": null },
-          { "field": "std-notes", "name": "notes", "kind": "textArea", "maxLength": 2000 },
+          { "field": "std-evidence", "name": "evidencePath", "kind": null },
+          { "field": "std-notes", "name": "notes", "kind": "textArea" },
           { "field": "code", "label": { "en": "Article code", "fa": "کد مقاله" }, "maxLength": 100, "required": true, "kind": null },
           { "use": "category-line" },
           { "field": "display-order", "label": { "en": "Display order", "fa": "ترتیب" }, "min": 0 },

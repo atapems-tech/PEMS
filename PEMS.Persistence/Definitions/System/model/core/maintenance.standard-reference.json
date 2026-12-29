@@ -96,10 +96,10 @@
         },
         "columns": 1,
         "fields": [
-          { "field": "code", "maxLength": 500 },
-          { "field": "organization", "maxLength": 500 },
-          { "field": "standard-number", "maxLength": 500 },
-          { "field": "title", "maxLength": 500 },
+          { "field": "code" },
+          { "field": "organization" },
+          { "field": "standard-number" },
+          { "field": "title" },
           { "field": "category", "maxLength": 500 },
           { "field": "description", "kind": "text", "maxLength": 500 }
         ]

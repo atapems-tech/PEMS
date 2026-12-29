@@ -21,7 +21,7 @@
       "erm-quarterly": {
         "columns": ["quarter", { "key": "unitName", "header": { "fa": "واحد", "en": "Unit" } }, "reporter", "status"],
         "buttons": ["edit", "toggle"],
-        "new": { "fa": "جدید: گزارش‌های فصلی تخصصی", "en": "New: Specialist quarterly reports" },
+        "new": { "fa": "جدید: گزارش فصلی تخصصی", "en": "New: Specialist quarterly report" },
         "rows": {
           "title": { "fa": "فهرست گزارش‌های فصلی تخصصی", "en": "Specialist quarterly reports list" },
           "search": ["quarter", "high-risks", "open-actions"],
@@ -36,14 +36,14 @@
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": {
-          "title": { "fa": "جدید: گزارش‌های فصلی تخصصی", "en": "New: Specialist quarterly reports" },
+          "title": { "fa": "جدید: گزارش فصلی تخصصی", "en": "New: Specialist quarterly report" },
           "save": {
-            "title": { "fa": "ثبت: گزارش‌های فصلی تخصصی", "en": "Create: Specialist quarterly reports" },
+            "title": { "fa": "ثبت: گزارش فصلی تخصصی", "en": "Create: Specialist quarterly report" },
             "success": { "fa": "ذخیره شد.", "en": "Saved." },
             "redirect": "/p/erm-quarterly"
           }
         },
-        "edit": { "title": { "fa": "ویرایش: گزارش‌های فصلی تخصصی", "en": "Edit: Specialist quarterly reports" }, "actionKey": "erm-quarterly-update" },
+        "edit": { "title": { "fa": "ویرایش: گزارش فصلی تخصصی", "en": "Edit: Specialist quarterly report" }, "actionKey": "erm-quarterly-update" },
         "fields": [
           "quarter",
           "unit",

@@ -105,7 +105,7 @@
         "fields": [
           "name",
           { "field": "name-fa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
-          { "field": "icon", "label": { "en": "Icon", "fa": "آیکون" }, "required": true, "default": "bi-check2-square", "pattern": "^bi-[a-z0-9-]+$", "maxLength": null },
+          { "field": "icon", "label": { "en": "Icon", "fa": "آیکون" }, "required": true, "default": "bi-check2-square", "pattern": "^bi-[a-z0-9-]+$" },
           { "field": "is-subtask" }
         ]
       },

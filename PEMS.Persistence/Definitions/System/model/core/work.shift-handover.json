@@ -176,7 +176,7 @@
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "save": {
           "permission": "ShiftHandover.Acknowledge",
-          "success": { "en": "The handover was acknowledged.", "fa": "تحویل شیفت تایید شد." },
+          "success": { "en": "The handover was acknowledged.", "fa": "تحویل شیفت تأیید شد." },
           "redirect": "/p/shift-handover-details?id={id}",
           "steps": [
             { "as": "before", "handler": "record.read", "permission": "ShiftHandover.Acknowledge" },
@@ -193,7 +193,7 @@
               "deny": [
                 {
                   "when": "isEmpty(values.employeeId) or row['incoming-employee'] != number(values.employeeId)",
-                  "message": { "fa": "فقط کارمند ورودی می‌تواند این تحویل شیفت را تایید کند.", "en": "Only the incoming employee may acknowledge this shift handover." }
+                  "message": { "fa": "فقط کارمند ورودی می‌تواند این تحویل شیفت را تأیید کند.", "en": "Only the incoming employee may acknowledge this shift handover." }
                 },
                 {
                   "when": "row['status'] == 'Draft'",
@@ -215,7 +215,7 @@
               "map": ["status", "acknowledgedDate"],
               "values": { "status": "literal:Acknowledged", "employeeId": "context:employeeId", "acknowledgedDate": "step:at.time" }
             },
-            { "use": "log", "with": { "gate": "acknowledge" }, "values": { "reason": { "fa": "تایید دریافت توسط کارمند ورودی", "en": "Receipt confirmed by the incoming employee" } } }
+            { "use": "log", "with": { "gate": "acknowledge" }, "values": { "reason": { "fa": "تأیید دریافت توسط کارمند ورودی", "en": "Receipt confirmed by the incoming employee" } } }
           ]
         },
         "record": "id"
@@ -370,7 +370,7 @@
                 {
                   "model": "permits.permit",
                   "where": { "is-active": true, "state": "under-review" },
-                  "map": { "use": "item", "with": { "type": "OpenApproval", "of": "Permit" }, "description": { "text": { "en": "{permit-number} — Waiting for approval", "fa": "{permit-number} — در انتظار تایید" } } }
+                  "map": { "use": "item", "with": { "type": "OpenApproval", "of": "Permit" }, "description": { "text": { "en": "{permit-number} — Waiting for approval", "fa": "{permit-number} — در انتظار تأیید" } } }
                 },
                 {
                   "model": "permits.simops-conflict",

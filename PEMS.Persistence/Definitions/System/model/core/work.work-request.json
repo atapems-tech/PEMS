@@ -320,7 +320,7 @@
               { "name": "draft", "fn": "count", "where": { "status": "draft" }, "label": { "en": "Draft", "fa": "پیش‌نویس" } },
               { "name": "submitted", "fn": "count", "where": { "status": "submitted" }, "label": { "en": "Submitted", "fa": "ارسال‌شده" } },
               { "name": "underReview", "fn": "count", "where": { "status": "under-review" }, "label": { "en": "Under Review", "fa": "در حال بازبینی" } },
-              { "name": "approved", "fn": "count", "where": { "status": "approved" }, "label": { "en": "Approved", "fa": "تاییدشده" } },
+              { "name": "approved", "fn": "count", "where": { "status": "approved" }, "label": { "en": "Approved", "fa": "تأییدشده" } },
               { "name": "planned", "fn": "count", "where": { "status": "planned" }, "label": { "en": "Planned", "fa": "زمان‌بندی‌شده" } },
               { "name": "converted", "fn": "count", "where": { "status": "converted" }, "label": { "en": "Converted", "fa": "تبدیل‌شده" } },
               { "name": "rejected", "fn": "count", "where": { "status": "rejected" }, "label": { "en": "Rejected", "fa": "ردشده" } },
@@ -447,7 +447,7 @@
           { "field": "risk-likelihood", "min": null, "max": null },
           { "field": "risk-severity", "min": null, "max": null },
           { "field": "failure-mode", "optionsFrom": "work-request-failure-modes", "searched": true },
-          { "field": "failure-effect", "maxLength": 2000 },
+          { "field": "failure-effect" },
           { "field": "reported-downtime-hours", "min": null }
         ]
       },
@@ -461,12 +461,12 @@
       },
       "work-request-convert": {
         "columns": 1,
-        "title": { "en": "Convert to a work order", "fa": "تبدیل به دستورکار" },
-        "submitLabel": { "en": "Convert to work order", "fa": "تبدیل به دستورکار" },
+        "title": { "en": "Convert to a work order", "fa": "تبدیل به دستور کار" },
+        "submitLabel": { "en": "Convert to work order", "fa": "تبدیل به دستور کار" },
         "warnOnLeave": true,
         "save": {
           "permission": "WorkRequest.Approve",
-          "success": { "en": "The work order was created from the request; find it in the work orders.", "fa": "دستور کار ساخته شد؛ آن را در دستورکارها ببینید." },
+          "success": { "en": "The work order was created from the request; find it in the work orders.", "fa": "دستور کار ساخته شد؛ آن را در دستور کارها ببینید." },
           "redirect": "/p/work-request-details?id={id}",
           "steps": [
             {
@@ -572,10 +572,6 @@
               ],
               "deny": [
                 {
-                  "when": "values.type != 'Preventive' and values.type != 'Corrective' and values.type != 'Emergency' and values.type != 'Predictive'",
-                  "message": { "fa": "نوع دستور کار نامعتبره.", "en": "Invalid Work Order type." }
-                },
-                {
                   "when": "coalesce(values.organization, '') == '' or coalesce(values.discipline, '') == ''",
                   "message": {
                     "fa": "دامنه‌ی سازمانی/دیسیپلین درخواست‌دهنده مشخص نیست؛ دیسیپلین مبدأ دستور کار ثبت نمی‌شود.",
@@ -614,7 +610,7 @@
           {
             "name": "workOrderType",
             "kind": "select",
-            "label": { "en": "Work order type", "fa": "نوع دستورکار" },
+            "label": { "en": "Work order type", "fa": "نوع دستور کار" },
             "optionsFrom": "work.work-order.work-order-type.options",
             "required": true
           },
@@ -675,7 +671,7 @@
                 { "key": "risk", "label": { "en": "Risk", "fa": "ریسک" } },
                 { "key": "priorityRationale", "wide": true },
                 { "key": "rejectionReason" },
-                { "key": "convertedTo", "label": { "en": "Converted to work order", "fa": "تبدیل‌شده به دستورکار" } },
+                { "key": "convertedTo", "label": { "en": "Converted to work order", "fa": "تبدیل‌شده به دستور کار" } },
                 { "key": "description" }
               ]
             },
@@ -718,7 +714,7 @@
                     },
                     {
                       "key": "convert",
-                      "label": { "fa": "تبدیل به دستورکار", "en": "Convert to a work order" },
+                      "label": { "fa": "تبدیل به دستور کار", "en": "Convert to a work order" },
                       "url": "/f/work-request-convert?id={{params.id}}",
                       "showWhen": "row.allowed == true and row.actionType == 'convert'"
                     },

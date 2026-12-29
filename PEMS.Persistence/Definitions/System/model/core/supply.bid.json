@@ -204,7 +204,7 @@
                 {
                   "when": "values.requires == 'true' and values.confirmed == '0'",
                   "message": {
-                    "fa": "فروشنده در لحظه‌ی دعوت واجد صلاحیت تایید نشده بود - نمی‌تواند پیشنهاد ثبت کند.",
+                    "fa": "فروشنده در لحظه‌ی دعوت واجد صلاحیت تأیید نشده بود - نمی‌تواند پیشنهاد ثبت کند.",
                     "en": "The vendor was not confirmed as qualified when invited and cannot submit a bid."
                   }
                 }

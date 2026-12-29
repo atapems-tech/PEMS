@@ -6,7 +6,7 @@
   "title": { "en": "Strategy of a maintenance plan", "fa": "استراتژی یک برنامه‌ی نگهداری" },
   "description": {
     "en": "What the generation of a work order reads of the strategy of a maintenance plan (read only): its type, consequence, hidden failure, owner discipline and required skills.",
-    "fa": "آنچه ساخت دستورکار از استراتژی یک برنامه‌ی نگهداری می‌خواند (فقط خواندن): نوع، پیامد، خرابی پنهان، دیسیپلین مالک و مهارت‌های لازم."
+    "fa": "آنچه ساخت دستور کار از استراتژی یک برنامه‌ی نگهداری می‌خواند (فقط خواندن): نوع، پیامد، خرابی پنهان، دیسیپلین مالک و مهارت‌های لازم."
   },
   "payload": {
     "model": { "module": "work", "slug": "plan-strategy", "titleField": "strategy-type" },

@@ -71,7 +71,7 @@
           {
             "columns": {
               "widgetKey": "'OverdueLetters'",
-              "name": { "en": "Overdue Correspondence", "fa": "مکاتبات سررسیدگذشته" },
+              "name": { "en": "Overdue Correspondence", "fa": "مکاتبات معوق" },
               "place": "2",
               "starts": "true",
               "yes": { "en": "Yes", "fa": "بله" },

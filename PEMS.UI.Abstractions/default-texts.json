@@ -61,7 +61,7 @@
     "manufacturer": { "en": "Manufacturer", "fa": "سازنده" },
     "group": { "en": "Group", "fa": "گروه" },
     "warehouse": { "en": "Warehouse", "fa": "انبار" },
-    "revision": { "en": "Revision", "fa": "ویرایش" },
+    "revision": { "en": "Revision", "fa": "بازنگری" },
     "area": { "en": "Area", "fa": "ناحیه" },
     "fromStatus": { "en": "From status", "fa": "از وضعیت" },
     "toStatus": { "en": "To status", "fa": "به وضعیت" },
@@ -104,7 +104,7 @@
     "system": { "en": "System", "fa": "سیستم" },
     "riskLevel": { "en": "Risk level", "fa": "سطح ریسک" },
     "raisedBy": { "en": "Raised by", "fa": "ثبت‌کننده" },
-    "overdue": { "en": "Overdue", "fa": "عقب‌افتاده" },
+    "overdue": { "en": "Overdue", "fa": "معوق" },
     "search": { "en": "Search", "fa": "جستجو" },
     "criterion": { "en": "Criterion", "fa": "معیار" },
     "shift": { "en": "Shift", "fa": "شیفت" },
@@ -532,7 +532,7 @@
     "packageProblem.notZip": { "en": "The file is not a package (not a zip).", "fa": "این فایل بسته نیست (zip نیست)." },
     "packageProblem.noKey": {
       "en": "No vendor key is configured (Migrator:TrustedKeys), so a package cannot be trusted.",
-      "fa": "هیچ کلید سازنده‌ای تنظیم نشده است (Migrator:TrustedKeys)؛ بنابراین به بسته نمی‌توان اعتماد کرد."
+      "fa": "هیچ کلید سازنده‌ای تنظیم نشده است ('Migrator:TrustedKeys')؛ بنابراین به بسته نمی‌توان اعتماد کرد."
     },
     "packageProblem.signerUnknown": { "en": "The signer '{0}' is not trusted.", "fa": "امضاکننده‌ی «{0}» مورد اعتماد نیست." },
     "packageProblem.signature": {
@@ -1294,6 +1294,11 @@
       "en": "Under the separation-of-duties policy you may not do this.",
       "fa": "طبق سیاست تفکیک وظایف، این اقدام برای شما مجاز نیست."
     },
+    "refusal.chooseOneOf": { "en": "Choose one of: {0}.", "fa": "یکی از این‌ها را انتخاب کنید: {0}." },
+    "refusal.atMostCharacters": { "en": "At most {0} characters.", "fa": "حداکثر {0} نویسه." },
+    "refusal.numberBetween": { "en": "Give a number between {0} and {1}.", "fa": "عددی بین {0} و {1} بنویسید." },
+    "refusal.numberAtLeast": { "en": "Give a number of at least {0}.", "fa": "عددی دست‌کم {0} بنویسید." },
+    "refusal.numberAtMost": { "en": "Give a number of at most {0}.", "fa": "عددی حداکثر {0} بنویسید." },
     "refusal.valueNotValid": { "en": "The value is not valid.", "fa": "مقدار معتبر نیست." },
     "refusal.youMayNotDo": { "en": "You may not do this.", "fa": "اجازه‌ی انجام این کار را ندارید." },
     "sample.sample": { "en": "Sample", "fa": "نمونه" },
@@ -1315,7 +1320,7 @@
     "screen.nothingHere": { "en": "Nothing here", "fa": "موردی نیست" },
     "screen.other": { "en": "Other", "fa": "سایر" },
     "screen.overdue": "columns.overdue",
-    "screen.overdue2": { "en": "{0} Overdue", "fa": "{0} عقب‌افتاده" },
+    "screen.overdue2": { "en": "{0} Overdue", "fa": "{0} معوق" },
     "screen.pinPlacedOnlyOnPreviewed": {
       "en": "A pin is placed only on the previewed file of the record.",
       "fa": "نشانه فقط روی فایلِ در حال پیش‌نمایشِ رکورد گذاشته می‌شود."

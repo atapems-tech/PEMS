@@ -674,7 +674,7 @@
                 { "key": "requiresEngineeringReviewCount", "header": { "en": "Needs review", "fa": "نیازمند بازبینی" }, "width": 120, "type": "number" },
                 { "key": "openFindingCount", "header": { "en": "Open findings", "fa": "یافته باز" }, "width": 110, "type": "number" },
                 { "key": "linkedFindingCount", "header": { "en": "Linked findings", "fa": "یافته مرتبط" }, "width": 120, "type": "number" },
-                { "key": "overdueCbmPlanCount", "header": { "en": "Overdue CBM plans", "fa": "برنامه CBM عقب‌افتاده" }, "width": 160, "type": "number" },
+                { "key": "overdueCbmPlanCount", "header": { "en": "Overdue CBM plans", "fa": "برنامه CBM معوق" }, "width": 160, "type": "number" },
                 { "key": "dueSoonCbmPlanCount", "header": { "en": "Due soon", "fa": "نزدیک سررسید" }, "width": 110, "type": "number" }
               ]
             },
@@ -701,7 +701,7 @@
                 { "key": "variableTypeText", "header": { "en": "Variable", "fa": "متغیر" }, "width": 120 },
                 { "field": "tag", "width": 130 },
                 { "key": "nextDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-                { "key": "daysOverdue", "header": { "en": "Days overdue", "fa": "روز تأخیر" }, "width": 110, "type": "number" }
+                { "key": "daysOverdue", "header": { "en": "Days overdue", "fa": "روزهای تأخیر" }, "width": 110, "type": "number" }
               ]
             }
           ]
@@ -751,7 +751,7 @@
             ]
           },
           "rel-cbm-overdue": {
-            "title": { "en": "Points with an overdue reading", "fa": "نقاط با قرائت عقب‌افتاده" },
+            "title": { "en": "Points with an overdue reading", "fa": "نقاط با قرائت معوق" },
             "permission": "Reliability.View",
             "source": "cbm-plan-rows",
             "maxRows": 50000,
@@ -777,7 +777,7 @@
             ]
           },
           "cbm-plan-totals": {
-            "title": { "en": "Overdue and soon due plans", "fa": "برنامه‌های عقب‌افتاده و نزدیک سررسید" },
+            "title": { "en": "Overdue and soon due plans", "fa": "برنامه‌های معوق و نزدیک سررسید" },
             "permission": "Reliability.View",
             "source": "cbm-plan-rows",
             "maxRows": 50000,

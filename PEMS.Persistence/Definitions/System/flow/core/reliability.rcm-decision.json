@@ -6,18 +6,18 @@
   "title": { "en": "RCM decision lifecycle", "fa": "چرخه‌ی تصمیم RCM" },
   "description": {
     "en": "A decision is a draft until it is approved; an approved decision may be applied to an equipment of the class.",
-    "fa": "تصمیم تا تایید پیش‌نویس است؛ تصمیم تاییدشده را می‌توان بر تجهیزی از همان کلاس اعمال کرد."
+    "fa": "تصمیم تا تأیید پیش‌نویس است؛ تصمیم تأییدشده را می‌توان بر تجهیزی از همان کلاس اعمال کرد."
   },
   "payload": {
     "flow": { "slug": "rcm-decision", "model": "rcm-decision" },
     "statuses": [
       { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true },
-      { "slug": "approved", "title": { "en": "Approved", "fa": "تاییدشده" }, "final": true }
+      { "slug": "approved", "title": { "en": "Approved", "fa": "تأییدشده" }, "final": true }
     ],
     "transitions": [
       {
         "slug": "approve",
-        "title": { "en": "Approve", "fa": "تایید" },
+        "title": { "en": "Approve", "fa": "تأیید" },
         "from": ["draft"],
         "to": "approved",
         "gate": "approve",

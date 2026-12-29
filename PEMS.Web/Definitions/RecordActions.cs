@@ -144,11 +144,11 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
             }
             // A choice the row already holds is kept although it is not one of the field's choices (removed later, or carried from a customer's value list); a
             // new value must be one
-            if (value is EntityJson.NotConvertible && current is not null && field.Type == "choice"
+            if (value is EntityJson.NotConvertible && current is not null && field.OnlyChoices
                 && Same(invocation.Values.GetValueOrDefault(formField), current.GetValueOrDefault(field.Name)))
                 value = RecordValues.ConvertHeld(field, invocation.Values.GetValueOrDefault(formField), invocation.UserName);
             value = RecordValues.OrDefault(field, value, invocation.UserName);
-            if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(formField, RefusalTexts.NotValid);
+            if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(formField, RefusalTexts.NotFitting(field, invocation.Values.GetValueOrDefault(formField)));
             row[field.Name] = value;
         }
         return null;

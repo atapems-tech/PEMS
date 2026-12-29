@@ -25,7 +25,7 @@
     "statuses": [
       { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true },
       { "slug": "submitted", "title": { "en": "Submitted", "fa": "ارسال‌شده" } },
-      { "slug": "approved", "title": { "en": "Approved", "fa": "تاییدشده" } },
+      { "slug": "approved", "title": { "en": "Approved", "fa": "تأییدشده" } },
       { "slug": "issued", "title": { "en": "Issued", "fa": "صادرشده" } },
       { "slug": "closed", "title": { "en": "Closed", "fa": "بسته‌شده" }, "final": true },
       { "slug": "cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" }, "final": true }
@@ -149,7 +149,7 @@
       },
       {
         "slug": "approve",
-        "title": { "en": "Approve", "fa": "تایید" },
+        "title": { "en": "Approve", "fa": "تأیید" },
         "from": ["submitted"],
         "to": "approved",
         "inbox": false,

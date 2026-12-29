@@ -3,7 +3,7 @@
   "key": "maintenance.strategy-approval",
   "appKey": "core",
   "version": 1,
-  "title": { "fa": "تایید استراتژی نگهداری (RCM)", "en": "Maintenance strategy approval (RCM)" },
+  "title": { "fa": "تأیید استراتژی نگهداری (RCM)", "en": "Maintenance strategy approval (RCM)" },
   "payload": {
     "flow": { "slug": "strategy-approval", "of": "maintenance.strategy" },
     "statuses": [

@@ -34,8 +34,8 @@
                 { "key": "classesFmeaPartiallyReady", "header": { "en": "FMEA partial", "fa": "FMEA ناقص" }, "width": 110, "type": "number" },
                 { "key": "classesRcmReady", "header": { "en": "RCM ready", "fa": "RCM آماده" }, "width": 110, "type": "number" },
                 { "key": "classesRcmPartiallyReady", "header": { "en": "RCM partial", "fa": "RCM ناقص" }, "width": 110, "type": "number" },
-                { "key": "totalApprovedFMEAs", "header": { "en": "Approved FMEAs", "fa": "FMEA تاییدشده" }, "width": 120, "type": "number" },
-                { "key": "totalApprovedRCMs", "header": { "en": "Approved RCMs", "fa": "RCM تاییدشده" }, "width": 120, "type": "number" }
+                { "key": "totalApprovedFMEAs", "header": { "en": "Approved FMEAs", "fa": "FMEA تأییدشده" }, "width": 120, "type": "number" },
+                { "key": "totalApprovedRCMs", "header": { "en": "Approved RCMs", "fa": "RCM تأییدشده" }, "width": 120, "type": "number" }
               ]
             },
             {
@@ -57,9 +57,9 @@
                   { "key": "failureConsequenceCount", "header": { "en": "Consequences", "fa": "پیامدها" }, "width": 110, "type": "number" },
                   { "key": "strategyTypeCount", "header": { "en": "Strategy types", "fa": "انواع استراتژی" }, "width": 110, "type": "number" },
                   { "key": "fmeaReadiness", "header": { "en": "FMEA", "fa": "FMEA" }, "width": 130 },
-                  { "key": "approvedFMEACount", "header": { "en": "Approved FMEAs", "fa": "FMEA تاییدشده" }, "width": 120, "type": "number" },
+                  { "key": "approvedFMEACount", "header": { "en": "Approved FMEAs", "fa": "FMEA تأییدشده" }, "width": 120, "type": "number" },
                   { "key": "rcmReadiness", "header": { "en": "RCM", "fa": "RCM" }, "width": 130 },
-                  { "key": "approvedRCMCount", "header": { "en": "Approved RCMs", "fa": "RCM تاییدشده" }, "width": 120, "type": "number" },
+                  { "key": "approvedRCMCount", "header": { "en": "Approved RCMs", "fa": "RCM تأییدشده" }, "width": 120, "type": "number" },
                   { "width": 100, "actions": [{ "key": "open", "url": "/p/rcm-fmea-class?id={id}" }] }
                 ]
               }

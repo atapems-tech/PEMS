@@ -21,7 +21,8 @@
           { "key": "notApplicable", "width": 120, "header": { "en": "Not applicable", "fa": "نامرتبط" } },
           { "key": "notes", "width": 240 }
         ],
-        "buttons": [{ "key": "remove", "url": "/a/mdb-remove-document", "tone": "danger", "method": "post" }],
+        "buttons": [{ "key": "remove", "url": "/a/mdb-remove-document", "tone": "danger", "method": "post",
+          "confirm": { "en": "Take this document out of the data book?", "fa": "این مدرک از کتاب اطلاعات برداشته شود؟" } }],
         "buttonsWidth": 120,
         "args": { "url": "/d/mdb-documents", "id": "{part}", "title": null }
       }

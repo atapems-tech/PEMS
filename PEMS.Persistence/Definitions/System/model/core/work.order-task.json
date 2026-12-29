@@ -41,7 +41,7 @@
     },
     "list": {
       "work-order-tasks": {
-        "title": { "en": "Work order tasks", "fa": "وظایف دستورکار" },
+        "title": { "en": "Work order tasks", "fa": "وظایف دستور کار" },
         "table": "def:related-table",
         "columns": [
           { "key": "number", "width": 70 },

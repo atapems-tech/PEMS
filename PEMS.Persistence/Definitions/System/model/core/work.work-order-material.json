@@ -46,12 +46,6 @@
       "validation": [
         {
           "on": "update",
-          "when": "values['supply-code'] != 'Stock' and values['supply-code'] != 'DirectPurchase'",
-          "field": "supply-code",
-          "message": { "fa": "نوع تأمین نامعتبر است.", "en": "Unknown supply code." }
-        },
-        {
-          "on": "update",
           "when": "values['supply-code'] != row['supply-code'] and counts.linked > 0",
           "field": "supply-code",
           "counts": {

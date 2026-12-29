@@ -56,11 +56,6 @@
           "message": { "fa": "مقدار افت باید بزرگ‌تر از صفر باشد.", "en": "The loss quantity must be greater than zero." }
         },
         {
-          "when": "values.category != 'ProcessLoss' and values.category != 'MaterialLoss' and values.category != 'Reject' and values.category != 'Waste' and values.category != 'Rework' and values.category != 'Other'",
-          "field": "category",
-          "message": { "fa": "دسته‌بندی افت نامعتبر است.", "en": "The loss category is not valid." }
-        },
-        {
           "when": "lookups.run.status != 'in-progress'",
           "on": "create",
           "lookups": { "run": "run" },

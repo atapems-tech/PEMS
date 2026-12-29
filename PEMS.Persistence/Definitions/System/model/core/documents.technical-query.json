@@ -45,7 +45,7 @@
       },
       { "slug": "project", "type": "lookup", "target": "core.project", "targetLabel": "project-name", "labelWith": "model", "required": true },
       { "slug": "discipline", "type": "lookup", "target": "organization.discipline", "targetLabel": "name", "labelWith": "model", "required": true },
-      { "slug": "subject", "required": true },
+      { "slug": "subject", "maxLength": 300, "required": true },
       { "slug": "related-equipment", "type": "lookup", "title": { "en": "Equipment", "fa": "تجهیز" }, "target": "assets.equipment" },
       { "slug": "raised-date", "type": "datetime", "title": { "en": "Raised on", "fa": "تاریخ ثبت" }, "default": "$now" },
       { "slug": "required-response-date", "type": "datetime", "title": { "en": "Answer due", "fa": "مهلت پاسخ" } },
@@ -89,7 +89,7 @@
           { "key": "priorityText", "header": { "en": "Priority", "fa": "اولویت" }, "width": 100 },
           { "key": "requiredResponseDate", "header": { "en": "Required by", "fa": "مهلت" }, "width": 120, "type": "date" },
           { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 130 },
-          { "key": "isOverdue", "header": { "en": "Overdue", "fa": "دیرکرد" }, "width": 90, "type": "bool" }
+          { "key": "isOverdue", "header": { "en": "Overdue", "fa": "معوق" }, "width": 90, "type": "bool" }
         ],
         "buttons": [{ "key": "open", "url": "/p/technical-query-details?id={id}", "method": null }],
         "buttonsWidth": 120,
@@ -112,7 +112,7 @@
               "tiles": [
                 { "id": "k-total", "value": "total", "label": { "en": "Total", "fa": "کل" }, "icon": "bi-collection" },
                 { "id": "k-open", "value": "open", "label": { "en": "Open", "fa": "باز" }, "icon": "bi-hourglass-split", "settings": { "tone": "warning" } },
-                { "id": "k-overdue", "value": "overdue", "label": { "en": "Overdue", "fa": "دیرکرد" }, "icon": "bi-clock-history", "settings": { "tone": "danger" } }
+                { "id": "k-overdue", "value": "overdue", "label": { "en": "Overdue", "fa": "معوق" }, "icon": "bi-clock-history", "settings": { "tone": "danger" } }
               ],
               "filtered": true
             },
@@ -225,7 +225,7 @@
         },
         "fields": [
           { "field": "query-type", "maxLength": null },
-          { "field": "subject", "maxLength": 300 },
+          { "field": "subject" },
           { "field": "description", "kind": "text", "maxLength": 4000, "span": null },
           { "field": "project", "optionsFrom": "report-projects" },
           { "field": "discipline", "optionsFrom": "tq-disciplines" },
@@ -239,7 +239,7 @@
         "title": { "en": "Confirm and close", "fa": "تأیید و بستن" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "save": {
-          "title": { "en": "Confirm technical query response", "fa": "تایید پاسخ پرسش فنی" },
+          "title": { "en": "Confirm technical query response", "fa": "تأیید پاسخ پرسش فنی" },
           "success": { "en": "The query was closed.", "fa": "بسته شد." },
           "redirect": "/p/technical-query-details?id={technicalQueryId}",
           "steps": [
@@ -360,7 +360,7 @@
                 "priorityText",
                 { "key": "raisedDate", "label": { "en": "Raised", "fa": "ثبت" }, "type": "date" },
                 { "key": "requiredResponseDate", "label": { "en": "Required by", "fa": "مهلت" }, "type": "date" },
-                { "key": "isOverdue", "label": { "en": "Overdue", "fa": "دیرکرد" } },
+                { "key": "isOverdue", "label": { "en": "Overdue", "fa": "معوق" } },
                 { "key": "responseText", "wide": true },
                 { "key": "respondedDate", "label": { "en": "Responded", "fa": "تاریخ پاسخ" }, "type": "date" }
               ]

@@ -42,7 +42,7 @@
     },
     "list": {
       "work-order-skills": {
-        "title": { "en": "Work order required skills", "fa": "مهارت‌های موردنیاز دستورکار" },
+        "title": { "en": "Work order required skills", "fa": "مهارت‌های موردنیاز دستور کار" },
         "table": "def:related-table",
         "columns": [
           { "key": "skill", "width": 220 },

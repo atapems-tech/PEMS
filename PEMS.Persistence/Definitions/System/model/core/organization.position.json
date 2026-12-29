@@ -383,7 +383,7 @@
           }
         },
         "fields": [
-          { "field": "title", "maxLength": 200, "kind": null },
+          { "field": "title", "kind": null },
           { "field": "position-code", "kind": null },
           { "field": "department", "optionsFrom": "organization-departments" },
           { "field": "description", "kind": "textArea", "span": 2 },

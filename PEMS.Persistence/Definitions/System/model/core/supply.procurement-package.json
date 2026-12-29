@@ -311,7 +311,7 @@
           ]
         },
         "record": "packageId",
-        "fields": [{ "field": "stage", "name": "newStage", "required": true, "maxLength": null }]
+        "fields": [{ "field": "stage", "name": "newStage", "required": true }]
       },
       "procurement-package-approve": {
         "columns": 1,

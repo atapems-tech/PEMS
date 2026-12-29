@@ -131,7 +131,7 @@
         "title": { "en": "Source", "fa": "منبع" },
         "choices": [
           { "slug": "replenishment", "value": "Replenishment", "title": { "en": "Stock shortage", "fa": "کمبود انبار" } },
-          { "slug": "work-order-direct-purchase", "value": "WorkOrderDirectPurchase", "title": { "en": "Work-order direct purchase", "fa": "خرید مستقیم دستورکار" } },
+          { "slug": "work-order-direct-purchase", "value": "WorkOrderDirectPurchase", "title": { "en": "Work-order direct purchase", "fa": "خرید مستقیم دستور کار" } },
           { "slug": "material-requisition", "value": "MaterialRequisition", "title": { "en": "Engineering MR", "fa": "MR مهندسی" } }
         ]
       },

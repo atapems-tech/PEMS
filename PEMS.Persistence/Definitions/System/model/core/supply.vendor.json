@@ -274,10 +274,6 @@
               "gate": "record",
               "deny": [
                 {
-                  "when": "values.newStatus != 'NotQualified' and values.newStatus != 'Pending' and values.newStatus != 'Qualified' and values.newStatus != 'Suspended' and values.newStatus != 'Expired'",
-                  "message": { "fa": "وضعیت صلاحیت نامعتبر است.", "en": "The qualification status is not valid." }
-                },
-                {
                   "when": "!isEmpty(values.effectiveDate) and !isEmpty(values.expiryDate) and dateOf(values.expiryDate) < dateOf(values.effectiveDate)",
                   "message": { "fa": "تاریخ انقضا پیش از تاریخ اعتبار است.", "en": "The expiry date is before the effective date." }
                 }

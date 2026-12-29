@@ -1165,13 +1165,12 @@
           { "field": "part-price", "step": "0.01", "min": 0 },
           { "field": "currency", "optionsFrom": "pc-form-currencies-opts" },
           { "field": "type-designation", "optionsFrom": "pc-form-type-designations-opts" },
-          { "field": "spare-part-serial-no", "maxLength": null },
-          { "field": "equipment-serial-no", "maxLength": null },
-          { "field": "manufacturer-drawing-no", "maxLength": null },
+          { "field": "spare-part-serial-no" },
+          { "field": "equipment-serial-no" },
+          { "field": "manufacturer-drawing-no" },
           {
             "field": "document-no",
-            "helpText": { "en": "If Pos/Item is mentioned, attach the related drawing or document.", "fa": "در صورت ذکر Pos/Item، نقشه یا سند مربوطه را پیوست کنید." },
-            "maxLength": null
+            "helpText": { "en": "If Pos/Item is mentioned, attach the related drawing or document.", "fa": "در صورت ذکر Pos/Item، نقشه یا سند مربوطه را پیوست کنید." }
           },
           {
             "field": "planning-method",
@@ -1391,8 +1390,7 @@
           {
             "field": "existing-part-number",
             "required": true,
-            "helpText": { "en": "Enter the existing part number and load its data.", "fa": "شماره قطعه موجود را وارد و اطلاعات آن را بارگذاری کنید." },
-            "maxLength": null
+            "helpText": { "en": "Enter the existing part number and load its data.", "fa": "شماره قطعه موجود را وارد و اطلاعات آن را بارگذاری کنید." }
           }
         ]
       },

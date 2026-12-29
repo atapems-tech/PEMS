@@ -81,7 +81,7 @@
                   "of": "reason",
                   "texts": {
                     "some": {
-                      "fa": "{validatedModelCount} مدل با شواهد اعتبارسنجی ثبت شده، اما هنوز برای استفاده‌ی تولیدی کامل تایید نشده.",
+                      "fa": "{validatedModelCount} مدل با شواهد اعتبارسنجی ثبت شده، اما هنوز برای استفاده‌ی تولیدی کامل تأیید نشده.",
                       "en": "{validatedModelCount} model(s) with validation evidence are recorded, but not yet approved for full production use."
                     },
                     "none": {

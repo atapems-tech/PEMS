@@ -317,7 +317,7 @@
                 "deny": [
                   {
                     "when": "!isEmpty(values.kind) and !(values.kind == 'Internal' or values.kind == 'Contractor' or values.kind == 'External' or values.kind == 'Temporary')",
-                    "message": { "en": "The personnel type is not valid.", "fa": "نوع پرسنل نامعتبره." }
+                    "message": { "en": "The personnel type is not valid.", "fa": "نوع پرسنل نامعتبر است." }
                   },
                   {
                     "when": "!isEmpty(values.kind) and values.kind != 'Internal' and isEmpty(values.vendorId)",
@@ -380,7 +380,7 @@
             "deny": [
               {
                 "when": "!isEmpty(values.personnelType) and !(values.personnelType == 'Internal' or values.personnelType == 'Contractor' or values.personnelType == 'External' or values.personnelType == 'Temporary')",
-                "message": { "en": "The personnel type is not valid.", "fa": "نوع پرسنل نامعتبره." }
+                "message": { "en": "The personnel type is not valid.", "fa": "نوع پرسنل نامعتبر است." }
               },
               {
                 "when": "!isEmpty(values.personnelType) and values.personnelType != 'Internal' and isEmpty(values.vendorId)",

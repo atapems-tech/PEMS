@@ -334,7 +334,7 @@
             "optionsFrom": "letter-compose-employees-opts",
             "searched": true
           },
-          { "field": "instruction", "name": "referInstruction", "kind": "textArea", "maxLength": 500, "span": 2 }
+          { "field": "instruction", "name": "referInstruction", "kind": "textArea", "span": 2 }
         ]
       }
     }

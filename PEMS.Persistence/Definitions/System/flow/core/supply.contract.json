@@ -32,7 +32,7 @@
     "statuses": [
       { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true },
       { "slug": "under-review", "title": { "en": "Under review", "fa": "در حال بررسی" } },
-      { "slug": "approved", "title": { "en": "Approved", "fa": "تاییدشده" } },
+      { "slug": "approved", "title": { "en": "Approved", "fa": "تأییدشده" } },
       { "slug": "signed", "title": { "en": "Signed", "fa": "امضاشده" } },
       { "slug": "effective", "title": { "en": "Effective", "fa": "مؤثر" } },
       { "slug": "completed", "title": { "en": "Completed", "fa": "تکمیل‌شده" }, "final": true },
@@ -104,11 +104,11 @@
           "none": "allow",
           "noMatch": {
             "en": "No configured approval authority rule fits the value and criticality class of this contract: the approval is blocked until one is configured.",
-            "fa": "هیچ قاعده‌ی ماتریس تایید پیکربندی‌شده‌ای با ارزش/بحرانی‌بودن این قرارداد مطابقت ندارد - تایید مسدود است تا این مورد پیکربندی شود."
+            "fa": "هیچ قاعده‌ی ماتریس تأیید پیکربندی‌شده‌ای با ارزش/بحرانی‌بودن این قرارداد مطابقت ندارد - تأیید مسدود است تا این مورد پیکربندی شود."
           },
           "notHolder": {
             "en": "By the configured approval matrix, this contract needs the approval of the role \"{role}\".",
-            "fa": "طبق ماتریس تایید پیکربندی‌شده، این قرارداد نیازمند تایید نقش «{role}» است."
+            "fa": "طبق ماتریس تأیید پیکربندی‌شده، این قرارداد نیازمند تأیید نقش «{role}» است."
           }
         },
         "effects": [{ "kind": "set-field", "field": "approved-date", "value": "now()" }, { "kind": "set-field", "field": "approved-by", "value": "user.employee" }]

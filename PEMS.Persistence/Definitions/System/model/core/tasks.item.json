@@ -619,7 +619,7 @@
         "buttons": [
           {
             "key": "edit",
-            "url": "/f/tm-update-item?id={id}&rowVersion={raw.rowVersion}&parentId={raw.parentId}&title={raw.title}&description={raw.description}&typeId={raw.typeId}&priority={raw.priorityCode}&storyPoints={raw.points}&startDate={raw.startDate}&dueDate={raw.dueDate}",
+            "url": "/f/tm-update-item?id={id}",
             "showWhen": "row.canEdit == true"
           },
           {
@@ -835,7 +835,7 @@
           { "key": "dueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
           "priority",
           "status",
-          { "key": "isOverdue", "header": { "en": "Overdue", "fa": "دیرکرد" }, "width": 90, "type": "bool" }
+          { "key": "isOverdue", "header": { "en": "Overdue", "fa": "معوق" }, "width": 90, "type": "bool" }
         ],
         "width": 100,
         "args": { "id": "items" }
@@ -939,7 +939,7 @@
             "optionsFrom": null
           },
           { "field": "priority", "default": "Normal", "maxLength": null },
-          { "field": "description", "maxLength": 8000 },
+          { "field": "description" },
           { "field": "assigned-to", "name": "assigneeEmployeeId", "optionsFrom": "tm-assignee-options-opts", "optionsArgs": { "id": "workSpaceId" } },
           { "field": "sprint", "optionsFrom": "tm-sprint-options-opts", "optionsArgs": { "id": "workSpaceId" } },
           { "field": "start-date" },
@@ -1057,7 +1057,7 @@
           },
           { "field": "due-date", "label": { "en": "Due", "fa": "سررسید" } },
           { "field": "priority", "default": "Normal", "required": true, "maxLength": null },
-          { "field": "description", "label": { "en": "Description (optional)", "fa": "توضیح (اختیاری)" }, "maxLength": 8000 }
+          { "field": "description", "label": { "en": "Description (optional)", "fa": "توضیح (اختیاری)" } }
         ]
       },
       "tm-archive": {
@@ -1158,7 +1158,16 @@
           "redirect": "/p/task-details?id={id}",
           "steps": [{ "handler": "record.update", "gate": "edit", "version": "rowVersion", "stale": { "use": "changed-by-someone-else" } }]
         },
+        "load": { "source": "tm-item-for-edit", "args": { "id": "param:id" } },
         "reads": {
+          "tm-item-for-edit": {
+            "title": { "en": "The values of a task for its edit form", "fa": "مقدارهای یک وظیفه برای فرم ویرایش" },
+            "permission": "Task.View",
+            "fields": ["id", "parentId", "title", "description", "typeId", "priority", "storyPoints", "startDate", "dueDate"],
+            "versionAs": "rowVersion",
+            "where": { "id": "param:id" },
+            "limit": 1
+          },
           "tm-parent-options": {
             "title": { "en": "Tasks of the same space", "fa": "وظایف همان فضا" },
             "permission": "Task.View",
@@ -1186,7 +1195,7 @@
           { "use": "row-version" },
           { "field": "parent", "optionsFrom": "tm-parent-options", "optionsArgs": { "id": "id" }, "searched": true },
           { "field": "title", "span": 2 },
-          { "field": "description", "maxLength": 8000 },
+          { "field": "description" },
           { "field": "type", "optionsFrom": "tm-item-type-options-opts", "optionsArgs": { "id": "id" } },
           { "field": "priority", "maxLength": null },
           { "field": "story-points", "step": "0.5" },

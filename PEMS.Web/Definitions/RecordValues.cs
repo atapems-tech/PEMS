@@ -31,8 +31,8 @@ public static class RecordValues
         {
             var max = field.Type switch { "text" => field.MaxLength ?? (field.Multiline ? int.MaxValue : 200), "user" => 256, "file" => 400, _ => 100 };
             if (s.Length > max) return new EntityJson.NotConvertible();
-            // a model's choice field takes the value of one of its choices only
-            if (field.Type == "choice" && field.Choices is { Count: > 0 } choices && !choices.Any(c => string.Equals(c.Value, s, StringComparison.Ordinal)))
+            // a field with closed choices takes the value of one of them only
+            if (field.OnlyChoices && field.Choices is { Count: > 0 } choices && !choices.Any(c => string.Equals(c.Value, s, StringComparison.Ordinal)))
                 return new EntityJson.NotConvertible();
         }
         if (value is int or decimal)
@@ -44,7 +44,7 @@ public static class RecordValues
     }
 
     public static object? ConvertHeld(RecordField field, string? text, string? userName)
-        => Convert(field.Type == "choice" && field.Choices is not null ? field with { Choices = null } : field, text, userName);
+        => Convert(field.OnlyChoices && field.Choices is not null ? field with { Choices = null } : field, text, userName);
 
     /// <summary>A posted value that did not convert, or the default of a field with <c>defaultInsteadOfRefuse</c> in its place.</summary>
     public static object? OrDefault(RecordField field, object? value, string? userName)

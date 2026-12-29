@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "گیرنده‌ی ترنسمیتال", "en": "Transmittal recipient" },
   "description": {
-    "fa": "یک گیرنده‌ی ترنسمیتال روی جدول TransmittalRecipients و تایید دریافت همان گیرنده.",
+    "fa": "یک گیرنده‌ی ترنسمیتال روی جدول TransmittalRecipients و تأیید دریافت همان گیرنده.",
     "en": "One recipient of a transmittal, on the table TransmittalRecipients, and the acknowledgement of receipt of that recipient."
   },
   "payload": {
@@ -35,9 +35,9 @@
       },
       { "slug": "organization", "title": { "fa": "سازمان", "en": "Organization" }, "maxLength": 300 },
       { "slug": "response-required", "type": "bool", "title": { "fa": "نیازمند پاسخ", "en": "Response required" }, "default": false },
-      { "slug": "acknowledged-at", "type": "datetime", "title": { "fa": "تایید دریافت", "en": "Acknowledged" } },
-      { "slug": "acknowledged-by", "type": "lookup", "title": { "fa": "تاییدکننده", "en": "Acknowledged by" }, "use": "tasks.person" },
-      { "slug": "acknowledgement-note", "title": { "fa": "یادداشت تایید", "en": "Acknowledgement note" }, "multiline": true }
+      { "slug": "acknowledged-at", "type": "datetime", "title": { "fa": "تأیید دریافت", "en": "Acknowledged" } },
+      { "slug": "acknowledged-by", "type": "lookup", "title": { "fa": "تأییدکننده", "en": "Acknowledged by" }, "use": "tasks.person" },
+      { "slug": "acknowledgement-note", "title": { "fa": "یادداشت تأیید", "en": "Acknowledgement note" }, "multiline": true }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
@@ -75,7 +75,7 @@
         "args": { "id": "recipients", "title": null },
         "rows": {
           "description": {
-            "fa": "گیرندگان فعال یک ترنسمیتال و اینکه هرکدام دریافت را تایید کرده‌اند یا نه.",
+            "fa": "گیرندگان فعال یک ترنسمیتال و اینکه هرکدام دریافت را تأیید کرده‌اند یا نه.",
             "en": "The active recipients of a transmittal and whether each has acknowledged receipt."
           },
           "permission": "Transmittal.View",
@@ -97,7 +97,7 @@
             {
               "name": "acknowledgement",
               "expression": "if(row['acknowledged-at'] != null, 'done', 'pending')",
-              "texts": { "done": { "fa": "تایید شد", "en": "Acknowledged" }, "pending": { "fa": "در انتظار", "en": "Pending" } }
+              "texts": { "done": { "fa": "تأیید شد", "en": "Acknowledged" }, "pending": { "fa": "در انتظار", "en": "Pending" } }
             },
             { "name": "canAcknowledge", "gate": "acknowledge" }
           ],
@@ -121,7 +121,7 @@
               "match": { "id": "id" },
               "where": { "state": { "in": ["sent", "acknowledged"] } },
               "missing": {
-                "fa": "فقط گیرندگان یک ترانسمیتال صادرشده قابل تایید دریافت هستند.",
+                "fa": "فقط گیرندگان یک ترانسمیتال صادرشده قابل تأیید دریافت هستند.",
                 "en": "Only the recipients of an issued (Sent) transmittal can acknowledge receipt."
               }
             },
@@ -133,7 +133,7 @@
               "deny": [
                 {
                   "when": "row['acknowledged-at'] != null",
-                  "message": { "fa": "این گیرنده قبلاً تایید دریافت کرده است.", "en": "This recipient has already acknowledged receipt." }
+                  "message": { "fa": "این گیرنده قبلاً تأیید دریافت کرده است.", "en": "This recipient has already acknowledged receipt." }
                 }
               ],
               "map": { "note": "acknowledgement-note", "ackBy": "acknowledged-by", "ackAt": "acknowledged-at" },

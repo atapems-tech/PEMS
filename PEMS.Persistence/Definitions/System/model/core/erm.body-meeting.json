@@ -22,7 +22,7 @@
       "erm-body-meeting": {
         "columns": ["bodyName", "meetingTitle", "decisions", "followUp"],
         "buttons": ["edit", "toggle"],
-        "new": { "fa": "جدید: جلسات ارکان", "en": "New: Body meetings" },
+        "new": { "fa": "جدید: جلسه‌ی ارکان", "en": "New: Body meeting" },
         "rows": {
           "title": { "fa": "فهرست جلسات ارکان", "en": "Body meetings list" },
           "search": ["decisions", "follow-up", "decisions-fa"],
@@ -42,8 +42,8 @@
       "erm-body-meeting": {
         "openIn": "dialog",
         "warnOnLeave": true,
-        "create": { "title": { "fa": "جدید: جلسات ارکان", "en": "New: Body meetings" } },
-        "edit": { "title": { "fa": "ویرایش: جلسات ارکان", "en": "Edit: Body meetings" }, "actionKey": "erm-body-meeting-update" },
+        "create": { "title": { "fa": "جدید: جلسه‌ی ارکان", "en": "New: Body meeting" } },
+        "edit": { "title": { "fa": "ویرایش: جلسه‌ی ارکان", "en": "Edit: Body meeting" }, "actionKey": "erm-body-meeting-update" },
         "fields": [
           "body",
           { "name": "meeting", "optionsFrom": "km-meeting-options" },

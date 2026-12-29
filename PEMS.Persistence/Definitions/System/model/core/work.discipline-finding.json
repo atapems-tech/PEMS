@@ -22,14 +22,14 @@
       {
         "slug": "decision",
         "choices": [
-          { "slug": "approve", "value": "Approve", "title": { "en": "Approve (no objection)", "fa": "تایید (بدون ایراد)" } },
-          { "slug": "comment", "value": "Comment", "title": { "en": "Approve with a note", "fa": "تایید با یادداشت" } },
+          { "slug": "approve", "value": "Approve", "title": { "en": "Approve (no objection)", "fa": "تأیید (بدون ایراد)" } },
+          { "slug": "comment", "value": "Comment", "title": { "en": "Approve with a note", "fa": "تأیید با یادداشت" } },
           { "slug": "reject", "value": "Reject", "title": { "en": "Serious objection", "fa": "ایراد جدی دارد" } }
         ],
         "required": true,
         "maxLength": 20
       },
-      { "slug": "findings", "title": { "en": "Findings", "fa": "یافته‌ها" } },
+      { "slug": "findings", "maxLength": 2000, "title": { "en": "Findings", "fa": "یافته‌ها" } },
       {
         "slug": "failure-mode-code",
         "type": "choice",
@@ -132,12 +132,12 @@
                   "when": "number(values.mine) == 0",
                   "message": {
                     "en": "Your discipline was not asked about this work order; you cannot record an opinion.",
-                    "fa": "دیسیپلین شما برای این دستور کار ارجاع نشده - نمی‌تونی نظر ثبت کنی."
+                    "fa": "دیسیپلین شما برای این دستور کار ارجاع نشده است؛ نمی‌توانید نظر ثبت کنید."
                   }
                 },
                 {
                   "when": "number(values.referred) <= number(values.answered)",
-                  "message": { "en": "This work order has no active multi-discipline review.", "fa": "این دستور کار بازبینی چند-دیسیپلینه‌ی فعالی نداره." }
+                  "message": { "en": "This work order has no active multi-discipline review.", "fa": "این دستور کار بازبینی چند-دیسیپلینه‌ی فعالی ندارد." }
                 }
               ],
               "compute": { "decision": "values.decision" },
@@ -167,7 +167,7 @@
         "record": "work-order",
         "fields": [
           { "field": "decision", "maxLength": null },
-          { "field": "findings", "label": { "en": "Findings / explanation", "fa": "یافته / توضیح" }, "kind": "textarea", "maxLength": 2000, "span": 2 },
+          { "field": "findings", "label": { "en": "Findings / explanation", "fa": "یافته / توضیح" }, "kind": "textarea", "span": 2 },
           { "field": "failure-mode-code", "label": { "en": "Failure mode (from this discipline, optional)", "fa": "حالت خرابی (از دید این دیسیپلین - اختیاری)" } },
           { "field": "failure-cause-code", "label": { "en": "Failure cause (from this discipline, optional)", "fa": "علت خرابی (از دید این دیسیپلین - اختیاری)" } }
         ]

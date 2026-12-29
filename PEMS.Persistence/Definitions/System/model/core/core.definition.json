@@ -1308,7 +1308,7 @@
             "label": { "en": "Name of the step that leads here (English)", "fa": "نام گامی که به اینجا می‌رسد (انگلیسی)" },
             "required": true,
             "maxLength": 200,
-            "placeholder": { "en": "Approve", "fa": "تایید" }
+            "placeholder": { "en": "Approve", "fa": "تأیید" }
           },
           {
             "name": "stepFa",

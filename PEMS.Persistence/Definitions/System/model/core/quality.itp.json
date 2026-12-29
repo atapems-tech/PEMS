@@ -195,7 +195,7 @@
         "permission": "Inspection.Create|Inspection.Approve",
         "warnOnLeave": true,
         "step": "approve",
-        "save": { "permission": "Inspection.Create|Inspection.Approve", "success": { "fa": "ITP تایید و فعال شد.", "en": "ITP approved and activated." } }
+        "save": { "permission": "Inspection.Create|Inspection.Approve", "success": { "fa": "ITP تأیید و فعال شد.", "en": "ITP approved and activated." } }
       }
     },
     "detail": {

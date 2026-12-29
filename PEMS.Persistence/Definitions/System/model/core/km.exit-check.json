@@ -33,8 +33,8 @@
       "km-exit-check": {
         "openIn": "dialog",
         "warnOnLeave": true,
-        "create": { "title": { "fa": "ثبت بندهای چک‌لیست خروج", "en": "New exit checklist items" } },
-        "edit": { "title": { "fa": "ویرایش بندهای چک‌لیست خروج", "en": "Edit exit checklist items" } },
+        "create": { "title": { "fa": "ثبت بند چک‌لیست خروج", "en": "New exit checklist item" } },
+        "edit": { "title": { "fa": "ویرایش بند چک‌لیست خروج", "en": "Edit exit checklist item" } },
         "fields": ["code", "title", "title-fa", "display-order"]
       }
     }

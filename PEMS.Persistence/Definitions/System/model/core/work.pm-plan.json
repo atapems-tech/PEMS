@@ -173,12 +173,12 @@
           { "key": "intervalDays", "header": { "en": "Days", "fa": "روز" }, "width": 70 },
           { "key": "nextDueDate", "width": 120, "type": "date" },
           { "key": "lastExecutionDate", "header": { "en": "Last done", "fa": "آخرین اجرا" }, "width": 120, "type": "date" },
-          { "key": "isOverdue", "header": { "en": "Overdue", "fa": "دیرکرد" }, "width": 80, "type": "bool" },
+          { "key": "isOverdue", "header": { "en": "Overdue", "fa": "معوق" }, "width": 80, "type": "bool" },
           { "key": "nextDueMeterReading", "header": { "en": "Next meter", "fa": "کنتور بعدی" }, "width": 100 }
         ],
         "width": 130,
         "buttons": [
-          { "key": "wo", "label": { "en": "Generate work order", "fa": "ساخت دستورکار" }, "url": "/f/maintenance-plan-generate-wo?planId={id}" },
+          { "key": "wo", "label": { "en": "Generate work order", "fa": "ساخت دستور کار" }, "url": "/f/maintenance-plan-generate-wo?planId={id}" },
           { "key": "meter", "label": { "en": "Record meter reading", "fa": "ثبت قرائت کنتور" }, "url": "/f/maintenance-plan-record-meter?planId={id}" },
           {
             "key": "off",
@@ -197,7 +197,7 @@
               "id": "actions",
               "blocks": [
                 { "href": "/p/maintenance-plan-assignments", "text": { "en": "New plan", "fa": "برنامه‌ی جدید" } },
-                { "href": "/f/maintenance-plan-generate-due", "text": { "en": "Generate every due work order", "fa": "ساخت همه‌ی دستورکارهای سررسید" } }
+                { "href": "/f/maintenance-plan-generate-due", "text": { "en": "Generate every due work order", "fa": "ساخت همه‌ی دستور کارهای سررسید" } }
               ]
             },
             { "id": "plans", "list": "data-grid", "settings": { "pageSize": 25, "height": 560 } }
@@ -384,21 +384,20 @@
                 },
                 {
                   "when": "not (values.status in ['Approved', 'Active'])",
-                  "message": { "fa": "فقط استراتژی تاییدشده یا فعال قابل استفاده است.", "en": "Only an approved or active strategy can be used." }
+                  "message": { "fa": "فقط استراتژی تأییدشده یا فعال قابل استفاده است.", "en": "Only an approved or active strategy can be used." }
                 },
                 { "when": "values.aactive != 'true' or values.astatus != 'Active'", "message": { "fa": "تخصیص فعال نیست.", "en": "The assignment is not active." } },
                 {
                   "when": "len(trim(text(values.title))) < 5 or not matches(trim(text(values.title)), '.*[A-Za-zÀ-ɏء-يٮ-ۓ].*')",
                   "message": { "fa": "عنوان برنامه باید حداقل 5 نویسه و شامل حروف باشد.", "en": "The plan title must be at least 5 characters and contain letters." }
                 },
-                { "when": "not (values.trigger in ['Calendar', 'Meter', 'Both'])", "message": { "fa": "نوع تریگر معتبر نیست.", "en": "The trigger type is not valid." } },
                 {
                   "when": "values.trigger in ['Calendar', 'Both'] and not (number(text(values.interval)) > 0)",
                   "message": { "fa": "تناوب باید بزرگ‌تر از صفر باشد.", "en": "The interval must be greater than zero." }
                 },
                 {
                   "when": "values.trigger in ['Calendar', 'Both'] and diffDays(text(values.due), today()) < 0 and not (lower(text(values.allowpast)) in ['true', 'on', '1'])",
-                  "message": { "fa": "سررسید بعدی در گذشته است. برای پذیرفتن آن، تایید صریح لازم است.", "en": "The next due date is in the past. Confirm explicitly to allow it." }
+                  "message": { "fa": "سررسید بعدی در گذشته است. برای پذیرفتن آن، تأیید صریح لازم است.", "en": "The next due date is in the past. Confirm explicitly to allow it." }
                 }
               ],
               "compute": { "title": "trim(text(values.title))" },
@@ -437,10 +436,6 @@
                     "fa": "تناوب برنامه نمی‌تواند از فاصله‌ی بازرسی استراتژی ({inspection} روز) بیشتر باشد.",
                     "en": "The plan interval cannot exceed the strategy inspection interval ({inspection} days)."
                   }
-                },
-                {
-                  "when": "not isEmpty(values.mode) and not (values.mode in ['Fixed', 'Floating'])",
-                  "message": { "fa": "سیاست زمان‌بندی معتبر نیست.", "en": "The schedule policy is not valid." }
                 },
                 {
                   "when": "isEmpty(values.jobplan)",
@@ -642,11 +637,11 @@
         ]
       },
       "maintenance-plan-generate-due": {
-        "title": { "en": "Generate every due work order", "fa": "ساخت همه‌ی دستورکارهای سررسید" },
+        "title": { "en": "Generate every due work order", "fa": "ساخت همه‌ی دستور کارهای سررسید" },
         "submitLabel": { "en": "Generate", "fa": "ساخت" },
         "save": {
           "permission": "MaintenancePlan.Edit",
-          "success": { "en": "The due work orders were generated.", "fa": "دستورکارهای سررسید ساخته شدند." },
+          "success": { "en": "The due work orders were generated.", "fa": "دستور کارهای سررسید ساخته شدند." },
           "redirect": "/p/maintenance-plans",
           "transaction": false,
           "steps": [
@@ -674,9 +669,9 @@
               "all": true,
               "action": "maintenance-plan-generate-wo",
               "label": { "column": "plan-number" },
-              "result": { "en": "The due work orders were generated.", "fa": "دستورکارهای سررسید ساخته شدند." },
+              "result": { "en": "The due work orders were generated.", "fa": "دستور کارهای سررسید ساخته شدند." },
               "partial": {
-                "fa": "{done} دستورکار سررسید ساخته شد؛ برای {failed} برنامه ساخته نشد: {failedLabels}",
+                "fa": "{done} دستور کار سررسید ساخته شد؛ برای {failed} برنامه ساخته نشد: {failedLabels}",
                 "en": "{done} due work orders were generated; {failed} plans got none: {failedLabels}"
               }
             }
@@ -685,16 +680,16 @@
         "fields": [
           {
             "name": "confirm",
-            "label": { "en": "Generate a work order for every plan that is due", "fa": "برای همه‌ی برنامه‌های سررسیده دستورکار ساخته شود" },
+            "label": { "en": "Generate a work order for every plan that is due", "fa": "برای همه‌ی برنامه‌های سررسیده دستور کار ساخته شود" },
             "kind": "checkbox",
             "required": true,
-            "messages": { "required": { "en": "Confirm to generate the work orders.", "fa": "برای ساخت دستورکارها تأیید کنید." } }
+            "messages": { "required": { "en": "Confirm to generate the work orders.", "fa": "برای ساخت دستور کارها تأیید کنید." } }
           }
         ],
         "columns": 1,
         "reads": {
           "maintenance-plan-due": {
-            "title": { "fa": "برنامه‌های سررسیدشده‌ی بدون دستورکار باز", "en": "Due plans without an open work order" },
+            "title": { "fa": "برنامه‌های سررسیدشده‌ی بدون دستور کار باز", "en": "Due plans without an open work order" },
             "permission": "MaintenancePlan.Edit",
             "parameters": { "permission": "MaintenancePlan.Edit", "fields": ["plan-number", "next-due-date"], "where": { "use": "due-plans" }, "sort": ["next-due-date"] }
           },
@@ -785,12 +780,12 @@
         }
       },
       "maintenance-plan-generate-wo": {
-        "title": { "en": "Generate a work order from the plan", "fa": "ساخت دستورکار از برنامه" },
+        "title": { "en": "Generate a work order from the plan", "fa": "ساخت دستور کار از برنامه" },
         "submitLabel": { "en": "Generate", "fa": "ساخت" },
         "save": {
-          "title": { "en": "Generate a work order", "fa": "ساخت دستورکار" },
+          "title": { "en": "Generate a work order", "fa": "ساخت دستور کار" },
           "permission": "MaintenancePlan.Edit",
-          "success": { "en": "The work order was generated from the plan; open it from the work orders.", "fa": "دستورکار از برنامه ساخته شد؛ از فهرست دستورکارها باز کنید." },
+          "success": { "en": "The work order was generated from the plan; open it from the work orders.", "fa": "دستور کار از برنامه ساخته شد؛ از فهرست دستور کارها باز کنید." },
           "redirect": "/p/maintenance-plans",
           "steps": [
             { "use": "asked" },

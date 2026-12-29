@@ -64,7 +64,7 @@
           "status"
         ],
         "buttons": ["open", "edit", "toggle"],
-        "new": { "fa": "جدید: ممیزی‌های ریسک", "en": "New: Risk audits" },
+        "new": { "fa": "جدید: ممیزی ریسک", "en": "New: Risk audit" },
         "rows": {
           "title": { "fa": "فهرست ممیزی‌های ریسک", "en": "Risk audits list" },
           "fields": [
@@ -97,9 +97,9 @@
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": {
-          "title": { "fa": "جدید: ممیزی‌های ریسک", "en": "New: Risk audits" },
+          "title": { "fa": "جدید: ممیزی ریسک", "en": "New: Risk audit" },
           "save": {
-            "title": { "fa": "ثبت: ممیزی‌های ریسک", "en": "Create: Risk audits" },
+            "title": { "fa": "ثبت: ممیزی ریسک", "en": "Create: Risk audit" },
             "success": { "fa": "ذخیره شد.", "en": "Saved." },
             "redirect": "/p/erm-audit",
             "steps": [
@@ -137,7 +137,7 @@
             ]
           }
         },
-        "edit": { "title": { "fa": "ویرایش: ممیزی‌های ریسک", "en": "Edit: Risk audits" }, "actionKey": "erm-audit-update", "fields": { "report-file": null } },
+        "edit": { "title": { "fa": "ویرایش: ممیزی ریسک", "en": "Edit: Risk audit" }, "actionKey": "erm-audit-update", "fields": { "report-file": null } },
         "fields": [
           "code",
           "audit-kind",
@@ -192,12 +192,12 @@
             { "id": "audit-check", "component": "def:erm-audit-check-grid", "inputs": { "asked": "?f.auditId={{params.id|url}}" } },
             {
               "id": "audit-check-new",
-              "blocks": [{ "href": "/f/erm-audit-check?audit={{params.id|url}}", "text": { "fa": "جدید: ردیف‌های چک‌لیست ممیزی", "en": "New: Audit checklist rows" } }]
+              "blocks": [{ "href": "/f/erm-audit-check?audit={{params.id|url}}", "text": { "fa": "جدید: ردیف چک‌لیست ممیزی", "en": "New: Audit checklist row" } }]
             },
             { "id": "finding", "component": "def:erm-finding-grid", "inputs": { "asked": "?f.auditId={{params.id|url}}" } },
             {
               "id": "finding-new",
-              "blocks": [{ "href": "/f/erm-finding?audit={{params.id|url}}", "text": { "fa": "جدید: یافته‌های ممیزی", "en": "New: Audit findings" } }]
+              "blocks": [{ "href": "/f/erm-finding?audit={{params.id|url}}", "text": { "fa": "جدید: یافته‌ی ممیزی", "en": "New: Audit finding" } }]
             }
           ]
         }

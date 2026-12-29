@@ -78,8 +78,8 @@
         ]
       },
       { "slug": "state", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } },
-      { "slug": "approved-by", "title": { "en": "Approved by", "fa": "تاییدکننده" }, "maxLength": 200 },
-      { "slug": "approved-at", "type": "datetime", "title": { "en": "Approved on", "fa": "زمان تایید" } }
+      { "slug": "approved-by", "title": { "en": "Approved by", "fa": "تأییدکننده" }, "maxLength": 200 },
+      { "slug": "approved-at", "type": "datetime", "title": { "en": "Approved on", "fa": "زمان تأیید" } }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
@@ -173,10 +173,10 @@
           "record": "rcmDecisionId",
           "right": "RCMFMEA.Approve",
           "from": "draft",
-          "refusal": { "en": "This decision is not ready for approval.", "fa": "این تصمیم آماده‌ی تایید نیست." }
+          "refusal": { "en": "This decision is not ready for approval.", "fa": "این تصمیم آماده‌ی تأیید نیست." }
         },
         "title": { "en": "Approve the RCM decision", "fa": "تأیید تصمیم RCM" },
-        "success": { "en": "RCM decision approved.", "fa": "تصمیم RCM تایید شد." },
+        "success": { "en": "RCM decision approved.", "fa": "تصمیم RCM تأیید شد." },
         "record": ["equipmentClassId", "rcmDecisionId"],
         "fields": []
       },

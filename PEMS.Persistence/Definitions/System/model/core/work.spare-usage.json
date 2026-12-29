@@ -34,7 +34,7 @@
     },
     "list": {
       "work-order-spares": {
-        "title": { "en": "Work order spare parts", "fa": "قطعات یدکی دستورکار" },
+        "title": { "en": "Work order spare parts", "fa": "قطعات یدکی دستور کار" },
         "table": "def:related-table",
         "columns": [
           { "key": "material", "width": 280, "header": { "en": "Material", "fa": "ماده" } },
@@ -89,9 +89,9 @@
               "refuse": [
                 {
                   "when": "coalesce(number(values.quantity), 0) <= 0",
-                  "message": { "en": "The used quantity must be greater than zero.", "fa": "تعداد مصرف باید بزرگ‌تر از صفر باشه." }
+                  "message": { "en": "The used quantity must be greater than zero.", "fa": "تعداد مصرف باید بزرگ‌تر از صفر باشد." }
                 },
-                { "when": "coalesce(number(values.unitCost), 0) < 0", "message": { "en": "The unit cost cannot be negative.", "fa": "قیمت واحد نمی‌تونه منفی باشه." } }
+                { "when": "coalesce(number(values.unitCost), 0) < 0", "message": { "en": "The unit cost cannot be negative.", "fa": "قیمت واحد نمی‌تواند منفی باشد." } }
               ],
               "compute": { "total": "isEmpty(values.unitCost) ? '' : number(values.unitCost) * number(values.quantity)", "at": "now()" }
             },
@@ -212,7 +212,7 @@
               "refuse": [
                 {
                   "when": "coalesce(number(values.returnQuantity), 0) <= 0",
-                  "message": { "en": "The returned quantity must be greater than zero.", "fa": "مقدار برگشتی باید بزرگ‌تر از صفر باشه." }
+                  "message": { "en": "The returned quantity must be greater than zero.", "fa": "مقدار برگشتی باید بزرگ‌تر از صفر باشد." }
                 }
               ],
               "texts": { "back": { "fa": "برگشت از دستور کار #{{order}}", "en": "Returned from work order #{{order}}" } },

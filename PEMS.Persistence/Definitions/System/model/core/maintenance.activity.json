@@ -110,9 +110,9 @@
         },
         "columns": 1,
         "fields": [
-          { "field": "code", "maxLength": 500 },
-          { "field": "name", "maxLength": 500 },
-          { "field": "name-fa", "maxLength": 500 },
+          { "field": "code" },
+          { "field": "name" },
+          { "field": "name-fa" },
           {
             "name": "maintenanceGroupId",
             "kind": "select",

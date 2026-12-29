@@ -92,7 +92,7 @@
               "fileTypes": "'.xlsx, .pdf (tag scan)'",
               "flow": {
                 "en": "Upload → Review → Commit / Discard. The PDF tag scan creates equipment from confirmed tags.",
-                "fa": "آپلود ← بازبینی ← ثبت نهایی / دور انداختن. اسکن PDF از تگ‌های تاییدشده تجهیز می‌سازد."
+                "fa": "آپلود ← بازبینی ← ثبت نهایی / دور انداختن. اسکن PDF از تگ‌های تأییدشده تجهیز می‌سازد."
               },
               "url": "'/p/equipment-import'"
             }

@@ -11,7 +11,7 @@
   "payload": {
     "model": { "module": "vdr", "slug": "comment", "titleField": "comment-no" },
     "shared": {
-      "comment-id": { "field": "comment-text", "name": "commentId", "kind": "number", "hidden": true, "maxLength": null },
+      "comment-id": { "field": "comment-text", "name": "commentId", "kind": "number", "hidden": true },
       "item-id": { "field": "vdr-item", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "hidden": true, "optionsFrom": null }
     },
     "storage": {
@@ -33,7 +33,7 @@
     },
     "fields": [
       { "slug": "vdr-item", "type": "lookup", "title": { "fa": "مدرک", "en": "Document" }, "target": "vdr.item", "required": true },
-      { "slug": "submission", "type": "lookup", "title": { "fa": "ویرایش", "en": "Revision" }, "target": "vdr.submission" },
+      { "slug": "submission", "type": "lookup", "title": { "fa": "بازنگری", "en": "Revision" }, "target": "vdr.submission" },
       { "slug": "comment-no", "title": { "fa": "شماره", "en": "No" }, "maxLength": 30, "numbering": "C-{seq:3}", "numberingScope": ["vdr-item"] },
       { "slug": "sheet", "title": { "fa": "شیت", "en": "Sheet" }, "maxLength": 100 },
       { "slug": "zone", "title": { "fa": "زون", "en": "Zone" }, "maxLength": 100 },
@@ -75,7 +75,7 @@
         "choices": [
           { "slug": "open-comment", "value": "OpenComment", "title": { "fa": "باز", "en": "Open" } },
           { "slug": "vendor-response-pending", "value": "VendorResponsePending", "title": { "fa": "در انتظار پاسخ فروشنده", "en": "Vendor response pending" } },
-          { "slug": "verified", "value": "Verified", "title": { "fa": "تاییدشده", "en": "Verified" } },
+          { "slug": "verified", "value": "Verified", "title": { "fa": "تأییدشده", "en": "Verified" } },
           { "slug": "no-action-required", "value": "NoActionRequired", "title": { "fa": "نیازی به اقدام نیست", "en": "No action required" } },
           { "slug": "closed", "value": "Closed", "title": { "fa": "بسته‌شده", "en": "Closed" } }
         ]
@@ -113,11 +113,11 @@
       { "slug": "page-number", "type": "number", "title": { "fa": "صفحه", "en": "Page" } },
       { "slug": "pin-x", "type": "decimal", "title": { "fa": "x", "en": "Pin x" } },
       { "slug": "pin-y", "type": "decimal", "title": { "fa": "y", "en": "Pin y" } },
-      { "slug": "marks-revision-required", "type": "bool", "title": { "fa": "نیازمند رویژن", "en": "Marks a revision as required" } },
+      { "slug": "marks-revision-required", "type": "bool", "title": { "fa": "نیازمند بازنگری", "en": "Marks a revision as required" } },
       {
         "slug": "triggered-revision",
         "type": "lookup",
-        "title": { "fa": "رویژن ایجادشده", "en": "Revision it triggered" },
+        "title": { "fa": "بازنگری ایجادشده", "en": "Revision it triggered" },
         "target": "documents.revision",
         "targetLabel": "revision-no",
         "labelWith": "model"
@@ -143,7 +143,7 @@
           { "key": "raisedBy", "header": { "en": "Raised by", "fa": "مطرح‌کننده" } },
           { "key": "raised", "width": 110, "type": "date", "header": { "en": "Raised", "fa": "مطرح‌شده" } },
           { "key": "status", "width": 150 },
-          { "key": "marksRevision", "width": 120, "type": "bool", "header": { "en": "Marks Revision", "fa": "علامت ویرایش" } },
+          { "key": "marksRevision", "width": 120, "type": "bool", "header": { "en": "Marks Revision", "fa": "علامت بازنگری" } },
           { "key": "response", "width": 260 }
         ],
         "buttons": [
@@ -327,11 +327,11 @@
           "raisedByName",
           { "field": "comment-category", "name": "category", "maxLength": null },
           { "field": "comment-severity", "name": "severity", "maxLength": null },
-          { "field": "sheet", "maxLength": null },
-          { "field": "zone", "maxLength": null },
-          { "field": "reference", "maxLength": null },
-          { "field": "comment-text", "kind": "textArea", "span": 2, "maxLength": null },
-          { "field": "required-action", "maxLength": null },
+          { "field": "sheet" },
+          { "field": "zone" },
+          { "field": "reference" },
+          { "field": "comment-text", "kind": "textArea", "span": 2 },
+          { "field": "required-action" },
           { "field": "due-date", "label": { "en": "Due date", "fa": "سررسید" }, "kind": "date" },
           { "name": "attachment", "label": { "en": "Attachment (optional)", "fa": "پیوست (اختیاری)" }, "kind": "file", "span": 2 }
         ]
@@ -415,7 +415,7 @@
         "fields": [
           { "field": "vdr-item", "name": "documentId", "kind": "number", "hidden": true, "optionsFrom": null },
           { "use": "comment-id" },
-          { "field": "response-text", "required": true, "maxLength": null }
+          { "field": "response-text", "required": true }
         ]
       },
       "eng-intel-add-comment": {
@@ -445,7 +445,7 @@
         },
         "fields": [
           { "field": "vdr-item", "name": "documentId", "kind": "number", "hidden": true, "optionsFrom": null },
-          { "field": "comment-text", "label": { "en": "New comment", "fa": "نظر جدید" }, "maxLength": null }
+          { "field": "comment-text", "label": { "en": "New comment", "fa": "نظر جدید" } }
         ]
       }
     },

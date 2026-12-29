@@ -33,7 +33,7 @@
       "erm-assessment": {
         "columns": ["entryCode", "assessedOn", "kind", "severity", "probability", "rpn", "level"],
         "buttons": ["edit", "toggle"],
-        "new": { "fa": "جدید: ارزیابی‌ها", "en": "New: Assessments" },
+        "new": { "fa": "جدید: ارزیابی", "en": "New: Assessment" },
         "rows": {
           "title": { "fa": "فهرست ارزیابی‌ها", "en": "Assessments list" },
           "search": [],
@@ -53,8 +53,8 @@
       "erm-assessment": {
         "openIn": "dialog",
         "warnOnLeave": true,
-        "create": { "title": { "fa": "جدید: ارزیابی‌ها", "en": "New: Assessments" } },
-        "edit": { "title": { "fa": "ویرایش: ارزیابی‌ها", "en": "Edit: Assessments" }, "actionKey": "erm-assessment-update" },
+        "create": { "title": { "fa": "جدید: ارزیابی", "en": "New: Assessment" } },
+        "edit": { "title": { "fa": "ویرایش: ارزیابی", "en": "Edit: Assessment" }, "actionKey": "erm-assessment-update" },
         "fields": ["entry", "assessed-on", "kind", "severity", "probability", { "name": "assessor", "optionsFrom": "erm-user-options" }]
       }
     }

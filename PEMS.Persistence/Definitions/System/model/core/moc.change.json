@@ -230,7 +230,7 @@
         "use": "step-of-the-change",
         "with": { "take": ["approve", "approve-high", "senior-approve"] },
         "title": { "en": "Approve", "fa": "تأیید" },
-        "success": { "en": "Approved.", "fa": "تایید شد." }
+        "success": { "en": "Approved.", "fa": "تأیید شد." }
       },
       "moc-assess-risk": {
         "use": "step-of-the-change",
@@ -259,7 +259,7 @@
               "as": "mark",
               "handler": "record.update",
               "id": "field:mocId",
-              "deny": [{ "when": "user.employee == null", "message": { "fa": "«actorEmployeeId» الزامی است.", "en": "'actorEmployeeId' is required." } }],
+              "deny": [{ "when": "user.employee == null", "message": { "fa": "کاربر شما به کارمندی وصل نیست؛ از مدیر سامانه بخواهید آن را وصل کند.", "en": "Your user is not linked to an employee; ask the administrator to link it." } }],
               "map": { "note": "updated-documents-note", "documentsUpdated": "documents-updated" },
               "values": { "documentsUpdated": "literal:true" }
             }
@@ -281,7 +281,7 @@
               "as": "mark",
               "handler": "record.update",
               "id": "field:mocId",
-              "deny": [{ "when": "user.employee == null", "message": { "fa": "«actorEmployeeId» الزامی است.", "en": "'actorEmployeeId' is required." } }],
+              "deny": [{ "when": "user.employee == null", "message": { "fa": "کاربر شما به کارمندی وصل نیست؛ از مدیر سامانه بخواهید آن را وصل کند.", "en": "Your user is not linked to an employee; ask the administrator to link it." } }],
               "values": { "trainingCompleted": "literal:true" },
               "map": ["trainingCompleted"]
             }
@@ -303,10 +303,10 @@
               "handler": "record.update",
               "id": "field:mocId",
               "deny": [
-                { "when": "user.employee == null", "message": { "fa": "«actorEmployeeId» الزامی است.", "en": "'actorEmployeeId' is required." } },
+                { "when": "user.employee == null", "message": { "fa": "کاربر شما به کارمندی وصل نیست؛ از مدیر سامانه بخواهید آن را وصل کند.", "en": "Your user is not linked to an employee; ask the administrator to link it." } },
                 {
                   "when": "row.status != 'approved' and row.status != 'implementing'",
-                  "message": { "fa": "این MOC هنوز تایید نهایی نشده - ابتدا باید تایید بشه.", "en": "This MOC is not finally approved yet; it must be approved first." }
+                  "message": { "fa": "این MOC هنوز تأیید نهایی نشده است؛ ابتدا باید تأیید شود.", "en": "This MOC is not finally approved yet; it must be approved first." }
                 }
               ]
             }

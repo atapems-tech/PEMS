@@ -65,7 +65,7 @@
         "set": { "override-status": "'Approved'", "override-approved-by": "values.employee", "override-approved-at": "now()" },
         "values": { "employee": "context:employeeId" }
       },
-      "comment": { "field": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "kind": "text", "span": null, "maxLength": null },
+      "comment": { "field": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "kind": "text", "span": null },
       "override-decided": {
         "as": "v",
         "handler": "values.compute",
@@ -73,7 +73,7 @@
           { "when": "values.held != 'Pending'", "message": { "fa": "استثنای در انتظاری وجود ندارد.", "en": "There is no pending override." } },
           {
             "when": "not isEmpty(values.employee) and values.employee == values.requestedBy",
-            "message": { "fa": "تفکیک وظایف: امکان تایید یا رد کار خودتان وجود ندارد.", "en": "Separation of duties: you cannot approve or reject your own work." }
+            "message": { "fa": "تفکیک وظایف: امکان تأیید یا رد کار خودتان وجود ندارد.", "en": "Separation of duties: you cannot approve or reject your own work." }
           }
         ],
         "values": { "held": "step:a.override-status", "requestedBy": "step:a.override-requested-by", "employee": "context:employeeId" }
@@ -140,8 +140,8 @@
     },
     "form": {
       "strategy-override-approve": {
-        "title": { "en": "Approve the override", "fa": "تایید عبور اضطراری" },
-        "submitLabel": { "en": "Approve the override", "fa": "تایید عبور اضطراری" },
+        "title": { "en": "Approve the override", "fa": "تأیید عبور اضطراری" },
+        "submitLabel": { "en": "Approve the override", "fa": "تأیید عبور اضطراری" },
         "save": {
           "title": { "en": "The override decision was recorded.", "fa": "تصمیم درباره‌ی عبور اضطراری ثبت شد." },
           "permission": "MaintenanceStrategy.Approve",

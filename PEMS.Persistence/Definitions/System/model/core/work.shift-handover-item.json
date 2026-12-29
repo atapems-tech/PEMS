@@ -24,7 +24,7 @@
         "choices": [
           { "slug": "active-permit", "value": "ActivePermit", "title": { "en": "Active permit", "fa": "مجوز فعال" } },
           { "slug": "suspended-permit", "value": "SuspendedPermit", "title": { "en": "Suspended permit", "fa": "مجوز معلق" } },
-          { "slug": "open-work-order", "value": "OpenWorkOrder", "title": { "en": "Open work order", "fa": "دستورکار باز" } },
+          { "slug": "open-work-order", "value": "OpenWorkOrder", "title": { "en": "Open work order", "fa": "دستور کار باز" } },
           { "slug": "active-isolation", "value": "ActiveIsolation", "title": { "en": "Active isolation", "fa": "ایزولاسیون فعال" } },
           { "slug": "valid-gas-test", "value": "ValidGasTest", "title": { "en": "Valid gas test", "fa": "تست گاز معتبر" } },
           { "slug": "open-approval", "value": "OpenApproval", "title": { "en": "Open approval", "fa": "تأیید باز" } },
@@ -39,7 +39,7 @@
         "title": { "fa": "نوع مرجع", "en": "Reference type" },
         "choices": [
           { "slug": "permit", "value": "Permit", "title": { "en": "Permit", "fa": "مجوز کار" } },
-          { "slug": "work-order", "value": "WorkOrder", "title": { "en": "Work order", "fa": "دستورکار" } },
+          { "slug": "work-order", "value": "WorkOrder", "title": { "en": "Work order", "fa": "دستور کار" } },
           { "slug": "isolation-point", "value": "IsolationPoint", "title": { "en": "Isolation point", "fa": "نقطه‌ی ایزولاسیون" } },
           { "slug": "gas-test", "value": "GasTest", "title": { "en": "Gas test", "fa": "تست گاز" } },
           { "slug": "simops-conflict", "value": "SimopsConflict", "title": { "en": "Simultaneous work conflict", "fa": "تداخل کارهای هم‌زمان" } }

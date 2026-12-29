@@ -89,11 +89,11 @@
         }
       },
       { "slug": "checked", "title": { "fa": "بررسی‌شده", "en": "Checked" } },
-      { "slug": "approved", "title": { "fa": "تاییدشده", "en": "Approved" } },
+      { "slug": "approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
       { "slug": "issued", "title": { "fa": "صادرشده", "en": "Issued" } },
       { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" } },
       { "slug": "revise", "title": { "fa": "اصلاح و ارسال مجدد", "en": "Revise & resubmit" } },
-      { "slug": "client-approved", "title": { "fa": "تایید کارفرما", "en": "Client Approved" }, "final": true },
+      { "slug": "client-approved", "title": { "fa": "تأیید کارفرما", "en": "Client Approved" }, "final": true },
       { "slug": "archived", "title": { "fa": "بایگانی‌شده", "en": "Archived" }, "final": true },
       { "slug": "superseded", "title": { "fa": "منسوخ‌شده", "en": "Superseded" }, "final": true }
     ],

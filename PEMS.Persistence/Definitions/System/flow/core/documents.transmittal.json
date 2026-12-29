@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "چرخه‌ی ترنسمیتال", "en": "Transmittal lifecycle" },
   "description": {
-    "fa": "پیش‌نویس ارسال می‌شود (اگر پاسخ لازم باشد سررسید پاسخ ثبت می‌شود)، همه‌ی گیرندگان تایید می‌کنند یا لغو می‌شود؛ ترنسمیتال لغوشده به‌صورت پیش‌نویس جدیدی که جایگزین آن است دوباره صادر می‌شود.",
+    "fa": "پیش‌نویس ارسال می‌شود (اگر پاسخ لازم باشد سررسید پاسخ ثبت می‌شود)، همه‌ی گیرندگان تأیید می‌کنند یا لغو می‌شود؛ ترنسمیتال لغوشده به‌صورت پیش‌نویس جدیدی که جایگزین آن است دوباره صادر می‌شود.",
     "en": "A draft is sent (the response due date is set when a response is required), acknowledged by every recipient, or cancelled; a cancelled transmittal is reissued as a new draft that supersedes it."
   },
   "payload": {
@@ -13,7 +13,7 @@
     "statuses": [
       { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
       { "slug": "sent", "title": { "fa": "ارسال‌شده", "en": "Sent" } },
-      { "slug": "acknowledged", "title": { "fa": "تاییدشده", "en": "Acknowledged" } },
+      { "slug": "acknowledged", "title": { "fa": "تأییدشده", "en": "Acknowledged" } },
       { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" } }
     ],
     "transitions": [
@@ -50,7 +50,7 @@
       },
       {
         "slug": "acknowledge",
-        "title": { "fa": "همه‌ی گیرندگان تایید کردند", "en": "Every recipient acknowledged" },
+        "title": { "fa": "همه‌ی گیرندگان تأیید کردند", "en": "Every recipient acknowledged" },
         "from": ["sent"],
         "to": "acknowledged",
         "gate": "acknowledge"

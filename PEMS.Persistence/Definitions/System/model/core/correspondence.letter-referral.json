@@ -60,7 +60,7 @@
           "exists": { "model": "correspondence.letter", "match": { "id": "letter" }, "where": { "is-active": true, "status": { "notIn": ["Closed", "Rejected"] } } }
         },
         "to": ["employee", "letter.registered-by"],
-        "title": { "fa": "یادآوری: ارجاع عقب‌افتاده", "en": "Reminder: referral overdue" },
+        "title": { "fa": "یادآوری: ارجاع معوق", "en": "Reminder: referral overdue" },
         "show": { "days": "max(1, diffDays(today(), values['due-date']))" },
         "message": {
           "fa": "{letter.letter-number} - {letter.subject}: {days} روز تأخیر از {due-date}",

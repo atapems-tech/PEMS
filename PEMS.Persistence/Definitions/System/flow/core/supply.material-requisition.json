@@ -14,7 +14,7 @@
       { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true },
       { "slug": "submitted", "title": { "en": "Submitted", "fa": "ارسال‌شده" } },
       { "slug": "technical-review", "title": { "en": "Under Technical Review", "fa": "در حال بررسی فنی" } },
-      { "slug": "approved", "title": { "en": "Approved", "fa": "تاییدشده" } },
+      { "slug": "approved", "title": { "en": "Approved", "fa": "تأییدشده" } },
       { "slug": "issued", "title": { "en": "Issued to Procurement", "fa": "صادرشده برای خرید" } },
       { "slug": "closed", "title": { "en": "Closed", "fa": "بسته‌شده" }, "final": true },
       { "slug": "cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" }, "final": true }
@@ -29,7 +29,7 @@
         "gate": "edit",
         "inbox": false
       },
-      { "slug": "approve", "title": { "en": "Approved", "fa": "تاییدشده" }, "from": ["technical-review"], "to": "approved", "gate": "approve", "inbox": false },
+      { "slug": "approve", "title": { "en": "Approved", "fa": "تأییدشده" }, "from": ["technical-review"], "to": "approved", "gate": "approve", "inbox": false },
       {
         "slug": "issue",
         "title": { "en": "Issued to Procurement", "fa": "صادرشده برای خرید" },

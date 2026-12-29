@@ -32,14 +32,14 @@
         "refuse": [
           { "when": "isEmpty(user.employee)", "message": { "fa": "هیچ کارمندی به حساب کاربری شما وصل نیست.", "en": "No employee is linked to your user account." } },
           { "when": "sets.site.size == 0", "message": { "fa": "یک انبار فعال انتخاب کنید.", "en": "Pick an active warehouse." } },
-          { "when": "sets.orders.size == 0", "message": { "fa": "دستورکار یا ردیف متریال پیدا نشد.", "en": "Work order or material line not found." } },
+          { "when": "sets.orders.size == 0", "message": { "fa": "دستور کار یا ردیف متریال پیدا نشد.", "en": "Work order or material line not found." } },
           { "use": "order-takes-material" },
           { "when": "sets.picked.size == 0", "message": { "fa": "دست‌کم برای یک ردیف مقدار وارد کنید.", "en": "Enter a quantity for at least one line." } }
         ],
         "cases": [
           {
             "write": "create",
-            "texts": { "purpose": { "fa": "تأمین اقلام دستورکار {{order}}", "en": "Warehouse intake of work order {{order}}" } },
+            "texts": { "purpose": { "fa": "تأمین اقلام دستور کار {{order}}", "en": "Warehouse intake of work order {{order}}" } },
             "set": {
               "warehouse": "sets.site.first.id",
               "work-order": "row.id",
@@ -97,7 +97,7 @@
       "order-takes-material": {
         "when": "not (sets.orders.first.status in ['Assigned', 'InProgress', 'OnHold'])",
         "message": {
-          "fa": "متریال فقط وقتی دستورکار در وضعیت «واگذارشده»، «در حال انجام» یا «متوقف» است درخواست می‌شود.",
+          "fa": "متریال فقط وقتی دستور کار در وضعیت «واگذارشده»، «در حال انجام» یا «متوقف» است درخواست می‌شود.",
           "en": "Materials can be requested only while the work order is Assigned, In Progress or On Hold."
         }
       },
@@ -381,13 +381,13 @@
               "refuse": [
                 { "when": "isEmpty(user.employee)", "message": { "fa": "هیچ کارمندی به حساب کاربری شما وصل نیست.", "en": "No employee is linked to your user account." } },
                 { "when": "sets.site.size == 0", "message": { "fa": "یک انبار فعال انتخاب کنید.", "en": "Pick an active warehouse." } },
-                { "when": "sets.orders.size == 0", "message": { "fa": "دستورکار یا ردیف متریال پیدا نشد.", "en": "Work order or material line not found." } },
+                { "when": "sets.orders.size == 0", "message": { "fa": "دستور کار یا ردیف متریال پیدا نشد.", "en": "Work order or material line not found." } },
                 { "use": "order-takes-material" },
                 {
                   "when": "coalesce(number(posted.quantity), 0) == 0",
                   "message": { "fa": "دست‌کم برای یک ردیف مقدار وارد کنید.", "en": "Enter a quantity for at least one line." }
                 },
-                { "when": "sets.picked.size == 0", "message": { "fa": "دستورکار یا ردیف متریال پیدا نشد.", "en": "Work order or material line not found." } },
+                { "when": "sets.picked.size == 0", "message": { "fa": "دستور کار یا ردیف متریال پیدا نشد.", "en": "Work order or material line not found." } },
                 {
                   "when": "not sets.picked.first.stock",
                   "message": { "fa": "فقط ردیف‌های انباری از انبار تأمین می‌شوند.", "en": "Only stock lines are sourced from a warehouse." }
@@ -626,7 +626,7 @@
                 {
                   "text": {
                     "en": "Pick the warehouse that supplies the lines. A draft store requisition is raised for that warehouse with each line linked to its work-order line; submit, approve, reserve and issue it as usual. Direct-purchase lines go to procurement, not to the warehouse.",
-                    "fa": "انبار تأمین‌کننده را انتخاب کنید. برای آن انبار یک درخواست انبار پیش‌نویس ساخته می‌شود که هر ردیفش به ردیف دستورکار وصل است؛ ارسال، تأیید، رزرو و تحویل آن مثل همیشه انجام می‌شود. ردیف‌های خرید مستقیم به تدارکات می‌روند، نه انبار."
+                    "fa": "انبار تأمین‌کننده را انتخاب کنید. برای آن انبار یک درخواست انبار پیش‌نویس ساخته می‌شود که هر ردیفش به ردیف دستور کار وصل است؛ ارسال، تأیید، رزرو و تحویل آن مثل همیشه انجام می‌شود. ردیف‌های خرید مستقیم به تدارکات می‌روند، نه انبار."
                   }
                 }
               ]

@@ -161,7 +161,7 @@
         "maxLength": 100,
         "choices": [{ "use": "documents.types" }]
       },
-      { "slug": "revision-no", "title": { "fa": "ویرایش", "en": "Revision" }, "maxLength": 50 },
+      { "slug": "revision-no", "title": { "fa": "بازنگری", "en": "Revision" }, "maxLength": 50 },
       { "slug": "status", "title": { "fa": "وضعیت در رجیستر مدارک", "en": "Status in the document register" }, "maxLength": 50, "choices": "vdr.item.workflow-status" },
       { "slug": "comment-status", "title": { "fa": "وضعیت نظر", "en": "Comment status" }, "maxLength": 50, "choices": "vdr.submission.review-category" },
       { "slug": "on-hold", "type": "bool", "title": { "fa": "نگه‌داشته", "en": "On hold" } },
@@ -234,7 +234,7 @@
           { "key": "revision", "width": 70, "type": "number", "header": { "en": "Rev", "fa": "ویرایش" } },
           { "key": "latestCategory", "width": 120, "header": { "en": "Latest Category", "fa": "آخرین دسته" } },
           { "key": "status", "header": null },
-          { "key": "overdue", "width": 95, "type": "bool", "header": { "en": "Overdue", "fa": "تأخیر" } }
+          { "key": "overdue", "width": 95, "type": "bool", "header": { "en": "Overdue", "fa": "معوق" } }
         ],
         "width": 160,
         "buttons": [{ "key": "open", "label": { "en": "View", "fa": "مشاهده" }, "method": null }],
@@ -292,7 +292,7 @@
           "key": "vdr-list",
           "title": { "fa": "مدارک فروشندگان", "en": "Vendor documents" },
           "description": {
-            "fa": "مدارک فعال فروشندگان با آخرین ویرایش و دسته، فیلتر شده با پروژه، فروشنده، وضعیت و متن جستجو.",
+            "fa": "مدارک فعال فروشندگان با آخرین بازنگری و دسته، فیلتر شده با پروژه، فروشنده، وضعیت و متن جستجو.",
             "en": "The active vendor documents with the latest revision and category, filtered by project, vendor, status and a search text."
           },
           "permission": "VDR.View",
@@ -330,7 +330,7 @@
           "vdr-vendors-at-risk": {
             "title": { "fa": "فروشندگان در معرض تأخیر VDR", "en": "VDR vendors at risk" },
             "description": {
-              "fa": "ده فروشنده با بیشترین مدرک عقب‌افتاده، با میانگین تأخیر اولین ارسال (روز) و سطح ریسک؛ با فیلتر پروژه.",
+              "fa": "ده فروشنده با بیشترین مدرک معوق، با میانگین تأخیر اولین ارسال (روز) و سطح ریسک؛ با فیلتر پروژه.",
               "en": "The ten vendors with the most overdue documents, with the average delay of the first submission (days) and the risk level; filtered by project."
             },
             "permission": "VDR.View",
@@ -594,14 +594,14 @@
         "columns": [
           { "key": "total", "type": "number", "header": { "en": "Total", "fa": "جمع" } },
           { "key": "overdue", "type": "number" },
-          { "key": "slaOverdue", "width": 130, "type": "number", "header": { "en": "SLA overdue", "fa": "عقب‌افتاده از SLA" } },
+          { "key": "slaOverdue", "width": 130, "type": "number", "header": { "en": "SLA overdue", "fa": "معوق نسبت به SLA" } },
           { "key": "onTimePercent", "width": 120, "type": "number", "header": { "en": "On time %", "fa": "درصد به‌موقع" } }
         ],
         "width": 110,
         "args": { "id": "vdr-counts" },
         "rows": {
           "description": {
-            "fa": "جمع مدارک فعال، عقب‌افتاده، عقب‌افتاده از SLA (۱۰ روز کاری برای نظر و ۱۵ روز کاری برای بازگشت)، درصد به‌موقع و شمار فروشندگان در معرض تأخیر؛ با فیلتر پروژه.",
+            "fa": "جمع مدارک فعال، معوق، معوق نسبت به SLA (۱۰ روز کاری برای نظر و ۱۵ روز کاری برای بازگشت)، درصد به‌موقع و شمار فروشندگان در معرض تأخیر؛ با فیلتر پروژه.",
             "en": "The active vendor documents: total, overdue, past the SLA (10 working days for the comments and 15 for the return), the on-time percentage and the number of vendors at risk; filtered by project."
           },
           "permission": "VDR.View",
@@ -669,7 +669,7 @@
           },
           {
             "key": "edit",
-            "url": "/f/vdr-update-details?vdrItemId={id}&documentDescription={raw.editDescription}&documentClass={raw.editClass}&plannedFirstIssueDate={raw.plannedIso}&equipmentTag={raw.editEquipment}&disciplineCodeRaw={raw.editDiscipline}",
+            "url": "/f/vdr-update-details?vdrItemId={id}",
             "icon": "bi-pencil",
             "showWhen": "row.canEdit == true"
           },
@@ -796,19 +796,14 @@
             { "name": "canReturn", "expression": "row['review-step'] == 'return-to-vendor'" },
             { "name": "canAddComment", "expression": "row.submissionCount > 0" },
             { "name": "canNumbers", "expression": "hasRole('SystemAdmin')" },
-            { "name": "vendorHref", "expression": "'/p/vendor-details?id=' + text(row.vendorId)" },
-            { "name": "plannedIso", "expression": "left(text(coalesce(row['planned-first-issue-date'], '')), 10)" },
-            { "name": "editClass", "expression": "text(coalesce(row['document-class'], ''))" }
+            { "name": "vendorHref", "expression": "'/p/vendor-details?id=' + text(row.vendorId)" }
           ],
           "as": {
             "description": "document-description",
-            "editDescription": "document-description",
             "type": "document-type-code",
             "plannedFirstIssue": "planned-first-issue-date",
             "vendorFormatNo": "vendor-format-number",
             "class": "document-class",
-            "editDiscipline": "discipline-code",
-            "editEquipment": "equipmentTag",
             "vendor": "vendorName",
             "project": "projectName",
             "po": "poNumber",
@@ -859,7 +854,7 @@
           { "key": "documentTypeCode", "header": { "en": "Type", "fa": "نوع" }, "width": 90 },
           { "key": "workflowStatus", "width": 130 },
           { "key": "plannedFirstIssueDate", "header": { "en": "Planned", "fa": "برنامه‌ریزی" }, "width": 120, "type": "date" },
-          { "key": "isOverdue", "header": { "en": "Overdue", "fa": "عقب‌افتاده" }, "width": 90, "type": "bool" }
+          { "key": "isOverdue", "header": { "en": "Overdue", "fa": "معوق" }, "width": 90, "type": "bool" }
         ],
         "width": 160,
         "args": { "idField": "vdrItemId", "id": "vdr" },
@@ -1028,14 +1023,13 @@
             "optionsFrom": "mdb-equipment-options",
             "searched": true
           },
-          { "field": "document-type-code", "placeholder": { "en": "DWG / DSH / PRC ...", "fa": "DWG / DSH / PRC ..." }, "maxLength": null },
-          { "field": "document-number", "span": 2, "maxLength": null },
-          { "field": "mr-number", "maxLength": null },
+          { "field": "document-type-code", "placeholder": { "en": "DWG / DSH / PRC ...", "fa": "DWG / DSH / PRC ..." } },
+          { "field": "document-number", "span": 2 },
+          { "field": "mr-number" },
           {
             "field": "material-code",
             "placeholder": { "en": "e.g. 0611", "fa": "مثلاً 0611" },
-            "helpText": { "en": "Appendix 4, official numbering", "fa": "پیوست ۴، شماره‌گذاری رسمی" },
-            "maxLength": null
+            "helpText": { "en": "Appendix 4, official numbering", "fa": "پیوست ۴، شماره‌گذاری رسمی" }
           },
           {
             "name": "typologyCode",
@@ -1043,7 +1037,7 @@
             "placeholder": { "en": "e.g. GS, LG, IS ...", "fa": "مثلاً GS، LG، IS ..." },
             "helpText": { "en": "Appendix 3, vendor-format numbering", "fa": "پیوست ۳، شماره‌گذاری با قالب فروشنده" }
           },
-          { "field": "document-description", "label": { "en": "Document description", "fa": "شرح مدرک" }, "span": 2, "maxLength": null },
+          { "field": "document-description", "label": { "en": "Document description", "fa": "شرح مدرک" }, "span": 2 },
           {
             "name": "responsiblePartyCode",
             "label": { "en": "Responsible party", "fa": "طرف مسئول" },
@@ -1137,7 +1131,7 @@
                 {
                   "when": "row.status == 'Issued'",
                   "message": {
-                    "fa": "مدرک {document-number} صادر شده است - برای اصلاح، رویژن جدید بسازید نه تعلیق.",
+                    "fa": "مدرک {document-number} صادر شده است - برای اصلاح، بازنگری جدید بسازید نه تعلیق.",
                     "en": "The document {document-number} is issued: create a new revision to correct it, not a hold."
                   }
                 },
@@ -1270,7 +1264,7 @@
           }
         },
         "fields": [
-          { "name": "revisionNo", "kind": "number", "label": { "en": "Revision (set by the system)", "fa": "ویرایش (توسط سیستم)" }, "required": true, "hidden": true },
+          { "name": "revisionNo", "kind": "number", "label": { "en": "Revision (set by the system)", "fa": "بازنگری (توسط سیستم)" }, "required": true, "hidden": true },
           { "name": "vendorTransmittalNo", "label": { "en": "Vendor transmittal no.", "fa": "شماره ترنسمیتال فروشنده" }, "required": true },
           { "name": "vendorActualIssuedDate", "kind": "date", "label": { "en": "Vendor issued date", "fa": "تاریخ صدور فروشنده" } },
           {
@@ -1292,6 +1286,25 @@
       "vdr-update-details": {
         "title": { "en": "Edit the details", "fa": "ویرایش جزئیات" },
         "openIn": "dialog",
+        "load": { "source": "vdr-item-for-edit", "args": { "id": "param:vdrItemId" } },
+        "reads": {
+          "vdr-item-for-edit": {
+            "title": { "en": "The details of a vendor document for its edit form", "fa": "جزئیات یک مدرک فروشنده برای فرم ویرایش" },
+            "permission": "VDR.View",
+            "fields": ["id", "document-description", "document-class", "planned-first-issue-date", "discipline-code", "vendor-format-number"],
+            "where": { "id": "param:id" },
+            "lookups": { "equipmentTag": "equipment.tag-number" },
+            "as": {
+              "vdrItemId": "id",
+              "documentDescription": "document-description",
+              "documentClass": "document-class",
+              "plannedFirstIssueDate": "planned-first-issue-date",
+              "disciplineCodeRaw": "discipline-code",
+              "vendorFormatDocumentNumber": "vendor-format-number"
+            },
+            "limit": 1
+          }
+        },
         "submitLabel": { "en": "Edit the details", "fa": "ویرایش جزئیات" },
         "save": {
           "title": { "fa": "ویرایش جزئیات مدرک فروشنده", "en": "Edit the details of a vendor document" },
@@ -1333,11 +1346,11 @@
         },
         "record": "vdrItemId",
         "fields": [
-          { "field": "document-description", "kind": "textArea", "span": 2, "maxLength": null },
+          { "field": "document-description", "kind": "textArea", "span": 2 },
           { "field": "document-class", "label": { "en": "Class", "fa": "کلاس" }, "min": 1 },
           { "field": "planned-first-issue-date", "kind": "date" },
           { "name": "equipmentTag", "label": { "en": "Equipment tag", "fa": "تگ تجهیز" } },
-          { "field": "discipline-code", "name": "disciplineCodeRaw", "maxLength": null },
+          { "field": "discipline-code", "name": "disciplineCodeRaw" },
           { "name": "vendorFormatDocumentNumber", "label": { "en": "Vendor format document no.", "fa": "شماره مدرک با قالب فروشنده" }, "span": 2 }
         ]
       }
@@ -1406,7 +1419,7 @@
                 { "key": "class", "label": { "en": "Class", "fa": "کلاس" }, "type": "number" },
                 { "key": "plannedFirstIssue", "label": { "en": "Planned first issue", "fa": "اولین صدور برنامه‌ریزی‌شده" }, "type": "date" },
                 { "key": "vendorFormatNo", "label": { "en": "Vendor format no.", "fa": "شماره با قالب فروشنده" }, "mono": true },
-                { "key": "overdue", "label": { "en": "Overdue", "fa": "دیرکرد" }, "type": "bool" },
+                { "key": "overdue", "label": { "en": "Overdue", "fa": "معوق" }, "type": "bool" },
                 { "key": "description", "label": { "en": "Description", "fa": "شرح" }, "wide": true }
               ]
             },
@@ -1681,17 +1694,17 @@
           { "field": "vendorName", "header": { "fa": "فروشنده", "en": "Vendor" } },
           { "field": "projectName", "header": { "fa": "پروژه", "en": "Project" } },
           { "field": "disciplineText", "header": { "fa": "دیسیپلین", "en": "Discipline" } },
-          { "field": "revision", "header": { "fa": "ویرایش", "en": "Revision" } },
+          { "field": "revision", "header": { "fa": "بازنگری", "en": "Revision" } },
           { "field": "latestCategory", "header": { "fa": "آخرین دسته", "en": "Latest Category" } },
           { "field": "status", "header": { "fa": "وضعیت", "en": "Status" } },
-          { "field": "overdueText", "header": { "fa": "تأخیر", "en": "Overdue" } }
+          { "field": "overdueText", "header": { "fa": "معوق", "en": "Overdue" } }
         ],
         "dateSeparator": "_"
       },
       "vdr-intake-create": {
         "title": { "fa": "ثبت مدرک فروشنده از ورودی هوشمند", "en": "Register a vendor document from the intake" },
         "description": {
-          "fa": "مدرک VDR را از فایل ورودی می‌سازد: فروشنده با نام پیدا می‌شود و اگر نبود ساخته می‌شود، و نخستین ارسال (ویرایش صفر) با فایل همراه مدرک ثبت می‌شود.",
+          "fa": "مدرک VDR را از فایل ورودی می‌سازد: فروشنده با نام پیدا می‌شود و اگر نبود ساخته می‌شود، و نخستین ارسال (بازنگری صفر) با فایل همراه مدرک ثبت می‌شود.",
           "en": "Makes the VDR item of an intake file: the vendor is found by name and made when missing, and the first submission (revision 0) with the file is made with the item."
         },
         "success": { "en": "VDR item created", "fa": "مدرک VDR ثبت شد." },

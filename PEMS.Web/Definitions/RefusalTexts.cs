@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
@@ -142,6 +143,26 @@ public static class RefusalTexts
     public static TranslatableText Gone => EngineText("refusal.recordNoLongerExists2");
     public static TranslatableText Missing => EngineText("refusal.recordMissing");
     public static TranslatableText NotValid => EngineText("refusal.valueNotValid");
+
+    /// <summary>What a value that does not fit its field should have been: one of the choices, a shorter text, a number within the limits.</summary>
+    public static TranslatableText NotFitting(RecordField field, string? given)
+    {
+        if (field.OnlyChoices && field.Choices is { Count: > 0 } choices)
+            return EngineText("refusal.chooseOneOf", TranslatableText.Of(("en", Titles(c => c.En, "en")), ("fa", Titles(c => c.Fa ?? c.En, "fa"))));
+        if (field.Type == "text" && field.MaxLength is { } most && given?.Length > most) return EngineText("refusal.atMostCharacters", most);
+        return field switch
+        {
+            { Min: { } min, Max: { } max } => EngineText("refusal.numberBetween", Plain(min), Plain(max)),
+            { Min: { } min } => EngineText("refusal.numberAtLeast", Plain(min)),
+            { Max: { } max } => EngineText("refusal.numberAtMost", Plain(max)),
+            _ => NotValid,
+        };
+
+        string Titles(Func<RecordChoice, string?> title, string language)
+            => string.Join(DefaultTexts.In(DefaultTexts.Text("list.comma"), language), choices.Select(c => title(c) ?? c.Value));
+        static string Plain(decimal limit) => limit.ToString("0.####", CultureInfo.InvariantCulture);
+    }
+
     public static TranslatableText Required => EngineText("refusal.fieldRequired");
     public static TranslatableText Exists => EngineText("refusal.alreadyExists");
     public static TranslatableText InUse => EngineText("refusal.recordUseCannotDeleted");

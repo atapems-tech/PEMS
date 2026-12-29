@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "ارسال مدرک فروشنده", "en": "Vendor document submission" },
   "description": {
-    "fa": "یک ویرایش ارسال‌شده‌ی یک مدرک فروشنده، روی جدول VDRSubmissions.",
+    "fa": "یک بازنگری ارسال‌شده‌ی یک مدرک فروشنده، روی جدول VDRSubmissions.",
     "en": "One submitted revision of a vendor document, on the table VDRSubmissions."
   },
   "payload": {
@@ -71,7 +71,7 @@
     },
     "fields": [
       { "slug": "vdr-item", "type": "lookup", "title": { "fa": "مدرک", "en": "VDR item" }, "target": "vdr.item", "required": true },
-      { "slug": "revision-no", "type": "number", "title": { "fa": "ویرایش", "en": "Revision" }, "required": true },
+      { "slug": "revision-no", "type": "number", "title": { "fa": "بازنگری", "en": "Revision" }, "required": true },
       { "slug": "vendor-transmittal-no", "title": { "fa": "ترانسمیتال فروشنده", "en": "Vendor transmittal" }, "maxLength": 100 },
       { "slug": "client-transmittal-no", "title": { "fa": "ترانسمیتال کارفرما", "en": "Client transmittal" }, "maxLength": 100 },
       {
@@ -136,7 +136,7 @@
       "unique": [
         {
           "fields": ["vdr-item", "revision-no"],
-          "message": { "fa": "این ویرایش قبلاً برای این مدرک ثبت شده است.", "en": "This revision was already submitted for this document." }
+          "message": { "fa": "این بازنگری قبلاً برای این مدرک ثبت شده است.", "en": "This revision was already submitted for this document." }
         }
       ]
     },
@@ -237,7 +237,7 @@
               "let": { "commentDue": "row['comment-date'] == null and row.contractorDue != null", "returnDue": "row['reply-sheet-date'] == null and row.returnDue != null" },
               "expression": "if(let.commentDue, if(now() > row.contractorDue, 'contractorLate', 'contractor'), let.returnDue, if(now() > row.returnDue, 'returnLate', 'return'))"
             },
-            { "name": "overdueWord", "expression": "'x'", "texts": { "x": { "fa": "(تاخیر)", "en": "(overdue)" } } },
+            { "name": "overdueWord", "expression": "'x'", "texts": { "x": { "fa": "(معوق)", "en": "(overdue)" } } },
             {
               "name": "dueLabel",
               "expression": "row.dueKind",
@@ -290,7 +290,7 @@
         "args": { "idField": "value", "id": "files", "title": null },
         "rows": {
           "description": {
-            "fa": "فایل اصلی، برگه نظر و برگه پاسخ هر ارسال، یک ردیف برای هر فایل، از جدیدترین ویرایش.",
+            "fa": "فایل اصلی، برگه نظر و برگه پاسخ هر ارسال، یک ردیف برای هر فایل، از جدیدترین بازنگری.",
             "en": "The main file, comment sheet and reply sheet of each submission, one row per file, newest revision first."
           },
           "permission": "VDR.View",
@@ -494,7 +494,7 @@
       },
       "vdr-submission-options-opts": {
         "title": { "fa": "ارسال‌های مدرک", "en": "Submissions of the document" },
-        "description": { "fa": "ویرایش‌های مدرک، برای فرمی که یکی را می‌گیرد.", "en": "The revisions of the document, for a form that names one." },
+        "description": { "fa": "بازنگری‌های مدرک، برای فرمی که یکی را می‌گیرد.", "en": "The revisions of the document, for a form that names one." },
         "permission": "VDR.View",
         "kind": "provider",
         "provider": "record-options",

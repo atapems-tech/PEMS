@@ -343,7 +343,7 @@
                   {
                     "text": {
                       "en": "Upload your existing MDR Excel register - it is validated and staged first; nothing enters the main register until you confirm.",
-                      "fa": "فایل اکسل رجیستر MDR فعلی را آپلود کنید - ابتدا اعتبارسنجی و مرحله‌بندی می‌شود؛ تا تایید شما هیچ داده‌ای وارد رجیستر اصلی نمی‌شود."
+                      "fa": "فایل اکسل رجیستر MDR فعلی را آپلود کنید - ابتدا اعتبارسنجی و مرحله‌بندی می‌شود؛ تا تأیید شما هیچ داده‌ای وارد رجیستر اصلی نمی‌شود."
                     }
                   },
                   { "href": "/f/mdr-import-upload", "text": { "en": "Upload a workbook", "fa": "بارگذاری فایل" } },
@@ -437,7 +437,7 @@
                   {
                     "text": {
                       "en": "Upload your existing VDR Excel register - it is validated and staged first; nothing enters the main register until you confirm.",
-                      "fa": "فایل اکسل رجیستر VDR فعلی را آپلود کنید - ابتدا اعتبارسنجی و مرحله‌بندی می‌شود؛ تا تایید شما هیچ داده‌ای وارد رجیستر اصلی نمی‌شود."
+                      "fa": "فایل اکسل رجیستر VDR فعلی را آپلود کنید - ابتدا اعتبارسنجی و مرحله‌بندی می‌شود؛ تا تأیید شما هیچ داده‌ای وارد رجیستر اصلی نمی‌شود."
                     }
                   },
                   { "href": "/f/vdr-import-upload", "text": { "en": "Upload a workbook", "fa": "بارگذاری فایل" } },

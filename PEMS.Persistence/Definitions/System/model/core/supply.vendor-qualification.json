@@ -37,7 +37,7 @@
       { "slug": "category", "normalize": ["trim", "emptyNull", { "cut": 100 }], "choices": "used" },
       { "slug": "effective-date", "type": "date", "title": { "fa": "شروع اعتبار", "en": "Effective from" } },
       { "slug": "expiry-date", "type": "date", "title": { "fa": "انقضا", "en": "Expires" } },
-      { "slug": "evidence-reference", "title": { "fa": "مرجع مدرک", "en": "Evidence reference" }, "normalize": ["trim", "emptyNull", { "cut": 500 }] },
+      { "slug": "evidence-reference", "maxLength": 300, "title": { "fa": "مرجع مدرک", "en": "Evidence reference" }, "normalize": ["trim", "emptyNull", { "cut": 500 }] },
       { "slug": "changed-by", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
       { "slug": "change-date", "type": "datetime", "title": { "fa": "زمان تغییر", "en": "Changed at" }, "default": "$now" },
       { "slug": "reason", "multiline": true, "normalize": ["trim", "emptyNull", { "cut": 1000 }] }

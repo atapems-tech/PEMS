@@ -909,7 +909,7 @@
               {
                 "when": "values.requires == 'true' and values.confirmed == '0'",
                 "message": {
-                  "fa": "فروشنده‌ی این پیشنهاد واجد صلاحیت تاییدشده نیست - این مناقصه نیازمند صلاحیت است.",
+                  "fa": "فروشنده‌ی این پیشنهاد واجد صلاحیت تأییدشده نیست - این مناقصه نیازمند صلاحیت است.",
                   "en": "The vendor of this bid is not confirmed as qualified and this tender requires qualification."
                 }
               }

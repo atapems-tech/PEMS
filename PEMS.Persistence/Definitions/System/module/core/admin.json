@@ -41,7 +41,7 @@
               "title": { "en": "Engineering Manager", "fa": "مدیر مهندسی" },
               "description": {
                 "en": "Leads Engineering: document approval, cross-discipline review and final approval of Work Orders originating in Engineering.",
-                "fa": "سرپرستی مهندسی: تأیید مدارک، بازبینی میان‌دیسیپلینی و تأیید نهایی دستورکارهایی که از مهندسی آغاز شده‌اند."
+                "fa": "سرپرستی مهندسی: تأیید مدارک، بازبینی میان‌دیسیپلینی و تأیید نهایی دستور کارهایی که از مهندسی آغاز شده‌اند."
               },
               "system": true,
               "domain": "Engineering",
@@ -53,7 +53,7 @@
               "title": { "en": "Engineering Supervisor", "fa": "سرپرست مهندسی" },
               "description": {
                 "en": "Supervises Engineering work: document checks, work request approval and Work Order final approval.",
-                "fa": "نظارت بر کار مهندسی: کنترل مدارک، تأیید درخواست کار و تأیید نهایی دستورکار."
+                "fa": "نظارت بر کار مهندسی: کنترل مدارک، تأیید درخواست کار و تأیید نهایی دستور کار."
               },
               "system": true,
               "domain": "Engineering",
@@ -167,7 +167,7 @@
               "title": { "en": "Maintenance Manager", "fa": "مدیر نگهداری و تعمیرات" },
               "description": {
                 "en": "Heads Maintenance: rejects or cancels Work Orders and gives final approval for Work Orders originating in Maintenance.",
-                "fa": "سرپرست نگهداری و تعمیرات: دستورکار را رد یا لغو می‌کند و دستورکارهای آغازشده از نگهداری را تأیید نهایی می‌کند."
+                "fa": "سرپرست نگهداری و تعمیرات: دستور کار را رد یا لغو می‌کند و دستور کارهای آغازشده از نگهداری را تأیید نهایی می‌کند."
               },
               "system": true,
               "domain": "Maintenance",
@@ -179,7 +179,7 @@
               "title": { "en": "Maintenance Planning Head", "fa": "رئیس برنامه‌ریزی نگهداری" },
               "description": {
                 "en": "Leads maintenance planning: creates, plans and prepares Work Orders and approves work requests.",
-                "fa": "سرپرستی برنامه‌ریزی نگهداری: دستورکار را ایجاد، برنامه‌ریزی و آماده می‌کند و درخواست کار را تأیید می‌کند."
+                "fa": "سرپرستی برنامه‌ریزی نگهداری: دستور کار را ایجاد، برنامه‌ریزی و آماده می‌کند و درخواست کار را تأیید می‌کند."
               },
               "system": true,
               "domain": "Maintenance",
@@ -189,7 +189,7 @@
             {
               "name": "MNT.PlanningExpert",
               "title": { "en": "Maintenance Planning Expert", "fa": "کارشناس برنامه‌ریزی نگهداری" },
-              "description": { "en": "Maintenance planner: creates, plans and prepares Work Orders.", "fa": "برنامه‌ریز نگهداری: دستورکار را ایجاد، برنامه‌ریزی و آماده می‌کند." },
+              "description": { "en": "Maintenance planner: creates, plans and prepares Work Orders.", "fa": "برنامه‌ریز نگهداری: دستور کار را ایجاد، برنامه‌ریزی و آماده می‌کند." },
               "system": true,
               "domain": "Maintenance",
               "category": "Functional",
@@ -236,7 +236,7 @@
               "title": { "en": "Operations Issue Authority", "fa": "مرجع صدور بهره‌برداری" },
               "description": {
                 "en": "Operations authority that issues (releases) Work Orders after permit/isolation/gas-test gates and verifies completed work.",
-                "fa": "مرجع بهره‌برداری که پس از گذر از پروانه کار، ایزوله‌سازی و آزمایش گاز دستورکار را صادر (آزاد) می‌کند و کار انجام‌شده را بررسی می‌کند."
+                "fa": "مرجع بهره‌برداری که پس از گذر از پروانه کار، ایزوله‌سازی و آزمایش گاز دستور کار را صادر (آزاد) می‌کند و کار انجام‌شده را بررسی می‌کند."
               },
               "system": true,
               "domain": "Operations",

@@ -21,7 +21,7 @@
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },
       { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 200, "required": true },
-      { "slug": "needs-confirmation", "type": "bool", "title": { "fa": "نیازمند تایید", "en": "Needs confirmation" }, "default": false }
+      { "slug": "needs-confirmation", "type": "bool", "title": { "fa": "نیازمند تأیید", "en": "Needs confirmation" }, "default": false }
     ],
     "access": { "everyone": ["read", "create"], "derived": "none" }
   }

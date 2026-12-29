@@ -4,7 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "CMMS operations dashboard", "fa": "داشبورد عملیات CMMS" },
-  "description": { "en": "Work requests, work orders, PM compliance and maintenance types", "fa": "درخواست‌ها، دستورکارها، تطابق PM و نوع تعمیرات" },
+  "description": { "en": "Work requests, work orders, PM compliance and maintenance types", "fa": "درخواست‌ها، دستور کارها، تطابق PM و نوع تعمیرات" },
   "payload": {
     "screen": { "module": "work", "slug": "cmms-operations" },
     "menu": { "in": "sec.cmms", "order": 150, "key": "cmms.operations", "title": { "en": "CMMS Operations", "fa": "عملیات CMMS" }, "icon": "bi-speedometer2" },
@@ -20,7 +20,7 @@
                 "blocks": [
                   { "href": "/p/maintenance-backlog", "text": { "en": "Maintenance Backlog", "fa": "بک‌لاگ نگهداری" } },
                   { "href": "/p/work-requests", "text": { "en": "Work Requests", "fa": "درخواست‌های کار" } },
-                  { "href": "/p/work-orders", "text": { "en": "Work Orders", "fa": "دستورکارها" } },
+                  { "href": "/p/work-orders", "text": { "en": "Work Orders", "fa": "دستور کارها" } },
                   { "href": "/p/reliability-intelligence", "text": { "en": "Maintenance Intelligence", "fa": "هوش نگهداری" } }
                 ]
               }
@@ -46,11 +46,11 @@
             {
               "source": "/d/cmms-ops-wo-totals",
               "tiles": [
-                { "id": "wo-total", "value": "workOrderTotal", "label": { "en": "Work orders (total active)", "fa": "دستورکارها (کل فعال)" }, "icon": "bi-tools" },
+                { "id": "wo-total", "value": "workOrderTotal", "label": { "en": "Work orders (total active)", "fa": "دستور کارها (کل فعال)" }, "icon": "bi-tools" },
                 {
                   "id": "wo-overdue",
                   "value": "workOrderOverdue",
-                  "label": { "en": "Work orders overdue (due date passed)", "fa": "دستورکارهای معوق (گذشتن از سررسید)" },
+                  "label": { "en": "Work orders overdue (due date passed)", "fa": "دستور کارهای معوق (گذشتن از سررسید)" },
                   "icon": "bi-alarm",
                   "settings": { "tone": "danger" }
                 }
@@ -58,7 +58,7 @@
             },
             { "id": "wr-title", "blocks": [{ "level": 6, "text": { "en": "Work request: by status", "fa": "درخواست کار: به تفکیک وضعیت" } }] },
             { "id": "wr-status", "component": "def:cmms-ops-wr-status" },
-            { "id": "wo-title", "blocks": [{ "level": 6, "text": { "en": "Work order: by status", "fa": "دستورکار: به تفکیک وضعیت" } }] },
+            { "id": "wo-title", "blocks": [{ "level": 6, "text": { "en": "Work order: by status", "fa": "دستور کار: به تفکیک وضعیت" } }] },
             { "id": "wo-status", "component": "def:cmms-ops-wo-status" },
             { "id": "pm-title", "blocks": [{ "level": 6, "text": { "en": "PM compliance", "fa": "تطابق PM" } }] },
             {
@@ -141,7 +141,7 @@
             "maxRows": 200000
           },
           "cmms-ops-wo-totals": {
-            "title": { "en": "Work order totals", "fa": "جمع‌های دستورکارها" },
+            "title": { "en": "Work order totals", "fa": "جمع‌های دستور کارها" },
             "model": "work.work-order",
             "where": { "is-active": true },
             "measures": [

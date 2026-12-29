@@ -91,7 +91,7 @@
         },
         "columns": 1,
         "fields": [
-          { "field": "step-key", "maxLength": 100 },
+          { "field": "step-key" },
           {
             "name": "approverEmployeeId",
             "kind": "select",

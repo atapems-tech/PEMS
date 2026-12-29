@@ -27,7 +27,7 @@
       "erm-event": {
         "columns": ["code", "occurredOn", { "key": "entryCode", "header": { "fa": "ریسک", "en": "Risk" } }, { "key": "description", "width": 280 }, "loss", "status"],
         "buttons": ["edit", "toggle"],
-        "new": { "fa": "جدید: رخدادها و زیان‌ها", "en": "New: Risk events and losses" },
+        "new": { "fa": "جدید: رخداد یا زیان", "en": "New: Risk event or loss" },
         "rows": {
           "title": { "fa": "فهرست رخدادها و زیان‌ها", "en": "Risk events and losses list" },
           "search": ["code", "description", "consequence", "description-fa"],
@@ -65,14 +65,14 @@
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": {
-          "title": { "fa": "جدید: رخدادها و زیان‌ها", "en": "New: Risk events and losses" },
+          "title": { "fa": "جدید: رخداد یا زیان", "en": "New: Risk event or loss" },
           "save": {
-            "title": { "fa": "ثبت: رخدادها و زیان‌ها", "en": "Create: Risk events and losses" },
+            "title": { "fa": "ثبت: رخداد یا زیان", "en": "Create: Risk event or loss" },
             "success": { "fa": "ذخیره شد.", "en": "Saved." },
             "redirect": "/p/erm-event"
           }
         },
-        "edit": { "title": { "fa": "ویرایش: رخدادها و زیان‌ها", "en": "Edit: Risk events and losses" }, "actionKey": "erm-event-update" },
+        "edit": { "title": { "fa": "ویرایش: رخداد یا زیان", "en": "Edit: Risk event or loss" }, "actionKey": "erm-event-update" },
         "fields": [
           "code",
           "occurred-on",

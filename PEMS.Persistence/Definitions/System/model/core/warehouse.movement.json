@@ -70,7 +70,7 @@
         "title": { "fa": "نوع مرجع", "en": "Reference type" },
         "maxLength": 30,
         "choices": [
-          { "slug": "work-order", "value": "WorkOrder", "title": { "fa": "دستورکار", "en": "Work order" } },
+          { "slug": "work-order", "value": "WorkOrder", "title": { "fa": "دستور کار", "en": "Work order" } },
           { "slug": "store-requisition", "value": "StoreRequisition", "title": { "fa": "درخواست انبار", "en": "Store requisition" } },
           { "slug": "irn-receipt", "value": "IrnReceipt", "title": { "fa": "رسید ورودی", "en": "Incoming receipt" } },
           { "slug": "mrs-import", "value": "MrsImport", "title": { "fa": "ورود MRS", "en": "MRS import" } },

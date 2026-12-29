@@ -6,7 +6,7 @@
   "title": { "fa": "بحرانیت تجهیز", "en": "Equipment criticality" },
   "description": {
     "en": "The published criticality class of an equipment on the EquipmentCriticalities table: one active row per equipment, written by the quick assessment and by an approved criticality assessment.",
-    "fa": "کلاس بحرانیت منتشرشده‌ی هر تجهیز روی جدول EquipmentCriticalities: برای هر تجهیز یک ردیف فعال، که ارزیابی سریع و ارزیابی تاییدشده آن را می‌نویسند."
+    "fa": "کلاس بحرانیت منتشرشده‌ی هر تجهیز روی جدول EquipmentCriticalities: برای هر تجهیز یک ردیف فعال، که ارزیابی سریع و ارزیابی تأییدشده آن را می‌نویسند."
   },
   "payload": {
     "model": { "module": "assets", "slug": "equipment-criticality", "titleField": "criticality-class" },

@@ -329,7 +329,7 @@
         "step": ["disposition", "disposition-critical"],
         "save": {
           "permission": "Inspection.Create",
-          "success": { "fa": "تعیین تکلیف ثبت شد؛ NCR بحرانی در انتظار تایید مدیر QA است.", "en": "Disposition recorded; a critical NCR waits for the QA manager approval." },
+          "success": { "fa": "تعیین تکلیف ثبت شد؛ NCR بحرانی در انتظار تأیید مدیر QA است.", "en": "Disposition recorded; a critical NCR waits for the QA manager approval." },
           "steps": [{ "as": "texts", "handler": "record.update", "required": ["disposition"] }]
         },
         "fields": [

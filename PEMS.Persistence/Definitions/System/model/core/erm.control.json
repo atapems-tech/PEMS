@@ -21,7 +21,7 @@
       "erm-control": {
         "columns": ["entryCode", { "key": "description", "width": 280 }, "controlType", "effectiveness", "isActive"],
         "buttons": ["edit", "toggle"],
-        "new": { "fa": "جدید: کنترل‌های موجود", "en": "New: Existing controls" },
+        "new": { "fa": "جدید: کنترل موجود", "en": "New: Existing control" },
         "rows": {
           "title": { "fa": "فهرست کنترل‌های موجود", "en": "Existing controls list" },
           "search": ["description", "description-fa"],
@@ -41,8 +41,8 @@
       "erm-control": {
         "openIn": "dialog",
         "warnOnLeave": true,
-        "create": { "title": { "fa": "جدید: کنترل‌های موجود", "en": "New: Existing controls" } },
-        "edit": { "title": { "fa": "ویرایش: کنترل‌های موجود", "en": "Edit: Existing controls" }, "actionKey": "erm-control-update" },
+        "create": { "title": { "fa": "جدید: کنترل موجود", "en": "New: Existing control" } },
+        "edit": { "title": { "fa": "ویرایش: کنترل موجود", "en": "Edit: Existing control" }, "actionKey": "erm-control-update" },
         "fields": ["entry", "description", "description-fa", "control-type", { "name": "owner", "optionsFrom": "erm-user-options" }, "effectiveness", "assessed-on"]
       }
     }

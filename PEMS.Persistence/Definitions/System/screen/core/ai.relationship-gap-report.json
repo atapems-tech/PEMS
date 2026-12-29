@@ -65,7 +65,7 @@
         "measures": [{ "name": "count", "fn": "count" }]
       },
       "relationship-work-order-counts": {
-        "title": { "en": "Work orders per equipment", "fa": "دستورکارهای هر تجهیز" },
+        "title": { "en": "Work orders per equipment", "fa": "دستور کارهای هر تجهیز" },
         "model": "work.work-order",
         "groupBy": "equipment",
         "as": { "equipmentId": "equipment" },

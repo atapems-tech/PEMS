@@ -4,7 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Engineering Copilot", "fa": "همیار مهندسی" },
-  "description": { "en": "Recurring NCR patterns and the root cause of document delays", "fa": "الگوهای تکراری NCR و تحلیل ریشه‌ای تاخیر مدارک" },
+  "description": { "en": "Recurring NCR patterns and the root cause of document delays", "fa": "الگوهای تکراری NCR و تحلیل ریشه‌ای تأخیر مدارک" },
   "payload": {
     "screen": { "module": "ai", "slug": "insights" },
     "shared": {
@@ -16,7 +16,7 @@
         "columns": [
           { "field": "groupName", "width": 220 },
           { "key": "count", "header": { "en": "Documents", "fa": "مدارک" }, "width": 100, "type": "number" },
-          { "key": "avgDelayDays", "header": { "en": "Average delay (days)", "fa": "میانگین تاخیر (روز)" }, "width": 160, "type": "number" }
+          { "key": "avgDelayDays", "header": { "en": "Average delay (days)", "fa": "میانگین تأخیر (روز)" }, "width": 160, "type": "number" }
         ]
       },
       "longest-delays-by-group": [
@@ -72,15 +72,15 @@
                 { "key": "suggestion", "header": { "en": "Suggestion", "fa": "پیشنهاد" }, "width": 360 }
               ]
             },
-            { "id": "delay-title", "blocks": [{ "level": 5, "text": { "en": "Root cause of document delays", "fa": "تحلیل ریشه‌ای تاخیر مدارک" } }] },
+            { "id": "delay-title", "blocks": [{ "level": 5, "text": { "en": "Root cause of document delays", "fa": "تحلیل ریشه‌ای تأخیر مدارک" } }] },
             {
               "source": "/d/ai-insights-delay-totals",
               "tiles": [
-                { "id": "delay-total", "value": "totalDelayedDocuments", "label": { "en": "Delayed documents", "fa": "کل مدارک با تاخیر" }, "icon": "bi-file-earmark-x" },
+                { "id": "delay-total", "value": "totalDelayedDocuments", "label": { "en": "Delayed documents", "fa": "کل مدارک با تأخیر" }, "icon": "bi-file-earmark-x" },
                 {
                   "id": "delay-average",
                   "value": "averageDelayDays",
-                  "label": { "en": "Average delay (days)", "fa": "میانگین روز تاخیر" },
+                  "label": { "en": "Average delay (days)", "fa": "میانگین روز تأخیر" },
                   "icon": "bi-hourglass-split",
                   "settings": { "tone": "danger" }
                 }
@@ -106,7 +106,7 @@
     },
     "sources": {
       "ai-insights-delay": {
-        "title": { "en": "Delay analysis summary", "fa": "خلاصه‌ی تحلیل تاخیر" },
+        "title": { "en": "Delay analysis summary", "fa": "خلاصه‌ی تحلیل تأخیر" },
         "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
         "provider": "steps-row",
         "steps": [
@@ -139,21 +139,21 @@
         "row": { "totalDelayedDocuments": "step:t.total", "averageDelayDays": "step:t.average", "narrativeSummary": "step:n.told" }
       },
       "ai-insights-delay-discipline": {
-        "title": { "en": "Delay by discipline", "fa": "تاخیر به تفکیک دیسیپلین" },
+        "title": { "en": "Delay by discipline", "fa": "تأخیر به تفکیک دیسیپلین" },
         "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
         "source": "ai-insights-delayed",
         "maxRows": 50000,
         "stages": [{ "use": "longest-delays-by-group", "with": { "column": "disciplineName" } }]
       },
       "ai-insights-delay-stage": {
-        "title": { "en": "Delay by status", "fa": "تاخیر به تفکیک وضعیت" },
+        "title": { "en": "Delay by status", "fa": "تأخیر به تفکیک وضعیت" },
         "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
         "source": "ai-insights-delayed",
         "maxRows": 50000,
         "stages": [{ "use": "longest-delays-by-group", "with": { "column": "status" } }]
       },
       "ai-insights-delay-vendor": {
-        "title": { "en": "Delay by vendor", "fa": "تاخیر به تفکیک وندور" },
+        "title": { "en": "Delay by vendor", "fa": "تأخیر به تفکیک وندور" },
         "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
         "source": "ai-insights-delayed",
         "maxRows": 50000,
@@ -186,7 +186,7 @@
                 "texts": {
                   "open": {
                     "en": "An open MOC already exists for this equipment; consider this pattern in it.",
-                    "fa": "یک MOC باز از قبل برای این تجهیز وجود دارد - این الگو رو در نظر بگیر."
+                    "fa": "یک MOC باز از قبل برای این تجهیز وجود دارد - این الگو را در نظر بگیرید."
                   },
                   "propose": {
                     "en": "{ncrCount} NCRs in the last 180 days: register an MOC for a root cause review of this equipment.",
@@ -263,7 +263,7 @@
         "sort": ["id"]
       },
       "ai-insights-delayed": {
-        "title": { "en": "Delayed documents", "fa": "مدارک دارای تاخیر" },
+        "title": { "en": "Delayed documents", "fa": "مدارک دارای تأخیر" },
         "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
         "source": "ai-insights-planned-documents",
         "maxRows": 50000,
@@ -283,7 +283,7 @@
         ]
       },
       "ai-insights-delay-totals": {
-        "title": { "en": "Delayed documents in total", "fa": "جمع مدارک دارای تاخیر" },
+        "title": { "en": "Delayed documents in total", "fa": "جمع مدارک دارای تأخیر" },
         "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
         "source": "ai-insights-delayed",
         "maxRows": 50000,

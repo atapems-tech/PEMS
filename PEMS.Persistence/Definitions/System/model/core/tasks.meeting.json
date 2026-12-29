@@ -194,7 +194,7 @@
         },
         "columns": 1,
         "record": "meetingId",
-        "fields": [{ "field": "status", "required": true, "maxLength": null }, { "field": "minutes-notes", "kind": "text", "required": true, "maxLength": 8000, "span": null }]
+        "fields": [{ "field": "status", "required": true, "maxLength": null }, { "field": "minutes-notes", "kind": "text", "required": true, "span": null }]
       }
     },
     "detail": {

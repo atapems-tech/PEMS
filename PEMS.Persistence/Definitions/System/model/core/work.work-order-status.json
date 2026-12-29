@@ -34,7 +34,7 @@
     },
     "list": {
       "work-order-status-history": {
-        "title": { "en": "Work order status history", "fa": "تاریخچه‌ی وضعیت دستورکار" },
+        "title": { "en": "Work order status history", "fa": "تاریخچه‌ی وضعیت دستور کار" },
         "table": "def:related-table",
         "columns": [
           { "key": "when", "header": { "en": "When", "fa": "زمان" } },
