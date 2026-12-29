@@ -157,7 +157,7 @@ public enum FormSectionPresentation { Plain, Card, Tab, Summary, Disclosure }
 /// <summary>The read operation that gives a form its saved values.</summary>
 public sealed record FormLoad
 {
-    public string? Model { get; init; }
+    public string? Service { get; init; }
     public string? Action { get; init; }
     /// <summary>A grid data source instead of an operation: the form's values are the first row of the source, read as <c>/d/{source}</c> reads it (with its
     /// permission and the row rights of the user).</summary>
