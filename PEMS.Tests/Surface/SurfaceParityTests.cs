@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
+using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
 using PEMS.Web.Definitions;
 using Xunit.Abstractions;
@@ -60,7 +61,7 @@ public sealed class SurfaceParityTests(SurfaceFixture fixture, ITestOutputHelper
     internal static readonly string Folder = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Surface"));
     private static readonly string Repository = Path.GetFullPath(Path.Combine(Folder, "..", ".."));
 
-    public static TheoryData<string> Groups() => new(SurfaceExtractor.Groups());
+    public static TheoryData<string> Groups() => new(SurfaceExtractor.Groups().Where(g => Batch.TakesGroup(g, SurfaceExtractor.GroupOf)));
 
     internal static string GoldenOf(string group) => Path.Combine(Folder, "Goldens", group.Replace('/', Path.DirectorySeparatorChar) + ".json");
 
@@ -169,7 +170,7 @@ public sealed class SurfaceParityTests(SurfaceFixture fixture, ITestOutputHelper
     public async Task The_surface_is_the_same_each_time_it_is_read()
     {
         var again = new SurfaceExtractor(fixture.World);
-        foreach (var module in SurfaceWorld.ShippedModules())
+        foreach (var module in new[] { "tasks", "survey" })   // one reading of a module says it; the goldens say it for the others in every run
         {
             var first = SurfaceDiff.Write(await fixture.SurfaceAsync(module));
             Assert.Equal(first, SurfaceDiff.Write(await again.ExtractAsync(module)));

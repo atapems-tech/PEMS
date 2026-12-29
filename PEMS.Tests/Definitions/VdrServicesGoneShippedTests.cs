@@ -111,13 +111,11 @@ public sealed class VdrServicesGoneShippedTests
     }
 
     [Fact]
-    public void The_vendor_list_and_the_item_overdue_rule_are_data_and_the_module_has_no_service_class_left()
+    public void The_item_overdue_rule_is_a_column_of_the_model()
     {
         // the overdue rule the report, the dashboard and the risk share is the computed column of the item model
         var fields = ShippedDefinitions.Payload("model", "vdr.item")["fields"]!.AsArray().Select(f => f!["slug"]!.GetValue<string>()).ToHashSet();
         Assert.Contains("planned-first-issue-date", fields);
         Assert.Contains("workflow-status", fields);
-        var types = typeof(PEMS.Web.Definitions.EngineRegistrations).Assembly.GetTypes().Where(t => t.Namespace == "PEMS.Web.Functions.Vdr");
-        Assert.Empty(types);
     }
 }

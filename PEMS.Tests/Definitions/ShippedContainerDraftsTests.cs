@@ -130,7 +130,8 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         var problems = new List<string>();
         var checkedCount = 0;
         var opened = new List<int>();
-        foreach (var d in world.Package)
+        var taken = world.Package.Where(d => Batch.Takes(d.Key)).ToList();
+        foreach (var d in taken)
         {
             var (id, _) = await ShippedPackageWorld.OpenAsync(e, d.Kind, d.Key);
             opened.Add(id);
@@ -140,7 +141,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
             e.Db.ChangeTracker.Clear();
         }
         Assert.True(problems.Count == 0, $"{problems.Count} blocked:{Environment.NewLine}{string.Join(Environment.NewLine, problems.Take(80))}");
-        Assert.Equal(world.Package.Count, checkedCount);
+        Assert.Equal(taken.Count, checkedCount);
     }
 
     private static JsonObject Payload(JsonObject container, string section, string key) => (JsonObject)container[section]![key]!;   // the shipped members stand short, without a payload of their own (SCRUM-1429)

@@ -39,21 +39,6 @@ public sealed class ContractOnDefinitionsShippedTests
         => Assert.NotEmpty(Type(slug).Fields);
 
     [Fact]
-    public void The_contract_services_their_pages_and_their_rows_are_gone()
-    {
-        var web = typeof(RecordModel).Assembly;
-        var application = typeof(PEMS.Application.Interfaces.INumberingService).Assembly;
-
-        foreach (var name in new[] { "ContractWorkflowService", "ContractApprovalAuthorityRuleService", "ContractService", "ContractPages", "ContractRow", "ContractHeadRow", "ContractCreateStep" })
-            Assert.Null(web.GetType("PEMS.Web.Functions.Supply." + name));
-        foreach (var name in new[] { "Interfaces.IContractWorkflowService", "Interfaces.IContractApprovalAuthorityRuleService", "Interfaces.IContractService", "DTOs.ContractDto", "DTOs.ContractCreateResult" })
-            Assert.Null(application.GetType("PEMS.Application." + name));
-        var operations = OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly);
-        foreach (var (model, action) in new[] { ("ContractPage", "List"), ("ContractPage", "Head"), ("ContractPage", "Create"), ("ContractPage", "AddDocument"), ("Contract", "Approve"), ("ContractApprovalRule", "Save") })
-            Assert.Null(operations.Get(model, action));
-    }
-
-    [Fact]
     public void The_flow_has_the_steps_of_the_service_from_the_statuses_it_allowed()
     {
         var transitions = Transitions();

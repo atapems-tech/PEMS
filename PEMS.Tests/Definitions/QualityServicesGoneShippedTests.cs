@@ -25,13 +25,6 @@ public sealed class QualityServicesGoneShippedTests
         => Assert.NotEmpty(Type(slug).Fields);
 
     [Fact]
-    public void The_quality_code_is_gone()
-    {
-        var web = typeof(PEMS.Web.Definitions.RecordModel).Assembly;
-        Assert.DoesNotContain(web.GetTypes(), t => t.Namespace == "PEMS.Web.Functions.Quality");
-    }
-
-    [Fact]
     public void The_itp_flow_approves_a_draft_and_stamps_the_approver()
     {
         var approve = Transitions("quality.itp")["approve"];

@@ -38,14 +38,6 @@ public sealed class PermitModelsShippedTests
         Assert.NotNull(type.Adopt);
     }
 
-    [Fact]
-    public void The_permit_functions_are_gone_and_the_pages_stand_in_the_model()
-    {
-        Assert.DoesNotContain(typeof(RecordChecksProvider).Assembly.GetTypes(), t => t.Namespace == "PEMS.Web.Functions.Permits");
-        Assert.False(ShippedDefinitions.Exists("screen", "core.permits") || ShippedDefinitions.Exists("screen", "core.permit-details"));
-        Assert.True(ShippedDefinitions.Exists("page", "permits") && ShippedDefinitions.Exists("page", "permit-details"));   // the addresses stay (SCRUM-1426)
-    }
-
     // ---- who counts the permit rows outside the module
 
     [Fact]

@@ -200,16 +200,6 @@ public sealed partial class PartCatalogueRequestShippedTests
     }
 
     [Fact]
-    public void No_part_catalogue_definition_calls_module_code_and_no_module_class_is_left()
-    {
-        var files = Files();
-        Assert.True(files.Count > 15, "The part catalogue has its models, flow and screens.");
-        Assert.All(files, f => Assert.DoesNotMatch(CallsCode(), File.ReadAllText(f)));
-        Assert.DoesNotContain(typeof(EngineRegistrations).Assembly.GetTypes(), t => t.Namespace == "PEMS.Web.Functions.PartCatalogue");
-        Assert.DoesNotContain(typeof(CatalogInputs).Assembly.GetTypes(), t => t.Namespace == "PEMS.Application.PartCatalogue");
-    }
-
-    [Fact]
     public void The_request_form_and_the_report_are_workbooks_of_grid_sources()
     {
         var books = ShippedDefinitions.All("data-source").Where(s => s.Key.StartsWith("pc-", StringComparison.Ordinal)).Select(s => (JsonObject)JsonNode.Parse(s.PayloadJson)!)

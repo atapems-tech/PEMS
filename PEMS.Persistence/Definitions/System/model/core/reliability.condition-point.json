@@ -869,7 +869,7 @@
             {
               "id": "export",
               "component": "action-button",
-              "settings": { "tone": "secondary" },
+              "settings": { "tone": "neutral" },
               "inputs": {
                 "action": "reliability-trend-export",
                 "label": { "en": "Export the readings", "fa": "خروجی قرائت‌ها" },

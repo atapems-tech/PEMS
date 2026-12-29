@@ -35,13 +35,6 @@ public sealed class PartCatalogueSettingsShippedTests
     }
 
     [Fact]
-    public void The_settings_service_and_its_contract_are_gone()
-    {
-        Assert.Null(typeof(EngineRegistrations).Assembly.GetType("PEMS.Web.Functions.PartCatalogue.PartCatalogueSettingsService"));
-        Assert.Null(typeof(PEMS.Application.Interfaces.ReportRow).Assembly.GetType("PEMS.Application.Interfaces.IPartCatalogueSettingsService"));
-    }
-
-    [Fact]
     public void The_source_and_the_save_run_on_the_record_parts()
     {
         var source = (JsonObject)ShippedDefinitions.Payload("data-source", "pc-admin-settings");

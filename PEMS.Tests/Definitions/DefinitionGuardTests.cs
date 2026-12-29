@@ -22,7 +22,11 @@ public class DefinitionGuardTests
     private static HashSet<string> ActionKeys(List<(string Kind, string Key, string Text)> all)
         => all.Where(x => x.Kind == "action").Select(x => x.Key).ToHashSet(StringComparer.Ordinal);
 
-    private static List<(string Kind, string Key, string Text)> All()
+    private static readonly Lazy<List<(string Kind, string Key, string Text)>> Package = new(Read);   // read once for the tests of the class
+
+    private static List<(string Kind, string Key, string Text)> All() => Package.Value;
+
+    private static List<(string Kind, string Key, string Text)> Read()
     {
         // SCRUM-1313: every shipped definition by kind and key, its own file or held in a container
         var list = new List<(string, string, string)>();
@@ -53,6 +57,11 @@ public class DefinitionGuardTests
         }
         Assert.True(open.Count == 0, "Write actions with no permission signal: " + string.Join(", ", open));
     }
+
+    /// <summary>One check for every module (SCRUM-1510): the program holds engines, and what belongs to one module stands in its definitions.</summary>
+    [Fact]
+    public void No_class_of_the_program_belongs_to_one_module()
+        => Assert.DoesNotContain(typeof(PEMS.Web.Definitions.EngineRegistrations).Assembly.GetTypes(), t => t.Namespace?.StartsWith("PEMS.Web.Functions.", StringComparison.Ordinal) == true);
 
     [Fact]
     public void Every_menu_entry_that_opens_a_definition_page_points_to_a_page_that_exists()

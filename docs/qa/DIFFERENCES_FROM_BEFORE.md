@@ -937,6 +937,9 @@ Words that changed (page or form: before → now):
 | PG29 | Improvement | Who may write a table behind a model could only be read in the editor | It is edited in the permission sets of a module; a table of users, roles, rights, logs or definitions is refused there with the reason | Definition editor, module, permission sets |
 | PG30 | Improvement | An entry of the approved vendor list took the number of the vendor | The vendor is searched by name; whoever manages the list reads the names of vendors and nothing else of them | Approved vendor list, new entry |
 | PG31 | Limitation | A page could be marked to open without sign-in; no page of the product was | Every page asks for sign-in; a page an installation marked itself loses the mark at the update | Only installations with such a page |
+| PG32 | Improvement | Activating a new version of a maintenance strategy with assignments could stop at the note about the version it was moved from | The version is activated and the note is written | Maintenance strategy, activate a new version |
+| PG33 | Improvement | The badge of a state had a fixed pair of colours for each theme, and lists and pages showed them differently | One colour for each tone; background, border and text are calculated from it in every theme and are readable (contrast of at least 4.5) | Any list with a state, in the light, dark and turquoise theme |
+| PG34 | Improvement | About 400 Persian texts held English words (Work Order, Draft, Hold) | They say the Persian word, the same one everywhere; known abbreviations and names of files and columns stay | Any page in Persian |
 
 ## ERP definitions, fourth round (SCRUM-1501)
 

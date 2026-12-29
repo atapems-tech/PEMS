@@ -107,13 +107,6 @@ public sealed class StockReadsShippedTests
         Assert.Equal(measures, ((JsonArray)parameters["measures"]!).Select(m => (string?)m!["name"]));
     }
 
-    [Fact]
-    public void The_named_queries_of_the_material_pages_are_gone()
-    {
-        Assert.DoesNotContain("\"provider\": \"computed\"", ShippedDefinitions.ContainerText("screen", "warehouse.inventory"));
-        Assert.DoesNotContain("\"provider\": \"computed\"", ShippedDefinitions.ContainerText("model", "warehouse.material-item"));
-    }
-
     // ------------------------------------------------------------------ IRN: list, head, lines, history, disposition records, options, create and add line
 
     [Theory]

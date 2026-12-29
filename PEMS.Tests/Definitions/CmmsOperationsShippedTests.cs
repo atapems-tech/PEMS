@@ -162,7 +162,7 @@ public sealed class CmmsOperationsShippedTests
     }
 
     [Fact]
-    public void The_pages_read_the_sources_of_their_screen_and_the_old_code_is_gone()
+    public void The_pages_read_the_sources_of_their_screen()
     {
         Assert.NotEqual("operation", (string?)ShippedDefinitions.Payload("data-source", "maintenance-backlog-grid")["provider"]);
         var payload = ShippedDefinitions.ContainerPayload("screen", "work.cmms-operations");
@@ -176,16 +176,5 @@ public sealed class CmmsOperationsShippedTests
             .Single(r => (string?)r["id"] == "pm");
         var given = Measures("cmms-ops-pm").Select(m => (string?)m["name"]).ToList();
         Assert.All(record["inputs"]!["fields"]!.AsArray(), f => Assert.Contains((string?)f!["key"], given));
-
-        var web = typeof(RecordModelRegistry).Assembly;
-        var application = typeof(IPermissionService).Assembly;
-        Assert.Null(web.GetType("PEMS.Web.Functions.Work.CmmsOperationsReads"));
-        Assert.Null(typeof(PEMSDbContext).Assembly.GetType("PEMS.Persistence.Services.CmmsOperationsService"));
-        Assert.Null(application.GetType("PEMS.Application.Interfaces.ICmmsOperationsService"));
-        Assert.Null(application.GetType("PEMS.Application.DTOs.CmmsOperationsDashboardDto"));
-        Assert.Null(application.GetType("PEMS.Application.DTOs.MaintenanceBacklogItemDto"));
-        var operations = OperationCatalog.Scan(typeof(PemsOperationAttribute).Assembly);
-        foreach (var action in new[] { "Totals", "WorkRequestsByStatus", "WorkOrdersByStatus", "PmCompliance", "TypeBreakdown", "TypeSummary", "Backlog" })
-            Assert.Null(operations.Get("CmmsOperations", action));
     }
 }

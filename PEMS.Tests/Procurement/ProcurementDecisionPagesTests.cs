@@ -63,7 +63,7 @@ public class ProcurementDecisionPagesTests
     }
 
     [Fact]
-    public void SCRUM1250_The_qualification_history_is_read_from_the_model_newest_first_and_the_service_is_gone()
+    public void SCRUM1250_The_qualification_history_is_read_from_the_model_newest_first()
     {
         var source = PEMS.Tests.TestSupport.ShippedDefinitions.Load("data-source", "vendor-qualification-history")["payload"]!;
         Assert.Equal("record", (string)source["provider"]!);
@@ -73,11 +73,6 @@ public class ProcurementDecisionPagesTests
         Assert.Equal(new[] { "-change-date", "-id" }, source["parameters"]!["sort"]!.AsArray().Select(x => (string)x!).ToArray());
         foreach (var column in new[] { "index", "date", "from", "to", "effective", "expiry", "evidence" })   // the names the page binds
             Assert.NotNull(source["parameters"]!["as"]![column]);
-
-        var web = typeof(PEMS.Web.Definitions.EngineRegistrations).Assembly;
-        foreach (var gone in new[] { "VendorQualification", "VendorReads", "VendorService" })   // SCRUM-1350: the find-or-create by name is the engine's (IRecordCreator.FindOrCreateByTitleAsync)
-            Assert.Null(web.GetType("PEMS.Web.Functions.Supply." + gone));
-        Assert.Null(typeof(PEMS.Application.Interfaces.IRecordCreator).Assembly.GetType("PEMS.Application.Interfaces.IVendorService"));
     }
 
     [Fact]
@@ -88,10 +83,4 @@ public class ProcurementDecisionPagesTests
         Assert.Equal("IRN.Approve", (string?)gates["approve"]!["permission"]);
         Assert.Equal("IRN.Edit", (string?)gates["disposition"]!["permission"]);
     }
-
-    // ------------------------------------------------------------ SCRUM-546
-
-
-    // ------------------------------------------------------------ SCRUM-547
-
 }

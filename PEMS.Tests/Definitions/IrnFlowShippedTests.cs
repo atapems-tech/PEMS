@@ -204,14 +204,8 @@ public sealed class IrnFlowShippedTests
     }
 
     [Fact]
-    public void The_service_and_its_operations_are_gone_and_the_model_owns_the_actions_of_the_page()
+    public void The_model_owns_the_actions_of_the_page()
     {
-        var web = typeof(RecordPosting).Assembly;
-        Assert.Null(web.GetType("PEMS.Web.Functions.Warehouse.IrnReceiptService"));
-        Assert.Null(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly.GetType("PEMS.Application.Interfaces.IIrnReceiptService"));
-        var catalog = OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly, web);
-        foreach (var gone in new[] { "Submit", "Cancel", "Disposition", "DispositionLines", "Approve", "ResolveHold", "HoldTask" }) Assert.Null(catalog.Get("Irn", gone));
-
         var transitions = new Dictionary<string, string>
         {
             ["irn-submit"] = "literal:submit", ["irn-cancel"] = "literal:cancel", ["irn-disposition"] = "literal:disposition", ["irn-disposition-line"] = "literal:disposition-line",

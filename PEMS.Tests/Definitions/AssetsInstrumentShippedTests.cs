@@ -79,16 +79,9 @@ public sealed class AssetsInstrumentShippedTests
     }
 
     [Fact]
-    public void The_instrument_service_and_the_converted_operations_are_gone()
+    public void A_calibration_work_order_ends_in_a_record_of_the_work_order_model()
     {
-        var web = typeof(EngineRegistrations).Assembly;
-        var application = typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly;
-
-        Assert.Null(web.GetType("PEMS.Web.Functions.Assets.InstrumentService"));
-        Assert.Null(application.GetType("PEMS.Application.Interfaces.IInstrumentService"));
-        Assert.Null(application.GetType("PEMS.Application.DTOs.InstrumentListDto"));
         // the calibration work order is steps that end in a record of the work order model
-        Assert.Null(web.GetType("PEMS.Web.Functions.Assets.InstrumentFunctions"));
         var steps = ShippedDefinitions.Payload("action", "instrument-generate-calibration-work-order")["parameters"]!["steps"]!.AsArray();
         Assert.Equal(("record.create", "work.work-order"), ((string)steps[^1]!["handler"]!, (string)steps[^1]!["parameters"]!["model"]!));
     }

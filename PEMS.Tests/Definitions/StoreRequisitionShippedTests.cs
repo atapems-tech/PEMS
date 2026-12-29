@@ -196,13 +196,8 @@ public sealed class StoreRequisitionShippedTests
     }
 
     [Fact]
-    public void The_service_and_its_operations_are_gone_and_the_models_own_the_sources_and_actions_of_the_pages()
+    public void The_models_own_the_sources_and_actions_of_the_pages()
     {
-        var web = typeof(RecordAllocations).Assembly;
-        Assert.Null(web.GetType("PEMS.Web.Functions.Warehouse.StoreRequisitionLifecycleService"));
-        Assert.Null(web.GetType("PEMS.Web.Functions.Warehouse.StoreRequisitionFunctions"));
-        Assert.Null(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly.GetType("PEMS.Application.Interfaces.IStoreRequisitionLifecycleService"));
-
         foreach (var key in new[] { "store-requisitions-grid", "store-requisition-detail", "store-requisition-lines", "store-requisition-history", "store-requisition-warehouses", "store-requisition-materials" })
             Assert.True(ShippedDefinitions.Exists("data-source", key), key);
         foreach (var key in new[] { "store-requisition-create", "store-requisition-add-line", "store-requisition-advance", "store-requisition-reject", "store-requisition-cancel",

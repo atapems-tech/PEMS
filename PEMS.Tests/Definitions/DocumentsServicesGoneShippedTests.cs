@@ -23,10 +23,6 @@ public sealed class DocumentsServicesGoneShippedTests
         => Assert.NotEmpty(Type(slug).Fields);
 
     [Fact]
-    public void No_code_of_the_documents_module_is_left()
-        => Assert.DoesNotContain(typeof(EngineRegistrations).Assembly.GetTypes(), t => t.Namespace == "PEMS.Web.Functions.Documents");
-
-    [Fact]
     public void The_transmittal_flow_sends_with_the_response_due_date_and_reissues_by_cloning_with_its_documents_and_recipients()
     {
         var flow = ShippedDefinitions.Load("flow", "documents.transmittal")["payload"]!;

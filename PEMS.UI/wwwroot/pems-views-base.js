@@ -6,7 +6,7 @@
     var Views = window.PemsViewParts = window.PemsViewParts || {};
 
     var DAY = 86400000;
-    var TONES = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
+    var TONES = ['primary', 'accent', 'success', 'danger', 'warning', 'info', 'neutral'];
 
     // ---- dates: a day is a UTC date, its key is the ISO text
 
@@ -74,7 +74,7 @@
         el.setAttribute('data-move', JSON.stringify(values));
     }
 
-    function knownTone(tone) { return TONES.indexOf(tone) >= 0 ? tone : 'secondary'; }
+    function knownTone(tone) { return TONES.indexOf(tone) >= 0 ? tone : 'neutral'; }
 
     /** The flags of a row the definition knows (late, in conflict). */
     function flagsOf(v, item) {
@@ -113,15 +113,15 @@
     /** The groups of the view, read once from groupsUrl when it has one. */
     function loadGroups(v) {
         if (v.cfg.groupsUrl && !v.groups) v.groups = Dom.getJson(Dom.withQuery(v.cfg.groupsUrl, 'page=1&pageSize=200')).then(function (d) {
-            v.cfg.groups = (d.items || []).map(function (g) { return { value: String(g.value), label: String(g.label), tone: g.tone || 'secondary' }; });
+            v.cfg.groups = (d.items || []).map(function (g) { return { value: String(g.value), label: String(g.label), tone: g.tone || 'neutral' }; });
         });
         return v.groups;
     }
 
     /** Every group with its rows; rows of no known group come last, as "uncategorized". */
     function grouped(v, items, groups) {
-        var known = groups.map(function (g) { return { value: g.value, label: g.label, tone: g.tone || 'secondary', items: [] }; });
-        var rest = { value: '', label: v.T.uncategorized, tone: 'secondary', items: [] };
+        var known = groups.map(function (g) { return { value: g.value, label: g.label, tone: g.tone || 'neutral', items: [] }; });
+        var rest = { value: '', label: v.T.uncategorized, tone: 'neutral', items: [] };
         items.forEach(function (item) {
             var name = fieldText(v, item, 'group');
             (known.filter(function (g) { return g.value === name; })[0] || rest).items.push(item);

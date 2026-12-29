@@ -45,17 +45,6 @@ public sealed class TenderShippedTests
     }
 
     [Fact]
-    public void The_tender_code_is_gone_and_no_function_stays()
-    {
-        var web = typeof(EngineRegistrations).Assembly;
-        foreach (var name in new[] { "TenderReads", "TenderLifecycle", "TenderStep", "TenderCreateContractFunction", "TenderInvitations", "TenderApprovals", "TenderSendInvitationsFunction", "TenderInvitationTemplate", "TenderInvitationQueueResult" })
-            Assert.Null(web.GetType("PEMS.Web.Functions.Supply." + name));
-        var persistence = typeof(PEMS.Persistence.Context.PEMSDbContext).Assembly;
-        foreach (var name in new[] { "ContractCreationScope", "ContractCreatorEvents", "ContractCreationLocks" })
-            Assert.Null(persistence.GetType("PEMS.Persistence.Services." + name));
-    }
-
-    [Fact]
     public void Every_action_is_steps_the_engine_accepts_and_none_calls_a_function()
     {
         var steps = ShippedKinds.StepsHandler();

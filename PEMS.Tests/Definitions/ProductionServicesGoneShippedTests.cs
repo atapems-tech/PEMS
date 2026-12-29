@@ -36,15 +36,6 @@ public sealed class ProductionServicesGoneShippedTests
         => Assert.NotEmpty(Type(slug).Fields);
 
     [Fact]
-    public void The_order_and_run_services_are_gone()
-    {
-        var names = typeof(RecordModel).Assembly.GetTypes().Concat(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly.GetTypes()).Select(t => t.Name).ToHashSet();
-        foreach (var gone in new[] { "ProductionOrderService", "ProductionRunService", "IProductionOrderService", "IProductionRunService", "ProductionOrderDto", "ProductionRunDto", "ProductionDashboardDto",
-                     "ProductionPlanningService", "ProductionRecipeService", "ProductionReads", "ProductionDowntimeService", "ProductionTargetService", "IProductionPlanningService", "IProductionRecipeService" })
-            Assert.DoesNotContain(gone, names);
-    }
-
-    [Fact]
     public void A_hold_keeps_the_status_it_left_and_a_resume_returns_to_it()
     {
         var t = Transitions("production.order");

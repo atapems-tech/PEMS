@@ -152,7 +152,7 @@ public sealed class MaintenanceCalendarShippedTests
     }
 
     [Fact]
-    public void The_pages_bind_the_names_the_sources_give_and_the_old_code_is_gone()
+    public void The_pages_bind_the_names_the_sources_give()
     {
         JsonNode Screen(string key) => ShippedDefinitions.ContainerPayload("screen", key)["pages"]!;
         var views = ShippedDefinitions.Payload("page", "maintenance-calendar")["regions"]!["content"]!.AsArray().OfType<JsonObject>().Where(r => (string?)r["component"] == "data-view").ToList();
@@ -161,10 +161,5 @@ public sealed class MaintenanceCalendarShippedTests
             Assert.Equal(("workOrderId", "title", "priority", "plannedStart", "plannedFinish", "flags"),
                 ((string?)view["inputs"]!["fields"]!["id"], (string?)view["inputs"]!["fields"]!["title"], (string?)view["inputs"]!["fields"]!["badge"], (string?)view["inputs"]!["fields"]!["date"],
                     (string?)view["inputs"]!["fields"]!["end"], (string?)view["inputs"]!["fields"]!["flags"]));
-
-        var web = typeof(RecordModelRegistry).Assembly;
-        Assert.Null(web.GetType("PEMS.Web.Functions.Work.CmmsCalendarService"));
-        Assert.Null(web.GetType("PEMS.Web.Functions.Work.CalendarFunctions"));
-        Assert.Null(typeof(IPermissionService).Assembly.GetType("PEMS.Application.Interfaces.ICmmsCalendarService"));
     }
 }

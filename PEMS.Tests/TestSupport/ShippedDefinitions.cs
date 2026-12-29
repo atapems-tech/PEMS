@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Definitions;
@@ -38,7 +39,17 @@ public static class ShippedDefinitions
 
     /// <summary>The definition, or null when the package has none; a page as its users see it, with the tables of the models it shows (<see cref="Drawn"/>).</summary>
     public static ShippedFileDefinition? Find(string kind, string key, string? folder = null)
-        => ShippedDefinitionFiles.Find(folder ?? Folder, kind, key) is { } found ? Drawn(found, folder ?? Folder) : null;
+        => folder is null || folder == Folder ? Once(Found, (kind, key), at => FindIn(Folder, at.Kind, at.Key)) : FindIn(folder, kind, key);
+
+    private static ShippedFileDefinition? FindIn(string folder, string kind, string key) => ShippedDefinitionFiles.Find(folder, kind, key) is { } found ? Drawn(found, folder) : null;
+
+    // SCRUM-1510: the package does not change while the tests run, so what is worked out from it is worked out once for all of them
+    private static readonly ConcurrentDictionary<(string Kind, string Key), Lazy<ShippedFileDefinition?>> Found = new();
+    private static readonly ConcurrentDictionary<string, Lazy<IReadOnlyList<ShippedFileDefinition>>> OfKind = new();
+    private static readonly ConcurrentDictionary<(string Kind, string Key), Lazy<string>> Payloads = new();
+
+    private static TValue Once<TKey, TValue>(ConcurrentDictionary<TKey, Lazy<TValue>> known, TKey key, Func<TKey, TValue> read) where TKey : notnull
+        => known.GetOrAdd(key, k => new(() => read(k))).Value;
 
     /// <summary>SCRUM-1428: a page with every table of a model it names (<c>def:&lt;key&gt;</c>) in its place, filled in by the engine; a model with the access and choices it takes from another; any other definition as it is.</summary>
     private static ShippedFileDefinition Drawn(ShippedFileDefinition page, string folder)
@@ -101,7 +112,10 @@ public static class ShippedDefinitions
 
     /// <summary>The payload (the sections) of a sectioned container file, with its shared pieces, named expressions, short members, steps, parts, sources and grants, the titles of its fields and the columns of its adoption written out (SCRUM-1429, SCRUM-1443, SCRUM-1444, SCRUM-1446).</summary>
     public static JsonObject ContainerPayload(string kind, string key, string? folder = null)
-        => Lengthened(kind, key, WithWholeParts(SeedRows.Whole(GrantShapes.Whole(StepShapes.Whole(FilteredParts.WholeLists(SharedPieces.Whole((JsonObject)JsonNode.Parse(ContainerText(kind, key, folder))!["payload"]!, [], ShippedDefinitionFiles.Pieces(folder ?? Folder))))))));
+        => folder is null || folder == Folder ? (JsonObject)JsonNode.Parse(Once(Payloads, (kind, key), at => PayloadIn(Folder, at.Kind, at.Key).ToJsonString()))! : PayloadIn(folder, kind, key);
+
+    private static JsonObject PayloadIn(string folder, string kind, string key)
+        => Lengthened(kind, key, WithWholeParts(SeedRows.Whole(GrantShapes.Whole(StepShapes.Whole(FilteredParts.WholeLists(SharedPieces.Whole((JsonObject)JsonNode.Parse(ContainerText(kind, key, folder))!["payload"]!, [], ShippedDefinitionFiles.Pieces(folder))))))));
 
     // SCRUM-1446: every short part of the pages written out
     private static JsonObject WithWholeParts(JsonObject node)
@@ -156,7 +170,10 @@ public static class ShippedDefinitions
 
     /// <summary>Every shipped definition of the kind, in key order.</summary>
     public static IReadOnlyList<ShippedFileDefinition> All(string kind, string? folder = null)
-        => ShippedDefinitionFiles.OfKind(folder ?? Folder, kind).Select(d => Drawn(d, folder ?? Folder)).OrderBy(d => d.Key, StringComparer.Ordinal).ToList();
+        => folder is null || folder == Folder ? Once(OfKind, kind, k => AllIn(Folder, k)) : AllIn(folder, kind);
+
+    private static IReadOnlyList<ShippedFileDefinition> AllIn(string folder, string kind)
+        => ShippedDefinitionFiles.OfKind(folder, kind).Select(d => Drawn(d, folder)).OrderBy(d => d.Key, StringComparer.Ordinal).ToList();
 
     /// <summary>The kinds the package ships (the old kind folders and the kinds the containers hold or flatten to).</summary>
     public static IReadOnlyList<string> Kinds(string? folder = null)
