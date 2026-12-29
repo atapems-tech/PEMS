@@ -27,6 +27,10 @@
 .pems-sidenav__head-action { color: var(--pems-text-muted); text-decoration: none; line-height: 1; padding: .15rem; border-radius: .25rem; }
 .pems-sidenav__head-action:hover { color: var(--pems-text); }
 .pems-sidenav__empty { margin: 0; padding-block: .3rem; padding-inline: .75rem; font-size: .78rem; color: var(--pems-text-muted); }
+.pems-sidenav__search { margin-block-end: .4rem; }
+/* while something is searched the folded branches count too */
+.pems-sidenav--searched .pems-sidenav__list > li[hidden] { display: list-item; }
+.pems-sidenav__list > li.pems-sidenav__li--out, .pems-sidenav--searched .pems-sidenav__list > li.pems-sidenav__li--out { display: none; }
 .pems-sidenav__item { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding-block: .42rem; padding-inline: .75rem;
     border-radius: .4rem; border-inline-start: 3px solid transparent; color: var(--pems-text); text-decoration: none; font-size: .875rem;
     transition: background-color .14s ease, color .14s ease, border-color .14s ease; }

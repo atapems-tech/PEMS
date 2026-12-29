@@ -179,11 +179,12 @@ public sealed partial class DefinitionDesigner
         };
     }
 
-    internal static string ChoiceLines(JsonNode? choices)
-        => string.Join("\n", (choices as JsonArray ?? []).OfType<JsonObject>().Where(c => !On(c["retired"])).Select(c =>
+    /// <summary>The choices a line each: English name, Persian name, slug and, when the records keep something else, what they keep.</summary>
+    internal static string ChoiceLines(JsonNode? choices, bool retired)
+        => string.Join("\n", (choices as JsonArray ?? []).OfType<JsonObject>().Where(c => On(c["retired"]) == retired).Select(c =>
         {
             var (en, fa) = Texts(c["title"]);
-            return $"{en} | {fa} | {Str(c["slug"])}";
+            return $"{en} | {fa} | {Str(c["slug"])}" + (Show(c["value"]) is { Length: > 0 } kept ? " | " + kept : "");
         }));
 
     /// <summary>The field a field takes its choices from (<c>"choices": "module.model.field"</c>) in its parts; empty for one with choices of its
@@ -212,7 +213,7 @@ public sealed partial class DefinitionDesigner
         var choices = new JsonArray();
         foreach (var line in lines.Split('\n', StringSplitOptions.TrimEntries).Where(l => l.Trim('|', ' ').Length > 0))
         {
-            var parts = line.Split('|', 3, StringSplitOptions.TrimEntries);
+            var parts = line.Split('|', 4, StringSplitOptions.TrimEntries);
             var (en, fa, slug) = (parts[0], parts.ElementAtOrDefault(1) ?? "", Clean(parts.ElementAtOrDefault(2)));
             if (en.Length == 0 || fa.Length == 0) return Say("designer.nameInBoth");
             var choice = slug is null ? null : BySlug(before, slug);
@@ -226,6 +227,7 @@ public sealed partial class DefinitionDesigner
             }
             choice["title"] = InBoth(en, fa);
             choice.Remove("retired");
+            if (SetKept(field, choice, Clean(parts.ElementAtOrDefault(3)), published.Contains(Str(choice["slug"])!)) is { } wrong) return wrong;
             choices.Add(choice);
         }
         foreach (var left in before.Where(c => Str(c["slug"]) is { } s && published.Contains(s)))
@@ -237,36 +239,27 @@ public sealed partial class DefinitionDesigner
         return null;
     }
 
+    /// <summary>What the records keep for a choice when it is not its slug; a number field needs it. Records use it once it is published, so it is fixed
+    /// then, and a line that does not say it leaves it.</summary>
+    private static string? SetKept(JsonObject field, JsonObject choice, string? asked, bool published)
+    {
+        var was = Show(choice["value"]);
+        if (asked is null ? published || was.Length > 0 : asked == was) return null;
+        if (IsNumber(field))
+        {
+            if (!decimal.TryParse(FormDigits(asked ?? ""), NumberStyles.Number, CultureInfo.InvariantCulture, out var number))
+                return Say("designer.choiceNeedsNumber");
+            asked = number.ToString("G29", CultureInfo.InvariantCulture);
+        }
+        if (asked is null || asked == was) return null;
+        if (published) return Say("designer.choiceNumberFixed");
+        choice["value"] = asked;
+        return null;
+    }
+
     private static JsonObject? FieldOf(JsonObject root, string? slug) => BySlug(Items(root, "fields"), slug);
 
     private static bool IsNumber(JsonObject? field) => Str(field?["type"]) is "number" or "decimal";
-
-    public async Task<(bool Success, string? Error)> SaveModelChoiceAsync(string reference, string item, string? self, string? slug, string titleEn,
-        string titleFa, string actor, string? value = null)
-    {
-        if (Unnamed(titleEn, titleFa) is { } unnamed) return (false, unnamed);
-        var parent = Clean(item);
-        if (parent is null) return (false, Say("designer.choiceBelongsToField"));
-        return await EditAsync(reference, actor, $"Designer: choice of {parent}", (root, published) =>
-        {
-            var field = FieldOf(root, parent);
-            if (field is null) return Say("designer.noField", parent);
-            if (Str(field["choices"]) is { } named) return ChoicesElsewhere(named);
-            if (field["choices"] is not JsonArray choices) field["choices"] = choices = [];
-            var publishedChoices = Slug.SlugsIn((published is null ? null : FieldOf(published, parent))?["choices"]);
-            return SaveNamed(choices, SlugKinds.Choice, self, slug, titleEn, titleFa, choice =>
-            {
-                if (!IsNumber(field)) return null;
-                if (!decimal.TryParse(Clean(value), NumberStyles.Number, CultureInfo.InvariantCulture, out var number))
-                    return Say("designer.choiceNeedsNumber");
-                var kept = number.ToString("G29", CultureInfo.InvariantCulture);
-                if (publishedChoices.Contains(Str(choice["slug"])!) && Str(choice["value"]) != kept)
-                    return Say("designer.choiceNumberFixed");
-                choice["value"] = kept;
-                return null;
-            }, publishedChoices);
-        });
-    }
 
     /// <summary>The default of a field in its type: a number for number and decimal, true or false for bool, a text otherwise; empty removes it.</summary>
     private static string? SetDefault(JsonObject field, string type, string? text)

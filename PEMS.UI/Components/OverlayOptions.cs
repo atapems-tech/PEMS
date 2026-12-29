@@ -130,6 +130,8 @@ public sealed record NavItem
     public string? DotColor { get; init; }
     /// <summary>Optional trailing Bootstrap icon class (e.g. <c>bi-person</c> for personal tags).</summary>
     public string? FlagIcon { get; init; }
+    /// <summary>What <see cref="FlagIcon"/> says, as its tooltip and for a screen reader.</summary>
+    public TranslatableText? FlagLabel { get; init; }
     /// <summary>Optional nesting depth (0..4) for hierarchical navigation trees.</summary>
     public int Depth { get; init; }
 }
@@ -137,6 +139,10 @@ public sealed record NavItem
 /// <summary>Inputs of <see cref="PemsSidePanelNav"/>: a folder or shortcut rail with counts next to a list (mailbox layout).</summary>
 public sealed record SidePanelNavOptions
 {
+    /// <summary>Lets a <see cref="SidePanelOptions"/> beside it read the items again after a save.</summary>
+    public string? Id { get; init; }
+    /// <summary>With it a box over the items keeps only those that hold what is typed, and what they stand under.</summary>
+    public TranslatableText? Search { get; init; }
     public required TranslatableText Label { get; init; }
     public required IReadOnlyList<NavItem> Items { get; init; }
     /// <summary>A count of 0 is not shown (a mailbox shows only the folders that hold something); default false keeps every count.</summary>

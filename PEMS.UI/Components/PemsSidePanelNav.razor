@@ -1,7 +1,7 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("side-panel-nav", Category = "navigation", Icon = "bi-layout-sidebar")]
 @inject IPemsLocale Locale
-<nav class="pems-sidenav" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" aria-label="@Locale.Text(Options.Label)"
+<nav class="pems-sidenav" id="@Options.Id" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" aria-label="@Locale.Text(Options.Label)"
     data-pems-fold="@Locale.Text(DefaultTexts.Text("ui.sidePanelNav.fold"))">
     @if (Options.ShowHeading)
     {
@@ -14,6 +14,12 @@
                 </a>
             }
         </div>
+    }
+    @if (Options.Search is { } search)
+    {
+        <input type="search" class="form-control form-control-sm pems-sidenav__search" placeholder="@Locale.Text(search)" aria-label="@Locale.Text(search)"
+            autocomplete="off" data-pems-nav-search />
+        <p class="pems-sidenav__empty" role="status" data-pems-nav-none hidden>@Locale.Text(DefaultTexts.Text("ui.sidePanelNav.noMatch"))</p>
     }
     @if (VisibleItems().Count == 0 && Options.EmptyText is not null)
     {
@@ -39,7 +45,11 @@
                             <span>@Locale.Text(item.Label)</span>
                             @if (!string.IsNullOrWhiteSpace(item.FlagIcon))
                             {
-                                <i class="bi @item.FlagIcon pems-sidenav__flag" aria-hidden="true"></i>
+                                <i class="bi @item.FlagIcon pems-sidenav__flag" aria-hidden="true" title="@FlagText(item)"></i>
+                                @if (FlagText(item) is { } flag)
+                                {
+                                    <span class="visually-hidden">@flag</span>
+                                }
                             }
                         </span>
                         @if (item.Count is { } n && !(Options.HideZero && n == 0))
@@ -59,6 +69,7 @@
         .ToList();
     /// <summary>The segmented look shows only the icons, so each item says its text as a label.</summary>
     private string? IconLabel(NavItem item) => Options.Variant == "segmented" ? Locale.Text(item.Label) : null;
+    private string? FlagText(NavItem item) => item.FlagLabel is { } text ? Locale.Text(text) : null;
     private static string ItemCss(NavItem item)
     {
         var depth = Math.Clamp(item.Depth, 0, 4);

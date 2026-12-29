@@ -251,6 +251,8 @@ public sealed record FieldCheck
 public sealed record FieldItemRows
 {
     public required IReadOnlyList<FieldItemColumn> Columns { get; init; }
+    /// <summary>The order of the rows counts: each has buttons that move it up and down.</summary>
+    public bool Movable { get; init; }
     public TranslatableText? Add { get; init; }
     public TranslatableText? Remove { get; init; }
     /// <summary>Shown under a lookup value that is not one of the source's items (the baseline "Use {0} (not catalogued)"); <c>{0}</c> is the value.</summary>

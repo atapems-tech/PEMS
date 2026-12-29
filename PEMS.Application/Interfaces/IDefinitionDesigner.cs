@@ -43,20 +43,15 @@ public interface IDefinitionDesigner
 
     // ---- a step of the draft, and what publishing it changes
 
-    /// <summary>Takes the last saved step of the open draft back.</summary>
+    /// <summary>Takes the last saved step of the open draft back; <paramref name="withFlows"/>: the last one of a model and its workflows.</summary>
     [PemsOperation("Designer", "UndoDraft", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> UndoDraftAsync(string reference, string actor);
+    Task<(bool Success, string? Error)> UndoDraftAsync(string reference, string actor, bool? withFlows = null);
 
-    /// <summary>What publishing the draft changes, a sentence a line; empty when there is nothing to publish.</summary>
+    /// <summary>What publishing the draft changes, for a model with its workflows, a sentence a line; empty when there is nothing to publish.</summary>
     [PemsOperation("Designer", "PublishSummary", "Definitions.View")]
     Task<List<PublishSummary>> PublishSummaryAsync(string reference, string? culture = null);
 
     // ---- the lists of a model and a workflow whose items have a slug
-
-    /// <summary>The items of a slug list of the draft (otherwise the published version) as rows for a designer grid; <c>rowId</c> is the row id the generic
-    /// move and remove actions take.</summary>
-    [PemsOperation("Designer", "SlugItems", "Definitions.View")]
-    Task<List<SlugItemRow>> SlugItemsAsync(string reference, string list, string? item = null);
 
     /// <summary>The values of one item of a slug list for the designers' forms (<c>slug</c> empty: a new item): the module and model slugs of the reference,
     /// and the slugs of its siblings in the draft (<c>taken</c>).</summary>
@@ -67,6 +62,10 @@ public interface IDefinitionDesigner
     [PemsOperation("Designer", "SlugOptions", "Definitions.View")]
     Task<List<SlugOption>> SlugOptionsAsync(string reference, string list, string? culture = null);
 
+    /// <summary>The workflows of a model: their references and names, its own first.</summary>
+    [PemsOperation("Designer", "Flows", "Definitions.View")]
+    Task<List<SlugOption>> FlowsAsync(string reference, string? culture = null);
+
     /// <summary>Every model as a choice for a lookup (value = its address <c>m.x</c>).</summary>
     [PemsOperation("Designer", "ModelOptions", "Definitions.View")]
     Task<List<SlugOption>> ModelOptionsAsync(string? culture = null);
@@ -74,12 +73,6 @@ public interface IDefinitionDesigner
     /// <summary>Adds a field to a model draft (<c>Self</c> empty) or edits the field <c>Self</c>.</summary>
     [PemsOperation("Designer", "SaveModelField", "Definitions.Edit")]
     Task<(bool Success, string? Error)> SaveModelFieldAsync(string reference, ModelFieldInput input, string actor);
-
-    /// <summary>Adds a choice to the field <paramref name="item"/> of a model draft (<paramref name="self"/> empty) or renames the choice
-    /// <paramref name="self"/>; the slug is unique among the field's choices.</summary>
-    [PemsOperation("Designer", "SaveModelChoice", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> SaveModelChoiceAsync(string reference, string item, string? self, string? slug, string titleEn, string titleFa,
-        string actor, string? value = null);
 
     // ---- the workflow designer: the status lifecycle of one model
 
@@ -110,6 +103,19 @@ public interface IDefinitionDesigner
     [PemsOperation("Designer", "ModuleParts", "Definitions.View")]
     Task<List<ModulePartRow>> ModulePartsAsync(string module, string kind, string? culture = null);
 
+    /// <summary>What the editor shows beside the work: the way back to all modules, the module <paramref name="module"/> and its models, each under the model
+    /// it is a line of; without a module, all modules.</summary>
+    [PemsOperation("Designer", "Tree", "Definitions.View")]
+    Task<List<TreeRow>> TreeAsync(string? module = null, string? culture = null);
+
+    /// <summary>The name of a definition for its form.</summary>
+    [PemsOperation("Designer", "Name", "Definitions.View")]
+    Task<List<DefinitionName>> NameAsync(string reference);
+
+    /// <summary>Saves the name of a definition; it is not part of the draft and counts at once.</summary>
+    [PemsOperation("Designer", "SaveName", "Definitions.Edit")]
+    Task<(bool Success, string? Error)> SaveNameAsync(string reference, string titleEn, string titleFa, string actor);
+
     /// <summary>The values of the module forms: the module's settings (when <paramref name="module"/> is given), the slugs of every module and of the module's
     /// models.</summary>
     [PemsOperation("Designer", "ModuleValues", "Definitions.View")]
@@ -130,9 +136,9 @@ public interface IDefinitionDesigner
     Task<(bool Success, string? Error)> CreateModelAsync(string module, string? slug, string titleEn, string titleFa, string actor);
 
     /// <summary>Every right of the models, flows and screens of a module with the roles the module gives it to; <paramref name="permission"/> narrows it to one
-    /// (the form).</summary>
+    /// (the form), <paramref name="model"/> to those of a model.</summary>
     [PemsOperation("Designer", "ModuleRights", "Definitions.View")]
-    Task<List<RightRow>> ModuleRightsAsync(string module, string? permission = null, string? culture = null);
+    Task<List<RightRow>> ModuleRightsAsync(string module, string? permission = null, string? culture = null, string? model = null);
 
     /// <summary>Gives a right of the module to the roles of a comma separated list, in the draft of the module; an empty list takes it out of the
     /// module.</summary>
@@ -218,9 +224,6 @@ public sealed record RightRow(string Module, string Permission, string Part, str
 /// separated).</summary>
 public sealed record ModuleValues(string Module, string TitleEn, string TitleFa, string Enabled, string Order, string License, string Taken, string Models);
 
-/// <summary>One item of a slug list as a row of the designer (the names in camel case are the columns of the list).</summary>
-public sealed record SlugItemRow(string RowId, int Index, string Slug, string En, string Fa, bool Retired, bool Published);
-
 /// <summary>The values of one slug item for a form of the designer (the names of its fields are these names in camel case). <c>Published</c> is <c>true</c>
 /// when the item is in the published version, so the form freezes its slug (<c>slugFrozenWhen</c>); an item that is not published keeps following its English
 /// name.</summary>
@@ -258,20 +261,24 @@ public sealed record FieldItemValues : SlugItemValues
     public string Chosen { get; init; } = "";
     public string FixedType { get; init; } = "";
     public string FixedReason { get; init; } = "";
+    /// <summary>The published choices that are no longer offered, as lines like <c>Choices</c>.</summary>
+    public string RetiredChoices { get; init; } = "";
     public string ChoicesOf { get; init; } = "";
     public string ChoicesModule { get; init; } = "";
     public string ChoicesModel { get; init; } = "";
     public string ChoicesField { get; init; } = "";
 }
 
-/// <summary>A choice of a field; <c>Number</c> is <c>true</c> when the field keeps the <c>Value</c> of the choice as a number.</summary>
-public sealed record ChoiceItemValues(string Value, string Number) : SlugItemValues;
-
 public sealed record StatusItemValues(string Initial, string Final, string Tone) : SlugItemValues;
 
 /// <summary>A step of a workflow for its form: its condition as rows, or as text when rows cannot say it, and its effects as sentences.</summary>
 public sealed record TransitionItemValues(string From, string To, string Roles, string ConditionText, string ConditionMatch, string ConditionRows,
     string Effects) : SlugItemValues;
+
+/// <summary>A row of the tree beside the work: a module (<c>Model</c> empty) or a model by its address; <c>Draft</c>: it has changes nobody published.</summary>
+public sealed record TreeRow(string Key, string Module, string Model, string Label, string Icon, int Depth, bool Draft);
+
+public sealed record DefinitionName(string Ref, string Key, string Module, string TitleEn, string TitleFa);
 
 /// <summary>A choice of a designer select.</summary>
 public sealed record SlugOption(string Value, string Label);
@@ -287,8 +294,9 @@ public sealed record ReadOnlyCard(string Key, string Title, string Subtitle)
 /// <summary>The model a part is taken from, and its module; <c>Title</c> is its name in the language of the reader.</summary>
 public sealed record BorrowedFrom(string Key, string Module, string Title);
 
-/// <summary>The values of the publish form: the definition, how many changes there are, and the changes as text.</summary>
-public sealed record PublishSummary(string Ref, string Module, string Model, int Count, string Changes);
+/// <summary>The values of the publish form: the definition (<c>Key</c>: the address of a model, empty for a module), how many changes there are, and the
+/// changes as text.</summary>
+public sealed record PublishSummary(string Ref, string Key, string Module, string Model, int Count, string Changes);
 
 /// <summary>A column of a list or a field of a form: <c>Part</c> is list or form, <c>View</c> the list or form it is in.</summary>
 public sealed record LineValues(string Row, string Module, string Model, string Part, string View, string Name, string TitleEn, string TitleFa, string Width,

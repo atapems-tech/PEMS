@@ -402,7 +402,6 @@
     "designer.moduleUnknown": { "en": "The module {0} does not exist.", "fa": "ماژول {0} وجود ندارد." },
     "designer.fieldsBelongToModel": { "en": "Fields belong to a model.", "fa": "فیلدها به یک مدل تعلق دارند." },
     "designer.typeIsOneOf": { "en": "The type is one of {0}.", "fa": "نوع باید یکی از این‌ها باشد: {0}." },
-    "designer.choiceBelongsToField": { "en": "A choice belongs to a field.", "fa": "گزینه به یک فیلد تعلق دارد." },
     "designer.moduleHasNoRight": { "en": "The module has no right '{0}'.", "fa": "ماژول مجوز «{0}» را ندارد." },
     "designer.modelHasWorkflow": {
       "en": "The model already has its workflow (one workflow per model).",
@@ -478,8 +477,8 @@
       "fa": "گزینهٔ فیلد عددی به عددی نیاز دارد که در رکورد نگهداری می‌شود."
     },
     "designer.choiceNumberFixed": {
-      "en": "The number of a published choice is fixed, because records keep it. Add another choice.",
-      "fa": "عدد گزینهٔ منتشرشده ثابت است، چون رکوردها آن را نگه می‌دارند. گزینهٔ دیگری بیفزایید."
+      "en": "What the records keep for a published choice is fixed. Add another choice.",
+      "fa": "آنچه رکوردها برای گزینه‌ی منتشرشده نگه می‌دارند ثابت است. گزینه‌ی دیگری بیفزایید."
     },
     "designer.notANumber": { "en": "'{0}' is not a number (use digits and a dot).", "fa": "«{0}» عدد نیست (رقم و نقطه به کار ببرید)." },
     "designer.licenceTooLong": { "en": "The licence key is at most {0} characters.", "fa": "کلید مجوز حداکثر {0} نویسه است." },
@@ -1527,6 +1526,8 @@
     "stagedImport.youMayNotReadList": { "en": "You may not read the list of the field {0}.", "fa": "اجازه‌ی خواندن فهرست فیلد {0} را ندارید." },
     "studio.changedHere": { "en": "Changed here", "fa": "تغییر کرده" },
     "studio.newlyAdded": { "en": "Newly added", "fa": "تازه" },
+    "studio.allModules": { "en": "All modules", "fa": "همه‌ی ماژول‌ها" },
+    "studio.moduleChanged": { "en": "The module has changes too", "fa": "ماژول هم تغییر منتشرنشده دارد" },
     "write.sameRecordSavedBySomeone": {
       "en": "The same record was saved by someone else at this moment, or it already exists; reload and try again.",
       "fa": "همین رکورد هم‌زمان توسط کاربر دیگری ثبت شد یا از قبل وجود دارد؛ دوباره بارگذاری کنید و دوباره تلاش کنید."
@@ -2538,6 +2539,8 @@
       "en": "Add item",
       "fa": "افزودن قلم"
     },
+    "ui.itemRows.up": "texts.ui.cardList.earlier",
+    "ui.itemRows.down": "texts.ui.cardList.later",
     "ui.itemRows.remove": "rowActions.remove",
     "ui.itemRows.notCatalogued": {
       "en": "{0} (not catalogued)",
@@ -2812,6 +2815,8 @@
       "en": "The record was not found.",
       "fa": "رکورد پیدا نشد."
     },
+    "ui.stateBar.more": "texts.screen.more",
+    "ui.stateBar.trail": { "en": "Where you are", "fa": "جایی که هستید" },
     "ui.sidePanel.close": "texts.ui.contextDrawer.closeLabel",
     "ui.sidePanel.discard": {
       "en": "Leave without saving what you changed?",
@@ -3225,6 +3230,7 @@
       "en": "Preview & annotate",
       "fa": "پیش‌نمایش و پین نظر"
     },
+    "ui.sidePanelNav.noMatch": { "en": "Nothing here has this name.", "fa": "چیزی با این نام اینجا نیست." },
     "ui.sidePanelNav.fold": {
       "en": "Expand or collapse: {0}",
       "fa": "باز یا بسته کردن: {0}"

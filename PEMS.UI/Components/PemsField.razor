@@ -18,7 +18,9 @@
                 c.Options?.Select(o => new ItemOptionJson(o.Value, Locale.Text(o.Label))))),
             add = Locale.Text(ir.Add ?? ItemRowsTexts.Add),
             remove = Locale.Text(ir.Remove ?? ItemRowsTexts.Remove),
-            notCatalogued = Locale.Text(ir.NotCatalogued ?? ItemRowsTexts.NotCatalogued)
+            notCatalogued = Locale.Text(ir.NotCatalogued ?? ItemRowsTexts.NotCatalogued),
+            up = ir.Movable ? Locale.Text(ItemRowsTexts.Up) : null,
+            down = ir.Movable ? Locale.Text(ItemRowsTexts.Down) : null
         })
         : null;
     // The suggestion and the check of the field as JSON for pems-field-watch.js (neither: no attribute, the output is unchanged)

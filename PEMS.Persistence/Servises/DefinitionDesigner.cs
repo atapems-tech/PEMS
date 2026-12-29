@@ -42,9 +42,12 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
         });
     }
 
-    public async Task<(bool Success, string? Error)> UndoDraftAsync(string reference, string actor)
+    public async Task<(bool Success, string? Error)> UndoDraftAsync(string reference, string actor, bool? withFlows = null)
     {
-        if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served) return (false, ServedDefinitions.Missing(reference));
+        var rows = withFlows == true ? await FlowsOfModel.RowsAsync(definitions, store, reference) : [];
+        var served = rows.Select(r => r.Served).Where(s => s.Row.HasDraft).MaxBy(s => steps?.LastSave(s.Row))
+            ?? await ServedDefinitions.FindAsync(definitions, reference);
+        if (served is null) return (false, ServedDefinitions.Missing(reference));
         if (await definitions.GetDraftAsync(served.Row.Id) is not { Success: true, Value: { } draft }) return (false, Say("designer.noDraftToUndo"));
         if (steps?.Back(served.Row, draft.Info.Number, draft.PayloadJson) is not { } before)
             return (false, Say("designer.noEarlierStep"));
@@ -53,10 +56,13 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
 
     public async Task<List<PublishSummary>> PublishSummaryAsync(string reference, string? culture = null)
     {
-        if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served) return [];
-        var (module, model) = Address(served.Row.Key);
-        var changed = await ChangesAsync(definitions, served, culture);
-        return [new(reference, module, model, changed.Count, string.Join("\n", changed.Select(c => c.Text)))];
+        var rows = await FlowsOfModel.RowsAsync(definitions, store, reference);
+        if (rows.Count == 0) return [];
+        var changed = new List<DefinitionChange>();
+        foreach (var (_, served) in rows) changed.AddRange(await ChangesAsync(definitions, served, culture));
+        var (kind, key) = (rows[0].Served.Row.Kind, rows[0].Served.Row.Key);
+        var (module, model) = Address(key);
+        return [new(reference, kind == SlugKinds.Model ? key : "", module, model, changed.Count, string.Join("\n", changed.Select(c => c.Text)))];
     }
 
     /// <summary>What the open draft of a definition changes, over its whole stored row; nothing when it has no draft.</summary>
@@ -157,9 +163,16 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
 
     internal static string Label(string slug, JsonNode? title, string? culture)
     {
+        var text = TitleOr(slug, title, culture);
+        return text == slug ? slug : $"{text} ({slug})";
+    }
+
+    /// <summary>A title in the language of the reader, else in the other one, else <paramref name="slug"/>.</summary>
+    private static string TitleOr(string slug, JsonNode? title, string? culture)
+    {
         var (en, fa) = Texts(title);
-        var text = DefinitionChanges.IsPersian(culture) ? (fa.Length > 0 ? fa : en) : (en.Length > 0 ? en : fa);
-        return text.Length == 0 ? slug : $"{text} ({slug})";
+        var (first, second) = DefinitionChanges.IsPersian(culture) ? (fa, en) : (en, fa);
+        return first.Length > 0 ? first : second.Length > 0 ? second : slug;
     }
 
     /// <summary>A value as the text of a form field or a grid cell: a text as it is, anything else as JSON; nothing as the empty text.</summary>

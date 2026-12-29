@@ -1,17 +1,22 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
+using PEMS.Persistence.Services;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary><c>definition-state</c>: how a definition stands, ONE row in the words of the state bar (<c>bindings.fill</c>): <c>title</c>, <c>marks</c>
-/// (published or not, how many changes the draft holds, how many problems) and <c>notice</c>.</summary>
+/// <summary><c>definition-state</c>: how a definition stands, ONE row in the words of the state bar (<c>bindings.fill</c>): <c>trail</c> (the way to it),
+/// <c>title</c>, <c>marks</c> (published or not, how many changes and problems the draft holds, a model with its workflows) and <c>notice</c>.</summary>
 public sealed class DefinitionStateProvider(IServiceScopeFactory scopes) : StudioProvider(scopes, "definition-state")
 {
     protected override async Task<IReadOnlyList<JsonObject>> RowsAsync(IServiceProvider services, StudioView view, GridDataRequest request,
         CancellationToken ct)
     {
-        var row = new JsonObject { ["title"] = view.TextOf(DefinitionEditorPayload.Parse(view.Served.Row.TitleJson))
-            ?? view.Served.Row.Key, ["marks"] = Marks(view, request) };
+        var module = await ModuleAsync(services, view, ct);
+        var row = new JsonObject
+        {
+            ["trail"] = Trail(view, module, request), ["title"] = TitleOf(view, view.Served.Row),
+            ["marks"] = await MarksAsync(services, view, module, request, ct),
+        };
         if (view.Older)
             row["notice"] = Notice(view.Say(EngineText("definition.modelWrittenOlderFormYou")),
                 "info", view.Fill(request.Parameters.GetValueOrDefault("olderUrl") ?? "", Uri.EscapeDataString),
@@ -23,17 +28,44 @@ public sealed class DefinitionStateProvider(IServiceScopeFactory scopes) : Studi
         return [row];
     }
 
-    private static JsonArray Marks(StudioView view, GridDataRequest request)
+    private static string TitleOf(StudioView view, DefinitionSummary row) => view.TextOf(DefinitionEditorPayload.Parse(row.TitleJson)) ?? row.Key;
+
+    /// <summary>The module of a model; null for any other definition.</summary>
+    private static async Task<DefinitionSummary?> ModuleAsync(IServiceProvider services, StudioView view, CancellationToken ct)
+        => view.Served.Row.Kind != SlugKinds.Model ? null : await services.GetRequiredService<IDefinitionService>()
+            .FindAsync(view.Served.Row.AppKey, SlugKinds.Module, view.Served.Row.Key.Split('.')[0], ct);
+
+    private static JsonArray Trail(StudioView view, DefinitionSummary? module, GridDataRequest request)
     {
+        var trail = new JsonArray();
+        if (request.Parameters.GetValueOrDefault("homeUrl") is { Length: > 0 } home)
+            trail.Add(new JsonObject { ["label"] = view.Say(EngineText("studio.allModules")), ["href"] = home });
+        if (module is not null && ModuleUrl(view, request) is { } url) trail.Add(new JsonObject { ["label"] = TitleOf(view, module), ["href"] = url });
+        return trail;
+    }
+
+    private static string? ModuleUrl(StudioView view, GridDataRequest request)
+        => request.Parameters.GetValueOrDefault("moduleUrl") is { Length: > 0 } template ? view.Fill(template, Uri.EscapeDataString) : null;
+
+    private static async Task<JsonArray> MarksAsync(IServiceProvider services, StudioView view, DefinitionSummary? module, GridDataRequest request,
+        CancellationToken ct)
+    {
+        var (changes, problems) = (view.Changes.Count, view.Problems);
+        var rows = await FlowsOfModel.RowsAsync(services.GetRequiredService<IDefinitionService>(), services.GetService<IDefinitionStore>(), view.Reference, ct);
+        foreach (var (flow, _) in rows.Skip(1))
+            if (await StudioView.OpenAsync(services, flow, view.Culture, ct) is { } more)
+                (changes, problems) = (changes + more.Changes.Count, problems + more.Problems);
         var marks = new JsonArray();
         var (state, tone) = view.Served.Row.PublishedVersion is null
             ? (view.Say(EngineText("definition.notPublishedYet")), "neutral") : (view.Say(EngineText("changeSet.status.published")), "success");
         marks.Add(StudioView.Mark(state, tone));
-        if (view.Changes.Count is > 0 and var changes)
+        if (changes > 0)
             marks.Add(StudioView.Mark(view.Say(EngineText(changes == 1 ? "studio.draftOneChange" : "studio.draftChanges", changes)), "warning"));
-        if (view.Problems > 0)
-            marks.Add(StudioView.Mark(view.Say(EngineText(view.Problems == 1 ? "studio.oneProblem" : "studio.problems", view.Problems)), "danger",
+        if (problems > 0)
+            marks.Add(StudioView.Mark(view.Say(EngineText(problems == 1 ? "studio.oneProblem" : "studio.problems", problems)), "danger",
                 view.Fill(request.Parameters.GetValueOrDefault("problemsUrl") ?? "", Uri.EscapeDataString)));
+        if (module is { HasDraft: true })
+            marks.Add(StudioView.Mark(view.Say(EngineText("studio.moduleChanged")), "info", ModuleUrl(view, request)));
         return marks;
     }
 

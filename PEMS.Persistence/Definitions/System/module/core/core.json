@@ -21,160 +21,6 @@
           { "href": "/p/pc-report", "text": { "en": "Part Catalogue", "fa": "کاتالوگ قطعات" } }
         ]
       },
-      "studio-editor": {
-        "id": "editor",
-        "component": "button",
-        "settings": { "tone": "neutral" },
-        "inputs": { "label": { "en": "Open in the definition editor", "fa": "باز کردن در ویرایشگر تعریف" }, "href": "/p/definition-editor?ref={shown}|url}}&pointer=%2F" }
-      },
-      "studio-fixed": {
-        "id": "fixed",
-        "component": "card-list",
-        "settings": { "showHeader": true },
-        "inputs": {
-          "id": "studio-fixed",
-          "label": { "en": "What cannot be changed", "fa": "آنچه تغییر نمی‌کند" },
-          "empty": { "en": "Everything here can be changed.", "fa": "هر چیزی در اینجا قابل تغییر است." }
-        },
-        "bindings": { "fill": { "source": "/d/designer-read-only?f.ref=eq:{shown}|url}}@stored", "into": "items" } }
-      },
-      "studio-parts": {
-        "id": "parts",
-        "grid": "/d/definition-schema-grid?f.ref=eq:{shown}|url}}@stored&f.pointer=eq:/",
-        "idField": "rowId",
-        "columns": [
-          { "key": "title", "header": { "en": "Part", "fa": "بخش" }, "sortable": false, "filterable": false },
-          { "key": "description", "header": { "en": "What it says", "fa": "چه می‌گوید" }, "width": 420, "sortable": false, "filterable": false },
-          { "key": "present", "header": { "en": "Written", "fa": "نوشته‌شده" }, "width": 100, "sortable": false, "filterable": false, "type": "bool" },
-          { "width": 160, "actions": [{ "use": "core.open-problem" }, { "key": "edit", "url": "{raw.editUrl}", "showWhen": "row.editUrl != ''" }] }
-        ],
-        "texts": { "empty": { "en": "Nothing to show yet", "fa": "هنوز چیزی برای نمایش نیست" } }
-      },
-      "studio-problems-title": {
-        "id": "problems-title",
-        "blocks": [
-          { "level": 2, "text": { "en": "Problems of the draft", "fa": "مشکلات پیش‌نویس" } },
-          {
-            "text": {
-              "en": "What the check of the kind finds in the draft; publish when the list is empty.",
-              "fa": "آنچه بررسی نوع تعریف در پیش‌نویس می‌یابد؛ وقتی فهرست خالی است منتشر کنید."
-            }
-          }
-        ]
-      },
-      "studio-problems": {
-        "id": "problems",
-        "grid": "/d/definition-problems-grid?f.ref=eq:{shown}|url}}",
-        "idField": "rowId",
-        "columns": [
-          { "key": "pointer", "header": { "en": "Where", "fa": "کجا" }, "width": 200, "sortable": false, "filterable": false },
-          { "key": "message", "header": { "en": "Problem", "fa": "مشکل" }, "width": 420, "sortable": false, "filterable": false },
-          { "width": 120, "actions": [{ "use": "core.open-problem" }] }
-        ],
-        "texts": { "empty": { "en": "No problems", "fa": "مشکلی نیست" } }
-      },
-      "studio-rights": {
-        "id": "rights",
-        "grid": "/d/designer-module-rights?f.module=eq:{{params.module|url}}",
-        "idField": "permission",
-        "columns": [
-          { "key": "part", "header": { "en": "Part", "fa": "بخش" }, "width": 240, "sortable": false, "filterable": false },
-          { "key": "right", "header": { "en": "Right", "fa": "حق" }, "width": 220, "sortable": false, "filterable": false },
-          { "field": "roles", "width": 320, "sortable": false, "filterable": false },
-          {
-            "width": 120,
-            "actions": [
-              {
-                "key": "edit",
-                "label": { "en": "Choose roles", "fa": "انتخاب نقش‌ها" },
-                "url": "/f/designer-module-right?module={raw.module}&permission={raw.permission}"
-              }
-            ]
-          }
-        ],
-        "texts": { "empty": { "en": "The module has no model, flow or page yet", "fa": "ماژول هنوز مدل، گردش‌کار یا صفحه‌ای ندارد" } }
-      },
-      "studio-bar": {
-        "id": "bar",
-        "component": "state-bar",
-        "inputs": {
-          "id": "studio-bar",
-          "tabsLabel": { "en": "Parts of the model", "fa": "بخش‌های مدل" },
-          "tabs": [
-            {
-              "key": "fields",
-              "label": { "en": "Fields", "fa": "فیلدها" },
-              "icon": "bi-input-cursor-text",
-              "url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=fields"
-            },
-            {
-              "key": "list",
-              "label": { "en": "List", "fa": "فهرست" },
-              "icon": "bi-table",
-              "url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=list"
-            },
-            {
-              "key": "form",
-              "label": { "en": "Form", "fa": "فرم" },
-              "icon": "bi-ui-checks",
-              "url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=form"
-            },
-            {
-              "key": "workflow",
-              "label": { "en": "Workflow", "fa": "گردش‌کار" },
-              "icon": "bi-diagram-3",
-              "url": "/p/designer-workflow?key={{params.key|url}}&module={{params.module|url}}"
-            },
-            {
-              "key": "rules",
-              "label": { "en": "Rules", "fa": "قاعده‌ها" },
-              "icon": "bi-shield-check",
-              "url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=rules"
-            },
-            {
-              "key": "access",
-              "label": { "en": "Access", "fa": "دسترسی" },
-              "icon": "bi-people",
-              "url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=access"
-            },
-            {
-              "key": "advanced",
-              "label": { "en": "Advanced", "fa": "پیشرفته" },
-              "icon": "bi-sliders",
-              "url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=advanced"
-            }
-          ],
-          "openTab": "{tab}",
-          "links": [
-            { "label": { "en": "Module", "fa": "ماژول" }, "icon": "bi-arrow-return-left", "url": "/p/designer-module?module={{params.module|url}}" },
-            { "label": { "en": "History", "fa": "تاریخچه نسخه‌ها" }, "icon": "bi-clock-history", "url": "/p/definition-history?ref=core:{kind}:{{params.key|url}}" },
-            { "label": { "en": "Preview", "fa": "پیش‌نمایش" }, "icon": "bi-eye", "url": "/preview/definition?ref=core:{kind}:{{params.key|url}}" },
-            {
-              "label": { "en": "Publish", "fa": "انتشار" },
-              "icon": "bi-cloud-check",
-              "url": "/f/designer-publish?ref=core:{kind}:{{params.key|url}}&back={page}",
-              "primary": true
-            }
-          ],
-          "buttons": [
-            {
-              "action": "designer-undo",
-              "label": { "en": "Undo", "fa": "واگرد" },
-              "tone": "neutral",
-              "icon": "bi-arrow-counterclockwise",
-              "values": { "id": "core:{kind}:{{params.key}}", "back": "{page}", "key": "{{params.key}}", "module": "{{params.module}}" }
-            },
-            {
-              "action": "definition-editor-validate",
-              "label": { "en": "Check", "fa": "بررسی" },
-              "tone": "neutral",
-              "icon": "bi-check2-circle",
-              "values": { "id": "core:{kind}:{{params.key}}" }
-            }
-          ]
-        },
-        "bindings": { "fill": { "source": "/d/{page}-state?f.ref=eq:core:{kind}:{{params.key|url}}@stored&f.done=eq:{{params.done|url}}" } }
-      },
       "report-filters": [
         { "name": "projectId", "kind": "select", "source": "/d/report-projects", "labelField": "label" },
         { "name": "disciplineId", "kind": "select", "source": "/d/report-disciplines", "labelField": "label" },
@@ -319,28 +165,6 @@
         "value": "value",
         "label": "label"
       },
-      "designer-modules": {
-        "title": { "en": "Designer: modules", "fa": "طراح: ماژول‌ها" },
-        "description": {
-          "en": "The modules with their settings (draft first) and how many models, workflows and screens they hold; f.module=eq:slug keeps one.",
-          "fa": "ماژول‌ها با تنظیماتشان (نخست پیش‌نویس) و شمار مدل‌ها، گردش‌کارها و صفحه‌هایشان؛ f.module=eq:slug یکی را نگه می‌دارد."
-        },
-        "permission": "Definitions.View",
-        "provider": "operation",
-        "service": "Designer",
-        "action": "Modules",
-        "args": { "module": "param:module", "culture": "context:culture" }
-      },
-      "designer-state": {
-        "title": { "en": "Designer: state of a definition", "fa": "طراح: وضع یک تعریف" },
-        "description": {
-          "en": "Published or not, the changes and problems of the draft, for the bar over a designer page (f.ref; f.done=published after a publish).",
-          "fa": "منتشرشده یا نه، تغییرها و اشکال‌های پیش‌نویس، برای نوار بالای صفحه‌ی طراح (f.ref؛ پس از انتشار f.done=published)."
-        },
-        "permission": "Definitions.View",
-        "provider": "definition-state",
-        "problemsUrl": "/p/definition-editor?ref={ref}&pointer=%2F"
-      },
       "grid-views": {
         "title": { "en": "Saved views of a list", "fa": "نماهای ذخیره‌شده یک فهرست" },
         "description": { "en": "The views of the signed-in user and of the roles they hold, and the roles they may share a view with", "fa": "نماهای کاربر و نقش‌های او" },
@@ -399,16 +223,6 @@
         "action": "MoveRow",
         "args": { "rowId": "field:id", "direction": "literal:up", "actor": "context:userName" }
       },
-      "designer-publish": {
-        "title": { "en": "Publish from a designer page", "fa": "انتشار از صفحه‌ی طراح" },
-        "description": { "en": "Publish the draft and go back to the designer page", "fa": "انتشار پیش‌نویس و بازگشت به صفحه‌ی طراح" },
-        "success": { "en": "Published.", "fa": "منتشر شد." },
-        "redirect": "/p/{back}?key={module}.{model}&module={module}&ref={ref}&done=published",
-        "handler": "operation.invoke",
-        "service": "Definition",
-        "action": "Publish",
-        "args": { "reference": "field:ref", "actor": "context:userName" }
-      },
       "designer-remove-row": {
         "title": { "en": "Remove a part", "fa": "حذف بخش" },
         "success": { "en": "The part was removed from the draft.", "fa": "بخش از پیش‌نویس حذف شد." },
@@ -417,16 +231,6 @@
         "service": "Designer",
         "action": "RemoveRow",
         "args": { "rowId": "field:id", "actor": "context:userName" }
-      },
-      "designer-undo": {
-        "title": { "en": "Undo the last step of a draft", "fa": "واگرد آخرین گام پیش‌نویس" },
-        "description": { "en": "Take the last save of a draft back", "fa": "بازگرداندن آخرین ذخیره‌ی پیش‌نویس" },
-        "success": { "en": "The last step was undone.", "fa": "آخرین گام بازگردانده شد." },
-        "redirect": "/p/{back}?key={key}&module={module}",
-        "handler": "operation.invoke",
-        "service": "Designer",
-        "action": "UndoDraft",
-        "args": { "reference": "field:id", "actor": "context:userName" }
       },
       "grid-view-delete": {
         "title": { "en": "Delete a saved view", "fa": "حذف نمای ذخیره‌شده" },
@@ -1364,396 +1168,403 @@
         }
       },
       "core.definition-studio": {
-        "title": { "en": "Definition studio", "fa": "استودیوی تعریف‌ها" },
+        "title": { "en": "Modules and models", "fa": "ماژول‌ها و مدل‌ها" },
         "description": {
-          "en": "How an administrator changes forms, pages and menus without a build, with the tools (SCRUM-1221)",
-          "fa": "روش تغییر فرم‌ها، صفحه‌ها و منوها بدون ساخت دوباره، همراه با ابزارها (SCRUM-1221)"
+          "en": "One place to change a module and its models: fields, lists, forms, workflow, rules, access, name and menu, as a draft until it is published",
+          "fa": "یک‌جا برای تغییر ماژول و مدل‌هایش: فیلدها، فهرست‌ها، فرم‌ها، گردش‌کار، قاعده‌ها، دسترسی، نام و منو؛ تا پیش از انتشار به شکل پیش‌نویس"
         },
         "payload": {
           "screen": { "module": "core", "slug": "definition-studio" },
-          "menu": {
-            "in": "definition-studio",
-            "order": 10,
-            "key": "definition-studio.home",
-            "title": { "en": "How to change without a build", "fa": "تغییر بدون ساخت دوباره" },
-            "icon": "bi-signpost-2"
+          "shared": {
+            "bar": {
+              "id": "bar",
+              "component": "state-bar",
+              "inputs": {
+                "id": "studio-bar",
+                "tabsLabel": { "en": "Parts", "fa": "بخش‌ها" },
+                "tabs": [
+                  {
+                    "each": "{tabs}",
+                    "part": { "key": "{tab}", "label": "{label}", "icon": "{icon}", "url": "/p/definition-studio?module={{params.module|url}}&key={{params.key|url}}&part={tab}" }
+                  }
+                ],
+                "openTab": "{{params.part}}",
+                "links": [
+                  { "label": { "en": "Preview", "fa": "پیش‌نمایش" }, "icon": "bi-eye", "url": "/preview/definition?ref={shown}|url}}" },
+                  { "label": { "en": "Publish", "fa": "انتشار" }, "icon": "bi-cloud-check", "url": "/f/designer-publish?ref={shown}|url}}", "primary": true }
+                ],
+                "buttons": [
+                  {
+                    "action": "designer-undo",
+                    "label": { "en": "Undo", "fa": "واگرد" },
+                    "tone": "neutral",
+                    "icon": "bi-arrow-counterclockwise",
+                    "values": { "id": "{shown}}}", "module": "{{params.module}}", "key": "{{params.key}}", "part": "{{params.part}}" }
+                  }
+                ],
+                "more": [
+                  { "label": { "en": "History", "fa": "تاریخچه نسخه‌ها" }, "icon": "bi-clock-history", "href": "/p/definition-history?ref={shown}|url}}" },
+                  {
+                    "label": { "en": "Open in the definition editor", "fa": "باز کردن در ویرایشگر تعریف" },
+                    "icon": "bi-braces",
+                    "href": "/p/definition-editor?ref={shown}|url}}&pointer=%2F"
+                  }
+                ]
+              },
+              "bindings": { "fill": { "source": "/d/{state}?f.ref=eq:{shown}|url}}@stored&f.done=eq:{{params.done|url}}" } }
+            },
+            "fixed": {
+              "id": "fixed",
+              "component": "card-list",
+              "settings": { "showHeader": true },
+              "inputs": {
+                "id": "studio-fixed",
+                "label": { "en": "What cannot be changed", "fa": "آنچه تغییر نمی‌کند" },
+                "empty": { "en": "Everything here can be changed.", "fa": "هر چیزی در اینجا قابل تغییر است." }
+              },
+              "bindings": { "fill": { "source": "/d/designer-read-only?f.ref=eq:{shown}|url}}@stored", "into": "items" } }
+            },
+            "parts": {
+              "id": "parts",
+              "grid": "/d/definition-schema-grid?f.ref=eq:{shown}|url}}@stored&f.pointer=eq:/",
+              "inputId": "studio-parts",
+              "idField": "rowId",
+              "columns": [
+                { "key": "title", "header": { "en": "Part", "fa": "بخش" }, "sortable": false, "filterable": false },
+                { "key": "description", "header": { "en": "What it says", "fa": "چه می‌گوید" }, "width": 420, "sortable": false, "filterable": false },
+                { "key": "present", "header": { "en": "Written", "fa": "نوشته‌شده" }, "width": 100, "sortable": false, "filterable": false, "type": "bool" },
+                { "width": 160, "actions": [{ "use": "core.open-problem" }, { "key": "edit", "url": "{raw.editUrl}", "showWhen": "row.editUrl != ''" }] }
+              ],
+              "texts": { "empty": { "en": "Nothing to show yet", "fa": "هنوز چیزی برای نمایش نیست" } }
+            },
+            "problems": {
+              "id": "problems",
+              "grid": "/d/definition-problems-grid?f.ref=eq:{shown}|url}}&f.with=eq:flows",
+              "inputId": "studio-problems",
+              "idField": "rowId",
+              "columns": [
+                { "key": "pointer", "header": { "en": "Where", "fa": "کجا" }, "width": 200, "sortable": false, "filterable": false },
+                { "key": "message", "header": { "en": "Problem", "fa": "مشکل" }, "width": 420, "sortable": false, "filterable": false },
+                { "width": 120, "actions": [{ "use": "core.open-problem" }] }
+              ],
+              "texts": { "empty": { "en": "No problems", "fa": "مشکلی نیست" } }
+            },
+            "rights": {
+              "id": "rights",
+              "grid": "/d/designer-module-rights?f.module=eq:{{params.module|url}}&f.model=eq:{{params.key|url}}",
+              "inputId": "studio-rights",
+              "idField": "permission",
+              "columns": [
+                { "key": "part", "header": { "en": "Part", "fa": "بخش" }, "width": 240, "sortable": false, "filterable": false },
+                { "key": "right", "header": { "en": "Right", "fa": "حق" }, "width": 220, "sortable": false, "filterable": false },
+                { "field": "roles", "width": 320, "sortable": false, "filterable": false },
+                {
+                  "width": 120,
+                  "actions": [
+                    {
+                      "key": "edit",
+                      "label": { "en": "Choose roles", "fa": "انتخاب نقش‌ها" },
+                      "url": "/f/designer-module-right?module={raw.module}&permission={raw.permission}"
+                    }
+                  ]
+                }
+              ],
+              "texts": { "empty": { "en": "The module has no model, flow or page yet", "fa": "ماژول هنوز مدل، گردش‌کار یا صفحه‌ای ندارد" } }
+            }
           },
+          "menu": { "in": "definition-studio", "order": 10, "key": "definition-studio.home", "icon": "bi-boxes" },
           "pages": {
             "definition-studio": {
               "parts": {
-                "content": [
+                "side": [
                   {
-                    "id": "studio",
-                    "component": "content-blocks",
-                    "inputs": {
-                      "id": "definition-studio",
-                      "blocks": [
-                        { "level": 2, "text": { "en": "Change forms, pages and menus without a build", "fa": "تغییر فرم‌ها، صفحه‌ها و منوها بدون ساخت دوباره" } },
-                        {
-                          "text": {
-                            "en": "A definition is a model, a module, a workflow or a screen, stored in the database. Forms, pages, lists, menus and actions are parts of them. An administrator changes them here; the next request shows the change, with no build, no deployment and no restart.",
-                            "fa": "هر تعریف یک مدل، ماژول، گردش کار یا صفحه است و در پایگاه داده نگه داشته می‌شود. فرم‌ها، صفحه‌ها، فهرست‌ها، منوها و کنش‌ها بخش‌های آن‌ها هستند. مدیر آن‌ها را این‌جا تغییر می‌دهد و درخواست بعدی تغییر را نشان می‌دهد؛ بدون ساخت، استقرار یا راه‌اندازی دوباره."
-                          }
-                        },
-                        { "level": 3, "text": { "en": "Four steps", "fa": "چهار گام" } },
-                        {
-                          "type": "list",
-                          "ordered": true,
-                          "items": [
-                            {
-                              "en": "Open: choose a kind below, or find the definition in the definition workbench, and open it in the editor (Edit on its row). The designers of modules, models and workflows edit the same draft.",
-                              "fa": "باز کردن: یکی از انواع زیر را انتخاب کنید یا تعریف را در میز کار تعریف‌ها پیدا کنید و با «ویرایش» در ردیف آن، در ویرایشگر باز کنید. طراح ماژول، مدل و گردش کار همان پیش‌نویس را ویرایش می‌کنند."
-                            },
-                            {
-                              "en": "Check: open the preview of the draft with the Persian or English button of the editor and see it as a user will.",
-                              "fa": "بررسی: با دکمه‌ی فارسی یا انگلیسی ویرایشگر، پیش‌نمایش پیش‌نویس را باز کنید و آن را همان‌طور که کاربر می‌بیند ببینید."
-                            },
-                            {
-                              "en": "Publish: Publish validates the draft, saves it as a new version and clears the cache of its kind, so the next request shows the change. The editor can roll a definition back to an earlier version.",
-                              "fa": "انتشار: «انتشار» پیش‌نویس را اعتبارسنجی می‌کند، آن را به‌عنوان نسخه‌ی تازه ذخیره می‌کند و حافظه‌ی نهان همان نوع را پاک می‌کند تا درخواست بعدی تغییر را نشان دهد. ویرایشگر می‌تواند تعریف را به نسخه‌ی پیشین برگرداند."
-                            },
-                            {
-                              "en": "Move: to bring the change to another site, run it as a migrator package in the migrator center there; the run keeps a backup point first.",
-                              "fa": "انتقال: برای بردن تغییر به سایت دیگر، آن را در مرکز مهاجرت آن سایت به‌صورت بسته‌ی مهاجرت اجرا کنید؛ اجرا پیش از هر چیز یک نقطه‌ی پشتیبان نگه می‌دارد."
-                            }
-                          ]
-                        },
-                        {
-                          "type": "alert",
-                          "tone": "warning",
-                          "title": { "en": "Before you publish", "fa": "پیش از انتشار" },
-                          "text": {
-                            "en": "A published change reaches every user at once. Check it in the preview first; product definitions you change are kept on upgrade and can be reset to the shipped version from the editor.",
-                            "fa": "تغییر منتشرشده بی‌درنگ به همه‌ی کاربران می‌رسد. اول آن را در پیش‌نمایش بررسی کنید؛ تعریف‌های محصول که تغییر می‌دهید در به‌روزرسانی نگه داشته می‌شوند و از ویرایشگر می‌توان آن‌ها را به نسخه‌ی اصلی برگرداند."
-                          }
-                        },
-                        { "level": 3, "text": { "en": "The four kinds", "fa": "چهار نوع تعریف" } },
-                        {
-                          "type": "cards",
-                          "columns": 4,
-                          "cards": [
-                            {
-                              "icon": "bi-box",
-                              "title": { "en": "Model", "fa": "مدل" },
-                              "text": {
-                                "en": "What is stored: its fields and rules, who may see it, and its lists, forms, details, reports and actions.",
-                                "fa": "آنچه ذخیره می‌شود: فیلدها و قاعده‌ها، چه کسی آن را می‌بیند، و فهرست‌ها، فرم‌ها، جزئیات، گزارش‌ها و کنش‌های آن."
-                              },
-                              "links": [{ "href": "/p/definition-workbench?kind=model" }]
-                            },
-                            {
-                              "icon": "bi-boxes",
-                              "title": { "en": "Module", "fa": "ماژول" },
-                              "text": {
-                                "en": "What belongs together: its models, its menu, its permissions and its settings.",
-                                "fa": "آنچه با هم است: مدل‌ها، منو، مجوزها و تنظیمات آن."
-                              },
-                              "links": [{ "href": "/p/designer-modules" }]
-                            },
-                            {
-                              "icon": "bi-diagram-3",
-                              "title": { "en": "Workflow", "fa": "گردش کار" },
-                              "text": {
-                                "en": "The path of a model: its statuses, its transitions and who may take them.",
-                                "fa": "مسیر یک مدل: وضعیت‌ها، گذارها و اینکه چه کسی آن‌ها را انجام می‌دهد."
-                              },
-                              "links": [{ "href": "/p/definition-workbench?kind=flow" }]
-                            },
-                            {
-                              "icon": "bi-window",
-                              "title": { "en": "Screen", "fa": "صفحه" },
-                              "text": { "en": "A page over several models, such as a dashboard or a report.", "fa": "صفحه‌ای روی چند مدل، مانند داشبورد یا گزارش." },
-                              "links": [{ "href": "/p/definition-workbench?kind=screen" }]
-                            }
-                          ]
-                        },
-                        { "level": 3, "text": { "en": "Tools", "fa": "ابزارها" } },
-                        {
-                          "type": "cards",
-                          "columns": 3,
-                          "cards": [
-                            {
-                              "icon": "bi-tools",
-                              "title": { "en": "Definition workbench", "fa": "میز کار تعریف‌ها" },
-                              "text": {
-                                "en": "Every definition with its draft, versions and status: edit, validate, publish and discard.",
-                                "fa": "همه‌ی تعریف‌ها با پیش‌نویس، نسخه‌ها و وضعیت: ویرایش، اعتبارسنجی، انتشار و کنار گذاشتن."
-                              },
-                              "links": [{ "href": "/p/definition-workbench" }]
-                            },
-                            {
-                              "icon": "bi-collection",
-                              "title": { "en": "Definition kinds", "fa": "انواع تعریف" },
-                              "text": {
-                                "en": "How many models, modules, workflows and screens there are, how much each one stores, and the growth and health of the store.",
-                                "fa": "شمار مدل‌ها، ماژول‌ها، گردش‌کارها و صفحه‌ها، حجم ذخیره‌ی هرکدام و رشد و وضعیت ذخیره."
-                              },
-                              "links": [{ "href": "/p/definition-kinds" }]
-                            },
-                            {
-                              "icon": "bi-menu-button-wide",
-                              "title": { "en": "Sidebar menu", "fa": "منوی کناری" },
-                              "text": {
-                                "en": "Add, move and rename the items of the product sidebar, then publish the menu.",
-                                "fa": "افزودن، جابه‌جایی و تغییر نام آیتم‌های منوی کناری و سپس انتشار منو."
-                              },
-                              "links": [{ "href": "/p/definition-editor?ref=core:menu:sidebar-menu&pointer=/items" }]
-                            },
-                            {
-                              "icon": "bi-grid-3x3-gap",
-                              "title": { "en": "Component catalog", "fa": "فهرست مؤلفه‌ها" },
-                              "text": {
-                                "en": "The building blocks a page or form can use, with their settings and inputs, and the operations an action can run.",
-                                "fa": "اجزایی که صفحه یا فرم می‌تواند به کار ببرد، با تنظیمات و ورودی‌هایشان، و عملیات‌هایی که یک کنش می‌تواند اجرا کند."
-                              },
-                              "links": [{ "href": "/p/component-catalog" }]
-                            },
-                            {
-                              "icon": "bi-translate",
-                              "title": { "en": "Texts of the program", "fa": "متن‌های برنامه" },
-                              "text": {
-                                "en": "Change the messages the program writes itself, and fill in the texts of definitions that miss a language.",
-                                "fa": "پیام‌هایی را که خود برنامه می‌نویسد تغییر دهید و متن‌هایی را که یک زبان ندارند کامل کنید."
-                              },
-                              "links": [{ "href": "/p/definition-texts" }]
-                            },
-                            {
-                              "icon": "bi-upload",
-                              "title": { "en": "Import a definition", "fa": "ورود یک تعریف" },
-                              "text": {
-                                "en": "Bring in a definition file as a draft, then check and publish it.",
-                                "fa": "یک فایل تعریف را به‌صورت پیش‌نویس وارد کنید و سپس بررسی و منتشر کنید."
-                              },
-                              "links": [{ "href": "/f/definition-import" }]
-                            },
-                            {
-                              "icon": "bi-box-seam",
-                              "title": { "en": "Migrator center", "fa": "مرکز مهاجرت" },
-                              "text": {
-                                "en": "Packages run on this site with their backup point and result; run a package to bring changes from another site.",
-                                "fa": "بسته‌های اجراشده در این سایت با نقطه‌ی پشتیبان و نتیجه؛ برای آوردن تغییرات سایت دیگر یک بسته اجرا کنید."
-                              },
-                              "links": [
-                                { "href": "/p/migrator-history", "label": { "en": "Open", "fa": "باز کردن" } },
-                                { "href": "/f/migrator-run", "label": { "en": "Run a package", "fa": "اجرای بسته" } }
-                              ]
-                            },
-                            {
-                              "icon": "bi-shield-lock",
-                              "title": { "en": "Rights on definitions", "fa": "مجوز تعریف‌ها" },
-                              "text": {
-                                "en": "Open or close a definition for a role, and see who may design and who may publish.",
-                                "fa": "یک تعریف را برای یک نقش باز یا بسته کنید و ببینید چه کسی طراحی و چه کسی منتشر می‌کند."
-                              },
-                              "links": [{ "href": "/p/definition-grants" }]
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  }
-                ]
-              },
-              "layout": "detail-page",
-              "permission": "Definitions.View"
-            }
-          }
-        }
-      },
-      "core.definition-texts": {
-        "title": { "en": "Texts of the program", "fa": "متن‌های برنامه" },
-        "description": {
-          "en": "The messages the engines write themselves, in English and Persian, changed here by an administrator; below them the texts of definitions that miss a language",
-          "fa": "پیام‌هایی که خود موتورها می‌نویسند، به انگلیسی و فارسی، که مدیر از اینجا تغییر می‌دهد؛ زیر آن متن‌های تعریف‌ها که یک زبان ندارند"
-        },
-        "payload": {
-          "screen": { "module": "core", "slug": "definition-texts" },
-          "pages": {
-            "definition-texts": {
-              "buttons": [{ "key": "edit", "url": "/f/designer-part?ref=core%3Amodule%3Acore%40stored&pointer=%2Fsettings%2Ftexts%2F{key}&back=%2Fsettings%2Ftexts" }],
-              "columns": [
-                { "key": "key", "width": 260 },
-                { "key": "en", "header": { "en": "English", "fa": "انگلیسی" }, "width": 380 },
-                { "key": "fa", "header": { "en": "Persian", "fa": "فارسی" }, "width": 380 },
-                { "key": "changed", "header": { "en": "Changed", "fa": "تغییرکرده" }, "width": 100, "type": "bool" }
-              ],
-              "args": { "idField": "key", "viewsKey": null },
-              "layout": "list-page",
-              "permission": "Definitions.View",
-              "parts": {
-                "content": [
-                  {
-                    "id": "missing-title",
-                    "blocks": [
-                      { "level": 6, "text": { "en": "Texts of forms, pages and menus that miss a language", "fa": "متن‌های فرم‌ها، صفحه‌ها و منوها که یک زبان ندارند" } }
-                    ]
-                  },
-                  {
-                    "id": "missing",
-                    "grid": "/d/definition-translations-grid",
-                    "inputId": "definition-translations",
-                    "settings": { "variant": "minimal", "pageSize": 20, "height": 320 },
-                    "idField": "rowId",
-                    "columns": [
-                      { "key": "kind", "width": 110 },
-                      { "key": "key", "width": 240 },
-                      { "key": "path", "header": { "en": "Where", "fa": "محل" }, "width": 320 },
-                      { "key": "missing", "header": { "en": "Missing language", "fa": "زبان ناقص" }, "width": 130 },
-                      { "key": "shown", "header": { "en": "Shown instead", "fa": "متن جایگزین" }, "width": 260 },
-                      { "width": 140, "actions": [{ "key": "edit", "url": "{raw.editUrl}" }] }
-                    ],
-                    "texts": { "empty": { "en": "Every text has both languages", "fa": "همه متن‌ها هر دو زبان را دارند" } }
-                  }
-                ]
-              }
-            }
-          },
-          "sources": {
-            "definition-texts-grid": { "payload": { "kind": "grid", "provider": "definition-texts", "permission": "Definitions.View", "parameters": {} } },
-            "definition-translations-grid": {
-              "title": { "en": "Missing translations", "fa": "ترجمه‌های ناقص" },
-              "description": {
-                "en": "Every text of a published form, page or menu that has no text in one language, with what a user sees instead",
-                "fa": "هر متنی از فرم، صفحه یا منوی منتشرشده که یک زبان ندارد، با آنچه کاربر به جای آن می‌بیند"
-              },
-              "payload": { "kind": "grid", "provider": "definition-translations", "permission": "Definitions.View", "parameters": {} }
-            }
-          }
-        }
-      },
-      "core.designer-model-choices": {
-        "title": { "en": "Model designer: choices of a field", "fa": "طراح مدل: گزینه‌های یک فیلد" },
-        "description": {
-          "en": "The choices of one field of a model (open it with ?key=module.model&field=slug)",
-          "fa": "گزینه‌های یک فیلد مدل (با ?key=module.model&field=slug باز کنید)"
-        },
-        "payload": {
-          "screen": { "module": "core", "slug": "designer-model-choices" },
-          "pages": {
-            "designer-model-choices": {
-              "parts": {
-                "header": [
-                  {
-                    "id": "back",
+                    "id": "new-model",
                     "component": "button",
                     "settings": { "tone": "neutral" },
-                    "inputs": { "label": { "en": "Back to the model", "fa": "بازگشت به مدل" }, "href": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}" }
+                    "inputs": { "label": { "en": "New model", "fa": "مدل تازه" }, "icon": "bi-plus-lg", "href": "/f/designer-module-model?module={{params.module|url}}" },
+                    "visible": "!isEmpty(params.module)"
                   },
                   {
-                    "id": "add-choice",
+                    "id": "new-module",
                     "component": "button",
-                    "settings": {},
+                    "settings": { "tone": "neutral" },
+                    "inputs": { "label": { "en": "New module", "fa": "ماژول تازه" }, "icon": "bi-plus-lg", "href": "/f/designer-module-create" },
+                    "visible": "isEmpty(params.module)"
+                  },
+                  {
+                    "id": "tree",
+                    "component": "side-panel-nav",
                     "inputs": {
-                      "label": { "en": "Add a choice", "fa": "افزودن گزینه" },
-                      "href": "/f/designer-model-choice?ref=core:model:{{params.key|url}}&item={{params.field|url}}"
+                      "id": "studio-tree",
+                      "label": { "en": "Modules and models", "fa": "ماژول‌ها و مدل‌ها" },
+                      "search": { "en": "Search here", "fa": "جست‌وجو در اینجا" },
+                      "current": "{{params.key}}",
+                      "defaultKey": "{{params.module}}",
+                      "emptyText": { "en": "There are no modules yet.", "fa": "هنوز ماژولی نیست." }
+                    },
+                    "bindings": {
+                      "navItems": {
+                        "source": "/d/designer-tree?f.module=eq:{{params.module|url}}",
+                        "labelField": "label",
+                        "keyField": "key",
+                        "depthField": "depth",
+                        "iconField": "icon",
+                        "flagField": "draft",
+                        "flagIcon": "bi-circle-fill",
+                        "flagLabel": { "en": "Has unpublished changes", "fa": "تغییر منتشرنشده دارد" },
+                        "href": "/p/definition-studio?module={module}&key={model}"
+                      }
                     }
+                  }
+                ],
+                "header": [
+                  {
+                    "use": "bar",
+                    "id": "model-bar",
+                    "with": {
+                      "shown": "core:model:{{params.key",
+                      "state": "designer-model-state",
+                      "tabs": [
+                        { "tab": "fields", "label": { "en": "Fields", "fa": "فیلدها" }, "icon": "bi-input-cursor-text" },
+                        { "tab": "views", "label": { "en": "Lists and forms", "fa": "فهرست‌ها و فرم‌ها" }, "icon": "bi-table" },
+                        { "tab": "workflow", "label": { "en": "Workflow", "fa": "گردش‌کار" }, "icon": "bi-diagram-3" },
+                        { "tab": "rules", "label": { "en": "Rules and access", "fa": "قاعده‌ها و دسترسی" }, "icon": "bi-shield-check" },
+                        { "tab": "texts", "label": { "en": "Name and menu", "fa": "نام و منو" }, "icon": "bi-signpost" },
+                        { "tab": "advanced", "label": { "en": "Advanced", "fa": "پیشرفته" }, "icon": "bi-sliders" }
+                      ]
+                    },
+                    "visible": "!isEmpty(params.key)"
+                  },
+                  {
+                    "use": "bar",
+                    "id": "module-bar",
+                    "with": {
+                      "shown": "core:module:{{params.module",
+                      "state": "designer-state",
+                      "tabs": [
+                        { "tab": "settings", "label": { "en": "Module", "fa": "ماژول" }, "icon": "bi-box" },
+                        { "tab": "menu", "label": { "en": "Menu", "fa": "منو" }, "icon": "bi-signpost" },
+                        { "tab": "screens", "label": { "en": "Screens", "fa": "صفحه‌ها" }, "icon": "bi-window" },
+                        { "tab": "access", "label": { "en": "Access", "fa": "دسترسی" }, "icon": "bi-people" },
+                        { "tab": "advanced", "label": { "en": "Advanced", "fa": "پیشرفته" }, "icon": "bi-sliders" }
+                      ]
+                    },
+                    "visible": "isEmpty(params.key) && !isEmpty(params.module)"
                   }
                 ],
                 "content": [
                   {
-                    "id": "choices-title",
+                    "id": "home-title",
+                    "visible": "isEmpty(params.module) && isEmpty(params.key)",
                     "blocks": [
-                      { "level": 2, "text": { "en": "Choices", "fa": "گزینه‌ها" } },
+                      { "level": 2, "text": { "en": "What do you want to change?", "fa": "چه چیزی را می‌خواهید تغییر دهید؟" } },
                       {
                         "text": {
-                          "en": "Each choice has a slug (the stored value) and its names in English and Persian. The slug is unique among the choices of this field.",
-                          "fa": "هر گزینه یک شناسه (مقدار ذخیره‌شده) و نام انگلیسی و فارسی دارد. شناسه در میان گزینه‌های همین فیلد یکتاست."
+                          "en": "Open a module and choose one of its models: its fields, lists, forms, workflow, rules and access are all in one place. What you change is kept as a draft; the users see it when you publish, with no restart.",
+                          "fa": "یک ماژول را باز کنید و یکی از مدل‌هایش را برگزینید: فیلدها، فهرست‌ها، فرم‌ها، گردش‌کار، قاعده‌ها و دسترسی‌اش همه یک‌جا هستند. آنچه تغییر می‌دهید پیش‌نویس می‌ماند و کاربران پس از انتشار آن را می‌بینند، بدون راه‌اندازی دوباره."
                         }
                       }
                     ]
                   },
                   {
-                    "id": "choices",
-                    "grid": "/d/designer-slug-items?f.ref=eq:core:model:{{params.key|url}}&f.list=eq:choices&f.item=eq:{{params.field|url}}",
-                    "idField": "rowId",
+                    "id": "modules",
+                    "grid": "/d/designer-modules",
+                    "idField": "module",
                     "columns": [
-                      { "key": "slug", "header": { "en": "Slug", "fa": "شناسه" }, "width": 180, "sortable": false, "filterable": false },
-                      { "key": "en", "header": { "en": "English", "fa": "انگلیسی" }, "width": 220, "sortable": false, "filterable": false },
-                      { "key": "fa", "header": { "en": "Persian", "fa": "فارسی" }, "width": 220, "sortable": false, "filterable": false },
+                      { "key": "module", "header": { "en": "Slug", "fa": "شناسه" }, "width": 150, "sortable": false, "filterable": false },
+                      { "key": "en", "header": { "en": "English", "fa": "انگلیسی" }, "width": 200, "sortable": false, "filterable": false },
+                      { "key": "fa", "header": { "en": "Persian", "fa": "فارسی" }, "width": 200, "sortable": false, "filterable": false },
+                      { "key": "enabled", "header": { "en": "Enabled", "fa": "روشن" }, "width": 80, "sortable": false, "filterable": false, "type": "bool" },
+                      { "key": "order", "header": { "en": "Menu order", "fa": "ترتیب منو" }, "width": 100, "sortable": false, "filterable": false },
+                      { "key": "license", "header": { "en": "Licence key", "fa": "کلید مجوز" }, "sortable": false, "filterable": false },
+                      { "key": "models", "header": { "en": "Models", "fa": "مدل‌ها" }, "width": 80, "sortable": false, "filterable": false, "type": "number" },
+                      { "key": "workflows", "header": { "en": "Workflows", "fa": "گردش‌کارها" }, "width": 90, "sortable": false, "filterable": false, "type": "number" },
+                      { "key": "screens", "header": { "en": "Screens", "fa": "صفحه‌ها" }, "width": 80, "sortable": false, "filterable": false, "type": "number" },
                       { "field": "published", "width": 90, "sortable": false, "filterable": false, "type": "bool" },
+                      { "key": "draft", "header": { "en": "Draft", "fa": "پیش‌نویس" }, "width": 90, "sortable": false, "filterable": false, "type": "bool" },
+                      { "width": 120, "actions": [{ "key": "open", "url": "/p/definition-studio?module={raw.module}", "icon": "bi-box-arrow-in-right" }] }
+                    ],
+                    "texts": { "empty": { "en": "No modules yet", "fa": "هنوز ماژولی نیست" } },
+                    "visible": "isEmpty(params.module) && isEmpty(params.key)"
+                  },
+                  {
+                    "id": "settings",
+                    "visible": "isEmpty(params.key) && !isEmpty(params.module) && (isEmpty(params.part) || params.part == 'settings')",
+                    "record": "/d/designer-modules",
+                    "inputId": "studio-settings",
+                    "bindings": { "record": { "source": "/d/designer-modules?f.module=eq:{{params.module|url}}", "first": true } },
+                    "fields": [
+                      { "key": "en", "label": { "en": "English name", "fa": "نام انگلیسی" } },
+                      { "key": "fa", "label": { "en": "Persian name", "fa": "نام فارسی" } },
+                      { "key": "module", "label": { "en": "Short name", "fa": "نام کوتاه" }, "mono": true },
+                      { "key": "enabled", "label": { "en": "Enabled", "fa": "روشن" }, "type": "bool" },
+                      { "key": "order", "label": { "en": "Menu order", "fa": "ترتیب منو" } },
+                      { "key": "license", "label": { "en": "Licence key", "fa": "کلید مجوز" }, "mono": true },
+                      { "key": "models", "label": { "en": "Models", "fa": "مدل‌ها" }, "type": "number" },
+                      { "key": "workflows", "label": { "en": "Workflows", "fa": "گردش‌کارها" }, "type": "number" },
+                      { "key": "screens", "label": { "en": "Screens", "fa": "صفحه‌ها" }, "type": "number" }
+                    ]
+                  },
+                  {
+                    "id": "settings-edit",
+                    "component": "button",
+                    "settings": {},
+                    "inputs": {
+                      "label": { "en": "Change the settings", "fa": "تغییر تنظیمات" },
+                      "icon": "bi-pencil",
+                      "href": "/f/designer-module-settings?module={{params.module|url}}"
+                    },
+                    "visible": "isEmpty(params.key) && !isEmpty(params.module) && (isEmpty(params.part) || params.part == 'settings')"
+                  },
+                  {
+                    "id": "menu-title",
+                    "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'menu'",
+                    "blocks": [
+                      { "level": 2, "text": { "en": "The module in the sidebar menu", "fa": "ماژول در منوی کناری" } },
                       {
-                        "width": 300,
+                        "text": {
+                          "en": "A model or a screen says its own place in the menu; here stand the heading of the module and the links it adds.",
+                          "fa": "هر مدل یا صفحه جای خودش را در منو می‌گوید؛ اینجا سرتیتر ماژول و پیوندهایی است که خود ماژول می‌افزاید."
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "menu-head",
+                    "component": "card-list",
+                    "settings": { "showHeader": true },
+                    "inputs": {
+                      "id": "studio-menu-head",
+                      "label": { "en": "Heading", "fa": "سرتیتر" },
+                      "empty": { "en": "The module has no heading of its own in the menu.", "fa": "ماژول در منو سرتیتری از خود ندارد." }
+                    },
+                    "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'menu'",
+                    "bindings": { "fill": { "source": "/d/designer-menu-cards?f.ref=eq:core:module:{{params.module|url}}@stored&f.pointer=eq:/menu", "into": "items" } }
+                  },
+                  {
+                    "id": "menu-items",
+                    "component": "card-list",
+                    "settings": { "showHeader": true },
+                    "inputs": {
+                      "id": "studio-menu-items",
+                      "label": { "en": "Links", "fa": "پیوندها" },
+                      "empty": { "en": "The module adds no link.", "fa": "ماژول پیوندی نمی‌افزاید." },
+                      "moveUrl": "/a/designer-move-to"
+                    },
+                    "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'menu'",
+                    "bindings": { "fill": { "source": "/d/designer-menu-cards?f.ref=eq:core:module:{{params.module|url}}@stored&f.pointer=eq:/menu/items", "into": "items" } }
+                  },
+                  {
+                    "id": "menu-items-add",
+                    "component": "button",
+                    "settings": { "tone": "neutral" },
+                    "inputs": {
+                      "label": { "en": "Add a link", "fa": "افزودن پیوند" },
+                      "icon": "bi-plus-lg",
+                      "href": "/f/designer-part?ref=core:module:{{params.module|url}}@stored&pointer=/menu/items&add=yes&back=%2F"
+                    },
+                    "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'menu'"
+                  },
+                  {
+                    "id": "screens-title",
+                    "blocks": [
+                      { "level": 2, "text": { "en": "Screens", "fa": "صفحه‌ها" } },
+                      {
+                        "text": {
+                          "en": "A screen shows the fields of a model by slug; it never redefines them.",
+                          "fa": "صفحه فیلدهای یک مدل را با شناسه نشان می‌دهد و هرگز آن‌ها را دوباره تعریف نمی‌کند."
+                        }
+                      }
+                    ],
+                    "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'screens'"
+                  },
+                  {
+                    "id": "screens",
+                    "grid": "/d/designer-module-parts?f.module=eq:{{params.module|url}}&f.kind=eq:screen",
+                    "inputId": "studio-screens",
+                    "idField": "key",
+                    "columns": [
+                      { "key": "slug", "header": { "en": "Slug", "fa": "شناسه" }, "width": 150, "sortable": false, "filterable": false },
+                      { "field": "model", "width": 130, "sortable": false, "filterable": false },
+                      { "key": "key", "header": { "en": "Address", "fa": "نشانی" }, "width": 180, "sortable": false, "filterable": false },
+                      { "key": "en", "header": { "en": "English", "fa": "انگلیسی" }, "width": 200, "sortable": false, "filterable": false },
+                      { "key": "fa", "header": { "en": "Persian", "fa": "فارسی" }, "width": 200, "sortable": false, "filterable": false },
+                      { "field": "published", "width": 90, "sortable": false, "filterable": false, "type": "bool" },
+                      { "key": "draft", "header": { "en": "Draft", "fa": "پیش‌نویس" }, "width": 90, "sortable": false, "filterable": false, "type": "bool" },
+                      {
+                        "width": 200,
                         "actions": [
-                          { "key": "edit", "url": "/f/designer-model-choice?ref=core:model:{{params.key|url}}&item={{params.field|url}}&slug={raw.slug}&formMode=edit" },
-                          { "key": "up", "url": "/a/designer-move-up", "method": "post", "icon": "bi-arrow-up" },
-                          { "key": "down", "url": "/a/designer-move-down", "method": "post", "icon": "bi-arrow-down" },
                           {
-                            "key": "remove",
-                            "url": "/a/designer-remove-row",
-                            "method": "post",
-                            "tone": "danger",
-                            "confirm": {
-                              "en": "Remove this choice from the draft? Records that hold it keep the value.",
-                              "fa": "این گزینه از پیش‌نویس حذف شود؟ رکوردهایی که آن را دارند مقدار را نگه می‌دارند."
-                            }
+                            "key": "open",
+                            "label": { "en": "Open in the definition editor", "fa": "باز کردن در ویرایشگر تعریف" },
+                            "url": "/p/definition-editor?ref=core:screen:{raw.key}&pointer=%2F",
+                            "icon": "bi-box-arrow-in-right"
                           }
                         ]
                       }
                     ],
-                    "texts": { "empty": { "en": "The field has no choices yet", "fa": "فیلد هنوز گزینه‌ای ندارد" } }
-                  }
-                ]
-              },
-              "layout": "detail-page",
-              "permission": "Definitions.View"
-            }
-          },
-          "sources": {
-            "designer-slug-items": {
-              "title": { "en": "Designer: items of a slug list", "fa": "طراح: اقلام یک فهرست شناسه‌دار" },
-              "description": {
-                "en": "The fields or choices of a model draft (otherwise the published model) as designer rows: GET /d/designer-slug-items?f.ref=eq:core:model:m.x&f.list=eq:fields (f.item: the field of choices).",
-                "fa": "فیلدها یا گزینه‌های پیش‌نویس یک مدل (وگرنه مدل منتشرشده) به‌صورت ردیف‌های طراح: GET /d/designer-slug-items?f.ref=eq:core:model:m.x&f.list=eq:fields (f.item: فیلدِ گزینه‌ها)."
-              },
-              "permission": "Definitions.View",
-              "provider": "operation",
-              "service": "Designer",
-              "action": "SlugItems",
-              "args": { "reference": "param:ref", "list": "param:list", "item": "param:item" }
-            }
-          },
-          "actions": {
-            "designer-save-model-choice": {
-              "title": { "en": "Save a choice of a field", "fa": "ذخیره‌ی گزینه‌ی فیلد" },
-              "description": { "en": "Save a choice of a model field in the draft of the model", "fa": "ذخیره‌ی گزینه‌ی یک فیلد مدل در پیش‌نویس مدل" },
-              "success": { "en": "The choice was saved in the draft of the model.", "fa": "گزینه در پیش‌نویس مدل ذخیره شد." },
-              "redirect": "/p/designer-model-choices?key={module}.{model}&module={module}&field={item}",
-              "handler": "operation.invoke",
-              "service": "Designer",
-              "action": "SaveModelChoice",
-              "args": {
-                "reference": "field:ref",
-                "item": "field:item",
-                "self": "field:self",
-                "slug": "field:slug",
-                "titleEn": "field:titleEn",
-                "titleFa": "field:titleFa",
-                "value": "field:value",
-                "actor": "context:userName"
-              }
-            }
-          }
-        }
-      },
-      "core.designer-model": {
-        "title": { "en": "Model designer", "fa": "طراح مدل" },
-        "description": {
-          "en": "The fields of a model (open it with ?key=module.model): slug, names, type, size, required, default, choices, lookup, formula and roles",
-          "fa": "فیلدهای یک مدل (با ?key=module.model باز کنید): شناسه، نام‌ها، نوع، اندازه، الزامی، پیش‌فرض، گزینه‌ها، ارجاع، فرمول و نقش‌ها"
-        },
-        "payload": {
-          "screen": { "module": "core", "slug": "designer-model" },
-          "pages": {
-            "designer-model": {
-              "parts": {
-                "header": [{ "use": "core.studio-bar", "with": { "kind": "model", "page": "designer-model", "tab": "{{params.part}}" } }],
-                "content": [
+                    "texts": { "empty": { "en": "The module has no screens yet", "fa": "ماژول هنوز صفحه‌ای ندارد" } },
+                    "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'screens'"
+                  },
+                  {
+                    "id": "rights-title",
+                    "blocks": [
+                      { "level": 2, "text": { "en": "Who may do what", "fa": "چه کسی چه کاری می‌تواند بکند" } },
+                      {
+                        "text": {
+                          "en": "Every right of the models, flows and pages of the module, and the roles that get it when the module is published. A right without a role is nobody's, except the system administrator's.",
+                          "fa": "همه‌ی حق‌های مدل‌ها، گردش‌کارها و صفحه‌های ماژول و نقش‌هایی که با انتشار ماژول آن را می‌گیرند. حق بدون نقش از آن هیچ‌کس نیست، جز مدیر سامانه."
+                        }
+                      }
+                    ],
+                    "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'access'"
+                  },
+                  { "use": "rights", "id": "module-rights", "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'access'" },
+                  {
+                    "use": "fixed",
+                    "id": "module-fixed",
+                    "with": { "shown": "core:module:{{params.module" },
+                    "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'advanced'"
+                  },
+                  {
+                    "id": "module-parts-title",
+                    "blocks": [
+                      { "level": 2, "text": { "en": "The other parts of the module", "fa": "بخش‌های دیگر ماژول" } },
+                      {
+                        "text": {
+                          "en": "The menu, the rights of the roles, the settings and the data the module brings. Open a part to change it with its own inputs.",
+                          "fa": "منو، حق‌های نقش‌ها، تنظیمات و داده‌هایی که ماژول با خود می‌آورد. هر بخش را باز کنید تا با ورودی‌های خودش تغییرش دهید."
+                        }
+                      }
+                    ],
+                    "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'advanced'"
+                  },
+                  {
+                    "use": "parts",
+                    "id": "module-parts",
+                    "with": { "shown": "core:module:{{params.module" },
+                    "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'advanced'"
+                  },
+                  {
+                    "id": "module-problems-title",
+                    "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'advanced'",
+                    "blocks": [
+                      { "level": 2, "text": { "en": "Problems of the draft", "fa": "مشکلات پیش‌نویس" } },
+                      { "text": { "en": "Publish when the list is empty.", "fa": "وقتی فهرست خالی است منتشر کنید." } }
+                    ]
+                  },
+                  {
+                    "use": "problems",
+                    "id": "module-problems",
+                    "with": { "shown": "core:module:{{params.module" },
+                    "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'advanced'"
+                  },
                   {
                     "id": "add-field",
                     "component": "button",
                     "settings": {},
                     "inputs": { "label": { "en": "Add a field", "fa": "افزودن فیلد" }, "icon": "bi-plus-lg", "href": "/f/designer-model-field?ref=core:model:{{params.key|url}}" },
-                    "visible": "isEmpty(params.part) || params.part == 'fields'"
+                    "visible": "!isEmpty(params.key) && (isEmpty(params.part) || params.part == 'fields')"
                   },
                   {
                     "id": "fields",
@@ -1767,56 +1578,38 @@
                       },
                       "moveUrl": "/a/designer-move-to"
                     },
-                    "visible": "isEmpty(params.part) || params.part == 'fields'",
                     "bindings": { "fill": { "source": "/d/designer-field-cards?f.ref=eq:core:model:{{params.key|url}}&f.list=eq:fields", "into": "items" } },
-                    "col": { "lg": 8 },
-                    "row": "new"
-                  },
-                  {
-                    "id": "panel-fields",
-                    "component": "side-panel",
-                    "inputs": {
-                      "id": "studio-panel-fields",
-                      "title": { "en": "Properties", "fa": "ویژگی‌ها" },
-                      "empty": { "en": "Click a field to change it, or drag it to another place.", "fa": "برای تغییر روی فیلد کلیک کنید، یا آن را به جای دیگری بکشید." },
-                      "forms": ["designer-model-field", "designer-field-type", "designer-field-type-values", "designer-line", "designer-remove", "designer-publish"],
-                      "refresh": ["studio-bar", "studio-fields"]
-                    },
-                    "col": { "lg": 4 },
-                    "visible": "isEmpty(params.part) || params.part == 'fields'"
+                    "visible": "!isEmpty(params.key) && (isEmpty(params.part) || params.part == 'fields')"
                   },
                   {
                     "id": "basic-fields",
                     "component": "card-list",
                     "settings": { "collapsible": true },
                     "inputs": { "id": "studio-basic-fields", "label": { "en": "Basic fields", "fa": "فیلدهای پایه" }, "empty": { "en": "There are none.", "fa": "چیزی نیست." } },
-                    "visible": "isEmpty(params.part) || params.part == 'fields'",
                     "bindings": { "fill": { "source": "/d/designer-basic-fields", "into": "items" } },
-                    "col": { "lg": 8 },
-                    "row": "new"
+                    "visible": "!isEmpty(params.key) && (isEmpty(params.part) || params.part == 'fields')"
                   },
                   {
                     "id": "list-title",
-                    "visible": "params.part == 'list'",
+                    "visible": "!isEmpty(params.key) && params.part == 'views'",
                     "blocks": [
-                      { "level": 2, "text": { "en": "What the list shows", "fa": "فهرست چه نشان می‌دهد" } },
+                      { "level": 2, "text": { "en": "What the lists show", "fa": "فهرست‌ها چه نشان می‌دهند" } },
                       { "text": { "en": "The columns in the order the users see them.", "fa": "ستون‌ها به ترتیبی که کاربران می‌بینند." } }
                     ]
                   },
                   {
                     "id": "list-views",
-                    "component": "card-list",
-                    "settings": { "layout": "row" },
-                    "inputs": {
-                      "id": "studio-list-views",
-                      "label": { "en": "Which one", "fa": "کدام یک" },
-                      "empty": { "en": "There is none in the model.", "fa": "در مدل هیچ‌کدام نیست." }
-                    },
-                    "visible": "params.part == 'list'",
+                    "component": "side-panel-nav",
+                    "settings": { "variant": "toolbar-strip" },
+                    "inputs": { "label": { "en": "Lists of the model", "fa": "فهرست‌های مدل" } },
+                    "visible": "!isEmpty(params.key) && params.part == 'views'",
                     "bindings": {
-                      "fill": {
-                        "source": "/d/designer-list-views?f.ref=eq:core:model:{{params.key|url}}@stored&f.section=eq:list&f.view=eq:{{params.view|url}}&f.show=eq:views",
-                        "into": "items"
+                      "navItems": {
+                        "source": "/d/designer-views?f.ref=eq:core:model:{{params.key|url}}@stored&f.section=eq:list&f.view=eq:{{params.list|url}}&f.show=eq:views",
+                        "labelField": "title",
+                        "keyField": "key",
+                        "activeField": "open",
+                        "href": "/p/definition-studio?module={{params.module|url}}&key={{params.key|url}}&part=views&list={key}&form={{params.form|url}}"
                       }
                     }
                   },
@@ -1832,13 +1625,13 @@
                         "fa": "این فهرست صفحه جداگانه‌ای ندارد. جدول‌ها داخل صفحه‌های دیگر نشان داده می‌شوند."
                       }
                     },
-                    "visible": "params.part == 'list'",
                     "bindings": {
                       "fill": {
-                        "source": "/d/designer-list-page?f.ref=eq:core:model:{{params.key|url}}@stored&f.section=eq:list&f.view=eq:{{params.view|url}}&f.show=eq:page",
+                        "source": "/d/designer-list-page?f.ref=eq:core:model:{{params.key|url}}@stored&f.section=eq:list&f.view=eq:{{params.list|url}}&f.show=eq:page",
                         "into": "items"
                       }
-                    }
+                    },
+                    "visible": "!isEmpty(params.key) && params.part == 'views'"
                   },
                   {
                     "id": "list-lines",
@@ -1853,31 +1646,13 @@
                       },
                       "moveUrl": "/a/designer-move-to"
                     },
-                    "visible": "params.part == 'list'",
                     "bindings": {
                       "fill": {
-                        "source": "/d/designer-lines?f.ref=eq:core:model:{{params.key|url}}@stored&f.section=eq:list&f.view=eq:{{params.view|url}}&f.show=eq:lines",
+                        "source": "/d/designer-lines?f.ref=eq:core:model:{{params.key|url}}@stored&f.section=eq:list&f.view=eq:{{params.list|url}}&f.show=eq:lines",
                         "into": "items"
                       }
                     },
-                    "col": { "lg": 8 },
-                    "row": "new"
-                  },
-                  {
-                    "id": "panel-list",
-                    "component": "side-panel",
-                    "inputs": {
-                      "id": "studio-panel-list",
-                      "title": { "en": "Properties", "fa": "ویژگی‌ها" },
-                      "empty": {
-                        "en": "Click a column for its heading and width, or drag it to another place.",
-                        "fa": "برای سرستون و پهنا روی ستون کلیک کنید، یا آن را به جای دیگری بکشید."
-                      },
-                      "forms": ["designer-model-field", "designer-field-type", "designer-field-type-values", "designer-line", "designer-remove", "designer-publish"],
-                      "refresh": ["studio-bar", "studio-list-lines", "studio-list-rest"]
-                    },
-                    "col": { "lg": 4 },
-                    "visible": "params.part == 'list'"
+                    "visible": "!isEmpty(params.key) && params.part == 'views'"
                   },
                   {
                     "id": "list-rest",
@@ -1888,36 +1663,35 @@
                       "label": { "en": "Fields that are not shown yet", "fa": "فیلدهایی که هنوز نشان داده نمی‌شوند" },
                       "empty": { "en": "Every field is shown, or there is no list here.", "fa": "همه‌ی فیلدها نشان داده می‌شوند، یا فهرستی اینجا نیست." }
                     },
-                    "visible": "params.part == 'list'",
                     "bindings": {
                       "fill": {
-                        "source": "/d/designer-rest?f.ref=eq:core:model:{{params.key|url}}@stored&f.section=eq:list&f.view=eq:{{params.view|url}}&f.show=eq:rest",
+                        "source": "/d/designer-rest?f.ref=eq:core:model:{{params.key|url}}@stored&f.section=eq:list&f.view=eq:{{params.list|url}}&f.show=eq:rest",
                         "into": "items"
                       }
-                    }
+                    },
+                    "visible": "!isEmpty(params.key) && params.part == 'views'"
                   },
                   {
                     "id": "form-title",
-                    "visible": "params.part == 'form'",
+                    "visible": "!isEmpty(params.key) && params.part == 'views'",
                     "blocks": [
-                      { "level": 2, "text": { "en": "What the form asks", "fa": "فرم چه می‌پرسد" } },
+                      { "level": 2, "text": { "en": "What the forms ask", "fa": "فرم‌ها چه می‌پرسند" } },
                       { "text": { "en": "The fields in the order the users fill them in.", "fa": "فیلدها به ترتیبی که کاربران پر می‌کنند." } }
                     ]
                   },
                   {
                     "id": "form-views",
-                    "component": "card-list",
-                    "settings": { "layout": "row" },
-                    "inputs": {
-                      "id": "studio-form-views",
-                      "label": { "en": "Which one", "fa": "کدام یک" },
-                      "empty": { "en": "There is none in the model.", "fa": "در مدل هیچ‌کدام نیست." }
-                    },
-                    "visible": "params.part == 'form'",
+                    "component": "side-panel-nav",
+                    "settings": { "variant": "toolbar-strip" },
+                    "inputs": { "label": { "en": "Forms of the model", "fa": "فرم‌های مدل" } },
+                    "visible": "!isEmpty(params.key) && params.part == 'views'",
                     "bindings": {
-                      "fill": {
-                        "source": "/d/designer-form-views?f.ref=eq:core:model:{{params.key|url}}@stored&f.section=eq:form&f.view=eq:{{params.view|url}}&f.show=eq:views",
-                        "into": "items"
+                      "navItems": {
+                        "source": "/d/designer-views?f.ref=eq:core:model:{{params.key|url}}@stored&f.section=eq:form&f.view=eq:{{params.form|url}}&f.show=eq:views",
+                        "labelField": "title",
+                        "keyField": "key",
+                        "activeField": "open",
+                        "href": "/p/definition-studio?module={{params.module|url}}&key={{params.key|url}}&part=views&form={key}&list={{params.list|url}}"
                       }
                     }
                   },
@@ -1934,31 +1708,13 @@
                       },
                       "moveUrl": "/a/designer-move-to"
                     },
-                    "visible": "params.part == 'form'",
                     "bindings": {
                       "fill": {
-                        "source": "/d/designer-lines?f.ref=eq:core:model:{{params.key|url}}@stored&f.section=eq:form&f.view=eq:{{params.view|url}}&f.show=eq:lines",
+                        "source": "/d/designer-lines?f.ref=eq:core:model:{{params.key|url}}@stored&f.section=eq:form&f.view=eq:{{params.form|url}}&f.show=eq:lines",
                         "into": "items"
                       }
                     },
-                    "col": { "lg": 8 },
-                    "row": "new"
-                  },
-                  {
-                    "id": "panel-form",
-                    "component": "side-panel",
-                    "inputs": {
-                      "id": "studio-panel-form",
-                      "title": { "en": "Properties", "fa": "ویژگی‌ها" },
-                      "empty": {
-                        "en": "Click a field for its label and width, or drag it to another place.",
-                        "fa": "برای برچسب و پهنا روی فیلد کلیک کنید، یا آن را به جای دیگری بکشید."
-                      },
-                      "forms": ["designer-model-field", "designer-field-type", "designer-field-type-values", "designer-line", "designer-remove", "designer-publish"],
-                      "refresh": ["studio-bar", "studio-form-lines", "studio-form-rest"]
-                    },
-                    "col": { "lg": 4 },
-                    "visible": "params.part == 'form'"
+                    "visible": "!isEmpty(params.key) && params.part == 'views'"
                   },
                   {
                     "id": "form-rest",
@@ -1969,17 +1725,107 @@
                       "label": { "en": "Fields that are not shown yet", "fa": "فیلدهایی که هنوز نشان داده نمی‌شوند" },
                       "empty": { "en": "Every field is asked, or there is no form here.", "fa": "همه‌ی فیلدها پرسیده می‌شوند، یا فرمی اینجا نیست." }
                     },
-                    "visible": "params.part == 'form'",
                     "bindings": {
                       "fill": {
-                        "source": "/d/designer-rest?f.ref=eq:core:model:{{params.key|url}}@stored&f.section=eq:form&f.view=eq:{{params.view|url}}&f.show=eq:rest",
+                        "source": "/d/designer-rest?f.ref=eq:core:model:{{params.key|url}}@stored&f.section=eq:form&f.view=eq:{{params.form|url}}&f.show=eq:rest",
                         "into": "items"
+                      }
+                    },
+                    "visible": "!isEmpty(params.key) && params.part == 'views'"
+                  },
+                  {
+                    "id": "flows",
+                    "component": "side-panel-nav",
+                    "settings": { "variant": "toolbar-strip" },
+                    "inputs": { "label": { "en": "Workflows of the model", "fa": "گردش‌کارهای مدل" }, "current": "{{params.flow}}" },
+                    "visible": "!isEmpty(params.key) && params.part == 'workflow'",
+                    "bindings": {
+                      "navItems": {
+                        "source": "/d/designer-flows?f.ref=eq:core:model:{{params.key|url}}",
+                        "labelField": "label",
+                        "keyField": "value",
+                        "href": "/p/definition-studio?module={{params.module|url}}&key={{params.key|url}}&part=workflow&flow={value}"
                       }
                     }
                   },
                   {
+                    "id": "effects-title",
+                    "blocks": [
+                      { "level": 2, "text": { "en": "What happens after the step", "fa": "پس از گام چه رخ می‌دهد" } },
+                      { "text": { "en": "In this order, after the record has moved.", "fa": "به همین ترتیب، پس از جابه‌جایی رکورد." } }
+                    ],
+                    "visible": "!isEmpty(params.key) && params.part == 'workflow' && !isEmpty(params.step)"
+                  },
+                  {
+                    "id": "steps",
+                    "component": "side-panel-nav",
+                    "settings": { "variant": "toolbar-strip" },
+                    "inputs": { "label": { "en": "Steps of the workflow", "fa": "گام‌های گردش‌کار" }, "current": "{{params.step}}" },
+                    "visible": "!isEmpty(params.key) && params.part == 'workflow' && !isEmpty(params.step)",
+                    "bindings": {
+                      "navItems": {
+                        "source": "/d/designer-steps?f.ref=eq:{{params.flow|url}}",
+                        "labelField": "label",
+                        "keyField": "value",
+                        "href": "/p/definition-studio?module={{params.module|url}}&key={{params.key|url}}&part=workflow&flow={{params.flow|url}}&step={value}"
+                      }
+                    }
+                  },
+                  {
+                    "id": "effects",
+                    "component": "card-list",
+                    "inputs": {
+                      "id": "studio-effects",
+                      "label": { "en": "Effects", "fa": "اثرها" },
+                      "empty": { "en": "Nothing happens yet. Add the first effect.", "fa": "هنوز چیزی رخ نمی‌دهد. نخستین اثر را بیفزایید." },
+                      "moveUrl": "/a/designer-move-to"
+                    },
+                    "bindings": {
+                      "fill": {
+                        "source": "/d/designer-effect-cards?f.ref=eq:core:model:{{params.key|url}}&f.flow=eq:{{params.flow|url}}&f.list=eq:effects&f.item=eq:{{params.step|url}}",
+                        "into": "items"
+                      }
+                    },
+                    "visible": "!isEmpty(params.key) && params.part == 'workflow' && !isEmpty(params.step)"
+                  },
+                  {
+                    "id": "add-effect",
+                    "component": "button",
+                    "settings": {},
+                    "inputs": {
+                      "label": { "en": "Add an effect", "fa": "افزودن اثر" },
+                      "icon": "bi-plus-lg",
+                      "href": "/f/designer-workflow-effect?ref={{params.flow|url}}&item={{params.step|url}}"
+                    },
+                    "visible": "!isEmpty(params.key) && params.part == 'workflow' && !isEmpty(params.step)"
+                  },
+                  {
+                    "id": "effects-close",
+                    "component": "button",
+                    "settings": { "tone": "neutral" },
+                    "inputs": {
+                      "label": { "en": "Close the effects", "fa": "بستن اثرها" },
+                      "icon": "bi-x-lg",
+                      "href": "/p/definition-studio?module={{params.module|url}}&key={{params.key|url}}&part=workflow&flow={{params.flow|url}}"
+                    },
+                    "visible": "!isEmpty(params.key) && params.part == 'workflow' && !isEmpty(params.step)"
+                  },
+                  {
+                    "id": "flow",
+                    "component": "step-diagram",
+                    "inputs": {
+                      "id": "studio-flow",
+                      "title": { "en": "Statuses and the steps between them", "fa": "وضعیت‌ها و گام‌های میان آن‌ها" },
+                      "empty": {
+                        "en": "Nothing here yet. A record moves through statuses: begin with the first one.",
+                        "fa": "هنوز چیزی اینجا نیست. رکورد از وضعیتی به وضعیت دیگر می‌رود: با نخستین وضعیت آغاز کنید."
+                      }
+                    },
+                    "bindings": { "fill": { "source": "/d/designer-flow-diagram?f.ref=eq:core:model:{{params.key|url}}&f.flow=eq:{{params.flow|url}}" } },
+                    "visible": "!isEmpty(params.key) && params.part == 'workflow'"
+                  },
+                  {
                     "id": "rules-title",
-                    "visible": "params.part == 'rules'",
                     "blocks": [
                       { "level": 2, "text": { "en": "What must be right before a record is saved", "fa": "پیش از ذخیره‌ی رکورد چه باید درست باشد" } },
                       {
@@ -1988,7 +1834,19 @@
                           "fa": "هر قاعده با پیامی که کاربران می‌بینند. الزامی‌بودن، اندازه، گزینه‌ها و نوع در خود فیلد بررسی می‌شود؛ بررسی ویژه‌ی یک فرم در همان فرم است."
                         }
                       }
-                    ]
+                    ],
+                    "visible": "!isEmpty(params.key) && params.part == 'rules'"
+                  },
+                  {
+                    "id": "rules",
+                    "component": "card-list",
+                    "inputs": {
+                      "id": "studio-rules",
+                      "label": { "en": "Rules", "fa": "قاعده‌ها" },
+                      "empty": { "en": "No rule yet: only required fields and types are checked.", "fa": "هنوز قاعده‌ای نیست: فقط فیلدهای الزامی و نوع‌ها بررسی می‌شوند." }
+                    },
+                    "bindings": { "fill": { "source": "/d/designer-rule-cards?f.ref=eq:core:model:{{params.key|url}}@stored&f.pointer=eq:/rules/validation", "into": "items" } },
+                    "visible": "!isEmpty(params.key) && params.part == 'rules'"
                   },
                   {
                     "id": "rules-add",
@@ -1999,18 +1857,7 @@
                       "icon": "bi-plus-lg",
                       "href": "/f/designer-part?ref=core:model:{{params.key|url}}@stored&pointer=/rules/validation&add=yes&back=%2Frules"
                     },
-                    "visible": "params.part == 'rules'"
-                  },
-                  {
-                    "id": "rules",
-                    "component": "card-list",
-                    "inputs": {
-                      "id": "studio-rules",
-                      "label": { "en": "Rules", "fa": "قاعده‌ها" },
-                      "empty": { "en": "No rule yet: only required fields and types are checked.", "fa": "هنوز قاعده‌ای نیست: فقط فیلدهای الزامی و نوع‌ها بررسی می‌شوند." }
-                    },
-                    "visible": "params.part == 'rules'",
-                    "bindings": { "fill": { "source": "/d/designer-rule-cards?f.ref=eq:core:model:{{params.key|url}}@stored&f.pointer=eq:/rules/validation", "into": "items" } }
+                    "visible": "!isEmpty(params.key) && params.part == 'rules'"
                   },
                   {
                     "id": "unique-rules",
@@ -2021,8 +1868,8 @@
                       "label": { "en": "What may not repeat", "fa": "آنچه نباید تکرار شود" },
                       "empty": { "en": "Every value may repeat.", "fa": "هر مقداری می‌تواند تکرار شود." }
                     },
-                    "visible": "params.part == 'rules'",
-                    "bindings": { "fill": { "source": "/d/designer-rule-cards?f.ref=eq:core:model:{{params.key|url}}@stored&f.pointer=eq:/rules/unique", "into": "items" } }
+                    "bindings": { "fill": { "source": "/d/designer-rule-cards?f.ref=eq:core:model:{{params.key|url}}@stored&f.pointer=eq:/rules/unique", "into": "items" } },
+                    "visible": "!isEmpty(params.key) && params.part == 'rules'"
                   },
                   {
                     "id": "unique-rules-add",
@@ -2033,33 +1880,33 @@
                       "icon": "bi-plus-lg",
                       "href": "/f/designer-part?ref=core:model:{{params.key|url}}@stored&pointer=/rules/unique&add=yes&back=%2Frules"
                     },
-                    "visible": "params.part == 'rules'"
+                    "visible": "!isEmpty(params.key) && params.part == 'rules'"
                   },
                   {
                     "id": "access-title",
-                    "visible": "params.part == 'access'",
                     "blocks": [
                       { "level": 2, "text": { "en": "Who may do what", "fa": "چه کسی چه کاری می‌تواند بکند" } },
                       {
                         "text": {
-                          "en": "The rights of the module of this model, each with the roles that have it; they are published with the module. Who may read or write a single field is set at the field, under More.",
-                          "fa": "حق‌های ماژولِ این مدل، هرکدام با نقش‌هایی که آن را دارند؛ با ماژول منتشر می‌شوند. خواندن و نوشتنِ یک فیلد در خود فیلد، زیر «بیشتر»، تعیین می‌شود."
+                          "en": "The rights of this model and of its steps, each with the roles that have it; they are published with the module. Who may read or write a single field is set at the field, under More.",
+                          "fa": "حق‌های این مدل و گام‌هایش، هرکدام با نقش‌هایی که آن را دارند؛ با ماژول منتشر می‌شوند. خواندن و نوشتنِ یک فیلد در خود فیلد، زیر «بیشتر»، تعیین می‌شود."
                         }
                       }
-                    ]
+                    ],
+                    "visible": "!isEmpty(params.key) && params.part == 'rules'"
                   },
                   {
                     "id": "access-of",
                     "component": "button",
                     "settings": { "tone": "neutral" },
-                    "inputs": { "label": { "en": "Access of another model", "fa": "دسترسی مدلی دیگر" }, "icon": "bi-link-45deg", "href": "/p/designer-model" },
-                    "visible": "params.part == 'access'",
+                    "inputs": { "label": { "en": "Access of another model", "fa": "دسترسی مدلی دیگر" }, "icon": "bi-link-45deg", "href": "/p/definition-studio" },
                     "bindings": {
                       "each": {
                         "source": "/d/designer-access-of?f.ref=eq:core:model:{{params.key|url}}@stored",
-                        "map": { "label": "title", "href": "/p/designer-model?key={key}&module={module}&part=access" }
+                        "map": { "label": "title", "href": "/p/definition-studio?module={module}&key={key}&part=rules" }
                       }
-                    }
+                    },
+                    "visible": "!isEmpty(params.key) && params.part == 'rules'"
                   },
                   {
                     "id": "access-fixed",
@@ -2070,19 +1917,60 @@
                       "label": { "en": "What cannot be changed", "fa": "آنچه تغییر نمی‌کند" },
                       "empty": { "en": "The access of this model can be changed.", "fa": "دسترسی این مدل قابل تغییر است." }
                     },
-                    "visible": "params.part == 'access'",
-                    "bindings": { "fill": { "source": "/d/designer-read-only?f.ref=eq:core:model:{{params.key|url}}@stored&f.pointer=eq:/access", "into": "items" } }
+                    "bindings": { "fill": { "source": "/d/designer-read-only?f.ref=eq:core:model:{{params.key|url}}@stored&f.pointer=eq:/access", "into": "items" } },
+                    "visible": "!isEmpty(params.key) && params.part == 'rules'"
                   },
-                  { "use": "core.studio-rights", "visible": "params.part == 'access'" },
+                  { "use": "rights", "id": "model-rights", "visible": "!isEmpty(params.key) && params.part == 'rules'" },
+                  {
+                    "id": "name",
+                    "visible": "!isEmpty(params.key) && params.part == 'texts'",
+                    "record": "/d/designer-names",
+                    "inputId": "studio-name",
+                    "bindings": { "record": { "source": "/d/designer-names?f.ref=eq:core:model:{{params.key|url}}@stored", "first": true } },
+                    "fields": [
+                      { "key": "titleEn", "label": { "en": "English name", "fa": "نام انگلیسی" } },
+                      { "key": "titleFa", "label": { "en": "Persian name", "fa": "نام فارسی" } },
+                      { "key": "key", "label": { "en": "Address", "fa": "نشانی" }, "mono": true }
+                    ]
+                  },
+                  {
+                    "id": "name-edit",
+                    "component": "button",
+                    "settings": { "tone": "neutral" },
+                    "inputs": { "label": { "en": "Change the name", "fa": "تغییر نام" }, "icon": "bi-pencil", "href": "/f/designer-name?ref=core:model:{{params.key|url}}@stored" },
+                    "visible": "!isEmpty(params.key) && params.part == 'texts'"
+                  },
+                  {
+                    "id": "places",
+                    "component": "card-list",
+                    "settings": { "showHeader": true },
+                    "inputs": {
+                      "id": "studio-places",
+                      "label": { "en": "Place in the menu", "fa": "جای مدل در منو" },
+                      "empty": { "en": "The model is not in the menu: its records are reached from other pages.", "fa": "مدل در منو نیست: از صفحه‌های دیگر به رکوردهایش می‌رسند." }
+                    },
+                    "visible": "!isEmpty(params.key) && params.part == 'texts'",
+                    "bindings": { "fill": { "source": "/d/designer-menu-cards?f.ref=eq:core:model:{{params.key|url}}@stored&f.list=eq:menu", "into": "items" } }
+                  },
+                  {
+                    "id": "place-edit",
+                    "component": "button",
+                    "settings": { "tone": "neutral" },
+                    "inputs": {
+                      "label": { "en": "Set the place in the menu", "fa": "تعیین جا در منو" },
+                      "icon": "bi-plus-lg",
+                      "href": "/f/designer-part?ref=core:model:{{params.key|url}}@stored&pointer=/menu&back=%2F"
+                    },
+                    "visible": "!isEmpty(params.key) && params.part == 'texts'"
+                  },
                   {
                     "id": "usages-title",
-                    "visible": "params.part == 'advanced'",
-                    "blocks": [{ "level": 2, "text": { "en": "Where the model is used", "fa": "مدل کجا به کار رفته است" } }]
+                    "blocks": [{ "level": 2, "text": { "en": "Where the model is used", "fa": "مدل کجا به کار رفته است" } }],
+                    "visible": "!isEmpty(params.key) && params.part == 'advanced'"
                   },
                   {
                     "id": "usages",
                     "grid": "/d/definition-usages-grid?f.ref=eq:core:model:{{params.key|url}}",
-                    "visible": "params.part == 'advanced'",
                     "inputId": "definition-usages",
                     "idField": "ref",
                     "columns": [
@@ -2090,13 +1978,12 @@
                       { "key": "fromKey", "header": { "en": "Key", "fa": "کلید" }, "width": 260 },
                       "role"
                     ],
-                    "texts": { "empty": { "en": "Not used by another definition", "fa": "تعریف دیگری از آن استفاده نمی‌کند" } }
+                    "texts": { "empty": { "en": "Not used by another definition", "fa": "تعریف دیگری از آن استفاده نمی‌کند" } },
+                    "visible": "!isEmpty(params.key) && params.part == 'advanced'"
                   },
-                  { "use": "core.studio-editor", "with": { "shown": "core:model:{{params.key" }, "visible": "params.part == 'advanced'" },
-                  { "use": "core.studio-fixed", "with": { "shown": "core:model:{{params.key" }, "visible": "params.part == 'advanced'" },
+                  { "use": "fixed", "id": "model-fixed", "with": { "shown": "core:model:{{params.key" }, "visible": "!isEmpty(params.key) && params.part == 'advanced'" },
                   {
                     "id": "parts-title",
-                    "visible": "params.part == 'advanced'",
                     "blocks": [
                       { "level": 2, "text": { "en": "Pages, rights and rules of the model", "fa": "صفحه‌ها، حق‌ها و قاعده‌های مدل" } },
                       {
@@ -2105,18 +1992,194 @@
                           "fa": "هرچه مدل جز فیلدها می‌گوید: فهرست‌ها، فرم‌ها و صفحه‌های جزئیات، اینکه چه کسی چه کاری می‌تواند بکند، قاعده‌ها، جست‌وجو، یادآورها و تنظیمات. هر بخش را باز کنید تا با ورودی‌های خودش چیزی به آن بیفزایید یا آن را تغییر دهید."
                         }
                       }
+                    ],
+                    "visible": "!isEmpty(params.key) && params.part == 'advanced'"
+                  },
+                  { "use": "parts", "id": "model-parts", "with": { "shown": "core:model:{{params.key" }, "visible": "!isEmpty(params.key) && params.part == 'advanced'" },
+                  {
+                    "id": "flow-parts",
+                    "component": "button",
+                    "settings": { "tone": "neutral" },
+                    "inputs": { "label": { "en": "Workflow", "fa": "گردش‌کار" }, "icon": "bi-diagram-3", "href": "/p/definition-editor" },
+                    "visible": "!isEmpty(params.key) && params.part == 'advanced'",
+                    "bindings": {
+                      "each": {
+                        "source": "/d/designer-flows?f.ref=eq:core:model:{{params.key|url}}",
+                        "map": { "label": "label", "href": "/p/definition-editor?ref={value}&pointer=%2F" }
+                      }
+                    }
+                  },
+                  {
+                    "id": "problems-title",
+                    "visible": "!isEmpty(params.key) && params.part == 'advanced'",
+                    "blocks": [
+                      { "level": 2, "text": { "en": "Problems of the draft", "fa": "مشکلات پیش‌نویس" } },
+                      { "text": { "en": "Publish when the list is empty.", "fa": "وقتی فهرست خالی است منتشر کنید." } }
                     ]
                   },
-                  { "use": "core.studio-parts", "with": { "shown": "core:model:{{params.key" }, "visible": "params.part == 'advanced'" },
-                  { "use": "core.studio-problems-title", "visible": "params.part == 'advanced'" },
-                  { "use": "core.studio-problems", "with": { "shown": "core:model:{{params.key" }, "visible": "params.part == 'advanced'" }
+                  {
+                    "use": "problems",
+                    "id": "model-problems",
+                    "with": { "shown": "core:model:{{params.key" },
+                    "visible": "!isEmpty(params.key) && params.part == 'advanced'"
+                  }
+                ],
+                "panel": [
+                  {
+                    "id": "panel",
+                    "component": "side-panel",
+                    "inputs": {
+                      "id": "studio-panel",
+                      "title": { "en": "Properties", "fa": "ویژگی‌ها" },
+                      "empty": {
+                        "en": "Click a thing to change it here. Drag a card to put it in another place.",
+                        "fa": "برای تغییر، روی هر چیز کلیک کنید تا اینجا باز شود. برای جابه‌جایی، کارت را بکشید."
+                      },
+                      "stay": true,
+                      "forms": [
+                        "designer-publish",
+                        "designer-remove",
+                        "designer-name",
+                        "designer-model-field",
+                        "designer-field-type",
+                        "designer-field-type-values",
+                        "designer-line",
+                        "designer-part",
+                        "designer-set-scalar",
+                        "designer-set-text",
+                        "designer-set-value",
+                        "designer-workflow-create",
+                        "designer-workflow-status",
+                        "designer-next-status",
+                        "designer-workflow-transition",
+                        "designer-workflow-effect",
+                        "designer-module-settings",
+                        "designer-module-right"
+                      ],
+                      "refresh": [
+                        "studio-bar",
+                        "studio-tree",
+                        "studio-fields",
+                        "studio-list-lines",
+                        "studio-list-rest",
+                        "studio-form-lines",
+                        "studio-form-rest",
+                        "studio-flow",
+                        "studio-effects",
+                        "studio-rules",
+                        "studio-unique-rules",
+                        "studio-rights",
+                        "studio-name",
+                        "studio-places",
+                        "studio-settings",
+                        "studio-menu-head",
+                        "studio-menu-items",
+                        "studio-parts",
+                        "studio-problems"
+                      ]
+                    },
+                    "visible": "!isEmpty(params.module) || !isEmpty(params.key)"
+                  }
                 ]
               },
-              "layout": "detail-page",
+              "layout": "split-page",
               "permission": "Definitions.View"
             }
           },
           "sources": {
+            "designer-tree": {
+              "title": { "en": "Designer: modules and models", "fa": "طراح: ماژول‌ها و مدل‌ها" },
+              "description": {
+                "en": "The modules, or with f.module=eq:slug one module with its models; a model that is a line of another one stands under it.",
+                "fa": "ماژول‌ها، یا با f.module=eq:slug یک ماژول با مدل‌هایش؛ مدلی که سطر مدل دیگری است زیر آن می‌آید."
+              },
+              "permission": "Definitions.View",
+              "provider": "operation",
+              "service": "Designer",
+              "action": "Tree",
+              "args": { "module": "param:module", "culture": "context:culture" }
+            },
+            "designer-modules": {
+              "title": { "en": "Designer: modules", "fa": "طراح: ماژول‌ها" },
+              "description": {
+                "en": "The modules with their settings (draft first) and how many models, workflows and screens they hold; f.module=eq:slug keeps one.",
+                "fa": "ماژول‌ها با تنظیماتشان (نخست پیش‌نویس) و شمار مدل‌ها، گردش‌کارها و صفحه‌هایشان؛ f.module=eq:slug یکی را نگه می‌دارد."
+              },
+              "permission": "Definitions.View",
+              "provider": "operation",
+              "service": "Designer",
+              "action": "Modules",
+              "args": { "module": "param:module", "culture": "context:culture" }
+            },
+            "designer-module-parts": {
+              "title": { "en": "Designer: parts of a module", "fa": "طراح: اجزای یک ماژول" },
+              "description": {
+                "en": "The models, workflows or screens of a module (f.module=eq:slug&f.kind=eq:model|workflow|screen).",
+                "fa": "مدل‌ها، گردش‌کارها یا صفحه‌های یک ماژول (f.module=eq:slug&f.kind=eq:model|workflow|screen)."
+              },
+              "permission": "Definitions.View",
+              "provider": "operation",
+              "service": "Designer",
+              "action": "ModuleParts",
+              "args": { "module": "param:module", "kind": "param:kind", "culture": "context:culture" }
+            },
+            "designer-module-rights": {
+              "title": { "en": "Designer: rights of a module", "fa": "طراح: حق‌های یک ماژول" },
+              "description": {
+                "en": "Every right of a module with the roles that get it (f.module=eq:slug).",
+                "fa": "همه‌ی حق‌های یک ماژول با نقش‌هایی که آن را می‌گیرند (f.module=eq:slug)."
+              },
+              "permission": "Definitions.View",
+              "provider": "operation",
+              "service": "Designer",
+              "action": "ModuleRights",
+              "args": { "module": "param:module", "culture": "context:culture", "model": "param:model" }
+            },
+            "designer-state": {
+              "title": { "en": "Designer: state of a definition", "fa": "طراح: وضع یک تعریف" },
+              "description": {
+                "en": "Published or not, the changes and problems of the draft, for the bar over a designer page (f.ref; f.done=published after a publish).",
+                "fa": "منتشرشده یا نه، تغییرها و اشکال‌های پیش‌نویس، برای نوار بالای صفحه‌ی طراح (f.ref؛ پس از انتشار f.done=published)."
+              },
+              "permission": "Definitions.View",
+              "provider": "definition-state",
+              "problemsUrl": "/p/definition-studio?module={module}&part=advanced",
+              "homeUrl": "/p/definition-studio"
+            },
+            "designer-model-state": {
+              "title": { "en": "Designer: state of a model", "fa": "طراح: وضع یک مدل" },
+              "description": {
+                "en": "As designer-state, with the parts of the model designer and the page of the users.",
+                "fa": "مانند designer-state، با بخش‌های طراح مدل و صفحه‌ی کاربران."
+              },
+              "permission": "Definitions.View",
+              "provider": "definition-state",
+              "problemsUrl": "/p/definition-studio?module={module}&key={module}.{model}&part=advanced",
+              "olderUrl": "/p/definition-editor?ref={ref}&pointer=%2F",
+              "page": "core:model:{module}.{model}@stored",
+              "homeUrl": "/p/definition-studio",
+              "moduleUrl": "/p/definition-studio?module={module}"
+            },
+            "designer-names": {
+              "title": { "en": "Designer: name of a definition", "fa": "طراح: نام یک تعریف" },
+              "description": { "en": "The name of a definition in both languages (f.ref).", "fa": "نام یک تعریف به هر دو زبان (f.ref)." },
+              "permission": "Definitions.View",
+              "provider": "operation",
+              "service": "Designer",
+              "action": "Name",
+              "args": { "reference": "param:ref" }
+            },
+            "designer-menu-cards": {
+              "title": { "en": "Designer: places in the menu", "fa": "طراح: جاها در منو" },
+              "description": {
+                "en": "Where a model stands in the menu (f.list=menu), or the menu of a module (f.pointer).",
+                "fa": "جای مدل در منو (f.list=menu)، یا منوی یک ماژول (f.pointer)."
+              },
+              "permission": "Definitions.View",
+              "provider": "definition-cards",
+              "url": "/f/designer-part?ref={ref}&pointer={pointer}&back=%2F",
+              "icon": "bi-signpost"
+            },
             "designer-read-only": {
               "title": { "en": "Designer: what cannot be changed", "fa": "طراح: آنچه تغییر نمی‌کند" },
               "description": {
@@ -2178,6 +2241,22 @@
               "url": "/f/designer-part?ref={ref}&pointer={pointer}&back=%2Frules",
               "icon": "bi-shield-check"
             },
+            "designer-views": {
+              "title": { "en": "Designer: lists or forms of a model", "fa": "طراح: فهرست‌ها یا فرم‌های یک مدل" },
+              "description": {
+                "en": "The lists (f.section=list) or forms (f.section=form) of a model, the open one marked (f.view).",
+                "fa": "فهرست‌ها (f.section=list) یا فرم‌های (f.section=form) یک مدل، با نشانِ آنکه باز است (f.view)."
+              },
+              "permission": "Definitions.View",
+              "provider": "definition-lines"
+            },
+            "designer-list-page": {
+              "title": { "en": "Designer: the page of a list", "fa": "طراح: صفحه یک فهرست" },
+              "description": { "en": "The page on which the users see the chosen list (f.show=page).", "fa": "صفحه‌ای که کاربران فهرست انتخاب‌شده را در آن می‌بینند (f.show=page)." },
+              "permission": "Definitions.View",
+              "provider": "definition-lines",
+              "url": "/p/{view}"
+            },
             "designer-lines": {
               "title": { "en": "Designer: columns or form fields", "fa": "طراح: ستون‌ها یا فیلدهای فرم" },
               "description": {
@@ -2203,470 +2282,62 @@
                 }
               ]
             },
-            "designer-list-views": {
-              "title": { "en": "Designer: lists of a model", "fa": "طراح: فهرست‌های یک مدل" },
-              "description": { "en": "The lists a model keeps, to choose one (f.show=views).", "fa": "فهرست‌هایی که مدل نگه می‌دارد، برای انتخاب (f.show=views)." },
+            "designer-flows": {
+              "title": { "en": "Designer: workflows of a model", "fa": "طراح: گردش‌کارهای یک مدل" },
+              "description": { "en": "The workflows of a model, its own first (f.ref: the model).", "fa": "گردش‌کارهای یک مدل، نخست آنِ خودش (f.ref: مدل)." },
               "permission": "Definitions.View",
-              "provider": "definition-lines",
-              "url": "/p/designer-model?key={module}.{model}&module={module}&part=list&view={view}"
+              "provider": "operation",
+              "service": "Designer",
+              "action": "Flows",
+              "args": { "reference": "param:ref", "culture": "context:culture" }
             },
-            "designer-list-page": {
-              "title": { "en": "Designer: the page of a list", "fa": "طراح: صفحه یک فهرست" },
-              "description": { "en": "The page on which the users see the chosen list (f.show=page).", "fa": "صفحه‌ای که کاربران فهرست انتخاب‌شده را در آن می‌بینند (f.show=page)." },
+            "designer-steps": {
+              "title": { "en": "Designer: steps of a workflow", "fa": "طراح: گام‌های یک گردش‌کار" },
+              "description": { "en": "The steps of a workflow (f.ref).", "fa": "گام‌های یک گردش‌کار (f.ref)." },
               "permission": "Definitions.View",
-              "provider": "definition-lines",
-              "url": "/p/{view}"
+              "provider": "operation",
+              "service": "Designer",
+              "action": "SlugOptions",
+              "args": { "reference": "param:ref", "list": "literal:transitions", "culture": "context:culture" }
             },
-            "designer-form-views": {
-              "title": { "en": "Designer: forms of a model", "fa": "طراح: فرم‌های یک مدل" },
-              "description": { "en": "The forms a model keeps, to choose one (f.show=views).", "fa": "فرم‌هایی که مدل نگه می‌دارد، برای انتخاب (f.show=views)." },
-              "permission": "Definitions.View",
-              "provider": "definition-lines",
-              "url": "/p/designer-model?key={module}.{model}&module={module}&part=form&view={view}"
-            },
-            "designer-model-state": {
-              "title": { "en": "Designer: state of a model", "fa": "طراح: وضع یک مدل" },
+            "designer-flow-diagram": {
+              "title": { "en": "Designer: picture of a workflow", "fa": "طراح: تصویر یک گردش‌کار" },
               "description": {
-                "en": "As designer-state, with the parts of the model designer and the page of the users.",
-                "fa": "مانند designer-state، با بخش‌های طراح مدل و صفحه‌ی کاربران."
+                "en": "The statuses and steps of a workflow draft for the step diagram (f.ref).",
+                "fa": "وضعیت‌ها و گام‌های پیش‌نویس گردش‌کار برای نمودار گام‌ها (f.ref)."
               },
               "permission": "Definitions.View",
-              "provider": "definition-state",
-              "problemsUrl": "/p/designer-model?key={module}.{model}&module={module}&part=advanced",
-              "olderUrl": "/p/definition-editor?ref={ref}&pointer=%2F",
-              "page": "core:model:{module}.{model}@stored"
-            }
-          },
-          "actions": {
-            "designer-save-model-field": {
-              "title": { "en": "Save a field of a model", "fa": "ذخیره‌ی فیلد مدل" },
-              "description": { "en": "Save a field of a model in its draft", "fa": "ذخیره‌ی فیلد یک مدل در پیش‌نویس آن" },
-              "success": { "en": "The field was saved in the draft.", "fa": "فیلد در پیش‌نویس ذخیره شد." },
-              "redirect": "/p/designer-model?key={module}.{model}&module={module}",
-              "handler": "operation.invoke",
-              "service": "Designer",
-              "action": "SaveModelField",
-              "args": { "reference": "field:ref", "actor": "context:userName" }
+              "provider": "flow-diagram",
+              "boxUrl": "/f/designer-workflow-status?ref={ref}&slug={slug}&formMode=edit",
+              "stepUrl": "/f/designer-workflow-transition?ref={ref}&slug={slug}&formMode=edit",
+              "addUrl": "/f/designer-next-status?ref={ref}&after={slug}",
+              "joinUrl": "/f/designer-workflow-transition?ref={ref}&from={from}&to={to}",
+              "firstUrl": "/f/designer-workflow-status?ref={ref}&initial=true",
+              "missingUrl": "/f/designer-workflow-create?ref=core:model:{module}.{model}"
             },
-            "designer-add-line": {
-              "title": { "en": "Show a field in a list or form", "fa": "نشان دادن فیلد در فهرست یا فرم" },
-              "description": { "en": "Add a column or a form field to the draft of a model", "fa": "افزودن ستون یا فیلد فرم به پیش‌نویس مدل" },
-              "success": { "en": "The field is shown in the draft.", "fa": "فیلد در پیش‌نویس نشان داده می‌شود." },
-              "redirect": "/p/definition-workbench",
-              "handler": "operation.invoke",
+            "designer-status-options": {
+              "title": { "en": "Designer: statuses of a workflow", "fa": "طراح: وضعیت‌های یک گردش‌کار" },
+              "description": { "en": "The statuses of a workflow draft as choices (the form passes ref).", "fa": "وضعیت‌های پیش‌نویس یک گردش‌کار به‌عنوان گزینه (فرم ref را می‌فرستد)." },
+              "kind": "provider",
+              "provider": "operation-options",
               "service": "Designer",
-              "action": "AddLine",
-              "args": { "reference": "field:reference", "pointer": "field:pointer", "field": "field:field", "actor": "context:userName" }
+              "action": "SlugOptions",
+              "args": { "reference": "param:ref", "list": "literal:statuses", "culture": "context:culture" },
+              "value": "value",
+              "label": "label"
             },
-            "designer-remove-line": {
-              "title": { "en": "Hide a field of a list or form", "fa": "نشان ندادن فیلد در فهرست یا فرم" },
+            "designer-field-list": {
+              "title": { "en": "Designer: fields to choose from", "fa": "طراح: فیلدها برای انتخاب" },
               "description": {
-                "en": "Take a column or a form field out of the draft of a model; the field itself stays",
-                "fa": "برداشتن ستون یا فیلد فرم از پیش‌نویس مدل؛ خود فیلد می‌ماند"
-              },
-              "success": { "en": "It is no longer shown in the draft; the field and its data stay.", "fa": "دیگر در پیش‌نویس نشان داده نمی‌شود؛ فیلد و داده‌هایش می‌مانند." },
-              "redirect": "/p/definition-workbench",
-              "handler": "operation.invoke",
-              "service": "Designer",
-              "action": "RemoveLine",
-              "args": { "rowId": "field:rowId", "actor": "context:userName" }
-            }
-          }
-        }
-      },
-      "core.designer-module": {
-        "title": { "en": "Module page", "fa": "صفحه‌ی ماژول" },
-        "description": {
-          "en": "One module (open it with ?module=slug): its models, workflows and screens, its menu order, enabled flag and licence key",
-          "fa": "یک ماژول (با ?module=slug باز کنید): مدل‌ها، گردش‌کارها و صفحه‌هایش، ترتیب منو، روشن بودن و کلید مجوز"
-        },
-        "payload": {
-          "screen": { "module": "core", "slug": "designer-module" },
-          "pages": {
-            "designer-module": {
-              "parts": {
-                "header": [
-                  {
-                    "id": "bar",
-                    "component": "state-bar",
-                    "inputs": {
-                      "id": "studio-bar",
-                      "links": [
-                        { "label": { "en": "Modules", "fa": "ماژول‌ها" }, "icon": "bi-arrow-return-left", "url": "/p/designer-modules" },
-                        { "label": { "en": "Settings", "fa": "تنظیمات" }, "icon": "bi-sliders", "url": "/f/designer-module-settings?module={{params.module|url}}" },
-                        { "label": { "en": "Create a model", "fa": "ساخت مدل" }, "icon": "bi-plus-lg", "url": "/f/designer-module-model?module={{params.module|url}}" },
-                        {
-                          "label": { "en": "Advanced", "fa": "پیشرفته" },
-                          "icon": "bi-braces",
-                          "url": "/p/definition-editor?ref=core:module:{{params.module|url}}&pointer=%2F"
-                        },
-                        { "label": { "en": "Preview", "fa": "پیش‌نمایش" }, "icon": "bi-eye", "url": "/preview/definition?ref=core:module:{{params.module|url}}" },
-                        {
-                          "label": { "en": "Publish", "fa": "انتشار" },
-                          "icon": "bi-cloud-check",
-                          "url": "/f/designer-publish?ref=core:module:{{params.module|url}}&back=designer-module",
-                          "primary": true
-                        }
-                      ],
-                      "buttons": [
-                        {
-                          "action": "designer-undo",
-                          "label": { "en": "Undo", "fa": "واگرد" },
-                          "tone": "neutral",
-                          "icon": "bi-arrow-counterclockwise",
-                          "values": { "id": "core:module:{{params.module}}", "back": "designer-module", "key": "{{params.module}}", "module": "{{params.module}}" }
-                        },
-                        {
-                          "action": "definition-editor-validate",
-                          "label": { "en": "Check", "fa": "بررسی" },
-                          "tone": "neutral",
-                          "icon": "bi-check2-circle",
-                          "values": { "id": "core:module:{{params.module}}" }
-                        }
-                      ]
-                    },
-                    "bindings": { "fill": { "source": "/d/designer-state?f.ref=eq:core:module:{{params.module|url}}@stored&f.done=eq:{{params.done|url}}" } }
-                  }
-                ],
-                "content": [
-                  {
-                    "id": "module",
-                    "grid": "/d/designer-modules?f.module=eq:{{params.module|url}}",
-                    "idField": "module",
-                    "columns": [
-                      { "key": "module", "header": { "en": "Slug", "fa": "شناسه" }, "width": 150, "sortable": false, "filterable": false },
-                      { "key": "en", "header": { "en": "English", "fa": "انگلیسی" }, "width": 200, "sortable": false, "filterable": false },
-                      { "key": "fa", "header": { "en": "Persian", "fa": "فارسی" }, "width": 200, "sortable": false, "filterable": false },
-                      { "key": "enabled", "header": { "en": "Enabled", "fa": "روشن" }, "width": 80, "sortable": false, "filterable": false, "type": "bool" },
-                      { "key": "order", "header": { "en": "Menu order", "fa": "ترتیب منو" }, "width": 100, "sortable": false, "filterable": false },
-                      { "key": "license", "header": { "en": "Licence key", "fa": "کلید مجوز" }, "sortable": false, "filterable": false },
-                      { "field": "published", "width": 90, "sortable": false, "filterable": false, "type": "bool" },
-                      { "key": "draft", "header": { "en": "Draft", "fa": "پیش‌نویس" }, "width": 90, "sortable": false, "filterable": false, "type": "bool" }
-                    ],
-                    "texts": { "empty": { "en": "There is no such module", "fa": "چنین ماژولی نیست" } }
-                  },
-                  { "use": "core.studio-fixed", "with": { "shown": "core:module:{{params.module" } },
-                  {
-                    "id": "models-title",
-                    "blocks": [
-                      { "level": 2, "text": { "en": "Models", "fa": "مدل‌ها" } },
-                      {
-                        "text": {
-                          "en": "A model owns every fact about its data: fields, types, sizes, rules and roles. Its slug is unique within this module.",
-                          "fa": "مدل صاحب همه‌ی واقعیت‌های داده‌اش است: فیلدها، نوع‌ها، اندازه‌ها، قاعده‌ها و نقش‌ها. شناسه‌اش در همین ماژول یکتاست."
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "id": "models",
-                    "grid": "/d/designer-module-parts?f.module=eq:{{params.module|url}}&f.kind=eq:model",
-                    "idField": "key",
-                    "columns": [
-                      { "key": "slug", "header": { "en": "Slug", "fa": "شناسه" }, "width": 150, "sortable": false, "filterable": false },
-                      { "key": "key", "header": { "en": "Address", "fa": "نشانی" }, "width": 180, "sortable": false, "filterable": false },
-                      { "key": "en", "header": { "en": "English", "fa": "انگلیسی" }, "width": 200, "sortable": false, "filterable": false },
-                      { "key": "fa", "header": { "en": "Persian", "fa": "فارسی" }, "width": 200, "sortable": false, "filterable": false },
-                      { "field": "published", "width": 90, "sortable": false, "filterable": false, "type": "bool" },
-                      { "key": "draft", "header": { "en": "Draft", "fa": "پیش‌نویس" }, "width": 90, "sortable": false, "filterable": false, "type": "bool" },
-                      {
-                        "width": 200,
-                        "actions": [
-                          {
-                            "key": "fields",
-                            "label": { "en": "Fields", "fa": "فیلدها" },
-                            "url": "/p/designer-model?key={raw.key}&module={{params.module|url}}",
-                            "icon": "bi-list-columns"
-                          },
-                          {
-                            "key": "workflow",
-                            "label": { "en": "Workflow", "fa": "گردش‌کار" },
-                            "url": "/p/designer-workflow?key={raw.key}&module={{params.module|url}}",
-                            "icon": "bi-diagram-3"
-                          }
-                        ]
-                      }
-                    ],
-                    "texts": { "empty": { "en": "The module has no models yet", "fa": "ماژول هنوز مدلی ندارد" } }
-                  },
-                  {
-                    "id": "workflows-title",
-                    "blocks": [
-                      { "level": 2, "text": { "en": "Workflows", "fa": "گردش‌کارها" } },
-                      {
-                        "text": { "en": "One workflow per model: the statuses and transitions of its records.", "fa": "برای هر مدل یک گردش‌کار: وضعیت‌ها و گذارهای رکوردهایش." }
-                      }
-                    ]
-                  },
-                  {
-                    "id": "workflows",
-                    "grid": "/d/designer-module-parts?f.module=eq:{{params.module|url}}&f.kind=eq:flow",
-                    "idField": "key",
-                    "columns": [
-                      { "key": "slug", "header": { "en": "Slug", "fa": "شناسه" }, "width": 150, "sortable": false, "filterable": false },
-                      { "key": "key", "header": { "en": "Address", "fa": "نشانی" }, "width": 180, "sortable": false, "filterable": false },
-                      { "key": "en", "header": { "en": "English", "fa": "انگلیسی" }, "width": 200, "sortable": false, "filterable": false },
-                      { "key": "fa", "header": { "en": "Persian", "fa": "فارسی" }, "width": 200, "sortable": false, "filterable": false },
-                      { "field": "published", "width": 90, "sortable": false, "filterable": false, "type": "bool" },
-                      { "key": "draft", "header": { "en": "Draft", "fa": "پیش‌نویس" }, "width": 90, "sortable": false, "filterable": false, "type": "bool" },
-                      {
-                        "width": 200,
-                        "actions": [{ "key": "open", "url": "/p/designer-workflow?key={raw.key}&module={{params.module|url}}", "icon": "bi-box-arrow-in-right" }]
-                      }
-                    ],
-                    "texts": { "empty": { "en": "The module has no workflows yet", "fa": "ماژول هنوز گردش‌کاری ندارد" } }
-                  },
-                  {
-                    "id": "screens-title",
-                    "blocks": [
-                      { "level": 2, "text": { "en": "Screens", "fa": "صفحه‌ها" } },
-                      {
-                        "text": {
-                          "en": "A screen shows the fields of a model by slug; it never redefines them.",
-                          "fa": "صفحه فیلدهای یک مدل را با شناسه نشان می‌دهد و هرگز آن‌ها را دوباره تعریف نمی‌کند."
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "id": "screens",
-                    "grid": "/d/designer-module-parts?f.module=eq:{{params.module|url}}&f.kind=eq:screen",
-                    "idField": "key",
-                    "columns": [
-                      { "key": "slug", "header": { "en": "Slug", "fa": "شناسه" }, "width": 150, "sortable": false, "filterable": false },
-                      { "field": "model", "width": 130, "sortable": false, "filterable": false },
-                      { "key": "key", "header": { "en": "Address", "fa": "نشانی" }, "width": 180, "sortable": false, "filterable": false },
-                      { "key": "en", "header": { "en": "English", "fa": "انگلیسی" }, "width": 200, "sortable": false, "filterable": false },
-                      { "key": "fa", "header": { "en": "Persian", "fa": "فارسی" }, "width": 200, "sortable": false, "filterable": false },
-                      { "field": "published", "width": 90, "sortable": false, "filterable": false, "type": "bool" },
-                      { "key": "draft", "header": { "en": "Draft", "fa": "پیش‌نویس" }, "width": 90, "sortable": false, "filterable": false, "type": "bool" },
-                      {
-                        "width": 200,
-                        "actions": [
-                          {
-                            "key": "open",
-                            "label": { "en": "Open in the definition editor", "fa": "باز کردن در ویرایشگر تعریف" },
-                            "url": "/p/definition-editor?ref=core:screen:{raw.key}&pointer=%2F",
-                            "icon": "bi-box-arrow-in-right"
-                          }
-                        ]
-                      }
-                    ],
-                    "texts": { "empty": { "en": "The module has no screens yet", "fa": "ماژول هنوز صفحه‌ای ندارد" } }
-                  },
-                  {
-                    "id": "rights-title",
-                    "blocks": [
-                      { "level": 2, "text": { "en": "Who may do what", "fa": "چه کسی چه کاری می‌تواند بکند" } },
-                      {
-                        "text": {
-                          "en": "Every right of the models, flows and pages of the module, and the roles that get it when the module is published. A right without a role is nobody's, except the system administrator's.",
-                          "fa": "همه‌ی حق‌های مدل‌ها، گردش‌کارها و صفحه‌های ماژول و نقش‌هایی که با انتشار ماژول آن را می‌گیرند. حق بدون نقش از آن هیچ‌کس نیست، جز مدیر سامانه."
-                        }
-                      }
-                    ]
-                  },
-                  { "use": "core.studio-rights" },
-                  {
-                    "id": "parts-title",
-                    "blocks": [
-                      { "level": 2, "text": { "en": "The other parts of the module", "fa": "بخش‌های دیگر ماژول" } },
-                      {
-                        "text": {
-                          "en": "The menu, the rights of the roles, the settings and the data the module brings. Open a part to change it with its own inputs.",
-                          "fa": "منو، حق‌های نقش‌ها، تنظیمات و داده‌هایی که ماژول با خود می‌آورد. هر بخش را باز کنید تا با ورودی‌های خودش تغییرش دهید."
-                        }
-                      }
-                    ]
-                  },
-                  { "use": "core.studio-parts", "with": { "shown": "core:module:{{params.module" } },
-                  { "use": "core.studio-problems-title" },
-                  { "use": "core.studio-problems", "with": { "shown": "core:module:{{params.module" } }
-                ]
-              },
-              "layout": "detail-page",
-              "permission": "Definitions.View"
-            }
-          },
-          "sources": {
-            "designer-module-parts": {
-              "title": { "en": "Designer: parts of a module", "fa": "طراح: اجزای یک ماژول" },
-              "description": {
-                "en": "The models, workflows or screens of a module (f.module=eq:slug&f.kind=eq:model|workflow|screen).",
-                "fa": "مدل‌ها، گردش‌کارها یا صفحه‌های یک ماژول (f.module=eq:slug&f.kind=eq:model|workflow|screen)."
+                "en": "The fields of a model (or of the model of a workflow) as rows, for the conditions of a step (f.ref).",
+                "fa": "فیلدهای یک مدل (یا مدلِ یک گردش‌کار) به‌صورت ردیف، برای شرط‌های یک گام (f.ref)."
               },
               "permission": "Definitions.View",
               "provider": "operation",
               "service": "Designer",
-              "action": "ModuleParts",
-              "args": { "module": "param:module", "kind": "param:kind", "culture": "context:culture" }
+              "action": "SlugOptions",
+              "args": { "reference": "param:ref", "list": "literal:fields", "culture": "context:culture" }
             },
-            "designer-module-rights": {
-              "title": { "en": "Designer: rights of a module", "fa": "طراح: حق‌های یک ماژول" },
-              "description": {
-                "en": "Every right of a module with the roles that get it (f.module=eq:slug).",
-                "fa": "همه‌ی حق‌های یک ماژول با نقش‌هایی که آن را می‌گیرند (f.module=eq:slug)."
-              },
-              "permission": "Definitions.View",
-              "provider": "operation",
-              "service": "Designer",
-              "action": "ModuleRights",
-              "args": { "module": "param:module", "culture": "context:culture" }
-            }
-          }
-        }
-      },
-      "core.designer-modules": {
-        "title": { "en": "Modules", "fa": "ماژول‌ها" },
-        "description": {
-          "en": "Every module with its menu order, enabled flag and licence key, and how many models, workflows and screens it holds",
-          "fa": "همه‌ی ماژول‌ها با ترتیب منو، روشن بودن و کلید مجوز، و شمار مدل‌ها، گردش‌کارها و صفحه‌هایشان"
-        },
-        "payload": {
-          "screen": { "module": "core", "slug": "designer-modules" },
-          "menu": {
-            "in": "definition-studio",
-            "order": 80,
-            "key": "definition-studio.modules",
-            "title": { "en": "Modules and models", "fa": "ماژول‌ها و مدل‌ها" },
-            "icon": "bi-boxes"
-          },
-          "pages": {
-            "designer-modules": {
-              "parts": {
-                "header": [
-                  {
-                    "id": "back",
-                    "component": "button",
-                    "settings": { "tone": "neutral" },
-                    "inputs": { "label": { "en": "Definition workbench", "fa": "میز کار تعریف‌ها" }, "href": "/p/definition-workbench" }
-                  },
-                  {
-                    "id": "create",
-                    "component": "button",
-                    "settings": {},
-                    "inputs": { "label": { "en": "Create a module", "fa": "ساخت ماژول" }, "href": "/f/designer-module-create" }
-                  }
-                ],
-                "content": [
-                  {
-                    "id": "modules-title",
-                    "blocks": [
-                      { "level": 2, "text": { "en": "Modules", "fa": "ماژول‌ها" } },
-                      {
-                        "text": {
-                          "en": "A module groups models, their workflows and screens under one slug, unique in the whole system. Open one to see and change its parts.",
-                          "fa": "ماژول مدل‌ها، گردش‌کارها و صفحه‌هایشان را زیر یک شناسه‌ی یکتا در کل سامانه گرد می‌آورد. یکی را باز کنید تا اجزایش را ببینید و تغییر دهید."
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "id": "modules",
-                    "grid": "/d/designer-modules",
-                    "idField": "module",
-                    "columns": [
-                      { "key": "module", "header": { "en": "Slug", "fa": "شناسه" }, "width": 150, "sortable": false, "filterable": false },
-                      { "key": "en", "header": { "en": "English", "fa": "انگلیسی" }, "width": 200, "sortable": false, "filterable": false },
-                      { "key": "fa", "header": { "en": "Persian", "fa": "فارسی" }, "width": 200, "sortable": false, "filterable": false },
-                      { "key": "enabled", "header": { "en": "Enabled", "fa": "روشن" }, "width": 80, "sortable": false, "filterable": false, "type": "bool" },
-                      { "key": "order", "header": { "en": "Menu order", "fa": "ترتیب منو" }, "width": 100, "sortable": false, "filterable": false },
-                      { "key": "license", "header": { "en": "Licence key", "fa": "کلید مجوز" }, "sortable": false, "filterable": false },
-                      { "key": "models", "header": { "en": "Models", "fa": "مدل‌ها" }, "width": 80, "sortable": false, "filterable": false, "type": "number" },
-                      { "key": "workflows", "header": { "en": "Workflows", "fa": "گردش‌کارها" }, "width": 90, "sortable": false, "filterable": false, "type": "number" },
-                      { "key": "screens", "header": { "en": "Screens", "fa": "صفحه‌ها" }, "width": 80, "sortable": false, "filterable": false, "type": "number" },
-                      { "field": "published", "width": 90, "sortable": false, "filterable": false, "type": "bool" },
-                      { "key": "draft", "header": { "en": "Draft", "fa": "پیش‌نویس" }, "width": 90, "sortable": false, "filterable": false, "type": "bool" },
-                      { "width": 120, "actions": [{ "key": "open", "url": "/p/designer-module?module={raw.module}", "icon": "bi-box-arrow-in-right" }] }
-                    ],
-                    "texts": { "empty": { "en": "No modules yet", "fa": "هنوز ماژولی نیست" } }
-                  }
-                ]
-              },
-              "layout": "detail-page",
-              "permission": "Definitions.View"
-            }
-          }
-        }
-      },
-      "core.designer-workflow-effects": {
-        "title": { "en": "Workflow designer: effects of a transition", "fa": "طراح گردش‌کار: اثرهای یک گذار" },
-        "description": {
-          "en": "The effects of one transition (open it with ?key=module.model&transition=slug): set a field, create a record or notify",
-          "fa": "اثرهای یک گذار (با ?key=module.model&transition=slug باز کنید): تنظیم فیلد، ساخت رکورد یا آگاه کردن"
-        },
-        "payload": {
-          "screen": { "module": "core", "slug": "designer-workflow-effects" },
-          "pages": {
-            "designer-workflow-effects": {
-              "parts": {
-                "header": [
-                  {
-                    "id": "back",
-                    "component": "button",
-                    "settings": { "tone": "neutral" },
-                    "inputs": {
-                      "label": { "en": "Back to the workflow", "fa": "بازگشت به گردش‌کار" },
-                      "href": "/p/designer-workflow?key={{params.key|url}}&module={{params.module|url}}"
-                    }
-                  },
-                  {
-                    "id": "add-effect",
-                    "component": "button",
-                    "settings": {},
-                    "inputs": {
-                      "label": { "en": "Add an effect", "fa": "افزودن اثر" },
-                      "href": "/f/designer-workflow-effect?ref=core:flow:{{params.key|url}}&item={{params.transition|url}}"
-                    }
-                  }
-                ],
-                "content": [
-                  {
-                    "id": "effects-title",
-                    "blocks": [
-                      { "level": 2, "text": { "en": "What happens after the step", "fa": "پس از گام چه رخ می‌دهد" } },
-                      { "text": { "en": "In this order, after the record has moved.", "fa": "به همین ترتیب، پس از جابه‌جایی رکورد." } }
-                    ]
-                  },
-                  {
-                    "id": "effects",
-                    "component": "card-list",
-                    "inputs": {
-                      "id": "studio-effects",
-                      "label": { "en": "Effects", "fa": "اثرها" },
-                      "empty": { "en": "Nothing happens yet. Add the first effect.", "fa": "هنوز چیزی رخ نمی‌دهد. نخستین اثر را بیفزایید." },
-                      "moveUrl": "/a/designer-move-to"
-                    },
-                    "col": { "lg": 8 },
-                    "bindings": {
-                      "fill": {
-                        "source": "/d/designer-effect-cards?f.ref=eq:core:flow:{{params.key|url}}&f.list=eq:effects&f.item=eq:{{params.transition|url}}",
-                        "into": "items"
-                      }
-                    }
-                  },
-                  {
-                    "id": "panel",
-                    "component": "side-panel",
-                    "inputs": {
-                      "id": "studio-panel",
-                      "title": { "en": "Properties", "fa": "ویژگی‌ها" },
-                      "empty": {
-                        "en": "Add an effect: set fields, create a record, change the records that belong to it, or notify someone.",
-                        "fa": "اثری بیفزایید: تنظیم فیلدها، ساخت رکورد، تغییر رکوردهای وابسته یا آگاه کردن کسی."
-                      },
-                      "forms": ["designer-workflow-effect"],
-                      "refresh": ["studio-effects"]
-                    },
-                    "col": { "lg": 4 }
-                  }
-                ]
-              },
-              "layout": "detail-page",
-              "permission": "Definitions.View"
-            }
-          },
-          "sources": {
             "designer-field-options": {
               "title": { "en": "Designer: fields of a model", "fa": "طراح: فیلدهای یک مدل" },
               "description": {
@@ -2698,163 +2369,44 @@
             }
           },
           "actions": {
-            "designer-remove-line-row": {
-              "title": { "en": "Remove an effect", "fa": "حذف یک اثر" },
-              "description": { "en": "Remove an effect of a step from the draft", "fa": "حذف اثر یک گام از پیش‌نویس" },
-              "success": { "en": "The effect was removed from the draft.", "fa": "اثر از پیش‌نویس حذف شد." },
+            "designer-save-model-field": {
+              "title": { "en": "Save a field of a model", "fa": "ذخیره‌ی فیلد مدل" },
+              "description": { "en": "Save a field of a model in its draft", "fa": "ذخیره‌ی فیلد یک مدل در پیش‌نویس آن" },
+              "success": { "en": "The field was saved in the draft.", "fa": "فیلد در پیش‌نویس ذخیره شد." },
+              "redirect": "/p/definition-studio?module={module}&key={module}.{model}",
+              "handler": "operation.invoke",
+              "service": "Designer",
+              "action": "SaveModelField",
+              "args": { "reference": "field:ref", "actor": "context:userName" }
+            },
+            "designer-add-line": {
+              "title": { "en": "Show a field in a list or form", "fa": "نشان دادن فیلد در فهرست یا فرم" },
+              "description": { "en": "Add a column or a form field to the draft of a model", "fa": "افزودن ستون یا فیلد فرم به پیش‌نویس مدل" },
+              "success": { "en": "The field is shown in the draft.", "fa": "فیلد در پیش‌نویس نشان داده می‌شود." },
               "redirect": "/p/definition-workbench",
               "handler": "operation.invoke",
               "service": "Designer",
-              "action": "RemoveRow",
+              "action": "AddLine",
+              "args": { "reference": "field:reference", "pointer": "field:pointer", "field": "field:field", "actor": "context:userName" }
+            },
+            "designer-remove-line": {
+              "title": { "en": "Hide a field of a list or form", "fa": "نشان ندادن فیلد در فهرست یا فرم" },
+              "description": {
+                "en": "Take a column or a form field out of the draft of a model; the field itself stays",
+                "fa": "برداشتن ستون یا فیلد فرم از پیش‌نویس مدل؛ خود فیلد می‌ماند"
+              },
+              "success": { "en": "It is no longer shown in the draft; the field and its data stay.", "fa": "دیگر در پیش‌نویس نشان داده نمی‌شود؛ فیلد و داده‌هایش می‌مانند." },
+              "redirect": "/p/definition-workbench",
+              "handler": "operation.invoke",
+              "service": "Designer",
+              "action": "RemoveLine",
               "args": { "rowId": "field:rowId", "actor": "context:userName" }
-            }
-          }
-        }
-      },
-      "core.designer-workflow": {
-        "title": { "en": "Workflow designer", "fa": "طراح گردش‌کار" },
-        "description": {
-          "en": "The workflow of one model (open it with ?key=module.model): its statuses and transitions by slug, with roles, conditions and effects",
-          "fa": "گردش‌کار یک مدل (با ?key=module.model باز کنید): وضعیت‌ها و گذارهایش با شناسه، همراه با نقش‌ها، شرط‌ها و اثرها"
-        },
-        "payload": {
-          "screen": { "module": "core", "slug": "designer-workflow" },
-          "pages": {
-            "designer-workflow": {
-              "parts": {
-                "header": [{ "use": "core.studio-bar", "with": { "kind": "flow", "page": "designer-workflow", "tab": "workflow" } }],
-                "content": [
-                  {
-                    "id": "flow",
-                    "component": "step-diagram",
-                    "inputs": {
-                      "id": "studio-flow",
-                      "title": { "en": "Statuses and the steps between them", "fa": "وضعیت‌ها و گام‌های میان آن‌ها" },
-                      "empty": {
-                        "en": "Nothing here yet. A record moves through statuses: begin with the first one.",
-                        "fa": "هنوز چیزی اینجا نیست. رکورد از وضعیتی به وضعیت دیگر می‌رود: با نخستین وضعیت آغاز کنید."
-                      }
-                    },
-                    "visible": "params.part != 'advanced'",
-                    "col": { "lg": 8 },
-                    "bindings": { "fill": { "source": "/d/designer-flow-diagram?f.ref=eq:core:flow:{{params.key|url}}" } }
-                  },
-                  {
-                    "id": "panel",
-                    "component": "side-panel",
-                    "inputs": {
-                      "id": "studio-panel",
-                      "title": { "en": "Properties", "fa": "ویژگی‌ها" },
-                      "empty": {
-                        "en": "Click a status or a step to change it. The + under a status adds the next one.",
-                        "fa": "برای تغییر، روی وضعیت یا گام کلیک کنید. علامت + زیر هر وضعیت، وضعیت بعدی را می‌افزاید."
-                      },
-                      "forms": [
-                        "designer-workflow-create",
-                        "designer-workflow-status",
-                        "designer-next-status",
-                        "designer-workflow-transition",
-                        "designer-remove",
-                        "designer-publish"
-                      ],
-                      "refresh": ["studio-bar", "studio-flow"]
-                    },
-                    "col": { "lg": 4 }
-                  },
-                  {
-                    "id": "advanced-title",
-                    "visible": "params.part == 'advanced'",
-                    "blocks": [
-                      { "level": 2, "text": { "en": "Everything the workflow is made of", "fa": "همه‌ی اجزای گردش‌کار" } },
-                      {
-                        "text": {
-                          "en": "For those who know the definition. What you change here is saved in the same draft.",
-                          "fa": "برای کسانی که تعریف را می‌شناسند. آنچه اینجا تغییر می‌دهید در همان پیش‌نویس ذخیره می‌شود."
-                        }
-                      }
-                    ]
-                  },
-                  { "use": "core.studio-editor", "with": { "shown": "core:flow:{{params.key" }, "visible": "params.part == 'advanced'" },
-                  { "use": "core.studio-fixed", "with": { "shown": "core:flow:{{params.key" }, "visible": "params.part == 'advanced'" },
-                  {
-                    "id": "parts-title",
-                    "visible": "params.part == 'advanced'",
-                    "blocks": [
-                      { "level": 2, "text": { "en": "The other parts of the workflow", "fa": "بخش‌های دیگر گردش‌کار" } },
-                      {
-                        "text": {
-                          "en": "Votes, responsible people and gates are inputs of a status or a transition; time limits are the timers. Open a part to change it with its own inputs.",
-                          "fa": "رأی‌گیری، مسئولان و دروازه‌ها ورودی‌های یک وضعیت یا جابه‌جایی‌اند؛ مهلت‌ها همان timers هستند. هر بخش را باز کنید تا با ورودی‌های خودش تغییرش دهید."
-                        }
-                      }
-                    ]
-                  },
-                  { "use": "core.studio-parts", "with": { "shown": "core:flow:{{params.key" }, "visible": "params.part == 'advanced'" },
-                  { "use": "core.studio-problems-title", "visible": "params.part == 'advanced'" },
-                  { "use": "core.studio-problems", "with": { "shown": "core:flow:{{params.key" }, "visible": "params.part == 'advanced'" }
-                ]
-              },
-              "layout": "detail-page",
-              "permission": "Definitions.View"
-            }
-          },
-          "sources": {
-            "designer-status-options": {
-              "title": { "en": "Designer: statuses of a workflow", "fa": "طراح: وضعیت‌های یک گردش‌کار" },
-              "description": { "en": "The statuses of a workflow draft as choices (the form passes ref).", "fa": "وضعیت‌های پیش‌نویس یک گردش‌کار به‌عنوان گزینه (فرم ref را می‌فرستد)." },
-              "kind": "provider",
-              "provider": "operation-options",
-              "service": "Designer",
-              "action": "SlugOptions",
-              "args": { "reference": "param:ref", "list": "literal:statuses", "culture": "context:culture" },
-              "value": "value",
-              "label": "label"
             },
-            "designer-flow-diagram": {
-              "title": { "en": "Designer: picture of a workflow", "fa": "طراح: تصویر یک گردش‌کار" },
-              "description": {
-                "en": "The statuses and steps of a workflow draft for the step diagram (f.ref).",
-                "fa": "وضعیت‌ها و گام‌های پیش‌نویس گردش‌کار برای نمودار گام‌ها (f.ref)."
-              },
-              "permission": "Definitions.View",
-              "provider": "flow-diagram",
-              "boxUrl": "/f/designer-workflow-status?ref={ref}&slug={slug}&formMode=edit",
-              "stepUrl": "/f/designer-workflow-transition?ref={ref}&slug={slug}&formMode=edit",
-              "addUrl": "/f/designer-next-status?ref={ref}&after={slug}",
-              "joinUrl": "/f/designer-workflow-transition?ref={ref}&from={from}&to={to}",
-              "firstUrl": "/f/designer-workflow-status?ref={ref}&initial=true",
-              "missingUrl": "/f/designer-workflow-create?ref=core:model:{module}.{model}"
-            },
-            "designer-field-list": {
-              "title": { "en": "Designer: fields to choose from", "fa": "طراح: فیلدها برای انتخاب" },
-              "description": {
-                "en": "The fields of a model (or of the model of a workflow) as rows, for the conditions of a step (f.ref).",
-                "fa": "فیلدهای یک مدل (یا مدلِ یک گردش‌کار) به‌صورت ردیف، برای شرط‌های یک گام (f.ref)."
-              },
-              "permission": "Definitions.View",
-              "provider": "operation",
-              "service": "Designer",
-              "action": "SlugOptions",
-              "args": { "reference": "param:ref", "list": "literal:fields", "culture": "context:culture" }
-            },
-            "designer-workflow-state": {
-              "title": { "en": "Designer: state of a workflow", "fa": "طراح: وضع یک گردش‌کار" },
-              "description": {
-                "en": "As designer-state, with the parts of the workflow designer and the page of the users.",
-                "fa": "مانند designer-state، با بخش‌های طراح گردش‌کار و صفحه‌ی کاربران."
-              },
-              "permission": "Definitions.View",
-              "provider": "definition-state",
-              "problemsUrl": "/p/designer-workflow?key={module}.{model}&module={module}&part=advanced",
-              "page": "core:model:{module}.{model}@stored"
-            }
-          },
-          "actions": {
             "designer-save-workflow-status": {
               "title": { "en": "Save a status of a workflow", "fa": "ذخیره‌ی وضعیت گردش‌کار" },
               "description": { "en": "Save a status in the draft of a workflow", "fa": "ذخیره‌ی یک وضعیت در پیش‌نویس گردش‌کار" },
               "success": { "en": "The status was saved in the draft.", "fa": "وضعیت در پیش‌نویس ذخیره شد." },
-              "redirect": "/p/designer-workflow?key={module}.{model}&module={module}",
+              "redirect": "/p/definition-studio?module={module}&key={module}.{model}&part=workflow",
               "handler": "operation.invoke",
               "service": "Designer",
               "action": "SaveWorkflowStatus",
@@ -2864,11 +2416,105 @@
               "title": { "en": "Save a transition of a workflow", "fa": "ذخیره‌ی گذار گردش‌کار" },
               "description": { "en": "Save a transition in the draft of a workflow", "fa": "ذخیره‌ی یک گذار در پیش‌نویس گردش‌کار" },
               "success": { "en": "The step was saved in the draft.", "fa": "گام در پیش‌نویس ذخیره شد." },
-              "redirect": "/p/designer-workflow?key={module}.{model}&module={module}",
+              "redirect": "/p/definition-studio?module={module}&key={module}.{model}&part=workflow",
               "handler": "operation.invoke",
               "service": "Designer",
               "action": "SaveWorkflowTransition",
               "args": { "reference": "field:ref", "actor": "context:userName" }
+            },
+            "designer-remove-line-row": {
+              "title": { "en": "Remove an effect", "fa": "حذف یک اثر" },
+              "description": { "en": "Remove an effect of a step from the draft", "fa": "حذف اثر یک گام از پیش‌نویس" },
+              "success": { "en": "The effect was removed from the draft.", "fa": "اثر از پیش‌نویس حذف شد." },
+              "redirect": "/p/definition-workbench",
+              "handler": "operation.invoke",
+              "service": "Designer",
+              "action": "RemoveRow",
+              "args": { "rowId": "field:rowId", "actor": "context:userName" }
+            },
+            "designer-undo": {
+              "title": { "en": "Undo the last step of a draft", "fa": "واگرد آخرین گام پیش‌نویس" },
+              "description": {
+                "en": "Take the last save of a draft back, for a model also one of its workflows",
+                "fa": "بازگرداندن آخرین ذخیره‌ی پیش‌نویس، برای مدل در گردش‌کارهایش نیز"
+              },
+              "success": { "en": "The last step was undone.", "fa": "آخرین گام بازگردانده شد." },
+              "redirect": "/p/definition-studio?module={module}&key={key}&part={part}",
+              "handler": "operation.invoke",
+              "service": "Designer",
+              "action": "UndoDraft",
+              "args": { "reference": "field:id", "withFlows": "literal:true", "actor": "context:userName" }
+            },
+            "designer-publish": {
+              "title": { "en": "Publish a model or a module", "fa": "انتشار یک مدل یا ماژول" },
+              "description": { "en": "Publish the draft, for a model with the drafts of its workflows", "fa": "انتشار پیش‌نویس، برای مدل همراه پیش‌نویس گردش‌کارهایش" },
+              "success": { "en": "Published.", "fa": "منتشر شد." },
+              "redirect": "/p/definition-studio?module={module}&key={key}&done=published",
+              "handler": "operation.invoke",
+              "service": "Definition",
+              "action": "Publish",
+              "args": { "reference": "field:ref", "withFlows": "literal:true", "actor": "context:userName" }
+            }
+          }
+        }
+      },
+      "core.definition-texts": {
+        "title": { "en": "Texts of the program", "fa": "متن‌های برنامه" },
+        "description": {
+          "en": "The messages the engines write themselves, in English and Persian, changed here by an administrator; below them the texts of definitions that miss a language",
+          "fa": "پیام‌هایی که خود موتورها می‌نویسند، به انگلیسی و فارسی، که مدیر از اینجا تغییر می‌دهد؛ زیر آن متن‌های تعریف‌ها که یک زبان ندارند"
+        },
+        "payload": {
+          "screen": { "module": "core", "slug": "definition-texts" },
+          "pages": {
+            "definition-texts": {
+              "buttons": [{ "key": "edit", "url": "/f/designer-part?ref=core%3Amodule%3Acore%40stored&pointer=%2Fsettings%2Ftexts%2F{key}&back=%2Fsettings%2Ftexts" }],
+              "columns": [
+                { "key": "key", "width": 260 },
+                { "key": "en", "header": { "en": "English", "fa": "انگلیسی" }, "width": 380 },
+                { "key": "fa", "header": { "en": "Persian", "fa": "فارسی" }, "width": 380 },
+                { "key": "changed", "header": { "en": "Changed", "fa": "تغییرکرده" }, "width": 100, "type": "bool" }
+              ],
+              "args": { "idField": "key", "viewsKey": null },
+              "layout": "list-page",
+              "permission": "Definitions.View",
+              "parts": {
+                "content": [
+                  {
+                    "id": "missing-title",
+                    "blocks": [
+                      { "level": 6, "text": { "en": "Texts of forms, pages and menus that miss a language", "fa": "متن‌های فرم‌ها، صفحه‌ها و منوها که یک زبان ندارند" } }
+                    ]
+                  },
+                  {
+                    "id": "missing",
+                    "grid": "/d/definition-translations-grid",
+                    "inputId": "definition-translations",
+                    "settings": { "variant": "minimal", "pageSize": 20, "height": 320 },
+                    "idField": "rowId",
+                    "columns": [
+                      { "key": "kind", "width": 110 },
+                      { "key": "key", "width": 240 },
+                      { "key": "path", "header": { "en": "Where", "fa": "محل" }, "width": 320 },
+                      { "key": "missing", "header": { "en": "Missing language", "fa": "زبان ناقص" }, "width": 130 },
+                      { "key": "shown", "header": { "en": "Shown instead", "fa": "متن جایگزین" }, "width": 260 },
+                      { "width": 140, "actions": [{ "key": "edit", "url": "{raw.editUrl}" }] }
+                    ],
+                    "texts": { "empty": { "en": "Every text has both languages", "fa": "همه متن‌ها هر دو زبان را دارند" } }
+                  }
+                ]
+              }
+            }
+          },
+          "sources": {
+            "definition-texts-grid": { "payload": { "kind": "grid", "provider": "definition-texts", "permission": "Definitions.View", "parameters": {} } },
+            "definition-translations-grid": {
+              "title": { "en": "Missing translations", "fa": "ترجمه‌های ناقص" },
+              "description": {
+                "en": "Every text of a published form, page or menu that has no text in one language, with what a user sees instead",
+                "fa": "هر متنی از فرم، صفحه یا منوی منتشرشده که یک زبان ندارد، با آنچه کاربر به جای آن می‌بیند"
+              },
+              "payload": { "kind": "grid", "provider": "definition-translations", "permission": "Definitions.View", "parameters": {} }
             }
           }
         }

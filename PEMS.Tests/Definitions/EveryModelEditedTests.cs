@@ -81,9 +81,16 @@ public sealed class EveryModelEditedTests
                 if (error?.Contains("in a way of its own", StringComparison.Ordinal) != true) await TryAsync("form", () => Task.FromResult((added, error)));
             }
             if (fields.FirstOrDefault(f => f["choices"] is JsonArray) is { } choice)
-                await TryAsync("option", () => _designer.SaveModelChoiceAsync(Reference, (string)choice["slug"]!, null, "trial-option", "Trial option", "گزینه آزمایشی", User, (string?)choice["type"] is "number" or "decimal" ? "987" : null));
+                await TryAsync("option", () => SaveAgainAsync((string)choice["slug"]!, "\nTrial option | گزینه آزمایشی | trial-option" + ((string?)choice["type"] is "number" or "decimal" ? " | 987" : "")));
             if (FixedModels.Shipped.PlatformOf(key) is null && fields.FirstOrDefault(f => Plain.Contains((string?)f["type"]) && IsFree(before, f)) is { } plain)
                 await TryAsync("type", () => _designer.SaveTypeChangeAsync(Reference, (string)plain["slug"]!, "text", "convert", User));
+        }
+
+        /// <summary>Saves a field with what its form shows, and more choices.</summary>
+        private async Task<(bool Success, string? Error)> SaveAgainAsync(string slug, string moreChoices = "")
+        {
+            var v = (FieldItemValues)(await _designer.SlugItemAsync(Reference, "fields", slug)).Single();
+            return await _designer.SaveModelFieldAsync(Reference, new ModelFieldInput(v.Self, v.Slug, v.TitleEn, v.TitleFa, Type: v.Type, MaxLength: v.MaxLength, Precision: v.Precision, Scale: v.Scale, Required: v.Required, DefaultValue: v.DefaultValue, Target: v.Target, Formula: v.Formula, ReadRoles: v.ReadRoles, WriteRoles: v.WriteRoles, HelpEn: v.HelpEn, HelpFa: v.HelpFa, Choices: v.Choices + moreChoices), User);
         }
 
         /// <summary>Opening a field and saving it as it is refuses nothing and changes nothing.</summary>
@@ -91,10 +98,9 @@ public sealed class EveryModelEditedTests
         {
             foreach (var slug in fields.Select(f => (string)f["slug"]!))
             {
-                var v = (FieldItemValues)(await _designer.SlugItemAsync(Reference, "fields", slug)).Single();
                 await TryAsync("field as it is", async () =>
                 {
-                    var (saved, error) = await _designer.SaveModelFieldAsync(Reference, new ModelFieldInput(v.Self, v.Slug, v.TitleEn, v.TitleFa, Type: v.Type, MaxLength: v.MaxLength, Precision: v.Precision, Scale: v.Scale, Required: v.Required, DefaultValue: v.DefaultValue, Target: v.Target, Formula: v.Formula, ReadRoles: v.ReadRoles, WriteRoles: v.WriteRoles, HelpEn: v.HelpEn, HelpFa: v.HelpFa, Choices: v.Choices), User);
+                    var (saved, error) = await SaveAgainAsync(slug);
                     return (saved, $"{slug}: {error}");
                 });
             }

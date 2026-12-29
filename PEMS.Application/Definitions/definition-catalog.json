@@ -94,7 +94,8 @@
       "searched": { "type": "boolean", "description": { "en": "True: its choices are searched, not listed.", "fa": "true: گزینه‌هایش جست‌وجو می‌شود، نه فهرست." } },
       "searchable": { "type": "boolean", "description": { "en": "True: a search box above the choices.", "fa": "true: کادر جست‌وجو بالای گزینه‌ها." } },
       "itemRows": { "type": "object", "description": { "en": "Rows under the record, typed in the form: the field holds one line for each row.", "fa": "ردیف‌های زیرِ رکورد که در خود فرم نوشته می‌شوند: فیلد برای هر ردیف یک خط نگه می‌دارد." }, "properties": {
-        "columns": { "type": "array", "items": { "$ref": "#/definitions/itemColumn" }, "description": { "en": "The columns of a row, in their order.", "fa": "ستون‌های هر ردیف، به ترتیب." } }
+        "columns": { "type": "array", "items": { "$ref": "#/definitions/itemColumn" }, "description": { "en": "The columns of a row, in their order.", "fa": "ستون‌های هر ردیف، به ترتیب." } },
+        "movable": { "type": "boolean", "description": { "en": "True: the rows can be moved up and down.", "fa": "true: ردیف‌ها بالا و پایین می‌روند." } }
       } }
     } },
     "texts": { "type": "object", "additionalProperties": { "type": "string" } },
@@ -343,7 +344,10 @@
       "dotField": { "type": "string", "description": { "en": "The row property of the colour of the dot.", "fa": "ویژگی ردیف که رنگ نقطه است." } },
       "depthField": { "type": "string", "description": { "en": "The row property of the level in a tree.", "fa": "ویژگی ردیف که سطح در درخت است." } },
       "flagField": { "type": "string", "description": { "en": "The row property that shows the flag icon.", "fa": "ویژگی ردیف که نماد نشان را نمایش می‌دهد." } },
-      "flagIcon": { "type": "string", "description": { "en": "The icon of the flag.", "fa": "نماد نشان." } }
+      "flagIcon": { "type": "string", "description": { "en": "The icon of the flag.", "fa": "نماد نشان." } },
+      "flagLabel": { "type": "object", "description": { "en": "What the flag says.", "fa": "معنای نشان." } },
+      "activeField": { "type": "string", "description": { "en": "The row property that is true for the open item.", "fa": "ویژگی ردیف که برای مورد باز true است." } },
+      "iconField": { "type": "string", "description": { "en": "The row property of the icon before the label.", "fa": "ویژگی ردیف که نماد پیش از برچسب است." } }
     } },
     "binding.threadItems": { "type": "object", "description": { "en": "The rows of a conversation.", "fa": "ردیف‌های یک گفت‌وگو." }, "properties": {
       "source": { "type": "string", "required": true, "description": { "en": "The key of the grid data source.", "fa": "کلید منبع داده‌ی جدولی." } },
@@ -2440,6 +2444,8 @@
     } },
     "source:definition-state": { "type": "object", "description": { "en": "The parameters of the data provider definition-state: how a definition stands.", "fa": "پارامترهای فراهم‌کننده داده definition-state: وضع کنونی یک تعریف." }, "properties": {
       "problemsUrl": { "type": "string", "description": { "en": "Where the mark with the number of problems leads.", "fa": "جایی که نشانِ تعداد اشکال‌ها به آن می‌رود." } },
+      "homeUrl": { "type": "string", "description": { "en": "Where the first step of the way to the definition leads: all modules.", "fa": "جایی که نخستین گام مسیر به آن می‌رود: همه‌ی ماژول‌ها." } },
+      "moduleUrl": { "type": "string", "description": { "en": "Where the module of a model opens, with {module}.", "fa": "جایی که ماژول مدل باز می‌شود، با {module}." } },
       "olderUrl": { "type": "string", "description": { "en": "Where a model of the older form is edited.", "fa": "جایی که مدلِ شکل قدیمی ویرایش می‌شود." } },
       "page": { "type": "string", "description": { "en": "The reference of the model whose page is offered after a publish.", "fa": "ارجاع مدلی که صفحه‌اش پس از انتشار پیشنهاد می‌شود." } }
     } },

@@ -99,12 +99,48 @@
         });
     }
 
-    function initSideNavigation() {
-        var folded = {};
-        document.querySelectorAll('.pems-mailbox').forEach(initRail);
-        if (!window.PemsTemplate) return;
+    // ---- the search box over the items: what holds the typed text stays, and what it stands under
+
+    var typed = {};   // by the id of the list, so a list that is read again keeps what was searched
+
+    function textOf(value) { return window.PemsDom.normalize(value || ''); }
+
+    function filterItems(nav, box) {
+        var items = Array.prototype.slice.call(nav.querySelectorAll('.pems-sidenav__list > li')), asked = textOf(box.value), under = 0, found = 0;
+        typed[nav.id] = box.value;
+        nav.classList.toggle('pems-sidenav--searched', !!asked);
+        items.reverse().forEach(function (li) {
+            var stays = under > depthOf(li) || textOf(li.textContent).indexOf(asked) >= 0;
+            li.classList.toggle('pems-sidenav__li--out', !stays);
+            if (stays) { under = depthOf(li); found++; }
+        });
+        nav.querySelector('[data-pems-nav-none]').hidden = found > 0 || !items.length;
+    }
+
+    function initSearch(nav) {
+        var box = nav.querySelector('[data-pems-nav-search]');
+        if (!box || box.pemsSearch) return;
+        box.pemsSearch = true;
+        box.value = typed[nav.id] || '';
+        box.addEventListener('input', function () { filterItems(nav, box); });
+        box.addEventListener('keydown', function (e) {
+            var first = e.key === 'Enter' && box.value && nav.querySelector('.pems-sidenav__list > li:not(.pems-sidenav__li--out) > a');
+            if (first) { e.preventDefault(); first.click(); }
+        });
+        if (box.value) filterItems(nav, box);
+    }
+
+    function initNav(nav) {
+        var folded = {}, list = nav.querySelector('.pems-sidenav__list');
         try { folded = JSON.parse(remembered(TREE_KEY)) || {}; } catch (e) { /* a broken value folds nothing */ }
-        document.querySelectorAll('.pems-sidenav__list').forEach(function (ul) { initTree(ul, folded); });
+        if (list && window.PemsTemplate) initTree(list, folded);
+        initSearch(nav);
+    }
+
+    // this script runs before the shared helpers are there, so it starts when the page is read
+    function initSideNavigation() {
+        document.querySelectorAll('.pems-mailbox').forEach(initRail);
+        window.PemsDom.mount('.pems-sidenav', initNav);   // also a list that is read again after a save
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initSideNavigation);
     else initSideNavigation();

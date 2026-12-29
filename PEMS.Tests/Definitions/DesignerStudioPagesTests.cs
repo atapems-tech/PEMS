@@ -11,7 +11,7 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1419: the shipped pages of the graphical editor, drawn through the page engine over a synthetic model and flow, and the binding that fills their parts.</summary>
+/// <summary>SCRUM-1536: the one page for a module and its models, drawn through the page engine over a synthetic model and flow, and the binding that fills their parts.</summary>
 public sealed class DesignerStudioPagesTests
 {
     private static readonly CultureInfo En = new("en");
@@ -25,7 +25,6 @@ public sealed class DesignerStudioPagesTests
         var registry = _ui.GetRequiredService<IPemsComponentRegistry>();
         _catalog = _ui.GetRequiredService<ComponentManifestCatalog>();
         _pages = new PageDefinitionPart(registry, _catalog);
-        var kinds = ShippedKinds.Build(registry, _catalog);
     }
 
     private sealed class Allow : IDefinitionAccess
@@ -44,8 +43,9 @@ public sealed class DesignerStudioPagesTests
           "transitions": [ { "slug": "finish", "title": { "en": "Finish", "fa": "پایان" }, "from": [ "draft" ], "to": "done" } ] }
         """;
 
-    private async Task<string> DrawAsync(string page, Dictionary<string, string> asked, params (string Kind, string Payload)[] definitions)
+    private async Task<string> DrawAsync(Dictionary<string, string> asked, params (string Kind, string Payload)[] definitions)
     {
+        const string page = "definition-studio";
         var world = await DefinitionStudioTests.NewAsync(definitions);
         IGridDataProvider[] providers = [new DefinitionStateProvider(world.Scopes), new FlowDiagramProvider(world.Scopes), new DefinitionCardsProvider(world.Scopes), new DefinitionLinesProvider(world.Scopes),
             new OperationGridProvider(new OperationReader(world.Scopes, OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly)))];
@@ -56,62 +56,99 @@ public sealed class DesignerStudioPagesTests
         return System.Net.WebUtility.HtmlDecode(drawn.Html);
     }
 
-    private static Dictionary<string, string> Asked(string? part = null)
+    private static Dictionary<string, string> Asked(string? part = null, params (string Name, string Value)[] more)
     {
         var asked = new Dictionary<string, string> { ["key"] = "shop.order", ["module"] = "shop" };
         if (part is not null) asked["part"] = part;
+        foreach (var (name, value) in more) asked[name] = value;
         return asked;
     }
 
     [Fact]
-    public async Task The_workflow_page_is_the_picture_with_a_panel_beside_it()
+    public async Task The_workflow_of_a_model_is_the_picture_with_the_panel_beside_it()
     {
-        var html = await DrawAsync("designer-workflow", Asked(), ("model", Model), ("flow", Life));
+        var html = await DrawAsync(Asked("workflow"), ("model", Model), ("flow", Life));
         Assert.Contains("/f/designer-workflow-status?ref=core%3Aflow%3Ashop.order&slug=draft", html);
         Assert.Contains("/f/designer-workflow-transition?ref=core%3Aflow%3Ashop.order&slug=finish", html);
         Assert.Contains("/f/designer-next-status?ref=core%3Aflow%3Ashop.order&after=draft", html);
         Assert.Contains("data-pems-side-panel=", html);
         Assert.Contains("Not published yet", html);
-        Assert.DoesNotContain("Everything the workflow is made of", html);                       // stands behind Advanced
-        Assert.Contains("Everything the workflow is made of", await DrawAsync("designer-workflow", Asked("advanced"), ("model", Model), ("flow", Life)));
+        Assert.DoesNotContain("id=\"studio-effects\"", html);
     }
 
     [Fact]
-    public async Task The_model_page_has_the_basic_fields_closed_with_a_lock_and_the_model_its_access_comes_from()
+    public async Task What_a_step_does_stands_over_the_picture_once_it_is_asked_for()
     {
-        var fields = await DrawAsync("designer-model", Asked(), ("model", Model));
+        var html = await DrawAsync(Asked("workflow", ("flow", "core:flow:shop.order"), ("step", "finish")), ("model", Model), ("flow", Life));
+        Assert.Contains("id=\"studio-effects\"", html);
+        Assert.Matches("aria-current=\"page\"[^>]*>\\s*<span[^>]*>\\s*<span>Finish \\(finish\\)</span>", html);
+        Assert.Contains("/f/designer-workflow-effect?ref=core%3Aflow%3Ashop.order&item=finish", html);
+        Assert.True(html.IndexOf("id=\"studio-effects\"", StringComparison.Ordinal) < html.IndexOf("id=\"studio-flow\"", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task The_fields_have_the_basic_ones_closed_with_a_lock_and_the_access_names_the_model_it_comes_from()
+    {
+        var fields = await DrawAsync(Asked(), ("model", Model));
         Assert.Matches("<details class=\"pems-cards__group\">\\s*<summary class=\"pems-cards__heading\">Basic fields</summary>", fields);
         Assert.Equal(Slug.SystemColumns.Count, Regex.Matches(fields, "bi bi-lock\"").Count);
-        Assert.DoesNotContain("Access of another model", await DrawAsync("designer-model", Asked("access"), ("model", Model)));
+        Assert.DoesNotContain("Access of another model", await DrawAsync(Asked("rules"), ("model", Model)));
         var borrowed = Model.Replace("{ \"fields\"", "{ \"access\": { \"of\": \"shop.customer\" }, \"fields\"", StringComparison.Ordinal);
-        Assert.Matches("href=\"/p/designer-model\\?key=shop.customer&module=shop&part=access\"", await DrawAsync("designer-model", Asked("access"), ("model", borrowed)));
+        Assert.Contains("href=\"/p/definition-studio?module=shop&key=shop.customer&part=rules\"", await DrawAsync(Asked("rules"), ("model", borrowed)));
     }
 
     [Fact]
     public async Task A_model_without_a_flow_offers_to_make_one()
-        => Assert.Contains("/f/designer-workflow-create?ref=core:model:shop.order", await DrawAsync("designer-workflow", Asked(), ("model", Model)));
+        => Assert.Contains("/f/designer-workflow-create?ref=core:model:shop.order", await DrawAsync(Asked("workflow"), ("model", Model)));
 
     [Theory]
     [InlineData(null, "/f/designer-model-field?ref=core%3Amodel%3Ashop.order&slug=amount", "id=\"studio-list-lines\"")]
     [InlineData("fields", "id=\"studio-fields\"", "id=\"studio-list-lines\"")]
-    [InlineData("list", "/f/designer-line?row=core%3Amodel%3Ashop.order%40stored", "id=\"studio-fields\"")]
-    [InlineData("form", "it stands on a page of its own", "id=\"studio-fields\"")]
+    [InlineData("views", "/f/designer-line?row=core%3Amodel%3Ashop.order%40stored", "id=\"studio-fields\"")]
+    [InlineData("views", "it stands on a page of its own", "id=\"studio-fields\"")]
     [InlineData("rules", "id=\"studio-rules\"", "id=\"studio-fields\"")]
-    [InlineData("access", "Who may do what", "id=\"studio-fields\"")]
+    [InlineData("rules", "Who may do what", "id=\"studio-fields\"")]
+    [InlineData("texts", "The model is not in the menu", "id=\"studio-fields\"")]
     [InlineData("advanced", "Where the model is used", "id=\"studio-fields\"")]
-    public async Task Every_tab_of_the_model_page_shows_its_part_alone(string? part, string shown, string other)
+    public async Task Every_tab_of_a_model_shows_its_part_alone(string? part, string shown, string other)
     {
-        var html = await DrawAsync("designer-model", Asked(part), ("model", Model));
+        var html = await DrawAsync(Asked(part), ("model", Model));
         Assert.Contains(shown, html);
         Assert.DoesNotContain(other, html);
         Assert.Matches($"class=\"nav-link active\"[^>]*part={part ?? "fields"}\"", html);
+        Assert.Single(Regex.Matches(html, "id=\"studio-bar\""));
+        Assert.Single(Regex.Matches(html, "class=\"btn[^\"]*btn-pems-solid[^\"]*\" href=\"/f/designer-publish"));
     }
 
     [Theory]
-    [InlineData("designer-workflow")]
-    [InlineData("designer-workflow-effects")]
-    [InlineData("designer-model")]
-    [InlineData("designer-module")]
+    [InlineData(null, "id=\"studio-settings\"")]
+    [InlineData("menu", "id=\"studio-menu-items\"")]
+    [InlineData("screens", "id=\"studio-screens\"")]
+    [InlineData("access", "id=\"studio-rights\"")]
+    [InlineData("advanced", "id=\"studio-parts\"")]
+    public async Task Without_a_model_the_module_itself_is_shown(string? part, string shown)
+    {
+        var asked = Asked(part);
+        asked.Remove("key");
+        var html = await DrawAsync(asked, ("module", """{ "module": { "slug": "shop" } }"""), ("model", Model));
+        Assert.Contains(shown, html);
+        Assert.DoesNotContain("id=\"studio-fields\"", html);
+        Assert.Matches("href=\"/p/definition-studio\\?module=shop&key=shop.order\"", html);
+        Assert.Contains("/f/designer-module-model?module=shop", html);
+    }
+
+    [Fact]
+    public async Task Without_a_module_every_module_is_offered()
+    {
+        var html = await DrawAsync([], ("module", """{ "module": { "slug": "shop" } }"""));
+        Assert.Contains("What do you want to change?", html);
+        Assert.Contains("href=\"/p/definition-studio?module=shop&key=\"", html);
+        Assert.DoesNotContain("id=\"studio-bar\"", html);
+        Assert.DoesNotContain("data-pems-side-panel=", html);
+    }
+
+    [Theory]
+    [InlineData("definition-studio")]
     [InlineData("definition-editor")]
     [InlineData("definition-kinds")]
     [InlineData("definition-texts")]
@@ -127,6 +164,14 @@ public sealed class DesignerStudioPagesTests
             foreach (var form in (JsonArray)panel["inputs"]!["forms"]!) Assert.True(ShippedDefinitions.Exists("form", (string)form!), (string)form!);
     }
 
+    [Fact]
+    public void The_panel_reads_again_only_what_the_page_has()
+    {
+        var text = ShippedDefinitions.ContainerText("screen", "core.definition-studio");
+        var panel = Parts(JsonNode.Parse(text)!).Single(p => (string?)p["component"] == "side-panel");
+        Assert.All((JsonArray)panel["inputs"]!["refresh"]!, id => Assert.Matches($"\"(id|inputId)\": \"{id}\"", text));
+    }
+
     private static IEnumerable<JsonObject> Parts(JsonNode? node) => node switch
     {
         JsonObject o => (o.ContainsKey("component") ? [o] : Enumerable.Empty<JsonObject>()).Concat(o.SelectMany(p => Parts(p.Value))),
@@ -140,10 +185,11 @@ public sealed class DesignerStudioPagesTests
     [InlineData("designer-next-status")]
     [InlineData("designer-workflow-status")]
     [InlineData("designer-workflow-transition")]
-    [InlineData("designer-workflow-status")]
     [InlineData("designer-workflow-effect")]
-    [InlineData("designer-next-status")]
     [InlineData("designer-model-field")]
+    [InlineData("designer-name")]
+    [InlineData("designer-module-settings")]
+    [InlineData("designer-module-right")]
     [InlineData("designer-line")]
     [InlineData("designer-field-type")]
     [InlineData("designer-field-type-values")]

@@ -675,7 +675,7 @@
                         }
                       },
                       {
-                        "href": "/p/designer-workflow?key=part-catalogue.request&module=part-catalogue",
+                        "href": "/p/definition-studio?module=part-catalogue&key=part-catalogue.request&part=workflow",
                         "text": { "en": "Open workflow designer", "fa": "باز کردن طراح گردش‌کار" }
                       }
                     ]
