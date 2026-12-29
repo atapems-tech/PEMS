@@ -164,6 +164,7 @@
             "fa": "توضیحات"
           },
           "labelHidden": false,
+          "maxLength": 2000,
           "multiple": false,
           "name": "description",
           "ordered": false,
@@ -267,6 +268,7 @@
             "fa": "بازرس"
           },
           "labelHidden": false,
+          "maxLength": 200,
           "multiple": false,
           "name": "inspector",
           "ordered": false,
@@ -316,6 +318,7 @@
             "fa": "واحد"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "measurementUnit",
           "ordered": false,
@@ -393,6 +396,7 @@
             "fa": "توصیه"
           },
           "labelHidden": false,
+          "maxLength": 2000,
           "multiple": false,
           "name": "recommendation",
           "ordered": false,
@@ -468,6 +472,7 @@
             "fa": "توضیحات"
           },
           "labelHidden": false,
+          "maxLength": 2000,
           "multiple": false,
           "name": "description",
           "ordered": false,
@@ -571,6 +576,7 @@
             "fa": "بازرس"
           },
           "labelHidden": false,
+          "maxLength": 200,
           "multiple": false,
           "name": "inspector",
           "ordered": false,
@@ -620,6 +626,7 @@
             "fa": "واحد"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "measurementUnit",
           "ordered": false,
@@ -697,6 +704,7 @@
             "fa": "توصیه"
           },
           "labelHidden": false,
+          "maxLength": 2000,
           "multiple": false,
           "name": "recommendation",
           "ordered": false,

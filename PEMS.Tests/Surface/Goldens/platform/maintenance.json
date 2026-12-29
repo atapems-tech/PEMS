@@ -138,7 +138,7 @@
                 {
                   "message": {
                     "en": "Only an approved or active strategy can be used.",
-                    "fa": "فقط استراتژی تاییدشده یا فعال قابل استفاده است."
+                    "fa": "فقط استراتژی تأییدشده یا فعال قابل استفاده است."
                   },
                   "when": "not (values.status in ['Approved', 'Active'])"
                 },
@@ -158,13 +158,6 @@
                 },
                 {
                   "message": {
-                    "en": "The trigger type is not valid.",
-                    "fa": "نوع تریگر معتبر نیست."
-                  },
-                  "when": "not (values.trigger in ['Calendar', 'Meter', 'Both'])"
-                },
-                {
-                  "message": {
                     "en": "The interval must be greater than zero.",
                     "fa": "تناوب باید بزرگ‌تر از صفر باشد."
                   },
@@ -173,7 +166,7 @@
                 {
                   "message": {
                     "en": "The next due date is in the past. Confirm explicitly to allow it.",
-                    "fa": "سررسید بعدی در گذشته است. برای پذیرفتن آن، تایید صریح لازم است."
+                    "fa": "سررسید بعدی در گذشته است. برای پذیرفتن آن، تأیید صریح لازم است."
                   },
                   "when": "values.trigger in ['Calendar', 'Both'] and diffDays(text(values.due), today()) < 0 and not (lower(text(values.allowpast)) in ['true', 'on', '1'])"
                 }
@@ -225,13 +218,6 @@
                     "fa": "تناوب برنامه نمی‌تواند از فاصله‌ی بازرسی استراتژی ({inspection} روز) بیشتر باشد."
                   },
                   "when": "values.type in ['CBM', 'Predictive'] and number(text(values.interval)) > number(text(values.inspection))"
-                },
-                {
-                  "message": {
-                    "en": "The schedule policy is not valid.",
-                    "fa": "سیاست زمان‌بندی معتبر نیست."
-                  },
-                  "when": "not isEmpty(values.mode) and not (values.mode in ['Fixed', 'Floating'])"
                 },
                 {
                   "message": {
@@ -570,11 +556,11 @@
               },
               "partial": {
                 "en": "{done} due work orders were generated; {failed} plans got none: {failedLabels}",
-                "fa": "{done} دستورکار سررسید ساخته شد؛ برای {failed} برنامه ساخته نشد: {failedLabels}"
+                "fa": "{done} دستور کار سررسید ساخته شد؛ برای {failed} برنامه ساخته نشد: {failedLabels}"
               },
               "result": {
                 "en": "The due work orders were generated.",
-                "fa": "دستورکارهای سررسید ساخته شدند."
+                "fa": "دستور کارهای سررسید ساخته شدند."
               },
               "source": "maintenance-plan-due"
             }
@@ -586,7 +572,7 @@
       "redirect": "/p/maintenance-plans",
       "success": {
         "en": "The due work orders were generated.",
-        "fa": "دستورکارهای سررسید ساخته شدند."
+        "fa": "دستور کارهای سررسید ساخته شدند."
       }
     },
     "/a/maintenance-plan-generate-wo": {
@@ -845,6 +831,17 @@
             }
           },
           {
+            "handler": "access.record",
+            "parameters": {
+              "action": "Create",
+              "reason": "Created the work order",
+              "resource": "WorkOrder"
+            },
+            "values": {
+              "resourceId": "step:order.id"
+            }
+          },
+          {
             "as": "tasks",
             "handler": "record.createFrom",
             "parameters": {
@@ -972,7 +969,7 @@
       "redirect": "/p/maintenance-plans",
       "success": {
         "en": "The work order was generated from the plan; open it from the work orders.",
-        "fa": "دستورکار از برنامه ساخته شد؛ از فهرست دستورکارها باز کنید."
+        "fa": "دستور کار از برنامه ساخته شد؛ از فهرست دستور کارها باز کنید."
       }
     },
     "/a/maintenance-plan-record-meter": {
@@ -3678,13 +3675,13 @@
           "kind": "checkbox",
           "label": {
             "en": "Generate a work order for every plan that is due",
-            "fa": "برای همه‌ی برنامه‌های سررسیده دستورکار ساخته شود"
+            "fa": "برای همه‌ی برنامه‌های سررسیده دستور کار ساخته شود"
           },
           "labelHidden": false,
           "messages": {
             "required": {
               "en": "Confirm to generate the work orders.",
-              "fa": "برای ساخت دستورکارها تأیید کنید."
+              "fa": "برای ساخت دستور کارها تأیید کنید."
             }
           },
           "multiple": false,
@@ -3708,7 +3705,7 @@
       "submits": "/a/maintenance-plan-generate-due",
       "title": {
         "en": "Generate every due work order",
-        "fa": "ساخت همه‌ی دستورکارهای سررسید"
+        "fa": "ساخت همه‌ی دستور کارهای سررسید"
       }
     },
     "/f/maintenance-plan-generate-due/{id}": {
@@ -3723,13 +3720,13 @@
           "kind": "checkbox",
           "label": {
             "en": "Generate a work order for every plan that is due",
-            "fa": "برای همه‌ی برنامه‌های سررسیده دستورکار ساخته شود"
+            "fa": "برای همه‌ی برنامه‌های سررسیده دستور کار ساخته شود"
           },
           "labelHidden": false,
           "messages": {
             "required": {
               "en": "Confirm to generate the work orders.",
-              "fa": "برای ساخت دستورکارها تأیید کنید."
+              "fa": "برای ساخت دستور کارها تأیید کنید."
             }
           },
           "multiple": false,
@@ -3753,7 +3750,7 @@
       "submits": "/a/maintenance-plan-generate-due",
       "title": {
         "en": "Generate every due work order",
-        "fa": "ساخت همه‌ی دستورکارهای سررسید"
+        "fa": "ساخت همه‌ی دستور کارهای سررسید"
       }
     },
     "/f/maintenance-plan-generate-wo": {
@@ -3792,7 +3789,7 @@
       "submits": "/a/maintenance-plan-generate-wo",
       "title": {
         "en": "Generate a work order from the plan",
-        "fa": "ساخت دستورکار از برنامه"
+        "fa": "ساخت دستور کار از برنامه"
       }
     },
     "/f/maintenance-plan-generate-wo/{id}": {
@@ -3831,7 +3828,7 @@
       "submits": "/a/maintenance-plan-generate-wo",
       "title": {
         "en": "Generate a work order from the plan",
-        "fa": "ساخت دستورکار از برنامه"
+        "fa": "ساخت دستور کار از برنامه"
       }
     },
     "/f/maintenance-plan-record-meter": {
@@ -5452,7 +5449,7 @@
               "filterable": true,
               "header": {
                 "en": "WO number",
-                "fa": "شماره دستورکار"
+                "fa": "شماره دستور کار"
               },
               "hidden": false,
               "hideZero": false,
@@ -8037,7 +8034,7 @@
                   "key": "wo",
                   "label": {
                     "en": "Generate work order",
-                    "fa": "ساخت دستورکار"
+                    "fa": "ساخت دستور کار"
                   },
                   "method": "get",
                   "tone": "secondary",
@@ -8161,7 +8158,7 @@
               "filterable": true,
               "header": {
                 "en": "Overdue",
-                "fa": "دیرکرد"
+                "fa": "معوق"
               },
               "hidden": false,
               "hideZero": false,
@@ -10479,7 +10476,7 @@
               "filterable": true,
               "header": {
                 "en": "Approved by",
-                "fa": "تاییدکننده"
+                "fa": "تأییدکننده"
               },
               "hidden": false,
               "hideZero": false,
@@ -12227,7 +12224,7 @@
               "key": "approved-by",
               "label": {
                 "en": "Approved by",
-                "fa": "تاییدکننده"
+                "fa": "تأییدکننده"
               },
               "type": "text"
             },

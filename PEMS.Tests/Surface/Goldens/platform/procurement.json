@@ -1223,6 +1223,7 @@
             "fa": "مرحله"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "newStage",
           "ordered": false,
@@ -1287,6 +1288,7 @@
             "fa": "مرحله"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "newStage",
           "ordered": false,

@@ -1252,7 +1252,7 @@
                 {
                   "message": {
                     "en": "The vendor of this bid is not confirmed as qualified and this tender requires qualification.",
-                    "fa": "فروشنده‌ی این پیشنهاد واجد صلاحیت تاییدشده نیست - این مناقصه نیازمند صلاحیت است."
+                    "fa": "فروشنده‌ی این پیشنهاد واجد صلاحیت تأییدشده نیست - این مناقصه نیازمند صلاحیت است."
                   },
                   "when": "values.requires == 'true' and values.confirmed == '0'"
                 }
@@ -1735,7 +1735,7 @@
                 {
                   "message": {
                     "en": "The vendor was not confirmed as qualified when invited and cannot submit a bid.",
-                    "fa": "فروشنده در لحظه‌ی دعوت واجد صلاحیت تایید نشده بود - نمی‌تواند پیشنهاد ثبت کند."
+                    "fa": "فروشنده در لحظه‌ی دعوت واجد صلاحیت تأیید نشده بود - نمی‌تواند پیشنهاد ثبت کند."
                   },
                   "when": "values.requires == 'true' and values.confirmed == '0'"
                 }

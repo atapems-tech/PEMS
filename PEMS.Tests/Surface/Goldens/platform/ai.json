@@ -1825,7 +1825,7 @@
                 "texts": {
                   "open": {
                     "en": "An open MOC already exists for this equipment; consider this pattern in it.",
-                    "fa": "یک MOC باز از قبل برای این تجهیز وجود دارد - این الگو رو در نظر بگیر."
+                    "fa": "یک MOC باز از قبل برای این تجهیز وجود دارد - این الگو را در نظر بگیرید."
                   },
                   "propose": {
                     "en": "{ncrCount} NCRs in the last 180 days: register an MOC for a root cause review of this equipment.",
@@ -4327,7 +4327,7 @@
               "filterable": true,
               "header": {
                 "en": "Average delay (days)",
-                "fa": "میانگین تاخیر (روز)"
+                "fa": "میانگین تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -4394,7 +4394,7 @@
               "filterable": true,
               "header": {
                 "en": "Average delay (days)",
-                "fa": "میانگین تاخیر (روز)"
+                "fa": "میانگین تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -4461,7 +4461,7 @@
               "filterable": true,
               "header": {
                 "en": "Average delay (days)",
-                "fa": "میانگین تاخیر (روز)"
+                "fa": "میانگین تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -4520,7 +4520,7 @@
           "component": "kpi-tile",
           "label": {
             "en": "Average delay (days)",
-            "fa": "میانگین روز تاخیر"
+            "fa": "میانگین روز تأخیر"
           }
         },
         "delay-narrative": {
@@ -4546,7 +4546,7 @@
           "component": "kpi-tile",
           "label": {
             "en": "Delayed documents",
-            "fa": "کل مدارک با تاخیر"
+            "fa": "کل مدارک با تأخیر"
           }
         },
         "intro": {

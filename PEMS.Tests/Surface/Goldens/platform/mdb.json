@@ -1560,7 +1560,7 @@
               "filterable": true,
               "header": {
                 "en": "Index overdue",
-                "fa": "اندیس عقب‌افتاده"
+                "fa": "فهرست مطالب معوق"
               },
               "hidden": false,
               "hideZero": false,
@@ -1783,7 +1783,7 @@
               "filterable": true,
               "header": {
                 "en": "Index overdue",
-                "fa": "اندیس عقب‌افتاده"
+                "fa": "فهرست مطالب معوق"
               },
               "hidden": false,
               "hideZero": false,
@@ -2170,7 +2170,7 @@
               "key": "indexOverdue",
               "label": {
                 "en": "Index overdue",
-                "fa": "فهرست مطالب دیرکرد دارد"
+                "fa": "فهرست مطالب معوق"
               },
               "type": "bool"
             },
@@ -2244,6 +2244,10 @@
             "_actions": {
               "actions": [
                 {
+                  "confirm": {
+                    "en": "Take this document out of the data book?",
+                    "fa": "این مدرک از کتاب اطلاعات برداشته شود؟"
+                  },
                   "inDialog": false,
                   "key": "remove",
                   "label": {
@@ -2375,6 +2379,10 @@
             "_actions": {
               "actions": [
                 {
+                  "confirm": {
+                    "en": "Take this document out of the data book?",
+                    "fa": "این مدرک از کتاب اطلاعات برداشته شود؟"
+                  },
                   "inDialog": false,
                   "key": "remove",
                   "label": {
@@ -2509,6 +2517,10 @@
             "_actions": {
               "actions": [
                 {
+                  "confirm": {
+                    "en": "Take this document out of the data book?",
+                    "fa": "این مدرک از کتاب اطلاعات برداشته شود؟"
+                  },
                   "inDialog": false,
                   "key": "remove",
                   "label": {
@@ -2640,6 +2652,10 @@
             "_actions": {
               "actions": [
                 {
+                  "confirm": {
+                    "en": "Take this document out of the data book?",
+                    "fa": "این مدرک از کتاب اطلاعات برداشته شود؟"
+                  },
                   "inDialog": false,
                   "key": "remove",
                   "label": {
@@ -2774,6 +2790,10 @@
             "_actions": {
               "actions": [
                 {
+                  "confirm": {
+                    "en": "Take this document out of the data book?",
+                    "fa": "این مدرک از کتاب اطلاعات برداشته شود؟"
+                  },
                   "inDialog": false,
                   "key": "remove",
                   "label": {
@@ -2905,6 +2925,10 @@
             "_actions": {
               "actions": [
                 {
+                  "confirm": {
+                    "en": "Take this document out of the data book?",
+                    "fa": "این مدرک از کتاب اطلاعات برداشته شود؟"
+                  },
                   "inDialog": false,
                   "key": "remove",
                   "label": {

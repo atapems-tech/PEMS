@@ -59,7 +59,7 @@
       "redirect": "/p/qc-itp-details?id={id}",
       "success": {
         "en": "ITP approved and activated.",
-        "fa": "ITP تایید و فعال شد."
+        "fa": "ITP تأیید و فعال شد."
       }
     },
     "/a/qc-itp-create": {
@@ -402,7 +402,7 @@
       "redirect": "/p/qc-ncr-details?id={id}",
       "success": {
         "en": "Disposition recorded; a critical NCR waits for the QA manager approval.",
-        "fa": "تعیین تکلیف ثبت شد؛ NCR بحرانی در انتظار تایید مدیر QA است."
+        "fa": "تعیین تکلیف ثبت شد؛ NCR بحرانی در انتظار تأیید مدیر QA است."
       }
     },
     "/d/qc-active-itp-count": {
@@ -840,6 +840,10 @@
           {
             "gate": "disposition",
             "name": "canDisposition"
+          },
+          {
+            "gate": "quality-manager",
+            "name": "canApprove"
           },
           {
             "gate": "approve",
@@ -4279,7 +4283,7 @@
               "key": "revision",
               "label": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               }
             },
             "status": {

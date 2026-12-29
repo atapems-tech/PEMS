@@ -32,7 +32,7 @@
           "component": "kpi-tile",
           "label": {
             "en": "Calibration overdue",
-            "fa": "کالیبراسیون عقب‌افتاده"
+            "fa": "کالیبراسیون معوق"
           }
         },
         "k-total": {
@@ -78,6 +78,7 @@
                     "fa": "ویرایش"
                   },
                   "method": "get",
+                  "permission": "Equipment.Edit",
                   "tone": "secondary",
                   "url": "/f/instrument-edit/{id}",
                   "values": {}
@@ -94,6 +95,7 @@
                     "fa": "فعال / غیرفعال"
                   },
                   "method": "post",
+                  "permission": "Equipment.Edit",
                   "tone": "secondary",
                   "url": "/a/instrument-toggle-active",
                   "values": {}
@@ -310,6 +312,7 @@
                     "fa": "ویرایش"
                   },
                   "method": "get",
+                  "permission": "Equipment.Edit",
                   "tone": "secondary",
                   "url": "/f/instrument-edit/{id}",
                   "values": {}
@@ -326,6 +329,7 @@
                     "fa": "فعال / غیرفعال"
                   },
                   "method": "post",
+                  "permission": "Equipment.Edit",
                   "tone": "secondary",
                   "url": "/a/instrument-toggle-active",
                   "values": {}
@@ -513,7 +517,8 @@
           },
           "links": {
             "href": "/f/instrument-create"
-          }
+          },
+          "permission": "Equipment.Create"
         }
       },
       "problems": {
@@ -570,11 +575,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -595,11 +597,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -620,11 +619,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -645,11 +641,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -670,11 +663,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -695,11 +685,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -720,11 +707,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -745,11 +729,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -770,11 +751,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -795,11 +773,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -820,11 +795,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -845,11 +817,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -870,11 +839,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -895,11 +861,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -920,11 +883,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -947,11 +907,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -974,11 +931,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -999,11 +953,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1024,11 +975,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1049,11 +997,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1074,11 +1019,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1099,11 +1041,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1124,11 +1063,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1149,11 +1085,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1174,11 +1107,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1199,11 +1129,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1224,11 +1151,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1249,11 +1173,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1274,11 +1195,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1299,11 +1217,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1324,11 +1239,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1349,11 +1261,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1374,11 +1283,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1399,11 +1305,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1424,11 +1327,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1449,11 +1349,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1474,11 +1371,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1499,11 +1393,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1524,11 +1415,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1549,11 +1437,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1574,11 +1459,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1599,11 +1481,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1651,11 +1530,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1676,11 +1552,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1701,11 +1574,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1726,11 +1596,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1751,11 +1618,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1776,11 +1640,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1801,11 +1662,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1826,11 +1684,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1851,11 +1706,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1876,11 +1728,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1901,11 +1750,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1926,11 +1772,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1951,11 +1794,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -1976,11 +1816,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -2001,11 +1838,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -2026,11 +1860,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -2051,11 +1882,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -2076,11 +1904,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -2101,11 +1926,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -2126,11 +1948,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -2151,11 +1970,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -2176,11 +1992,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -2201,11 +2014,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -2226,11 +2036,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -2251,11 +2058,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -2276,11 +2080,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -2301,11 +2102,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -2326,11 +2124,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -2351,11 +2146,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -2376,11 +2168,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -2401,11 +2190,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -2426,11 +2212,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -2451,11 +2234,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -2476,11 +2256,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -2501,11 +2278,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -2526,11 +2300,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -2578,11 +2349,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -2603,11 +2371,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     },
@@ -2628,11 +2393,8 @@
             "toggle": true
           },
           "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+            "passport": true
+          }
         }
       }
     }

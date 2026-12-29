@@ -216,10 +216,10 @@
       "kind": "data-source",
       "parameters": {
         "as": {
-          "displayName": "display-name",
-          "id": "id"
+          "displayName": "display-name"
         },
         "fields": [
+          "id",
           "name",
           "display-name",
           "domain",

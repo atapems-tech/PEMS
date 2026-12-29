@@ -36,7 +36,7 @@
                   "texts": {
                     "purpose": {
                       "en": "Warehouse intake of work order {{order}}",
-                      "fa": "تأمین اقلام دستورکار {{order}}"
+                      "fa": "تأمین اقلام دستور کار {{order}}"
                     }
                   },
                   "write": "create"
@@ -62,14 +62,14 @@
                 {
                   "message": {
                     "en": "Work order or material line not found.",
-                    "fa": "دستورکار یا ردیف متریال پیدا نشد."
+                    "fa": "دستور کار یا ردیف متریال پیدا نشد."
                   },
                   "when": "sets.orders.size == 0"
                 },
                 {
                   "message": {
                     "en": "Materials can be requested only while the work order is Assigned, In Progress or On Hold.",
-                    "fa": "متریال فقط وقتی دستورکار در وضعیت «واگذارشده»، «در حال انجام» یا «متوقف» است درخواست می‌شود."
+                    "fa": "متریال فقط وقتی دستور کار در وضعیت «واگذارشده»، «در حال انجام» یا «متوقف» است درخواست می‌شود."
                   },
                   "when": "not (sets.orders.first.status in ['Assigned', 'InProgress', 'OnHold'])"
                 },
@@ -390,7 +390,7 @@
                   "texts": {
                     "purpose": {
                       "en": "Warehouse intake of work order {{order}}",
-                      "fa": "تأمین اقلام دستورکار {{order}}"
+                      "fa": "تأمین اقلام دستور کار {{order}}"
                     }
                   },
                   "write": "create"
@@ -416,14 +416,14 @@
                 {
                   "message": {
                     "en": "Work order or material line not found.",
-                    "fa": "دستورکار یا ردیف متریال پیدا نشد."
+                    "fa": "دستور کار یا ردیف متریال پیدا نشد."
                   },
                   "when": "sets.orders.size == 0"
                 },
                 {
                   "message": {
                     "en": "Materials can be requested only while the work order is Assigned, In Progress or On Hold.",
-                    "fa": "متریال فقط وقتی دستورکار در وضعیت «واگذارشده»، «در حال انجام» یا «متوقف» است درخواست می‌شود."
+                    "fa": "متریال فقط وقتی دستور کار در وضعیت «واگذارشده»، «در حال انجام» یا «متوقف» است درخواست می‌شود."
                   },
                   "when": "not (sets.orders.first.status in ['Assigned', 'InProgress', 'OnHold'])"
                 },
@@ -437,7 +437,7 @@
                 {
                   "message": {
                     "en": "Work order or material line not found.",
-                    "fa": "دستورکار یا ردیف متریال پیدا نشد."
+                    "fa": "دستور کار یا ردیف متریال پیدا نشد."
                   },
                   "when": "sets.picked.size == 0"
                 },
@@ -39986,7 +39986,7 @@
         "approved": {
           "title": {
             "en": "Approved",
-            "fa": "تاییدشده"
+            "fa": "تأییدشده"
           }
         },
         "cancelled": {
@@ -40044,7 +40044,6 @@
       },
       "transitions": {
         "approve": {
-          "condition": "user.employee != record['requested-by']",
           "effects": [
             "update-records:warehouse.store-requisition-line",
             "set-field:approved-by",
@@ -40115,7 +40114,6 @@
           "to": "closed"
         },
         "issue": {
-          "condition": "user.employee != record['requested-by']",
           "effects": [
             "consume:",
             "settle:",
@@ -40168,7 +40166,6 @@
           "to": "reserved"
         },
         "set-approved": {
-          "condition": "user.employee != record['requested-by']",
           "effects": [
             "update-records:warehouse.store-requisition-line",
             "create-record:store-requisition"

@@ -12561,7 +12561,7 @@
               "filterable": true,
               "header": {
                 "en": "Overdue",
-                "fa": "عقب‌افتاده"
+                "fa": "معوق"
               },
               "hidden": false,
               "hideZero": false,
@@ -12701,7 +12701,7 @@
               "filterable": true,
               "header": {
                 "en": "Overdue",
-                "fa": "عقب‌افتاده"
+                "fa": "معوق"
               },
               "hidden": false,
               "hideZero": false,

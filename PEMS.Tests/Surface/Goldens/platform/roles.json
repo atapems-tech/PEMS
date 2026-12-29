@@ -39,7 +39,6 @@
       "parameters": {
         "as": {
           "displayName": "display-name",
-          "id": "id",
           "isSystemRole": "is-system-role",
           "sortOrder": "sort-order"
         },
@@ -59,6 +58,7 @@
           }
         ],
         "fields": [
+          "id",
           "name",
           "display-name",
           "description",

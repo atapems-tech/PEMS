@@ -3099,7 +3099,7 @@
                 "texts": {
                   "number": {
                     "en": "By the raw PO number \"{pONumberRaw}\" - needs a confirmation",
-                    "fa": "طبق شماره‌ی PO خام «{pONumberRaw}» - نیاز به تایید"
+                    "fa": "طبق شماره‌ی PO خام «{pONumberRaw}» - نیاز به تأیید"
                   }
                 }
               }
@@ -3188,7 +3188,7 @@
                 "texts": {
                   "number": {
                     "en": "By the raw number \"{mRNumberRaw}\" - needs a confirmation",
-                    "fa": "طبق شماره‌ی خام «{mRNumberRaw}» - نیاز به تایید"
+                    "fa": "طبق شماره‌ی خام «{mRNumberRaw}» - نیاز به تأیید"
                   }
                 }
               }
@@ -3554,7 +3554,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -3712,7 +3712,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -3900,7 +3900,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -4089,7 +4089,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -4277,7 +4277,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -4466,7 +4466,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -4654,7 +4654,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -4843,7 +4843,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -5116,7 +5116,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -5306,7 +5306,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -5494,7 +5494,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -5683,7 +5683,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -5878,7 +5878,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -6067,7 +6067,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -6255,7 +6255,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -6444,7 +6444,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -6633,7 +6633,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -6823,7 +6823,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -6980,7 +6980,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -7138,7 +7138,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -7326,7 +7326,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -7515,7 +7515,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -7833,7 +7833,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -7991,7 +7991,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -8148,7 +8148,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -8306,7 +8306,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -8583,7 +8583,7 @@
           "component": "def:related-table",
           "label": {
             "en": "Suggested links (unconfirmed)",
-            "fa": "پیشنهادهای اتصال (تاییدنشده)"
+            "fa": "پیشنهادهای اتصال (تأییدنشده)"
           },
           "links": {
             "url": "/d/relationship-suggested?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}"
@@ -8739,7 +8739,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -8928,7 +8928,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -9116,7 +9116,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -9305,7 +9305,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -9493,7 +9493,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -9682,7 +9682,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -9870,7 +9870,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -10059,7 +10059,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -10216,7 +10216,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,
@@ -10374,7 +10374,7 @@
               "filterable": true,
               "header": {
                 "en": "Delay (days)",
-                "fa": "تاخیر (روز)"
+                "fa": "تأخیر (روز)"
               },
               "hidden": false,
               "hideZero": false,

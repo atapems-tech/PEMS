@@ -20,6 +20,7 @@
         },
         "model": "warehouse.spare-part"
       },
+      "permission": "InventoryMasterData.Create",
       "redirect": "/p/spare-parts",
       "success": {
         "en": "Spare part created.",
@@ -35,6 +36,7 @@
         "deactivate": true,
         "model": "warehouse.spare-part"
       },
+      "permission": "InventoryMasterData.Edit",
       "redirect": "/p/spare-parts",
       "success": {
         "en": "Spare part deactivated.",
@@ -65,6 +67,7 @@
           "part-name"
         ]
       },
+      "permission": "InventoryMasterData.Edit",
       "redirect": "/p/spare-parts",
       "success": {
         "en": "Spare part saved.",
@@ -1013,6 +1016,7 @@
                     "fa": "ویرایش"
                   },
                   "method": "get",
+                  "permission": "InventoryMasterData.Edit",
                   "tone": "secondary",
                   "url": "/f/spare-parts/{id}",
                   "values": {}
@@ -1029,6 +1033,7 @@
                     "fa": "غیرفعال کردن"
                   },
                   "method": "post",
+                  "permission": "InventoryMasterData.Edit",
                   "tone": "danger",
                   "url": "/a/spare-parts-delete",
                   "values": {}
@@ -1216,7 +1221,8 @@
           },
           "links": {
             "href": "/f/spare-parts"
-          }
+          },
+          "permission": "InventoryMasterData.Create"
         }
       },
       "template": "entity-list",
@@ -1267,9 +1273,6 @@
   "roles": {
     "(nothing)": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -1288,19 +1291,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Admin": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -1319,19 +1315,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Avl.Manager": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -1350,19 +1339,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Avl.Specialist": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -1381,19 +1363,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Avl.Viewer": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -1412,19 +1387,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "ContractManager": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -1443,19 +1411,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "CorpStrategy.Committee": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -1474,19 +1435,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "CorpStrategy.Council": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -1505,19 +1459,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "CorpStrategy.Office": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -1536,19 +1483,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "CorpStrategy.UnitManager": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -1567,19 +1507,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "CorpStrategy.UnitRep": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -1598,19 +1531,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "CorpStrategy.Viewer": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -1629,19 +1555,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Definitions.Editor": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -1660,19 +1579,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "DisciplineEngineer": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -1691,19 +1603,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "DocumentController": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -1722,11 +1627,7 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
@@ -1798,9 +1699,6 @@
     },
     "Erm.Auditor": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -1819,19 +1717,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Erm.Committee": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -1850,19 +1741,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Erm.RiskExpert": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -1881,19 +1765,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Erm.RiskManager": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -1912,19 +1789,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Erm.RiskOwner": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -1943,19 +1813,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Finance": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -1974,19 +1837,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "HSE": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2005,19 +1861,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Indicators.BankKeeper": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2036,19 +1885,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Indicators.Owner": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2067,19 +1909,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Knowledge.Committee": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2098,19 +1933,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Knowledge.Contributor": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2129,19 +1957,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Knowledge.ExpertReviewer": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2160,19 +1981,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Knowledge.Hr": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2191,19 +2005,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Knowledge.ProcessOwner": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2222,19 +2029,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Knowledge.Specialist": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2253,19 +2053,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2284,19 +2077,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2315,19 +2101,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Knowledge.UnitManager": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2346,19 +2125,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Legal": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2377,19 +2149,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "MNT.DisciplineHead": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2408,19 +2173,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "MNT.Expert": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2439,19 +2197,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "MNT.Manager": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2470,19 +2221,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "MNT.PlanningExpert": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2501,19 +2245,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "MNT.PlanningHead": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2532,19 +2269,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "MNT.SeniorExpert": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2563,11 +2293,7 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
@@ -2606,9 +2332,6 @@
     },
     "Maturity.Assessor": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2627,19 +2350,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Maturity.ProcessOwner": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2658,19 +2374,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "OPS.IssueAuthority": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2689,19 +2398,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "PRC.Buyer": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2720,19 +2422,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "PRC.Manager": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2751,19 +2446,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Productivity.Assessor": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2782,19 +2470,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Productivity.Committee": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2813,19 +2494,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Productivity.FinanceReviewer": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2844,19 +2518,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Productivity.ProcessOwner": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2875,19 +2542,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Productivity.ProjectLeader": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2906,19 +2566,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Productivity.Specialist": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2937,19 +2590,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Productivity.UnitManager": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2968,19 +2614,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "QAManager": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -2999,19 +2638,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Services.AccommodationOfficer": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -3030,19 +2662,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Services.Analyst": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -3061,19 +2686,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Services.CateringSupervisor": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -3092,19 +2710,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Services.GeneralServicesOfficer": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -3123,19 +2734,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Services.GroundsOfficer": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -3154,19 +2758,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Services.Manager": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -3185,19 +2782,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Services.NutritionOfficer": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -3216,19 +2806,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Services.Requester": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -3247,19 +2830,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Services.Security": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -3278,19 +2854,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Services.SportOfficer": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -3309,19 +2878,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Services.TravelOfficer": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -3340,19 +2902,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Services.VehicleOfficer": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -3371,19 +2926,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Supply.Buyer": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -3402,19 +2950,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Supply.Committee": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -3433,19 +2974,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Supply.Evaluator": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -3464,19 +2998,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Supply.Expeditor": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -3495,19 +3022,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Supply.FinanceGuarantee": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -3526,19 +3046,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Supply.Manager": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -3557,19 +3070,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Supply.Planner": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -3588,19 +3094,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Supply.ProcessOwner": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -3619,19 +3118,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Survey.Analyst": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -3650,19 +3142,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Survey.Manager": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -3681,19 +3166,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "Survey.Respondent": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -3712,11 +3190,7 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
@@ -3755,9 +3229,6 @@
     },
     "Viewer": {
       "may": {
-        "/a/spare-parts-create": true,
-        "/a/spare-parts-delete": true,
-        "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
         "/d/spare-parts-low-stock-grid": true,
         "/f/spare-parts": true,
@@ -3776,17 +3247,12 @@
           "new": true
         },
         "/p/spare-parts-low-stock": {
-          "grid": {
-            "delete": true,
-            "edit": true
-          },
-          "new": true
+          "grid": true
         }
       }
     },
     "WH.Manager": {
       "may": {
-        "/a/spare-parts-create": true,
         "/a/spare-parts-delete": true,
         "/a/spare-parts-edit": true,
         "/d/spare-parts-grid": true,
@@ -3810,8 +3276,7 @@
           "grid": {
             "delete": true,
             "edit": true
-          },
-          "new": true
+          }
         }
       }
     },

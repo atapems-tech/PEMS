@@ -163,7 +163,7 @@
               "filterable": true,
               "header": {
                 "en": "Response Overdue",
-                "fa": "پاسخ عقب‌افتاده"
+                "fa": "پاسخ معوق"
               },
               "hidden": true,
               "hideZero": false,
@@ -368,7 +368,7 @@
               "filterable": true,
               "header": {
                 "en": "Response Overdue",
-                "fa": "پاسخ عقب‌افتاده"
+                "fa": "پاسخ معوق"
               },
               "hidden": true,
               "hideZero": false,

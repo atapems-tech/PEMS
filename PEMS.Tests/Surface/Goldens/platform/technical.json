@@ -579,7 +579,7 @@
           "component": "kpi-tile",
           "label": {
             "en": "Overdue",
-            "fa": "دیرکرد"
+            "fa": "معوق"
           }
         },
         "k-total": {
@@ -660,7 +660,7 @@
               "filterable": true,
               "header": {
                 "en": "Overdue",
-                "fa": "دیرکرد"
+                "fa": "معوق"
               },
               "hidden": false,
               "hideZero": false,
@@ -1055,7 +1055,7 @@
               "key": "isOverdue",
               "label": {
                 "en": "Overdue",
-                "fa": "دیرکرد"
+                "fa": "معوق"
               }
             },
             "priorityText": {

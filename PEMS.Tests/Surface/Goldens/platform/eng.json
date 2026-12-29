@@ -723,7 +723,7 @@
                 {
                   "message": {
                     "en": "The document {number} is frozen and cannot get a new revision.",
-                    "fa": "مدرک {number} منجمد است و رویژن جدید نمی‌تواند بگیرد."
+                    "fa": "مدرک {number} منجمد است و بازنگری جدید نمی‌تواند بگیرد."
                   },
                   "when": "values.frozen == 'true'"
                 }
@@ -731,7 +731,7 @@
               "texts": {
                 "created": {
                   "en": "New revision created",
-                  "fa": "ویرایش جدید ساخته شد"
+                  "fa": "بازنگری جدید ساخته شد"
                 }
               },
               "values": {
@@ -774,7 +774,7 @@
                   ],
                   "message": {
                     "en": "This revision number was just created by someone else. Please try again.",
-                    "fa": "این شماره رویژن همین حالا توسط شخص دیگری ساخته شد. دوباره تلاش کنید."
+                    "fa": "این شماره بازنگری همین حالا توسط شخص دیگری ساخته شد. دوباره تلاش کنید."
                   }
                 }
               ]
@@ -851,7 +851,7 @@
       "redirect": "/p/eng-doc-details?id={id}",
       "success": {
         "en": "The new revision was created.",
-        "fa": "رویژن جدید ایجاد شد."
+        "fa": "بازنگری جدید ایجاد شد."
       }
     },
     "/a/eng-doc-delete": {
@@ -1158,7 +1158,7 @@
                 {
                   "message": {
                     "en": "The document {document-no} is issued: create a new revision to correct it, not a hold.",
-                    "fa": "مدرک {document-no} صادر شده است - برای اصلاح، رویژن جدید بسازید نه تعلیق."
+                    "fa": "مدرک {document-no} صادر شده است - برای اصلاح، بازنگری جدید بسازید نه تعلیق."
                   },
                   "when": "row.status == 'Issued'"
                 },
@@ -1391,12 +1391,10 @@
                 }
               },
               "values": {
-                "number": "given(values.given, 'OUT-' + values.no + '-' + digits(dateOf(now())) + '-' + digits(right(now(), 8)))",
                 "subject": "given(values.subject, fillTokens(values.issued, 'number', values.no))"
               }
             },
             "values": {
-              "given": "field:letterNumber",
               "no": "step:d.document-no",
               "subject": "field:letterSubject"
             },
@@ -1429,7 +1427,7 @@
               "discipline": "step:d.discipline",
               "document": "field:id",
               "id": "literal:",
-              "number": "step:n.number",
+              "number": "field:letterNumber",
               "project": "step:d.project",
               "receiver": "step:v.receiver",
               "state": "step:v.state",
@@ -1776,7 +1774,7 @@
               },
               "missing": {
                 "en": "The chosen revision does not belong to this document.",
-                "fa": "رویژن انتخاب‌شده متعلق به این مدرک نیست."
+                "fa": "بازنگری انتخاب‌شده متعلق به این مدرک نیست."
               },
               "model": "documents.revision",
               "permission": "EngineeringDocuments.Edit"
@@ -1936,7 +1934,7 @@
             "field": "revision",
             "header": {
               "en": "Revision",
-              "fa": "رویژن"
+              "fa": "بازنگری"
             }
           },
           {
@@ -3400,11 +3398,11 @@
               },
               "Checked": {
                 "en": "Waiting for Approval by the Eng. Manager.",
-                "fa": "منتظر تایید توسط مدیر مهندسی."
+                "fa": "منتظر تأیید توسط مدیر مهندسی."
               },
               "Draft": {
                 "en": "Submit for review to start the Check stage. Any IDC disciplines you select in the submit dialog review the document before Approval.",
-                "fa": "برای شروع مرحله‌ی بررسی، مدرک را برای بازبینی ارسال کنید. دیسیپلین‌هایی که در پنجره‌ی ارسال برای IDC انتخاب کنید، پیش از تایید مدرک را بررسی می‌کنند."
+                "fa": "برای شروع مرحله‌ی بررسی، مدرک را برای بازبینی ارسال کنید. دیسیپلین‌هایی که در پنجره‌ی ارسال برای IDC انتخاب کنید، پیش از تأیید مدرک را بررسی می‌کنند."
               },
               "IDC Review": {
                 "en": "Waiting for the disciplines to finish their IDC review.",
@@ -5456,7 +5454,7 @@
               },
               "Revision": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "UnderReview": {
                 "en": "Under review",
@@ -5682,7 +5680,7 @@
               },
               "Revision": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "UnderReview": {
                 "en": "Under review",
@@ -5778,7 +5776,7 @@
                   },
                   "Revision": {
                     "en": "Revision",
-                    "fa": "ویرایش"
+                    "fa": "بازنگری"
                   },
                   "UnderReview": {
                     "en": "Under review",
@@ -5925,7 +5923,7 @@
                   },
                   "Revision": {
                     "en": "Revision",
-                    "fa": "ویرایش"
+                    "fa": "بازنگری"
                   },
                   "UnderReview": {
                     "en": "Under review",
@@ -6524,7 +6522,7 @@
           "kind": "checkbox",
           "label": {
             "en": "Marks the document for revision",
-            "fa": "مدرک را نیازمند ویرایش علامت می‌زند"
+            "fa": "مدرک را نیازمند بازنگری علامت می‌زند"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6922,7 +6920,7 @@
           "kind": "checkbox",
           "label": {
             "en": "Marks the document for revision",
-            "fa": "مدرک را نیازمند ویرایش علامت می‌زند"
+            "fa": "مدرک را نیازمند بازنگری علامت می‌زند"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7433,6 +7431,7 @@
             "fa": "ناحیه (اختیاری)"
           },
           "labelHidden": false,
+          "maxLength": 200,
           "multiple": false,
           "name": "area",
           "ordered": false,
@@ -7482,6 +7481,7 @@
             "fa": "شرح"
           },
           "labelHidden": false,
+          "maxLength": 4000,
           "multiple": false,
           "name": "description",
           "ordered": false,
@@ -7631,6 +7631,7 @@
             "fa": "عنوان"
           },
           "labelHidden": false,
+          "maxLength": 1000,
           "multiple": false,
           "name": "title",
           "ordered": false,
@@ -7768,7 +7769,7 @@
           "kind": "select",
           "label": {
             "en": "Closes a comment marked for revision (optional)",
-            "fa": "بستن نظر نیازمند ویرایش (اختیاری)"
+            "fa": "بستن نظر نیازمند بازنگری (اختیاری)"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7820,7 +7821,7 @@
       "submits": "/a/eng-doc-create-revision",
       "title": {
         "en": "New revision",
-        "fa": "ویرایش جدید"
+        "fa": "بازنگری جدید"
       }
     },
     "/f/eng-doc-create-revision/{id}": {
@@ -7912,7 +7913,7 @@
           "kind": "select",
           "label": {
             "en": "Closes a comment marked for revision (optional)",
-            "fa": "بستن نظر نیازمند ویرایش (اختیاری)"
+            "fa": "بستن نظر نیازمند بازنگری (اختیاری)"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7964,7 +7965,7 @@
       "submits": "/a/eng-doc-create-revision",
       "title": {
         "en": "New revision",
-        "fa": "ویرایش جدید"
+        "fa": "بازنگری جدید"
       }
     },
     "/f/eng-doc-create/{id}": {
@@ -7991,6 +7992,7 @@
             "fa": "ناحیه (اختیاری)"
           },
           "labelHidden": false,
+          "maxLength": 200,
           "multiple": false,
           "name": "area",
           "ordered": false,
@@ -8040,6 +8042,7 @@
             "fa": "شرح"
           },
           "labelHidden": false,
+          "maxLength": 4000,
           "multiple": false,
           "name": "description",
           "ordered": false,
@@ -8189,6 +8192,7 @@
             "fa": "عنوان"
           },
           "labelHidden": false,
+          "maxLength": 1000,
           "multiple": false,
           "name": "title",
           "ordered": false,
@@ -8496,6 +8500,7 @@
             "fa": "ناحیه"
           },
           "labelHidden": false,
+          "maxLength": 200,
           "multiple": false,
           "name": "area",
           "ordered": false,
@@ -8569,6 +8574,7 @@
             "fa": "شرح"
           },
           "labelHidden": false,
+          "maxLength": 4000,
           "multiple": false,
           "name": "description",
           "ordered": false,
@@ -8619,6 +8625,7 @@
             "fa": "شماره مدرک"
           },
           "labelHidden": false,
+          "maxLength": 200,
           "multiple": false,
           "name": "documentNo",
           "ordered": false,
@@ -8815,6 +8822,7 @@
             "fa": "عنوان"
           },
           "labelHidden": false,
+          "maxLength": 1000,
           "multiple": false,
           "name": "title",
           "ordered": false,
@@ -8893,6 +8901,7 @@
             "fa": "ناحیه"
           },
           "labelHidden": false,
+          "maxLength": 200,
           "multiple": false,
           "name": "area",
           "ordered": false,
@@ -8966,6 +8975,7 @@
             "fa": "شرح"
           },
           "labelHidden": false,
+          "maxLength": 4000,
           "multiple": false,
           "name": "description",
           "ordered": false,
@@ -9016,6 +9026,7 @@
             "fa": "شماره مدرک"
           },
           "labelHidden": false,
+          "maxLength": 200,
           "multiple": false,
           "name": "documentNo",
           "ordered": false,
@@ -9212,6 +9223,7 @@
             "fa": "عنوان"
           },
           "labelHidden": false,
+          "maxLength": 1000,
           "multiple": false,
           "name": "title",
           "ordered": false,
@@ -9992,7 +10004,7 @@
       "submits": "/a/eng-doc-idc-respond",
       "title": {
         "en": "Revision required",
-        "fa": "نیاز به ویرایش"
+        "fa": "نیاز به بازنگری"
       }
     },
     "/f/eng-doc-idc-reject/{id}": {
@@ -10082,7 +10094,7 @@
       "submits": "/a/eng-doc-idc-respond",
       "title": {
         "en": "Revision required",
-        "fa": "نیاز به ویرایش"
+        "fa": "نیاز به بازنگری"
       }
     },
     "/f/eng-doc-issue": {
@@ -11271,7 +11283,7 @@
         "fileRole": {
           "helpText": {
             "en": "If this revision has no official file yet, the first upload for it becomes official automatically.",
-            "fa": "اگر این ویرایش هنوز فایل رسمی ندارد، اولین فایل بارگذاری‌شده به‌طور خودکار رسمی می‌شود."
+            "fa": "اگر این بازنگری هنوز فایل رسمی ندارد، اولین فایل بارگذاری‌شده به‌طور خودکار رسمی می‌شود."
           },
           "kind": "select",
           "label": {
@@ -11290,7 +11302,7 @@
           "kind": "select",
           "label": {
             "en": "Revision (optional: leave blank for a document-level attachment)",
-            "fa": "ویرایش (اختیاری: خالی یعنی پیوست سطح مدرک)"
+            "fa": "بازنگری (اختیاری: خالی یعنی پیوست سطح مدرک)"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11383,7 +11395,7 @@
         "fileRole": {
           "helpText": {
             "en": "If this revision has no official file yet, the first upload for it becomes official automatically.",
-            "fa": "اگر این ویرایش هنوز فایل رسمی ندارد، اولین فایل بارگذاری‌شده به‌طور خودکار رسمی می‌شود."
+            "fa": "اگر این بازنگری هنوز فایل رسمی ندارد، اولین فایل بارگذاری‌شده به‌طور خودکار رسمی می‌شود."
           },
           "kind": "select",
           "label": {
@@ -11402,7 +11414,7 @@
           "kind": "select",
           "label": {
             "en": "Revision (optional: leave blank for a document-level attachment)",
-            "fa": "ویرایش (اختیاری: خالی یعنی پیوست سطح مدرک)"
+            "fa": "بازنگری (اختیاری: خالی یعنی پیوست سطح مدرک)"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11449,6 +11461,7 @@
             "fa": "نظر جدید"
           },
           "labelHidden": false,
+          "maxLength": 4000,
           "multiple": false,
           "name": "commentText",
           "ordered": false,
@@ -11513,6 +11526,7 @@
             "fa": "نظر جدید"
           },
           "labelHidden": false,
+          "maxLength": 4000,
           "multiple": false,
           "name": "commentText",
           "ordered": false,
@@ -11779,7 +11793,7 @@
           "kind": "checkbox",
           "label": {
             "en": "Apply the revision",
-            "fa": "اعمال ویرایش"
+            "fa": "اعمال بازنگری"
           },
           "labelHidden": false,
           "multiple": false,
@@ -11968,7 +11982,7 @@
           "kind": "checkbox",
           "label": {
             "en": "Apply the revision",
-            "fa": "اعمال ویرایش"
+            "fa": "اعمال بازنگری"
           },
           "labelHidden": false,
           "multiple": false,
@@ -12238,6 +12252,7 @@
             "fa": "نظر"
           },
           "labelHidden": false,
+          "maxLength": 4000,
           "multiple": false,
           "name": "commentId",
           "ordered": false,
@@ -12329,6 +12344,7 @@
             "fa": "نظر"
           },
           "labelHidden": false,
+          "maxLength": 4000,
           "multiple": false,
           "name": "commentId",
           "ordered": false,
@@ -12394,6 +12410,7 @@
             "fa": "نظر"
           },
           "labelHidden": false,
+          "maxLength": 4000,
           "multiple": false,
           "name": "commentId",
           "ordered": false,
@@ -12442,6 +12459,7 @@
             "fa": "پاسخ"
           },
           "labelHidden": false,
+          "maxLength": 4000,
           "multiple": false,
           "name": "responseText",
           "ordered": false,
@@ -12483,6 +12501,7 @@
             "fa": "نظر"
           },
           "labelHidden": false,
+          "maxLength": 4000,
           "multiple": false,
           "name": "commentId",
           "ordered": false,
@@ -12531,6 +12550,7 @@
             "fa": "پاسخ"
           },
           "labelHidden": false,
+          "maxLength": 4000,
           "multiple": false,
           "name": "responseText",
           "ordered": false,
@@ -13003,7 +13023,7 @@
                   "key": "new-revision",
                   "label": {
                     "en": "New revision",
-                    "fa": "ویرایش جدید"
+                    "fa": "بازنگری جدید"
                   },
                   "method": "get",
                   "showWhen": "row.status == 'Approved' or row.status == 'Issued'",
@@ -13332,7 +13352,7 @@
               "filterable": true,
               "header": {
                 "en": "Marks Revision",
-                "fa": "علامت ویرایش"
+                "fa": "علامت بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -13610,7 +13630,7 @@
               "filterable": true,
               "header": {
                 "en": "Marks Revision",
-                "fa": "علامت ویرایش"
+                "fa": "علامت بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -13911,7 +13931,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -14158,7 +14178,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -15737,7 +15757,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -15754,7 +15774,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision status",
-                "fa": "وضعیت ویرایش"
+                "fa": "وضعیت بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -15981,7 +16001,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -15998,7 +16018,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision status",
-                "fa": "وضعیت ویرایش"
+                "fa": "وضعیت بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -16134,7 +16154,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -16253,7 +16273,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -16397,7 +16417,7 @@
               "filterable": true,
               "header": {
                 "en": "Overdue",
-                "fa": "عقب‌افتاده"
+                "fa": "معوق"
               },
               "hidden": false,
               "hideZero": false,
@@ -16525,7 +16545,7 @@
                   {
                     "label": {
                       "en": "Overdue",
-                      "fa": "دیرکرد"
+                      "fa": "معوق"
                     },
                     "value": "Overdue"
                   }
@@ -17794,7 +17814,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -17993,7 +18013,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "hidden": false,
               "hideZero": false,

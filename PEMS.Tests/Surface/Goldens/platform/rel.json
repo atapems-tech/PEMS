@@ -1867,15 +1867,15 @@
                 "texts": {
                   "few": {
                     "en": "Only {determined} Work Order(s) have reached a determinable compliance state - treat the percentage as indicative only.",
-                    "fa": "وضعیت انطباق فقط برای {determined} دستورکار قابل‌تعیین است - درصد را فقط جهت‌نما در نظر بگیرید."
+                    "fa": "وضعیت انطباق فقط برای {determined} دستور کار قابل‌تعیین است - درصد را فقط جهت‌نما در نظر بگیرید."
                   },
                   "none": {
                     "en": "No PM-generated Work Orders exist in scope (no Maintenance Plan has produced a Work Order matching this filter).",
-                    "fa": "در این محدوده دستورکار ساخته‌شده از PM وجود ندارد (هیچ برنامه‌ی نگهداری دستورکاری مطابق این فیلتر نساخته است)."
+                    "fa": "در این محدوده دستور کار ساخته‌شده از PM وجود ندارد (هیچ برنامه‌ی نگهداری دستور کاری مطابق این فیلتر نساخته است)."
                   },
                   "open": {
                     "en": "All qualifying Work Orders are Not Yet Due, Cancelled, or missing a recorded due/completion date.",
-                    "fa": "همه‌ی دستورکارهای مشمول یا هنوز سررسید نشده‌اند، یا لغو شده‌اند، یا تاریخ سررسید/تکمیل ندارند."
+                    "fa": "همه‌ی دستور کارهای مشمول یا هنوز سررسید نشده‌اند، یا لغو شده‌اند، یا تاریخ سررسید/تکمیل ندارند."
                   }
                 }
               }
@@ -1967,7 +1967,7 @@
                   },
                   "some": {
                     "en": "{validatedModelCount} model(s) with validation evidence are recorded, but not yet approved for full production use.",
-                    "fa": "{validatedModelCount} مدل با شواهد اعتبارسنجی ثبت شده، اما هنوز برای استفاده‌ی تولیدی کامل تایید نشده."
+                    "fa": "{validatedModelCount} مدل با شواهد اعتبارسنجی ثبت شده، اما هنوز برای استفاده‌ی تولیدی کامل تأیید نشده."
                   }
                 }
               }

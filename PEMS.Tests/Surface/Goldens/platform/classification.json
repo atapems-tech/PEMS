@@ -75,7 +75,7 @@
       "redirect": "/p/classification-review-queue",
       "success": {
         "en": "The classification was accepted and applied.",
-        "fa": "طبقه‌بندی تایید و اعمال شد."
+        "fa": "طبقه‌بندی تأیید و اعمال شد."
       }
     },
     "/a/classification-reject": {

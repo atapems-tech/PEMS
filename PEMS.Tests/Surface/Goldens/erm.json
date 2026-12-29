@@ -6976,8 +6976,8 @@
       "mode": "create",
       "submits": "/a/erm-action-create",
       "title": {
-        "en": "New: Treatment actions",
-        "fa": "جدید: اقدام‌های تیمار"
+        "en": "New: Treatment action",
+        "fa": "جدید: اقدام تیمار"
       }
     },
     "/f/erm-action/{id}": {
@@ -7275,8 +7275,8 @@
       "mode": "edit",
       "submits": "/a/erm-action-update",
       "title": {
-        "en": "Edit: Treatment actions",
-        "fa": "ویرایش: اقدام‌های تیمار"
+        "en": "Edit: Treatment action",
+        "fa": "ویرایش: اقدام تیمار"
       }
     },
     "/f/erm-appetite": {
@@ -7888,8 +7888,8 @@
       "mode": "create",
       "submits": "/a/erm-assessment-create",
       "title": {
-        "en": "New: Assessments",
-        "fa": "جدید: ارزیابی‌ها"
+        "en": "New: Assessment",
+        "fa": "جدید: ارزیابی"
       }
     },
     "/f/erm-assessment/{id}": {
@@ -8059,8 +8059,8 @@
       "mode": "edit",
       "submits": "/a/erm-assessment-update",
       "title": {
-        "en": "Edit: Assessments",
-        "fa": "ویرایش: ارزیابی‌ها"
+        "en": "Edit: Assessment",
+        "fa": "ویرایش: ارزیابی"
       }
     },
     "/f/erm-audit": {
@@ -8385,8 +8385,8 @@
       "mode": "create",
       "submits": "/a/erm-audit-create",
       "title": {
-        "en": "New: Risk audits",
-        "fa": "جدید: ممیزی‌های ریسک"
+        "en": "New: Risk audit",
+        "fa": "جدید: ممیزی ریسک"
       }
     },
     "/f/erm-audit-check": {
@@ -8660,8 +8660,8 @@
       "mode": "create",
       "submits": "/a/erm-audit-check-create",
       "title": {
-        "en": "New: Audit checklist rows",
-        "fa": "جدید: ردیف‌های چک‌لیست ممیزی"
+        "en": "New: Audit checklist row",
+        "fa": "جدید: ردیف چک‌لیست ممیزی"
       }
     },
     "/f/erm-audit-check/{id}": {
@@ -8935,8 +8935,8 @@
       "mode": "edit",
       "submits": "/a/erm-audit-check-update",
       "title": {
-        "en": "Edit: Audit checklist rows",
-        "fa": "ویرایش: ردیف‌های چک‌لیست ممیزی"
+        "en": "Edit: Audit checklist row",
+        "fa": "ویرایش: ردیف چک‌لیست ممیزی"
       }
     },
     "/f/erm-audit/{id}": {
@@ -9235,8 +9235,8 @@
       "mode": "edit",
       "submits": "/a/erm-audit-update",
       "title": {
-        "en": "Edit: Risk audits",
-        "fa": "ویرایش: ممیزی‌های ریسک"
+        "en": "Edit: Risk audit",
+        "fa": "ویرایش: ممیزی ریسک"
       }
     },
     "/f/erm-body": {
@@ -9432,8 +9432,8 @@
       "mode": "create",
       "submits": "/a/erm-body-create",
       "title": {
-        "en": "New: Governance bodies",
-        "fa": "جدید: ارکان حاکمیتی"
+        "en": "New: Governance body",
+        "fa": "جدید: رکن حاکمیتی"
       }
     },
     "/f/erm-body-meeting": {
@@ -9576,8 +9576,8 @@
       "mode": "create",
       "submits": "/a/erm-body-meeting-create",
       "title": {
-        "en": "New: Body meetings",
-        "fa": "جدید: جلسات ارکان"
+        "en": "New: Body meeting",
+        "fa": "جدید: جلسه‌ی ارکان"
       }
     },
     "/f/erm-body-meeting/{id}": {
@@ -9720,8 +9720,8 @@
       "mode": "edit",
       "submits": "/a/erm-body-meeting-update",
       "title": {
-        "en": "Edit: Body meetings",
-        "fa": "ویرایش: جلسات ارکان"
+        "en": "Edit: Body meeting",
+        "fa": "ویرایش: جلسه‌ی ارکان"
       }
     },
     "/f/erm-body/{id}": {
@@ -9917,8 +9917,8 @@
       "mode": "edit",
       "submits": "/a/erm-body-update",
       "title": {
-        "en": "Edit: Governance bodies",
-        "fa": "ویرایش: ارکان حاکمیتی"
+        "en": "Edit: Governance body",
+        "fa": "ویرایش: رکن حاکمیتی"
       }
     },
     "/f/erm-checklist-item": {
@@ -10113,8 +10113,8 @@
       "mode": "create",
       "submits": "/a/erm-checklist-item-create",
       "title": {
-        "en": "New: Audit checklist template",
-        "fa": "جدید: الگوی چک‌لیست ممیزی"
+        "en": "New: Audit checklist template row",
+        "fa": "جدید: ردیف الگوی چک‌لیست ممیزی"
       }
     },
     "/f/erm-checklist-item/{id}": {
@@ -10309,8 +10309,8 @@
       "mode": "edit",
       "submits": "/a/erm-checklist-item-update",
       "title": {
-        "en": "Edit: Audit checklist template",
-        "fa": "ویرایش: الگوی چک‌لیست ممیزی"
+        "en": "Edit: Audit checklist template row",
+        "fa": "ویرایش: ردیف الگوی چک‌لیست ممیزی"
       }
     },
     "/f/erm-control": {
@@ -10505,8 +10505,8 @@
       "mode": "create",
       "submits": "/a/erm-control-create",
       "title": {
-        "en": "New: Existing controls",
-        "fa": "جدید: کنترل‌های موجود"
+        "en": "New: Existing control",
+        "fa": "جدید: کنترل موجود"
       }
     },
     "/f/erm-control/{id}": {
@@ -10701,8 +10701,8 @@
       "mode": "edit",
       "submits": "/a/erm-control-update",
       "title": {
-        "en": "Edit: Existing controls",
-        "fa": "ویرایش: کنترل‌های موجود"
+        "en": "Edit: Existing control",
+        "fa": "ویرایش: کنترل موجود"
       }
     },
     "/f/erm-criteria": {
@@ -10846,8 +10846,8 @@
       "mode": "create",
       "submits": "/a/erm-criteria-create",
       "title": {
-        "en": "New: Risk criteria",
-        "fa": "جدید: معیارهای ریسک"
+        "en": "New: Risk criterion",
+        "fa": "جدید: معیار ریسک"
       }
     },
     "/f/erm-criteria/{id}": {
@@ -10991,8 +10991,8 @@
       "mode": "edit",
       "submits": "/a/erm-criteria-update",
       "title": {
-        "en": "Edit: Risk criteria",
-        "fa": "ویرایش: معیارهای ریسک"
+        "en": "Edit: Risk criterion",
+        "fa": "ویرایش: معیار ریسک"
       }
     },
     "/f/erm-entry": {
@@ -11500,8 +11500,8 @@
       "mode": "create",
       "submits": "/a/erm-entry-create",
       "title": {
-        "en": "New: Risk and opportunity register",
-        "fa": "جدید: ثبت ریسک‌ها و فرصت‌ها"
+        "en": "New: Risk or opportunity",
+        "fa": "جدید: ریسک یا فرصت"
       }
     },
     "/f/erm-entry/{id}": {
@@ -12009,8 +12009,8 @@
       "mode": "edit",
       "submits": "/a/erm-entry-update",
       "title": {
-        "en": "Edit: Risk and opportunity register",
-        "fa": "ویرایش: ثبت ریسک‌ها و فرصت‌ها"
+        "en": "Edit: Risk or opportunity",
+        "fa": "ویرایش: ریسک یا فرصت"
       }
     },
     "/f/erm-event": {
@@ -12307,8 +12307,8 @@
       "mode": "create",
       "submits": "/a/erm-event-create",
       "title": {
-        "en": "New: Risk events and losses",
-        "fa": "جدید: رخدادها و زیان‌ها"
+        "en": "New: Risk event or loss",
+        "fa": "جدید: رخداد یا زیان"
       }
     },
     "/f/erm-event/{id}": {
@@ -12605,8 +12605,8 @@
       "mode": "edit",
       "submits": "/a/erm-event-update",
       "title": {
-        "en": "Edit: Risk events and losses",
-        "fa": "ویرایش: رخدادها و زیان‌ها"
+        "en": "Edit: Risk event or loss",
+        "fa": "ویرایش: رخداد یا زیان"
       }
     },
     "/f/erm-finding": {
@@ -12774,8 +12774,8 @@
       "mode": "create",
       "submits": "/a/erm-finding-create",
       "title": {
-        "en": "New: Audit findings",
-        "fa": "جدید: یافته‌های ممیزی"
+        "en": "New: Audit finding",
+        "fa": "جدید: یافته‌ی ممیزی"
       }
     },
     "/f/erm-finding/{id}": {
@@ -12943,8 +12943,8 @@
       "mode": "edit",
       "submits": "/a/erm-finding-update",
       "title": {
-        "en": "Edit: Audit findings",
-        "fa": "ویرایش: یافته‌های ممیزی"
+        "en": "Edit: Audit finding",
+        "fa": "ویرایش: یافته‌ی ممیزی"
       }
     },
     "/f/erm-initiative": {
@@ -13270,8 +13270,8 @@
       "mode": "create",
       "submits": "/a/erm-initiative-create",
       "title": {
-        "en": "New: Maturity improvement initiatives",
-        "fa": "جدید: اقدام‌های ارتقای بلوغ"
+        "en": "New: Maturity improvement initiative",
+        "fa": "جدید: اقدام ارتقای بلوغ"
       }
     },
     "/f/erm-initiative/{id}": {
@@ -13597,8 +13597,8 @@
       "mode": "edit",
       "submits": "/a/erm-initiative-update",
       "title": {
-        "en": "Edit: Maturity improvement initiatives",
-        "fa": "ویرایش: اقدام‌های ارتقای بلوغ"
+        "en": "Edit: Maturity improvement initiative",
+        "fa": "ویرایش: اقدام ارتقای بلوغ"
       }
     },
     "/f/erm-kri": {
@@ -13945,8 +13945,8 @@
       "mode": "create",
       "submits": "/a/erm-kri-create",
       "title": {
-        "en": "New: Key risk indicators",
-        "fa": "جدید: شاخص‌های کلیدی ریسک"
+        "en": "New: Key risk indicator",
+        "fa": "جدید: شاخص کلیدی ریسک"
       }
     },
     "/f/erm-kri-value": {
@@ -14061,8 +14061,8 @@
       "mode": "create",
       "submits": "/a/erm-kri-value-create",
       "title": {
-        "en": "New: KRI values",
-        "fa": "جدید: مقادیر شاخص‌ها"
+        "en": "New: KRI value",
+        "fa": "جدید: مقدار شاخص"
       }
     },
     "/f/erm-kri-value/{id}": {
@@ -14177,8 +14177,8 @@
       "mode": "edit",
       "submits": "/a/erm-kri-value-update",
       "title": {
-        "en": "Edit: KRI values",
-        "fa": "ویرایش: مقادیر شاخص‌ها"
+        "en": "Edit: KRI value",
+        "fa": "ویرایش: مقدار شاخص"
       }
     },
     "/f/erm-kri/{id}": {
@@ -14525,8 +14525,8 @@
       "mode": "edit",
       "submits": "/a/erm-kri-update",
       "title": {
-        "en": "Edit: Key risk indicators",
-        "fa": "ویرایش: شاخص‌های کلیدی ریسک"
+        "en": "Edit: Key risk indicator",
+        "fa": "ویرایش: شاخص کلیدی ریسک"
       }
     },
     "/f/erm-objective": {
@@ -14643,8 +14643,8 @@
       "mode": "create",
       "submits": "/a/erm-objective-create",
       "title": {
-        "en": "New: Objective breakdown structure",
-        "fa": "جدید: ساختار شکست اهداف"
+        "en": "New: Objective",
+        "fa": "جدید: هدف"
       }
     },
     "/f/erm-objective/{id}": {
@@ -14761,8 +14761,8 @@
       "mode": "edit",
       "submits": "/a/erm-objective-update",
       "title": {
-        "en": "Edit: Objective breakdown structure",
-        "fa": "ویرایش: ساختار شکست اهداف"
+        "en": "Edit: Objective",
+        "fa": "ویرایش: هدف"
       }
     },
     "/f/erm-programme": {
@@ -15033,8 +15033,8 @@
       "mode": "create",
       "submits": "/a/erm-programme-create",
       "title": {
-        "en": "New: Programme risk declarations",
-        "fa": "جدید: اعلام ریسک برنامه‌ها"
+        "en": "New: Programme risk declaration",
+        "fa": "جدید: اعلام ریسک برنامه"
       }
     },
     "/f/erm-programme/{id}": {
@@ -15305,8 +15305,8 @@
       "mode": "edit",
       "submits": "/a/erm-programme-update",
       "title": {
-        "en": "Edit: Programme risk declarations",
-        "fa": "ویرایش: اعلام ریسک برنامه‌ها"
+        "en": "Edit: Programme risk declaration",
+        "fa": "ویرایش: اعلام ریسک برنامه"
       }
     },
     "/f/erm-quarterly": {
@@ -15475,8 +15475,8 @@
       "mode": "create",
       "submits": "/a/erm-quarterly-create",
       "title": {
-        "en": "New: Specialist quarterly reports",
-        "fa": "جدید: گزارش‌های فصلی تخصصی"
+        "en": "New: Specialist quarterly report",
+        "fa": "جدید: گزارش فصلی تخصصی"
       }
     },
     "/f/erm-quarterly/{id}": {
@@ -15645,8 +15645,8 @@
       "mode": "edit",
       "submits": "/a/erm-quarterly-update",
       "title": {
-        "en": "Edit: Specialist quarterly reports",
-        "fa": "ویرایش: گزارش‌های فصلی تخصصی"
+        "en": "Edit: Specialist quarterly report",
+        "fa": "ویرایش: گزارش فصلی تخصصی"
       }
     },
     "/f/erm-rbs": {
@@ -15790,8 +15790,8 @@
       "mode": "create",
       "submits": "/a/erm-rbs-create",
       "title": {
-        "en": "New: Risk breakdown structure",
-        "fa": "جدید: ساختار شکست ریسک"
+        "en": "New: Risk breakdown item",
+        "fa": "جدید: ردیف ساختار شکست ریسک"
       }
     },
     "/f/erm-rbs/{id}": {
@@ -15935,8 +15935,8 @@
       "mode": "edit",
       "submits": "/a/erm-rbs-update",
       "title": {
-        "en": "Edit: Risk breakdown structure",
-        "fa": "ویرایش: ساختار شکست ریسک"
+        "en": "Edit: Risk breakdown item",
+        "fa": "ویرایش: ردیف ساختار شکست ریسک"
       }
     },
     "/f/erm-report": {
@@ -16182,8 +16182,8 @@
       "mode": "create",
       "submits": "/a/erm-report-create",
       "title": {
-        "en": "New: Risk report register",
-        "fa": "جدید: فهرست گزارش‌های ریسک"
+        "en": "New: Risk report",
+        "fa": "جدید: گزارش ریسک"
       }
     },
     "/f/erm-report-line": {
@@ -16951,8 +16951,8 @@
       "mode": "edit",
       "submits": "/a/erm-report-update",
       "title": {
-        "en": "Edit: Risk report register",
-        "fa": "ویرایش: فهرست گزارش‌های ریسک"
+        "en": "Edit: Risk report",
+        "fa": "ویرایش: گزارش ریسک"
       }
     },
     "/f/erm-unit": {
@@ -17147,8 +17147,8 @@
       "mode": "create",
       "submits": "/a/erm-unit-create",
       "title": {
-        "en": "New: Registering units",
-        "fa": "جدید: واحدهای ثبت‌کننده"
+        "en": "New: Registering unit",
+        "fa": "جدید: واحد ثبت‌کننده"
       }
     },
     "/f/erm-unit/{id}": {
@@ -17343,8 +17343,8 @@
       "mode": "edit",
       "submits": "/a/erm-unit-update",
       "title": {
-        "en": "Edit: Registering units",
-        "fa": "ویرایش: واحدهای ثبت‌کننده"
+        "en": "Edit: Registering unit",
+        "fa": "ویرایش: واحد ثبت‌کننده"
       }
     },
     "/f/erm.action": {
@@ -21992,8 +21992,8 @@
         "new": {
           "component": "button",
           "label": {
-            "en": "New: Treatment actions",
-            "fa": "جدید: اقدام‌های تیمار"
+            "en": "New: Treatment action",
+            "fa": "جدید: اقدام تیمار"
           },
           "links": {
             "href": "/f/erm-action"
@@ -22356,8 +22356,8 @@
         "new": {
           "component": "button",
           "label": {
-            "en": "New: Assessments",
-            "fa": "جدید: ارزیابی‌ها"
+            "en": "New: Assessment",
+            "fa": "جدید: ارزیابی"
           },
           "links": {
             "href": "/f/erm-assessment"
@@ -22613,8 +22613,8 @@
         "new": {
           "component": "button",
           "label": {
-            "en": "New: Risk audits",
-            "fa": "جدید: ممیزی‌های ریسک"
+            "en": "New: Risk audit",
+            "fa": "جدید: ممیزی ریسک"
           },
           "links": {
             "href": "/f/erm-audit"
@@ -22786,8 +22786,8 @@
         "new": {
           "component": "button",
           "label": {
-            "en": "New: Audit checklist rows",
-            "fa": "جدید: ردیف‌های چک‌لیست ممیزی"
+            "en": "New: Audit checklist row",
+            "fa": "جدید: ردیف چک‌لیست ممیزی"
           },
           "links": {
             "href": "/f/erm-audit-check"
@@ -23470,8 +23470,8 @@
         "new": {
           "component": "button",
           "label": {
-            "en": "New: Governance bodies",
-            "fa": "جدید: ارکان حاکمیتی"
+            "en": "New: Governance body",
+            "fa": "جدید: رکن حاکمیتی"
           },
           "links": {
             "href": "/f/erm-body"
@@ -23862,8 +23862,8 @@
         "new": {
           "component": "button",
           "label": {
-            "en": "New: Body meetings",
-            "fa": "جدید: جلسات ارکان"
+            "en": "New: Body meeting",
+            "fa": "جدید: جلسه‌ی ارکان"
           },
           "links": {
             "href": "/f/erm-body-meeting"
@@ -24017,8 +24017,8 @@
         "new": {
           "component": "button",
           "label": {
-            "en": "New: Audit checklist template",
-            "fa": "جدید: الگوی چک‌لیست ممیزی"
+            "en": "New: Audit checklist template row",
+            "fa": "جدید: ردیف الگوی چک‌لیست ممیزی"
           },
           "links": {
             "href": "/f/erm-checklist-item"
@@ -24190,8 +24190,8 @@
         "new": {
           "component": "button",
           "label": {
-            "en": "New: Existing controls",
-            "fa": "جدید: کنترل‌های موجود"
+            "en": "New: Existing control",
+            "fa": "جدید: کنترل موجود"
           },
           "links": {
             "href": "/f/erm-control"
@@ -24363,8 +24363,8 @@
         "new": {
           "component": "button",
           "label": {
-            "en": "New: Risk criteria",
-            "fa": "جدید: معیارهای ریسک"
+            "en": "New: Risk criterion",
+            "fa": "جدید: معیار ریسک"
           },
           "links": {
             "href": "/f/erm-criteria"
@@ -26096,8 +26096,8 @@
         "new": {
           "component": "button",
           "label": {
-            "en": "New: Risk and opportunity register",
-            "fa": "جدید: ثبت ریسک‌ها و فرصت‌ها"
+            "en": "New: Risk or opportunity",
+            "fa": "جدید: ریسک یا فرصت"
           },
           "links": {
             "href": "/f/erm-entry"
@@ -27811,8 +27811,8 @@
         "new": {
           "component": "button",
           "label": {
-            "en": "New: Risk events and losses",
-            "fa": "جدید: رخدادها و زیان‌ها"
+            "en": "New: Risk event or loss",
+            "fa": "جدید: رخداد یا زیان"
           },
           "links": {
             "href": "/f/erm-event"
@@ -27966,8 +27966,8 @@
         "new": {
           "component": "button",
           "label": {
-            "en": "New: Audit findings",
-            "fa": "جدید: یافته‌های ممیزی"
+            "en": "New: Audit finding",
+            "fa": "جدید: یافته‌ی ممیزی"
           },
           "links": {
             "href": "/f/erm-finding"
@@ -28175,8 +28175,8 @@
         "new": {
           "component": "button",
           "label": {
-            "en": "New: Maturity improvement initiatives",
-            "fa": "جدید: اقدام‌های ارتقای بلوغ"
+            "en": "New: Maturity improvement initiative",
+            "fa": "جدید: اقدام ارتقای بلوغ"
           },
           "links": {
             "href": "/f/erm-initiative"
@@ -28457,8 +28457,8 @@
         "new": {
           "component": "button",
           "label": {
-            "en": "New: Key risk indicators",
-            "fa": "جدید: شاخص‌های کلیدی ریسک"
+            "en": "New: Key risk indicator",
+            "fa": "جدید: شاخص کلیدی ریسک"
           },
           "links": {
             "href": "/f/erm-kri"
@@ -28913,8 +28913,8 @@
         "new": {
           "component": "button",
           "label": {
-            "en": "New: KRI values",
-            "fa": "جدید: مقادیر شاخص‌ها"
+            "en": "New: KRI value",
+            "fa": "جدید: مقدار شاخص"
           },
           "links": {
             "href": "/f/erm-kri-value"
@@ -29080,8 +29080,8 @@
         "new": {
           "component": "button",
           "label": {
-            "en": "New: Objective breakdown structure",
-            "fa": "جدید: ساختار شکست اهداف"
+            "en": "New: Objective",
+            "fa": "جدید: هدف"
           },
           "links": {
             "href": "/f/erm-objective"
@@ -29271,8 +29271,8 @@
         "new": {
           "component": "button",
           "label": {
-            "en": "New: Programme risk declarations",
-            "fa": "جدید: اعلام ریسک برنامه‌ها"
+            "en": "New: Programme risk declaration",
+            "fa": "جدید: اعلام ریسک برنامه"
           },
           "links": {
             "href": "/f/erm-programme"
@@ -29426,8 +29426,8 @@
         "new": {
           "component": "button",
           "label": {
-            "en": "New: Specialist quarterly reports",
-            "fa": "جدید: گزارش‌های فصلی تخصصی"
+            "en": "New: Specialist quarterly report",
+            "fa": "جدید: گزارش فصلی تخصصی"
           },
           "links": {
             "href": "/f/erm-quarterly"
@@ -29611,8 +29611,8 @@
         "new": {
           "component": "button",
           "label": {
-            "en": "New: Risk breakdown structure",
-            "fa": "جدید: ساختار شکست ریسک"
+            "en": "New: Risk breakdown item",
+            "fa": "جدید: ردیف ساختار شکست ریسک"
           },
           "links": {
             "href": "/f/erm-rbs"
@@ -29814,8 +29814,8 @@
         "new": {
           "component": "button",
           "label": {
-            "en": "New: Risk report register",
-            "fa": "جدید: فهرست گزارش‌های ریسک"
+            "en": "New: Risk report",
+            "fa": "جدید: گزارش ریسک"
           },
           "links": {
             "href": "/f/erm-report"
@@ -30675,8 +30675,8 @@
         "new": {
           "component": "button",
           "label": {
-            "en": "New: Registering units",
-            "fa": "جدید: واحدهای ثبت‌کننده"
+            "en": "New: Registering unit",
+            "fa": "جدید: واحد ثبت‌کننده"
           },
           "links": {
             "href": "/f/erm-unit"
@@ -47231,7 +47231,7 @@
             "show": {},
             "title": {
               "en": "Overdue risk action",
-              "fa": "اقدام ریسک با سررسید گذشته"
+              "fa": "اقدام ریسک معوق"
             },
             "to": [
               "doer",

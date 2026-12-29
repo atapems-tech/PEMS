@@ -23,7 +23,7 @@
       "redirect": "/moc/change/{mocId}",
       "success": {
         "en": "Approved.",
-        "fa": "تایید شد."
+        "fa": "تأیید شد."
       }
     },
     "/a/moc-assess-risk": {
@@ -109,8 +109,8 @@
               "deny": [
                 {
                   "message": {
-                    "en": "'actorEmployeeId' is required.",
-                    "fa": "«actorEmployeeId» الزامی است."
+                    "en": "Your user is not linked to an employee; ask the administrator to link it.",
+                    "fa": "کاربر شما به کارمندی وصل نیست؛ از مدیر سامانه بخواهید آن را وصل کند."
                   },
                   "when": "user.employee == null"
                 }
@@ -148,8 +148,8 @@
               "deny": [
                 {
                   "message": {
-                    "en": "'actorEmployeeId' is required.",
-                    "fa": "«actorEmployeeId» الزامی است."
+                    "en": "Your user is not linked to an employee; ask the administrator to link it.",
+                    "fa": "کاربر شما به کارمندی وصل نیست؛ از مدیر سامانه بخواهید آن را وصل کند."
                   },
                   "when": "user.employee == null"
                 }
@@ -213,15 +213,15 @@
               "deny": [
                 {
                   "message": {
-                    "en": "'actorEmployeeId' is required.",
-                    "fa": "«actorEmployeeId» الزامی است."
+                    "en": "Your user is not linked to an employee; ask the administrator to link it.",
+                    "fa": "کاربر شما به کارمندی وصل نیست؛ از مدیر سامانه بخواهید آن را وصل کند."
                   },
                   "when": "user.employee == null"
                 },
                 {
                   "message": {
                     "en": "This MOC is not finally approved yet; it must be approved first.",
-                    "fa": "این MOC هنوز تایید نهایی نشده - ابتدا باید تایید بشه."
+                    "fa": "این MOC هنوز تأیید نهایی نشده است؛ ابتدا باید تأیید شود."
                   },
                   "when": "row.status != 'approved' and row.status != 'implementing'"
                 }

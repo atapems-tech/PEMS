@@ -630,13 +630,6 @@
         "deny": [
           {
             "message": {
-              "en": "Invalid visual type.",
-              "fa": "نوع محتوای بصری نامعتبر است."
-            },
-            "when": "values.visualType != 'WorkflowDiagram' and values.visualType != 'ProcessFlowchart' and values.visualType != 'LifecycleDiagram' and values.visualType != 'DecisionTree' and values.visualType != 'StepGuide' and values.visualType != 'EntityRelationship'"
-          },
-          {
-            "message": {
               "en": "The caption is required in both languages.",
               "fa": "عنوان کوتاه به هر دو زبان الزامی است."
             },
@@ -710,13 +703,6 @@
       "kind": "action",
       "parameters": {
         "deny": [
-          {
-            "message": {
-              "en": "Invalid visual type.",
-              "fa": "نوع محتوای بصری نامعتبر است."
-            },
-            "when": "values.visualType != 'WorkflowDiagram' and values.visualType != 'ProcessFlowchart' and values.visualType != 'LifecycleDiagram' and values.visualType != 'DecisionTree' and values.visualType != 'StepGuide' and values.visualType != 'EntityRelationship'"
-          },
           {
             "message": {
               "en": "The caption is required in both languages.",
@@ -2830,7 +2816,7 @@
             "fa": "مسیر شواهد"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 300,
           "multiple": false,
           "name": "evidencePath",
           "ordered": false,
@@ -2963,7 +2949,7 @@
             "fa": "یادداشت‌ها"
           },
           "labelHidden": false,
-          "maxLength": 2000,
+          "maxLength": 1000,
           "multiple": false,
           "name": "notes",
           "ordered": false,
@@ -3532,7 +3518,7 @@
             "fa": "مسیر شواهد"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 300,
           "multiple": false,
           "name": "evidencePath",
           "ordered": false,
@@ -3665,7 +3651,7 @@
             "fa": "یادداشت‌ها"
           },
           "labelHidden": false,
-          "maxLength": 2000,
+          "maxLength": 1000,
           "multiple": false,
           "name": "notes",
           "ordered": false,

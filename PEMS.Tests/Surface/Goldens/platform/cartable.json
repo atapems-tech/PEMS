@@ -1964,7 +1964,7 @@
             "fa": "دستور ارجاع"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 300,
           "multiple": false,
           "name": "referInstruction",
           "ordered": false,
@@ -2291,7 +2291,7 @@
             "fa": "دستور ارجاع"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 300,
           "multiple": false,
           "name": "referInstruction",
           "ordered": false,

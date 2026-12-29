@@ -3306,7 +3306,7 @@
             "fa": "عنوان"
           },
           "labelHidden": false,
-          "maxLength": 200,
+          "maxLength": 150,
           "multiple": false,
           "name": "title",
           "ordered": false,
@@ -3557,7 +3557,7 @@
             "fa": "عنوان"
           },
           "labelHidden": false,
-          "maxLength": 200,
+          "maxLength": 150,
           "multiple": false,
           "name": "title",
           "ordered": false,

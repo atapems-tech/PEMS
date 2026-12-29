@@ -2591,7 +2591,7 @@
             "fa": "کد"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 30,
           "multiple": false,
           "name": "code",
           "ordered": false,
@@ -2666,7 +2666,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -2709,7 +2709,7 @@
             "fa": "کد"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 30,
           "multiple": false,
           "name": "code",
           "ordered": false,
@@ -2784,7 +2784,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -2829,7 +2829,7 @@
             "fa": "کد"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 50,
           "multiple": false,
           "name": "code",
           "ordered": false,
@@ -2929,7 +2929,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 200,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -2954,7 +2954,7 @@
             "fa": "نام فارسی"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 200,
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
@@ -2999,7 +2999,7 @@
             "fa": "کد"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 50,
           "multiple": false,
           "name": "code",
           "ordered": false,
@@ -3099,7 +3099,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 200,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -3124,7 +3124,7 @@
             "fa": "نام فارسی"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 200,
           "multiple": false,
           "name": "nameFa",
           "ordered": false,
@@ -4035,7 +4035,7 @@
             "fa": "کد"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 30,
           "multiple": false,
           "name": "code",
           "ordered": false,
@@ -4085,7 +4085,7 @@
             "fa": "سازمان"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 50,
           "multiple": false,
           "name": "organization",
           "ordered": false,
@@ -4110,7 +4110,7 @@
             "fa": "شماره استاندارد"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 50,
           "multiple": false,
           "name": "standardNumber",
           "ordered": false,
@@ -4135,7 +4135,7 @@
             "fa": "عنوان"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 300,
           "multiple": false,
           "name": "title",
           "ordered": false,
@@ -4206,7 +4206,7 @@
             "fa": "کد"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 30,
           "multiple": false,
           "name": "code",
           "ordered": false,
@@ -4256,7 +4256,7 @@
             "fa": "سازمان"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 50,
           "multiple": false,
           "name": "organization",
           "ordered": false,
@@ -4281,7 +4281,7 @@
             "fa": "شماره استاندارد"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 50,
           "multiple": false,
           "name": "standardNumber",
           "ordered": false,
@@ -4306,7 +4306,7 @@
             "fa": "عنوان"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 300,
           "multiple": false,
           "name": "title",
           "ordered": false,
@@ -4350,7 +4350,7 @@
             "fa": "کد"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 30,
           "multiple": false,
           "name": "code",
           "ordered": false,
@@ -4425,7 +4425,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "name",
           "ordered": false,
@@ -4494,7 +4494,7 @@
             "fa": "کد"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 30,
           "multiple": false,
           "name": "code",
           "ordered": false,
@@ -4569,7 +4569,7 @@
             "fa": "نام"
           },
           "labelHidden": false,
-          "maxLength": 500,
+          "maxLength": 150,
           "multiple": false,
           "name": "name",
           "ordered": false,

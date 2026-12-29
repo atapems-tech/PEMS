@@ -294,7 +294,7 @@
                 {
                   "message": {
                     "en": "Only an approved or active strategy can be used.",
-                    "fa": "فقط استراتژی تاییدشده یا فعال قابل استفاده است."
+                    "fa": "فقط استراتژی تأییدشده یا فعال قابل استفاده است."
                   },
                   "when": "not (values.status in ['Approved', 'Active']) or lower(coalesce(values.active, '')) != 'true'"
                 },
@@ -635,11 +635,11 @@
               },
               "many": {
                 "en": "More than one approved strategy matches; use StrategyId.",
-                "fa": "بیش از یک استراتژی تاییدشده مطابقت دارد؛ از StrategyId استفاده کنید."
+                "fa": "بیش از یک استراتژی تأییدشده مطابقت دارد؛ از StrategyId استفاده کنید."
               },
               "none": {
                 "en": "{= isEmpty(trim(values['strategy-id'])) or matches(trim(values['strategy-id']), '^[0-9]+$') ? 'Only an approved or active strategy can be used.' : 'StrategyId is not a valid number.'}",
-                "fa": "{= isEmpty(trim(values['strategy-id'])) or matches(trim(values['strategy-id']), '^[0-9]+$') ? 'فقط استراتژی تاییدشده یا فعال قابل استفاده است.' : 'StrategyId عدد معتبری نیست.'}"
+                "fa": "{= isEmpty(trim(values['strategy-id'])) or matches(trim(values['strategy-id']), '^[0-9]+$') ? 'فقط استراتژی تأییدشده یا فعال قابل استفاده است.' : 'StrategyId عدد معتبری نیست.'}"
               }
             },
             "source": "strategy-usable-codes"
@@ -1394,7 +1394,7 @@
                 {
                   "message": {
                     "en": "Separation of duties: you cannot approve or reject your own work.",
-                    "fa": "تفکیک وظایف: امکان تایید یا رد کار خودتان وجود ندارد."
+                    "fa": "تفکیک وظایف: امکان تأیید یا رد کار خودتان وجود ندارد."
                   },
                   "when": "not isEmpty(values.employee) and values.employee == values.requestedBy"
                 }
@@ -1549,7 +1549,7 @@
                 {
                   "message": {
                     "en": "Separation of duties: you cannot approve or reject your own work.",
-                    "fa": "تفکیک وظایف: امکان تایید یا رد کار خودتان وجود ندارد."
+                    "fa": "تفکیک وظایف: امکان تأیید یا رد کار خودتان وجود ندارد."
                   },
                   "when": "not isEmpty(values.employee) and values.employee == values.requestedBy"
                 },
@@ -1964,7 +1964,7 @@
                 {
                   "message": {
                     "en": "Separation of duties: you cannot approve or reject your own work.",
-                    "fa": "تفکیک وظایف: امکان تایید یا رد کار خودتان وجود ندارد."
+                    "fa": "تفکیک وظایف: امکان تأیید یا رد کار خودتان وجود ندارد."
                   },
                   "when": "(not isEmpty(values.employee) and (values.employee == values.author or values.employee == values.submitter)) or (isEmpty(values.employee) and not isEmpty(values.maker) and lower(values.maker) == lower(coalesce(user.name, '')))"
                 }
@@ -2085,7 +2085,7 @@
                 {
                   "message": {
                     "en": "Separation of duties: you cannot approve or reject your own work.",
-                    "fa": "تفکیک وظایف: امکان تایید یا رد کار خودتان وجود ندارد."
+                    "fa": "تفکیک وظایف: امکان تأیید یا رد کار خودتان وجود ندارد."
                   },
                   "when": "(not isEmpty(values.employee) and (values.employee == values.author or values.employee == values.submitter)) or (isEmpty(values.employee) and not isEmpty(values.maker) and lower(values.maker) == lower(coalesce(user.name, '')))"
                 },
@@ -7048,6 +7048,7 @@
             "fa": "توضیح"
           },
           "labelHidden": false,
+          "maxLength": 1000,
           "multiple": false,
           "name": "comment",
           "ordered": false,
@@ -7093,7 +7094,7 @@
       "submits": "/a/strategy-override-approve",
       "title": {
         "en": "Approve the override",
-        "fa": "تایید عبور اضطراری"
+        "fa": "تأیید عبور اضطراری"
       }
     },
     "/f/strategy-override-approve/{id}": {
@@ -7137,6 +7138,7 @@
             "fa": "توضیح"
           },
           "labelHidden": false,
+          "maxLength": 1000,
           "multiple": false,
           "name": "comment",
           "ordered": false,
@@ -7182,7 +7184,7 @@
       "submits": "/a/strategy-override-approve",
       "title": {
         "en": "Approve the override",
-        "fa": "تایید عبور اضطراری"
+        "fa": "تأیید عبور اضطراری"
       }
     },
     "/f/strategy-override-reject": {
@@ -7226,6 +7228,7 @@
             "fa": "توضیح"
           },
           "labelHidden": false,
+          "maxLength": 1000,
           "multiple": false,
           "name": "comment",
           "ordered": false,
@@ -7315,6 +7318,7 @@
             "fa": "توضیح"
           },
           "labelHidden": false,
+          "maxLength": 1000,
           "multiple": false,
           "name": "comment",
           "ordered": false,
@@ -7669,6 +7673,7 @@
             "fa": "توضیح"
           },
           "labelHidden": false,
+          "maxLength": 1000,
           "multiple": false,
           "name": "comment",
           "ordered": false,
@@ -7733,6 +7738,7 @@
             "fa": "توضیح"
           },
           "labelHidden": false,
+          "maxLength": 1000,
           "multiple": false,
           "name": "comment",
           "ordered": false,
@@ -7842,7 +7848,7 @@
       "submits": "/a/strategy-review-approve",
       "title": {
         "en": "Approve the strategy",
-        "fa": "تایید استراتژی"
+        "fa": "تأیید استراتژی"
       }
     },
     "/f/strategy-review-approve/{id}": {
@@ -7906,7 +7912,7 @@
       "submits": "/a/strategy-review-approve",
       "title": {
         "en": "Approve the strategy",
-        "fa": "تایید استراتژی"
+        "fa": "تأیید استراتژی"
       }
     },
     "/f/strategy-review-reject": {
@@ -8078,6 +8084,7 @@
             "fa": "توضیح"
           },
           "labelHidden": false,
+          "maxLength": 1000,
           "multiple": false,
           "name": "comment",
           "ordered": false,
@@ -8167,6 +8174,7 @@
             "fa": "توضیح"
           },
           "labelHidden": false,
+          "maxLength": 1000,
           "multiple": false,
           "name": "comment",
           "ordered": false,
@@ -10842,7 +10850,7 @@
               "key": "approved",
               "label": {
                 "en": "Approved by",
-                "fa": "تاییدکننده"
+                "fa": "تأییدکننده"
               }
             },
             "cbm": {
@@ -12296,7 +12304,7 @@
               "filterable": false,
               "header": {
                 "en": "Review Overdue",
-                "fa": "بازبینی عقب‌افتاده"
+                "fa": "بازبینی معوق"
               },
               "hidden": false,
               "hideZero": false,
@@ -12532,7 +12540,7 @@
               "filterable": false,
               "header": {
                 "en": "Review Overdue",
-                "fa": "بازبینی عقب‌افتاده"
+                "fa": "بازبینی معوق"
               },
               "hidden": false,
               "hideZero": false,

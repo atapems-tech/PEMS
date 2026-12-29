@@ -2022,6 +2022,7 @@
             "fa": "وضعیت تأیید"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "approval",
           "ordered": false,
@@ -2046,6 +2047,7 @@
             "fa": "بازرگانی"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "commercial",
           "ordered": false,
@@ -2118,6 +2120,7 @@
             "fa": "فنی"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "technical",
           "ordered": false,
@@ -2161,6 +2164,7 @@
             "fa": "وضعیت تأیید"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "approval",
           "ordered": false,
@@ -2185,6 +2189,7 @@
             "fa": "بازرگانی"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "commercial",
           "ordered": false,
@@ -2257,6 +2262,7 @@
             "fa": "فنی"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "technical",
           "ordered": false,

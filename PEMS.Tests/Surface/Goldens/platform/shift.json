@@ -38,7 +38,7 @@
                 {
                   "message": {
                     "en": "Only the incoming employee may acknowledge this shift handover.",
-                    "fa": "فقط کارمند ورودی می‌تواند این تحویل شیفت را تایید کند."
+                    "fa": "فقط کارمند ورودی می‌تواند این تحویل شیفت را تأیید کند."
                   },
                   "when": "isEmpty(values.employeeId) or row['incoming-employee'] != number(values.employeeId)"
                 },
@@ -105,7 +105,7 @@
               "handoverId": "field:id",
               "reason": {
                 "en": "Receipt confirmed by the incoming employee",
-                "fa": "تایید دریافت توسط کارمند ورودی"
+                "fa": "تأیید دریافت توسط کارمند ورودی"
               },
               "to": "step:upd.status"
             }
@@ -116,7 +116,7 @@
       "redirect": "/p/shift-handover-details?id={id}",
       "success": {
         "en": "The handover was acknowledged.",
-        "fa": "تحویل شیفت تایید شد."
+        "fa": "تحویل شیفت تأیید شد."
       }
     },
     "/a/shift-handover-complete": {
@@ -545,7 +545,7 @@
                     "description": {
                       "text": {
                         "en": "{permit-number} — Waiting for approval",
-                        "fa": "{permit-number} — در انتظار تایید"
+                        "fa": "{permit-number} — در انتظار تأیید"
                       }
                     },
                     "handover": {
