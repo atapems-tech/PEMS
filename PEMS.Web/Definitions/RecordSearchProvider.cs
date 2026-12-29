@@ -12,7 +12,7 @@ namespace PEMS.Web.Definitions;
 /// itself answers only from the types the user may read, with their row access, active rows and fixed filter, so it is never wider than the record grid of the
 /// same type.</summary>
 public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUserService currentUser,
-    IHttpContextAccessor? http = null) : ISearchableEntityProvider, ITypedSearch
+    IHttpContextAccessor? http = null, ILogger<RecordSearchProvider>? log = null) : ISearchableEntityProvider, ITypedSearch
 {
     private const int MaxTypedRows = 500, FewRows = 5, MaxMeant = 15, MaxSubLabel = 120;
     private const string Mark = "mark";
@@ -102,7 +102,12 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
             var titles = await TitlesAsync(type, spec, ct);
             return rows.Select(row => Hit(spec, columns, titles, term, row, matched, meant)).OfType<GlobalSearchResultItemDto>().ToList();
         }
-        catch (Exception ex) when (ex is GridQueryException or ArgumentException or System.Data.Common.DbException)
+        catch (System.Data.Common.DbException ex)
+        {
+            log?.LogWarning(ex, "The rows of {Model} were not searched.", type.Key);
+            return [];
+        }
+        catch (Exception ex) when (ex is GridQueryException or ArgumentException)
         {
             return [];   // a model whose table or fields are not set up yet answers nothing; the start-up log already names it
         }
@@ -182,7 +187,8 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
             : columns.Label == "NULL" ? [] : new List<string> { columns.Label + " ASC" };
         order.Add(id + " DESC");
         var top = spec.Typed is null ? RecordSearch.MaxRowsPerType : MaxTypedRows;
-        var sql = $"SELECT TOP ({top}) {string.Join(", ", select.Select(c => c.Sql))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY "
+        // each under a name of its own: the label is often searched too, and the server refuses to order by a column selected twice
+        var sql = $"SELECT TOP ({top}) {string.Join(", ", select.Select(c => $"{c.Sql} AS [{c.Name}]"))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY "
             + $"{string.Join(", ", order)};";
         return await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(), sql, parameters, select.Select(c => c.Name).ToList(), ct);
     }
