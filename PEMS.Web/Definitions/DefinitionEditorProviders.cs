@@ -221,13 +221,13 @@ public sealed class DefinitionPlaces(DefinitionSummary row, string? payloadJson)
 
     /// <summary>The member that holds the pointer, the pointer inside it and its document; null when no member does (a finding in the head already has the old
     /// document's pointer).</summary>
-    public (string Reference, string Pointer, JsonNode? Document)? MemberAt(string pointer)
+    public (string Reference, string Pointer, JsonNode? Payload)? MemberAt(string pointer)
         => Inner(pointer) is { } inner ? inner.Places.MemberAt(inner.Pointer) ?? HeadAt(inner)
             : _held.FirstOrDefault(d => d is { Own: false, Nest: null } && (pointer == d.Pointer || pointer.StartsWith(d.Pointer + "/", StringComparison.Ordinal))) is { } member
             // a module menu's places are translated
             ? (Reference(member), DefinitionEditorProblems.Normalize(member.Inside(pointer)), DefinitionEditorPayload.Parse(member.PayloadJson)) : null;
 
-    private static (string Reference, string Pointer, JsonNode? Document) HeadAt((DefinitionPlaces Places, string Reference, string Pointer) inner)
+    private static (string Reference, string Pointer, JsonNode? Payload) HeadAt((DefinitionPlaces Places, string Reference, string Pointer) inner)
     {
         var at = inner.Places.StoredAt(inner.Reference, inner.Pointer);
         return (at.Reference, at.Pointer, DefinitionEditorPayload.Parse(inner.Places._held.FirstOrDefault(d => d.Own)?.PayloadJson));
