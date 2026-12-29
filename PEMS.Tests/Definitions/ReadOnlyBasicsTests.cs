@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Caching.Memory;
 using PEMS.Application.Definitions;
+using PEMS.Application.Interfaces;
 using PEMS.Persistence.Definitions;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
@@ -128,7 +129,7 @@ public sealed class ReadOnlyBasicsTests
     {
         const string model = "core:model:shop.order";
         var world = await DefinitionStudioTests.NewAsync(("model", Borrowing));
-        var form = (await world.Designer.SlugItemAsync(model, "fields", "size")).Single();
+        var form = (FieldItemValues)(await world.Designer.SlugItemAsync(model, "fields", "size")).Single();
         Assert.Equal(("shop.item.size", "shop", "item", "size", ""), (form.ChoicesOf, form.ChoicesModule, form.ChoicesModel, form.ChoicesField, form.Choices));
 
         Task<(bool Success, string? Error)> SaveAsync(string? choices)

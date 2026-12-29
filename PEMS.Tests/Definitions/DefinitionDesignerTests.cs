@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Caching.Memory;
 using PEMS.Application.Definitions;
+using PEMS.Application.Interfaces;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
@@ -14,6 +15,7 @@ namespace PEMS.Tests.Definitions;
 public sealed class DefinitionDesignerTests
 {
     private const string User = "tester";
+    private const string Flow = "core:flow:shop.order";
     private const string Model = "core:model:shop.order";
 
     internal static async Task<(DefinitionDesigner Designer, DefinitionService Service, DefinitionWorkbench Workbench)> WorldAsync(params (string Kind, string Key, string Payload)[] definitions)
@@ -210,7 +212,6 @@ public sealed class DefinitionDesignerTests
 
         // a status renamed before it is published: the transitions that leave or reach it follow
         Assert.True((await designer.CreateWorkflowAsync(Model, null, "Order life", "چرخه‌ی سفارش", User)).Success);
-        const string Flow = "core:flow:shop.order";
         Assert.True((await designer.SaveWorkflowStatusAsync(Flow, new WorkflowStatusInput(null, null, "New", "تازه", Initial: "true"), User)).Success);
         Assert.True((await designer.SaveWorkflowStatusAsync(Flow, new WorkflowStatusInput(null, null, "Done", "انجام‌شده", Final: "true"), User)).Success);
         Assert.True((await designer.SaveWorkflowTransitionAsync(Flow, new WorkflowTransitionInput(null, null, "Finish", "پایان", From: "new", To: "done"), User)).Success);
@@ -232,7 +233,6 @@ public sealed class DefinitionDesignerTests
         Assert.False(again.Success);
         Assert.Contains("one workflow per model", again.Error);
 
-        const string Flow = "core:flow:shop.order";
         Assert.True((await designer.SaveWorkflowStatusAsync(Flow, new WorkflowStatusInput(null, null, "Draft", "پیش‌نویس", Initial: "true"), User)).Success);
         Assert.True((await designer.SaveWorkflowStatusAsync(Flow, new WorkflowStatusInput(null, null, "Done", "انجام‌شده", Initial: "on", Final: "true"), User)).Success);   // the new initial one clears the first
         Assert.False((await designer.SaveWorkflowStatusAsync(Flow, new WorkflowStatusInput(null, "done", "Done", "انجام‌شده"), User)).Success);
