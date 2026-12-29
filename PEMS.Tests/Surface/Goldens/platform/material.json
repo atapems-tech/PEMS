@@ -499,7 +499,7 @@
         ],
         "recordType": "warehouse.material-item",
         "where": {
-          "id": "param:materialItemId"
+          "id": "param:id"
         }
       },
       "permission": "MaterialItem.View",

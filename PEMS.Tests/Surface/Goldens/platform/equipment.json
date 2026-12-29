@@ -121,6 +121,7 @@
             "confidence": "tier",
             "equipment": "record",
             "reason": "reason",
+            "reason-fa": "reason.fa",
             "source": "literal:RULE",
             "status": "literal:PENDING",
             "suggested-class": "result"
@@ -135,7 +136,10 @@
             "name": "EXACT",
             "rules": {
               "model": "assets.classification-rule",
-              "reason": "reason",
+              "reason": {
+                "en": "reason",
+                "fa": "reason-fa"
+              },
               "result": "class-code",
               "sort": "display-order",
               "when": [
@@ -156,7 +160,10 @@
             "name": "HIGH",
             "rules": {
               "model": "assets.classification-rule",
-              "reason": "reason",
+              "reason": {
+                "en": "reason",
+                "fa": "reason-fa"
+              },
               "result": "class-code",
               "sort": "display-order",
               "when": [
@@ -178,7 +185,10 @@
             "name": "HIGH",
             "rules": {
               "model": "assets.classification-rule",
-              "reason": "reason",
+              "reason": {
+                "en": "reason",
+                "fa": "reason-fa"
+              },
               "result": "class-code",
               "sort": "display-order",
               "when": [
@@ -200,7 +210,10 @@
             "name": "MEDIUM",
             "rules": {
               "model": "assets.classification-rule",
-              "reason": "reason",
+              "reason": {
+                "en": "reason",
+                "fa": "reason-fa"
+              },
               "result": "class-code",
               "sort": "display-order",
               "when": [
@@ -468,7 +481,6 @@
       "key": "equipment-import-commit",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "equipment-import-stage",
         "recordType": "assets.equipment",
         "redirect": "/p/staged-import-review?batchId={id}&import=equipment-import"
@@ -480,7 +492,6 @@
       "key": "equipment-import-discard",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "equipment-import-stage",
         "recordType": "assets.equipment",
         "redirect": "/p/equipment-import"
@@ -492,7 +503,6 @@
       "key": "equipment-import-errors",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "get": true,
         "profile": "equipment-import-stage",
         "recordType": "assets.equipment"
@@ -504,7 +514,6 @@
       "key": "equipment-import-reject",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "equipment-import-stage",
         "recordType": "assets.equipment",
         "redirect": "/p/equipment-import"
@@ -719,7 +728,6 @@
       "key": "equipment-scan-commit",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "equipment-scan-stage",
         "recordType": "assets.equipment",
         "redirect": "/p/staged-import-review?batchId={id}&import=equipment-scan"
@@ -731,7 +739,6 @@
       "key": "equipment-scan-discard",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "equipment-scan-stage",
         "recordType": "assets.equipment",
         "redirect": "/p/equipment-import"
@@ -743,7 +750,6 @@
       "key": "equipment-scan-errors",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "get": true,
         "profile": "equipment-scan-stage",
         "recordType": "assets.equipment"
@@ -755,7 +761,6 @@
       "key": "equipment-scan-reject",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "equipment-scan-stage",
         "recordType": "assets.equipment",
         "redirect": "/p/equipment-import"
@@ -4506,6 +4511,7 @@
           "maxLength": 100,
           "multiple": false,
           "name": "equipmentType",
+          "optionsFrom": "assets.equipment.equipment-type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -5527,6 +5533,7 @@
           "maxLength": 60,
           "multiple": false,
           "name": "status",
+          "optionsFrom": "core.staged-import-row.row-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -5618,6 +5625,7 @@
           "maxLength": 60,
           "multiple": false,
           "name": "status",
+          "optionsFrom": "core.staged-import-row.row-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -6181,6 +6189,7 @@
           "maxLength": 60,
           "multiple": false,
           "name": "status",
+          "optionsFrom": "core.staged-import-row.row-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -6272,6 +6281,7 @@
           "maxLength": 60,
           "multiple": false,
           "name": "status",
+          "optionsFrom": "core.staged-import-row.row-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -6438,6 +6448,7 @@
           },
           "multiple": false,
           "name": "equipmentType",
+          "optionsFrom": "assets.equipment.equipment-type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
