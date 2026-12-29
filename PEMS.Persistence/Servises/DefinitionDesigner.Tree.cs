@@ -62,14 +62,9 @@ public sealed partial class DefinitionDesigner
         return parents;
     }
 
-    /// <summary>The models with changes nobody published, in themselves or in a workflow of theirs.</summary>
+    /// <summary>The models with changes nobody published, in themselves or in a workflow they hold.</summary>
     private async Task<HashSet<string>> WaitingAsync()
-    {
-        var waiting = (await AllAsync(SlugKinds.Model)).Where(d => d.HasDraft).Select(d => d.Key).ToHashSet(StringComparer.Ordinal);
-        foreach (var flow in (await AllAsync(SlugKinds.Flow)).Where(d => d.HasDraft))
-            waiting.Add((await FlowsOfModel.ModelOfAsync(definitions, $"{flow.AppKey}:{SlugKinds.Flow}:{flow.Key}")).Split(':', 3)[^1]);
-        return waiting;
-    }
+        => (await AllAsync(SlugKinds.Model)).Where(d => d.HasDraft).Select(d => d.Key).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>The definitions of a kind that belong to a module: by their key, or because the module lists them.</summary>
     private async Task<List<DefinitionSummary>> OfModuleAsync(string module, string kind)

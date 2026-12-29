@@ -1239,7 +1239,7 @@
             },
             "problems": {
               "id": "problems",
-              "grid": "/d/definition-problems-grid?f.ref=eq:{shown}|url}}&f.with=eq:flows",
+              "grid": "/d/definition-problems-grid?f.ref=eq:{shown}|url}}",
               "inputId": "studio-problems",
               "idField": "rowId",
               "columns": [
@@ -2443,7 +2443,7 @@
               "handler": "operation.invoke",
               "service": "Designer",
               "action": "UndoDraft",
-              "args": { "reference": "field:id", "withFlows": "literal:true", "actor": "context:userName" }
+              "args": { "reference": "field:id", "actor": "context:userName" }
             },
             "designer-publish": {
               "title": { "en": "Publish a model or a module", "fa": "انتشار یک مدل یا ماژول" },
@@ -2453,7 +2453,7 @@
               "handler": "operation.invoke",
               "service": "Definition",
               "action": "Publish",
-              "args": { "reference": "field:ref", "withFlows": "literal:true", "actor": "context:userName" }
+              "args": { "reference": "field:ref", "actor": "context:userName" }
             }
           }
         }

@@ -43,11 +43,5 @@ public sealed class DraftSteps(IMemoryCache cache) : IDefinitionDrafted
         }
     }
 
-    /// <summary>When this draft was last saved, counted over all drafts; 0 when nothing of it can be taken back.</summary>
-    public long LastSave(DefinitionSummary row)
-    {
-        lock (_gate) return cache.Get<Steps>(KeyOf(row.AppKey, row.Kind, row.Key)) is { Saved.Count: > 1 } steps ? steps.Saved[^1].Save : 0;
-    }
-
     private static string KeyOf(string app, string kind, string key) => $"draft-steps|{app}|{kind}|{key}";
 }

@@ -115,7 +115,7 @@ public abstract class StudioProvider(IServiceScopeFactory scopes, string key) : 
     private static async Task<string> FlowAsync(IServiceProvider services, string reference, string asked, CancellationToken ct)
     {
         if (ServedDefinitions.Plain(reference).Split(':', 3) is not [var app, SlugKinds.Model, var model]) return reference;
-        var flows = await FlowsOfModel.OfAsync(services.GetRequiredService<IDefinitionService>(), services.GetService<IDefinitionStore>(), reference, ct);
+        var flows = await FlowsOfModel.OfAsync(services.GetRequiredService<IDefinitionService>(), reference, ct);
         return flows.Contains(asked) ? asked : flows.FirstOrDefault() ?? $"{app}:{SlugKinds.Flow}:{model}";
     }
 

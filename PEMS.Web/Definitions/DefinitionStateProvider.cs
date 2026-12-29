@@ -50,11 +50,8 @@ public sealed class DefinitionStateProvider(IServiceScopeFactory scopes) : Studi
     private static async Task<JsonArray> MarksAsync(IServiceProvider services, StudioView view, DefinitionSummary? module, GridDataRequest request,
         CancellationToken ct)
     {
-        var (changes, problems) = (view.Changes.Count, view.Problems);
-        var rows = await FlowsOfModel.RowsAsync(services.GetRequiredService<IDefinitionService>(), services.GetService<IDefinitionStore>(), view.Reference, ct);
-        foreach (var (flow, _) in rows.Skip(1))
-            if (await StudioView.OpenAsync(services, flow, view.Culture, ct) is { } more)
-                (changes, problems) = (changes + more.Changes.Count, problems + more.Problems);
+        var problems = view.Problems;
+        var changes = (await DefinitionDesigner.ChangesAsync(services.GetRequiredService<IDefinitionService>(), view.Served, view.Culture, ct)).Count;
         var marks = new JsonArray();
         var (state, tone) = view.Served.Row.PublishedVersion is null
             ? (view.Say(EngineText("definition.notPublishedYet")), "neutral") : (view.Say(EngineText("changeSet.status.published")), "success");

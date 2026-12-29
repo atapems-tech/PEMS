@@ -78,7 +78,7 @@ public sealed partial class DefinitionDesigner
     {
         // the fields a workflow names are its model's, the statuses a model names its workflow's
         reference = (list ?? "").Trim() == "fields" ? await FlowsOfModel.ModelOfAsync(definitions, reference)
-            : (await FlowsOfModel.OfAsync(definitions, store, reference)).FirstOrDefault() ?? reference;
+            : (await FlowsOfModel.OfAsync(definitions, reference)).FirstOrDefault() ?? reference;
         var (_, current, _) = await ReadAsync(reference);
         var (_, items, _) = current is null ? default : ListOf(current, list, null);
         return (items ?? []).OfType<JsonObject>().Where(o => Slug.IsValid(Str(o["slug"])))
@@ -87,11 +87,9 @@ public sealed partial class DefinitionDesigner
 
     public async Task<List<SlugOption>> FlowsAsync(string reference, string? culture = null)
     {
-        var flows = new List<SlugOption>();
-        foreach (var flow in await FlowsOfModel.OfAsync(definitions, store, reference))
-            if (await ServedDefinitions.FindAsync(definitions, flow) is { Summary: var summary })
-                flows.Add(new(flow, TitleOr(summary.Key, ParseOrNull(summary.TitleJson), culture)));
-        return flows;
+        var flows = await FlowsOfModel.OfAsync(definitions, reference);
+        return (await AllAsync(SlugKinds.Flow)).Select(f => new SlugOption($"{f.AppKey}:{SlugKinds.Flow}:{f.Key}",
+            TitleOr(f.Key, ParseOrNull(f.TitleJson), culture))).Where(f => flows.Contains(f.Value)).OrderBy(f => flows.IndexOf(f.Value)).ToList();
     }
 
     public async Task<List<SlugOption>> ModelOptionsAsync(string? culture = null)

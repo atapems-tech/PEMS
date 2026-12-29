@@ -42,12 +42,9 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
         });
     }
 
-    public async Task<(bool Success, string? Error)> UndoDraftAsync(string reference, string actor, bool? withFlows = null)
+    public async Task<(bool Success, string? Error)> UndoDraftAsync(string reference, string actor)
     {
-        var rows = withFlows == true ? await FlowsOfModel.RowsAsync(definitions, store, reference) : [];
-        var served = rows.Select(r => r.Served).Where(s => s.Row.HasDraft).MaxBy(s => steps?.LastSave(s.Row))
-            ?? await ServedDefinitions.FindAsync(definitions, reference);
-        if (served is null) return (false, ServedDefinitions.Missing(reference));
+        if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served) return (false, ServedDefinitions.Missing(reference));
         if (await definitions.GetDraftAsync(served.Row.Id) is not { Success: true, Value: { } draft }) return (false, Say("designer.noDraftToUndo"));
         if (steps?.Back(served.Row, draft.Info.Number, draft.PayloadJson) is not { } before)
             return (false, Say("designer.noEarlierStep"));
@@ -56,11 +53,8 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
 
     public async Task<List<PublishSummary>> PublishSummaryAsync(string reference, string? culture = null)
     {
-        var rows = await FlowsOfModel.RowsAsync(definitions, store, reference);
-        if (rows.Count == 0) return [];
-        var changed = new List<DefinitionChange>();
-        foreach (var (_, served) in rows) changed.AddRange(await ChangesAsync(definitions, served, culture));
-        var (kind, key) = (rows[0].Served.Row.Kind, rows[0].Served.Row.Key);
+        if (await ServedDefinitions.FindAsync(definitions, reference) is not { Row: { Kind: var kind, Key: var key } } served) return [];
+        var changed = await ChangesAsync(definitions, served, culture);
         var (module, model) = Address(key);
         return [new(reference, kind == SlugKinds.Model ? key : "", module, model, changed.Count, string.Join("\n", changed.Select(c => c.Text)))];
     }

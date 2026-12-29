@@ -161,23 +161,17 @@ public static class DefinitionEditorProblems
 }
 
 /// <summary>Every problem of one definition by pointer, filter <c>ref</c> (appKey:kind:key): the findings of the kind's validator for the open draft (otherwise
-/// the published version); <c>f.with=eq:flows</c> adds those of the workflows of a model.</summary>
+/// the published version).</summary>
 public sealed class DefinitionProblemsGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-problems"), IGridDataProvider
 {
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         var reference = WorkbenchRows.FilterValue(request, "ref");
         using var scope = scopes.CreateScope();
-        var services = scope.ServiceProvider;
-        List<string> all = [reference];
-        if (WorkbenchRows.FilterValue(request, "with") == "flows")
-            all = (await FlowsOfModel.RowsAsync(services.GetRequiredService<IDefinitionService>(), services.GetService<IDefinitionStore>(), reference, ct))
-                .Select(r => r.Reference).ToList();
-        var rows = new List<object>();
-        foreach (var one in all)
-            if (await DefinitionEditorProblems.FindAsync(services, one, ct) is var (served, version, document, problems))
-                rows.AddRange(Rows(one, DefinitionEditorPayload.Parse(document), problems, served.IsMember ? null
-                    : new DefinitionPlaces(served.Row, version.RowPayload)));
+        if (await DefinitionEditorProblems.FindAsync(scope.ServiceProvider, reference, ct) is not { } found) return ([], 0);
+        var (served, version, document, problems) = found;
+        var rows = Rows(reference, DefinitionEditorPayload.Parse(document), problems, served.IsMember ? null
+            : new DefinitionPlaces(served.Row, version.RowPayload));
         var page = Math.Max(1, request.Grid.Page);
         return (rows.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToList(), rows.Count);
     }

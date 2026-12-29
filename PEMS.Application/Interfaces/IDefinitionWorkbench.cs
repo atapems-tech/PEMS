@@ -17,9 +17,9 @@ public interface IDefinitionWorkbench
     [PEMS.Application.Common.PemsOperation("Definition", "Validate", "Definitions.Edit")]
     Task<PEMS.Application.Common.OperationAnswer> ValidateAsync(string reference, string actor);
 
-    /// <summary>Publishes the draft of a definition; <paramref name="withFlows"/>: of a model and its workflows.</summary>
+    /// <summary>Publishes the draft of a definition.</summary>
     [PEMS.Application.Common.PemsOperation("Definition", "Publish", "Definitions.Approve")]
-    Task<PEMS.Application.Common.OperationAnswer> PublishAsync(string reference, string actor, bool? withFlows = null);
+    Task<PEMS.Application.Common.OperationAnswer> PublishAsync(string reference, string actor);
 
     [PEMS.Application.Common.PemsOperation("Definition", "DiscardDraft", "Definitions.Edit")]
     Task<PEMS.Application.Common.OperationAnswer> DiscardDraftAsync(string reference, string actor);

@@ -19,7 +19,7 @@ namespace PEMS.Persistence.Services;
 /// </remarks>
 public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinitionImpact impact,
     Microsoft.Extensions.Configuration.IConfiguration? configuration = null,
-    IDefinitionSetPublisher? sets = null, IDefinitionStore? store = null) : IDefinitionWorkbench
+    IDefinitionSetPublisher? sets = null) : IDefinitionWorkbench
 {
     public async Task<(bool Success, string? Error)> CreateAsync(string kind, string key, string? appKey, string titleEn, string titleFa, string payloadJson,
         string? changeSummary, string actor)
@@ -56,15 +56,7 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
         return validated.Success ? await DoneAsync("workbench.valid", served.Row, draft.Value.PayloadJson) : Answer(validated);
     }
 
-    public async Task<OperationAnswer> PublishAsync(string reference, string actor, bool? withFlows = null)
-    {
-        var drafts = withFlows == true ? (await FlowsOfModel.RowsAsync(definitions, store, reference)).Where(r => r.Served.Row.HasDraft).ToList() : [];
-        foreach (var (part, _) in drafts.SkipLast(1))   // the model first: its workflows name its fields
-            if (await PublishOneAsync(part, actor) is { Success: false } refused) return refused;
-        return await PublishOneAsync(drafts.Count > 0 ? drafts[^1].Reference : reference, actor);
-    }
-
-    private async Task<OperationAnswer> PublishOneAsync(string reference, string actor)
+    public async Task<OperationAnswer> PublishAsync(string reference, string actor)
     {
         if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served) return (false, ServedDefinitions.Missing(reference));
         var id = served.Row.Id;

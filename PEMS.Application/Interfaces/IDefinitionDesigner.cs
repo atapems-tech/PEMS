@@ -43,9 +43,9 @@ public interface IDefinitionDesigner
 
     // ---- a step of the draft, and what publishing it changes
 
-    /// <summary>Takes the last saved step of the open draft back; <paramref name="withFlows"/>: the last one of a model and its workflows.</summary>
+    /// <summary>Takes the last saved step of the open draft back.</summary>
     [PemsOperation("Designer", "UndoDraft", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> UndoDraftAsync(string reference, string actor, bool? withFlows = null);
+    Task<(bool Success, string? Error)> UndoDraftAsync(string reference, string actor);
 
     /// <summary>What publishing the draft changes, for a model with its workflows, a sentence a line; empty when there is nothing to publish.</summary>
     [PemsOperation("Designer", "PublishSummary", "Definitions.View")]
