@@ -6,6 +6,11 @@
     font-size: 13.5px; }
 .vs-page > .row { flex: 1 1 auto; min-block-size: 0; }
 .vs-page > .row > main { display: flex; flex-direction: column; min-block-size: 0; }
+/* the parts of a long page keep their own height and the page scrolls; only a grid that is the last part gives way, down to a readable height */
+.vs-page > .row > main > * { flex-shrink: 0; }
+.vs-page > .row > main > .pems-grid:not(:last-child) { block-size: auto; }
+.vs-page > .row > main > .pems-grid:last-child:not(.pems-grid--auto-height, .pems-grid--single-row) { flex-shrink: 1; min-block-size: 14rem; }
+.vs-page > .row > main > .pems-stepper { margin-block-end: .75rem; }
 .vs-page .pems-tabs { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; }
 .vs-page .pems-tabs__panel:not([hidden]) { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; padding-block: .5rem 0; }
 /* Kept fixes, every look: full-width details when the aside is empty, the bidi isolation of record values, copy-on-click, and the live counter badge
