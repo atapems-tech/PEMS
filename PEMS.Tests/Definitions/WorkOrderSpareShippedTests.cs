@@ -30,13 +30,13 @@ public class WorkOrderSpareShippedTests
     {
         var parameters = (JsonObject)ShippedDefinitions.Payload("action", action)["parameters"]!.DeepClone();
         var steps = parameters["steps"]!.AsArray();
-        steps.RemoveAt(steps.Count - 1);
+        for (var log = 0; log < 2; log++) steps.RemoveAt(steps.Count - 1);   // the access log and the change log
         steps.RemoveAt(0);
         var services = new ServiceCollection().AddSingleton(db).AddSingleton<IDefinitionAccess>(new Allowed())
             .AddSingleton<IEnumerable<IActionHandler>>(sp =>
             {
                 var scopes = sp.GetRequiredService<IServiceScopeFactory>();
-                return [new ValuesComputeStep(), new AccessCheckAction(scopes), new AccessRecordAction(scopes), .. InMemoryRecordSteps.All(scopes)];
+                return [new ValuesComputeStep(), .. InMemoryRecordSteps.All(scopes)];
             }).BuildServiceProvider();
         var outcome = await new StepsAction(services, new Direct()).ExecuteAsync(new ActionInvocation(
             values.ToDictionary(v => v.Name, v => Convert.ToString(v.Value, CultureInfo.InvariantCulture)), "en", [], "u", parameters, null, null), default);

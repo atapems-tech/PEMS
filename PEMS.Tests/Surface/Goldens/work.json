@@ -4685,72 +4685,6 @@
       "providerGate": true,
       "serves": "grid"
     },
-    "/d/work-order-counts": {
-      "key": "work-order-counts",
-      "kind": "data-source",
-      "parameters": {
-        "maxRows": 200000,
-        "measures": [
-          {
-            "fn": "count",
-            "name": "open",
-            "where": {
-              "status": "Open"
-            }
-          },
-          {
-            "fn": "count",
-            "name": "inProgress",
-            "where": {
-              "status": {
-                "in": [
-                  "InProgress",
-                  "Assigned"
-                ]
-              }
-            }
-          },
-          {
-            "fn": "count",
-            "name": "completed",
-            "where": {
-              "status": {
-                "in": [
-                  "Completed",
-                  "Closed"
-                ]
-              }
-            }
-          },
-          {
-            "fn": "count",
-            "name": "criticalOpen",
-            "where": {
-              "priority": "Critical",
-              "status": {
-                "notIn": [
-                  "Completed",
-                  "Closed"
-                ]
-              }
-            }
-          },
-          {
-            "expr": "1",
-            "fn": "expr",
-            "name": "id"
-          }
-        ],
-        "model": "work.work-order",
-        "where": {
-          "is-active": true
-        }
-      },
-      "permission": "WorkOrder.View",
-      "provider": "record-aggregate",
-      "providerGate": true,
-      "serves": "grid"
-    },
     "/d/work-order-crews": {
       "key": "work-order-crews",
       "kind": "data-source",
@@ -19422,40 +19356,9 @@
             "employee",
             "assignedTo",
             "status",
-            "createdDate",
-            "_actions"
+            "createdDate"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/work-order-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
             "assignedTo": {
               "actions": [],
               "filterable": true,
@@ -19471,13 +19374,13 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 140
+              "width": 115
             },
             "createdDate": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Created Date",
+                "en": "Created",
                 "fa": "تاریخ ایجاد"
               },
               "hidden": false,
@@ -19488,7 +19391,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "date",
-              "width": 140
+              "width": 120
             },
             "employee": {
               "actions": [],
@@ -19505,7 +19408,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 160
+              "width": 145
             },
             "equipmentTag": {
               "actions": [],
@@ -19522,7 +19425,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 150
+              "width": 165
             },
             "priority": {
               "actions": [],
@@ -19538,7 +19441,13 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
+              "tones": {
+                "Critical": "danger",
+                "High": "warning",
+                "Low": "neutral",
+                "Medium": "info"
+              },
+              "type": "badge",
               "width": 100
             },
             "status": {
@@ -19555,8 +19464,17 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 120
+              "tones": {
+                "Assigned": "warning",
+                "Cancelled": "danger",
+                "Closed": "neutral",
+                "Completed": "success",
+                "InProgress": "info",
+                "Open": "info",
+                "Rejected": "danger"
+              },
+              "type": "badge",
+              "width": 110
             },
             "team": {
               "actions": [],
@@ -19573,17 +19491,18 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 150
+              "width": 115
             },
             "workOrderNumber": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Work order number",
+                "en": "Work order #",
                 "fa": "شماره دستور کار"
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/work-order-details?id={id}",
               "inlineActions": 1,
               "key": "workOrderNumber",
               "revealOnHover": false,
@@ -19596,8 +19515,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Work order type",
-                "fa": "نوع دستور کار"
+                "en": "Type",
+                "fa": "نوع"
               },
               "hidden": false,
               "hideZero": false,
@@ -19606,8 +19525,15 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 120
+              "tones": {
+                "Corrective": "warning",
+                "Emergency": "danger",
+                "Inspection": "neutral",
+                "Predictive": "info",
+                "Preventive": "info"
+              },
+              "type": "badge",
+              "width": 115
             }
           },
           "component": "def:entity-list",
@@ -19626,40 +19552,9 @@
             "employee",
             "assignedTo",
             "status",
-            "createdDate",
-            "_actions"
+            "createdDate"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/work-order-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
             "assignedTo": {
               "actions": [],
               "filterable": true,
@@ -19675,13 +19570,13 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 140
+              "width": 115
             },
             "createdDate": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Created Date",
+                "en": "Created",
                 "fa": "تاریخ ایجاد"
               },
               "hidden": false,
@@ -19692,7 +19587,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "date",
-              "width": 140
+              "width": 120
             },
             "employee": {
               "actions": [],
@@ -19709,7 +19604,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 160
+              "width": 145
             },
             "equipmentTag": {
               "actions": [],
@@ -19726,7 +19621,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 150
+              "width": 165
             },
             "priority": {
               "actions": [],
@@ -19742,7 +19637,13 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
+              "tones": {
+                "Critical": "danger",
+                "High": "warning",
+                "Low": "neutral",
+                "Medium": "info"
+              },
+              "type": "badge",
               "width": 100
             },
             "status": {
@@ -19759,8 +19660,17 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 120
+              "tones": {
+                "Assigned": "warning",
+                "Cancelled": "danger",
+                "Closed": "neutral",
+                "Completed": "success",
+                "InProgress": "info",
+                "Open": "info",
+                "Rejected": "danger"
+              },
+              "type": "badge",
+              "width": 110
             },
             "team": {
               "actions": [],
@@ -19777,17 +19687,18 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 150
+              "width": 115
             },
             "workOrderNumber": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Work order number",
+                "en": "Work order #",
                 "fa": "شماره دستور کار"
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/work-order-details?id={id}",
               "inlineActions": 1,
               "key": "workOrderNumber",
               "revealOnHover": false,
@@ -19800,8 +19711,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Work order type",
-                "fa": "نوع دستور کار"
+                "en": "Type",
+                "fa": "نوع"
               },
               "hidden": false,
               "hideZero": false,
@@ -19810,8 +19721,15 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 120
+              "tones": {
+                "Corrective": "warning",
+                "Emergency": "danger",
+                "Inspection": "neutral",
+                "Predictive": "info",
+                "Preventive": "info"
+              },
+              "type": "badge",
+              "width": 115
             }
           },
           "component": "data-grid",
@@ -19903,40 +19821,9 @@
             "employee",
             "assignedTo",
             "status",
-            "createdDate",
-            "_actions"
+            "createdDate"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/work-order-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
             "assignedTo": {
               "actions": [],
               "filterable": true,
@@ -19952,13 +19839,13 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 140
+              "width": 115
             },
             "createdDate": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Created Date",
+                "en": "Created",
                 "fa": "تاریخ ایجاد"
               },
               "hidden": false,
@@ -19969,7 +19856,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "date",
-              "width": 140
+              "width": 120
             },
             "employee": {
               "actions": [],
@@ -19986,7 +19873,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 160
+              "width": 145
             },
             "equipmentTag": {
               "actions": [],
@@ -20003,7 +19890,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 150
+              "width": 165
             },
             "priority": {
               "actions": [],
@@ -20019,7 +19906,13 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
+              "tones": {
+                "Critical": "danger",
+                "High": "warning",
+                "Low": "neutral",
+                "Medium": "info"
+              },
+              "type": "badge",
               "width": 100
             },
             "status": {
@@ -20036,8 +19929,17 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 120
+              "tones": {
+                "Assigned": "warning",
+                "Cancelled": "danger",
+                "Closed": "neutral",
+                "Completed": "success",
+                "InProgress": "info",
+                "Open": "info",
+                "Rejected": "danger"
+              },
+              "type": "badge",
+              "width": 110
             },
             "team": {
               "actions": [],
@@ -20054,17 +19956,18 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 150
+              "width": 115
             },
             "workOrderNumber": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Work order number",
+                "en": "Work order #",
                 "fa": "شماره دستور کار"
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/work-order-details?id={id}",
               "inlineActions": 1,
               "key": "workOrderNumber",
               "revealOnHover": false,
@@ -20077,8 +19980,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Work order type",
-                "fa": "نوع دستور کار"
+                "en": "Type",
+                "fa": "نوع"
               },
               "hidden": false,
               "hideZero": false,
@@ -20087,8 +19990,15 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 120
+              "tones": {
+                "Corrective": "warning",
+                "Emergency": "danger",
+                "Inspection": "neutral",
+                "Predictive": "info",
+                "Preventive": "info"
+              },
+              "type": "badge",
+              "width": 115
             }
           },
           "component": "def:entity-list",
@@ -20107,40 +20017,9 @@
             "employee",
             "assignedTo",
             "status",
-            "createdDate",
-            "_actions"
+            "createdDate"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/work-order-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
             "assignedTo": {
               "actions": [],
               "filterable": true,
@@ -20156,13 +20035,13 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 140
+              "width": 115
             },
             "createdDate": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Created Date",
+                "en": "Created",
                 "fa": "تاریخ ایجاد"
               },
               "hidden": false,
@@ -20173,7 +20052,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "date",
-              "width": 140
+              "width": 120
             },
             "employee": {
               "actions": [],
@@ -20190,7 +20069,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 160
+              "width": 145
             },
             "equipmentTag": {
               "actions": [],
@@ -20207,7 +20086,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 150
+              "width": 165
             },
             "priority": {
               "actions": [],
@@ -20223,7 +20102,13 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
+              "tones": {
+                "Critical": "danger",
+                "High": "warning",
+                "Low": "neutral",
+                "Medium": "info"
+              },
+              "type": "badge",
               "width": 100
             },
             "status": {
@@ -20240,8 +20125,17 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 120
+              "tones": {
+                "Assigned": "warning",
+                "Cancelled": "danger",
+                "Closed": "neutral",
+                "Completed": "success",
+                "InProgress": "info",
+                "Open": "info",
+                "Rejected": "danger"
+              },
+              "type": "badge",
+              "width": 110
             },
             "team": {
               "actions": [],
@@ -20258,17 +20152,18 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 150
+              "width": 115
             },
             "workOrderNumber": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Work order number",
+                "en": "Work order #",
                 "fa": "شماره دستور کار"
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/work-order-details?id={id}",
               "inlineActions": 1,
               "key": "workOrderNumber",
               "revealOnHover": false,
@@ -20281,8 +20176,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Work order type",
-                "fa": "نوع دستور کار"
+                "en": "Type",
+                "fa": "نوع"
               },
               "hidden": false,
               "hideZero": false,
@@ -20291,8 +20186,15 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 120
+              "tones": {
+                "Corrective": "warning",
+                "Emergency": "danger",
+                "Inspection": "neutral",
+                "Predictive": "info",
+                "Preventive": "info"
+              },
+              "type": "badge",
+              "width": 115
             }
           },
           "component": "data-grid",
@@ -29536,7 +29438,6 @@
       "work-request-workflow-action"
     ],
     "component": [
-      "work-order-counts",
       "work-order-crews",
       "work-order-findings",
       "work-order-head",
@@ -29547,13 +29448,11 @@
       "work-order-spares",
       "work-order-status-history",
       "work-order-tasks",
-      "work-orders-mine-counts",
       "work-request-status-history"
     ],
     "data-source": [
       "work-labour-rows",
       "work-labour-totals",
-      "work-order-counts",
       "work-order-crews",
       "work-order-direct-purchase-lines",
       "work-order-employee-options-opts",
@@ -38130,7 +38029,6 @@
         "/a/work-request-create": true,
         "/a/work-request-reject": true,
         "/a/work-request-workflow-action": true,
-        "/d/work-order-counts": true,
         "/d/work-order-crews": true,
         "/d/work-order-employee-options-opts": true,
         "/d/work-order-failure-cause-options-opts": true,
@@ -38525,24 +38423,16 @@
         "/p/work-orders": {
           "filters": true,
           "links": true,
-          "list": {
-            "open": true
-          },
-          "list.grid": {
-            "open": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         },
         "/p/work-orders-mine": {
           "filters": true,
           "links": true,
           "list": true,
-          "list.table": {
-            "open": true
-          },
-          "list.table.grid": {
-            "open": true
-          },
+          "list.table": true,
+          "list.table.grid": true,
           "list.table.new": true,
           "work-orders-mine-notice": true
         },
@@ -39344,7 +39234,6 @@
         "/a/work-request-workflow-action": true,
         "/d/work-labour-rows": true,
         "/d/work-labour-totals": true,
-        "/d/work-order-counts": true,
         "/d/work-order-crews": true,
         "/d/work-order-employee-options-opts": true,
         "/d/work-order-failure-cause-options-opts": true,
@@ -39744,24 +39633,16 @@
         "/p/work-orders": {
           "filters": true,
           "links": true,
-          "list": {
-            "open": true
-          },
-          "list.grid": {
-            "open": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         },
         "/p/work-orders-mine": {
           "filters": true,
           "links": true,
           "list": true,
-          "list.table": {
-            "open": true
-          },
-          "list.table.grid": {
-            "open": true
-          },
+          "list.table": true,
+          "list.table.grid": true,
           "list.table.new": true,
           "work-orders-mine-notice": true
         },
@@ -40045,7 +39926,6 @@
         "/a/work-request-workflow-action": true,
         "/d/work-labour-rows": true,
         "/d/work-labour-totals": true,
-        "/d/work-order-counts": true,
         "/d/work-order-crews": true,
         "/d/work-order-employee-options-opts": true,
         "/d/work-order-failure-cause-options-opts": true,
@@ -40445,24 +40325,16 @@
         "/p/work-orders": {
           "filters": true,
           "links": true,
-          "list": {
-            "open": true
-          },
-          "list.grid": {
-            "open": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         },
         "/p/work-orders-mine": {
           "filters": true,
           "links": true,
           "list": true,
-          "list.table": {
-            "open": true
-          },
-          "list.table.grid": {
-            "open": true
-          },
+          "list.table": true,
+          "list.table.grid": true,
           "list.table.new": true,
           "work-orders-mine-notice": true
         },
@@ -50601,7 +50473,6 @@
         "/a/work-request-cancel": true,
         "/a/work-request-reject": true,
         "/a/work-request-workflow-action": true,
-        "/d/work-order-counts": true,
         "/d/work-order-crews": true,
         "/d/work-order-direct-purchase-lines": true,
         "/d/work-order-employee-options-opts": true,
@@ -50989,24 +50860,16 @@
         "/p/work-orders": {
           "filters": true,
           "links": true,
-          "list": {
-            "open": true
-          },
-          "list.grid": {
-            "open": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         },
         "/p/work-orders-mine": {
           "filters": true,
           "links": true,
           "list": true,
-          "list.table": {
-            "open": true
-          },
-          "list.table.grid": {
-            "open": true
-          },
+          "list.table": true,
+          "list.table.grid": true,
           "list.table.new": true,
           "work-orders-mine-notice": true
         },
@@ -51293,7 +51156,6 @@
         "/a/work-request-cancel": true,
         "/a/work-request-reject": true,
         "/a/work-request-workflow-action": true,
-        "/d/work-order-counts": true,
         "/d/work-order-crews": true,
         "/d/work-order-direct-purchase-lines": true,
         "/d/work-order-employee-options-opts": true,
@@ -51681,24 +51543,16 @@
         "/p/work-orders": {
           "filters": true,
           "links": true,
-          "list": {
-            "open": true
-          },
-          "list.grid": {
-            "open": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         },
         "/p/work-orders-mine": {
           "filters": true,
           "links": true,
           "list": true,
-          "list.table": {
-            "open": true
-          },
-          "list.table.grid": {
-            "open": true
-          },
+          "list.table": true,
+          "list.table.grid": true,
           "list.table.new": true,
           "work-orders-mine-notice": true
         },
@@ -51973,7 +51827,6 @@
         "/a/work-request-cancel": true,
         "/a/work-request-reject": true,
         "/a/work-request-workflow-action": true,
-        "/d/work-order-counts": true,
         "/d/work-order-crews": true,
         "/d/work-order-employee-options-opts": true,
         "/d/work-order-failure-cause-options-opts": true,
@@ -52359,24 +52212,16 @@
         "/p/work-orders": {
           "filters": true,
           "links": true,
-          "list": {
-            "open": true
-          },
-          "list.grid": {
-            "open": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         },
         "/p/work-orders-mine": {
           "filters": true,
           "links": true,
           "list": true,
-          "list.table": {
-            "open": true
-          },
-          "list.table.grid": {
-            "open": true
-          },
+          "list.table": true,
+          "list.table.grid": true,
           "list.table.new": true,
           "work-orders-mine-notice": true
         },
@@ -52652,7 +52497,6 @@
         "/a/work-request-cancel": true,
         "/a/work-request-reject": true,
         "/a/work-request-workflow-action": true,
-        "/d/work-order-counts": true,
         "/d/work-order-crews": true,
         "/d/work-order-employee-options-opts": true,
         "/d/work-order-failure-cause-options-opts": true,
@@ -53038,24 +52882,16 @@
         "/p/work-orders": {
           "filters": true,
           "links": true,
-          "list": {
-            "open": true
-          },
-          "list.grid": {
-            "open": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         },
         "/p/work-orders-mine": {
           "filters": true,
           "links": true,
           "list": true,
-          "list.table": {
-            "open": true
-          },
-          "list.table.grid": {
-            "open": true
-          },
+          "list.table": true,
+          "list.table.grid": true,
           "list.table.new": true,
           "work-orders-mine-notice": true
         },
@@ -53331,7 +53167,6 @@
         "/a/work-request-cancel": true,
         "/a/work-request-reject": true,
         "/a/work-request-workflow-action": true,
-        "/d/work-order-counts": true,
         "/d/work-order-crews": true,
         "/d/work-order-employee-options-opts": true,
         "/d/work-order-failure-cause-options-opts": true,
@@ -53717,24 +53552,16 @@
         "/p/work-orders": {
           "filters": true,
           "links": true,
-          "list": {
-            "open": true
-          },
-          "list.grid": {
-            "open": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         },
         "/p/work-orders-mine": {
           "filters": true,
           "links": true,
           "list": true,
-          "list.table": {
-            "open": true
-          },
-          "list.table.grid": {
-            "open": true
-          },
+          "list.table": true,
+          "list.table.grid": true,
           "list.table.new": true,
           "work-orders-mine-notice": true
         },
@@ -54021,7 +53848,6 @@
         "/a/work-request-cancel": true,
         "/a/work-request-reject": true,
         "/a/work-request-workflow-action": true,
-        "/d/work-order-counts": true,
         "/d/work-order-crews": true,
         "/d/work-order-direct-purchase-lines": true,
         "/d/work-order-employee-options-opts": true,
@@ -54409,24 +54235,16 @@
         "/p/work-orders": {
           "filters": true,
           "links": true,
-          "list": {
-            "open": true
-          },
-          "list.grid": {
-            "open": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         },
         "/p/work-orders-mine": {
           "filters": true,
           "links": true,
           "list": true,
-          "list.table": {
-            "open": true
-          },
-          "list.table.grid": {
-            "open": true
-          },
+          "list.table": true,
+          "list.table.grid": true,
           "list.table.new": true,
           "work-orders-mine-notice": true
         },
@@ -54715,7 +54533,6 @@
         "/a/work-request-workflow-action": true,
         "/d/work-labour-rows": true,
         "/d/work-labour-totals": true,
-        "/d/work-order-counts": true,
         "/d/work-order-crews": true,
         "/d/work-order-direct-purchase-lines": true,
         "/d/work-order-employee-options-opts": true,
@@ -55117,24 +54934,16 @@
         "/p/work-orders": {
           "filters": true,
           "links": true,
-          "list": {
-            "open": true
-          },
-          "list.grid": {
-            "open": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         },
         "/p/work-orders-mine": {
           "filters": true,
           "links": true,
           "list": true,
-          "list.table": {
-            "open": true
-          },
-          "list.table.grid": {
-            "open": true
-          },
+          "list.table": true,
+          "list.table.grid": true,
           "list.table.new": true,
           "work-orders-mine-notice": true
         },
@@ -56450,7 +56259,6 @@
         "/a/work-request-cancel": true,
         "/a/work-request-reject": true,
         "/a/work-request-workflow-action": true,
-        "/d/work-order-counts": true,
         "/d/work-order-crews": true,
         "/d/work-order-employee-options-opts": true,
         "/d/work-order-failure-cause-options-opts": true,
@@ -56836,24 +56644,16 @@
         "/p/work-orders": {
           "filters": true,
           "links": true,
-          "list": {
-            "open": true
-          },
-          "list.grid": {
-            "open": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         },
         "/p/work-orders-mine": {
           "filters": true,
           "links": true,
           "list": true,
-          "list.table": {
-            "open": true
-          },
-          "list.table.grid": {
-            "open": true
-          },
+          "list.table": true,
+          "list.table.grid": true,
           "list.table.new": true,
           "work-orders-mine-notice": true
         },
@@ -74247,7 +74047,6 @@
         "/a/work.settings.save": true,
         "/d/work-labour-rows": true,
         "/d/work-labour-totals": true,
-        "/d/work-order-counts": true,
         "/d/work-order-crews": true,
         "/d/work-order-direct-purchase-lines": true,
         "/d/work-order-employee-options-opts": true,
@@ -74666,24 +74465,16 @@
         "/p/work-orders": {
           "filters": true,
           "links": true,
-          "list": {
-            "open": true
-          },
-          "list.grid": {
-            "open": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         },
         "/p/work-orders-mine": {
           "filters": true,
           "links": true,
           "list": true,
-          "list.table": {
-            "open": true
-          },
-          "list.table.grid": {
-            "open": true
-          },
+          "list.table": true,
+          "list.table.grid": true,
           "list.table.new": true,
           "work-orders-mine-notice": true
         },
@@ -74977,7 +74768,6 @@
         "/a/work-request-workflow-action": true,
         "/d/work-labour-rows": true,
         "/d/work-labour-totals": true,
-        "/d/work-order-counts": true,
         "/d/work-order-crews": true,
         "/d/work-order-employee-options-opts": true,
         "/d/work-order-failure-cause-options-opts": true,
@@ -75373,24 +75163,16 @@
         "/p/work-orders": {
           "filters": true,
           "links": true,
-          "list": {
-            "open": true
-          },
-          "list.grid": {
-            "open": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         },
         "/p/work-orders-mine": {
           "filters": true,
           "links": true,
           "list": true,
-          "list.table": {
-            "open": true
-          },
-          "list.table.grid": {
-            "open": true
-          },
+          "list.table": true,
+          "list.table.grid": true,
           "list.table.new": true,
           "work-orders-mine-notice": true
         },

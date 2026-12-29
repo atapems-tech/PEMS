@@ -175,6 +175,6 @@ public sealed class CmmsOperationsShippedTests
         var record = payload["pages"]!["cmms-operations"]!["payload"]!["regions"]!["content"]!.AsArray().OfType<JsonObject>()
             .Single(r => (string?)r["id"] == "pm");
         var given = Measures("cmms-ops-pm").Select(m => (string?)m["name"]).ToList();
-        Assert.All(record["inputs"]!["fields"]!.AsArray(), f => Assert.Contains((string?)f!["key"], given));
+        Assert.All((record["inputs"]?["fields"] ?? record["fields"])!.AsArray(), f => Assert.Contains(f is JsonObject field ? (string?)field["key"] : (string?)f, given));
     }
 }

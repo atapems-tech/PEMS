@@ -10528,9 +10528,20 @@
       "kind": "page",
       "layout": "list-page",
       "partOrder": [
+        "btn-back-explorer",
         "grid"
       ],
       "parts": {
+        "btn-back-explorer": {
+          "component": "button",
+          "label": {
+            "en": "Back to Explorer",
+            "fa": "بازگشت به کاوشگر"
+          },
+          "links": {
+            "href": "/p/relationship-explorer"
+          }
+        },
         "grid": {
           "columnOrder": [
             "tagNumber",
@@ -10921,6 +10932,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -11065,6 +11077,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -11209,6 +11222,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -11353,6 +11367,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -11497,6 +11512,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -11641,6 +11657,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -11785,6 +11802,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -11929,6 +11947,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -12073,6 +12092,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -12217,6 +12237,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -12361,6 +12382,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -12505,6 +12527,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -12649,6 +12672,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -12808,6 +12832,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -12966,6 +12991,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -13129,6 +13155,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -13292,6 +13319,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -13436,6 +13464,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -13580,6 +13609,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -13724,6 +13754,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -13868,6 +13899,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -14012,6 +14044,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -14156,6 +14189,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -14300,6 +14334,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -14444,6 +14479,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -14588,6 +14624,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -14732,6 +14769,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -14876,6 +14914,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -15020,6 +15059,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -15164,6 +15204,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -15308,6 +15349,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -15452,6 +15494,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -15596,6 +15639,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -15740,6 +15784,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -15884,6 +15929,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -16028,6 +16074,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -16172,6 +16219,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -16316,6 +16364,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -16460,6 +16509,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -16604,6 +16654,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -16748,6 +16799,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -16892,6 +16944,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -17055,6 +17108,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -17199,6 +17253,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -17343,6 +17398,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -17487,6 +17543,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -17631,6 +17688,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -17775,6 +17833,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -17919,6 +17978,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -18063,6 +18123,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -18207,6 +18268,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -18351,6 +18413,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -18495,6 +18558,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -18639,6 +18703,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -18783,6 +18848,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -18931,6 +18997,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -19075,6 +19142,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -19219,6 +19287,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -19363,6 +19432,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -19507,6 +19577,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -19651,6 +19722,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -19795,6 +19867,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -19939,6 +20012,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -20083,6 +20157,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -20227,6 +20302,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -20371,6 +20447,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -20515,6 +20592,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -20659,6 +20737,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -20803,6 +20882,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -20947,6 +21027,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -21091,6 +21172,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -21235,6 +21317,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -21379,6 +21462,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -21523,6 +21607,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -21667,6 +21752,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -21811,6 +21897,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -21955,6 +22042,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -22099,6 +22187,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -22243,6 +22332,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -22406,6 +22496,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -22568,6 +22659,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -22712,6 +22804,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }
@@ -22856,6 +22949,7 @@
           "work-orders.title": true
         },
         "/p/relationship-gap-report": {
+          "btn-back-explorer": true,
           "grid": {
             "explore": true
           }

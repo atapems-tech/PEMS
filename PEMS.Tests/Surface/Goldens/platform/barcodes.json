@@ -5,16 +5,40 @@
       "kind": "page",
       "layout": "detail-page",
       "partOrder": [
-        "go",
+        "btn-bulk",
+        "btn-scan",
+        "btn-verify",
         "recent"
       ],
       "parts": {
-        "go": {
-          "component": "content-blocks",
+        "btn-bulk": {
+          "component": "button",
+          "label": {
+            "en": "Bulk generate (Equipment)",
+            "fa": "ساخت گروهی بارکد تجهیزات"
+          },
           "links": {
-            "blocks[0].href": "/p/barcode-scan",
-            "blocks[1].href": "/p/barcode-verify",
-            "blocks[2].href": "/p/barcode-bulk"
+            "href": "/p/barcode-bulk"
+          }
+        },
+        "btn-scan": {
+          "component": "button",
+          "label": {
+            "en": "Scan or resolve",
+            "fa": "اسکن یا شناسایی"
+          },
+          "links": {
+            "href": "/p/barcode-scan"
+          }
+        },
+        "btn-verify": {
+          "component": "button",
+          "label": {
+            "en": "Verify code",
+            "fa": "تطبیق کد"
+          },
+          "links": {
+            "href": "/p/barcode-verify"
           }
         },
         "recent": {
@@ -86,7 +110,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 200
+              "width": 260
             },
             "createdDate": {
               "actions": [],
@@ -120,7 +144,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "number",
-              "width": 80
+              "width": 90
             },
             "status": {
               "actions": [],
@@ -136,8 +160,13 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 110
+              "tones": {
+                "Active": "success",
+                "Damaged": "danger",
+                "Retired": "neutral"
+              },
+              "type": "badge",
+              "width": 115
             },
             "symbology": {
               "actions": [],
@@ -154,7 +183,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 110
+              "width": 115
             },
             "targetId": {
               "actions": [],
@@ -239,7 +268,9 @@
       },
       "shows": {
         "/p/barcodes": {
-          "go": true,
+          "btn-bulk": true,
+          "btn-scan": true,
+          "btn-verify": true,
           "recent": {
             "label": true,
             "print": true
@@ -256,7 +287,9 @@
       },
       "shows": {
         "/p/barcodes": {
-          "go": true,
+          "btn-bulk": true,
+          "btn-scan": true,
+          "btn-verify": true,
           "recent": {
             "label": true,
             "print": true
@@ -273,7 +306,9 @@
       },
       "shows": {
         "/p/barcodes": {
-          "go": true,
+          "btn-bulk": true,
+          "btn-scan": true,
+          "btn-verify": true,
           "recent": {
             "label": true,
             "print": true
@@ -290,7 +325,9 @@
       },
       "shows": {
         "/p/barcodes": {
-          "go": true,
+          "btn-bulk": true,
+          "btn-scan": true,
+          "btn-verify": true,
           "recent": {
             "label": true,
             "print": true
@@ -307,7 +344,9 @@
       },
       "shows": {
         "/p/barcodes": {
-          "go": true,
+          "btn-bulk": true,
+          "btn-scan": true,
+          "btn-verify": true,
           "recent": {
             "label": true,
             "print": true
@@ -324,7 +363,9 @@
       },
       "shows": {
         "/p/barcodes": {
-          "go": true,
+          "btn-bulk": true,
+          "btn-scan": true,
+          "btn-verify": true,
           "recent": {
             "label": true,
             "print": true

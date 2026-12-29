@@ -145,7 +145,7 @@
           "storage-location"
         ],
         "where": {
-          "$expr": "row['quantity-on-hand'] <= row['reorder-point']",
+          "$expr": "row['reorder-point'] != null and row['quantity-on-hand'] <= row['reorder-point']",
           "is-active": true
         }
       },
@@ -768,7 +768,7 @@
                 {
                   "confirm": {
                     "en": "Deactivate this record?",
-                    "fa": "این رکورد غیرفعال کردن شود؟"
+                    "fa": "این رکورد غیرفعال شود؟"
                   },
                   "inDialog": false,
                   "key": "delete",
@@ -1024,7 +1024,7 @@
                 {
                   "confirm": {
                     "en": "Deactivate this record?",
-                    "fa": "این رکورد غیرفعال کردن شود؟"
+                    "fa": "این رکورد غیرفعال شود؟"
                   },
                   "inDialog": false,
                   "key": "delete",

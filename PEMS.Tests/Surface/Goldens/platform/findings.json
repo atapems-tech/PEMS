@@ -122,8 +122,8 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 110
+              "type": "badge",
+              "width": 115
             },
             "description": {
               "actions": [],
@@ -157,7 +157,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 140
+              "width": 160
             },
             "failureCause": {
               "actions": [],
@@ -208,7 +208,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "date",
-              "width": 130
+              "width": 125
             },
             "recommendedAction": {
               "actions": [],
@@ -242,7 +242,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 130
+              "width": 115
             },
             "statusText": {
               "actions": [],
@@ -258,8 +258,13 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 90
+              "tones": {
+                "Closed": "success",
+                "Linked": "info",
+                "Open": "warning"
+              },
+              "type": "badge",
+              "width": 115
             },
             "workRequestId": {
               "actions": [],
