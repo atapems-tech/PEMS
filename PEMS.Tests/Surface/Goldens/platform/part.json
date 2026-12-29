@@ -6,7 +6,7 @@
       "key": "part-catalogue.limits.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "part-catalogue.limits"
+        "model": "part-catalogue.limits"
       },
       "permission": "PartCatalogue.Admin",
       "success": {
@@ -47,7 +47,7 @@
         "map": {
           "low-value-up-to": "low-value-up-to"
         },
-        "recordType": "part-catalogue.limits"
+        "model": "part-catalogue.limits"
       },
       "permission": "PartCatalogue.Admin",
       "redirect": "/part-catalogue/limits/{id}",
@@ -66,7 +66,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "part-catalogue.limits",
+        "model": "part-catalogue.limits",
         "search": [],
         "sort": [
           "-created-at"
@@ -81,7 +81,7 @@
       "key": "part-catalogue.limits.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "part-catalogue.limits"
+        "model": "part-catalogue.limits"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1225,6 +1225,9 @@
   },
   "appliers": {},
   "definitions": {
+    "flow": [
+      "part-catalogue.request"
+    ],
     "menu": [
       "part-catalogue.admin-screen-menu",
       "part-catalogue.limits-model-menu",
@@ -1265,9 +1268,6 @@
     ],
     "reference-data": [
       "part-catalogue-reference-data"
-    ],
-    "workflow": [
-      "part-catalogue.request"
     ]
   },
   "facts": {
@@ -1618,7 +1618,7 @@
                   "step-key": "step-key"
                 },
                 "name": "step",
-                "recordType": "part-catalogue.step",
+                "recordModel": "part-catalogue.step",
                 "where": {
                   "approver-source": "AssignedPool"
                 }
@@ -1712,7 +1712,7 @@
                   "responsibility-key": "responsibility-key"
                 },
                 "name": "responsibility",
-                "recordType": "part-catalogue.responsibility",
+                "recordModel": "part-catalogue.responsibility",
                 "where": {
                   "kind": "CommodityPosition"
                 }
@@ -1795,7 +1795,7 @@
             "counts": [
               {
                 "name": "active",
-                "recordType": "part-catalogue.limits",
+                "recordModel": "part-catalogue.limits",
                 "where": {
                   "is-active": true
                 }
@@ -2225,7 +2225,7 @@
                   "normalized-name": "new-manufacturer-name"
                 },
                 "name": "known",
-                "recordType": "part-catalogue.manufacturer",
+                "recordModel": "part-catalogue.manufacturer",
                 "where": {
                   "is-active": true,
                   "is-wrong": false
@@ -2265,7 +2265,7 @@
                   "section": "section"
                 },
                 "name": "mapped",
-                "recordType": "part-catalogue.section-group"
+                "recordModel": "part-catalogue.section-group"
               },
               {
                 "match": {
@@ -2273,7 +2273,7 @@
                   "section": "section"
                 },
                 "name": "allowed",
-                "recordType": "part-catalogue.section-group"
+                "recordModel": "part-catalogue.section-group"
               }
             ],
             "field": "commodity-group-1",
@@ -2294,7 +2294,7 @@
                   "parent-group": "commodity-group-1"
                 },
                 "name": "mapped",
-                "recordType": "part-catalogue.group-child"
+                "recordModel": "part-catalogue.group-child"
               },
               {
                 "match": {
@@ -2302,7 +2302,7 @@
                   "parent-group": "commodity-group-1"
                 },
                 "name": "allowed",
-                "recordType": "part-catalogue.group-child"
+                "recordModel": "part-catalogue.group-child"
               }
             ],
             "field": "commodity-group-2",
@@ -2323,7 +2323,7 @@
                   "assigned-part-number": "assigned-part-number"
                 },
                 "name": "used",
-                "recordType": "part-catalogue.request",
+                "recordModel": "part-catalogue.request",
                 "where": {
                   "is-active": true,
                   "status": {
@@ -2724,7 +2724,7 @@
                   "name": "role-name"
                 },
                 "name": "role",
-                "recordType": "core.role"
+                "recordModel": "core.role"
               }
             ],
             "field": "role-name",
@@ -2936,7 +2936,7 @@
             "counts": [
               {
                 "name": "active",
-                "recordType": "part-catalogue.settings",
+                "recordModel": "part-catalogue.settings",
                 "where": {
                   "is-active": true
                 }

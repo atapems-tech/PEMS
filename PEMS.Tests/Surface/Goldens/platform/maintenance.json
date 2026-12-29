@@ -13,7 +13,7 @@
           "disciplineId": "discipline",
           "name": "name"
         },
-        "recordType": "organization.maintenance-group",
+        "model": "organization.maintenance-group",
         "rules": "form"
       },
       "redirect": "/p/maintenance-groups",
@@ -33,8 +33,8 @@
           "disciplineId": "discipline",
           "name": "name"
         },
+        "model": "organization.maintenance-group",
         "permission": "MaintenanceMasterData.Edit",
-        "recordType": "organization.maintenance-group",
         "required": [
           "name",
           "discipline"
@@ -53,8 +53,8 @@
       "key": "maintenance-groups-toggle",
       "kind": "action",
       "parameters": {
-        "permission": "MaintenanceMasterData.Edit",
-        "recordType": "organization.maintenance-group"
+        "model": "organization.maintenance-group",
+        "permission": "MaintenanceMasterData.Edit"
       },
       "redirect": "/p/maintenance-groups",
       "success": {
@@ -77,8 +77,8 @@
                 "en": "The assignment was not found.",
                 "fa": "تخصیص یافت نشد."
               },
-              "permission": "MaintenancePlan.Create",
-              "recordType": "maintenance.strategy-assignment"
+              "model": "maintenance.strategy-assignment",
+              "permission": "MaintenancePlan.Create"
             },
             "values": {
               "id": "field:id"
@@ -92,8 +92,8 @@
                 "en": "The assignment was not found.",
                 "fa": "تخصیص یافت نشد."
               },
-              "permission": "MaintenancePlan.Create",
-              "recordType": "maintenance.strategy"
+              "model": "maintenance.strategy",
+              "permission": "MaintenancePlan.Create"
             },
             "values": {
               "id": "step:a.strategy"
@@ -280,7 +280,7 @@
                 "title": "title",
                 "trigger": "trigger-type"
               },
-              "recordType": "work.pm-plan",
+              "model": "work.pm-plan",
               "rules": "form"
             },
             "values": {
@@ -315,7 +315,7 @@
       "parameters": {
         "deactivate": true,
         "gate": "edit",
-        "recordType": "work.pm-plan"
+        "model": "work.pm-plan"
       },
       "permission": "MaintenancePlan.Edit",
       "redirect": "/p/maintenance-plans",
@@ -355,8 +355,8 @@
                 "en": "The maintenance plan was not found.",
                 "fa": "برنامه‌ی نگهداری پیدا نشد."
               },
+              "model": "work.pm-plan",
               "permission": "MaintenancePlan.Edit",
-              "recordType": "work.pm-plan",
               "where": {
                 "is-active": true,
                 "schedule-mode": "Floating"
@@ -370,8 +370,8 @@
             "as": "assignment",
             "handler": "record.read",
             "parameters": {
-              "permission": "MaintenancePlan.Edit",
-              "recordType": "maintenance.strategy-assignment"
+              "model": "maintenance.strategy-assignment",
+              "permission": "MaintenancePlan.Edit"
             },
             "values": {
               "id": "step:plan.strategy-assignment"
@@ -386,10 +386,10 @@
               "match": {
                 "maintenance-plan": "plan"
               },
+              "model": "work.work-order",
               "optional": true,
               "order": "completion-date",
               "permission": "MaintenancePlan.Edit",
-              "recordType": "work.work-order",
               "where": {
                 "completion-date": {
                   "null": false
@@ -443,8 +443,8 @@
             "as": "moved",
             "handler": "record.update-where",
             "parameters": {
+              "model": "work.pm-plan",
               "permission": "MaintenancePlan.Edit",
-              "recordType": "work.pm-plan",
               "set": {
                 "last-completion-date": "values.done",
                 "next-due-date": "values.due"
@@ -500,8 +500,8 @@
             "parameters": {
               "measures": [
                 {
+                  "model": "work.pm-plan",
                   "name": "plans",
-                  "recordType": "work.pm-plan",
                   "where": {
                     "$or": [
                       {
@@ -620,8 +620,8 @@
                 "en": "This plan does not exist or already has an active (not completed) Work Order; no new Work Order was made, so that there is no duplicate.",
                 "fa": "این Plan یا وجود ندارد یا از قبل یک Work Order فعال (تکمیل‌نشده) دارد - برای جلوگیری از تکرار، Work Order جدید ساخته نشد."
               },
+              "model": "work.pm-plan",
               "permission": "MaintenancePlan.Edit",
-              "recordType": "work.pm-plan",
               "where": {
                 "$or": [
                   {
@@ -665,8 +665,8 @@
             "as": "assignment",
             "handler": "record.read",
             "parameters": {
-              "permission": "MaintenancePlan.Edit",
-              "recordType": "maintenance.strategy-assignment"
+              "model": "maintenance.strategy-assignment",
+              "permission": "MaintenancePlan.Edit"
             },
             "values": {
               "id": "step:plan.strategy-assignment"
@@ -677,8 +677,8 @@
             "as": "strategy",
             "handler": "record.read",
             "parameters": {
-              "permission": "MaintenancePlan.Edit",
-              "recordType": "work.plan-strategy"
+              "model": "work.plan-strategy",
+              "permission": "MaintenancePlan.Edit"
             },
             "values": {
               "id": "step:plan.strategy"
@@ -691,9 +691,9 @@
               "match": {
                 "equipment": "equipment"
               },
+              "model": "assets.equipment-criticality",
               "optional": true,
               "permission": "MaintenancePlan.Edit",
-              "recordType": "assets.equipment-criticality",
               "where": {
                 "is-active": true
               }
@@ -709,9 +709,9 @@
               "match": {
                 "id": "id"
               },
+              "model": "organization.discipline",
               "optional": true,
-              "permission": "MaintenancePlan.Edit",
-              "recordType": "organization.discipline"
+              "permission": "MaintenancePlan.Edit"
             },
             "values": {
               "id": "step:strategy.owner-discipline"
@@ -828,7 +828,7 @@
                 "text": "description",
                 "type": "work-order-type"
               },
-              "recordType": "work.work-order"
+              "model": "work.work-order"
             },
             "values": {
               "due": "step:plan.next-due-date",
@@ -854,15 +854,15 @@
                 "task-number": "task-number",
                 "title": "title"
               },
+              "model": "work.order-task",
               "parent": "work-order",
-              "recordType": "work.order-task",
               "source": {
                 "match": {
                   "job-plan": "jobPlan"
                 },
+                "model": "work.job-plan-task",
                 "order": "task-number",
-                "permission": "MaintenancePlan.Edit",
-                "recordType": "work.job-plan-task"
+                "permission": "MaintenancePlan.Edit"
               }
             },
             "values": {
@@ -881,14 +881,14 @@
                 "planned-hours": "planned-hours",
                 "skill": "skill"
               },
+              "model": "work.order-skill",
               "parent": "work-order",
-              "recordType": "work.order-skill",
               "source": {
                 "match": {
                   "job-plan": "jobPlan"
                 },
-                "permission": "MaintenancePlan.Edit",
-                "recordType": "work.job-plan-skill"
+                "model": "work.job-plan-skill",
+                "permission": "MaintenancePlan.Edit"
               }
             },
             "values": {
@@ -907,14 +907,14 @@
                 "required-quantity": "required-quantity",
                 "uom": "uom"
               },
+              "model": "work.work-order-material",
               "parent": "work-order",
-              "recordType": "work.work-order-material",
               "source": {
                 "match": {
                   "job-plan": "jobPlan"
                 },
-                "permission": "MaintenancePlan.Edit",
-                "recordType": "work.job-plan-material"
+                "model": "work.job-plan-material",
+                "permission": "MaintenancePlan.Edit"
               }
             },
             "values": {
@@ -934,7 +934,7 @@
                 "reason": "reason",
                 "to": "to-status"
               },
-              "recordType": "work.work-order-status"
+              "model": "work.work-order-status"
             },
             "values": {
               "from": "literal:",
@@ -950,8 +950,8 @@
             "as": "moved",
             "handler": "record.update-where",
             "parameters": {
+              "model": "work.pm-plan",
               "permission": "MaintenancePlan.Edit",
-              "recordType": "work.pm-plan",
               "set": {
                 "last-execution-date": "values.now",
                 "next-due-date": "values.due"
@@ -990,8 +990,8 @@
                 "en": "The maintenance plan was not found.",
                 "fa": "برنامه‌ی نگهداری پیدا نشد."
               },
-              "permission": "MaintenancePlan.Edit",
-              "recordType": "work.pm-plan"
+              "model": "work.pm-plan",
+              "permission": "MaintenancePlan.Edit"
             },
             "values": {
               "id": "field:planId"
@@ -1001,8 +1001,8 @@
             "as": "meter",
             "handler": "record.update-where",
             "parameters": {
+              "model": "work.pm-plan",
               "permission": "MaintenancePlan.Edit",
-              "recordType": "work.pm-plan",
               "set": {
                 "last-execution-meter-reading": "number(values.currentReading)",
                 "next-due-meter-reading": "number(values.currentReading) + row['meter-interval']"
@@ -1036,7 +1036,7 @@
       "key": "maintenance.settings.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "maintenance.settings"
+        "model": "maintenance.settings"
       },
       "permission": "maintenance.settings.delete",
       "success": {
@@ -1181,7 +1181,7 @@
           "weekly-days": "weekly-days",
           "yearly-days": "yearly-days"
         },
-        "recordType": "maintenance.settings"
+        "model": "maintenance.settings"
       },
       "permission": "maintenance.settings.write",
       "redirect": "/maintenance/settings/{id}",
@@ -1224,10 +1224,10 @@
         ],
         "counts": [
           {
+            "model": "work.work-order",
             "name": "overdueCount",
             "on": "id",
             "parent": "id",
-            "recordType": "work.work-order",
             "where": {
               "due-date": {
                 "lt": "$now"
@@ -1272,6 +1272,7 @@
             "name": "assignedTeamName"
           }
         ],
+        "model": "work.work-order",
         "orderBy": [
           {
             "expression": "row['due-date'] == null"
@@ -1284,7 +1285,6 @@
             "expression": "row.priority == 'Critical'"
           }
         ],
-        "recordType": "work.work-order",
         "search": [
           "work-order-number",
           "work-order-type",
@@ -1350,10 +1350,10 @@
         ],
         "counts": [
           {
+            "model": "work.work-order",
             "name": "overdueCount",
             "on": "id",
             "parent": "id",
-            "recordType": "work.work-order",
             "where": {
               "planned-finish": {
                 "lt": "$now"
@@ -1400,6 +1400,7 @@
             "name": "employee"
           }
         ],
+        "model": "work.work-order",
         "overlaps": [
           {
             "by": "assigned-employee",
@@ -1415,7 +1416,6 @@
             "start": "planned-start"
           }
         ],
-        "recordType": "work.work-order",
         "sort": [
           "planned-start"
         ],
@@ -1479,13 +1479,13 @@
             "name": "team"
           }
         ],
+        "model": "work.work-order",
         "orderBy": [
           {
             "desc": true,
             "expression": "row.priority == 'Critical'"
           }
         ],
-        "recordType": "work.work-order",
         "sort": [
           "created-at"
         ],
@@ -1532,8 +1532,8 @@
             "name": "disciplineText"
           }
         ],
+        "model": "organization.maintenance-group",
         "permission": "MaintenanceMasterData.View",
-        "recordType": "organization.maintenance-group",
         "search": [
           "code",
           "name",
@@ -1601,8 +1601,8 @@
             "target": "assets.equipment-class"
           }
         ],
+        "model": "maintenance.strategy-assignment",
         "permission": "MaintenancePlan.Create",
-        "recordType": "maintenance.strategy-assignment",
         "sort": [
           "equipment",
           "strategy"
@@ -1642,8 +1642,8 @@
           "plan-number",
           "next-due-date"
         ],
+        "model": "work.pm-plan",
         "permission": "MaintenancePlan.Edit",
-        "recordType": "work.pm-plan",
         "sort": [
           "next-due-date"
         ],
@@ -1691,8 +1691,8 @@
           "plan-number",
           "next-due-date"
         ],
+        "model": "work.pm-plan",
         "permission": "MaintenancePlan.Edit",
-        "recordType": "work.pm-plan",
         "sort": [
           "plan-number"
         ],
@@ -1737,8 +1737,8 @@
                 "en": "The assignment was not found.",
                 "fa": "تخصیص یافت نشد."
               },
-              "permission": "MaintenancePlan.Create",
-              "recordType": "maintenance.strategy-assignment"
+              "model": "maintenance.strategy-assignment",
+              "permission": "MaintenancePlan.Create"
             },
             "values": {
               "id": "field:id"
@@ -1752,8 +1752,8 @@
                 "en": "The assignment was not found.",
                 "fa": "تخصیص یافت نشد."
               },
-              "permission": "MaintenancePlan.Create",
-              "recordType": "maintenance.strategy"
+              "model": "maintenance.strategy",
+              "permission": "MaintenancePlan.Create"
             },
             "values": {
               "id": "step:a.strategy"
@@ -1770,8 +1770,8 @@
                 "en": "The assignment was not found.",
                 "fa": "تخصیص یافت نشد."
               },
-              "permission": "MaintenancePlan.Create",
-              "recordType": "assets.equipment"
+              "model": "assets.equipment",
+              "permission": "MaintenancePlan.Create"
             },
             "values": {
               "eid": "step:a.equipment"
@@ -1784,9 +1784,9 @@
               "match": {
                 "id": "fid"
               },
+              "model": "maintenance.failure-mode",
               "optional": true,
-              "permission": "MaintenancePlan.Create",
-              "recordType": "maintenance.failure-mode"
+              "permission": "MaintenancePlan.Create"
             },
             "values": {
               "fid": "step:s.failure-mode"
@@ -1800,9 +1800,9 @@
               "match": {
                 "equipment": "eid"
               },
+              "model": "assets.equipment-criticality",
               "optional": true,
               "permission": "MaintenancePlan.Create",
-              "recordType": "assets.equipment-criticality",
               "where": {
                 "is-active": true
               }
@@ -1894,8 +1894,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{job-plan-number} - {title}",
-        "order": "job-plan-number",
-        "recordType": "work.job-plan"
+        "model": "work.job-plan",
+        "order": "job-plan-number"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1935,10 +1935,10 @@
             "everyRow": true,
             "field": "criticality-class",
             "measure": "min",
+            "model": "assets.equipment-criticality",
             "name": "criticalityClass",
             "on": "equipment",
             "parent": "equipment",
-            "recordType": "assets.equipment-criticality",
             "where": {
               "is-active": true
             }
@@ -1979,7 +1979,7 @@
             "name": "strategyType"
           }
         ],
-        "recordType": "work.pm-plan",
+        "model": "work.pm-plan",
         "sort": [
           "next-due-date"
         ],
@@ -2023,7 +2023,7 @@
             "name": "maintenance-type_label"
           }
         ],
-        "recordType": "maintenance.activity",
+        "model": "maintenance.activity",
         "search": [
           "code",
           "name",
@@ -2046,7 +2046,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "maintenance.activity"
+        "model": "maintenance.activity"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2067,7 +2067,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "maintenance.failure-cause",
+        "model": "maintenance.failure-cause",
         "search": [
           "code",
           "name",
@@ -2087,7 +2087,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "maintenance.failure-cause"
+        "model": "maintenance.failure-cause"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2108,7 +2108,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "maintenance.failure-consequence",
+        "model": "maintenance.failure-consequence",
         "search": [
           "code",
           "name",
@@ -2128,7 +2128,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "maintenance.failure-consequence"
+        "model": "maintenance.failure-consequence"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2148,7 +2148,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "maintenance.failure-effect",
+        "model": "maintenance.failure-effect",
         "search": [
           "code",
           "name",
@@ -2167,7 +2167,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "maintenance.failure-effect"
+        "model": "maintenance.failure-effect"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2208,7 +2208,7 @@
             "name": "consequence_label"
           }
         ],
-        "recordType": "maintenance.failure-mode",
+        "model": "maintenance.failure-mode",
         "search": [
           "code",
           "name",
@@ -2229,7 +2229,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "maintenance.failure-mode"
+        "model": "maintenance.failure-mode"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2258,7 +2258,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "maintenance.settings",
+        "model": "maintenance.settings",
         "search": [
           "preventive-type",
           "predictive-type",
@@ -2279,7 +2279,7 @@
       "key": "maintenance.settings.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "maintenance.settings"
+        "model": "maintenance.settings"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2392,7 +2392,7 @@
             "name": "supersedes_label"
           }
         ],
-        "recordType": "maintenance.strategy",
+        "model": "maintenance.strategy",
         "search": [
           "strategy-type",
           "status",
@@ -2468,7 +2468,7 @@
             "name": "override-approved-by_label"
           }
         ],
-        "recordType": "maintenance.strategy-assignment",
+        "model": "maintenance.strategy-assignment",
         "search": [
           "status",
           "override-status",
@@ -2488,7 +2488,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "status",
-        "recordType": "maintenance.strategy-assignment"
+        "model": "maintenance.strategy-assignment"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2530,7 +2530,7 @@
             "name": "actor-employee_label"
           }
         ],
-        "recordType": "maintenance.strategy-history",
+        "model": "maintenance.strategy-history",
         "search": [
           "action",
           "from-status",
@@ -2552,7 +2552,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "action",
-        "recordType": "maintenance.strategy-history"
+        "model": "maintenance.strategy-history"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2573,7 +2573,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "maintenance.strategy-type",
+        "model": "maintenance.strategy-type",
         "search": [
           "code",
           "name",
@@ -2593,7 +2593,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "maintenance.strategy-type"
+        "model": "maintenance.strategy-type"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2604,7 +2604,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "strategy-type",
-        "recordType": "maintenance.strategy"
+        "model": "maintenance.strategy"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -12687,6 +12687,9 @@
       "maintenance-plan-job-plans",
       "maintenance-plan-list"
     ],
+    "flow": [
+      "maintenance.strategy-approval"
+    ],
     "form": [
       "maintenance-groups",
       "maintenance-plan-create",
@@ -12751,9 +12754,6 @@
       "maintenance-skills",
       "maintenance-strategy-types",
       "maintenance-type"
-    ],
-    "workflow": [
-      "maintenance.strategy-approval"
     ]
   },
   "facts": {
@@ -13265,7 +13265,7 @@
             "counts": [
               {
                 "name": "active",
-                "recordType": "maintenance.settings",
+                "recordModel": "maintenance.settings",
                 "where": {
                   "is-active": true
                 }
@@ -13620,7 +13620,7 @@
                   "start-date": "start-date"
                 },
                 "name": "held",
-                "recordType": "maintenance.strategy"
+                "recordModel": "maintenance.strategy"
               }
             ],
             "field": "start-date",
@@ -13796,7 +13796,7 @@
                   "id": "equipment-class"
                 },
                 "name": "active",
-                "recordType": "assets.equipment-class",
+                "recordModel": "assets.equipment-class",
                 "where": {
                   "is-active": true
                 }
@@ -13821,7 +13821,7 @@
                   "id": "failure-mode"
                 },
                 "name": "active",
-                "recordType": "maintenance.failure-mode",
+                "recordModel": "maintenance.failure-mode",
                 "where": {
                   "is-active": true
                 }
@@ -13843,7 +13843,7 @@
             "counts": [
               {
                 "name": "fits",
-                "recordType": "maintenance.failure-mode",
+                "recordModel": "maintenance.failure-mode",
                 "where": {
                   "equipment-class": {
                     "tree": {
@@ -13875,7 +13875,7 @@
                   "id": "failure-cause"
                 },
                 "name": "active",
-                "recordType": "maintenance.failure-cause",
+                "recordModel": "maintenance.failure-cause",
                 "where": {
                   "is-active": true
                 }
@@ -13900,7 +13900,7 @@
                   "id": "owner-discipline"
                 },
                 "name": "active",
-                "recordType": "organization.discipline",
+                "recordModel": "organization.discipline",
                 "where": {
                   "is-active": true
                 }
@@ -13927,7 +13927,7 @@
                   "strategy-type": "strategy-type"
                 },
                 "name": "same",
-                "recordType": "maintenance.strategy",
+                "recordModel": "maintenance.strategy",
                 "where": {
                   "family-id": {
                     "ne": "param:family-id"

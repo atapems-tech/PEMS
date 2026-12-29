@@ -15,7 +15,7 @@
                 "en": "The document was not found.",
                 "fa": "مدرک پیدا نشد."
               },
-              "recordType": "documents.item"
+              "model": "documents.item"
             },
             "values": {
               "id": "field:id"
@@ -40,7 +40,7 @@
               "args": {
                 "q": "param:text"
               },
-              "recordType": "reliability.engineering-relationship",
+              "model": "reliability.engineering-relationship",
               "source": "eng-doc-alike",
               "values": {
                 "ai-proposed": "true",
@@ -108,7 +108,7 @@
                   "when": "not (coalesce(row.status, 'Draft') in ['Checked'])"
                 }
               ],
-              "recordType": "documents.item"
+              "model": "documents.item"
             },
             "values": {
               "actorName": "step:who.name",
@@ -155,7 +155,7 @@
                   "when": "not (coalesce(row.status, 'Draft') in ['Submitted'])"
                 }
               ],
-              "recordType": "documents.item"
+              "model": "documents.item"
             },
             "values": {
               "actorName": "step:who.name",
@@ -190,8 +190,8 @@
                 "en": "The incoming letter was not found.",
                 "fa": "نامه‌ی وارده‌ی انتخاب‌شده یافت نشد."
               },
+              "model": "correspondence.letter",
               "permission": "Document.RecordClientResponse",
-              "recordType": "correspondence.letter",
               "where": {
                 "is-active": true
               }
@@ -260,8 +260,8 @@
                   "when": "not (coalesce(row.status, 'Draft') in ['Issued'])"
                 }
               ],
-              "permission": "Document.RecordClientResponse",
-              "recordType": "documents.item"
+              "model": "documents.item",
+              "permission": "Document.RecordClientResponse"
             },
             "values": {
               "clientComment": "step:v.comment",
@@ -294,7 +294,7 @@
               "map": {
                 "actionStatus": "action-status"
               },
-              "recordType": "vdr.comment"
+              "model": "vdr.comment"
             },
             "values": {
               "actionStatus": "field:actionStatus",
@@ -340,7 +340,7 @@
                 "fileSize": "file-size",
                 "mimeType": "mime-type"
               },
-              "recordType": "vdr.file"
+              "model": "vdr.file"
             },
             "values": {
               "fileExtension": "step:up.extension",
@@ -377,7 +377,7 @@
                 "vdrSubmissionId": "submission",
                 "zone": "zone"
               },
-              "recordType": "vdr.comment"
+              "model": "vdr.comment"
             },
             "values": {
               "attachment": "step:att.id",
@@ -414,7 +414,7 @@
             "as": "file",
             "handler": "record.read",
             "parameters": {
-              "recordType": "vdr.file"
+              "model": "vdr.file"
             },
             "values": {
               "id": "field:fileId"
@@ -436,7 +436,7 @@
                 "x": "pin-x",
                 "y": "pin-y"
               },
-              "recordType": "vdr.comment"
+              "model": "vdr.comment"
             },
             "values": {
               "id": "literal:",
@@ -481,7 +481,7 @@
                 "fileSize": "file-size",
                 "mimeType": "mime-type"
               },
-              "recordType": "vdr.file"
+              "model": "vdr.file"
             },
             "values": {
               "fileExtension": "step:rup.extension",
@@ -497,7 +497,7 @@
             "as": "c",
             "handler": "record.read",
             "parameters": {
-              "recordType": "vdr.comment"
+              "model": "vdr.comment"
             },
             "values": {
               "id": "field:commentId"
@@ -509,7 +509,7 @@
               "map": {
                 "responseText": "response-text"
               },
-              "recordType": "vdr.comment"
+              "model": "vdr.comment"
             },
             "values": {
               "id": "field:commentId",
@@ -522,7 +522,7 @@
               "map": {
                 "replyAttachment": "reply-attachment"
               },
-              "recordType": "vdr.comment"
+              "model": "vdr.comment"
             },
             "values": {
               "id": "field:commentId",
@@ -536,7 +536,7 @@
               "map": {
                 "actionStatus": "action-status"
               },
-              "recordType": "vdr.comment"
+              "model": "vdr.comment"
             },
             "values": {
               "actionStatus": "literal:Verified",
@@ -593,7 +593,7 @@
                 "projectId": "project",
                 "title": "title"
               },
-              "recordType": "documents.item",
+              "model": "documents.item",
               "required": [
                 "title",
                 "document-type",
@@ -601,8 +601,8 @@
               ],
               "seed": [
                 {
+                  "model": "documents.revision",
                   "parent": "document",
-                  "recordType": "documents.revision",
                   "values": {
                     "comment": "Initial Revision",
                     "revision-date": "$now",
@@ -677,7 +677,7 @@
                 "en": "Document not found.",
                 "fa": "مدرک یافت نشد."
               },
-              "recordType": "documents.item"
+              "model": "documents.item"
             },
             "values": {
               "id": "field:id"
@@ -691,9 +691,9 @@
               "match": {
                 "document": "document"
               },
+              "model": "documents.revision",
               "optional": true,
-              "order": "id",
-              "recordType": "documents.revision"
+              "order": "id"
             },
             "values": {
               "document": "field:id"
@@ -707,9 +707,9 @@
               "match": {
                 "document": "document"
               },
+              "model": "documents.revision",
               "optional": true,
-              "orderExpr": "if(contains(coalesce(row['revision-no'], ''), '.'), -1, coalesce(number(row['revision-no']), -1))",
-              "recordType": "documents.revision"
+              "orderExpr": "if(contains(coalesce(row['revision-no'], ''), '.'), -1, coalesce(number(row['revision-no']), -1))"
             },
             "values": {
               "document": "field:id"
@@ -765,7 +765,7 @@
                 "revisionNo": "revision-no",
                 "vendorComment": "vendor-comment"
               },
-              "recordType": "documents.revision",
+              "model": "documents.revision",
               "unique": [
                 {
                   "fields": [
@@ -797,7 +797,7 @@
               "map": {
                 "status": "status"
               },
-              "recordType": "documents.revision"
+              "model": "documents.revision"
             },
             "values": {
               "id": "step:last.id",
@@ -816,7 +816,7 @@
                 "revisionNo": "revision-no",
                 "status": "status"
               },
-              "recordType": "documents.item"
+              "model": "documents.item"
             },
             "values": {
               "clientComment": "literal:",
@@ -830,7 +830,7 @@
           {
             "handler": "record.update-where",
             "parameters": {
-              "recordType": "vdr.comment",
+              "model": "vdr.comment",
               "set": {
                 "triggered-revision": "values.revision"
               },
@@ -873,7 +873,7 @@
                 "en": "Document not found.",
                 "fa": "مدرک یافت نشد."
               },
-              "recordType": "documents.item",
+              "model": "documents.item",
               "where": {
                 "is-active": true
               }
@@ -885,7 +885,7 @@
           {
             "handler": "record.update-where",
             "parameters": {
-              "recordType": "documents.item",
+              "model": "documents.item",
               "set": {
                 "deleted-date": "now()",
                 "is-active": "false",
@@ -927,8 +927,8 @@
                 "en": "The file was not found.",
                 "fa": "فایل یافت نشد."
               },
+              "model": "ai.file",
               "permission": "EngineeringDocuments.Edit",
-              "recordType": "ai.file",
               "where": {
                 "is-active": true
               }
@@ -941,8 +941,8 @@
           {
             "handler": "record.update-where",
             "parameters": {
+              "model": "ai.file",
               "permission": "EngineeringDocuments.Edit",
-              "recordType": "ai.file",
               "set": {
                 "is-active": "false"
               },
@@ -1007,7 +1007,7 @@
                 "relatedMRId": "related-mr",
                 "title": "title"
               },
-              "recordType": "documents.item",
+              "model": "documents.item",
               "required": [
                 "document-no",
                 "title",
@@ -1097,7 +1097,7 @@
                 "frozen": "frozen",
                 "reason": "freeze-reason"
               },
-              "recordType": "documents.item"
+              "model": "documents.item"
             },
             "values": {
               "by": "context:employeeId",
@@ -1109,7 +1109,7 @@
           {
             "handler": "record.update-where",
             "parameters": {
-              "recordType": "documents.item",
+              "model": "documents.item",
               "set": {
                 "frozen-date": "now()"
               },
@@ -1174,7 +1174,7 @@
               "map": {
                 "onHold": "on-hold"
               },
-              "recordType": "documents.item"
+              "model": "documents.item"
             },
             "values": {
               "id": "field:id",
@@ -1192,7 +1192,7 @@
                 "reason": "reason",
                 "responsibleDiscipline": "responsible-discipline"
               },
-              "recordType": "vdr.hold-cycle"
+              "model": "vdr.hold-cycle"
             },
             "values": {
               "document": "field:id",
@@ -1259,8 +1259,8 @@
                 "en": "Your discipline was not asked to review this document (IDC).",
                 "fa": "دیسیپلین شما برای بازبینی IDC این مدرک ارجاع نشده است."
               },
-              "permission": "EngineeringDocuments.View",
-              "recordType": "documents.idc-referral"
+              "model": "documents.idc-referral",
+              "permission": "EngineeringDocuments.View"
             },
             "values": {
               "discipline": "step:v.discipline",
@@ -1280,7 +1280,7 @@
                   "when": "not (coalesce(row.status, 'Draft') in ['IDC Review'])"
                 }
               ],
-              "recordType": "documents.item"
+              "model": "documents.item"
             },
             "values": {
               "comment": "field:comment",
@@ -1360,7 +1360,7 @@
                   "when": "not (coalesce(row.status, 'Draft') in ['Approved'])"
                 }
               ],
-              "recordType": "documents.item"
+              "model": "documents.item"
             },
             "values": {
               "comment": "field:comment",
@@ -1373,7 +1373,7 @@
             "as": "d",
             "handler": "record.read",
             "parameters": {
-              "recordType": "documents.item"
+              "model": "documents.item"
             },
             "values": {
               "id": "field:id"
@@ -1422,7 +1422,7 @@
                 "subject": "subject",
                 "type": "letter-type"
               },
-              "recordType": "correspondence.letter"
+              "model": "correspondence.letter"
             },
             "values": {
               "body": "field:letterBody",
@@ -1451,7 +1451,7 @@
                 "letter": "letter",
                 "receiver": "external-name"
               },
-              "recordType": "correspondence.letter-recipient"
+              "model": "correspondence.letter-recipient"
             },
             "values": {
               "department": "step:v.department",
@@ -1489,7 +1489,7 @@
                   "when": "not (coalesce(row.status, 'Draft') in ['Submitted', 'Checked'])"
                 }
               ],
-              "recordType": "documents.item"
+              "model": "documents.item"
             },
             "values": {
               "comment": "field:comment",
@@ -1536,7 +1536,7 @@
               "map": {
                 "onHold": "on-hold"
               },
-              "recordType": "documents.item"
+              "model": "documents.item"
             },
             "values": {
               "id": "field:id",
@@ -1556,8 +1556,8 @@
                 "en": "No open hold record was found for this document.",
                 "fa": "رکورد Hold باز برای این مدرک یافت نشد."
               },
+              "model": "vdr.hold-cycle",
               "order": "created-at",
-              "recordType": "vdr.hold-cycle",
               "where": {
                 "release-date": {
                   "null": true
@@ -1576,7 +1576,7 @@
                 "releaseBy": "release-by",
                 "releaseReason": "release-reason"
               },
-              "recordType": "vdr.hold-cycle"
+              "model": "vdr.hold-cycle"
             },
             "values": {
               "id": "step:open.id",
@@ -1612,7 +1612,7 @@
                   "when": "not (coalesce(row.status, 'Draft') in ['Submitted', 'Checked'])"
                 }
               ],
-              "recordType": "documents.item"
+              "model": "documents.item"
             },
             "values": {
               "comment": "field:comment",
@@ -1642,7 +1642,7 @@
               "map": {
                 "idcDisciplineIds": "review-disciplines"
               },
-              "recordType": "documents.item"
+              "model": "documents.item"
             },
             "values": {
               "id": "field:id",
@@ -1662,7 +1662,7 @@
                   "when": "not (coalesce(row.status, 'Draft') in ['Draft', 'Rejected', 'Revise & Resubmit'])"
                 }
               ],
-              "recordType": "documents.item"
+              "model": "documents.item"
             },
             "values": {
               "comment": "field:comment",
@@ -1712,7 +1712,7 @@
                 "frozen": "frozen",
                 "reason": "unfreeze-reason"
               },
-              "recordType": "documents.item"
+              "model": "documents.item"
             },
             "values": {
               "by": "context:employeeId",
@@ -1724,7 +1724,7 @@
           {
             "handler": "record.update-where",
             "parameters": {
-              "recordType": "documents.item",
+              "model": "documents.item",
               "set": {
                 "unfrozen-date": "now()"
               },
@@ -1759,8 +1759,8 @@
                 "en": "The document was not found.",
                 "fa": "مدرک پیدا نشد."
               },
-              "permission": "EngineeringDocuments.Edit",
-              "recordType": "documents.item"
+              "model": "documents.item",
+              "permission": "EngineeringDocuments.Edit"
             },
             "values": {
               "id": "field:documentId"
@@ -1778,8 +1778,8 @@
                 "en": "The chosen revision does not belong to this document.",
                 "fa": "رویژن انتخاب‌شده متعلق به این مدرک نیست."
               },
-              "permission": "EngineeringDocuments.Edit",
-              "recordType": "documents.revision"
+              "model": "documents.revision",
+              "permission": "EngineeringDocuments.Edit"
             },
             "values": {
               "document": "field:documentId",
@@ -1794,9 +1794,9 @@
               "match": {
                 "revision": "revision"
               },
+              "model": "ai.file",
               "optional": true,
               "permission": "EngineeringDocuments.Edit",
-              "recordType": "ai.file",
               "where": {
                 "is-active": true,
                 "official": true
@@ -1850,7 +1850,7 @@
                 "role": "file-role",
                 "size": "file-size"
               },
-              "recordType": "ai.file"
+              "model": "ai.file"
             },
             "values": {
               "contentType": "step:up.contentType",
@@ -2004,7 +2004,7 @@
                 "commentText": "comment-text",
                 "documentId": "vdr-item"
               },
-              "recordType": "vdr.comment"
+              "model": "vdr.comment"
             },
             "values": {
               "id": "literal:"
@@ -2014,7 +2014,7 @@
             "as": "doc",
             "handler": "record.read",
             "parameters": {
-              "recordType": "documents.item"
+              "model": "documents.item"
             },
             "values": {
               "id": "field:documentId"
@@ -2027,7 +2027,7 @@
               "map": {
                 "stage": "ai-stage"
               },
-              "recordType": "documents.item"
+              "model": "documents.item"
             },
             "values": {
               "id": "field:documentId",
@@ -2065,7 +2065,7 @@
               "map": {
                 "stage": "ai-stage"
               },
-              "recordType": "documents.item"
+              "model": "documents.item"
             },
             "values": {
               "id": "field:documentId",
@@ -2096,8 +2096,8 @@
                 "en": "The classification was not found.",
                 "fa": "رکورد Classification یافت نشد."
               },
-              "permission": "EngineeringDocuments.Approve",
-              "recordType": "ai.classification"
+              "model": "ai.classification",
+              "permission": "EngineeringDocuments.Approve"
             },
             "values": {
               "id": "field:classificationId"
@@ -2111,8 +2111,8 @@
                 "en": "The document of this classification was not found.",
                 "fa": "مدرک مرتبط یافت نشد."
               },
-              "permission": "EngineeringDocuments.Approve",
-              "recordType": "documents.item"
+              "model": "documents.item",
+              "permission": "EngineeringDocuments.Approve"
             },
             "values": {
               "id": "step:c.document"
@@ -2125,9 +2125,9 @@
               "match": {
                 "code": "code"
               },
+              "model": "organization.discipline",
               "optional": true,
-              "permission": "EngineeringDocuments.Approve",
-              "recordType": "organization.discipline"
+              "permission": "EngineeringDocuments.Approve"
             },
             "values": {
               "code": "step:c.discipline-code",
@@ -2142,9 +2142,9 @@
               "match": {
                 "name": "code"
               },
+              "model": "organization.discipline",
               "optional": true,
-              "permission": "EngineeringDocuments.Approve",
-              "recordType": "organization.discipline"
+              "permission": "EngineeringDocuments.Approve"
             },
             "values": {
               "code": "step:c.discipline-code",
@@ -2159,9 +2159,9 @@
               "match": {
                 "mr-number": "number"
               },
+              "model": "supply.material-requisition",
               "optional": true,
-              "permission": "EngineeringDocuments.Approve",
-              "recordType": "supply.material-requisition"
+              "permission": "EngineeringDocuments.Approve"
             },
             "values": {
               "code": "step:c.discipline-code",
@@ -2207,7 +2207,7 @@
                 "stage": "ai-stage",
                 "type": "document-type"
               },
-              "recordType": "documents.item"
+              "model": "documents.item"
             },
             "values": {
               "discipline": "step:v.discipline",
@@ -2225,7 +2225,7 @@
               "map": {
                 "vendorId": "vendor"
               },
-              "recordType": "documents.item",
+              "model": "documents.item",
               "resolve": {
                 "vendorId": {
                   "by": "Name",
@@ -2256,8 +2256,8 @@
                 "by": "reviewed-by",
                 "status": "review-status"
               },
-              "permission": "EngineeringDocuments.Approve",
-              "recordType": "ai.classification"
+              "model": "ai.classification",
+              "permission": "EngineeringDocuments.Approve"
             },
             "values": {
               "at": "step:v.now",
@@ -2288,7 +2288,7 @@
               "map": {
                 "status": "review-status"
               },
-              "recordType": "documents.tag-link"
+              "model": "documents.tag-link"
             },
             "values": {
               "id": "field:tagLinkId",
@@ -2318,7 +2318,7 @@
               "map": {
                 "actionStatus": "action-status"
               },
-              "recordType": "vdr.comment"
+              "model": "vdr.comment"
             },
             "values": {
               "actionStatus": "field:actionStatus",
@@ -2344,7 +2344,7 @@
             "as": "c",
             "handler": "record.read",
             "parameters": {
-              "recordType": "vdr.comment"
+              "model": "vdr.comment"
             },
             "values": {
               "id": "field:commentId"
@@ -2357,7 +2357,7 @@
               "map": {
                 "responseText": "response-text"
               },
-              "recordType": "vdr.comment"
+              "model": "vdr.comment"
             },
             "values": {
               "id": "field:commentId",
@@ -2371,7 +2371,7 @@
               "map": {
                 "actionStatus": "action-status"
               },
-              "recordType": "vdr.comment"
+              "model": "vdr.comment"
             },
             "values": {
               "actionStatus": "literal:Verified",
@@ -2411,8 +2411,8 @@
                 "by": "reviewed-by",
                 "status": "review-status"
               },
-              "permission": "EngineeringDocuments.Create",
-              "recordType": "ai.classification"
+              "model": "ai.classification",
+              "permission": "EngineeringDocuments.Create"
             },
             "values": {
               "at": "step:t.now",
@@ -2443,7 +2443,7 @@
               "map": {
                 "status": "review-status"
               },
-              "recordType": "documents.tag-link"
+              "model": "documents.tag-link"
             },
             "values": {
               "id": "field:tagLinkId",
@@ -2575,8 +2575,8 @@
             }
           }
         ],
+        "model": "documents.item",
         "permission": "EngineeringDocuments.View",
-        "recordType": "documents.item",
         "where": {
           "$when": [
             {
@@ -2690,9 +2690,9 @@
         },
         "counts": [
           {
+            "model": "documents.revision",
             "name": "issues",
             "parent": "document",
-            "recordType": "documents.revision",
             "where": {
               "is-active": true
             }
@@ -2723,8 +2723,8 @@
             "name": "vendorName"
           }
         ],
+        "model": "documents.item",
         "permission": "EngineeringDocuments.View",
-        "recordType": "documents.item",
         "sort": [
           "id"
         ],
@@ -3039,7 +3039,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "organization.discipline"
+        "model": "organization.discipline"
       },
       "permission": "EngineeringDocuments.View",
       "provider": "record-options",
@@ -3116,7 +3116,7 @@
             "name": "revision"
           }
         ],
-        "recordType": "vdr.comment",
+        "model": "vdr.comment",
         "sort": [
           "-created-at"
         ],
@@ -3134,7 +3134,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "organization.department"
+        "model": "organization.department"
       },
       "permission": "EngineeringDocuments.View",
       "provider": "record-options",
@@ -3175,8 +3175,8 @@
           "contract",
           "related-mr"
         ],
+        "model": "documents.item",
         "permission": "EngineeringDocuments.Edit",
-        "recordType": "documents.item",
         "where": {
           "id": "param:id"
         }
@@ -3255,8 +3255,8 @@
             "name": "revisionNo"
           }
         ],
+        "model": "ai.file",
         "permission": "EngineeringDocuments.View",
-        "recordType": "ai.file",
         "sort": [
           "id"
         ],
@@ -3301,8 +3301,8 @@
       "parameters": {
         "activeOnly": false,
         "label": "contract-no",
-        "permission": "EngineeringDocuments.View",
-        "recordType": "supply.contract"
+        "model": "supply.contract",
+        "permission": "EngineeringDocuments.View"
       },
       "permission": "EngineeringDocuments.View",
       "provider": "record-options",
@@ -3315,7 +3315,7 @@
       "parameters": {
         "activeOnly": false,
         "label": "name",
-        "recordType": "organization.discipline"
+        "model": "organization.discipline"
       },
       "permission": "EngineeringDocuments.View",
       "provider": "record-options",
@@ -3328,7 +3328,7 @@
       "parameters": {
         "activeOnly": false,
         "label": "project-name",
-        "recordType": "core.project"
+        "model": "core.project"
       },
       "permission": "EngineeringDocuments.View",
       "provider": "record-options",
@@ -3341,8 +3341,8 @@
       "parameters": {
         "activeOnly": false,
         "label": "mr-number",
-        "permission": "EngineeringDocuments.View",
-        "recordType": "supply.material-requisition"
+        "model": "supply.material-requisition",
+        "permission": "EngineeringDocuments.View"
       },
       "permission": "EngineeringDocuments.View",
       "provider": "record-options",
@@ -3354,9 +3354,9 @@
       "kind": "data-source",
       "parameters": {
         "label": "Rev {revision-no} ({status})",
+        "model": "documents.revision",
         "order": "-id",
         "permission": "EngineeringDocuments.Edit",
-        "recordType": "documents.revision",
         "where": {
           "document": "param:documentId"
         }
@@ -3506,17 +3506,17 @@
         ],
         "counts": [
           {
+            "model": "documents.idc-referral",
             "name": "idcPending",
             "parent": "document",
-            "recordType": "documents.idc-referral",
             "where": {
               "status": "Pending"
             }
           },
           {
+            "model": "documents.idc-referral",
             "name": "idcMine",
             "parent": "document",
-            "recordType": "documents.idc-referral",
             "where": {
               "discipline": "$userDisciplines",
               "status": "Pending"
@@ -3635,6 +3635,7 @@
             "target": "organization.employee"
           }
         ],
+        "model": "documents.item",
         "nearest": [
           {
             "code": "pid-number",
@@ -3643,15 +3644,14 @@
             "match": {
               "project": "project"
             },
+            "model": "assets.equipment",
             "name": "pidOf",
-            "recordType": "assets.equipment",
             "where": {
               "is-active": true
             }
           }
         ],
         "permission": "EngineeringDocuments.View",
-        "recordType": "documents.item",
         "where": {
           "$when": [
             {
@@ -3807,8 +3807,8 @@
           }
         ],
         "limit": 500,
+        "model": "admin.workflow-vote",
         "permission": "EngineeringDocuments.View",
-        "recordType": "admin.workflow-vote",
         "sort": [
           "-when",
           "-id"
@@ -4073,8 +4073,8 @@
             "target": "organization.employee"
           }
         ],
+        "model": "admin.workflow-history",
         "permission": "EngineeringDocuments.View",
-        "recordType": "admin.workflow-history",
         "sort": [
           "-created-at",
           "-id"
@@ -4174,7 +4174,7 @@
             "name": "releasedBy"
           }
         ],
-        "recordType": "vdr.hold-cycle",
+        "model": "vdr.hold-cycle",
         "sort": [
           "-created-at"
         ],
@@ -4224,8 +4224,8 @@
             "name": "respondedBy"
           }
         ],
+        "model": "documents.idc-referral",
         "permission": "EngineeringDocuments.View",
-        "recordType": "documents.idc-referral",
         "sort": [
           "id"
         ],
@@ -4280,8 +4280,8 @@
           "letter-date"
         ],
         "limit": 30,
+        "model": "correspondence.letter",
         "permission": "EngineeringDocuments.View",
-        "recordType": "correspondence.letter",
         "sort": [
           "-letter-date"
         ],
@@ -4346,8 +4346,8 @@
           "letter-date",
           "status"
         ],
+        "model": "correspondence.letter",
         "permission": "EngineeringDocuments.View",
-        "recordType": "correspondence.letter",
         "sort": [
           "-letter-date"
         ],
@@ -4390,7 +4390,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "{comment-no} - {comment-text}",
-        "recordType": "vdr.comment",
+        "model": "vdr.comment",
         "value": "id",
         "where": {
           "marks-revision-required": true,
@@ -4469,8 +4469,8 @@
           "transition",
           "action"
         ],
+        "model": "admin.workflow-history",
         "permission": "EngineeringDocuments.View",
-        "recordType": "admin.workflow-history",
         "sort": [
           "id"
         ],
@@ -4533,7 +4533,7 @@
             "name": "created-at"
           }
         ],
-        "recordType": "vdr.comment",
+        "model": "vdr.comment",
         "sort": [
           "created-at"
         ],
@@ -4571,8 +4571,8 @@
           }
         ],
         "limit": 1,
+        "model": "ai.file",
         "permission": "EngineeringDocuments.View",
-        "recordType": "ai.file",
         "sort": [
           "-created-at",
           "-id"
@@ -4701,8 +4701,8 @@
             "name": "supersedes"
           }
         ],
+        "model": "documents.revision",
         "permission": "EngineeringDocuments.View",
-        "recordType": "documents.revision",
         "sort": [
           "-id"
         ],
@@ -4880,8 +4880,8 @@
           "id",
           "status"
         ],
+        "model": "documents.item",
         "permission": "EngineeringDocuments.View",
-        "recordType": "documents.item",
         "where": {
           "$when": [
             {
@@ -4921,9 +4921,9 @@
       "kind": "data-source",
       "parameters": {
         "label": "{name}",
+        "model": "organization.discipline",
         "order": "name",
         "permission": "EngineeringDocuments.View",
-        "recordType": "organization.discipline",
         "value": "id",
         "where": {
           "is-active": true,
@@ -4998,7 +4998,7 @@
             "name": "id"
           }
         ],
-        "recordType": "documents.item",
+        "model": "documents.item",
         "where": {
           "$when": [
             {
@@ -5042,7 +5042,7 @@
         "fields": [
           "name"
         ],
-        "recordType": "organization.discipline",
+        "model": "organization.discipline",
         "sort": [
           "name"
         ],
@@ -5095,9 +5095,9 @@
         ],
         "counts": [
           {
+            "model": "documents.revision",
             "name": "revisions",
             "parent": "document",
-            "recordType": "documents.revision",
             "where": {
               "is-active": true
             }
@@ -5149,8 +5149,8 @@
             "name": "disciplineName"
           }
         ],
+        "model": "documents.item",
         "permission": "EngineeringDocuments.View",
-        "recordType": "documents.item",
         "search": [
           "document-no",
           "title"
@@ -5229,8 +5229,8 @@
             "name": "pendingClassification"
           }
         ],
+        "model": "ai.classification",
         "permission": "EngineeringDocuments.View",
-        "recordType": "ai.classification",
         "where": {
           "review-status": "Draft"
         }
@@ -5250,8 +5250,8 @@
             "name": "openComments"
           }
         ],
+        "model": "vdr.comment",
         "permission": "EngineeringDocuments.View",
-        "recordType": "vdr.comment",
         "where": {
           "action-status": {
             "notIn": [
@@ -5276,8 +5276,8 @@
             "name": "pendingTags"
           }
         ],
+        "model": "documents.tag-link",
         "permission": "EngineeringDocuments.View",
-        "recordType": "documents.tag-link",
         "where": {
           "ai-proposed": true,
           "review-status": "Draft"
@@ -5409,8 +5409,8 @@
             }
           }
         ],
+        "model": "documents.item",
         "permission": "EngineeringDocuments.View",
-        "recordType": "documents.item",
         "where": {
           "is-active": true
         }
@@ -5473,21 +5473,21 @@
         ],
         "counts": [
           {
+            "model": "ai.classification",
             "name": "pendingClassifications",
             "on": "id",
             "parent": "document",
             "permission": "EngineeringDocuments.View",
-            "recordType": "ai.classification",
             "where": {
               "review-status": "Draft"
             }
           },
           {
+            "model": "documents.tag-link",
             "name": "pendingTags",
             "on": "id",
             "parent": "document",
             "permission": "EngineeringDocuments.View",
-            "recordType": "documents.tag-link",
             "where": {
               "ai-proposed": true,
               "review-status": "Draft"
@@ -5503,8 +5503,8 @@
             "name": "ai-stage"
           }
         ],
+        "model": "documents.item",
         "permission": "EngineeringDocuments.View",
-        "recordType": "documents.item",
         "sort": [
           "id"
         ],
@@ -5587,8 +5587,8 @@
             "name": "created-at"
           }
         ],
+        "model": "ai.classification",
         "permission": "EngineeringDocuments.View",
-        "recordType": "ai.classification",
         "sort": [
           "-created-at",
           "-id"
@@ -5627,8 +5627,8 @@
           "action-status",
           "response-text"
         ],
+        "model": "vdr.comment",
         "permission": "EngineeringDocuments.View",
-        "recordType": "vdr.comment",
         "sort": [
           "-created-at",
           "-id"
@@ -5701,12 +5701,12 @@
           {
             "field": "ai-status",
             "measure": "latest",
+            "model": "ai.file",
             "name": "aiStatus",
             "on": "id",
             "order": "ai-processed-at",
             "parent": "document",
-            "permission": "EngineeringDocuments.View",
-            "recordType": "ai.file"
+            "permission": "EngineeringDocuments.View"
           }
         ],
         "fields": [
@@ -5719,8 +5719,8 @@
             "name": "ai-stage"
           }
         ],
+        "model": "documents.item",
         "permission": "EngineeringDocuments.View",
-        "recordType": "documents.item",
         "where": {
           "id": "param:id"
         }
@@ -5859,8 +5859,8 @@
             "name": "tagNumber"
           }
         ],
+        "model": "documents.tag-link",
         "permission": "EngineeringDocuments.View",
-        "recordType": "documents.tag-link",
         "sort": [
           "id"
         ],

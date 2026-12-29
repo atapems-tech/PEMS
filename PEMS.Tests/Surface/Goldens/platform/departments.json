@@ -12,7 +12,7 @@
           "description": "description",
           "name": "name"
         },
-        "recordType": "organization.department",
+        "model": "organization.department",
         "rules": "form"
       },
       "redirect": "/p/departments",
@@ -33,7 +33,7 @@
           "description": "description",
           "name": "name"
         },
-        "recordType": "organization.department",
+        "model": "organization.department",
         "required": [
           "name"
         ],
@@ -101,7 +101,7 @@
         "file": "file",
         "gate": "create",
         "key": "name",
-        "recordType": "organization.department",
+        "model": "organization.department",
         "required": [
           "name"
         ]
@@ -119,7 +119,7 @@
       "kind": "action",
       "parameters": {
         "gate": "edit",
-        "recordType": "organization.department"
+        "model": "organization.department"
       },
       "redirect": "/p/departments",
       "success": {
@@ -137,10 +137,10 @@
         },
         "counts": [
           {
+            "model": "organization.employee",
             "name": "employees",
             "on": "id",
             "parent": "department",
-            "recordType": "organization.employee",
             "where": {
               "is-active": true
             }
@@ -152,7 +152,7 @@
           "description",
           "is-active"
         ],
-        "recordType": "organization.department",
+        "model": "organization.department",
         "search": [
           "code",
           "name",

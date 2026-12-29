@@ -54,7 +54,7 @@
                 "fa": "همه‌ی تجهیزات انتخاب‌شده از قبل بارکد فعال دارند."
               },
               "maxRows": 1000,
-              "recordType": "barcode.identity",
+              "model": "barcode.identity",
               "source": "barcode-equipment-chosen",
               "values": {
                 "last-printed-at": "now()",
@@ -116,8 +116,8 @@
                 "en": "The barcode was not found.",
                 "fa": "بارکد پیدا نشد."
               },
-              "permission": "Barcode.Delete",
-              "recordType": "barcode.identity"
+              "model": "barcode.identity",
+              "permission": "Barcode.Delete"
             },
             "values": {
               "id": "field:id"
@@ -143,8 +143,8 @@
           {
             "handler": "record.update-where",
             "parameters": {
+              "model": "barcode.identity",
               "permission": "Barcode.Delete",
-              "recordType": "barcode.identity",
               "set": {
                 "disable-reason": "values.reason",
                 "disabled-at": "now()",
@@ -239,8 +239,8 @@
                 "targetId": "target-id",
                 "targetType": "target-type"
               },
-              "onExisting": "keep",
-              "recordType": "barcode.identity"
+              "model": "barcode.identity",
+              "onExisting": "keep"
             },
             "values": {
               "symbology": "step:v.symbology"
@@ -273,8 +273,8 @@
                 "en": "The barcode was not found.",
                 "fa": "بارکد پیدا نشد."
               },
-              "permission": "Barcode.Create",
-              "recordType": "barcode.identity"
+              "model": "barcode.identity",
+              "permission": "Barcode.Create"
             },
             "values": {
               "id": "field:id"
@@ -300,8 +300,8 @@
           {
             "handler": "record.update-where",
             "parameters": {
+              "model": "barcode.identity",
               "permission": "Barcode.Create",
-              "recordType": "barcode.identity",
               "set": {
                 "last-printed-at": "now()",
                 "print-count": "row['print-count'] + 1"
@@ -342,8 +342,8 @@
                 "en": "The barcode was not found.",
                 "fa": "بارکد پیدا نشد."
               },
-              "permission": "Barcode.Delete",
-              "recordType": "barcode.identity"
+              "model": "barcode.identity",
+              "permission": "Barcode.Delete"
             },
             "values": {
               "id": "field:id"
@@ -355,8 +355,8 @@
             "parameters": {
               "measures": [
                 {
+                  "model": "barcode.identity",
                   "name": "others",
-                  "recordType": "barcode.identity",
                   "where": {
                     "id": {
                       "ne": "param:id"
@@ -406,8 +406,8 @@
           {
             "handler": "record.update-where",
             "parameters": {
+              "model": "barcode.identity",
               "permission": "Barcode.Delete",
-              "recordType": "barcode.identity",
               "set": {
                 "revoke-reason": "'Replaced by a new barcode'",
                 "revoked-at": "now()",
@@ -433,7 +433,7 @@
                 "targetId": "target-id",
                 "targetType": "target-type"
               },
-              "recordType": "barcode.identity"
+              "model": "barcode.identity"
             },
             "values": {
               "replaces": "field:id",
@@ -445,8 +445,8 @@
           {
             "handler": "record.update-where",
             "parameters": {
+              "model": "barcode.identity",
               "permission": "Barcode.Delete",
-              "recordType": "barcode.identity",
               "set": {
                 "replaced-by": "values.next"
               },
@@ -486,8 +486,8 @@
                 "en": "The barcode was not found.",
                 "fa": "بارکد پیدا نشد."
               },
-              "permission": "Barcode.Delete",
-              "recordType": "barcode.identity"
+              "model": "barcode.identity",
+              "permission": "Barcode.Delete"
             },
             "values": {
               "id": "field:id"
@@ -513,8 +513,8 @@
           {
             "handler": "record.update-where",
             "parameters": {
+              "model": "barcode.identity",
               "permission": "Barcode.Delete",
-              "recordType": "barcode.identity",
               "set": {
                 "revoke-reason": "values.reason",
                 "revoked-at": "now()",
@@ -664,9 +664,9 @@
       "parameters": {
         "activeOnly": false,
         "label": "{tag-number} - {name}",
+        "model": "assets.equipment",
         "order": "tag-number",
-        "permission": "Barcode.Approve",
-        "recordType": "assets.equipment"
+        "permission": "Barcode.Approve"
       },
       "permission": "Barcode.Approve",
       "provider": "record-options",
@@ -683,11 +683,11 @@
         },
         "counts": [
           {
+            "model": "barcode.identity",
             "name": "marked",
             "on": "id",
             "parent": "target-id",
             "permission": "Barcode.Approve",
-            "recordType": "barcode.identity",
             "where": {
               "status": "Active",
               "target-type": "Equipment"
@@ -700,8 +700,8 @@
           "name",
           "equipment-type"
         ],
+        "model": "assets.equipment",
         "permission": "Barcode.Approve",
-        "recordType": "assets.equipment",
         "sort": [
           "tag-number"
         ],
@@ -735,8 +735,8 @@
             "name": "count"
           }
         ],
+        "model": "assets.equipment",
         "permission": "Barcode.Approve",
-        "recordType": "assets.equipment",
         "where": {
           "discipline": {
             "null": false
@@ -759,11 +759,11 @@
         },
         "counts": [
           {
+            "model": "barcode.identity",
             "name": "marked",
             "on": "id",
             "parent": "target-id",
             "permission": "Barcode.Approve",
-            "recordType": "barcode.identity",
             "where": {
               "status": "Active",
               "target-type": "Equipment"
@@ -777,8 +777,8 @@
           "equipment-type"
         ],
         "limit": 200,
+        "model": "assets.equipment",
         "permission": "Barcode.Approve",
-        "recordType": "assets.equipment",
         "sort": [
           "tag-number"
         ],
@@ -807,8 +807,8 @@
             "name": "count"
           }
         ],
+        "model": "assets.equipment",
         "permission": "Barcode.Approve",
-        "recordType": "assets.equipment",
         "where": {
           "equipment-type": {
             "null": false
@@ -1090,8 +1090,8 @@
         "fields": [
           "id"
         ],
+        "model": "barcode.identity",
         "permission": "Barcode.Approve",
-        "recordType": "barcode.identity",
         "sort": [
           "id"
         ],
@@ -1130,7 +1130,7 @@
           "print-count"
         ],
         "limit": 50,
-        "recordType": "barcode.identity",
+        "model": "barcode.identity",
         "sort": [
           "-created-at"
         ]
@@ -1273,7 +1273,7 @@
             "target": "production.batch"
           }
         ],
-        "recordType": "barcode.identity",
+        "model": "barcode.identity",
         "sort": [
           "id"
         ],
@@ -1396,8 +1396,8 @@
         "fields": [
           "id"
         ],
+        "model": "production.batch",
         "permission": "Barcode.Create",
-        "recordType": "production.batch",
         "where": {
           "id": "param:id"
         }
@@ -1414,8 +1414,8 @@
         "fields": [
           "id"
         ],
+        "model": "assets.equipment",
         "permission": "Barcode.Create",
-        "recordType": "assets.equipment",
         "where": {
           "id": "param:id"
         }
@@ -1435,7 +1435,7 @@
         "fields": [
           "code"
         ],
-        "recordType": "warehouse.storage-location",
+        "model": "warehouse.storage-location",
         "where": {
           "id": "param:id"
         }
@@ -1452,8 +1452,8 @@
         "fields": [
           "id"
         ],
+        "model": "warehouse.material-item",
         "permission": "Barcode.Create",
-        "recordType": "warehouse.material-item",
         "where": {
           "id": "param:id"
         }
@@ -1473,7 +1473,7 @@
         "fields": [
           "code"
         ],
-        "recordType": "warehouse.warehouse",
+        "model": "warehouse.warehouse",
         "where": {
           "id": "param:id"
         }

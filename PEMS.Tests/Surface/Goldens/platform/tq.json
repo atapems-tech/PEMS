@@ -53,7 +53,7 @@
                 "subject": "subject",
                 "type": "query-type"
               },
-              "recordType": "documents.technical-query"
+              "model": "documents.technical-query"
             },
             "values": {
               "type": "step:query.type"
@@ -63,7 +63,7 @@
             "handler": "workflow.start",
             "parameters": {
               "flow": "documents.technical-query-response",
-              "recordType": "documents.technical-query"
+              "model": "documents.technical-query"
             },
             "values": {
               "participants": "step:query.participants",
@@ -86,8 +86,8 @@
       "parameters": {
         "file": "file",
         "id": "technicalQueryId",
-        "nameField": "fileName",
-        "recordType": "documents.technical-query"
+        "model": "documents.technical-query",
+        "nameField": "fileName"
       },
       "redirect": "/p/technical-query-details?id={technicalQueryId}",
       "success": {
@@ -99,7 +99,7 @@
       "key": "tq-attachments",
       "kind": "data-source",
       "parameters": {
-        "recordType": "documents.technical-query"
+        "model": "documents.technical-query"
       },
       "provider": "record-attachments",
       "providerGate": true,
@@ -143,7 +143,7 @@
             }
           }
         ],
-        "recordType": "documents.technical-query",
+        "model": "documents.technical-query",
         "where": {
           "is-active": true,
           "project": "param:projectId?",
@@ -160,9 +160,9 @@
       "kind": "data-source",
       "parameters": {
         "field": "discipline",
+        "fieldOf": "documents.technical-query",
         "label": "name",
-        "model": "documents.technical-query",
-        "recordType": "organization.discipline"
+        "model": "organization.discipline"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -248,7 +248,7 @@
             "name": "disciplineName"
           }
         ],
-        "recordType": "documents.technical-query",
+        "model": "documents.technical-query",
         "sort": [
           "-raised-date",
           "-id"
@@ -275,7 +275,7 @@
         "fields": [
           "project-name"
         ],
-        "recordType": "core.project",
+        "model": "core.project",
         "where": {
           "is-active": true
         }
@@ -359,7 +359,7 @@
             "name": "equipmentTag"
           }
         ],
-        "recordType": "documents.technical-query",
+        "model": "documents.technical-query",
         "where": {
           "id": "param:id"
         }
@@ -373,7 +373,7 @@
       "kind": "data-source",
       "parameters": {
         "flow": "documents.technical-query-response",
-        "recordType": "documents.technical-query",
+        "model": "documents.technical-query",
         "rows": "instance"
       },
       "provider": "workflow-rows",

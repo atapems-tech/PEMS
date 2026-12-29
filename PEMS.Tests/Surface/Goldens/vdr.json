@@ -13,7 +13,7 @@
               "map": {
                 "actionStatus": "action-status"
               },
-              "recordType": "vdr.comment"
+              "model": "vdr.comment"
             },
             "values": {
               "actionStatus": "field:actionStatus",
@@ -59,7 +59,7 @@
                 "fileSize": "file-size",
                 "mimeType": "mime-type"
               },
-              "recordType": "vdr.file"
+              "model": "vdr.file"
             },
             "values": {
               "fileExtension": "step:up.extension",
@@ -96,7 +96,7 @@
                 "vdrSubmissionId": "submission",
                 "zone": "zone"
               },
-              "recordType": "vdr.comment"
+              "model": "vdr.comment"
             },
             "values": {
               "attachment": "step:att.id",
@@ -142,7 +142,7 @@
                 "en": "The file is not the main file of a submission.",
                 "fa": "این فایل، فایل اصلی هیچ ارسالی نیست."
               },
-              "recordType": "vdr.submission"
+              "model": "vdr.submission"
             },
             "values": {
               "fileId": "field:fileId"
@@ -166,7 +166,7 @@
                 "x": "pin-x",
                 "y": "pin-y"
               },
-              "recordType": "vdr.comment"
+              "model": "vdr.comment"
             },
             "values": {
               "id": "literal:",
@@ -212,7 +212,7 @@
                 "fileSize": "file-size",
                 "mimeType": "mime-type"
               },
-              "recordType": "vdr.file"
+              "model": "vdr.file"
             },
             "values": {
               "fileExtension": "step:rup.extension",
@@ -228,7 +228,7 @@
             "as": "c",
             "handler": "record.read",
             "parameters": {
-              "recordType": "vdr.comment"
+              "model": "vdr.comment"
             },
             "values": {
               "id": "field:commentId"
@@ -240,7 +240,7 @@
               "map": {
                 "responseText": "response-text"
               },
-              "recordType": "vdr.comment"
+              "model": "vdr.comment"
             },
             "values": {
               "id": "field:commentId",
@@ -253,7 +253,7 @@
               "map": {
                 "replyAttachment": "reply-attachment"
               },
-              "recordType": "vdr.comment"
+              "model": "vdr.comment"
             },
             "values": {
               "id": "field:commentId",
@@ -267,7 +267,7 @@
               "map": {
                 "actionStatus": "action-status"
               },
-              "recordType": "vdr.comment"
+              "model": "vdr.comment"
             },
             "values": {
               "actionStatus": "literal:Verified",
@@ -315,7 +315,7 @@
                 "fileSize": "file-size",
                 "mimeType": "mime-type"
               },
-              "recordType": "vdr.file"
+              "model": "vdr.file"
             },
             "values": {
               "fileExtension": "step:csup.extension",
@@ -333,7 +333,7 @@
               "map": {
                 "file": "comment-sheet-file"
               },
-              "recordType": "vdr.submission"
+              "model": "vdr.submission"
             },
             "values": {
               "file": "step:csatt.id",
@@ -391,7 +391,7 @@
                 "typologyCode": "typology-code",
                 "vendorId": "vendor"
               },
-              "recordType": "vdr.item"
+              "model": "vdr.item"
             },
             "values": {
               "documentClass": "field:documentClass",
@@ -435,7 +435,7 @@
                 "en": "A review is running on this item; finish it first.",
                 "fa": "بازبینی این مدرک در جریان است؛ اول آن را تمام کنید."
               },
-              "recordType": "vdr.item",
+              "model": "vdr.item",
               "where": {
                 "review-step": {
                   "notIn": [
@@ -472,12 +472,12 @@
                 }
               ],
               "gate": "deactivate",
+              "model": "vdr.item",
               "note": {
                 "action": "Deactivate",
                 "max": 1000,
                 "text": "Reason: {reason}"
-              },
-              "recordType": "vdr.item"
+              }
             },
             "values": {
               "id": "field:vdrItemId",
@@ -519,7 +519,7 @@
                   "when": "row['on-hold'] == true"
                 }
               ],
-              "recordType": "vdr.item"
+              "model": "vdr.item"
             },
             "values": {
               "decision": "literal:approve",
@@ -562,7 +562,7 @@
                   "when": "row['on-hold'] == true"
                 }
               ],
-              "recordType": "vdr.item"
+              "model": "vdr.item"
             },
             "values": {
               "comment": "field:comment",
@@ -606,7 +606,7 @@
                   "when": "row['on-hold'] == true"
                 }
               ],
-              "recordType": "vdr.item"
+              "model": "vdr.item"
             },
             "values": {
               "comment": "field:comment",
@@ -753,7 +753,7 @@
               "map": {
                 "onHold": "on-hold"
               },
-              "recordType": "vdr.item"
+              "model": "vdr.item"
             },
             "values": {
               "id": "field:vdrItemId",
@@ -770,7 +770,7 @@
                 "holdBy": "hold-by",
                 "reason": "reason"
               },
-              "recordType": "vdr.hold-cycle"
+              "model": "vdr.hold-cycle"
             },
             "values": {
               "document": "field:vdrItemId",
@@ -793,8 +793,8 @@
       "key": "vdr-import-commit",
       "kind": "action",
       "parameters": {
+        "model": "vdr.item",
         "profile": "vdr-import-stage",
-        "recordType": "vdr.item",
         "redirect": "/p/staged-import-review?batchId={id}&import=vdr-import"
       }
     },
@@ -804,8 +804,8 @@
       "key": "vdr-import-discard",
       "kind": "action",
       "parameters": {
+        "model": "vdr.item",
         "profile": "vdr-import-stage",
-        "recordType": "vdr.item",
         "redirect": "/p/vdr-import"
       }
     },
@@ -816,8 +816,8 @@
       "kind": "action",
       "parameters": {
         "get": true,
-        "profile": "vdr-import-stage",
-        "recordType": "vdr.item"
+        "model": "vdr.item",
+        "profile": "vdr-import-stage"
       }
     },
     "/a/vdr-import-reject": {
@@ -826,8 +826,8 @@
       "key": "vdr-import-reject",
       "kind": "action",
       "parameters": {
+        "model": "vdr.item",
         "profile": "vdr-import-stage",
-        "recordType": "vdr.item",
         "redirect": "/p/vdr-import"
       }
     },
@@ -843,7 +843,7 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "core.staged-import-row",
+        "model": "core.staged-import-row",
         "required": [
           "decision"
         ]
@@ -865,7 +865,7 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "core.staged-import-row",
+        "model": "core.staged-import-row",
         "required": [
           "decision"
         ]
@@ -1123,7 +1123,7 @@
                 }
               }
             },
-            "recordType": "vdr.submission",
+            "model": "vdr.submission",
             "replace": true,
             "start": {
               "header": "vendortransmittal",
@@ -1230,6 +1230,7 @@
         },
         "mappingVersion": "vdr-register-v1",
         "maxRows": 20000,
+        "model": "vdr.item",
         "normalizers": {
           "document-description": "collapse-spaces",
           "document-number": "trim"
@@ -1242,7 +1243,6 @@
           "stage": "VDR.Create"
         },
         "profile": "vdr-import-stage",
-        "recordType": "vdr.item",
         "redirect": "/p/staged-import-review?batchId={id}&import=vdr-import",
         "required": [
           "document-number"
@@ -1278,8 +1278,8 @@
       "kind": "action",
       "parameters": {
         "get": true,
-        "profile": "vdr-import-stage",
-        "recordType": "vdr.item"
+        "model": "vdr.item",
+        "profile": "vdr-import-stage"
       }
     },
     "/a/vdr-intake-create": {
@@ -1316,7 +1316,7 @@
                 "projectId": "project",
                 "vendorId": "vendor"
               },
-              "recordType": "vdr.item",
+              "model": "vdr.item",
               "resolve": {
                 "vendorId": {
                   "by": "Name",
@@ -1334,8 +1334,8 @@
               },
               "seed": [
                 {
+                  "model": "vdr.submission",
                   "parent": "vdr-item",
-                  "recordType": "vdr.submission",
                   "values": {
                     "main-file": "field:attachmentId",
                     "revision-no": 0,
@@ -1387,7 +1387,7 @@
                   "when": "row['on-hold'] == true"
                 }
               ],
-              "recordType": "vdr.item"
+              "model": "vdr.item"
             },
             "values": {
               "clientCommentDate": "field:clientCommentDate",
@@ -1435,7 +1435,7 @@
               "map": {
                 "onHold": "on-hold"
               },
-              "recordType": "vdr.item"
+              "model": "vdr.item"
             },
             "values": {
               "id": "field:vdrItemId",
@@ -1455,8 +1455,8 @@
                 "en": "No open hold record was found for this document.",
                 "fa": "رکورد Hold باز برای این مدرک یافت نشد."
               },
+              "model": "vdr.hold-cycle",
               "order": "created-at",
-              "recordType": "vdr.hold-cycle",
               "where": {
                 "release-date": {
                   "null": true
@@ -1475,7 +1475,7 @@
                 "releaseBy": "release-by",
                 "releaseReason": "release-reason"
               },
-              "recordType": "vdr.hold-cycle"
+              "model": "vdr.hold-cycle"
             },
             "values": {
               "id": "step:open.id",
@@ -1523,7 +1523,7 @@
                 "fileSize": "file-size",
                 "mimeType": "mime-type"
               },
-              "recordType": "vdr.file"
+              "model": "vdr.file"
             },
             "values": {
               "fileExtension": "step:rsup.extension",
@@ -1541,7 +1541,7 @@
               "map": {
                 "file": "reply-sheet-file"
               },
-              "recordType": "vdr.submission"
+              "model": "vdr.submission"
             },
             "values": {
               "file": "step:rsatt.id",
@@ -1584,7 +1584,7 @@
                   "when": "row['on-hold'] == true"
                 }
               ],
-              "recordType": "vdr.item"
+              "model": "vdr.item"
             },
             "values": {
               "clientTransmittalNo": "field:clientTransmittalNo",
@@ -1634,7 +1634,7 @@
                 "fileSize": "file-size",
                 "mimeType": "mime-type"
               },
-              "recordType": "vdr.file"
+              "model": "vdr.file"
             },
             "values": {
               "fileExtension": "step:Mainup.extension",
@@ -1662,7 +1662,7 @@
               "map": {
                 "file": "main-file"
               },
-              "recordType": "vdr.submission"
+              "model": "vdr.submission"
             },
             "values": {
               "file": "step:Mainkept.id",
@@ -1697,7 +1697,7 @@
                 "fileSize": "file-size",
                 "mimeType": "mime-type"
               },
-              "recordType": "vdr.file"
+              "model": "vdr.file"
             },
             "values": {
               "fileExtension": "step:CommentSheetup.extension",
@@ -1725,7 +1725,7 @@
               "map": {
                 "file": "comment-sheet-file"
               },
-              "recordType": "vdr.submission"
+              "model": "vdr.submission"
             },
             "values": {
               "file": "step:CommentSheetkept.id",
@@ -1760,7 +1760,7 @@
                 "fileSize": "file-size",
                 "mimeType": "mime-type"
               },
-              "recordType": "vdr.file"
+              "model": "vdr.file"
             },
             "values": {
               "fileExtension": "step:ReplySheetup.extension",
@@ -1788,7 +1788,7 @@
               "map": {
                 "file": "reply-sheet-file"
               },
-              "recordType": "vdr.submission"
+              "model": "vdr.submission"
             },
             "values": {
               "file": "step:ReplySheetkept.id",
@@ -1820,7 +1820,7 @@
               "map": {
                 "disciplineIds": "review-disciplines"
               },
-              "recordType": "vdr.item"
+              "model": "vdr.item"
             },
             "values": {
               "disciplineIds": "field:disciplineIds",
@@ -1831,7 +1831,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "vdr.item"
+              "model": "vdr.item"
             },
             "values": {
               "disciplineIds": "field:disciplineIds",
@@ -1888,7 +1888,7 @@
                 "plannedFirstIssueDate": "planned-first-issue-date",
                 "vendorFormatDocumentNumber": "vendor-format-number"
               },
-              "recordType": "vdr.item",
+              "model": "vdr.item",
               "resolve": {
                 "equipmentId": {
                   "by": "TagNumber",
@@ -1934,7 +1934,7 @@
             "as": "item",
             "handler": "record.read",
             "parameters": {
-              "recordType": "vdr.item"
+              "model": "vdr.item"
             },
             "values": {
               "id": "field:vdrItemId"
@@ -1957,7 +1957,7 @@
               "map": {
                 "vdrItem": "vdr-item"
               },
-              "recordType": "vdr.submission"
+              "model": "vdr.submission"
             },
             "values": {
               "id": "field:submissionId",
@@ -1972,8 +1972,8 @@
               "into": [
                 "ftp-folder"
               ],
-              "pattern": "{field:project.project-code}/{field:vendor.name}/{field:document-number}",
-              "recordType": "vdr.item"
+              "model": "vdr.item",
+              "pattern": "{field:project.project-code}/{field:vendor.name}/{field:document-number}"
             },
             "values": {
               "id": "field:vdrItemId"
@@ -1984,7 +1984,7 @@
             "as": "folder",
             "handler": "record.read",
             "parameters": {
-              "recordType": "vdr.item"
+              "model": "vdr.item"
             },
             "values": {
               "id": "field:vdrItemId"
@@ -2012,7 +2012,7 @@
               "map": {
                 "remotePath": "ftp-remote-path"
               },
-              "recordType": "vdr.submission"
+              "model": "vdr.submission"
             },
             "values": {
               "id": "field:submissionId",
@@ -2033,7 +2033,7 @@
       "key": "vdr.settings.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "vdr.settings"
+        "model": "vdr.settings"
       },
       "permission": "vdr.settings.delete",
       "success": {
@@ -2082,7 +2082,7 @@
           "comment-working-days": "comment-working-days",
           "return-working-days": "return-working-days"
         },
-        "recordType": "vdr.settings"
+        "model": "vdr.settings"
       },
       "permission": "vdr.settings.write",
       "redirect": "/vdr/settings/{id}",
@@ -2159,7 +2159,7 @@
             "name": "revision"
           }
         ],
-        "recordType": "vdr.comment",
+        "model": "vdr.comment",
         "sort": [
           "-created-at"
         ],
@@ -2228,7 +2228,7 @@
             "name": "vendorsAtRisk"
           }
         ],
-        "recordType": "vdr.item",
+        "model": "vdr.item",
         "where": {
           "is-active": true,
           "project": "param:projectId?"
@@ -2244,7 +2244,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "organization.discipline"
+        "model": "organization.discipline"
       },
       "permission": "VDR.View",
       "provider": "record-options",
@@ -2325,7 +2325,7 @@
             "name": "replyName"
           }
         ],
-        "recordType": "vdr.submission",
+        "model": "vdr.submission",
         "rowsFrom": {
           "columns": [
             "main-file",
@@ -2466,25 +2466,25 @@
         ],
         "counts": [
           {
+            "model": "vdr.submission",
             "name": "submissionCount",
-            "parent": "vdr-item",
-            "recordType": "vdr.submission"
+            "parent": "vdr-item"
           },
           {
             "field": "reason",
             "measure": "latest",
+            "model": "vdr.hold-cycle",
             "name": "holdReason",
             "order": "created-at",
             "parent": "document",
-            "recordType": "vdr.hold-cycle",
             "where": {}
           },
           {
             "field": "revision-no",
             "measure": "max",
+            "model": "vdr.submission",
             "name": "latestRevision",
-            "parent": "vdr-item",
-            "recordType": "vdr.submission"
+            "parent": "vdr-item"
           }
         ],
         "fields": [
@@ -2534,7 +2534,7 @@
             "name": "stage"
           }
         ],
-        "recordType": "vdr.item",
+        "model": "vdr.item",
         "where": {
           "id": "param:id"
         }
@@ -2577,7 +2577,7 @@
           "committed-at",
           "created-at"
         ],
-        "recordType": "core.staged-import-batch",
+        "model": "core.staged-import-batch",
         "search": [
           "file-name",
           "mapping-version",
@@ -2599,7 +2599,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "project-name",
-        "recordType": "core.project"
+        "model": "core.project"
       },
       "permission": "VDR.View",
       "provider": "record-options",
@@ -2629,8 +2629,8 @@
           "letter-date",
           "status"
         ],
+        "model": "correspondence.letter",
         "permission": "VDR.View",
-        "recordType": "correspondence.letter",
         "sort": [
           "-letter-date"
         ],
@@ -2680,24 +2680,24 @@
         ],
         "counts": [
           {
+            "model": "vdr.submission",
             "name": "submissionCount",
-            "parent": "vdr-item",
-            "recordType": "vdr.submission"
+            "parent": "vdr-item"
           },
           {
             "field": "revision-no",
             "measure": "max",
+            "model": "vdr.submission",
             "name": "revision",
-            "parent": "vdr-item",
-            "recordType": "vdr.submission"
+            "parent": "vdr-item"
           },
           {
             "field": "review-category",
             "measure": "latest",
+            "model": "vdr.submission",
             "name": "latestCategory",
             "order": "revision-no",
-            "parent": "vdr-item",
-            "recordType": "vdr.submission"
+            "parent": "vdr-item"
           }
         ],
         "fields": [
@@ -2741,7 +2741,7 @@
             "name": "disciplineName"
           }
         ],
-        "recordType": "vdr.item",
+        "model": "vdr.item",
         "search": [
           "document-number",
           "document-description",
@@ -2789,7 +2789,7 @@
             "name": "created-at"
           }
         ],
-        "recordType": "vdr.comment",
+        "model": "vdr.comment",
         "sort": [
           "created-at"
         ],
@@ -2834,7 +2834,7 @@
             "name": "mainName"
           }
         ],
-        "recordType": "vdr.submission",
+        "model": "vdr.submission",
         "sort": [
           "-revision-no"
         ],
@@ -2861,7 +2861,7 @@
         "fields": [
           "project-name"
         ],
-        "recordType": "core.project",
+        "model": "core.project",
         "sort": [
           "project-name"
         ]
@@ -2876,7 +2876,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "Rev {revision-no} - {vendor-transmittal-no}",
-        "recordType": "vdr.submission",
+        "model": "vdr.submission",
         "value": "id",
         "where": {
           "vdr-item": "param:id"
@@ -2987,7 +2987,7 @@
           "reply-sheet-file",
           "ftp-uploaded-date"
         ],
-        "recordType": "vdr.submission",
+        "model": "vdr.submission",
         "sort": [
           "revision-no"
         ],
@@ -3010,7 +3010,7 @@
         "fields": [
           "name"
         ],
-        "recordType": "supply.vendor",
+        "model": "supply.vendor",
         "sort": [
           "name"
         ]
@@ -3066,7 +3066,7 @@
             "name": "averageDelayDays"
           }
         ],
-        "recordType": "vdr.item",
+        "model": "vdr.item",
         "sort": [
           "-overdue",
           "vendorName"
@@ -3151,7 +3151,7 @@
             "name": "triggered-revision_label"
           }
         ],
-        "recordType": "vdr.comment",
+        "model": "vdr.comment",
         "search": [
           "comment-no",
           "sheet",
@@ -3320,7 +3320,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "comment-no",
-        "recordType": "vdr.comment"
+        "model": "vdr.comment"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3348,7 +3348,7 @@
             "name": "document_label"
           }
         ],
-        "recordType": "vdr.file",
+        "model": "vdr.file",
         "search": [
           "file-name",
           "file-extension",
@@ -3370,7 +3370,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "file-name",
-        "recordType": "vdr.file"
+        "model": "vdr.file"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3413,7 +3413,7 @@
             "name": "responsible-discipline_label"
           }
         ],
-        "recordType": "vdr.hold-cycle",
+        "model": "vdr.hold-cycle",
         "search": [
           "reason",
           "release-reason"
@@ -3432,7 +3432,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "reason",
-        "recordType": "vdr.hold-cycle"
+        "model": "vdr.hold-cycle"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3523,7 +3523,7 @@
             "name": "review-step_label"
           }
         ],
-        "recordType": "vdr.item",
+        "model": "vdr.item",
         "search": [
           "document-number",
           "document-description",
@@ -3565,7 +3565,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "document-number",
-        "recordType": "vdr.item"
+        "model": "vdr.item"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3575,7 +3575,7 @@
       "key": "vdr.item.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "vdr.item"
+        "model": "vdr.item"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -3592,7 +3592,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "vdr.settings",
+        "model": "vdr.settings",
         "search": [],
         "sort": [
           "-created-at"
@@ -3607,7 +3607,7 @@
       "key": "vdr.settings.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "vdr.settings"
+        "model": "vdr.settings"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3665,7 +3665,7 @@
             "name": "reply-sheet-file_label"
           }
         ],
-        "recordType": "vdr.submission",
+        "model": "vdr.submission",
         "search": [
           "vendor-transmittal-no",
           "client-transmittal-no",
@@ -3688,7 +3688,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "vendor-transmittal-no",
-        "recordType": "vdr.submission"
+        "model": "vdr.submission"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -15894,6 +15894,9 @@
       "vdr-vendors",
       "vdr-vendors-at-risk"
     ],
+    "flow": [
+      "vdr.item"
+    ],
     "form": [
       "vdr-comment-action",
       "vdr-comment-add",
@@ -15940,9 +15943,6 @@
     ],
     "permission-set": [
       "vdr-defaults"
-    ],
-    "workflow": [
-      "vdr.item"
     ]
   },
   "facts": {
@@ -16365,7 +16365,7 @@
             "counts": [
               {
                 "name": "active",
-                "recordType": "vdr.settings",
+                "recordModel": "vdr.settings",
                 "where": {
                   "is-active": true
                 }

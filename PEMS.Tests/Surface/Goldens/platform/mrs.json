@@ -6,8 +6,8 @@
       "key": "mrs-import-commit",
       "kind": "action",
       "parameters": {
+        "model": "warehouse.material-item",
         "profile": "mrs-import-stage",
-        "recordType": "warehouse.material-item",
         "redirect": "/p/staged-import-review?batchId={id}&import=mrs-import"
       }
     },
@@ -17,8 +17,8 @@
       "key": "mrs-import-discard",
       "kind": "action",
       "parameters": {
+        "model": "warehouse.material-item",
         "profile": "mrs-import-stage",
-        "recordType": "warehouse.material-item",
         "redirect": "/p/mrs-import"
       }
     },
@@ -29,8 +29,8 @@
       "kind": "action",
       "parameters": {
         "get": true,
-        "profile": "mrs-import-stage",
-        "recordType": "warehouse.material-item"
+        "model": "warehouse.material-item",
+        "profile": "mrs-import-stage"
       }
     },
     "/a/mrs-import-reject": {
@@ -39,8 +39,8 @@
       "key": "mrs-import-reject",
       "kind": "action",
       "parameters": {
+        "model": "warehouse.material-item",
         "profile": "mrs-import-stage",
-        "recordType": "warehouse.material-item",
         "redirect": "/p/mrs-import"
       }
     },
@@ -56,7 +56,7 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "core.staged-import-row",
+        "model": "core.staged-import-row",
         "required": [
           "decision"
         ]
@@ -79,7 +79,7 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "core.staged-import-row",
+        "model": "core.staged-import-row",
         "required": [
           "decision"
         ]
@@ -323,6 +323,7 @@
         },
         "mappingVersion": "mrs-ledger-v1",
         "maxRows": 20000,
+        "model": "warehouse.material-item",
         "normalizers": {
           "date-issued": "date",
           "date-received": "date",
@@ -402,7 +403,6 @@
         "previewSubtitle": "{material-code}",
         "previewTitle": "{description}",
         "profile": "mrs-import-stage",
-        "recordType": "warehouse.material-item",
         "redirect": "/p/staged-import-review?batchId={id}&import=mrs-import",
         "required": [
           "description"
@@ -450,8 +450,8 @@
       "kind": "action",
       "parameters": {
         "get": true,
-        "profile": "mrs-import-stage",
-        "recordType": "warehouse.material-item"
+        "model": "warehouse.material-item",
+        "profile": "mrs-import-stage"
       }
     },
     "/d/mrs-import-batch": {
@@ -467,51 +467,51 @@
         },
         "counts": [
           {
+            "model": "warehouse.import-row",
             "name": "newCount",
             "on": "id",
             "parent": "batch",
             "permission": "MrsImport.View",
-            "recordType": "warehouse.import-row",
             "where": {
               "match-status": "New"
             }
           },
           {
+            "model": "warehouse.import-row",
             "name": "matchedCount",
             "on": "id",
             "parent": "batch",
             "permission": "MrsImport.View",
-            "recordType": "warehouse.import-row",
             "where": {
               "match-status": "MatchedExisting"
             }
           },
           {
+            "model": "warehouse.import-row",
             "name": "duplicateCount",
             "on": "id",
             "parent": "batch",
             "permission": "MrsImport.View",
-            "recordType": "warehouse.import-row",
             "where": {
               "match-status": "DuplicateInBatch"
             }
           },
           {
+            "model": "warehouse.import-row",
             "name": "invalidCount",
             "on": "id",
             "parent": "batch",
             "permission": "MrsImport.View",
-            "recordType": "warehouse.import-row",
             "where": {
               "match-status": "Invalid"
             }
           },
           {
+            "model": "warehouse.import-row",
             "name": "approvedCount",
             "on": "id",
             "parent": "batch",
             "permission": "MrsImport.View",
-            "recordType": "warehouse.import-row",
             "where": {
               "review-status": "Approved"
             }
@@ -524,7 +524,7 @@
           "total-rows",
           "import-date"
         ],
-        "recordType": "warehouse.import-batch",
+        "model": "warehouse.import-batch",
         "sort": [
           "-import-date"
         ]
@@ -566,7 +566,7 @@
           "committed-at",
           "created-at"
         ],
-        "recordType": "core.staged-import-batch",
+        "model": "core.staged-import-batch",
         "search": [
           "file-name",
           "mapping-version",

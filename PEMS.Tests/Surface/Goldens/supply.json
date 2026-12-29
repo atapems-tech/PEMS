@@ -12,7 +12,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "supply.annual-plan"
+        "model": "supply.annual-plan"
       },
       "redirect": "/p/supply-annual-plans",
       "success": {
@@ -32,7 +32,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "supply.annual-plan"
+        "model": "supply.annual-plan"
       },
       "redirect": "/p/supply-annual-plans",
       "success": {
@@ -46,7 +46,7 @@
       "key": "supply-annual-plan-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "supply.annual-plan"
+        "model": "supply.annual-plan"
       },
       "redirect": "/p/supply-annual-plans",
       "success": {
@@ -69,7 +69,7 @@
           "finding": "finding",
           "severity": "severity"
         },
-        "recordType": "supply.audit-finding"
+        "model": "supply.audit-finding"
       },
       "redirect": "/p/supply-audit-findings",
       "success": {
@@ -92,7 +92,7 @@
           "finding": "finding",
           "severity": "severity"
         },
-        "recordType": "supply.audit-finding"
+        "model": "supply.audit-finding"
       },
       "redirect": "/p/supply-audit-findings",
       "success": {
@@ -106,7 +106,7 @@
       "key": "supply-audit-finding-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "supply.audit-finding"
+        "model": "supply.audit-finding"
       },
       "redirect": "/p/supply-audit-findings",
       "success": {
@@ -131,7 +131,7 @@
           "signed-letter": "signed-letter",
           "winner-vendor-id": "winner-vendor-id"
         },
-        "recordType": "supply.award"
+        "model": "supply.award"
       },
       "redirect": "/p/supply-awards",
       "success": {
@@ -155,7 +155,7 @@
           "route": "route",
           "winner-vendor-id": "winner-vendor-id"
         },
-        "recordType": "supply.award"
+        "model": "supply.award"
       },
       "redirect": "/p/supply-awards",
       "success": {
@@ -169,7 +169,7 @@
       "key": "supply-award-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "supply.award"
+        "model": "supply.award"
       },
       "redirect": "/p/supply-awards",
       "success": {
@@ -190,7 +190,7 @@
           "until-date": "until-date",
           "vendor-id": "vendor-id"
         },
-        "recordType": "supply.blocked-supplier"
+        "model": "supply.blocked-supplier"
       },
       "redirect": "/p/supply-blocked-suppliers",
       "success": {
@@ -210,7 +210,7 @@
           "until-date": "until-date",
           "vendor-id": "vendor-id"
         },
-        "recordType": "supply.blocked-supplier"
+        "model": "supply.blocked-supplier"
       },
       "redirect": "/p/supply-blocked-suppliers",
       "success": {
@@ -224,7 +224,7 @@
       "key": "supply-blocked-supplier-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "supply.blocked-supplier"
+        "model": "supply.blocked-supplier"
       },
       "redirect": "/p/supply-blocked-suppliers",
       "success": {
@@ -245,7 +245,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "supply.code"
+        "model": "supply.code"
       },
       "redirect": "/p/supply-codes",
       "success": {
@@ -266,7 +266,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "supply.code"
+        "model": "supply.code"
       },
       "redirect": "/p/supply-codes",
       "success": {
@@ -280,7 +280,7 @@
       "key": "supply-code-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "supply.code"
+        "model": "supply.code"
       },
       "redirect": "/p/supply-codes",
       "success": {
@@ -306,7 +306,7 @@
           "title-fa": "title-fa",
           "upper-limit": "upper-limit"
         },
-        "recordType": "supply.deal-level"
+        "model": "supply.deal-level"
       },
       "redirect": "/p/supply-deal-levels",
       "success": {
@@ -332,7 +332,7 @@
           "title-fa": "title-fa",
           "upper-limit": "upper-limit"
         },
-        "recordType": "supply.deal-level"
+        "model": "supply.deal-level"
       },
       "redirect": "/p/supply-deal-levels",
       "success": {
@@ -346,7 +346,7 @@
       "key": "supply-deal-level-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "supply.deal-level"
+        "model": "supply.deal-level"
       },
       "redirect": "/p/supply-deal-levels",
       "success": {
@@ -371,7 +371,7 @@
           "unit-name": "unit-name",
           "unit-of-measure": "unit-of-measure"
         },
-        "recordType": "supply.demand-line"
+        "model": "supply.demand-line"
       },
       "redirect": "/p/supply-demand",
       "success": {
@@ -396,7 +396,7 @@
           "unit-name": "unit-name",
           "unit-of-measure": "unit-of-measure"
         },
-        "recordType": "supply.demand-line"
+        "model": "supply.demand-line"
       },
       "redirect": "/p/supply-demand",
       "success": {
@@ -410,7 +410,7 @@
       "key": "supply-demand-line-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "supply.demand-line"
+        "model": "supply.demand-line"
       },
       "redirect": "/p/supply-demand",
       "success": {
@@ -438,7 +438,7 @@
           "purchase-order-id": "purchase-order-id",
           "report-date": "report-date"
         },
-        "recordType": "supply.expediting-report"
+        "model": "supply.expediting-report"
       },
       "redirect": "/p/supply-expediting",
       "success": {
@@ -466,7 +466,7 @@
           "purchase-order-id": "purchase-order-id",
           "report-date": "report-date"
         },
-        "recordType": "supply.expediting-report"
+        "model": "supply.expediting-report"
       },
       "redirect": "/p/supply-expediting",
       "success": {
@@ -480,7 +480,7 @@
       "key": "supply-expediting-report-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "supply.expediting-report"
+        "model": "supply.expediting-report"
       },
       "redirect": "/p/supply-expediting",
       "success": {
@@ -508,7 +508,7 @@
           "type": "type",
           "vendor-id": "vendor-id"
         },
-        "recordType": "supply.guarantee"
+        "model": "supply.guarantee"
       },
       "redirect": "/p/supply-guarantees",
       "success": {
@@ -535,7 +535,7 @@
           "type": "type",
           "vendor-id": "vendor-id"
         },
-        "recordType": "supply.guarantee"
+        "model": "supply.guarantee"
       },
       "redirect": "/p/supply-guarantees",
       "success": {
@@ -549,7 +549,7 @@
       "key": "supply-guarantee-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "supply.guarantee"
+        "model": "supply.guarantee"
       },
       "redirect": "/p/supply-guarantees",
       "success": {
@@ -572,7 +572,7 @@
           "seal-intact": "seal-intact",
           "vendor-id": "vendor-id"
         },
-        "recordType": "supply.opening-envelope"
+        "model": "supply.opening-envelope"
       },
       "redirect": "/p/supply-opened-offers",
       "success": {
@@ -595,7 +595,7 @@
           "seal-intact": "seal-intact",
           "vendor-id": "vendor-id"
         },
-        "recordType": "supply.opening-envelope"
+        "model": "supply.opening-envelope"
       },
       "redirect": "/p/supply-opened-offers",
       "success": {
@@ -609,7 +609,7 @@
       "key": "supply-opening-envelope-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "supply.opening-envelope"
+        "model": "supply.opening-envelope"
       },
       "redirect": "/p/supply-opened-offers",
       "success": {
@@ -631,7 +631,7 @@
           "secretary": "secretary",
           "tender-reference": "tender-reference"
         },
-        "recordType": "supply.opening-minutes"
+        "model": "supply.opening-minutes"
       },
       "redirect": "/p/supply-openings",
       "success": {
@@ -653,7 +653,7 @@
           "secretary": "secretary",
           "tender-reference": "tender-reference"
         },
-        "recordType": "supply.opening-minutes"
+        "model": "supply.opening-minutes"
       },
       "redirect": "/p/supply-openings",
       "success": {
@@ -667,7 +667,7 @@
       "key": "supply-opening-minutes-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "supply.opening-minutes"
+        "model": "supply.opening-minutes"
       },
       "redirect": "/p/supply-openings",
       "success": {
@@ -695,7 +695,7 @@
           "title-fa": "title-fa",
           "unit-name": "unit-name"
         },
-        "recordType": "supply.plan-package"
+        "model": "supply.plan-package"
       },
       "redirect": "/p/supply-plan-packages",
       "success": {
@@ -723,7 +723,7 @@
           "title-fa": "title-fa",
           "unit-name": "unit-name"
         },
-        "recordType": "supply.plan-package"
+        "model": "supply.plan-package"
       },
       "redirect": "/p/supply-plan-packages",
       "success": {
@@ -737,7 +737,7 @@
       "key": "supply-plan-package-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "supply.plan-package"
+        "model": "supply.plan-package"
       },
       "redirect": "/p/supply-plan-packages",
       "success": {
@@ -761,7 +761,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "supply.progress-step"
+        "model": "supply.progress-step"
       },
       "redirect": "/p/supply-progress-steps",
       "success": {
@@ -785,7 +785,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "supply.progress-step"
+        "model": "supply.progress-step"
       },
       "redirect": "/p/supply-progress-steps",
       "success": {
@@ -799,7 +799,7 @@
       "key": "supply-progress-step-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "supply.progress-step"
+        "model": "supply.progress-step"
       },
       "redirect": "/p/supply-progress-steps",
       "success": {
@@ -821,7 +821,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "supply.purchase-model"
+        "model": "supply.purchase-model"
       },
       "redirect": "/p/supply-purchase-models",
       "success": {
@@ -843,7 +843,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "supply.purchase-model"
+        "model": "supply.purchase-model"
       },
       "redirect": "/p/supply-purchase-models",
       "success": {
@@ -857,7 +857,7 @@
       "key": "supply-purchase-model-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "supply.purchase-model"
+        "model": "supply.purchase-model"
       },
       "redirect": "/p/supply-purchase-models",
       "success": {
@@ -880,7 +880,7 @@
           "split-suspected": "split-suspected",
           "subject": "subject"
         },
-        "recordType": "supply.purchase-route"
+        "model": "supply.purchase-route"
       },
       "redirect": "/p/supply-routes",
       "success": {
@@ -903,7 +903,7 @@
           "split-suspected": "split-suspected",
           "subject": "subject"
         },
-        "recordType": "supply.purchase-route"
+        "model": "supply.purchase-route"
       },
       "redirect": "/p/supply-routes",
       "success": {
@@ -917,7 +917,7 @@
       "key": "supply-purchase-route-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "supply.purchase-route"
+        "model": "supply.purchase-route"
       },
       "redirect": "/p/supply-routes",
       "success": {
@@ -939,7 +939,7 @@
           "scope": "scope",
           "vendor-id": "vendor-id"
         },
-        "recordType": "supply.supplier-audit"
+        "model": "supply.supplier-audit"
       },
       "redirect": "/p/supply-audits",
       "success": {
@@ -961,7 +961,7 @@
           "scope": "scope",
           "vendor-id": "vendor-id"
         },
-        "recordType": "supply.supplier-audit"
+        "model": "supply.supplier-audit"
       },
       "redirect": "/p/supply-audits",
       "success": {
@@ -975,7 +975,7 @@
       "key": "supply-supplier-audit-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "supply.supplier-audit"
+        "model": "supply.supplier-audit"
       },
       "redirect": "/p/supply-audits",
       "success": {
@@ -1005,7 +1005,7 @@
           "survey-score": "survey-score",
           "vendor-id": "vendor-id"
         },
-        "recordType": "supply.supplier-evaluation"
+        "model": "supply.supplier-evaluation"
       },
       "redirect": "/p/supply-evaluations",
       "success": {
@@ -1035,7 +1035,7 @@
           "survey-score": "survey-score",
           "vendor-id": "vendor-id"
         },
-        "recordType": "supply.supplier-evaluation"
+        "model": "supply.supplier-evaluation"
       },
       "redirect": "/p/supply-evaluations",
       "success": {
@@ -1049,7 +1049,7 @@
       "key": "supply-supplier-evaluation-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "supply.supplier-evaluation"
+        "model": "supply.supplier-evaluation"
       },
       "redirect": "/p/supply-evaluations",
       "success": {
@@ -1072,7 +1072,7 @@
           "reason": "reason",
           "vendor-id": "vendor-id"
         },
-        "recordType": "supply.supplier-level"
+        "model": "supply.supplier-level"
       },
       "redirect": "/p/supply-supplier-levels",
       "success": {
@@ -1095,7 +1095,7 @@
           "reason": "reason",
           "vendor-id": "vendor-id"
         },
-        "recordType": "supply.supplier-level"
+        "model": "supply.supplier-level"
       },
       "redirect": "/p/supply-supplier-levels",
       "success": {
@@ -1109,7 +1109,7 @@
       "key": "supply-supplier-level-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "supply.supplier-level"
+        "model": "supply.supplier-level"
       },
       "redirect": "/p/supply-supplier-levels",
       "success": {
@@ -1123,7 +1123,7 @@
       "key": "supply.contract-reviewers.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "supply.contract-reviewers"
+        "model": "supply.contract-reviewers"
       },
       "permission": "supply.contract-reviewers.delete",
       "success": {
@@ -1204,7 +1204,7 @@
           "procurement": "procurement",
           "technical-inspection": "technical-inspection"
         },
-        "recordType": "supply.contract-reviewers"
+        "model": "supply.contract-reviewers"
       },
       "permission": "supply.contract-reviewers.write",
       "redirect": "/supply/contract-reviewers/{id}",
@@ -1219,7 +1219,7 @@
       "key": "supply.procurement-settings.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "supply.procurement-settings"
+        "model": "supply.procurement-settings"
       },
       "permission": "supply.procurement-settings.delete",
       "success": {
@@ -1260,7 +1260,7 @@
         "map": {
           "catalogue-only-lines": "catalogue-only-lines"
         },
-        "recordType": "supply.procurement-settings"
+        "model": "supply.procurement-settings"
       },
       "permission": "supply.procurement-settings.write",
       "redirect": "/supply/procurement-settings/{id}",
@@ -1275,7 +1275,7 @@
       "key": "supply.settings.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "supply.settings"
+        "model": "supply.settings"
       },
       "permission": "Supply.Admin",
       "success": {
@@ -1404,7 +1404,7 @@
           "quality-weight": "quality-weight",
           "service-weight": "service-weight"
         },
-        "recordType": "supply.settings"
+        "model": "supply.settings"
       },
       "permission": "Supply.Admin",
       "redirect": "/supply/settings/{id}",
@@ -1419,7 +1419,7 @@
       "key": "supply.vendor-risk-settings.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "supply.vendor-risk-settings"
+        "model": "supply.vendor-risk-settings"
       },
       "permission": "supply.vendor-risk-settings.delete",
       "success": {
@@ -1492,7 +1492,7 @@
           "overdue-weight": "overdue-weight",
           "resubmitted-weight": "resubmitted-weight"
         },
-        "recordType": "supply.vendor-risk-settings"
+        "model": "supply.vendor-risk-settings"
       },
       "permission": "supply.vendor-risk-settings.write",
       "redirect": "/supply/vendor-risk-settings/{id}",
@@ -1518,7 +1518,7 @@
           "status",
           "is-active"
         ],
-        "recordType": "supply.annual-plan",
+        "model": "supply.annual-plan",
         "search": [
           "code",
           "title",
@@ -1563,7 +1563,7 @@
             "name": "severityIdName"
           }
         ],
-        "recordType": "supply.audit-finding"
+        "model": "supply.audit-finding"
       },
       "provider": "record",
       "providerGate": true,
@@ -1618,7 +1618,7 @@
             "name": "decisionIdName"
           }
         ],
-        "recordType": "supply.award",
+        "model": "supply.award",
         "search": [
           "code"
         ],
@@ -1656,7 +1656,7 @@
             "orId": true
           }
         ],
-        "recordType": "supply.blocked-supplier",
+        "model": "supply.blocked-supplier",
         "search": [
           "code"
         ],
@@ -1672,7 +1672,7 @@
       "key": "supply-code-bottleneck-options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "supply.code",
+        "model": "supply.code",
         "value": "id",
         "where": {
           "list-key": "bottleneck"
@@ -1686,7 +1686,7 @@
       "key": "supply-code-committee-decision-options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "supply.code",
+        "model": "supply.code",
         "value": "id",
         "where": {
           "list-key": "committee-decision"
@@ -1700,7 +1700,7 @@
       "key": "supply-code-evaluation-kind-options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "supply.code",
+        "model": "supply.code",
         "value": "id",
         "where": {
           "list-key": "evaluation-kind"
@@ -1714,7 +1714,7 @@
       "key": "supply-code-finding-severity-options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "supply.code",
+        "model": "supply.code",
         "value": "id",
         "where": {
           "list-key": "finding-severity"
@@ -1742,7 +1742,7 @@
           "sort-order",
           "is-active"
         ],
-        "recordType": "supply.code",
+        "model": "supply.code",
         "search": [
           "list-key",
           "code",
@@ -1760,7 +1760,7 @@
       "key": "supply-code-guarantee-state-options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "supply.code",
+        "model": "supply.code",
         "value": "id",
         "where": {
           "list-key": "guarantee-state"
@@ -1774,7 +1774,7 @@
       "key": "supply-code-guarantee-type-options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "supply.code",
+        "model": "supply.code",
         "value": "id",
         "where": {
           "list-key": "guarantee-type"
@@ -1788,7 +1788,7 @@
       "key": "supply-code-level-reason-options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "supply.code",
+        "model": "supply.code",
         "value": "id",
         "where": {
           "list-key": "level-reason"
@@ -1802,7 +1802,7 @@
       "key": "supply-code-overall-status-options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "supply.code",
+        "model": "supply.code",
         "value": "id",
         "where": {
           "list-key": "overall-status"
@@ -1816,7 +1816,7 @@
       "key": "supply-code-supplier-level-options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "supply.code",
+        "model": "supply.code",
         "value": "id",
         "where": {
           "list-key": "supplier-level"
@@ -1853,7 +1853,7 @@
           "sort-order",
           "is-active"
         ],
-        "recordType": "supply.deal-level",
+        "model": "supply.deal-level",
         "search": [
           "code",
           "title",
@@ -1904,7 +1904,7 @@
             "name": "packageIdName"
           }
         ],
-        "recordType": "supply.demand-line",
+        "model": "supply.demand-line",
         "search": [
           "unit-name",
           "item",
@@ -1969,7 +1969,7 @@
             "name": "bottleneckIdName"
           }
         ],
-        "recordType": "supply.expediting-report",
+        "model": "supply.expediting-report",
         "search": [
           "code"
         ],
@@ -2039,7 +2039,7 @@
             "name": "stateIdName"
           }
         ],
-        "recordType": "supply.guarantee",
+        "model": "supply.guarantee",
         "search": [
           "code",
           "issuer",
@@ -2094,7 +2094,7 @@
             "name": "guaranteeIdName"
           }
         ],
-        "recordType": "supply.opening-envelope",
+        "model": "supply.opening-envelope",
         "search": [
           "note"
         ]
@@ -2129,7 +2129,7 @@
             "name": "routeIdName"
           }
         ],
-        "recordType": "supply.opening-minutes",
+        "model": "supply.opening-minutes",
         "search": [
           "code",
           "tender-reference"
@@ -2198,7 +2198,7 @@
             "name": "stateIdName"
           }
         ],
-        "recordType": "supply.plan-package",
+        "model": "supply.plan-package",
         "search": [
           "title",
           "title-fa",
@@ -2232,7 +2232,7 @@
           "sort-order",
           "is-active"
         ],
-        "recordType": "supply.progress-step",
+        "model": "supply.progress-step",
         "search": [
           "code",
           "title",
@@ -2265,7 +2265,7 @@
           "sort-order",
           "is-active"
         ],
-        "recordType": "supply.purchase-model",
+        "model": "supply.purchase-model",
         "search": [
           "code",
           "title",
@@ -2312,7 +2312,7 @@
             "name": "purchaseModelIdName"
           }
         ],
-        "recordType": "supply.purchase-route",
+        "model": "supply.purchase-route",
         "search": [
           "code",
           "request-reference",
@@ -2341,7 +2341,7 @@
             "name": "average"
           }
         ],
-        "recordType": "supply.supplier-evaluation"
+        "model": "supply.supplier-evaluation"
       },
       "provider": "record-aggregate",
       "providerGate": true,
@@ -2358,7 +2358,7 @@
             "name": "count"
           }
         ],
-        "recordType": "supply.supplier-evaluation"
+        "model": "supply.supplier-evaluation"
       },
       "provider": "record-aggregate",
       "providerGate": true,
@@ -2384,7 +2384,7 @@
             "name": "delay"
           }
         ],
-        "recordType": "supply.expediting-report"
+        "model": "supply.expediting-report"
       },
       "provider": "record-aggregate",
       "providerGate": true,
@@ -2405,7 +2405,7 @@
             "name": "amount"
           }
         ],
-        "recordType": "supply.guarantee"
+        "model": "supply.guarantee"
       },
       "provider": "record-aggregate",
       "providerGate": true,
@@ -2426,7 +2426,7 @@
             "name": "value"
           }
         ],
-        "recordType": "supply.purchase-route"
+        "model": "supply.purchase-route"
       },
       "provider": "record-aggregate",
       "providerGate": true,
@@ -2451,7 +2451,7 @@
             "name": "value"
           }
         ],
-        "recordType": "supply.purchase-route"
+        "model": "supply.purchase-route"
       },
       "provider": "record-aggregate",
       "providerGate": true,
@@ -2476,7 +2476,7 @@
           "result-score",
           "is-active"
         ],
-        "recordType": "supply.supplier-audit",
+        "model": "supply.supplier-audit",
         "search": [
           "code"
         ],
@@ -2533,7 +2533,7 @@
             "name": "kindIdName"
           }
         ],
-        "recordType": "supply.supplier-evaluation",
+        "model": "supply.supplier-evaluation",
         "search": [
           "code",
           "band"
@@ -2585,7 +2585,7 @@
             "name": "evaluationIdName"
           }
         ],
-        "recordType": "supply.supplier-level"
+        "model": "supply.supplier-level"
       },
       "provider": "record",
       "providerGate": true,
@@ -2611,7 +2611,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "supply.annual-plan",
+        "model": "supply.annual-plan",
         "search": [
           "code",
           "title",
@@ -2632,7 +2632,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "supply.annual-plan"
+        "model": "supply.annual-plan"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2642,7 +2642,7 @@
       "key": "supply.annual-plan.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "supply.annual-plan"
+        "model": "supply.annual-plan"
       },
       "permission": "Supply.View",
       "provider": "model-workflow",
@@ -2676,7 +2676,7 @@
             "name": "severity_label"
           }
         ],
-        "recordType": "supply.audit-finding",
+        "model": "supply.audit-finding",
         "search": [
           "finding",
           "action"
@@ -2695,7 +2695,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "finding",
-        "recordType": "supply.audit-finding"
+        "model": "supply.audit-finding"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2740,7 +2740,7 @@
             "name": "match-status_label"
           }
         ],
-        "recordType": "supply.avl-entry",
+        "model": "supply.avl-entry",
         "search": [
           "discipline",
           "equipment-group-code",
@@ -2766,7 +2766,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "company-name",
-        "recordType": "supply.avl-entry"
+        "model": "supply.avl-entry"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2797,7 +2797,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "supply.avl-version",
+        "model": "supply.avl-version",
         "search": [
           "code",
           "authority",
@@ -2821,7 +2821,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "edition",
-        "recordType": "supply.avl-version"
+        "model": "supply.avl-version"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2872,7 +2872,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "supply.award",
+        "model": "supply.award",
         "search": [
           "code",
           "reasons"
@@ -2891,7 +2891,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
-        "recordType": "supply.award"
+        "model": "supply.award"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2901,7 +2901,7 @@
       "key": "supply.award.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "supply.award"
+        "model": "supply.award"
       },
       "permission": "Supply.View",
       "provider": "model-workflow",
@@ -2939,7 +2939,7 @@
             "name": "vendor_label"
           }
         ],
-        "recordType": "supply.bid",
+        "model": "supply.bid",
         "search": [
           "bid-number",
           "currency",
@@ -2990,7 +2990,7 @@
             "name": "decision_label"
           }
         ],
-        "recordType": "supply.bid-evaluation",
+        "model": "supply.bid-evaluation",
         "search": [
           "discipline-role",
           "comment"
@@ -3008,7 +3008,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "decision",
-        "recordType": "supply.bid-evaluation"
+        "model": "supply.bid-evaluation"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3047,7 +3047,7 @@
             "name": "approved-by_label"
           }
         ],
-        "recordType": "supply.bid-negotiation",
+        "model": "supply.bid-negotiation",
         "search": [
           "participants",
           "commercial-changes",
@@ -3070,7 +3070,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "negotiation-status",
-        "recordType": "supply.bid-negotiation"
+        "model": "supply.bid-negotiation"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3081,7 +3081,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "bid-number",
-        "recordType": "supply.bid"
+        "model": "supply.bid"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3113,7 +3113,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "supply.blocked-supplier",
+        "model": "supply.blocked-supplier",
         "search": [
           "code",
           "reason"
@@ -3132,7 +3132,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
-        "recordType": "supply.blocked-supplier"
+        "model": "supply.blocked-supplier"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3142,7 +3142,7 @@
       "key": "supply.blocked-supplier.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "supply.blocked-supplier"
+        "model": "supply.blocked-supplier"
       },
       "permission": "Supply.View",
       "provider": "model-workflow",
@@ -3172,7 +3172,7 @@
             "name": "uom_label"
           }
         ],
-        "recordType": "supply.catalogue-part",
+        "model": "supply.catalogue-part",
         "search": [
           "part-number",
           "status",
@@ -3194,7 +3194,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "part-number",
-        "recordType": "supply.catalogue-part"
+        "model": "supply.catalogue-part"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3214,7 +3214,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "supply.code",
+        "model": "supply.code",
         "search": [
           "list-key",
           "code",
@@ -3235,7 +3235,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "supply.code"
+        "model": "supply.code"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3295,7 +3295,7 @@
             "name": "signed-by_label"
           }
         ],
-        "recordType": "supply.contract",
+        "model": "supply.contract",
         "search": [
           "contract-no",
           "scope-of-work",
@@ -3326,7 +3326,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "supply.contract-approval-rule",
+        "model": "supply.contract-approval-rule",
         "search": [
           "criticality-class",
           "approver-role",
@@ -3345,7 +3345,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "approver-role",
-        "recordType": "supply.contract-approval-rule"
+        "model": "supply.contract-approval-rule"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3379,7 +3379,7 @@
             "name": "issued-by_label"
           }
         ],
-        "recordType": "supply.contract-ntp",
+        "model": "supply.contract-ntp",
         "search": [
           "ntp-number",
           "status",
@@ -3398,7 +3398,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "ntp-number",
-        "recordType": "supply.contract-ntp"
+        "model": "supply.contract-ntp"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3431,7 +3431,7 @@
             "name": "reviewer_label"
           }
         ],
-        "recordType": "supply.contract-review",
+        "model": "supply.contract-review",
         "search": [
           "discipline",
           "decision",
@@ -3450,7 +3450,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "discipline",
-        "recordType": "supply.contract-review"
+        "model": "supply.contract-review"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3471,7 +3471,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "supply.contract-reviewers",
+        "model": "supply.contract-reviewers",
         "search": [
           "engineering",
           "technical-inspection",
@@ -3493,7 +3493,7 @@
       "key": "supply.contract-reviewers.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "supply.contract-reviewers"
+        "model": "supply.contract-reviewers"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3536,7 +3536,7 @@
             "name": "approved-by_label"
           }
         ],
-        "recordType": "supply.contract-revision",
+        "model": "supply.contract-revision",
         "search": [
           "change-type",
           "reason",
@@ -3556,7 +3556,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "revision-no",
-        "recordType": "supply.contract-revision"
+        "model": "supply.contract-revision"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3567,7 +3567,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "contract-no",
-        "recordType": "supply.contract"
+        "model": "supply.contract"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3577,7 +3577,7 @@
       "key": "supply.contract.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "supply.contract"
+        "model": "supply.contract"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -3602,7 +3602,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "supply.deal-level",
+        "model": "supply.deal-level",
         "search": [
           "code",
           "title",
@@ -3624,7 +3624,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "supply.deal-level"
+        "model": "supply.deal-level"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3704,7 +3704,7 @@
             "name": "decided-by-employee_label"
           }
         ],
-        "recordType": "supply.demand",
+        "model": "supply.demand",
         "search": [
           "source-type",
           "description",
@@ -3750,7 +3750,7 @@
             "name": "package_label"
           }
         ],
-        "recordType": "supply.demand-line",
+        "model": "supply.demand-line",
         "search": [
           "unit-name",
           "item",
@@ -3770,7 +3770,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "item",
-        "recordType": "supply.demand-line"
+        "model": "supply.demand-line"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3781,7 +3781,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "description",
-        "recordType": "supply.demand"
+        "model": "supply.demand"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3827,7 +3827,7 @@
             "name": "bottleneck_label"
           }
         ],
-        "recordType": "supply.expediting-report",
+        "model": "supply.expediting-report",
         "search": [
           "code",
           "note"
@@ -3846,7 +3846,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
-        "recordType": "supply.expediting-report"
+        "model": "supply.expediting-report"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3900,7 +3900,7 @@
             "name": "state_label"
           }
         ],
-        "recordType": "supply.guarantee",
+        "model": "supply.guarantee",
         "search": [
           "code",
           "issuer",
@@ -3921,7 +3921,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
-        "recordType": "supply.guarantee"
+        "model": "supply.guarantee"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3948,7 +3948,7 @@
             "name": "uom_label"
           }
         ],
-        "recordType": "supply.material-part",
+        "model": "supply.material-part",
         "search": [
           "material-code",
           "description",
@@ -3968,7 +3968,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "material-code",
-        "recordType": "supply.material-part"
+        "model": "supply.material-part"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4017,7 +4017,7 @@
             "name": "package_label"
           }
         ],
-        "recordType": "supply.material-requisition",
+        "model": "supply.material-requisition",
         "search": [
           "mr-number",
           "equipment-tag",
@@ -4036,7 +4036,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "mr-number",
-        "recordType": "supply.material-requisition"
+        "model": "supply.material-requisition"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4046,7 +4046,7 @@
       "key": "supply.material-requisition.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "supply.material-requisition"
+        "model": "supply.material-requisition"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -4086,7 +4086,7 @@
             "name": "demand_label"
           }
         ],
-        "recordType": "supply.mr-item",
+        "model": "supply.mr-item",
         "search": [
           "description",
           "part-number",
@@ -4106,7 +4106,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "description",
-        "recordType": "supply.mr-item"
+        "model": "supply.mr-item"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4144,7 +4144,7 @@
             "name": "package_label"
           }
         ],
-        "recordType": "supply.mr-quotation",
+        "model": "supply.mr-quotation",
         "search": [
           "mrq-number",
           "vendor-name",
@@ -4168,7 +4168,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "mrq-number",
-        "recordType": "supply.mr-quotation"
+        "model": "supply.mr-quotation"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4206,7 +4206,7 @@
             "name": "guarantee_label"
           }
         ],
-        "recordType": "supply.opening-envelope",
+        "model": "supply.opening-envelope",
         "search": [
           "note"
         ],
@@ -4224,7 +4224,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "note",
-        "recordType": "supply.opening-envelope"
+        "model": "supply.opening-envelope"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4257,7 +4257,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "supply.opening-minutes",
+        "model": "supply.opening-minutes",
         "search": [
           "code",
           "tender-reference",
@@ -4278,7 +4278,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
-        "recordType": "supply.opening-minutes"
+        "model": "supply.opening-minutes"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4288,7 +4288,7 @@
       "key": "supply.opening-minutes.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "supply.opening-minutes"
+        "model": "supply.opening-minutes"
       },
       "permission": "Supply.View",
       "provider": "model-workflow",
@@ -4338,7 +4338,7 @@
             "name": "state_label"
           }
         ],
-        "recordType": "supply.plan-package",
+        "model": "supply.plan-package",
         "search": [
           "title",
           "title-fa",
@@ -4358,7 +4358,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "supply.plan-package"
+        "model": "supply.plan-package"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4379,7 +4379,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "supply.po-authority-rule",
+        "model": "supply.po-authority-rule",
         "search": [
           "currency",
           "approver-role",
@@ -4399,7 +4399,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "approver-role",
-        "recordType": "supply.po-authority-rule"
+        "model": "supply.po-authority-rule"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4470,7 +4470,7 @@
             "name": "warehouse-id_label"
           }
         ],
-        "recordType": "supply.po-line",
+        "model": "supply.po-line",
         "search": [
           "description",
           "part-number",
@@ -4491,7 +4491,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "description",
-        "recordType": "supply.po-line"
+        "model": "supply.po-line"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4517,7 +4517,7 @@
             "name": "package_label"
           }
         ],
-        "recordType": "supply.procurement-approval",
+        "model": "supply.procurement-approval",
         "search": [
           "approver-name",
           "decision",
@@ -4536,7 +4536,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "decision",
-        "recordType": "supply.procurement-approval"
+        "model": "supply.procurement-approval"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4584,7 +4584,7 @@
             "name": "vendor_label"
           }
         ],
-        "recordType": "supply.procurement-communication",
+        "model": "supply.procurement-communication",
         "search": [
           "subject",
           "body",
@@ -4620,7 +4620,7 @@
             "name": "communication_label"
           }
         ],
-        "recordType": "supply.procurement-communication-response",
+        "model": "supply.procurement-communication-response",
         "search": [
           "response-text",
           "responded-by-name"
@@ -4638,7 +4638,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "response-text",
-        "recordType": "supply.procurement-communication-response"
+        "model": "supply.procurement-communication-response"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4649,7 +4649,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "subject",
-        "recordType": "supply.procurement-communication"
+        "model": "supply.procurement-communication"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4686,7 +4686,7 @@
             "name": "discipline_label"
           }
         ],
-        "recordType": "supply.procurement-package",
+        "model": "supply.procurement-package",
         "search": [
           "package-number",
           "title",
@@ -4709,7 +4709,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "package-number",
-        "recordType": "supply.procurement-package"
+        "model": "supply.procurement-package"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4725,7 +4725,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "supply.procurement-settings",
+        "model": "supply.procurement-settings",
         "search": [],
         "sort": [
           "-created-at"
@@ -4740,7 +4740,7 @@
       "key": "supply.procurement-settings.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "supply.procurement-settings"
+        "model": "supply.procurement-settings"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4763,7 +4763,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "supply.progress-step",
+        "model": "supply.progress-step",
         "search": [
           "code",
           "title",
@@ -4785,7 +4785,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "supply.progress-step"
+        "model": "supply.progress-step"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4806,7 +4806,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "supply.purchase-model",
+        "model": "supply.purchase-model",
         "search": [
           "code",
           "title",
@@ -4828,7 +4828,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "supply.purchase-model"
+        "model": "supply.purchase-model"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4889,7 +4889,7 @@
             "name": "authority-rule_label"
           }
         ],
-        "recordType": "supply.purchase-order",
+        "model": "supply.purchase-order",
         "search": [
           "po-number",
           "description",
@@ -4912,7 +4912,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "po-number",
-        "recordType": "supply.purchase-order"
+        "model": "supply.purchase-order"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4922,7 +4922,7 @@
       "key": "supply.purchase-order.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "supply.purchase-order"
+        "model": "supply.purchase-order"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -4958,7 +4958,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "supply.purchase-route",
+        "model": "supply.purchase-route",
         "search": [
           "code",
           "request-reference",
@@ -4980,7 +4980,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
-        "recordType": "supply.purchase-route"
+        "model": "supply.purchase-route"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -4990,7 +4990,7 @@
       "key": "supply.purchase-route.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "supply.purchase-route"
+        "model": "supply.purchase-route"
       },
       "permission": "Supply.View",
       "provider": "model-workflow",
@@ -5018,7 +5018,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "supply.settings",
+        "model": "supply.settings",
         "search": [],
         "sort": [
           "-created-at"
@@ -5033,7 +5033,7 @@
       "key": "supply.settings.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "supply.settings"
+        "model": "supply.settings"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5061,7 +5061,7 @@
             "name": "vendor-id_label"
           }
         ],
-        "recordType": "supply.supplier-audit",
+        "model": "supply.supplier-audit",
         "search": [
           "code",
           "scope",
@@ -5081,7 +5081,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
-        "recordType": "supply.supplier-audit"
+        "model": "supply.supplier-audit"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5134,7 +5134,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "supply.supplier-evaluation",
+        "model": "supply.supplier-evaluation",
         "search": [
           "code",
           "band",
@@ -5155,7 +5155,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
-        "recordType": "supply.supplier-evaluation"
+        "model": "supply.supplier-evaluation"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5165,7 +5165,7 @@
       "key": "supply.supplier-evaluation.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "supply.supplier-evaluation"
+        "model": "supply.supplier-evaluation"
       },
       "permission": "Supply.View",
       "provider": "model-workflow",
@@ -5209,7 +5209,7 @@
             "name": "evaluation_label"
           }
         ],
-        "recordType": "supply.supplier-level",
+        "model": "supply.supplier-level",
         "search": [
           "note"
         ],
@@ -5227,7 +5227,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "effective-from",
-        "recordType": "supply.supplier-level"
+        "model": "supply.supplier-level"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5278,7 +5278,7 @@
             "name": "contract_label"
           }
         ],
-        "recordType": "supply.tender",
+        "model": "supply.tender",
         "search": [
           "tender-number",
           "title",
@@ -5328,7 +5328,7 @@
             "name": "vendor_label"
           }
         ],
-        "recordType": "supply.tender-invitation-dispatch",
+        "model": "supply.tender-invitation-dispatch",
         "search": [
           "to-address",
           "to-name",
@@ -5351,7 +5351,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "to-address",
-        "recordType": "supply.tender-invitation-dispatch"
+        "model": "supply.tender-invitation-dispatch"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5381,7 +5381,7 @@
             "name": "vendor_label"
           }
         ],
-        "recordType": "supply.tender-invited-vendor",
+        "model": "supply.tender-invited-vendor",
         "search": [],
         "sort": [
           "-created-at"
@@ -5396,7 +5396,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "invited-date",
-        "recordType": "supply.tender-invited-vendor"
+        "model": "supply.tender-invited-vendor"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5407,7 +5407,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "tender-number",
-        "recordType": "supply.tender"
+        "model": "supply.tender"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5444,7 +5444,7 @@
             "name": "qualification-reviewed-by_label"
           }
         ],
-        "recordType": "supply.vendor",
+        "model": "supply.vendor",
         "search": [
           "name",
           "vendor-code",
@@ -5500,7 +5500,7 @@
             "name": "changed-by_label"
           }
         ],
-        "recordType": "supply.vendor-qualification",
+        "model": "supply.vendor-qualification",
         "search": [
           "previous-status",
           "category",
@@ -5520,7 +5520,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "new-status",
-        "recordType": "supply.vendor-qualification"
+        "model": "supply.vendor-qualification"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5540,7 +5540,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "supply.vendor-risk-settings",
+        "model": "supply.vendor-risk-settings",
         "search": [],
         "sort": [
           "-created-at"
@@ -5555,7 +5555,7 @@
       "key": "supply.vendor-risk-settings.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "supply.vendor-risk-settings"
+        "model": "supply.vendor-risk-settings"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5566,7 +5566,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "supply.vendor"
+        "model": "supply.vendor"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -21735,8 +21735,8 @@
               "actions": [],
               "filterable": false,
               "header": {
-                "en": "Linked Vendor ID",
-                "fa": "شناسه فروشنده در سیستم"
+                "en": "Linked vendor",
+                "fa": "فروشنده‌ی مرتبط در سیستم"
               },
               "hidden": false,
               "hideZero": false,
@@ -21917,8 +21917,8 @@
             "vendor-id_label": {
               "key": "vendor-id_label",
               "label": {
-                "en": "Linked Vendor ID",
-                "fa": "شناسه فروشنده در سیستم"
+                "en": "Linked vendor",
+                "fa": "فروشنده‌ی مرتبط در سیستم"
               },
               "type": "text"
             }
@@ -39930,6 +39930,20 @@
       "supply-supplier-evaluation-grid",
       "supply-supplier-level-grid"
     ],
+    "flow": [
+      "supply.annual-plan",
+      "supply.award",
+      "supply.blocked-supplier",
+      "supply.contract",
+      "supply.contract-finalization",
+      "supply.material-requisition",
+      "supply.opening-minutes",
+      "supply.pre-procurement",
+      "supply.purchase-order",
+      "supply.purchase-order-approval",
+      "supply.purchase-route",
+      "supply.supplier-evaluation"
+    ],
     "form": [
       "supply-annual-plan",
       "supply-audit-finding",
@@ -40074,20 +40088,6 @@
     "reference-data": [
       "supply-help",
       "supply-reference-data"
-    ],
-    "workflow": [
-      "supply.annual-plan",
-      "supply.award",
-      "supply.blocked-supplier",
-      "supply.contract",
-      "supply.contract-finalization",
-      "supply.material-requisition",
-      "supply.opening-minutes",
-      "supply.pre-procurement",
-      "supply.purchase-order",
-      "supply.purchase-order-approval",
-      "supply.purchase-route",
-      "supply.supplier-evaluation"
     ]
   },
   "facts": {
@@ -40957,7 +40957,7 @@
             "rollup": {
               "measure": "count",
               "parent": "list-version",
-              "recordType": "supply.avl-entry"
+              "recordModel": "supply.avl-entry"
             }
           },
           "list-type": {},
@@ -41424,7 +41424,7 @@
                   "name": "approver-role"
                 },
                 "name": "role",
-                "recordType": "core.role"
+                "recordModel": "core.role"
               }
             ],
             "field": "approver-role",
@@ -41460,7 +41460,7 @@
                   "min-value": "min-value"
                 },
                 "name": "same",
-                "recordType": "supply.contract-approval-rule",
+                "recordModel": "supply.contract-approval-rule",
                 "where": {
                   "is-active": true
                 }
@@ -41561,7 +41561,7 @@
                   "contract": "contract"
                 },
                 "name": "live",
-                "recordType": "supply.contract-ntp",
+                "recordModel": "supply.contract-ntp",
                 "where": {
                   "status": {
                     "notIn": [
@@ -41671,7 +41671,7 @@
                   "name": "engineering"
                 },
                 "name": "role",
-                "recordType": "core.role"
+                "recordModel": "core.role"
               }
             ],
             "field": "engineering",
@@ -41692,7 +41692,7 @@
                   "name": "technical-inspection"
                 },
                 "name": "role",
-                "recordType": "core.role"
+                "recordModel": "core.role"
               }
             ],
             "field": "technical-inspection",
@@ -41713,7 +41713,7 @@
                   "name": "legal"
                 },
                 "name": "role",
-                "recordType": "core.role"
+                "recordModel": "core.role"
               }
             ],
             "field": "legal",
@@ -41734,7 +41734,7 @@
                   "name": "finance"
                 },
                 "name": "role",
-                "recordType": "core.role"
+                "recordModel": "core.role"
               }
             ],
             "field": "finance",
@@ -41755,7 +41755,7 @@
                   "name": "procurement"
                 },
                 "name": "role",
-                "recordType": "core.role"
+                "recordModel": "core.role"
               }
             ],
             "field": "procurement",
@@ -41776,7 +41776,7 @@
                   "name": "hse"
                 },
                 "name": "role",
-                "recordType": "core.role"
+                "recordModel": "core.role"
               }
             ],
             "field": "hse",
@@ -41859,7 +41859,7 @@
             "counts": [
               {
                 "name": "running",
-                "recordType": "supply.contract",
+                "recordModel": "supply.contract",
                 "where": {
                   "state": "under-review"
                 }
@@ -41879,7 +41879,7 @@
             "counts": [
               {
                 "name": "active",
-                "recordType": "supply.contract-reviewers",
+                "recordModel": "supply.contract-reviewers",
                 "where": {
                   "is-active": true
                 }
@@ -42732,7 +42732,7 @@
                   "currency": "currency"
                 },
                 "name": "clash",
-                "recordType": "supply.po-authority-rule",
+                "recordModel": "supply.po-authority-rule",
                 "where": {
                   "$or": [
                     {
@@ -42971,7 +42971,7 @@
                   "package": "id"
                 },
                 "name": "plans",
-                "recordType": "quality.itp"
+                "recordModel": "quality.itp"
               }
             ],
             "holds": [],
@@ -42992,14 +42992,14 @@
                   "package": "id"
                 },
                 "name": "plans",
-                "recordType": "quality.itp"
+                "recordModel": "quality.itp"
               },
               {
                 "match": {
                   "package": "id"
                 },
                 "name": "closed",
-                "recordType": "quality.itp",
+                "recordModel": "quality.itp",
                 "where": {
                   "status": "closed"
                 }
@@ -43045,7 +43045,7 @@
             "counts": [
               {
                 "name": "active",
-                "recordType": "supply.procurement-settings",
+                "recordModel": "supply.procurement-settings",
                 "where": {
                   "is-active": true
                 }
@@ -43273,7 +43273,7 @@
             "counts": [
               {
                 "name": "active",
-                "recordType": "supply.settings",
+                "recordModel": "supply.settings",
                 "where": {
                   "is-active": true
                 }
@@ -43582,7 +43582,7 @@
               {
                 "name": "invited",
                 "parent": "tender",
-                "recordType": "supply.tender-invited-vendor"
+                "recordModel": "supply.tender-invited-vendor"
               }
             ],
             "holds": [],
@@ -43601,7 +43601,7 @@
               {
                 "name": "bids",
                 "parent": "tender",
-                "recordType": "supply.bid"
+                "recordModel": "supply.bid"
               }
             ],
             "holds": [],
@@ -43872,7 +43872,7 @@
             "counts": [
               {
                 "name": "active",
-                "recordType": "supply.vendor-risk-settings",
+                "recordModel": "supply.vendor-risk-settings",
                 "where": {
                   "is-active": true
                 }

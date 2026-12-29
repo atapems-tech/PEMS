@@ -10,7 +10,7 @@
             "name": "count"
           }
         ],
-        "recordType": "vdr.item",
+        "model": "vdr.item",
         "where": {
           "is-active": true,
           "workflow-status": {

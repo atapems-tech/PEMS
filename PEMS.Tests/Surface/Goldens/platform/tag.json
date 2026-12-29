@@ -18,8 +18,8 @@
           "color": "color",
           "name": "name"
         },
-        "onExisting": "keep",
-        "recordType": "correspondence.tag"
+        "model": "correspondence.tag",
+        "onExisting": "keep"
       },
       "redirect": "/p/tags",
       "success": {
@@ -44,7 +44,7 @@
           }
         ],
         "gate": "remove",
-        "recordType": "correspondence.tag"
+        "model": "correspondence.tag"
       },
       "redirect": "/p/tags",
       "success": {

@@ -18,7 +18,7 @@
                 "en": "Only the recipients of an issued (Sent) transmittal can acknowledge receipt.",
                 "fa": "فقط گیرندگان یک ترانسمیتال صادرشده (Sent) قابل تایید دریافت هستند."
               },
-              "recordType": "documents.transmittal",
+              "model": "documents.transmittal",
               "where": {
                 "state": {
                   "in": [
@@ -51,7 +51,7 @@
                 "ackBy": "acknowledged-by",
                 "note": "acknowledgement-note"
               },
-              "recordType": "documents.transmittal-recipient"
+              "model": "documents.transmittal-recipient"
             },
             "values": {
               "ackAt": "literal:$now",
@@ -66,8 +66,8 @@
             "parameters": {
               "measures": [
                 {
+                  "model": "documents.transmittal-recipient",
                   "name": "pending",
-                  "recordType": "documents.transmittal-recipient",
                   "where": {
                     "is-active": true,
                     "transmittal": "param:id"
@@ -83,7 +83,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "documents.transmittal"
+              "model": "documents.transmittal"
             },
             "values": {
               "id": "field:id",
@@ -125,7 +125,7 @@
               "map": {
                 "reason": "cancelled-reason"
               },
-              "recordType": "documents.transmittal"
+              "model": "documents.transmittal"
             },
             "values": {
               "id": "field:id",
@@ -136,7 +136,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "documents.transmittal"
+              "model": "documents.transmittal"
             },
             "values": {
               "id": "field:id",
@@ -271,7 +271,7 @@
                 "to": "to-party",
                 "transmittalNo": "transmittal-no"
               },
-              "recordType": "documents.transmittal"
+              "model": "documents.transmittal"
             },
             "values": {
               "date": "step:v.date",
@@ -289,7 +289,7 @@
                 "en": "Please select at least one document.",
                 "fa": "لطفاً حداقل یک مدرک انتخاب کنید."
               },
-              "recordType": "documents.transmittal-item",
+              "model": "documents.transmittal-item",
               "source": "transmittal-chosen-snapshot",
               "values": {
                 "attachment-id": "row.file",
@@ -320,7 +320,7 @@
                 "of": "recipients",
                 "separator": "|"
               },
-              "recordType": "documents.transmittal-recipient",
+              "model": "documents.transmittal-recipient",
               "values": {
                 "name": "row.name",
                 "organization": "given(row.organization, null)",
@@ -355,7 +355,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "documents.transmittal"
+              "model": "documents.transmittal"
             },
             "values": {
               "id": "field:id",
@@ -387,7 +387,7 @@
                 "responseNote": "response-note",
                 "responseReceivedDate": "response-received-date"
               },
-              "recordType": "documents.transmittal"
+              "model": "documents.transmittal"
             },
             "values": {
               "id": "field:id",
@@ -414,7 +414,7 @@
             "as": "copy",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "documents.transmittal"
+              "model": "documents.transmittal"
             },
             "values": {
               "id": "field:id",
@@ -444,8 +444,8 @@
           "revision-no",
           "on-hold"
         ],
+        "model": "documents.item",
         "permission": "Transmittal.Create",
-        "recordType": "documents.item",
         "sort": [
           "id"
         ],
@@ -480,8 +480,8 @@
             "name": "created-at"
           }
         ],
+        "model": "ai.file",
         "permission": "Transmittal.Create",
-        "recordType": "ai.file",
         "sort": [
           "-created-at",
           "-id"
@@ -511,8 +511,8 @@
           "document",
           "revision-no"
         ],
+        "model": "documents.revision",
         "permission": "Transmittal.Create",
-        "recordType": "documents.revision",
         "sort": [
           "-id"
         ],
@@ -591,8 +591,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{document-no} - {title} (Rev {revision-no} - {status})",
+        "model": "documents.item",
         "order": "document-no",
-        "recordType": "documents.item",
         "value": "id",
         "where": {
           "is-active": true,
@@ -658,17 +658,17 @@
           {
             "field": "id",
             "measure": "max",
+            "model": "documents.transmittal",
             "name": "supersededById",
-            "parent": "supersedes",
-            "recordType": "documents.transmittal"
+            "parent": "supersedes"
           },
           {
             "field": "transmittal-no",
             "measure": "latest",
+            "model": "documents.transmittal",
             "name": "supersededBy",
             "order": "id",
-            "parent": "supersedes",
-            "recordType": "documents.transmittal"
+            "parent": "supersedes"
           }
         ],
         "fields": [
@@ -705,7 +705,7 @@
             "name": "reissuedFrom"
           }
         ],
-        "recordType": "documents.transmittal",
+        "model": "documents.transmittal",
         "where": {
           "id": "param:id"
         }
@@ -757,7 +757,7 @@
             "name": "title"
           }
         ],
-        "recordType": "documents.transmittal-item",
+        "model": "documents.transmittal-item",
         "sort": [
           "id"
         ],
@@ -798,9 +798,9 @@
         ],
         "counts": [
           {
+            "model": "documents.transmittal-item",
             "name": "items",
-            "parent": "transmittal",
-            "recordType": "documents.transmittal-item"
+            "parent": "transmittal"
           }
         ],
         "fields": [
@@ -830,7 +830,7 @@
             "name": "project"
           }
         ],
-        "recordType": "documents.transmittal",
+        "model": "documents.transmittal",
         "sort": [
           "-transmittal-date",
           "-id"
@@ -849,7 +849,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "project-name",
-        "recordType": "core.project"
+        "model": "core.project"
       },
       "permission": "Transmittal.Create",
       "provider": "record-options",
@@ -915,7 +915,7 @@
             "name": "ackBy"
           }
         ],
-        "recordType": "documents.transmittal-recipient",
+        "model": "documents.transmittal-recipient",
         "sort": [
           "id"
         ],

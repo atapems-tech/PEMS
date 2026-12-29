@@ -30,7 +30,7 @@
             }
           }
         ],
-        "recordType": "core.staged-import-row"
+        "model": "core.staged-import-row"
       },
       "provider": "record-aggregate",
       "providerGate": true,
@@ -83,7 +83,7 @@
           "committed-at",
           "created-at"
         ],
-        "recordType": "core.staged-import-batch",
+        "model": "core.staged-import-batch",
         "search": [
           "file-name",
           "profile-key",
@@ -135,7 +135,7 @@
           "reviewed-by",
           "reviewed-at"
         ],
-        "recordType": "core.staged-import-row",
+        "model": "core.staged-import-row",
         "search": [
           "preview-title",
           "preview-subtitle",
@@ -157,11 +157,11 @@
       "kind": "data-source",
       "parameters": {
         "label": "{sheet-name} {source-row-number}: {preview-title}",
+        "model": "core.staged-import-row",
         "order": [
           "sheet-name",
           "row-number"
         ],
-        "recordType": "core.staged-import-row",
         "where": {
           "batch": "param:id"
         }

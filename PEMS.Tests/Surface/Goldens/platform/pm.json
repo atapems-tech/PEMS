@@ -24,8 +24,8 @@
             "name": "equipmentClassId"
           }
         ],
+        "model": "work.work-order",
         "permission": "Reliability.View",
-        "recordType": "work.work-order",
         "where": {
           "maintenance-plan": {
             "null": false

@@ -15,7 +15,7 @@
           "startDate": "start-date",
           "status": "status"
         },
-        "recordType": "core.project",
+        "model": "core.project",
         "required": [
           "project-code",
           "project-name",
@@ -57,7 +57,7 @@
           "status": "status",
           "unitCode": "unit-code"
         },
-        "recordType": "core.project",
+        "model": "core.project",
         "required": [
           "project-code",
           "project-name",
@@ -87,7 +87,7 @@
       "key": "projects-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "core.project"
+        "model": "core.project"
       },
       "redirect": "/p/projects",
       "success": {
@@ -110,10 +110,10 @@
         },
         "counts": [
           {
+            "model": "documents.item",
             "name": "documentsCount",
             "on": "id",
-            "parent": "project",
-            "recordType": "documents.item"
+            "parent": "project"
           }
         ],
         "fields": [
@@ -126,7 +126,7 @@
           "status",
           "is-active"
         ],
-        "recordType": "core.project",
+        "model": "core.project",
         "search": [
           "project-code",
           "project-name",

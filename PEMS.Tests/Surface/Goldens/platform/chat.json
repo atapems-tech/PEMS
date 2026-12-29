@@ -38,7 +38,7 @@
               "map": {
                 "content": "content"
               },
-              "recordType": "ai.chat-message"
+              "model": "ai.chat-message"
             },
             "values": {
               "content": "step:c.q"
@@ -201,8 +201,8 @@
             "parameters": {
               "measures": [
                 {
+                  "model": "supply.material-requisition",
                   "name": "mrs",
-                  "recordType": "supply.material-requisition",
                   "where": {
                     "state": {
                       "notIn": [
@@ -213,8 +213,8 @@
                   }
                 },
                 {
+                  "model": "work.work-order",
                   "name": "orders",
-                  "recordType": "work.work-order",
                   "where": {
                     "is-active": true,
                     "status": {
@@ -226,8 +226,8 @@
                   }
                 },
                 {
+                  "model": "ai.file",
                   "name": "files",
-                  "recordType": "ai.file",
                   "where": {
                     "$all": [
                       {
@@ -366,7 +366,7 @@
               "map": {
                 "content": "content"
               },
-              "recordType": "ai.chat-message"
+              "model": "ai.chat-message"
             },
             "values": {
               "content": "step:ai.text"
@@ -389,7 +389,7 @@
       "parameters": {
         "delete": true,
         "maxRows": 5000,
-        "recordType": "ai.chat-message",
+        "model": "ai.chat-message",
         "where": {
           "owner": "$userId"
         }
@@ -411,7 +411,7 @@
           "status"
         ],
         "limit": 10,
-        "recordType": "core.project",
+        "model": "core.project",
         "sort": [
           "id"
         ],
@@ -445,7 +445,7 @@
             "name": "count"
           }
         ],
-        "recordType": "documents.item"
+        "model": "documents.item"
       },
       "provider": "record-aggregate",
       "providerGate": true,
@@ -467,7 +467,7 @@
           "content",
           "created-at"
         ],
-        "recordType": "ai.chat-message",
+        "model": "ai.chat-message",
         "sort": [
           "id"
         ],
@@ -495,7 +495,7 @@
           }
         ],
         "limit": 5,
-        "recordType": "documents.item",
+        "model": "documents.item",
         "sort": [
           "-created-at"
         ]

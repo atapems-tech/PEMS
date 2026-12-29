@@ -19,7 +19,7 @@
             "TitleFa": "field:titleFa"
           }
         },
-        "model": "NavigationMenu"
+        "service": "NavigationMenu"
       },
       "redirect": "/p/navigation-menu"
     },
@@ -33,7 +33,7 @@
         "args": {
           "key": "field:id"
         },
-        "model": "NavigationMenu"
+        "service": "NavigationMenu"
       },
       "redirect": "/p/navigation-menu"
     },
@@ -48,7 +48,7 @@
           "key": "field:id",
           "up": "literal:false"
         },
-        "model": "NavigationMenu"
+        "service": "NavigationMenu"
       },
       "redirect": "/p/navigation-menu"
     },
@@ -77,10 +77,10 @@
             "args": {
               "key": "param:id"
             },
-            "model": "NavigationMenu"
+            "service": "NavigationMenu"
           }
         },
-        "model": "NavigationMenu"
+        "service": "NavigationMenu"
       },
       "redirect": "/p/navigation-menu"
     },
@@ -95,7 +95,7 @@
           "key": "field:id",
           "up": "literal:true"
         },
-        "model": "NavigationMenu"
+        "service": "NavigationMenu"
       },
       "redirect": "/p/navigation-menu"
     },
@@ -117,10 +117,10 @@
             "args": {
               "roleName": "param:id"
             },
-            "model": "NavigationVisibility"
+            "service": "NavigationVisibility"
           }
         },
-        "model": "NavigationVisibility"
+        "service": "NavigationVisibility"
       },
       "redirect": "/p/navigation-visibility",
       "success": {
@@ -134,7 +134,7 @@
       "parameters": {
         "action": "BadgeOptions",
         "label": "label",
-        "model": "NavigationMenu",
+        "service": "NavigationMenu",
         "value": "value"
       },
       "provider": "operation-options",
@@ -150,7 +150,7 @@
           "culture": "context:culture"
         },
         "label": "label",
-        "model": "NavigationMenu",
+        "service": "NavigationMenu",
         "value": "value"
       },
       "provider": "operation-options",
@@ -163,7 +163,7 @@
       "parameters": {
         "action": "PermissionOptions",
         "label": "label",
-        "model": "NavigationMenu",
+        "service": "NavigationMenu",
         "value": "value"
       },
       "provider": "operation-options",
@@ -178,7 +178,7 @@
         "args": {
           "culture": "context:culture"
         },
-        "model": "NavigationMenu"
+        "service": "NavigationMenu"
       },
       "provider": "operation",
       "providerGate": true,
@@ -190,7 +190,7 @@
       "parameters": {
         "action": "Nodes",
         "label": "label",
-        "model": "NavigationVisibility",
+        "service": "NavigationVisibility",
         "value": "node"
       },
       "provider": "operation-options",
@@ -205,7 +205,7 @@
         "args": {
           "roleName": "param:roleName"
         },
-        "model": "NavigationVisibility"
+        "service": "NavigationVisibility"
       },
       "provider": "operation",
       "providerGate": true,
@@ -225,7 +225,7 @@
           "domain",
           "category"
         ],
-        "recordType": "core.role",
+        "model": "core.role",
         "search": [
           "name",
           "display-name"
@@ -246,7 +246,7 @@
         "args": {
           "userId": "param:userId"
         },
-        "model": "NavigationVisibility"
+        "service": "NavigationVisibility"
       },
       "provider": "operation",
       "providerGate": true,

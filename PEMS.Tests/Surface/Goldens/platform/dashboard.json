@@ -7,7 +7,7 @@
       "kind": "action",
       "parameters": {
         "delete": true,
-        "recordType": "workspace.dashboard-widget",
+        "model": "workspace.dashboard-widget",
         "where": {
           "owner": "$userId"
         }
@@ -86,8 +86,8 @@
                 "shown": "shown",
                 "size": "size"
               },
-              "onExisting": "update",
-              "recordType": "workspace.dashboard-widget"
+              "model": "workspace.dashboard-widget",
+              "onExisting": "update"
             },
             "values": {
               "key": "field:key",
@@ -347,7 +347,7 @@
           "size",
           "shown"
         ],
-        "recordType": "workspace.dashboard-widget",
+        "model": "workspace.dashboard-widget",
         "sort": [
           "display-order"
         ],

@@ -7,7 +7,7 @@
       "kind": "action",
       "parameters": {
         "action": "CreateRole",
-        "model": "Users"
+        "service": "Users"
       },
       "redirect": "/p/permission-matrix",
       "success": {
@@ -25,7 +25,7 @@
         "args": {
           "id": "field:id"
         },
-        "model": "Users"
+        "service": "Users"
       },
       "redirect": "/p/roles",
       "success": {
@@ -45,14 +45,14 @@
         },
         "counts": [
           {
+            "model": "core.user-role",
             "name": "users",
-            "parent": "role",
-            "recordType": "core.user-role"
+            "parent": "role"
           },
           {
+            "model": "core.role-permission-grant",
             "name": "permissions",
             "parent": "role",
-            "recordType": "core.role-permission-grant",
             "where": {
               "is-active": true
             }
@@ -67,7 +67,7 @@
           "is-system-role",
           "sort-order"
         ],
-        "recordType": "core.role",
+        "model": "core.role",
         "search": [
           "name",
           "display-name",

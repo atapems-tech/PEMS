@@ -40,7 +40,7 @@
                   "when": "not (coalesce(row.status, 'Draft') in ['Checked'])"
                 }
               ],
-              "recordType": "documents.item"
+              "model": "documents.item"
             },
             "values": {
               "actorName": "step:who.name",
@@ -87,7 +87,7 @@
                   "when": "not (coalesce(row.status, 'Draft') in ['Submitted'])"
                 }
               ],
-              "recordType": "documents.item"
+              "model": "documents.item"
             },
             "values": {
               "actorName": "step:who.name",
@@ -286,7 +286,7 @@
                   "when": "not (coalesce(row.status, 'Draft') in ['Submitted', 'Checked'])"
                 }
               ],
-              "recordType": "documents.item"
+              "model": "documents.item"
             },
             "values": {
               "comment": "field:comment",
@@ -338,7 +338,7 @@
                       "project": "project",
                       "size": "file-size"
                     },
-                    "recordType": "ai.file"
+                    "model": "ai.file"
                   },
                   "values": {
                     "project": "field:projectId"
@@ -599,8 +599,8 @@
             "name": "byName"
           }
         ],
+        "model": "documents.import-step",
         "permission": "EngineeringDocuments.View",
-        "recordType": "documents.import-step",
         "sort": [
           "-created-at",
           "-id"
@@ -794,8 +794,8 @@
             "target": "documents.item"
           }
         ],
+        "model": "admin.workflow-history",
         "permission": "EngineeringDocuments.View",
-        "recordType": "admin.workflow-history",
         "sort": [
           "-created-at",
           "-id"
@@ -819,8 +819,8 @@
       "parameters": {
         "byGrant": true,
         "label": "{document-no} - {title}",
-        "order": "-created-at",
-        "recordType": "documents.document"
+        "model": "documents.document",
+        "order": "-created-at"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -873,8 +873,8 @@
             "name": "disciplineName"
           }
         ],
+        "model": "documents.item",
         "permission": "EngineeringDocuments.View",
-        "recordType": "documents.item",
         "sort": [
           "updated-at",
           "id"
@@ -941,8 +941,8 @@
             "name": "documents"
           }
         ],
+        "model": "documents.item",
         "permission": "DocumentRegister.View",
-        "recordType": "documents.item",
         "where": {
           "$when": [
             {
@@ -1111,8 +1111,8 @@
             "name": "disciplineName"
           }
         ],
+        "model": "documents.item",
         "permission": "DocumentRegister.View",
-        "recordType": "documents.item",
         "search": [
           "document-no",
           "title"
@@ -1191,8 +1191,8 @@
             "name": "documents"
           }
         ],
+        "model": "documents.item",
         "permission": "DocumentRegister.View",
-        "recordType": "documents.item",
         "where": {
           "$when": [
             {
@@ -1314,8 +1314,8 @@
             "name": "disciplineName"
           }
         ],
+        "model": "documents.item",
         "permission": "DocumentRegister.View",
-        "recordType": "documents.item",
         "search": [
           "document-no",
           "title"
@@ -1373,8 +1373,8 @@
             "name": "documents"
           }
         ],
+        "model": "documents.item",
         "permission": "DocumentRegister.View",
-        "recordType": "documents.item",
         "where": {
           "$when": [
             {
@@ -1506,8 +1506,8 @@
             "name": "approvedBy"
           }
         ],
+        "model": "documents.revision",
         "permission": "EngineeringDocuments.View",
-        "recordType": "documents.revision",
         "sort": [
           "-revision-date",
           "-id"
@@ -1528,9 +1528,9 @@
       "parameters": {
         "activeOnly": false,
         "label": "{document-no} - {title}",
+        "model": "documents.item",
         "order": "document-no",
-        "permission": "EngineeringDocuments.View",
-        "recordType": "documents.item"
+        "permission": "EngineeringDocuments.View"
       },
       "permission": "EngineeringDocuments.View",
       "provider": "record-options",
@@ -1587,7 +1587,7 @@
             "name": "purpose"
           }
         ],
-        "recordType": "documents.transmittal-item",
+        "model": "documents.transmittal-item",
         "sort": [
           "-id"
         ],

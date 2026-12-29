@@ -25,7 +25,7 @@
           "ip-address",
           "forwarded-to-siem-at"
         ],
-        "recordType": "core.security-event",
+        "model": "core.security-event",
         "search": [
           "event-type",
           "method",

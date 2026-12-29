@@ -23,8 +23,8 @@
                 "isActive": "is-active",
                 "stepKey": "step-key"
               },
-              "onExisting": "update",
-              "recordType": "part-catalogue.approver"
+              "model": "part-catalogue.approver",
+              "onExisting": "update"
             },
             "values": {
               "employeeId": "field:approverEmployeeId",
@@ -66,8 +66,8 @@
                 "priority": "priority",
                 "responsibilityKey": "responsibility-key"
               },
-              "onExisting": "update",
-              "recordType": "part-catalogue.commodity-responsible"
+              "model": "part-catalogue.commodity-responsible",
+              "onExisting": "update"
             },
             "values": {
               "employeeId": "field:responsibleEmployeeId",
@@ -94,7 +94,7 @@
           "childGroupId": "child-group",
           "parentGroupId": "parent-group"
         },
-        "recordType": "part-catalogue.group-child"
+        "model": "part-catalogue.group-child"
       },
       "permission": "PartCatalogue.Admin",
       "redirect": "/p/pc-admin",
@@ -113,7 +113,7 @@
           "commodityGroupId": "commodity-group",
           "sectionId": "section"
         },
-        "recordType": "part-catalogue.section-group"
+        "model": "part-catalogue.section-group"
       },
       "permission": "PartCatalogue.Admin",
       "redirect": "/p/pc-admin",
@@ -141,7 +141,7 @@
               "key": "code",
               "maxFileMb": 15,
               "maxRows": 100000,
-              "recordType": "part-catalogue.technical-class",
+              "model": "part-catalogue.technical-class",
               "required": [
                 "code",
                 "description"
@@ -164,7 +164,7 @@
               "key": "code",
               "maxFileMb": 15,
               "maxRows": 100000,
-              "recordType": "part-catalogue.commodity-group",
+              "model": "part-catalogue.commodity-group",
               "required": [
                 "code",
                 "description"
@@ -190,7 +190,7 @@
               "key": "code",
               "maxFileMb": 15,
               "maxRows": 100000,
-              "recordType": "part-catalogue.product-family",
+              "model": "part-catalogue.product-family",
               "required": [
                 "code",
                 "description"
@@ -219,7 +219,7 @@
               "key": "name",
               "maxFileMb": 15,
               "maxRows": 100000,
-              "recordType": "part-catalogue.manufacturer",
+              "model": "part-catalogue.manufacturer",
               "required": [
                 "name"
               ],
@@ -251,7 +251,7 @@
               "key": "name",
               "maxFileMb": 15,
               "maxRows": 100000,
-              "recordType": "part-catalogue.supplier",
+              "model": "part-catalogue.supplier",
               "required": [
                 "name"
               ],
@@ -279,7 +279,7 @@
       "kind": "action",
       "parameters": {
         "deactivate": true,
-        "recordType": "part-catalogue.approver"
+        "model": "part-catalogue.approver"
       },
       "permission": "PartCatalogue.Admin",
       "redirect": "/p/pc-admin",
@@ -295,7 +295,7 @@
       "kind": "action",
       "parameters": {
         "deactivate": true,
-        "recordType": "part-catalogue.commodity-responsible"
+        "model": "part-catalogue.commodity-responsible"
       },
       "permission": "PartCatalogue.Admin",
       "redirect": "/p/pc-admin",
@@ -310,7 +310,7 @@
       "key": "pc-admin-remove-group-child",
       "kind": "action",
       "parameters": {
-        "recordType": "part-catalogue.group-child"
+        "model": "part-catalogue.group-child"
       },
       "permission": "PartCatalogue.Admin",
       "redirect": "/p/pc-admin",
@@ -325,7 +325,7 @@
       "key": "pc-admin-remove-section-group",
       "kind": "action",
       "parameters": {
-        "recordType": "part-catalogue.section-group"
+        "model": "part-catalogue.section-group"
       },
       "permission": "PartCatalogue.Admin",
       "redirect": "/p/pc-admin",
@@ -356,7 +356,7 @@
                 "scopeValue": "scope-value",
                 "selectionStrategy": "selection-strategy"
               },
-              "recordType": "part-catalogue.responsibility"
+              "model": "part-catalogue.responsibility"
             },
             "values": {
               "id": "field:id",
@@ -377,7 +377,7 @@
               "map": {
                 "module": "required-module"
               },
-              "recordType": "part-catalogue.responsibility"
+              "model": "part-catalogue.responsibility"
             },
             "values": {
               "id": "field:id",
@@ -391,7 +391,7 @@
               "map": {
                 "module": "required-module"
               },
-              "recordType": "part-catalogue.responsibility"
+              "model": "part-catalogue.responsibility"
             },
             "values": {
               "id": "field:id",
@@ -405,7 +405,7 @@
               "map": {
                 "scope": "scope-value"
               },
-              "recordType": "part-catalogue.responsibility"
+              "model": "part-catalogue.responsibility"
             },
             "values": {
               "id": "field:id",
@@ -419,7 +419,7 @@
               "map": {
                 "level": "manager-level"
               },
-              "recordType": "part-catalogue.responsibility"
+              "model": "part-catalogue.responsibility"
             },
             "values": {
               "id": "field:id",
@@ -446,7 +446,7 @@
           "partNoFormat": "part-no-format",
           "partNoGenerationMethod": "part-no-generation-method"
         },
-        "recordType": "part-catalogue.settings"
+        "model": "part-catalogue.settings"
       },
       "permission": "PartCatalogue.Admin",
       "redirect": "/p/pc-admin",
@@ -470,7 +470,7 @@
                 "isActive": "is-active",
                 "requiresSparePartsReview": "requires-spare-parts-review"
               },
-              "recordType": "part-catalogue.section"
+              "model": "part-catalogue.section"
             },
             "values": {
               "confirm": "literal:false",
@@ -520,7 +520,7 @@
                 "isActive": "is-active",
                 "order": "step-order"
               },
-              "recordType": "part-catalogue.step"
+              "model": "part-catalogue.step"
             },
             "values": {
               "conditionKey": "field:conditionKey",
@@ -550,7 +550,7 @@
             "as": "req",
             "handler": "record.read",
             "parameters": {
-              "recordType": "part-catalogue.request"
+              "model": "part-catalogue.request"
             },
             "values": {
               "id": "field:id"
@@ -604,7 +604,7 @@
                 "request": "request",
                 "text": "equipment-text"
               },
-              "recordType": "part-catalogue.request-equipment"
+              "model": "part-catalogue.request-equipment"
             },
             "values": {
               "equipment": "step:v.equipment",
@@ -634,7 +634,7 @@
             "as": "req",
             "handler": "record.read",
             "parameters": {
-              "recordType": "part-catalogue.request"
+              "model": "part-catalogue.request"
             },
             "values": {
               "id": "field:id"
@@ -679,7 +679,7 @@
                 "step": "step-key",
                 "text": "text"
               },
-              "recordType": "part-catalogue.request-note"
+              "model": "part-catalogue.request-note"
             },
             "values": {
               "author": "context:employeeId",
@@ -725,7 +725,7 @@
             "as": "req",
             "handler": "record.read",
             "parameters": {
-              "recordType": "part-catalogue.request"
+              "model": "part-catalogue.request"
             },
             "values": {
               "id": "field:id"
@@ -735,7 +735,7 @@
             "as": "maker",
             "handler": "record.read",
             "parameters": {
-              "recordType": "part-catalogue.manufacturer"
+              "model": "part-catalogue.manufacturer"
             },
             "values": {
               "id": "field:manufacturerId"
@@ -746,7 +746,7 @@
             "as": "plan",
             "handler": "record.read",
             "parameters": {
-              "recordType": "part-catalogue.planning-method"
+              "model": "part-catalogue.planning-method"
             },
             "values": {
               "id": "field:planningMethodId"
@@ -757,7 +757,7 @@
             "as": "kind",
             "handler": "record.read",
             "parameters": {
-              "recordType": "part-catalogue.type-designation"
+              "model": "part-catalogue.type-designation"
             },
             "values": {
               "id": "field:typeDesignationId"
@@ -830,7 +830,7 @@
                 "urgent": "urgent",
                 "wantedReceiptDate": "wanted-receipt-date"
               },
-              "recordType": "part-catalogue.request",
+              "model": "part-catalogue.request",
               "stale": {
                 "en": "The request was changed by someone else. Reload and retry.",
                 "fa": "درخواست توسط شخص دیگری تغییر کرده است. صفحه را دوباره بارگذاری کنید."
@@ -853,7 +853,7 @@
             "as": "now",
             "handler": "record.read",
             "parameters": {
-              "recordType": "part-catalogue.request"
+              "model": "part-catalogue.request"
             },
             "values": {
               "id": "field:id"
@@ -901,7 +901,7 @@
               "map": {
                 "text": "free-format-text"
               },
-              "recordType": "part-catalogue.request"
+              "model": "part-catalogue.request"
             },
             "values": {
               "id": "field:id",
@@ -926,7 +926,7 @@
             "as": "sent",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "part-catalogue.request"
+              "model": "part-catalogue.request"
             },
             "values": {
               "id": "field:id",
@@ -954,7 +954,7 @@
             "as": "req",
             "handler": "record.read",
             "parameters": {
-              "recordType": "part-catalogue.request"
+              "model": "part-catalogue.request"
             },
             "values": {
               "id": "field:id"
@@ -1003,7 +1003,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "part-catalogue.request"
+              "model": "part-catalogue.request"
             },
             "values": {
               "id": "field:id",
@@ -1031,7 +1031,7 @@
             "as": "req",
             "handler": "record.read",
             "parameters": {
-              "recordType": "part-catalogue.request"
+              "model": "part-catalogue.request"
             },
             "values": {
               "id": "field:id"
@@ -1066,8 +1066,8 @@
               "into": [
                 "request-number"
               ],
+              "model": "part-catalogue.request",
               "pattern": "PCR-{yyyy}-{counter:PartCatalogueRequest:{yyyy}:4}",
-              "recordType": "part-catalogue.request",
               "scheme": "PartCatalogueRequest"
             },
             "values": {
@@ -1094,7 +1094,7 @@
             "as": "req",
             "handler": "record.read",
             "parameters": {
-              "recordType": "part-catalogue.request"
+              "model": "part-catalogue.request"
             },
             "values": {
               "id": "field:id"
@@ -1136,10 +1136,10 @@
               "match": {
                 "assigned-part-number": "part"
               },
+              "model": "part-catalogue.request",
               "optional": true,
               "order": "completed-date",
               "permission": "PartCatalogue.Create",
-              "recordType": "part-catalogue.request",
               "where": {
                 "is-active": true,
                 "status": "Completed"
@@ -1153,7 +1153,7 @@
             "as": "maker",
             "handler": "record.read",
             "parameters": {
-              "recordType": "part-catalogue.manufacturer"
+              "model": "part-catalogue.manufacturer"
             },
             "values": {
               "id": "step:src.manufacturer"
@@ -1167,9 +1167,9 @@
               "match": {
                 "material-code": "part"
               },
+              "model": "warehouse.material-item",
               "optional": true,
               "permission": "PartCatalogue.Create",
-              "recordType": "warehouse.material-item",
               "where": {
                 "material-code": {
                   "null": false
@@ -1249,7 +1249,7 @@
                 "typeDesignation": "type-designation",
                 "unitOfMeasure": "unit-of-measure"
               },
-              "recordType": "part-catalogue.request"
+              "model": "part-catalogue.request"
             },
             "values": {
               "assetType": "step:src.asset-type",
@@ -1303,7 +1303,7 @@
                 "oldNumber": "old-manufacturer-part-number",
                 "unit": "unit-of-measure"
               },
-              "recordType": "part-catalogue.request"
+              "model": "part-catalogue.request"
             },
             "values": {
               "attributes": "step:w.line",
@@ -1323,8 +1323,8 @@
               "match": {
                 "normalized-name": "name"
               },
+              "model": "part-catalogue.manufacturer",
               "optional": true,
-              "recordType": "part-catalogue.manufacturer",
               "where": {
                 "is-active": true,
                 "is-wrong": false
@@ -1344,7 +1344,7 @@
                 "isNew": "is-new-manufacturer",
                 "maker": "manufacturer"
               },
-              "recordType": "part-catalogue.request"
+              "model": "part-catalogue.request"
             },
             "values": {
               "id": "field:id",
@@ -1403,7 +1403,7 @@
                 "employee": "requester",
                 "type": "request-type"
               },
-              "recordType": "part-catalogue.request"
+              "model": "part-catalogue.request"
             },
             "values": {
               "attributes": "literal:FREE FORMAT TEXT = ",
@@ -1434,7 +1434,7 @@
             "parameters": {
               "deactivate": true,
               "gate": "edit",
-              "recordType": "part-catalogue.request-attachment"
+              "model": "part-catalogue.request-attachment"
             },
             "values": {
               "id": "field:id"
@@ -1460,7 +1460,7 @@
             "handler": "record.delete",
             "parameters": {
               "gate": "edit",
-              "recordType": "part-catalogue.request-equipment"
+              "model": "part-catalogue.request-equipment"
             },
             "values": {
               "id": "field:id"
@@ -1485,7 +1485,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "part-catalogue.request"
+              "model": "part-catalogue.request"
             },
             "values": {
               "id": "field:id",
@@ -1512,7 +1512,7 @@
             "as": "req",
             "handler": "record.read",
             "parameters": {
-              "recordType": "part-catalogue.request"
+              "model": "part-catalogue.request"
             },
             "values": {
               "id": "field:id"
@@ -1524,8 +1524,8 @@
             "parameters": {
               "measures": [
                 {
+                  "model": "part-catalogue.request-attachment",
                   "name": "files",
-                  "recordType": "part-catalogue.request-attachment",
                   "where": {
                     "is-active": true,
                     "request": "param:id"
@@ -1585,7 +1585,7 @@
                 "size": "file-size",
                 "type": "content-type"
               },
-              "recordType": "part-catalogue.request-attachment"
+              "model": "part-catalogue.request-attachment"
             },
             "values": {
               "by": "context:employeeId",
@@ -1632,7 +1632,7 @@
             "name": "employeeName"
           }
         ],
-        "recordType": "part-catalogue.approver",
+        "model": "part-catalogue.approver",
         "sort": [
           "step-key",
           "id"
@@ -1659,10 +1659,10 @@
         "counts": [
           {
             "measure": "list",
+            "model": "part-catalogue.position",
             "name": "positionText",
             "on": "position",
             "parent": "position-no",
-            "recordType": "part-catalogue.position",
             "text": "{title}[ ({team.name})]"
           }
         ],
@@ -1696,7 +1696,7 @@
             "name": "employeeName"
           }
         ],
-        "recordType": "part-catalogue.commodity-responsible",
+        "model": "part-catalogue.commodity-responsible",
         "sort": [
           "responsibility-key",
           "commodity-group"
@@ -1717,7 +1717,7 @@
             "name": "count"
           }
         ],
-        "recordType": "part-catalogue.commodity-group"
+        "model": "part-catalogue.commodity-group"
       },
       "permission": "PartCatalogue.Admin",
       "provider": "record-aggregate",
@@ -1734,7 +1734,7 @@
             "name": "count"
           }
         ],
-        "recordType": "part-catalogue.manufacturer"
+        "model": "part-catalogue.manufacturer"
       },
       "permission": "PartCatalogue.Admin",
       "provider": "record-aggregate",
@@ -1751,7 +1751,7 @@
             "name": "count"
           }
         ],
-        "recordType": "part-catalogue.product-family"
+        "model": "part-catalogue.product-family"
       },
       "permission": "PartCatalogue.Admin",
       "provider": "record-aggregate",
@@ -1768,7 +1768,7 @@
             "name": "count"
           }
         ],
-        "recordType": "part-catalogue.supplier"
+        "model": "part-catalogue.supplier"
       },
       "permission": "PartCatalogue.Admin",
       "provider": "record-aggregate",
@@ -1785,7 +1785,7 @@
             "name": "count"
           }
         ],
-        "recordType": "part-catalogue.technical-class"
+        "model": "part-catalogue.technical-class"
       },
       "permission": "PartCatalogue.Admin",
       "provider": "record-aggregate",
@@ -1797,11 +1797,11 @@
       "kind": "data-source",
       "parameters": {
         "label": "{personnel-code} - {first-name} {last-name}",
+        "model": "organization.employee",
         "order": [
           "last-name",
           "first-name"
-        ],
-        "recordType": "organization.employee"
+        ]
       },
       "permission": "PartCatalogue.Admin",
       "provider": "record-options",
@@ -1820,8 +1820,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{code} - {description}",
-        "order": "code",
-        "recordType": "part-catalogue.commodity-group"
+        "model": "part-catalogue.commodity-group",
+        "order": "code"
       },
       "permission": "PartCatalogue.Admin",
       "provider": "record-options",
@@ -1860,7 +1860,7 @@
             "name": "child"
           }
         ],
-        "recordType": "part-catalogue.group-child",
+        "model": "part-catalogue.group-child",
         "sort": [
           "id"
         ]
@@ -1875,8 +1875,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{position-no} - {title}",
-        "order": "title",
-        "recordType": "part-catalogue.position"
+        "model": "part-catalogue.position",
+        "order": "title"
       },
       "permission": "PartCatalogue.Admin",
       "provider": "record-options",
@@ -1915,10 +1915,10 @@
         "counts": [
           {
             "measure": "list",
+            "model": "part-catalogue.responsibility-position",
             "name": "positionNames",
             "order": "priority",
             "parent": "responsibility",
-            "recordType": "part-catalogue.responsibility-position",
             "separator": ", ",
             "text": "{position.title}[ ({position.team.name})] ({priority})"
           }
@@ -1940,7 +1940,7 @@
             "name": "positions"
           }
         ],
-        "recordType": "part-catalogue.responsibility",
+        "model": "part-catalogue.responsibility",
         "sort": [
           "responsibility-key"
         ]
@@ -1956,8 +1956,8 @@
       "parameters": {
         "activeOnly": false,
         "label": "{responsibility-key} - {display-name}",
-        "order": "responsibility-key",
-        "recordType": "part-catalogue.responsibility"
+        "model": "part-catalogue.responsibility",
+        "order": "responsibility-key"
       },
       "permission": "PartCatalogue.Admin",
       "provider": "record-options",
@@ -1997,7 +1997,7 @@
             "name": "group"
           }
         ],
-        "recordType": "part-catalogue.section-group",
+        "model": "part-catalogue.section-group",
         "sort": [
           "section",
           "id"
@@ -2027,7 +2027,7 @@
           "is-active",
           "sort-order"
         ],
-        "recordType": "part-catalogue.section",
+        "model": "part-catalogue.section",
         "sort": [
           "sort-order"
         ]
@@ -2059,7 +2059,7 @@
           "updated-at",
           "updated-by"
         ],
-        "recordType": "part-catalogue.settings"
+        "model": "part-catalogue.settings"
       },
       "permission": "PartCatalogue.Admin",
       "provider": "record",
@@ -2070,7 +2070,7 @@
       "key": "pc-admin-stages",
       "kind": "data-source",
       "parameters": {
-        "recordType": "part-catalogue.request",
+        "model": "part-catalogue.request",
         "responsible": true
       },
       "permission": "PartCatalogue.Admin",
@@ -2103,7 +2103,7 @@
           "is-active",
           "needs-confirmation"
         ],
-        "recordType": "part-catalogue.step",
+        "model": "part-catalogue.step",
         "sort": [
           "step-order"
         ]
@@ -2121,8 +2121,8 @@
         "codePattern": "IR\\d{3,}",
         "label": "{code} - {name}",
         "max": 10,
+        "model": "part-catalogue.technical-class",
         "name": "description",
-        "recordType": "part-catalogue.technical-class",
         "text": "text",
         "where": {
           "is-active": true
@@ -2148,7 +2148,7 @@
         "holder": {
           "field": "name",
           "id": "manufacturerId",
-          "recordType": "part-catalogue.manufacturer",
+          "model": "part-catalogue.manufacturer",
           "text": "newManufacturerName"
         },
         "ignore": [
@@ -2207,8 +2207,8 @@
                 "name": "manufacturerName"
               }
             ],
+            "model": "part-catalogue.request",
             "name": "CatalogueRequest",
-            "recordType": "part-catalogue.request",
             "where": {
               "assigned-part-number": {
                 "null": false
@@ -2236,8 +2236,8 @@
               "spn": []
             },
             "holder": "manufacturer",
+            "model": "warehouse.material-item",
             "name": "MaterialItem",
-            "recordType": "warehouse.material-item",
             "where": {
               "is-active": true
             }
@@ -2306,9 +2306,9 @@
                 "name": "unitCode"
               }
             ],
+            "model": "part-catalogue.request",
             "name": "CatalogueRequest",
             "order": "completed-date",
-            "recordType": "part-catalogue.request",
             "texts": {
               "Description": "free-format-text"
             },
@@ -2348,9 +2348,9 @@
                 "name": "unitCode"
               }
             ],
+            "model": "warehouse.material-item",
             "name": "MaterialItem",
             "order": "material-code",
-            "recordType": "warehouse.material-item",
             "texts": {
               "Description": "description",
               "LongDescription": "long-description"
@@ -2370,8 +2370,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
+        "model": "part-catalogue.currency",
         "order": "sort-order",
-        "recordType": "part-catalogue.currency",
         "value": "id"
       },
       "provider": "record-options",
@@ -2383,8 +2383,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{description}-{code}",
+        "model": "part-catalogue.product-family",
         "order": "description",
-        "recordType": "part-catalogue.product-family",
         "value": "id"
       },
       "provider": "record-options",
@@ -2406,7 +2406,7 @@
             "template": "{description}-{code}"
           }
         ],
-        "recordType": "part-catalogue.commodity-group",
+        "model": "part-catalogue.commodity-group",
         "sort": [
           "description"
         ],
@@ -2445,8 +2445,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{description}-{code}",
+        "model": "part-catalogue.commodity-group",
         "order": "description",
-        "recordType": "part-catalogue.commodity-group",
         "value": "id",
         "where": {
           "is-active": true
@@ -2471,7 +2471,7 @@
             "template": "{description}-{code}"
           }
         ],
-        "recordType": "part-catalogue.commodity-group",
+        "model": "part-catalogue.commodity-group",
         "sort": [
           "description"
         ],
@@ -2510,8 +2510,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{description}-{code}",
+        "model": "part-catalogue.commodity-group",
         "order": "description",
-        "recordType": "part-catalogue.commodity-group",
         "value": "id",
         "where": {
           "is-active": true
@@ -2526,8 +2526,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
+        "model": "part-catalogue.manufacturer",
         "order": "-is-local",
-        "recordType": "part-catalogue.manufacturer",
         "value": "id",
         "where": {
           "is-wrong": false
@@ -2542,7 +2542,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
-        "recordType": "part-catalogue.planning-method",
+        "model": "part-catalogue.planning-method",
         "value": "id"
       },
       "provider": "record-options",
@@ -2554,8 +2554,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
+        "model": "part-catalogue.section",
         "order": "sort-order",
-        "recordType": "part-catalogue.section",
         "value": "id"
       },
       "provider": "record-options",
@@ -2567,8 +2567,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{grade} - {description}",
+        "model": "part-catalogue.stock-grade",
         "order": "grade",
-        "recordType": "part-catalogue.stock-grade",
         "value": "id"
       },
       "provider": "record-options",
@@ -2580,7 +2580,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "part-catalogue.supplier",
+        "model": "part-catalogue.supplier",
         "value": "id"
       },
       "provider": "record-options",
@@ -2592,8 +2592,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{code} - {description}",
+        "model": "part-catalogue.technical-class",
         "order": "description",
-        "recordType": "part-catalogue.technical-class",
         "value": "id"
       },
       "provider": "record-options",
@@ -2605,8 +2605,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
+        "model": "part-catalogue.type-designation",
         "order": "sort-order",
-        "recordType": "part-catalogue.type-designation",
         "value": "id"
       },
       "provider": "record-options",
@@ -2618,7 +2618,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
-        "recordType": "warehouse.unit"
+        "model": "warehouse.unit"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2631,8 +2631,8 @@
         "field": "name",
         "max": 10,
         "min": 2,
+        "model": "part-catalogue.manufacturer",
         "normalized": "normalized-name",
-        "recordType": "part-catalogue.manufacturer",
         "text": "name",
         "where": {
           "is-active": true,
@@ -2948,7 +2948,7 @@
             "name": "employeeName"
           }
         ],
-        "recordType": "part-catalogue.request-approval",
+        "model": "part-catalogue.request-approval",
         "sort": [
           "id"
         ]
@@ -3918,7 +3918,7 @@
             "name": "equipmentName"
           }
         ],
-        "recordType": "part-catalogue.request-equipment",
+        "model": "part-catalogue.request-equipment",
         "sort": [
           "id"
         ],
@@ -4576,7 +4576,7 @@
         "fields": [
           "step-key"
         ],
-        "recordType": "part-catalogue.step",
+        "model": "part-catalogue.step",
         "sort": [
           "step-key"
         ]
@@ -4608,9 +4608,9 @@
         "counts": [
           {
             "measure": "list",
+            "model": "part-catalogue.request-attribute",
             "name": "freeText",
             "parent": "request",
-            "recordType": "part-catalogue.request-attribute",
             "text": "{value}",
             "where": {
               "name": "FREE FORMAT TEXT"
@@ -4618,10 +4618,10 @@
           },
           {
             "measure": "list",
+            "model": "part-catalogue.request-attribute",
             "name": "otherText",
             "order": "sort-order",
             "parent": "request",
-            "recordType": "part-catalogue.request-attribute",
             "separator": "; ",
             "text": "{name}: {value}",
             "where": {
@@ -4704,7 +4704,7 @@
             "name": "unitOfMeasure"
           }
         ],
-        "recordType": "part-catalogue.request",
+        "model": "part-catalogue.request",
         "sort": [
           "id"
         ],
@@ -4815,7 +4815,7 @@
             "name": "sort-order"
           }
         ],
-        "recordType": "part-catalogue.section",
+        "model": "part-catalogue.section",
         "sort": [
           "sort-order",
           "code"
@@ -5106,7 +5106,7 @@
             "name": "actorName"
           }
         ],
-        "recordType": "part-catalogue.request-approval",
+        "model": "part-catalogue.request-approval",
         "sort": [
           "action-date",
           "id"
@@ -5155,7 +5155,7 @@
             "name": "uploader"
           }
         ],
-        "recordType": "part-catalogue.request-attachment",
+        "model": "part-catalogue.request-attachment",
         "sort": [
           "id"
         ],
@@ -5181,7 +5181,7 @@
             "name": "sort-order"
           }
         ],
-        "recordType": "part-catalogue.request-attribute",
+        "model": "part-catalogue.request-attribute",
         "sort": [
           "sort-order",
           "id"
@@ -5230,7 +5230,7 @@
             "name": "tag"
           }
         ],
-        "recordType": "part-catalogue.request-equipment",
+        "model": "part-catalogue.request-equipment",
         "sort": [
           "id"
         ],
@@ -5255,7 +5255,7 @@
           "file-name",
           "storage-key"
         ],
-        "recordType": "part-catalogue.request-attachment",
+        "model": "part-catalogue.request-attachment",
         "where": {
           "is-active": true
         }
@@ -5351,7 +5351,7 @@
             "name": "changes-match-inventory"
           }
         ],
-        "recordType": "part-catalogue.request",
+        "model": "part-catalogue.request",
         "versionAs": "rowVersion",
         "where": {
           "id": "param:id",
@@ -5642,7 +5642,7 @@
             "name": "stockGrade"
           }
         ],
-        "recordType": "part-catalogue.request",
+        "model": "part-catalogue.request",
         "where": {
           "id": "param:id",
           "is-active": true
@@ -5678,7 +5678,7 @@
             "name": "authorName"
           }
         ],
-        "recordType": "part-catalogue.request-note",
+        "model": "part-catalogue.request-note",
         "sort": [
           "created-at",
           "id"
@@ -6305,9 +6305,9 @@
         "counts": [
           {
             "measure": "list",
+            "model": "part-catalogue.request-attribute",
             "name": "materialText",
             "parent": "request",
-            "recordType": "part-catalogue.request-attribute",
             "text": "{value}",
             "where": {
               "name": "MATERIAL"
@@ -6315,10 +6315,10 @@
           },
           {
             "measure": "list",
+            "model": "part-catalogue.request-attribute",
             "name": "otherText",
             "order": "sort-order",
             "parent": "request",
-            "recordType": "part-catalogue.request-attribute",
             "separator": " ",
             "text": "{name}: {value}",
             "where": {
@@ -6334,17 +6334,17 @@
           {
             "labelAccess": "grid",
             "measure": "list",
+            "model": "part-catalogue.request-equipment",
             "name": "tags",
             "parent": "request",
-            "recordType": "part-catalogue.request-equipment",
             "separator": ", ",
             "text": "{equipment.tag-number}{equipment-text}"
           },
           {
             "measure": "list",
+            "model": "part-catalogue.request-equipment",
             "name": "quantities",
             "parent": "request",
-            "recordType": "part-catalogue.request-equipment",
             "separator": ", ",
             "text": "{installed-quantity}"
           }
@@ -6449,7 +6449,7 @@
             "name": "stockGrade"
           }
         ],
-        "recordType": "part-catalogue.request",
+        "model": "part-catalogue.request",
         "where": {
           "id": "param:id",
           "is-active": true
@@ -6487,7 +6487,7 @@
             "name": "name"
           }
         ],
-        "recordType": "part-catalogue.request-approval",
+        "model": "part-catalogue.request-approval",
         "sort": [
           "-action-date",
           "-id"
@@ -6536,7 +6536,7 @@
             "name": "assignedTo"
           }
         ],
-        "recordType": "part-catalogue.request-step",
+        "model": "part-catalogue.request-step",
         "sort": [
           "step-order"
         ],
@@ -6649,7 +6649,7 @@
             }
           }
         ],
-        "recordType": "part-catalogue.request",
+        "model": "part-catalogue.request",
         "where": {
           "is-active": true
         }
@@ -6777,6 +6777,7 @@
             "name": "requesterName"
           }
         ],
+        "model": "part-catalogue.request",
         "orderBy": [
           {
             "desc": true,
@@ -6787,7 +6788,6 @@
             "expression": "coalesce(row['submitted-date'], row['created-at'])"
           }
         ],
-        "recordType": "part-catalogue.request",
         "search": [
           "request-number",
           "assigned-part-number",
@@ -6848,7 +6848,7 @@
           "name-fa",
           "step-order"
         ],
-        "recordType": "part-catalogue.step",
+        "model": "part-catalogue.step",
         "sort": [
           "step-order"
         ]

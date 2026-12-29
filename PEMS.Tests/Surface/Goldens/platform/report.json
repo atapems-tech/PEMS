@@ -11,7 +11,7 @@
             "name": "number"
           }
         ],
-        "recordType": "work.work-order",
+        "model": "work.work-order",
         "sort": [
           "-number"
         ],
@@ -41,7 +41,7 @@
             "name": "number"
           }
         ],
-        "recordType": "work.work-order",
+        "model": "work.work-order",
         "sort": [
           "-number"
         ],
@@ -72,8 +72,8 @@
             "name": "number"
           }
         ],
+        "model": "work.work-order",
         "months": 12,
-        "recordType": "work.work-order",
         "where": {
           "created-at": {
             "gte": "param:fromDate?",
@@ -105,7 +105,7 @@
             "name": "TotalSpareCost"
           }
         ],
-        "recordType": "work.spare-usage",
+        "model": "work.spare-usage",
         "where": {
           "is-active": true,
           "work-order.created-at": {
@@ -141,7 +141,7 @@
             "name": "number"
           }
         ],
-        "recordType": "work.work-order",
+        "model": "work.work-order",
         "sort": [
           "-number"
         ],
@@ -212,7 +212,7 @@
             "name": "AvgCompletionDays"
           }
         ],
-        "recordType": "work.work-order",
+        "model": "work.work-order",
         "where": {
           "created-at": {
             "gte": "param:fromDate?",
@@ -275,8 +275,8 @@
             "name": "count"
           }
         ],
+        "model": "correspondence.letter",
         "permission": "Correspondence.View",
-        "recordType": "correspondence.letter",
         "where": {
           "$all": [
             {
@@ -338,8 +338,8 @@
             "name": "count"
           }
         ],
+        "model": "correspondence.letter",
         "permission": "Correspondence.View",
-        "recordType": "correspondence.letter",
         "where": {
           "discipline": "param:disciplineId?",
           "is-active": true,
@@ -482,8 +482,8 @@
             }
           }
         ],
+        "model": "correspondence.letter",
         "permission": "Correspondence.View",
-        "recordType": "correspondence.letter",
         "where": {
           "discipline": "param:disciplineId?",
           "is-active": true,
@@ -541,8 +541,8 @@
             }
           }
         ],
+        "model": "correspondence.letter-referral",
         "permission": "Correspondence.View",
-        "recordType": "correspondence.letter-referral",
         "where": {
           "letter.discipline": "param:disciplineId?",
           "letter.is-active": true,
@@ -600,8 +600,8 @@
             "name": "count"
           }
         ],
+        "model": "correspondence.letter",
         "permission": "Correspondence.View",
-        "recordType": "correspondence.letter",
         "where": {
           "discipline": "param:disciplineId?",
           "is-active": true,
@@ -672,8 +672,8 @@
             "name": "count"
           }
         ],
+        "model": "correspondence.letter-tag",
         "permission": "Correspondence.View",
-        "recordType": "correspondence.letter-tag",
         "where": {
           "letter.discipline": "param:disciplineId?",
           "letter.is-active": true,
@@ -710,8 +710,8 @@
             }
           }
         ],
+        "model": "correspondence.letter",
         "permission": "Correspondence.View",
-        "recordType": "correspondence.letter",
         "where": {
           "discipline": "param:disciplineId?",
           "is-active": true,
@@ -731,9 +731,9 @@
       "kind": "data-source",
       "parameters": {
         "field": "discipline",
+        "fieldOf": "documents.item",
         "label": "name",
-        "model": "documents.item",
-        "recordType": "organization.discipline"
+        "model": "organization.discipline"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -757,7 +757,7 @@
             "name": "number"
           }
         ],
-        "recordType": "documents.item",
+        "model": "documents.item",
         "sort": [
           "-number"
         ],
@@ -855,8 +855,8 @@
             "name": "number"
           }
         ],
+        "model": "documents.item",
         "months": 12,
-        "recordType": "documents.item",
         "where": {
           "created-at": {
             "gte": "param:fromDate?",
@@ -884,8 +884,8 @@
             "name": "number"
           }
         ],
+        "model": "documents.revision",
         "months": 12,
-        "recordType": "documents.revision",
         "where": {
           "document.created-at": {
             "gte": "param:fromDate?",
@@ -912,7 +912,7 @@
             "name": "number"
           }
         ],
-        "recordType": "documents.item",
+        "model": "documents.item",
         "sort": [
           "-number"
         ],
@@ -950,7 +950,7 @@
             "name": "number"
           }
         ],
-        "recordType": "documents.item",
+        "model": "documents.item",
         "sort": [
           "-number"
         ],
@@ -1030,7 +1030,7 @@
             "name": "AvgDaysToApprove"
           }
         ],
-        "recordType": "documents.item",
+        "model": "documents.item",
         "where": {
           "created-at": {
             "gte": "param:fromDate?",
@@ -1051,9 +1051,9 @@
       "kind": "data-source",
       "parameters": {
         "field": "material",
+        "fieldOf": "production.output",
         "label": "material-code",
-        "model": "production.output",
-        "recordType": "warehouse.material-item"
+        "model": "warehouse.material-item"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1075,7 +1075,7 @@
             "name": "one"
           }
         ],
-        "recordType": "production.loss",
+        "model": "production.loss",
         "where": {
           "run": {
             "byParam": "productionWorkCenterId",
@@ -1162,7 +1162,7 @@
             "name": "one"
           }
         ],
-        "recordType": "production.output",
+        "model": "production.output",
         "where": {
           "material": "param:materialItemId?",
           "run": {
@@ -1244,7 +1244,7 @@
             "name": "one"
           }
         ],
-        "recordType": "production.target",
+        "model": "production.target",
         "where": {
           "is-active": true,
           "material": "param:materialItemId?",
@@ -1342,8 +1342,8 @@
             "name": "TotalBids"
           }
         ],
+        "model": "supply.bid",
         "permission": "ProcurementPackage.View",
-        "recordType": "supply.bid",
         "where": {
           "tender": {
             "inRows": {
@@ -1391,7 +1391,7 @@
             "name": "number"
           }
         ],
-        "recordType": "supply.procurement-package",
+        "model": "supply.procurement-package",
         "sort": [
           "-number"
         ],
@@ -1424,7 +1424,7 @@
             "name": "number"
           }
         ],
-        "recordType": "supply.procurement-package",
+        "model": "supply.procurement-package",
         "sort": [
           "-number"
         ],
@@ -1455,8 +1455,8 @@
             "name": "number"
           }
         ],
+        "model": "supply.mr-quotation",
         "permission": "ProcurementPackage.View",
-        "recordType": "supply.mr-quotation",
         "sort": [
           "-number"
         ],
@@ -1495,8 +1495,8 @@
             "name": "number"
           }
         ],
+        "model": "supply.procurement-package",
         "months": 12,
-        "recordType": "supply.procurement-package",
         "where": {
           "created-at": {
             "gte": "param:fromDate?",
@@ -1522,8 +1522,8 @@
             "name": "TotalContracts"
           }
         ],
+        "model": "supply.contract",
         "permission": "ProcurementPackage.View",
-        "recordType": "supply.contract",
         "where": {
           "id": {
             "inRows": {
@@ -1564,8 +1564,8 @@
             "name": "TotalNTPsIssued"
           }
         ],
+        "model": "supply.contract-ntp",
         "permission": "ProcurementPackage.View",
-        "recordType": "supply.contract-ntp",
         "where": {
           "contract": {
             "inRows": {
@@ -1606,8 +1606,8 @@
             "name": "TotalPurchaseOrders"
           }
         ],
+        "model": "supply.purchase-order",
         "permission": "ProcurementPackage.View",
-        "recordType": "supply.purchase-order",
         "where": {
           "contract-id": {
             "inRows": {
@@ -1662,11 +1662,11 @@
             "everyRow": true,
             "field": "decision",
             "measure": "latest",
+            "model": "supply.bid-evaluation",
             "name": "technicalEvaluation",
             "on": "awarded-bid",
             "parent": "bid",
             "permission": "ProcurementPackage.View",
-            "recordType": "supply.bid-evaluation",
             "where": {
               "evaluation-type": "Technical"
             }
@@ -1675,11 +1675,11 @@
             "everyRow": true,
             "field": "decision",
             "measure": "latest",
+            "model": "supply.bid-evaluation",
             "name": "commercialEvaluation",
             "on": "awarded-bid",
             "parent": "bid",
             "permission": "ProcurementPackage.View",
-            "recordType": "supply.bid-evaluation",
             "where": {
               "evaluation-type": "Commercial"
             }
@@ -1688,73 +1688,73 @@
             "everyRow": true,
             "field": "contract-no",
             "measure": "latest",
+            "model": "supply.contract",
             "name": "contractNo",
             "on": "contract",
             "parent": "id",
-            "permission": "ProcurementPackage.View",
-            "recordType": "supply.contract"
+            "permission": "ProcurementPackage.View"
           },
           {
             "everyRow": true,
             "field": "state",
             "measure": "latest",
+            "model": "supply.contract",
             "name": "contractState",
             "on": "contract",
             "parent": "id",
-            "permission": "ProcurementPackage.View",
-            "recordType": "supply.contract"
+            "permission": "ProcurementPackage.View"
           },
           {
             "everyRow": true,
             "field": "current-value",
             "measure": "latest",
+            "model": "supply.contract",
             "name": "currentValue",
             "on": "contract",
             "parent": "id",
-            "permission": "ProcurementPackage.View",
-            "recordType": "supply.contract"
+            "permission": "ProcurementPackage.View"
           },
           {
             "everyRow": true,
             "field": "contract-value",
             "measure": "latest",
+            "model": "supply.contract",
             "name": "signedValue",
             "on": "contract",
             "parent": "id",
-            "permission": "ProcurementPackage.View",
-            "recordType": "supply.contract"
+            "permission": "ProcurementPackage.View"
           },
           {
             "everyRow": true,
             "field": "po-number",
             "measure": "list",
+            "model": "supply.purchase-order",
             "name": "poNumber",
             "on": "contract",
             "parent": "contract-id",
-            "permission": "ProcurementPackage.View",
-            "recordType": "supply.purchase-order"
+            "permission": "ProcurementPackage.View"
           },
           {
             "everyRow": true,
             "field": "status",
             "measure": "latest",
+            "model": "supply.contract-ntp",
             "name": "ntpStatus",
             "on": "contract",
             "order": "issued-date",
             "parent": "contract",
-            "permission": "ProcurementPackage.View",
-            "recordType": "supply.contract-ntp"
+            "permission": "ProcurementPackage.View"
           },
           {
             "everyRow": true,
             "field": "status",
             "measure": "latest",
+            "model": "tasks.meeting",
             "name": "kickoffStatus",
             "on": "contract",
             "order": "meeting-date",
             "parent": "contract",
             "permission": "ProcurementPackage.View",
-            "recordType": "tasks.meeting",
             "where": {
               "meeting-type": "KickOff"
             }
@@ -1802,8 +1802,8 @@
             "target": "supply.vendor"
           }
         ],
+        "model": "supply.tender",
         "permission": "ProcurementPackage.View",
-        "recordType": "supply.tender",
         "sort": [
           "-id"
         ],
@@ -1839,8 +1839,8 @@
             "name": "TotalMRQs"
           }
         ],
+        "model": "supply.mr-quotation",
         "permission": "ProcurementPackage.View",
-        "recordType": "supply.mr-quotation",
         "where": {
           "package": {
             "inRows": {
@@ -1873,8 +1873,8 @@
             "name": "TotalMRs"
           }
         ],
+        "model": "supply.material-requisition",
         "permission": "ProcurementPackage.View",
-        "recordType": "supply.material-requisition",
         "where": {
           "package": {
             "inRows": {
@@ -1907,8 +1907,8 @@
             "name": "TotalTenders"
           }
         ],
+        "model": "supply.tender",
         "permission": "ProcurementPackage.View",
-        "recordType": "supply.tender",
         "where": {
           "package": {
             "inRows": {
@@ -1957,7 +1957,7 @@
             }
           }
         ],
-        "recordType": "supply.procurement-package",
+        "model": "supply.procurement-package",
         "where": {
           "created-at": {
             "gte": "param:fromDate?",
@@ -1978,7 +1978,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "project-name",
-        "recordType": "core.project"
+        "model": "core.project"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1995,7 +1995,7 @@
             "name": "number"
           }
         ],
-        "recordType": "vdr.submission",
+        "model": "vdr.submission",
         "sort": [
           "-number"
         ],
@@ -2026,7 +2026,7 @@
             "name": "number"
           }
         ],
-        "recordType": "vdr.item",
+        "model": "vdr.item",
         "sort": [
           "-number"
         ],
@@ -2057,8 +2057,8 @@
             "name": "number"
           }
         ],
+        "model": "vdr.submission",
         "months": 12,
-        "recordType": "vdr.submission",
         "where": {
           "vdr-item.created-at": {
             "gte": "param:fromDate?",
@@ -2084,7 +2084,7 @@
             "name": "TotalSubmissions"
           }
         ],
-        "recordType": "vdr.submission",
+        "model": "vdr.submission",
         "where": {
           "vdr-item.created-at": {
             "gte": "param:fromDate?",
@@ -2119,7 +2119,7 @@
             "name": "number"
           }
         ],
-        "recordType": "vdr.item",
+        "model": "vdr.item",
         "sort": [
           "-number"
         ],
@@ -2182,7 +2182,7 @@
             }
           }
         ],
-        "recordType": "vdr.item",
+        "model": "vdr.item",
         "where": {
           "created-at": {
             "gte": "param:fromDate?",
@@ -2203,10 +2203,10 @@
       "kind": "data-source",
       "parameters": {
         "field": "work-center",
+        "fieldOf": "production.target",
         "label": "{code} {name}",
-        "model": "production.target",
-        "order": "code",
-        "recordType": "production.work-center"
+        "model": "production.work-center",
+        "order": "code"
       },
       "provider": "record-options",
       "providerGate": true,

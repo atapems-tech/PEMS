@@ -15,8 +15,8 @@
                 "en": "The assessment was not found.",
                 "fa": "ارزیابی یافت نشد."
               },
-              "permission": "CriticalityAssessment.Edit",
-              "recordType": "reliability.criticality-assessment"
+              "model": "reliability.criticality-assessment",
+              "permission": "CriticalityAssessment.Edit"
             },
             "values": {
               "id": "field:id"
@@ -65,7 +65,7 @@
                 "sourceIdentifier": "source-identifier",
                 "sourceType": "source-type"
               },
-              "recordType": "reliability.criticality-evidence"
+              "model": "reliability.criticality-evidence"
             },
             "values": {
               "assessment": "field:id",
@@ -100,8 +100,8 @@
                 "en": "The assessment was not found.",
                 "fa": "ارزیابی یافت نشد."
               },
-              "permission": "CriticalityAssessment.Approve",
-              "recordType": "reliability.criticality-assessment"
+              "model": "reliability.criticality-assessment",
+              "permission": "CriticalityAssessment.Approve"
             },
             "values": {
               "id": "field:id"
@@ -171,8 +171,8 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "permission": "CriticalityAssessment.Approve",
-              "recordType": "reliability.criticality-assessment"
+              "model": "reliability.criticality-assessment",
+              "permission": "CriticalityAssessment.Approve"
             },
             "values": {
               "id": "field:id",
@@ -183,8 +183,8 @@
             "as": "old",
             "handler": "record.update-where",
             "parameters": {
+              "model": "assets.equipment-criticality",
               "permission": "CriticalityAssessment.Approve",
-              "recordType": "assets.equipment-criticality",
               "set": {
                 "is-active": "false"
               },
@@ -211,7 +211,7 @@
                 "risk": "risk-level",
                 "safety": "safety-impact"
               },
-              "recordType": "assets.equipment-criticality"
+              "model": "assets.equipment-criticality"
             },
             "values": {
               "class": "step:k.class",
@@ -251,8 +251,8 @@
                 "en": "The equipment was not found or is not active.",
                 "fa": "تجهیز یافت نشد یا فعال نیست."
               },
+              "model": "assets.equipment",
               "permission": "CriticalityAssessment.Create",
-              "recordType": "assets.equipment",
               "where": {
                 "is-active": true
               }
@@ -268,9 +268,9 @@
               "match": {
                 "equipment": "equipment"
               },
+              "model": "reliability.criticality-assessment",
               "optional": true,
               "permission": "CriticalityAssessment.Create",
-              "recordType": "reliability.criticality-assessment",
               "where": {
                 "is-active": true,
                 "state": {
@@ -315,7 +315,7 @@
                 "equipmentId": "equipment",
                 "rationale": "rationale"
               },
-              "recordType": "reliability.criticality-assessment"
+              "model": "reliability.criticality-assessment"
             },
             "values": {
               "id": "literal:"
@@ -350,8 +350,8 @@
                   "when": "row.state != 'under-review'"
                 }
               ],
-              "permission": "CriticalityAssessment.Approve",
-              "recordType": "reliability.criticality-assessment"
+              "model": "reliability.criticality-assessment",
+              "permission": "CriticalityAssessment.Approve"
             },
             "values": {
               "id": "field:id",
@@ -382,8 +382,8 @@
                 "en": "The assessment was not found.",
                 "fa": "ارزیابی یافت نشد."
               },
-              "permission": "CriticalityAssessment.Edit",
-              "recordType": "reliability.criticality-assessment"
+              "model": "reliability.criticality-assessment",
+              "permission": "CriticalityAssessment.Edit"
             },
             "values": {
               "id": "field:id"
@@ -432,8 +432,8 @@
                 "rationale": "rationale",
                 "safetyScore": "safety-score"
               },
-              "permission": "CriticalityAssessment.Edit",
-              "recordType": "reliability.criticality-assessment"
+              "model": "reliability.criticality-assessment",
+              "permission": "CriticalityAssessment.Edit"
             },
             "values": {
               "environmentScore": "field:environmentScore",
@@ -467,8 +467,8 @@
                 "en": "The assessment was not found.",
                 "fa": "ارزیابی یافت نشد."
               },
-              "permission": "CriticalityAssessment.Edit",
-              "recordType": "reliability.criticality-assessment"
+              "model": "reliability.criticality-assessment",
+              "permission": "CriticalityAssessment.Edit"
             },
             "values": {
               "id": "field:id"
@@ -481,9 +481,9 @@
               "match": {
                 "assessment": "assessment"
               },
+              "model": "reliability.criticality-evidence",
               "optional": true,
-              "permission": "CriticalityAssessment.Edit",
-              "recordType": "reliability.criticality-evidence"
+              "permission": "CriticalityAssessment.Edit"
             },
             "values": {
               "assessment": "step:a.id"
@@ -537,8 +537,8 @@
               "map": {
                 "date": "assessment-date"
               },
-              "permission": "CriticalityAssessment.Edit",
-              "recordType": "reliability.criticality-assessment"
+              "model": "reliability.criticality-assessment",
+              "permission": "CriticalityAssessment.Edit"
             },
             "values": {
               "date": "step:c.now",
@@ -550,8 +550,8 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "permission": "CriticalityAssessment.Edit",
-              "recordType": "reliability.criticality-assessment"
+              "model": "reliability.criticality-assessment",
+              "permission": "CriticalityAssessment.Edit"
             },
             "values": {
               "id": "field:id",
@@ -614,7 +614,7 @@
             "name": "equipmentTag"
           }
         ],
-        "recordType": "reliability.criticality-assessment",
+        "model": "reliability.criticality-assessment",
         "sort": [
           "-created-at"
         ],
@@ -632,8 +632,8 @@
         "fields": [
           "name"
         ],
-        "permission": "CriticalityAssessment.View",
-        "recordType": "assets.equipment-class"
+        "model": "assets.equipment-class",
+        "permission": "CriticalityAssessment.View"
       },
       "permission": "CriticalityAssessment.View",
       "provider": "record",
@@ -692,7 +692,7 @@
             "name": "total"
           }
         ],
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "where": {
           "is-active": true
         }
@@ -730,7 +730,7 @@
           "created-at",
           "assessment"
         ],
-        "recordType": "reliability.criticality-evidence",
+        "model": "reliability.criticality-evidence",
         "search": [
           "source-type",
           "source-identifier",
@@ -828,8 +828,8 @@
             }
           }
         ],
+        "model": "assets.equipment-criticality",
         "permission": "CriticalityAssessment.View",
-        "recordType": "assets.equipment-criticality",
         "where": {
           "is-active": true
         }
@@ -930,7 +930,7 @@
             "name": "equipmentTag"
           }
         ],
-        "recordType": "reliability.criticality-assessment",
+        "model": "reliability.criticality-assessment",
         "sort": [
           "-created-at"
         ],
@@ -990,7 +990,7 @@
             "name": "equipmentTag"
           }
         ],
-        "recordType": "reliability.criticality-assessment",
+        "model": "reliability.criticality-assessment",
         "sort": [
           "-created-at"
         ],
@@ -1042,7 +1042,7 @@
             }
           }
         ],
-        "recordType": "reliability.criticality-assessment",
+        "model": "reliability.criticality-assessment",
         "where": {
           "is-active": true
         }

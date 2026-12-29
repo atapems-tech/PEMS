@@ -18,8 +18,8 @@
                 "en": "The permit was not found.",
                 "fa": "Permit پیدا نشد."
               },
+              "model": "permits.permit",
               "permission": "GasTest.Create",
-              "recordType": "permits.permit",
               "where": {
                 "is-active": true
               }
@@ -78,10 +78,10 @@
               "match": {
                 "is-active": "active"
               },
+              "model": "permits.gas-validity",
               "optional": true,
               "order": "permit-type",
               "permission": "GasTest.Create",
-              "recordType": "permits.gas-validity",
               "where": {
                 "$or": [
                   {
@@ -254,7 +254,7 @@
                 "testedAt": "tested-at",
                 "validUntil": "valid-until"
               },
-              "recordType": "permits.gas-test"
+              "model": "permits.gas-test"
             },
             "values": {
               "calibrationDue": "field:instrumentCalibrationDueDate",
@@ -282,7 +282,7 @@
                 "unit": "unit",
                 "value": "value"
               },
-              "recordType": "permits.gas-reading"
+              "model": "permits.gas-reading"
             },
             "values": {
               "parameter": "literal:O2",
@@ -307,7 +307,7 @@
                 "unit": "unit",
                 "value": "value"
               },
-              "recordType": "permits.gas-reading"
+              "model": "permits.gas-reading"
             },
             "values": {
               "parameter": "literal:LEL",
@@ -332,7 +332,7 @@
                 "unit": "unit",
                 "value": "value"
               },
-              "recordType": "permits.gas-reading"
+              "model": "permits.gas-reading"
             },
             "values": {
               "parameter": "literal:H2S",
@@ -357,7 +357,7 @@
                 "unit": "unit",
                 "value": "value"
               },
-              "recordType": "permits.gas-reading"
+              "model": "permits.gas-reading"
             },
             "values": {
               "parameter": "literal:CO",
@@ -382,7 +382,7 @@
                 "unit": "unit",
                 "value": "value"
               },
-              "recordType": "permits.gas-reading"
+              "model": "permits.gas-reading"
             },
             "values": {
               "parameter": "literal:Other",
@@ -413,8 +413,8 @@
             "as": "judged",
             "handler": "workflow.transition",
             "parameters": {
-              "permission": "GasTest.Create",
-              "recordType": "permits.gas-test"
+              "model": "permits.gas-test",
+              "permission": "GasTest.Create"
             },
             "values": {
               "id": "step:made.id",
@@ -457,8 +457,8 @@
                   "when": "number(row.permit) != number(values.permitId)"
                 }
               ],
-              "permission": "GasTest.Invalidate",
-              "recordType": "permits.gas-test"
+              "model": "permits.gas-test",
+              "permission": "GasTest.Invalidate"
             },
             "values": {
               "id": "field:id",
@@ -494,8 +494,8 @@
           }
         ],
         "limit": 1,
+        "model": "permits.gas-limit",
         "permission": "GasTest.Create",
-        "recordType": "permits.gas-limit",
         "sort": [
           "-permit-type"
         ],

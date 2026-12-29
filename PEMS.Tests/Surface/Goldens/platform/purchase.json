@@ -70,17 +70,17 @@
         "counts": [
           {
             "everyRow": true,
+            "model": "supply.po-line",
             "name": "lineCount",
-            "parent": "order",
-            "recordType": "supply.po-line"
+            "parent": "order"
           },
           {
             "everyRow": true,
             "expr": "row.quantity * row['unit-price']",
             "measure": "sum",
+            "model": "supply.po-line",
             "name": "total",
-            "parent": "order",
-            "recordType": "supply.po-line"
+            "parent": "order"
           }
         ],
         "fields": [
@@ -158,7 +158,7 @@
             "permission": "PurchaseOrder.View"
           }
         ],
-        "recordType": "supply.purchase-order",
+        "model": "supply.purchase-order",
         "where": {
           "id": "param:id"
         }
@@ -231,7 +231,7 @@
             "name": "warehouse"
           }
         ],
-        "recordType": "supply.po-line",
+        "model": "supply.po-line",
         "sort": [
           "line-no",
           "id"
@@ -290,9 +290,9 @@
             "everyRow": true,
             "field": "received-quantity",
             "measure": "sum",
+            "model": "warehouse.irn-line",
             "name": "received",
             "parent": "order-line",
-            "recordType": "warehouse.irn-line",
             "where": {
               "irn.is-active": true,
               "irn.state": {
@@ -309,9 +309,9 @@
             "everyRow": true,
             "field": "received-quantity",
             "measure": "sum",
+            "model": "warehouse.irn-line",
             "name": "inQc",
             "parent": "order-line",
-            "recordType": "warehouse.irn-line",
             "where": {
               "irn.is-active": true,
               "irn.state": {
@@ -327,9 +327,9 @@
             "everyRow": true,
             "expr": "coalesce(row['accepted-quantity'], 0) + (row['hold-resolved-at'] != null ? coalesce(row['hold-accepted-quantity'], 0) : 0)",
             "measure": "sum",
+            "model": "warehouse.irn-line",
             "name": "accepted",
             "parent": "order-line",
-            "recordType": "warehouse.irn-line",
             "where": {
               "irn.is-active": true,
               "irn.state": "closed",
@@ -340,9 +340,9 @@
             "everyRow": true,
             "field": "hold-quantity",
             "measure": "sum",
+            "model": "warehouse.irn-line",
             "name": "onHold",
             "parent": "order-line",
-            "recordType": "warehouse.irn-line",
             "where": {
               "irn.is-active": true,
               "irn.state": "closed",
@@ -353,9 +353,9 @@
             "everyRow": true,
             "expr": "(row['rejection-action'] == 'CloseShort' ? 0 : coalesce(row['rejected-quantity'], 0) + (row['hold-resolved-at'] != null ? coalesce(row['hold-rejected-quantity'], 0) : 0))",
             "measure": "sum",
+            "model": "warehouse.irn-line",
             "name": "replaced",
             "parent": "order-line",
-            "recordType": "warehouse.irn-line",
             "where": {
               "irn.is-active": true,
               "irn.state": "closed",
@@ -364,10 +364,10 @@
           },
           {
             "everyRow": true,
+            "model": "supply.tender",
             "name": "inspectedTenders",
             "on": "tender",
             "parent": "id",
-            "recordType": "supply.tender",
             "where": {
               "package.requires-inspection": true
             }
@@ -413,7 +413,7 @@
             "name": "inspectionPlan"
           }
         ],
-        "recordType": "warehouse.order-line",
+        "model": "warehouse.order-line",
         "sort": [
           "line-no",
           "id"
@@ -445,10 +445,10 @@
         "counts": [
           {
             "everyRow": true,
+            "model": "vdr.item",
             "name": "vdrItems",
             "on": "id",
-            "parent": "po",
-            "recordType": "vdr.item"
+            "parent": "po"
           }
         ],
         "fields": [
@@ -494,7 +494,7 @@
             "name": "contract"
           }
         ],
-        "recordType": "supply.purchase-order",
+        "model": "supply.purchase-order",
         "search": [
           "po-number",
           "description"

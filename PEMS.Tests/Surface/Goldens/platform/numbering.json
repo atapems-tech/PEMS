@@ -24,10 +24,10 @@
             "args": {
               "documentType": "param:id"
             },
-            "model": "Numbering"
+            "service": "Numbering"
           }
         },
-        "model": "Numbering"
+        "service": "Numbering"
       },
       "redirect": "/p/numbering"
     },
@@ -42,7 +42,7 @@
             "as": "item",
             "handler": "record.read",
             "parameters": {
-              "recordType": "vdr.item"
+              "model": "vdr.item"
             },
             "values": {
               "id": "field:id"
@@ -54,8 +54,8 @@
               "map": {
                 "vendorCode": "vendor-code"
               },
-              "permission": "VDR.Edit",
-              "recordType": "supply.vendor"
+              "model": "supply.vendor",
+              "permission": "VDR.Edit"
             },
             "values": {
               "id": "step:item.vendor",
@@ -69,8 +69,8 @@
               "map": {
                 "plantCode": "plant-code"
               },
-              "permission": "VDR.Edit",
-              "recordType": "core.project"
+              "model": "core.project",
+              "permission": "VDR.Edit"
             },
             "values": {
               "id": "step:item.project",
@@ -84,8 +84,8 @@
               "map": {
                 "unitCode": "unit-code"
               },
-              "permission": "VDR.Edit",
-              "recordType": "core.project"
+              "model": "core.project",
+              "permission": "VDR.Edit"
             },
             "values": {
               "id": "step:item.project",
@@ -100,7 +100,7 @@
               "map": {
                 "materialCode": "material-code"
               },
-              "recordType": "vdr.item"
+              "model": "vdr.item"
             },
             "values": {
               "id": "field:id",
@@ -117,8 +117,8 @@
                 "document-number",
                 "document-no"
               ],
+              "model": "vdr.item",
               "pattern": "{field:project.plant-code}-{field:project.unit-code}-{field:vendor.vendor-code}-{code:discipline:discipline.code|discipline-code}-{code:document-type:document-type-code}-{field:material-code}-{tail:mr.mr-number:4:digits}-{counter:VdrDocument:VDRItem:{id}:3}-{field:revision-no:int}",
-              "recordType": "vdr.item",
               "require": {
                 "material-code": {
                   "en": "The material code (MaterialCode) is not recorded for this document.",
@@ -165,7 +165,7 @@
             "as": "item",
             "handler": "record.read",
             "parameters": {
-              "recordType": "vdr.item"
+              "model": "vdr.item"
             },
             "values": {
               "id": "field:id"
@@ -177,8 +177,8 @@
               "map": {
                 "jobNumber": "job-number"
               },
-              "permission": "VDR.Edit",
-              "recordType": "core.project"
+              "model": "core.project",
+              "permission": "VDR.Edit"
             },
             "values": {
               "id": "step:item.project",
@@ -192,8 +192,8 @@
               "map": {
                 "unitCode": "unit-code"
               },
-              "permission": "VDR.Edit",
-              "recordType": "core.project"
+              "model": "core.project",
+              "permission": "VDR.Edit"
             },
             "values": {
               "id": "step:item.project",
@@ -208,7 +208,7 @@
               "map": {
                 "typologyCode": "typology-code"
               },
-              "recordType": "vdr.item"
+              "model": "vdr.item"
             },
             "values": {
               "id": "field:id",
@@ -224,8 +224,8 @@
               "into": [
                 "vendor-format-number"
               ],
+              "model": "vdr.item",
               "pattern": "{field:project.job-number}-{code:discipline:discipline.code|discipline-code}-VD-{code:typology:typology-code}-{field:project.unit-code}-{tail:mr.mr-number:4:digits}-{tail:equipment.tag-number:6:upper}-{counter:VdrVendorDocument:VDRItem:{id}:3}",
-              "recordType": "vdr.item",
               "require": {
                 "mr": {
                   "en": "This document is not linked to a real MR yet (only the raw MR number is recorded). Per the project procedure, confirm the link in the Relationship Explorer before the official numbering.",
@@ -269,7 +269,7 @@
           "pattern": "param:pattern",
           "resetPeriod": "param:resetPeriod"
         },
-        "model": "Numbering"
+        "service": "Numbering"
       },
       "provider": "operation",
       "providerGate": true,
@@ -280,7 +280,7 @@
       "kind": "data-source",
       "parameters": {
         "action": "Schemes",
-        "model": "Numbering"
+        "service": "Numbering"
       },
       "provider": "operation",
       "providerGate": true,
@@ -314,7 +314,7 @@
             "name": "vendorName"
           }
         ],
-        "recordType": "vdr.item",
+        "model": "vdr.item",
         "search": [
           "document-number",
           "document-description",

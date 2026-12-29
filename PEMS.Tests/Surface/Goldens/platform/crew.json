@@ -11,7 +11,7 @@
             "as": "crew",
             "handler": "record.read",
             "parameters": {
-              "recordType": "organization.crew"
+              "model": "organization.crew"
             },
             "values": {
               "id": "field:crewId"
@@ -36,8 +36,8 @@
                 "en": "Work Order not found.",
                 "fa": "Work Order یافت نشد."
               },
-              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
-              "recordType": "work.work-order"
+              "model": "work.work-order",
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
             },
             "values": {
               "action": "literal:Add",
@@ -73,8 +73,8 @@
                 "isActive": "is-active",
                 "roleId": "role"
               },
-              "onExisting": "update",
-              "recordType": "organization.crew-member"
+              "model": "organization.crew-member",
+              "onExisting": "update"
             },
             "values": {
               "crewActive": "step:crew.is-active",
@@ -86,7 +86,7 @@
             "as": "joined",
             "handler": "record.update-where",
             "parameters": {
-              "recordType": "organization.crew-member",
+              "model": "organization.crew-member",
               "set": {
                 "joined-date": "now()",
                 "left-date": "null"
@@ -114,7 +114,7 @@
                 "status": "work-order-status",
                 "user": "changed-by-user-id"
               },
-              "recordType": "work.order-change"
+              "model": "work.order-change"
             },
             "values": {
               "action": "literal:Add",
@@ -165,8 +165,8 @@
                 "en": "Work Order not found.",
                 "fa": "Work Order یافت نشد."
               },
-              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
-              "recordType": "work.work-order"
+              "model": "work.work-order",
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
             },
             "values": {
               "action": "literal:Add",
@@ -194,7 +194,7 @@
                 "name": "name",
                 "workOrderId": "work-order"
               },
-              "recordType": "organization.crew"
+              "model": "organization.crew"
             }
           },
           {
@@ -213,7 +213,7 @@
                 "status": "work-order-status",
                 "user": "changed-by-user-id"
               },
-              "recordType": "work.order-change"
+              "model": "work.order-change"
             },
             "values": {
               "action": "literal:Add",
@@ -249,7 +249,7 @@
             "as": "member",
             "handler": "record.read",
             "parameters": {
-              "recordType": "organization.crew-member"
+              "model": "organization.crew-member"
             },
             "values": {
               "id": "field:crewMemberId"
@@ -259,7 +259,7 @@
             "as": "crew",
             "handler": "record.read",
             "parameters": {
-              "recordType": "organization.crew"
+              "model": "organization.crew"
             },
             "values": {
               "id": "step:member.crew"
@@ -284,8 +284,8 @@
                 "en": "Work Order not found.",
                 "fa": "Work Order یافت نشد."
               },
-              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
-              "recordType": "work.work-order"
+              "model": "work.work-order",
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
             },
             "values": {
               "action": "literal:Remove",
@@ -299,7 +299,7 @@
             "as": "left",
             "handler": "record.update-where",
             "parameters": {
-              "recordType": "organization.crew-member",
+              "model": "organization.crew-member",
               "set": {
                 "is-active": "false",
                 "left-date": "now()"
@@ -325,7 +325,7 @@
                 "status": "work-order-status",
                 "user": "changed-by-user-id"
               },
-              "recordType": "work.order-change"
+              "model": "work.order-change"
             },
             "values": {
               "action": "literal:Remove",
@@ -356,7 +356,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "{first-name} {last-name}",
-        "recordType": "organization.employee"
+        "model": "organization.employee"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -371,18 +371,18 @@
         },
         "counts": [
           {
+            "model": "organization.crew-member",
             "name": "memberCount",
             "parent": "crew",
-            "recordType": "organization.crew-member",
             "where": {
               "is-active": true
             }
           },
           {
             "measure": "list",
+            "model": "organization.crew-member",
             "name": "members",
             "parent": "crew",
-            "recordType": "organization.crew-member",
             "separator": ", ",
             "text": "{employee.first-name} {employee.last-name} ({role.name})",
             "where": {
@@ -402,7 +402,7 @@
             "name": "workOrderNumber"
           }
         ],
-        "recordType": "organization.crew",
+        "model": "organization.crew",
         "sort": [
           "name"
         ],
@@ -446,7 +446,7 @@
             "name": "roleName"
           }
         ],
-        "recordType": "organization.crew-member",
+        "model": "organization.crew-member",
         "sort": [
           "crew.name"
         ],
@@ -465,7 +465,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "maintenance.role"
+        "model": "maintenance.role"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -476,8 +476,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "work-order-number",
+        "model": "work.work-order",
         "order": "-created-at",
-        "recordType": "work.work-order",
         "where": {
           "status": {
             "notIn": [

@@ -14,7 +14,7 @@
           "detail": "detail",
           "detail-fa": "detail-fa"
         },
-        "recordType": "corp-strategy.action-component"
+        "model": "corp-strategy.action-component"
       },
       "redirect": "/corp-strategy/action-component",
       "success": {
@@ -28,7 +28,7 @@
       "key": "corp-strategy-action-component-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.action-component"
+        "model": "corp-strategy.action-component"
       },
       "redirect": "/corp-strategy/action-component",
       "success": {
@@ -50,7 +50,7 @@
           "detail": "detail",
           "detail-fa": "detail-fa"
         },
-        "recordType": "corp-strategy.action-component"
+        "model": "corp-strategy.action-component"
       },
       "redirect": "/corp-strategy/action-component",
       "success": {
@@ -71,7 +71,7 @@
           "note": "note",
           "note-fa": "note-fa"
         },
-        "recordType": "corp-strategy.action-cost"
+        "model": "corp-strategy.action-cost"
       },
       "redirect": "/corp-strategy/action-cost",
       "success": {
@@ -85,7 +85,7 @@
       "key": "corp-strategy-action-cost-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.action-cost"
+        "model": "corp-strategy.action-cost"
       },
       "redirect": "/corp-strategy/action-cost",
       "success": {
@@ -106,7 +106,7 @@
           "note": "note",
           "note-fa": "note-fa"
         },
-        "recordType": "corp-strategy.action-cost"
+        "model": "corp-strategy.action-cost"
       },
       "redirect": "/corp-strategy/action-cost",
       "success": {
@@ -136,7 +136,7 @@
           "title-fa": "title-fa",
           "weight": "weight"
         },
-        "recordType": "corp-strategy.action"
+        "model": "corp-strategy.action"
       },
       "redirect": "/corp-strategy/action",
       "success": {
@@ -162,7 +162,7 @@
           "title-fa": "title-fa",
           "weight": "weight"
         },
-        "recordType": "corp-strategy.action-step"
+        "model": "corp-strategy.action-step"
       },
       "redirect": "/corp-strategy/action-step",
       "success": {
@@ -176,7 +176,7 @@
       "key": "corp-strategy-action-step-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.action-step"
+        "model": "corp-strategy.action-step"
       },
       "redirect": "/corp-strategy/action-step",
       "success": {
@@ -202,7 +202,7 @@
           "title-fa": "title-fa",
           "weight": "weight"
         },
-        "recordType": "corp-strategy.action-step"
+        "model": "corp-strategy.action-step"
       },
       "redirect": "/corp-strategy/action-step",
       "success": {
@@ -216,7 +216,7 @@
       "key": "corp-strategy-action-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.action"
+        "model": "corp-strategy.action"
       },
       "redirect": "/corp-strategy/action",
       "success": {
@@ -246,7 +246,7 @@
           "title-fa": "title-fa",
           "weight": "weight"
         },
-        "recordType": "corp-strategy.action"
+        "model": "corp-strategy.action"
       },
       "redirect": "/corp-strategy/action",
       "success": {
@@ -266,7 +266,7 @@
           "decision-fa": "decision-fa",
           "meeting": "meeting"
         },
-        "recordType": "corp-strategy.body-meeting"
+        "model": "corp-strategy.body-meeting"
       },
       "redirect": "/corp-strategy/body-meeting",
       "success": {
@@ -280,7 +280,7 @@
       "key": "corp-strategy-body-meeting-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.body-meeting"
+        "model": "corp-strategy.body-meeting"
       },
       "redirect": "/corp-strategy/body-meeting",
       "success": {
@@ -300,7 +300,7 @@
           "decision-fa": "decision-fa",
           "meeting": "meeting"
         },
-        "recordType": "corp-strategy.body-meeting"
+        "model": "corp-strategy.body-meeting"
       },
       "redirect": "/corp-strategy/body-meeting",
       "success": {
@@ -323,7 +323,7 @@
           "post": "post",
           "post-fa": "post-fa"
         },
-        "recordType": "corp-strategy.body-member"
+        "model": "corp-strategy.body-member"
       },
       "redirect": "/corp-strategy/body-member",
       "success": {
@@ -337,7 +337,7 @@
       "key": "corp-strategy-body-member-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.body-member"
+        "model": "corp-strategy.body-member"
       },
       "redirect": "/corp-strategy/body-member",
       "success": {
@@ -360,7 +360,7 @@
           "post": "post",
           "post-fa": "post-fa"
         },
-        "recordType": "corp-strategy.body-member"
+        "model": "corp-strategy.body-member"
       },
       "redirect": "/corp-strategy/body-member",
       "success": {
@@ -393,7 +393,7 @@
           "unit": "unit",
           "unit-code": "unit-code"
         },
-        "recordType": "corp-strategy.corrective-action"
+        "model": "corp-strategy.corrective-action"
       },
       "redirect": "/p/corp-strategy-corrective-action",
       "success": {
@@ -407,7 +407,7 @@
       "key": "corp-strategy-corrective-action-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.corrective-action"
+        "model": "corp-strategy.corrective-action"
       },
       "redirect": "/corp-strategy/corrective-action",
       "success": {
@@ -440,7 +440,7 @@
           "unit": "unit",
           "unit-code": "unit-code"
         },
-        "recordType": "corp-strategy.corrective-action"
+        "model": "corp-strategy.corrective-action"
       },
       "redirect": "/corp-strategy/corrective-action",
       "success": {
@@ -454,7 +454,7 @@
       "key": "corp-strategy-corrective-action-workflow-execute",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.corrective-action"
+        "model": "corp-strategy.corrective-action"
       },
       "success": {
         "en": "Action recorded.",
@@ -474,7 +474,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "corp-strategy.cycle"
+        "model": "corp-strategy.cycle"
       },
       "redirect": "/corp-strategy/cycle",
       "success": {
@@ -488,7 +488,7 @@
       "key": "corp-strategy-cycle-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.cycle"
+        "model": "corp-strategy.cycle"
       },
       "redirect": "/corp-strategy/cycle",
       "success": {
@@ -509,7 +509,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "corp-strategy.cycle"
+        "model": "corp-strategy.cycle"
       },
       "redirect": "/corp-strategy/cycle",
       "success": {
@@ -539,7 +539,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "corp-strategy.factor"
+        "model": "corp-strategy.factor"
       },
       "redirect": "/corp-strategy/factor",
       "success": {
@@ -553,7 +553,7 @@
       "key": "corp-strategy-factor-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.factor"
+        "model": "corp-strategy.factor"
       },
       "redirect": "/corp-strategy/factor",
       "success": {
@@ -583,7 +583,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "corp-strategy.factor"
+        "model": "corp-strategy.factor"
       },
       "redirect": "/corp-strategy/factor",
       "success": {
@@ -605,7 +605,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "corp-strategy.macro-goal"
+        "model": "corp-strategy.macro-goal"
       },
       "redirect": "/corp-strategy/macro-goal",
       "success": {
@@ -619,7 +619,7 @@
       "key": "corp-strategy-macro-goal-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.macro-goal"
+        "model": "corp-strategy.macro-goal"
       },
       "redirect": "/corp-strategy/macro-goal",
       "success": {
@@ -641,7 +641,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "corp-strategy.macro-goal"
+        "model": "corp-strategy.macro-goal"
       },
       "redirect": "/corp-strategy/macro-goal",
       "success": {
@@ -666,7 +666,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "corp-strategy.macro-strategy"
+        "model": "corp-strategy.macro-strategy"
       },
       "redirect": "/p/corp-strategy-macro-strategy",
       "success": {
@@ -684,7 +684,7 @@
           "macro-goal": "macro-goal",
           "macro-strategy": "macro-strategy"
         },
-        "recordType": "corp-strategy.macro-strategy-goal"
+        "model": "corp-strategy.macro-strategy-goal"
       },
       "redirect": "/corp-strategy/macro-strategy-goal",
       "success": {
@@ -698,7 +698,7 @@
       "key": "corp-strategy-macro-strategy-goal-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.macro-strategy-goal"
+        "model": "corp-strategy.macro-strategy-goal"
       },
       "redirect": "/corp-strategy/macro-strategy-goal",
       "success": {
@@ -716,7 +716,7 @@
           "macro-goal": "macro-goal",
           "macro-strategy": "macro-strategy"
         },
-        "recordType": "corp-strategy.macro-strategy-goal"
+        "model": "corp-strategy.macro-strategy-goal"
       },
       "redirect": "/corp-strategy/macro-strategy-goal",
       "success": {
@@ -730,7 +730,7 @@
       "key": "corp-strategy-macro-strategy-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.macro-strategy"
+        "model": "corp-strategy.macro-strategy"
       },
       "redirect": "/corp-strategy/macro-strategy",
       "success": {
@@ -755,7 +755,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "corp-strategy.macro-strategy"
+        "model": "corp-strategy.macro-strategy"
       },
       "redirect": "/corp-strategy/macro-strategy",
       "success": {
@@ -769,7 +769,7 @@
       "key": "corp-strategy-macro-strategy-workflow-execute",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.macro-strategy"
+        "model": "corp-strategy.macro-strategy"
       },
       "success": {
         "en": "Action recorded.",
@@ -788,7 +788,7 @@
           "logic-fa": "logic-fa",
           "to-objective": "to-objective"
         },
-        "recordType": "corp-strategy.map-link"
+        "model": "corp-strategy.map-link"
       },
       "redirect": "/corp-strategy/map-link",
       "success": {
@@ -802,7 +802,7 @@
       "key": "corp-strategy-map-link-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.map-link"
+        "model": "corp-strategy.map-link"
       },
       "redirect": "/corp-strategy/map-link",
       "success": {
@@ -822,7 +822,7 @@
           "logic-fa": "logic-fa",
           "to-objective": "to-objective"
         },
-        "recordType": "corp-strategy.map-link"
+        "model": "corp-strategy.map-link"
       },
       "redirect": "/corp-strategy/map-link",
       "success": {
@@ -850,7 +850,7 @@
           "unit": "unit",
           "weight": "weight"
         },
-        "recordType": "corp-strategy.measurement"
+        "model": "corp-strategy.measurement"
       },
       "redirect": "/corp-strategy/measurement",
       "success": {
@@ -864,7 +864,7 @@
       "key": "corp-strategy-measurement-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.measurement"
+        "model": "corp-strategy.measurement"
       },
       "redirect": "/corp-strategy/measurement",
       "success": {
@@ -892,7 +892,7 @@
           "unit": "unit",
           "weight": "weight"
         },
-        "recordType": "corp-strategy.measurement"
+        "model": "corp-strategy.measurement"
       },
       "redirect": "/corp-strategy/measurement",
       "success": {
@@ -920,7 +920,7 @@
           "unit-strategy": "unit-strategy",
           "weight": "weight"
         },
-        "recordType": "corp-strategy.micro-objective"
+        "model": "corp-strategy.micro-objective"
       },
       "redirect": "/corp-strategy/micro-objective",
       "success": {
@@ -934,7 +934,7 @@
       "key": "corp-strategy-micro-objective-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.micro-objective"
+        "model": "corp-strategy.micro-objective"
       },
       "redirect": "/corp-strategy/micro-objective",
       "success": {
@@ -962,7 +962,7 @@
           "unit-strategy": "unit-strategy",
           "weight": "weight"
         },
-        "recordType": "corp-strategy.micro-objective"
+        "model": "corp-strategy.micro-objective"
       },
       "redirect": "/corp-strategy/micro-objective",
       "success": {
@@ -990,7 +990,7 @@
           "title-fa": "title-fa",
           "unit-of-measure": "unit-of-measure"
         },
-        "recordType": "corp-strategy.objective"
+        "model": "corp-strategy.objective"
       },
       "redirect": "/p/corp-strategy-objective",
       "success": {
@@ -1008,7 +1008,7 @@
           "macro-goal": "macro-goal",
           "objective": "objective"
         },
-        "recordType": "corp-strategy.objective-goal"
+        "model": "corp-strategy.objective-goal"
       },
       "redirect": "/corp-strategy/objective-goal",
       "success": {
@@ -1022,7 +1022,7 @@
       "key": "corp-strategy-objective-goal-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.objective-goal"
+        "model": "corp-strategy.objective-goal"
       },
       "redirect": "/corp-strategy/objective-goal",
       "success": {
@@ -1040,7 +1040,7 @@
           "macro-goal": "macro-goal",
           "objective": "objective"
         },
-        "recordType": "corp-strategy.objective-goal"
+        "model": "corp-strategy.objective-goal"
       },
       "redirect": "/corp-strategy/objective-goal",
       "success": {
@@ -1058,7 +1058,7 @@
           "macro-strategy": "macro-strategy",
           "objective": "objective"
         },
-        "recordType": "corp-strategy.objective-strategy"
+        "model": "corp-strategy.objective-strategy"
       },
       "redirect": "/corp-strategy/objective-strategy",
       "success": {
@@ -1072,7 +1072,7 @@
       "key": "corp-strategy-objective-strategy-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.objective-strategy"
+        "model": "corp-strategy.objective-strategy"
       },
       "redirect": "/corp-strategy/objective-strategy",
       "success": {
@@ -1090,7 +1090,7 @@
           "macro-strategy": "macro-strategy",
           "objective": "objective"
         },
-        "recordType": "corp-strategy.objective-strategy"
+        "model": "corp-strategy.objective-strategy"
       },
       "redirect": "/corp-strategy/objective-strategy",
       "success": {
@@ -1109,7 +1109,7 @@
           "plan-year": "plan-year",
           "target": "target"
         },
-        "recordType": "corp-strategy.objective-target"
+        "model": "corp-strategy.objective-target"
       },
       "redirect": "/corp-strategy/objective-target",
       "success": {
@@ -1123,7 +1123,7 @@
       "key": "corp-strategy-objective-target-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.objective-target"
+        "model": "corp-strategy.objective-target"
       },
       "redirect": "/corp-strategy/objective-target",
       "success": {
@@ -1142,7 +1142,7 @@
           "plan-year": "plan-year",
           "target": "target"
         },
-        "recordType": "corp-strategy.objective-target"
+        "model": "corp-strategy.objective-target"
       },
       "redirect": "/corp-strategy/objective-target",
       "success": {
@@ -1156,7 +1156,7 @@
       "key": "corp-strategy-objective-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.objective"
+        "model": "corp-strategy.objective"
       },
       "redirect": "/corp-strategy/objective",
       "success": {
@@ -1184,7 +1184,7 @@
           "title-fa": "title-fa",
           "unit-of-measure": "unit-of-measure"
         },
-        "recordType": "corp-strategy.objective"
+        "model": "corp-strategy.objective"
       },
       "redirect": "/corp-strategy/objective",
       "success": {
@@ -1198,7 +1198,7 @@
       "key": "corp-strategy-objective-workflow-execute",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.objective"
+        "model": "corp-strategy.objective"
       },
       "success": {
         "en": "Action recorded.",
@@ -1223,7 +1223,7 @@
           "sent-on": "sent-on",
           "unit-strategy": "unit-strategy"
         },
-        "recordType": "corp-strategy.risk-notice"
+        "model": "corp-strategy.risk-notice"
       },
       "redirect": "/corp-strategy/risk-notice",
       "success": {
@@ -1237,7 +1237,7 @@
       "key": "corp-strategy-risk-notice-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.risk-notice"
+        "model": "corp-strategy.risk-notice"
       },
       "redirect": "/corp-strategy/risk-notice",
       "success": {
@@ -1263,7 +1263,7 @@
           "sent-on": "sent-on",
           "unit-strategy": "unit-strategy"
         },
-        "recordType": "corp-strategy.risk-notice"
+        "model": "corp-strategy.risk-notice"
       },
       "redirect": "/corp-strategy/risk-notice",
       "success": {
@@ -1287,7 +1287,7 @@
           "title-fa": "title-fa",
           "watch-total": "watch-total"
         },
-        "recordType": "corp-strategy.settings"
+        "model": "corp-strategy.settings"
       },
       "redirect": "/corp-strategy/settings",
       "success": {
@@ -1301,7 +1301,7 @@
       "key": "corp-strategy-settings-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.settings"
+        "model": "corp-strategy.settings"
       },
       "redirect": "/corp-strategy/settings",
       "success": {
@@ -1325,7 +1325,7 @@
           "title-fa": "title-fa",
           "watch-total": "watch-total"
         },
-        "recordType": "corp-strategy.settings"
+        "model": "corp-strategy.settings"
       },
       "redirect": "/corp-strategy/settings",
       "success": {
@@ -1346,7 +1346,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "corp-strategy.stakeholder"
+        "model": "corp-strategy.stakeholder"
       },
       "redirect": "/corp-strategy/stakeholder",
       "success": {
@@ -1425,7 +1425,7 @@
           "text": "text",
           "text-fa": "text-fa"
         },
-        "recordType": "corp-strategy.stakeholder-item"
+        "model": "corp-strategy.stakeholder-item"
       },
       "redirect": "/corp-strategy/stakeholder-item",
       "success": {
@@ -1494,7 +1494,7 @@
       "key": "corp-strategy-stakeholder-item-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.stakeholder-item"
+        "model": "corp-strategy.stakeholder-item"
       },
       "redirect": "/corp-strategy/stakeholder-item",
       "success": {
@@ -1518,7 +1518,7 @@
           "text": "text",
           "text-fa": "text-fa"
         },
-        "recordType": "corp-strategy.stakeholder-item"
+        "model": "corp-strategy.stakeholder-item"
       },
       "redirect": "/corp-strategy/stakeholder-item",
       "success": {
@@ -1543,7 +1543,7 @@
           "stakeholder": "stakeholder",
           "trend": "trend"
         },
-        "recordType": "corp-strategy.stakeholder-review"
+        "model": "corp-strategy.stakeholder-review"
       },
       "redirect": "/corp-strategy/stakeholder-review",
       "success": {
@@ -1612,7 +1612,7 @@
       "key": "corp-strategy-stakeholder-review-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.stakeholder-review"
+        "model": "corp-strategy.stakeholder-review"
       },
       "redirect": "/corp-strategy/stakeholder-review",
       "success": {
@@ -1637,7 +1637,7 @@
           "stakeholder": "stakeholder",
           "trend": "trend"
         },
-        "recordType": "corp-strategy.stakeholder-review"
+        "model": "corp-strategy.stakeholder-review"
       },
       "redirect": "/corp-strategy/stakeholder-review",
       "success": {
@@ -1651,7 +1651,7 @@
       "key": "corp-strategy-stakeholder-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.stakeholder"
+        "model": "corp-strategy.stakeholder"
       },
       "redirect": "/corp-strategy/stakeholder",
       "success": {
@@ -1672,7 +1672,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "corp-strategy.stakeholder"
+        "model": "corp-strategy.stakeholder"
       },
       "redirect": "/corp-strategy/stakeholder",
       "success": {
@@ -1699,7 +1699,7 @@
           "vision": "vision",
           "vision-fa": "vision-fa"
         },
-        "recordType": "corp-strategy.statement"
+        "model": "corp-strategy.statement"
       },
       "redirect": "/corp-strategy/statement",
       "success": {
@@ -1713,7 +1713,7 @@
       "key": "corp-strategy-statement-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.statement"
+        "model": "corp-strategy.statement"
       },
       "redirect": "/corp-strategy/statement",
       "success": {
@@ -1740,7 +1740,7 @@
           "vision": "vision",
           "vision-fa": "vision-fa"
         },
-        "recordType": "corp-strategy.statement"
+        "model": "corp-strategy.statement"
       },
       "redirect": "/corp-strategy/statement",
       "success": {
@@ -1761,7 +1761,7 @@
           "respondent": "respondent",
           "respondent-group": "respondent-group"
         },
-        "recordType": "corp-strategy.survey-response"
+        "model": "corp-strategy.survey-response"
       },
       "redirect": "/corp-strategy/survey-response",
       "success": {
@@ -1775,7 +1775,7 @@
       "key": "corp-strategy-survey-response-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.survey-response"
+        "model": "corp-strategy.survey-response"
       },
       "redirect": "/corp-strategy/survey-response",
       "success": {
@@ -1796,7 +1796,7 @@
           "respondent": "respondent",
           "respondent-group": "respondent-group"
         },
-        "recordType": "corp-strategy.survey-response"
+        "model": "corp-strategy.survey-response"
       },
       "redirect": "/corp-strategy/survey-response",
       "success": {
@@ -1816,7 +1816,7 @@
           "unit": "unit",
           "unit-code": "unit-code"
         },
-        "recordType": "corp-strategy.unit-importance"
+        "model": "corp-strategy.unit-importance"
       },
       "redirect": "/corp-strategy/unit-importance",
       "success": {
@@ -1830,7 +1830,7 @@
       "key": "corp-strategy-unit-importance-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.unit-importance"
+        "model": "corp-strategy.unit-importance"
       },
       "redirect": "/corp-strategy/unit-importance",
       "success": {
@@ -1850,7 +1850,7 @@
           "unit": "unit",
           "unit-code": "unit-code"
         },
-        "recordType": "corp-strategy.unit-importance"
+        "model": "corp-strategy.unit-importance"
       },
       "redirect": "/corp-strategy/unit-importance",
       "success": {
@@ -1878,7 +1878,7 @@
           "unit": "unit",
           "unit-code": "unit-code"
         },
-        "recordType": "corp-strategy.unit-strategy"
+        "model": "corp-strategy.unit-strategy"
       },
       "redirect": "/p/corp-strategy-unit-strategy",
       "success": {
@@ -1892,7 +1892,7 @@
       "key": "corp-strategy-unit-strategy-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.unit-strategy"
+        "model": "corp-strategy.unit-strategy"
       },
       "redirect": "/corp-strategy/unit-strategy",
       "success": {
@@ -1920,7 +1920,7 @@
           "unit": "unit",
           "unit-code": "unit-code"
         },
-        "recordType": "corp-strategy.unit-strategy"
+        "model": "corp-strategy.unit-strategy"
       },
       "redirect": "/corp-strategy/unit-strategy",
       "success": {
@@ -1934,7 +1934,7 @@
       "key": "corp-strategy-unit-strategy-workflow-execute",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.unit-strategy"
+        "model": "corp-strategy.unit-strategy"
       },
       "success": {
         "en": "Action recorded.",
@@ -1952,7 +1952,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "corp-strategy.ca-level"
+        "model": "corp-strategy.ca-level"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/ca-level/{id}",
@@ -1967,7 +1967,7 @@
       "key": "corp-strategy.ca-level.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.ca-level"
+        "model": "corp-strategy.ca-level"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/ca-level",
@@ -1987,7 +1987,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "corp-strategy.change-status"
+        "model": "corp-strategy.change-status"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/change-status/{id}",
@@ -2002,7 +2002,7 @@
       "key": "corp-strategy.change-status.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.change-status"
+        "model": "corp-strategy.change-status"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/change-status",
@@ -2022,7 +2022,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "corp-strategy.component-type"
+        "model": "corp-strategy.component-type"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/component-type/{id}",
@@ -2037,7 +2037,7 @@
       "key": "corp-strategy.component-type.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.component-type"
+        "model": "corp-strategy.component-type"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/component-type",
@@ -2057,7 +2057,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "corp-strategy.cost-type"
+        "model": "corp-strategy.cost-type"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/cost-type/{id}",
@@ -2072,7 +2072,7 @@
       "key": "corp-strategy.cost-type.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.cost-type"
+        "model": "corp-strategy.cost-type"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/cost-type",
@@ -2092,7 +2092,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "corp-strategy.direction"
+        "model": "corp-strategy.direction"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/direction/{id}",
@@ -2107,7 +2107,7 @@
       "key": "corp-strategy.direction.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.direction"
+        "model": "corp-strategy.direction"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/direction",
@@ -2127,7 +2127,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "corp-strategy.factor-side"
+        "model": "corp-strategy.factor-side"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/factor-side/{id}",
@@ -2142,7 +2142,7 @@
       "key": "corp-strategy.factor-side.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.factor-side"
+        "model": "corp-strategy.factor-side"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/factor-side",
@@ -2162,7 +2162,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "corp-strategy.governance-body"
+        "model": "corp-strategy.governance-body"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/governance-body/{id}",
@@ -2177,7 +2177,7 @@
       "key": "corp-strategy.governance-body.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.governance-body"
+        "model": "corp-strategy.governance-body"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/governance-body",
@@ -2197,7 +2197,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "corp-strategy.horizon"
+        "model": "corp-strategy.horizon"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/horizon/{id}",
@@ -2212,7 +2212,7 @@
       "key": "corp-strategy.horizon.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.horizon"
+        "model": "corp-strategy.horizon"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/horizon",
@@ -2227,7 +2227,7 @@
       "key": "corp-strategy.limits.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.limits"
+        "model": "corp-strategy.limits"
       },
       "permission": "CorpStrategy.Edit",
       "success": {
@@ -2284,7 +2284,7 @@
           "matrix-average-from": "matrix-average-from",
           "matrix-strong-from": "matrix-strong-from"
         },
-        "recordType": "corp-strategy.limits"
+        "model": "corp-strategy.limits"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/limits/{id}",
@@ -2304,7 +2304,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "corp-strategy.period"
+        "model": "corp-strategy.period"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/period/{id}",
@@ -2319,7 +2319,7 @@
       "key": "corp-strategy.period.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.period"
+        "model": "corp-strategy.period"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/period",
@@ -2339,7 +2339,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "corp-strategy.perspective"
+        "model": "corp-strategy.perspective"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/perspective/{id}",
@@ -2354,7 +2354,7 @@
       "key": "corp-strategy.perspective.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.perspective"
+        "model": "corp-strategy.perspective"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/perspective",
@@ -2374,7 +2374,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "corp-strategy.respondent-group"
+        "model": "corp-strategy.respondent-group"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/respondent-group/{id}",
@@ -2389,7 +2389,7 @@
       "key": "corp-strategy.respondent-group.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.respondent-group"
+        "model": "corp-strategy.respondent-group"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/respondent-group",
@@ -2409,7 +2409,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "corp-strategy.stakeholder-group"
+        "model": "corp-strategy.stakeholder-group"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/stakeholder-group/{id}",
@@ -2424,7 +2424,7 @@
       "key": "corp-strategy.stakeholder-group.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.stakeholder-group"
+        "model": "corp-strategy.stakeholder-group"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/stakeholder-group",
@@ -2444,7 +2444,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "corp-strategy.stakeholder-item-type"
+        "model": "corp-strategy.stakeholder-item-type"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/stakeholder-item-type/{id}",
@@ -2459,7 +2459,7 @@
       "key": "corp-strategy.stakeholder-item-type.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.stakeholder-item-type"
+        "model": "corp-strategy.stakeholder-item-type"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/stakeholder-item-type",
@@ -2479,7 +2479,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "corp-strategy.strategy-type"
+        "model": "corp-strategy.strategy-type"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/strategy-type/{id}",
@@ -2494,7 +2494,7 @@
       "key": "corp-strategy.strategy-type.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.strategy-type"
+        "model": "corp-strategy.strategy-type"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/strategy-type",
@@ -2514,7 +2514,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "corp-strategy.swot-type"
+        "model": "corp-strategy.swot-type"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/swot-type/{id}",
@@ -2529,7 +2529,7 @@
       "key": "corp-strategy.swot-type.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.swot-type"
+        "model": "corp-strategy.swot-type"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/swot-type",
@@ -2549,7 +2549,7 @@
           "title": "title",
           "title-fa": "title-fa"
         },
-        "recordType": "corp-strategy.trend"
+        "model": "corp-strategy.trend"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/trend/{id}",
@@ -2564,7 +2564,7 @@
       "key": "corp-strategy.trend.toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "corp-strategy.trend"
+        "model": "corp-strategy.trend"
       },
       "permission": "CorpStrategy.Edit",
       "redirect": "/corp-strategy/trend",
@@ -3374,7 +3374,7 @@
             "name": "achievement"
           }
         ],
-        "recordType": "corp-strategy.measurement",
+        "model": "corp-strategy.measurement",
         "where": {
           "is-active": true
         }
@@ -3415,7 +3415,7 @@
             "name": "componentTypeName"
           }
         ],
-        "recordType": "corp-strategy.action-component",
+        "model": "corp-strategy.action-component",
         "search": [
           "action"
         ],
@@ -3457,7 +3457,7 @@
             "name": "costTypeName"
           }
         ],
-        "recordType": "corp-strategy.action-cost",
+        "model": "corp-strategy.action-cost",
         "search": [
           "action"
         ],
@@ -3511,7 +3511,7 @@
             "name": "microObjectiveName"
           }
         ],
-        "recordType": "corp-strategy.action",
+        "model": "corp-strategy.action",
         "search": [
           "code",
           "title",
@@ -3560,7 +3560,7 @@
             "of": "weighted"
           }
         ],
-        "recordType": "corp-strategy.action-step",
+        "model": "corp-strategy.action-step",
         "where": {
           "is-active": true
         }
@@ -3606,7 +3606,7 @@
             "name": "unitName"
           }
         ],
-        "recordType": "corp-strategy.measurement",
+        "model": "corp-strategy.measurement",
         "search": [
           "indicator-code"
         ],
@@ -3658,7 +3658,7 @@
             "name": "actionName"
           }
         ],
-        "recordType": "corp-strategy.action-step",
+        "model": "corp-strategy.action-step",
         "search": [
           "title",
           "title-fa"
@@ -3699,7 +3699,7 @@
             "name": "meetingName"
           }
         ],
-        "recordType": "corp-strategy.body-meeting",
+        "model": "corp-strategy.body-meeting",
         "search": [
           "body"
         ],
@@ -3739,7 +3739,7 @@
             "name": "bodyName"
           }
         ],
-        "recordType": "corp-strategy.body-member",
+        "model": "corp-strategy.body-member",
         "search": [
           "body"
         ],
@@ -3818,7 +3818,7 @@
             "name": "unitName"
           }
         ],
-        "recordType": "corp-strategy.corrective-action",
+        "model": "corp-strategy.corrective-action",
         "search": [
           "code",
           "unit-code"
@@ -3835,7 +3835,7 @@
       "key": "corp-strategy-corrective-action-workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "corp-strategy.corrective-action"
+        "model": "corp-strategy.corrective-action"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -3878,7 +3878,7 @@
           "zone-fa",
           "is-active"
         ],
-        "recordType": "corp-strategy.cycle",
+        "model": "corp-strategy.cycle",
         "search": [
           "code",
           "title",
@@ -3897,7 +3897,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "organization.department"
+        "model": "organization.department"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -3932,7 +3932,7 @@
             "name": "score"
           }
         ],
-        "recordType": "corp-strategy.factor",
+        "model": "corp-strategy.factor",
         "where": {
           "is-active": true,
           "side": "EXTERNAL"
@@ -3964,7 +3964,7 @@
             "of": "score"
           }
         ],
-        "recordType": "corp-strategy.factor",
+        "model": "corp-strategy.factor",
         "where": {
           "is-active": true,
           "side": "EXTERNAL"
@@ -4034,7 +4034,7 @@
             "name": "perspectiveName"
           }
         ],
-        "recordType": "corp-strategy.factor",
+        "model": "corp-strategy.factor",
         "search": [
           "code",
           "title",
@@ -4077,7 +4077,7 @@
             "name": "score"
           }
         ],
-        "recordType": "corp-strategy.factor",
+        "model": "corp-strategy.factor",
         "where": {
           "is-active": true,
           "side": "INTERNAL"
@@ -4109,7 +4109,7 @@
             "of": "score"
           }
         ],
-        "recordType": "corp-strategy.factor",
+        "model": "corp-strategy.factor",
         "where": {
           "is-active": true,
           "side": "INTERNAL"
@@ -4145,7 +4145,7 @@
             "name": "perspectiveName"
           }
         ],
-        "recordType": "corp-strategy.macro-goal",
+        "model": "corp-strategy.macro-goal",
         "search": [
           "code",
           "title",
@@ -4185,7 +4185,7 @@
             "name": "macroGoalName"
           }
         ],
-        "recordType": "corp-strategy.macro-strategy-goal",
+        "model": "corp-strategy.macro-strategy-goal",
         "search": [
           "macro-strategy"
         ],
@@ -4255,7 +4255,7 @@
             "name": "changeStatusName"
           }
         ],
-        "recordType": "corp-strategy.macro-strategy",
+        "model": "corp-strategy.macro-strategy",
         "search": [
           "code",
           "title",
@@ -4273,7 +4273,7 @@
       "key": "corp-strategy-macro-strategy-workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "corp-strategy.macro-strategy"
+        "model": "corp-strategy.macro-strategy"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -4308,7 +4308,7 @@
             "name": "toObjectiveName"
           }
         ],
-        "recordType": "corp-strategy.map-link",
+        "model": "corp-strategy.map-link",
         "search": [
           "from-objective"
         ],
@@ -4342,7 +4342,7 @@
             "name": "perspectiveCode"
           }
         ],
-        "recordType": "corp-strategy.objective",
+        "model": "corp-strategy.objective",
         "search": [
           "code",
           "title",
@@ -4418,7 +4418,7 @@
             "name": "unitName"
           }
         ],
-        "recordType": "corp-strategy.measurement",
+        "model": "corp-strategy.measurement",
         "search": [
           "indicator-code"
         ],
@@ -4479,7 +4479,7 @@
             "name": "directionName"
           }
         ],
-        "recordType": "corp-strategy.micro-objective",
+        "model": "corp-strategy.micro-objective",
         "search": [
           "code",
           "title",
@@ -4508,7 +4508,7 @@
             "name": "count"
           }
         ],
-        "recordType": "corp-strategy.risk-notice",
+        "model": "corp-strategy.risk-notice",
         "where": {
           "is-active": true
         }
@@ -4543,7 +4543,7 @@
             "name": "macroGoalName"
           }
         ],
-        "recordType": "corp-strategy.objective-goal",
+        "model": "corp-strategy.objective-goal",
         "search": [
           "objective"
         ],
@@ -4609,7 +4609,7 @@
             "name": "directionName"
           }
         ],
-        "recordType": "corp-strategy.objective",
+        "model": "corp-strategy.objective",
         "search": [
           "code",
           "title",
@@ -4650,7 +4650,7 @@
             "name": "macroStrategyName"
           }
         ],
-        "recordType": "corp-strategy.objective-strategy",
+        "model": "corp-strategy.objective-strategy",
         "search": [
           "objective"
         ],
@@ -4684,7 +4684,7 @@
             "name": "objectiveName"
           }
         ],
-        "recordType": "corp-strategy.objective-target",
+        "model": "corp-strategy.objective-target",
         "search": [
           "objective"
         ],
@@ -4736,7 +4736,7 @@
             "settings": "corp-strategy.settings"
           }
         ],
-        "recordType": "corp-strategy.objective",
+        "model": "corp-strategy.objective",
         "where": {
           "is-active": true
         }
@@ -4749,7 +4749,7 @@
       "key": "corp-strategy-objective-workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "corp-strategy.objective"
+        "model": "corp-strategy.objective"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -4788,7 +4788,7 @@
             "name": "unitStrategyName"
           }
         ],
-        "recordType": "corp-strategy.risk-notice",
+        "model": "corp-strategy.risk-notice",
         "search": [
           "unit-strategy"
         ],
@@ -4835,7 +4835,7 @@
             "name": "score"
           }
         ],
-        "recordType": "corp-strategy.measurement",
+        "model": "corp-strategy.measurement",
         "where": {
           "is-active": true
         }
@@ -4866,7 +4866,7 @@
             "name": "score"
           }
         ],
-        "recordType": "corp-strategy.measurement",
+        "model": "corp-strategy.measurement",
         "where": {
           "is-active": true
         }
@@ -4910,7 +4910,7 @@
             "name": "score"
           }
         ],
-        "recordType": "corp-strategy.measurement",
+        "model": "corp-strategy.measurement",
         "where": {
           "is-active": true
         }
@@ -4944,7 +4944,7 @@
           "swot-alpha",
           "is-active"
         ],
-        "recordType": "corp-strategy.settings",
+        "model": "corp-strategy.settings",
         "search": [
           "title",
           "title-fa"
@@ -4982,7 +4982,7 @@
             "name": "stakeholderGroupName"
           }
         ],
-        "recordType": "corp-strategy.stakeholder",
+        "model": "corp-strategy.stakeholder",
         "search": [
           "title",
           "title-fa"
@@ -5035,7 +5035,7 @@
             "name": "reviewPeriodName"
           }
         ],
-        "recordType": "corp-strategy.stakeholder-item",
+        "model": "corp-strategy.stakeholder-item",
         "search": [
           "stakeholder"
         ],
@@ -5083,7 +5083,7 @@
             "name": "trendName"
           }
         ],
-        "recordType": "corp-strategy.stakeholder-review",
+        "model": "corp-strategy.stakeholder-review",
         "search": [
           "stakeholder"
         ],
@@ -5130,7 +5130,7 @@
             "name": "unitName"
           }
         ],
-        "recordType": "corp-strategy.statement",
+        "model": "corp-strategy.statement",
         "search": [
           "unit-code"
         ],
@@ -5171,7 +5171,7 @@
             "name": "respondentGroupName"
           }
         ],
-        "recordType": "corp-strategy.survey-response",
+        "model": "corp-strategy.survey-response",
         "search": [
           "factor"
         ],
@@ -5238,7 +5238,7 @@
             "name": "perspectiveName"
           }
         ],
-        "recordType": "corp-strategy.factor",
+        "model": "corp-strategy.factor",
         "search": [
           "code",
           "title",
@@ -5311,7 +5311,7 @@
             "name": "perspectiveName"
           }
         ],
-        "recordType": "corp-strategy.factor",
+        "model": "corp-strategy.factor",
         "search": [
           "code",
           "title",
@@ -5384,7 +5384,7 @@
             "name": "perspectiveName"
           }
         ],
-        "recordType": "corp-strategy.factor",
+        "model": "corp-strategy.factor",
         "search": [
           "code",
           "title",
@@ -5457,7 +5457,7 @@
             "name": "perspectiveName"
           }
         ],
-        "recordType": "corp-strategy.factor",
+        "model": "corp-strategy.factor",
         "search": [
           "code",
           "title",
@@ -5485,7 +5485,7 @@
             "name": "value"
           }
         ],
-        "recordType": "corp-strategy.corrective-action",
+        "model": "corp-strategy.corrective-action",
         "where": {
           "is-active": true
         }
@@ -5504,7 +5504,7 @@
             "name": "value"
           }
         ],
-        "recordType": "corp-strategy.risk-notice",
+        "model": "corp-strategy.risk-notice",
         "where": {
           "is-active": true,
           "mandatory": true
@@ -5524,7 +5524,7 @@
             "name": "value"
           }
         ],
-        "recordType": "corp-strategy.objective",
+        "model": "corp-strategy.objective",
         "where": {
           "is-active": true
         }
@@ -5562,7 +5562,7 @@
             "name": "unitName"
           }
         ],
-        "recordType": "corp-strategy.unit-importance",
+        "model": "corp-strategy.unit-importance",
         "search": [
           "unit-code"
         ],
@@ -5647,7 +5647,7 @@
             "name": "perspectiveName"
           }
         ],
-        "recordType": "corp-strategy.unit-strategy",
+        "model": "corp-strategy.unit-strategy",
         "search": [
           "code",
           "title",
@@ -5666,7 +5666,7 @@
       "key": "corp-strategy-unit-strategy-workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "corp-strategy.unit-strategy"
+        "model": "corp-strategy.unit-strategy"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -5691,7 +5691,7 @@
             "of": "weight"
           }
         ],
-        "recordType": "corp-strategy.objective",
+        "model": "corp-strategy.objective",
         "where": {
           "is-active": true
         }
@@ -5731,7 +5731,7 @@
             "name": "micro-objective_label"
           }
         ],
-        "recordType": "corp-strategy.action",
+        "model": "corp-strategy.action",
         "search": [
           "code",
           "title",
@@ -5774,7 +5774,7 @@
             "name": "component-type_label"
           }
         ],
-        "recordType": "corp-strategy.action-component",
+        "model": "corp-strategy.action-component",
         "search": [
           "description",
           "description-fa",
@@ -5795,7 +5795,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "action",
-        "recordType": "corp-strategy.action-component"
+        "model": "corp-strategy.action-component"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5826,7 +5826,7 @@
             "name": "cost-type_label"
           }
         ],
-        "recordType": "corp-strategy.action-cost",
+        "model": "corp-strategy.action-cost",
         "search": [
           "note",
           "note-fa"
@@ -5845,7 +5845,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "action",
-        "recordType": "corp-strategy.action-cost"
+        "model": "corp-strategy.action-cost"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5877,7 +5877,7 @@
             "name": "action_label"
           }
         ],
-        "recordType": "corp-strategy.action-step",
+        "model": "corp-strategy.action-step",
         "search": [
           "title",
           "title-fa"
@@ -5896,7 +5896,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "corp-strategy.action-step"
+        "model": "corp-strategy.action-step"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5907,7 +5907,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "corp-strategy.action"
+        "model": "corp-strategy.action"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5937,7 +5937,7 @@
             "name": "meeting_label"
           }
         ],
-        "recordType": "corp-strategy.body-meeting",
+        "model": "corp-strategy.body-meeting",
         "search": [
           "decision",
           "decision-fa"
@@ -5956,7 +5956,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "meeting",
-        "recordType": "corp-strategy.body-meeting"
+        "model": "corp-strategy.body-meeting"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -5984,7 +5984,7 @@
             "name": "body_label"
           }
         ],
-        "recordType": "corp-strategy.body-member",
+        "model": "corp-strategy.body-member",
         "search": [
           "post",
           "post-fa",
@@ -6007,7 +6007,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "post",
-        "recordType": "corp-strategy.body-member"
+        "model": "corp-strategy.body-member"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -6026,7 +6026,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "corp-strategy.ca-level",
+        "model": "corp-strategy.ca-level",
         "search": [
           "code",
           "title",
@@ -6046,8 +6046,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "order": "display-order",
-        "recordType": "corp-strategy.ca-level"
+        "model": "corp-strategy.ca-level",
+        "order": "display-order"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -6066,7 +6066,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "corp-strategy.change-status",
+        "model": "corp-strategy.change-status",
         "search": [
           "code",
           "title",
@@ -6086,8 +6086,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "order": "display-order",
-        "recordType": "corp-strategy.change-status"
+        "model": "corp-strategy.change-status",
+        "order": "display-order"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -6106,7 +6106,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "corp-strategy.component-type",
+        "model": "corp-strategy.component-type",
         "search": [
           "code",
           "title",
@@ -6126,8 +6126,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "order": "display-order",
-        "recordType": "corp-strategy.component-type"
+        "model": "corp-strategy.component-type",
+        "order": "display-order"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -6190,7 +6190,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "corp-strategy.corrective-action",
+        "model": "corp-strategy.corrective-action",
         "search": [
           "code",
           "unit-code",
@@ -6215,7 +6215,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
-        "recordType": "corp-strategy.corrective-action"
+        "model": "corp-strategy.corrective-action"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -6225,7 +6225,7 @@
       "key": "corp-strategy.corrective-action.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "corp-strategy.corrective-action"
+        "model": "corp-strategy.corrective-action"
       },
       "permission": "CorpStrategy.View",
       "provider": "model-workflow",
@@ -6245,7 +6245,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "corp-strategy.cost-type",
+        "model": "corp-strategy.cost-type",
         "search": [
           "code",
           "title",
@@ -6265,8 +6265,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "order": "display-order",
-        "recordType": "corp-strategy.cost-type"
+        "model": "corp-strategy.cost-type",
+        "order": "display-order"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -6297,7 +6297,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "corp-strategy.cycle",
+        "model": "corp-strategy.cycle",
         "search": [
           "code",
           "title",
@@ -6319,7 +6319,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "corp-strategy.cycle"
+        "model": "corp-strategy.cycle"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -6338,7 +6338,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "corp-strategy.direction",
+        "model": "corp-strategy.direction",
         "search": [
           "code",
           "title",
@@ -6358,8 +6358,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "order": "display-order",
-        "recordType": "corp-strategy.direction"
+        "model": "corp-strategy.direction",
+        "order": "display-order"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -6413,7 +6413,7 @@
             "name": "perspective_label"
           }
         ],
-        "recordType": "corp-strategy.factor",
+        "model": "corp-strategy.factor",
         "search": [
           "code",
           "factor-group",
@@ -6446,7 +6446,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "corp-strategy.factor-side",
+        "model": "corp-strategy.factor-side",
         "search": [
           "code",
           "title",
@@ -6466,8 +6466,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "order": "display-order",
-        "recordType": "corp-strategy.factor-side"
+        "model": "corp-strategy.factor-side",
+        "order": "display-order"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -6478,7 +6478,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "corp-strategy.factor"
+        "model": "corp-strategy.factor"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -6497,7 +6497,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "corp-strategy.governance-body",
+        "model": "corp-strategy.governance-body",
         "search": [
           "code",
           "title",
@@ -6517,8 +6517,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "order": "display-order",
-        "recordType": "corp-strategy.governance-body"
+        "model": "corp-strategy.governance-body",
+        "order": "display-order"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -6537,7 +6537,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "corp-strategy.horizon",
+        "model": "corp-strategy.horizon",
         "search": [
           "code",
           "title",
@@ -6557,8 +6557,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "order": "display-order",
-        "recordType": "corp-strategy.horizon"
+        "model": "corp-strategy.horizon",
+        "order": "display-order"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -6576,7 +6576,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "corp-strategy.limits",
+        "model": "corp-strategy.limits",
         "search": [],
         "sort": [
           "-created-at"
@@ -6591,7 +6591,7 @@
       "key": "corp-strategy.limits.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "corp-strategy.limits"
+        "model": "corp-strategy.limits"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -6618,7 +6618,7 @@
             "name": "perspective_label"
           }
         ],
-        "recordType": "corp-strategy.macro-goal",
+        "model": "corp-strategy.macro-goal",
         "search": [
           "code",
           "title",
@@ -6638,7 +6638,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "corp-strategy.macro-goal"
+        "model": "corp-strategy.macro-goal"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -6698,7 +6698,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "corp-strategy.macro-strategy",
+        "model": "corp-strategy.macro-strategy",
         "search": [
           "code",
           "title",
@@ -6735,7 +6735,7 @@
             "name": "macro-goal_label"
           }
         ],
-        "recordType": "corp-strategy.macro-strategy-goal",
+        "model": "corp-strategy.macro-strategy-goal",
         "search": [],
         "sort": [
           "-created-at"
@@ -6751,7 +6751,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "macro-strategy",
-        "recordType": "corp-strategy.macro-strategy-goal"
+        "model": "corp-strategy.macro-strategy-goal"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -6762,7 +6762,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "corp-strategy.macro-strategy"
+        "model": "corp-strategy.macro-strategy"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -6772,7 +6772,7 @@
       "key": "corp-strategy.macro-strategy.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "corp-strategy.macro-strategy"
+        "model": "corp-strategy.macro-strategy"
       },
       "permission": "CorpStrategy.View",
       "provider": "model-workflow",
@@ -6803,7 +6803,7 @@
             "name": "to-objective_label"
           }
         ],
-        "recordType": "corp-strategy.map-link",
+        "model": "corp-strategy.map-link",
         "search": [
           "logic",
           "logic-fa"
@@ -6822,7 +6822,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "logic",
-        "recordType": "corp-strategy.map-link"
+        "model": "corp-strategy.map-link"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -6875,7 +6875,7 @@
             "name": "unit_label"
           }
         ],
-        "recordType": "corp-strategy.measurement",
+        "model": "corp-strategy.measurement",
         "search": [
           "indicator-code",
           "result",
@@ -6895,7 +6895,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "indicator-code",
-        "recordType": "corp-strategy.measurement"
+        "model": "corp-strategy.measurement"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -6978,7 +6978,7 @@
             "name": "direction_label"
           }
         ],
-        "recordType": "corp-strategy.micro-objective",
+        "model": "corp-strategy.micro-objective",
         "search": [
           "code",
           "title",
@@ -7000,7 +7000,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "code",
-        "recordType": "corp-strategy.micro-objective"
+        "model": "corp-strategy.micro-objective"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7054,7 +7054,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "corp-strategy.objective",
+        "model": "corp-strategy.objective",
         "search": [
           "code",
           "title",
@@ -7093,7 +7093,7 @@
             "name": "macro-goal_label"
           }
         ],
-        "recordType": "corp-strategy.objective-goal",
+        "model": "corp-strategy.objective-goal",
         "search": [],
         "sort": [
           "-created-at"
@@ -7109,7 +7109,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "objective",
-        "recordType": "corp-strategy.objective-goal"
+        "model": "corp-strategy.objective-goal"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7137,7 +7137,7 @@
             "name": "macro-strategy_label"
           }
         ],
-        "recordType": "corp-strategy.objective-strategy",
+        "model": "corp-strategy.objective-strategy",
         "search": [],
         "sort": [
           "-created-at"
@@ -7153,7 +7153,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "objective",
-        "recordType": "corp-strategy.objective-strategy"
+        "model": "corp-strategy.objective-strategy"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7177,7 +7177,7 @@
             "name": "objective_label"
           }
         ],
-        "recordType": "corp-strategy.objective-target",
+        "model": "corp-strategy.objective-target",
         "search": [],
         "sort": [
           "-created-at"
@@ -7193,7 +7193,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "objective",
-        "recordType": "corp-strategy.objective-target"
+        "model": "corp-strategy.objective-target"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7204,7 +7204,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "corp-strategy.objective"
+        "model": "corp-strategy.objective"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7214,7 +7214,7 @@
       "key": "corp-strategy.objective.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "corp-strategy.objective"
+        "model": "corp-strategy.objective"
       },
       "permission": "CorpStrategy.View",
       "provider": "model-workflow",
@@ -7234,7 +7234,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "corp-strategy.period",
+        "model": "corp-strategy.period",
         "search": [
           "code",
           "title",
@@ -7254,8 +7254,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "order": "display-order",
-        "recordType": "corp-strategy.period"
+        "model": "corp-strategy.period",
+        "order": "display-order"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7274,7 +7274,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "corp-strategy.perspective",
+        "model": "corp-strategy.perspective",
         "search": [
           "code",
           "title",
@@ -7294,8 +7294,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "order": "display-order",
-        "recordType": "corp-strategy.perspective"
+        "model": "corp-strategy.perspective",
+        "order": "display-order"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7314,7 +7314,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "corp-strategy.respondent-group",
+        "model": "corp-strategy.respondent-group",
         "search": [
           "code",
           "title",
@@ -7334,8 +7334,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "order": "display-order",
-        "recordType": "corp-strategy.respondent-group"
+        "model": "corp-strategy.respondent-group",
+        "order": "display-order"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7369,7 +7369,7 @@
             "name": "unit-strategy_label"
           }
         ],
-        "recordType": "corp-strategy.risk-notice",
+        "model": "corp-strategy.risk-notice",
         "search": [],
         "sort": [
           "-created-at"
@@ -7385,7 +7385,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "unit-strategy",
-        "recordType": "corp-strategy.risk-notice"
+        "model": "corp-strategy.risk-notice"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7408,7 +7408,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "corp-strategy.settings",
+        "model": "corp-strategy.settings",
         "search": [
           "title",
           "title-fa"
@@ -7427,7 +7427,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "corp-strategy.settings"
+        "model": "corp-strategy.settings"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7453,7 +7453,7 @@
             "name": "stakeholder-group_label"
           }
         ],
-        "recordType": "corp-strategy.stakeholder",
+        "model": "corp-strategy.stakeholder",
         "search": [
           "title",
           "title-fa"
@@ -7480,7 +7480,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "corp-strategy.stakeholder-group",
+        "model": "corp-strategy.stakeholder-group",
         "search": [
           "code",
           "title",
@@ -7500,8 +7500,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "order": "display-order",
-        "recordType": "corp-strategy.stakeholder-group"
+        "model": "corp-strategy.stakeholder-group",
+        "order": "display-order"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7540,7 +7540,7 @@
             "name": "review-period_label"
           }
         ],
-        "recordType": "corp-strategy.stakeholder-item",
+        "model": "corp-strategy.stakeholder-item",
         "search": [
           "text",
           "text-fa",
@@ -7569,7 +7569,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "corp-strategy.stakeholder-item-type",
+        "model": "corp-strategy.stakeholder-item-type",
         "search": [
           "code",
           "title",
@@ -7589,8 +7589,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "order": "display-order",
-        "recordType": "corp-strategy.stakeholder-item-type"
+        "model": "corp-strategy.stakeholder-item-type",
+        "order": "display-order"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7601,7 +7601,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "text",
-        "recordType": "corp-strategy.stakeholder-item"
+        "model": "corp-strategy.stakeholder-item"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7636,7 +7636,7 @@
             "name": "trend_label"
           }
         ],
-        "recordType": "corp-strategy.stakeholder-review",
+        "model": "corp-strategy.stakeholder-review",
         "search": [
           "finding",
           "finding-fa",
@@ -7657,7 +7657,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "stakeholder",
-        "recordType": "corp-strategy.stakeholder-review"
+        "model": "corp-strategy.stakeholder-review"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7668,7 +7668,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "corp-strategy.stakeholder"
+        "model": "corp-strategy.stakeholder"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7700,7 +7700,7 @@
             "name": "unit_label"
           }
         ],
-        "recordType": "corp-strategy.statement",
+        "model": "corp-strategy.statement",
         "search": [
           "unit-code",
           "kpi-prefix",
@@ -7727,7 +7727,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "unit-code",
-        "recordType": "corp-strategy.statement"
+        "model": "corp-strategy.statement"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7746,7 +7746,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "corp-strategy.strategy-type",
+        "model": "corp-strategy.strategy-type",
         "search": [
           "code",
           "title",
@@ -7766,8 +7766,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "order": "display-order",
-        "recordType": "corp-strategy.strategy-type"
+        "model": "corp-strategy.strategy-type",
+        "order": "display-order"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7798,7 +7798,7 @@
             "name": "respondent-group_label"
           }
         ],
-        "recordType": "corp-strategy.survey-response",
+        "model": "corp-strategy.survey-response",
         "search": [
           "respondent"
         ],
@@ -7816,7 +7816,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "factor",
-        "recordType": "corp-strategy.survey-response"
+        "model": "corp-strategy.survey-response"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7835,7 +7835,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "corp-strategy.swot-type",
+        "model": "corp-strategy.swot-type",
         "search": [
           "code",
           "title",
@@ -7855,8 +7855,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "order": "display-order",
-        "recordType": "corp-strategy.swot-type"
+        "model": "corp-strategy.swot-type",
+        "order": "display-order"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7875,7 +7875,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "corp-strategy.trend",
+        "model": "corp-strategy.trend",
         "search": [
           "code",
           "title",
@@ -7895,8 +7895,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "order": "display-order",
-        "recordType": "corp-strategy.trend"
+        "model": "corp-strategy.trend",
+        "order": "display-order"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -7926,7 +7926,7 @@
             "name": "unit_label"
           }
         ],
-        "recordType": "corp-strategy.unit-importance",
+        "model": "corp-strategy.unit-importance",
         "search": [
           "unit-code"
         ],
@@ -7944,7 +7944,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "objective",
-        "recordType": "corp-strategy.unit-importance"
+        "model": "corp-strategy.unit-importance"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -8017,7 +8017,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "corp-strategy.unit-strategy",
+        "model": "corp-strategy.unit-strategy",
         "search": [
           "code",
           "unit-code",
@@ -8038,7 +8038,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "corp-strategy.unit-strategy"
+        "model": "corp-strategy.unit-strategy"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -8048,7 +8048,7 @@
       "key": "corp-strategy.unit-strategy.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "corp-strategy.unit-strategy"
+        "model": "corp-strategy.unit-strategy"
       },
       "permission": "CorpStrategy.View",
       "provider": "model-workflow",
@@ -59905,6 +59905,12 @@
       "corp-strategy-unit-strategy-workflow",
       "corp-strategy-weight-by-objective"
     ],
+    "flow": [
+      "corp-strategy.corrective-action",
+      "corp-strategy.macro-strategy",
+      "corp-strategy.objective",
+      "corp-strategy.unit-strategy"
+    ],
     "form": [
       "corp-strategy-action",
       "corp-strategy-action-component",
@@ -60111,12 +60117,6 @@
       "corp-strategy.strategy-type.list",
       "corp-strategy.swot-type.list",
       "corp-strategy.trend.list"
-    ],
-    "workflow": [
-      "corp-strategy.corrective-action",
-      "corp-strategy.macro-strategy",
-      "corp-strategy.objective",
-      "corp-strategy.unit-strategy"
     ]
   },
   "facts": {
@@ -60387,7 +60387,7 @@
               "field": "amount",
               "measure": "sum",
               "parent": "action",
-              "recordType": "corp-strategy.action-cost",
+              "recordModel": "corp-strategy.action-cost",
               "where": {
                 "is-active": true
               }
@@ -60408,7 +60408,7 @@
               "field": "weight",
               "measure": "sum",
               "parent": "action",
-              "recordType": "corp-strategy.action-step",
+              "recordModel": "corp-strategy.action-step",
               "where": {
                 "is-active": true
               }
@@ -60793,7 +60793,7 @@
               "field": "confirmations",
               "measure": "sum",
               "parent": "cycle",
-              "recordType": "corp-strategy.factor",
+              "recordModel": "corp-strategy.factor",
               "where": {
                 "is-active": true,
                 "side": "EXTERNAL"
@@ -60805,7 +60805,7 @@
               "field": "weighted-base",
               "measure": "sum",
               "parent": "cycle",
-              "recordType": "corp-strategy.factor",
+              "recordModel": "corp-strategy.factor",
               "where": {
                 "is-active": true,
                 "side": "EXTERNAL"
@@ -60831,7 +60831,7 @@
               "field": "confirmations",
               "measure": "sum",
               "parent": "cycle",
-              "recordType": "corp-strategy.factor",
+              "recordModel": "corp-strategy.factor",
               "where": {
                 "is-active": true,
                 "side": "INTERNAL"
@@ -60843,7 +60843,7 @@
               "field": "weighted-base",
               "measure": "sum",
               "parent": "cycle",
-              "recordType": "corp-strategy.factor",
+              "recordModel": "corp-strategy.factor",
               "where": {
                 "is-active": true,
                 "side": "INTERNAL"
@@ -60946,7 +60946,7 @@
             "rollup": {
               "measure": "count",
               "parent": "factor",
-              "recordType": "corp-strategy.survey-response",
+              "recordModel": "corp-strategy.survey-response",
               "where": {
                 "agree": true,
                 "is-active": true
@@ -60958,7 +60958,7 @@
               "field": "rating",
               "measure": "avg",
               "parent": "factor",
-              "recordType": "corp-strategy.survey-response",
+              "recordModel": "corp-strategy.survey-response",
               "where": {
                 "is-active": true
               }
@@ -60968,7 +60968,7 @@
             "rollup": {
               "measure": "count",
               "parent": "factor",
-              "recordType": "corp-strategy.survey-response",
+              "recordModel": "corp-strategy.survey-response",
               "where": {
                 "is-active": true
               }
@@ -61137,7 +61137,7 @@
             "counts": [
               {
                 "name": "active",
-                "recordType": "corp-strategy.limits",
+                "recordModel": "corp-strategy.limits",
                 "where": {
                   "is-active": true
                 }
@@ -61554,7 +61554,7 @@
               "field": "score",
               "measure": "avg",
               "parent": "objective",
-              "recordType": "corp-strategy.unit-importance",
+              "recordModel": "corp-strategy.unit-importance",
               "where": {
                 "is-active": true
               }

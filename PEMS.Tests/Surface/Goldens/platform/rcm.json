@@ -15,8 +15,8 @@
                 "en": "RCM analysis not found.",
                 "fa": "تحلیل RCM یافت نشد."
               },
-              "permission": "RCMFMEA.Edit",
-              "recordType": "reliability.rcm-analysis"
+              "model": "reliability.rcm-analysis",
+              "permission": "RCMFMEA.Edit"
             },
             "values": {
               "id": "field:rcmAnalysisId"
@@ -67,7 +67,7 @@
                 "rcmAnalysisId": "analysis",
                 "recommendedPMTemplateId": "pm-template"
               },
-              "recordType": "reliability.rcm-decision"
+              "model": "reliability.rcm-decision"
             },
             "values": {
               "consequenceCategory": "field:consequenceCategory",
@@ -106,8 +106,8 @@
                   "when": "row.state != 'under-review'"
                 }
               ],
-              "permission": "RCMFMEA.Approve",
-              "recordType": "reliability.rcm-analysis"
+              "model": "reliability.rcm-analysis",
+              "permission": "RCMFMEA.Approve"
             },
             "values": {
               "equipmentClassId": "field:equipmentClassId",
@@ -143,7 +143,7 @@
                 "equipmentClassId": "equipment-class",
                 "fmeaAnalysisId": "fmea-analysis"
               },
-              "recordType": "reliability.rcm-analysis"
+              "model": "reliability.rcm-analysis"
             },
             "values": {
               "id": "literal:"
@@ -173,8 +173,8 @@
                 "en": "The RCM decision was not found.",
                 "fa": "RCM Decision یافت نشد."
               },
-              "permission": "RCMFMEA.Approve",
-              "recordType": "reliability.rcm-decision"
+              "model": "reliability.rcm-decision",
+              "permission": "RCMFMEA.Approve"
             },
             "values": {
               "id": "field:rcmDecisionId"
@@ -191,8 +191,8 @@
                 "en": "The equipment was not found or is not active.",
                 "fa": "تجهیز یافت نشد یا فعال نیست."
               },
+              "model": "assets.equipment",
               "permission": "RCMFMEA.Approve",
-              "recordType": "assets.equipment",
               "where": {
                 "is-active": true
               }
@@ -205,8 +205,8 @@
             "as": "a",
             "handler": "record.read",
             "parameters": {
-              "permission": "RCMFMEA.Approve",
-              "recordType": "reliability.rcm-analysis"
+              "model": "reliability.rcm-analysis",
+              "permission": "RCMFMEA.Approve"
             },
             "values": {
               "id": "step:d.analysis"
@@ -216,8 +216,8 @@
             "as": "i",
             "handler": "record.read",
             "parameters": {
-              "permission": "RCMFMEA.Approve",
-              "recordType": "reliability.fmea-item"
+              "model": "reliability.fmea-item",
+              "permission": "RCMFMEA.Approve"
             },
             "values": {
               "id": "step:d.item"
@@ -231,8 +231,8 @@
                 "en": "The decision has no catalogue failure mode; a strategy without a failure mode is not allowed.",
                 "fa": "حالت خرابی کاتالوگ برای این تصمیم مشخص نیست؛ استراتژی بدون حالت خرابی مجاز نیست."
               },
-              "permission": "RCMFMEA.Approve",
-              "recordType": "maintenance.failure-mode"
+              "model": "maintenance.failure-mode",
+              "permission": "RCMFMEA.Approve"
             },
             "values": {
               "id": "step:i.failure-mode"
@@ -242,8 +242,8 @@
             "as": "st",
             "handler": "record.read",
             "parameters": {
-              "permission": "RCMFMEA.Approve",
-              "recordType": "maintenance.strategy-type"
+              "model": "maintenance.strategy-type",
+              "permission": "RCMFMEA.Approve"
             },
             "values": {
               "id": "step:d.strategy-type"
@@ -334,9 +334,9 @@
                 "failure-mode": "mode",
                 "strategy-type": "type"
               },
+              "model": "maintenance.strategy",
               "optional": true,
               "permission": "RCMFMEA.Approve",
-              "recordType": "maintenance.strategy",
               "where": {
                 "is-active": true,
                 "status": {
@@ -375,7 +375,7 @@
                 "ref": "type-ref",
                 "type": "strategy-type"
               },
-              "recordType": "maintenance.strategy"
+              "model": "maintenance.strategy"
             },
             "values": {
               "at": "step:d.approved-at",
@@ -404,7 +404,7 @@
                 "status": "to-status",
                 "strategy": "strategy"
               },
-              "recordType": "maintenance.strategy-history"
+              "model": "maintenance.strategy-history"
             },
             "values": {
               "action": "literal:Created",
@@ -445,8 +445,8 @@
                 "equipment": "equipment",
                 "strategy": "strategy"
               },
-              "onExisting": "keep",
-              "recordType": "maintenance.strategy-assignment"
+              "model": "maintenance.strategy-assignment",
+              "onExisting": "keep"
             },
             "values": {
               "equipment": "field:equipmentId",
@@ -461,9 +461,9 @@
               "match": {
                 "id": "id"
               },
+              "model": "maintenance.pm-template",
               "optional": true,
-              "permission": "RCMFMEA.Approve",
-              "recordType": "maintenance.pm-template"
+              "permission": "RCMFMEA.Approve"
             },
             "values": {
               "id": "step:d.pm-template"
@@ -490,9 +490,9 @@
               "match": {
                 "equipment": "equipment"
               },
+              "model": "work.pm-plan",
               "optional": true,
               "permission": "RCMFMEA.Approve",
-              "recordType": "work.pm-plan",
               "where": {
                 "$or": [
                   {
@@ -538,8 +538,8 @@
                 "meterType": "meter-type",
                 "trigger": "trigger-type"
               },
-              "permission": "RCMFMEA.Approve",
-              "recordType": "work.pm-plan"
+              "model": "work.pm-plan",
+              "permission": "RCMFMEA.Approve"
             },
             "values": {
               "assignment": "step:pa.id",
@@ -568,7 +568,7 @@
                 "title": "title",
                 "trigger": "trigger-type"
               },
-              "recordType": "work.pm-plan"
+              "model": "work.pm-plan"
             },
             "values": {
               "assignment": "step:g.id",
@@ -613,8 +613,8 @@
                   "when": "row.state != 'draft'"
                 }
               ],
-              "permission": "RCMFMEA.Approve",
-              "recordType": "reliability.rcm-decision"
+              "model": "reliability.rcm-decision",
+              "permission": "RCMFMEA.Approve"
             },
             "values": {
               "equipmentClassId": "field:equipmentClassId",
@@ -646,8 +646,8 @@
                 "en": "The failure mode was not found.",
                 "fa": "Failure Mode یافت نشد."
               },
-              "permission": "RCMFMEA.Edit",
-              "recordType": "maintenance.failure-mode"
+              "model": "maintenance.failure-mode",
+              "permission": "RCMFMEA.Edit"
             },
             "values": {
               "id": "field:failureModeId"
@@ -661,8 +661,8 @@
                 "en": "FMEA analysis not found.",
                 "fa": "تحلیل FMEA یافت نشد."
               },
-              "permission": "RCMFMEA.Edit",
-              "recordType": "reliability.fmea-analysis"
+              "model": "reliability.fmea-analysis",
+              "permission": "RCMFMEA.Edit"
             },
             "values": {
               "id": "field:fmeaAnalysisId"
@@ -715,8 +715,8 @@
             "as": "cause",
             "handler": "record.read",
             "parameters": {
-              "permission": "RCMFMEA.Edit",
-              "recordType": "maintenance.failure-cause"
+              "model": "maintenance.failure-cause",
+              "permission": "RCMFMEA.Edit"
             },
             "values": {
               "id": "step:first.cause"
@@ -757,7 +757,7 @@
                 "severity": "severity",
                 "standardReferenceId": "standard-reference"
               },
-              "recordType": "reliability.fmea-item"
+              "model": "reliability.fmea-item"
             },
             "values": {
               "cause": "step:first.cause",
@@ -796,8 +796,8 @@
                   "when": "row.state != 'under-review'"
                 }
               ],
-              "permission": "RCMFMEA.Approve",
-              "recordType": "reliability.fmea-analysis"
+              "model": "reliability.fmea-analysis",
+              "permission": "RCMFMEA.Approve"
             },
             "values": {
               "equipmentClassId": "field:equipmentClassId",
@@ -843,7 +843,7 @@
                 "equipmentClassId": "equipment-class",
                 "title": "title"
               },
-              "recordType": "reliability.fmea-analysis"
+              "model": "reliability.fmea-analysis"
             },
             "values": {
               "id": "literal:"
@@ -878,8 +878,8 @@
                   "when": "row.state != 'under-review'"
                 }
               ],
-              "permission": "RCMFMEA.Approve",
-              "recordType": "reliability.fmea-analysis"
+              "model": "reliability.fmea-analysis",
+              "permission": "RCMFMEA.Approve"
             },
             "values": {
               "equipmentClassId": "field:equipmentClassId",
@@ -916,8 +916,8 @@
                   "when": "row.state != 'draft'"
                 }
               ],
-              "permission": "RCMFMEA.Edit",
-              "recordType": "reliability.fmea-analysis"
+              "model": "reliability.fmea-analysis",
+              "permission": "RCMFMEA.Edit"
             },
             "values": {
               "equipmentClassId": "field:equipmentClassId",
@@ -947,7 +947,7 @@
           "functionalRequirementId": "functional-requirement",
           "title": "title"
         },
-        "recordType": "reliability.functional-failure"
+        "model": "reliability.functional-failure"
       },
       "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
       "success": {
@@ -969,7 +969,7 @@
           "requiredFunction": "required-function",
           "title": "title"
         },
-        "recordType": "reliability.functional-requirement",
+        "model": "reliability.functional-requirement",
         "unique": [
           {
             "fields": [
@@ -1009,8 +1009,8 @@
                   "when": "row.state != 'under-review'"
                 }
               ],
-              "permission": "RCMFMEA.Approve",
-              "recordType": "reliability.rcm-analysis"
+              "model": "reliability.rcm-analysis",
+              "permission": "RCMFMEA.Approve"
             },
             "values": {
               "equipmentClassId": "field:equipmentClassId",
@@ -1047,8 +1047,8 @@
                   "when": "row.state != 'draft'"
                 }
               ],
-              "permission": "RCMFMEA.Edit",
-              "recordType": "reliability.rcm-analysis"
+              "model": "reliability.rcm-analysis",
+              "permission": "RCMFMEA.Edit"
             },
             "values": {
               "equipmentClassId": "field:equipmentClassId",
@@ -1089,7 +1089,7 @@
           },
           "id"
         ],
-        "recordType": "maintenance.activity",
+        "model": "maintenance.activity",
         "sort": [
           "id"
         ],
@@ -1118,7 +1118,7 @@
           "approved-by",
           "approved-at"
         ],
-        "recordType": "reliability.rcm-analysis",
+        "model": "reliability.rcm-analysis",
         "sort": [
           "-revision"
         ],
@@ -1167,7 +1167,7 @@
             "name": "analysisTitle"
           }
         ],
-        "recordType": "reliability.fmea-item",
+        "model": "reliability.fmea-item",
         "sort": [
           "-analysis",
           "id"
@@ -1199,7 +1199,7 @@
             "template": "{title} (Rev. {revision})"
           }
         ],
-        "recordType": "reliability.fmea-analysis",
+        "model": "reliability.fmea-analysis",
         "sort": [
           "-revision"
         ],
@@ -1291,7 +1291,7 @@
             "name": "count"
           }
         ],
-        "recordType": "assets.equipment",
+        "model": "assets.equipment",
         "where": {
           "is-active": true
         }
@@ -1328,7 +1328,7 @@
             }
           }
         ],
-        "recordType": "reliability.fmea-analysis",
+        "model": "reliability.fmea-analysis",
         "where": {
           "is-active": true
         }
@@ -1351,7 +1351,7 @@
             "name": "count"
           }
         ],
-        "recordType": "reliability.functional-requirement",
+        "model": "reliability.functional-requirement",
         "where": {
           "is-active": true
         }
@@ -1420,7 +1420,7 @@
             }
           }
         ],
-        "recordType": "reliability.rcm-analysis",
+        "model": "reliability.rcm-analysis",
         "where": {
           "is-active": true
         }
@@ -1438,7 +1438,7 @@
           "code",
           "name"
         ],
-        "recordType": "assets.equipment-class",
+        "model": "assets.equipment-class",
         "sort": [
           "name"
         ],
@@ -1502,7 +1502,7 @@
             "name": "pmTemplateName"
           }
         ],
-        "recordType": "reliability.rcm-decision",
+        "model": "reliability.rcm-decision",
         "sort": [
           "-analysis"
         ],
@@ -1531,7 +1531,7 @@
             "template": "{title} (Rev. {revision})"
           }
         ],
-        "recordType": "reliability.fmea-analysis",
+        "model": "reliability.fmea-analysis",
         "sort": [
           "-revision"
         ],
@@ -1561,7 +1561,7 @@
             "template": "RCM Rev. {revision}"
           }
         ],
-        "recordType": "reliability.rcm-analysis",
+        "model": "reliability.rcm-analysis",
         "sort": [
           "-revision"
         ],
@@ -1583,8 +1583,8 @@
       "parameters": {
         "byGrant": true,
         "label": "{tag-number} - {name}",
+        "model": "assets.equipment",
         "order": "tag-number",
-        "recordType": "assets.equipment",
         "where": {
           "equipment-class": "param:equipmentClassId"
         }
@@ -1701,7 +1701,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "maintenance.failure-mode",
+        "model": "maintenance.failure-mode",
         "where": {
           "equipment-class": "param:equipmentClassId"
         }
@@ -1756,7 +1756,7 @@
           "approved-by",
           "approved-at"
         ],
-        "recordType": "reliability.fmea-analysis",
+        "model": "reliability.fmea-analysis",
         "sort": [
           "-revision"
         ],
@@ -1881,7 +1881,7 @@
             "name": "requirementCode"
           }
         ],
-        "recordType": "reliability.functional-failure",
+        "model": "reliability.functional-failure",
         "sort": [
           "title"
         ],
@@ -1911,7 +1911,7 @@
           "code",
           "title"
         ],
-        "recordType": "reliability.functional-requirement",
+        "model": "reliability.functional-requirement",
         "sort": [
           "code"
         ],
@@ -2001,7 +2001,7 @@
             "permission": "RCMFMEA.View"
           }
         ],
-        "recordType": "reliability.fmea-item",
+        "model": "reliability.fmea-item",
         "sort": [
           "-analysis"
         ],
@@ -2253,7 +2253,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "title",
-        "recordType": "reliability.functional-failure",
+        "model": "reliability.functional-failure",
         "where": {
           "functional-requirement.equipment-class": "param:equipmentClassId"
         }
@@ -2267,8 +2267,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{code} - {title}",
+        "model": "reliability.functional-requirement",
         "order": "code",
-        "recordType": "reliability.functional-requirement",
         "where": {
           "equipment-class": "param:equipmentClassId"
         }
@@ -2296,7 +2296,7 @@
             "permission": "RCMFMEA.View"
           }
         ],
-        "recordType": "reliability.fmea-item",
+        "model": "reliability.fmea-item",
         "sort": [
           "id"
         ],
@@ -2338,7 +2338,7 @@
           },
           "id"
         ],
-        "recordType": "maintenance.failure-mode",
+        "model": "maintenance.failure-mode",
         "sort": [
           "id"
         ],
@@ -2367,7 +2367,7 @@
             "name": "strategy"
           }
         ],
-        "recordType": "reliability.rcm-recommendation",
+        "model": "reliability.rcm-recommendation",
         "where": {
           "status": "PENDING"
         }
@@ -2382,7 +2382,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "maintenance.pm-template",
+        "model": "maintenance.pm-template",
         "where": {
           "equipment-class": "param:equipmentClassId"
         }
@@ -2410,7 +2410,7 @@
             "name": "equipment"
           }
         ],
-        "recordType": "maintenance.strategy-assignment",
+        "model": "maintenance.strategy-assignment",
         "where": {
           "is-active": true,
           "status": "Active"
@@ -2435,7 +2435,7 @@
             "name": "equipment"
           }
         ],
-        "recordType": "maintenance.strategy",
+        "model": "maintenance.strategy",
         "where": {
           "is-active": true
         }
@@ -2512,7 +2512,7 @@
       "parameters": {
         "byGrant": true,
         "label": "name",
-        "recordType": "maintenance.strategy-type"
+        "model": "maintenance.strategy-type"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2525,7 +2525,7 @@
         "fields": [
           "id"
         ],
-        "recordType": "maintenance.strategy-type",
+        "model": "maintenance.strategy-type",
         "sort": [
           "id"
         ],

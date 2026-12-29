@@ -19,7 +19,7 @@
             "template": "{first-name} {last-name}"
           }
         ],
-        "recordType": "organization.employee",
+        "model": "organization.employee",
         "sort": [
           "first-name",
           "last-name"
@@ -42,7 +42,7 @@
         "fields": [
           "name"
         ],
-        "recordType": "organization.team",
+        "model": "organization.team",
         "sort": [
           "name"
         ],

@@ -115,8 +115,8 @@
                   "when": "row['valid-to'] < now()"
                 }
               ],
-              "permission": "ExecutionGate.EmergencyOverride",
-              "recordType": "permits.permit"
+              "model": "permits.permit",
+              "permission": "ExecutionGate.EmergencyOverride"
             },
             "values": {
               "id": "field:permitId",
@@ -212,8 +212,8 @@
                 "en": "The permit was not found.",
                 "fa": "Permit پیدا نشد."
               },
-              "permission": "ExecutionGate.StartWork",
-              "recordType": "permits.permit"
+              "model": "permits.permit",
+              "permission": "ExecutionGate.StartWork"
             },
             "values": {
               "id": "field:permitId"
@@ -235,7 +235,7 @@
                 "status": "from-status",
                 "toStatus": "to-status"
               },
-              "recordType": "permits.gate-decision"
+              "model": "permits.gate-decision"
             },
             "values": {
               "reasons": "step:gate.text",
@@ -267,8 +267,8 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "permission": "ExecutionGate.StartWork",
-              "recordType": "permits.permit"
+              "model": "permits.permit",
+              "permission": "ExecutionGate.StartWork"
             },
             "values": {
               "id": "field:permitId",

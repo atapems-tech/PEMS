@@ -16,7 +16,7 @@
           "setPoint": "set-point",
           "unit": "unit"
         },
-        "recordType": "assets.alarm"
+        "model": "assets.alarm"
       },
       "redirect": "/p/instrument-passport?id={instrumentId}",
       "success": {
@@ -35,7 +35,7 @@
             "as": "inst",
             "handler": "record.read",
             "parameters": {
-              "recordType": "assets.instrument"
+              "model": "assets.instrument"
             },
             "values": {
               "id": "field:instrumentId"
@@ -74,7 +74,7 @@
                 "standardReference": "standard-reference",
                 "technicianEmployeeId": "technician-employee"
               },
-              "recordType": "assets.calibration"
+              "model": "assets.calibration"
             },
             "values": {
               "nextDue": "step:due.nextDue"
@@ -87,7 +87,7 @@
                 "lastCalibrationDate": "last-calibration-date",
                 "nextCalibrationDue": "next-calibration-due"
               },
-              "recordType": "assets.instrument"
+              "model": "assets.instrument"
             },
             "values": {
               "id": "field:instrumentId",
@@ -117,7 +117,7 @@
           "effect": "effect",
           "tripSignal": "trip-signal"
         },
-        "recordType": "assets.cause-effect"
+        "model": "assets.cause-effect"
       },
       "redirect": "/p/instruments",
       "success": {
@@ -139,7 +139,7 @@
           "loopNumber": "loop-number",
           "processArea": "process-area"
         },
-        "recordType": "assets.control-loop",
+        "model": "assets.control-loop",
         "required": [
           "instrument"
         ]
@@ -173,7 +173,7 @@
           "system": "system",
           "unit": "unit"
         },
-        "recordType": "assets.instrument"
+        "model": "assets.instrument"
       },
       "redirect": "/p/instruments",
       "success": {
@@ -222,7 +222,7 @@
           "unit": "unit",
           "zone": "zone"
         },
-        "recordType": "assets.instrument",
+        "model": "assets.instrument",
         "required": [
           "instrument-type"
         ]
@@ -327,7 +327,7 @@
                 "en": "Instrument not found.",
                 "fa": "ابزار یافت نشد."
               },
-              "recordType": "assets.instrument"
+              "model": "assets.instrument"
             },
             "values": {
               "instrument": "field:instrumentId"
@@ -340,8 +340,8 @@
               "match": {
                 "id": "equipment"
               },
-              "optional": true,
-              "recordType": "assets.equipment"
+              "model": "assets.equipment",
+              "optional": true
             },
             "values": {
               "equipment": "step:instrument.equipment"
@@ -388,7 +388,7 @@
                 "requestedBy": "originating-requested-by",
                 "type": "work-order-type"
               },
-              "recordType": "work.work-order"
+              "model": "work.work-order"
             },
             "values": {
               "description": "step:text.description",
@@ -434,7 +434,7 @@
         },
         "maxFileMb": 20,
         "maxRows": 100000,
-        "recordType": "assets.instrument"
+        "model": "assets.instrument"
       },
       "redirect": "/p/import-center",
       "success": {
@@ -453,7 +453,7 @@
             "as": "ce",
             "handler": "record.read",
             "parameters": {
-              "recordType": "assets.cause-effect"
+              "model": "assets.cause-effect"
             },
             "values": {
               "id": "field:id"
@@ -463,7 +463,7 @@
             "as": "alarm",
             "handler": "record.read",
             "parameters": {
-              "recordType": "assets.alarm"
+              "model": "assets.alarm"
             },
             "values": {
               "id": "step:ce.alarm"
@@ -473,7 +473,7 @@
             "as": "inst",
             "handler": "record.read",
             "parameters": {
-              "recordType": "assets.instrument"
+              "model": "assets.instrument"
             },
             "values": {
               "id": "step:alarm.instrument"
@@ -540,7 +540,7 @@
                 "requestedPriority": "requested-priority",
                 "title": "title"
               },
-              "recordType": "work.work-request"
+              "model": "work.work-request"
             },
             "values": {
               "description": "step:text.condition",
@@ -565,7 +565,7 @@
       "key": "instrument-toggle-active",
       "kind": "action",
       "parameters": {
-        "recordType": "assets.instrument"
+        "model": "assets.instrument"
       },
       "redirect": "/p/instruments",
       "success": {
@@ -596,7 +596,7 @@
           "action",
           "is-active"
         ],
-        "recordType": "assets.alarm",
+        "model": "assets.alarm",
         "search": [
           "alarm-tag",
           "alarm-type",
@@ -647,7 +647,7 @@
             "name": "technician"
           }
         ],
-        "recordType": "assets.calibration",
+        "model": "assets.calibration",
         "sort": [
           "-calibration-date"
         ],
@@ -682,7 +682,7 @@
             "name": "alarmTag"
           }
         ],
-        "recordType": "assets.cause-effect",
+        "model": "assets.cause-effect",
         "where": {
           "alarm.instrument": "param:id",
           "alarm.is-active": true,
@@ -715,7 +715,7 @@
           "controller-system",
           "is-active"
         ],
-        "recordType": "assets.control-loop",
+        "model": "assets.control-loop",
         "search": [
           "loop-number",
           "description",
@@ -765,7 +765,7 @@
             "name": "ok"
           }
         ],
-        "recordType": "assets.instrument",
+        "model": "assets.instrument",
         "where": {
           "is-active": true
         }
@@ -817,7 +817,7 @@
             "name": "model"
           }
         ],
-        "recordType": "assets.instrument",
+        "model": "assets.instrument",
         "sort": [
           "equipment.tag-number"
         ],
@@ -885,31 +885,31 @@
             "everyRow": true,
             "field": "execution-date",
             "measure": "latest",
+            "model": "work.maintenance-history",
             "name": "latestMaintenanceDate",
             "on": "equipment",
             "order": "execution-date",
-            "parent": "equipment",
-            "recordType": "work.maintenance-history"
+            "parent": "equipment"
           },
           {
             "everyRow": true,
             "field": "action-taken",
             "measure": "latest",
+            "model": "work.maintenance-history",
             "name": "latestAction",
             "on": "equipment",
             "order": "execution-date",
-            "parent": "equipment",
-            "recordType": "work.maintenance-history"
+            "parent": "equipment"
           },
           {
             "everyRow": true,
             "field": "description",
             "measure": "latest",
+            "model": "work.maintenance-history",
             "name": "latestDescription",
             "on": "equipment",
             "order": "execution-date",
-            "parent": "equipment",
-            "recordType": "work.maintenance-history"
+            "parent": "equipment"
           }
         ],
         "fields": [
@@ -979,7 +979,7 @@
             "name": "description"
           }
         ],
-        "recordType": "assets.instrument",
+        "model": "assets.instrument",
         "where": {
           "id": "param:id"
         }
@@ -1014,7 +1014,7 @@
           "description",
           "is-active"
         ],
-        "recordType": "assets.io-point",
+        "model": "assets.io-point",
         "search": [
           "tag-number",
           "plc-name",

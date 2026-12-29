@@ -45,8 +45,8 @@
                 "en": "The row was not found.",
                 "fa": "ردیف پیدا نشد."
               },
-              "permission": "TableExtraction.Approve",
-              "recordType": "ai.table-row"
+              "model": "ai.table-row",
+              "permission": "TableExtraction.Approve"
             },
             "values": {
               "id": "field:id"
@@ -102,8 +102,8 @@
                 "en": "The row was not found.",
                 "fa": "ردیف پیدا نشد."
               },
-              "permission": "TableExtraction.Approve",
-              "recordType": "ai.table-row"
+              "model": "ai.table-row",
+              "permission": "TableExtraction.Approve"
             },
             "values": {
               "id": "field:rowId"
@@ -139,8 +139,8 @@
                 "en": "The selected equipment was not found.",
                 "fa": "تجهیز انتخاب‌شده پیدا نشد."
               },
-              "permission": "TableExtraction.Approve",
-              "recordType": "assets.equipment"
+              "model": "assets.equipment",
+              "permission": "TableExtraction.Approve"
             },
             "values": {
               "id": "field:equipmentId"
@@ -157,8 +157,8 @@
                 "equipment": "equipment",
                 "type": "instrument-type"
               },
-              "onExisting": "keep",
-              "recordType": "assets.instrument"
+              "model": "assets.instrument",
+              "onExisting": "keep"
             },
             "values": {
               "equipment": "field:equipmentId",
@@ -168,8 +168,8 @@
           {
             "handler": "record.update-where",
             "parameters": {
+              "model": "assets.instrument",
               "permission": "TableExtraction.Approve",
-              "recordType": "assets.instrument",
               "set": {
                 "cable-number": "coalesce(row['cable-number'], values.cable)",
                 "junction-box": "coalesce(row['junction-box'], values.junctionBox)",
@@ -205,7 +205,7 @@
                 "tag": "tag-number",
                 "type": "io-type"
               },
-              "recordType": "assets.io-point"
+              "model": "assets.io-point"
             },
             "values": {
               "address": "step:r.io-address",
@@ -220,8 +220,8 @@
           {
             "handler": "record.update-where",
             "parameters": {
+              "model": "ai.table-row",
               "permission": "TableExtraction.Approve",
-              "recordType": "ai.table-row",
               "set": {
                 "instrument": "values.instrument",
                 "match-status": "'Confirmed'",
@@ -265,8 +265,8 @@
                 "en": "No equipment has this tag.",
                 "fa": "هیچ تجهیزی با این تگ پیدا نشد."
               },
-              "permission": "TableExtraction.Approve",
-              "recordType": "assets.equipment"
+              "model": "assets.equipment",
+              "permission": "TableExtraction.Approve"
             },
             "values": {
               "tag": "field:equipmentTagNumber"
@@ -306,8 +306,8 @@
                 "en": "The row was not found.",
                 "fa": "ردیف پیدا نشد."
               },
-              "permission": "TableExtraction.Create",
-              "recordType": "ai.table-row"
+              "model": "ai.table-row",
+              "permission": "TableExtraction.Create"
             },
             "values": {
               "id": "field:rowId"
@@ -316,8 +316,8 @@
           {
             "handler": "record.update-where",
             "parameters": {
+              "model": "ai.table-row",
               "permission": "TableExtraction.Create",
-              "recordType": "ai.table-row",
               "set": {
                 "match-status": "'Rejected'",
                 "review-comment": "values.comment",
@@ -358,8 +358,8 @@
                 "en": "The file was not found.",
                 "fa": "فایل پیدا نشد."
               },
-              "permission": "TableExtraction.Create",
-              "recordType": "ai.file"
+              "model": "ai.file",
+              "permission": "TableExtraction.Create"
             },
             "values": {
               "id": "field:attachmentId"
@@ -412,7 +412,7 @@
                 "name": "file-name",
                 "rows": "total-rows"
               },
-              "recordType": "ai.table-batch"
+              "model": "ai.table-batch"
             },
             "values": {
               "file": "field:attachmentId",
@@ -428,7 +428,7 @@
                 "mode": "param:mode"
               },
               "maxRows": 5000,
-              "recordType": "ai.table-row",
+              "model": "ai.table-row",
               "source": "table-extraction-staged-rows",
               "values": {
                 "batch": "number(values.batch)",
@@ -576,8 +576,8 @@
           "created-at",
           "ai-status"
         ],
+        "model": "ai.file",
         "permission": "TableExtraction.View",
-        "recordType": "ai.file",
         "search": [
           "file-name",
           "file-extension",
@@ -609,46 +609,46 @@
         },
         "counts": [
           {
+            "model": "ai.table-row",
             "name": "unmatched",
             "parent": "batch",
             "permission": "TableExtraction.View",
-            "recordType": "ai.table-row",
             "where": {
               "match-status": "Unmatched"
             }
           },
           {
+            "model": "ai.table-row",
             "name": "matchedNoInstrument",
             "parent": "batch",
             "permission": "TableExtraction.View",
-            "recordType": "ai.table-row",
             "where": {
               "match-status": "MatchedNoInstrument"
             }
           },
           {
+            "model": "ai.table-row",
             "name": "matchedHasInstrument",
             "parent": "batch",
             "permission": "TableExtraction.View",
-            "recordType": "ai.table-row",
             "where": {
               "match-status": "MatchedHasInstrument"
             }
           },
           {
+            "model": "ai.table-row",
             "name": "confirmed",
             "parent": "batch",
             "permission": "TableExtraction.View",
-            "recordType": "ai.table-row",
             "where": {
               "match-status": "Confirmed"
             }
           },
           {
+            "model": "ai.table-row",
             "name": "rejected",
             "parent": "batch",
             "permission": "TableExtraction.View",
-            "recordType": "ai.table-row",
             "where": {
               "match-status": "Rejected"
             }
@@ -661,8 +661,8 @@
           "total-rows",
           "created-at"
         ],
-        "permission": "TableExtraction.View",
-        "recordType": "ai.table-batch"
+        "model": "ai.table-batch",
+        "permission": "TableExtraction.View"
       },
       "permission": "TableExtraction.View",
       "provider": "record",
@@ -727,13 +727,13 @@
             "name": "equipmentTag"
           }
         ],
+        "model": "ai.table-row",
         "orderBy": [
           {
             "expression": "row['match-status'] == 'Confirmed' or row['match-status'] == 'Rejected'"
           }
         ],
         "permission": "TableExtraction.View",
-        "recordType": "ai.table-row",
         "search": [
           "tag-number",
           "description",
@@ -767,8 +767,8 @@
           "id",
           "tag-number"
         ],
+        "model": "ai.table-row",
         "permission": "TableExtraction.Approve",
-        "recordType": "ai.table-row",
         "sort": [
           "id"
         ],
@@ -790,19 +790,19 @@
         "counts": [
           {
             "everyRow": true,
+            "model": "assets.instrument",
             "name": "instruments",
             "on": "id",
             "parent": "equipment",
-            "permission": "TableExtraction.View",
-            "recordType": "assets.instrument"
+            "permission": "TableExtraction.View"
           }
         ],
         "fields": [
           "id",
           "tag-number"
         ],
+        "model": "assets.equipment",
         "permission": "TableExtraction.View",
-        "recordType": "assets.equipment",
         "sort": [
           "id"
         ]
@@ -841,8 +841,8 @@
           "file-name",
           "file-path"
         ],
+        "model": "ai.file",
         "permission": "TableExtraction.View",
-        "recordType": "ai.file",
         "where": {
           "id": "param:id"
         }

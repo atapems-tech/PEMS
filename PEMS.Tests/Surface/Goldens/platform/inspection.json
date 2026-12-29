@@ -19,7 +19,7 @@
           "recommendation": "recommendation",
           "upperLimit": "upper-limit"
         },
-        "recordType": "assets.inspection"
+        "model": "assets.inspection"
       },
       "permission": "Inspection.Create",
       "redirect": "/p/equipment-passport?id={equipmentId}",
@@ -43,7 +43,7 @@
           "reportedCondition": "reported-condition",
           "title": "title"
         },
-        "recordType": "work.work-request",
+        "model": "work.work-request",
         "required": [
           "title"
         ]
@@ -113,6 +113,7 @@
             "name": "tagNumber"
           }
         ],
+        "model": "assets.inspection",
         "orderBy": [
           {
             "desc": true,
@@ -127,7 +128,6 @@
             "expression": "row['next-inspection-date'] <= addDays(today(), settings['assets.settings']['inspection-soon-days'])"
           }
         ],
-        "recordType": "assets.inspection",
         "sort": [
           "-inspection-date"
         ],

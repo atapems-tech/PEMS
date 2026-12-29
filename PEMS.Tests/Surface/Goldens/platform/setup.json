@@ -10,8 +10,8 @@
             "name": "number"
           }
         ],
+        "model": "warehouse.material-category",
         "openCounts": true,
-        "recordType": "warehouse.material-category",
         "where": {
           "is-active": true
         }
@@ -30,8 +30,8 @@
             "name": "number"
           }
         ],
+        "model": "organization.department",
         "openCounts": true,
-        "recordType": "organization.department",
         "where": {
           "is-active": true
         }
@@ -50,8 +50,8 @@
             "name": "number"
           }
         ],
+        "model": "organization.discipline",
         "openCounts": true,
-        "recordType": "organization.discipline",
         "where": {
           "is-active": true
         }
@@ -70,8 +70,8 @@
             "name": "number"
           }
         ],
+        "model": "documents.item",
         "openCounts": true,
-        "recordType": "documents.item",
         "where": {
           "is-active": true
         }
@@ -90,8 +90,8 @@
             "name": "number"
           }
         ],
+        "model": "organization.employee",
         "openCounts": true,
-        "recordType": "organization.employee",
         "where": {
           "is-active": true
         }
@@ -110,8 +110,8 @@
             "name": "number"
           }
         ],
+        "model": "assets.equipment",
         "openCounts": true,
-        "recordType": "assets.equipment",
         "where": {
           "is-active": true
         }
@@ -131,7 +131,7 @@
             "name": "number"
           }
         ],
-        "recordType": "core.role-permission-grant",
+        "model": "core.role-permission-grant",
         "where": {
           "is-active": true
         }
@@ -150,8 +150,8 @@
             "name": "number"
           }
         ],
+        "model": "organization.maintenance-group",
         "openCounts": true,
-        "recordType": "organization.maintenance-group",
         "where": {
           "is-active": true
         }
@@ -170,8 +170,8 @@
             "name": "number"
           }
         ],
+        "model": "warehouse.material-item",
         "openCounts": true,
-        "recordType": "warehouse.material-item",
         "where": {
           "is-active": true
         }
@@ -190,8 +190,8 @@
             "name": "number"
           }
         ],
+        "model": "core.project",
         "openCounts": true,
-        "recordType": "core.project",
         "where": {
           "is-active": true
         }
@@ -317,8 +317,8 @@
             "name": "number"
           }
         ],
+        "model": "organization.team",
         "openCounts": true,
-        "recordType": "organization.team",
         "where": {
           "is-active": true
         }
@@ -337,8 +337,8 @@
             "name": "number"
           }
         ],
+        "model": "warehouse.unit",
         "openCounts": true,
-        "recordType": "warehouse.unit",
         "where": {
           "is-active": true
         }

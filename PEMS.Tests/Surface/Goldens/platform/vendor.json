@@ -15,7 +15,7 @@
           "name": "name",
           "vendorCode": "vendor-code"
         },
-        "recordType": "supply.vendor"
+        "model": "supply.vendor"
       },
       "redirect": "/p/vendors",
       "success": {
@@ -37,8 +37,8 @@
           "name": "name",
           "vendorCode": "vendor-code"
         },
+        "model": "supply.vendor",
         "permission": "Vendors.Edit",
-        "recordType": "supply.vendor",
         "required": [
           "name"
         ]
@@ -67,7 +67,7 @@
                 "en": "Vendor not found.",
                 "fa": "فروشنده یافت نشد."
               },
-              "recordType": "supply.vendor"
+              "model": "supply.vendor"
             },
             "values": {
               "id": "field:id"
@@ -106,7 +106,7 @@
                 "reason": "reason",
                 "vendorId": "vendor"
               },
-              "recordType": "supply.vendor-qualification"
+              "model": "supply.vendor-qualification"
             },
             "values": {
               "category": "field:category",
@@ -135,7 +135,7 @@
                 "reason": "qualification-notes",
                 "reviewedBy": "qualification-reviewed-by"
               },
-              "recordType": "supply.vendor"
+              "model": "supply.vendor"
             },
             "values": {
               "category": "field:category",
@@ -170,16 +170,16 @@
             "parameters": {
               "measures": [
                 {
+                  "model": "vdr.item",
                   "name": "items",
-                  "recordType": "vdr.item",
                   "where": {
                     "is-active": true,
                     "vendor": "param:vendorId"
                   }
                 },
                 {
+                  "model": "vdr.item",
                   "name": "overdue",
-                  "recordType": "vdr.item",
                   "where": {
                     "is-active": true,
                     "notExists": {
@@ -198,8 +198,8 @@
                   }
                 },
                 {
+                  "model": "vdr.item",
                   "name": "closed",
-                  "recordType": "vdr.item",
                   "where": {
                     "is-active": true,
                     "vendor": "param:vendorId",
@@ -207,8 +207,8 @@
                   }
                 },
                 {
+                  "model": "vdr.submission",
                   "name": "reviewed",
-                  "recordType": "vdr.submission",
                   "where": {
                     "exists": {
                       "match": {
@@ -227,8 +227,8 @@
                   }
                 },
                 {
+                  "model": "vdr.submission",
                   "name": "resub",
-                  "recordType": "vdr.submission",
                   "where": {
                     "exists": {
                       "match": {
@@ -291,8 +291,8 @@
                 "riskLevel": "risk-level",
                 "riskScore": "risk-score"
               },
-              "permission": "Vendors.Edit",
-              "recordType": "supply.vendor"
+              "model": "supply.vendor",
+              "permission": "Vendors.Edit"
             },
             "values": {
               "id": "field:id",
@@ -315,8 +315,8 @@
       "key": "vendor-toggle",
       "kind": "action",
       "parameters": {
-        "permission": "Vendors.Edit",
-        "recordType": "supply.vendor"
+        "model": "supply.vendor",
+        "permission": "Vendors.Edit"
       },
       "redirect": "/p/vendors",
       "success": {
@@ -347,24 +347,24 @@
         },
         "counts": [
           {
+            "model": "supply.contract",
             "name": "contracts",
             "on": "id",
-            "parent": "vendor",
-            "recordType": "supply.contract"
+            "parent": "vendor"
           },
           {
             "everyRow": true,
+            "model": "vdr.item",
             "name": "vdrItems",
             "on": "id",
-            "parent": "vendor",
-            "recordType": "vdr.item"
+            "parent": "vendor"
           },
           {
             "everyRow": true,
+            "model": "vdr.item",
             "name": "overdueVdrItems",
             "on": "id",
             "parent": "vendor",
-            "recordType": "vdr.item",
             "where": {
               "notExists": {
                 "match": {
@@ -399,7 +399,7 @@
           "qualification-evidence-reference",
           "qualification-notes"
         ],
-        "recordType": "supply.vendor"
+        "model": "supply.vendor"
       },
       "permission": "Vendors.View",
       "provider": "record",
@@ -441,7 +441,7 @@
             "name": "by"
           }
         ],
-        "recordType": "supply.vendor-qualification",
+        "model": "supply.vendor-qualification",
         "sort": [
           "-change-date",
           "-id"

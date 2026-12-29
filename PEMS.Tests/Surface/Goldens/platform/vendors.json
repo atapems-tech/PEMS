@@ -14,24 +14,24 @@
         },
         "counts": [
           {
+            "model": "supply.contract",
             "name": "contracts",
             "on": "id",
-            "parent": "vendor",
-            "recordType": "supply.contract"
+            "parent": "vendor"
           },
           {
             "everyRow": true,
+            "model": "vdr.item",
             "name": "vdrItems",
             "on": "id",
-            "parent": "vendor",
-            "recordType": "vdr.item"
+            "parent": "vendor"
           },
           {
             "everyRow": true,
+            "model": "vdr.item",
             "name": "overdueVdrItems",
             "on": "id",
             "parent": "vendor",
-            "recordType": "vdr.item",
             "where": {
               "notExists": {
                 "match": {
@@ -57,7 +57,7 @@
           "risk-score",
           "is-active"
         ],
-        "recordType": "supply.vendor",
+        "model": "supply.vendor",
         "search": [
           "name",
           "vendor-code",

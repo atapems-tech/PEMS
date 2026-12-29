@@ -51,7 +51,7 @@
             "name": "parent"
           }
         ],
-        "recordType": "assets.equipment-class"
+        "model": "assets.equipment-class"
       },
       "provider": "record",
       "providerGate": true,
@@ -453,8 +453,8 @@
           "job-plan-number",
           "title"
         ],
+        "model": "work.job-plan",
         "permission": "Reliability.View",
-        "recordType": "work.job-plan",
         "where": {
           "equipment-class": {
             "null": false
@@ -529,8 +529,8 @@
           "trigger-type",
           "interval-days"
         ],
+        "model": "maintenance.pm-template",
         "permission": "Reliability.View",
-        "recordType": "maintenance.pm-template",
         "where": {
           "equipment-class": {
             "null": false
@@ -633,7 +633,7 @@
           "code",
           "name"
         ],
-        "recordType": "assets.equipment-class",
+        "model": "assets.equipment-class",
         "sort": [
           "name"
         ],

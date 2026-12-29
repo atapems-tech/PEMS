@@ -128,8 +128,8 @@
                 "target": "target-value",
                 "warn": "warn-value"
               },
-              "onExisting": "update",
-              "recordType": "reliability.kpi-target"
+              "model": "reliability.kpi-target",
+              "onExisting": "update"
             },
             "values": {
               "enabled": "step:checked.enabled",
@@ -157,8 +157,8 @@
             "name": "backlogHours"
           }
         ],
+        "model": "work.order-skill",
         "permission": "Reliability.View",
-        "recordType": "work.order-skill",
         "where": {
           "work-order": {
             "inRows": {
@@ -195,8 +195,8 @@
           "created-at",
           "due-date"
         ],
+        "model": "work.work-order",
         "permission": "Reliability.View",
-        "recordType": "work.work-order",
         "where": {
           "status": {
             "in": [
@@ -1127,8 +1127,8 @@
             "name": "number"
           }
         ],
+        "model": "work.maintenance-history",
         "permission": "Reliability.View",
-        "recordType": "work.maintenance-history",
         "where": {
           "execution-date": {
             "gte": "param:fromDate?",
@@ -1216,8 +1216,8 @@
             "name": "times"
           }
         ],
+        "model": "work.maintenance-history",
         "permission": "Reliability.View",
-        "recordType": "work.maintenance-history",
         "where": {
           "execution-date": {
             "gte": "param:fromDate?",
@@ -1281,8 +1281,8 @@
             "name": "place"
           }
         ],
+        "model": "assets.equipment",
         "permission": "Reliability.View",
-        "recordType": "assets.equipment",
         "where": {
           "id": {
             "inRows": {
@@ -1393,8 +1393,8 @@
             "name": "number"
           }
         ],
+        "model": "work.maintenance-history",
         "permission": "Reliability.View",
-        "recordType": "work.maintenance-history",
         "sort": [
           "-number"
         ],
@@ -1422,8 +1422,8 @@
             "name": "totalCost"
           }
         ],
+        "model": "work.maintenance-history",
         "permission": "Reliability.View",
-        "recordType": "work.maintenance-history",
         "where": {
           "execution-date": {
             "gte": "param:fromDate?",
@@ -1786,8 +1786,8 @@
             }
           }
         ],
+        "model": "documents.item",
         "permission": "Reliability.View",
-        "recordType": "documents.item",
         "where": {
           "is-active": true
         }
@@ -1810,8 +1810,8 @@
           "start-time",
           "end-time"
         ],
+        "model": "production.downtime",
         "permission": "Reliability.View",
-        "recordType": "production.downtime",
         "where": {
           "start-time": {
             "gte": "param:fromDate?",
@@ -1887,8 +1887,8 @@
             "name": "number"
           }
         ],
+        "model": "assets.equipment",
         "permission": "Reliability.View",
-        "recordType": "assets.equipment",
         "sort": [
           "-number",
           "status"
@@ -1912,8 +1912,8 @@
             "name": "equipment"
           }
         ],
+        "model": "assets.equipment",
         "permission": "Reliability.View",
-        "recordType": "assets.equipment",
         "where": {
           "is-active": true
         }
@@ -1934,8 +1934,8 @@
             "name": "laborCost"
           }
         ],
+        "model": "work.work-order-labor",
         "permission": "Reliability.View",
-        "recordType": "work.work-order-labor",
         "where": {
           "is-active": true,
           "work-order": {
@@ -1971,8 +1971,8 @@
           "work-order-type",
           "contractor-cost"
         ],
+        "model": "work.work-order",
         "permission": "Reliability.View",
-        "recordType": "work.work-order",
         "where": {
           "id": {
             "inRows": {
@@ -2005,8 +2005,8 @@
             "name": "materialCost"
           }
         ],
+        "model": "work.spare-usage",
         "permission": "Reliability.View",
-        "recordType": "work.spare-usage",
         "where": {
           "is-active": true,
           "work-order": {
@@ -2072,8 +2072,8 @@
             }
           }
         ],
+        "model": "work.work-order",
         "permission": "Reliability.View",
-        "recordType": "work.work-order",
         "where": {
           "created-at": {
             "gte": "param:fromDate?",
@@ -2379,8 +2379,8 @@
             }
           }
         ],
+        "model": "work.pm-plan",
         "permission": "Reliability.View",
-        "recordType": "work.pm-plan",
         "where": {
           "is-active": true,
           "next-due-date": {
@@ -2406,8 +2406,8 @@
           "planned-finish",
           "actual-finish"
         ],
+        "model": "production.order",
         "permission": "Reliability.View",
-        "recordType": "production.order",
         "where": {
           "actual-finish": {
             "gte": "param:fromDate?",
@@ -2492,8 +2492,8 @@
             }
           }
         ],
+        "model": "production.order",
         "permission": "Reliability.View",
-        "recordType": "production.order",
         "where": {
           "is-active": true
         }
@@ -2564,8 +2564,8 @@
             }
           }
         ],
+        "model": "warehouse.stock",
         "permission": "Reliability.View",
-        "recordType": "warehouse.stock",
         "where": {
           "is-active": true,
           "material-item": {
@@ -2649,8 +2649,8 @@
           "warn-value",
           "enabled"
         ],
-        "permission": "Reliability.View",
-        "recordType": "reliability.kpi-target"
+        "model": "reliability.kpi-target",
+        "permission": "Reliability.View"
       },
       "permission": "Reliability.View",
       "provider": "record",

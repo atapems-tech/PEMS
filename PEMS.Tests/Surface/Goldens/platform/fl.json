@@ -6,8 +6,8 @@
       "key": "fl-import-commit",
       "kind": "action",
       "parameters": {
+        "model": "assets.functional-location",
         "profile": "fl-import-stage",
-        "recordType": "assets.functional-location",
         "redirect": "/p/staged-import-review?batchId={id}&import=fl-import"
       }
     },
@@ -17,8 +17,8 @@
       "key": "fl-import-discard",
       "kind": "action",
       "parameters": {
+        "model": "assets.functional-location",
         "profile": "fl-import-stage",
-        "recordType": "assets.functional-location",
         "redirect": "/p/fl-import"
       }
     },
@@ -29,8 +29,8 @@
       "kind": "action",
       "parameters": {
         "get": true,
-        "profile": "fl-import-stage",
-        "recordType": "assets.functional-location"
+        "model": "assets.functional-location",
+        "profile": "fl-import-stage"
       }
     },
     "/a/fl-import-reject": {
@@ -39,8 +39,8 @@
       "key": "fl-import-reject",
       "kind": "action",
       "parameters": {
+        "model": "assets.functional-location",
         "profile": "fl-import-stage",
-        "recordType": "assets.functional-location",
         "redirect": "/p/fl-import"
       }
     },
@@ -56,7 +56,7 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "core.staged-import-row",
+        "model": "core.staged-import-row",
         "required": [
           "decision"
         ]
@@ -78,7 +78,7 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "core.staged-import-row",
+        "model": "core.staged-import-row",
         "required": [
           "decision"
         ]
@@ -141,6 +141,7 @@
         ],
         "mappingVersion": "functional-location-v1",
         "maxRows": 20000,
+        "model": "assets.functional-location",
         "normalizers": {
           "area": "trim",
           "code": "trim",
@@ -156,7 +157,6 @@
         "previewSubtitle": "{name}",
         "previewTitle": "{code}",
         "profile": "fl-import-stage",
-        "recordType": "assets.functional-location",
         "redirect": "/p/staged-import-review?batchId={id}&import=fl-import",
         "sheets": {
           "mode": "first"
@@ -193,8 +193,8 @@
       "kind": "action",
       "parameters": {
         "get": true,
-        "profile": "fl-import-stage",
-        "recordType": "assets.functional-location"
+        "model": "assets.functional-location",
+        "profile": "fl-import-stage"
       }
     },
     "/d/fl-import-batches": {
@@ -232,7 +232,7 @@
           "created-by",
           "created-at"
         ],
-        "recordType": "core.staged-import-batch",
+        "model": "core.staged-import-batch",
         "search": [
           "file-name"
         ],

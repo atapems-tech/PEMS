@@ -21,7 +21,7 @@
           "materialItemId": "material-item",
           "requiredQuantity": "required-quantity"
         },
-        "recordType": "work.job-plan-material",
+        "model": "work.job-plan-material",
         "required": [
           "material-item"
         ]
@@ -45,7 +45,7 @@
           "plannedHours": "planned-hours",
           "skillId": "skill"
         },
-        "recordType": "work.job-plan-skill",
+        "model": "work.job-plan-skill",
         "required": [
           "skill"
         ]
@@ -70,7 +70,7 @@
           "taskNumber": "task-number",
           "title": "title"
         },
-        "recordType": "work.job-plan-task"
+        "model": "work.job-plan-task"
       },
       "redirect": "/p/job-plan-details?id={jobPlanId}",
       "success": {
@@ -94,7 +94,7 @@
           "scope": "scope",
           "title": "title"
         },
-        "recordType": "work.job-plan"
+        "model": "work.job-plan"
       },
       "permission": "JobPlan.Create",
       "redirect": "/p/job-plans",
@@ -124,7 +124,7 @@
                 "scope": "scope",
                 "title": "title"
               },
-              "recordType": "work.job-plan",
+              "model": "work.job-plan",
               "required": [
                 "title"
               ]
@@ -148,8 +148,8 @@
       "key": "job-plan-remove-material",
       "kind": "action",
       "parameters": {
-        "permission": "JobPlan.Edit",
-        "recordType": "work.job-plan-material"
+        "model": "work.job-plan-material",
+        "permission": "JobPlan.Edit"
       },
       "success": {
         "en": "The material was removed.",
@@ -162,8 +162,8 @@
       "key": "job-plan-remove-skill",
       "kind": "action",
       "parameters": {
-        "permission": "JobPlan.Edit",
-        "recordType": "work.job-plan-skill"
+        "model": "work.job-plan-skill",
+        "permission": "JobPlan.Edit"
       },
       "success": {
         "en": "The skill was removed.",
@@ -177,8 +177,8 @@
       "kind": "action",
       "parameters": {
         "deactivate": true,
-        "permission": "JobPlan.Edit",
-        "recordType": "work.job-plan-task"
+        "model": "work.job-plan-task",
+        "permission": "JobPlan.Edit"
       },
       "success": {
         "en": "The task was removed.",
@@ -190,8 +190,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{code} {name}",
-        "order": "name",
-        "recordType": "assets.equipment-class"
+        "model": "assets.equipment-class",
+        "order": "name"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -218,7 +218,7 @@
           "permit-required",
           "loto-required"
         ],
-        "recordType": "work.job-plan",
+        "model": "work.job-plan",
         "where": {
           "id": "param:id"
         }
@@ -260,8 +260,8 @@
             "name": "equipmentClass"
           }
         ],
-        "permission": "JobPlan.View",
-        "recordType": "work.job-plan"
+        "model": "work.job-plan",
+        "permission": "JobPlan.View"
       },
       "provider": "record",
       "providerGate": true,
@@ -282,19 +282,19 @@
         },
         "counts": [
           {
+            "model": "work.job-plan-task",
             "name": "taskCount",
             "parent": "job-plan",
-            "recordType": "work.job-plan-task",
             "where": {
               "is-active": true
             }
           },
           {
             "everyRow": true,
+            "model": "work.pm-plan",
             "name": "planUsageCount",
             "on": "id",
             "parent": "job-plan",
-            "recordType": "work.pm-plan",
             "where": {
               "is-active": true
             }
@@ -316,8 +316,8 @@
             "name": "equipmentClass"
           }
         ],
+        "model": "work.job-plan",
         "permission": "JobPlan.View",
-        "recordType": "work.job-plan",
         "sort": [
           "job-plan-number"
         ],
@@ -334,8 +334,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{material-code} {description}",
+        "model": "warehouse.material-item",
         "order": "material-code",
-        "recordType": "warehouse.material-item",
         "where": {
           "is-stock-item": true
         }
@@ -371,7 +371,7 @@
             "name": "description"
           }
         ],
-        "recordType": "work.job-plan-material"
+        "model": "work.job-plan-material"
       },
       "provider": "record",
       "providerGate": true,
@@ -402,7 +402,7 @@
             "name": "skillText"
           }
         ],
-        "recordType": "work.job-plan-skill"
+        "model": "work.job-plan-skill"
       },
       "provider": "record",
       "providerGate": true,
@@ -413,7 +413,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "maintenance.skill"
+        "model": "maintenance.skill"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -436,7 +436,7 @@
           "description",
           "estimated-duration-minutes"
         ],
-        "recordType": "work.job-plan-task",
+        "model": "work.job-plan-task",
         "sort": [
           "task-number"
         ],

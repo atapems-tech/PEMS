@@ -11,7 +11,7 @@
             "handler": "workflow.transition",
             "parameters": {
               "flow": "documents.technical-query-response",
-              "recordType": "documents.technical-query"
+              "model": "documents.technical-query"
             },
             "values": {
               "actionType": "literal:Confirm",
@@ -25,7 +25,7 @@
               "map": {
                 "status": "status"
               },
-              "recordType": "documents.technical-query"
+              "model": "documents.technical-query"
             },
             "values": {
               "id": "field:technicalQueryId",
@@ -51,7 +51,7 @@
             "handler": "workflow.transition",
             "parameters": {
               "flow": "documents.technical-query-response",
-              "recordType": "documents.technical-query"
+              "model": "documents.technical-query"
             },
             "values": {
               "actionType": "literal:Reopen",
@@ -66,7 +66,7 @@
               "map": {
                 "status": "status"
               },
-              "recordType": "documents.technical-query"
+              "model": "documents.technical-query"
             },
             "values": {
               "id": "field:technicalQueryId",
@@ -99,7 +99,7 @@
                 "en": "The query was not found.",
                 "fa": "TQ/TSR/RFI یافت نشد."
               },
-              "recordType": "documents.technical-query"
+              "model": "documents.technical-query"
             },
             "values": {
               "rowId": "field:technicalQueryId"
@@ -140,7 +140,7 @@
             "parameters": {
               "actAs": "Discipline:{discipline}",
               "flow": "documents.technical-query-response",
-              "recordType": "documents.technical-query"
+              "model": "documents.technical-query"
             },
             "values": {
               "actionType": "literal:Respond",
@@ -159,7 +159,7 @@
                 "responseText": "response-text",
                 "status": "status"
               },
-              "recordType": "documents.technical-query"
+              "model": "documents.technical-query"
             },
             "values": {
               "by": "context:employeeId",

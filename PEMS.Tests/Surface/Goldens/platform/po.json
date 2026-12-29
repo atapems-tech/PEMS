@@ -18,7 +18,7 @@
                 "en": "Purchase order or line not found.",
                 "fa": "سفارش خرید یا ردیف پیدا نشد."
               },
-              "recordType": "supply.purchase-order"
+              "model": "supply.purchase-order"
             },
             "values": {
               "poKey": "field:id"
@@ -31,9 +31,9 @@
               "match": {
                 "id": "mrId"
               },
+              "model": "supply.material-requisition",
               "optional": true,
               "permission": "PurchaseOrder.Edit",
-              "recordType": "supply.material-requisition",
               "where": {
                 "$or": [
                   {
@@ -122,10 +122,10 @@
               "match": {
                 "package": "packageId"
               },
+              "model": "supply.tender",
               "optional": true,
               "order": "id",
               "permission": "PurchaseOrder.Edit",
-              "recordType": "supply.tender",
               "where": {
                 "awarded-bid": {
                   "null": false
@@ -153,8 +153,8 @@
                 "part-number": "part-number",
                 "unit": "unit"
               },
+              "model": "supply.po-line",
               "parent": "order",
-              "recordType": "supply.po-line",
               "source": {
                 "lookups": [
                   {
@@ -167,9 +167,9 @@
                 "match": {
                   "requisition": "mrId"
                 },
+                "model": "supply.mr-item",
                 "order": "id",
                 "permission": "PurchaseOrder.Edit",
-                "recordType": "supply.mr-item",
                 "where": {
                   "notExists": {
                     "match": {
@@ -206,7 +206,7 @@
               "map": {
                 "mrId": "requisition-id"
               },
-              "recordType": "supply.purchase-order"
+              "model": "supply.purchase-order"
             },
             "values": {
               "id": "field:id"
@@ -240,7 +240,7 @@
                 "en": "Purchase order or line not found.",
                 "fa": "سفارش خرید یا ردیف پیدا نشد."
               },
-              "recordType": "supply.purchase-order"
+              "model": "supply.purchase-order"
             },
             "values": {
               "poKey": "field:id"
@@ -295,7 +295,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "supply.purchase-order"
+              "model": "supply.purchase-order"
             },
             "values": {
               "id": "field:id",
@@ -308,7 +308,7 @@
             "parameters": {
               "flow": "supply.purchase-order-approval",
               "idle": "skip",
-              "recordType": "supply.purchase-order"
+              "model": "supply.purchase-order"
             },
             "values": {
               "actionType": "literal:Approve",
@@ -343,7 +343,7 @@
           "maxAmount": "max-amount",
           "minAmount": "min-amount"
         },
-        "recordType": "supply.po-authority-rule"
+        "model": "supply.po-authority-rule"
       },
       "redirect": "/p/po-authority",
       "success": {
@@ -366,7 +366,7 @@
           "maxAmount": "max-amount",
           "minAmount": "min-amount"
         },
-        "recordType": "supply.po-authority-rule"
+        "model": "supply.po-authority-rule"
       },
       "redirect": "/p/po-authority",
       "success": {
@@ -380,7 +380,7 @@
       "key": "po-authority-toggle",
       "kind": "action",
       "parameters": {
-        "recordType": "supply.po-authority-rule"
+        "model": "supply.po-authority-rule"
       },
       "redirect": "/p/po-authority",
       "success": {
@@ -408,7 +408,7 @@
                 "value": "value",
                 "vendorId": "vendor-id"
               },
-              "recordType": "supply.purchase-order"
+              "model": "supply.purchase-order"
             }
           },
           {
@@ -446,9 +446,9 @@
               "match": {
                 "id": "mrId"
               },
+              "model": "supply.material-requisition",
               "optional": true,
               "permission": "PurchaseOrder.Create",
-              "recordType": "supply.material-requisition",
               "where": {
                 "$or": [
                   {
@@ -532,8 +532,8 @@
                 "en": "Choose an active vendor.",
                 "fa": "یک فروشنده‌ی فعال انتخاب کنید."
               },
+              "model": "supply.vendor",
               "permission": "PurchaseOrder.Create",
-              "recordType": "supply.vendor",
               "where": {
                 "is-active": true
               }
@@ -552,7 +552,7 @@
                 "projectId": "project-id",
                 "vendorId": "vendor-id"
               },
-              "recordType": "supply.purchase-order"
+              "model": "supply.purchase-order"
             },
             "values": {
               "currency": "step:c.currency",
@@ -568,10 +568,10 @@
               "match": {
                 "package": "packageId"
               },
+              "model": "supply.tender",
               "optional": true,
               "order": "id",
               "permission": "PurchaseOrder.Create",
-              "recordType": "supply.tender",
               "where": {
                 "awarded-bid": {
                   "null": false
@@ -599,8 +599,8 @@
                 "part-number": "part-number",
                 "unit": "unit"
               },
+              "model": "supply.po-line",
               "parent": "order",
-              "recordType": "supply.po-line",
               "source": {
                 "lookups": [
                   {
@@ -613,9 +613,9 @@
                 "match": {
                   "requisition": "mrId"
                 },
+                "model": "supply.mr-item",
                 "order": "id",
                 "permission": "PurchaseOrder.Create",
-                "recordType": "supply.mr-item",
                 "where": {
                   "notExists": {
                     "match": {
@@ -695,7 +695,7 @@
                 "en": "The purchase order was not found.",
                 "fa": "Purchase Order یافت نشد."
               },
-              "recordType": "supply.purchase-order"
+              "model": "supply.purchase-order"
             },
             "values": {
               "poKey": "field:id"
@@ -726,7 +726,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "supply.purchase-order"
+              "model": "supply.purchase-order"
             },
             "values": {
               "id": "field:id",
@@ -778,7 +778,7 @@
                 "en": "Purchase order or line not found.",
                 "fa": "سفارش خرید یا ردیف پیدا نشد."
               },
-              "recordType": "supply.purchase-order"
+              "model": "supply.purchase-order"
             },
             "values": {
               "poKey": "field:id"
@@ -791,9 +791,9 @@
               "match": {
                 "id": "ruleId"
               },
+              "model": "supply.po-authority-rule",
               "optional": true,
-              "permission": "PurchaseOrder.View",
-              "recordType": "supply.po-authority-rule"
+              "permission": "PurchaseOrder.View"
             },
             "values": {
               "ruleId": "step:po.authority-rule"
@@ -836,7 +836,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "supply.purchase-order"
+              "model": "supply.purchase-order"
             },
             "values": {
               "id": "field:id",
@@ -850,7 +850,7 @@
             "parameters": {
               "flow": "supply.purchase-order-approval",
               "idle": "skip",
-              "recordType": "supply.purchase-order"
+              "model": "supply.purchase-order"
             },
             "values": {
               "actionType": "literal:Reject",
@@ -865,7 +865,7 @@
             "handler": "workflow.cancel",
             "parameters": {
               "flow": "supply.purchase-order-approval",
-              "recordType": "supply.purchase-order",
+              "model": "supply.purchase-order",
               "transition": "cancel"
             },
             "values": {
@@ -901,8 +901,8 @@
                 "en": "Not found.",
                 "fa": "پیدا نشد."
               },
-              "permission": "IRN.Approve",
-              "recordType": "supply.po-line"
+              "model": "supply.po-line",
+              "permission": "IRN.Approve"
             },
             "values": {
               "lineKey": "field:lineId"
@@ -919,8 +919,8 @@
                 "en": "Not found.",
                 "fa": "پیدا نشد."
               },
-              "permission": "IRN.Approve",
-              "recordType": "supply.purchase-order"
+              "model": "supply.purchase-order",
+              "permission": "IRN.Approve"
             },
             "values": {
               "orderId": "step:line.order"
@@ -966,7 +966,7 @@
                 "en": "The selected ITP was not found.",
                 "fa": "ITP انتخاب‌شده پیدا نشد."
               },
-              "recordType": "quality.itp"
+              "model": "quality.itp"
             },
             "values": {
               "planKey": "field:inspectionTestPlanId"
@@ -976,8 +976,8 @@
           {
             "handler": "record.update-where",
             "parameters": {
+              "model": "supply.po-line",
               "permission": "IRN.Approve",
-              "recordType": "supply.po-line",
               "set": {
                 "inspection-plan": "isEmpty(values.plan) ? null : number(values.plan)",
                 "inspection-released-at": "now()",
@@ -1020,7 +1020,7 @@
                 "en": "Purchase order or line not found.",
                 "fa": "سفارش خرید یا ردیف پیدا نشد."
               },
-              "recordType": "supply.po-line"
+              "model": "supply.po-line"
             },
             "values": {
               "lineKey": "field:lineId"
@@ -1037,7 +1037,7 @@
                 "en": "Purchase order or line not found.",
                 "fa": "سفارش خرید یا ردیف پیدا نشد."
               },
-              "recordType": "supply.purchase-order"
+              "model": "supply.purchase-order"
             },
             "values": {
               "poKey": "step:line.order"
@@ -1068,7 +1068,7 @@
             "as": "gone",
             "handler": "record.delete",
             "parameters": {
-              "recordType": "supply.po-line"
+              "model": "supply.po-line"
             },
             "values": {
               "id": "field:lineId"
@@ -1101,7 +1101,7 @@
                 "en": "Purchase order or line not found.",
                 "fa": "سفارش خرید یا ردیف پیدا نشد."
               },
-              "recordType": "supply.purchase-order"
+              "model": "supply.purchase-order"
             },
             "values": {
               "poKey": "field:id"
@@ -1114,9 +1114,9 @@
               "match": {
                 "id": "ruleId"
               },
+              "model": "supply.po-authority-rule",
               "optional": true,
-              "permission": "PurchaseOrder.Edit",
-              "recordType": "supply.po-authority-rule"
+              "permission": "PurchaseOrder.Edit"
             },
             "values": {
               "ruleId": "step:po.authority-rule"
@@ -1164,7 +1164,7 @@
             "handler": "workflow.cancel",
             "parameters": {
               "flow": "supply.purchase-order-approval",
-              "recordType": "supply.purchase-order",
+              "model": "supply.purchase-order",
               "transition": "cancel"
             },
             "values": {
@@ -1183,10 +1183,10 @@
               "match": {
                 "currency": "currency"
               },
+              "model": "supply.po-authority-rule",
               "optional": true,
               "order": "level",
               "permission": "PurchaseOrder.Edit",
-              "recordType": "supply.po-authority-rule",
               "where": {
                 "$or": [
                   {
@@ -1220,7 +1220,7 @@
                 "role": "approver-role",
                 "ruleId": "authority-rule"
               },
-              "recordType": "supply.purchase-order"
+              "model": "supply.purchase-order"
             },
             "values": {
               "id": "field:id",
@@ -1233,7 +1233,7 @@
             "handler": "workflow.start",
             "parameters": {
               "flow": "supply.purchase-order-approval",
-              "recordType": "supply.purchase-order"
+              "model": "supply.purchase-order"
             },
             "values": {
               "participants": "step:rule.approver-role",
@@ -1268,7 +1268,7 @@
                 "en": "Purchase order or line not found.",
                 "fa": "سفارش خرید یا ردیف پیدا نشد."
               },
-              "recordType": "supply.purchase-order"
+              "model": "supply.purchase-order"
             },
             "values": {
               "poKey": "field:id"
@@ -1280,8 +1280,8 @@
             "parameters": {
               "measures": [
                 {
+                  "model": "supply.po-line",
                   "name": "lines",
-                  "recordType": "supply.po-line",
                   "where": {
                     "order": "param:id"
                   }
@@ -1337,7 +1337,7 @@
                 },
                 "source": "po-stock-material"
               },
-              "recordType": "supply.po-line",
+              "model": "supply.po-line",
               "refuse": [
                 {
                   "message": {
@@ -1370,8 +1370,8 @@
                 {
                   "expr": "row.quantity * row['unit-price']",
                   "measure": "sum",
+                  "model": "supply.po-line",
                   "name": "total",
-                  "recordType": "supply.po-line",
                   "where": {
                     "order": "param:id"
                   }
@@ -1386,10 +1386,10 @@
               "match": {
                 "currency": "currency"
               },
+              "model": "supply.po-authority-rule",
               "optional": true,
               "order": "level",
               "permission": "PurchaseOrder.Edit",
-              "recordType": "supply.po-authority-rule",
               "where": {
                 "$or": [
                   {
@@ -1418,7 +1418,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "supply.purchase-order"
+              "model": "supply.purchase-order"
             },
             "values": {
               "id": "field:id",
@@ -1433,7 +1433,7 @@
             "handler": "workflow.start",
             "parameters": {
               "flow": "supply.purchase-order-approval",
-              "recordType": "supply.purchase-order"
+              "model": "supply.purchase-order"
             },
             "values": {
               "participants": "step:rule.approver-role",
@@ -1468,7 +1468,7 @@
                 "en": "Purchase order or line not found.",
                 "fa": "سفارش خرید یا ردیف پیدا نشد."
               },
-              "recordType": "supply.po-line"
+              "model": "supply.po-line"
             },
             "values": {
               "lineKey": "field:lineId"
@@ -1485,7 +1485,7 @@
                 "en": "Purchase order or line not found.",
                 "fa": "سفارش خرید یا ردیف پیدا نشد."
               },
-              "recordType": "supply.purchase-order"
+              "model": "supply.purchase-order"
             },
             "values": {
               "poKey": "step:line.order"
@@ -1537,8 +1537,8 @@
                 "en": "The selected warehouse was not found or is inactive.",
                 "fa": "انبار انتخاب‌شده پیدا نشد یا غیرفعال است."
               },
+              "model": "warehouse.warehouse",
               "permission": "PurchaseOrder.Edit",
-              "recordType": "warehouse.warehouse",
               "where": {
                 "is-active": true
               }
@@ -1557,7 +1557,7 @@
                 "requiredDate": "required-date",
                 "unitPrice": "unit-price"
               },
-              "recordType": "supply.po-line"
+              "model": "supply.po-line"
             },
             "values": {
               "id": "field:lineId",
@@ -1571,7 +1571,7 @@
               "map": {
                 "warehouseId": "warehouse-id"
               },
-              "recordType": "supply.po-line"
+              "model": "supply.po-line"
             },
             "values": {
               "id": "field:lineId"
@@ -1617,7 +1617,7 @@
           "description",
           "is-active"
         ],
-        "recordType": "supply.po-authority-rule",
+        "model": "supply.po-authority-rule",
         "search": [
           "approver-role",
           "description"
@@ -1637,8 +1637,8 @@
       "parameters": {
         "activeOnly": false,
         "label": "contract-no",
+        "model": "supply.contract",
         "permission": "PurchaseOrder.Create",
-        "recordType": "supply.contract",
         "value": "id"
       },
       "permission": "PurchaseOrder.Create",
@@ -1651,8 +1651,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{code} - {description}",
-        "order": "code",
-        "recordType": "part-catalogue.commodity-group"
+        "model": "part-catalogue.commodity-group",
+        "order": "code"
       },
       "permission": "PurchaseOrder.Edit",
       "provider": "record-options",
@@ -1664,8 +1664,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{code} - {name}",
-        "order": "code",
-        "recordType": "warehouse.warehouse"
+        "model": "warehouse.warehouse",
+        "order": "code"
       },
       "permission": "PurchaseOrder.Edit",
       "provider": "record-options",
@@ -1677,7 +1677,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "project-name",
-        "recordType": "core.project"
+        "model": "core.project"
       },
       "permission": "PurchaseOrder.Create",
       "provider": "record-options",
@@ -1689,8 +1689,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{mr-number} - {description}",
+        "model": "supply.material-requisition",
         "permission": "PurchaseOrder.View",
-        "recordType": "supply.material-requisition",
         "value": "id",
         "where": {
           "$or": [
@@ -1746,8 +1746,8 @@
           "material-code"
         ],
         "limit": 1,
+        "model": "supply.material-part",
         "permission": "PurchaseOrder.View",
-        "recordType": "supply.material-part",
         "sort": [
           "id"
         ],
@@ -1782,7 +1782,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "supply.vendor"
+        "model": "supply.vendor"
       },
       "permission": "PurchaseOrder.Create",
       "provider": "record-options",

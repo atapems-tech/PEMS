@@ -21,7 +21,7 @@
           "user-name",
           "is-ai-assisted"
         ],
-        "recordType": "core.audit-log",
+        "model": "core.audit-log",
         "search": [
           "entity-name",
           "entity-key-value",

@@ -11,8 +11,8 @@
             "as": "before",
             "handler": "record.read",
             "parameters": {
-              "permission": "ShiftHandover.Acknowledge",
-              "recordType": "work.shift-handover"
+              "model": "work.shift-handover",
+              "permission": "ShiftHandover.Acknowledge"
             },
             "values": {
               "id": "field:id"
@@ -75,8 +75,8 @@
                 "acknowledgedDate": "acknowledged-date",
                 "status": "status"
               },
-              "permission": "ShiftHandover.Acknowledge",
-              "recordType": "work.shift-handover"
+              "model": "work.shift-handover",
+              "permission": "ShiftHandover.Acknowledge"
             },
             "values": {
               "acknowledgedDate": "step:at.time",
@@ -97,7 +97,7 @@
                 "reason": "reason",
                 "to": "to-status"
               },
-              "recordType": "work.shift-handover-history"
+              "model": "work.shift-handover-history"
             },
             "values": {
               "by": "context:employeeId",
@@ -130,8 +130,8 @@
             "as": "before",
             "handler": "record.read",
             "parameters": {
-              "permission": "ShiftHandover.Complete",
-              "recordType": "work.shift-handover"
+              "model": "work.shift-handover",
+              "permission": "ShiftHandover.Complete"
             },
             "values": {
               "id": "field:id"
@@ -194,8 +194,8 @@
                 "completedDate": "completed-date",
                 "status": "status"
               },
-              "permission": "ShiftHandover.Complete",
-              "recordType": "work.shift-handover"
+              "model": "work.shift-handover",
+              "permission": "ShiftHandover.Complete"
             },
             "values": {
               "completedDate": "step:at.time",
@@ -216,7 +216,7 @@
                 "reason": "reason",
                 "to": "to-status"
               },
-              "recordType": "work.shift-handover-history"
+              "model": "work.shift-handover-history"
             },
             "values": {
               "by": "context:employeeId",
@@ -266,7 +266,7 @@
                 "outgoingEmployeeId": "outgoing-employee",
                 "shiftLabel": "shift-label"
               },
-              "recordType": "work.shift-handover"
+              "model": "work.shift-handover"
             }
           },
           {
@@ -280,7 +280,7 @@
                 "reason": "reason",
                 "to": "to-status"
               },
-              "recordType": "work.shift-handover-history"
+              "model": "work.shift-handover-history"
             },
             "values": {
               "by": "field:outgoingEmployeeId",
@@ -312,8 +312,8 @@
             "as": "before",
             "handler": "record.read",
             "parameters": {
-              "permission": "ShiftHandover.Prepare",
-              "recordType": "work.shift-handover"
+              "model": "work.shift-handover",
+              "permission": "ShiftHandover.Prepare"
             },
             "values": {
               "id": "field:id"
@@ -376,8 +376,8 @@
                 "preparedDate": "prepared-date",
                 "status": "status"
               },
-              "permission": "ShiftHandover.Prepare",
-              "recordType": "work.shift-handover"
+              "model": "work.shift-handover",
+              "permission": "ShiftHandover.Prepare"
             },
             "values": {
               "employeeId": "context:employeeId",
@@ -390,8 +390,8 @@
             "as": "items",
             "handler": "record.createMany",
             "parameters": {
+              "model": "work.shift-handover-item",
               "permission": "ShiftHandover.Prepare",
-              "recordType": "work.shift-handover-item",
               "sources": [
                 {
                   "map": {
@@ -411,7 +411,7 @@
                       "value": "Permit"
                     }
                   },
-                  "recordType": "permits.permit",
+                  "model": "permits.permit",
                   "where": {
                     "is-active": true,
                     "state": {
@@ -440,7 +440,7 @@
                       "value": "Permit"
                     }
                   },
-                  "recordType": "permits.permit",
+                  "model": "permits.permit",
                   "where": {
                     "is-active": true,
                     "state": "suspended"
@@ -467,7 +467,7 @@
                       "value": "WorkOrder"
                     }
                   },
-                  "recordType": "work.work-order",
+                  "model": "work.work-order",
                   "where": {
                     "is-active": true,
                     "status": {
@@ -499,7 +499,7 @@
                       "value": "IsolationPoint"
                     }
                   },
-                  "recordType": "permits.isolation-point",
+                  "model": "permits.isolation-point",
                   "where": {
                     "is-active": true,
                     "state": {
@@ -531,7 +531,7 @@
                       "value": "GasTest"
                     }
                   },
-                  "recordType": "permits.gas-test",
+                  "model": "permits.gas-test",
                   "where": {
                     "is-active": true,
                     "state": "passed",
@@ -561,7 +561,7 @@
                       "value": "Permit"
                     }
                   },
-                  "recordType": "permits.permit",
+                  "model": "permits.permit",
                   "where": {
                     "is-active": true,
                     "state": "under-review"
@@ -588,7 +588,7 @@
                       "value": "SimopsConflict"
                     }
                   },
-                  "recordType": "permits.simops-conflict",
+                  "model": "permits.simops-conflict",
                   "where": {
                     "is-active": true,
                     "state": {
@@ -632,7 +632,7 @@
                 "reason": "reason",
                 "to": "to-status"
               },
-              "recordType": "work.shift-handover-history"
+              "model": "work.shift-handover-history"
             },
             "values": {
               "by": "context:employeeId",
@@ -691,7 +691,7 @@
             "name": "incoming"
           }
         ],
-        "recordType": "work.shift-handover"
+        "model": "work.shift-handover"
       },
       "provider": "record",
       "providerGate": true,
@@ -724,7 +724,7 @@
             "name": "changedBy"
           }
         ],
-        "recordType": "work.shift-handover-history",
+        "model": "work.shift-handover-history",
         "sort": [
           "-changed-date"
         ]
@@ -751,7 +751,7 @@
           "reference",
           "description"
         ],
-        "recordType": "work.shift-handover-item"
+        "model": "work.shift-handover-item"
       },
       "provider": "record",
       "providerGate": true,
@@ -773,9 +773,9 @@
         },
         "counts": [
           {
+            "model": "work.shift-handover-item",
             "name": "itemCount",
-            "parent": "handover",
-            "recordType": "work.shift-handover-item"
+            "parent": "handover"
           }
         ],
         "fields": [
@@ -800,7 +800,7 @@
             "name": "incoming"
           }
         ],
-        "recordType": "work.shift-handover",
+        "model": "work.shift-handover",
         "sort": [
           "-handover-date"
         ],

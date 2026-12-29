@@ -12,7 +12,7 @@
           "code",
           "title"
         ],
-        "recordType": "maintenance.standard-reference"
+        "model": "maintenance.standard-reference"
       },
       "provider": "record",
       "providerGate": true,

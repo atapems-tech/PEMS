@@ -26,8 +26,8 @@
             "name": "equipmentTagNumber"
           }
         ],
+        "model": "work.pm-plan",
         "permission": "Reliability.View",
-        "recordType": "work.pm-plan",
         "sort": [
           "next-due-date"
         ],
@@ -66,8 +66,8 @@
             }
           }
         ],
+        "model": "reliability.finding",
         "permission": "Reliability.View",
-        "recordType": "reliability.finding",
         "where": {
           "is-active": true
         }
@@ -148,8 +148,8 @@
             "name": "condition-point"
           }
         ],
+        "model": "maintenance.strategy",
         "permission": "Reliability.View",
-        "recordType": "maintenance.strategy",
         "where": {
           "condition-point": {
             "null": false

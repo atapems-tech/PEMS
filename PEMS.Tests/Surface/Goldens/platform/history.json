@@ -6,8 +6,8 @@
       "key": "history-import-commit",
       "kind": "action",
       "parameters": {
+        "model": "work.maintenance-history",
         "profile": "history-import-stage",
-        "recordType": "work.maintenance-history",
         "redirect": "/p/staged-import-review?batchId={id}&import=history-import"
       }
     },
@@ -17,8 +17,8 @@
       "key": "history-import-discard",
       "kind": "action",
       "parameters": {
+        "model": "work.maintenance-history",
         "profile": "history-import-stage",
-        "recordType": "work.maintenance-history",
         "redirect": "/p/history-import"
       }
     },
@@ -29,8 +29,8 @@
       "kind": "action",
       "parameters": {
         "get": true,
-        "profile": "history-import-stage",
-        "recordType": "work.maintenance-history"
+        "model": "work.maintenance-history",
+        "profile": "history-import-stage"
       }
     },
     "/a/history-import-reject": {
@@ -39,8 +39,8 @@
       "key": "history-import-reject",
       "kind": "action",
       "parameters": {
+        "model": "work.maintenance-history",
         "profile": "history-import-stage",
-        "recordType": "work.maintenance-history",
         "redirect": "/p/history-import"
       }
     },
@@ -56,7 +56,7 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "core.staged-import-row",
+        "model": "core.staged-import-row",
         "required": [
           "decision"
         ]
@@ -78,7 +78,7 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "core.staged-import-row",
+        "model": "core.staged-import-row",
         "required": [
           "decision"
         ]
@@ -184,6 +184,7 @@
         },
         "mappingVersion": "maintenance-history-v1",
         "maxRows": 5000,
+        "model": "work.maintenance-history",
         "normalizers": {
           "action-taken": "trim",
           "description": "trim",
@@ -198,7 +199,6 @@
           "stage": "MaintenanceHistoryImport.Create"
         },
         "profile": "history-import-stage",
-        "recordType": "work.maintenance-history",
         "redirect": "/p/staged-import-review?batchId={id}&import=history-import",
         "required": [
           "equipment",
@@ -226,8 +226,8 @@
       "kind": "action",
       "parameters": {
         "get": true,
-        "profile": "history-import-stage",
-        "recordType": "work.maintenance-history"
+        "model": "work.maintenance-history",
+        "profile": "history-import-stage"
       }
     },
     "/d/history-import-batches-grid": {
@@ -263,7 +263,7 @@
           "committed-at",
           "created-at"
         ],
-        "recordType": "core.staged-import-batch",
+        "model": "core.staged-import-batch",
         "search": [
           "file-name",
           "mapping-version",

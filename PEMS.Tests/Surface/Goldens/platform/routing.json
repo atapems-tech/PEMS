@@ -10,7 +10,7 @@
           "highThreshold": "high",
           "mediumThreshold": "medium"
         },
-        "recordType": "ai.confidence-setting",
+        "model": "ai.confidence-setting",
         "update": {
           "map": {
             "highThreshold": "high",
@@ -36,7 +36,7 @@
           "documentCategory": "category",
           "targetModule": "target-module"
         },
-        "recordType": "ai.routing-rule",
+        "model": "ai.routing-rule",
         "update": {
           "map": {
             "allowAutoRouting": "auto-route",
@@ -67,7 +67,7 @@
           "medium",
           "updated-at"
         ],
-        "recordType": "ai.confidence-setting"
+        "model": "ai.confidence-setting"
       },
       "provider": "record",
       "providerGate": true,
@@ -97,7 +97,7 @@
           "auto-route",
           "description"
         ],
-        "recordType": "ai.routing-rule",
+        "model": "ai.routing-rule",
         "search": [
           "category",
           "target-module",

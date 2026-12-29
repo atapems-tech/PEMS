@@ -43,7 +43,7 @@
                 }
               ],
               "lock": "'WarehouseIntake:WorkOrder:' + posted.workOrderId",
-              "recordType": "warehouse.store-requisition",
+              "model": "warehouse.store-requisition",
               "refuse": [
                 {
                   "message": {
@@ -335,7 +335,7 @@
             "parameters": {
               "flow": "warehouse.warehouse-intake",
               "idle": "skip",
-              "recordType": "work.work-order"
+              "model": "work.work-order"
             },
             "values": {
               "actionType": "literal:Complete",
@@ -397,7 +397,7 @@
                 }
               ],
               "lock": "'WarehouseIntake:WorkOrder:' + posted.workOrderId",
-              "recordType": "warehouse.store-requisition",
+              "model": "warehouse.store-requisition",
               "refuse": [
                 {
                   "message": {
@@ -714,7 +714,7 @@
             "parameters": {
               "flow": "warehouse.warehouse-intake",
               "idle": "skip",
-              "recordType": "work.work-order"
+              "model": "work.work-order"
             },
             "values": {
               "actionType": "literal:Complete",
@@ -750,7 +750,7 @@
           "noPermission",
           "nothingLeft"
         ],
-        "recordType": "warehouse.store-requisition",
+        "model": "warehouse.store-requisition",
         "rows": "header",
         "sets": {
           "header": {
@@ -1012,7 +1012,7 @@
           "unsourced",
           "requisitions"
         ],
-        "recordType": "warehouse.store-requisition",
+        "model": "warehouse.store-requisition",
         "rows": "lines",
         "sets": {
           "intake": {
@@ -1224,8 +1224,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{code} - {name}",
-        "order": "code",
-        "recordType": "warehouse.warehouse"
+        "model": "warehouse.warehouse",
+        "order": "code"
       },
       "permission": "StoreRequisition.View",
       "provider": "record-options",
@@ -1259,7 +1259,7 @@
             "name": "result-material-item_label"
           }
         ],
-        "recordType": "warehouse.import-row",
+        "model": "warehouse.import-row",
         "search": [
           "raw-mrs-no",
           "raw-supplier",
@@ -1280,7 +1280,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "raw-mrs-no",
-        "recordType": "warehouse.import-row"
+        "model": "warehouse.import-row"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1328,7 +1328,7 @@
             "name": "received-by_label"
           }
         ],
-        "recordType": "warehouse.irn",
+        "model": "warehouse.irn",
         "search": [
           "irn-number",
           "notes"
@@ -1367,7 +1367,7 @@
             "name": "dispositioned-by_label"
           }
         ],
-        "recordType": "warehouse.irn-disposition",
+        "model": "warehouse.irn-disposition",
         "search": [
           "overall-result",
           "notes",
@@ -1386,7 +1386,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "overall-result",
-        "recordType": "warehouse.irn-disposition"
+        "model": "warehouse.irn-disposition"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1418,7 +1418,7 @@
             "name": "changed-by_label"
           }
         ],
-        "recordType": "warehouse.irn-history",
+        "model": "warehouse.irn-history",
         "search": [
           "from-status",
           "to-status",
@@ -1437,7 +1437,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "to-status",
-        "recordType": "warehouse.irn-history"
+        "model": "warehouse.irn-history"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1496,7 +1496,7 @@
             "name": "order-line_label"
           }
         ],
-        "recordType": "warehouse.irn-line",
+        "model": "warehouse.irn-line",
         "search": [
           "notes",
           "rejection-action",
@@ -1517,7 +1517,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "material-item",
-        "recordType": "warehouse.irn-line"
+        "model": "warehouse.irn-line"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1528,7 +1528,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "irn-number",
-        "recordType": "warehouse.irn"
+        "model": "warehouse.irn"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1538,7 +1538,7 @@
       "key": "warehouse.irn.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "warehouse.irn"
+        "model": "warehouse.irn"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -1590,7 +1590,7 @@
             "name": "vendor_label"
           }
         ],
-        "recordType": "warehouse.material-item",
+        "model": "warehouse.material-item",
         "search": [
           "material-code",
           "material-type",
@@ -1616,7 +1616,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "material-code",
-        "recordType": "warehouse.material-item"
+        "model": "warehouse.material-item"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1682,7 +1682,7 @@
             "name": "employee_label"
           }
         ],
-        "recordType": "warehouse.movement",
+        "model": "warehouse.movement",
         "search": [
           "transaction-type",
           "reference-type",
@@ -1701,7 +1701,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "transaction-type",
-        "recordType": "warehouse.movement"
+        "model": "warehouse.movement"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1751,7 +1751,7 @@
             "name": "inspection-plan_label"
           }
         ],
-        "recordType": "warehouse.order-line",
+        "model": "warehouse.order-line",
         "search": [
           "description"
         ],
@@ -1768,7 +1768,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "description",
-        "recordType": "warehouse.order-line"
+        "model": "warehouse.order-line"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1843,7 +1843,7 @@
             "name": "dismissed-by_label"
           }
         ],
-        "recordType": "warehouse.replenishment",
+        "model": "warehouse.replenishment",
         "search": [
           "notice-codes",
           "blocking-codes",
@@ -1898,7 +1898,7 @@
             "name": "actor_label"
           }
         ],
-        "recordType": "warehouse.replenishment-history",
+        "model": "warehouse.replenishment-history",
         "search": [
           "action",
           "from-status",
@@ -1919,7 +1919,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "action",
-        "recordType": "warehouse.replenishment-history"
+        "model": "warehouse.replenishment-history"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1956,7 +1956,7 @@
             "name": "requested-by_label"
           }
         ],
-        "recordType": "warehouse.replenishment-run",
+        "model": "warehouse.replenishment-run",
         "search": [
           "request-key",
           "status",
@@ -1976,7 +1976,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "request-key",
-        "recordType": "warehouse.replenishment-run"
+        "model": "warehouse.replenishment-run"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2010,7 +2010,7 @@
             "name": "store-requisition-line_label"
           }
         ],
-        "recordType": "warehouse.replenishment-source",
+        "model": "warehouse.replenishment-source",
         "search": [],
         "sort": [
           "-created-at"
@@ -2025,7 +2025,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "source-type",
-        "recordType": "warehouse.replenishment-source"
+        "model": "warehouse.replenishment-source"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2036,7 +2036,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "input-fingerprint",
-        "recordType": "warehouse.replenishment"
+        "model": "warehouse.replenishment"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2046,7 +2046,7 @@
       "key": "warehouse.replenishment.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "warehouse.replenishment"
+        "model": "warehouse.replenishment"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -2103,7 +2103,7 @@
             "name": "reserved-by_label"
           }
         ],
-        "recordType": "warehouse.reservation",
+        "model": "warehouse.reservation",
         "search": [
           "status"
         ],
@@ -2120,7 +2120,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "status",
-        "recordType": "warehouse.reservation"
+        "model": "warehouse.reservation"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2160,7 +2160,7 @@
             "name": "storage-location_label"
           }
         ],
-        "recordType": "warehouse.stock",
+        "model": "warehouse.stock",
         "search": [],
         "sort": [
           "-created-at"
@@ -2175,7 +2175,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "on-hand-quantity",
-        "recordType": "warehouse.stock"
+        "model": "warehouse.stock"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2224,7 +2224,7 @@
             "name": "approved-by_label"
           }
         ],
-        "recordType": "warehouse.store-requisition",
+        "model": "warehouse.store-requisition",
         "search": [
           "requisition-number",
           "purpose"
@@ -2264,7 +2264,7 @@
             "name": "changed-by_label"
           }
         ],
-        "recordType": "warehouse.store-requisition-history",
+        "model": "warehouse.store-requisition-history",
         "search": [
           "from-status",
           "to-status",
@@ -2284,7 +2284,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "to-status",
-        "recordType": "warehouse.store-requisition-history"
+        "model": "warehouse.store-requisition-history"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2317,7 +2317,7 @@
             "name": "material-item_label"
           }
         ],
-        "recordType": "warehouse.store-requisition-line",
+        "model": "warehouse.store-requisition-line",
         "search": [],
         "sort": [
           "-created-at"
@@ -2332,7 +2332,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "material-item",
-        "recordType": "warehouse.store-requisition-line"
+        "model": "warehouse.store-requisition-line"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2343,7 +2343,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "requisition-number",
-        "recordType": "warehouse.store-requisition"
+        "model": "warehouse.store-requisition"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2353,7 +2353,7 @@
       "key": "warehouse.store-requisition.workflow",
       "kind": "data-source",
       "parameters": {
-        "recordType": "warehouse.store-requisition"
+        "model": "warehouse.store-requisition"
       },
       "provider": "model-workflow",
       "providerGate": true,
@@ -10345,6 +10345,13 @@
       "warehouse-intake-lines",
       "warehouse-intake-warehouses"
     ],
+    "flow": [
+      "warehouse.irn",
+      "warehouse.irn-hold-resolution",
+      "warehouse.replenishment",
+      "warehouse.store-requisition",
+      "warehouse.warehouse-intake"
+    ],
     "form": [
       "warehouse-intake-source-all",
       "warehouse-intake-source-line"
@@ -10398,13 +10405,6 @@
     "reference-data": [
       "warehouse-material-categories",
       "warehouse-warehouses"
-    ],
-    "workflow": [
-      "warehouse.irn",
-      "warehouse.irn-hold-resolution",
-      "warehouse.replenishment",
-      "warehouse.store-requisition",
-      "warehouse.warehouse-intake"
     ]
   },
   "facts": {
@@ -10878,7 +10878,7 @@
                   "vendor-id": "vendor"
                 },
                 "name": "po",
-                "recordType": "supply.purchase-order"
+                "recordModel": "supply.purchase-order"
               }
             ],
             "field": "purchase-order",

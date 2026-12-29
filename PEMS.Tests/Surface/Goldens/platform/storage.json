@@ -1,0 +1,2274 @@
+{
+  "addresses": {
+    "/a/storage-locations-create": {
+      "handler": "record.create",
+      "handlerGate": true,
+      "key": "storage-locations-create",
+      "kind": "action",
+      "parameters": {
+        "gate": "create",
+        "map": {
+          "code": "code",
+          "name": "name",
+          "parentLocationId": "parent-location",
+          "warehouseId": "warehouse"
+        },
+        "model": "warehouse.storage-location"
+      },
+      "redirect": "/p/storage-locations",
+      "success": {
+        "en": "Storage location created.",
+        "fa": "محل نگهداری ایجاد شد."
+      }
+    },
+    "/a/storage-locations-edit": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "storage-locations-edit",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "name": "name",
+          "parentLocationId": "parent-location"
+        },
+        "model": "warehouse.storage-location",
+        "permission": "InventoryMasterData.Edit",
+        "required": [
+          "name"
+        ]
+      },
+      "redirect": "/p/storage-locations",
+      "success": {
+        "en": "Storage location saved.",
+        "fa": "محل نگهداری ذخیره شد."
+      }
+    },
+    "/a/storage-locations-toggle": {
+      "handler": "record.toggle",
+      "handlerGate": true,
+      "key": "storage-locations-toggle",
+      "kind": "action",
+      "parameters": {
+        "model": "warehouse.storage-location",
+        "permission": "InventoryMasterData.Edit"
+      },
+      "redirect": "/p/storage-locations",
+      "success": {
+        "en": "Status updated.",
+        "fa": "وضعیت به‌روز شد."
+      }
+    },
+    "/d/storage-locations-grid": {
+      "key": "storage-locations-grid",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "isActive": "is-active",
+          "parentLocationId": "parent-location",
+          "storageLocationId": "id",
+          "warehouse": "warehouseText",
+          "warehouseId": "warehouse"
+        },
+        "fields": [
+          "code",
+          "name",
+          "is-active",
+          "warehouse",
+          "parent-location"
+        ],
+        "lookups": [
+          {
+            "field": "warehouse",
+            "label": "name",
+            "name": "warehouseText"
+          },
+          {
+            "field": "parent-location",
+            "label": "name",
+            "name": "parent"
+          }
+        ],
+        "model": "warehouse.storage-location",
+        "search": [
+          "code",
+          "name"
+        ]
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/storage-locations-parent-location-id-options": {
+      "key": "storage-locations-parent-location-id-options",
+      "kind": "data-source",
+      "parameters": {
+        "label": "name",
+        "model": "warehouse.storage-location"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/storage-locations-warehouse-id-options": {
+      "key": "storage-locations-warehouse-id-options",
+      "kind": "data-source",
+      "parameters": {
+        "label": "name",
+        "model": "warehouse.warehouse"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/f/storage-locations": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "warehouseId",
+        "parentLocationId"
+      ],
+      "fields": {
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "messages": {
+            "required": {
+              "en": "Code is required.",
+              "fa": "کد الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "messages": {
+            "required": {
+              "en": "Name is required.",
+              "fa": "نام الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "parentLocationId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Parent location",
+            "fa": "محل والد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "parentLocationId",
+          "optionsFrom": "storage-locations-parent-location-id-options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "warehouseId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Warehouse",
+            "fa": "انبار"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "Warehouse is required.",
+              "fa": "انبار الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "warehouseId",
+          "optionsFrom": "storage-locations-warehouse-id-options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "storage-locations",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/storage-locations-create",
+      "title": {
+        "en": "New storage location",
+        "fa": "محل نگهداری جدید"
+      }
+    },
+    "/f/storage-locations/{id}": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "warehouseId",
+        "parentLocationId"
+      ],
+      "fields": {
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "messages": {
+            "required": {
+              "en": "Code is required.",
+              "fa": "کد الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "readOnly": true,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "messages": {
+            "required": {
+              "en": "Name is required.",
+              "fa": "نام الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "parentLocationId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Parent location",
+            "fa": "محل والد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "parentLocationId",
+          "optionsFrom": "storage-locations-parent-location-id-options",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "warehouseId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Warehouse",
+            "fa": "انبار"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "Warehouse is required.",
+              "fa": "انبار الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "warehouseId",
+          "optionsFrom": "storage-locations-warehouse-id-options",
+          "ordered": false,
+          "readOnly": true,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "storage-locations",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/storage-locations-edit",
+      "title": {
+        "en": "Edit storage location",
+        "fa": "ویرایش محل نگهداری"
+      }
+    },
+    "/p/storage-locations": {
+      "key": "storage-locations",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "code",
+            "name",
+            "warehouse",
+            "parent",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/storage-locations/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "inDialog": false,
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/storage-locations-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "parent": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Parent location",
+                "fa": "محل والد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "parent",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "warehouse": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Warehouse",
+                "fa": "انبار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "warehouse",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/storage-locations-grid"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New storage location",
+            "fa": "محل نگهداری جدید"
+          },
+          "links": {
+            "href": "/f/storage-locations"
+          }
+        }
+      },
+      "template": "entity-list",
+      "title": {
+        "en": "Storage locations",
+        "fa": "محل‌های نگهداری"
+      }
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "storage-locations-create",
+      "storage-locations-edit",
+      "storage-locations-toggle"
+    ],
+    "data-source": [
+      "storage-locations-grid",
+      "storage-locations-parent-location-id-options",
+      "storage-locations-warehouse-id-options"
+    ],
+    "form": [
+      "storage-locations"
+    ],
+    "page": [
+      "storage-locations"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/storage",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/storage-locations-create": true,
+        "/a/storage-locations-edit": true,
+        "/a/storage-locations-toggle": true,
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/storage-locations-create": true,
+        "/a/storage-locations-edit": true,
+        "/a/storage-locations-toggle": true,
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/storage-locations-create": true,
+        "/a/storage-locations-edit": true,
+        "/a/storage-locations-toggle": true,
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/storage-locations-create": true,
+        "/a/storage-locations-edit": true,
+        "/a/storage-locations-toggle": true,
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/a/storage-locations-edit": true,
+        "/a/storage-locations-toggle": true,
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/a/storage-locations-create": true,
+        "/a/storage-locations-edit": true,
+        "/a/storage-locations-toggle": true,
+        "/d/storage-locations-grid": true,
+        "/d/storage-locations-parent-location-id-options": true,
+        "/d/storage-locations-warehouse-id-options": true,
+        "/f/storage-locations": true,
+        "/f/storage-locations/{id}": true,
+        "/p/storage-locations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/storage-locations": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

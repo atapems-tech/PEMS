@@ -20,8 +20,8 @@
           "powerKW": "power-kw",
           "speedRPM": "speed-rpm"
         },
-        "onExisting": "update",
-        "recordType": "assets.rotating-equipment"
+        "model": "assets.rotating-equipment",
+        "onExisting": "update"
       },
       "redirect": "/p/mechanical-equipment-passport?id={mechanicalEquipmentId}",
       "success": {
@@ -48,8 +48,8 @@
           "orientation": "orientation",
           "volume": "volume"
         },
-        "onExisting": "update",
-        "recordType": "assets.static-equipment"
+        "model": "assets.static-equipment",
+        "onExisting": "update"
       },
       "redirect": "/p/mechanical-equipment-passport?id={mechanicalEquipmentId}",
       "success": {
@@ -71,7 +71,7 @@
           "model": "model",
           "tagNumber": "tag-number"
         },
-        "recordType": "assets.mechanical-equipment"
+        "model": "assets.mechanical-equipment"
       },
       "redirect": "/p/mechanical-equipments",
       "success": {
@@ -96,7 +96,7 @@
           "operatingPressure": "operating-pressure",
           "operatingTemperature": "operating-temperature"
         },
-        "recordType": "assets.mechanical-equipment",
+        "model": "assets.mechanical-equipment",
         "required": [
           "equipment-type"
         ]
@@ -113,7 +113,7 @@
       "key": "mechanical-equipment-toggle-active",
       "kind": "action",
       "parameters": {
-        "recordType": "assets.mechanical-equipment"
+        "model": "assets.mechanical-equipment"
       },
       "redirect": "/p/mechanical-equipments",
       "success": {
@@ -166,7 +166,7 @@
             "name": "unclassified"
           }
         ],
-        "recordType": "assets.mechanical-equipment",
+        "model": "assets.mechanical-equipment",
         "where": {
           "is-active": true
         }
@@ -187,17 +187,17 @@
         },
         "counts": [
           {
+            "model": "assets.rotating-equipment",
             "name": "rotating",
             "parent": "mechanical-equipment",
-            "recordType": "assets.rotating-equipment",
             "where": {
               "is-active": true
             }
           },
           {
+            "model": "assets.static-equipment",
             "name": "staticCount",
             "parent": "mechanical-equipment",
-            "recordType": "assets.static-equipment",
             "where": {
               "is-active": true
             }
@@ -210,7 +210,7 @@
           "model",
           "is-active"
         ],
-        "recordType": "assets.mechanical-equipment",
+        "model": "assets.mechanical-equipment",
         "search": [
           "tag-number",
           "equipment-type",
@@ -247,17 +247,17 @@
         ],
         "counts": [
           {
+            "model": "assets.rotating-equipment",
             "name": "rotatingCount",
             "parent": "mechanical-equipment",
-            "recordType": "assets.rotating-equipment",
             "where": {
               "is-active": true
             }
           },
           {
+            "model": "assets.static-equipment",
             "name": "staticCount",
             "parent": "mechanical-equipment",
-            "recordType": "assets.static-equipment",
             "where": {
               "is-active": true
             }
@@ -285,7 +285,7 @@
             "name": "equipmentTag"
           }
         ],
-        "recordType": "assets.mechanical-equipment",
+        "model": "assets.mechanical-equipment",
         "where": {
           "id": "param:id"
         }
@@ -319,7 +319,7 @@
           "lubrication-type",
           "description"
         ],
-        "recordType": "assets.rotating-equipment",
+        "model": "assets.rotating-equipment",
         "where": {
           "is-active": true,
           "mechanical-equipment": "param:id"
@@ -350,7 +350,7 @@
           "code-standard",
           "description"
         ],
-        "recordType": "assets.static-equipment",
+        "model": "assets.static-equipment",
         "where": {
           "is-active": true,
           "mechanical-equipment": "param:id"

@@ -27,7 +27,7 @@
               "match": {
                 "id": "id"
               },
-              "recordType": "warehouse.replenishment",
+              "model": "warehouse.replenishment",
               "refuse": [
                 {
                   "message": {
@@ -135,7 +135,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "warehouse.replenishment"
+              "model": "warehouse.replenishment"
             },
             "values": {
               "comment": "field:reason",
@@ -164,7 +164,7 @@
             "as": "move",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "warehouse.replenishment"
+              "model": "warehouse.replenishment"
             },
             "values": {
               "comment": "field:note",
@@ -679,7 +679,7 @@
             "write": "update"
           }
         ],
-        "recordType": "warehouse.replenishment",
+        "model": "warehouse.replenishment",
         "rows": "result",
         "sets": {
           "blockers": {
@@ -1826,7 +1826,7 @@
           "description",
           "refusal"
         ],
-        "recordType": "warehouse.replenishment",
+        "model": "warehouse.replenishment",
         "rows": "lines",
         "sets": {
           "heads": {
@@ -1937,7 +1937,7 @@
           "closedReason",
           "canSend"
         ],
-        "recordType": "warehouse.replenishment",
+        "model": "warehouse.replenishment",
         "rows": "rows",
         "sets": {
           "heads": {
@@ -2058,7 +2058,7 @@
           "by",
           "note"
         ],
-        "recordType": "warehouse.replenishment",
+        "model": "warehouse.replenishment",
         "rows": "rows",
         "sets": {
           "events": {
@@ -2145,7 +2145,7 @@
           "closed",
           "notDefinitive"
         ],
-        "recordType": "warehouse.replenishment",
+        "model": "warehouse.replenishment",
         "rows": "runs",
         "sets": {
           "runs": {
@@ -2190,7 +2190,7 @@
           "lastEvaluated",
           "unreservedDemand"
         ],
-        "recordType": "warehouse.replenishment",
+        "model": "warehouse.replenishment",
         "rows": "rows",
         "sets": {
           "heads": {
@@ -2269,7 +2269,7 @@
         "columns": [
           "text"
         ],
-        "recordType": "warehouse.replenishment",
+        "model": "warehouse.replenishment",
         "rows": "notes",
         "sets": {
           "notes": {
@@ -2314,7 +2314,7 @@
         "columns": [
           "text"
         ],
-        "recordType": "warehouse.replenishment",
+        "model": "warehouse.replenishment",
         "rows": "notes",
         "sets": {
           "notes": {
@@ -2364,7 +2364,7 @@
           "covered",
           "unreserved"
         ],
-        "recordType": "warehouse.replenishment",
+        "model": "warehouse.replenishment",
         "rows": "rows",
         "sets": {
           "heads": {

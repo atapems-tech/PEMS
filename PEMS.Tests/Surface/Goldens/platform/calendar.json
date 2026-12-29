@@ -51,6 +51,7 @@
             "name": "team"
           }
         ],
+        "model": "work.work-order",
         "overlaps": [
           {
             "by": "assigned-employee",
@@ -66,7 +67,6 @@
             "start": "planned-start"
           }
         ],
-        "recordType": "work.work-order",
         "sort": [
           "planned-start"
         ],

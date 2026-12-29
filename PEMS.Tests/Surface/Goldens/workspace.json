@@ -14,7 +14,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "workspace.dashboard-widget",
+        "model": "workspace.dashboard-widget",
         "search": [
           "widget-key",
           "size"
@@ -31,7 +31,7 @@
       "key": "workspace.dashboard-widget.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "workspace.dashboard-widget"
+        "model": "workspace.dashboard-widget"
       },
       "provider": "record-options",
       "providerGate": true,

@@ -17,7 +17,7 @@
             }
           }
         ],
-        "recordType": "reliability.predictive-model",
+        "model": "reliability.predictive-model",
         "where": {
           "is-active": true
         }
@@ -36,7 +36,7 @@
             "name": "resultCount"
           }
         ],
-        "recordType": "reliability.predictive-result",
+        "model": "reliability.predictive-result",
         "where": {
           "is-active": true
         }

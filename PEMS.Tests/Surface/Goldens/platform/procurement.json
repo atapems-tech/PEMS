@@ -18,7 +18,7 @@
                 "en": "The package was not found.",
                 "fa": "Package یافت نشد."
               },
-              "recordType": "supply.procurement-package"
+              "model": "supply.procurement-package"
             }
           },
           {
@@ -33,7 +33,7 @@
                 "type": "type",
                 "vendorId": "vendor"
               },
-              "recordType": "supply.procurement-communication"
+              "model": "supply.procurement-communication"
             }
           },
           {
@@ -44,7 +44,7 @@
                 "stage": "stage",
                 "status": "package-status"
               },
-              "recordType": "supply.procurement-package"
+              "model": "supply.procurement-package"
             },
             "values": {
               "id": "field:packageId",
@@ -61,7 +61,7 @@
                 "stage": "stage",
                 "status": "package-status"
               },
-              "recordType": "supply.procurement-package"
+              "model": "supply.procurement-package"
             },
             "values": {
               "id": "field:packageId",
@@ -78,7 +78,7 @@
                 "stage": "stage",
                 "status": "package-status"
               },
-              "recordType": "supply.procurement-package"
+              "model": "supply.procurement-package"
             },
             "values": {
               "id": "field:packageId",
@@ -142,7 +142,7 @@
                 "newStage": "stage",
                 "status": "package-status"
               },
-              "recordType": "supply.procurement-package"
+              "model": "supply.procurement-package"
             },
             "values": {
               "id": "field:packageId",
@@ -187,7 +187,7 @@
                 "en": "The package was not found.",
                 "fa": "Package یافت نشد."
               },
-              "recordType": "supply.procurement-package"
+              "model": "supply.procurement-package"
             }
           },
           {
@@ -200,7 +200,7 @@
                 "decision": "decision",
                 "packageId": "package"
               },
-              "recordType": "supply.procurement-approval"
+              "model": "supply.procurement-approval"
             }
           },
           {
@@ -211,7 +211,7 @@
                 "stage": "stage",
                 "status": "package-status"
               },
-              "recordType": "supply.procurement-package"
+              "model": "supply.procurement-package"
             },
             "values": {
               "id": "field:packageId",
@@ -273,7 +273,7 @@
                 "stage": "stage",
                 "status": "package-status"
               },
-              "recordType": "supply.procurement-package"
+              "model": "supply.procurement-package"
             },
             "values": {
               "closedDate": "literal:$now",
@@ -310,7 +310,7 @@
                 "en": "The clarification was not found in this package.",
                 "fa": "شفاف‌سازی در این بسته یافت نشد."
               },
-              "recordType": "supply.procurement-communication"
+              "model": "supply.procurement-communication"
             }
           },
           {
@@ -320,7 +320,7 @@
               "map": {
                 "actionStatus": "action-status"
               },
-              "recordType": "supply.procurement-communication"
+              "model": "supply.procurement-communication"
             },
             "values": {
               "id": "field:communicationId"
@@ -354,7 +354,7 @@
                 "projectId": "project",
                 "title": "title"
               },
-              "recordType": "supply.procurement-package"
+              "model": "supply.procurement-package"
             }
           },
           {
@@ -395,7 +395,7 @@
                 "en": "The package was not found.",
                 "fa": "Package یافت نشد."
               },
-              "recordType": "supply.procurement-package"
+              "model": "supply.procurement-package"
             }
           },
           {
@@ -404,8 +404,8 @@
               "map": {
                 "packageId": "package"
               },
-              "permission": "ProcurementPackage.Edit",
-              "recordType": "supply.material-requisition"
+              "model": "supply.material-requisition",
+              "permission": "ProcurementPackage.Edit"
             },
             "values": {
               "id": "field:mrId",
@@ -440,7 +440,7 @@
                 "en": "The clarification was not found in this package.",
                 "fa": "شفاف‌سازی در این بسته یافت نشد."
               },
-              "recordType": "supply.procurement-communication"
+              "model": "supply.procurement-communication"
             }
           },
           {
@@ -452,7 +452,7 @@
                 "communicationId": "communication",
                 "responseText": "response-text"
               },
-              "recordType": "supply.procurement-communication-response"
+              "model": "supply.procurement-communication-response"
             }
           },
           {
@@ -466,7 +466,7 @@
                 "responseDate": "response-date",
                 "responseText": "response-text"
               },
-              "recordType": "supply.procurement-communication"
+              "model": "supply.procurement-communication"
             },
             "values": {
               "actionStatus": "literal:Answered",
@@ -501,7 +501,7 @@
           "comment",
           "approval-date"
         ],
-        "recordType": "supply.procurement-approval",
+        "model": "supply.procurement-approval",
         "sort": [
           "-approval-date"
         ]
@@ -546,7 +546,7 @@
             "name": "vendorName"
           }
         ],
-        "recordType": "supply.procurement-communication",
+        "model": "supply.procurement-communication",
         "sort": [
           "-raised-date",
           "-id"
@@ -587,21 +587,21 @@
         ],
         "counts": [
           {
+            "model": "supply.material-requisition",
             "name": "mrs",
             "on": "id",
-            "parent": "package",
-            "recordType": "supply.material-requisition"
+            "parent": "package"
           },
           {
+            "model": "supply.mr-quotation",
             "name": "mrqs",
             "on": "id",
-            "parent": "package",
-            "recordType": "supply.mr-quotation"
+            "parent": "package"
           },
           {
+            "model": "supply.procurement-communication",
             "name": "openCommunications",
             "parent": "package",
-            "recordType": "supply.procurement-communication",
             "where": {
               "action-status": {
                 "ne": "Closed"
@@ -631,7 +631,7 @@
             "name": "disciplineText"
           }
         ],
-        "recordType": "supply.procurement-package"
+        "model": "supply.procurement-package"
       },
       "permission": "ProcurementPackage.View",
       "provider": "record",
@@ -643,7 +643,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "organization.discipline"
+        "model": "organization.discipline"
       },
       "permission": "ProcurementPackage.Create",
       "provider": "record-options",
@@ -674,7 +674,7 @@
           "required-date",
           "package"
         ],
-        "recordType": "supply.material-requisition",
+        "model": "supply.material-requisition",
         "where": {
           "package": "param:id"
         }
@@ -689,7 +689,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "project-name",
-        "recordType": "core.project"
+        "model": "core.project"
       },
       "permission": "ProcurementPackage.Create",
       "provider": "record-options",
@@ -726,7 +726,7 @@
             "name": "mrNumber"
           }
         ],
-        "recordType": "supply.mr-quotation",
+        "model": "supply.mr-quotation",
         "where": {
           "package": "param:id"
         }
@@ -745,7 +745,7 @@
             "stage",
             "package-status"
           ],
-          "recordType": "supply.procurement-package",
+          "model": "supply.procurement-package",
           "where": {
             "id": "param:id"
           }
@@ -805,7 +805,7 @@
             "name": "awardedBid"
           }
         ],
-        "recordType": "supply.tender",
+        "model": "supply.tender",
         "where": {
           "package": "param:id"
         }
@@ -821,7 +821,7 @@
       "parameters": {
         "activeOnly": false,
         "label": "mr-number",
-        "recordType": "supply.material-requisition",
+        "model": "supply.material-requisition",
         "where": {
           "package": {
             "null": true
@@ -838,7 +838,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "supply.vendor"
+        "model": "supply.vendor"
       },
       "permission": "ProcurementPackage.Edit",
       "provider": "record-options",
@@ -862,21 +862,21 @@
         },
         "counts": [
           {
+            "model": "supply.material-requisition",
             "name": "mrs",
             "on": "id",
-            "parent": "package",
-            "recordType": "supply.material-requisition"
+            "parent": "package"
           },
           {
+            "model": "supply.mr-quotation",
             "name": "mrqs",
             "on": "id",
-            "parent": "package",
-            "recordType": "supply.mr-quotation"
+            "parent": "package"
           },
           {
+            "model": "supply.procurement-communication",
             "name": "openCommunications",
             "parent": "package",
-            "recordType": "supply.procurement-communication",
             "where": {
               "action-status": {
                 "ne": "Closed"
@@ -906,7 +906,7 @@
             "name": "disciplineText"
           }
         ],
-        "recordType": "supply.procurement-package",
+        "model": "supply.procurement-package",
         "sort": [
           "-created-at"
         ],

@@ -205,7 +205,7 @@
                 "en": "The sender organisation was not found.",
                 "fa": "سازمان فرستنده پیدا نشد."
               },
-              "recordType": "correspondence.party",
+              "model": "correspondence.party",
               "where": {
                 "is-active": true
               }
@@ -219,8 +219,8 @@
               "match": {
                 "name": "partyName"
               },
+              "model": "correspondence.party",
               "optional": true,
-              "recordType": "correspondence.party",
               "where": {
                 "is-active": true
               }
@@ -241,7 +241,7 @@
                 "newPartyType": "party-type",
                 "partyName": "name"
               },
-              "recordType": "correspondence.party"
+              "model": "correspondence.party"
             },
             "values": {
               "id": "literal:",
@@ -279,7 +279,7 @@
                 "en": "The selected letter cannot be replied to.",
                 "fa": "به نامه‌ی انتخاب‌شده نمی‌توان پاسخ داد."
               },
-              "recordType": "correspondence.letter",
+              "model": "correspondence.letter",
               "where": {
                 "is-active": true,
                 "letter-type": "Outgoing",
@@ -305,9 +305,9 @@
                 "party": "partyId",
                 "sender-reference": "reference"
               },
+              "model": "correspondence.letter",
               "optional": true,
               "order": "id",
-              "recordType": "correspondence.letter",
               "where": {
                 "is-active": true,
                 "letter-type": "Incoming"
@@ -401,7 +401,7 @@
                 "state": "state",
                 "subject": "subject"
               },
-              "recordType": "correspondence.letter"
+              "model": "correspondence.letter"
             },
             "values": {
               "body": "step:v.body",
@@ -434,7 +434,7 @@
                 "en": "The project was not found.",
                 "fa": "پروژه پیدا نشد."
               },
-              "recordType": "correspondence.letter",
+              "model": "correspondence.letter",
               "where": {
                 "exists": {
                   "match": {
@@ -462,7 +462,7 @@
                 "en": "The contract does not belong to this project.",
                 "fa": "این قرارداد متعلق به این پروژه نیست."
               },
-              "recordType": "correspondence.letter",
+              "model": "correspondence.letter",
               "where": {
                 "exists": {
                   "match": {
@@ -489,7 +489,7 @@
                 "en": "The discipline was not found.",
                 "fa": "دیسیپلین پیدا نشد."
               },
-              "recordType": "correspondence.letter",
+              "model": "correspondence.letter",
               "where": {
                 "exists": {
                   "match": {
@@ -522,7 +522,7 @@
                 "referredBy": "referred-by",
                 "responseDueDate": "due-date"
               },
-              "recordType": "correspondence.letter-referral"
+              "model": "correspondence.letter-referral"
             },
             "values": {
               "id": "literal:",
@@ -537,7 +537,7 @@
             "as": "closed",
             "handler": "record.update-where",
             "parameters": {
-              "recordType": "correspondence.letter",
+              "model": "correspondence.letter",
               "set": {
                 "closed-date": "now()",
                 "status": "'Closed'"
@@ -563,8 +563,8 @@
               "file": "original",
               "hash": true,
               "id": "letterId",
+              "model": "correspondence.letter",
               "official": true,
-              "recordType": "correspondence.letter",
               "role": "Original"
             },
             "values": {
@@ -579,9 +579,9 @@
               "hash": true,
               "id": "letterId",
               "maxFiles": 9,
+              "model": "correspondence.letter",
               "multiple": true,
               "optional": true,
-              "recordType": "correspondence.letter",
               "role": "Attachment"
             },
             "values": {
@@ -592,7 +592,7 @@
             "as": "arrived",
             "handler": "workflow.transition",
             "parameters": {
-              "recordType": "correspondence.letter"
+              "model": "correspondence.letter"
             },
             "values": {
               "id": "step:l.id",
@@ -639,7 +639,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "organization.discipline"
+        "model": "organization.discipline"
       },
       "permission": "Correspondence.Create",
       "provider": "record-options",
@@ -651,8 +651,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{document-no}",
+        "model": "documents.item",
         "order": "document-no",
-        "recordType": "documents.item",
         "value": "id"
       },
       "permission": "EngineeringDocuments.View",
@@ -665,8 +665,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{first-name} {last-name}",
-        "order": "last-name",
-        "recordType": "organization.employee"
+        "model": "organization.employee",
+        "order": "last-name"
       },
       "permission": "Correspondence.Create",
       "provider": "record-options",
@@ -678,7 +678,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "project-name",
-        "recordType": "core.project"
+        "model": "core.project"
       },
       "permission": "Correspondence.Create",
       "provider": "record-options",
@@ -690,8 +690,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{mr-number}",
+        "model": "supply.material-requisition",
         "order": "mr-number",
-        "recordType": "supply.material-requisition",
         "value": "id"
       },
       "permission": "MaterialRequisition.View",
@@ -704,8 +704,8 @@
       "kind": "data-source",
       "parameters": {
         "label": "{transmittal-no}",
+        "model": "documents.transmittal",
         "order": "transmittal-date",
-        "recordType": "documents.transmittal",
         "value": "id"
       },
       "permission": "Transmittal.View",
@@ -735,7 +735,7 @@
           "response-due-date"
         ],
         "limit": 30,
-        "recordType": "correspondence.letter",
+        "model": "correspondence.letter",
         "sort": [
           "-letter-date"
         ],
@@ -808,7 +808,7 @@
             "name": "pendingIssue"
           }
         ],
-        "recordType": "documents.item",
+        "model": "documents.item",
         "where": {
           "is-active": true,
           "status": "Approved"
@@ -839,7 +839,7 @@
           "updated-at",
           "created-at"
         ],
-        "recordType": "documents.item",
+        "model": "documents.item",
         "sort": [
           "-updated-at"
         ],
@@ -890,7 +890,7 @@
           "related-mr"
         ],
         "limit": 10,
-        "recordType": "correspondence.letter",
+        "model": "correspondence.letter",
         "sort": [
           "-letter-date"
         ],
@@ -920,7 +920,7 @@
           "letter-date"
         ],
         "limit": 15,
-        "recordType": "correspondence.letter",
+        "model": "correspondence.letter",
         "sort": [
           "-letter-date"
         ],
@@ -956,7 +956,7 @@
             "name": "unlinkedIncoming"
           }
         ],
-        "recordType": "correspondence.letter",
+        "model": "correspondence.letter",
         "where": {
           "is-active": true,
           "letter-type": "Incoming",

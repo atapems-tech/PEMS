@@ -6,7 +6,7 @@
       "key": "admin.change-set.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "admin.change-set"
+        "model": "admin.change-set"
       },
       "permission": "admin.change-set.delete",
       "success": {
@@ -87,7 +87,7 @@
           "published-by": "published-by",
           "status": "status"
         },
-        "recordType": "admin.change-set"
+        "model": "admin.change-set"
       },
       "permission": "admin.change-set.write",
       "redirect": "/admin/change-set/{id}",
@@ -102,7 +102,7 @@
       "key": "admin.schema-ledger.delete",
       "kind": "action",
       "parameters": {
-        "recordType": "admin.schema-ledger"
+        "model": "admin.schema-ledger"
       },
       "permission": "admin.schema-ledger.delete",
       "success": {
@@ -193,7 +193,7 @@
           "target": "target",
           "version": "version"
         },
-        "recordType": "admin.schema-ledger"
+        "model": "admin.schema-ledger"
       },
       "permission": "admin.schema-ledger.write",
       "redirect": "/admin/schema-ledger/{id}",
@@ -511,7 +511,7 @@
             "name": "status_label"
           }
         ],
-        "recordType": "admin.change-set",
+        "model": "admin.change-set",
         "search": [
           "name",
           "description"
@@ -530,7 +530,7 @@
       "kind": "data-source",
       "parameters": {
         "label": "name",
-        "recordType": "admin.change-set"
+        "model": "admin.change-set"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -568,7 +568,7 @@
             "name": "result_label"
           }
         ],
-        "recordType": "admin.schema-ledger",
+        "model": "admin.schema-ledger",
         "search": [
           "module",
           "model",
@@ -589,7 +589,7 @@
       "key": "admin.schema-ledger.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "admin.schema-ledger"
+        "model": "admin.schema-ledger"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -608,7 +608,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "admin.workflow-candidate",
+        "model": "admin.workflow-candidate",
         "search": [
           "reason"
         ],
@@ -625,7 +625,7 @@
       "key": "admin.workflow-candidate.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "admin.workflow-candidate"
+        "model": "admin.workflow-candidate"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -651,7 +651,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "admin.workflow-history",
+        "model": "admin.workflow-history",
         "search": [
           "module",
           "model",
@@ -675,7 +675,7 @@
       "key": "admin.workflow-history.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "admin.workflow-history"
+        "model": "admin.workflow-history"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -698,7 +698,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "admin.workflow-task",
+        "model": "admin.workflow-task",
         "search": [
           "module",
           "model",
@@ -719,7 +719,7 @@
       "key": "admin.workflow-task.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "admin.workflow-task"
+        "model": "admin.workflow-task"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -744,7 +744,7 @@
           "created-at"
         ],
         "lookups": [],
-        "recordType": "admin.workflow-vote",
+        "model": "admin.workflow-vote",
         "search": [
           "module",
           "model",
@@ -767,7 +767,7 @@
       "key": "admin.workflow-vote.options",
       "kind": "data-source",
       "parameters": {
-        "recordType": "admin.workflow-vote"
+        "model": "admin.workflow-vote"
       },
       "provider": "record-options",
       "providerGate": true,
