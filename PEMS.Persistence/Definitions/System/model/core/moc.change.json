@@ -438,23 +438,90 @@
                 { "key": "training-required", "type": null },
                 { "key": "training-completed", "type": null },
                 { "key": "closed-date", "type": "date" }
-              ]
+              ],
+              "hero": {
+                "titleKey": "moc-number",
+                "subtitleKey": "title",
+                "metaTemplate": "{{projectName}} · {{disciplineName}}",
+                "badges": [
+                  { "key": "statusName", "tone": "info" },
+                  { "key": "changeTypeName", "tone": "primary" },
+                  { "key": "riskLevelName", "tone": "warning" }
+                ],
+                "actions": [
+                  {
+                    "label": { "en": "Assess the risk", "fa": "ارزیابی ریسک" },
+                    "href": "/f/moc-assess-risk?mocId={{params.id}}",
+                    "icon": "bi-shield-exclamation",
+                    "primary": true,
+                    "modal": true,
+                    "when": "canAssessRisk"
+                  },
+                  {
+                    "label": { "en": "Approve", "fa": "تأیید" },
+                    "href": "/f/moc-approve?mocId={{params.id}}",
+                    "icon": "bi-check2-circle",
+                    "primary": true,
+                    "modal": true,
+                    "when": "canApproveOrReject"
+                  },
+                  {
+                    "label": { "en": "Reject", "fa": "رد" },
+                    "href": "/f/moc-reject?mocId={{params.id}}",
+                    "icon": "bi-x-circle",
+                    "modal": true,
+                    "when": "canApproveOrReject"
+                  },
+                  {
+                    "label": { "en": "Record implementation", "fa": "ثبت اجرا" },
+                    "href": "/f/moc-record-implementation?mocId={{params.id}}",
+                    "icon": "bi-wrench",
+                    "modal": true,
+                    "when": "canImplementOrClose"
+                  },
+                  {
+                    "label": { "en": "Documents updated", "fa": "مدارک به‌روز شد" },
+                    "href": "/f/moc-mark-documents-updated?mocId={{params.id}}",
+                    "icon": "bi-file-earmark-check",
+                    "modal": true,
+                    "when": "canImplementOrClose"
+                  },
+                  {
+                    "label": { "en": "Training completed", "fa": "آموزش تکمیل شد" },
+                    "href": "/f/moc-mark-training-completed?mocId={{params.id}}",
+                    "icon": "bi-mortarboard",
+                    "modal": true,
+                    "when": "canImplementOrClose"
+                  },
+                  {
+                    "label": { "en": "Close", "fa": "بستن" },
+                    "href": "/f/moc-close?mocId={{params.id}}",
+                    "icon": "bi-flag",
+                    "primary": true,
+                    "modal": true,
+                    "when": "canImplementOrClose"
+                  },
+                  {
+                    "label": { "en": "Add an attachment", "fa": "افزودن پیوست" },
+                    "href": "/f/moc-upload-attachment?mocId={{params.id}}",
+                    "icon": "bi-paperclip",
+                    "modal": true,
+                    "when": "canAttach"
+                  },
+                  {
+                    "label": { "en": "Back to list", "fa": "بازگشت به فهرست" },
+                    "href": "/moc/change",
+                    "icon": "bi-arrow-left"
+                  }
+                ]
+              }
             },
             {
-              "id": "actions",
-              "blocks": [
-                { "href": "/f/moc-assess-risk?mocId={{params.id}}", "text": { "en": "Assess the risk", "fa": "ارزیابی ریسک" } },
-                { "href": "/f/moc-approve?mocId={{params.id}}", "text": { "en": "Approve", "fa": "تأیید" } },
-                { "href": "/f/moc-reject?mocId={{params.id}}", "text": { "en": "Reject", "fa": "رد" } },
-                { "href": "/f/moc-record-implementation?mocId={{params.id}}", "text": { "en": "Record the implementation", "fa": "ثبت اجرا" } },
-                { "href": "/f/moc-mark-documents-updated?mocId={{params.id}}", "text": { "en": "Documents updated", "fa": "مدارک به‌روز شد" } },
-                { "href": "/f/moc-mark-training-completed?mocId={{params.id}}", "text": { "en": "Training completed", "fa": "آموزش تکمیل شد" } },
-                { "href": "/f/moc-close?mocId={{params.id}}", "text": { "en": "Close", "fa": "بستن" } },
-                { "href": "/f/moc-upload-attachment?mocId={{params.id}}", "text": { "en": "Add an attachment", "fa": "افزودن پیوست" } },
-                { "href": "/moc/change", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
-              ]
-            },
-            { "id": "attachments", "component": "def:moc-attachments", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+              "id": "attachments",
+              "tab": { "key": "attachments", "label": { "en": "Attachments", "fa": "پیوست‌ها" }, "icon": "bi-paperclip", "variant": "minimal", "default": true, "showCount": true },
+              "component": "def:moc-attachments",
+              "inputs": { "asked": "?f.id={{params.id|url}}" }
+            }
           ]
         },
         "reads": {
@@ -495,6 +562,12 @@
               { "name": "changeTypeName", "field": "change-type" },
               { "name": "riskLevelName", "field": "risk-level" },
               { "name": "statusName", "field": "status" }
+            ],
+            "computed": [
+              { "name": "canAssessRisk", "expression": "row.status in ['Draft', 'Requested', 'RiskAssessment']" },
+              { "name": "canApproveOrReject", "expression": "row.status in ['RiskAssessed', 'PendingApproval', 'SeniorApproval']" },
+              { "name": "canImplementOrClose", "expression": "row.status in ['Approved', 'InImplementation', 'Closure']" },
+              { "name": "canAttach", "expression": "row.status != 'Closed' and row.status != 'Rejected'" }
             ],
             "as": { "mocId": "id", "workflowStage": "statusName" }
           }
