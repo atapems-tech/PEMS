@@ -273,28 +273,31 @@
         "layout": "detail-page",
         "permission": "WorkRequest.View",
         "columns": [
-          { "key": "requestNumber", "header": { "en": "Request", "fa": "درخواست" }, "width": 140 },
-          { "key": "title", "width": 320 },
-          { "key": "status" },
-          { "key": "priority", "width": 100 },
+          { "key": "requestNumber", "header": { "en": "Request", "fa": "درخواست" }, "width": 155, "href": "/p/work-request-details?id={id}" },
+          { "key": "title", "width": 340 },
+          { "key": "status", "width": 125, "type": "badge", "tones": { "Submitted": "info", "Approved": "success", "Rejected": "danger", "Converted": "primary" } },
+          { "key": "priority", "width": 105, "type": "badge", "tones": { "Low": "neutral", "Normal": "info", "High": "warning", "Urgent": "danger", "Critical": "danger" } },
           { "key": "requestedBy", "header": { "en": "Requested by", "fa": "درخواست‌دهنده" }, "width": 180 },
-          { "key": "requestedDate", "header": { "en": "Date", "fa": "تاریخ" }, "type": "date" },
-          { "key": "equipmentTag", "width": 130 }
+          { "key": "requestedDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 130, "type": "date" },
+          { "key": "equipmentTag", "width": 145 }
         ],
         "width": 120,
-        "buttons": [{ "key": "open", "url": "/p/work-request-details?id={id}" }],
-        "buttonsWidth": 120,
         "args": { "url": "/d/work-request-list", "idField": "workRequestId", "filtered": true },
         "parts": {
           "content": [
+            {
+              "id": "new",
+              "component": "button",
+              "settings": { "tone": "primary" },
+              "inputs": { "label": { "en": "New work request", "fa": "درخواست کار جدید" }, "icon": "bi-plus-lg", "href": "/f/work-request-create" }
+            },
             {
               "id": "filters",
               "filters": [{ "name": "status", "kind": "select", "source": "/d/work.work-request.status.options" }],
               "inputId": "work-request-filters",
               "resetUrl": "/p/work-requests"
             },
-            { "id": "new", "blocks": [{ "href": "/f/work-request-create", "text": { "en": "New work request", "fa": "درخواست کار جدید" } }] },
-            { "id": "requests", "list": "data-grid", "settings": { "pageSize": 25, "height": 520 } }
+            { "id": "requests", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25 } }
           ]
         },
         "rows": {
