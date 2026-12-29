@@ -1604,7 +1604,8 @@
                   "fa": "واحد"
                 }
               }
-            ]
+            ],
+            "movable": false
           },
           "kind": "textArea",
           "label": {
@@ -1870,7 +1871,8 @@
                   "fa": "واحد"
                 }
               }
-            ]
+            ],
+            "movable": false
           },
           "kind": "textArea",
           "label": {
