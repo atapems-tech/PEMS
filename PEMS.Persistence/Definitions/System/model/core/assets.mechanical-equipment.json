@@ -77,15 +77,6 @@
         },
         "parts": {
           "content": [
-            {
-              "source": "/d/mechanical-equipment-counts",
-              "tiles": [
-                { "id": "k-total", "value": "total", "label": { "en": "Total", "fa": "کل" }, "icon": "bi-collection" },
-                { "id": "k-rotating", "value": "rotating", "label": { "en": "Rotating", "fa": "دوار" }, "icon": "bi-arrow-repeat" },
-                { "id": "k-static", "value": "static", "label": { "en": "Static", "fa": "ثابت" }, "icon": "bi-box" },
-                { "id": "k-unclassified", "value": "unclassified", "label": { "en": "Unclassified", "fa": "طبقه‌بندی‌نشده" }, "icon": "bi-question-circle" }
-              ]
-            },
             { "id": "list", "list": "def:entity-list" }
           ]
         },

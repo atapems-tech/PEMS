@@ -761,7 +761,6 @@
         "parts": {
           "content": [
             { "id": "filters", "filters": { "use": "filters" }, "inputId": "work-orders-filters", "resetUrl": "/p/work-orders" },
-            { "id": "counts", "component": "def:work-order-counts" },
             {
               "id": "links",
               "component": "content-blocks",
@@ -1186,7 +1185,6 @@
               "inputId": "work-orders-mine-filters",
               "resetUrl": "/p/work-orders-mine"
             },
-            { "id": "counts", "component": "def:work-orders-mine-counts" },
             {
               "id": "links",
               "component": "content-blocks",
