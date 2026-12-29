@@ -32,7 +32,11 @@ public static partial class DefinitionSections
 
     /// <summary>The part (<paramref name="kind"/>, <paramref name="key"/>) the definition holds (a member or its head), or null.</summary>
     public static SectionedDefinition? Locate(string containerKind, string containerKey, JsonObject payload, string kind, string key)
-        => Expand(containerKind, containerKey, payload).Definitions.FirstOrDefault(d => d.Kind == kind && d.Key == key);
+    {
+        var parts = Expand(containerKind, containerKey, payload).Definitions;
+        return parts.FirstOrDefault(d => d.Kind == kind && d.Key == key)
+            ?? NestedDefinitions.WithoutHead(containerKind, payload, parts).FirstOrDefault(d => d.Kind == kind && d.Key == key);
+    }
 
     /// <summary>A new screen that holds one part, for a part made on its own (a page, form, data source, action or component); null for a kind no screen
     /// holds.</summary>
@@ -44,7 +48,8 @@ public static partial class DefinitionSections
     public static string? Replace(string containerKind, JsonObject payload, SectionedDefinition held, JsonObject flat)
     {
         if (held.Nest is { } nest)
-            return NestedDefinitions.PayloadIn(payload, nest) is { } inner ? Replace(nest.Kind, inner, held with { Nest = null }, flat)
+            return NestedDefinitions.PayloadIn(payload, nest) is { } inner ? held.Whole ? SharedPieces.Edit(inner, all => Become(all, flat))
+                : Replace(nest.Kind, inner, held with { Nest = null }, flat)
                 : $"The {nest.Kind} '{nest.Key}' is not in the {containerKind} any more.";
         if (MenuSection.Holds(held)) return MenuSection.Replace(containerKind, held, payload, flat);
         if (!held.Own) return ReplaceMember(containerKind, payload, held, flat);
@@ -66,6 +71,13 @@ public static partial class DefinitionSections
             foreach (var (name, row) in rows) ReplaceSection(payload, name, row, before, flat, containerKind == Model);
             if (containerKind == Model) AdoptedColumns.KeepOwn((payload["storage"] as JsonObject)?["adopt"] as JsonObject, flat);
         }
+        return null;
+    }
+
+    private static string? Become(JsonObject document, JsonObject other)
+    {
+        document.Clear();
+        foreach (var (name, value) in other) document[name] = value?.DeepClone();
         return null;
     }
 

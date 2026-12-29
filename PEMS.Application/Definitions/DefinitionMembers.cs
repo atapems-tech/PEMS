@@ -265,7 +265,8 @@ public static class DefinitionMembers
                 current[nest.Section]![nest.Key] = given.DeepClone();
                 return current.ToJsonString();
             }
-            if (WithMember(nest.Kind, nest.Key, inner.ToJsonString(), given["payload"]!.ToJsonString(), kind, key) is not { } changed) return null;
+            var sourcePayload = given["payload"]!.ToJsonString();
+            if ((held.Whole ? sourcePayload : WithMember(nest.Kind, nest.Key, inner.ToJsonString(), sourcePayload, kind, key)) is not { } changed) return null;
             there["payload"] = JsonNode.Parse(changed);
             if (held.Own)
                 foreach (var text in new[] { "title", "description" })

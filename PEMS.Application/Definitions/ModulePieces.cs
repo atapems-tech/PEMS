@@ -1,4 +1,6 @@
 using System.Collections.Concurrent;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
@@ -32,6 +34,27 @@ public sealed class ModulePieces
             foreach (var model in ModelsOf(group).Where(m => Has(module, payload, m))) _access.TryAdd(model, access);
         }
         foreach (var model in (payload["contents"]?[Models] as JsonArray ?? []).Select(Str).OfType<string>()) _access.TryAdd(model, null);
+    }
+
+    /// <summary>What a definition written out with these pieces depends on, as one short text: these, the published and the shipped ones.</summary>
+    public string Basis()
+    {
+        var all = new StringBuilder();
+        foreach (var pieces in new[] { this, _published })
+        {
+            foreach (var module in pieces._deciding.Order(StringComparer.Ordinal)) all.Append(module).Append('\n');
+            Say(all, pieces._access);
+            Say(all, pieces._pieces!);
+        }
+        Say(all, ShippedAccess);
+        Say(all, Shipped!);
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(all.ToString())));
+    }
+
+    private static void Say(StringBuilder all, IEnumerable<KeyValuePair<string, string?>> texts)
+    {
+        foreach (var (name, text) in texts.OrderBy(t => t.Key, StringComparer.Ordinal)) all.Append(name).Append('=').Append(text ?? "-").Append('\n');
+        all.Append('\n');
     }
 
     /// <summary>These are the pieces of the published modules from now on.</summary>

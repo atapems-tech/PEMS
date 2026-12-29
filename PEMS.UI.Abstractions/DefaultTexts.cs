@@ -24,6 +24,11 @@ public static class DefaultTexts
 
     private static volatile IReadOnlyDictionary<string, TranslatableText> _changed = new Dictionary<string, TranslatableText>(StringComparer.Ordinal);
 
+    private static int _revision;
+
+    /// <summary>Moves with every <see cref="Change"/>: what was made with the texts of another revision is made again.</summary>
+    public static int Revision => Volatile.Read(ref _revision);
+
     /// <summary>These engine texts are changed from now on, by key; a language left out keeps its text of the resource, an unknown key says nothing.</summary>
     public static void Change(IReadOnlyDictionary<string, TranslatableText> texts)
     {
@@ -32,6 +37,7 @@ public static class DefaultTexts
             if (Data.Texts.TryGetValue(key, out var shipped))
                 changed[key] = Languages.Aggregate(shipped, (all, lang) => text.Texts.TryGetValue(lang, out var own) ? all.With(lang, own) : all);
         _changed = changed;
+        Interlocked.Increment(ref _revision);
     }
 
     /// <summary>The engine text the program ships, whatever is changed; null for an unknown key.</summary>

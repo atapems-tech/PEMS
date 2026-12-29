@@ -131,9 +131,9 @@ public static partial class DefinitionSections
         }
         foreach (var (nest, entry, inner) in nested)
         {
-            var own = Expand(nest.Kind, nest.Key, NestedDefinitions.Named(key, whole, nest, inner), modules);
-            problems.AddRange(own.Problems.Select(p => p with { Pointer = nest.At + p.Pointer }));
-            found.AddRange(own.Definitions.Select(d => d.In(nest, entry)));
+            var held = Expand(nest.Kind, nest.Key, NestedDefinitions.Named(key, whole, nest, inner), modules);
+            problems.AddRange(held.Problems.Select(p => p with { Pointer = nest.At + p.Pointer }));
+            found.AddRange(held.Definitions.Select(d => d.In(nest, entry)));
         }
         foreach (var twice in found.Where(d => !d.Own).GroupBy(d => (d.Kind, d.Key, d.AppKey)).Where(g => g.Count() > 1))
             problems.Add(new(twice.Last().Place, "duplicate-key", "Def_Err_Duplicate",

@@ -15,6 +15,8 @@ A definition is a **module**, a **model**, a **flow** (workflow) or a **screen**
 | flow | statuses, transitions, actors, votes, timers, effects, the cut-over of running approvals (`legacy`) | fields, pages |
 | screen | only a page that joins several models or none (home, dashboards, reports across modules) | anything one model can carry |
 
+**Where they stand (SCRUM-1535).** Only modules and models are files. A workflow stands in the section `workflows` of its model, a screen in the section `screens` of the module its key names: `"<module>.<slug>": { title, description, payload }`, the payload with the sections of its own kind. It stays a definition with its own kind and key (`core:flow:work.permit`, its menu key, its address), and it is changed, drafted and published with the model or module that holds it (`NestedDefinitions.cs`). A workflow leaves its `model` out: the place says it. A workflow or screen a customer stored as a row of its own stays valid.
+
 A page, a form, a source, an action, a menu entry, a component, a layout, a help article, a permission set and a starting row are **parts of the four kinds**, never definitions of their own ([chapter 10 section 0.2a](10-module-development-pattern.md): the home of each part). A link, an operation and the editor name a part by its kind word and its key (`core:form:order-create`); it is found in its container.
 
 ## 0a. Rules for every new piece of work
@@ -135,6 +137,7 @@ The order is the module order of the plan. A module is not "partly fixed": all i
 | `detail` | the pages of one record by address (section 2a); `page` (old model `detailPage`, SCRUM-1250: the page with `{id}` a record's links open) |
 | `views` | the other pages of the model by address: dashboard, board, calendar, report (section 2a) |
 | `pdf` | template, paper, header/footer, sections of field slugs |
+| `workflows` | the workflows of the model, by key (section 3) |
 | `reminders` | old `reminders` |
 | `search` | old `search` |
 | `index` | `{ target: knowledge-base, type, text: [fields], plain: [fields with HTML] }`: the entry a written record leaves in the knowledge base (SCRUM-1250 wave 2f; guideline 15) |
@@ -280,11 +283,11 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **A detail page** has `parts`. A dashboard, and a page over several models, stay a screen.
 - **An edit by the key of the screen** writes the whole document into the entry (`screen`). A screen a customer changed before the move is carried into the entry at start.
 
-## 3. Flow, `flow/<appKey>/<module>.<slug>.json`
+## 3. Flow, in `workflows` of its model
 
 | Section | Contains |
 |---|---|
-| `flow` | `module`, `model` or `context`, `name`, `slug`, `description`, initial status |
+| `flow` | `module`, `model` (left out: the model it stands in) or `context`, `name`, `slug`, `description`, initial status |
 | `facts` | named values the conditions and routes of the flow read: a field of the record or of the row a lookup points to |
 | `statuses` | old `stages` (a record workflow: each stage unchanged, its `key` is the status slug), or the model flow's `statuses` |
 | `transitions` | old `transitions`, unchanged |
@@ -293,7 +296,7 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 | `effects` | effects |
 | `legacy` | only for approvals that ran before the flow: old workflow key and stage map: `{ "workflow", "model", "stages": { "<stage key>": "<status slug>" } }`; a model flow cut over by C2 also has `completed`, `rejected`, `returned`, `cancelled` (`CutoverLegacy`, `ModelFlowCutover`) |
 
-## 4. Screen, `screen/<appKey>/<module>.<slug>.json`
+## 4. Screen, in `screens` of its module
 
 | Section | Contains |
 |---|---|
@@ -311,6 +314,7 @@ A screen is one page. What belongs to no page stands in the module, never in a s
 | `module` | `slug`, `enabled`, `order`, icon, licence |
 | `contents` | only the `models`, `flows` and `screens` whose key starts with the name of another module; every other one is in the module its key names |
 | `access` | who may use its models, by group: `{ models, ...access }` (section 2a) |
+| `screens` | the pages about several models or none, by key (section 4) |
 | `menu` | the submenus of the module, each once (SCRUM-1387): `order`, `title`, `icon`, `badge`, `hidden` of its own submenu, `items` for further subheadings and links (`key`, `parent`, `kind`, `order`, `title`, `icon`, `page`, `form`, `model`, `screen`, `url`, `newTab`, `badge`, `hidden`, `permission`, `roles`), `menuTitle`, `servedAs`. Served as the menu definition `<slug>-menu`. A model or a screen writes its place in its own section `menu`: `{ "in": "<submenu>", "order": 10 }`, or `{ "links": [ places ] }`; who sees it is worked out (guideline 15). A menu row an administrator changed keeps winning. `titleKey`, `rule`, `linkSuffix`, `activeControllers`, `activeArea` are read for a customized menu only |
 | `permissions` | permissions, roles, grants, separationOfDuties, by key |
 | `help` | help articles, by key |

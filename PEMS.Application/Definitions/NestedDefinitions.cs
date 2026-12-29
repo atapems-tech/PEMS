@@ -52,6 +52,22 @@ public static class NestedDefinitions
         return found;
     }
 
+    /// <summary>The inner definitions that give no head in <paramref name="parts"/>, each as a whole (<see cref="SectionedDefinition.Whole"/>).</summary>
+    public static IEnumerable<SectionedDefinition> WithoutHead(string kind, JsonObject payload, IReadOnlyCollection<SectionedDefinition> parts)
+        => In(kind, payload).Where(n => !parts.Any(p => p.Own && p.Nest == n.Nest))
+            .Select(n => new SectionedDefinition(n.Nest.Kind, n.Nest.Key, SharedPieces.Shown(n.Payload).ToJsonString(), null, null, null, "") { Whole = true }
+                .In(n.Nest, n.Entry));
+
+    /// <summary>The inner definitions that differ between two payloads of one row: changed, added or taken out.</summary>
+    public static IReadOnlyList<(string Kind, string Key)> Changed(string kind, string? fromJson, string toJson)
+    {
+        Dictionary<Nest, JsonObject> Entries(string? json) => ServedDefinitions.Parse(json) is { } payload
+            ? In(kind, payload).ToDictionary(n => n.Nest, n => n.Entry) : [];
+        var (before, after) = (Entries(fromJson), Entries(toJson));
+        return before.Keys.Union(after.Keys).Where(n => !JsonNode.DeepEquals(before.GetValueOrDefault(n), after.GetValueOrDefault(n)))
+            .Select(n => (n.Kind, n.Key)).ToList();
+    }
+
     /// <summary>The entry of <paramref name="nest"/> in a payload; made (empty) when there is none and <paramref name="make"/> is set.</summary>
     public static JsonObject? EntryIn(JsonObject payload, Nest nest, bool make = false)
     {

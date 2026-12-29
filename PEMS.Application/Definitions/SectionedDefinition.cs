@@ -11,6 +11,10 @@ public sealed record SectionedDefinition(string Kind, string Key, string Payload
     /// <see cref="Pointer"/> is a place in that inner definition then.</summary>
     public Nest? Nest { get; init; }
 
+    /// <summary>True for an inner definition that says nothing of itself (a screen with only pages and forms), so it has no head: the document is all of
+    /// it. The engines never ask for it; the editor finds it by its name.</summary>
+    public bool Whole { get; init; }
+
     /// <summary>As the inner definition of <paramref name="entry"/> gives it, with the texts of that entry where it has none.</summary>
     public SectionedDefinition In(Nest nest, JsonObject entry)
     {

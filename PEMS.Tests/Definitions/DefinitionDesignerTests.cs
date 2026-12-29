@@ -42,7 +42,7 @@ public sealed class DefinitionDesignerTests
     /// <summary>The head of the open draft, as the designers read and write it.</summary>
     private static async Task<JsonObject> DraftAsync(DefinitionService service, string key, string kind = "model")
     {
-        return (JsonObject)JsonNode.Parse(DefinitionSections.HeadOf(kind, key, (await StoredAsync(service, key, kind)).ToJsonString())!)!;
+        return (await ServedDefinitions.CurrentAsync(service, (await ServedDefinitions.FindAsync(service, $"core:{kind}:{key}"))!))!.Root!;
     }
 
     private static async Task<JsonObject> StoredAsync(DefinitionService service, string key, string kind = "model")

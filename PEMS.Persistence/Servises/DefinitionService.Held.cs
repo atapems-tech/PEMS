@@ -11,10 +11,10 @@ namespace PEMS.Persistence.Services;
 public sealed partial class DefinitionService
 {
     public async Task<HeldDefinition?> HolderAsync(string appKey, string kind, string key, CancellationToken ct = default)
-        => (await _store.SectionsAsync(ct)).Find(kind, key, appKey);
+        => (await _store.SectionsAsync(ct)).Holder(kind, key, appKey);
 
     public async Task<IReadOnlyList<HeldDefinition>> HeldAsync(string appKey, string kind, CancellationToken ct = default)
-        => (await _store.SectionsAsync(ct)).All.Where(h => !h.SameRow && h.Definition.Kind == kind && h.Definition.AppKey == appKey).ToList();
+        => (await _store.SectionsAsync(ct)).HeldOf(kind, appKey);
 
     private Task<Definition?> HolderRowAsync(HeldDefinition held, bool tracking, CancellationToken ct)
         => Rows(tracking).FirstOrDefaultAsync(d => d.AppKey == held.ContainerAppKey && d.Kind == held.ContainerKind && d.Key == held.ContainerKey, ct);

@@ -71,6 +71,23 @@ public sealed class NestedDefinitionsTests
     }
 
     [Fact]
+    public async Task A_held_screen_that_says_nothing_of_itself_is_found_changed_and_protected_by_its_name()
+    {
+        var world = await ShippedAsync(Package());
+        var r = world.New();
+        Assert.Null(await r.Store.GetPublishedAsync("screen", "desk.board"));   // no engine asks for it
+        var found = (await ServedDefinitions.FindAsync(r.Definitions, "core:screen:desk.board"))!;
+        Assert.Equal(("screen", "desk.board", "module"), (found.Summary.Kind, found.Summary.Key, found.Row.Kind));
+        var (saved, error) = await ServedDefinitions.EditAsync(r.Definitions, "core:screen:desk.board", HeldMemberWorld.User, null,
+            (document, _) => { document["pages"]!["desk-board"]!["title"]!["en"] = "Wall"; return null; });
+        Assert.True(saved, error);
+        var draft = (await r.DraftAsync("module", "desk"))!;
+        Assert.Equal("Wall", (string?)draft["screens"]!["desk.board"]!["payload"]!["pages"]!["desk-board"]!["title"]!["en"]);
+        Assert.Equal("screen desk.board", await TwoPersonPublish.WaitsForAsync(r.Definitions, "screen:desk.board", found.Row.Id, HeldMemberWorld.User));
+        Assert.Null(await TwoPersonPublish.WaitsForAsync(r.Definitions, "screen:desk.board", found.Row.Id, "another"));
+    }
+
+    [Fact]
     public void An_update_of_the_product_keeps_a_changed_workflow_and_takes_the_rest()
     {
         var now = Model();

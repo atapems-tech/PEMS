@@ -167,7 +167,9 @@ public static class TwoPersonPublish
         if (!membersOnly && NeedsSecondApprover(setting, summary.Kind, summary.Key, author, publisher)) return summary.Kind + " " + summary.Key;
         var published = summary.PublishedVersion is { } number && await definitions.GetVersionAsync(id, number, ct) is { Success: true } current
             ? current.Value!.PayloadJson : null;
-        return DefinitionMembers.Changed(summary.Kind, summary.Key, published, draft.Value.PayloadJson)
+        // a workflow of a model and a screen of a module are protected under their own name too, whatever in them is changed
+        return DefinitionMembers.Changed(summary.Kind, summary.Key, published, draft.Value.PayloadJson).Select(c => (c.Kind, c.Key))
+            .Concat(NestedDefinitions.Changed(summary.Kind, published, draft.Value.PayloadJson))
             .Where(c => !membersOnly || !DefinitionSections.IsContainerKind(c.Kind))
             .Where(c => NeedsSecondApprover(setting, c.Kind, c.Key, author, publisher)).Select(c => c.Kind + " " + c.Key).FirstOrDefault();
     }
