@@ -54,21 +54,20 @@
       "mechanical-equipments": {
         "title": { "en": "Mechanical equipment", "fa": "تجهیزات مکانیکی" },
         "columns": [
-          { "key": "tagNumber", "width": 160 },
+          { "key": "tagNumber", "width": 165, "href": "/p/mechanical-equipment-passport?id={id}" },
           { "key": "equipmentType", "width": 180 },
           { "key": "manufacturer", "width": 180 },
           { "key": "model", "width": 160 },
-          { "key": "rotating", "header": { "en": "Rotating", "fa": "دوار" }, "type": "number" },
-          { "key": "staticCount", "header": { "en": "Static", "fa": "ثابت" }, "type": "number" },
-          "isActive"
+          { "key": "rotating", "header": { "en": "Rotating", "fa": "دوار" }, "width": 100, "type": "number" },
+          { "key": "staticCount", "header": { "en": "Static", "fa": "ثابت" }, "width": 100, "type": "number" },
+          { "key": "isActive", "width": 95, "type": "bool" }
         ],
         "width": 90,
         "buttons": [
-          { "key": "passport", "label": { "en": "Passport", "fa": "شناسنامه" }, "url": "/p/mechanical-equipment-passport?id={id}" },
           { "key": "edit", "url": "/f/mechanical-equipment/{id}", "permission": "Equipment.Edit" },
           { "key": "toggle", "url": "/a/mechanical-equipment-toggle-active", "permission": "Equipment.Edit" }
         ],
-        "buttonsWidth": 300,
+        "buttonsWidth": 200,
         "args": {
           "id": "mechanical-equipments",
           "idField": "mechanicalEquipmentId",
@@ -78,15 +77,6 @@
         },
         "parts": {
           "content": [
-            {
-              "source": "/d/mechanical-equipment-counts",
-              "tiles": [
-                { "id": "k-total", "value": "total", "label": { "en": "Total", "fa": "کل" }, "icon": "bi-collection" },
-                { "id": "k-rotating", "value": "rotating", "label": { "en": "Rotating", "fa": "دوار" }, "icon": "bi-arrow-repeat" },
-                { "id": "k-static", "value": "static", "label": { "en": "Static", "fa": "ثابت" }, "icon": "bi-box" },
-                { "id": "k-unclassified", "value": "unclassified", "label": { "en": "Unclassified", "fa": "طبقه‌بندی‌نشده" }, "icon": "bi-question-circle" }
-              ]
-            },
             { "id": "list", "list": "def:entity-list" }
           ]
         },

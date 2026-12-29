@@ -510,7 +510,7 @@
             "counts": { "use": "counts" },
             "computed": [
               { "name": "isOpen", "expression": "row['package-status'] != \"Closed\" and row['package-status'] != \"Cancelled\"" },
-              { "name": "canCloseout", "expression": "row['package-status'] != \"Closed\" and row['package-status'] != \"Cancelled\" and row.stage == \"Closeout\"" }
+              { "name": "canCloseout", "expression": "row['package-status'] != \"Closed\" and row['package-status'] != \"Cancelled\"" }
             ]
           },
           "procurement-package-stages": {

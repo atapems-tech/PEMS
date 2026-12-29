@@ -184,7 +184,7 @@ legend.pems-field__label {
 .vs-page, .lp-page { min-block-size: calc(100dvh - var(--pems-topbar-h, 58px) - 2rem); display: flex; flex-direction: column; }
 .lp-page > .lp-panel { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; }
 .lp-page > .lp-panel > .btn { align-self: flex-start; margin-block-end: .5rem; }
-.vs-page > a.btn, .vs-page > button.btn { align-self: flex-start; margin-block-end: .65rem; }
+.vs-page > a.btn, .vs-page > button.btn, .vs-page main > a.btn, .vs-page main > button.btn { align-self: flex-start; margin-block-end: .65rem; }
 .vs-page > .row:not(:has(> :not(:empty))) { display: none; }
 /* suppress native browser select arrow when Bootstrap .form-select chevron is applied. */
 select.form-select { -webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important; }
@@ -253,3 +253,50 @@ pre.pems-secret-reveal__value { flex-basis: 100%; margin: 0; }
     *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important;
         animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 }
+
+.pems-page-filters-bar { display: flex; align-items: flex-start; gap: .4rem; margin-block-end: .5rem; position: relative; }
+.pems-page-filters-disclosure { flex: 1 1 auto; min-inline-size: 0; }
+.pems-page-filters__trigger { list-style: none; display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-inline-size: 2.1rem; block-size: 2.1rem; padding-inline: .55rem; border: 1px solid var(--pems-surface-border); border-radius: .5rem; background: var(--pems-surface); color: var(--pems-text); cursor: pointer; font-size: .9rem; transition: border-color .15s ease, background-color .15s ease; }
+.pems-page-filters__trigger::-webkit-details-marker { display: none; }
+.pems-page-filters__trigger:hover, .pems-page-filters-disclosure[open] > .pems-page-filters__trigger { border-color: var(--pems-primary); color: var(--pems-primary); }
+.pems-page-filters__count { display: inline-flex; align-items: center; justify-content: center; min-inline-size: 1.15rem; block-size: 1.15rem; padding-inline: .3rem; border-radius: 999px; background: var(--pems-primary); color: var(--pems-surface); font-size: .7rem; font-weight: 600; line-height: 1; }
+.pems-page-filters__reset { display: inline-flex; align-items: center; justify-content: center; inline-size: 2.1rem; block-size: 2.1rem; border: 1px solid var(--pems-surface-border); border-radius: .5rem; background: var(--pems-surface); color: var(--pems-text-muted); text-decoration: none; }
+.pems-page-filters__reset:hover { border-color: var(--pems-danger, var(--pems-primary)); color: var(--pems-danger, var(--pems-primary)); }
+.pems-page-filters__panel { margin-block-start: .5rem; padding: .85rem 1rem; border: 1px solid var(--pems-surface-border); border-radius: .65rem; background: var(--pems-surface); box-shadow: 0 8px 24px color-mix(in srgb, var(--pems-shadow, rgba(15, 23, 42, .12)) 100%, transparent); }
+.pems-grid__tools .pems-page-filters-bar { margin: 0; align-items: center; }
+.pems-grid__tools .pems-page-filters-disclosure { position: relative; }
+.pems-grid__tools .pems-page-filters__panel { position: absolute; inset-inline-end: 0; top: calc(100% + .4rem); z-index: 40; inline-size: min(820px, 85vw); }
+
+.pems-checklist-card { border: 1px solid var(--pems-surface-border); border-radius: .65rem; background: var(--pems-surface); padding: .85rem 1rem; margin-block-end: .75rem; }
+.pems-checklist-card[data-pems-variant="minimal"] { background: transparent; border-color: var(--pems-surface-border); }
+.pems-checklist-card__head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-block-end: .65rem; }
+.pems-checklist-card__title { margin: 0; font-size: .95rem; font-weight: 600; color: var(--pems-text); }
+.pems-checklist-card__progress { font-size: .8rem; font-weight: 600; color: var(--pems-text-muted); font-variant-numeric: tabular-nums; }
+.pems-checklist-card__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
+.pems-checklist-card__item { display: flex; align-items: center; gap: .65rem; padding: .5rem .65rem; border: 1px solid var(--pems-surface-border); border-radius: .5rem; background: var(--pems-surface); }
+.pems-checklist-card__icon { font-size: 1rem; line-height: 1; flex-shrink: 0; color: var(--pems-text-muted); }
+.pems-checklist-card__item.is-done .pems-checklist-card__icon { color: var(--bs-success-text-emphasis); }
+.pems-checklist-card__body { flex: 1 1 auto; min-inline-size: 0; }
+.pems-checklist-card__label { font-size: .875rem; font-weight: 500; color: var(--pems-text); }
+.pems-checklist-card__note { font-size: .78rem; color: var(--pems-text-muted); margin-block-start: .15rem; }
+.pems-checklist-card__end { display: inline-flex; align-items: center; gap: .45rem; flex-shrink: 0; }
+.pems-checklist-card__empty { margin: 0; font-size: .85rem; color: var(--pems-text-muted); }
+
+.pems-calendar { border: 1px solid var(--pems-surface-border); border-radius: .65rem; background: var(--pems-surface); padding: .85rem 1rem; margin-block-end: .75rem; }
+.pems-calendar[data-pems-variant="minimal"] { background: transparent; }
+.pems-calendar__head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-block-end: .75rem; }
+.pems-calendar__title-group { display: inline-flex; align-items: baseline; gap: .5rem; }
+.pems-calendar__title { margin: 0; font-size: .95rem; font-weight: 600; color: var(--pems-text); }
+.pems-calendar__month { font-size: .82rem; font-weight: 600; color: var(--pems-text-muted); font-variant-numeric: tabular-nums; }
+.pems-calendar__nav { display: inline-flex; gap: .3rem; }
+.pems-calendar__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .35rem; }
+.pems-calendar__cell { min-block-size: 4.5rem; padding: .35rem .4rem; border: 1px solid var(--pems-surface-border); border-radius: .45rem; background: var(--pems-surface); display: flex; flex-direction: column; gap: .25rem; }
+.pems-calendar__cell.is-empty { background: transparent; border-style: dashed; opacity: .45; }
+.pems-calendar__day { font-size: .75rem; font-weight: 600; color: var(--pems-text-muted); font-variant-numeric: tabular-nums; }
+.pems-calendar__events { display: flex; flex-direction: column; gap: .2rem; }
+.pems-calendar__event { display: block; font-size: .72rem; font-weight: 500; padding: .15rem .35rem; border-radius: .3rem; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pems-calendar__event--primary { background: var(--bs-primary-bg-subtle); color: var(--bs-primary-text-emphasis); }
+.pems-calendar__event--success { background: var(--bs-success-bg-subtle); color: var(--bs-success-text-emphasis); }
+.pems-calendar__event--warning { background: var(--bs-warning-bg-subtle); color: var(--bs-warning-text-emphasis); }
+.pems-calendar__event--danger { background: var(--bs-danger-bg-subtle); color: var(--bs-danger-text-emphasis); }
+.pems-calendar__event--info { background: var(--bs-info-bg-subtle); color: var(--bs-info-text-emphasis); }

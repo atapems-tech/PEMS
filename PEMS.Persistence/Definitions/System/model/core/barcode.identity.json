@@ -150,12 +150,12 @@
         "permission": "Barcode.View",
         "columns": [
           { "key": "code", "width": 200 },
-          "symbology",
+          { "key": "symbology", "width": 115 },
           { "key": "targetType", "header": { "en": "Target", "fa": "هدف" }, "width": 130 },
-          { "key": "targetId", "width": 90 },
-          { "key": "status" },
+          { "key": "targetId", "width": 90, "type": "number" },
+          { "key": "status", "width": 115, "type": "badge", "tones": { "Active": "success", "Retired": "neutral", "Damaged": "danger" } },
           { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 140, "type": "date" },
-          { "key": "printCount", "header": { "en": "Prints", "fa": "تعداد چاپ" }, "width": 80 }
+          { "key": "printCount", "header": { "en": "Prints", "fa": "تعداد چاپ" }, "width": 90, "type": "number" }
         ],
         "width": 110,
         "buttons": [

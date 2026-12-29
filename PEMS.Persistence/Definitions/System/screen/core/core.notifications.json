@@ -54,6 +54,7 @@
                 { "key": "createdDate", "header": { "en": "Date", "fa": "تاریخ" }, "type": "date", "width": 150 },
                 { "key": "status", "type": "badge", "tones": { "Unread": "primary", "Read": "neutral", "Dismissed": "neutral" }, "width": 135 },
                 {
+                  "width": 160,
                   "actions": [
                     { "key": "open", "url": "/x/notification-open?id={id}" },
                     {

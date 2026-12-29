@@ -41,7 +41,11 @@
         "title": { "en": "Type", "fa": "نوع" },
         "maxLength": 10,
         "required": true,
-        "choices": [{ "slug": "tq", "value": "TQ" }, { "slug": "tsr", "value": "TSR" }, { "slug": "rfi", "value": "RFI" }]
+        "choices": [
+          { "slug": "tq", "value": "TQ", "title": { "en": "TQ — Technical Query", "fa": "TQ — استعلام فنی" } },
+          { "slug": "tsr", "value": "TSR", "title": { "en": "TSR — Technical Study Request", "fa": "TSR — درخواست مطالعه‌ی فنی" } },
+          { "slug": "rfi", "value": "RFI", "title": { "en": "RFI — Request for Information", "fa": "RFI — درخواست اطلاعات" } }
+        ]
       },
       { "slug": "project", "type": "lookup", "target": "core.project", "targetLabel": "project-name", "labelWith": "model", "required": true },
       { "slug": "discipline", "type": "lookup", "target": "organization.discipline", "targetLabel": "name", "labelWith": "model", "required": true },
@@ -78,24 +82,37 @@
     ],
     "list": {
       "technical-queries": {
-        "title": { "en": "TQ / TSR / RFI", "fa": "TQ / TSR / RFI" },
-        "description": { "en": "Technical queries with their counts and filters", "fa": "پرسش‌های فنی با شمارش و فیلتر" },
+        "title": { "en": "Technical queries (TQ / TSR / RFI)", "fa": "استعلام‌های فنی (TQ / TSR / RFI)" },
+        "description": { "en": "Technical queries with their counts and filters", "fa": "استعلام‌های فنی با شمارش و فیلتر" },
         "layout": "detail-page",
         "columns": [
-          "queryNumber",
-          { "key": "queryType", "width": 80 },
-          { "key": "subject", "width": 320 },
-          { "key": "discipline", "width": 160 },
-          { "key": "priorityText", "header": { "en": "Priority", "fa": "اولویت" }, "width": 100 },
-          { "key": "requiredResponseDate", "header": { "en": "Required by", "fa": "مهلت" }, "width": 120, "type": "date" },
-          { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 130 },
+          { "key": "queryNumber", "width": 175, "href": "/p/technical-query-details?id={id}", "header": { "en": "Number", "fa": "شماره" } },
+          { "key": "queryType", "width": 90, "type": "badge", "tones": { "TQ": "primary", "TSR": "info", "RFI": "accent" } },
+          { "key": "subject", "width": 340 },
+          { "key": "discipline", "width": 165 },
+          { "key": "priorityText", "header": { "en": "Priority", "fa": "اولویت" }, "width": 110, "type": "badge", "tones": { "Low": "neutral", "Normal": "info", "High": "warning", "Urgent": "danger" } },
+          { "key": "requiredResponseDate", "header": { "en": "Required by", "fa": "مهلت" }, "width": 125, "type": "date" },
+          { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 150, "type": "badge", "tones": { "Open": "warning", "PendingConfirmation": "info", "Reopened": "warning", "Closed": "success" } },
           { "key": "isOverdue", "header": { "en": "Overdue", "fa": "معوق" }, "width": 90, "type": "bool" }
         ],
-        "buttons": [{ "key": "open", "url": "/p/technical-query-details?id={id}", "method": null }],
-        "buttonsWidth": 120,
         "args": { "url": "/d/tq-list", "idField": "technicalQueryId", "filtered": true },
         "parts": {
           "content": [
+            {
+              "id": "new",
+              "component": "button",
+              "settings": { "tone": "primary" },
+              "inputs": { "label": { "en": "New TQ / TSR / RFI", "fa": "ثبت استعلام فنی جدید" }, "icon": "bi-plus-lg", "href": "/f/tq-raise" }
+            },
+            {
+              "source": "/d/tq-counts",
+              "tiles": [
+                { "id": "k-total", "value": "total", "label": { "en": "Total", "fa": "کل" }, "icon": "bi-collection", "settings": { "variant": "minimal" } },
+                { "id": "k-open", "value": "open", "label": { "en": "Open", "fa": "باز" }, "icon": "bi-hourglass-split", "settings": { "variant": "minimal", "tone": "warning" } },
+                { "id": "k-overdue", "value": "overdue", "label": { "en": "Overdue", "fa": "معوق" }, "icon": "bi-clock-history", "settings": { "variant": "minimal", "tone": "danger" } }
+              ],
+              "filtered": true
+            },
             {
               "id": "filters",
               "filters": [
@@ -106,17 +123,7 @@
               "inputId": "tq-filters",
               "resetUrl": "/p/technical-queries"
             },
-            { "id": "new", "blocks": [{ "href": "/f/tq-raise", "text": { "en": "New TQ / TSR / RFI", "fa": "TQ / TSR / RFI جدید" } }] },
-            {
-              "source": "/d/tq-counts",
-              "tiles": [
-                { "id": "k-total", "value": "total", "label": { "en": "Total", "fa": "کل" }, "icon": "bi-collection" },
-                { "id": "k-open", "value": "open", "label": { "en": "Open", "fa": "باز" }, "icon": "bi-hourglass-split", "settings": { "tone": "warning" } },
-                { "id": "k-overdue", "value": "overdue", "label": { "en": "Overdue", "fa": "معوق" }, "icon": "bi-clock-history", "settings": { "tone": "danger" } }
-              ],
-              "filtered": true
-            },
-            { "id": "queries", "list": "data-grid", "settings": { "pageSize": 25, "height": 520 } }
+            { "id": "queries", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25 } }
           ]
         },
         "rows": {
@@ -169,8 +176,11 @@
     },
     "form": {
       "tq-raise": {
-        "title": { "en": "New TQ / TSR / RFI", "fa": "TQ / TSR / RFI جدید" },
+        "title": { "en": "New Technical Query (TQ / TSR / RFI)", "fa": "ثبت استعلام فنی جدید (TQ / TSR / RFI)" },
         "submitLabel": { "en": "Raise", "fa": "ثبت" },
+        "stickyActions": true,
+        "cancelUrl": "/p/technical-queries",
+        "cancelLabel": { "en": "Cancel", "fa": "انصراف" },
         "save": {
           "title": { "en": "Raise a TQ / TSR / RFI", "fa": "ثبت TQ / TSR / RFI" },
           "success": { "en": "Raised.", "fa": "ثبت شد." },
@@ -237,6 +247,7 @@
       },
       "technical-query-confirm": {
         "title": { "en": "Confirm and close", "fa": "تأیید و بستن" },
+        "openIn": "dialog",
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "save": {
           "title": { "en": "Confirm technical query response", "fa": "تأیید پاسخ پرسش فنی" },
@@ -278,6 +289,7 @@
       },
       "technical-query-respond": {
         "title": { "en": "Respond", "fa": "پاسخ" },
+        "openIn": "dialog",
         "submitLabel": { "en": "Send", "fa": "ارسال" },
         "save": {
           "title": { "en": "Respond to technical query", "fa": "پاسخ به پرسش فنی" },
@@ -319,6 +331,7 @@
       },
       "tq-upload-attachment": {
         "title": { "en": "Add an attachment", "fa": "افزودن پیوست" },
+        "openIn": "dialog",
         "submitLabel": { "en": "Upload", "fa": "بارگذاری" },
         "save": {
           "success": { "en": "The attachment was added.", "fa": "پیوست اضافه شد." },
@@ -339,8 +352,8 @@
     },
     "detail": {
       "technical-query-details": {
-        "title": { "en": "TQ / TSR / RFI", "fa": "TQ / TSR / RFI" },
-        "description": { "en": "One technical query with the response workflow commands", "fa": "یک پرسش فنی با دستورهای گردش پاسخ" },
+        "title": { "en": "Technical query details", "fa": "جزئیات استعلام فنی" },
+        "description": { "en": "One technical query with the response workflow commands", "fa": "یک استعلام فنی با دستورهای گردش پاسخ" },
         "parts": {
           "content": [
             {
@@ -348,35 +361,72 @@
               "record": "/d/tq-head",
               "inputId": "tq-record",
               "fields": [
-                "queryNumber",
-                "queryType",
-                "statusText",
                 { "key": "workflowStage", "label": { "en": "Workflow stage", "fa": "مرحله‌ی گردش کار" } },
-                { "key": "subject", "wide": true },
-                "description",
                 "project",
                 "discipline",
-                "relatedDocument",
+                { "key": "relatedDocument", "label": { "en": "Related document", "fa": "سند مرتبط" } },
                 { "key": "relatedEquipment", "label": { "en": "Related equipment", "fa": "تجهیز مرتبط" } },
-                "priorityText",
                 { "key": "raisedDate", "label": { "en": "Raised", "fa": "ثبت" }, "type": "date" },
                 { "key": "requiredResponseDate", "label": { "en": "Required by", "fa": "مهلت" }, "type": "date" },
-                { "key": "isOverdue", "label": { "en": "Overdue", "fa": "معوق" } },
+                { "key": "isOverdue", "label": { "en": "Overdue", "fa": "معوق" }, "type": "bool" },
+                { "key": "description", "wide": true },
                 { "key": "responseText", "wide": true },
                 { "key": "respondedDate", "label": { "en": "Responded", "fa": "تاریخ پاسخ" }, "type": "date" }
-              ]
+              ],
+              "hero": {
+                "titleKey": "queryNumber",
+                "subtitleKey": "subject",
+                "metaTemplate": "{{project}} · {{discipline}}",
+                "badges": [
+                  { "key": "queryType", "tone": "primary" },
+                  { "key": "statusText", "tone": "info" },
+                  { "key": "priorityText", "tone": "warning" }
+                ],
+                "actions": [
+                  {
+                    "label": { "en": "Respond", "fa": "پاسخ" },
+                    "href": "/f/technical-query-respond?technicalQueryId={{params.id}}",
+                    "icon": "bi-reply",
+                    "primary": true,
+                    "modal": true,
+                    "when": "canRespond"
+                  },
+                  {
+                    "label": { "en": "Confirm and close", "fa": "تأیید و بستن" },
+                    "href": "/f/technical-query-confirm?technicalQueryId={{params.id}}",
+                    "icon": "bi-check2-circle",
+                    "primary": true,
+                    "modal": true,
+                    "when": "canConfirmOrReopen"
+                  },
+                  {
+                    "label": { "en": "Reopen", "fa": "بازگشایی" },
+                    "href": "/f/technical-query-reopen?technicalQueryId={{params.id}}",
+                    "icon": "bi-arrow-counterclockwise",
+                    "modal": true,
+                    "when": "canConfirmOrReopen"
+                  },
+                  {
+                    "label": { "en": "Add an attachment", "fa": "افزودن پیوست" },
+                    "href": "/f/tq-upload-attachment?technicalQueryId={{params.id}}",
+                    "icon": "bi-paperclip",
+                    "modal": true,
+                    "when": "canAttach"
+                  },
+                  {
+                    "label": { "en": "Back to list", "fa": "بازگشت به فهرست" },
+                    "href": "/p/technical-queries",
+                    "icon": "bi-arrow-left"
+                  }
+                ]
+              }
             },
             {
-              "id": "actions",
-              "blocks": [
-                { "href": "/f/technical-query-respond?technicalQueryId={{params.id}}", "text": { "en": "Respond", "fa": "پاسخ" } },
-                { "href": "/f/technical-query-confirm?technicalQueryId={{params.id}}", "text": { "en": "Confirm and close", "fa": "تأیید و بستن" } },
-                { "href": "/f/technical-query-reopen?technicalQueryId={{params.id}}", "text": { "en": "Reopen", "fa": "بازگشایی" } },
-                { "href": "/f/tq-upload-attachment?technicalQueryId={{params.id}}", "text": { "en": "Add an attachment", "fa": "افزودن پیوست" } },
-                { "href": "/p/technical-queries", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
-              ]
-            },
-            { "id": "attachments", "component": "def:tq-attachments", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+              "id": "attachments",
+              "tab": { "key": "attachments", "label": { "en": "Attachments", "fa": "پیوست‌ها" }, "icon": "bi-paperclip", "showCount": true },
+              "component": "def:tq-attachments",
+              "inputs": { "asked": "?f.id={{params.id|url}}" }
+            }
           ]
         },
         "reads": {
@@ -388,7 +438,14 @@
               {
                 "join": { "source": "tq-workflow", "args": { "id": "param:id" }, "match": { "technicalQueryId": "recordId" }, "columns": { "stage": "stage", "run": "status" } }
               },
-              { "compute": { "workflowStage": "if(row.run == 'Running', row.stage, '')" } }
+              {
+                "compute": {
+                  "workflowStage": "if(row.run == 'Running', row.stage, '')",
+                  "canRespond": "row.run == 'Running' and row.stage in ['PendingResponse', 'Pending response']",
+                  "canConfirmOrReopen": "row.run == 'Running' and row.stage in ['PendingConfirmation', 'Pending confirmation']",
+                  "canAttach": "row.status != 'Closed'"
+                }
+              }
             ]
           },
           "tq-record": {

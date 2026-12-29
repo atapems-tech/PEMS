@@ -249,19 +249,17 @@
           { "key": "equipmentType", "header": { "en": "Type", "fa": "نوع" }, "width": 130 },
           { "key": "projectName", "width": 150 },
           { "key": "disciplineName", "width": 130 },
-          { "key": "status" },
+          { "key": "status", "width": 110, "type": "badge", "tones": { "Active": "success", "Inactive": "neutral" } },
           { "key": "manufacturer", "width": 150 },
           { "key": "model", "width": 130 },
           { "key": "area", "width": 110 },
-          { "key": "criticalityClass", "header": { "en": "Criticality", "fa": "بحرانی‌بودن" } },
-          { "key": "documentsCount", "header": { "en": "Documents", "fa": "مدارک" }, "width": 90, "type": "number" },
-          { "key": "vdrItemsCount", "header": { "en": "VDR items", "fa": "اقلام VDR" }, "type": "number" },
-          { "key": "workOrdersCount", "header": { "en": "Work orders", "fa": "دستور کار" }, "type": "number" },
+          { "key": "criticalityClass", "header": { "en": "Criticality", "fa": "بحرانی‌بودن" }, "width": 110, "type": "badge" },
+          { "key": "documentsCount", "header": { "en": "Documents", "fa": "مدارک" }, "width": 95, "type": "number" },
+          { "key": "vdrItemsCount", "header": { "en": "VDR items", "fa": "اقلام VDR" }, "width": 100, "type": "number" },
+          { "key": "workOrdersCount", "header": { "en": "Work orders", "fa": "دستور کار" }, "width": 105, "type": "number" },
           { "key": "functionalLocationBreadcrumb", "width": 240 }
         ],
         "width": 100,
-        "buttons": [{ "key": "passport", "label": { "en": "Passport", "fa": "شناسنامه" }, "url": "/p/equipment-passport?id={id}" }],
-        "buttonsWidth": 120,
         "args": {
           "id": "equipments",
           "idField": "equipmentId",
@@ -272,22 +270,6 @@
         },
         "parts": {
           "content": [
-            { "source": "/d/equipment-count-total", "tiles": [{ "id": "k-total", "value": "count", "label": { "en": "Total", "fa": "کل" }, "icon": "bi-collection" }] },
-            {
-              "source": "/d/equipment-count-active",
-              "settings": { "tone": "success" },
-              "tiles": [{ "id": "k-active", "value": "count", "label": { "en": "Active", "fa": "فعال" }, "icon": "bi-check-circle" }]
-            },
-            {
-              "source": "/d/equipment-count-inactive",
-              "tiles": [{ "id": "k-inactive", "value": "count", "label": { "en": "Inactive", "fa": "غیرفعال" }, "icon": "bi-dash-circle" }]
-            },
-            {
-              "id": "k-disciplines",
-              "component": "kpi-tile",
-              "inputs": { "label": { "en": "Discipline", "fa": "دیسیپلین" }, "icon": "bi-diagram-3" },
-              "bindings": { "each": { "source": "/d/equipment-discipline-counts", "top": 4, "map": { "label": "disciplineName", "value": "count" } } }
-            },
             { "id": "list", "list": "def:entity-list" }
           ]
         },

@@ -47,9 +47,39 @@
           { "slug": "evaluated", "value": "Evaluated", "title": { "en": "Evaluated", "fa": "ارزیابی‌شده" } }
         ]
       },
-      { "slug": "technical", "title": { "en": "Technical", "fa": "فنی" }, "maxLength": 50, "default": "Pending" },
-      { "slug": "commercial", "title": { "en": "Commercial", "fa": "بازرگانی" }, "maxLength": 50, "default": "Pending" },
-      { "slug": "approval", "title": { "en": "Approval", "fa": "تأیید" }, "maxLength": 50, "default": "Pending" },
+      {
+        "slug": "technical",
+        "title": { "en": "Technical", "fa": "فنی" },
+        "maxLength": 50,
+        "default": "Pending",
+        "choices": [
+          { "slug": "pending", "value": "Pending", "title": { "en": "Pending", "fa": "در انتظار" } },
+          { "slug": "passed", "value": "Passed", "title": { "en": "Passed", "fa": "تأیید فنی" } },
+          { "slug": "failed", "value": "Failed", "title": { "en": "Failed", "fa": "رد فنی" } }
+        ]
+      },
+      {
+        "slug": "commercial",
+        "title": { "en": "Commercial", "fa": "بازرگانی" },
+        "maxLength": 50,
+        "default": "Pending",
+        "choices": [
+          { "slug": "pending", "value": "Pending", "title": { "en": "Pending", "fa": "در انتظار" } },
+          { "slug": "passed", "value": "Passed", "title": { "en": "Passed", "fa": "تأیید بازرگانی" } },
+          { "slug": "failed", "value": "Failed", "title": { "en": "Failed", "fa": "رد بازرگانی" } }
+        ]
+      },
+      {
+        "slug": "approval",
+        "title": { "en": "Approval", "fa": "تأیید" },
+        "maxLength": 50,
+        "default": "Pending",
+        "choices": [
+          { "slug": "pending", "value": "Pending", "title": { "en": "Pending", "fa": "در انتظار" } },
+          { "slug": "approved", "value": "Approved", "title": { "en": "Approved", "fa": "تأییدشده" } },
+          { "slug": "rejected", "value": "Rejected", "title": { "en": "Rejected", "fa": "ردشده" } }
+        ]
+      },
       { "slug": "notes", "maxLength": 500 }
     ],
     "rules": {
@@ -82,9 +112,9 @@
           "quotedAmount",
           { "key": "currency", "width": 80 },
           { "key": "status", "type": "badge", "tones": { "Not Sent": "neutral", "Sent": "info" } },
-          "technical",
-          "commercial",
-          "approval"
+          { "key": "technical", "type": "badge", "tones": { "Pending": "warning", "Passed": "success", "Failed": "danger" } },
+          { "key": "commercial", "type": "badge", "tones": { "Pending": "warning", "Passed": "success", "Failed": "danger" } },
+          { "key": "approval", "type": "badge", "tones": { "Pending": "warning", "Approved": "success", "Rejected": "danger" } }
         ],
         "width": 120,
         "buttons": [{ "key": "mr", "label": { "en": "Open the MR", "fa": "باز کردن MR" }, "url": "/p/mr-details?id={raw.mrId}" }],
@@ -109,9 +139,9 @@
           { "key": "quotedAmount", "type": "number" },
           { "key": "currency", "width": 80 },
           "status",
-          "technical",
-          "commercial",
-          "approval"
+          { "key": "technical", "type": "badge", "tones": { "Pending": "warning", "Passed": "success", "Failed": "danger" } },
+          { "key": "commercial", "type": "badge", "tones": { "Pending": "warning", "Passed": "success", "Failed": "danger" } },
+          { "key": "approval", "type": "badge", "tones": { "Pending": "warning", "Approved": "success", "Rejected": "danger" } }
         ],
         "width": 120,
         "buttons": [{ "key": "evaluate", "label": { "en": "Evaluate", "fa": "ارزیابی" }, "url": "/f/mr-update-quotation?mrId={{params.id}}&mrqId={id}" }],

@@ -831,7 +831,7 @@
         },
         "parts": {
           "header": [
-            { "id": "back", "component": "button", "settings": { "tone": "neutral" }, "inputs": { "label": "Back to the list", "href": "/p/permits" } },
+            { "id": "back", "component": "button", "settings": { "tone": "neutral" }, "inputs": { "label": { "en": "Back to list", "fa": "بازگشت به فهرست" }, "icon": "bi-arrow-left", "href": "/p/permits" } },
             {
               "id": "add-isolation",
               "component": "button",
@@ -943,14 +943,35 @@
                 }
               ]
             },
-            { "id": "gate-checks", "component": "def:permit-gate-checks", "inputs": { "asked": "?f.id=eq:{{params.id|url}}" } },
-            { "id": "gate-decisions", "component": "def:permit-gate-decisions", "inputs": { "asked": "?f.id=eq:{{params.id|url}}" } },
-            { "id": "approval", "component": "def:permit-approval", "inputs": { "asked": "?f.id=eq:{{params.id|url}}" } },
-            { "id": "approval-history", "component": "def:permit-approval-history", "inputs": { "asked": "?f.id=eq:{{params.id|url}}" } },
-            { "id": "isolation", "component": "def:permit-isolation", "inputs": { "asked": "?f.id=eq:{{params.id|url}}" } },
-            { "id": "gas-tests", "component": "def:permit-gas-tests", "inputs": { "asked": "?f.id=eq:{{params.id|url}}" } },
+            {
+              "id": "gate-checks",
+              "tab": { "key": "gates", "label": { "en": "Gate checks", "fa": "کنترل‌های دروازه" }, "icon": "bi-shield-check", "variant": "minimal", "default": true, "showCount": true },
+              "component": "def:permit-gate-checks",
+              "inputs": { "asked": "?f.id=eq:{{params.id|url}}" }
+            },
+            { "id": "gate-decisions", "tab": { "key": "gates" }, "component": "def:permit-gate-decisions", "inputs": { "asked": "?f.id=eq:{{params.id|url}}" } },
+            {
+              "id": "approval",
+              "tab": { "key": "approvals", "label": { "en": "Approvals", "fa": "تأییدیه‌ها" }, "icon": "bi-check2-square", "showCount": true },
+              "component": "def:permit-approval",
+              "inputs": { "asked": "?f.id=eq:{{params.id|url}}" }
+            },
+            { "id": "approval-history", "tab": { "key": "approvals" }, "component": "def:permit-approval-history", "inputs": { "asked": "?f.id=eq:{{params.id|url}}" } },
+            {
+              "id": "isolation",
+              "tab": { "key": "isolation", "label": { "en": "Isolation / LOTO", "fa": "ایزوله‌سازی / LOTO" }, "icon": "bi-lock", "showCount": true },
+              "component": "def:permit-isolation",
+              "inputs": { "asked": "?f.id=eq:{{params.id|url}}" }
+            },
+            {
+              "id": "gas-tests",
+              "tab": { "key": "gas", "label": { "en": "Gas tests", "fa": "تست‌های گاز" }, "icon": "bi-wind", "showCount": true },
+              "component": "def:permit-gas-tests",
+              "inputs": { "asked": "?f.id=eq:{{params.id|url}}" }
+            },
             {
               "id": "simops-conflicts",
+              "tab": { "key": "simops", "label": { "en": "SIMOPS", "fa": "تعارض‌های هم‌زمان (SIMOPS)" }, "icon": "bi-exclamation-triangle", "showCount": true },
               "grid": "/d/permit-simops-conflicts?f.id=eq:{{params.id|url}}",
               "columns": [
                 { "key": "otherPermit", "header": { "en": "Other permit", "fa": "مجوز دیگر" }, "width": 160, "sortable": false, "filterable": false },
@@ -986,6 +1007,7 @@
             },
             {
               "id": "simops-candidates",
+              "tab": { "key": "simops" },
               "grid": "/d/permit-simops-candidates?f.id=eq:{{params.id|url}}",
               "columns": [
                 { "key": "permitNumber", "header": { "en": "Permit", "fa": "مجوز" }, "width": 130, "sortable": false, "filterable": false },

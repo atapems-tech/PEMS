@@ -22,6 +22,16 @@
           { "key": "hasWorkOrders", "header": { "en": "Work orders", "fa": "دستور کار" }, "type": "bool" }
         ],
         "args": { "url": "/d/relationship-gap-items", "viewsKey": "relationship-gaps", "id": "relationship-gaps", "idField": "equipmentId" },
+        "parts": {
+          "toolbar": [
+            {
+              "id": "btn-back-explorer",
+              "component": "button",
+              "settings": { "tone": "neutral" },
+              "inputs": { "label": { "en": "Back to Explorer", "fa": "بازگشت به کاوشگر" }, "icon": "bi-arrow-left", "href": "/p/relationship-explorer" }
+            }
+          ]
+        },
         "layout": "list-page"
       }
     },

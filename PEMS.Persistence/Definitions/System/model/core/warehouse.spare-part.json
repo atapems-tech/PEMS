@@ -66,7 +66,7 @@
             "label": { "en": "Deactivate", "fa": "غیرفعال کردن" },
             "url": "/a/spare-parts-delete",
             "permission": "InventoryMasterData.Edit",
-            "confirm": { "en": "Deactivate this record?", "fa": "این رکورد غیرفعال کردن شود؟" }
+            "confirm": { "en": "Deactivate this record?", "fa": "این رکورد غیرفعال شود؟" }
           }
         ],
         "buttonsWidth": 280,
@@ -82,7 +82,7 @@
           "fields": { "use": "fields" },
           "as": { "use": "names" },
           "search": ["part-number", "part-name", "manufacturer", "storage-location"],
-          "where": { "is-active": true, "$expr": "row['quantity-on-hand'] <= row['reorder-point']" }
+          "where": { "is-active": true, "$expr": "row['reorder-point'] != null and row['quantity-on-hand'] <= row['reorder-point']" }
         },
         "actions": {
           "spare-parts-delete": {
@@ -101,7 +101,7 @@
         "width": 160,
         "buttons": [
           "edit",
-          { "key": "delete", "label": { "en": "Deactivate", "fa": "غیرفعال کردن" }, "confirm": { "en": "Deactivate this record?", "fa": "این رکورد غیرفعال کردن شود؟" } }
+          { "key": "delete", "label": { "en": "Deactivate", "fa": "غیرفعال کردن" }, "confirm": { "en": "Deactivate this record?", "fa": "این رکورد غیرفعال شود؟" } }
         ],
         "buttonsWidth": 280,
         "new": { "en": "New spare part", "fa": "قطعه‌ی یدکی جدید" },
