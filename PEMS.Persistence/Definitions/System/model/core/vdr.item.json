@@ -100,7 +100,7 @@
           "ftp-folder": "FolderNoOnFtp"
         },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": "ModifiedDate", "updated-by": null }
+        "system": ["created-at", "is-active", "updated-at"]
       },
       "attachments": { "link": "DocumentId", "folder": "vdr/documents", "access": { "rules": [{ "everyone": true }] } }
     },
@@ -145,11 +145,11 @@
         "title": { "fa": "وضعیت", "en": "Status" },
         "maxLength": 50,
         "choices": [
-          { "slug": "planned", "value": "Planned", "title": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" } },
-          { "slug": "submitted", "value": "Submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" } },
+          { "slug": "planned", "value": "Planned" },
+          { "slug": "submitted", "value": "Submitted" },
           { "slug": "under-review", "value": "UnderReview", "title": { "fa": "در حال بازبینی", "en": "Under Review" } },
           { "slug": "pending-resubmission", "value": "PendingResubmission", "title": { "fa": "در انتظار ارسال مجدد", "en": "Pending Resubmission" } },
-          { "slug": "closed", "value": "Closed", "title": { "fa": "بسته‌شده", "en": "Closed" } }
+          { "slug": "closed", "value": "Closed" }
         ]
       },
       { "slug": "document-kind", "title": { "fa": "گونه مدرک", "en": "Document kind" }, "maxLength": 50, "choices": [{ "use": "documents.kinds" }] },
@@ -162,7 +162,13 @@
         "choices": [{ "use": "documents.types" }]
       },
       { "slug": "revision-no", "title": { "fa": "بازنگری", "en": "Revision" }, "maxLength": 50 },
-      { "slug": "status", "title": { "fa": "وضعیت در رجیستر مدارک", "en": "Status in the document register" }, "maxLength": 50, "choices": "vdr.item.workflow-status", "formula": "values['workflow-status']" },
+      {
+        "slug": "status",
+        "title": { "fa": "وضعیت در رجیستر مدارک", "en": "Status in the document register" },
+        "maxLength": 50,
+        "choices": "vdr.item.workflow-status",
+        "formula": "values['workflow-status']"
+      },
       { "slug": "comment-status", "title": { "fa": "وضعیت نظر", "en": "Comment status" }, "maxLength": 50, "choices": "vdr.submission.review-category" },
       { "slug": "on-hold", "type": "bool", "title": { "fa": "نگه‌داشته", "en": "On hold" } },
       { "slug": "frozen", "type": "bool", "title": { "fa": "منجمد", "en": "Frozen" } },
@@ -667,12 +673,7 @@
             "showWhen": "row.canReturn == true",
             "label": { "en": "Return", "fa": "بازگرداندن" }
           },
-          {
-            "key": "edit",
-            "url": "/f/vdr-update-details?vdrItemId={id}",
-            "icon": "bi-pencil",
-            "showWhen": "row.canEdit == true"
-          },
+          { "key": "edit", "url": "/f/vdr-update-details?vdrItemId={id}", "icon": "bi-pencil", "showWhen": "row.canEdit == true" },
           {
             "key": "number-official",
             "url": "/f/numbering-vdr-official/{id}",
@@ -1293,11 +1294,7 @@
             "fields": ["id", "documentDescription", "documentClass", "plannedFirstIssueDate", "discipline-code", "vendor-format-number", "equipment"],
             "where": { "id": "param:id" },
             "lookups": { "equipmentTag": "equipment.tag-number" },
-            "as": {
-              "vdrItemId": "id",
-              "disciplineCodeRaw": "discipline-code",
-              "vendorFormatDocumentNumber": "vendor-format-number"
-            },
+            "as": { "vdrItemId": "id", "disciplineCodeRaw": "discipline-code", "vendorFormatDocumentNumber": "vendor-format-number" },
             "limit": 1
           }
         },

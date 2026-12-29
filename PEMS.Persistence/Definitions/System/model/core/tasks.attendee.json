@@ -10,14 +10,7 @@
   },
   "payload": {
     "model": { "module": "tasks", "slug": "attendee", "titleField": "external-name" },
-    "storage": {
-      "adopt": {
-        "entity": "MeetingAttendee",
-        "table": { "name": "MeetingAttendees", "key": "MeetingAttendeeId" },
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
-        "write": true
-      }
-    },
+    "storage": { "adopt": { "entity": "MeetingAttendee", "table": { "name": "MeetingAttendees", "key": "MeetingAttendeeId" }, "system": [], "write": true } },
     "fields": [
       { "slug": "meeting", "type": "lookup", "title": { "fa": "جلسه", "en": "Meeting" }, "target": "tasks.meeting", "required": true },
       { "slug": "employee", "type": "lookup", "use": "tasks.person" },

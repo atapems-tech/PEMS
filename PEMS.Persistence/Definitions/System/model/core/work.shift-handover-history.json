@@ -15,7 +15,7 @@
         "table": { "name": "ShiftHandoverStatusHistories", "key": "ShiftHandoverStatusHistoryId" },
         "columns": { "from-status": { "column": "FromStatus", "empty": "" } },
         "write": true,
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
+        "system": []
       }
     },
     "fields": [

@@ -39,14 +39,7 @@
       "roles": ["SystemAdmin", "EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer"],
       "page": "spare-parts"
     },
-    "storage": {
-      "adopt": {
-        "entity": "SparePart",
-        "table": { "name": "SpareParts", "key": "SparePartId" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
-        "write": true
-      }
-    },
+    "storage": { "adopt": { "entity": "SparePart", "table": { "name": "SpareParts", "key": "SparePartId" }, "system": ["created-at", "is-active"], "write": true } },
     "fields": [
       { "slug": "part-number", "title": { "en": "Part number", "fa": "شماره‌ی قطعه" }, "multiline": true, "required": true },
       { "slug": "part-name", "title": { "en": "Name", "fa": "نام" }, "multiline": true, "required": true },
@@ -71,12 +64,19 @@
           {
             "key": "delete",
             "label": { "en": "Deactivate", "fa": "غیرفعال کردن" },
-            "url": "/a/spare-parts-delete", "permission": "InventoryMasterData.Edit",
+            "url": "/a/spare-parts-delete",
+            "permission": "InventoryMasterData.Edit",
             "confirm": { "en": "Deactivate this record?", "fa": "این رکورد غیرفعال کردن شود؟" }
           }
         ],
         "buttonsWidth": 280,
-        "args": { "idField": "sparePartId", "viewsKey": "spare-parts", "newUrl": "/f/spare-parts", "newPermission": "InventoryMasterData.Create", "newLabel": { "en": "New spare part", "fa": "قطعه‌ی یدکی جدید" } },
+        "args": {
+          "idField": "sparePartId",
+          "viewsKey": "spare-parts",
+          "newUrl": "/f/spare-parts",
+          "newPermission": "InventoryMasterData.Create",
+          "newLabel": { "en": "New spare part", "fa": "قطعه‌ی یدکی جدید" }
+        },
         "rows": {
           "title": { "en": "Spare parts at or below the reorder point rows", "fa": "ردیف‌های قطعات در نقطه‌ی سفارش یا کمتر" },
           "fields": { "use": "fields" },
@@ -89,7 +89,8 @@
             "title": { "en": "Deactivate", "fa": "غیرفعال کردن" },
             "success": { "en": "Spare part deactivated.", "fa": "قطعه‌ی یدکی غیرفعال شد." },
             "redirect": "/p/spare-parts",
-            "permission": "InventoryMasterData.Edit", "handler": "record.delete",
+            "permission": "InventoryMasterData.Edit",
+            "handler": "record.delete",
             "deactivate": true
           }
         }
@@ -133,7 +134,12 @@
           "title": { "en": "New spare part", "fa": "قطعه‌ی یدکی جدید" },
           "submitLabel": { "en": "Create", "fa": "ایجاد" },
           "pageTitle": { "en": "Create spare part", "fa": "ایجاد قطعه‌ی یدکی" },
-          "save": { "success": { "en": "Spare part created.", "fa": "قطعه‌ی یدکی ایجاد شد." }, "redirect": "/p/spare-parts", "permission": "InventoryMasterData.Create", "handler": "record.create" }
+          "save": {
+            "success": { "en": "Spare part created.", "fa": "قطعه‌ی یدکی ایجاد شد." },
+            "redirect": "/p/spare-parts",
+            "permission": "InventoryMasterData.Create",
+            "handler": "record.create"
+          }
         },
         "edit": {
           "title": { "en": "Edit spare part", "fa": "ویرایش قطعه‌ی یدکی" },
@@ -141,7 +147,8 @@
             "title": { "en": "Edit spare part", "fa": "ویرایش قطعه‌ی یدکی" },
             "success": { "en": "Spare part saved.", "fa": "قطعه‌ی یدکی ذخیره شد." },
             "redirect": "/p/spare-parts",
-            "permission": "InventoryMasterData.Edit", "handler": "record.update",
+            "permission": "InventoryMasterData.Edit",
+            "handler": "record.update",
             "required": ["part-number", "part-name"]
           }
         },

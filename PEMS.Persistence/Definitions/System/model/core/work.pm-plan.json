@@ -79,7 +79,7 @@
         "entity": "MaintenancePlan",
         "table": { "name": "MaintenancePlans", "key": "MaintenancePlanId" },
         "columns": { "strategy": "MaintenanceStrategyId", "strategy-assignment": "MaintenanceStrategyAssignmentId" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+        "system": ["created-at", "created-by", "is-active", "updated-by"],
         "write": true
       }
     },
@@ -962,7 +962,12 @@
               "model": "work.work-order-status",
               "gate": "fromPlan",
               "map": ["reason", { "order": "work-order", "from": "from-status", "to": "to-status" }],
-              "values": { "order": "step:order.id", "from": "literal:", "to": "literal:Open", "reason": { "en": "Governed after generation", "fa": "پس از ساخت از برنامه، وارد گردش کار شد" } }
+              "values": {
+                "order": "step:order.id",
+                "from": "literal:",
+                "to": "literal:Open",
+                "reason": { "en": "Governed after generation", "fa": "پس از ساخت از برنامه، وارد گردش کار شد" }
+              }
             },
             {
               "as": "moved",

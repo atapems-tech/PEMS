@@ -15,7 +15,7 @@
         "entity": "LetterVersion",
         "table": { "name": "LetterVersions", "key": "LetterVersionId" },
         "columns": { "saved-by": "SavedByUserId" },
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
+        "system": [],
         "write": true
       }
     },

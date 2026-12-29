@@ -61,7 +61,7 @@
           "replaced-by": "ReplacedByBarcodeIdentityId",
           "replaces": "ReplacesBarcodeIdentityId"
         },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": ["created-at"],
         "write": true
       }
     },
@@ -95,7 +95,7 @@
         "maxLength": 20,
         "default": "Active",
         "choices": [
-          { "slug": "active", "value": "Active", "title": { "fa": "فعال", "en": "Active" } },
+          { "slug": "active", "value": "Active" },
           { "slug": "disabled", "value": "Disabled", "title": { "fa": "غیرفعال", "en": "Disabled" } },
           { "slug": "revoked", "value": "Revoked", "title": { "fa": "باطل‌شده", "en": "Revoked" } },
           { "slug": "replaced", "value": "Replaced", "title": { "fa": "جایگزین‌شده", "en": "Replaced" } }

@@ -7,13 +7,7 @@
   "description": { "en": "The skills employees have and jobs ask for, on the Skills table.", "fa": "مهارت‌هایی که کارکنان دارند و کارها لازم دارند، روی جدول Skills." },
   "payload": {
     "model": { "module": "maintenance", "slug": "skill", "titleField": "name" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "Skills", "key": "SkillId" },
-        "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "Skills", "key": "SkillId" }, "write": true, "system": ["created-at", "created-by", "is-active", "updated-by"] } },
     "fields": [
       { "slug": "name", "maxLength": 150, "required": true },
       { "slug": "discipline", "type": "lookup", "target": "organization.discipline" },

@@ -10,12 +10,7 @@
   },
   "payload": {
     "model": { "module": "work", "slug": "plan-strategy", "titleField": "strategy-type" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "MaintenanceStrategies", "key": "MaintenanceStrategyId" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "MaintenanceStrategies", "key": "MaintenanceStrategyId" }, "system": ["created-at", "is-active"] } },
     "fields": [
       { "slug": "strategy-type", "title": { "en": "Type", "fa": "نوع" }, "choices": [{ "use": "maintenance.strategy-types" }] },
       { "slug": "consequence-category", "title": { "en": "Consequence", "fa": "پیامد" }, "choices": [{ "use": "maintenance.consequence-categories" }] },

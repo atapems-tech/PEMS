@@ -75,13 +75,7 @@
       },
       { "slug": "approve", "use": "approval", "to": "approved", "condition": "record['risk-level'] != 'high'" },
       { "slug": "approve-high", "use": "approval", "to": "pending-senior-approval", "condition": "record['risk-level'] == 'high'" },
-      {
-        "slug": "reject",
-        "title": { "fa": "رد", "en": "Reject" },
-        "from": ["pending-approval"],
-        "to": "rejected",
-        "roles": ["SystemAdmin", "EngineeringSupervisor", "EngineeringManager"]
-      },
+      { "slug": "reject", "from": ["pending-approval"], "to": "rejected", "roles": ["SystemAdmin", "EngineeringSupervisor", "EngineeringManager"] },
       {
         "slug": "senior-approve",
         "title": { "fa": "تأیید", "en": "Approve" },

@@ -103,7 +103,7 @@
         "twin": "speed-fa",
         "choices": [
           { "slug": "quick", "value": "Quick", "title": { "fa": "سریع", "en": "Quick" } },
-          { "slug": "medium", "value": "Medium", "title": { "fa": "متوسط", "en": "Medium" } },
+          { "slug": "medium", "value": "Medium" },
           { "slug": "long", "value": "Long", "title": { "fa": "بلندمدت", "en": "Long" } }
         ]
       },
@@ -266,9 +266,7 @@
             { "id": "km-lesson-score", "component": "def:km-lesson-score-grid", "inputs": { "asked": "?f.lessonId=eq:{{params.id|url}}" } }
           ]
         },
-        "reads": {
-          "km-lesson-workflow": { "title": { "fa": "گردش‌کار درس‌آموخته", "en": "Workflow of the lesson learned" }, "provider": "model-workflow", "model": "km.lesson" }
-        },
+        "reads": { "km-lesson-workflow": { "title": { "fa": "گردش‌کار درس‌آموخته", "en": "Workflow of the lesson learned" }, "provider": "model-workflow", "model": "km.lesson" } },
         "actions": {
           "km-lesson-workflow-execute": {
             "title": { "fa": "اقدام گردش‌کار درس‌آموخته", "en": "Workflow action on the lesson learned" },

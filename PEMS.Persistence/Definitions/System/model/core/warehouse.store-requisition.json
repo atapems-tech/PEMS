@@ -58,10 +58,7 @@
           }
         ],
         "texts": { "sourced": { "fa": "همه‌ی اقلام انباری تأمین شد ({{number}})", "en": "All stock lines sourced ({{number}})" } },
-        "returns": {
-          "finished": "coalesce(sets.left.first.quantity, 0) <= 0",
-          "comment": "fillTokens(step.texts.sourced, 'number', saved['requisition-number'])"
-        }
+        "returns": { "finished": "coalesce(sets.left.first.quantity, 0) <= 0", "comment": "fillTokens(step.texts.sourced, 'number', saved['requisition-number'])" }
       },
       "warehouse": {
         "field": "warehouse",
@@ -137,7 +134,7 @@
           }
         },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": ["created-at", "created-by", "is-active", "updated-by"]
       }
     },
     "fields": [
@@ -496,7 +493,11 @@
         "title": { "en": "Issue everything reserved", "fa": "تحویل همه‌ی رزرو" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": { "use": "refuse-with-reason", "take": "issue" },
-        "save": { "title": { "fa": "تحویل همه", "en": "Issue all" }, "permission": "StoreRequisition.View", "success": { "fa": "تحویل ثبت شد.", "en": "The issue was recorded." } },
+        "save": {
+          "title": { "fa": "تحویل همه", "en": "Issue all" },
+          "permission": "StoreRequisition.View",
+          "success": { "fa": "تحویل ثبت شد.", "en": "The issue was recorded." }
+        },
         "fields": [{ "name": "reason", "maxLength": 500 }]
       },
       "store-requisition-reject": {

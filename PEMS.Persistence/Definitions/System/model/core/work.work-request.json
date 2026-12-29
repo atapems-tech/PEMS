@@ -48,7 +48,7 @@
             }
           }
         },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+        "system": ["created-at", "created-by", "is-active", "updated-by"],
         "write": true
       }
     },
@@ -104,9 +104,9 @@
         "slug": "requested-priority",
         "title": { "fa": "اولویت اعلامی", "en": "Requested priority" },
         "choices": [
-          { "slug": "low", "value": "Low", "title": { "fa": "کم", "en": "Low" } },
-          { "slug": "medium", "value": "Medium", "title": { "fa": "متوسط", "en": "Medium" } },
-          { "slug": "high", "value": "High", "title": { "fa": "زیاد", "en": "High" } },
+          { "slug": "low", "value": "Low" },
+          { "slug": "medium", "value": "Medium" },
+          { "slug": "high", "value": "High" },
           { "slug": "urgent", "value": "Urgent", "title": { "fa": "فوری", "en": "Urgent" } }
         ],
         "maxLength": 20
@@ -124,7 +124,7 @@
         "slug": "source-type",
         "title": { "fa": "منبع", "en": "Source" },
         "choices": [
-          { "slug": "manual", "value": "Manual", "title": { "en": "Manual", "fa": "دستی" } },
+          { "slug": "manual", "value": "Manual" },
           { "slug": "finding", "value": "Finding", "title": { "en": "Finding", "fa": "یافته" } },
           { "slug": "maintenance-plan", "value": "MaintenancePlan", "title": { "en": "Maintenance plan", "fa": "برنامه‌ی نگهداری" } },
           { "slug": "inspection", "value": "Inspection", "title": { "en": "Inspection", "fa": "بازرسی" } }

@@ -308,7 +308,7 @@
           }
         },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": "ModifiedDate", "updated-by": "ModifiedBy" }
+        "system": ["created-at", "created-by", "is-active", "updated-at", "updated-by"]
       },
       "attachments": {
         "link": "DocumentId",
@@ -1465,9 +1465,7 @@
         "rows": {
           "fields": ["documentNo", "title", "updated-at", "created-at"],
           "as": { "documentId": "id" },
-          "computed": [
-            { "name": "modifiedDate", "expression": "if(row['updated-at'] != null, row['updated-at'], row['created-at'])" }
-          ],
+          "computed": [{ "name": "modifiedDate", "expression": "if(row['updated-at'] != null, row['updated-at'], row['created-at'])" }],
           "sort": ["-updated-at"],
           "where": { "is-active": true, "status": "Approved" }
         }
@@ -2421,9 +2419,7 @@
               "handler": "values.compute",
               "when": "steps.v.letter == 'yes'",
               "texts": { "issued": { "fa": "صدور مدرک {{number}}", "en": "Issue of the document {{number}}" } },
-              "compute": {
-                "subject": "given(values.subject, fillTokens(values.issued, 'number', values.no))"
-              },
+              "compute": { "subject": "given(values.subject, fillTokens(values.issued, 'number', values.no))" },
               "values": { "no": "step:d.document-no", "subject": "field:letterSubject" }
             },
             {
@@ -4350,12 +4346,7 @@
               "model": "supply.mr-quotation",
               "when": "mrq-number",
               "unique": ["requisition", "mrq-number"],
-              "values": {
-                "mrq-number": "{mrq-number}",
-                "requisition": "{mr}",
-                "vendor-name": "Unknown (from import)",
-                "quotation-status": "Not Sent"
-              }
+              "values": { "mrq-number": "{mrq-number}", "requisition": "{mr}", "vendor-name": "Unknown (from import)", "quotation-status": "Not Sent" }
             }
           ],
           "permissions": { "stage": "MDRImport.Create", "commit": "MDRImport.Approve", "discard": "MDRImport.Delete", "reject": "MDRImport.Approve", "read": "MDRImport.View" }

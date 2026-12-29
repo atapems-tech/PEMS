@@ -38,8 +38,8 @@
         "choices": [
           { "slug": "approved", "title": { "en": "Approved and planned", "fa": "تصویب و برنامه‌ریزی‌شده" } },
           { "slug": "done", "title": { "en": "Implemented", "fa": "اجراشده" } },
-          { "slug": "rejected", "title": { "en": "Rejected", "fa": "ردشده" } },
-          { "slug": "pending", "title": { "en": "Pending", "fa": "در انتظار" } }
+          { "slug": "rejected" },
+          { "slug": "pending" }
         ]
       },
       { "slug": "result-date", "type": "date", "title": { "en": "Result date", "fa": "تاریخ نتیجه" } },

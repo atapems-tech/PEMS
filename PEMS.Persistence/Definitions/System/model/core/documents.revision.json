@@ -23,7 +23,7 @@
         "entity": "DocumentRevision",
         "table": { "name": "DocumentRevisions", "key": "RevisionId" },
         "columns": { "created-by-employee": "CreatedById" },
-        "system": { "use": "documents.system-columns" },
+        "system": ["created-at", "is-active"],
         "write": true
       }
     },
@@ -47,7 +47,7 @@
           { "slug": "vendor-update", "value": "Vendor Update", "title": { "fa": "به‌روزرسانی فروشنده", "en": "Vendor update" } },
           { "slug": "internal-review", "value": "Internal Review", "title": { "fa": "بازبینی داخلی", "en": "Internal review" } },
           { "slug": "regulatory-requirement", "value": "Regulatory Requirement", "title": { "fa": "الزام قانونی", "en": "Regulatory requirement" } },
-          { "slug": "other", "value": "Other", "title": { "fa": "سایر", "en": "Other" } }
+          { "slug": "other", "value": "Other" }
         ]
       },
       { "slug": "change-description", "title": { "en": "What changed", "fa": "شرح تغییر" } },

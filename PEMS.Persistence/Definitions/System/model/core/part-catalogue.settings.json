@@ -14,7 +14,7 @@
       "adopt": {
         "entity": "PartCatalogueSettings",
         "table": { "name": "PartCatalogueSettings", "key": "PartCatalogueSettingsId" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": "ModifiedDate", "updated-by": "ModifiedBy" }
+        "system": ["created-at", "created-by", "updated-at", "updated-by"]
       }
     },
     "fields": [

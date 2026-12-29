@@ -120,7 +120,6 @@
       },
       {
         "slug": "approve",
-        "title": { "fa": "تأیید", "en": "Approve" },
         "from": ["checked"],
         "to": "approved",
         "roles": ["SystemAdmin", "EngineeringManager"],
@@ -212,7 +211,6 @@
       },
       {
         "slug": "issue",
-        "title": { "fa": "صدور", "en": "Issue" },
         "from": ["approved"],
         "to": "issued",
         "roles": ["SystemAdmin", "EngineeringManager", "DocumentController"],

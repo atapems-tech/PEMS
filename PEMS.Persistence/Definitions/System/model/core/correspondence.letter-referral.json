@@ -37,10 +37,7 @@
       {
         "slug": "status",
         "maxLength": 20,
-        "choices": [
-          { "slug": "pending", "value": "Pending", "title": { "fa": "در انتظار", "en": "Pending" } },
-          { "slug": "completed", "value": "Completed", "title": { "fa": "انجام‌شده", "en": "Completed" } }
-        ]
+        "choices": [{ "slug": "pending", "value": "Pending" }, { "slug": "completed", "value": "Completed", "title": { "fa": "انجام‌شده", "en": "Completed" } }]
       },
       { "slug": "is-read", "type": "bool", "title": { "fa": "خوانده‌شده", "en": "Read" } },
       { "slug": "read-date", "type": "datetime", "title": { "fa": "تاریخ خواندن", "en": "Read on" } },

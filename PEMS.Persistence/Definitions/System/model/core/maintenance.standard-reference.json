@@ -11,11 +11,7 @@
   "payload": {
     "model": { "module": "maintenance", "slug": "standard-reference", "titleField": "title" },
     "storage": {
-      "adopt": {
-        "table": { "name": "StandardReferences", "key": "StandardReferenceId" },
-        "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
-      }
+      "adopt": { "table": { "name": "StandardReferences", "key": "StandardReferenceId" }, "write": true, "system": ["created-at", "created-by", "is-active", "updated-by"] }
     },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true },
@@ -33,7 +29,7 @@
         "slug": "status",
         "choices": [
           { "slug": "current", "value": "Current", "title": { "en": "Current", "fa": "معتبر" } },
-          { "slug": "superseded", "value": "Superseded", "title": { "en": "Superseded", "fa": "جایگزین‌شده" } },
+          { "slug": "superseded", "value": "Superseded" },
           { "slug": "withdrawn", "value": "Withdrawn", "title": { "en": "Withdrawn", "fa": "پس‌گرفته‌شده" } },
           { "slug": "under-revision", "value": "UnderRevision", "title": { "en": "Under revision", "fa": "در حال بازنگری" } }
         ],

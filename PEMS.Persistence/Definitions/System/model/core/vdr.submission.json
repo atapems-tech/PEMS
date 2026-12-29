@@ -4,10 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "ارسال مدرک فروشنده", "en": "Vendor document submission" },
-  "description": {
-    "fa": "یک بازنگری ارسال‌شده‌ی یک مدرک فروشنده، روی جدول VDRSubmissions.",
-    "en": "One submitted revision of a vendor document, on the table VDRSubmissions."
-  },
+  "description": { "fa": "یک بازنگری ارسال‌شده‌ی یک مدرک فروشنده، روی جدول VDRSubmissions.", "en": "One submitted revision of a vendor document, on the table VDRSubmissions." },
   "payload": {
     "model": { "module": "vdr", "slug": "submission", "titleField": "vendor-transmittal-no" },
     "shared": {
@@ -65,7 +62,7 @@
           "reply-sheet-file": "ReplySheetAttachmentId"
         },
         "write": true,
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+        "system": ["created-at"]
       },
       "attachments": { "fields": ["main-file", "comment-sheet-file", "reply-sheet-file"] }
     },

@@ -58,9 +58,9 @@
         "title": { "fa": "شدت", "en": "Severity" },
         "maxLength": 50,
         "choices": [
-          { "slug": "low", "value": "Low", "title": { "fa": "کم", "en": "Low" } },
-          { "slug": "medium", "value": "Medium", "title": { "fa": "متوسط", "en": "Medium" } },
-          { "slug": "high", "value": "High", "title": { "fa": "زیاد", "en": "High" } },
+          { "slug": "low", "value": "Low" },
+          { "slug": "medium", "value": "Medium" },
+          { "slug": "high", "value": "High" },
           { "slug": "critical", "value": "Critical", "title": { "fa": "بحرانی", "en": "Critical" } }
         ]
       },
@@ -77,7 +77,7 @@
           { "slug": "vendor-response-pending", "value": "VendorResponsePending", "title": { "fa": "در انتظار پاسخ فروشنده", "en": "Vendor response pending" } },
           { "slug": "verified", "value": "Verified", "title": { "fa": "تأییدشده", "en": "Verified" } },
           { "slug": "no-action-required", "value": "NoActionRequired", "title": { "fa": "نیازی به اقدام نیست", "en": "No action required" } },
-          { "slug": "closed", "value": "Closed", "title": { "fa": "بسته‌شده", "en": "Closed" } }
+          { "slug": "closed", "value": "Closed" }
         ]
       },
       {

@@ -26,7 +26,7 @@
       "roles": ["SystemAdmin", "EngineeringManager", "EngineeringSupervisor", "DocumentController", "ContractManager"]
     },
     "storage": {
-      "adopt": { "entity": "TechnicalQuery", "table": { "name": "TechnicalQueries", "key": "TechnicalQueryId" }, "system": { "use": "documents.system-columns" }, "write": true },
+      "adopt": { "entity": "TechnicalQuery", "table": { "name": "TechnicalQueries", "key": "TechnicalQueryId" }, "system": ["created-at", "is-active"], "write": true },
       "attachments": { "link": "TechnicalQueryId", "folder": "technical-queries", "profile": "attachment", "maxFileMb": 20 }
     },
     "fields": [
@@ -55,7 +55,7 @@
         "required": true,
         "default": "Open",
         "choices": [
-          { "slug": "open", "value": "Open", "title": { "fa": "باز", "en": "Open" } },
+          { "slug": "open", "value": "Open" },
           { "slug": "pending-confirmation", "value": "PendingConfirmation", "title": { "fa": "در انتظار تأیید", "en": "Pending confirmation" } },
           { "slug": "reopened", "value": "Reopened", "title": { "fa": "بازگشایی‌شده", "en": "Reopened" } },
           { "slug": "closed", "value": "Closed", "title": { "fa": "بسته", "en": "Closed" } }

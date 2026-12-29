@@ -56,7 +56,7 @@
           }
         },
         "write": true,
-        "system": { "is-active": "IsActive", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "created-at": "CreatedDate" }
+        "system": ["created-at", "created-by", "is-active", "updated-by"]
       }
     },
     "fields": [
@@ -356,12 +356,7 @@
             "required": true,
             "optionsFrom": "supply.contract-review.discipline.options"
           },
-          {
-            "name": "decision",
-            "kind": "select",
-            "required": true,
-            "options": { "of": "supply.contract-review.decision", "only": ["approved", "rejected"] }
-          },
+          { "name": "decision", "kind": "select", "required": true, "options": { "of": "supply.contract-review.decision", "only": ["approved", "rejected"] } },
           { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 2000 }
         ]
       },

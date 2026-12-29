@@ -15,7 +15,7 @@
         "entity": "VendorQualificationHistory",
         "table": { "name": "VendorQualificationHistories", "key": "VendorQualificationHistoryId" },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": ["created-by", "is-active", "updated-by"]
       }
     },
     "fields": [
@@ -27,7 +27,7 @@
         "title": { "fa": "به", "en": "To" },
         "choices": [
           { "slug": "not-qualified", "value": "NotQualified", "title": { "fa": "فاقد صلاحیت", "en": "Not qualified" } },
-          { "slug": "pending", "value": "Pending", "title": { "fa": "در انتظار", "en": "Pending" } },
+          { "slug": "pending", "value": "Pending" },
           { "slug": "qualified", "value": "Qualified", "title": { "fa": "واجد صلاحیت", "en": "Qualified" } },
           { "slug": "suspended", "value": "Suspended", "title": { "fa": "معلق", "en": "Suspended" } },
           { "slug": "expired", "value": "Expired", "title": { "fa": "منقضی", "en": "Expired" } }

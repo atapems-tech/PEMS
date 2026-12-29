@@ -20,7 +20,7 @@
         "entity": "WorkOrderTask",
         "table": { "name": "WorkOrderTasks", "key": "WorkOrderTaskId" },
         "columns": { "completed-at": "CompletedDate" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": ["created-at"],
         "write": true
       }
     },

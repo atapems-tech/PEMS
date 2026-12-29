@@ -16,7 +16,7 @@
         "table": { "name": "Bids", "key": "BidId" },
         "columns": { "bid-status": "Status" },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": ["created-by", "is-active", "updated-by"]
       }
     },
     "fields": [
@@ -36,7 +36,7 @@
         "maxLength": 50,
         "default": "Submitted",
         "choices": [
-          { "slug": "submitted", "value": "Submitted", "title": { "en": "Submitted", "fa": "ارسال‌شده" } },
+          { "slug": "submitted", "value": "Submitted" },
           { "slug": "under-technical-evaluation", "value": "UnderTechnicalEvaluation", "title": { "en": "Under technical evaluation", "fa": "در ارزیابی فنی" } },
           { "slug": "under-commercial-evaluation", "value": "UnderCommercialEvaluation", "title": { "en": "Under commercial evaluation", "fa": "در ارزیابی بازرگانی" } },
           { "slug": "under-negotiation", "value": "UnderNegotiation", "title": { "en": "Under negotiation", "fa": "در مذاکره" } },

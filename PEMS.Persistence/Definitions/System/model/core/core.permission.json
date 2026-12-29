@@ -8,12 +8,7 @@
   "payload": {
     "model": { "module": "core", "slug": "permission", "titleField": "name" },
     "storage": {
-      "adopt": {
-        "table": { "name": "Permissions", "key": "PermissionId" },
-        "write": false,
-        "columns": { "action": "ActionName" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
-      }
+      "adopt": { "table": { "name": "Permissions", "key": "PermissionId" }, "write": false, "columns": { "action": "ActionName" }, "system": ["created-at", "is-active"] }
     },
     "fields": [{ "slug": "name", "maxLength": 200, "required": true }, { "slug": "action", "maxLength": 100, "required": true }],
     "access": { "everyone": ["read"], "derived": "none", "fixed": { "read": ["SystemAdmin"] } }

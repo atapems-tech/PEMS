@@ -4,10 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "تأیید ارزیابی نیروی خدماتی", "en": "Service-staff evaluation approval" },
-  "description": {
-    "en": "The scoring of a service-staff evaluation and its approval by the manager.",
-    "fa": "امتیازدهی ارزیابی نیروی خدماتی و تأیید آن توسط مدیر."
-  },
+  "description": { "en": "The scoring of a service-staff evaluation and its approval by the manager.", "fa": "امتیازدهی ارزیابی نیروی خدماتی و تأیید آن توسط مدیر." },
   "payload": {
     "flow": { "slug": "approval", "model": "staff-evaluation" },
     "statuses": [
@@ -24,7 +21,7 @@
         "to": "manager-approval",
         "roles": ["Services.GeneralServicesOfficer"]
       },
-      { "slug": "approve", "title": { "fa": "تأیید", "en": "Approve" }, "from": ["manager-approval"], "to": "completed", "roles": ["Services.Manager"] },
+      { "slug": "approve", "from": ["manager-approval"], "to": "completed", "roles": ["Services.Manager"] },
       {
         "slug": "return-for-review",
         "title": { "fa": "بازگشت برای بازبینی", "en": "Return for review" },

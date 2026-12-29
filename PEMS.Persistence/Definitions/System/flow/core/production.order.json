@@ -87,7 +87,6 @@
       },
       {
         "slug": "cancel",
-        "title": { "fa": "لغو", "en": "Cancel" },
         "from": ["draft", "planned", "released", "on-hold"],
         "to": "cancelled",
         "gate": "delete",
@@ -103,7 +102,6 @@
       },
       {
         "slug": "complete",
-        "title": { "fa": "تکمیل", "en": "Complete" },
         "from": ["in-progress"],
         "to": "completed",
         "gate": "approve",
@@ -116,15 +114,12 @@
               "fa": "این سفارش دارای اجرای ناتمام است - همه‌ی اجراها باید تکمیل‌شده یا لغوشده باشند.",
               "en": "This order has an unfinished run; every run must be completed or cancelled."
             },
-            "counts": {
-              "unfinished": { "model": "production.run", "match": { "order": "id" }, "where": { "status": { "in": ["planned", "in-progress", "paused", "on-hold"] } } }
-            }
+            "counts": { "unfinished": { "model": "production.run", "match": { "order": "id" }, "where": { "status": { "in": ["planned", "in-progress", "paused", "on-hold"] } } } }
           }
         ]
       },
       {
         "slug": "close",
-        "title": { "fa": "بستن", "en": "Close" },
         "from": ["completed"],
         "to": "closed",
         "gate": "approve",
@@ -140,7 +135,12 @@
         "inbox": false,
         "effects": [
           { "kind": "update-records", "model": "production.order", "match": { "id": "id" }, "set": { "actual-start": "coalesce(record['actual-start'], now())" } },
-          { "kind": "create-record", "model": "production.event", "texts": { "first": { "fa": "اولین اجرا شروع شد.", "en": "The first run was started." } }, "values": { "event-type": "'OrderInProgress'", "details": "step.texts.first" } }
+          {
+            "kind": "create-record",
+            "model": "production.event",
+            "texts": { "first": { "fa": "اولین اجرا شروع شد.", "en": "The first run was started." } },
+            "values": { "event-type": "'OrderInProgress'", "details": "step.texts.first" }
+          }
         ]
       }
     ]

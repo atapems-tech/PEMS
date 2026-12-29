@@ -13,7 +13,7 @@
     "storage": {
       "adopt": {
         "table": { "name": "MaintenanceSpareUsages", "key": "MaintenanceSpareUsageId" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+        "system": ["created-at", "created-by", "is-active", "updated-by"],
         "write": true
       }
     },

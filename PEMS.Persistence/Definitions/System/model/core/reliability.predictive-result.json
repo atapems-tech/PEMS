@@ -14,7 +14,7 @@
       "adopt": {
         "table": { "name": "PredictiveMaintenanceResults", "key": "PredictiveMaintenanceResultId" },
         "columns": { "model": "PredictiveMaintenanceModelId" },
-        "system": { "is-active": "IsActive", "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
+        "system": ["is-active"],
         "write": false
       }
     },

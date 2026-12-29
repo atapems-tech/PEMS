@@ -11,7 +11,7 @@
       "adopt": {
         "table": { "name": "JobPlanRequiredSkills", "key": "JobPlanRequiredSkillId" },
         "columns": { "minimum-level": "MinimumProficiencyLevel" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": ["created-at"],
         "write": true
       }
     },

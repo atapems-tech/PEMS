@@ -24,7 +24,7 @@
         "table": { "name": "DatabaseUpdateRuns", "key": "DatabaseUpdateRunId" },
         "write": false,
         "columns": { "started-at": "StartedAtUtc", "completed-at": "CompletedAtUtc" },
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
+        "system": []
       }
     },
     "fields": [

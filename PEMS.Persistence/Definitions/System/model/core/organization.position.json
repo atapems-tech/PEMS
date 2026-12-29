@@ -50,14 +50,7 @@
         }
       ]
     },
-    "storage": {
-      "adopt": {
-        "entity": "Position",
-        "table": { "name": "Positions", "key": "PositionId" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
-        "write": true
-      }
-    },
+    "storage": { "adopt": { "entity": "Position", "table": { "name": "Positions", "key": "PositionId" }, "system": ["created-at", "is-active"], "write": true } },
     "fields": [
       { "slug": "position-code", "title": { "en": "Position code", "fa": "کد سمت" }, "maxLength": 50, "normalize": ["trim", "emptyNull"] },
       { "slug": "title", "required": true, "maxLength": 150, "normalize": ["trim"] },

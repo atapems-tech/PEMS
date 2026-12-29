@@ -11,11 +11,7 @@
   "payload": {
     "model": { "module": "maintenance", "slug": "evaluation-profile", "titleField": "name" },
     "storage": {
-      "adopt": {
-        "table": { "name": "EvaluationProfiles", "key": "EvaluationProfileId" },
-        "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
-      }
+      "adopt": { "table": { "name": "EvaluationProfiles", "key": "EvaluationProfileId" }, "write": true, "system": ["created-at", "created-by", "is-active", "updated-by"] }
     },
     "fields": [
       { "slug": "code", "multiline": true, "required": true },

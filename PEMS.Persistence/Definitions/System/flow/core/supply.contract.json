@@ -159,7 +159,6 @@
       },
       {
         "slug": "complete",
-        "title": { "en": "Complete", "fa": "تکمیل" },
         "from": ["effective"],
         "to": "completed",
         "gate": "approve",
@@ -191,7 +190,10 @@
         "to": "terminated",
         "gate": "approve",
         "inbox": false,
-        "effects": [{ "kind": "set-field", "field": "terminated-date", "value": "now()" }, { "kind": "set-field", "field": "termination-reason", "value": "posted.reason", "when": "!isEmpty(posted.reason)" }]
+        "effects": [
+          { "kind": "set-field", "field": "terminated-date", "value": "now()" },
+          { "kind": "set-field", "field": "termination-reason", "value": "posted.reason", "when": "!isEmpty(posted.reason)" }
+        ]
       },
       {
         "slug": "kickoff-signed",

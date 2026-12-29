@@ -10,14 +10,7 @@
   },
   "payload": {
     "model": { "module": "documents", "slug": "idc-referral", "titleField": "status" },
-    "storage": {
-      "adopt": {
-        "entity": "DocumentIdcReferral",
-        "table": { "name": "DocumentIdcReferrals", "key": "DocumentIdcReferralId" },
-        "write": true,
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
-      }
-    },
+    "storage": { "adopt": { "entity": "DocumentIdcReferral", "table": { "name": "DocumentIdcReferrals", "key": "DocumentIdcReferralId" }, "write": true, "system": ["created-at"] } },
     "fields": [
       { "slug": "document", "type": "lookup", "target": "documents.item", "required": true },
       { "slug": "discipline", "type": "lookup", "target": "organization.discipline", "targetLabel": "name", "labelWith": "model", "required": true },

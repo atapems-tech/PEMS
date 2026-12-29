@@ -12,7 +12,7 @@
         "entity": "LetterViewLog",
         "table": { "name": "LetterViewLogs", "key": "LetterViewLogId" },
         "columns": { "first-viewed": "FirstViewedDate", "last-viewed": "LastViewedDate" },
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
+        "system": [],
         "write": true
       }
     },

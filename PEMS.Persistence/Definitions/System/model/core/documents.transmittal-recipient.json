@@ -15,7 +15,7 @@
         "entity": "TransmittalRecipient",
         "table": { "name": "TransmittalRecipients", "key": "TransmittalRecipientId" },
         "write": true,
-        "system": { "use": "documents.system-columns" }
+        "system": ["created-at", "is-active"]
       }
     },
     "fields": [
@@ -27,7 +27,7 @@
         "maxLength": 50,
         "default": "External",
         "choices": [
-          { "slug": "internal", "value": "Internal", "title": { "fa": "داخلی", "en": "Internal" } },
+          { "slug": "internal", "value": "Internal" },
           { "slug": "external", "value": "External", "title": { "fa": "بیرونی", "en": "External" } },
           { "slug": "vendor", "value": "Vendor", "title": { "fa": "فروشنده", "en": "Vendor" } },
           { "slug": "client", "value": "Client", "title": { "fa": "کارفرما", "en": "Client" } }
@@ -143,9 +143,7 @@
               "as": "open",
               "handler": "record.measure",
               "id": "field:id",
-              "measures": [
-                { "name": "pending", "model": "documents.transmittal-recipient", "where": { "transmittal": "param:id", "is-active": true, "acknowledged-at": null } }
-              ]
+              "measures": [{ "name": "pending", "model": "documents.transmittal-recipient", "where": { "transmittal": "param:id", "is-active": true, "acknowledged-at": null } }]
             }
           ]
         },

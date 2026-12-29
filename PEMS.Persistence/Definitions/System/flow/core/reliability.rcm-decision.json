@@ -17,7 +17,6 @@
     "transitions": [
       {
         "slug": "approve",
-        "title": { "en": "Approve", "fa": "تأیید" },
         "from": ["draft"],
         "to": "approved",
         "gate": "approve",

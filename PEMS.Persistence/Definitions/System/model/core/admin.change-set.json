@@ -52,7 +52,7 @@
         "type": "choice",
         "required": true,
         "choices": [
-          { "slug": "open", "title": { "fa": "باز", "en": "Open" } },
+          { "slug": "open" },
           { "slug": "ready", "title": { "fa": "آمادهٔ انتشار", "en": "Ready to publish" } },
           { "slug": "published", "title": { "fa": "منتشرشده", "en": "Published" } },
           { "slug": "undone", "title": { "fa": "برگشت‌خورده", "en": "Undone" } }

@@ -10,13 +10,7 @@
   },
   "payload": {
     "model": { "module": "work", "slug": "order-failure", "titleField": "failure-mode" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "FailureRecords", "key": "FailureRecordId" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
-        "write": true
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "FailureRecords", "key": "FailureRecordId" }, "system": ["created-at", "is-active"], "write": true } },
     "fields": [
       { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model" },
       { "slug": "work-order", "type": "lookup", "target": "work.work-order" },

@@ -11,12 +11,7 @@
   "payload": {
     "model": { "module": "work", "slug": "maintenance-history", "titleField": "action-taken" },
     "storage": {
-      "adopt": {
-        "entity": "MaintenanceHistory",
-        "table": { "name": "MaintenanceHistories", "key": "MaintenanceHistoryId" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
-        "write": true
-      }
+      "adopt": { "entity": "MaintenanceHistory", "table": { "name": "MaintenanceHistories", "key": "MaintenanceHistoryId" }, "system": ["created-at", "is-active"], "write": true }
     },
     "fields": [
       { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model", "required": true },

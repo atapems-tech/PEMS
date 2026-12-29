@@ -4,10 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Maturity assessment", "fa": "ارزیابی بلوغ" },
-  "description": {
-    "en": "The approval of a maturity assessment, or its return to the assessor.",
-    "fa": "تأیید ارزیابی بلوغ یا بازگرداندن آن به ارزیاب."
-  },
+  "description": { "en": "The approval of a maturity assessment, or its return to the assessor.", "fa": "تأیید ارزیابی بلوغ یا بازگرداندن آن به ارزیاب." },
   "payload": {
     "flow": { "slug": "assessment", "model": "assessment" },
     "statuses": [
@@ -17,15 +14,7 @@
       { "slug": "cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" }, "final": true }
     ],
     "transitions": [
-      {
-        "slug": "approve",
-        "title": { "en": "Approve", "fa": "تأیید" },
-        "from": ["approval"],
-        "to": "completed",
-        "roles": ["Maturity.ProcessOwner"],
-        "forbidInitiator": true,
-        "requirePermission": true
-      },
+      { "slug": "approve", "from": ["approval"], "to": "completed", "roles": ["Maturity.ProcessOwner"], "forbidInitiator": true, "requirePermission": true },
       {
         "slug": "return-to-the-assessor",
         "title": { "en": "Return to the assessor", "fa": "بازگشت به ارزیاب" },

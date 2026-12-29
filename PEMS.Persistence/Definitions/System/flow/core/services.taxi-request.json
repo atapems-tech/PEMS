@@ -4,10 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "تأیید درخواست آژانس", "en": "Taxi request approval" },
-  "description": {
-    "en": "The approval of a taxi request by the manager, then by the head of services.",
-    "fa": "تأیید درخواست آژانس توسط مدیر و سپس رئیس خدمات."
-  },
+  "description": { "en": "The approval of a taxi request by the manager, then by the head of services.", "fa": "تأیید درخواست آژانس توسط مدیر و سپس رئیس خدمات." },
   "payload": {
     "flow": { "slug": "approval", "model": "taxi-request" },
     "statuses": [
@@ -24,8 +21,8 @@
     "transitions": [
       { "slug": "approve-manager", "title": { "fa": "تأیید", "en": "Approve" }, "from": ["manager-approval"], "to": "head-approval" },
       { "slug": "reject-manager", "title": { "fa": "رد", "en": "Reject" }, "from": ["manager-approval"], "to": "rejected" },
-      { "slug": "approve", "title": { "fa": "تأیید", "en": "Approve" }, "from": ["head-approval"], "to": "completed", "roles": ["Services.Manager"] },
-      { "slug": "reject", "title": { "fa": "رد", "en": "Reject" }, "from": ["head-approval"], "to": "rejected", "roles": ["Services.Manager"] }
+      { "slug": "approve", "from": ["head-approval"], "to": "completed", "roles": ["Services.Manager"] },
+      { "slug": "reject", "from": ["head-approval"], "to": "rejected", "roles": ["Services.Manager"] }
     ],
     "legacy": {
       "workflow": "services-taxi-request-approval",

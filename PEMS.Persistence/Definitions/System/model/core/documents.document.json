@@ -10,13 +10,7 @@
   },
   "payload": {
     "model": { "module": "documents", "slug": "document", "titleField": "title" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "Documents", "key": "DocumentId" },
-        "write": false,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "Documents", "key": "DocumentId" }, "write": false, "system": ["created-at", "created-by", "is-active", "updated-by"] } },
     "fields": [
       { "slug": "document-no", "title": { "en": "Document no.", "fa": "شماره مدرک" }, "multiline": true, "required": true },
       { "slug": "title", "multiline": true, "required": true }

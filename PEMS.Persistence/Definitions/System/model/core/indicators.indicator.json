@@ -59,7 +59,7 @@
         "type": "choice",
         "title": { "en": "Approval", "fa": "تصویب" },
         "choices": [
-          { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" } },
+          { "slug": "draft" },
           { "slug": "approved", "title": { "en": "Approved", "fa": "تصویب‌شده" } },
           { "slug": "retired", "title": { "en": "Retired", "fa": "کنارگذاشته" } }
         ]

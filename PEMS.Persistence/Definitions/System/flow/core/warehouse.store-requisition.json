@@ -108,7 +108,6 @@
       },
       {
         "slug": "approve",
-        "title": { "fa": "تأیید", "en": "Approve" },
         "from": ["submitted"],
         "to": "approved",
         "gate": "approve",
@@ -119,11 +118,7 @@
             "message": { "fa": "حداقل یک خط باید مقدار تأییدشده‌ی مثبت داشته باشد.", "en": "At least one line must have a positive approved quantity." },
             "counts": {
               "unset": { "model": "warehouse.store-requisition-line", "match": { "store-requisition": "id" }, "where": { "is-active": true, "approved-quantity": null } },
-              "positive": {
-                "model": "warehouse.store-requisition-line",
-                "match": { "store-requisition": "id" },
-                "where": { "is-active": true, "approved-quantity": { "gt": 0 } }
-              }
+              "positive": { "model": "warehouse.store-requisition-line", "match": { "store-requisition": "id" }, "where": { "is-active": true, "approved-quantity": { "gt": 0 } } }
             }
           }
         ],
@@ -273,14 +268,7 @@
           { "use": "log" }
         ]
       },
-      {
-        "slug": "close",
-        "title": { "fa": "بستن", "en": "Close" },
-        "from": ["issued"],
-        "to": "closed",
-        "gate": "close",
-        "effects": [{ "use": "release" }, { "use": "log" }]
-      },
+      { "slug": "close", "from": ["issued"], "to": "closed", "gate": "close", "effects": [{ "use": "release" }, { "use": "log" }] },
       {
         "slug": "close-short",
         "title": { "fa": "بستن با کسری", "en": "Close with a shortage" },
@@ -296,17 +284,9 @@
           }
         ]
       },
-      {
-        "slug": "reject",
-        "title": { "fa": "رد", "en": "Reject" },
-        "from": ["draft", "submitted", "approved"],
-        "to": "rejected",
-        "gate": "reject",
-        "effects": [{ "use": "release" }, { "use": "log" }]
-      },
+      { "slug": "reject", "from": ["draft", "submitted", "approved"], "to": "rejected", "gate": "reject", "effects": [{ "use": "release" }, { "use": "log" }] },
       {
         "slug": "cancel",
-        "title": { "fa": "لغو", "en": "Cancel" },
         "from": ["draft", "submitted", "approved", "reserved"],
         "to": "cancelled",
         "gate": "cancel",

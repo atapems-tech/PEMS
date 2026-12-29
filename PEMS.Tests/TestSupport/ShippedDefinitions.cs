@@ -131,6 +131,7 @@ public static class ShippedDefinitions
     {
         Write(payload, DefinitionSections.Expand(kind, key, payload).Definitions.Where(d => d.Made && DefinitionSections.Contained.ContainsKey(d.Pointer.Split('/')[1])).ToList());
         if (kind == DefinitionSections.Model) StandardTexts.WriteOut(payload["fields"]);
+        if (kind == DefinitionSections.Flow) foreach (var lines in new[] { "statuses", "transitions" }) StandardTexts.WriteStates(payload[lines]);
         AdoptedColumns.WriteOut(payload["storage"]?["adopt"] as JsonObject, payload["fields"], payload["storage"]?["changed"]);
         if (kind == DefinitionSections.Flow && payload["legacy"] is { } flow) payload["legacy"] = LegacyShapes.OfFlow(flow.DeepClone(), key);
         return payload;

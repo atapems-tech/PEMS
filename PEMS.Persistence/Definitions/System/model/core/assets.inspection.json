@@ -70,12 +70,7 @@
     },
     "menu": { "in": "sec.cmms", "order": 200, "key": "cmms.inspection", "icon": "bi-clipboard-pulse" },
     "storage": {
-      "adopt": {
-        "entity": "InspectionRecord",
-        "table": { "name": "InspectionRecords", "key": "InspectionRecordId" },
-        "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
-      }
+      "adopt": { "entity": "InspectionRecord", "table": { "name": "InspectionRecords", "key": "InspectionRecordId" }, "write": true, "system": ["created-at", "is-active"] }
     },
     "fields": [
       {
@@ -92,10 +87,7 @@
       { "slug": "inspector", "title": { "fa": "بازرس", "en": "Inspector" }, "maxLength": 200 },
       {
         "slug": "result",
-        "choices": [
-          { "slug": "acceptable", "value": "Acceptable", "title": { "en": "Acceptable", "fa": "قابل قبول" } },
-          { "slug": "warning", "value": "Warning", "title": { "en": "Warning", "fa": "هشدار" } }
-        ],
+        "choices": [{ "slug": "acceptable", "value": "Acceptable", "title": { "en": "Acceptable", "fa": "قابل قبول" } }, { "slug": "warning", "value": "Warning" }],
         "let": {
           "below": "(not isEmpty(values['lower-limit'])) and values['measurement-value'] < values['lower-limit']",
           "above": "(not isEmpty(values['upper-limit'])) and values['measurement-value'] > values['upper-limit']"

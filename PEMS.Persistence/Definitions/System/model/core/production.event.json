@@ -16,7 +16,7 @@
         "table": { "name": "ProductionEvents", "key": "ProductionEventId" },
         "columns": { "order": "ProductionOrderId", "run": "ProductionRunId" },
         "write": true,
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
+        "system": []
       }
     },
     "fields": [

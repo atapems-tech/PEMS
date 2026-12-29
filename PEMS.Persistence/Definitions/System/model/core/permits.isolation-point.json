@@ -23,7 +23,7 @@
           "deisolated-by": "DeisolatedByEmployeeId"
         },
         "write": true,
-        "system": { "use": "permits.system-columns" }
+        "system": ["created-at", "created-by", "is-active", "updated-by"]
       }
     },
     "fields": [

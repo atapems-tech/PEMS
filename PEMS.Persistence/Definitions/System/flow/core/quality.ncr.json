@@ -10,7 +10,9 @@
   },
   "payload": {
     "flow": { "slug": "ncr", "model": "ncr" },
-    "shared": { "disposition": [{ "kind": "set-field", "field": "dispositioned-by", "value": "user.employee" }, { "kind": "set-field", "field": "dispositioned-date", "value": "now()" }] },
+    "shared": {
+      "disposition": [{ "kind": "set-field", "field": "dispositioned-by", "value": "user.employee" }, { "kind": "set-field", "field": "dispositioned-date", "value": "now()" }]
+    },
     "statuses": [
       { "slug": "open", "title": { "fa": "باز", "en": "Open" }, "initial": true },
       { "slug": "pending-approval", "title": { "fa": "در انتظار تأیید QA", "en": "Pending QA approval" } },
@@ -38,18 +40,10 @@
         "inbox": false,
         "effects": { "use": "disposition" }
       },
-      { "slug": "approve", "title": { "fa": "تأیید", "en": "Approve" }, "from": ["pending-approval"], "to": "dispositioned", "gate": "quality-manager" },
-      {
-        "slug": "reject",
-        "title": { "fa": "رد", "en": "Reject" },
-        "from": ["pending-approval"],
-        "to": "open",
-        "gate": "quality-manager",
-        "effects": [{ "kind": "set-field", "field": "disposition" }]
-      },
+      { "slug": "approve", "from": ["pending-approval"], "to": "dispositioned", "gate": "quality-manager" },
+      { "slug": "reject", "from": ["pending-approval"], "to": "open", "gate": "quality-manager", "effects": [{ "kind": "set-field", "field": "disposition" }] },
       {
         "slug": "close",
-        "title": { "fa": "بستن", "en": "Close" },
         "from": ["dispositioned"],
         "to": "closed",
         "gate": "approve",

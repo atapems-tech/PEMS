@@ -10,7 +10,9 @@
   },
   "payload": {
     "model": { "module": "reliability", "slug": "functional-failure", "titleField": "title" },
-    "storage": { "adopt": { "table": { "name": "FunctionalFailures", "key": "FunctionalFailureId" }, "write": true, "system": { "use": "reliability.system-columns" } } },
+    "storage": {
+      "adopt": { "table": { "name": "FunctionalFailures", "key": "FunctionalFailureId" }, "write": true, "system": ["created-at", "created-by", "is-active", "updated-by"] }
+    },
     "fields": [
       {
         "slug": "functional-requirement",

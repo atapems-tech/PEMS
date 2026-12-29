@@ -16,7 +16,7 @@
         "type": "choice",
         "title": { "fa": "تأیید", "en": "Approval" },
         "choices": [
-          { "slug": "pending", "title": { "fa": "در انتظار", "en": "Pending" } },
+          { "slug": "pending" },
           { "slug": "approved", "title": { "fa": "تأیید", "en": "Approved" } },
           { "slug": "needs-change", "title": { "fa": "نیاز به اصلاح", "en": "Needs change" } }
         ]

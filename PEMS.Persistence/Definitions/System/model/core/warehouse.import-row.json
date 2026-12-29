@@ -16,7 +16,7 @@
         "table": { "name": "MrsImportRows", "key": "MrsImportRowId" },
         "columns": { "batch": "MrsImportBatchId" },
         "write": false,
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+        "system": ["created-at"]
       }
     },
     "fields": [
@@ -54,11 +54,7 @@
       {
         "slug": "review-status",
         "maxLength": 30,
-        "choices": [
-          { "slug": "pending", "value": "Pending", "title": { "fa": "در انتظار", "en": "Pending" } },
-          { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
-          { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
-        ]
+        "choices": [{ "slug": "pending", "value": "Pending" }, { "slug": "approved", "value": "Approved" }, { "slug": "rejected", "value": "Rejected" }]
       }
     ],
     "access": {

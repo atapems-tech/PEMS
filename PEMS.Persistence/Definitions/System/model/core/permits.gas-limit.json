@@ -15,7 +15,7 @@
         "entity": "GasParameterLimit",
         "table": { "name": "GasParameterLimits", "key": "GasParameterLimitId" },
         "write": true,
-        "system": { "use": "permits.system-columns" }
+        "system": ["created-at", "created-by", "is-active", "updated-by"]
       }
     },
     "fields": [

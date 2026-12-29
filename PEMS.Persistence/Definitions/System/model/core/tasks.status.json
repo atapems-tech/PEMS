@@ -14,7 +14,7 @@
       "adopt": {
         "entity": "WorkItemStatus",
         "table": { "name": "WorkItemStatuses", "key": "WorkItemStatusId" },
-        "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+        "system": ["created-by", "is-active", "updated-by"],
         "write": true
       }
     },
@@ -27,7 +27,7 @@
         "maxLength": 20,
         "choices": [
           { "slug": "to-do", "value": "ToDo", "title": { "fa": "برای انجام", "en": "To do" } },
-          { "slug": "in-progress", "value": "InProgress", "title": { "fa": "در حال انجام", "en": "In progress" } },
+          { "slug": "in-progress", "value": "InProgress" },
           { "slug": "done", "value": "Done", "title": { "fa": "انجام‌شده", "en": "Done" } }
         ],
         "required": true

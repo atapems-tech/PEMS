@@ -21,8 +21,15 @@
           { "key": "notApplicable", "width": 120, "header": { "en": "Not applicable", "fa": "نامرتبط" } },
           { "key": "notes", "width": 240 }
         ],
-        "buttons": [{ "key": "remove", "url": "/a/mdb-remove-document", "tone": "danger", "method": "post",
-          "confirm": { "en": "Take this document out of the data book?", "fa": "این مدرک از کتاب اطلاعات برداشته شود؟" } }],
+        "buttons": [
+          {
+            "key": "remove",
+            "url": "/a/mdb-remove-document",
+            "tone": "danger",
+            "method": "post",
+            "confirm": { "en": "Take this document out of the data book?", "fa": "این مدرک از کتاب اطلاعات برداشته شود؟" }
+          }
+        ],
         "buttonsWidth": 120,
         "args": { "url": "/d/mdb-documents", "id": "{part}", "title": null }
       }
@@ -33,7 +40,7 @@
         "table": { "name": "MDBDocuments", "key": "MDBDocumentId" },
         "columns": { "mdb": "MDBId", "part": { "column": "Part", "values": { "a": "A", "b": "B", "c": "C" } } },
         "write": true,
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+        "system": ["created-at"]
       }
     },
     "fields": [

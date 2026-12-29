@@ -16,7 +16,7 @@
         "table": { "name": "TransmittalItems", "key": "TransmittalItemId" },
         "columns": { "revision-id": "DocumentRevisionId", "attachment-id": "DocumentAttachmentId" },
         "write": true,
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
+        "system": []
       }
     },
     "fields": [

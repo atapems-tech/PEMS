@@ -84,7 +84,7 @@
             "title": { "fa": "در انتظار طبقه‌بندی دستی", "en": "Pending manual classification" }
           },
           { "slug": "routed", "value": "Routed", "title": { "fa": "مسیریابی‌شده", "en": "Routed" } },
-          { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
+          { "slug": "rejected", "value": "Rejected" }
         ],
         "maxLength": 50
       },

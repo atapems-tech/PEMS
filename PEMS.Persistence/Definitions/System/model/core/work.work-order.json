@@ -92,13 +92,7 @@
           "measure": "sum",
           "expr": "row['regular-hours'] + row['overtime-hours']"
         },
-        {
-          "name": "labor",
-          "model": "work.work-order-labor",
-          "where": { "work-order": "param:id", "is-active": true },
-          "measure": "sum",
-          "expr": "row['labor-cost']"
-        },
+        { "name": "labor", "model": "work.work-order-labor", "where": { "work-order": "param:id", "is-active": true }, "measure": "sum", "expr": "row['labor-cost']" },
         { "name": "spares", "model": "work.spare-usage", "where": { "work-order": "param:id", "is-active": true }, "measure": "sum", "expr": "row['total-cost']" }
       ],
       "columns": [
@@ -258,7 +252,7 @@
           }
         },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": ["created-at", "created-by", "is-active", "updated-by"]
       }
     },
     "fields": [
@@ -285,14 +279,14 @@
       {
         "slug": "status",
         "choices": [
-          { "slug": "open", "value": "Open", "title": { "en": "Open", "fa": "باز" } },
+          { "slug": "open", "value": "Open" },
           { "slug": "assigned", "value": "Assigned", "title": { "en": "Assigned", "fa": "تخصیص‌یافته" } },
-          { "slug": "in-progress", "value": "InProgress", "title": { "en": "In progress", "fa": "در حال انجام" } },
+          { "slug": "in-progress", "value": "InProgress" },
           { "slug": "on-hold", "value": "OnHold", "title": { "en": "On hold", "fa": "متوقف" } },
-          { "slug": "completed", "value": "Completed", "title": { "en": "Completed", "fa": "تکمیل‌شده" } },
-          { "slug": "closed", "value": "Closed", "title": { "en": "Closed", "fa": "بسته‌شده" } },
-          { "slug": "cancelled", "value": "Cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" } },
-          { "slug": "rejected", "value": "Rejected", "title": { "en": "Rejected", "fa": "ردشده" } },
+          { "slug": "completed", "value": "Completed" },
+          { "slug": "closed", "value": "Closed" },
+          { "slug": "cancelled", "value": "Cancelled" },
+          { "slug": "rejected", "value": "Rejected" },
           { "slug": "planned", "value": "Planned", "title": { "en": "Planned", "fa": "زمان‌بندی‌شده" } }
         ]
       },
@@ -1057,14 +1051,7 @@
             { "name": "responsibleName", "field": "responsible-discipline", "label": "name", "labelAccess": "grid" }
           ],
           "counts": [
-            {
-              "name": "laborCost",
-              "model": "work.work-order-labor",
-              "parent": "work-order",
-              "measure": "sum",
-              "field": "labor-cost",
-              "where": { "is-active": true }
-            },
+            { "name": "laborCost", "model": "work.work-order-labor", "parent": "work-order", "measure": "sum", "field": "labor-cost", "where": { "is-active": true } },
             { "name": "spareCost", "model": "work.spare-usage", "parent": "work-order", "measure": "sum", "field": "total-cost", "where": { "is-active": true } },
             { "use": "work.criticality-of-equipment" }
           ],
@@ -1182,12 +1169,7 @@
                 }
               ]
             },
-            {
-              "id": "filters",
-              "filters": { "use": "filters" },
-              "inputId": "work-orders-mine-filters",
-              "resetUrl": "/p/work-orders-mine"
-            },
+            { "id": "filters", "filters": { "use": "filters" }, "inputId": "work-orders-mine-filters", "resetUrl": "/p/work-orders-mine" },
             { "id": "counts", "component": "def:work-orders-mine-counts" },
             {
               "id": "links",
@@ -1235,8 +1217,22 @@
               "compute": { "action": "values.action" },
               "values": { "action": "field:actionType", "since": "step:live.since" }
             },
-            { "handler": "access.check", "resource": "WorkOrder", "action": "FinalApprove", "mode": "sod", "when": "steps.asked.action == 'close'", "values": { "resourceId": "step:order.id" } },
-            { "handler": "access.check", "resource": "WorkOrder", "action": "Approve", "mode": "sod", "when": "steps.asked.action == 'legacy-close'", "values": { "resourceId": "step:order.id" } },
+            {
+              "handler": "access.check",
+              "resource": "WorkOrder",
+              "action": "FinalApprove",
+              "mode": "sod",
+              "when": "steps.asked.action == 'close'",
+              "values": { "resourceId": "step:order.id" }
+            },
+            {
+              "handler": "access.check",
+              "resource": "WorkOrder",
+              "action": "Approve",
+              "mode": "sod",
+              "when": "steps.asked.action == 'legacy-close'",
+              "values": { "resourceId": "step:order.id" }
+            },
             { "use": "move" },
             {
               "as": "team",
@@ -1660,9 +1656,7 @@
               "handler": "record.create",
               "writes": ["priority", "description"],
               "gate": "create",
-              "deny": [
-                { "use": "equipment-not-found" }
-              ],
+              "deny": [{ "use": "equipment-not-found" }],
               "map": [
                 "equipment",
                 {

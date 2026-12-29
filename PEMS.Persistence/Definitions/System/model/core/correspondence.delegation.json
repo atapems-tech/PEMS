@@ -25,7 +25,7 @@
         "entity": "LetterDelegation",
         "table": { "name": "LetterDelegations", "key": "LetterDelegationId" },
         "columns": { "delegator": "DelegatorUserId", "delegate": "DelegateUserId", "active": "IsActive", "revoked-at": "RevokedDate" },
-        "system": { "use": "correspondence.system-columns" },
+        "system": ["created-at"],
         "write": true
       }
     },

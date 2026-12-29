@@ -20,7 +20,6 @@
       { "use": "reliability.submitted-for-review" },
       {
         "slug": "approve",
-        "title": { "en": "Approve", "fa": "تأیید" },
         "from": ["under-review"],
         "to": "approved",
         "gate": "approve",

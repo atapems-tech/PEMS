@@ -7,14 +7,7 @@
   "description": { "fa": "آلارم یک ابزار روی جدول Alarms.", "en": "The alarm of an instrument on the Alarms table." },
   "payload": {
     "model": { "module": "assets", "slug": "alarm", "titleField": "alarm-tag" },
-    "storage": {
-      "adopt": {
-        "entity": "Alarm",
-        "table": { "name": "Alarms", "key": "AlarmId" },
-        "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
-      }
-    },
+    "storage": { "adopt": { "entity": "Alarm", "table": { "name": "Alarms", "key": "AlarmId" }, "write": true, "system": ["created-at", "is-active"] } },
     "fields": [
       { "slug": "instrument", "type": "lookup", "target": "assets.instrument", "required": true },
       { "slug": "alarm-tag", "title": { "fa": "تگ آلارم", "en": "Alarm tag" }, "maxLength": 100, "required": true },
@@ -52,7 +45,14 @@
           { "key": "description", "width": 240 }
         ],
         "width": 100,
-        "buttons": [{ "key": "cause-effect", "url": "/f/instrument-add-cause-effect?alarmId={alarmId}", "permission": "Equipment.Create", "label": { "en": "Add a cause and effect", "fa": "افزودن علت و معلول" } }],
+        "buttons": [
+          {
+            "key": "cause-effect",
+            "url": "/f/instrument-add-cause-effect?alarmId={alarmId}",
+            "permission": "Equipment.Create",
+            "label": { "en": "Add a cause and effect", "fa": "افزودن علت و معلول" }
+          }
+        ],
         "buttonsWidth": 160,
         "args": { "id": "alarms", "idField": "alarmId" },
         "rows": {
@@ -86,7 +86,8 @@
           "title": { "en": "Add alarm", "fa": "ثبت آلارم" },
           "success": { "en": "Alarm recorded.", "fa": "آلارم ثبت شد." },
           "redirect": "/p/instrument-passport?id={instrumentId}",
-          "permission": "Equipment.Create", "handler": "record.create"
+          "permission": "Equipment.Create",
+          "handler": "record.create"
         },
         "record": "instrument",
         "fields": [

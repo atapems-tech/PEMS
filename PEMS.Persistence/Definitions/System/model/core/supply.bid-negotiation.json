@@ -16,7 +16,7 @@
         "table": { "name": "BidNegotiations", "key": "BidNegotiationId" },
         "columns": { "negotiation-status": "Status" },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": ["created-by", "is-active", "updated-by"]
       }
     },
     "fields": [
@@ -37,8 +37,8 @@
         "default": "Proposed",
         "choices": [
           { "slug": "proposed", "value": "Proposed", "title": { "en": "Proposed", "fa": "پیشنهادی" } },
-          { "slug": "approved", "value": "Approved", "title": { "en": "Approved", "fa": "تأییدشده" } },
-          { "slug": "rejected", "value": "Rejected", "title": { "en": "Rejected", "fa": "ردشده" } }
+          { "slug": "approved", "value": "Approved" },
+          { "slug": "rejected", "value": "Rejected" }
         ]
       },
       { "slug": "approved-by", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },

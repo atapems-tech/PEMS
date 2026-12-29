@@ -149,7 +149,6 @@
       },
       {
         "slug": "approve",
-        "title": { "en": "Approve", "fa": "تأیید" },
         "from": ["submitted"],
         "to": "approved",
         "inbox": false,
@@ -176,7 +175,6 @@
       },
       {
         "slug": "issue",
-        "title": { "en": "Issue", "fa": "صدور" },
         "from": ["approved"],
         "to": "issued",
         "inbox": false,

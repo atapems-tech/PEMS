@@ -41,7 +41,7 @@
         "table": { "name": "Instruments", "key": "InstrumentId" },
         "columns": { "ip-rating": "IPRating", "sil": "SIL", "io-card-channel": "IOCardChannel" },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+        "system": ["created-at", "is-active"]
       }
     },
     "fields": [
@@ -217,7 +217,8 @@
             "title": { "en": "Activate or deactivate instrument", "fa": "فعال یا غیرفعال کردن ابزار" },
             "success": { "en": "Instrument updated.", "fa": "ابزار به‌روزرسانی شد." },
             "redirect": "/p/instruments",
-            "permission": "Equipment.Edit", "handler": "record.toggle"
+            "permission": "Equipment.Edit",
+            "handler": "record.toggle"
           }
         }
       },
@@ -262,7 +263,8 @@
           "title": { "en": "Create instrument", "fa": "ایجاد ابزار" },
           "success": { "en": "Instrument created.", "fa": "ابزار ایجاد شد." },
           "redirect": "/p/instruments",
-          "permission": "Equipment.Create", "handler": "record.create",
+          "permission": "Equipment.Create",
+          "handler": "record.create",
           "defaults": { "current-status": "InService" }
         },
         "fields": [
@@ -320,7 +322,8 @@
         "save": {
           "success": { "en": "Instrument updated.", "fa": "ابزار به‌روزرسانی شد." },
           "redirect": "/p/instrument-passport?id={id}",
-          "permission": "Equipment.Edit", "handler": "record.update",
+          "permission": "Equipment.Edit",
+          "handler": "record.update",
           "required": ["instrument-type"]
         },
         "fields": [
@@ -501,7 +504,11 @@
                 { "href": "/f/instrument-edit/{{params.id}}", "permission": "Equipment.Edit", "text": { "en": "Edit", "fa": "ویرایش" } },
                 { "href": "/f/instrument-add-calibration?instrumentId={{params.id}}", "text": { "en": "Record a calibration", "fa": "ثبت کالیبراسیون" } },
                 { "href": "/f/instrument-add-alarm?instrumentId={{params.id}}", "permission": "Equipment.Create", "text": { "en": "Add an alarm", "fa": "ثبت آلارم" } },
-                { "href": "/f/instrument-assign-control-loop?instrumentId={{params.id}}", "permission": "Equipment.Create", "text": { "en": "Assign the control loop", "fa": "تخصیص حلقه کنترل" } },
+                {
+                  "href": "/f/instrument-assign-control-loop?instrumentId={{params.id}}",
+                  "permission": "Equipment.Create",
+                  "text": { "en": "Assign the control loop", "fa": "تخصیص حلقه کنترل" }
+                },
                 {
                   "href": "/f/instrument-generate-calibration-work-order?instrumentId={{params.id}}",
                   "text": { "en": "Generate a calibration work order", "fa": "ایجاد دستور کار کالیبراسیون" }

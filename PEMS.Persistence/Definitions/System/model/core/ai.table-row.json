@@ -21,7 +21,7 @@
           "instrument": "ResultInstrumentId",
           "reviewed-at": "ReviewedDate"
         },
-        "system": { "use": "ai.system-columns" },
+        "system": ["created-at"],
         "write": true
       }
     },
@@ -51,7 +51,7 @@
           { "slug": "do", "value": "DO", "title": { "en": "Digital output (DO)", "fa": "خروجی دیجیتال (DO)" } },
           { "slug": "pulse", "value": "Pulse", "title": { "en": "Pulse", "fa": "پالس" } },
           { "slug": "communication", "value": "Communication", "title": { "en": "Communication", "fa": "ارتباطی" } },
-          { "slug": "other", "value": "Other", "title": { "en": "Other", "fa": "سایر" } }
+          { "slug": "other", "value": "Other" }
         ]
       },
       { "slug": "remarks" },
@@ -67,7 +67,7 @@
           { "slug": "matched-no-instrument", "value": "MatchedNoInstrument", "title": { "fa": "تطبیق‌یافته، هنوز بدون ابزار دقیق", "en": "Matched, no instrument yet" } },
           { "slug": "matched-has-instrument", "value": "MatchedHasInstrument", "title": { "fa": "تطبیق‌یافته، دارای ابزار دقیق", "en": "Matched, has an instrument" } },
           { "slug": "confirmed", "value": "Confirmed", "title": { "fa": "تأییدشده", "en": "Confirmed" } },
-          { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
+          { "slug": "rejected", "value": "Rejected" }
         ]
       },
       { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model" },

@@ -10,14 +10,7 @@
   },
   "payload": {
     "model": { "module": "organization", "slug": "crew-member" },
-    "storage": {
-      "adopt": {
-        "entity": "CrewMember",
-        "table": { "name": "CrewMembers", "key": "CrewMemberId" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
-        "write": true
-      }
-    },
+    "storage": { "adopt": { "entity": "CrewMember", "table": { "name": "CrewMembers", "key": "CrewMemberId" }, "system": ["created-at", "is-active"], "write": true } },
     "fields": [
       { "slug": "crew", "type": "lookup", "title": { "en": "Crew", "fa": "گروه" }, "target": "organization.crew", "required": true },
       {

@@ -31,7 +31,7 @@
           "pm-template": "RecommendedPMTemplateId",
           "state": { "column": "Status", "values": { "draft": "DRAFT", "approved": "APPROVED" } }
         },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+        "system": ["created-at", "created-by", "updated-by"],
         "write": true
       }
     },
@@ -52,7 +52,7 @@
           { "slug": "run-to-failure", "value": "RUN_TO_FAILURE", "title": { "fa": "اجرا تا خرابی", "en": "Run to failure" } },
           { "slug": "redesign", "value": "REDESIGN", "title": { "fa": "طراحی مجدد", "en": "Redesign" } },
           { "slug": "no-scheduled-maintenance", "value": "NO_SCHEDULED_MAINTENANCE", "title": { "fa": "بدون نگهداری برنامه‌ای", "en": "No scheduled maintenance" } },
-          { "slug": "other", "value": "OTHER", "title": { "fa": "سایر", "en": "Other" } }
+          { "slug": "other", "value": "OTHER" }
         ]
       },
       { "slug": "strategy-type", "type": "lookup", "title": { "en": "Strategy type", "fa": "نوع استراتژی" }, "target": "maintenance.strategy-type" },

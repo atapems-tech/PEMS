@@ -46,7 +46,7 @@
           "accessibility": "AccessibilityDescriptionEn",
           "accessibility-fa": "AccessibilityDescriptionFa"
         },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": "ModifiedDate", "updated-by": "ModifiedBy" },
+        "system": ["created-at", "created-by", "updated-at", "updated-by"],
         "write": true
       }
     },
@@ -252,12 +252,7 @@
           { "field": "visual-type", "required": true, "maxLength": null },
           { "field": "display-order", "min": 0 },
           { "field": "is-published", "kind": "switch" },
-          {
-            "name": "sourceWorkflowModule",
-            "kind": "select",
-            "label": { "en": "Real workflow source", "fa": "منبع گردش‌کار" },
-            "optionsFrom": "help-workflow-sources"
-          },
+          { "name": "sourceWorkflowModule", "kind": "select", "label": { "en": "Real workflow source", "fa": "منبع گردش‌کار" }, "optionsFrom": "help-workflow-sources" },
           {
             "name": "manualDefinitionText",
             "kind": "textArea",

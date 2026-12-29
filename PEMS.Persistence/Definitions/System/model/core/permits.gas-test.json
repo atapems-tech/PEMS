@@ -17,7 +17,7 @@
           "state": { "column": "Status", "values": { "recorded": "Recorded", "passed": "Passed", "failed": "Failed", "invalidated": "Invalidated" } }
         },
         "write": true,
-        "system": { "use": "permits.system-columns" }
+        "system": ["created-at", "created-by", "is-active", "updated-by"]
       }
     },
     "fields": [

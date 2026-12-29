@@ -15,7 +15,7 @@
         "entity": "WorkItemComment",
         "table": { "name": "WorkItemComments", "key": "WorkItemCommentId" },
         "columns": { "item": "TaskItemId", "author-user": "AuthorUserId" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+        "system": ["created-at", "created-by", "updated-by"],
         "write": true
       }
     },

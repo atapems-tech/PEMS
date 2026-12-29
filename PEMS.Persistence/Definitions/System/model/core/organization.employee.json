@@ -39,7 +39,7 @@
         "entity": "Employee",
         "table": { "name": "Employees", "key": "EmployeeId" },
         "columns": { "legacy-position": "PositionId", "job-title": "Position", "signature": "SignaturePath" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": ["created-at", "is-active"],
         "write": true
       }
     },
@@ -91,7 +91,7 @@
         "type": "choice",
         "title": { "en": "Personnel type", "fa": "نوع پرسنل" },
         "choices": [
-          { "slug": "internal", "value": "Internal", "title": { "fa": "داخلی", "en": "Internal" } },
+          { "slug": "internal", "value": "Internal" },
           { "slug": "contractor", "value": "Contractor", "title": { "fa": "پیمانکار", "en": "Contractor" } },
           { "slug": "external", "value": "External", "title": { "fa": "خارجی", "en": "External" } },
           { "slug": "temporary", "value": "Temporary", "title": { "fa": "موقت", "en": "Temporary" } }

@@ -148,7 +148,7 @@
           }
         },
         "write": true,
-        "system": { "use": "permits.system-columns" }
+        "system": ["created-at", "created-by", "is-active", "updated-by"]
       }
     },
     "fields": [
@@ -165,7 +165,7 @@
           { "slug": "working-at-height", "value": "Working at Height", "title": { "fa": "کار در ارتفاع", "en": "Working at height" } },
           { "slug": "radiography", "value": "Radiography", "title": { "fa": "رادیوگرافی", "en": "Radiography" } },
           { "slug": "line-breaking", "value": "Line Breaking", "title": { "fa": "باز کردن خط", "en": "Line breaking" } },
-          { "slug": "other", "value": "Other", "title": { "fa": "سایر", "en": "Other" } }
+          { "slug": "other", "value": "Other" }
         ]
       },
       { "slug": "title", "maxLength": 300, "required": true },
@@ -188,9 +188,9 @@
         "slug": "priority",
         "default": "Medium",
         "choices": [
-          { "slug": "low", "value": "Low", "title": { "fa": "کم", "en": "Low" } },
-          { "slug": "medium", "value": "Medium", "title": { "fa": "متوسط", "en": "Medium" } },
-          { "slug": "high", "value": "High", "title": { "fa": "زیاد", "en": "High" } },
+          { "slug": "low", "value": "Low" },
+          { "slug": "medium", "value": "Medium" },
+          { "slug": "high", "value": "High" },
           { "slug": "urgent", "value": "Urgent", "title": { "fa": "فوری", "en": "Urgent" } }
         ]
       },
@@ -253,12 +253,7 @@
               }
             },
             { "as": "requirement", "model": "permits.execution-requirement", "where": { "permit-type": "param:record.permit-type", "is-active": true } },
-            {
-              "as": "points",
-              "model": "permits.isolation-point",
-              "count": true,
-              "where": { "permit": "param:id", "is-active": true, "state": { "ne": "cancelled" } }
-            },
+            { "as": "points", "model": "permits.isolation-point", "count": true, "where": { "permit": "param:id", "is-active": true, "state": { "ne": "cancelled" } } },
             {
               "as": "unverified",
               "model": "permits.isolation-point",
@@ -1285,10 +1280,7 @@
                 "refuse": [
                   {
                     "when": "values.state in ['issued', 'suspended']",
-                    "message": {
-                      "fa": "گذار به فعال باید از طریق دروازه‌ی اجرا (شروع کار) انجام شود.",
-                      "en": "The step to Active is taken by the execution gate (Start Work)."
-                    }
+                    "message": { "fa": "گذار به فعال باید از طریق دروازه‌ی اجرا (شروع کار) انجام شود.", "en": "The step to Active is taken by the execution gate (Start Work)." }
                   },
                   {
                     "when": "not (values.state in ['draft', 'approved'])",
@@ -1303,7 +1295,14 @@
                 "when": "steps.permit.state == 'draft'",
                 "values": { "transition": "literal:submit", "reason": "field:reason" }
               },
-              { "handler": "access.check", "resource": "Permit", "action": "Issue", "mode": "sod", "when": "steps.permit.state == 'approved'", "values": { "resourceId": "step:permit.id" } }
+              {
+                "handler": "access.check",
+                "resource": "Permit",
+                "action": "Issue",
+                "mode": "sod",
+                "when": "steps.permit.state == 'approved'",
+                "values": { "resourceId": "step:permit.id" }
+              }
             ],
             "step": { "take": "issue", "as": "issue", "when": "steps.permit.state == 'approved'", "values": { "reason": "field:reason" } }
           },
@@ -1499,10 +1498,7 @@
             "failed": [
               {
                 "when": "user.employee == null",
-                "text": {
-                  "fa": "کارمند مرتبط با این کاربر پیدا نشد - ارزیابی صلاحیت ممکن نیست.",
-                  "en": "No employee belongs to this user, so the competency cannot be judged."
-                }
+                "text": { "fa": "کارمند مرتبط با این کاربر پیدا نشد - ارزیابی صلاحیت ممکن نیست.", "en": "No employee belongs to this user, so the competency cannot be judged." }
               },
               {
                 "when": "facts.requirement['certification'] != null",

@@ -31,9 +31,16 @@ public static class ReadOnlyParts
     }
 
     /// <summary>What <paramref name="draft"/> says otherwise than <paramref name="given"/> in a read-only place: the published version for a part of every
-    /// definition, the product's for the head of a platform model. A shared piece and what it means are the same.</summary>
+    /// definition, the product's for the head of a platform model. A shared piece or a short form and what it means are the same.</summary>
     public static IEnumerable<DefinitionFieldError> Changed(string kind, JsonObject given, JsonObject draft, bool platform)
-        => Differ(kind, SharedPieces.Whole(given, []), SharedPieces.Whole(draft, []), platform);
+        => Differ(kind, Whole(given), Whole(draft), platform);
+
+    private static JsonObject Whole(JsonObject document)
+    {
+        var whole = SharedPieces.Whole(document, []);
+        AdoptedColumns.WriteSystem((whole["storage"] as JsonObject)?["adopt"] as JsonObject);
+        return whole;
+    }
 
     private static IEnumerable<DefinitionFieldError> Differ(string kind, JsonObject given, JsonObject draft, bool platform)
         => from part in All

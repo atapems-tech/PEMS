@@ -28,13 +28,7 @@
         "optional": true
       }
     },
-    "storage": {
-      "adopt": {
-        "table": { "name": "WorkOrderLabors", "key": "WorkOrderLaborId" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
-        "write": true
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "WorkOrderLabors", "key": "WorkOrderLaborId" }, "system": ["created-at", "is-active"], "write": true } },
     "fields": [
       { "slug": "work-order", "type": "lookup", "target": "work.work-order", "required": true },
       { "slug": "employee", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model", "required": true },

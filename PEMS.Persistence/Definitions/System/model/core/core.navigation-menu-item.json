@@ -18,13 +18,7 @@
       "icon": "bi-menu-button-wide",
       "page": "navigation-menu"
     },
-    "storage": {
-      "adopt": {
-        "table": { "name": "NavigationMenuItems", "key": "NavigationMenuItemId" },
-        "write": false,
-        "system": { "is-active": "IsActive", "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "NavigationMenuItems", "key": "NavigationMenuItemId" }, "write": false, "system": ["is-active"] } },
     "fields": [
       { "slug": "key", "maxLength": 100, "required": true },
       { "slug": "parent-key", "title": { "en": "Parent", "fa": "والد" }, "maxLength": 100 },

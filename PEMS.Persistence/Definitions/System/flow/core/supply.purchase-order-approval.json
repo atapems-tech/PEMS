@@ -18,9 +18,9 @@
       { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true, "aside": true }
     ],
     "transitions": [
-      { "slug": "approve", "title": { "fa": "تأیید", "en": "Approve" }, "from": ["approval"], "to": "completed", "action": "Approve" },
-      { "slug": "reject", "title": { "fa": "رد", "en": "Reject" }, "from": ["approval"], "to": "rejected", "action": "Reject" },
-      { "slug": "cancel", "title": { "fa": "لغو", "en": "Cancel" }, "from": ["approval"], "to": "cancelled", "action": "Cancel", "by": "step" }
+      { "slug": "approve", "from": ["approval"], "to": "completed", "action": "Approve" },
+      { "slug": "reject", "from": ["approval"], "to": "rejected", "action": "Reject" },
+      { "slug": "cancel", "from": ["approval"], "to": "cancelled", "action": "Cancel", "by": "step" }
     ],
     "legacy": {
       "workflow": "supply-purchase-order-approval",

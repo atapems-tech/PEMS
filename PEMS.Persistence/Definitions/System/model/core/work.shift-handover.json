@@ -24,21 +24,14 @@
       }
     },
     "menu": { "in": "sec.cmms", "order": 110, "key": "cmms.shifthandover", "icon": "bi-arrow-left-right", "page": "shift-handovers" },
-    "storage": {
-      "adopt": {
-        "entity": "ShiftHandover",
-        "table": { "name": "ShiftHandovers", "key": "ShiftHandoverId" },
-        "write": true,
-        "system": { "is-active": "IsActive", "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
-      }
-    },
+    "storage": { "adopt": { "entity": "ShiftHandover", "table": { "name": "ShiftHandovers", "key": "ShiftHandoverId" }, "write": true, "system": ["is-active"] } },
     "fields": [
       { "slug": "shift-label", "multiline": true },
       { "slug": "handover-date", "type": "datetime", "title": { "fa": "تاریخ تحویل", "en": "Handover date" }, "required": true },
       {
         "slug": "status",
         "choices": [
-          { "slug": "draft", "value": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },
+          { "slug": "draft", "value": "Draft" },
           { "slug": "prepared", "value": "Prepared", "title": { "fa": "آماده", "en": "Prepared" } },
           { "slug": "acknowledged", "value": "Acknowledged", "title": { "fa": "تأییدشده", "en": "Acknowledged" } },
           { "slug": "completed", "value": "Completed", "title": { "fa": "نهایی", "en": "Completed" } }
@@ -215,7 +208,11 @@
               "map": ["status", "acknowledgedDate"],
               "values": { "status": "literal:Acknowledged", "employeeId": "context:employeeId", "acknowledgedDate": "step:at.time" }
             },
-            { "use": "log", "with": { "gate": "acknowledge" }, "values": { "reason": { "fa": "تأیید دریافت توسط کارمند ورودی", "en": "Receipt confirmed by the incoming employee" } } }
+            {
+              "use": "log",
+              "with": { "gate": "acknowledge" },
+              "values": { "reason": { "fa": "تأیید دریافت توسط کارمند ورودی", "en": "Receipt confirmed by the incoming employee" } }
+            }
           ]
         },
         "record": "id"
@@ -355,7 +352,12 @@
                   "map": {
                     "use": "item",
                     "with": { "type": "ActiveIsolation", "of": "IsolationPoint" },
-                    "description": { "text": { "en": "{permit.permit-number} / {energy-type} — {location} — Status: {state.stored}", "fa": "{permit.permit-number} / {energy-type} — {location} — وضعیت: {state.stored}" } }
+                    "description": {
+                      "text": {
+                        "en": "{permit.permit-number} / {energy-type} — {location} — Status: {state.stored}",
+                        "fa": "{permit.permit-number} / {energy-type} — {location} — وضعیت: {state.stored}"
+                      }
+                    }
                   }
                 },
                 {
@@ -364,13 +366,22 @@
                   "map": {
                     "use": "item",
                     "with": { "type": "ValidGasTest", "of": "GasTest" },
-                    "description": { "text": { "en": "{permit.permit-number} — {location} — Valid Until {valid-until:yyyy-MM-dd HH:mm}", "fa": "{permit.permit-number} — {location} — معتبر تا {valid-until:yyyy-MM-dd HH:mm}" } }
+                    "description": {
+                      "text": {
+                        "en": "{permit.permit-number} — {location} — Valid Until {valid-until:yyyy-MM-dd HH:mm}",
+                        "fa": "{permit.permit-number} — {location} — معتبر تا {valid-until:yyyy-MM-dd HH:mm}"
+                      }
+                    }
                   }
                 },
                 {
                   "model": "permits.permit",
                   "where": { "is-active": true, "state": "under-review" },
-                  "map": { "use": "item", "with": { "type": "OpenApproval", "of": "Permit" }, "description": { "text": { "en": "{permit-number} — Waiting for approval", "fa": "{permit-number} — در انتظار تأیید" } } }
+                  "map": {
+                    "use": "item",
+                    "with": { "type": "OpenApproval", "of": "Permit" },
+                    "description": { "text": { "en": "{permit-number} — Waiting for approval", "fa": "{permit-number} — در انتظار تأیید" } }
+                  }
                 },
                 {
                   "model": "permits.simops-conflict",
@@ -378,14 +389,23 @@
                   "map": {
                     "use": "item",
                     "with": { "type": "OutstandingHazard", "of": "SimopsConflict" },
-                    "description": { "text": { "en": "{permit-a.permit-number} vs {permit-b.permit-number} — Severity {severity} — {state.stored}", "fa": "{permit-a.permit-number} در برابر {permit-b.permit-number} — شدت {severity} — {state.stored}" } }
+                    "description": {
+                      "text": {
+                        "en": "{permit-a.permit-number} vs {permit-b.permit-number} — Severity {severity} — {state.stored}",
+                        "fa": "{permit-a.permit-number} در برابر {permit-b.permit-number} — شدت {severity} — {state.stored}"
+                      }
+                    }
                   }
                 },
                 { "lines": "notes", "map": { "handover": { "input": "id" }, "item-type": { "value": "OutstandingAction" }, "description": { "from": "line" } } }
               ],
               "values": { "notes": "step:before.notes" }
             },
-            { "use": "log", "with": { "gate": "prepare" }, "values": { "reason": { "fa": "آماده‌سازی و ثبت وضعیت لحظه‌ای عملیات", "en": "Prepared, with the state of the operation at that moment" } } }
+            {
+              "use": "log",
+              "with": { "gate": "prepare" },
+              "values": { "reason": { "fa": "آماده‌سازی و ثبت وضعیت لحظه‌ای عملیات", "en": "Prepared, with the state of the operation at that moment" } }
+            }
           ]
         },
         "record": "id"
