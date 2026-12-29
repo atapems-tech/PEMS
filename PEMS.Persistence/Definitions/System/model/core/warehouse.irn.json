@@ -409,6 +409,393 @@
           }
         ]
       }
+    },
+    "workflows": {
+      "warehouse.irn-hold-resolution": {
+        "title": { "fa": "رفع تعلیق دریافت کالا", "en": "Goods receipt - Hold resolution" },
+        "payload": {
+          "flow": { "slug": "irn-hold-resolution" },
+          "statuses": [
+            { "slug": "holdresolution", "title": { "fa": "تعیین تکلیف کالای نگه‌داشته", "en": "Hold resolution" }, "initial": true },
+            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
+            { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true, "aside": true }
+          ],
+          "transitions": [
+            { "slug": "complete", "from": ["holdresolution"], "to": "completed", "action": "Complete", "roles": ["WH.Manager"] },
+            { "slug": "cancel", "from": ["holdresolution"], "to": "cancelled", "action": "Cancel", "roles": ["WH.Manager"] }
+          ],
+          "legacy": {
+            "workflow": "warehouse-irn-hold-resolution",
+            "module": "IRN",
+            "context": "HoldResolution",
+            "objectTypes": ["IrnHold"],
+            "stages": ["holdresolution"],
+            "completed": "completed",
+            "returned": "holdresolution",
+            "cancelled": "cancelled"
+          }
+        }
+      },
+      "warehouse.irn": {
+        "title": { "fa": "چرخه‌ی رسید ورودی (IRN)", "en": "Incoming receipt (IRN) lifecycle" },
+        "description": {
+          "fa": "پیش‌نویس، ارسال برای بازرسی، ثبت تعیین تکلیف (همه‌ی اقلام با یک حالت، یا قلم به قلم)، تصمیم QA: تأیید مقدار پذیرفته را به موجودی می‌برد و رسید را می‌بندد، رد آن را برای بازرسی دوباره برمی‌گرداند؛ پس از بستن، مدیر انبار تعلیق هر قلم را رفع می‌کند. هر گام یک ردیف تاریخچه‌ی وضعیت می‌نویسد.",
+          "en": "Draft, submitted for inspection, disposition (every line by one mode, or line by line), the QA decision: an approval posts the accepted quantity to stock and closes the receipt, a rejection sends it back for re-inspection; after closing, the warehouse manager resolves the hold of a line. Every step writes a status history row."
+        },
+        "payload": {
+          "flow": { "slug": "irn" },
+          "shared": {
+            "log-decision": { "use": "warehouse.status-history", "with": { "history": "warehouse.irn-history", "of": "irn" }, "values": { "reason": "posted.notes" } },
+            "log": [{ "use": "warehouse.status-history", "with": { "history": "warehouse.irn-history", "of": "irn" }, "values": { "reason": "posted.reason" } }],
+            "disposition-ready": [
+              {
+                "when": "counts.pending == 0",
+                "message": { "fa": "رکورد تعیین تکلیف این IRN پیدا نشد.", "en": "The disposition record of this IRN was not found." },
+                "counts": { "pending": { "model": "warehouse.irn-disposition", "match": { "irn": "id" }, "where": { "workflow-outcome": "Pending" } } }
+              }
+            ],
+            "received-movement": {
+              "model": "warehouse.movement",
+              "values": {
+                "material-item": "line['material-item']",
+                "warehouse": "record.warehouse",
+                "storage-location": "line['storage-location']",
+                "transaction-type": "'Acceptance'",
+                "uom": "line.uom",
+                "reference-type": "'IrnReceipt'",
+                "reference-id": "record.id",
+                "employee": "user.employee",
+                "transaction-date": "now()"
+              }
+            },
+            "closed-line": {
+              "kind": "update-records",
+              "model": "warehouse.irn-disposition",
+              "match": { "irn": "id" },
+              "where": { "workflow-outcome": "Pending", "notExists": { "model": "warehouse.irn-line", "match": { "irn": "irn" } } }
+            }
+          },
+          "statuses": [
+            { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
+            { "slug": "submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" } },
+            { "slug": "pending-approval", "title": { "fa": "در انتظار تأیید", "en": "Pending approval" } },
+            { "slug": "closed", "title": { "en": "Closed", "fa": "بسته‌شده" } },
+            { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true }
+          ],
+          "transitions": [
+            {
+              "slug": "submit",
+              "title": { "fa": "ارسال برای بازرسی", "en": "Submit for inspection" },
+              "from": ["draft"],
+              "to": "submitted",
+              "gate": "submit",
+              "guards": [
+                {
+                  "when": "counts.received == 0",
+                  "message": {
+                    "fa": "IRN باید حداقل یک ردیف با مقدار دریافتی بزرگ‌تر از صفر داشته باشد.",
+                    "en": "The IRN needs at least one line with a received quantity above zero."
+                  },
+                  "counts": { "received": { "model": "warehouse.irn-line", "match": { "irn": "id" }, "where": { "received-quantity": { "gt": 0 } } } }
+                }
+              ],
+              "effects": { "use": "log" }
+            },
+            { "slug": "cancel", "from": ["draft", "submitted"], "to": "cancelled", "gate": "cancel", "effects": { "use": "log" } },
+            {
+              "slug": "disposition-line",
+              "title": { "fa": "ثبت تعیین تکلیف یک قلم", "en": "Record the disposition of one line" },
+              "from": ["submitted"],
+              "to": "submitted",
+              "gate": "disposition",
+              "inbox": false,
+              "effects": [
+                {
+                  "kind": "update-records",
+                  "model": "warehouse.irn-line",
+                  "match": { "irn": "id", "id": "param:line" },
+                  "set": {
+                    "accepted-quantity": "coalesce(number(posted.accepted), 0)",
+                    "rejected-quantity": "coalesce(number(posted.rejected), 0)",
+                    "hold-quantity": "coalesce(number(posted.hold), 0)"
+                  }
+                }
+              ]
+            },
+            {
+              "slug": "disposition-given",
+              "title": { "en": "Record the disposition of the lines", "fa": "ثبت تعیین تکلیف اقلام" },
+              "from": ["submitted"],
+              "to": "submitted",
+              "gate": "disposition",
+              "inbox": false,
+              "effects": [
+                {
+                  "kind": "update-records",
+                  "model": "warehouse.irn-line",
+                  "match": { "irn": "id" },
+                  "set": {
+                    "accepted-quantity": "coalesce(number(before(before(after(';' + replace(posted.lines, ' ', ''), ';' + text(row.id) + ':') + ';', ';'), ':')), 0)",
+                    "rejected-quantity": "coalesce(number(before(after(before(after(';' + replace(posted.lines, ' ', ''), ';' + text(row.id) + ':') + ';', ';'), ':'), ':')), 0)",
+                    "hold-quantity": "coalesce(number(after(after(before(after(';' + replace(posted.lines, ' ', ''), ';' + text(row.id) + ':') + ';', ';'), ':'), ':')), 0)"
+                  }
+                }
+              ]
+            },
+            {
+              "slug": "disposition",
+              "title": { "fa": "ثبت تعیین تکلیف همه‌ی اقلام", "en": "Record the disposition of every line" },
+              "from": ["submitted"],
+              "to": "pending-approval",
+              "gate": "disposition",
+              "guards": [
+                {
+                  "when": "counts.lines == 0",
+                  "message": { "fa": "این رسید هیچ قلمی ندارد.", "en": "The receipt has no lines." },
+                  "counts": { "lines": { "model": "warehouse.irn-line", "match": { "irn": "id" }, "where": { "is-active": true } } }
+                },
+                {
+                  "when": "counts.inactive > 0",
+                  "message": { "fa": "باید برای همه‌ی خطوط این IRN، تعیین تکلیف ثبت شود.", "en": "A disposition must be recorded for every line of this IRN." },
+                  "counts": { "inactive": { "model": "warehouse.irn-line", "match": { "irn": "id" }, "where": { "is-active": false } } }
+                }
+              ],
+              "effects": [
+                {
+                  "kind": "update-records",
+                  "model": "warehouse.irn-line",
+                  "match": { "irn": "id" },
+                  "where": { "is-active": true },
+                  "set": {
+                    "accepted-quantity": "posted.mode == 'AcceptAll' ? row['received-quantity'] : 0",
+                    "rejected-quantity": "posted.mode == 'RejectAll' ? row['received-quantity'] : 0",
+                    "hold-quantity": "posted.mode == 'HoldAll' ? row['received-quantity'] : 0"
+                  }
+                },
+                {
+                  "kind": "create-record",
+                  "model": "warehouse.irn-disposition",
+                  "field": "irn",
+                  "values": {
+                    "dispositioned-by": "coalesce(user.employee, 0)",
+                    "dispositioned-date": "now()",
+                    "overall-result": "posted.mode == 'AcceptAll' ? 'Accepted' : (posted.mode == 'RejectAll' ? 'Rejected' : 'Hold')",
+                    "notes": "posted.notes",
+                    "workflow-outcome": "'Pending'"
+                  }
+                },
+                { "use": "log-decision" }
+              ]
+            },
+            {
+              "slug": "disposition-recorded",
+              "title": { "fa": "ارسال تعیین تکلیف ثبت‌شده‌ی اقلام", "en": "Send the recorded disposition of the lines" },
+              "from": ["submitted"],
+              "to": "pending-approval",
+              "gate": "disposition",
+              "guards": [
+                {
+                  "when": "counts.lines == 0",
+                  "message": { "fa": "این رسید هیچ قلمی ندارد.", "en": "The receipt has no lines." },
+                  "counts": { "lines": { "model": "warehouse.irn-line", "match": { "irn": "id" } } }
+                },
+                {
+                  "when": "counts.unset > 0",
+                  "message": {
+                    "fa": "باید برای همه‌ی خطوط این IRN، تعیین تکلیف ثبت شود؛ {counts.unset} خط هنوز ندارد.",
+                    "en": "A disposition must be recorded for every line of this IRN: {counts.unset} line(s) have none."
+                  },
+                  "counts": { "unset": { "model": "warehouse.irn-line", "match": { "irn": "id" }, "where": { "accepted-quantity": null } } }
+                }
+              ],
+              "effects": [
+                {
+                  "kind": "create-record",
+                  "model": "warehouse.irn-disposition",
+                  "field": "irn",
+                  "values": {
+                    "dispositioned-by": "coalesce(user.employee, 0)",
+                    "dispositioned-date": "now()",
+                    "overall-result": "'PartiallyAccepted'",
+                    "notes": "posted.notes",
+                    "workflow-outcome": "'Pending'"
+                  }
+                },
+                {
+                  "use": "closed-line",
+                  "where": { "notExists": { "expr": "row['accepted-quantity'] != 0 or row['rejected-quantity'] != 0" } },
+                  "set": { "overall-result": "'Hold'" }
+                },
+                {
+                  "use": "closed-line",
+                  "where": { "notExists": { "expr": "row['accepted-quantity'] != 0 or row['hold-quantity'] != 0" } },
+                  "set": { "overall-result": "'Rejected'" }
+                },
+                {
+                  "use": "closed-line",
+                  "where": { "notExists": { "expr": "row['rejected-quantity'] != 0 or row['hold-quantity'] != 0" } },
+                  "set": { "overall-result": "'Accepted'" }
+                },
+                { "use": "log-decision" }
+              ]
+            },
+            {
+              "slug": "approve",
+              "title": { "fa": "تأیید QA", "en": "QA approval" },
+              "from": ["pending-approval"],
+              "to": "closed",
+              "roles": ["SystemAdmin", "QAManager"],
+              "gate": "approve",
+              "guards": { "use": "disposition-ready" },
+              "effects": [
+                {
+                  "kind": "post",
+                  "post": {
+                    "each": { "model": "warehouse.irn-line", "match": { "irn": "id" }, "where": { "accepted-quantity": { "gt": 0 } } },
+                    "legs": [
+                      {
+                        "balance": "warehouse.stock",
+                        "key": { "material-item": "line['material-item']", "warehouse": "record.warehouse", "storage-location": "line['storage-location']" },
+                        "create": true,
+                        "add": { "on-hand-quantity": "line['accepted-quantity']" },
+                        "stamp": "last-updated",
+                        "ledger": {
+                          "use": "received-movement",
+                          "values": { "quantity": "line['accepted-quantity']", "reason": "'IRN ' + record['irn-number'] + ' - disposition accepted'" }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "update-records",
+                  "model": "warehouse.irn-disposition",
+                  "match": { "irn": "id" },
+                  "where": { "workflow-outcome": "Pending" },
+                  "first": { "order": "dispositioned-date", "desc": true },
+                  "set": { "workflow-outcome": "'Approved'" }
+                },
+                { "use": "warehouse.status-history", "with": { "history": "warehouse.irn-history", "of": "irn" }, "values": { "reason": "'QA approved disposition'" } }
+              ]
+            },
+            {
+              "slug": "reject",
+              "title": { "fa": "رد QA", "en": "QA rejection" },
+              "from": ["pending-approval"],
+              "to": "submitted",
+              "roles": ["SystemAdmin", "QAManager"],
+              "gate": "approve",
+              "guards": { "use": "disposition-ready" },
+              "effects": [
+                {
+                  "kind": "update-records",
+                  "model": "warehouse.irn-line",
+                  "match": { "irn": "id" },
+                  "set": { "accepted-quantity": "null", "rejected-quantity": "null", "hold-quantity": "null" }
+                },
+                {
+                  "kind": "update-records",
+                  "model": "warehouse.irn-disposition",
+                  "match": { "irn": "id" },
+                  "where": { "workflow-outcome": "Pending" },
+                  "first": { "order": "dispositioned-date", "desc": true },
+                  "set": { "workflow-outcome": "'Rejected'" }
+                },
+                {
+                  "use": "warehouse.status-history",
+                  "with": { "history": "warehouse.irn-history", "of": "irn" },
+                  "values": { "reason": "'QA rejected disposition - must be re-inspected'" }
+                }
+              ]
+            },
+            {
+              "slug": "resolve-hold",
+              "title": { "fa": "رفع تعلیق یک قلم", "en": "Resolve the hold of a line" },
+              "from": ["closed"],
+              "to": "closed",
+              "roles": ["WH.Manager", "SystemAdmin"],
+              "gate": "resolve-hold",
+              "inbox": false,
+              "effects": [
+                {
+                  "kind": "post",
+                  "post": {
+                    "refuse": [
+                      {
+                        "when": "coalesce(number(posted.accepted), 0) < 0 or coalesce(number(posted.rejected), 0) < 0",
+                        "message": { "fa": "مقدار نمی‌تواند منفی باشد.", "en": "Quantities cannot be negative." }
+                      }
+                    ],
+                    "each": { "model": "warehouse.irn-line", "match": { "irn": "id" } },
+                    "legs": [
+                      {
+                        "when": "line.id == number(posted.line)",
+                        "balance": "warehouse.stock",
+                        "key": { "material-item": "line['material-item']", "warehouse": "record.warehouse", "storage-location": "line['storage-location']" },
+                        "create": true,
+                        "add": { "on-hand-quantity": "coalesce(number(posted.accepted), 0)" },
+                        "stamp": "last-updated",
+                        "refuse": [
+                          {
+                            "when": "coalesce(line['hold-quantity'], 0) <= 0 or not isEmpty(line['hold-resolved-at'])",
+                            "message": { "fa": "این ردیف تعلیق باز ندارد.", "en": "This line has no open Hold." }
+                          },
+                          {
+                            "when": "coalesce(number(posted.accepted), 0) + coalesce(number(posted.rejected), 0) != line['hold-quantity']",
+                            "message": {
+                              "fa": "جمع پذیرفته و ردشده ({= coalesce(number(posted.accepted), 0) + coalesce(number(posted.rejected), 0)}) باید برابر مقدار تعلیق ({line.hold-quantity}) باشد.",
+                              "en": "Accepted plus rejected ({= coalesce(number(posted.accepted), 0) + coalesce(number(posted.rejected), 0)}) must equal the Hold quantity ({line.hold-quantity})."
+                            }
+                          }
+                        ],
+                        "ledger": {
+                          "use": "received-movement",
+                          "values": { "quantity": "delta['on-hand-quantity']", "reason": "'IRN ' + record['irn-number'] + ' - hold released'" }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "update-records",
+                  "model": "warehouse.irn-line",
+                  "match": { "irn": "id", "id": "param:line" },
+                  "set": {
+                    "hold-accepted-quantity": "coalesce(number(posted.accepted), 0)",
+                    "hold-rejected-quantity": "coalesce(number(posted.rejected), 0)",
+                    "hold-resolved-at": "now()",
+                    "hold-resolved-by": "user.name",
+                    "hold-resolution-notes": "isEmpty(trim(posted.notes)) ? null : trim(posted.notes)"
+                  }
+                },
+                {
+                  "use": "warehouse.status-history",
+                  "with": { "history": "warehouse.irn-history", "of": "irn" },
+                  "texts": {
+                    "line": { "en": "Hold resolved on line ", "fa": "تعلیق رفع شد، ردیف " },
+                    "accepted": { "en": ": accepted ", "fa": ": پذیرفته " },
+                    "rejected": { "en": ", rejected ", "fa": "، ردشده " }
+                  },
+                  "values": {
+                    "reason": "step.texts.line + posted.line + step.texts.accepted + text(round(coalesce(number(posted.accepted), 0), 3)) + step.texts.rejected + text(round(coalesce(number(posted.rejected), 0), 3))"
+                  }
+                }
+              ]
+            }
+          ],
+          "legacy": {
+            "module": "IRN",
+            "context": "DispositionApproval",
+            "objectTypes": ["IrnReceiptDisposition"],
+            "keepsStatus": true,
+            "stages": { "qadispositionapproval": "pending-approval", "QADispositionApproval": "pending-approval" },
+            "completed": "closed",
+            "rejected": "submitted",
+            "returned": "pending-approval",
+            "cancelled": "submitted"
+          }
+        }
+      }
     }
   }
 }

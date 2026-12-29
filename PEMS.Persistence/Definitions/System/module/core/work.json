@@ -276,6 +276,1403 @@
         "order": "material-code",
         "where": { "is-stock-item": true }
       }
+    },
+    "screens": {
+      "work.cmms-operations": {
+        "title": { "en": "CMMS operations dashboard", "fa": "داشبورد عملیات CMMS" },
+        "description": { "en": "Work requests, work orders, PM compliance and maintenance types", "fa": "درخواست‌ها، دستور کارها، تطابق PM و نوع تعمیرات" },
+        "payload": {
+          "screen": { "module": "work", "slug": "cmms-operations" },
+          "menu": { "in": "sec.cmms", "order": 150, "key": "cmms.operations", "title": { "en": "CMMS Operations", "fa": "عملیات CMMS" }, "icon": "bi-speedometer2" },
+          "pages": {
+            "cmms-operations": {
+              "layout": "dashboard-page",
+              "permission": "WorkOrder.View",
+              "parts": {
+                "header": [
+                  {
+                    "id": "btn-backlog",
+                    "component": "button",
+                    "settings": {},
+                    "inputs": { "label": { "en": "Maintenance Backlog", "fa": "بک‌لاگ نگهداری" }, "icon": "bi-list-task", "href": "/p/maintenance-backlog" }
+                  }
+                ],
+                "kpis": [
+                  {
+                    "source": "/d/cmms-ops-wr-totals",
+                    "tiles": [
+                      {
+                        "id": "wr-total",
+                        "value": "workRequestTotal",
+                        "label": { "en": "Work requests", "fa": "درخواست‌های کار" },
+                        "icon": "bi-clipboard-check",
+                        "href": "/p/work-requests",
+                        "settings": { "variant": "minimal", "tone": "primary" }
+                      },
+                      {
+                        "id": "wr-pending",
+                        "value": "workRequestPendingAction",
+                        "label": { "en": "Pending WR", "fa": "درخواست منتظر اقدام" },
+                        "icon": "bi-hourglass-split",
+                        "href": "/p/work-requests",
+                        "settings": { "variant": "minimal", "tone": "warning" }
+                      }
+                    ]
+                  },
+                  {
+                    "source": "/d/cmms-ops-wo-totals",
+                    "tiles": [
+                      {
+                        "id": "wo-total",
+                        "value": "workOrderTotal",
+                        "label": { "en": "Work orders", "fa": "دستور کارها" },
+                        "icon": "bi-tools",
+                        "href": "/p/work-orders",
+                        "settings": { "variant": "minimal", "tone": "info" }
+                      },
+                      {
+                        "id": "wo-overdue",
+                        "value": "workOrderOverdue",
+                        "label": { "en": "Overdue WO", "fa": "دستور کار معوق" },
+                        "icon": "bi-alarm",
+                        "href": "/p/maintenance-backlog",
+                        "settings": { "variant": "minimal", "tone": "danger" }
+                      }
+                    ]
+                  }
+                ],
+                "footer": [
+                  {
+                    "id": "wo-status",
+                    "tab": {
+                      "key": "wo",
+                      "label": { "en": "Work orders by status", "fa": "وضعیت دستور کارها" },
+                      "icon": "bi-tools",
+                      "variant": "minimal",
+                      "default": true,
+                      "showCount": true
+                    },
+                    "component": "def:cmms-ops-wo-status"
+                  },
+                  {
+                    "id": "wr-status",
+                    "tab": { "key": "wr", "label": { "en": "Work requests by status", "fa": "وضعیت درخواست‌ها" }, "icon": "bi-clipboard-check", "showCount": true },
+                    "component": "def:cmms-ops-wr-status"
+                  },
+                  {
+                    "id": "pm",
+                    "tab": { "key": "pm", "label": { "en": "PM compliance", "fa": "تطابق PM" }, "icon": "bi-calendar-check" },
+                    "record": "/d/cmms-ops-pm",
+                    "bindings": { "record": { "source": "/d/cmms-ops-pm", "first": true } },
+                    "fields": [
+                      "dataStatus",
+                      { "key": "compliancePercent", "label": { "en": "Compliance", "fa": "تطابق" } },
+                      { "key": "compliantCount", "label": { "en": "Compliant", "fa": "منطبق" }, "type": "number" },
+                      { "key": "completedLateCount", "label": { "en": "Completed late", "fa": "با تأخیر انجام‌شده" }, "type": "number" },
+                      { "key": "overdueCount", "label": { "en": "Overdue", "fa": "معوق" }, "type": "number" },
+                      { "key": "notYetDueCount", "label": { "en": "Not yet due", "fa": "هنوز سررسید نشده" }, "type": "number" }
+                    ]
+                  },
+                  {
+                    "id": "type-summary",
+                    "tab": { "key": "types", "label": { "en": "Maintenance types", "fa": "نوع تعمیرات" }, "icon": "bi-pie-chart" },
+                    "record": "/d/cmms-ops-type-summary",
+                    "bindings": { "record": { "source": "/d/cmms-ops-type-summary", "first": true } },
+                    "fields": ["dataStatus", { "key": "emergencyWorkRatio", "label": { "en": "Emergency work ratio", "fa": "نسبت کار اضطراری" } }]
+                  },
+                  { "id": "types", "tab": { "key": "types" }, "component": "def:cmms-ops-types" }
+                ]
+              },
+              "reads": {
+                "cmms-ops-pm": {
+                  "title": { "en": "PM compliance", "fa": "تطابق PM" },
+                  "model": "work.work-order",
+                  "where": { "maintenance-plan": { "null": false } },
+                  "measures": [
+                    { "name": "total", "fn": "count" },
+                    {
+                      "name": "compliantCount",
+                      "fn": "count",
+                      "where": { "status": { "in": ["Completed", "Closed"] }, "$expr": "row['completion-date'] <= row['due-date']" }
+                    },
+                    {
+                      "name": "completedLateCount",
+                      "fn": "count",
+                      "where": { "status": { "in": ["Completed", "Closed"] }, "$expr": "row['completion-date'] > row['due-date']" }
+                    },
+                    {
+                      "name": "overdueCount",
+                      "fn": "count",
+                      "where": { "status": { "notIn": ["Cancelled", "Rejected", "Completed", "Closed"] }, "$expr": "row['due-date'] < today()" }
+                    },
+                    {
+                      "name": "notYetDueCount",
+                      "fn": "count",
+                      "where": { "status": { "notIn": ["Cancelled", "Rejected", "Completed", "Closed"] }, "$expr": "row['due-date'] >= today()" }
+                    },
+                    { "name": "determined", "fn": "expr", "expr": "measures.compliantCount + measures.completedLateCount + measures.overdueCount" },
+                    { "name": "percent", "fn": "expr", "expr": "measures.determined == 0 ? null : round(measures.compliantCount * 100 / measures.determined, 1)" },
+                    {
+                      "name": "dataStatus",
+                      "fn": "expr",
+                      "expr": "measures.total == 0 ? 'NOT_READY' : (measures.determined == 0 ? 'INSUFFICIENT_DATA' : (measures.determined < settings['maintenance.settings']['ready-from-plans'] ? 'PARTIAL' : 'READY'))"
+                    },
+                    {
+                      "name": "compliancePercent",
+                      "fn": "expr",
+                      "expr": "isEmpty(measures.percent) ? 'N/A' : text(measures.percent) + (measures.percent == round(measures.percent, 0) ? '.0' : '') + '%'"
+                    }
+                  ],
+                  "maxRows": 200000
+                },
+                "cmms-ops-type-summary": {
+                  "title": { "en": "Maintenance type summary", "fa": "خلاصه‌ی نوع تعمیرات" },
+                  "model": "work.work-order",
+                  "measures": [
+                    { "name": "total", "fn": "count" },
+                    { "name": "emergency", "fn": "count", "where": { "work-order-type": "Emergency" } },
+                    { "name": "percent", "fn": "expr", "expr": "measures.total == 0 ? null : round(measures.emergency * 100 / measures.total, 1)" },
+                    { "name": "dataStatus", "fn": "expr", "expr": "measures.total == 0 ? 'NOT_READY' : 'READY'" },
+                    {
+                      "name": "emergencyWorkRatio",
+                      "fn": "expr",
+                      "expr": "isEmpty(measures.percent) ? 'N/A' : text(measures.percent) + (measures.percent == round(measures.percent, 0) ? '.0' : '') + '%'"
+                    }
+                  ],
+                  "maxRows": 200000
+                },
+                "cmms-ops-wo-totals": {
+                  "title": { "en": "Work order totals", "fa": "جمع‌های دستور کارها" },
+                  "model": "work.work-order",
+                  "where": { "is-active": true },
+                  "measures": [
+                    { "name": "workOrderTotal", "fn": "count" },
+                    {
+                      "name": "workOrderOverdue",
+                      "fn": "count",
+                      "where": { "status": { "in": ["Open", "Assigned", "InProgress", "OnHold"] }, "due-date": { "lt": "$now" } }
+                    }
+                  ],
+                  "maxRows": 200000
+                },
+                "cmms-ops-wr-totals": {
+                  "title": { "en": "Work request totals", "fa": "جمع‌های درخواست‌های کار" },
+                  "parameters": {
+                    "model": "work.work-request",
+                    "where": { "is-active": true },
+                    "measures": [
+                      { "name": "workRequestTotal", "fn": "count" },
+                      { "name": "workRequestPendingAction", "fn": "count", "where": { "status": { "in": ["submitted", "under-review", "approved"] } } }
+                    ],
+                    "maxRows": 200000,
+                    "permission": "WorkOrder.View"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "work.cmms-readiness": {
+        "title": { "en": "CMMS operational readiness", "fa": "آمادگی عملیاتی CMMS" },
+        "description": { "en": "How ready the equipment is to run maintenance", "fa": "آمادگی تجهیزات برای اجرای تعمیرات" },
+        "payload": {
+          "screen": { "module": "work", "slug": "cmms-readiness" },
+          "menu": { "in": "sec.cmms", "order": 140, "key": "cmms.readiness", "title": { "en": "CMMS Readiness", "fa": "آمادگی CMMS" }, "icon": "bi-clipboard-check" },
+          "pages": {
+            "cmms-readiness": {
+              "parts": {
+                "content": [
+                  {
+                    "id": "links",
+                    "blocks": [
+                      { "href": "/p/classification-coverage", "text": { "en": "Master data coverage", "fa": "پوشش داده‌ی پایه" } },
+                      { "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوش تعمیرات" } },
+                      { "href": "/p/cmms-readiness-equipment", "text": { "en": "Equipment readiness (all classes)", "fa": "آمادگی تجهیزات (همه‌ی کلاس‌ها)" } }
+                    ]
+                  },
+                  {
+                    "source": "/d/cmms-readiness-totals",
+                    "tiles": [
+                      {
+                        "id": "total",
+                        "value": "totalActiveEquipment",
+                        "label": { "en": "Total active equipment", "fa": "کل تجهیزات فعال" },
+                        "icon": "bi-box-seam",
+                        "settings": { "variant": "minimal" }
+                      },
+                      {
+                        "id": "classified",
+                        "value": "classifiedEquipment",
+                        "label": { "en": "Classified", "fa": "طبقه‌بندی‌شده" },
+                        "icon": "bi-diagram-3",
+                        "settings": { "variant": "minimal", "tone": "info" }
+                      },
+                      {
+                        "id": "unclassified",
+                        "value": "unclassifiedEquipment",
+                        "label": { "en": "Unclassified", "fa": "طبقه‌بندی‌نشده" },
+                        "icon": "bi-question-diamond",
+                        "settings": { "variant": "minimal", "tone": "warning" }
+                      },
+                      {
+                        "id": "execution",
+                        "value": "executionReadyEquipment",
+                        "label": { "en": "Execution ready", "fa": "آماده اجرا" },
+                        "icon": "bi-check2-circle",
+                        "settings": { "variant": "minimal", "tone": "success" }
+                      }
+                    ]
+                  },
+                  { "id": "classes-title", "blocks": [{ "level": 6, "text": { "en": "Class activation backlog", "fa": "بک‌لاگ فعال‌سازی کلاس‌ها" } }] },
+                  {
+                    "id": "classes",
+                    "grid": "/d/cmms-readiness-classes",
+                    "settings": { "pageSize": 20, "variant": "minimal" },
+                    "idField": "equipmentClassId",
+                    "columns": [
+                      { "key": "name", "header": { "en": "Class", "fa": "کلاس" }, "width": 240, "href": "/p/cmms-readiness-equipment?classId={id}" },
+                      { "key": "code", "width": 110 },
+                      { "key": "equipmentCount", "header": { "en": "Equipment", "fa": "تجهیزات" }, "width": 110, "type": "number" },
+                      { "key": "criticalityReadyCount", "header": { "en": "Criticality", "fa": "بحرانیت" }, "width": 110, "type": "number" },
+                      { "key": "strategyReadyCount", "header": { "en": "Strategy", "fa": "راهبرد" }, "width": 100, "type": "number" },
+                      { "key": "pmPlanReadyCount", "header": { "en": "PM plan", "fa": "برنامه PM" }, "width": 100, "type": "number" },
+                      { "key": "executionReadyCount", "header": { "en": "Execution ready", "fa": "آماده اجرا" }, "width": 130, "type": "number" },
+                      { "key": "missing", "header": { "en": "Missing requirements", "fa": "نیازهای ناقص" }, "width": 420 }
+                    ]
+                  }
+                ]
+              },
+              "layout": "detail-page",
+              "permission": "MaintenanceMasterData.View",
+              "reads": {
+                "cmms-readiness-classes": {
+                  "title": { "en": "Class activation backlog", "fa": "بک‌لاگ فعال‌سازی کلاس‌ها" },
+                  "permission": "MaintenanceMasterData.View",
+                  "parameters": {
+                    "source": "class-coverage",
+                    "permission": "MaintenanceMasterData.View",
+                    "maxRows": 50000,
+                    "stages": [
+                      { "where": "row.equipmentCount > 0" },
+                      {
+                        "join": {
+                          "source": "class-readiness",
+                          "match": { "id": "equipmentClassId" },
+                          "columns": ["criticalityReadyCount", "strategyReadyCount", "pmPlanReadyCount", "executionReadyCount"],
+                          "default": 0
+                        }
+                      },
+                      {
+                        "compute": {
+                          "equipmentClassId": "row.id",
+                          "basis": "if(row.pmTemplates > 0 or row.failureModes > 0, 1, 0)",
+                          "noCriticality": "if(row.criticalityReadyCount == 0, 'yes', '')",
+                          "noBasis": "if(row.basis == 0, 'yes', '')",
+                          "noStrategy": "if(row.strategyReadyCount == 0 and row.basis == 1, 'yes', '')",
+                          "noJobPlan": "if(row.jobPlans == 0, 'yes', '')"
+                        }
+                      },
+                      {
+                        "texts": {
+                          "noCriticality": { "of": "noCriticality", "texts": { "yes": { "en": "Criticality assessment required", "fa": "نیازمند ارزیابی بحرانیت" } } },
+                          "noBasis": {
+                            "of": "noBasis",
+                            "texts": {
+                              "yes": {
+                                "en": "No defensible basis yet (no PM Template or Failure Mode defined for this class)",
+                                "fa": "هنوز مبنای قابل دفاعی نیست (الگوی PM یا حالت خرابی برای این کلاس تعریف نشده است)"
+                              }
+                            }
+                          },
+                          "noStrategy": {
+                            "of": "noStrategy",
+                            "texts": {
+                              "yes": {
+                                "en": "Strategy required - a defensible basis exists but no maintenance strategy is created yet",
+                                "fa": "نیازمند استراتژی - مبنای قابل دفاع هست ولی هنوز استراتژی نگهداری ساخته نشده است"
+                              }
+                            }
+                          },
+                          "noJobPlan": { "of": "noJobPlan", "texts": { "yes": { "en": "Job plan required", "fa": "نیازمند دستور کار استاندارد" } } }
+                        }
+                      },
+                      {
+                        "compute": {
+                          "let": {
+                            "first": "if(row.noCriticality == '', '', row.noCriticality + '; ') + if(row.noBasis == '', '', row.noBasis + '; ')",
+                            "last": "if(row.noStrategy == '', '', row.noStrategy + '; ') + if(row.noJobPlan == '', '', row.noJobPlan + '; ')"
+                          },
+                          "missingList": "let.first + let.last",
+                          "missing": "if(len(row.missingList) > 2, left(row.missingList, len(row.missingList) - 2), '')"
+                        }
+                      },
+                      { "sort": ["-basis", "-equipmentCount", "name"] },
+                      {
+                        "select": {
+                          "equipmentClassId": "equipmentClassId",
+                          "code": "code",
+                          "name": "name",
+                          "equipmentCount": "equipmentCount",
+                          "criticalityReadyCount": "criticalityReadyCount",
+                          "strategyReadyCount": "strategyReadyCount",
+                          "pmPlanReadyCount": "pmPlanReadyCount",
+                          "executionReadyCount": "executionReadyCount",
+                          "missing": "missing"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "cmms-readiness-totals": {
+                  "title": { "en": "CMMS readiness totals", "fa": "جمع‌های آمادگی CMMS" },
+                  "permission": "MaintenanceMasterData.View",
+                  "parameters": {
+                    "source": "equipment-readiness",
+                    "permission": "MaintenanceMasterData.View",
+                    "maxRows": 50000,
+                    "stages": [
+                      {
+                        "group": {
+                          "by": [],
+                          "measures": {
+                            "totalActiveEquipment": { "calc": "count" },
+                            "classifiedEquipment": { "calc": "count", "when": "row.classified" },
+                            "unclassifiedEquipment": { "calc": "count", "when": "not row.classified" },
+                            "criticalityReadyEquipment": { "calc": "count", "when": "row.assessed" },
+                            "strategyReadyEquipment": { "calc": "count", "when": "row.planned" },
+                            "pmPlanReadyEquipment": { "calc": "count", "when": "row.plans > 0" },
+                            "jobPlanReadyEquipment": { "calc": "count", "when": "row.plansWithJob > 0" },
+                            "executionReadyEquipment": { "calc": "count", "when": "row.executionReady" }
+                          }
+                        }
+                      },
+                      { "compute": { "id": "1", "safetyReadyEquipment": "row.jobPlanReadyEquipment" } }
+                    ]
+                  }
+                },
+                "class-readiness": {
+                  "title": { "en": "Ready equipment of each class", "fa": "تجهیزات آماده‌ی هر کلاس" },
+                  "permission": "MaintenanceMasterData.View",
+                  "parameters": {
+                    "source": "equipment-readiness",
+                    "permission": "MaintenanceMasterData.View",
+                    "maxRows": 50000,
+                    "stages": [
+                      { "where": "row.classified" },
+                      {
+                        "group": {
+                          "by": ["equipmentClassId"],
+                          "measures": {
+                            "criticalityReadyCount": { "calc": "count", "when": "row.assessed" },
+                            "strategyReadyCount": { "calc": "count", "when": "row.planned" },
+                            "pmPlanReadyCount": { "calc": "count", "when": "row.plans > 0" },
+                            "executionReadyCount": { "calc": "count", "when": "row.executionReady" }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "work.kpi": {
+        "title": { "en": "KPI dashboard", "fa": "داشبورد KPI" },
+        "description": { "en": "Cost, maintenance and reliability indicators", "fa": "شاخص‌های هزینه، نگهداری و قابلیت اطمینان" },
+        "payload": {
+          "screen": { "module": "work", "slug": "kpi" },
+          "shared": {
+            "closed-orders": { "inRows": { "model": "work.maintenance-history", "take": "work-order", "where": { "use": "history-of-the-period" } } },
+            "cost-per-equipment": {
+              "permission": "Reliability.View",
+              "parameters": {
+                "model": "work.maintenance-history",
+                "permission": "Reliability.View",
+                "where": { "use": "history-of-the-period" },
+                "groupBy": "equipment",
+                "measures": [{ "name": "number", "fn": "sum", "field": "cost" }]
+              }
+            },
+            "kpi-figure": { "source": "kpi-work-totals", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+            "history-of-the-period": { "is-active": true, "execution-date": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
+            "figure": { "record": { "source": "/d/kpi-dashboard-grid", "idField": "field", "id": "{field}" } }
+          },
+          "menu": { "in": "sec.cmms", "order": 210, "key": "cmms.kpi", "title": { "en": "KPI Dashboard", "fa": "داشبورد شاخص‌ها" }, "icon": "bi-speedometer2" },
+          "pages": {
+            "kpi": {
+              "parts": {
+                "content": [
+                  { "id": "title", "blocks": [{ "level": 5, "text": { "en": "Maintenance & Cost KPI Dashboard", "fa": "داشبورد شاخص‌های نگهداری و هزینه" } }] },
+                  {
+                    "id": "links",
+                    "component": "content-blocks",
+                    "inputs": { "id": "kpi-links", "blocks": [{ "href": "/p/kpi-executive", "text": { "en": "Executive KPI dashboard", "fa": "داشبورد KPI مدیریتی" } }] }
+                  },
+                  {
+                    "id": "filters",
+                    "filters": [
+                      { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date" },
+                      { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date" }
+                    ],
+                    "inputId": "kpi-filters",
+                    "resetUrl": "/p/kpi"
+                  },
+                  { "id": "h-cost", "blocks": [{ "level": 6, "text": { "en": "Cost KPIs", "fa": "شاخص‌های هزینه" } }] },
+                  {
+                    "id": "chart-cost-split",
+                    "component": "def:entity-chart",
+                    "inputs": {
+                      "url": "/d/kpi-cost-split",
+                      "labelField": "name",
+                      "series": [{ "field": "number", "name": { "en": "Cost", "fa": "هزینه" } }],
+                      "kind": "donut",
+                      "ariaLabel": { "en": "Maintenance cost by cost type", "fa": "هزینه نگهداری به تفکیک نوع هزینه" },
+                      "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
+                      "colors": { "Labor Cost": "primary", "هزینه نیروی کار": "primary", "Material Cost": "warning", "Contractor Cost": "secondary", "هزینه پیمانکار": "secondary" }
+                    },
+                    "col": { "lg": 4 },
+                    "card": { "title": { "en": "Cost by Cost Type", "fa": "هزینه به تفکیک نوع هزینه" } },
+                    "filtered": true
+                  },
+                  {
+                    "id": "kpi-TotalCost",
+                    "component": "kpi-tile",
+                    "settings": { "iconClass": "bg-icon-slate" },
+                    "inputs": { "label": { "en": "Total Maintenance Cost", "fa": "کل هزینه نگهداری" }, "icon": "bi-cash-coin" },
+                    "bindings": { "use": "figure", "with": { "field": "TotalCost" } },
+                    "col": { "sm": 6, "lg": 2 },
+                    "filtered": true
+                  },
+                  {
+                    "id": "kpi-LaborCost",
+                    "component": "kpi-tile",
+                    "settings": { "iconClass": "bg-icon-blue" },
+                    "inputs": { "label": { "en": "Labor Cost", "fa": "هزینه نیروی کار" }, "icon": "bi-person-gear" },
+                    "bindings": { "use": "figure", "with": { "field": "LaborCost" } },
+                    "col": { "sm": 6, "lg": 2 },
+                    "filtered": true
+                  },
+                  {
+                    "id": "kpi-MaterialCost",
+                    "component": "kpi-tile",
+                    "settings": { "iconClass": "bg-icon-amber" },
+                    "inputs": { "label": { "en": "Material Cost", "fa": "هزینه مواد" }, "icon": "bi-box-seam" },
+                    "bindings": { "use": "figure", "with": { "field": "MaterialCost" } },
+                    "col": { "sm": 6, "lg": 2 },
+                    "filtered": true
+                  },
+                  {
+                    "id": "kpi-ContractorCost",
+                    "component": "kpi-tile",
+                    "settings": { "iconClass": "bg-icon-purple" },
+                    "inputs": { "label": { "en": "Contractor Cost", "fa": "هزینه پیمانکار" }, "icon": "bi-briefcase" },
+                    "bindings": { "use": "figure", "with": { "field": "ContractorCost" } },
+                    "col": { "sm": 6, "lg": 2 },
+                    "filtered": true
+                  },
+                  {
+                    "id": "chart-top-equipment",
+                    "component": "def:entity-chart",
+                    "inputs": {
+                      "url": "/d/kpi-dashboard-top-equipment",
+                      "labelField": "name",
+                      "series": [{ "field": "number", "name": { "en": "Cost", "fa": "هزینه" } }],
+                      "kind": "hbar",
+                      "ariaLabel": { "en": "Top equipment by maintenance cost", "fa": "تجهیزات پرهزینه" },
+                      "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
+                      "top": 10,
+                      "sort": "-number"
+                    },
+                    "col": { "lg": 4 },
+                    "card": { "title": { "en": "Top Equipment by Cost", "fa": "تجهیزات پرهزینه" } },
+                    "row": "new",
+                    "filtered": true
+                  },
+                  {
+                    "id": "chart-cost-by-location",
+                    "component": "def:entity-chart",
+                    "inputs": {
+                      "url": "/d/kpi-cost-by-location",
+                      "labelField": "name",
+                      "series": [{ "field": "number", "name": { "en": "Cost", "fa": "هزینه" } }],
+                      "kind": "hbar",
+                      "ariaLabel": { "en": "Maintenance cost by functional location", "fa": "هزینه نگهداری به تفکیک محل عملکردی" },
+                      "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
+                      "top": 10,
+                      "sort": "-number"
+                    },
+                    "col": { "lg": 4 },
+                    "card": { "title": { "en": "Cost by Functional Location", "fa": "هزینه به تفکیک محل عملکردی" } },
+                    "filtered": true
+                  },
+                  {
+                    "id": "chart-cost-by-type",
+                    "component": "def:entity-chart",
+                    "inputs": {
+                      "url": "/d/kpi-cost-by-type",
+                      "labelField": "name",
+                      "series": [{ "field": "number", "name": { "en": "Cost", "fa": "هزینه" } }],
+                      "kind": "donut",
+                      "ariaLabel": { "en": "Maintenance cost by maintenance type", "fa": "هزینه نگهداری به تفکیک نوع نگهداری" },
+                      "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" }
+                    },
+                    "col": { "lg": 4 },
+                    "card": { "title": { "en": "Cost by Maintenance Type", "fa": "هزینه به تفکیک نوع نگهداری" } },
+                    "filtered": true
+                  },
+                  { "id": "h-maintenance", "blocks": [{ "level": 6, "text": { "en": "Maintenance KPIs", "fa": "شاخص‌های نگهداری" } }] },
+                  {
+                    "id": "gauge-pm-compliance",
+                    "component": "def:entity-chart",
+                    "inputs": {
+                      "url": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.field=PmCompliancePercent",
+                      "kind": "gauge",
+                      "valueField": "number",
+                      "unit": "%",
+                      "decimals": 1,
+                      "centerLabel": { "en": "PM Compliance", "fa": "پایبندی به PM" },
+                      "ariaLabel": { "en": "PM Compliance", "fa": "پایبندی به PM" },
+                      "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" }
+                    },
+                    "col": { "sm": 6, "lg": 3 },
+                    "card": { "title": { "en": "PM Compliance", "fa": "پایبندی به PM" } }
+                  },
+                  {
+                    "id": "gauge-completion-rate",
+                    "component": "def:entity-chart",
+                    "inputs": {
+                      "url": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.field=WorkOrderCompletionRatePercent",
+                      "kind": "gauge",
+                      "valueField": "number",
+                      "unit": "%",
+                      "decimals": 1,
+                      "centerLabel": { "en": "Completion Rate", "fa": "نرخ تکمیل" },
+                      "ariaLabel": { "en": "Completion Rate", "fa": "نرخ تکمیل" },
+                      "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" }
+                    },
+                    "col": { "sm": 6, "lg": 3 },
+                    "card": { "title": { "en": "Completion Rate", "fa": "نرخ تکمیل" } }
+                  },
+                  {
+                    "id": "chart-work-mix",
+                    "component": "def:entity-chart",
+                    "inputs": {
+                      "url": "/d/kpi-work-mix",
+                      "labelField": "name",
+                      "series": [{ "field": "number", "name": { "en": "%", "fa": "%" } }],
+                      "kind": "donut",
+                      "ariaLabel": { "en": "Work mix: planned, unplanned and emergency", "fa": "ترکیب کار: برنامه‌ریزی‌شده، اصلاحی و اضطراری" },
+                      "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
+                      "colors": { "Planned (Preventive)": "positive", "Unplanned (Corrective)": "warning", "Emergency": "negative", "اضطراری": "negative" },
+                      "centerLabel": "%"
+                    },
+                    "col": { "sm": 6, "lg": 3 },
+                    "card": { "title": { "en": "Work Mix", "fa": "ترکیب کار" } },
+                    "filtered": true
+                  },
+                  {
+                    "id": "kpi-BacklogCount",
+                    "component": "kpi-tile",
+                    "settings": { "iconClass": "bg-icon-purple" },
+                    "inputs": { "label": { "en": "Backlog", "fa": "کار عقب‌افتاده" }, "icon": "bi-inboxes" },
+                    "bindings": { "use": "figure", "with": { "field": "BacklogCount" } },
+                    "col": { "sm": 6, "lg": 3 },
+                    "filtered": true
+                  },
+                  {
+                    "id": "kpi-BacklogHours",
+                    "component": "kpi-tile",
+                    "settings": { "iconClass": "bg-icon-teal" },
+                    "inputs": { "label": { "en": "Backlog Hours", "fa": "ساعات کار عقب‌افتاده" }, "icon": "bi-clock-history" },
+                    "bindings": { "use": "figure", "with": { "field": "BacklogHours" } },
+                    "col": { "sm": 6, "lg": 3 },
+                    "row": "new",
+                    "filtered": true
+                  },
+                  {
+                    "id": "kpi-PmOverdueCount",
+                    "component": "kpi-tile",
+                    "settings": { "iconClass": "bg-icon-red" },
+                    "inputs": { "label": { "en": "PM Overdue", "fa": "PM معوق" }, "icon": "bi-exclamation-triangle" },
+                    "bindings": { "use": "figure", "with": { "field": "PmOverdueCount" } },
+                    "col": { "sm": 6, "lg": 3 },
+                    "filtered": true
+                  },
+                  {
+                    "id": "kpi-PmActivePlanCount",
+                    "component": "kpi-tile",
+                    "settings": { "iconClass": "bg-icon-slate" },
+                    "inputs": { "label": { "en": "Active PM plans", "fa": "برنامه‌های PM فعال" }, "icon": "bi-list-check" },
+                    "bindings": { "use": "figure", "with": { "field": "PmActivePlanCount" } },
+                    "col": { "sm": 6, "lg": 3 },
+                    "filtered": true
+                  },
+                  {
+                    "id": "kpi-WorkOrderAgingDays",
+                    "component": "kpi-tile",
+                    "settings": { "iconClass": "bg-icon-amber" },
+                    "inputs": { "label": { "en": "WO Aging (avg days)", "fa": "عمر دستور کار (میانگین روز)" }, "icon": "bi-hourglass-split" },
+                    "bindings": { "use": "figure", "with": { "field": "WorkOrderAgingDays" } },
+                    "col": { "sm": 6, "lg": 3 },
+                    "filtered": true
+                  },
+                  {
+                    "id": "kpi-TotalWorkOrdersInPeriod",
+                    "component": "kpi-tile",
+                    "settings": { "iconClass": "bg-icon-slate" },
+                    "inputs": { "label": { "en": "Work orders in the period", "fa": "دستور کارهای این بازه" }, "icon": "bi-clipboard-check" },
+                    "bindings": { "use": "figure", "with": { "field": "TotalWorkOrdersInPeriod" } },
+                    "col": { "sm": 6, "lg": 3 },
+                    "row": "new",
+                    "filtered": true
+                  },
+                  { "id": "h-reliability", "blocks": [{ "level": 6, "text": { "en": "Reliability Summary", "fa": "خلاصه قابلیت اطمینان" } }] },
+                  {
+                    "id": "kpi-EquipmentWithFailuresCount",
+                    "component": "kpi-tile",
+                    "settings": { "iconClass": "bg-icon-red" },
+                    "inputs": { "label": { "en": "Equipment with Failures", "fa": "تجهیزات دارای خرابی" }, "icon": "bi-exclamation-octagon" },
+                    "bindings": { "use": "figure", "with": { "field": "EquipmentWithFailuresCount" } },
+                    "col": { "sm": 6, "lg": 3 },
+                    "filtered": true
+                  },
+                  {
+                    "id": "kpi-TotalFailureCount",
+                    "component": "kpi-tile",
+                    "settings": { "iconClass": "bg-icon-amber" },
+                    "inputs": { "label": { "en": "Total Failures", "fa": "کل خرابی‌ها" }, "icon": "bi-x-octagon" },
+                    "bindings": { "use": "figure", "with": { "field": "TotalFailureCount" } },
+                    "col": { "sm": 6, "lg": 3 },
+                    "filtered": true
+                  },
+                  {
+                    "id": "gauge-availability",
+                    "component": "def:entity-chart",
+                    "inputs": {
+                      "url": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.field=AverageAvailabilityPercent",
+                      "kind": "gauge",
+                      "valueField": "number",
+                      "unit": "%",
+                      "decimals": 1,
+                      "centerLabel": { "en": "Avg. Availability", "fa": "میانگین دسترس‌پذیری" },
+                      "ariaLabel": { "en": "Avg. Availability", "fa": "میانگین دسترس‌پذیری" },
+                      "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" }
+                    },
+                    "col": { "lg": 6 },
+                    "card": { "title": { "en": "Avg. Availability", "fa": "میانگین دسترس‌پذیری" } }
+                  },
+                  {
+                    "id": "reliability-link",
+                    "blocks": [
+                      {
+                        "href": "/p/reliability",
+                        "text": { "en": "Full reliability details (MTBF/MTTR per equipment)", "fa": "جزئیات کامل قابلیت اطمینان (MTBF/MTTR در سطح تجهیز)" }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "layout": "detail-page",
+              "permission": "Reliability.View",
+              "reads": {
+                "kpi-backlog-hours": {
+                  "title": { "en": "Planned hours of the open work orders", "fa": "ساعت برنامه‌ای دستور کارهای باز" },
+                  "permission": "Reliability.View",
+                  "parameters": {
+                    "model": "work.order-skill",
+                    "permission": "Reliability.View",
+                    "where": { "work-order": { "inRows": { "model": "work.work-order", "where": { "status": { "in": ["Open", "Assigned", "InProgress", "OnHold"] } } } } },
+                    "measures": [{ "name": "backlogHours", "fn": "sum", "field": "planned-hours" }]
+                  }
+                },
+                "kpi-backlog-orders": {
+                  "title": { "en": "Open work orders", "fa": "دستور کارهای باز" },
+                  "permission": "Reliability.View",
+                  "parameters": {
+                    "model": "work.work-order",
+                    "permission": "Reliability.View",
+                    "fields": ["id", "createdAt", "dueDate"],
+                    "where": { "status": { "in": ["Open", "Assigned", "InProgress", "OnHold"] } }
+                  }
+                },
+                "kpi-backlog-totals": {
+                  "title": { "en": "Open work orders: count, overdue and age", "fa": "دستور کارهای باز: تعداد، معوق و عمر" },
+                  "permission": "Reliability.View",
+                  "parameters": {
+                    "source": "kpi-backlog-orders",
+                    "permission": "Reliability.View",
+                    "maxRows": 50000,
+                    "stages": [
+                      { "compute": { "age": "diffDays(today(), dateOf(row.createdAt))", "late": "not isEmpty(row.dueDate) and dateOf(row.dueDate) < today()" } },
+                      {
+                        "group": {
+                          "by": [],
+                          "measures": { "backlog": { "calc": "count" }, "backlogLate": { "calc": "count", "when": "row.late == true" }, "agingDays": { "calc": "avg", "of": "age" } }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "kpi-cost-by-location": {
+                  "title": { "en": "Maintenance cost by functional location", "fa": "هزینه نگهداری به تفکیک محل عملکردی" },
+                  "permission": "Reliability.View",
+                  "parameters": {
+                    "source": "kpi-cost-equipment",
+                    "permission": "Reliability.View",
+                    "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
+                    "maxRows": 50000,
+                    "stages": [
+                      {
+                        "join": {
+                          "source": "kpi-cost-places",
+                          "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
+                          "match": { "equipment": "id" },
+                          "columns": ["place"]
+                        }
+                      },
+                      { "compute": { "name": "if(isEmpty(row.place), 'Unassigned', row.place)" } },
+                      { "group": { "by": ["name"], "measures": { "number": { "calc": "sum", "of": "number" } } } },
+                      { "texts": { "name": { "of": "name", "texts": { "Unassigned": { "en": "Unassigned", "fa": "بدون محل" } } } } },
+                      { "compute": { "value": "grouped(row.number, 0)" } },
+                      { "sort": ["-number"] }
+                    ]
+                  }
+                },
+                "kpi-cost-by-type": {
+                  "title": { "en": "Maintenance cost by maintenance type", "fa": "هزینه نگهداری به تفکیک نوع نگهداری" },
+                  "permission": "Reliability.View",
+                  "parameters": {
+                    "source": "kpi-cost-order-types",
+                    "permission": "Reliability.View",
+                    "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
+                    "maxRows": 50000,
+                    "stages": [
+                      { "select": { "name": "orderType", "number": "cost" } },
+                      { "texts": { "name": { "of": "name", "texts": { "Unknown": { "en": "Unknown", "fa": "نامشخص" } } } } },
+                      { "compute": { "value": "grouped(row.number, 0)" } },
+                      { "sort": ["-number"] }
+                    ]
+                  }
+                },
+                "kpi-cost-equipment": { "use": "cost-per-equipment", "title": { "en": "Maintenance cost by equipment", "fa": "هزینه نگهداری به تفکیک تجهیز" } },
+                "kpi-cost-order-types": {
+                  "title": { "en": "Maintenance and contractor cost by work order type", "fa": "هزینه نگهداری و پیمانکار به تفکیک نوع دستور کار" },
+                  "permission": "Reliability.View",
+                  "parameters": {
+                    "source": "kpi-cost-orders",
+                    "permission": "Reliability.View",
+                    "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
+                    "maxRows": 50000,
+                    "stages": [
+                      {
+                        "join": {
+                          "source": "kpi-maintained-orders",
+                          "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
+                          "match": { "work-order": "id" },
+                          "columns": ["orderType", "contractorCost"]
+                        }
+                      },
+                      { "compute": { "orderType": "if(isEmpty(row.orderType), 'Unknown', row.orderType)", "contractor": "coalesce(row.contractorCost, 0) * row.times" } },
+                      { "group": { "by": ["orderType"], "measures": { "cost": { "calc": "sum", "of": "cost" }, "contractor": { "calc": "sum", "of": "contractor" } } } }
+                    ]
+                  }
+                },
+                "kpi-cost-orders": {
+                  "title": { "en": "Maintenance cost by work order", "fa": "هزینه نگهداری به تفکیک دستور کار" },
+                  "permission": "Reliability.View",
+                  "parameters": {
+                    "model": "work.maintenance-history",
+                    "permission": "Reliability.View",
+                    "where": { "use": "history-of-the-period" },
+                    "groupBy": "work-order",
+                    "measures": [{ "name": "cost", "fn": "sum", "field": "cost" }, { "name": "times", "fn": "count" }]
+                  }
+                },
+                "kpi-cost-parts": {
+                  "title": { "en": "Contractor and corrective cost of a period", "fa": "هزینه پیمانکار و هزینه اصلاحی یک بازه" },
+                  "permission": "Reliability.View",
+                  "parameters": {
+                    "source": "kpi-cost-order-types",
+                    "permission": "Reliability.View",
+                    "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
+                    "maxRows": 50000,
+                    "stages": [
+                      {
+                        "group": {
+                          "by": [],
+                          "measures": {
+                            "contractorCost": { "calc": "sum", "of": "contractor" },
+                            "correctiveCost": { "calc": "sum", "of": "cost", "when": "row.orderType in ['Corrective', 'Emergency']" }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "kpi-cost-places": {
+                  "title": { "en": "Functional location of the maintained equipment", "fa": "محل عملکردی تجهیزات نگهداری‌شده" },
+                  "permission": "Reliability.View",
+                  "parameters": {
+                    "model": "assets.equipment",
+                    "permission": "Reliability.View",
+                    "fields": ["id", "functional-location"],
+                    "where": { "id": { "inRows": { "model": "work.maintenance-history", "take": "equipment", "where": { "use": "history-of-the-period" } } } },
+                    "lookups": { "place": "functional-location.code" }
+                  }
+                },
+                "kpi-cost-split": {
+                  "title": { "en": "Maintenance cost by cost type", "fa": "هزینه نگهداری به تفکیک نوع هزینه" },
+                  "permission": "Reliability.View",
+                  "provider": "figures",
+                  "parameters": {
+                    "permission": "Reliability.View",
+                    "figures": {
+                      "laborCost": { "source": "kpi-work-totals", "column": "laborCost", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                      "materialCost": { "source": "kpi-work-totals", "column": "materialCost", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                      "contractorCost": { "source": "kpi-work-totals", "column": "contractorCost", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } }
+                    },
+                    "rows": [
+                      { "columns": { "name": { "en": "Labor Cost", "fa": "هزینه نیروی کار" }, "value": "grouped(figures.laborCost, 0)", "number": "figures.laborCost" } },
+                      {
+                        "columns": { "name": { "en": "Material Cost", "fa": "هزینه مواد" }, "value": "grouped(figures.materialCost, 0)", "number": "figures.materialCost" }
+                      },
+                      {
+                        "columns": { "name": { "en": "Contractor Cost", "fa": "هزینه پیمانکار" }, "value": "grouped(figures.contractorCost, 0)", "number": "figures.contractorCost" }
+                      }
+                    ]
+                  }
+                },
+                "kpi-cost-top": {
+                  "use": "cost-per-equipment",
+                  "title": { "en": "The ten equipment with the highest maintenance cost", "fa": "ده تجهیز با بیشترین هزینه نگهداری" },
+                  "parameters": { "lookups": [{ "name": "name", "field": "equipment", "label": "tag-number", "labelAccess": "grid" }], "sort": ["-number"], "limit": 10 }
+                },
+                "kpi-cost-totals": {
+                  "title": { "en": "Maintenance cost of a period", "fa": "هزینه نگهداری یک بازه" },
+                  "permission": "Reliability.View",
+                  "parameters": {
+                    "model": "work.maintenance-history",
+                    "permission": "Reliability.View",
+                    "where": { "use": "history-of-the-period" },
+                    "measures": [{ "name": "totalCost", "fn": "sum", "field": "cost" }]
+                  }
+                },
+                "kpi-dashboard-grid": {
+                  "title": { "en": "KPI dashboard rows", "fa": "ردیف‌های داشبورد KPI" },
+                  "permission": "Reliability.View",
+                  "provider": "figures",
+                  "parameters": {
+                    "permission": "Reliability.View",
+                    "figures": {
+                      "totalCost": { "use": "kpi-figure", "column": "totalCost" },
+                      "laborCost": { "use": "kpi-figure", "column": "laborCost" },
+                      "materialCost": { "use": "kpi-figure", "column": "materialCost" },
+                      "contractorCost": { "use": "kpi-figure", "column": "contractorCost" },
+                      "backlogHours": { "use": "kpi-figure", "column": "backlogHours" },
+                      "plans": { "use": "kpi-figure", "column": "plans" },
+                      "plansOverdue": { "use": "kpi-figure", "column": "plansOverdue" },
+                      "backlog": { "use": "kpi-figure", "column": "backlog" },
+                      "orders": { "use": "kpi-figure", "column": "orders" },
+                      "ordersDone": { "use": "kpi-figure", "column": "ordersDone" },
+                      "agingDays": { "use": "kpi-figure", "column": "agingDays" },
+                      "fleetEquipment": { "source": "rel-fleet-summary", "column": "equipmentCount" },
+                      "failures": { "source": "rel-fleet-summary", "column": "failureCount" },
+                      "availability": { "source": "rel-fleet-summary", "column": "availabilityPercent" }
+                    },
+                    "rows": [
+                      {
+                        "columns": {
+                          "field": "'TotalCost'",
+                          "name": { "en": "Total Maintenance Cost", "fa": "کل هزینه نگهداری" },
+                          "value": "grouped(figures.totalCost, 1)",
+                          "number": "figures.totalCost"
+                        }
+                      },
+                      {
+                        "columns": {
+                          "field": "'LaborCost'",
+                          "name": { "en": "Labor Cost", "fa": "هزینه نیروی کار" },
+                          "value": "grouped(figures.laborCost, 1)",
+                          "number": "figures.laborCost"
+                        }
+                      },
+                      {
+                        "columns": {
+                          "field": "'MaterialCost'",
+                          "name": { "en": "Material Cost", "fa": "هزینه مواد" },
+                          "value": "grouped(figures.materialCost, 1)",
+                          "number": "figures.materialCost"
+                        }
+                      },
+                      {
+                        "columns": {
+                          "field": "'ContractorCost'",
+                          "name": { "en": "Contractor Cost", "fa": "هزینه پیمانکار" },
+                          "value": "grouped(figures.contractorCost, 1)",
+                          "number": "figures.contractorCost"
+                        }
+                      },
+                      {
+                        "columns": {
+                          "field": "'BacklogHours'",
+                          "name": { "en": "Backlog Hours", "fa": "ساعات کار عقب‌افتاده" },
+                          "value": "grouped(figures.backlogHours, 1)",
+                          "number": "figures.backlogHours"
+                        }
+                      },
+                      {
+                        "when": "not isEmpty(figures.plans)",
+                        "columns": {
+                          "field": "'PmActivePlanCount'",
+                          "name": { "en": "Active PM plans", "fa": "برنامه‌های PM فعال" },
+                          "value": "text(figures.plans)",
+                          "number": "figures.plans"
+                        }
+                      },
+                      {
+                        "when": "not isEmpty(figures.plansOverdue)",
+                        "columns": {
+                          "field": "'PmOverdueCount'",
+                          "name": { "en": "PM Overdue", "fa": "PM معوق" },
+                          "value": "text(figures.plansOverdue)",
+                          "number": "figures.plansOverdue"
+                        }
+                      },
+                      {
+                        "when": "not isEmpty(figures.backlog)",
+                        "columns": { "field": "'BacklogCount'", "name": { "en": "Backlog", "fa": "کار عقب‌افتاده" }, "value": "text(figures.backlog)", "number": "figures.backlog" }
+                      },
+                      {
+                        "when": "not isEmpty(figures.orders)",
+                        "columns": {
+                          "field": "'TotalWorkOrdersInPeriod'",
+                          "name": { "en": "Work orders in the period", "fa": "دستور کارهای این بازه" },
+                          "value": "text(figures.orders)",
+                          "number": "figures.orders"
+                        }
+                      },
+                      {
+                        "when": "not isEmpty(figures.fleetEquipment)",
+                        "columns": {
+                          "field": "'EquipmentWithFailuresCount'",
+                          "name": { "en": "Equipment with Failures", "fa": "تجهیزات دارای خرابی" },
+                          "value": "text(figures.fleetEquipment)",
+                          "number": "figures.fleetEquipment"
+                        }
+                      },
+                      {
+                        "when": "not isEmpty(figures.failures)",
+                        "columns": {
+                          "field": "'TotalFailureCount'",
+                          "name": { "en": "Total Failures", "fa": "کل خرابی‌ها" },
+                          "value": "text(figures.failures)",
+                          "number": "figures.failures"
+                        }
+                      },
+                      {
+                        "when": "figures.plans > 0",
+                        "columns": {
+                          "field": "'PmCompliancePercent'",
+                          "name": { "en": "PM Compliance", "fa": "پایبندی به PM" },
+                          "value": "grouped((figures.plans - figures.plansOverdue) * 100 / figures.plans, 1)",
+                          "number": "(figures.plans - figures.plansOverdue) * 100 / figures.plans"
+                        }
+                      },
+                      {
+                        "when": "figures.orders > 0",
+                        "columns": {
+                          "field": "'WorkOrderCompletionRatePercent'",
+                          "name": { "en": "Completion Rate", "fa": "نرخ تکمیل" },
+                          "value": "grouped(figures.ordersDone * 100 / figures.orders, 1)",
+                          "number": "figures.ordersDone * 100 / figures.orders"
+                        }
+                      },
+                      {
+                        "when": "not isEmpty(figures.agingDays)",
+                        "columns": {
+                          "field": "'WorkOrderAgingDays'",
+                          "name": { "en": "WO Aging (avg days)", "fa": "عمر دستور کار (میانگین روز)" },
+                          "value": "grouped(figures.agingDays, 1)",
+                          "number": "figures.agingDays"
+                        }
+                      },
+                      {
+                        "when": "not isEmpty(figures.availability)",
+                        "columns": {
+                          "field": "'AverageAvailabilityPercent'",
+                          "name": { "en": "Avg. Availability", "fa": "میانگین دسترس‌پذیری" },
+                          "value": "grouped(figures.availability, 1)",
+                          "number": "figures.availability"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "kpi-dashboard-top-equipment": {
+                  "title": { "en": "Top equipment by maintenance cost", "fa": "تجهیزات پرهزینه" },
+                  "permission": "Reliability.View",
+                  "parameters": {
+                    "source": "kpi-cost-top",
+                    "permission": "Reliability.View",
+                    "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
+                    "maxRows": 50000,
+                    "stages": [{ "compute": { "value": "grouped(row.number, 0)" } }, { "select": { "name": "name", "value": "value", "number": "number" } }]
+                  }
+                },
+                "kpi-labor-totals": {
+                  "title": { "en": "Labor cost of the maintenance of a period", "fa": "هزینه نیروی کار نگهداری یک بازه" },
+                  "permission": "Reliability.View",
+                  "parameters": {
+                    "model": "work.work-order-labor",
+                    "permission": "Reliability.View",
+                    "where": { "is-active": true, "work-order": { "use": "closed-orders" } },
+                    "measures": [{ "name": "laborCost", "fn": "sum", "field": "labor-cost" }]
+                  }
+                },
+                "kpi-maintained-orders": {
+                  "title": { "en": "Work orders maintained in a period", "fa": "دستور کارهای نگهداری‌شده در یک بازه" },
+                  "permission": "Reliability.View",
+                  "parameters": {
+                    "model": "work.work-order",
+                    "permission": "Reliability.View",
+                    "fields": ["id", "work-order-type", "contractorCost"],
+                    "where": { "id": { "use": "closed-orders" } },
+                    "as": { "orderType": "work-order-type" }
+                  }
+                },
+                "kpi-material-totals": {
+                  "title": { "en": "Material cost of the maintenance of a period", "fa": "هزینه مواد نگهداری یک بازه" },
+                  "permission": "Reliability.View",
+                  "parameters": {
+                    "model": "work.spare-usage",
+                    "permission": "Reliability.View",
+                    "where": { "is-active": true, "work-order": { "use": "closed-orders" } },
+                    "measures": [{ "name": "materialCost", "fn": "sum", "field": "total-cost" }]
+                  }
+                },
+                "kpi-order-totals": {
+                  "title": { "en": "Work orders created in a period", "fa": "دستور کارهای ایجادشده در یک بازه" },
+                  "permission": "Reliability.View",
+                  "parameters": {
+                    "model": "work.work-order",
+                    "permission": "Reliability.View",
+                    "where": { "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
+                    "measures": [
+                      { "name": "orders", "fn": "count" },
+                      { "name": "ordersDone", "fn": "count", "where": { "status": { "in": ["Completed", "Closed"] } } },
+                      { "name": "ordersPlanned", "fn": "count", "where": { "work-order-type": "Preventive" } },
+                      { "name": "ordersUnplanned", "fn": "count", "where": { "work-order-type": "Corrective" } },
+                      { "name": "ordersEmergency", "fn": "count", "where": { "work-order-type": "Emergency" } }
+                    ]
+                  }
+                },
+                "kpi-plan-totals": {
+                  "title": { "en": "Preventive maintenance plans: active and overdue", "fa": "برنامه‌های PM: فعال و معوق" },
+                  "permission": "Reliability.View",
+                  "parameters": {
+                    "model": "work.pm-plan",
+                    "permission": "Reliability.View",
+                    "where": { "is-active": true, "next-due-date": { "null": false } },
+                    "measures": [{ "name": "plans", "fn": "count" }, { "name": "plansOverdue", "fn": "count", "where": { "next-due-date": { "lt": "$today" } } }]
+                  }
+                },
+                "kpi-work-mix": {
+                  "title": { "en": "Work mix: planned, unplanned and emergency", "fa": "ترکیب کار: برنامه‌ریزی‌شده، اصلاحی و اضطراری" },
+                  "permission": "Reliability.View",
+                  "provider": "figures",
+                  "parameters": {
+                    "permission": "Reliability.View",
+                    "figures": {
+                      "orders": { "source": "kpi-order-totals", "column": "orders", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                      "ordersPlanned": { "source": "kpi-order-totals", "column": "ordersPlanned", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                      "ordersUnplanned": { "source": "kpi-order-totals", "column": "ordersUnplanned", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                      "ordersEmergency": { "source": "kpi-order-totals", "column": "ordersEmergency", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } }
+                    },
+                    "rows": [
+                      {
+                        "columns": {
+                          "name": { "en": "Planned (Preventive)", "fa": "برنامه‌ریزی‌شده (پیشگیرانه)" },
+                          "value": "grouped(if(figures.orders > 0, figures.ordersPlanned * 100 / figures.orders, 0), 1)",
+                          "number": "if(figures.orders > 0, figures.ordersPlanned * 100 / figures.orders, 0)"
+                        }
+                      },
+                      {
+                        "columns": {
+                          "name": { "en": "Unplanned (Corrective)", "fa": "برنامه‌ریزی‌نشده (اصلاحی)" },
+                          "value": "grouped(if(figures.orders > 0, figures.ordersUnplanned * 100 / figures.orders, 0), 1)",
+                          "number": "if(figures.orders > 0, figures.ordersUnplanned * 100 / figures.orders, 0)"
+                        }
+                      },
+                      {
+                        "columns": {
+                          "name": { "en": "Emergency", "fa": "اضطراری" },
+                          "value": "grouped(if(figures.orders > 0, figures.ordersEmergency * 100 / figures.orders, 0), 1)",
+                          "number": "if(figures.orders > 0, figures.ordersEmergency * 100 / figures.orders, 0)"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "kpi-work-totals": {
+                  "title": { "en": "Cost and maintenance figures of a period", "fa": "ارقام هزینه و نگهداری یک بازه" },
+                  "permission": "Reliability.View",
+                  "parameters": {
+                    "source": "kpi-cost-totals",
+                    "permission": "Reliability.View",
+                    "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
+                    "maxRows": 50000,
+                    "stages": [
+                      { "join": { "source": "kpi-labor-totals", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" }, "columns": ["laborCost"] } },
+                      { "join": { "source": "kpi-material-totals", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" }, "columns": ["materialCost"] } },
+                      {
+                        "join": {
+                          "source": "kpi-cost-parts",
+                          "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
+                          "columns": ["contractorCost", "correctiveCost"]
+                        }
+                      },
+                      { "join": { "source": "kpi-plan-totals", "columns": ["plans", "plansOverdue"] } },
+                      { "join": { "source": "kpi-backlog-totals", "columns": ["backlog", "backlogLate", "agingDays"] } },
+                      { "join": { "source": "kpi-backlog-hours", "columns": ["backlogHours"] } },
+                      {
+                        "join": {
+                          "source": "kpi-order-totals",
+                          "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
+                          "columns": ["orders", "ordersDone", "ordersPlanned", "ordersUnplanned", "ordersEmergency"]
+                        }
+                      },
+                      {
+                        "compute": {
+                          "totalCost": "coalesce(row.totalCost, 0)",
+                          "laborCost": "coalesce(row.laborCost, 0)",
+                          "materialCost": "coalesce(row.materialCost, 0)",
+                          "contractorCost": "coalesce(row.contractorCost, 0)",
+                          "correctiveCost": "coalesce(row.correctiveCost, 0)",
+                          "backlogHours": "coalesce(row.backlogHours, 0)"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "work.report": {
+        "title": { "en": "CMMS / work order report", "fa": "گزارش CMMS و دستور کار" },
+        "description": { "en": "Work orders by month, type, priority and equipment", "fa": "دستور کارها به تفکیک ماه، نوع، اولویت و تجهیز" },
+        "payload": {
+          "screen": { "module": "work", "slug": "report" },
+          "shared": {
+            "in-period": { "is-active": true, "status": "param:status?", "priority": "param:priority?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } }
+          },
+          "pages": {
+            "report-cmms": {
+              "parts": {
+                "content": [
+                  { "use": "core.report-links" },
+                  {
+                    "id": "filters",
+                    "filters": [
+                      { "name": "status", "kind": "select", "source": "/d/work.work-order.status.options" },
+                      { "name": "priority", "kind": "select", "source": "/d/work.work-order.priority.options" },
+                      { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date" },
+                      { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date" }
+                    ],
+                    "inputId": "report-cmms-filters",
+                    "resetUrl": "/p/report-cmms"
+                  },
+                  {
+                    "source": "/d/report-cmms-totals",
+                    "col": { "sm": 6, "md": 2 },
+                    "tiles": [
+                      {
+                        "id": "kpi-TotalWorkOrders",
+                        "value": "TotalWorkOrders",
+                        "label": { "en": "Total", "fa": "کل" },
+                        "icon": "bi-clipboard-check",
+                        "settings": { "iconClass": "bg-icon-slate" },
+                        "row": "new"
+                      },
+                      {
+                        "id": "kpi-OpenCount",
+                        "value": "OpenCount",
+                        "label": { "en": "Open", "fa": "باز" },
+                        "icon": "bi-exclamation-circle",
+                        "settings": { "iconClass": "bg-icon-red" }
+                      },
+                      {
+                        "id": "kpi-InProgressCount",
+                        "value": "InProgressCount",
+                        "label": { "en": "In Progress", "fa": "در حال انجام" },
+                        "icon": "bi-hourglass-split",
+                        "settings": { "iconClass": "bg-icon-amber" }
+                      },
+                      {
+                        "id": "kpi-CompletedCount",
+                        "value": "CompletedCount",
+                        "label": { "en": "Completed", "fa": "تکمیل‌شده" },
+                        "icon": "bi-check-circle",
+                        "settings": { "iconClass": "bg-icon-green" }
+                      }
+                    ],
+                    "filtered": true
+                  },
+                  {
+                    "id": "kpi-AvgCompletionDays",
+                    "component": "kpi-tile",
+                    "settings": { "iconClass": "bg-icon-purple" },
+                    "inputs": { "label": { "en": "Avg. Completion (days)", "fa": "میانگین زمان تکمیل (روز)" }, "icon": "bi-stopwatch" },
+                    "bindings": { "record": { "source": "/d/report-cmms-totals", "first": true, "map": { "value": "AvgCompletionDays" }, "numbers": { "value": 1 } } },
+                    "col": { "sm": 6, "md": 2 },
+                    "filtered": true
+                  },
+                  {
+                    "id": "kpi-TotalSpareCost",
+                    "component": "kpi-tile",
+                    "settings": { "iconClass": "bg-icon-teal" },
+                    "inputs": { "label": { "en": "Spare Parts Cost", "fa": "هزینه قطعات یدکی" }, "icon": "bi-currency-dollar" },
+                    "bindings": { "record": { "source": "/d/report-cmms-spare-cost", "first": true, "map": { "value": "TotalSpareCost" }, "numbers": { "value": 1 } } },
+                    "col": { "sm": 6, "md": 2 },
+                    "filtered": true
+                  },
+                  {
+                    "id": "chart-volume-by-month",
+                    "component": "def:entity-chart",
+                    "inputs": {
+                      "url": "/d/report-cmms-chart-volume-by-month",
+                      "labelField": "created-at",
+                      "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
+                      "ariaLabel": { "en": "Volume by month", "fa": "حجم به تفکیک ماه" },
+                      "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
+                      "monthly": true
+                    },
+                    "col": { "lg": 8 },
+                    "row": "new",
+                    "card": { "title": { "en": "Work Orders (last 12 months)", "fa": "دستور کارها (۱۲ ماه اخیر)" } },
+                    "filtered": true
+                  },
+                  {
+                    "id": "chart-by-priority",
+                    "component": "def:entity-chart",
+                    "inputs": {
+                      "url": "/d/report-cmms-chart-by-priority",
+                      "labelField": "priority",
+                      "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
+                      "kind": "donut",
+                      "ariaLabel": { "en": "By priority", "fa": "بر اساس اولویت" },
+                      "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
+                      "centerLabel": { "en": "Total", "fa": "مجموع" },
+                      "colors": { "Low": "neutral", "Medium": "primary", "High": "warning", "Critical": "negative" }
+                    },
+                    "col": { "lg": 4 },
+                    "card": { "title": { "en": "By Priority", "fa": "بر اساس اولویت" } },
+                    "filtered": true
+                  },
+                  {
+                    "id": "chart-by-type",
+                    "component": "def:entity-chart",
+                    "inputs": {
+                      "url": "/d/report-cmms-chart-by-type",
+                      "labelField": "work-order-type",
+                      "series": [{ "field": "number", "name": { "en": "Work Orders", "fa": "دستور کارها" } }],
+                      "kind": "hbar",
+                      "ariaLabel": { "en": "Work orders by type", "fa": "دستور کارها به تفکیک نوع" },
+                      "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
+                      "top": 10,
+                      "sort": "-number",
+                      "othersLabel": { "en": "Other", "fa": "سایر" }
+                    },
+                    "col": { "lg": 6 },
+                    "card": { "title": { "en": "By Type", "fa": "بر اساس نوع" } },
+                    "filtered": true
+                  },
+                  {
+                    "id": "list-top-equipment",
+                    "component": "def:report-cmms-top-equipment",
+                    "col": { "lg": 6 },
+                    "card": { "title": { "en": "Top Equipment (by Work Order count)", "fa": "تجهیزات برتر (بر اساس تعداد دستور کار)" } },
+                    "inputs": { "asked": "?" },
+                    "filtered": true
+                  }
+                ]
+              },
+              "layout": "detail-page",
+              "reads": {
+                "report-cmms-totals": {
+                  "title": { "en": "Work order report totals", "fa": "جمع‌های گزارش دستور کار" },
+                  "description": {
+                    "en": "The active work orders that pass the filters: total, open, in progress, completed and the average days to completion",
+                    "fa": "دستور کارهای فعالی که فیلترها را می‌گذرانند: کل، باز، در حال انجام، تکمیل‌شده و میانگین روز تا تکمیل"
+                  },
+                  "permission": "WorkOrder.View",
+                  "model": "work.work-order",
+                  "where": { "use": "in-period" },
+                  "measures": [
+                    { "name": "TotalWorkOrders", "fn": "count" },
+                    { "name": "OpenCount", "fn": "count", "where": { "status": "Open" } },
+                    { "name": "InProgressCount", "fn": "count", "where": { "status": { "in": ["InProgress", "Assigned"] } } },
+                    { "name": "CompletedCount", "fn": "count", "where": { "status": { "in": ["Completed", "Closed"] } } },
+                    { "name": "AvgCompletionDays", "fn": "avg", "days": { "from": "created-at", "to": "completion-date" } }
+                  ]
+                },
+                "report-cmms-spare-cost": {
+                  "title": { "en": "Spare part cost of the work orders", "fa": "هزینه قطعات یدکی دستور کارها" },
+                  "description": {
+                    "en": "The cost of the spare parts used in the active work orders that pass the filters",
+                    "fa": "هزینه قطعات یدکی مصرف‌شده در دستور کارهای فعالی که فیلترها را می‌گذرانند"
+                  },
+                  "permission": "WorkOrder.View",
+                  "model": "work.spare-usage",
+                  "where": {
+                    "is-active": true,
+                    "work-order.is-active": true,
+                    "work-order.status": "param:status?",
+                    "work-order.priority": "param:priority?",
+                    "work-order.created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" }
+                  },
+                  "measures": [{ "name": "cost", "fn": "sum", "field": "total-cost" }, { "name": "TotalSpareCost", "fn": "expr", "expr": "coalesce(measures.cost, 0)" }]
+                },
+                "report-cmms-chart-volume-by-month": {
+                  "permission": "WorkOrder.View",
+                  "model": "work.work-order",
+                  "where": { "use": "in-period" },
+                  "title": { "en": "Work orders by month", "fa": "دستور کارها در هر ماه" },
+                  "description": { "en": "The active work orders created in each of the last 12 months", "fa": "دستور کارهای فعال ایجادشده در هر یک از ۱۲ ماه اخیر" },
+                  "groupBy": "created-at",
+                  "bucket": "month",
+                  "months": 12,
+                  "measures": [{ "name": "number", "fn": "count" }]
+                },
+                "report-cmms-chart-by-type": {
+                  "permission": "WorkOrder.View",
+                  "model": "work.work-order",
+                  "where": { "use": "in-period" },
+                  "title": { "en": "Work orders by type", "fa": "دستور کارها به تفکیک نوع" },
+                  "description": { "en": "The active work orders by type", "fa": "دستور کارهای فعال به تفکیک نوع" },
+                  "groupBy": "work-order-type",
+                  "measures": [{ "name": "number", "fn": "count" }],
+                  "sort": ["-number"]
+                },
+                "report-cmms-chart-by-priority": {
+                  "permission": "WorkOrder.View",
+                  "model": "work.work-order",
+                  "where": { "use": "in-period" },
+                  "title": { "en": "Work orders by priority", "fa": "دستور کارها به تفکیک اولویت" },
+                  "description": { "en": "The active work orders by priority", "fa": "دستور کارهای فعال به تفکیک اولویت" },
+                  "groupBy": "priority",
+                  "measures": [{ "name": "number", "fn": "count" }],
+                  "sort": ["-number"]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

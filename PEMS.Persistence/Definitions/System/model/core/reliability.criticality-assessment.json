@@ -728,6 +728,57 @@
           }
         ]
       }
+    },
+    "workflows": {
+      "reliability.criticality-assessment": {
+        "title": { "en": "Criticality assessment review", "fa": "بازبینی ارزیابی بحرانی‌بودن" },
+        "description": {
+          "en": "The review of a criticality assessment: draft, under review, approved; an approved one is superseded by the next.",
+          "fa": "بازبینی ارزیابی بحرانی‌بودن: پیش‌نویس، در حال بازبینی، تأییدشده؛ ارزیابی تأییدشده با بعدی جایگزین می‌شود."
+        },
+        "payload": {
+          "flow": { "slug": "criticality-assessment" },
+          "statuses": { "use": "reliability.statuses-of-an-analysis" },
+          "transitions": [
+            { "use": "reliability.submitted-for-review" },
+            {
+              "slug": "approve",
+              "title": { "en": "Approve and publish", "fa": "تأیید و انتشار" },
+              "from": ["under-review"],
+              "to": "approved",
+              "gate": "approve",
+              "effects": [
+                { "kind": "set-field", "field": "approved-by", "value": "user.name" },
+                { "kind": "set-field", "field": "approved-at", "value": "now()" },
+                {
+                  "kind": "update-records",
+                  "model": "reliability.criticality-assessment",
+                  "match": { "equipment": "equipment" },
+                  "where": { "state": "approved" },
+                  "exceptSelf": true,
+                  "set": { "superseded-by": "record.id" }
+                },
+                {
+                  "kind": "update-records",
+                  "model": "reliability.criticality-assessment",
+                  "match": { "equipment": "equipment" },
+                  "where": { "state": "approved" },
+                  "exceptSelf": true,
+                  "transition": "supersede"
+                }
+              ]
+            },
+            { "use": "reliability.returned-to-the-draft" },
+            {
+              "slug": "supersede",
+              "title": { "en": "Superseded by a newer assessment", "fa": "جایگزین‌شده با ارزیابی تازه‌تر" },
+              "from": ["approved"],
+              "to": "superseded",
+              "gate": "approve"
+            }
+          ]
+        }
+      }
     }
   }
 }

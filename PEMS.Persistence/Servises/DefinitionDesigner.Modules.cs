@@ -128,8 +128,7 @@ public sealed partial class DefinitionDesigner
         => (await AllAsync(SlugKinds.Model)).Select(d => Slug.TryParseKey(SlugKinds.Model, d.Key, out var m, out _, out var slug) && m == module ? slug : null)
             .OfType<string>().ToList();
 
-    private async Task<IReadOnlyList<DefinitionSummary>> AllAsync(string kind)
-        => (await definitions.ListAsync(new DefinitionListQuery(kind, "core", null, null, [], 1, 5000))).Items;
+    private Task<IReadOnlyList<DefinitionSummary>> AllAsync(string kind) => ServedDefinitions.ListAsync(definitions, kind);
 
     /// <summary>The settings of a module: of its draft, else of its published version; null when it says none, which means enabled.</summary>
     private async Task<JsonObject?> SettingsOfAsync(DefinitionSummary d)

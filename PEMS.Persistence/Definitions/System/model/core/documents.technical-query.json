@@ -90,9 +90,21 @@
           { "key": "queryType", "width": 90, "type": "badge", "tones": { "TQ": "primary", "TSR": "info", "RFI": "accent" } },
           { "key": "subject", "width": 340 },
           { "key": "discipline", "width": 165 },
-          { "key": "priorityText", "header": { "en": "Priority", "fa": "اولویت" }, "width": 110, "type": "badge", "tones": { "Low": "neutral", "Normal": "info", "High": "warning", "Urgent": "danger" } },
+          {
+            "key": "priorityText",
+            "header": { "en": "Priority", "fa": "اولویت" },
+            "width": 110,
+            "type": "badge",
+            "tones": { "Low": "neutral", "Normal": "info", "High": "warning", "Urgent": "danger" }
+          },
           { "key": "requiredResponseDate", "header": { "en": "Required by", "fa": "مهلت" }, "width": 125, "type": "date" },
-          { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 150, "type": "badge", "tones": { "Open": "warning", "PendingConfirmation": "info", "Reopened": "warning", "Closed": "success" } },
+          {
+            "key": "statusText",
+            "header": { "en": "Status", "fa": "وضعیت" },
+            "width": 150,
+            "type": "badge",
+            "tones": { "Open": "warning", "PendingConfirmation": "info", "Reopened": "warning", "Closed": "success" }
+          },
           { "key": "isOverdue", "header": { "en": "Overdue", "fa": "معوق" }, "width": 90, "type": "bool" }
         ],
         "args": { "url": "/d/tq-list", "idField": "technicalQueryId", "filtered": true },
@@ -108,8 +120,20 @@
               "source": "/d/tq-counts",
               "tiles": [
                 { "id": "k-total", "value": "total", "label": { "en": "Total", "fa": "کل" }, "icon": "bi-collection", "settings": { "variant": "minimal" } },
-                { "id": "k-open", "value": "open", "label": { "en": "Open", "fa": "باز" }, "icon": "bi-hourglass-split", "settings": { "variant": "minimal", "tone": "warning" } },
-                { "id": "k-overdue", "value": "overdue", "label": { "en": "Overdue", "fa": "معوق" }, "icon": "bi-clock-history", "settings": { "variant": "minimal", "tone": "danger" } }
+                {
+                  "id": "k-open",
+                  "value": "open",
+                  "label": { "en": "Open", "fa": "باز" },
+                  "icon": "bi-hourglass-split",
+                  "settings": { "variant": "minimal", "tone": "warning" }
+                },
+                {
+                  "id": "k-overdue",
+                  "value": "overdue",
+                  "label": { "en": "Overdue", "fa": "معوق" },
+                  "icon": "bi-clock-history",
+                  "settings": { "variant": "minimal", "tone": "danger" }
+                }
               ],
               "filtered": true
             },
@@ -377,11 +401,7 @@
                 "titleKey": "queryNumber",
                 "subtitleKey": "subject",
                 "metaTemplate": "{{project}} · {{discipline}}",
-                "badges": [
-                  { "key": "queryType", "tone": "primary" },
-                  { "key": "statusText", "tone": "info" },
-                  { "key": "priorityText", "tone": "warning" }
-                ],
+                "badges": [{ "key": "queryType", "tone": "primary" }, { "key": "statusText", "tone": "info" }, { "key": "priorityText", "tone": "warning" }],
                 "actions": [
                   {
                     "label": { "en": "Respond", "fa": "پاسخ" },
@@ -413,11 +433,7 @@
                     "modal": true,
                     "when": "canAttach"
                   },
-                  {
-                    "label": { "en": "Back to list", "fa": "بازگشت به فهرست" },
-                    "href": "/p/technical-queries",
-                    "icon": "bi-arrow-left"
-                  }
+                  { "label": { "en": "Back to list", "fa": "بازگشت به فهرست" }, "href": "/p/technical-queries", "icon": "bi-arrow-left" }
                 ]
               }
             },
@@ -436,7 +452,12 @@
             "args": { "id": "param:id" },
             "stages": [
               {
-                "join": { "source": "tq-workflow", "args": { "id": "param:id" }, "match": { "technicalQueryId": "recordId" }, "columns": { "stage": "stage", "step": "step", "run": "status" } }
+                "join": {
+                  "source": "tq-workflow",
+                  "args": { "id": "param:id" },
+                  "match": { "technicalQueryId": "recordId" },
+                  "columns": { "stage": "stage", "step": "step", "run": "status" }
+                }
               },
               {
                 "compute": {
@@ -515,6 +536,42 @@
               "columns": [{ "use": "documents.file-columns" }]
             }
           ]
+        }
+      }
+    },
+    "workflows": {
+      "documents.technical-query-response": {
+        "title": { "fa": "پاسخ‌دهی TQ/TSR/RFI", "en": "TQ/TSR/RFI response" },
+        "payload": {
+          "flow": { "slug": "technical-query-response" },
+          "statuses": [
+            {
+              "slug": "pending-response",
+              "title": { "fa": "در انتظار پاسخ", "en": "Pending response" },
+              "initial": true,
+              "vote": { "participants": { "given": true }, "strategy": "last", "empty": "approve", "approve": "respond" }
+            },
+            {
+              "slug": "pending-confirmation",
+              "title": { "fa": "در انتظار تأیید ثبت‌کننده", "en": "Pending confirmation" },
+              "vote": { "participants": { "given": true }, "strategy": "last", "empty": "approve", "approve": "confirm", "reject": "reopen" }
+            },
+            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true }
+          ],
+          "transitions": [
+            { "slug": "respond", "title": { "fa": "پاسخ", "en": "Respond" }, "from": ["pending-response"], "to": "pending-confirmation", "action": "Respond" },
+            { "slug": "confirm", "title": { "fa": "تأیید", "en": "Confirm" }, "from": ["pending-confirmation"], "to": "completed", "action": "Confirm" },
+            { "slug": "reopen", "title": { "fa": "بازگشایی", "en": "Reopen" }, "from": ["pending-confirmation"], "to": "pending-response", "action": "Reopen" }
+          ],
+          "legacy": {
+            "workflow": "documents-technical-query-response",
+            "module": "TechnicalQuery",
+            "context": "Response",
+            "objectTypes": ["TechnicalQuery"],
+            "stages": ["pending-response", "pending-confirmation"],
+            "completed": "completed",
+            "returned": "pending-response"
+          }
         }
       }
     }

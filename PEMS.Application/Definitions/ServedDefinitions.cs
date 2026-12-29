@@ -84,6 +84,26 @@ public static class ServedDefinitions
         return row.Kind == kind ? new(row, null) : null;
     }
 
+    /// <summary>Every definition of a kind under its own key: the ones stored alone, the ones another definition holds, and the ones only an open draft
+    /// has.</summary>
+    public static async Task<IReadOnlyList<DefinitionSummary>> ListAsync(IDefinitionService definitions, string kind, string appKey = "core",
+        CancellationToken ct = default)
+    {
+        async Task<IReadOnlyList<DefinitionSummary>> Rows(string of) => (await definitions.ListAsync(new(of, appKey, null, null, [], 1, int.MaxValue), ct)).Items;
+        var rows = await Rows(kind);
+        if (NestedDefinitions.HomeOf(kind, "") is not { } home) return rows;
+        var found = rows.ToDictionary(r => r.Key, StringComparer.Ordinal);
+        var homes = (await Rows(home.Kind)).ToDictionary(h => h.Key, StringComparer.Ordinal);
+        foreach (var held in await definitions.HeldAsync(appKey, kind, ct))
+            if (homes.TryGetValue(held.ContainerKey, out var row)) found.TryAdd(held.Definition.Key, new ServedDefinition(row, held).Summary);
+        foreach (var row in homes.Values.Where(h => h.HasDraft))
+            if (await definitions.GetDraftAsync(row.Id, ct) is { Success: true, Value: { } draft } && Parse(draft.PayloadJson) is { } root)
+                foreach (var (nest, entry, _) in NestedDefinitions.In(row.Kind, root))
+                    found.TryAdd(nest.Key, row with { Kind = kind, Key = nest.Key, TitleJson = entry["title"]!.ToJsonString(),
+                        DescriptionJson = entry["description"]?.ToJsonString(), PublishedVersion = null });
+        return found.Values.OrderBy(d => d.Key, StringComparer.Ordinal).ToList();
+    }
+
     // a workflow or screen that only the open draft of its model or module has
     private static async Task<ServedDefinition?> InDraftOfHomeAsync(IDefinitionService definitions, string appKey, string kind, string key, CancellationToken ct)
         => NestedDefinitions.HomeOf(kind, key) is { } home && await definitions.FindAsync(appKey, home.Kind, home.Key, ct) is { HasDraft: true } row

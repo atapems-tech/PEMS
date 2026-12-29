@@ -273,11 +273,9 @@ public sealed class DefinitionSectionsTests : IDisposable
         var count = 0;
         foreach (var kind in DefinitionSections.ContainerKinds)
         {
-            var dir = Path.Combine(ShippedDefinitions.Folder, kind);
-            if (!Directory.Exists(dir)) continue;
-            foreach (var file in Directory.EnumerateFiles(dir, "*.json", SearchOption.AllDirectories))
+            foreach (var file in ShippedDefinitions.Keys(kind))
             {
-                var payload = (JsonObject)JsonNode.Parse(File.ReadAllText(file))!["payload"]!;
+                var payload = (JsonObject)JsonNode.Parse(ShippedDefinitions.ContainerText(kind, file))!["payload"]!;
                 var places = DefinitionSections.Unread(kind, payload);
                 Assert.True(places.Count == 0, file + ": " + string.Join(", ", places.Select(p => p.Pointer)));
                 count++;

@@ -1729,6 +1729,46 @@
         "back": "/p/strategy-import",
         "templateName": "rcm-strategies-template"
       }
+    },
+    "workflows": {
+      "maintenance.strategy-approval": {
+        "title": { "fa": "تأیید استراتژی نگهداری (RCM)", "en": "Maintenance strategy approval (RCM)" },
+        "payload": {
+          "flow": { "slug": "strategy-approval" },
+          "statuses": [
+            { "slug": "strategyreview", "title": { "fa": "بازبینی استراتژی", "en": "Strategy review" }, "initial": true },
+            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
+            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
+          ],
+          "transitions": [
+            {
+              "slug": "approve",
+              "from": ["strategyreview"],
+              "to": "completed",
+              "action": "Approve",
+              "roles": ["SystemAdmin", "EngineeringSupervisor", "EngineeringManager"]
+            },
+            {
+              "slug": "reject",
+              "from": ["strategyreview"],
+              "to": "rejected",
+              "action": "Reject",
+              "roles": ["SystemAdmin", "EngineeringSupervisor", "EngineeringManager"]
+            }
+          ],
+          "legacy": {
+            "workflow": "maintenance-strategy-approval",
+            "module": "CMMS",
+            "context": "StrategyApproval",
+            "objectTypes": ["MaintenanceStrategy"],
+            "stages": ["strategyreview"],
+            "completed": "completed",
+            "rejected": "rejected",
+            "returned": "strategyreview",
+            "cancelled": "rejected"
+          }
+        }
+      }
     }
   }
 }

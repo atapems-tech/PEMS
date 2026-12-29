@@ -107,18 +107,8 @@ public interface ISlugDrafts
 /// <summary><see cref="ISlugDrafts"/> over the definition service (the store's write side, where drafts live).</summary>
 public sealed class DefinitionSlugDrafts(IDefinitionService definitions) : ISlugDrafts
 {
-    private const int PageSize = 500;
-
     public async Task<IReadOnlyList<string>> KeysAsync(string kind, string appKey, CancellationToken ct = default)
-    {
-        var keys = new List<string>();
-        for (var page = 1; ; page++)
-        {
-            var found = await definitions.ListAsync(new DefinitionListQuery(kind, appKey, null, null, [], page, PageSize), ct);
-            keys.AddRange(found.Items.Select(d => d.Key));
-            if (found.Items.Count < PageSize || page * PageSize >= found.Total) return keys;
-        }
-    }
+        => (await ServedDefinitions.ListAsync(definitions, kind, appKey, ct)).Select(d => d.Key).ToList();
 
     public async Task<string?> DraftPayloadAsync(string kind, string key, string appKey, CancellationToken ct = default)
     {

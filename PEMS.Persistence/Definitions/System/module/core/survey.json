@@ -34,13 +34,7 @@
           "grants": [
             {
               "roles": ["Survey.Manager"],
-              "permissions": [
-                "survey.campaign-question.write",
-                "survey.campaign.write",
-                "survey.question.delete",
-                "survey.question.write",
-                "survey.questionnaire.write"
-              ]
+              "permissions": ["survey.campaign-question.write", "survey.campaign.write", "survey.question.delete", "survey.question.write", "survey.questionnaire.write"]
             },
             {
               "roles": ["Survey.Manager", "Survey.Analyst", "Survey.Respondent"],
@@ -74,15 +68,52 @@
             },
             {
               "permission": "Survey.Manage",
-              "by": [
-                "survey.questionnaire.write",
-                "survey.question.write",
-                "survey.campaign.write",
-                "survey.campaign-question.write",
-                "survey.question.delete"
-              ]
+              "by": ["survey.questionnaire.write", "survey.question.write", "survey.campaign.write", "survey.campaign-question.write", "survey.question.delete"]
             }
           ]
+        }
+      }
+    },
+    "screens": {
+      "survey.results": {
+        "title": { "fa": "نتایج نظرسنجی", "en": "Survey results" },
+        "payload": {
+          "screen": {
+            "module": "survey",
+            "slug": "results",
+            "purpose": "dashboard",
+            "page": {
+              "layout": "detail-page",
+              "permission": "survey.results.read",
+              "regions": {
+                "content": [
+                  {
+                    "id": "by-campaign",
+                    "table": "/d/survey.answer.results-by-campaign",
+                    "title": { "fa": "نتایج به تفکیک دوره", "en": "Results by campaign" },
+                    "idField": "campaign",
+                    "columns": [
+                      { "key": "campaignName", "header": { "fa": "دوره", "en": "Campaign" }, "width": 240 },
+                      { "key": "answers", "width": 90, "type": "number" },
+                      { "key": "avgPct", "header": { "fa": "میانگین ٪", "en": "Average %" }, "width": 110, "type": "number" },
+                      { "key": "weightedPct", "header": { "fa": "درصد وزنی", "en": "Weighted %" }, "width": 110, "type": "number" }
+                    ]
+                  },
+                  {
+                    "id": "responses",
+                    "table": "/d/survey.response.by-campaign",
+                    "title": { "fa": "پاسخ‌ها به تفکیک دوره", "en": "Responses by campaign" },
+                    "idField": "campaign",
+                    "columns": [
+                      { "key": "campaignName", "header": { "fa": "دوره", "en": "Campaign" }, "width": 240 },
+                      { "key": "responses", "header": { "fa": "پاسخ‌ها", "en": "Responses" }, "width": 100, "type": "number" }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "menu": { "in": "survey", "order": 30, "key": "survey-results", "icon": "bi-bar-chart" }
         }
       }
     }

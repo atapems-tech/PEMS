@@ -135,6 +135,9 @@ public interface IDefinitionService
     /// it.</summary>
     Task<HeldDefinition?> HolderAsync(string appKey, string kind, string key, CancellationToken ct = default) => Task.FromResult<HeldDefinition?>(null);
 
+    /// <summary>The published definitions of a kind that stand inside another one (the workflows of the models, the screens of the modules).</summary>
+    Task<IReadOnlyList<HeldDefinition>> HeldAsync(string appKey, string kind, CancellationToken ct = default) => Task.FromResult<IReadOnlyList<HeldDefinition>>([]);
+
     async Task<DefinitionSummary?> FindAsync(string appKey, string kind, string key, CancellationToken ct = default)
         => (await ListAsync(new DefinitionListQuery(kind, appKey, key, null, [], 1, 50), ct))
             .Items.FirstOrDefault(d => d.AppKey == appKey && d.Kind == kind && d.Key == key);

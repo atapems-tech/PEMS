@@ -23,6 +23,7 @@ import grant_shapes
 import model_sections as ms
 import model_targets
 import named_choices
+import nested
 import part_shapes
 import shared_pieces
 import seed_rows
@@ -262,9 +263,9 @@ def whole(doc: dict, targets: model_targets.Targets) -> dict:
 
 
 def files(ref: str | None = None) -> dict[str, dict]:
-    """The containers as their files say."""
+    """The definitions as their files say, a held one apart from the one that holds it."""
     if ref is None:
-        return {path: json.loads(text) for path, text in cv.read_containers(cv.ROOT).items()}
+        return nested.apart({path: json.loads(text) for path, text in cv.read_containers(cv.ROOT).items()})
     names = [n for n in cv.git("ls-tree", "-r", "--name-only", ref, cv.DEFS).split("\n") if n.endswith(".json")
         and n[len(cv.DEFS) + 1:].split("/")[0] in cv.NEW_KINDS]
     raw = subprocess.run(["git", "cat-file", "--batch"], cwd=cv.ROOT, input="".join(f"{ref}:{n}\n" for n in names).encode(), capture_output=True,
@@ -275,7 +276,7 @@ def files(ref: str | None = None) -> dict[str, dict]:
         size = int(raw[at:line].split()[2])
         out[name[len(cv.DEFS) + 1:]] = json.loads(raw[line + 1:line + 1 + size].decode("utf-8-sig"))
         at = line + 2 + size
-    return out
+    return nested.apart(out)
 
 
 def convert_modules(modules: list[str]) -> None:

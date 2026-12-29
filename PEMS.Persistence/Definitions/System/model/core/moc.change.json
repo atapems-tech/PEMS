@@ -443,11 +443,7 @@
                 "titleKey": "moc-number",
                 "subtitleKey": "title",
                 "metaTemplate": "{{projectName}} · {{disciplineName}}",
-                "badges": [
-                  { "key": "statusName", "tone": "info" },
-                  { "key": "changeTypeName", "tone": "primary" },
-                  { "key": "riskLevelName", "tone": "warning" }
-                ],
+                "badges": [{ "key": "statusName", "tone": "info" }, { "key": "changeTypeName", "tone": "primary" }, { "key": "riskLevelName", "tone": "warning" }],
                 "actions": [
                   {
                     "label": { "en": "Assess the risk", "fa": "ارزیابی ریسک" },
@@ -508,17 +504,20 @@
                     "modal": true,
                     "when": "canAttach"
                   },
-                  {
-                    "label": { "en": "Back to list", "fa": "بازگشت به فهرست" },
-                    "href": "/moc/change",
-                    "icon": "bi-arrow-left"
-                  }
+                  { "label": { "en": "Back to list", "fa": "بازگشت به فهرست" }, "href": "/moc/change", "icon": "bi-arrow-left" }
                 ]
               }
             },
             {
               "id": "attachments",
-              "tab": { "key": "attachments", "label": { "en": "Attachments", "fa": "پیوست‌ها" }, "icon": "bi-paperclip", "variant": "minimal", "default": true, "showCount": true },
+              "tab": {
+                "key": "attachments",
+                "label": { "en": "Attachments", "fa": "پیوست‌ها" },
+                "icon": "bi-paperclip",
+                "variant": "minimal",
+                "default": true,
+                "showCount": true
+              },
               "component": "def:moc-attachments",
               "inputs": { "asked": "?f.id={{params.id|url}}" }
             }
@@ -599,6 +598,132 @@
               "columns": [{ "use": "documents.file-columns" }]
             }
           ]
+        }
+      }
+    },
+    "workflows": {
+      "moc.change": {
+        "title": { "fa": "گردش‌کار تغییر", "en": "MOC workflow" },
+        "description": {
+          "fa": "ارزیابی ریسک توسط دیسیپلین MOC، تأیید، تأیید ارشد هر دو نقش برای ریسک زیاد، اجرا و بستن.",
+          "en": "Risk assessment by the MOC's discipline, approval, a senior approval of both roles for a high risk, implementation and closing."
+        },
+        "payload": {
+          "flow": { "slug": "change" },
+          "shared": {
+            "approval": {
+              "title": { "fa": "تأیید", "en": "Approve" },
+              "from": ["pending-approval"],
+              "roles": ["SystemAdmin", "EngineeringSupervisor", "EngineeringManager"],
+              "effects": [{ "use": "approved-now" }]
+            },
+            "closing": {
+              "title": { "fa": "بستن", "en": "Close" },
+              "to": "closed",
+              "guards": [
+                {
+                  "when": "values['documents-updated'] == false",
+                  "message": {
+                    "fa": "قبل از بستن MOC باید مدارک متاثر به‌روزرسانی و علامت‌گذاری بشن.",
+                    "en": "Before the MOC is closed, the affected documents must be updated and marked."
+                  }
+                },
+                {
+                  "when": "values['training-required'] == true and values['training-completed'] == false",
+                  "message": {
+                    "fa": "این MOC نیاز به آموزش دارد و هنوز تکمیل نشده - پیش از بستن باید آموزش انجام شود.",
+                    "en": "This MOC needs training that is not completed yet; the training must be done before it is closed."
+                  }
+                }
+              ],
+              "effects": [{ "kind": "set-field", "field": "closed-by", "value": "user.employee" }, { "kind": "set-field", "field": "closed-date", "value": "now()" }]
+            },
+            "approved-now": [{ "kind": "set-field", "field": "approved-by", "value": "user.employee" }, { "kind": "set-field", "field": "approved-date", "value": "now()" }]
+          },
+          "statuses": [
+            { "slug": "pending-risk-assessment", "title": { "fa": "در انتظار ارزیابی ریسک", "en": "Pending risk assessment" }, "initial": true },
+            { "slug": "pending-approval", "title": { "fa": "در انتظار تأیید", "en": "Pending approval" } },
+            {
+              "slug": "pending-senior-approval",
+              "title": { "fa": "در انتظار تأیید ارشد", "en": "Pending senior approval" },
+              "vote": {
+                "participants": { "roles": ["SystemAdmin", "EngineeringManager"] },
+                "strategy": "minimum",
+                "minimum": 2,
+                "approve": "senior-approve",
+                "reject": "senior-reject",
+                "perRole": true,
+                "eachVote": true
+              }
+            },
+            { "slug": "senior-approved", "title": { "fa": "در انتظار تأیید ارشد", "en": "Pending senior approval" } },
+            { "slug": "approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
+            { "slug": "implementing", "title": { "fa": "در حال اجرا", "en": "Implementing" } },
+            { "slug": "pending-closure", "title": { "fa": "در انتظار بستن", "en": "Pending closure" } },
+            { "slug": "closed", "title": { "fa": "بسته", "en": "Closed" }, "final": true },
+            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true }
+          ],
+          "transitions": [
+            {
+              "slug": "assess",
+              "title": { "fa": "ارزیابی ریسک", "en": "Assess the risk" },
+              "from": ["pending-risk-assessment"],
+              "to": "pending-approval",
+              "condition": "user.discipline != null and user.discipline == record.discipline",
+              "inbox": false,
+              "effects": [{ "kind": "set-field", "field": "risk-assessed-by", "value": "user.employee" }, { "kind": "set-field", "field": "risk-assessed-date", "value": "now()" }]
+            },
+            { "slug": "approve", "use": "approval", "to": "approved", "condition": "record['risk-level'] != 'high'" },
+            { "slug": "approve-high", "use": "approval", "to": "pending-senior-approval", "condition": "record['risk-level'] == 'high'" },
+            { "slug": "reject", "from": ["pending-approval"], "to": "rejected", "roles": ["SystemAdmin", "EngineeringSupervisor", "EngineeringManager"] },
+            {
+              "slug": "senior-approve",
+              "title": { "fa": "تأیید", "en": "Approve" },
+              "from": ["pending-senior-approval"],
+              "to": "senior-approved",
+              "roles": ["SystemAdmin", "EngineeringManager"],
+              "effects": [{ "use": "approved-now" }]
+            },
+            {
+              "slug": "senior-reject",
+              "title": { "fa": "رد", "en": "Reject" },
+              "from": ["pending-senior-approval"],
+              "to": "rejected",
+              "roles": ["SystemAdmin", "EngineeringManager"]
+            },
+            {
+              "slug": "implement",
+              "title": { "fa": "ثبت اجرا", "en": "Record the implementation" },
+              "from": ["approved", "implementing"],
+              "to": "pending-closure",
+              "inbox": false,
+              "effects": [{ "kind": "set-field", "field": "implemented-by", "value": "user.employee" }, { "kind": "set-field", "field": "implemented-date", "value": "now()" }]
+            },
+            { "slug": "close", "use": "closing", "from": ["approved", "implementing", "pending-closure"], "roles": ["SystemAdmin", "EngineeringManager", "QAManager"] },
+            { "slug": "close-high", "use": "closing", "from": ["senior-approved"], "roles": ["SystemAdmin", "EngineeringManager"] }
+          ],
+          "legacy": {
+            "entity": "MOC",
+            "businessObjectType": "MOC",
+            "stages": { "RiskAssessment": "pending-risk-assessment", "Approval": "pending-approval", "SeniorApproval": "pending-senior-approval", "Closure": "pending-closure" },
+            "cases": [
+              { "value": "PendingRiskAssessment", "stage": "RiskAssessment", "status": "pending-risk-assessment" },
+              { "value": "PendingApproval", "stage": "Approval", "status": "pending-approval" },
+              { "value": "PendingSeniorApproval", "stage": "SeniorApproval", "status": "pending-senior-approval" },
+              { "value": "PendingSeniorApproval", "stage": "Closure", "status": "senior-approved" },
+              { "value": "Approved", "stage": "Closure", "status": "approved" },
+              { "value": "Implementing", "stage": "Closure", "status": "implementing" },
+              { "value": "PendingClosure", "stage": "Closure", "status": "pending-closure" },
+              { "value": "PendingRiskAssessment", "stage": null, "status": "pending-risk-assessment" },
+              { "value": "PendingApproval", "stage": null, "status": "pending-approval" },
+              { "value": "PendingSeniorApproval", "stage": null, "status": "pending-senior-approval" },
+              { "value": "Approved", "stage": null, "status": "approved" },
+              { "value": "Implementing", "stage": null, "status": "implementing" },
+              { "value": "PendingClosure", "stage": null, "status": "pending-closure" },
+              { "value": "Closed", "status": "closed" },
+              { "value": "Rejected", "status": "rejected" }
+            ]
+          }
         }
       }
     }

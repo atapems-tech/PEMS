@@ -557,6 +557,33 @@
           }
         }
       }
+    },
+    "workflows": {
+      "supply.pre-procurement": {
+        "title": { "fa": "بازبینی پیش از خرید", "en": "Pre-procurement review" },
+        "payload": {
+          "flow": { "slug": "pre-procurement" },
+          "statuses": [
+            { "slug": "buyerreview", "title": { "fa": "بررسی کارشناس خرید", "en": "Buyer review" }, "initial": true },
+            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
+            { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true, "aside": true }
+          ],
+          "transitions": [
+            { "slug": "complete", "from": ["buyerreview"], "to": "completed", "action": "Complete", "roles": ["PRC.Buyer", "PRC.Manager"] },
+            { "slug": "cancel", "from": ["buyerreview"], "to": "cancelled", "action": "Cancel", "roles": ["PRC.Buyer", "PRC.Manager"] }
+          ],
+          "legacy": {
+            "workflow": "supply-pre-procurement",
+            "module": "PreProcurement",
+            "context": "PreProcurement",
+            "objectTypes": ["ProcurementDemand"],
+            "stages": ["buyerreview"],
+            "completed": "completed",
+            "returned": "buyerreview",
+            "cancelled": "cancelled"
+          }
+        }
+      }
     }
   }
 }

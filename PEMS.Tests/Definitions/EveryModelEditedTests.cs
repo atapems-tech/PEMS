@@ -157,9 +157,8 @@ public sealed class EveryModelEditedTests
     private static async Task<List<string>> EditAsync(string kind, Func<Editor, Task> change, string added, Dictionary<string, int> done)
     {
         var refused = new List<string>();
-        foreach (var file in Directory.GetFiles(Path.Combine(ShippedDefinitions.Folder, kind, "core"), "*.json").Order(StringComparer.Ordinal))
+        foreach (var key in ShippedDefinitions.Keys(kind))
         {
-            var key = Path.GetFileNameWithoutExtension(file);
             var db = new DefinitionTestWorld().NewContext();
             var store = new DefinitionStore(db, new MemoryCache(new MemoryCacheOptions()));
             var service = new DefinitionService(db, Kinds, new DefinitionLimits(), store, null, null, ShippedPackageWorld.ModelChecks(store));

@@ -302,6 +302,32 @@
         "where": { "is-active": true },
         "groupBy": ["code"]
       }
+    },
+    "workflows": {
+      "corp-strategy.objective": {
+        "title": { "fa": "تصویب هدف کارت امتیازی", "en": "Scorecard objective approval" },
+        "description": { "fa": "گردش کار ماژول مدیریت استراتژیک", "en": "Workflow of the strategic management module" },
+        "payload": {
+          "flow": { "slug": "approval" },
+          "statuses": [
+            { "slug": "committee-review", "title": { "fa": "بررسی کمیته", "en": "Committee review" }, "initial": true },
+            { "slug": "council-approval", "title": { "fa": "تصویب شورا", "en": "Council approval" } },
+            { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
+            { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
+          ],
+          "transitions": [{ "use": "corp-strategy.committee-then-council" }],
+          "legacy": {
+            "workflow": "corp-strategy-scorecard-approval",
+            "module": "CorpStrategy",
+            "context": "ScorecardApproval",
+            "stages": ["committee-review", "council-approval"],
+            "completed": "completed",
+            "rejected": "rejected",
+            "returned": "committee-review",
+            "cancelled": "rejected"
+          }
+        }
+      }
     }
   }
 }

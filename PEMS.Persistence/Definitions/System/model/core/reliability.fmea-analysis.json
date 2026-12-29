@@ -112,6 +112,56 @@
           { "name": "draft", "fn": "count", "where": { "state": { "in": ["draft", "under-review"] } } }
         ]
       }
+    },
+    "workflows": {
+      "reliability.fmea-analysis": {
+        "title": { "en": "FMEA analysis lifecycle", "fa": "چرخه‌ی تحلیل FMEA" },
+        "description": {
+          "en": "A draft is submitted for review, then approved or returned to draft; approving a revision supersedes the earlier approved one of the class.",
+          "fa": "پیش‌نویس برای بازبینی ارسال و سپس تأیید می‌شود یا به پیش‌نویس بازمی‌گردد؛ با تأیید یک بازنگری، بازنگری تأییدشده‌ی پیشین کلاس جایگزین‌شده می‌شود."
+        },
+        "payload": {
+          "flow": { "slug": "fmea-analysis" },
+          "statuses": { "use": "reliability.statuses-of-an-analysis" },
+          "transitions": [
+            { "use": "reliability.submitted-for-review" },
+            {
+              "slug": "approve",
+              "from": ["under-review"],
+              "to": "approved",
+              "gate": "approve",
+              "effects": [
+                { "kind": "set-field", "field": "approved-by", "value": "user.name" },
+                { "kind": "set-field", "field": "approved-at", "value": "now()" },
+                {
+                  "kind": "update-records",
+                  "model": "reliability.fmea-analysis",
+                  "match": { "equipment-class": "equipment-class" },
+                  "where": { "state": "approved" },
+                  "exceptSelf": true,
+                  "set": { "superseded-by": "record.id" }
+                },
+                {
+                  "kind": "update-records",
+                  "model": "reliability.fmea-analysis",
+                  "match": { "equipment-class": "equipment-class" },
+                  "where": { "state": "approved" },
+                  "exceptSelf": true,
+                  "transition": "supersede"
+                }
+              ]
+            },
+            { "use": "reliability.returned-to-the-draft" },
+            {
+              "slug": "supersede",
+              "title": { "en": "Superseded by a newer revision", "fa": "جایگزین‌شده با بازنگری تازه‌تر" },
+              "from": ["approved"],
+              "to": "superseded",
+              "gate": "approve"
+            }
+          ]
+        }
+      }
     }
   }
 }
