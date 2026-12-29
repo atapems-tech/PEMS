@@ -286,3 +286,18 @@ pre.pems-secret-reveal__value { flex-basis: 100%; margin: 0; }
 .pems-grid__tools .pems-page-filters-bar { margin: 0; align-items: center; }
 .pems-grid__tools .pems-page-filters-disclosure { position: relative; }
 .pems-grid__tools .pems-page-filters__panel { position: absolute; inset-inline-end: 0; top: calc(100% + .4rem); z-index: 40; inline-size: min(820px, 85vw); }
+
+.pems-checklist-card { border: 1px solid var(--pems-surface-border); border-radius: .65rem; background: var(--pems-surface); padding: .85rem 1rem; margin-block-end: .75rem; }
+.pems-checklist-card[data-pems-variant="minimal"] { background: transparent; border-color: var(--pems-surface-border); }
+.pems-checklist-card__head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-block-end: .65rem; }
+.pems-checklist-card__title { margin: 0; font-size: .95rem; font-weight: 600; color: var(--pems-text); }
+.pems-checklist-card__progress { font-size: .8rem; font-weight: 600; color: var(--pems-text-muted); font-variant-numeric: tabular-nums; }
+.pems-checklist-card__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
+.pems-checklist-card__item { display: flex; align-items: center; gap: .65rem; padding: .5rem .65rem; border: 1px solid var(--pems-surface-border); border-radius: .5rem; background: var(--pems-surface); }
+.pems-checklist-card__icon { font-size: 1rem; line-height: 1; flex-shrink: 0; color: var(--pems-text-muted); }
+.pems-checklist-card__item.is-done .pems-checklist-card__icon { color: var(--bs-success-text-emphasis); }
+.pems-checklist-card__body { flex: 1 1 auto; min-inline-size: 0; }
+.pems-checklist-card__label { font-size: .875rem; font-weight: 500; color: var(--pems-text); }
+.pems-checklist-card__note { font-size: .78rem; color: var(--pems-text-muted); margin-block-start: .15rem; }
+.pems-checklist-card__end { display: inline-flex; align-items: center; gap: .45rem; flex-shrink: 0; }
+.pems-checklist-card__empty { margin: 0; font-size: .85rem; color: var(--pems-text-muted); }
