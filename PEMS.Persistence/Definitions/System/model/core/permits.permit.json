@@ -386,9 +386,16 @@
         "layout": "detail-page",
         "permission": "Permit.View",
         "columns": [
-          { "key": "permitNumber", "header": { "en": "Permit no.", "fa": "شماره مجوز" }, "width": null },
-          { "key": "permitTypeText", "header": { "en": "Type", "fa": "نوع" } },
-          { "key": "title", "width": 280 },
+          { "key": "permitNumber", "header": { "en": "Permit no.", "fa": "شماره مجوز" }, "width": 145, "href": "/p/permit-details?id={id}" },
+          {
+            "key": "permitTypeText",
+            "header": { "en": "Type", "fa": "نوع" },
+            "width": 120,
+            "type": "badge",
+            "toneField": "permitType",
+            "tones": { "HotWork": "danger", "ConfinedSpace": "warning", "Electrical": "warning", "Excavation": "info", "WorkingAtHeight": "warning", "General": "neutral" }
+          },
+          { "key": "title", "width": 200 },
           {
             "key": "statusText",
             "header": { "en": "Status", "fa": "وضعیت" },
@@ -409,20 +416,31 @@
               "UnderReview": "warning"
             }
           },
-          { "key": "currentStage", "header": { "en": "Current stage", "fa": "مرحله‌ی جاری" }, "width": 150 },
-          { "key": "waitingSince", "header": { "en": "Waiting since", "fa": "در انتظار از" }, "width": 170, "type": "datetime" },
-          { "key": "priorityText", "header": { "en": "Priority", "fa": "اولویت" }, "width": 90 },
-          "equipment",
-          { "key": "workOrder", "header": { "en": "Work order", "fa": "دستور کار" } },
-          { "key": "issuer", "width": 150 },
-          { "key": "receiver", "width": 150 },
-          { "key": "validFrom", "header": { "en": "From", "fa": "از" }, "type": "date" },
-          { "key": "validTo", "header": { "en": "To", "fa": "تا" }, "type": "date" }
+          { "key": "currentStage", "header": { "en": "Current stage", "fa": "مرحله‌ی جاری" }, "width": 120 },
+          { "key": "waitingSince", "header": { "en": "Waiting since", "fa": "در انتظار از" }, "width": 160, "type": "datetime", "hidden": true },
+          {
+            "key": "priorityText",
+            "header": { "en": "Priority", "fa": "اولویت" },
+            "width": 95,
+            "type": "badge",
+            "toneField": "priority",
+            "tones": { "Critical": "danger", "High": "warning", "Medium": "info", "Low": "neutral" }
+          },
+          { "key": "equipment", "width": 120 },
+          { "key": "workOrder", "header": { "en": "Work order", "fa": "دستور کار" }, "width": 115 },
+          { "key": "issuer", "width": 140, "hidden": true },
+          { "key": "receiver", "width": 140, "hidden": true },
+          { "key": "validFrom", "header": { "en": "From", "fa": "از" }, "width": 105, "type": "date" },
+          { "key": "validTo", "header": { "en": "To", "fa": "تا" }, "width": 105, "type": "date" }
         ],
-        "width": 130,
-        "buttons": [{ "key": "open", "url": "/p/permit-details?id={id}", "method": null }],
-        "buttonsWidth": 120,
-        "args": { "url": "/d/permit-list", "idField": "permitId", "filtered": true },
+        "width": 120,
+        "args": {
+          "url": "/d/permit-list",
+          "idField": "permitId",
+          "newUrl": "/f/permit-create",
+          "newLabel": { "en": "New permit", "fa": "مجوز جدید" },
+          "filtered": true
+        },
         "parts": {
           "content": [
             {
@@ -437,11 +455,11 @@
             {
               "id": "new",
               "blocks": [
-                { "href": "/f/permit-create", "text": { "en": "New permit", "fa": "مجوز جدید" } },
+                { "href": "/p/permits", "text": { "en": "All permits", "fa": "همه مجوزها" } },
                 { "href": "/p/permits?pendingMyApproval=true", "text": { "en": "Waiting for my approval", "fa": "منتظر تأیید من" } }
               ]
             },
-            { "id": "permits", "list": "data-grid", "settings": { "pageSize": 25, "height": 560 } }
+            { "id": "permits", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25 } }
           ]
         },
         "rows": {
