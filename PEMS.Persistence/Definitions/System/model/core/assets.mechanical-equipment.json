@@ -259,10 +259,12 @@
                 { "href": "/f/mechanical-equipment/{{params.id}}", "permission": "Equipment.Edit", "text": { "en": "Edit", "fa": "ویرایش" } },
                 {
                   "href": "/f/mechanical-equipment-classify-rotating?mechanicalEquipmentId={{params.id}}",
+                  "permission": "Equipment.Edit",
                   "text": { "en": "Classify as rotating", "fa": "ثبت زیررده‌ی دوار" }
                 },
                 {
                   "href": "/f/mechanical-equipment-classify-static?mechanicalEquipmentId={{params.id}}",
+                  "permission": "Equipment.Edit",
                   "text": { "en": "Classify as static", "fa": "ثبت زیررده‌ی ثابت" }
                 },
                 { "href": "/p/mechanical-equipments", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }

@@ -326,7 +326,8 @@
           "handler": "record.attach",
           "id": "technicalQueryId",
           "file": "file",
-          "nameField": "fileName"
+          "nameField": "fileName",
+          "open": true
         },
         "columns": 1,
         "record": "technicalQueryId",
