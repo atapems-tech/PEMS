@@ -1291,7 +1291,7 @@
           "vdr-item-for-edit": {
             "title": { "en": "The details of a vendor document for its edit form", "fa": "جزئیات یک مدرک فروشنده برای فرم ویرایش" },
             "permission": "VDR.View",
-            "fields": ["id", "document-description", "document-class", "planned-first-issue-date", "discipline-code", "vendor-format-number"],
+            "fields": ["id", "document-description", "document-class", "planned-first-issue-date", "discipline-code", "vendor-format-number", "equipment"],
             "where": { "id": "param:id" },
             "lookups": { "equipmentTag": "equipment.tag-number" },
             "as": {
