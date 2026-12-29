@@ -40,11 +40,7 @@
         }
       ]
     },
-    "access": {
-      "everyone": ["read", "create", "delete"],
-      "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] }
-    },
+    "access": { "everyone": ["read", "create", "delete"], "derived": "read", "rowAccess": { "use": "work.read-by-work-orders" } },
     "list": {
       "work-order-review": {
         "title": { "en": "Multi-discipline review", "fa": "بازبینی چند-دیسیپلینه" },

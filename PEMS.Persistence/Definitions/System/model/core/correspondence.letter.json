@@ -113,59 +113,18 @@
         "values": { "letterId": "field:id" }
       },
       "to-one-who-delegated": [
-        {
-          "exists": {
-            "model": "correspondence.letter",
-            "match": { "id": "id" },
-            "employee": "receiver-employee",
-            "onBehalf": {
-              "model": "correspondence.delegation",
-              "giver": "delegator",
-              "taker": "delegate",
-              "expr": "row.active == true and row['from-date'] <= today() and row['to-date'] >= today()"
-            }
-          }
-        },
-        {
-          "exists": {
-            "model": "correspondence.letter-recipient",
-            "match": { "letter": "id" },
-            "employee": "employee",
-            "onBehalf": {
-              "model": "correspondence.delegation",
-              "giver": "delegator",
-              "taker": "delegate",
-              "expr": "row.active == true and row['from-date'] <= today() and row['to-date'] >= today()"
-            }
-          }
-        },
+        { "exists": { "model": "correspondence.letter", "match": { "id": "id" }, "employee": "receiver-employee", "onBehalf": { "use": "delegated-today" } } },
+        { "exists": { "model": "correspondence.letter-recipient", "match": { "letter": "id" }, "employee": "employee", "onBehalf": { "use": "delegated-today" } } },
         {
           "exists": {
             "model": "correspondence.letter-recipient",
             "match": { "letter": "id" },
             "department": "department",
             "where": { "employee": null },
-            "onBehalf": {
-              "model": "correspondence.delegation",
-              "giver": "delegator",
-              "taker": "delegate",
-              "expr": "row.active == true and row['from-date'] <= today() and row['to-date'] >= today()"
-            }
+            "onBehalf": { "use": "delegated-today" }
           }
         },
-        {
-          "exists": {
-            "model": "correspondence.letter-referral",
-            "match": { "letter": "id" },
-            "employee": "employee",
-            "onBehalf": {
-              "model": "correspondence.delegation",
-              "giver": "delegator",
-              "taker": "delegate",
-              "expr": "row.active == true and row['from-date'] <= today() and row['to-date'] >= today()"
-            }
-          }
-        }
+        { "exists": { "model": "correspondence.letter-referral", "match": { "letter": "id" }, "employee": "employee", "onBehalf": { "use": "delegated-today" } } }
       ],
       "archived-by-me": {
         "exists": {
@@ -407,7 +366,17 @@
         "save": { "permission": "Correspondence.View" },
         "columns": 2,
         "fields": [{ "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "kind": "textArea", "required": true }]
-      }
+      },
+      "delegated-today": {
+        "model": "correspondence.delegation",
+        "giver": "delegator",
+        "taker": "delegate",
+        "expr": "row.active == true and row['from-date'] <= today() and row['to-date'] >= today()"
+      },
+      "words-of-a-letter": [
+        { "name": "typeText", "expression": "row['letter-type']", "texts": "correspondence.letter.letter-type" },
+        { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter.state" }
+      ]
     },
     "menu": {
       "links": [
@@ -875,10 +844,7 @@
           "where": { "exists": { "model": "correspondence.letter-referral", "match": { "letter": "id" }, "employee": "employee", "where": { "status": { "ne": "Completed" } } } },
           "search": ["letter-number", "subject"],
           "sort": ["-letter-date", "-id"],
-          "computed": [
-            { "name": "typeText", "expression": "row['letter-type']", "texts": "correspondence.letter.letter-type" },
-            { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter.state" }
-          ],
+          "computed": { "use": "words-of-a-letter" },
           "as": { "number": "letter-number", "type": "letter-type", "date": "letter-date" }
         }
       },
@@ -1548,8 +1514,7 @@
             { "name": "plain", "expression": "collapse(plainText(row.body))" },
             { "name": "snippet", "expression": "if(isEmpty(row.plain), null, len(row.plain) > 120, trim(left(row.plain, 120)) + '…', row.plain)" },
             { "name": "lateReferral", "expression": "if(row.lateReferrals > 0, 'Yes', '')", "texts": { "Yes": { "fa": "بله", "en": "Yes" } } },
-            { "name": "typeText", "expression": "row['letter-type']", "texts": "correspondence.letter.letter-type" },
-            { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter.state" },
+            { "use": "words-of-a-letter" },
             { "name": "priorityText", "expression": "row.priority", "texts": "correspondence.letter.priority" },
             { "name": "confidentialityText", "expression": "row.confidentiality", "texts": "correspondence.letter.confidentiality" },
             { "name": "myRoleText", "expression": "row.myRole", "texts": "correspondence.letter-recipient.type" }
@@ -4869,8 +4834,7 @@
             "opened": "letter-seen",
             "computed": [
               { "use": "head-words" },
-              { "name": "typeText", "expression": "row['letter-type']", "texts": "correspondence.letter.letter-type" },
-              { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter.state" },
+              { "use": "words-of-a-letter" },
               { "name": "priorityText", "expression": "row.priority", "texts": "correspondence.letter.priority" },
               { "name": "confidentialityText", "expression": "row.confidentiality", "texts": "correspondence.letter.confidentiality" },
               { "name": "categoryText", "expression": "row.category", "texts": "correspondence.letter.category" }
@@ -5833,17 +5797,7 @@
         "parts": {
           "content": [
             { "use": "core.report-links" },
-            {
-              "id": "filters",
-              "filters": [
-                { "name": "projectId", "kind": "select", "source": "/d/report-projects", "labelField": "label" },
-                { "name": "disciplineId", "kind": "select", "source": "/d/report-disciplines", "labelField": "label" },
-                { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date" },
-                { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date" }
-              ],
-              "inputId": "report-correspondence-filters",
-              "resetUrl": "/p/report-correspondence"
-            },
+            { "id": "filters", "filters": { "use": "core.report-filters" }, "inputId": "report-correspondence-filters", "resetUrl": "/p/report-correspondence" },
             {
               "id": "kpi-TotalLetters",
               "component": "kpi-tile",
@@ -6510,10 +6464,7 @@
           ]
         },
         "sort": ["-letter-date"],
-        "computed": [
-          { "name": "typeText", "expression": "row['letter-type']", "texts": "correspondence.letter.letter-type" },
-          { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter.state" }
-        ],
+        "computed": { "use": "words-of-a-letter" },
         "as": { "type": "letter-type", "number": "letter-number", "date": "letter-date" }
       },
       "vdr-letters": {
@@ -6523,10 +6474,7 @@
         "fields": ["letter-type", "letter-number", "subject", "letter-date", "status"],
         "where": { "related-document": "param:id", "is-active": true },
         "sort": ["-letter-date"],
-        "computed": [
-          { "name": "typeText", "expression": "row['letter-type']", "texts": "correspondence.letter.letter-type" },
-          { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter.state" }
-        ]
+        "computed": { "use": "words-of-a-letter" }
       },
       "letter-print": {
         "title": { "fa": "نامه برای چاپ", "en": "Letter to print" },

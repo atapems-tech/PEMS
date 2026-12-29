@@ -22,10 +22,6 @@
       { "slug": "corrective-action", "maxLength": 1000 },
       { "slug": "downtime-hours", "type": "decimal", "title": { "en": "Downtime hours", "fa": "ساعت توقف" } }
     ],
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] }
-    }
+    "access": { "everyone": ["read", "create", "edit"], "derived": "read", "rowAccess": { "use": "work.read-by-work-orders" } }
   }
 }

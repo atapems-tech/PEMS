@@ -15,11 +15,7 @@
         { "slug": "non-operational", "value": "NonOperational", "title": { "en": "Non-operational", "fa": "غیرعملیاتی" } }
       ],
       "strategy-types": [
-        {
-          "slug": "preventive",
-          "value": "Preventive",
-          "title": { "en": "Preventive (scheduled restoration/discard)", "fa": "پیشگیرانه (بازسازی/تعویض زمان‌بندی‌شده)" }
-        },
+        { "slug": "preventive", "value": "Preventive", "title": { "en": "Preventive (scheduled restoration/discard)", "fa": "پیشگیرانه (بازسازی/تعویض زمان‌بندی‌شده)" } },
         { "slug": "predictive", "value": "Predictive", "title": { "en": "Predictive", "fa": "پیش‌بینانه" } },
         { "slug": "cbm", "value": "CBM", "title": { "en": "Condition-based (on-condition)", "fa": "مبتنی بر وضعیت" } },
         { "slug": "corrective", "value": "Corrective", "title": { "en": "Corrective", "fa": "اصلاحی" } },
@@ -176,7 +172,13 @@
           "lookups": { "detail": "discipline.name" },
           "as": { "{id}": "id" }
         }
-      }
+      },
+      "master-data-gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } },
+      "fields-of-a-proof": [
+        { "slug": "name", "maxLength": 150, "required": true },
+        { "slug": "discipline", "type": "lookup", "target": "organization.discipline" },
+        { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true }
+      ]
     },
     "access": {
       "master-data": {
@@ -184,14 +186,14 @@
         "everyone": ["read", "create", "edit"],
         "derived": "none",
         "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
-        "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } }
+        "gates": { "use": "maintenance.master-data-gates" }
       },
       "proofs-of-people": {
         "models": ["maintenance.certification", "maintenance.qualification"],
         "everyone": ["read", "create", "edit"],
         "derived": "none",
         "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
-        "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } },
+        "gates": { "use": "maintenance.master-data-gates" },
         "grants": [{ "roles": ["SystemAdmin", "EngineeringManager"], "fields": ["name", "is-active"] }]
       }
     },
@@ -211,30 +213,22 @@
         }
       },
       "maintenance-entities": {
-        "title": { "en": "Tables of the module: who may write which fields from a feed or an import", "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد" },
+        "title": {
+          "en": "Tables of the module: who may write which fields from a feed or an import",
+          "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد"
+        },
         "payload": {
           "module": "Maintenance",
           "entities": {
             "Skill": { "use": "master-rights", "fields": ["Name", "DisciplineId", "Description", "IsActive", "CreatedDate"] },
             "Qualification": { "use": "master-rights", "fields": ["Name", "DisciplineId", "Description", "IsActive", "CreatedDate"] },
-            "MaintenanceType": {
-              "use": "master-rights",
-              "fields": ["Code", "Name", "NameFa", "Description", "IsSystemDefault", "IsActive", "CreatedDate"]
-            },
-            "MaintenanceStrategyType": {
-              "use": "master-rights",
-              "fields": ["Code", "Name", "NameFa", "Description", "IsSystemDefault", "IsActive", "CreatedDate"]
-            },
+            "MaintenanceType": { "use": "master-rights", "fields": ["Code", "Name", "NameFa", "Description", "IsSystemDefault", "IsActive", "CreatedDate"] },
+            "MaintenanceStrategyType": { "use": "master-rights", "fields": ["Code", "Name", "NameFa", "Description", "IsSystemDefault", "IsActive", "CreatedDate"] },
             "MaintenanceActivity": {
               "use": "master-rights",
-              "fields": [
-                "Code", "Name", "NameFa", "Description", "MaintenanceGroupId", "MaintenanceTypeId", "IsSystemDefault", "IsActive", "CreatedDate"
-              ]
+              "fields": ["Code", "Name", "NameFa", "Description", "MaintenanceGroupId", "MaintenanceTypeId", "IsSystemDefault", "IsActive", "CreatedDate"]
             },
-            "FailureMode": {
-              "use": "master-rights",
-              "fields": ["Code", "Name", "NameFa", "Description", "EquipmentClassId", "IsSystemDefault", "IsActive", "CreatedDate"]
-            },
+            "FailureMode": { "use": "master-rights", "fields": ["Code", "Name", "NameFa", "Description", "EquipmentClassId", "IsSystemDefault", "IsActive", "CreatedDate"] },
             "PMTemplate": { "use": "master-rights", "fields": ["IsActive"] },
             "StandardReference": {
               "use": "master-rights",
@@ -244,14 +238,20 @@
             "EvaluationProfile": {
               "use": "master-rights",
               "fields": [
-                "Code", "Name", "NameFa", "StandardReferenceId", "EquipmentClassId", "VariableType", "OperatingCondition", "Version", "EffectiveFrom",
-                "IsActive", "CreatedDate"
+                "Code",
+                "Name",
+                "NameFa",
+                "StandardReferenceId",
+                "EquipmentClassId",
+                "VariableType",
+                "OperatingCondition",
+                "Version",
+                "EffectiveFrom",
+                "IsActive",
+                "CreatedDate"
               ]
             },
-            "EvaluationLimit": {
-              "use": "master-rights",
-              "fields": ["EvaluationProfileId", "Status", "LowValue", "HighValue", "LowInclusive", "HighInclusive", "IsActive", "CreatedDate"]
-            },
+            "EvaluationLimit": { "use": "master-rights", "fields": ["EvaluationProfileId", "Status", "LowValue", "HighValue", "LowInclusive", "HighInclusive", "IsActive", "CreatedDate"] },
             "ConditionPriorityMapping": { "use": "master-rights", "fields": ["Condition", "Priority", "IsSystemDefault", "IsActive", "CreatedDate"] }
           }
         }

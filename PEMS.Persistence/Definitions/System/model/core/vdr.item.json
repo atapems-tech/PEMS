@@ -379,17 +379,7 @@
         "parts": {
           "content": [
             { "use": "core.report-links" },
-            {
-              "id": "filters",
-              "filters": [
-                { "name": "projectId", "kind": "select", "source": "/d/report-projects", "labelField": "label" },
-                { "name": "disciplineId", "kind": "select", "source": "/d/report-disciplines", "labelField": "label" },
-                { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date" },
-                { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date" }
-              ],
-              "inputId": "report-vdr-filters",
-              "resetUrl": "/p/report-vdr"
-            },
+            { "id": "filters", "filters": { "use": "core.report-filters" }, "inputId": "report-vdr-filters", "resetUrl": "/p/report-vdr" },
             {
               "source": "/d/report-vdr-totals",
               "col": { "sm": 6, "md": 2 },
@@ -504,7 +494,7 @@
           "title": { "en": "Top Vendors", "fa": "فروشندگان برتر" },
           "description": { "en": "The ten vendors with the most active documents", "fa": "ده فروشنده با بیشترین مدارک فعال" },
           "permission": "VDR.View",
-          "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
+          "where": { "use": "core.of-the-period" },
           "measures": [{ "name": "number", "fn": "count" }],
           "sort": ["-number"],
           "groupBy": "vendor",
@@ -519,7 +509,7 @@
               "fa": "مدارک فعال فروشندگان: کل، بسته، در حال بازبینی، در انتظار ارسال مجدد و معوق (با فیلتر پروژه، دیسیپلین و تاریخ ایجاد)"
             },
             "permission": "VDR.View",
-            "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
+            "where": { "use": "core.of-the-period" },
             "measures": [
               { "name": "TotalItems", "fn": "count" },
               { "name": "ClosedCount", "fn": "count", "where": { "workflow-status": "Closed" } },
@@ -571,7 +561,7 @@
             "title": { "en": "Vdr chart: By workflow status", "fa": "نمودار vdr: بر اساس وضعیت گردش" },
             "description": { "en": "The active vendor documents by workflow status", "fa": "مدارک فعال فروشندگان بر اساس وضعیت گردش" },
             "permission": "VDR.View",
-            "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
+            "where": { "use": "core.of-the-period" },
             "groupBy": "workflow-status",
             "measures": [{ "name": "number", "fn": "count" }],
             "sort": ["-number"]

@@ -11,11 +11,6 @@
   "payload": {
     "model": { "module": "organization", "slug": "position", "titleField": "title" },
     "shared": {
-      "held-now": {
-        "is-active": true,
-        "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-        "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
-      },
       "issue": {
         "roles": ["SystemAdmin"],
         "fields": ["id", "title", "position-code", "parent-position", "is-active"],
@@ -167,17 +162,31 @@
               "parent": "parent-position",
               "where": { "is-active": true, "$expr": "row['parent-position'] == null or row['parent-position'] != row.id" }
             },
-            { "name": "holderCount", "model": "organization.assignment", "parent": "position", "where": { "use": "held-now" } },
+            { "name": "holderCount", "model": "organization.assignment", "parent": "position", "where": { "use": "organization.held-now" } },
             {
               "name": "employeeName",
               "model": "organization.assignment",
               "parent": "position",
               "measure": "list",
               "text": "{employee.first-name} {employee.last-name}",
-              "where": { "use": "held-now" }
+              "where": { "use": "organization.held-now" }
             },
-            { "name": "heldFrom", "model": "organization.assignment", "parent": "position", "measure": "min", "field": "start-date", "where": { "use": "held-now" } },
-            { "name": "heldTo", "model": "organization.assignment", "parent": "position", "measure": "max", "field": "end-date", "where": { "use": "held-now" } }
+            {
+              "name": "heldFrom",
+              "model": "organization.assignment",
+              "parent": "position",
+              "measure": "min",
+              "field": "start-date",
+              "where": { "use": "organization.held-now" }
+            },
+            {
+              "name": "heldTo",
+              "model": "organization.assignment",
+              "parent": "position",
+              "measure": "max",
+              "field": "end-date",
+              "where": { "use": "organization.held-now" }
+            }
           ],
           "computed": [
             { "name": "lifecycle", "expression": "row.holderCount == 0 ? 'VACANT' : 'OCCUPIED'" },
@@ -418,13 +427,7 @@
         "submitLabel": { "en": "Save the validated organization structure", "fa": "ذخیره‌ی ساختار سازمانی اعتبارسنجی‌شده" },
         "record": "id"
       },
-      "organization-import-discard": {
-        "columns": 1,
-        "openIn": "dialog",
-        "title": { "en": "Discard the batch", "fa": "حذف دسته" },
-        "submitLabel": { "en": "Discard the whole batch", "fa": "حذف کل دسته" },
-        "record": "id"
-      },
+      "organization-import-discard": { "use": "core.discard-import" },
       "team-position-create": {
         "openIn": "dialog",
         "title": { "en": "Create a position", "fa": "ساخت سمت" },

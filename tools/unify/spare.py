@@ -137,7 +137,7 @@ def spare(doc: dict, short: bool = False):
     payload = doc["payload"]
     yield from walk(payload)
     if short and doc.get("kind") == "flow":
-        yield from (found for name in ("statuses", "transitions") for found in states(payload.get(name)))
+        yield from states(payload.get("transitions"))
     if short and doc.get("kind") == "model" and isinstance(payload.get("fields"), list):
         yield from (found for field in payload["fields"] if isinstance(field, dict) for found in states(field.get("choices")))
 

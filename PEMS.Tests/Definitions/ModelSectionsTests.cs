@@ -115,6 +115,32 @@ public sealed class ModelSectionsTests
     }
 
     [Fact]
+    public void A_common_step_has_its_standard_word_and_a_written_one_wins()   // SCRUM-1534
+    {
+        var steps = JsonNode.Parse("""[{ "slug": "cancel" }, { "slug": "cancel", "title": { "en": "Drop", "fa": "کنار گذاشتن" } }, { "slug": "weigh" }]""")!.AsArray();
+        StandardTexts.WriteStates(steps);
+        Same(ModelFieldLines.Text("لغو", "Cancel"), steps[0]!["title"]);
+        Assert.Equal("Drop", (string?)steps[1]!["title"]!["en"]);
+        Assert.Null(steps[2]!["title"]);   // the definition check asks for it
+    }
+
+    [Fact]
+    public void An_adopted_table_lists_the_system_fields_it_keeps_and_the_long_form_means_the_same()   // SCRUM-1534
+    {
+        static JsonObject Model(string system) => (JsonObject)JsonNode.Parse("""{ "storage": { "adopt": { "system": """ + system + " } } }")!;
+        const string whole = """{ "created-at": "CreatedDate", "created-by": null, "is-active": "IsActive", "updated-at": null, "updated-by": null }""";
+        var adopt = (JsonObject)Model("""["is-active", "created-at"]""")["storage"]!["adopt"]!;
+        AdoptedColumns.WriteSystem(adopt);
+        Same(JsonNode.Parse(whole), adopt["system"]);
+        Assert.Empty(ReadOnlyParts.Changed("model", Model(whole), Model("""["created-at", "is-active"]"""), platform: false));
+        Assert.Single(ReadOnlyParts.Changed("model", Model(whole), Model("""["created-at"]"""), platform: false));
+
+        var unknown = (JsonObject)Model("""["made-by"]""")["storage"]!["adopt"]!;
+        AdoptedColumns.WriteSystem(unknown);
+        Assert.True(unknown["system"]!.AsObject().ContainsKey("made-by"));   // the definition check refuses it
+    }
+
+    [Fact]
     public void The_standard_text_of_a_name_does_not_depend_on_its_spelling()   // SCRUM-1443
     {
         Same(ModelFieldLines.Text("وضعیت", "Status"), StandardTexts.Of("status"));

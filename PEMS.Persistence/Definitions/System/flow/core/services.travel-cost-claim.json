@@ -4,10 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "تأیید هزینه‌ی ایاب‌وذهاب", "en": "Travel cost claim approval" },
-  "description": {
-    "en": "A travel cost claim from the manager's approval through the check to the payment.",
-    "fa": "هزینه‌ی ایاب‌وذهاب از تأیید مدیر و بررسی تا پرداخت."
-  },
+  "description": { "en": "A travel cost claim from the manager's approval through the check to the payment.", "fa": "هزینه‌ی ایاب‌وذهاب از تأیید مدیر و بررسی تا پرداخت." },
   "payload": {
     "flow": { "slug": "approval", "model": "travel-cost-claim" },
     "statuses": [

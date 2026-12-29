@@ -31,7 +31,7 @@
       "everyone": ["read", "create", "edit"],
       "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceStrategy.View" }] },
-      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } },
+      "gates": { "use": "maintenance.master-data-gates" },
       "grants": [{ "permission": "MaintenanceMasterData.View" }, { "permission": "RCMFMEA.View", "fields": ["name", "is-active"] }]
     },
     "list": {

@@ -54,7 +54,7 @@
       "everyone": ["read", "create", "edit"],
       "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
-      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } },
+      "gates": { "use": "maintenance.master-data-gates" },
       "grants": [{ "permission": "CMFinding.View", "fields": ["name", "is-active"] }, { "permission": "RCMFMEA.View", "fields": ["name", "is-active", "equipment-class"] }]
     },
     "list": {

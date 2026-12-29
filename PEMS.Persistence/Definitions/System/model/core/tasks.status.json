@@ -61,14 +61,7 @@
         "default": "none",
         "rules": [
           { "roles": ["SystemAdmin"] },
-          {
-            "permission": "Task.View",
-            "where": {
-              "work-space.is-active": true,
-              "exists": { "model": "tasks.member", "match": { "work-space": "work-space" }, "employee": "employee", "where": { "is-active": true }, "activeEmployee": true }
-            }
-          },
-          { "permission": "Task.View", "where": { "work-space.is-active": true, "work-space.owner-department": "$userDepartment", "activeEmployee": true } },
+          { "use": "tasks.people-of-its-space" },
           { "permission": "Task.View", "where": { "exists": { "model": "tasks.item", "match": { "work-item-status": "id" }, "employee": "assigned-to" } } },
           { "permission": "Task.View", "where": { "exists": { "model": "tasks.item", "match": { "work-item-status": "id" }, "employee": "reporter" } } },
           { "permission": "Task.View", "where": { "exists": { "model": "tasks.item", "match": { "work-item-status": "id" }, "userId": "assigned-by-user" } } }

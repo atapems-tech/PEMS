@@ -10,11 +10,7 @@
   },
   "payload": {
     "flow": { "slug": "approval", "model": "appetite" },
-    "statuses": [
-      { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
-      { "slug": "review", "title": { "fa": "بررسی کمیته", "en": "Committee review" } },
-      { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true }
-    ],
+    "statuses": { "use": "erm.statuses-of-a-paper" },
     "transitions": [{ "use": "erm.approval-by-the-committee" }],
     "legacy": { "workflow": "erm-approval", "module": "Erm", "context": "Approval", "stages": ["draft", "review"], "completed": "completed", "returned": "draft" }
   }

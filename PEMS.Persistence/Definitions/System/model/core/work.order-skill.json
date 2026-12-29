@@ -37,7 +37,7 @@
     "access": {
       "everyone": ["read", "create", "delete"],
       "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] },
+      "rowAccess": { "use": "work.read-by-work-orders" },
       "gates": { "add": { "permission": "WorkOrder.Edit" }, "requirements": { "anyOf": [{ "on": "work-order", "gate": "requirements" }] } }
     },
     "list": {

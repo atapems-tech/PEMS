@@ -49,7 +49,7 @@
       { "slug": "report-file", "type": "file", "title": { "fa": "گزارش", "en": "Report" } },
       { "slug": "status", "type": "status" }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
+    "rules": { "unique": [{ "use": "erm.unique-code" }] },
     "list": {
       "erm-audit": {
         "columns": [
@@ -107,7 +107,7 @@
               {
                 "as": "row",
                 "handler": "record.create",
-                "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }],
+                "unique": [{ "use": "erm.unique-code" }],
                 "values": { "reportFileKey": "step:reportFile.key" },
                 "map": [
                   "code",
@@ -195,10 +195,7 @@
               "blocks": [{ "href": "/f/erm-audit-check?audit={{params.id|url}}", "text": { "fa": "جدید: ردیف چک‌لیست ممیزی", "en": "New: Audit checklist row" } }]
             },
             { "id": "finding", "component": "def:erm-finding-grid", "inputs": { "asked": "?f.auditId={{params.id|url}}" } },
-            {
-              "id": "finding-new",
-              "blocks": [{ "href": "/f/erm-finding?audit={{params.id|url}}", "text": { "fa": "جدید: یافته‌ی ممیزی", "en": "New: Audit finding" } }]
-            }
+            { "id": "finding-new", "blocks": [{ "href": "/f/erm-finding?audit={{params.id|url}}", "text": { "fa": "جدید: یافته‌ی ممیزی", "en": "New: Audit finding" } }] }
           ]
         }
       }

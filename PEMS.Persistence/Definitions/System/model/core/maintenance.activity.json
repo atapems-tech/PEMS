@@ -64,7 +64,7 @@
       "everyone": ["read", "create", "edit"],
       "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
-      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } }
+      "gates": { "use": "maintenance.master-data-gates" }
     },
     "list": {
       "mmd-activities": {

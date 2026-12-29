@@ -44,7 +44,7 @@
     "access": {
       "everyone": ["read", "create"],
       "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] },
+      "rowAccess": { "use": "work.read-by-work-orders" },
       "gates": {
         "create": { "permission": "WorkOrder.Execute", "message": { "en": "You do not have Work Order execution authority.", "fa": "شما اختیار اجرای این دستور کار را ندارید." } }
       }

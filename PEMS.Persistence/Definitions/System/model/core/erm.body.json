@@ -17,7 +17,7 @@
       { "slug": "meetings-per-year", "type": "number", "title": { "fa": "جلسات در سال", "en": "Meetings per year" }, "min": 0, "max": 52 },
       { "slug": "document-ref", "maxLength": 100, "title": { "fa": "منشور یا دستورالعمل", "en": "Charter or instruction" } }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
+    "rules": { "unique": [{ "use": "erm.unique-code" }] },
     "list": {
       "erm-body": {
         "columns": ["code", { "key": "title", "width": 280 }, "chairRole", "meetingsPerYear", "isActive"],

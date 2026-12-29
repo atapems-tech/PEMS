@@ -147,7 +147,7 @@
       "rowAccess": { "default": "none", "rules": [{ "permission": "Tender.View" }, { "permission": "Tender.Edit" }, { "permission": "Tender.Approve" }] },
       "gates": {
         "create": { "permission": "Tender.Create", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "edit": { "permission": "Tender.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+        "edit": { "use": "supply.tender-editor" },
         "approve": { "permission": "Tender.Approve", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
       },
       "grants": [{ "permission": "ProcurementPackage.View", "fields": ["tender-number", "package", "title", "tender-status", "awarded-bid", "awarded-date", "contract"] }]

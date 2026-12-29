@@ -7,26 +7,13 @@
   "description": { "en": "Packages, tenders, contracts and the pipeline", "fa": "پکیج‌ها، مناقصه‌ها، قراردادها و خط لوله" },
   "payload": {
     "screen": { "module": "supply", "slug": "report" },
-    "shared": {
-      "in-period": { "package": { "use": "supply.package-in-period" } },
-      "asked-requisitions": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } }
-    },
+    "shared": { "in-period": { "package": { "use": "supply.package-in-period" } } },
     "pages": {
       "report-procurement": {
         "parts": {
           "content": [
             { "use": "core.report-links" },
-            {
-              "id": "filters",
-              "filters": [
-                { "name": "projectId", "kind": "select", "source": "/d/report-projects", "labelField": "label" },
-                { "name": "disciplineId", "kind": "select", "source": "/d/report-disciplines", "labelField": "label" },
-                { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date" },
-                { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date" }
-              ],
-              "inputId": "report-procurement-filters",
-              "resetUrl": "/p/report-procurement"
-            },
+            { "id": "filters", "filters": { "use": "core.report-filters" }, "inputId": "report-procurement-filters", "resetUrl": "/p/report-procurement" },
             {
               "source": "/d/report-procurement-totals",
               "settings": { "iconClass": "bg-icon-slate" },
@@ -178,7 +165,7 @@
             "description": { "en": "The active packages that pass the filters: total, open and closed", "fa": "بسته‌های فعالی که فیلترها را می‌گذرانند: کل، باز و بسته" },
             "permission": "ProcurementPackage.View",
             "model": "supply.procurement-package",
-            "where": { "use": "asked-requisitions" },
+            "where": { "use": "core.of-the-period" },
             "measures": [
               { "name": "TotalPackages", "fn": "count" },
               { "name": "OpenCount", "fn": "count", "where": { "package-status": { "ne": "Closed" } } },
@@ -271,7 +258,7 @@
           "report-procurement-chart-volume-by-month": {
             "permission": "ProcurementPackage.View",
             "model": "supply.procurement-package",
-            "where": { "use": "asked-requisitions" },
+            "where": { "use": "core.of-the-period" },
             "title": { "en": "Packages by month", "fa": "بسته‌ها در هر ماه" },
             "description": { "en": "The active packages created in each of the last 12 months", "fa": "بسته‌های فعال ایجادشده در هر یک از ۱۲ ماه اخیر" },
             "groupBy": "created-at",
@@ -282,7 +269,7 @@
           "report-procurement-chart-by-status": {
             "permission": "ProcurementPackage.View",
             "model": "supply.procurement-package",
-            "where": { "use": "asked-requisitions" },
+            "where": { "use": "core.of-the-period" },
             "title": { "en": "Packages by status", "fa": "بسته‌ها به تفکیک وضعیت" },
             "description": { "en": "The active packages by status", "fa": "بسته‌های فعال به تفکیک وضعیت" },
             "groupBy": "package-status",

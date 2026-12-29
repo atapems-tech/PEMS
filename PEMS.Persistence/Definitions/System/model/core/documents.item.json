@@ -169,7 +169,6 @@
         "Return": { "en": "Returned", "fa": "بازگشت" }
       },
       "asked": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "minRevisionCount": "param:minRevisionCount?" },
-      "of-the-period": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
       "a-step": [
         { "name": "when", "expression": "localTime(row['created-at'])" },
         {
@@ -184,7 +183,10 @@
           "name": "tone",
           "expression": "if(row['to-status'] in ['rejected', 'revise'] or row.action == 'Reject', 'danger', row['to-status'] in ['approved', 'issued', 'client-approved'], 'success', 'info')"
         }
-      ]
+      ],
+      "late": {
+        "$expr": "row['planned-date'] != null and ((row['actual-date'] != null and row['actual-date'] > row['planned-date']) or (row['actual-date'] == null and row['planned-date'] < now()))"
+      }
     },
     "menu": {
       "links": [
@@ -710,13 +712,7 @@
               { "use": "own-disciplines" },
               { "param": "status", "not": ["Frozen", "Overdue"], "where": { "status": "param:status?" } },
               { "param": "status", "equals": "Frozen", "where": { "frozen": true } },
-              {
-                "param": "status",
-                "equals": "Overdue",
-                "where": {
-                  "$expr": "row['planned-date'] != null and ((row['actual-date'] != null and row['actual-date'] > row['planned-date']) or (row['actual-date'] == null and row['planned-date'] < now()))"
-                }
-              }
+              { "param": "status", "equals": "Overdue", "where": { "use": "late" } }
             ]
           },
           "search": ["document-no", "title"],
@@ -836,17 +832,7 @@
         "parts": {
           "content": [
             { "use": "core.report-links" },
-            {
-              "id": "filters",
-              "filters": [
-                { "name": "projectId", "kind": "select", "source": "/d/report-projects", "labelField": "label" },
-                { "name": "disciplineId", "kind": "select", "source": "/d/report-disciplines", "labelField": "label" },
-                { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date" },
-                { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date" }
-              ],
-              "inputId": "report-engineering-filters",
-              "resetUrl": "/p/report-engineering"
-            },
+            { "id": "filters", "filters": { "use": "core.report-filters" }, "inputId": "report-engineering-filters", "resetUrl": "/p/report-engineering" },
             {
               "source": "/d/report-engineering-totals",
               "col": { "sm": 6, "md": 2 },
@@ -962,7 +948,7 @@
           "title": { "en": "Top projects", "fa": "پروژه‌های برتر" },
           "description": { "en": "The ten projects with the most active documents", "fa": "ده پروژه با بیشترین مدارک فعال" },
           "permission": "EngineeringDocuments.View",
-          "where": { "use": "of-the-period" },
+          "where": { "use": "core.of-the-period" },
           "measures": [{ "name": "number", "fn": "count" }],
           "sort": ["-number"],
           "groupBy": "project",
@@ -977,7 +963,7 @@
               "fa": "مدارک فعالی که فیلترها را می‌گذرانند: کل، تأییدشده، در انتظار، ردشده، معوق و میانگین روز تا تأیید"
             },
             "permission": "EngineeringDocuments.View",
-            "where": { "use": "of-the-period" },
+            "where": { "use": "core.of-the-period" },
             "measures": [
               { "name": "TotalDocuments", "fn": "count" },
               { "name": "ApprovedCount", "fn": "count", "where": { "status": { "in": ["Approved", "Issued"] } } },
@@ -1015,7 +1001,7 @@
           "report-engineering-status-counts": {
             "title": { "en": "Documents by status", "fa": "مدارک به تفکیک وضعیت" },
             "permission": "EngineeringDocuments.View",
-            "where": { "use": "of-the-period" },
+            "where": { "use": "core.of-the-period" },
             "groupBy": "status",
             "measures": [{ "name": "number", "fn": "count" }],
             "sort": ["-number"]
@@ -1039,7 +1025,7 @@
             "title": { "en": "Documents created by month", "fa": "مدارک ایجادشده در هر ماه" },
             "description": { "en": "The active documents created in each of the last 12 months", "fa": "مدارک فعال ایجادشده در هر یک از ۱۲ ماه اخیر" },
             "permission": "EngineeringDocuments.View",
-            "where": { "use": "of-the-period" },
+            "where": { "use": "core.of-the-period" },
             "measures": [{ "name": "number", "fn": "count" }],
             "groupBy": "created-at",
             "bucket": "month",
@@ -1089,13 +1075,7 @@
             { "name": "pending", "fn": "count", "where": { "status": { "in": ["Submitted", "Checked"] } } },
             { "name": "rejected", "fn": "count", "where": { "status": "Rejected" } },
             { "name": "frozen", "fn": "count", "where": { "frozen": true } },
-            {
-              "name": "overdue",
-              "fn": "count",
-              "where": {
-                "$expr": "row['planned-date'] != null and ((row['actual-date'] != null and row['actual-date'] > row['planned-date']) or (row['actual-date'] == null and row['planned-date'] < now()))"
-              }
-            },
+            { "name": "overdue", "fn": "count", "where": { "use": "late" } },
             { "name": "id", "fn": "expr", "expr": "1" }
           ]
         }
@@ -3963,13 +3943,7 @@
               { "name": "pending", "fn": "count", "where": { "status": { "in": ["Submitted", "Checked"] } } },
               { "name": "rejected", "fn": "count", "where": { "status": "Rejected" } },
               { "name": "frozen", "fn": "count", "where": { "frozen": true } },
-              {
-                "name": "overdue",
-                "fn": "count",
-                "where": {
-                  "$expr": "row['planned-date'] != null and ((row['actual-date'] != null and row['actual-date'] > row['planned-date']) or (row['actual-date'] == null and row['planned-date'] < now()))"
-                }
-              }
+              { "name": "overdue", "fn": "count", "where": { "use": "late" } }
             ]
           },
           "eng-dash-quality-totals": {
@@ -4102,7 +4076,7 @@
       "near": true,
       "meaning": "EngineeringDocument",
       "pick": true,
-      "where": { "$when": [{ "without": "EngineeringDocuments.ViewAllDisciplines", "where": { "$or": [{ "discipline": "$userDisciplines" }, { "discipline": null }] } }] }
+      "where": { "$when": { "use": "documents.of-own-disciplines" } }
     },
     "index": { "target": "knowledge-base", "type": "EngineeringDocument", "text": ["document-no", "title", "description"] },
     "import": {

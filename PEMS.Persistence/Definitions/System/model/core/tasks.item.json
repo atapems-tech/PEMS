@@ -114,7 +114,7 @@
           { "name": "statusWord", "expression": "row.status", "texts": "tasks.item.status" },
           { "name": "statusText", "expression": "coalesce(row.statusName, row.statusWord)" },
           { "name": "priorityText", "expression": "row.priority", "texts": "tasks.item.priority" },
-          { "name": "overdue", "expression": "row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'" },
+          { "use": "overdue" },
           { "name": "relatedName", "expression": "row['related-type']", "texts": "tasks.item.related-type" },
           { "name": "relatedText", "expression": "if(isEmpty(row['related-type']), null, row.relatedName + ' #' + text(row['related-id']))" },
           { "name": "canTransition", "gate": "transition" },
@@ -141,7 +141,7 @@
         { "name": "statusText", "expression": "coalesce(row.statusName, row.statusWord)" },
         { "name": "priorityText", "expression": "row.priority", "texts": "tasks.item.priority" },
         { "name": "assigneeText", "expression": "coalesce(row.assigneeName, '@unassigned')", "texts": { "@unassigned": { "fa": "بدون مسئول", "en": "Unassigned" } } },
-        { "name": "overdue", "expression": "row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'" },
+        { "use": "overdue" },
         { "name": "archived", "expression": "row['is-active'] != true" }
       ],
       "space-tasks-keys": {
@@ -173,7 +173,9 @@
           },
           { "name": "note", "label": { "en": "Completion note (optional)", "fa": "یادداشت پایان (اختیاری)" }, "maxLength": 2000, "span": 2 }
         ]
-      }
+      },
+      "space-key": { "name": "spaceKey", "label": { "en": "Space key (needed for status, assignee and sprint)", "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)" } },
+      "overdue": { "name": "overdue", "expression": "row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'" }
     },
     "menu": {
       "in": "sec.projctrl",
@@ -344,14 +346,7 @@
       "rowAccess": {
         "default": "none",
         "rules": [
-          {
-            "permission": "Task.View",
-            "where": {
-              "work-space.is-active": true,
-              "exists": { "model": "tasks.member", "match": { "work-space": "work-space" }, "employee": "employee", "where": { "is-active": true }, "activeEmployee": true }
-            }
-          },
-          { "permission": "Task.View", "where": { "work-space.is-active": true, "work-space.owner-department": "$userDepartment", "activeEmployee": true } },
+          { "use": "tasks.people-of-its-space" },
           { "permission": "Task.View", "where": { "assigned-to": "$userEmployee" } },
           { "permission": "Task.View", "where": { "reporter": "$userEmployee" } },
           { "permission": "Task.View", "where": { "assigned-by-user": "$userId" } },
@@ -389,9 +384,7 @@
           "permission": "Task.Create",
           "values": {
             "$or": [
-              {
-                "exists": { "model": "tasks.member", "match": { "work-space": "work-space" }, "employee": "employee", "where": { "is-active": true }, "activeEmployee": true }
-              },
+              { "exists": { "use": "tasks.member-of-its-space" } },
               {
                 "exists": {
                   "model": "tasks.work-space",
@@ -617,11 +610,7 @@
         "settings": { "pageSize": 1, "height": 110 },
         "columns": [{ "key": "key", "width": 120, "sortable": false, "filterable": false }],
         "buttons": [
-          {
-            "key": "edit",
-            "url": "/f/tm-update-item?id={id}",
-            "showWhen": "row.canEdit == true"
-          },
+          { "key": "edit", "url": "/f/tm-update-item?id={id}", "showWhen": "row.canEdit == true" },
           {
             "key": "status",
             "url": "/f/{raw.transitionForm}?id={id}&rowVersion={raw.rowVersion}",
@@ -727,7 +716,7 @@
               "name": "statusCategory",
               "expression": "coalesce(row.statusCat, if(row.status == 'in-progress', 'InProgress', row.status == 'completed' or row.status == 'cancelled', 'Done', 'ToDo'))"
             },
-            { "name": "overdue", "expression": "row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'" },
+            { "use": "overdue" },
             { "name": "archived", "expression": "row['is-active'] != true" },
             { "name": "priorityText", "expression": "row.priority", "texts": "tasks.item.priority" },
             { "name": "sprintText", "expression": "coalesce(row.sprintName, '@backlog')", "texts": { "@backlog": { "fa": "بک‌لاگ", "en": "Backlog" } } },
@@ -967,7 +956,7 @@
         },
         "fields": [
           { "use": "tasks.task-ids" },
-          { "name": "spaceKey", "label": { "en": "Space key (needed for status, assignee and sprint)", "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)" } },
+          { "use": "space-key" },
           { "name": "value", "label": { "en": "Archive (true) or restore (false)", "fa": "بایگانی (true) یا بازگردانی (false)" }, "default": "true" }
         ]
       },
@@ -981,7 +970,7 @@
         },
         "fields": [
           { "use": "tasks.task-ids" },
-          { "name": "spaceKey", "label": { "en": "Space key (needed for status, assignee and sprint)", "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)" } },
+          { "use": "space-key" },
           { "field": "assigned-to", "name": "value", "optionsFrom": "tm-assignee-key-options-opts", "optionsArgs": { "key": "spaceKey" } }
         ]
       },
@@ -995,7 +984,7 @@
         },
         "fields": [
           { "use": "tasks.task-ids" },
-          { "name": "spaceKey", "label": { "en": "Space key (needed for status, assignee and sprint)", "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)" } },
+          { "use": "space-key" },
           { "field": "sprint", "name": "value", "required": true, "optionsFrom": "tm-sprint-key-options-opts", "optionsArgs": { "key": "spaceKey" } }
         ]
       },
@@ -1009,7 +998,7 @@
         },
         "fields": [
           { "use": "tasks.task-ids" },
-          { "name": "spaceKey", "label": { "en": "Space key (needed for status, assignee and sprint)", "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)" } },
+          { "use": "space-key" },
           { "field": "work-item-status", "name": "value", "required": true, "optionsFrom": "tm-status-options-opts", "optionsArgs": { "key": "spaceKey" } }
         ]
       },
@@ -1370,7 +1359,7 @@
           { "name": "statusText", "expression": "coalesce(row.statusName, row.statusWord)" },
           { "name": "priorityText", "expression": "row.priority", "texts": "tasks.item.priority" },
           { "name": "assigneeText", "expression": "coalesce(row.assigneeName, '@unassigned')", "texts": { "@unassigned": { "fa": "بدون مسئول", "en": "Unassigned" } } },
-          { "name": "overdue", "expression": "row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'" },
+          { "use": "overdue" },
           { "name": "archived", "expression": "row['is-active'] != true" },
           { "name": "sprintText", "expression": "coalesce(row.sprintName, '@backlog')", "texts": { "@backlog": { "fa": "بک‌لاگ", "en": "Backlog" } } },
           { "name": "sprintIdValue", "expression": "coalesce(row.sprint, 0)" },

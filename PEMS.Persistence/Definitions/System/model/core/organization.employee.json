@@ -723,11 +723,7 @@
                 "parent": "position",
                 "measure": "list",
                 "text": "{employee.first-name} {employee.last-name}",
-                "where": {
-                  "is-active": true,
-                  "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-                  "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
-                }
+                "where": { "use": "organization.held-now" }
               },
               {
                 "name": "managerIds",
@@ -735,11 +731,7 @@
                 "parent": "position",
                 "measure": "list",
                 "text": "{employee}",
-                "where": {
-                  "is-active": true,
-                  "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-                  "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
-                }
+                "where": { "use": "organization.held-now" }
               }
             ]
           }

@@ -550,7 +550,7 @@
         "title": { "en": "Upload a workbook", "fa": "بارگذاری فایل" },
         "submitLabel": { "en": "Upload", "fa": "بارگذاری" },
         "actionKey": "efla-stage",
-        "fields": [{ "name": "file", "kind": "file", "label": { "en": "Excel file (.xlsx)", "fa": "فایل Excel (.xlsx)" }, "required": true }]
+        "fields": [{ "use": "core.excel-file" }]
       },
       "efla-commit": {
         "columns": 1,
@@ -559,13 +559,7 @@
         "submitLabel": { "en": "Commit the selected assignments", "fa": "ثبت تخصیص‌های انتخاب‌شده" },
         "record": "id"
       },
-      "efla-discard": {
-        "columns": 1,
-        "openIn": "dialog",
-        "title": { "en": "Discard the batch", "fa": "حذف دسته" },
-        "submitLabel": { "en": "Discard the whole batch", "fa": "حذف کل دسته" },
-        "record": "id"
-      },
+      "efla-discard": { "use": "core.discard-import" },
       "efla-reject": {
         "columns": 1,
         "openIn": "dialog",

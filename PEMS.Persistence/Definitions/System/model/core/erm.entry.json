@@ -55,7 +55,7 @@
       { "slug": "same-as", "type": "lookup", "target": "erm.entry", "title": { "fa": "همان ردیف", "en": "Same as" } },
       { "slug": "status", "type": "status" }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
+    "rules": { "unique": [{ "use": "erm.unique-code" }] },
     "access": {
       "permissions": { "read": "Erm.View", "create": "Erm.Identify", "edit": "Erm.Identify", "delete": "Erm.Manage" },
       "rowAccess": [{ "roles": ["SystemAdmin", "Erm.RiskManager", "Erm.RiskExpert", "Erm.Committee", "Erm.Auditor"] }, { "roles": ["Erm.RiskOwner"], "where": { "owner": "$user" } }],
@@ -112,11 +112,7 @@
         "warnOnLeave": true,
         "create": {
           "title": { "fa": "جدید: ریسک یا فرصت", "en": "New: Risk or opportunity" },
-          "save": {
-            "title": { "fa": "ثبت: ریسک یا فرصت", "en": "Create: Risk or opportunity" },
-            "success": { "fa": "ذخیره شد.", "en": "Saved." },
-            "redirect": "/p/erm-entry"
-          }
+          "save": { "title": { "fa": "ثبت: ریسک یا فرصت", "en": "Create: Risk or opportunity" }, "success": { "fa": "ذخیره شد.", "en": "Saved." }, "redirect": "/p/erm-entry" }
         },
         "edit": { "title": { "fa": "ویرایش: ریسک یا فرصت", "en": "Edit: Risk or opportunity" }, "actionKey": "erm-entry-update" },
         "fields": [
@@ -181,25 +177,16 @@
               ]
             },
             { "id": "assessment", "component": "def:erm-assessment-grid", "inputs": { "asked": "?f.entryId={{params.id|url}}" } },
-            {
-              "id": "assessment-new",
-              "blocks": [{ "href": "/f/erm-assessment?entry={{params.id|url}}", "text": { "fa": "جدید: ارزیابی", "en": "New: Assessment" } }]
-            },
+            { "id": "assessment-new", "blocks": [{ "href": "/f/erm-assessment?entry={{params.id|url}}", "text": { "fa": "جدید: ارزیابی", "en": "New: Assessment" } }] },
             { "id": "control", "component": "def:erm-control-grid", "inputs": { "asked": "?f.entryId={{params.id|url}}" } },
             {
               "id": "control-new",
               "blocks": [{ "href": "/f/erm-control?entry={{params.id|url}}", "text": { "fa": "جدید: کنترل موجود", "en": "New: Existing control" } }]
             },
             { "id": "action", "component": "def:erm-action-grid", "inputs": { "asked": "?f.entryId={{params.id|url}}" } },
-            {
-              "id": "action-new",
-              "blocks": [{ "href": "/f/erm-action?entry={{params.id|url}}", "text": { "fa": "جدید: اقدام تیمار", "en": "New: Treatment action" } }]
-            },
+            { "id": "action-new", "blocks": [{ "href": "/f/erm-action?entry={{params.id|url}}", "text": { "fa": "جدید: اقدام تیمار", "en": "New: Treatment action" } }] },
             { "id": "kri", "component": "def:erm-kri-grid", "inputs": { "asked": "?f.entryId={{params.id|url}}" } },
-            {
-              "id": "kri-new",
-              "blocks": [{ "href": "/f/erm-kri?entry={{params.id|url}}", "text": { "fa": "جدید: شاخص کلیدی ریسک", "en": "New: Key risk indicator" } }]
-            },
+            { "id": "kri-new", "blocks": [{ "href": "/f/erm-kri?entry={{params.id|url}}", "text": { "fa": "جدید: شاخص کلیدی ریسک", "en": "New: Key risk indicator" } }] },
             { "id": "event", "component": "def:erm-event-grid", "inputs": { "asked": "?f.entryId={{params.id|url}}" } },
             {
               "id": "event-new",

@@ -14,10 +14,7 @@
       "icon": "bi-people"
     },
     "fields": [
-      { "slug": "code", "maxLength": 30, "required": true, "unique": true },
-      { "slug": "title", "maxLength": 100, "required": true },
-      { "slug": "title-fa", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100 },
-      { "slug": "display-order", "type": "number" },
+      { "use": "services.fields-of-an-item" },
       {
         "slug": "flight-quota-per-year",
         "type": "number",

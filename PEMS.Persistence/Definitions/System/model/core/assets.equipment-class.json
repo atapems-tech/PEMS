@@ -62,7 +62,7 @@
       "everyone": ["read", "create", "edit"],
       "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
-      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } },
+      "gates": { "use": "maintenance.master-data-gates" },
       "grants": [
         { "permission": "JobPlan.View", "fields": ["code", "name", "is-active"] },
         { "permission": "MaintenanceStrategy.View", "fields": ["code", "name", "is-active"] },

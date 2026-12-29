@@ -349,7 +349,7 @@
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
       "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] },
+      "rowAccess": { "use": "work.read-by-work-orders" },
       "gates": {
         "create": { "permission": "WorkOrder.Create", "message": { "fa": "شما اختیار ایجاد دستور کار را ندارید.", "en": "You do not have Work Order creation authority." } },
         "plan": { "permission": "WorkOrder.Plan", "message": { "fa": "شما اختیار برنامه‌ریزی ندارید.", "en": "You do not have planning authority." } },

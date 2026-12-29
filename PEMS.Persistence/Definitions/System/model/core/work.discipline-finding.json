@@ -64,11 +64,7 @@
       },
       { "slug": "responded-date", "type": "datetime", "title": { "en": "Responded on", "fa": "تاریخ پاسخ" }, "default": "$now" }
     ],
-    "access": {
-      "everyone": ["read", "create", "delete"],
-      "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] }
-    },
+    "access": { "everyone": ["read", "create", "delete"], "derived": "read", "rowAccess": { "use": "work.read-by-work-orders" } },
     "list": {
       "work-order-findings": {
         "title": { "en": "Discipline findings", "fa": "یافته‌های دیسیپلین‌ها" },

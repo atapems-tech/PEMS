@@ -82,7 +82,8 @@
         { "slug": "ac", "value": "AC", "title": { "fa": "تأیید با توضیحات", "en": "Approved with comments" } },
         { "slug": "co", "value": "CO", "title": { "fa": "نظر / اصلاح و ارسال مجدد", "en": "Comment / Revise & Resubmit" } },
         { "slug": "re", "value": "RE", "title": { "fa": "ردشده", "en": "Rejected" } }
-      ]
+      ],
+      "of-own-disciplines": [{ "without": "EngineeringDocuments.ViewAllDisciplines", "where": { "$or": [{ "discipline": "$userDisciplines" }, { "discipline": null }] } }]
     },
     "access": {
       "open-to-the-members": { "models": ["documents.tag-link", "documents.technical-query"], "everyone": ["read", "create", "edit"], "derived": "none" },

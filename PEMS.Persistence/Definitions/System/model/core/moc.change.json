@@ -11,7 +11,14 @@
   "payload": {
     "model": { "module": "moc", "slug": "change", "titleField": "moc-number" },
     "shared": {
-      "step-of-the-change": { "submitLabel": { "en": "Submit", "fa": "ثبت" }, "step": { "take": "{take}", "id": "mocId" }, "redirect": "/moc/change/{mocId}", "fields": [] }
+      "step-of-the-change": { "submitLabel": { "en": "Submit", "fa": "ثبت" }, "step": { "take": "{take}", "id": "mocId" }, "redirect": "/moc/change/{mocId}", "fields": [] },
+      "linked-employee": {
+        "when": "user.employee == null",
+        "message": {
+          "fa": "کاربر شما به کارمندی وصل نیست؛ از مدیر سامانه بخواهید آن را وصل کند.",
+          "en": "Your user is not linked to an employee; ask the administrator to link it."
+        }
+      }
     },
     "menu": {
       "in": "sec.quality",
@@ -250,15 +257,7 @@
               "as": "mark",
               "handler": "record.update",
               "id": "field:mocId",
-              "deny": [
-                {
-                  "when": "user.employee == null",
-                  "message": {
-                    "fa": "کاربر شما به کارمندی وصل نیست؛ از مدیر سامانه بخواهید آن را وصل کند.",
-                    "en": "Your user is not linked to an employee; ask the administrator to link it."
-                  }
-                }
-              ],
+              "deny": [{ "use": "linked-employee" }],
               "map": { "note": "updated-documents-note", "documentsUpdated": "documents-updated" },
               "values": { "documentsUpdated": "literal:true" }
             }
@@ -280,15 +279,7 @@
               "as": "mark",
               "handler": "record.update",
               "id": "field:mocId",
-              "deny": [
-                {
-                  "when": "user.employee == null",
-                  "message": {
-                    "fa": "کاربر شما به کارمندی وصل نیست؛ از مدیر سامانه بخواهید آن را وصل کند.",
-                    "en": "Your user is not linked to an employee; ask the administrator to link it."
-                  }
-                }
-              ],
+              "deny": [{ "use": "linked-employee" }],
               "values": { "trainingCompleted": "literal:true" },
               "map": ["trainingCompleted"]
             }
@@ -310,13 +301,7 @@
               "handler": "record.update",
               "id": "field:mocId",
               "deny": [
-                {
-                  "when": "user.employee == null",
-                  "message": {
-                    "fa": "کاربر شما به کارمندی وصل نیست؛ از مدیر سامانه بخواهید آن را وصل کند.",
-                    "en": "Your user is not linked to an employee; ask the administrator to link it."
-                  }
-                },
+                { "use": "linked-employee" },
                 {
                   "when": "row.status != 'approved' and row.status != 'implementing'",
                   "message": { "fa": "این MOC هنوز تأیید نهایی نشده است؛ ابتدا باید تأیید شود.", "en": "This MOC is not finally approved yet; it must be approved first." }

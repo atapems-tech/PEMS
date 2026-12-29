@@ -167,11 +167,7 @@
     "sources": {
       "executive-projects": {
         "model": "documents.item",
-        "where": {
-          "is-active": true,
-          "project": "param:projectId?",
-          "$when": [{ "without": "EngineeringDocuments.ViewAllDisciplines", "where": { "$or": [{ "discipline": "$userDisciplines" }, { "discipline": null }] } }]
-        },
+        "where": { "is-active": true, "project": "param:projectId?", "$when": { "use": "documents.of-own-disciplines" } },
         "title": { "en": "Documents of the projects", "fa": "مدارک پروژه‌ها" },
         "groupBy": "project",
         "lookups": { "name": "project.project-name", "code": "project.project-code" },
@@ -346,11 +342,7 @@
         "title": { "en": "Engineering documents in numbers", "fa": "مدارک مهندسی به عدد" },
         "description": { "en": "The active documents the reader may see, by management state", "fa": "مدارک فعالی که خواننده می‌بیند، به تفکیک وضعیت مدیریتی" },
         "model": "documents.item",
-        "where": {
-          "is-active": true,
-          "project": "param:projectId?",
-          "$when": [{ "without": "EngineeringDocuments.ViewAllDisciplines", "where": { "$or": [{ "discipline": "$userDisciplines" }, { "discipline": null }] } }]
-        },
+        "where": { "is-active": true, "project": "param:projectId?", "$when": { "use": "documents.of-own-disciplines" } },
         "measures": [
           { "name": "total", "fn": "count" },
           { "name": "approved", "fn": "count", "where": { "status": { "in": ["Approved", "Issued", "Client Approved"] } } },
@@ -367,11 +359,7 @@
       },
       "executive-completeness": {
         "model": "documents.item",
-        "where": {
-          "is-active": true,
-          "project": "param:projectId?",
-          "$when": [{ "without": "EngineeringDocuments.ViewAllDisciplines", "where": { "$or": [{ "discipline": "$userDisciplines" }, { "discipline": null }] } }]
-        },
+        "where": { "is-active": true, "project": "param:projectId?", "$when": { "use": "documents.of-own-disciplines" } },
         "title": { "en": "Completeness of the documents", "fa": "کامل‌بودن مدارک" },
         "measures": [
           { "name": "total", "fn": "count" },
@@ -391,11 +379,7 @@
       },
       "executive-disciplines": {
         "model": "documents.item",
-        "where": {
-          "is-active": true,
-          "project": "param:projectId?",
-          "$when": [{ "without": "EngineeringDocuments.ViewAllDisciplines", "where": { "$or": [{ "discipline": "$userDisciplines" }, { "discipline": null }] } }]
-        },
+        "where": { "is-active": true, "project": "param:projectId?", "$when": { "use": "documents.of-own-disciplines" } },
         "title": { "en": "Documents of the disciplines", "fa": "مدارک دیسیپلین‌ها" },
         "description": { "en": "The ten disciplines with the most documents", "fa": "ده دیسیپلین با بیشترین مدرک" },
         "groupBy": "discipline",
@@ -435,12 +419,7 @@
       "executive-responses": {
         "title": { "en": "Client responses", "fa": "پاسخ‌های کارفرما" },
         "model": "documents.item",
-        "where": {
-          "is-active": true,
-          "project": "param:projectId?",
-          "comment-status": { "null": false, "ne": "" },
-          "$when": [{ "without": "EngineeringDocuments.ViewAllDisciplines", "where": { "$or": [{ "discipline": "$userDisciplines" }, { "discipline": null }] } }]
-        },
+        "where": { "is-active": true, "project": "param:projectId?", "comment-status": { "null": false, "ne": "" }, "$when": { "use": "documents.of-own-disciplines" } },
         "groupBy": "comment-status",
         "sort": ["-number"],
         "limit": 8,
