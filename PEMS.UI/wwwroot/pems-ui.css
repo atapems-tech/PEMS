@@ -273,3 +273,16 @@ pre.pems-secret-reveal__value { flex-basis: 100%; margin: 0; }
     *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important;
         animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 }
+
+.pems-page-filters-bar { display: flex; align-items: flex-start; gap: .4rem; margin-block-end: .5rem; position: relative; }
+.pems-page-filters-disclosure { flex: 1 1 auto; min-inline-size: 0; }
+.pems-page-filters__trigger { list-style: none; display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-inline-size: 2.1rem; block-size: 2.1rem; padding-inline: .55rem; border: 1px solid var(--pems-surface-border); border-radius: .5rem; background: var(--pems-surface); color: var(--pems-text); cursor: pointer; font-size: .9rem; transition: border-color .15s ease, background-color .15s ease; }
+.pems-page-filters__trigger::-webkit-details-marker { display: none; }
+.pems-page-filters__trigger:hover, .pems-page-filters-disclosure[open] > .pems-page-filters__trigger { border-color: var(--pems-primary); color: var(--pems-primary); }
+.pems-page-filters__count { display: inline-flex; align-items: center; justify-content: center; min-inline-size: 1.15rem; block-size: 1.15rem; padding-inline: .3rem; border-radius: 999px; background: var(--pems-primary); color: var(--pems-surface); font-size: .7rem; font-weight: 600; line-height: 1; }
+.pems-page-filters__reset { display: inline-flex; align-items: center; justify-content: center; inline-size: 2.1rem; block-size: 2.1rem; border: 1px solid var(--pems-surface-border); border-radius: .5rem; background: var(--pems-surface); color: var(--pems-text-muted); text-decoration: none; }
+.pems-page-filters__reset:hover { border-color: var(--pems-danger, var(--pems-primary)); color: var(--pems-danger, var(--pems-primary)); }
+.pems-page-filters__panel { margin-block-start: .5rem; padding: .85rem 1rem; border: 1px solid var(--pems-surface-border); border-radius: .65rem; background: var(--pems-surface); box-shadow: 0 8px 24px color-mix(in srgb, var(--pems-shadow, rgba(15, 23, 42, .12)) 100%, transparent); }
+.pems-grid__tools .pems-page-filters-bar { margin: 0; align-items: center; }
+.pems-grid__tools .pems-page-filters-disclosure { position: relative; }
+.pems-grid__tools .pems-page-filters__panel { position: absolute; inset-inline-end: 0; top: calc(100% + .4rem); z-index: 40; inline-size: min(820px, 85vw); }
