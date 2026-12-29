@@ -5,43 +5,11 @@
       "kind": "page",
       "layout": "list-page",
       "partOrder": [
-        "k-total",
-        "k-active",
-        "k-inactive",
-        "k-disciplines",
         "list",
         "list.new",
         "list.grid"
       ],
       "parts": {
-        "k-active": {
-          "component": "kpi-tile",
-          "label": {
-            "en": "Active",
-            "fa": "فعال"
-          }
-        },
-        "k-disciplines": {
-          "component": "kpi-tile",
-          "label": {
-            "en": "Discipline",
-            "fa": "دیسیپلین"
-          }
-        },
-        "k-inactive": {
-          "component": "kpi-tile",
-          "label": {
-            "en": "Inactive",
-            "fa": "غیرفعال"
-          }
-        },
-        "k-total": {
-          "component": "kpi-tile",
-          "label": {
-            "en": "Total",
-            "fa": "کل"
-          }
-        },
         "list": {
           "columnOrder": [
             "tagNumber",
@@ -57,40 +25,9 @@
             "documentsCount",
             "vdrItemsCount",
             "workOrdersCount",
-            "functionalLocationBreadcrumb",
-            "_actions"
+            "functionalLocationBreadcrumb"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "passport",
-                  "label": {
-                    "en": "Passport",
-                    "fa": "شناسنامه"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/equipment-passport?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
             "area": {
               "actions": [],
               "filterable": true,
@@ -122,8 +59,8 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 100
+              "type": "badge",
+              "width": 110
             },
             "disciplineName": {
               "actions": [],
@@ -157,7 +94,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "number",
-              "width": 90
+              "width": 95
             },
             "equipmentType": {
               "actions": [],
@@ -275,8 +212,12 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 100
+              "tones": {
+                "Active": "success",
+                "Inactive": "neutral"
+              },
+              "type": "badge",
+              "width": 110
             },
             "tagNumber": {
               "actions": [],
@@ -328,7 +269,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "number",
-              "width": 100
+              "width": 105
             }
           },
           "component": "def:entity-list",
@@ -353,40 +294,9 @@
             "documentsCount",
             "vdrItemsCount",
             "workOrdersCount",
-            "functionalLocationBreadcrumb",
-            "_actions"
+            "functionalLocationBreadcrumb"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "passport",
-                  "label": {
-                    "en": "Passport",
-                    "fa": "شناسنامه"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/equipment-passport?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
             "area": {
               "actions": [],
               "filterable": true,
@@ -418,8 +328,8 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 100
+              "type": "badge",
+              "width": 110
             },
             "disciplineName": {
               "actions": [],
@@ -453,7 +363,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "number",
-              "width": 90
+              "width": 95
             },
             "equipmentType": {
               "actions": [],
@@ -571,8 +481,12 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 100
+              "tones": {
+                "Active": "success",
+                "Inactive": "neutral"
+              },
+              "type": "badge",
+              "width": 110
             },
             "tagNumber": {
               "actions": [],
@@ -624,7 +538,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "number",
-              "width": 100
+              "width": 105
             }
           },
           "component": "data-grid",
@@ -643,12 +557,6 @@
             "href": "/f/equipment"
           }
         }
-      },
-      "problems": {
-        "Instance \"k-active\": the record cannot be read here.": true,
-        "Instance \"k-disciplines\": the rows cannot be read here.": true,
-        "Instance \"k-inactive\": the record cannot be read here.": true,
-        "Instance \"k-total\": the record cannot be read here.": true
       },
       "title": {
         "en": "Equipment",
@@ -686,19 +594,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -707,19 +609,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -728,19 +624,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -749,19 +639,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -770,19 +654,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -791,19 +669,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -812,19 +684,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -833,19 +699,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -854,19 +714,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -875,19 +729,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -896,19 +744,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -917,19 +759,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -938,19 +774,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -964,16 +794,8 @@
       },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -987,16 +809,8 @@
       },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1010,16 +824,8 @@
       },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1033,16 +839,8 @@
       },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1051,19 +849,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1072,19 +864,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1093,19 +879,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1114,19 +894,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1135,19 +909,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1156,19 +924,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1177,19 +939,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1198,19 +954,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1219,19 +969,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1240,19 +984,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1261,19 +999,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1282,19 +1014,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1303,19 +1029,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1324,19 +1044,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1345,19 +1059,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1366,19 +1074,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1387,19 +1089,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1408,19 +1104,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1429,19 +1119,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1450,19 +1134,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1471,19 +1149,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1492,19 +1164,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1513,19 +1179,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1534,19 +1194,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1555,19 +1209,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1581,16 +1229,8 @@
       },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1599,19 +1239,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1620,19 +1254,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1641,19 +1269,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1662,19 +1284,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1683,19 +1299,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1704,19 +1314,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1725,19 +1329,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1746,19 +1344,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1767,19 +1359,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1788,19 +1374,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1809,19 +1389,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1830,19 +1404,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1856,16 +1424,8 @@
       },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1874,19 +1434,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1895,19 +1449,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1916,19 +1464,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1937,19 +1479,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1958,19 +1494,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -1979,19 +1509,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -2000,19 +1524,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -2021,19 +1539,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -2042,19 +1554,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -2063,19 +1569,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -2084,19 +1584,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -2105,19 +1599,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -2126,19 +1614,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -2147,19 +1629,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -2168,19 +1644,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -2189,19 +1659,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -2210,19 +1674,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -2231,19 +1689,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -2252,19 +1704,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -2273,19 +1719,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -2294,19 +1734,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -2315,19 +1749,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -2336,19 +1764,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -2362,16 +1784,8 @@
       },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -2385,16 +1799,8 @@
       },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -2403,19 +1809,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
@@ -2424,19 +1824,13 @@
       "may": {
         "/p/equipments": true
       },
-      "menu": {},
+      "menu": {
+        "cmms.equipment": true
+      },
       "shows": {
         "/p/equipments": {
-          "k-active": true,
-          "k-disciplines": true,
-          "k-inactive": true,
-          "k-total": true,
-          "list": {
-            "passport": true
-          },
-          "list.grid": {
-            "passport": true
-          },
+          "list": true,
+          "list.grid": true,
           "list.new": true
         }
       }
