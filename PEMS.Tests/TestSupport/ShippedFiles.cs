@@ -1,5 +1,6 @@
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Definitions;
+using PEMS.Persistence.Seed;
 using PEMS.Tests.Definitions;
 using PEMS.UI.Manifest;
 using PEMS.UI.Rendering;

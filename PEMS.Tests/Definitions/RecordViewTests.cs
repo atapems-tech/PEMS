@@ -174,7 +174,7 @@ public sealed class RecordViewTests
     [InlineData("matrix")]
     public async Task A_user_who_may_not_read_the_data_source_gets_no_row_and_the_part_is_hidden_with_a_problem(string part)
     {
-        using var closed = new RecordViewTests(false);
+        var closed = new RecordViewTests(false);
         closed.Ship("entity-chart"); closed.Ship("entity-matrix");
         var page = Page(part switch { "chart" => ChartPage, "matrix" => MatrixPage, _ => Details });
         var result = await closed._renderer.RenderAsync(page, Request("7"), En);
