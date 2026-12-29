@@ -14,7 +14,7 @@ namespace PEMS.Tests.Definitions;
 public sealed class WritableAdoptionAndLifecycleTests
 {
     private const string Kpi = """
-        { "adopt": { "entity": "KpiTarget", "columns": { "key": "KpiKey", "target": "TargetValue" },
+        { "adopt": { "entity": "KpiTarget", "table": { "name": "KpiTargets", "key": "KpiTargetId" }, "columns": { "key": "KpiKey", "target": "TargetValue" },
                      "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": "ModifiedDate", "updated-by": "ModifiedBy" }, "write": true },
           "titleField": "key",
           "fields": [
@@ -23,7 +23,7 @@ public sealed class WritableAdoptionAndLifecycleTests
         """;
 
     private static IReadOnlyList<DefinitionFieldError> Check(string payload)
-        => new ModelDefinitionKind(new EntityCatalog().Add<KpiTarget>("KpiTargetId", b => b.Read("Kpi.Read").Readable("KpiKey", "TargetValue", "IsActive", "CreatedDate")))
+        => new ModelDefinitionKind()
             .Validate(payload, new DefinitionLimits());
 
     [Fact]
@@ -47,7 +47,7 @@ public sealed class WritableAdoptionAndLifecycleTests
         var mapped = Kpi.Replace("\"key\": \"KpiKey\"", "\"key\": { \"column\": \"KpiKey\", \"values\": { \"under-review\": \"UnderReview\", \"draft\": \"Draft\" } }", StringComparison.Ordinal);
         Assert.Contains("\"column\": \"KpiKey\"", mapped, StringComparison.Ordinal);
         Assert.Empty(Check(mapped));
-        Assert.Contains(Check(mapped.Replace("\"column\": \"KpiKey\"", "\"column\": \"TargetValue\"", StringComparison.Ordinal)), e => e.Pointer == "/adopt/columns/key/column");
+        Assert.Contains(Check(mapped.Replace("\"column\": \"KpiKey\"", "\"column\": \"Kpi Key\"", StringComparison.Ordinal)), e => e.Pointer == "/adopt/columns/key/column");
         Assert.Contains(Check(mapped.Replace("\"draft\": \"Draft\"", "\"draft\": \"UnderReview\"", StringComparison.Ordinal)), e => e.Pointer == "/adopt/columns/key/values/draft");
         Assert.Contains(Check(mapped.Replace("\"under-review\": \"UnderReview\", \"draft\": \"Draft\"", "", StringComparison.Ordinal)), e => e.Pointer == "/adopt/columns/key/values");
         Assert.Contains(Check(mapped.Replace("\"values\":", "\"value\":", StringComparison.Ordinal)), e => e.Pointer == "/adopt/columns/key/value");

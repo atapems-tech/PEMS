@@ -17,7 +17,7 @@
         if (!result || !result.success) {
             marker.removeAttribute("hidden");
             marker.className = "alert alert-danger";
-            marker.textContent = (result && result.error) || "The security key confirmation did not complete.";
+            marker.textContent = (result && result.error) || window.passkeyText("confirmStopped");
             return;
         }
         put("webAuthnAssertionJson", result.assertionResponseJson);

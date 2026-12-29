@@ -3,7 +3,6 @@ using PEMS.Application.Interfaces;
 using PEMS.Application.Numbering;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
-using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
@@ -13,7 +12,6 @@ namespace PEMS.Persistence.Services;
 public class NumberingService : INumberingService
 {
     private readonly PEMSDbContext _context;
-    private readonly TimeProvider _clock;
 
     private sealed record Config(string Prefix, int PadWidth, bool IncludeScope);
 
@@ -34,10 +32,9 @@ public class NumberingService : INumberingService
             "UPDATE NumberingSequences SET CurrentValue = {0} WHERE DocumentType = {1} AND ScopeKey = {2} AND CurrentValue < {0}",
             floor, documentType, scopeKey);
 
-    public NumberingService(PEMSDbContext context, TimeProvider? clock = null)
+    public NumberingService(PEMSDbContext context)
     {
         _context = context;
-        _clock = clock ?? TimeProvider.System;
     }
 
     private static string Prefix(string documentType) => documentType.Length <= 20 ? documentType : documentType[..20];
@@ -72,7 +69,7 @@ public class NumberingService : INumberingService
     /// (<c>RecordNumbers.NextFreeAsync</c>).</summary>
     private async Task<string> NextFromSchemeAsync(NumberingScheme scheme, NumberingContext context)
     {
-        var now = _clock.GetLocalNow().LocalDateTime;
+        var now = Clock.Now;
         var config = new Config(Prefix(scheme.DocumentType), scheme.PadWidth, false);
         return NumberingPattern.Format(scheme, now, context, await NextValueAsync(scheme.DocumentType,
             NumberingPattern.ScopeKey(scheme, now, context), config));
@@ -147,8 +144,7 @@ public class NumberingService : INumberingService
         }
 
         throw new InvalidOperationException(
-            T($"شماره‌گذاری برای {documentType}/{scope} ", $"Numbering for {documentType}/{scope} ")
-                + T($"پس از {maxAttempts} تلاش ناموفق بود.", $"failed after {maxAttempts} attempts."));
+            Say("numbering.numberingFailedAfterAttempts", documentType, scope, maxAttempts));
     }
 
     private static bool IsUniqueConstraintViolation(DbUpdateException ex)

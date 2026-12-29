@@ -319,7 +319,7 @@
           "computed": [
             { "name": "role", "gate": "lead", "texts": { "true": { "fa": "سرپرست", "en": "Lead" } } },
             { "name": "canCreate", "gate": "createIn" },
-            { "name": "sprintDates", "expression": "' - ' + coalesce(left(text(row.sprintStart), 10), '') + ' - ' + coalesce(left(text(row.sprintEnd), 10), '')" },
+            { "name": "sprintDates", "expression": "' - ' + coalesce(dateOf(row.sprintStart), '') + ' - ' + coalesce(dateOf(row.sprintEnd), '')" },
             {
               "name": "sprintLine",
               "expression": "if(row.sprintName == null, '@none', row.sprintName + row.sprintDates + if(isEmpty(row.sprintGoal), '', ' - ' + row.sprintGoal))",
@@ -623,13 +623,36 @@
           "task-admin-transitions": {
             "title": { "en": "Transitions of a space", "fa": "گذارهای فضا" },
             "permission": "tasks.work-space.write",
-            "provider": "record-pairs",
-            "recordType": "tasks.status",
-            "where": { "work-space": "param:id", "is-active": true },
-            "sort": ["sort-order"],
-            "label": "name",
-            "pair": { "recordType": "tasks.transition", "from": "from-status", "to": "to-status", "where": { "work-space": "param:id" } },
-            "id": "id"
+            "read": {
+              "recordType": "tasks.status",
+              "fields": ["name", "sort-order"],
+              "where": { "work-space": "param:id", "is-active": true },
+              "sort": ["sort-order"]
+            },
+            "stages": [
+              { "select": { "from": "id", "fromLabel": "name" } },
+              {
+                "join": {
+                  "read": {
+                    "recordType": "tasks.status",
+                    "fields": ["name", "sort-order"],
+                    "where": { "work-space": "param:id", "is-active": true },
+                    "sort": ["sort-order"]
+                  },
+                  "many": true,
+                  "columns": { "to": "id", "toLabel": "name" }
+                }
+              },
+              { "where": "row.from != row.to" },
+              {
+                "join": {
+                  "read": { "recordType": "tasks.transition", "fields": ["from-status", "to-status"], "where": { "work-space": "param:id" } },
+                  "match": { "from": "from-status", "to": "to-status" },
+                  "columns": { "transition": "id" }
+                }
+              },
+              { "compute": { "id": "param.id", "allowed": "if(isEmpty(row.transition), 'false', 'true')" } }
+            ]
           }
         }
       },
@@ -766,7 +789,7 @@
               { "name": "lateWord", "expression": "if(row.late == true, '@overdue', '')", "texts": { "@overdue": { "fa": "عقب‌افتاده", "en": "Overdue" } } },
               {
                 "name": "cardDue",
-                "expression": "if(row['due-date'] == null, '', ' - ' + left(text(row['due-date']), 10) + if(row.late == true, ' (' + row.lateWord + ')', ''))"
+                "expression": "if(row['due-date'] == null, '', ' - ' + dateOf(row['due-date']) + if(row.late == true, ' (' + row.lateWord + ')', ''))"
               },
               { "name": "cardSubtitle", "expression": "row.who + if(row['story-points'] != null, ' - ' + text(row['story-points']), '') + row.cardDue" },
               { "name": "badgeText", "expression": "row.priority", "texts": "tasks.item.priority" },

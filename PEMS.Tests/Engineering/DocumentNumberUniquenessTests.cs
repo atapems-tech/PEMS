@@ -31,7 +31,7 @@ public class DocumentNumberUniquenessTests
 
         var sharedNumber = $"TEST-DUP-{Guid.NewGuid():N}".Substring(0, 30);
 
-        ctx.EngineeringDocuments.Add(new EngineeringDocument
+        ctx.Set<EngineeringDocument>().Add(new EngineeringDocument
         {
             DocumentNo = sharedNumber,
             Title = "First",
@@ -41,7 +41,7 @@ public class DocumentNumberUniquenessTests
         });
         await ctx.SaveChangesAsync();
 
-        ctx.EngineeringDocuments.Add(new EngineeringDocument
+        ctx.Set<EngineeringDocument>().Add(new EngineeringDocument
         {
             DocumentNo = sharedNumber,
             Title = "Second - should collide",

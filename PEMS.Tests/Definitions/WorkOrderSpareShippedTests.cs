@@ -25,12 +25,13 @@ public class WorkOrderSpareShippedTests
         public Task<ActionOutcome> RunAsync(Func<Task<ActionOutcome>> body, CancellationToken ct) => body();
     }
 
-    /// <summary>Runs the shipped action over the in-memory database, without its two phase steps (they have tests of their own).</summary>
+    /// <summary>Runs the shipped action over the in-memory database, without the check of the work order and its log (they have tests of their own).</summary>
     private static async Task<(bool Success, string? Error, string? ErrorFa)> RunAsync(PEMSDbContext db, string action, params (string Name, object? Value)[] values)
     {
         var parameters = (JsonObject)ShippedDefinitions.Payload("action", action)["parameters"]!.DeepClone();
         var steps = parameters["steps"]!.AsArray();
-        foreach (var phase in steps.Where(s => ((string)s!["handler"]!).StartsWith("phase.", StringComparison.Ordinal)).ToList()) steps.Remove(phase);
+        steps.RemoveAt(steps.Count - 1);
+        steps.RemoveAt(0);
         var services = new ServiceCollection().AddSingleton(db).AddSingleton<IDefinitionAccess>(new Allowed())
             .AddSingleton<IEnumerable<IActionHandler>>(sp =>
             {
@@ -65,7 +66,7 @@ public class WorkOrderSpareShippedTests
         db.AddRange(a, b, item, wo1, wo2);
         await db.SaveChangesAsync();
         var loc = new StorageLocation { WarehouseId = b.WarehouseId, Code = "B-01", Name = "B1", IsActive = true };
-        db.StorageLocations.Add(loc);
+        db.Set<StorageLocation>().Add(loc);
         await db.SaveChangesAsync();
         return new Env { Db = db, Item = item.MaterialItemId, WhA = a.WarehouseId, WhB = b.WarehouseId, Loc = loc.StorageLocationId, Wo1 = wo1.WorkOrderId, Wo2 = wo2.WorkOrderId };
     }
@@ -115,7 +116,7 @@ public class WorkOrderSpareShippedTests
     {
         var e = await NewAsync();
         var locA = new StorageLocation { WarehouseId = e.WhA, Code = "A-01", Name = "A1", IsActive = true };
-        e.Db.StorageLocations.Add(locA);
+        e.Db.Set<StorageLocation>().Add(locA);
         await e.Db.SaveChangesAsync();
         var nullRow = Stock(e, e.WhA, null, 1);
         var locRow = Stock(e, e.WhA, locA.StorageLocationId, 900);
@@ -237,7 +238,7 @@ public class WorkOrderSpareShippedTests
         Assert.True((await ReturnAsync(e.Db, usageId, e.Wo1, 1)).Success);
 
         var ret = await e.Db.Set<InventoryTransaction>().SingleAsync(t => t.TransactionType == "Return");
-        Assert.Equal(("Manual", (int?)null, "برگشت از WorkOrder #" + e.Wo1), (ret.ReferenceType, ret.WorkOrderId, ret.Reason));
+        Assert.Equal(("Manual", (int?)null, "Returned from WorkOrder #" + e.Wo1), (ret.ReferenceType, ret.WorkOrderId, ret.Reason));
         Assert.Null((await e.Db.Set<MaintenanceSpareUsage>().SingleAsync()).TotalCost);   // no unit cost: no total
     }
 
@@ -259,7 +260,7 @@ public class WorkOrderSpareShippedTests
         Assert.Equal((e.Wo1, e.Item, 4m, (decimal?)2.5m, (decimal?)10m, true), (usage.WorkOrderId, usage.MaterialItemId, usage.Quantity, usage.UnitCost, usage.TotalCost, usage.IsActive));
         var issue = await e.Db.Set<InventoryTransaction>().SingleAsync();
         Assert.Equal(("Issue", 4m, "WorkOrder", (int?)e.Wo1, (int?)e.Wo1, e.WhB, (int?)e.Loc), (issue.TransactionType, issue.Quantity, issue.ReferenceType, issue.ReferenceId, issue.WorkOrderId, issue.WarehouseId, issue.StorageLocationId));
-        Assert.Equal("مصرف در WorkOrder #" + e.Wo1, issue.Reason);
+        Assert.Equal("Used in WorkOrder #" + e.Wo1, issue.Reason);
     }
 
     [Theory]
@@ -292,13 +293,13 @@ public class WorkOrderSpareShippedTests
     [Theory]
     [InlineData("work-order-add-spare-usage")]
     [InlineData("work-order-return-spare-usage")]
-    public void Both_actions_are_one_transaction_that_starts_with_the_phase_check_and_ends_with_its_log(string action)
+    public void Both_actions_are_one_transaction_that_starts_with_the_gate_of_the_work_order_and_ends_with_its_log(string action)
     {
         var payload = ShippedDefinitions.Payload("action", action);
         Assert.Equal(("action.steps", "WorkOrder.Edit"), ((string?)payload["handler"], (string?)payload["permission"]));
         Assert.Null(payload["parameters"]!["transaction"]);
         var steps = payload["parameters"]!["steps"]!.AsArray();
-        Assert.Equal(("phase.check", "phase.record"), ((string?)steps[0]!["handler"], (string?)steps[^1]!["handler"]));
+        Assert.Equal(("actuals", "work.order-change"), ((string?)steps[0]!["parameters"]!["gate"], (string?)steps[^1]!["parameters"]!["recordType"]));
         foreach (var step in steps.Where(s => (string?)s!["handler"] == "record.read")) Assert.Empty(new RecordReadAction(null!).ValidateParameters((JsonObject)step!["parameters"]!));
         foreach (var step in steps.Where(s => (string?)s!["handler"] == "record.post")) Assert.Empty(new RecordPostAction(null!).ValidateParameters((JsonObject)step!["parameters"]!));
     }

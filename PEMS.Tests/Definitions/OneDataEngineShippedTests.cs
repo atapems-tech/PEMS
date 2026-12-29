@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
@@ -21,6 +22,25 @@ public sealed class OneDataEngineShippedTests
     public void Every_source_of_records_names_a_shipped_model_and_its_fields()
         => NoProblems(ShippedDefinitions.All("data-source").Where(d => JsonText.Str(d.Payload["provider"]) is "record" or "record-options" or "record-aggregate" && OnModel(d.Payload["parameters"]))
             .SelectMany(d => RecordSchemaApplier.Usage(d.Key, (JsonObject)d.Payload["parameters"]!, Models.Value)));
+
+    /// <summary>A page asks its source for one record by a name; a source that reads a value of the request under another name would find nothing.</summary>
+    [Fact]
+    public void Every_page_asks_for_its_record_by_the_name_its_source_reads()
+    {
+        var reads = ShippedDefinitions.All("data-source").ToDictionary(d => "/d/" + d.Key, d => Regex.Matches(d.Payload.ToJsonString(), "param:([\\w-]+)").Select(m => m.Groups[1].Value).ToHashSet());
+        var asked = ShippedDefinitions.All("page").SelectMany(p => Records(p.Payload).Select(r => (p.Key, Source: (string)r["source"]!, By: (string?)r["idField"] ?? "id"))).ToList();
+        Assert.True(asked.Count > 60, asked.Count.ToString());
+        NoProblems(asked.Select(a => (a.Key, Url: a.Source.Split('?'), a.By)).Where(a => reads.TryGetValue(a.Url[0], out var names) && names.Count > 0
+                && !names.Overlaps(Regex.Matches(a.Url.ElementAtOrDefault(1) ?? "", "(?:^|&)(?:f\\.)?([\\w-]+)=").Select(m => m.Groups[1].Value).Append(a.By)))
+            .Select(a => $"{a.Key}: {a.Url[0]} is asked by {a.By}"));
+    }
+
+    private static IEnumerable<JsonObject> Records(JsonNode? node) => node switch
+    {
+        JsonObject o => (o["bindings"]?["record"] is JsonObject r && r["source"] is not null && (bool?)r["first"] != true ? new[] { r } : []).Concat(o.SelectMany(p => Records(p.Value))),
+        JsonArray a => a.SelectMany(Records),
+        _ => [],
+    };
 
     [Fact]
     public void Every_step_on_records_names_a_shipped_model_and_its_fields()

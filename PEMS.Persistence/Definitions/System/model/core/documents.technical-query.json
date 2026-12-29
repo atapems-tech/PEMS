@@ -229,8 +229,8 @@
           { "field": "description", "kind": "text", "maxLength": 4000, "span": null },
           { "field": "project", "optionsFrom": "report-projects" },
           { "field": "discipline", "optionsFrom": "tq-disciplines" },
-          { "field": "related-document", "label": { "en": "Related document id", "fa": "شناسه‌ی سند مرتبط" }, "kind": "number" },
-          { "field": "related-equipment", "label": { "en": "Related equipment id", "fa": "شناسه‌ی تجهیز مرتبط" }, "kind": "number", "optionsFrom": null },
+          { "field": "related-document", "optionsFrom": "document-options", "searched": true, "label": { "en": "Related document", "fa": "سند مرتبط" } },
+          { "field": "related-equipment", "optionsFrom": "equipment-options", "searched": true, "label": { "en": "Related equipment", "fa": "تجهیز مرتبط" } },
           { "field": "required-response-date", "label": { "en": "Required response date", "fa": "تاریخ پاسخ مورد نیاز" }, "kind": "date" },
           { "field": "priority", "maxLength": null }
         ]

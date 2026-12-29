@@ -1,7 +1,7 @@
-using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using PEMS.Application.Definitions;
+using PEMS.Persistence.Definitions;
 using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
@@ -60,99 +60,27 @@ public static partial class ModelAdoptions
             values[slug] = map with { Column = valueColumn };
             columns[slug] = ValuesReadSql(valueColumn, map.Values, FlowOf(type, slug, columns));
         }
-        // a reference on two columns reads as target/id and is written to both
-        var references = new Dictionary<string, AdoptedReference>(StringComparer.Ordinal);
-        foreach (var (slug, map) in adopt.References)
-        {
-            var idColumn = columnOf(map.Id);
-            var typeColumn = map.Type is null ? null : columnOf(map.Type);
-            if (idColumn is null || (map.Type is not null && typeColumn is null)) continue;
-            var resolved = new AdoptedReference(idColumn, typeColumn, map.Types);
-            references[slug] = resolved;
-            columns[slug] = ReadSql(resolved, type.Field(slug)?.Targets ?? map.Types.Keys.ToList());
-        }
         ResolveSides(adopt, model, where, columns, problems, out var children, out var links);
         if (problems.Count == 0) OwnColumns(type, adopt, tableName, present, columns, constants);
-        return new AdoptedTable(tableName, columns) { References = references, Values = values, Constants = constants, Children = children, Links = links };
+        return new AdoptedTable(tableName, columns) { Values = values, Constants = constants, Children = children, Links = links };
     }
 
-    /// <summary>Resolves the table of the adopted model <paramref name="type"/> from the EF metadata (<paramref name="model"/>) of its catalog entity and
-    /// records it (<see cref="TableOf"/>).</summary>
-    public static IReadOnlyList<string> Register(RecordType type, EntityCatalog catalog, IModel model, IReadOnlySet<string>? present = null)
+    /// <summary>Resolves the table of the adopted model <paramref name="type"/> (its side rows from the EF metadata <paramref name="model"/>)
+    /// and records it (<see cref="TableOf"/>).</summary>
+    public static IReadOnlyList<string> Register(RecordType type, IModel model, IReadOnlySet<string>? present = null)
     {
-        var (table, problems) = Resolve(type, catalog, model, present);
+        var (table, problems) = Resolve(type, model, present);
         if (table is not null) Set(type.Key, table);
         return problems;
     }
 
     /// <summary>What <see cref="Register"/> records, without recording it (the schema plans a draft by it); no table when the adoption is refused.</summary>
-    public static (AdoptedTable? Table, IReadOnlyList<string> Problems) Resolve(RecordType type, EntityCatalog catalog, IModel model,
+    public static (AdoptedTable? Table, IReadOnlyList<string> Problems) Resolve(RecordType type, IModel model,
         IReadOnlySet<string>? present = null)
     {
         if (type.Adopt is not { } adopt) return (null, []);
         var where = $"model {type.Key}: adopt";
-        if (AdoptedTables.Refused(type.Key, adopt, catalog, model) is { } refused) return (null, [$"{where}: {refused}"]);
-        if (adopt.Store is { } named) return ResolveTable(type, adopt, named, model, where, present);   // no entity, the definition names the table
-        if (catalog.Get(adopt.Entity) is not { } entity || model.FindEntityType(entity.ClrType) is not { } efType || efType.GetTableName() is not { } tableName)
-            return (null, [$"{where}: '{adopt.Entity}' is not a mapped entity of the catalog."]);
-        var store = StoreObjectIdentifier.Table(tableName, efType.GetSchema());
-        var problems = new List<string>();
-        // a table-per-type entity: each property is a column of the child table or of the base table
-        StoreObjectIdentifier? baseStore = null;
-        IEntityType? baseType = null;
-        if (adopt.Base is { } baseName)
-        {
-            baseType = catalog.Get(baseName) is { } baseEntity ? model.FindEntityType(baseEntity.ClrType) : null;
-            if (baseType?.GetTableName() is not { } baseTable || efType.BaseType != baseType || TableName(baseType) == TableName(efType))
-                return (null, [$"{where}: '{baseName}' is not the mapped base entity of {entity.Name} with a table of its own."]);
-            baseStore = StoreObjectIdentifier.Table(baseTable, baseType.GetSchema());
-        }
-        var childColumns = new HashSet<string>(StringComparer.Ordinal);
-        var baseColumns = new HashSet<string>(StringComparer.Ordinal);
-        string? ColumnOf(string propertyName)
-        {
-            var property = efType.FindProperty(propertyName);
-            if (property?.GetColumnName(store) is { } own) { childColumns.Add(Bracket(own)); return Bracket(own); }
-            if (baseStore is { } inBase && property?.GetColumnName(inBase) is { } inherited) { baseColumns.Add(Bracket(inherited)); return Bracket(inherited); }
-            problems.Add($"{where}: '{propertyName}' is not a mapped column of {entity.Name}.");
-            return null;
-        }
-        var mapped = Mapped(type, adopt, model, where, TableName(efType), entity.KeyProperty, ColumnOf, present, problems);
-        if (problems.Count > 0) return (null, problems);
-        if (baseType is null) return (mapped, []);
-        var (inView, problem) = OverTwoTables(type.Key, entity, mapped, (efType, childColumns), (baseType, baseStore!.Value, baseColumns));
-        if (inView is null) return (null, [$"{where}: {problem}"]);
-        return (inView, adopt.Write ? Unfilled(where, adopt, baseType, baseStore.Value, baseColumns, inView.Parts!.BaseKey) : []);
-    }
-
-    /// <summary>The model reads the view [module].[model]; the writes go to the two real tables.</summary>
-    private static (AdoptedTable? Table, string? Problem) OverTwoTables(string model, EntityRegistration entity, AdoptedTable mapped,
-        (IEntityType Type, HashSet<string> Columns) child, (IEntityType Type, StoreObjectIdentifier Store, HashSet<string> Columns) parent)
-    {
-        if (!RecordSql.IsModelKey(model, out var moduleSlug, out var modelSlug)) return (null, "only a model adopts an entity over two tables.");
-        var key = mapped.Columns["id"];
-        if (parent.Type.FindProperty(entity.KeyProperty)?.GetColumnName(parent.Store) is not { } parentKey)
-            return (null, $"the key of {entity.Name} is not a column of its base table.");
-        parent.Columns.Remove(key);
-        if (child.Columns.FirstOrDefault(c => c != key && parent.Columns.Contains(c)) is { } twice)
-            return (null, $"the column {twice} is mapped in both tables of {entity.Name}; the view cannot carry both under one name.");
-        return (mapped with
-        {
-            Table = ModelSql.Table(moduleSlug, modelSlug), BaseColumns = parent.Columns,
-            Parts = new AdoptedParts(TableName(child.Type), TableName(parent.Type), key, Bracket(parentKey)),
-        }, null);
-    }
-
-    private static List<string> Unfilled(string where, ModelAdoption adopt, IEntityType baseType, StoreObjectIdentifier store, HashSet<string> baseColumns,
-        string key)
-    {
-        var left = adopt.Earlier is not { } earlier ? []
-            : earlier.Columns.Values.Concat(earlier.Values.Values.Select(v => v.Column))
-            .Concat(earlier.References.Values.SelectMany(r => new[] { r.Id, r.Type ?? r.Id })).ToHashSet(StringComparer.Ordinal);
-        return baseType.GetProperties()
-            .Where(p => !p.IsNullable && !left.Contains(p.Name) && p.ValueGenerated == ValueGenerated.Never && p.GetDefaultValueSql(store) is null
-            && !p.TryGetDefaultValue(store, out _)
-                && p.GetColumnName(store) is { } name && !baseColumns.Contains(Bracket(name)) && Bracket(name) != key)
-            .Select(p => $"{where}: base column '{p.GetColumnName(store)}' is required and not mapped.").ToList();
+        if (AdoptedTables.Refused(type.Key, adopt, model) is { } refused) return (null, [$"{where}: {refused}"]);
+        return adopt.Store is { } store ? ResolveTable(type, adopt, store, model, where, present) : (null, [$"{where}: it names no table."]);
     }
 }

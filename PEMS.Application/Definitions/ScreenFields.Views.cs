@@ -24,7 +24,7 @@ public static partial class ScreenFields
         ["tree"] = new(["parent", "title"], [.. Shown, "parent", "filters", "height"]),
         ["org-chart"] = new(["parent", "title"], ["title", "subtitle", "badge", "parent", "filters", "filter", "summary"]),   // filter and summary (rows mode)
         ["preview"] = new(["file"], ["file", "pins", "save"]),   // the file of a record, its comment pins and their save
-        // the files of a record (a file model with a reference owner), newest first
+        // the files of a record (a file model whose owner field holds model/id), newest first
         ["attachments"] = new(["model", "owner"], ["model", "owner", "name", "file"]),
     };
 

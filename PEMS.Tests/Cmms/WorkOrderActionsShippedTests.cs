@@ -25,7 +25,7 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
         Ctx.Set<MaintenancePlan>().Add(plan);
         await Ctx.SaveChangesAsync();
         var id = await CreateAsync();
-        (await Ctx.WorkOrders.SingleAsync(w => w.WorkOrderId == id)).MaintenancePlanId = plan.MaintenancePlanId;
+        (await Ctx.Set<WorkOrder>().SingleAsync(w => w.WorkOrderId == id)).MaintenancePlanId = plan.MaintenancePlanId;
         await Ctx.SaveChangesAsync();
         await PlanAsync(id);
         Assert.True((await AssignExecutorAsync(id, null, Executor.EmployeeId, DisciplineHead)).Success);
@@ -36,7 +36,7 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
     private async Task<Permit> PermitAsync(int order, string status = "Active", string type = "HotWork")
     {
         var permit = new Permit { PermitNumber = "PTW-" + Guid.NewGuid().ToString("N")[..6], PermitType = type, Title = "p", WorkOrderId = order, Status = status, RequestedByEmployeeId = Ops.EmployeeId!.Value, IsActive = true };
-        Ctx.Permits.Add(permit);
+        Ctx.Set<Permit>().Add(permit);
         await Ctx.SaveChangesAsync();
         return permit;
     }
@@ -119,7 +119,7 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
         Ctx.Set<MaintenancePlan>().Add(plan);
         await Ctx.SaveChangesAsync();
         var order = new WorkOrder { EquipmentId = EquipmentId, WorkOrderNumber = "WO-OLD-1", WorkOrderType = "Preventive", Priority = "Medium", Status = "Open", MaintenancePlanId = plan.MaintenancePlanId, IsActive = true };
-        Ctx.WorkOrders.Add(order);
+        Ctx.Set<WorkOrder>().Add(order);
         await Ctx.SaveChangesAsync();
         var id = order.WorkOrderId;
 
@@ -194,8 +194,8 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
     public async Task The_failure_mode_and_cause_come_from_the_catalogue_once_there_is_one()
     {
         var id = await InExecutionAsync("Corrective");
-        Ctx.FailureModes.AddRange(new FailureMode { Code = "ELP", Name = "External leakage", IsActive = true }, new FailureMode { Code = "OLD", Name = "Old mode", IsActive = false });
-        Ctx.FailureCauses.Add(new FailureCause { Code = "WEAR", Name = "Wear and tear", IsActive = true });
+        Ctx.Set<FailureMode>().AddRange(new FailureMode { Code = "ELP", Name = "External leakage", IsActive = true }, new FailureMode { Code = "OLD", Name = "Old mode", IsActive = false });
+        Ctx.Set<FailureCause>().Add(new FailureCause { Code = "WEAR", Name = "Wear and tear", IsActive = true });
         await Ctx.SaveChangesAsync();
 
         Assert.Contains("Failure mode 'Nonsense' is not in the ISO 14224 catalog", await Fail(id, "record-completion", Executor, Data("Nonsense", null)));
@@ -204,7 +204,7 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
         await Do(id, "record-completion", Executor, null, Data("External leakage", "WEAR"));   // by its name or its code: the code is kept
         var order = await Wo(id);
         Assert.Equal(("ELP", "WEAR"), (order.FailureModeCode, order.FailureCauseCode));
-        Assert.Equal(((int?)(await Ctx.FailureModes.SingleAsync(m => m.Code == "ELP")).FailureModeId, (int?)(await Ctx.FailureCauses.SingleAsync()).FailureCauseId), (order.FailureModeId, order.FailureCauseId));
+        Assert.Equal(((int?)(await Ctx.Set<FailureMode>().SingleAsync(m => m.Code == "ELP")).FailureModeId, (int?)(await Ctx.Set<FailureCause>().SingleAsync()).FailureCauseId), (order.FailureModeId, order.FailureCauseId));
     }
 
     [Fact]
@@ -257,7 +257,7 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
     //  the reopening
     // ==============================================================================================================
 
-    /// <summary>The reopened order is verified and approved again; the rest of the reopening (right, reason, log) is in WorkOrderPhaseAccessShippedTests.</summary>
+    /// <summary>The reopened order is verified and approved again; the rest of the reopening (right, reason, log) is in WorkOrderGatesShippedTests.</summary>
     [Fact]
     public async Task A_closed_order_is_reopened_for_a_new_verification()
     {

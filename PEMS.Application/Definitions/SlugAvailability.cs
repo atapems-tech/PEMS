@@ -9,7 +9,7 @@ public sealed record SlugQuery(string Kind, string? Module, string? Model, strin
     IReadOnlyCollection<string>? Taken = null);
 
 /// <summary>Is a slug free among its siblings, and the first free one. The siblings come from the published definitions of the four kinds through the
-/// definition store (which reads <c>[admin]</c> first, then the old tables), so the check knows no module: a module among the modules.</summary>
+/// definition store, so the check knows no module: a module among the modules.</summary>
 public sealed class SlugAvailability(IDefinitionStore store, ISlugDrafts? drafts = null)
 {
     public async Task<SlugCheck> CheckAsync(SlugQuery q, CancellationToken ct = default)
@@ -123,7 +123,7 @@ public sealed class DefinitionSlugDrafts(IDefinitionService definitions) : ISlug
     public async Task<string?> DraftPayloadAsync(string kind, string key, string appKey, CancellationToken ct = default)
     {
         if (await definitions.FindAsync(appKey, DefinitionSections.HeadedBy(kind) ?? kind, key, ct) is not { HasDraft: true } row) return null;
-        return await definitions.GetDraftAsync(row.Id, ct) is { Success: true, Value: { } draft } ? DefinitionSections.HeadOf(row.Kind, row.Key, draft.PayloadJson)
-            : null;
+        return await definitions.GetDraftAsync(row.Id, ct) is { Success: true, Value: { } draft }
+            ? DefinitionSections.HeadOf(row.Kind, row.Key, draft.PayloadJson) : null;
     }
 }

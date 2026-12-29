@@ -61,8 +61,8 @@
             }
           ]
         },
+        "record": "employee",
         "fields": [
-          { "use": "organization.employee-of-the-form" },
           { "field": "certification", "optionsFrom": "employee-certification-choices" },
           { "field": "certificate-number", "maxLength": 100 },
           { "field": "issuer", "maxLength": 200 },

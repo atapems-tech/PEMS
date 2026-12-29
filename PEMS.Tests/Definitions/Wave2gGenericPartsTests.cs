@@ -26,8 +26,8 @@ public sealed class Wave2gGenericPartsTests
             new Discipline { Code = "PROC", Name = "Process", ImportAliases = "PR" },
             new Discipline { Code = "ELEC", Name = "Electrical" },
             new Discipline { Code = "OLD", Name = "Retired", IsActive = false });
-        db.DocumentTypeCodes.AddRange(new DocumentTypeCode { Code = "DWG", Name = "Drawing", ImportAliases = "DRW" }, new DocumentTypeCode { Code = "RPT", Name = "Report" });
-        db.VendorDocumentTypologyCodes.Add(new VendorDocumentTypologyCode { Code = "A01", Description = "Datasheet for pumps" });
+        db.Set<DocumentTypeCode>().AddRange(new DocumentTypeCode { Code = "DWG", Name = "Drawing", ImportAliases = "DRW" }, new DocumentTypeCode { Code = "RPT", Name = "Report" });
+        db.Set<VendorDocumentTypologyCode>().Add(new VendorDocumentTypologyCode { Code = "A01", Description = "Datasheet for pumps" });
         await db.SaveChangesAsync();
         return new CodeListMatcher(db, Store());
     }
@@ -72,13 +72,12 @@ public sealed class Wave2gGenericPartsTests
     [Fact]
     public void The_shipped_matchers_name_entities_and_properties_of_the_product()
     {
-        var db = PemsDbContextFactory.CreateInMemory("w2g-shape-" + Guid.NewGuid());
         foreach (var (key, node) in ShippedDefinitions.Settings("codeMatchers"))
         {
             var spec = node!.AsObject();
-            var entity = db.Model.GetEntityTypes().Single(e => e.ClrType.Name == (string)spec["entity"]!);
+            var table = EntityCatalog.Default().Get((string)spec["entity"]!)!;
             foreach (var property in new[] { "code", "name", "aliases", "active" }.Select(p => (string?)spec[p]).OfType<string>())
-                Assert.NotNull(entity.ClrType.GetProperty(property));
+                Assert.Contains(property, table.Readable);
             Assert.All(spec["steps"]!.AsArray(), step => Assert.Contains((string)step!, CodeListSteps.All));
         }
     }

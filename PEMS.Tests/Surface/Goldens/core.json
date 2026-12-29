@@ -1,5 +1,21 @@
 {
   "addresses": {
+    "/core/applied-package": {
+      "kind": "slug",
+      "target": "/p/core.applied-package"
+    },
+    "/core/applied-package/new": {
+      "kind": "slug",
+      "target": "/f/core.applied-package"
+    },
+    "/core/applied-package/{id}": {
+      "kind": "slug",
+      "target": "/p/core.applied-package._detail?id={id}"
+    },
+    "/core/applied-package/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/core.applied-package/{id}"
+    },
     "/core/audit-log": {
       "kind": "slug",
       "target": "/p/core.audit-log"
@@ -32,6 +48,26 @@
       "kind": "slug",
       "target": "/f/core.authorization-audit/{id}"
     },
+    "/core/database-update-run": {
+      "kind": "slug",
+      "target": "/p/core.database-update-run"
+    },
+    "/core/database-update-run/new": {
+      "kind": "slug",
+      "target": "/f/core.database-update-run"
+    },
+    "/core/database-update-run/{id}": {
+      "kind": "slug",
+      "target": "/p/core.database-update-run._detail?id={id}"
+    },
+    "/core/database-update-run/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/core.database-update-run/{id}"
+    },
+    "/core/definition": {
+      "kind": "slug",
+      "target": "/p/core.definition"
+    },
     "/core/definition-grant": {
       "kind": "slug",
       "target": "/p/core.definition-grant"
@@ -47,6 +83,50 @@
     "/core/definition-grant/{id}/edit": {
       "kind": "slug",
       "target": "/f/core.definition-grant/{id}"
+    },
+    "/core/definition/new": {
+      "kind": "slug",
+      "target": "/f/core.definition"
+    },
+    "/core/definition/{id}": {
+      "kind": "slug",
+      "target": "/p/core.definition._detail?id={id}"
+    },
+    "/core/definition/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/core.definition/{id}"
+    },
+    "/core/navigation-menu-item": {
+      "kind": "slug",
+      "target": "/p/core.navigation-menu-item"
+    },
+    "/core/navigation-menu-item/new": {
+      "kind": "slug",
+      "target": "/f/core.navigation-menu-item"
+    },
+    "/core/navigation-menu-item/{id}": {
+      "kind": "slug",
+      "target": "/p/core.navigation-menu-item._detail?id={id}"
+    },
+    "/core/navigation-menu-item/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/core.navigation-menu-item/{id}"
+    },
+    "/core/numbering-scheme": {
+      "kind": "slug",
+      "target": "/p/core.numbering-scheme"
+    },
+    "/core/numbering-scheme/new": {
+      "kind": "slug",
+      "target": "/f/core.numbering-scheme"
+    },
+    "/core/numbering-scheme/{id}": {
+      "kind": "slug",
+      "target": "/p/core.numbering-scheme._detail?id={id}"
+    },
+    "/core/numbering-scheme/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/core.numbering-scheme/{id}"
     },
     "/core/permission": {
       "kind": "slug",
@@ -240,6 +320,14 @@
       "kind": "slug",
       "target": "/f/core.user/{id}"
     },
+    "/f/core.applied-package": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.applied-package/{id}": {
+      "found": false,
+      "kind": "form"
+    },
     "/f/core.audit-log": {
       "found": false,
       "kind": "form"
@@ -256,11 +344,43 @@
       "found": false,
       "kind": "form"
     },
+    "/f/core.database-update-run": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.database-update-run/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.definition": {
+      "found": false,
+      "kind": "form"
+    },
     "/f/core.definition-grant": {
       "found": false,
       "kind": "form"
     },
     "/f/core.definition-grant/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.definition/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.navigation-menu-item": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.navigation-menu-item/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.numbering-scheme": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.numbering-scheme/{id}": {
       "found": false,
       "kind": "form"
     },
@@ -360,6 +480,14 @@
       "found": false,
       "kind": "form"
     },
+    "/p/core.applied-package": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.applied-package._detail": {
+      "found": false,
+      "kind": "page"
+    },
     "/p/core.audit-log": {
       "found": false,
       "kind": "page"
@@ -376,11 +504,43 @@
       "found": false,
       "kind": "page"
     },
+    "/p/core.database-update-run": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.database-update-run._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.definition": {
+      "found": false,
+      "kind": "page"
+    },
     "/p/core.definition-grant": {
       "found": false,
       "kind": "page"
     },
     "/p/core.definition-grant._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.definition._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.navigation-menu-item": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.navigation-menu-item._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.numbering-scheme": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.numbering-scheme._detail": {
       "found": false,
       "kind": "page"
     },
@@ -484,35 +644,42 @@
   "appliers": {},
   "definitions": {
     "menu": [
+      "core.applied-package-model-menu",
       "core.audit-log-model-menu",
       "core.authorization-audit-model-menu",
       "core.component-catalog-screen-menu",
-      "core.database-update-screen-menu",
+      "core.database-update-run-model-menu",
       "core.definition-editor-screen-menu",
+      "core.definition-grant-model-menu",
       "core.definition-kinds-screen-menu",
+      "core.definition-model-menu",
       "core.definition-studio-screen-menu",
-      "core.definition-workbench-screen-menu",
       "core.designer-modules-screen-menu",
       "core.discipline-workspaces-screen-menu",
       "core.executive-dashboard-screen-menu",
       "core.home-screen-menu",
       "core.import-center-screen-menu",
       "core.license-screen-menu",
-      "core.migrator-history-screen-menu",
       "core.my-work-screen-menu",
-      "core.navigation-menu-screen-menu",
-      "core.numbering-screen-menu",
+      "core.navigation-menu-item-model-menu",
+      "core.numbering-scheme-model-menu",
       "core.project-model-menu",
       "core.quick-setup-screen-menu",
       "core.role-model-menu",
+      "core.security-event-model-menu",
       "core.settings-screen-menu",
       "core.staged-import-batch-model-menu",
       "core.user-model-menu"
     ],
     "model": [
+      "core.applied-package",
       "core.audit-log",
       "core.authorization-audit",
+      "core.database-update-run",
+      "core.definition",
       "core.definition-grant",
+      "core.navigation-menu-item",
+      "core.numbering-scheme",
       "core.permission",
       "core.project",
       "core.role",
@@ -536,6 +703,29 @@
   "facts": {
     "flows": {},
     "records": {
+      "core.applied-package": {
+        "fields": {
+          "applied-at": {},
+          "applied-by": {},
+          "backup-point": {},
+          "kind": {},
+          "package-hash": {},
+          "succeeded": {},
+          "summary": {},
+          "version": {}
+        },
+        "read": {
+          "roles": [
+            "SystemAdmin"
+          ]
+        },
+        "write": {
+          "create": "core.applied-package.write",
+          "delete": "core.applied-package.delete",
+          "edit": "core.applied-package.write",
+          "roles": []
+        }
+      },
       "core.audit-log": {
         "fields": {
           "action": {},
@@ -562,7 +752,18 @@
       "core.authorization-audit": {
         "fields": {
           "action-name": {},
-          "decision": {},
+          "decision": {
+            "choices": [
+              "allow",
+              "denied-by-ownership",
+              "denied-by-policy",
+              "denied-by-role",
+              "denied-by-scope",
+              "denied-by-sod",
+              "denied-by-workflow-state",
+              "sod-override"
+            ]
+          },
           "ip-address": {},
           "reason": {},
           "resource-id": {},
@@ -584,14 +785,77 @@
           "roles": []
         }
       },
+      "core.database-update-run": {
+        "fields": {
+          "completed-at": {},
+          "error": {},
+          "from-migration": {},
+          "migrations-applied": {},
+          "mode": {},
+          "performed-by": {},
+          "started-at": {},
+          "succeeded": {},
+          "to-migration": {},
+          "trigger": {}
+        },
+        "read": {
+          "roles": [
+            "SystemAdmin"
+          ]
+        },
+        "write": {
+          "create": "core.database-update-run.write",
+          "delete": "core.database-update-run.delete",
+          "edit": "core.database-update-run.write",
+          "roles": []
+        }
+      },
+      "core.definition": {
+        "fields": {
+          "app-key": {},
+          "is-customized": {},
+          "key": {},
+          "kind": {
+            "choices": [
+              "flow",
+              "model",
+              "module",
+              "screen"
+            ]
+          }
+        },
+        "read": {
+          "roles": [
+            "SystemAdmin"
+          ]
+        },
+        "write": {
+          "create": "core.definition.write",
+          "delete": "core.definition.delete",
+          "edit": "core.definition.write",
+          "roles": []
+        }
+      },
       "core.definition-grant": {
         "fields": {
           "definition-key": {},
           "effect": {
+            "choices": [
+              "allow",
+              "deny"
+            ],
             "default": "allow"
           },
           "granted-by": {},
-          "kind": {},
+          "kind": {
+            "choices": [
+              "action",
+              "data-source",
+              "form",
+              "model",
+              "page"
+            ]
+          },
           "reason": {},
           "role-name": {}
         },
@@ -605,6 +869,70 @@
           "roles": [
             "SystemAdmin"
           ]
+        }
+      },
+      "core.navigation-menu-item": {
+        "fields": {
+          "action": {},
+          "area": {},
+          "badge-key": {},
+          "controller": {},
+          "icon": {},
+          "key": {},
+          "kind": {
+            "choices": [
+              "link",
+              "section",
+              "subheading"
+            ]
+          },
+          "parent-key": {},
+          "title-en": {},
+          "title-fa": {},
+          "visibility-rule": {}
+        },
+        "read": {
+          "roles": [
+            "SystemAdmin"
+          ]
+        },
+        "write": {
+          "create": "core.navigation-menu-item.write",
+          "delete": "core.navigation-menu-item.delete",
+          "edit": "core.navigation-menu-item.write",
+          "roles": []
+        }
+      },
+      "core.numbering-scheme": {
+        "fields": {
+          "allow-manual-entry": {},
+          "calendar": {
+            "choices": [
+              "gregorian",
+              "jalali"
+            ]
+          },
+          "document-type": {},
+          "pad-width": {},
+          "pattern": {},
+          "reset-period": {
+            "choices": [
+              "never",
+              "yearly"
+            ]
+          },
+          "version": {}
+        },
+        "read": {
+          "roles": [
+            "SystemAdmin"
+          ]
+        },
+        "write": {
+          "create": "core.numbering-scheme.write",
+          "delete": "core.numbering-scheme.delete",
+          "edit": "core.numbering-scheme.write",
+          "roles": []
         }
       },
       "core.permission": {
@@ -688,7 +1016,14 @@
       },
       "core.role": {
         "fields": {
-          "category": {},
+          "category": {
+            "choices": [
+              "domain",
+              "functional",
+              "platform",
+              "read-only"
+            ]
+          },
           "description": {},
           "display-name": {},
           "domain": {},
@@ -728,13 +1063,23 @@
       "core.security-event": {
         "fields": {
           "actor-user-name": {},
-          "event-type": {},
+          "event-type": {
+            "choices": [
+              "admin-recovery",
+              "password-help"
+            ]
+          },
           "failure-reason": {},
           "forwarded-to-siem-at": {},
           "ip-address": {},
           "method": {},
           "occurred-at-utc": {},
-          "result": {},
+          "result": {
+            "choices": [
+              "failure",
+              "success"
+            ]
+          },
           "target-user-name": {}
         },
         "read": {
@@ -788,7 +1133,13 @@
           "sheet-name": {},
           "skipped-rows": {},
           "status": {
-            "default": "Staged"
+            "choices": [
+              "committed",
+              "discarded",
+              "in-review",
+              "staged"
+            ],
+            "default": "staged"
           },
           "target-record-type": {},
           "total-rows": {},
@@ -818,11 +1169,22 @@
           "classification": {},
           "committed-record-id": {},
           "decision": {
-            "default": "Include"
+            "choices": [
+              "exclude",
+              "include",
+              "rejected"
+            ],
+            "default": "include"
           },
           "group-key": {},
           "identity-key": {},
-          "level": {},
+          "level": {
+            "choices": [
+              "error",
+              "valid",
+              "warning"
+            ]
+          },
           "payload-json": {},
           "preview-subtitle": {},
           "preview-title": {},
@@ -882,7 +1244,16 @@
           "is-default": {},
           "is-enabled": {},
           "last-health-check-at": {},
-          "last-health-status": {},
+          "last-health-status": {
+            "choices": [
+              "authentication-failed",
+              "disabled",
+              "offline",
+              "online",
+              "permission-denied",
+              "unknown"
+            ]
+          },
           "name": {},
           "port": {},
           "provider-type": {
@@ -934,8 +1305,11 @@
       },
       "core.user": {
         "fields": {
+          "email": {},
           "employee-id": {},
           "full-name": {},
+          "last-login-date": {},
+          "lockout-end": {},
           "user-name": {}
         },
         "read": {
@@ -952,7 +1326,8 @@
       },
       "core.user-role": {
         "fields": {
-          "role": {}
+          "role": {},
+          "user": {}
         },
         "read": {
           "roles": [

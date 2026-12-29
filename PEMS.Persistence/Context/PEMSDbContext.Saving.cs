@@ -86,7 +86,7 @@ public partial class PEMSDbContext
         foreach (var entry in ChangeTracker.Entries())
         {
             if (entry.State == EntityState.Added && entry.Entity.GetType().GetProperty("CreatedDate")?.PropertyType == typeof(DateTime))
-                entry.Property("CreatedDate").CurrentValue = _clock.GetLocalNow().LocalDateTime;
+                entry.Property("CreatedDate").CurrentValue = Clock.Now;
 
             if (entry.Entity is BaseEntity)
             {
@@ -141,7 +141,7 @@ public partial class PEMSDbContext
                 ChangedFieldsSummary = p.Action == "Insert" && IsSensitive(p.Entry) ? Values(p.Entry, v => v.CurrentValue) : summary,
                 UserId = CurrentUserId,
                 UserName = ActorName.Resolve(CurrentUserName),
-                Timestamp = _clock.GetLocalNow().LocalDateTime
+                Timestamp = Clock.Now
             });
         }
     }
@@ -164,7 +164,17 @@ public partial class PEMSDbContext
     }
 
     // E24: ایجاد/حذف موجودیت‌های امنیتی (کاربر، نقش کاربر، تخصیص نقش، مجوز نقش) مقدار فیلدهای غیرمحرمانه را هم ثبت می‌کند (چه کسی/چه چیزی/چه زمانی)
-    private static bool IsSensitive(EntityEntry entry) => SecuritySensitiveEntities.Contains(entry.Entity.GetType().Name);
+    private static bool IsSensitive(EntityEntry entry) => IsSensitive(entry.Entity.GetType().Name);
+
+    /// <summary>Whether the audit log says the values of a new row of this entity, and whose right a change of it is.</summary>
+    internal static bool IsSensitive(string entity) => SecuritySensitiveEntities.Contains(entity);
+
+    /// <summary>A record that only grows is changed by the services that write it, never through its table.</summary>
+    internal static void RefuseAppendOnly(string entity)
+    {
+        if (entity is nameof(SecurityEvent) or nameof(AdminRecoveryCode))
+            throw new InvalidOperationException($"{entity} records are append-only and cannot be modified.");
+    }
 
     private static string Values(EntityEntry entry, Func<PropertyEntry, object?> value)
     {

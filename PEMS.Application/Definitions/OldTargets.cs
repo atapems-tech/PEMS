@@ -13,7 +13,12 @@ public static partial class OldTargets
     private static readonly HashSet<string> Texts = new(["sort", "search", "fields", "subLabel", "text", "label", "pattern", "require", "numbering", "title",
         "defaultSort", "order"], StringComparer.Ordinal);
 
-    private sealed record Words(string Model, Dictionary<string, string>? Fields);
+    /// <summary>What a word stands for: the model over its table, or the table itself where no model holds it.</summary>
+    private sealed record Words(string? Model, Dictionary<string, string>? Fields, string? Table, string? Key, Dictionary<string, string>? Columns);
+
+    /// <summary>A table no model holds: its key when it is one column, and the columns a definition names without asking the database, with the field type of
+    /// each.</summary>
+    public sealed record BareTable(string Name, string? Key, IReadOnlyDictionary<string, string> Columns);
 
     private static readonly Lazy<Dictionary<string, Words>> Map = new(() =>
     {
@@ -21,9 +26,9 @@ public static partial class OldTargets
         return JsonSerializer.Deserialize<Dictionary<string, Words>>(stream, JsonSerializerOptions.Web)!;
     });
 
-    private static readonly Lazy<Dictionary<string, string>> Tables = new(() => Map.Value.ToDictionary(m => m.Value.Model, m => m.Key, StringComparer.Ordinal));
+    private static readonly Lazy<Dictionary<string, string>> Tables = new(() => ModelsByWord.ToDictionary(m => m.Value, m => m.Key, StringComparer.Ordinal));
 
-    private static readonly Lazy<Dictionary<string, string>> ByName = new(() => Map.Value.Keys.ToDictionary(k => Field(null, k), StringComparer.Ordinal));
+    private static readonly Lazy<Dictionary<string, string>> ByName = new(() => ModelsByWord.Keys.ToDictionary(k => Field(null, k), StringComparer.Ordinal));
 
     [GeneratedRegex("(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")]
     private static partial Regex WordEnd();
@@ -34,10 +39,19 @@ public static partial class OldTargets
     [GeneratedRegex(@"(?<![\w.'])(?<![\w.]-)([a-z][a-z0-9\-]*)\.([A-Z][A-Za-z0-9]*)(?:\.([A-Z][A-Za-z0-9]*))?(?![\w\-.])")]
     private static partial Regex Path();
 
+    /// <summary>The model over the table of each word.</summary>
+    public static IReadOnlyDictionary<string, string> ModelsByWord
+        => Map.Value.Where(m => m.Value.Model is not null).ToDictionary(m => m.Key, m => m.Value.Model!, StringComparer.Ordinal);
+
+    /// <summary>The tables no model holds, by their word.</summary>
+    public static IReadOnlyDictionary<string, BareTable> BareTables
+        => Map.Value.Where(m => m.Value.Table is not null)
+            .ToDictionary(m => m.Key, m => new BareTable(m.Value.Table!, m.Value.Key, m.Value.Columns ?? new()), StringComparer.Ordinal);
+
     /// <summary>The model a target names, in the words of today; the target itself when it names one already or no model holds the table.</summary>
     public static string? Model(string? target)
-        => target is not null && target.StartsWith(Old, StringComparison.Ordinal) && Map.Value.TryGetValue(target[Old.Length..], out var words) ? words.Model
-            : target;
+        => target is not null && target.StartsWith(Old, StringComparison.Ordinal) && Map.Value.TryGetValue(target[Old.Length..], out var words)
+            ? words.Model ?? target : target;
 
     /// <summary>The table an import maps to columns by their names, for the model that holds it; null for a model with its own table.</summary>
     public static string? TableOf(string? model) => model is null ? null : model.StartsWith(Old, StringComparison.Ordinal) ? model[Old.Length..]
@@ -108,8 +122,6 @@ public static partial class OldTargets
             }
             if (node is not JsonObject o || name == "import") return;   // an import maps columns by their names
             if (Str(o["target"]) is { } target && target.StartsWith(Old, StringComparison.Ordinal)) Pointing(o, target[Old.Length..]);
-            if (o["targets"] is JsonArray targets) for (var i = 0; i < targets.Count; i++) targets[i] = Model(Str(targets[i]));
-            if (o["targets"] is JsonArray) o.Remove("targetLabel");   // a row of many models is labelled by its model
             if (name == "linkTexts" && Str(o["entity"]) is { } linked && Model(Old + linked) is { } model && model.Contains('.', StringComparison.Ordinal))
             {
                 Rename(o, "entity", "model");

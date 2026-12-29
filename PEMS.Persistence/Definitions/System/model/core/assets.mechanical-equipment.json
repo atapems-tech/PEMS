@@ -29,7 +29,7 @@
         "labelWith": "model"
       },
       { "slug": "tag-number", "maxLength": 100, "required": true },
-      { "slug": "equipment-type", "title": { "fa": "نوع", "en": "Type" }, "maxLength": 100, "required": true },
+      { "slug": "equipment-type", "title": { "fa": "نوع", "en": "Type" }, "maxLength": 100, "required": true, "choices": "used" },
       { "scale": 4, "slug": "design-pressure", "type": "decimal", "title": { "fa": "فشار طراحی", "en": "Design pressure" } },
       { "scale": 4, "slug": "design-temperature", "type": "decimal", "title": { "fa": "دمای طراحی", "en": "Design temperature" } },
       { "scale": 4, "slug": "operating-pressure", "type": "decimal", "title": { "fa": "فشار عملیاتی", "en": "Operating pressure" } },

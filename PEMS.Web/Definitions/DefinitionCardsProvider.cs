@@ -13,7 +13,7 @@ public sealed class DefinitionCardsProvider(IServiceScopeFactory scopes) : Studi
     {
         var (list, item, pointer) = (WorkbenchRows.FilterValue(request, "list"), WorkbenchRows.FilterValue(request, "item"),
             WorkbenchRows.FilterValue(request, "pointer"));
-        if (pointer.Length == 0) pointer = KindDesigner.ListOf(view.Current, list, item).Pointer;
+        if (pointer.Length == 0) pointer = DefinitionDesigner.ListOf(view.Current, list, item).Pointer;
         if (pointer.Length == 0 || JsonPointer.Resolve(view.Current, pointer) is not JsonArray items) return [];
         var words = new EffectWords(list == "effects" ? await ModelAsync(services, view, ct) : null, view.Culture);
         var cards = items.Select((node, at) => (Item: node as JsonObject, At: at)).Where(x => x.Item is not null).ToList();
@@ -24,7 +24,8 @@ public sealed class DefinitionCardsProvider(IServiceScopeFactory scopes) : Studi
     }
 
     private static async Task<JsonObject?> ModelAsync(IServiceProvider services, StudioView view, CancellationToken ct)
-        => (await DefinitionEditorPayload.LoadAsync(services.GetRequiredService<IDefinitionService>(), KindDesigner.ModelOf(view.Reference), ct)).Payload?.Root;
+        => (await DefinitionEditorPayload.LoadAsync(services.GetRequiredService<IDefinitionService>(), DefinitionDesigner.ModelOf(view.Reference), ct))
+            .Payload?.Root;
 
     private static JsonObject Card(StudioView view, JsonObject item, string list, string owner, string pointer, EffectWords words, GridDataRequest request,
         IReadOnlyList<PublishedDefinition> models)

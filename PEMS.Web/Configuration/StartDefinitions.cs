@@ -71,7 +71,7 @@ public static class StartDefinitions
         services.AddScoped<ActionExecutor>();
         services.AddSingleton<IActionTransaction, EfActionTransaction>();
         services.AddSingleton<IStepUpVerifier, WebAuthnStepUpVerifier>();
-        // What a definition may list and create, with the permissions that guard it: a definition cannot widen access
+        // The tables a feed or an import may name, and who may write them
         services.AddSingleton(EntityCatalog.Default());
     }
 
@@ -90,8 +90,6 @@ public static class StartDefinitions
         services.AddScoped<DefinitionPublishGuard>();
         services.AddScoped<IDefinitionWorkbench, DefinitionWorkbench>();
         services.AddScoped<IDefinitionDesigner, DefinitionDesigner>();
-        services.AddScoped<IDefinitionStudio, DefinitionStudio>();
-        services.AddScoped<IKindDesigner, KindDesigner>();
         services.AddScoped<IDefinitionKeyedCheck, ScreenFieldsCheck>();
         services.AddScoped<IMigratorCenter, MigratorCenter>();
         services.AddScoped<IDefinitionPackages, DefinitionPackages>();
@@ -133,7 +131,6 @@ public static class StartDefinitions
         services.AddScoped<IDefinitionPublished, ModelSchemaOnPublish>();
         services.AddScoped<IDefinitionsChanged, ModuleDataOnPublish>();
         services.AddScoped<IDefinitionDrafted, ChangeSetTracker>();
-        services.AddScoped<IDefinitionPublished, ChangeSetTracker>();
         services.AddSingleton<DraftSteps>();
         services.AddSingleton<IDefinitionDrafted>(sp => sp.GetRequiredService<DraftSteps>());
         services.AddScoped<IDefinitionShipper>(sp => (DefinitionService)sp.GetRequiredService<IDefinitionService>());

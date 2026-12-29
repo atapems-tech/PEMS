@@ -1,0 +1,198 @@
+{
+  "kind": "model",
+  "key": "core.database-update-run",
+  "appKey": "core",
+  "version": 1,
+  "title": { "en": "Database update run", "fa": "اجرای به‌روزرسانی پایگاه داده" },
+  "description": {
+    "en": "One run of the database update, on the table DatabaseUpdateRuns; the program writes it.",
+    "fa": "یک اجرای به‌روزرسانی پایگاه داده، روی جدول DatabaseUpdateRuns؛ برنامه آن را می‌نویسد."
+  },
+  "payload": {
+    "model": { "module": "core", "slug": "database-update-run", "titleField": "started-at" },
+    "menu": {
+      "in": "admin.sub.monitoring",
+      "order": 25,
+      "key": "admin.dbupdate",
+      "title": { "en": "Database Update", "fa": "به‌روزرسانی پایگاه داده" },
+      "icon": "bi-database-up",
+      "permission": "Definitions.View",
+      "page": "database-update"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "DatabaseUpdateRuns", "key": "DatabaseUpdateRunId" },
+        "write": false,
+        "columns": { "started-at": "StartedAtUtc", "completed-at": "CompletedAtUtc" },
+        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
+      }
+    },
+    "fields": [
+      { "slug": "started-at", "title": { "en": "Started (UTC)", "fa": "شروع (UTC)" }, "type": "datetime" },
+      { "slug": "completed-at", "title": { "en": "Completed (UTC)", "fa": "پایان (UTC)" }, "type": "datetime" },
+      { "slug": "trigger", "title": { "en": "Trigger", "fa": "آغازگر" }, "maxLength": 20 },
+      { "slug": "mode", "title": { "en": "Mode", "fa": "حالت" }, "maxLength": 20 },
+      { "slug": "from-migration", "title": { "en": "From", "fa": "از" }, "maxLength": 150 },
+      { "slug": "to-migration", "title": { "en": "To", "fa": "تا" }, "maxLength": 150 },
+      { "slug": "migrations-applied", "title": { "en": "Applied", "fa": "اعمال‌شده" }, "type": "number" },
+      { "slug": "succeeded", "title": { "en": "Succeeded", "fa": "موفق" }, "type": "bool" },
+      { "slug": "performed-by", "title": { "en": "By", "fa": "توسط" }, "maxLength": 256 },
+      { "slug": "error", "title": { "en": "Error", "fa": "خطا" }, "maxLength": 2000 }
+    ],
+    "access": { "everyone": ["read"], "derived": "none", "fixed": { "read": ["SystemAdmin"] } },
+    "sources": {
+      "database-update-runs": {
+        "title": { "en": "Database update runs", "fa": "اجراهای به‌روزرسانی پایگاه داده" },
+        "description": { "en": "Recent database update runs", "fa": "اجراهای اخیر به‌روزرسانی پایگاه داده" },
+        "provider": "operation",
+        "model": "DatabaseUpdate",
+        "action": "Status",
+        "path": "RecentRuns"
+      },
+      "database-update-status": { "title": { "en": "Database update status", "fa": "وضعیت به‌روزرسانی پایگاه داده" }, "provider": "operation", "model": "DatabaseUpdate", "action": "Status" }
+    },
+    "list": {
+      "database-update": {
+        "title": { "en": "Database update", "fa": "به‌روزرسانی پایگاه داده" },
+        "description": { "en": "Database update runs (page definition)", "fa": "اجراهای به‌روزرسانی پایگاه داده (تعریف صفحه)" },
+        "columns": [
+          { "key": "startedAtUtc", "header": { "en": "Started (UTC)", "fa": "شروع (UTC)" }, "width": 170, "type": "datetime" },
+          { "key": "trigger", "header": { "en": "Trigger", "fa": "آغازگر" }, "width": 100 },
+          { "key": "mode", "header": { "en": "Mode", "fa": "حالت" }, "width": 100 },
+          { "key": "fromMigration", "header": { "en": "From", "fa": "از" }, "width": 260 },
+          { "key": "toMigration", "header": { "en": "To", "fa": "تا" }, "width": 260 },
+          { "key": "migrationsApplied", "header": { "en": "Applied", "fa": "اعمال‌شده" }, "width": 100, "type": "number" },
+          { "key": "succeeded", "header": { "en": "Succeeded", "fa": "موفق" }, "width": 100, "type": "bool" },
+          { "key": "performedBy", "header": { "en": "By", "fa": "توسط" } },
+          { "key": "error", "header": { "en": "Error", "fa": "خطا" }, "width": 300 }
+        ],
+        "args": {
+          "id": "database-update",
+          "url": "/d/database-update-runs",
+          "idField": "startedAtUtc",
+          "newUrl": "/f/database-update-apply",
+          "newLabel": { "en": "Apply pending updates", "fa": "اعمال به‌روزرسانی‌های در انتظار" },
+          "viewsKey": null
+        },
+        "parts": {
+          "content": [
+            {
+              "id": "intro",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "database-update-intro",
+                "blocks": [
+                  {
+                    "text": {
+                      "en": "Database install and update: the schema is built and upgraded from code (migrations). Check the state, then apply.",
+                      "fa": "نصب و به‌روزرسانی پایگاه داده: ساختار پایگاه داده از روی کد (Migration ها) ساخته و ارتقا داده می‌شود. وضعیت را بررسی و سپس اعمال کنید."
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "status",
+              "record": "/d/database-update-status",
+              "card": { "title": { "en": "State", "fa": "وضعیت" } },
+              "inputId": "database-update-status",
+              "settings": { "variant": "minimal" },
+              "bindings": { "record": { "source": "/d/database-update-status", "first": true } },
+              "fields": [
+                { "key": "state", "label": { "en": "State", "fa": "وضعیت" } },
+                "summary",
+                { "key": "appliedMigrationCount", "label": { "en": "Migrations applied", "fa": "Migration های اعمال‌شده" } },
+                { "key": "knownMigrationCount", "label": { "en": "Migrations in this application", "fa": "Migration های این نسخه" } },
+                { "key": "lastAppliedMigration", "label": { "en": "Last applied", "fa": "آخرین مورد اعمال‌شده" } },
+                { "key": "latestKnownMigration", "label": { "en": "Latest in this application", "fa": "آخرین مورد در این نسخه از برنامه" } },
+                { "key": "installedAtUtc", "label": { "en": "Definitions installed (UTC)", "fa": "نصب تعریف‌ها (UTC)" }, "type": "datetime" },
+                { "key": "installSucceeded", "label": { "en": "Install complete", "fa": "نصب کامل" }, "type": "bool" },
+                { "key": "installSummary", "label": { "en": "Result of the install", "fa": "نتیجهٔ نصب" } }
+              ]
+            },
+            {
+              "id": "pending-link",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "database-update-pending-link",
+                "blocks": [{ "href": "/p/database-update-pending", "text": { "en": "Pending migrations", "fa": "Migration های در انتظار" } }]
+              }
+            },
+            {
+              "id": "reinstall-note",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "database-update-reinstall-note",
+                "blocks": [
+                  {
+                    "css": "text-muted small",
+                    "text": {
+                      "en": "If definitions, roles, lists or menus of the product are missing, install them again: what is missing comes back, and your own changes stay.",
+                      "fa": "اگر تعریف‌ها، نقش‌ها، فهرست‌ها یا منوهای محصول کم شده‌اند، آنها را دوباره نصب کنید: آنچه کم شده برمی‌گردد و تغییرهای خودتان می‌ماند."
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "reinstall",
+              "component": "action-button",
+              "settings": { "tone": "neutral" },
+              "inputs": {
+                "action": "database-update-reinstall",
+                "label": { "en": "Install the definitions again", "fa": "نصب دوبارهٔ تعریف‌ها" },
+                "confirm": {
+                  "en": "Install the definitions of this version again? It can take a few minutes.",
+                  "fa": "تعریف‌های این نسخه دوباره نصب شوند؟ ممکن است چند دقیقه طول بکشد."
+                },
+                "icon": "bi-arrow-repeat"
+              }
+            },
+            { "id": "list", "list": "def:entity-list" }
+          ]
+        },
+        "layout": "list-page"
+      }
+    },
+    "form": {
+      "database-update-apply": {
+        "columns": 1,
+        "title": { "en": "Apply database update", "fa": "اعمال به‌روزرسانی پایگاه داده" },
+        "submitLabel": { "en": "Apply", "fa": "اعمال" },
+        "warnOnLeave": true,
+        "description": { "en": "Apply the pending database updates", "fa": "اعمال به‌روزرسانی‌های در انتظار پایگاه داده" },
+        "save": {
+          "description": { "en": "Apply the pending database updates", "fa": "اعمال به‌روزرسانی‌های در انتظار پایگاه داده" },
+          "redirect": "/p/database-update",
+          "handler": "operation.invoke",
+          "model": "DatabaseUpdate",
+          "action": "Apply",
+          "args": { "trigger": "literal:Admin", "performedBy": "context:userName" },
+          "require": {
+            "backupConfirmed": { "en": "Confirm that a database backup has been taken before applying.", "fa": "پیش از اعمال، تأیید کنید که از پایگاه داده نسخه‌ی پشتیبان گرفته شده است." }
+          },
+          "precondition": { "model": "Licence", "action": "BuildEntitled" }
+        },
+        "fields": [
+          {
+            "name": "backupConfirmed",
+            "kind": "switch",
+            "label": { "en": "I confirm that a database backup has been taken", "fa": "تأیید می‌کنم که از پایگاه داده نسخه‌ی پشتیبان گرفته شده است" }
+          }
+        ]
+      }
+    },
+    "actions": {
+      "database-update-reinstall": {
+        "title": { "en": "Install the definitions again", "fa": "نصب دوبارهٔ تعریف‌ها" },
+        "description": { "en": "Puts back what the product ships and is missing in the database", "fa": "آنچه محصول می‌آورد و در پایگاه داده کم است برمی‌گردد" },
+        "redirect": "/p/database-update",
+        "handler": "operation.invoke",
+        "model": "DatabaseUpdate",
+        "action": "Reinstall",
+        "args": { "performedBy": "context:userName" },
+        "precondition": { "model": "Licence", "action": "BuildEntitled" }
+      }
+    }
+  }
+}

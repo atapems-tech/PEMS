@@ -44,7 +44,20 @@
       { "slug": "allow-delete", "type": "bool", "title": { "en": "Deleting allowed", "fa": "اجازه حذف" } },
       { "slug": "is-enabled", "type": "bool" },
       { "slug": "is-default", "type": "bool" },
-      { "slug": "last-health-status", "title": { "en": "Last check", "fa": "آخرین بررسی" }, "multiline": true, "required": true },
+      {
+        "slug": "last-health-status",
+        "title": { "en": "Last check", "fa": "آخرین بررسی" },
+        "multiline": true,
+        "required": true,
+        "choices": [
+          { "slug": "online", "title": { "en": "Online", "fa": "در دسترس" }, "value": "Online" },
+          { "slug": "offline", "title": { "en": "Offline", "fa": "خارج از دسترس" }, "value": "Offline" },
+          { "slug": "authentication-failed", "title": { "en": "Sign-in failed", "fa": "ورود ناموفق" }, "value": "AuthenticationFailed" },
+          { "slug": "permission-denied", "title": { "en": "No permission", "fa": "بدون مجوز" }, "value": "PermissionDenied" },
+          { "slug": "disabled", "title": { "en": "Disabled", "fa": "غیرفعال" }, "value": "Disabled" },
+          { "slug": "unknown", "title": { "en": "Not checked yet", "fa": "هنوز بررسی نشده" }, "value": "Unknown" }
+        ]
+      },
       { "slug": "last-health-check-at", "type": "datetime", "title": { "en": "Last checked at", "fa": "زمان آخرین بررسی" } }
     ],
     "access": { "everyone": ["read"], "fixed": { "read": ["SystemAdmin"] }, "derived": "none" },

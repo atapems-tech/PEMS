@@ -42,7 +42,7 @@
       { "slug": "contract", "type": "lookup", "target": "supply.contract", "required": true },
       { "slug": "document-no", "title": { "en": "Document no", "fa": "شماره سند" }, "multiline": true, "required": true },
       { "slug": "title", "multiline": true, "required": true },
-      { "slug": "document-type", "title": { "en": "Document type", "fa": "نوع سند" }, "multiline": true, "required": true },
+      { "slug": "document-type", "title": { "en": "Document type", "fa": "نوع سند" }, "multiline": true, "required": true, "choices": "used" },
       { "slug": "clause-reference", "title": { "en": "Clause reference", "fa": "ارجاع بند" }, "multiline": true },
       { "slug": "status", "multiline": true, "default": "Draft" },
       { "slug": "project", "type": "lookup", "target": "core.project", "required": true },
@@ -128,12 +128,12 @@
           ]
         },
         "columns": 1,
+        "record": "contract",
         "fields": [
-          { "field": "contract", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number" },
-          { "field": "document-no", "kind": "text", "maxLength": 100, "span": null },
-          { "field": "title", "kind": "text", "maxLength": 300, "span": null },
-          { "field": "document-type", "kind": "text", "maxLength": 100, "span": null },
-          { "field": "clause-reference", "kind": "text", "maxLength": 100, "span": null }
+          { "field": "document-no", "kind": "text", "maxLength": 100 },
+          { "field": "title", "kind": "text", "maxLength": 300 },
+          { "field": "document-type", "maxLength": 100 },
+          { "field": "clause-reference", "kind": "text", "maxLength": 100 }
         ]
       }
     }

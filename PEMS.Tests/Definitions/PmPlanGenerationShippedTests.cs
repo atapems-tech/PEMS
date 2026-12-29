@@ -252,7 +252,7 @@ public sealed class PmPlanGenerationShippedTests
         Assert.DoesNotContain(map, m => (string?)m.Value == "work-order-number");
         Assert.DoesNotContain(Parameters(Generate)["steps"]!.AsArray(), s => (string?)s!["handler"] == "workflow.start");
         var history = Step(Generate, "history");
-        Assert.Equal(("literal:Open", "literal:Governed after generation"), ((string?)history["values"]!["to"], (string?)history["values"]!["reason"]));
+        Assert.Equal(("literal:Open", "Governed after generation"), ((string?)history["values"]!["to"], (string?)history["values"]!["reason"]!["en"]));
         foreach (var model in new[] { "work.work-order", "work.work-order-status" })
             Assert.Equal(Edit, (string?)ShippedDefinitions.Payload("model", model)["gates"]!["fromPlan"]!["permission"]);
 

@@ -18,7 +18,7 @@ namespace PEMS.Web.Definitions;
 public static partial class RecordAllocations
 {
     public static readonly IReadOnlyList<string> Kinds = ["allocate", "consume", "release", "settle"];
-    public static readonly string[] Roots = ["record", "line", "allocation", "balance", "user", "posted", "quantity"];
+    public static readonly string[] Roots = ["record", "line", "allocation", "balance", "user", "posted", "quantity", "step"];
     public const int MaxLines = 500;
 
     public static bool IsKind(string? kind) => kind is not null && Kinds.Contains(kind);
@@ -82,13 +82,13 @@ public static partial class RecordAllocations
 
     private sealed record Run(IServiceProvider Services, PEMSDbContext Db, RecordTypeRegistry Registry, JsonObject Effect, RecordType Type, int Id,
         Dictionary<string, object?> Record,
-        ActionInvocation Invocation, Dictionary<string, object?> User, CancellationToken Ct)
+        ActionInvocation Invocation, Dictionary<string, object?> User, IReadOnlyDictionary<string, object?> Step, CancellationToken Ct)
     {
         public Dictionary<string, object?> Context(Dictionary<string, object?>? line, Dictionary<string, object?>? allocation,
             Dictionary<string, object?>? balance, decimal? quantity) => new(StringComparer.Ordinal)
         {
             ["record"] = Record, ["line"] = line, ["allocation"] = allocation, ["balance"] = balance, ["user"] = User, ["quantity"] = quantity,
-            ["posted"] = Invocation.Values.AsRoot(),
+            ["posted"] = Invocation.Values.AsRoot(), ["step"] = Step,
         };
 
         public ActionOutcome Refuse(string key, params (string Name, object? Value)[] fill)
@@ -114,12 +114,12 @@ public static partial class RecordAllocations
 
     /// <summary>One effect of these kinds inside the step's transaction; null when it is done, else the refusal (the step is undone).</summary>
     public static async Task<ActionOutcome?> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, Dictionary<string, object?> row,
-        RecordField statusField, JsonObject effect,
+        RecordField statusField, JsonObject effect, IReadOnlyDictionary<string, object?> step,
         ActionInvocation invocation, CancellationToken ct)
     {
         var record = row.ToDictionary(r => r.Key, r => r.Value is DBNull ? null : r.Value, StringComparer.Ordinal);
         var user = (await FlowUser.ForAsync(db, invocation.UserName, invocation.Roles, ["employee"], ct)).Root();
-        var run = new Run(services, db, services.GetRequiredService<RecordTypeRegistry>(), effect, type, id, record, invocation, user, ct);
+        var run = new Run(services, db, services.GetRequiredService<RecordTypeRegistry>(), effect, type, id, record, invocation, user, step, ct);
         try
         {
             return Str(effect["kind"]) switch

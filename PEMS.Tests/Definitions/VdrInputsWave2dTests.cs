@@ -18,7 +18,6 @@ public sealed class VdrInputsWave2dTests
     private sealed class Ftp(bool fail = false) : IFtpUploadService
     {
         public List<(string Name, string Folder, int Bytes)> Sent { get; } = [];
-        public bool IsConfigured => !fail;
         public async Task<string> UploadAsync(Stream fileStream, string fileName, string remoteFolder)
         {
             if (fail) throw new InvalidOperationException("not configured");

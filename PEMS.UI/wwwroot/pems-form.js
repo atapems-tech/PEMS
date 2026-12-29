@@ -174,12 +174,9 @@
 
     // a field the browser finds invalid in a closed tab of a form opens that tab first, so the browser can show its message there
     document.addEventListener('invalid', function (e) {
-        var pane = e.target && e.target.closest ? e.target.closest('[data-pems-section-tabs] .tab-pane:not(.active)') : null;
-        if (!pane || !pane.id) return;
-        var tabs = pane.closest('[data-pems-section-tabs]');
-        var tab = tabs ? tabs.querySelector('[data-bs-target="#' + pane.id + '"]') : null;
-        if (tab && window.bootstrap && window.bootstrap.Tab) window.bootstrap.Tab.getOrCreateInstance(tab).show();
-        else if (tab) tab.click();
+        var panel = e.target && e.target.closest ? e.target.closest('[role="tabpanel"][hidden]') : null;
+        var tab = panel && document.getElementById(panel.getAttribute('aria-labelledby'));
+        if (tab) tab.click();
     }, true);
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { initForms(); });
     else initForms();

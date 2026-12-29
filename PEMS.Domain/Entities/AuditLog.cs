@@ -17,7 +17,7 @@ public class AuditLog
 
     public string? UserName { get; set; }
 
-    public DateTime Timestamp { get; set; } = DateTime.Now;
+    public DateTime Timestamp { get; set; } = Clock.Now;
 
     public bool IsAIAssisted { get; set; } = false;
 }

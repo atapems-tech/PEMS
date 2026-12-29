@@ -33,7 +33,8 @@ public sealed class PackageFeedApplierTests
         var services = new ServiceCollection();
         services.AddScoped(_ => PemsDbContextFactory.CreateInMemory(_database));
         services.AddSingleton<IDefinitionAccess>(new Allow(create, edit));
-        var catalog = new EntityCatalog().Add<Department>("DepartmentId", e => e.Create("Dept.Create").Edit("Dept.Edit").Readable("Code", "Name", "Description").Writable("Code", "Name", "Description"));
+        var catalog = new EntityCatalog([EntityRegistration.Of(typeof(Department))! with
+            { CreatePermission = "Dept.Create", EditPermission = "Dept.Edit", Writable = new HashSet<string> { "Code", "Name", "Description" } }]);
         return new PackageFeedApplier(services.BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(), catalog, new PassThrough());
     }
 
@@ -158,7 +159,7 @@ public sealed class PackageFeedApplierTests
     public async Task The_preview_names_the_key_and_the_refused_rows_and_a_build_with_a_refused_row_signs_nothing()
     {
         var builder = new PackageBuilder(new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build(), null!, Microsoft.Extensions.Logging.Abstractions.NullLogger<PackageBuilder>.Instance,
-            new EntityCatalog().Add<Department>("DepartmentId", e => e.Readable("Code", "Name").Writable("Code", "Name")));
+            new EntityCatalog([EntityRegistration.Of(typeof(Department))! with { Writable = new HashSet<string> { "Code", "Name" } }]));
         var tooMany = await builder.PreviewFeedAsync("1.1.0", "Department", "append", "Code,Name\nD1,One\nD3,Three,extra");
         Assert.False(tooMany.Succeeded);                                                          // the CSV line with too many cells
         var secret = await builder.PreviewFeedAsync("1.1.0", "Department", "append", "Code,Name,Secret\nD1,One,x\nD2,Two,y");

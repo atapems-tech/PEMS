@@ -4,7 +4,7 @@
 (function () {
     'use strict';
 
-    var Dom = window.PemsDom, tpl = Dom.tpl, slot = Dom.slot, fmt = Dom.fmt, isFa = Dom.isFa;
+    var Dom = window.PemsDom, tpl = Dom.tpl, slot = Dom.slot, fmt = Dom.fmt;
 
     function fileSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
     function fileIcon(name, type) {
@@ -47,10 +47,10 @@
             reader.readAsText(file);
             return part;
         },
-        '': function (file, url) {
+        '': function (file, url, texts) {
             var part = tpl('up-preview-fallback', {
-                msg: isFa() ? 'پیش‌نمایش مستقیم برای این فرمت پشتیبانی نمی‌شود.' : 'Direct preview is not available for this file type.',
-                dl: isFa() ? 'دانلود فایل' : 'Download file'
+                msg: texts.noPreview,
+                dl: texts.download
             });
             var link = slot(part, 'dl');
             slot(part, 'icon').className = 'bi ' + fileIcon(file.name, file.type);
@@ -60,11 +60,11 @@
         }
     };
 
-    function openPreview(file) {
+    function openPreview(file, texts) {
         var dialog = tpl('up-preview', { title: file.name + ' (' + fileSize(file.size) + ')' });
         var closer = slot(dialog, 'close'), url = URL.createObjectURL(file);
-        slot(dialog, 'body').appendChild(PREVIEW[previewKind(file)](file, url));
-        closer.setAttribute('aria-label', isFa() ? 'بستن' : 'Close');
+        slot(dialog, 'body').appendChild(PREVIEW[previewKind(file)](file, url, texts));
+        closer.setAttribute('aria-label', texts.close);
         closer.addEventListener('click', function () { dialog.close(); });
         dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
         dialog.addEventListener('close', function () { URL.revokeObjectURL(url); dialog.remove(); });
@@ -103,8 +103,8 @@
             b.addEventListener('click', run);
         }
         slot(row, 'icon').className = 'bi ' + fileIcon(file.name, file.type) + ' pems-upload__ficon';
-        fileButton('preview', isFa() ? 'پیش‌نمایش' : 'Preview', function () { openPreview(file); });
-        fileButton('remove', u.texts.remove || (isFa() ? 'حذف' : 'Remove'), function () {
+        fileButton('preview', u.texts.preview, function () { openPreview(file, u.texts); });
+        fileButton('remove', u.texts.remove, function () {
             replace(u, filesOf(u).filter(function (f, i) { return i !== index; }));
         });
         return row;

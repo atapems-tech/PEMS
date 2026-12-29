@@ -14,17 +14,16 @@ namespace PEMS.Web.Services;
 /// runner's open change set, so they go through the same check and admin publish as an edit made on this site. The steps that are not definitions keep their
 /// path: the schema update (with its backup) of an install or update, and the data sets of a feed.</summary>
 public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log, PackageFeedApplier feeds,
-    IDatabaseUpdateService updates, IDefinitionPackages packages, TimeProvider? clock = null) : IMigratorCenter
+    IDatabaseUpdateService updates, IDefinitionPackages packages) : IMigratorCenter
 {
-    private readonly TimeProvider _clock = clock ?? TimeProvider.System;
     public async Task<MigratorResult> InspectAsync(byte[] package, string actor)
     {
         var read = packages.Read(package);
         if (!read.Ok || read.Manifest is null)
         {
-            var problem = read.Problem ?? new PackageText("The file is not a migrator package (.zip).", "این فایل بستهٔ مهاجرت (‎.zip) نیست.");
+            var problem = read.Problem ?? PackageText.Of("migrator.fileNotMigratorPackageZip");
             log.LogWarning("Migrator inspect by {Actor} refused a package: {Reason}", actor, problem.En);
-            return new(false, problem.En, problem.Fa);
+            return Refused(problem);
         }
         var manifest = read.Manifest;
         var hash = read.PackageHash!;
@@ -65,13 +64,13 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
 
     public async Task<MigratorResult> RunAsync(byte[] package, bool confirm, string actor)
     {
-        if (!confirm) return new(false, "Confirm the run: it changes the database.", "اجرا را تأیید کنید: پایگاه داده را تغییر می‌دهد.");
+        if (!confirm) return Refused(PackageText.Of("migrator.confirmRun"));
         var read = packages.Read(package);
         if (!read.Ok || read.Manifest is null)
         {
-            var problem = read.Problem ?? new PackageText("The file is not a migrator package (.zip).", "این فایل بستهٔ مهاجرت (‎.zip) نیست.");
+            var problem = read.Problem ?? PackageText.Of("migrator.fileNotMigratorPackageZip");
             log.LogWarning("Migrator run by {Actor} refused a package: {Reason}", actor, problem.En);
-            return new(false, problem.En, problem.Fa);
+            return Refused(problem);
         }
         var manifest = read.Manifest;
         var files = read.Files;
@@ -104,8 +103,8 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
         catch (Exception e)
         {
             log.LogError(e, "Migrator run by {Actor} of package {Hash} failed", actor, hash[..12]);
-            return await RecordAsync(hash, manifest, actor, backup, false,
-                "The run failed and was stopped: " + e.Message, "اجرا شکست خورد و متوقف شد: " + e.Message);
+            var (stopped, stoppedFa) = InBoth("migrator.runFailed");
+            return await RecordAsync(hash, manifest, actor, backup, false, stopped, stoppedFa);
         }
     }
 
@@ -126,6 +125,8 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
         }
     }
 
+    private static MigratorResult Refused(PackageText why) => new(false, why.En, why.Fa);
+
     private static string Join(string first, string next) => string.IsNullOrEmpty(first) ? next : $"{first} {next}";
 
     private async Task<MigratorResult> RecordAsync(string hash, PackageManifest manifest, string actor, string? backup, bool succeeded,
@@ -134,7 +135,7 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
         db.AppliedPackages.Add(new AppliedPackage
         {
             PackageHash = hash, Kind = manifest.Kind.ToString().ToLowerInvariant(), Version = manifest.ToVersion, Succeeded = succeeded,
-            Summary = summary.Length > 1000 ? summary[..1000] : summary, BackupPoint = backup, AppliedBy = actor, AppliedAtUtc = _clock.GetUtcNow().UtcDateTime,
+            Summary = summary.Length > 1000 ? summary[..1000] : summary, BackupPoint = backup, AppliedBy = actor, AppliedAtUtc = Clock.UtcNow,
         });
         await db.SaveChangesAsync();
         log.LogInformation("Migrator run by {Actor}: package {Hash} {Result}", actor, hash[..12], succeeded ? "applied" : "failed");

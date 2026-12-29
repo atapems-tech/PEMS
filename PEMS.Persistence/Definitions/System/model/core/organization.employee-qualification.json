@@ -59,8 +59,8 @@
             }
           ]
         },
+        "record": "employee",
         "fields": [
-          { "use": "organization.employee-of-the-form" },
           { "field": "qualification", "optionsFrom": "employee-qualification-choices" },
           { "field": "issuer", "maxLength": 200 },
           { "field": "issue-date" },

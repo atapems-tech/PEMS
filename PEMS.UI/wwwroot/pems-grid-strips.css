@@ -38,7 +38,7 @@
 .pems-grid__footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem;
     padding: 0.45rem 0.75rem; border-block-start: 1px solid var(--grid-border); background: var(--pems-surface); font-size: 0.8rem; }
 .pems-grid__summary-dock[hidden] { display: none; }
-.pems-grid__summary-dock { margin: 0 !important; border-block-start: 1px solid var(--grid-border); background: var(--bs-tertiary-bg); }
+.pems-grid.pems-grid__summary-dock { margin: 0; border-block-start: 1px solid var(--grid-border); background: var(--bs-tertiary-bg); }
 /* Top-right primary create button + generic modal popup for /f/* forms */
 .pems-grid__modal-backdrop { position: fixed; inset: 0; z-index: 1060; background: var(--pems-grid-scrim); display: flex; align-items: center;
     justify-content: center; padding: 1rem; }

@@ -37,7 +37,7 @@ public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes)
 
     private static JsonObject Line(StudioView view, Dictionary<string, JsonObject> fields, JsonNode? line, string pointer, string? url, JsonNode? buttons)
     {
-        var name = DefinitionStudio.NameOf(line) ?? "";
+        var name = DefinitionDesigner.NameOf(line) ?? "";
         var field = FieldOf(fields, line);
         var row = $"{view.Reference}|{JsonPointer.Parent(pointer)}|{JsonPointer.Segments(pointer)[^1]}";
         var actions = line is JsonObject { } o && Str(o["type"]) == "actions";
@@ -65,7 +65,7 @@ public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes)
 
     private static JsonObject? FieldOf(Dictionary<string, JsonObject> fields, JsonNode? line)
     {
-        var name = Str((line as JsonObject)?[ModelFieldLines.Fills]) ?? DefinitionStudio.NameOf(line) ?? "";
+        var name = Str((line as JsonObject)?[ModelFieldLines.Fills]) ?? DefinitionDesigner.NameOf(line) ?? "";
         if (fields.TryGetValue(name, out var same)) return same;
         var slug = Capital().Replace(name, "-$1").ToLowerInvariant();
         return new[] { "", "-name", "-id", "-id-name" }.Where(end => slug.EndsWith(end, StringComparison.Ordinal))
@@ -73,7 +73,7 @@ public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes)
     }
 
     private static string? Standard(StudioView view, Dictionary<string, JsonObject> fields, JsonNode? line, string pointer)
-        => JsonPointer.Segments(pointer)[0] == "form" && (line as JsonObject)?[ModelFieldLines.Fills] is null && DefinitionStudio.NameOf(line) is { } name
+        => JsonPointer.Segments(pointer)[0] == "form" && (line as JsonObject)?[ModelFieldLines.Fills] is null && DefinitionDesigner.NameOf(line) is { } name
             && !fields.ContainsKey(name)
             ? view.TextOf(StandardTexts.Of(name)) : null;
 

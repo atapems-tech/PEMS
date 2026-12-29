@@ -136,7 +136,7 @@ public sealed class AssetsLocationImportShippedTests
         Assert.Null(web.GetType("PEMS.Web.Functions.Assets.FunctionalLocationImportService"));
         Assert.Null(application.GetType("PEMS.Application.Interfaces.IFunctionalLocationImportService"));
         Assert.Null(application.GetType("PEMS.Application.DTOs.FunctionalLocationImportBatchDto"));
-        Assert.Null(typeof(PEMS.Domain.Entities.Equipment).Assembly.GetType("PEMS.Domain.Entities.FunctionalLocationImportBatch"));
+        Assert.Null(typeof(PEMS.Domain.Entities.Document).Assembly.GetType("PEMS.Domain.Entities.FunctionalLocationImportBatch"));
         Assert.Null(typeof(PEMS.Persistence.Context.PEMSDbContext).GetProperty("FunctionalLocationImportRows"));
     }
 }

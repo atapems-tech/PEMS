@@ -7,6 +7,13 @@
   "description": { "en": "A role a definition is opened or closed for, on the DefinitionGrants table.", "fa": "نقشی که یک تعریف برای آن باز یا بسته می‌شود، روی جدول DefinitionGrants." },
   "payload": {
     "model": { "module": "core", "slug": "definition-grant", "titleField": "definition-key" },
+    "menu": {
+      "in": "definition-studio",
+      "order": 90,
+      "key": "definition-studio.grants",
+      "title": { "en": "Rights on definitions", "fa": "مجوز تعریف‌ها" },
+      "icon": "bi-shield-lock"
+    },
     "storage": {
       "adopt": {
         "entity": "DefinitionGrant",
@@ -17,17 +24,40 @@
       }
     },
     "fields": [
-      { "slug": "kind", "maxLength": 40, "required": true },
+      {
+        "slug": "kind",
+        "maxLength": 40,
+        "required": true,
+        "choices": [
+          { "slug": "page", "title": { "en": "Page", "fa": "صفحه" } },
+          { "slug": "form", "title": { "en": "Form", "fa": "فرم" } },
+          { "slug": "action", "title": { "en": "Action", "fa": "عملیات" } },
+          { "slug": "data-source", "title": { "en": "Data", "fa": "داده" } },
+          { "slug": "model", "title": { "en": "Model", "fa": "مدل" } }
+        ]
+      },
       { "slug": "definition-key", "title": { "en": "Definition key", "fa": "کلید تعریف" }, "maxLength": 120, "required": true },
       { "slug": "role-name", "maxLength": 256, "required": true },
-      { "slug": "effect", "title": { "en": "Effect", "fa": "اثر" }, "maxLength": 10, "default": "allow" },
+      {
+        "slug": "effect",
+        "title": { "en": "Effect", "fa": "اثر" },
+        "maxLength": 10,
+        "default": "allow",
+        "choices": [{ "slug": "allow", "title": { "en": "Allow", "fa": "مجاز" } }, { "slug": "deny", "title": { "en": "Deny", "fa": "ممنوع" } }]
+      },
       { "slug": "reason", "maxLength": 500 },
       { "slug": "granted-by", "title": { "en": "Created by", "fa": "ایجادکننده" }, "maxLength": 200 }
     ],
-    "access": {
-      "everyone": ["read", "create", "delete"],
-      "fixed": { "read": ["SystemAdmin"], "write": ["SystemAdmin"], "owns": ["Definitions", "DefinitionVersions", "DefinitionReferences", "DefinitionStamps"] },
-      "derived": "none"
+    "access": { "everyone": ["read", "create", "delete"], "fixed": { "read": ["SystemAdmin"], "write": ["SystemAdmin"] }, "derived": "none" },
+    "sources": {
+      "definition-sod-grid": {
+        "title": { "en": "Who may design and publish", "fa": "چه کسی طراحی و منتشر می‌کند" },
+        "description": {
+          "en": "The roles that hold the Definitions permissions and whether one person can both design and publish",
+          "fa": "نقش‌های دارای مجوز تعریف‌ها و اینکه آیا یک نفر می‌تواند هم طراحی و هم منتشر کند"
+        },
+        "payload": { "kind": "grid", "provider": "definition-sod", "permission": "Definitions.View", "parameters": {} }
+      }
     },
     "list": {
       "definition-grants": {
@@ -63,6 +93,27 @@
             "redirect": "/p/definition-grants",
             "handler": "record.delete"
           }
+        },
+        "parts": {
+          "content": [
+            { "id": "grants", "list": "def:entity-list" },
+            { "id": "roles-title", "blocks": [{ "level": 6, "text": { "en": "Who may design and who may publish", "fa": "چه کسی طراحی و چه کسی منتشر می‌کند" } }] },
+            {
+              "id": "roles",
+              "grid": "/d/definition-sod-grid",
+              "inputId": "definition-sod",
+              "settings": { "variant": "minimal", "pageSize": 20, "height": 320 },
+              "idField": "role",
+              "columns": [
+                { "key": "role", "width": 220 },
+                { "key": "view", "header": { "en": "View", "fa": "مشاهده" }, "width": 90 },
+                { "key": "create", "header": { "en": "Create", "fa": "ایجاد" }, "width": 90 },
+                { "key": "edit", "header": { "en": "Edit", "fa": "ویرایش" }, "width": 90 },
+                { "key": "approve", "width": 140, "header": { "en": "Approve (publish)", "fa": "تأیید (انتشار)" } },
+                { "key": "separation", "width": 280, "header": { "en": "Separation of duties", "fa": "تفکیک وظایف" } }
+              ]
+            }
+          ]
         }
       }
     },
@@ -93,10 +144,10 @@
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          { "field": "kind", "label": { "en": "Kind (page, form, action or data-source)", "fa": "نوع" } },
+          "kind",
           { "field": "definition-key" },
           { "field": "role-name" },
-          { "field": "effect", "label": { "en": "Effect (allow or deny; a deny always wins)", "fa": "اثر (allow یا deny؛ deny همیشه برنده است)" }, "required": true },
+          { "field": "effect", "label": { "en": "Effect (deny always wins)", "fa": "اثر (ممنوع همیشه برنده است)" }, "required": true },
           { "field": "reason", "span": 2 }
         ]
       }

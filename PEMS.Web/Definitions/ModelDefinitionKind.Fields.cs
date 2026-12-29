@@ -47,7 +47,6 @@ public sealed partial class ModelDefinitionKind
         // (after the loop)
         errors.AddRange(RecordFiles.Check(f, at));
         ModelLabelWith.Validate(f, at, errors);
-        ModelReferences.Validate(f, at, errors);   // a reference's targets
         errors.Expect(f["format"], format => type == "text" && RecordHtml.IsHtml(Str(format)), at + "/format",
             EngineBoth("model.formatHtmlOnTextField"));
         errors.Expect(f["rank"], _ => type == "decimal", at + "/rank",
@@ -99,6 +98,8 @@ public sealed partial class ModelDefinitionKind
             if (f["formula"] is null) errors.WrongType(at + "/settings", "settings is for a field with a formula.");
             ComputedSettings.Check(settings, at + "/settings", fields.OfType<JsonObject>().Select(x => Str(x["slug"])), errors);
         }
+        errors.Expect(f["texts"], texts => formula is not null && texts is JsonObject { Count: > 0 and <= 20 } words && words.All(w => IsInBoth(w.Value)),
+            at + "/texts", "texts is for a field with a formula: up to 20 names, each a text in fa and en, read as step.texts.name.");
         foreach (var access in new[] { "read", "write" }) errors.Expect(f[access], IsRoleNames, at + "/" + access, access + " is a list of role names.");
         if (type is not null) RecordRollups.Validate(f, type, at, errors);   // a total of child rows, as a record type's rollup field
         errors.Expect(f["unique"], IsYesNo, $"{at}/unique", EngineBoth("record.uniqueTrueOrFalse"));
@@ -126,10 +127,17 @@ public sealed partial class ModelDefinitionKind
         // a choice field may take its choices from a value list whose rows an administrator edits
         errors.Expect(f["list"], list => type == "choice" && f["choices"] is null && Str(list) is { Length: > 0 and <= 80 }, at + "/list",
             EngineBoth("model.listKeyValueListChoice"));
+        errors.Expect(f["newValues"], open => IsYesNo(open) && (!On(open) || type is null or "text" && f["choices"] is not null), at + "/newValues",
+            EngineBoth("model.newValuesTextWithChoices"));
         if (f["choices"] is not { } node) return;
         // The choices of a text field are offered, not enforced and those of a number (a level from 1 to 5), each with the number the row holds as its value
         if (type is not (null or "choice" or "text" or "number" or "decimal"))
             errors.WrongType(at + "/choices", EngineBoth("model.choicesChoiceTextOrNumber"));
+        if (Str(node) == BorrowedModelParts.Used)   // the words the rows hold today
+        {
+            if (type is not (null or "text")) errors.WrongType(at + "/choices", EngineBoth("model.newValuesTextWithChoices"));
+            return;
+        }
         // the choices of another field (BorrowedModelParts)
         if (Str(node) is { } named && RecordSql.IsModel(named[..Math.Max(named.LastIndexOf('.'), 0)])) return;
         if (node is not JsonArray choices) { errors.WrongType(at + "/choices", "choices is a list."); return; }

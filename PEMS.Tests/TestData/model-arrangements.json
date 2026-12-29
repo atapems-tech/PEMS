@@ -208,7 +208,7 @@
           "columns": 1,
           "actionKey": "shop.order.save",
           "title": { "fa": "بررسی", "en": "Check" },
-          "fields": [{ "name": "note", "label": { "fa": "یادداشت", "en": "Note" }, "kind": "textarea", "span": 2, "maxLength": 400 }]
+          "fields": [{ "name": "note", "label": { "fa": "یادداشت", "en": "Note" }, "kind": "textarea", "maxLength": 400 }]
         }
       },
       "description": { "fa": "بررسی", "en": "Check" },

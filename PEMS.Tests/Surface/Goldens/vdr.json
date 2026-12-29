@@ -793,7 +793,6 @@
       "key": "vdr-import-commit",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "vdr-import-stage",
         "recordType": "vdr.item",
         "redirect": "/p/staged-import-review?batchId={id}&import=vdr-import"
@@ -805,7 +804,6 @@
       "key": "vdr-import-discard",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "vdr-import-stage",
         "recordType": "vdr.item",
         "redirect": "/p/vdr-import"
@@ -817,7 +815,6 @@
       "key": "vdr-import-errors",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "get": true,
         "profile": "vdr-import-stage",
         "recordType": "vdr.item"
@@ -829,7 +826,6 @@
       "key": "vdr-import-reject",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "vdr-import-stage",
         "recordType": "vdr.item",
         "redirect": "/p/vdr-import"
@@ -1625,7 +1621,7 @@
             "when": "values.kind == 'Main'"
           },
           {
-            "as": "Mainatt",
+            "as": "Mainkept",
             "handler": "record.create",
             "parameters": {
               "defaults": {
@@ -1648,7 +1644,7 @@
               "id": "literal:",
               "mimeType": "step:Mainup.contentType"
             },
-            "when": "(values.kind == 'Main') and (not isEmpty(steps.Mainup.key))"
+            "when": "not isEmpty(steps.Mainup.key)"
           },
           {
             "handler": "record.update",
@@ -1669,11 +1665,11 @@
               "recordType": "vdr.submission"
             },
             "values": {
-              "file": "step:Mainatt.id",
+              "file": "step:Mainkept.id",
               "id": "field:submissionId",
               "vdrItemId": "field:vdrItemId"
             },
-            "when": "values.kind == 'Main' and not isEmpty(steps.Mainatt.id)"
+            "when": "not isEmpty(steps.Mainkept.id)"
           },
           {
             "as": "CommentSheetup",
@@ -1688,7 +1684,7 @@
             "when": "values.kind == 'CommentSheet'"
           },
           {
-            "as": "CommentSheetatt",
+            "as": "CommentSheetkept",
             "handler": "record.create",
             "parameters": {
               "defaults": {
@@ -1711,7 +1707,7 @@
               "id": "literal:",
               "mimeType": "step:CommentSheetup.contentType"
             },
-            "when": "(values.kind == 'CommentSheet') and (not isEmpty(steps.CommentSheetup.key))"
+            "when": "not isEmpty(steps.CommentSheetup.key)"
           },
           {
             "handler": "record.update",
@@ -1732,11 +1728,11 @@
               "recordType": "vdr.submission"
             },
             "values": {
-              "file": "step:CommentSheetatt.id",
+              "file": "step:CommentSheetkept.id",
               "id": "field:submissionId",
               "vdrItemId": "field:vdrItemId"
             },
-            "when": "values.kind == 'CommentSheet' and not isEmpty(steps.CommentSheetatt.id)"
+            "when": "not isEmpty(steps.CommentSheetkept.id)"
           },
           {
             "as": "ReplySheetup",
@@ -1751,7 +1747,7 @@
             "when": "values.kind == 'ReplySheet'"
           },
           {
-            "as": "ReplySheetatt",
+            "as": "ReplySheetkept",
             "handler": "record.create",
             "parameters": {
               "defaults": {
@@ -1774,7 +1770,7 @@
               "id": "literal:",
               "mimeType": "step:ReplySheetup.contentType"
             },
-            "when": "(values.kind == 'ReplySheet') and (not isEmpty(steps.ReplySheetup.key))"
+            "when": "not isEmpty(steps.ReplySheetup.key)"
           },
           {
             "handler": "record.update",
@@ -1795,11 +1791,11 @@
               "recordType": "vdr.submission"
             },
             "values": {
-              "file": "step:ReplySheetatt.id",
+              "file": "step:ReplySheetkept.id",
               "id": "field:submissionId",
               "vdrItemId": "field:vdrItemId"
             },
-            "when": "values.kind == 'ReplySheet' and not isEmpty(steps.ReplySheetatt.id)"
+            "when": "not isEmpty(steps.ReplySheetkept.id)"
           }
         ]
       },
@@ -2954,11 +2950,11 @@
             }
           },
           {
-            "expression": "if(row.dueKind == null, null, row.dueLabel + ' ' + left(if((row.dueKind == 'contractor' or row.dueKind == 'contractorLate'), row.contractorDue, row.returnDue), 10) + if((row.dueKind == 'contractorLate' or row.dueKind == 'returnLate'), ' ' + row.overdueWord, ''))",
+            "expression": "if(row.dueKind == null, null, row.dueLabel + ' ' + dateOf(if((row.dueKind == 'contractor' or row.dueKind == 'contractorLate'), row.contractorDue, row.returnDue)) + if((row.dueKind == 'contractorLate' or row.dueKind == 'returnLate'), ' ' + row.overdueWord, ''))",
             "name": "due"
           },
           {
-            "expression": "if(row['ftp-uploaded-date'] == null, null, left(row['ftp-uploaded-date'], 10))",
+            "expression": "if(row['ftp-uploaded-date'] == null, null, dateOf(row['ftp-uploaded-date']))",
             "name": "ftp"
           },
           {
@@ -6746,6 +6742,7 @@
           "maxLength": 60,
           "multiple": false,
           "name": "status",
+          "optionsFrom": "core.staged-import-row.row-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -6837,6 +6834,7 @@
           "maxLength": 60,
           "multiple": false,
           "name": "status",
+          "optionsFrom": "core.staged-import-row.row-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -7046,65 +7044,17 @@
           "slugFrozen": false
         },
         "reviewCategory": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
           "kind": "select",
           "label": {
             "en": "Review category",
             "fa": "دسته بازبینی"
           },
-          "labelHidden": false,
-          "multiple": false,
           "name": "reviewCategory",
-          "options": [
-            {
-              "label": {
-                "en": "AP",
-                "fa": "AP"
-              },
-              "value": "ap"
-            },
-            {
-              "label": {
-                "en": "NC",
-                "fa": "NC"
-              },
-              "value": "nc"
-            },
-            {
-              "label": {
-                "en": "AC",
-                "fa": "AC"
-              },
-              "value": "ac"
-            },
-            {
-              "label": {
-                "en": "CO",
-                "fa": "CO"
-              },
-              "value": "co"
-            },
-            {
-              "label": {
-                "en": "RE",
-                "fa": "RE"
-              },
-              "value": "re"
-            }
-          ],
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
+          "options": {
+            "by": "slug",
+            "of": "vdr.submission.review-category"
+          },
+          "required": true
         },
         "vdrItemId": {
           "autoFocus": false,
@@ -7197,65 +7147,17 @@
           "slugFrozen": false
         },
         "reviewCategory": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
           "kind": "select",
           "label": {
             "en": "Review category",
             "fa": "دسته بازبینی"
           },
-          "labelHidden": false,
-          "multiple": false,
           "name": "reviewCategory",
-          "options": [
-            {
-              "label": {
-                "en": "AP",
-                "fa": "AP"
-              },
-              "value": "ap"
-            },
-            {
-              "label": {
-                "en": "NC",
-                "fa": "NC"
-              },
-              "value": "nc"
-            },
-            {
-              "label": {
-                "en": "AC",
-                "fa": "AC"
-              },
-              "value": "ac"
-            },
-            {
-              "label": {
-                "en": "CO",
-                "fa": "CO"
-              },
-              "value": "co"
-            },
-            {
-              "label": {
-                "en": "RE",
-                "fa": "RE"
-              },
-              "value": "re"
-            }
-          ],
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
+          "options": {
+            "by": "slug",
+            "of": "vdr.submission.review-category"
+          },
+          "required": true
         },
         "vdrItemId": {
           "autoFocus": false,
@@ -16262,7 +16164,15 @@
       },
       "vdr.file": {
         "fields": {
-          "ai-status": {},
+          "ai-status": {
+            "choices": [
+              "completed",
+              "failed",
+              "not-applicable",
+              "pending",
+              "processing"
+            ]
+          },
           "document": {},
           "file-extension": {},
           "file-name": {},
@@ -16345,7 +16255,14 @@
           },
           "document-no": {},
           "document-number": {},
-          "document-type": {},
+          "document-type": {
+            "choices": [
+              "calculation",
+              "datasheet",
+              "drawing",
+              "specification"
+            ]
+          },
           "document-type-code": {},
           "engineering-expeditor-name": {},
           "equipment": {},
@@ -16366,7 +16283,15 @@
           "review-step": {},
           "revision-no": {},
           "sequence-no": {},
-          "status": {},
+          "status": {
+            "choices": [
+              "closed",
+              "pending-resubmission",
+              "planned",
+              "submitted",
+              "under-review"
+            ]
+          },
           "title": {},
           "typology-code": {},
           "vendor": {},

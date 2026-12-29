@@ -95,13 +95,7 @@
         "title": { "en": "AI status", "fa": "وضعیت هوش مصنوعی" },
         "maxLength": 50,
         "default": "Pending",
-        "choices": [
-          { "slug": "pending", "value": "Pending", "title": { "fa": "در انتظار", "en": "Pending" } },
-          { "slug": "processing", "value": "Processing", "title": { "fa": "در حال پردازش", "en": "Processing" } },
-          { "slug": "completed", "value": "Completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" } },
-          { "slug": "failed", "value": "Failed", "title": { "fa": "ناموفق", "en": "Failed" } },
-          { "slug": "not-applicable", "value": "NotApplicable", "title": { "fa": "بدون تحلیل", "en": "Not applicable" } }
-        ]
+        "choices": [{ "use": "ai.states-of-a-file" }]
       },
       { "slug": "ai-summary", "title": { "en": "Summary", "fa": "خلاصه" } },
       { "slug": "ai-keywords", "title": { "en": "Keywords", "fa": "کلیدواژه‌ها" } },
@@ -890,26 +884,28 @@
               },
               { "texts": { "ocrText": { "of": "ocr", "texts": { "Yes": { "fa": "بله", "en": "Yes" }, "No": { "fa": "خیر", "en": "No" } } } } },
               {
-                "select": {
-                  "id": "fileId",
-                  "file": "file",
-                  "success": "success",
-                  "error": "error",
-                  "summary": "summary",
-                  "rows": "rowsCount",
-                  "confidence": "shown",
-                  "usedOcr": "ocrText",
-                  "warnings": "warningCount",
-                  "documentNo": "documentNo",
-                  "title": "title",
-                  "type": "documentType",
-                  "discipline": "discipline",
-                  "revision": "revisionNo",
-                  "vendor": "vendorName",
-                  "areaUnit": "place",
-                  "system": "system",
-                  "canStage": "canStage"
-                }
+                "select": [
+                  "file",
+                  "success",
+                  "error",
+                  "summary",
+                  "documentNo",
+                  "title",
+                  "discipline",
+                  "system",
+                  "canStage",
+                  {
+                    "id": "fileId",
+                    "rows": "rowsCount",
+                    "confidence": "shown",
+                    "usedOcr": "ocrText",
+                    "warnings": "warningCount",
+                    "type": "documentType",
+                    "revision": "revisionNo",
+                    "vendor": "vendorName",
+                    "areaUnit": "place"
+                  }
+                ]
               }
             ]
           },
@@ -938,21 +934,23 @@
               },
               { "texts": { "spareText": { "of": "spare", "texts": { "Yes": { "fa": "بله", "en": "Yes" } } } } },
               {
-                "select": {
-                  "id": "id",
-                  "tag": "tag",
-                  "description": "about",
-                  "signal": "signal",
-                  "junctionBoxTerminal": "box",
-                  "cable": "cable",
-                  "marshalling": "cabinet",
-                  "ioCard": "card",
-                  "loop": "loop",
-                  "system": "sys",
-                  "spare": "spareText",
-                  "remarks": "note",
-                  "rawExtra": "extra"
-                }
+                "select": [
+                  "id",
+                  "tag",
+                  "signal",
+                  "cable",
+                  "loop",
+                  {
+                    "description": "about",
+                    "junctionBoxTerminal": "box",
+                    "marshalling": "cabinet",
+                    "ioCard": "card",
+                    "system": "sys",
+                    "spare": "spareText",
+                    "remarks": "note",
+                    "rawExtra": "extra"
+                  }
+                ]
               }
             ]
           },
@@ -1099,7 +1097,7 @@
                     "instrumentType": "string or null",
                     "service": "string or null",
                     "signalType": "string or null",
-                    "signalClass": "one of [\"AI\", \"AO\", \"DI\", \"DO\", \"Pulse\", \"Communication\", \"Other\"] or null",
+                    "signalClass": "one of choices['ai.table-row.signal-class'] or null",
                     "junctionBox": "string or null",
                     "terminal": "string or null",
                     "cableNo": "string or null",
@@ -1373,38 +1371,40 @@
                 }
               },
               {
-                "select": {
-                  "attachmentId": "id",
-                  "fileName": "file-name",
-                  "project": "projectName",
-                  "aiStatus": "ai-status",
-                  "aiError": "ai-error",
-                  "stage": "intake-stage",
-                  "routedModule": "routed-module",
-                  "category": "category",
-                  "documentType": "documentType",
-                  "discipline": "discipline",
-                  "projectHint": "projectHint",
-                  "area": "area",
-                  "unit": "unit",
-                  "system": "system",
-                  "subsystem": "subsystem",
-                  "revision": "revision",
-                  "issuePurpose": "issuePurpose",
-                  "vendor": "vendor",
-                  "mrNumber": "mrNumber",
-                  "equipmentTag": "equipmentTag",
-                  "confidence": "confidence",
-                  "confidenceLevel": "confidenceLevel",
-                  "suggestedModule": "suggestedModule",
-                  "reviewStatus": "reviewStatus",
-                  "aiStatusText": "aiStatusText",
-                  "stageText": "stageText",
-                  "confidenceLevelText": "confidenceLevelText",
-                  "reviewStatusText": "reviewStatusText",
-                  "suggestedModuleText": "suggestedModuleText",
-                  "routedModuleText": "routedModuleText"
-                }
+                "select": [
+                  "category",
+                  "documentType",
+                  "discipline",
+                  "projectHint",
+                  "area",
+                  "unit",
+                  "system",
+                  "subsystem",
+                  "revision",
+                  "issuePurpose",
+                  "vendor",
+                  "mrNumber",
+                  "equipmentTag",
+                  "confidence",
+                  "confidenceLevel",
+                  "suggestedModule",
+                  "reviewStatus",
+                  "aiStatusText",
+                  "stageText",
+                  "confidenceLevelText",
+                  "reviewStatusText",
+                  "suggestedModuleText",
+                  "routedModuleText",
+                  {
+                    "attachmentId": "id",
+                    "fileName": "file-name",
+                    "project": "projectName",
+                    "aiStatus": "ai-status",
+                    "aiError": "ai-error",
+                    "stage": "intake-stage",
+                    "routedModule": "routed-module"
+                  }
+                ]
               }
             ]
           },

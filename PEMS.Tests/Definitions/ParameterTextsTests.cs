@@ -17,7 +17,7 @@ public sealed partial class ParameterTextsTests
         { "fields": [
             { "slug": "kind", "type": "text", "maxLength": 20, "title": { "fa": "نوع", "en": "Kind" }, "choices": [ { "slug": "cold-work", "value": "Cold Work", "title": { "fa": "کار سرد", "en": "Cold work" } } ] },
             { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "State" } } ],
-          "adopt": { "entity": "Order", "columns": { "kind": "Kind", "state": { "column": "Status", "values": { "open": "IsOpen" } } } } }
+          "adopt": { "entity": "Order", "table": { "name": "Orders", "key": "OrderId" }, "columns": { "kind": "Kind", "state": { "column": "Status", "values": { "open": "IsOpen" } } } } }
         """);
 
     [Fact]
@@ -51,6 +51,7 @@ public sealed partial class ParameterTextsTests
     [InlineData("""{ "of": "shop.order.state" }""", "IsOpen: Open|shut: Shut")]   // all of them but the retired one
     [InlineData("""{ "of": "shop.order.state", "only": ["IsOpen", "gone"] }""", "IsOpen: Open")]
     [InlineData("""{ "of": "shop.order.state", "only": ["shut"], "also": [ { "value": "late", "label": { "fa": "دیر", "en": "Late" } } ] }""", "shut: Shut|late: Late")]
+    [InlineData("""{ "of": "shop.order.state", "by": "slug" }""", "open: Open|shut: Shut")]   // the slug is posted, for example the step of a flow it names
     public void The_options_of_a_filter_or_a_field_are_the_choices_of_a_field(string options, string expected)
     {
         var page = JsonNode.Parse($$"""{ "fields": [ { "name": "a", "options": {{options}} }, { "name": "b", "options": [ { "value": "x" } ] } ] }""")!;
@@ -158,6 +159,22 @@ public sealed partial class ParameterTextsTests
         }, new DateTime(2027, 1, 1)));
         Assert.Equal(expected, Read("step.texts.kind[record.kind]", "Cold Work"));
         Assert.Equal("Else", Read("coalesce(step.texts.kind[record.kind], step.texts.gone[record.kind], 'Else')", "Other"));
+    }
+
+    [Fact]
+    public void An_expression_reads_the_texts_that_stand_beside_it()   // SCRUM-1499
+    {
+        var given = JsonNode.Parse("""
+            { "texts": { "why": { "fa": "درخواست {{number}}", "en": "Ali's request {{number}}" }, "spare": { "fa": "دیگر", "en": "Other" } },
+              "legs": [ { "reason": "fillTokens(step.texts.why, 'number', row.number)" },
+                { "texts": { "why": { "fa": "نزدیک", "en": "Near" } }, "reason": "step.texts.why" } ] }
+            """)!;
+        var filled = ParameterSettings.WithOwnTexts(given, "en")!;
+        Assert.Equal("""fillTokens('Ali\'s request {{number}}', 'number', row.number)""", (string?)filled["legs"]![0]!["reason"]);
+        Assert.Equal("""{"reason":"'Near'"}""", filled["legs"]![1]!.ToJsonString(PEMS.UI.Abstractions.PemsJson.Options));
+        Assert.Equal(["spare"], filled["texts"]!.AsObject().Select(t => t.Key));   // one that nothing reads is told by the check of the handler
+        Assert.Equal("fillTokens('درخواست {{number}}', 'number', row.number)", (string?)ParameterSettings.WithOwnTexts(given, "fa-IR")!["legs"]![0]!["reason"]);
+        Assert.Same(filled, ParameterSettings.WithOwnTexts(filled, "en"));
     }
 
     [Theory]

@@ -658,6 +658,21 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/barcode-equipment-choices": {
+      "key": "barcode-equipment-choices",
+      "kind": "data-source",
+      "parameters": {
+        "activeOnly": false,
+        "label": "{tag-number} - {name}",
+        "order": "tag-number",
+        "permission": "Barcode.Approve",
+        "recordType": "assets.equipment"
+      },
+      "permission": "Barcode.Approve",
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
     "/d/barcode-equipment-chosen": {
       "key": "barcode-equipment-chosen",
       "kind": "data-source",
@@ -1056,7 +1071,7 @@
             "compute": {
               "isLinear": "row.symbology != 'QR'",
               "isQr": "row.symbology == 'QR'",
-              "metaLine": "'Generated ' + left(text(row.createdDate), 10)",
+              "metaLine": "'Generated ' + dateOf(row.createdDate)",
               "subtitleLine": "row.targetType",
               "titleLine": "isEmpty(row.label) ? row.targetType + ' #' + text(row.targetId) : row.label"
             }
@@ -1541,18 +1556,19 @@
           "autoFocus": false,
           "columnToggles": false,
           "helpText": {
-            "en": "Comma separated equipment ids; ticked rows of the bulk page fill it.",
-            "fa": "شناسه‌های تجهیز با ویرگول؛ ردیف‌های انتخاب‌شده‌ی صفحه‌ی گروهی آن را پر می‌کنند."
+            "en": "Ticked rows of the bulk page fill it.",
+            "fa": "ردیف‌های انتخاب‌شده‌ی صفحه‌ی گروهی آن را پر می‌کنند."
           },
           "hidden": false,
-          "kind": "text",
+          "kind": "multiSelect",
           "label": {
-            "en": "Equipment ids, separated by commas",
-            "fa": "شناسه‌ی تجهیزات، با ویرگول"
+            "en": "Equipment",
+            "fa": "تجهیزات"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "ids",
+          "optionsFrom": "barcode-equipment-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1561,7 +1577,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -1610,18 +1626,19 @@
           "autoFocus": false,
           "columnToggles": false,
           "helpText": {
-            "en": "Comma separated equipment ids; ticked rows of the bulk page fill it.",
-            "fa": "شناسه‌های تجهیز با ویرگول؛ ردیف‌های انتخاب‌شده‌ی صفحه‌ی گروهی آن را پر می‌کنند."
+            "en": "Ticked rows of the bulk page fill it.",
+            "fa": "ردیف‌های انتخاب‌شده‌ی صفحه‌ی گروهی آن را پر می‌کنند."
           },
           "hidden": false,
-          "kind": "text",
+          "kind": "multiSelect",
           "label": {
-            "en": "Equipment ids, separated by commas",
-            "fa": "شناسه‌ی تجهیزات، با ویرگول"
+            "en": "Equipment",
+            "fa": "تجهیزات"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "ids",
+          "optionsFrom": "barcode-equipment-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1630,7 +1647,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -2885,6 +2902,7 @@
       "barcode-asked",
       "barcode-candidates",
       "barcode-disciplines-filter",
+      "barcode-equipment-choices",
       "barcode-equipment-chosen",
       "barcode-equipment-disciplines",
       "barcode-equipment-found",
@@ -3320,6 +3338,7 @@
         "/d/barcode-asked": true,
         "/d/barcode-candidates": true,
         "/d/barcode-disciplines-filter": true,
+        "/d/barcode-equipment-choices": true,
         "/d/barcode-equipment-chosen": true,
         "/d/barcode-equipment-disciplines": true,
         "/d/barcode-equipment-found": true,
@@ -3907,6 +3926,7 @@
         "/d/barcode-asked": true,
         "/d/barcode-candidates": true,
         "/d/barcode-disciplines-filter": true,
+        "/d/barcode-equipment-choices": true,
         "/d/barcode-equipment-chosen": true,
         "/d/barcode-equipment-disciplines": true,
         "/d/barcode-equipment-found": true,
@@ -4694,6 +4714,7 @@
         "/d/barcode-asked": true,
         "/d/barcode-candidates": true,
         "/d/barcode-disciplines-filter": true,
+        "/d/barcode-equipment-choices": true,
         "/d/barcode-equipment-chosen": true,
         "/d/barcode-equipment-disciplines": true,
         "/d/barcode-equipment-found": true,

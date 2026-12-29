@@ -73,7 +73,20 @@
         { "slug": "engineering", "value": "Engineering", "title": { "fa": "مهندسی", "en": "Engineering" } },
         { "slug": "vendor", "value": "Vendor", "title": { "fa": "فروشنده", "en": "Vendor" } }
       ],
-      "system-columns": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+      "system-columns": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+      "types": [
+        { "slug": "drawing", "value": "Drawing", "title": { "fa": "نقشه", "en": "Drawing" } },
+        { "slug": "datasheet", "value": "Datasheet", "title": { "fa": "دیتاشیت", "en": "Datasheet" } },
+        { "slug": "calculation", "value": "Calculation", "title": { "fa": "محاسبات", "en": "Calculation" } },
+        { "slug": "specification", "value": "Specification", "title": { "fa": "مشخصات فنی", "en": "Specification" } }
+      ],
+      "answers-of-a-review": [
+        { "slug": "ap", "value": "AP", "title": { "fa": "تأییدشده", "en": "Approved" } },
+        { "slug": "nc", "value": "NC", "title": { "fa": "بدون نظر", "en": "No Comment" } },
+        { "slug": "ac", "value": "AC", "title": { "fa": "تأیید با توضیحات", "en": "Approved with comments" } },
+        { "slug": "co", "value": "CO", "title": { "fa": "نظر / اصلاح و ارسال مجدد", "en": "Comment / Revise & Resubmit" } },
+        { "slug": "re", "value": "RE", "title": { "fa": "ردشده", "en": "Rejected" } }
+      ]
     },
     "access": {
       "open-to-the-members": { "models": ["documents.tag-link", "documents.technical-query"], "everyone": ["read", "create", "edit"], "derived": "none" },
@@ -132,60 +145,19 @@
         }
       },
       "documents-entities": {
-        "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
+        "title": { "en": "Tables of the module: who may write which fields from a feed or an import", "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد" },
         "payload": {
           "module": "Documents",
           "entities": {
             "DocumentRevision": {
-              "key": "RevisionId",
-              "permissions": { "read": "EngineeringDocuments.View" },
-              "fields": {
-                "DocumentId": "read-write",
-                "RevisionNo": "read-write",
-                "Status": "read-write",
-                "IssuedDate": "read-write",
-                "IsActive": "read-write",
-                "PreviousRevisionNo": "write",
-                "IssuePurpose": "write",
-                "Comment": "write",
-                "RevisionDate": "write",
-                "SupersededRevisionId": "write",
-                "CreatedDate": "write"
-              },
-              "grants": [{ "permission": "EngineeringDocuments.Edit", "fields": ["DocumentId", "RevisionNo", "Status", "IsActive"] }]
+              "fields": [
+                "DocumentId", "RevisionNo", "Status", "IssuedDate", "IsActive", "PreviousRevisionNo", "IssuePurpose", "Comment", "RevisionDate",
+                "SupersededRevisionId", "CreatedDate"
+              ]
             },
-            "DocumentWorkflow": {
-              "key": "WorkflowId",
-              "permissions": { "read": "EngineeringDocuments.View" },
-              "fields": {
-                "DocumentId": "read-write",
-                "ActionType": "read-write",
-                "ActionDate": "read-write",
-                "FromStatus": "write",
-                "ToStatus": "write",
-                "Comment": "write",
-                "IsActive": "write"
-              }
-            },
-            "Transmittal": {
-              "key": "TransmittalId",
-              "permissions": { "read": "Transmittal.View" },
-              "fields": {
-                "TransmittalNo": "read-write",
-                "ProjectId": "read-write",
-                "Status": "read-write",
-                "TransmittalDate": "read-write",
-                "IsActive": "read-write",
-                "From": "write",
-                "To": "write",
-                "Purpose": "write"
-              }
-            },
-            "TransmittalItem": {
-              "key": "TransmittalItemId",
-              "permissions": { "read": "Transmittal.View" },
-              "fields": { "TransmittalId": "read-write", "DocumentId": "read-write", "RevisionNo": "read-write" }
-            }
+            "DocumentWorkflow": { "fields": ["DocumentId", "ActionType", "ActionDate", "FromStatus", "ToStatus", "Comment", "IsActive"] },
+            "Transmittal": { "fields": ["TransmittalNo", "ProjectId", "Status", "TransmittalDate", "IsActive", "From", "To", "Purpose"] },
+            "TransmittalItem": { "fields": ["TransmittalId", "DocumentId", "RevisionNo"] }
           }
         }
       },

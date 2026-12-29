@@ -120,11 +120,8 @@
             }
           ]
         },
-        "fields": [
-          { "field": "contract", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number" },
-          "reference",
-          { "field": "effective-start-date", "label": { "en": "Effective start date", "fa": "تاریخ شروع مؤثر" }, "kind": "date" }
-        ]
+        "record": "contract",
+        "fields": ["reference", { "field": "effective-start-date", "label": { "en": "Effective start date", "fa": "تاریخ شروع مؤثر" }, "kind": "date" }]
       }
     }
   }

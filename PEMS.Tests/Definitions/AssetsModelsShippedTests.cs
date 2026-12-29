@@ -24,11 +24,9 @@ public sealed class AssetsModelsShippedTests
         => Assert.NotEmpty(ModelRecords.Parse("assets", slug, Model(slug).ToJsonString()).Fields);
 
     [Fact]
-    public void The_module_lists_its_models()
+    public void The_module_has_its_models()
     {
-        var models = JsonNode.Parse(File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "module", "core", "assets.json")))!["payload"]!["contents"]!["models"]!.AsArray().Select(m => m!.GetValue<string>()).ToArray();
-
-        foreach (var slug in new[] { "mechanical-equipment", "rotating-equipment", "static-equipment", "inspection" }) Assert.Contains("assets." + slug, models);
+        foreach (var slug in new[] { "mechanical-equipment", "rotating-equipment", "static-equipment", "inspection" }) Assert.True(ShippedDefinitions.Exists("model", "assets." + slug), slug);
     }
 
     [Fact]

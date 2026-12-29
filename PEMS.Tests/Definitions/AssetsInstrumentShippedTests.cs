@@ -70,14 +70,11 @@ public sealed class AssetsInstrumentShippedTests
     // ---- the shipped instrument definitions
 
     [Fact]
-    public void The_models_parse_and_the_module_lists_them()
+    public void The_models_parse()
     {
-        var listed = JsonNode.Parse(File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "module", "core", "assets.json")))!["payload"]!["contents"]!["models"]!.AsArray().Select(m => m!.GetValue<string>()).ToArray();
-
         foreach (var slug in Models)
         {
             Assert.NotEmpty(ModelRecords.Parse("assets", slug, Model(slug).ToJsonString()).Fields);
-            Assert.Contains("assets." + slug, listed);
         }
     }
 
@@ -186,7 +183,7 @@ public sealed class AssetsInstrumentShippedTests
 
         Assert.True(outcome.Ok);
         Assert.Equal("I&C Alarm/Trip - PAH-101 - Equipment #12", outcome.Returned!["title"]);
-        Assert.Equal("آلارم PAH-101 (High): علت «c» → نتیجه «e» - اقدام: Trip.", outcome.Returned["condition"]);
+        Assert.Equal("Alarm PAH-101 (High): cause «c» → effect «e» - action: Trip.", outcome.Returned["condition"]);
         Assert.Equal(expected, outcome.Returned["priority"]);
 
         // a user without an employee is refused before anything is written

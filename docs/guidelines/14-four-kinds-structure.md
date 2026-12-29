@@ -129,7 +129,7 @@ The order is the module order of the plan. A module is not "partly fixed": all i
 | `fields` | list: slug, title, type, component, required, unique, default, choices (`slug`, `title`, and `value` when an old table keeps another word), lookup, formula, rollup, file profile, view/edit (roles + statuses), help |
 | `rules` | `validation`, `unique` combinations, deny, compute |
 | `numbering` | pattern and tokens |
-| `access` | `rights`, `permissions` (it names the permissions of its module for read, create, edit and delete in place of its own, without `rights`), `rowAccess`, `everyone` and `derivedOff` (SCRUM-1250, section 12), `phaseAccess`, `grants` and `fixed` (guideline 15) |
+| `access` | `rights`, `permissions` (it names the permissions of its module for read, create, edit and delete in place of its own, without `rights`), `rowAccess`, `everyone` and `derivedOff` (SCRUM-1250, section 12), `gates`, `grants` and `fixed` (guideline 15) |
 | `list` | the list pages by address (section 2a); `page` (old `listPage`): the address of a list that stands elsewhere |
 | `form` | the forms by key, each with the action it saves with (section 2a) |
 | `detail` | the pages of one record by address (section 2a); `page` (old model `detailPage`, SCRUM-1250: the page with `{id}` a record's links open) |
@@ -198,6 +198,7 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
   said); a choice field names the model as its `list`. The old `<record-type>-options` answers with the same by itself.
 - **The choices of a field are not written again** (`ChoicesHydrator.cs`): `"labels": "warehouse.irn.state"` of a column, `"options": { "of": "warehouse.irn.state", "only": ["submitted", "draft"], "any": { "fa": "همه", "en": "All" } }`
   of a filter or a form field, with the titles of the model or its flow and the word the table keeps. `tools/unify/named_choices.py --write <module>` names those that say the same.
+  `"by": "slug"` posts the slug of a choice in place of its stored value: the form that takes the step of a flow named by it.
 - **A field of a `record`** has the title and the type of the field of the model its rows give under that name (`startDate` of `start-date`).
 - **`writes`** in a step lists the fields the step writes from the form fields that fill them; `map` and `values` say only what differs. A step on the rows of the own model (`record.create`, `record.read`, `record.update`, `record.delete`) does not name the model.
 - **A part without `component`** is texts and links (`{ "id": "back", "blocks": [...] }`) or a row of figures of one source (`{ "source": "/d/team?f.id={{params.id}}", "tiles": [{ "id": "code", "value": "code", "label": {...} }] }`).
@@ -214,7 +215,7 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
   the step is given). A step on the rows of the model it stands in names no `recordType`. `id` is the value `id`, and a step that works on one record and says none takes the posted one.
 - **Names that repeat each other are a list** (`ModelFieldLines.cs`, `tools/unify/name_lists.py`). A name in camel case stands for the field of that name: `issueDate` is `issue-date`, `supplierId` the lookup
   `supplier` of the model. `"fields": ["issueDate"]` of a source reads the field under that name (a source without `fields` says it in `"as": ["issueDate"]`), and `"map": ["issueDate", "title"]` of a write fills
-  both. `"columns": ["code"]` of a join or a union takes the column under its own name. An object in the list holds the names that say something else: `["code", { "itemName": "name" }]`.
+  both. `"columns": ["code"]` of a join or a union takes the column under its own name. An object in the list holds the names that say something else: `["code", { "itemName": "name" }]`. A figure bound to a `record` takes the `value` of the row by itself; `map` is written only for another column.
   `"first": ["failed"]` of `rows.read` is such a list too.
 - **The record of a part** (`"bindings": { "record": { "source": "/d/order" } }`) is the row with the `id` of the page; `idField` and `id` say another one.
 - **Short words of a flow and a view**: a view is its key (`"views": ["orders"]`), and `"stages": ["planned"]` in the `legacy` of a flow lists the stages that kept their name (`LegacyShapes.cs`).
@@ -358,7 +359,8 @@ screen has a page); each module menu is well formed (no property the engine does
 - **Parts are answered from the containers.** `DefinitionSectionIndex` is built from the published container rows by the section loader (`DefinitionSections.Expand`). The database store answers
   every (kind word, key) from it, and from nothing else (`DefinitionStore.SectionsAsync`). The index is rebuilt when the stamp of one of the four kinds moves (a publish).
 - **Definitions of an earlier version are converted once (SCRUM-1496).** Before the package ships, `FourKindsStep` and `MovedKeysStep` (`PEMS.Persistence/Definitions/Conversion`) put what stood in a
-  row of an old kind into its container, change old words (`StoredWords`, `OldWords`) and move keys (`moved-keys.json`). They run once per database, keep a copy of all they change in
+  row of an old kind into its container, change old words (`StoredWords`, `OldWords`, `moved-words.json`) and move keys (`moved-keys.json`). `ModelTablesStep` then writes the table of a stored
+  model that adopted by its class only, and makes a field of the former type `reference` a plain one on its column. They run once per database, keep a copy of all they change in
   `[dbo].[ConversionUndo]`, delete no customer data, and are taken back with `tools/definitions/conversion-undo.sql`. After them no live code reads an old kind, an old word or an old key.
 - **Containers the product no longer ships are archived (SCRUM-1318).** A container row an earlier version shipped and the package no
   longer has is archived (`DefinitionService.ArchiveUnshippedAsync`), only when it is the product's (`Origin` System), not customized, and serves nothing any more: other
@@ -376,7 +378,7 @@ screen has a page); each module menu is well formed (no property the engine does
   change is put into the new container as a change of the customer there, by the rule above (`DefinitionService.CarryMovedAsync`, `MovedMembers`), before the old rows are archived. The old row
   loses what moved, and is archived when nothing else is left in it. Not carried, but logged by name with the reason, are a change of the same definition in the new container, a removal
   and what the new container's check refuses; the version stays in the history.
-- **A part is edited inside its container.** The designers (`KindDesigner`, `DefinitionDesigner`) and the editor open a part by its kind word and key and write it back to its place
+- **A part is edited inside its container.** The designer (`DefinitionDesigner`) and the editor open a part by its kind word and key and write it back to its place
   (`DefinitionSections.Edit`, `DefinitionSections.Replace`); draft, version and publish are the container's.
 - **The tools read through the index (SCRUM-1316).** The workbench's translations grid and kind counts, the definition editor (its payload,
   problems and schema grids, and the schema's examples) and the impact check list definitions as the engines are served them

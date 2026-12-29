@@ -8,7 +8,7 @@ using PEMS.UI.Rendering;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>The kinds that can be stored today.</summary>
+/// <summary>The parts the engines read.</summary>
 public static class DefinitionPartExtensions
 {
     public static IServiceCollection AddPemsDefinitionParts(this IServiceCollection services)
@@ -146,7 +146,7 @@ public sealed class FormDefinitionPart(OperationReader? reader = null) : IDefini
 }
 
 /// <summary>A page is a layout of regions holding component instances: every instance names a registered component and its options are checked against that
-/// component's manifest (#433).</summary>
+/// component's manifest.</summary>
 public sealed partial class PageDefinitionPart : IDefinitionPart
 {
     private static readonly CatalogInputs Allowed = CatalogInputs.Of("page");

@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 INPUTS = json.loads((ROOT / "PEMS.Application/Definitions/definition-catalog.json").read_text(encoding="utf-8-sig"))["inputs"]
 # the texts a grid heads a known column with
 DEFAULT_TEXTS = json.loads((ROOT / "PEMS.UI.Abstractions/default-texts.json").read_text(encoding="utf-8-sig"))
-for texts in (group for name, group in DEFAULT_TEXTS.items() if isinstance(group, dict) and name != "rowActionIcons"):
+for texts in (group for name, group in DEFAULT_TEXTS.items() if isinstance(group, dict) and name not in ("rowActionIcons", "flowActs")):
     for same, place in [(key, text) for key, text in texts.items() if isinstance(text, str)]:   # a text of another key: "columns.tagNumber" (DefaultTexts.cs)
         group, _, key = place.partition(".")
         texts[same] = DEFAULT_TEXTS[group][key]
@@ -111,7 +111,7 @@ def line(written, default_of, name: str) -> dict:
 def own_choices(line: dict, written: dict) -> dict:
     """A line that says where its choices come from, or that offers none, leaves out the list its field gives; a multiSelect that searches keeps it."""
     kind = str(line.get("kind")).lower()
-    own = (written.get("options") or written.get("optionsSource") or kind not in ("select", "radio", "multiselect")
+    own = (written.get("options") or written.get("optionsSource") or written.get("kind") and kind not in ("select", "radio", "multiselect")
            or written.get("searchSource") and kind != "multiselect")
     return {k: v for k, v in line.items() if k != "optionsFrom"} if own and "optionsFrom" not in written else line
 

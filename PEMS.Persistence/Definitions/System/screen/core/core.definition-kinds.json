@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "en": "Definition kinds and storage", "fa": "انواع تعریف و حجم ذخیره" },
   "description": {
-    "en": "Model, module, workflow and screen with their counts, their parts and their published size",
-    "fa": "مدل، ماژول، گردش کار و صفحه با شمار، بخش‌ها و حجم منتشرشده"
+    "en": "Model, module, workflow and screen with their counts, their parts and their size; the largest definitions, the growth and the health of the store",
+    "fa": "مدل، ماژول، گردش کار و صفحه با شمار، بخش‌ها و حجم؛ بزرگ‌ترین تعریف‌ها، رشد و وضعیت ذخیره"
   },
   "payload": {
     "screen": { "module": "core", "slug": "definition-kinds" },
@@ -38,6 +38,54 @@
                 "ariaLabel": { "en": "Published definition size by kind", "fa": "حجم تعریف‌ها بر اساس نوع" }
               }
             }
+          ],
+          "content": [
+            {
+              "id": "largest-title",
+              "blocks": [{ "level": 6, "text": { "en": "Largest definitions; versions are kept forever", "fa": "بزرگ‌ترین تعریف‌ها؛ نسخه‌ها همیشه نگهداری می‌شوند" } }]
+            },
+            {
+              "id": "largest",
+              "grid": "/d/definition-largest-grid",
+              "inputId": "definition-largest",
+              "settings": { "variant": "minimal", "pageSize": 20, "height": 320 },
+              "idField": "ref",
+              "columns": [
+                "kind",
+                { "key": "key", "width": 260 },
+                { "key": "versions", "header": { "en": "Versions", "fa": "نسخه‌ها" }, "type": "number" },
+                { "key": "totalBytes", "width": 170, "header": { "en": "All versions, bytes", "fa": "حجم همه نسخه‌ها" }, "type": "number" }
+              ]
+            },
+            { "id": "growth-title", "blocks": [{ "level": 6, "text": { "en": "Growth per month", "fa": "رشد در هر ماه" } }] },
+            {
+              "id": "growth",
+              "grid": "/d/definition-growth-grid",
+              "inputId": "definition-growth",
+              "settings": { "variant": "minimal", "pageSize": 24, "height": 260 },
+              "idField": "month",
+              "columns": [
+                { "key": "month", "header": { "en": "Month", "fa": "ماه" }, "width": 120 },
+                { "key": "versions", "header": { "en": "Versions created", "fa": "نسخه‌های ایجادشده" }, "width": 160, "type": "number" },
+                { "key": "bytes", "header": { "en": "Payload bytes", "fa": "حجم داده" }, "width": 160, "type": "number" }
+              ]
+            },
+            {
+              "id": "health-title",
+              "blocks": [{ "level": 6, "text": { "en": "Store health: policy, size warning and cache", "fa": "وضعیت ذخیره: سیاست، هشدار حجم و حافظه نهان" } }]
+            },
+            {
+              "id": "health",
+              "grid": "/d/definition-health-grid",
+              "inputId": "definition-health",
+              "settings": { "variant": "minimal", "pageSize": 20, "height": 320 },
+              "idField": "metric",
+              "columns": [
+                { "key": "metric", "header": { "en": "Measure", "fa": "شاخص" }, "width": 200 },
+                { "key": "value", "header": { "en": "Value", "fa": "مقدار" }, "width": 160 },
+                { "key": "note", "width": 420 }
+              ]
+            }
           ]
         },
         "layout": "list-page",
@@ -49,6 +97,21 @@
         "title": { "en": "Definition kinds", "fa": "انواع تعریف" },
         "description": { "en": "Each kind with its counts, its parts and its published size", "fa": "هر نوع با شمار، بخش‌ها و حجم منتشرشده آن" },
         "payload": { "kind": "grid", "provider": "definition-kinds", "permission": "Definitions.View", "parameters": {} }
+      },
+      "definition-growth-grid": {
+        "title": { "en": "Definition storage growth per month", "fa": "رشد حجم تعریف‌ها در هر ماه" },
+        "description": { "en": "The versions and the size added in each month", "fa": "نسخه‌ها و حجمی که در هر ماه افزوده شده است" },
+        "payload": { "kind": "grid", "provider": "definition-growth", "permission": "Definitions.View", "parameters": {} }
+      },
+      "definition-health-grid": {
+        "title": { "en": "Definition store health", "fa": "وضعیت ذخیره تعریف‌ها" },
+        "description": { "en": "The figures of the definition store, each with a note", "fa": "رقم‌های محل ذخیره تعریف‌ها، هر کدام با یک توضیح" },
+        "payload": { "kind": "grid", "provider": "definition-health", "permission": "Definitions.View", "parameters": {} }
+      },
+      "definition-largest-grid": {
+        "title": { "en": "Largest definitions", "fa": "بزرگ‌ترین تعریف‌ها" },
+        "description": { "en": "The definitions that take the most space", "fa": "تعریف‌هایی که بیشترین حجم را دارند" },
+        "payload": { "kind": "grid", "provider": "definition-largest", "permission": "Definitions.View", "parameters": {} }
       }
     }
   }

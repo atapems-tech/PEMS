@@ -93,7 +93,7 @@
                       "fa": "ورود به سامانه"
                     },
                     "submit": {
-                      "css": "btn-pems",
+                      "css": "btn-glow",
                       "icon": "bi-box-arrow-in-right",
                       "busy": {
                         "en": "Signing in…",
@@ -446,7 +446,6 @@
                         },
                         "kind": "password",
                         "required": true,
-                        "minLength": 6,
                         "autoComplete": "new-password"
                       },
                       {

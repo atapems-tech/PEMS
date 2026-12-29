@@ -4,7 +4,7 @@ Read this before you ask for a new engine part: the input you need may already e
 
 Inputs added later by the module builders of the same wave (not in the text below):
 - form `load.source`: the first row of a grid data source fills an edit form (FormDefinition, FormHostController).
-- provider `record-pairs`; field input `mustExist` on an entity lookup; grid inputs `asStored`, `as`, `texts` on computed columns.
+- field input `mustExist` on an entity lookup; grid inputs `asStored`, `as`, `texts` on computed columns.
 - `resolve` on record.create / record.update: a typed text becomes the id of the entity row it names (RecordResolve.cs).
 - `note` on record.toggle and record.delete: one more audit row with a text.
 - action default `$field:a|b`: the first non-empty of the new row's own fields.
@@ -205,6 +205,7 @@ Extends: `PEMS.Application/Expressions/Expression.cs` (the `case` list at line 4
 New functions (pure, culture-invariant, null in = null out unless said):
 - `addWorkingDays(date, n)`: `WorkingDayCalculator.AddWorkingDays` (`PEMS.Domain/Common/WorkingDayCalculator.cs`: every day but Friday counts). The weekly day off is read from the function's optional third argument (default `'friday'`), so it is data.
 - `now()`: date and time of the evaluation (ISO), beside `today()`.
+- `dateOf(value)`: the day of a date or a date-time as a text (`yyyy-MM-dd`); empty for nothing.
 - `left(text, n)`, `right(text, n)`, `padLeft(text, n, char)`, `digits(text)` (only the digits), `collapse(text)` (trim + inner whitespace runs to one space: `HelpStandardReferenceService.NormalizeIdentifier` line 251), `before(text, sep)`, `after(text, sep)` (first separator), `matches(text, pattern)` (anchored regex, 100 ms timeout, pattern max 200 chars), `isUrl(text)` (absolute http/https, `HelpStandardReferenceService.cs:238-239`), `hasRole(name)`, `hasPermission('X.Y')` (answered from the permissions the caller resolved for the user; an expression's permission names are collected at parse so they are asked once).
 Rules they carry: VDR due dates = issued + 10 working days, comment date + 15 (`VDRSubmission.cs:80-96`), overdue = now after the due date and the answer date empty; Tasks space key `^[A-Z][A-Z0-9]{1,9}$`, icon `^bi-[a-z0-9-]{1,40}$` (`WorkSpaceService.cs:18-19`); VDR text cut (`VDRService.Clean`, `:199-203`), upper-case discipline code (`:165`); Help visual source `module|category` split (`HelpPageService.SaveVisualAsync`).
 Spec tests: one table-driven test per function incl. nulls, Friday roll-over, regex timeout, non-http URL.
@@ -656,7 +657,7 @@ No module, table or model name is in the engine or the frontend. Each input is u
 - **Seed list inputs** (a `reference-data` list whose `recordType` is a model): `retire` `{ field, value }` (a row that left the shipped list gets that field set instead of the model's active flag), `defaults` (values of a new row only, never of an update), `ensure` `[{ recordType, key, values }]` (rows of another model made before the list, found by `key`; an existing row is left as it is), `legacy` `{ list, names, keys }` (rows owned under an old list key and an old value shape move to this list; an unedited row keeps the product's ownership, an edited one stays edited; `names` maps new value names to old ones, `keys` the fields that were keys), `addMissing` `[field...]` (rows with no key: a row is added when no row of the model has the same values for these fields; never updated or retired).
 - **Seed row inputs**: `fill` (values written only to fields that are empty, no ownership kept) and `links` `{ field: [keys] }` (side-row link lists of the adopted model; only missing links are added, none removed, after all rows of the run exist). A list that has a model target and `values` for fields of side rows (`child`) writes them through the record side-row engine.
 - **Adopted side tables by name**: a `child` of `storage.adopt` takes `table`, `rowKey` (its key column) and `new` (fixed values of a new row, `{now}` is the time); `links` takes `table`. No entity, catalog row or configuration is needed. Pitfall 40 in guideline 13.
-- **Module `settings` section** (was reserved): group `context` `{ contextUrl, articleUrl ({code}), indexUrl, icon, buttonIcon, texts { title, label, hint, noContent, browse, diagram, related, open, error } }` and group `topbarLinks` `[{ url, icon, title { fa, en } }]`. The layout reads them (`ModuleSettings`) for the topbar context button, the drawer and the topbar links; the command palette offers the topbar links as actions. With no settings the shell shows no button, drawer or link. `ContextOptions` defaults are neutral (`bi-info-circle`, "Details"). Used by: module `help` (Help drawer, Help Center link).
+- **Module `settings` section** (was reserved): group `userMenu` `[{ url, icon, title, role? }]` (the links under the name of the user; `role`: only its holders see the link), group `context` `{ contextUrl, articleUrl ({code}), indexUrl, icon, buttonIcon, texts { title, label, hint, noContent, browse, diagram, related, open, error } }` and group `topbarLinks` `[{ url, icon, title { fa, en } }]`. The layout reads them (`ModuleSettings`) for the topbar context button, the drawer and the topbar links; the command palette offers the topbar links as actions. With no settings the shell shows no button, drawer or link. `ContextOptions` defaults are neutral (`bi-info-circle`, "Details"). Used by: module `help` (Help drawer, Help Center link).
 - **Deleted**: `HelpArticleKind`, `HelpArticleApplier`, the six Help entities and configurations, their DbSets and catalog rows, the `help` section of the module, the palette action `Help` and its texts; the module `help` data now live in `seed` lists.
 - **Behaviour changes (listed)**: an article taken out of the product in an earlier version and not in the new list is not retired by the first run; `code` of help articles is unique; hit counts and the impact check of related-article codes are no longer tracked.
 
@@ -824,9 +825,9 @@ No new engine input either; the step `record.update-where` of job e10 (organizat
 - Taken from other jobs, unchanged: step `values.compute` with the root `user` (e09 / e12, `ValuesComputeStep.cs`), step `entity.read` (e07, `EntityReadStep.cs`).
 - No other engine input: the queue and the details are record grids (`lookups` to entities and to the requisition, `computed` with `if`, `hasPermission`), each decision is `action.steps`: `record.read` of the demand, `values.compute` with its refusals, the write of the other record (`record.create` behind the gates `create` / `add`, or the flow move `return` of the requisition), `record.update` of the demand behind the gate `decide`, `workflow.transition`.
 
-## ERP round 1, e12 tender and procurement package (SCRUM-1250, hamid; spec tests `PEMS.Tests/Definitions/RecordStepsProviderTests.cs`, `ProcurementPackageShippedTests.cs`)
+## ERP round 1, e12 tender and procurement package (SCRUM-1250, hamid; spec tests `ProcurementPackageShippedTests.cs`)
 
-- **Grid provider `record-steps`** (`RecordStepsProvider.cs`): the steps of a fixed list for a stepper, read against one record. `{ "kind": "grid", "provider": "record-steps", "parameters": { "recordType": "m.x", "field": "stage", "steps": [ "A", "B", { "value": "C", "label": {fa,en} } ], "allDone": { "field": "status", "value": "Closed" } } }`, asked as `/d/{key}?f.id={id}`. Rows `{ value, label, state }` in the order of the list: the steps before the value the field holds are `done`, that value is `current`, the ones after it `upcoming`; a value that is not in the list leaves every step upcoming; with `allDone` every step is done while that other field holds that value. 1 to 30 steps, each value once. Gate: the read right of the record type, then the record under row access. Used by: source `procurement-package-stages` of model `supply.procurement-package` (the stepper of the package page). A model whose stages are the statuses of a flow keeps using `/d/{model}.workflow?f.part=stages`.
+- **The steps of a stepper** are a `rows-pipeline` over the record: `read` the model, `split` a text with the stages, and `compute` the state (done, current, upcoming). Example: the source `procurement-package-stages`. A pipeline may `read` a model as its first source, as a join or a union does; a join without a `match` and with `many` gives every pair of rows (the cells of a matrix: `task-admin-transitions`).
 - No other engine input: the four models adopt their tables (`storage.adopt` with `table`); the actions are `action.steps` with `record.read` (`match`, `missing`), `record.create`, `record.update` (`gate`, `deny`), `entity.update` (`permission`), `access.check` and `access.record`; a step's `when` reads the stage an earlier `record.read` found; the inspection gate of the closeout is two `validation` rules of the model with `counts` over an entity; the number is the field's `numberingScheme`; the lists are `entity` grids with `lookups`, `counts` (an entity or a `model`) and `computed`.
 - **Root `user` in `values.compute`** (`ValuesComputeStep.cs`, the step of job e09; spec test `TenderShippedTests.A_computed_value_and_a_refusal_may_read_the_user`): a `refuse` condition and a computed value may read the signed-in user beside `values`: `user.name`, `user.roles`, `hasRole('X')`. Use: separation of duties inside steps, `{ "as": "sod", "handler": "values.compute", "values": { "maker": "step:row.created-by" }, "parameters": { "refuse": [ { "when": "lower(values.maker) == lower(text(user.name)) and !hasRole('SystemAdmin')", "message": {fa,en} } ], "values": { "exempt": "... and hasRole('SystemAdmin')" } } }`, then an `access.record` step with `"when": "steps.sod.exempt == 'true'"`.
 - **Tender** (spec test `TenderShippedTests.cs`): six models adopt their tables (`supply.tender`, `supply.tender-invited-vendor`, `supply.bid`, `supply.bid-evaluation`, `supply.bid-negotiation`, and `supply.tender-invitation-dispatch` read-only with `write: false`); numbers keep their yearly counters through `numbering`; every state check is a `values.compute` refusal over `record.read` and `record.measure` answers, the losing bids are one `record.update-where` (job e10), and the lists of the pages are `record` sources of the models with `counts` and `computed`. Left in C#: the contract from the winning bid (needs the contract model of job e02) and the e-mail invitations (no generic mail step).
@@ -1136,7 +1137,7 @@ Use these instead of a new C# calculation over several models.
 
 ### ERP round 1, organization: crews (SCRUM-1250, hamid; spec tests `PEMS.Tests/Definitions/OrganizationCrewShippedTests.cs`, `PEMS.Tests/Cmms/WorkOrderSectionGuardTests.cs`; converted, not verified in a running main)
 
-- The guard of a crew of a work order is `phase.check` and `phase.record` (section "phase access of a model"), with `optional` for a crew without a work order.
+- The guard of a crew of a work order is the gate `requirements` of the work order (`work.part-check`, `work.part-note`), with `when` for a crew without a work order.
 - **Record grid count `list` with `text`** (`PEMS.Web/Definitions/RecordListTexts.cs`) - `{ "name": "members", "recordType": "organization.crew-member", "parent": "crew", "measure": "list", "text": "{employee.FirstName} {employee.LastName} ({role.Name})", "separator": ", ", "order": "joined-date", "where": { "is-active": true } }`: one composed text per child row, joined into one column of the parent, in the one grouped read of the count (child's read right, row access and where). A placeholder is a field of the child or `lookup.Property` of the entity a lookup of the child points to; an empty value reads as nothing, the text of a row is trimmed; `separator` 1 to 5 characters (", " when left out); `order` then the child rows' own order. A `list` without `text` is the comma list of `field`, as before. Used by: source `crew-list`.
 - **Pattern, no new input**: "add or switch on again with a new join date" is `record.measure` (active rows), `record.save` with `key` and `onExisting: update` (it carries the refusals), then `record.update-where` setting the dates with `now()` and `null`; "the person must exist and be active" is two model rules with a count over the entity (`"counts": { "activePerson": { "entity": "Employee", "match": { "EmployeeId": "employee" }, "where": { "IsActive": true } } }`), once `on: create` and once `on: update` with `values['is-active'] == true`, so leaving is never refused.
 
@@ -1149,7 +1150,7 @@ Use these instead of a new C# calculation over several models.
 
 ## ERP finish B3, assets (SCRUM-1086, hamid; spec tests `PEMS.Tests/Definitions/AssetsClassificationShippedTests.cs`, `AssetsEquipmentShippedTests.cs`, `AssetsAssignmentImportShippedTests.cs`; converted, not verified in a running main)
 
-- **Rule table** (`RecordRuleTable.cs`): the action `record.apply-rules` gives records a row of a coded list by rules in tiers. `do: fill` writes fields of the record, `do: suggest` adds a suggestion a person decides on; `"start": true` also runs it once at every start for the rows that came in since. `{ "recordType": "shop.item", "start": true, "where": { "is-active": true, "kind": null }, "result": { "recordType": "shop.kind", "code": "code" }, "tiers": [ { "name": "EXACT", "do": "fill", "match": { "type-text": "equals" }, "rules": [ { "when": ["pump"], "result": "PUMP", "reason": "..." } ] } ], "fill": { "kind": "result" }, "suggest": { ... } }`. The source `record-rule-match` `{ "action": "item-kind-rules", "record": "id", "labels": { "title": {fa,en} } }` says which rule fits one record and why. Used by: `equipment-classify` of the model `assets.equipment`.
+- **Rule table** (`RecordRuleTable.cs`): the action `record.apply-rules` gives records a row of a coded list by rules in tiers. `do: fill` writes fields of the record, `do: suggest` adds a suggestion a person decides on; `"start": true` also runs it once at every start for the rows that came in since. `{ "recordType": "shop.item", "start": true, "where": { "is-active": true, "kind": null }, "result": { "recordType": "shop.kind", "code": "code" }, "tiers": [ { "name": "EXACT", "do": "fill", "match": { "type-text": "equals" }, "rules": { "model": "shop.kind-rule", "when": ["type-text"], "result": "kind-code", "reason": { "en": "reason", "fa": "reason-fa" }, "sort": "order" } } ], "fill": { "kind": "result" }, "suggest": { ... } }`. The rules are always the active rows of a model, so a user edits them in a list; a value may be `reason` (English) or `reason.fa`. The source `record-rule-match` `{ "action": "item-kind-rules", "record": "id", "labels": { "title": {fa,en} } }` says which rule fits one record and why. Used by: `equipment-classify` of the model `assets.equipment`.
 - **Count through one more lookup** (`RecordCountThrough.cs`): the `parent` of a count may be `lookup.lookup`: `{ "name": "totalCost", "recordType": "shop.payment", "parent": "order.customer", "measure": "sum", "field": "amount" }`. For count, sum, min and max. Used by: the labour and spare cost of `asset-head`.
 - **Filter and sort by a lookup column** (`RecordLabelColumns.cs`): the user may filter and sort a record grid by the name of a lookup that shows one plain label; no input to write. A template, a path or a label the reader may not see stays refused. A count and a path column need no input either (next point), so a column says `sortable: false` or `filterable: false` only when a sort by it makes no sense.
 - **Filter and sort by a column that is worked out** (`RecordShownColumns.cs`, `RecordWholeList.cs`; spec tests `RecordShownColumnsTests.cs`): no input to write; the column's `name` is filtered and sorted, and `"sort": ["path"]` or `["-openOrders"]` may be the default order. Counts and paths are compared in the database. A composed label, a computed column, a label two lookups away and a list of texts are compared after reading, only while such a filter or sort is on and for at most 5,000 rows; above that the list asks for another filter first. The value compared is the one the reader sees, under the reader's rights.
@@ -1291,29 +1292,24 @@ Use these instead of a new C# calculation over several models.
 ## ERP round 1, e07 work order (SCRUM-1250, hamid; spec tests `OneDataEngineShippedTests.cs`, `JobPlanModelShippedTests.cs`; used by: actions `finding-raise-work-request`, `shift-handover-create`, `-prepare`, `-acknowledge`, `-complete`, model `work.job-plan`)
 
 
-## ERP round 1, phase access of a model (SCRUM-1250, e07-work-order, hamid; spec tests `PEMS.Tests/Definitions/RecordPhaseAccessTests.cs`, `PEMS.Tests/Definitions/WorkOrderPhaseAccessShippedTests.cs`; used by: model `work.work-order`, the actions of the work order page, the calendar and the crews; converted, not verified in a running main)
+## The parts of a record in the stages of its flow: gates (SCRUM-1501; spec tests `PEMS.Tests/Definitions/RecordGateRefusalTests.cs`, `PEMS.Tests/Definitions/WorkOrderGatesShippedTests.cs`; used by: model `work.work-order`, its child rows and the crews)
 
-File `PEMS.Web/Definitions/RecordPhaseAccess.cs`. A record goes through phases; each part of it (its child rows, a group of fields) is hidden, read only, editable or correctable in each phase, for the holders of a permission. One decision answers the page and every write.
+Who may change a part of a record in which stage is a named gate of the model (`access.gates`). The same gate answers the write, the column of a list and the button.
 ```json
-"access": { "phaseAccess": {
-  "status": "status",
-  "phases": [ { "key": "Draft", "title": { "fa": "...", "en": "..." }, "status": "New", "default": true },
-              { "key": "Checked", "title": { "fa": "...", "en": "..." }, "stage": "Checked" },
-              { "key": "Done", "title": { "fa": "...", "en": "..." }, "status": "Done", "final": true } ],
-  "parts": { "Lines": { "title": { "fa": "...", "en": "..." }, "permission": "Order.Edit", "default": "read", "access": { "Draft": "edit", "Checked": "correct" } } },
-  "correct": { "permission": "Order.Correct" },
-  "flags": { "canReopen": { "phases": ["Done"], "permission": "Order.Reopen" } },
-  "messages": { "hidden": { "code": "PartHidden", "text": { "fa": "...", "en": "{part} is not available ({phase})." } }, "final": {}, "read": {}, "permission": {}, "correctPermission": {}, "reason": {}, "missing": {}, "noRecord": {} },
-  "log": { "entity": "OrderChangeLog", "map": { "OrderId": "recordId", "Part": "part", "Action": "action", "Outcome": "outcome", "Code": "code" } },
-  "denial": { "resource": "Order", "action": "Change:{part}.{action}", "reason": "A {phase} order ({code})." } } }
+"gates": { "lines": {
+  "permission": "Order.Edit", "where": { "status": ["draft", "checked"] },
+  "message": { "fa": "...", "en": "The lines are changed until the order is approved." },
+  "refused": {
+    "model": "shop.order-change",
+    "values": { "order": "record.id", "part": "posted.part", "code": "step.by == 'row' ? 'Closed' : 'NoRight'", "stage": "step.title", "ip": "user.ip" },
+    "denial": { "when": "step.by == 'permission'", "resource": "'Order'", "action": "'Change:' + posted.part", "reason": "step.title" } } } }
 ```
-- **Phase**: a final phase by its status, else the stage by its exact name, else the status, else the one `default` phase. The stage is the open step of the record in the flow of the model.
-- **Access** `hidden`, `read`, `edit` (the permission of the part), `correct` (also `correct.permission` and a reason); `default` is every phase that is not listed. All eight `messages` are required; a text takes `{part}`, `{phase}` (titles) and `{permission}`.
-- **`log`**: one row per refused and per saved change in an entity of the context. Values: `recordId`, `part`, `action`, `recordRef`, `outcome`, `code`, `status`, `stage`, `employeeId`, `userId`, `userName`, `now`, `reason`, `before`, `after`, `security`, `ip`. A refusal for a permission or in a final phase is a security event; one in a final phase is also an access denial (`denial`).
-- **Steps `phase.check` and `phase.record`** of `action.steps`: parameters `recordType`, `part`, `action`, `optional` (a row that belongs to no record passes), for `phase.record` also `audit` and `before`; values `recordId`, `recordRef`, `reason`.
-- **`phase` of an entity grid**: `{ "recordType": "shop.order", "record": "OrderId", "columns": { "canRemove": "controls:Lines" } }`; a column is `controls:Part`, `access:Part`, `flag:name`, `phase`, `phaseTitle`, `final` or `canCorrect`, and a computed column may read it. For a grid on one record or a few (each record is asked once).
-- It replaces the setting `sectionGuard` and the steps `section-guard.check` and `section-guard.record` (removed, no alias). A part that the model does not have is refused when it runs, not at load.
-- Not in it: the status must be a text, choice or status field; `record.*` writes do not ask it by themselves (put `phase.check` before them); no `phase` columns on a record grid.
+- **`refused`** (`RecordGateRefusals.cs`): the row a refusal writes, in a model of its own, and the access `denial` beside it (`when` limits it). Expressions read `record`, `posted`, `user` and `step`: `step.by` is `row`, `permission` or `rule` (a `deny` of the step), `step.title` the open stage. It is written after the steps were undone. The gate of a create has none.
+- **`record.read` `gate`, `deny`, `flowStep`**: put it before the writes of `action.steps`. `gate` refuses, `deny` is asked after it (a reason for a correction), `flowStep: true` returns `flow-step` (the open or the last stage) and `running-step` (empty when the flow has ended).
+- **The log of an allowed change** is `record.create` of the change model, the last step: the change and its line are saved together. `context:ip` is a source of a step value, `user.ip` and `hasPermission(...)` are in the expressions of effects.
+- **A column of a list**: `computed: [ { "name": "canRemove", "gate": "lines" } ]`; expressions of the list may read it. The model of the rows names the gate of its parent with `anyOf: [ { "on": "order", "gate": "lines" } ]`.
+- A check and its log line used in many places are two pieces of the module (`work.part-check`, `work.part-note`).
+- Removed, read from stored definitions by the start conversion `gates-of-the-stages`: `phaseAccess`, the steps `phase.check` and `phase.record`, `phase` of a list.
 
 ## ERP round 1, e08 maintenance: a model read under the right of the page (SCRUM-1250, hamid; spec tests `RecordLookupLabelTests.cs`, `WriteInputsWave2Tests.cs`, `PmPlanCreateShippedTests.cs`)
 
@@ -1335,7 +1331,6 @@ A page of one module may need a few values of a model its user may not open. The
   when the action is committed.
 - **`person.read`** (`PersonReadStep.cs`): the discipline and the organization domain of a named employee for the steps after it (`step:p.discipline`, `step:p.domain`), as `user.discipline` and
   `user.domain` say them of the signed-in user. A value that names no employee gives empty values; the rule that follows decides.
-- **`phase.check` returns `phase` and `stage`**: the stage of the running workflow, empty without one or when it has ended, so a rule may ask for a running workflow.
 - **`view.move`** asks the named `gate` (before, it was accepted at load and never asked), and its `deny` rules read `user.employee`, `user.discipline` and `user.domain`, as those of `record.update`.
 - **`empty` on an adopted column** (`ModelAdoption.cs`): `{ "column": "FromStatus", "empty": "" }` is the text the column stores for no value, for a text column that takes no NULL. `values` may be left out then.
 - **Lists over models**: a page list, the counters over it and a choice list are `provider: record`, `record-aggregate` without `groupBy`, and `record-options` with `model` and `field`. Give the page the
@@ -1377,9 +1372,6 @@ A page of one module may need a few values of a model its user may not open. The
   it or was. With transitions of a `lifecycle`, the stepper shows the statuses of the record's own lifecycle.
 - **The rows of `<module>.<model>.workflow` say more**: the instance row has `workflow` (the title of the flow), `version` and `waitingFor`; the current stage has `waitingFor` (the roles, else the permission of the gate,
   of its forward steps; a step with `inbox: false` does not count); an action has `requireComment` when its transition says `"comment": "required"`.
-- **`phaseAccess` over a field of type `status`**: the open step of the record says which of the statuses with one stored value it is in, and is its `stage`.
-- **`phase` on `source:record`** (`RecordPhaseAccess.cs`, `PhaseColumns`): `"phase": { "recordType": "shop.order", "record": "id", "columns": { "canEditLines": "controls:Lines" } }`, as the entity grid has it: the phase
-  access of the record a row belongs to, as columns of the list.
 - **`delete: true` of `record.update-where`**, in place of `set`: the matched rows are removed, each as `record.delete` removes one (the delete right, the rules on delete, the log, the roll-ups).
 - **My Work asks the gate**: a step with a named `gate` makes a row only for a user who holds the permission of the gate.
 - **`{name}` in `missing` of `record.read`** (with a match) shows a value of the step, as in `agree`: `"missing": { "en": "No stock of \"{description}\"." }`.
@@ -1404,6 +1396,7 @@ A table that a model uses has no row in `EntityCatalogDefaults.cs`: the model ad
 - **`values.compute` without `values`**: a step with `refuse` may only refuse.
 - **`counts` and narrowed `texts` on `rows.read`** (`RowsReadStep.cs`): `"counts": { "late": "row.days > 30" }` returns the number of rows an expression over `row` and `values` holds for; a text takes `where`, `limit` and
   `more` (`" (+{more})"`, shown when `limit` left rows out). So one read of a plan (a pipeline that says for each chosen row what will happen to it, and why not) gives the refusal, the history line and the result.
+  `row`, `separator` and `more` of a text are one text, or `{ fa, en }` in the language of the user.
 - **`message` on `values.compute`**: `{ fa, en }` with `{name}` for a value of the step or one it worked out; when the step is the last one, it is shown in place of the success text of the action: "3 made, 2 left out".
 - **`needs` on `rows-pipeline`**: `["classId", "area", "tag"]`: without one of these parameters there are no rows and nothing is read: a search over a large table that waits for a filter.
 - **`permission` in the parameters of an `entity` or `entity-aggregate` source** (`EntityAccess.ReadableAsync`): the twin of `permission` of a record source: who holds it reads the columns this source names. The row
@@ -1506,7 +1499,7 @@ In a `where`, `"$when": [ { "without": "Module.Action", "where": { … } } ]` ad
 
 ## The one-step import names rows by their text (SCRUM-1374)
 
-`record.import` has four more inputs (`PEMS.Web/Definitions/RecordImportLookups.cs`; spec tests `WorkbookAndImportTests.cs`, `ImportCenterShippedTests.cs`):
+`record.import` has four more inputs (`PEMS.Web/Definitions/RecordImport.cs`; the cells are read by the classifier of the staged import; spec tests `WorkbookAndImportTests.cs`, `ImportCenterShippedTests.cs`):
 
 ```json
 { "handler": "record.import", "parameters": { "recordType": "shop.item", "gate": "import", "columns": ["code", "colour", "-", "note"], "key": "code", "keyOptional": true, "existing": "fill",
@@ -1641,12 +1634,12 @@ Read by `MenuSection.cs`, `MenuDefinitions.cs`, `MenuVisibility.cs`; spec tests 
 - Search `mark: { when, text }`: a short word behind the subtitle of a hit while the condition over the row holds ("Low stock").
 
 **Flows and reminders**
-- `phase.check` and `phase.record` take `logAs` (the word of the log) and return `status`; the flow instance row has `warnings`; a row action may post `values.id`.
+- The flow instance row has `warnings`; a row action may post `values.id`.
 - A reminder takes `time: "07:30"`, the time of day of its daily run; without it the time of the setting.
 - `reminders.run` takes `recordTypes` as names too: `{ "referrals": "correspondence.letter-referral" }` returns the number of each name for the message (`{referrals}`), beside `{sent}`.
 
 **Files and imports**
-- `file.export` takes `dateFormat` for `{date}` in the file name (server local time); `import.{key}.templateName` is the file name of the template.
+- `file.export` takes `dateFormat` for `{date}` in the file name (server local time); `import.{key}.templateName` is the file name of the template. `import.{key}.batches` is the mark its batches carry, only for an import whose stored batches have another one than `{key}-stage` (`avl-import`).
 - `groups.<name>.fromRepeat: true` of a staged import: the line that is written takes the child a later line with the same key names; another child on a third line is still an error.
 
 ## Sizes: no number where the data stops (SCRUM-1384)
@@ -1733,7 +1726,8 @@ Every table with a model is read by `record`, `record-options`, `record-aggregat
 - **`permission` of `record.toggle`**: as on update and delete, the row is found under this permission in place of the model's read right.
 - Test of the four: `RecordEngineTwinInputsTests.cs`.
 - **A list in one text**: `normalize` of a text field takes `{ "list": "," }` (entries trimmed, each once, joined with a comma and a space), and a unique rule takes `"separator": ","` with `"against": ["code", "aliases"]` (`RecordListUnique.cs`): an entry another row holds in one of these fields refuses the save.
-- **Step `record.createMany`** (`RecordCreateMany.cs`, `RecordCreateManySources.cs`): the open rows of other tables become child records of one, all in the transaction of the action.
+- **`texts` of a field with a `formula`** (`RecordValues.cs`, SCRUM-1501): words in fa and en the formula reads as `step.texts.name`, so a stored text is in the language of the user who saves.
+- **Step `record.createMany`** (a `text` of the map may be `{ en, fa }`) (`RecordCreateMany.cs`, `RecordCreateManySources.cs`): the open rows of other tables become child records of one, all in the transaction of the action.
   `{ "recordType": "shop.item", "permission": "Shop.Prepare", "sources": [ { "recordType": "shop.test", "where": { "is-active": true, "valid-until": { "gte": "$now" } },
   "map": { "parent": { "input": "id" }, "kind": { "value": "Test" }, "reference": { "from": "id" }, "text": { "text": "{order.number} until {valid-until:yyyy-MM-dd}, {state.stored}" } } }, { "lines": "notes", "map": { "text": { "from": "line" } } } ] }`.
   A place in a text goes one lookup away (`{order.number}`), takes a format after `:`, and `.stored` gives a status as the table keeps it. `lines` makes one record per line of a posted text. Used by `shift-handover-prepare`.
@@ -1790,7 +1784,6 @@ Every approval runs on the flow of its model. The old workflow runtime, its hand
 - **`voteAs`**, a value of `workflow.transition`: the one role whose vote is cast, for a page that asks for one role's decision while a user may hold two (`"perRole": true` of the vote gives such a user one vote for each). It narrows to a role the user holds, it never gives one.
 - **`beside`** of a transition of the record's own flow: the step belongs to an approval beside the record. `"beside": { "flow": "supply.contract-finalization" }`: the approval must not run (not started, or ended). With `"status": [ "completed" ]` it must stand there, so a record without an approval is refused too. The check is in `ModelFlows.CheckAsync` and in the move itself, so it holds for a step of an action, a board, a bulk action, a timer and the screen. An action that moves both therefore moves the approval first; its steps are one transaction, so a refused second step undoes the first.
 - **One start at a time**: a start holds the row of the record, so of two at the same moment the second is refused.
-- **`phaseAccess`** of a model with a flow has no `stage` input any more: the open step of the record is the stage.
 - **`linkTargets`** of a module: the key is a flow beside a record. The flow of a model opens the page of its record.
 - **`legacy`** says how approvals of the old tables go on: `module` and `context` of the old workflow, `recordType` or `objectTypes`, `stages` (old name to status), `completed`, `rejected`, `returned`, `cancelled`, and `permissions` the delivered steps give to their roles alone. The move runs once per flow with the install (`ModelFlowCutoverRun`, ledger change `flow-cut-over`). What an installation changed in its old workflow is carried first, by the rule of a customized container (`LegacyFlowChanges`, `LegacyFlowStages`, `IDefinitionShipper.CarryAsync`): a stage with the steps that leave it is one member, only one that differs from the version shipped before is carried, and one that does not fit is left out. A condition and a single named employee cannot be carried. The log names what stays behind.
 - **`legacy.keepsStatus: true`**: the record had this approval in its own status already, beside the old run (`warehouse.irn`). Only the history moves: the status is not written, nobody is told, and a run that is still open ends with the row "Goes on in the record". A record that has no open task yet gets the one of its own status, by which My Work lists it.
@@ -1807,7 +1800,7 @@ Every approval runs on the flow of its model. The old workflow runtime, its hand
 - **A text field with options** suggests them; any other text may be typed.
 - **A new model** is written in sections (`model`, `fields`) and gives no right, so nobody opens it until a role gets one.
 - **What a user may not read has no column and no label**: the `read` roles of a field take its column out of a list, its value out of a details view and its column out of an export (`HiddenFields.cs`). Nothing to write in the page.
-- Tests: `DefinitionPartFormTests.cs`, `HiddenFieldsTests.cs`, `KindDesignerTests.cs`.
+- Tests: `DefinitionPartFormTests.cs`, `HiddenFieldsTests.cs`, `DefinitionDesignerTests.cs`.
 
 ## SCRUM-1269: a draft is seen before it is published
 
@@ -1819,10 +1812,10 @@ Every approval runs on the flow of its model. The old workflow runtime, its hand
 
 ## SCRUM-81: who may do what, on the module page
 
-- **The rights of a module** (`/p/designer-module`, `KindDesigner.Rights.cs`): one row for every right of its models (see, add and change, delete, own `rights`), of the steps of its flows and of its pages, with the roles that get it. A right without a role is nobody's, so a new module is closed.
+- **The rights of a module** (`/p/designer-module`, `DefinitionDesigner.Rights.cs`): one row for every right of its models (see, add and change, delete, own `rights`), of the steps of its flows and of its pages, with the roles that get it. A right without a role is nobody's, so a new module is closed.
 - **Choose roles** writes the grant in the draft of the module, in the permission set that has it already, else in `<module>-rights`. It counts when the module is published. Taking a role out gives the right to nobody new; who has it already keeps it until it is taken back on the page of roles.
 - A module that is its settings alone gets sections with its first right and keeps every setting, its `license` too. The set is named by `Slug.PascalName`: `tool-loans` is `ToolLoans`, `part-2` is `Part2`.
-- Test: `KindDesignerRightsTests.cs`.
+- Test: `DefinitionDesignerRightsTests.cs`.
 
 ## SCRUM-65 and SCRUM-78: the look of a form and of a list, without JSON
 
@@ -1882,7 +1875,7 @@ Code: `FieldChange.cs` (the declaration), `FieldRetype.cs` and `FieldConversion.
 - The ledger row of `fill-column` ends with the rows, the converted and the not converted values.
 - **A login without the right to alter the old table**: the check and the start say which `GRANT` is missing. A new field waits: it reads empty, and a save that gives it a value is refused. A type change is refused with its publish.
 - **`IFieldTypeChanges`** (`reference`, `field`, `type`, `maxLength`, `precision`, `scale`, `target`; the forms ask it as `Designer.TypeChange`) tells before the change how many values fit, up to ten that do not, and where the field is named. The values are left out for a user who may not read every row and value of the field. `Designer.SaveModelField` takes `values` and writes `storage.changed`; without it a type change of a published field asks for it.
-- Tests: `FieldChangeTests`, `FieldChangeSqlTests`, `KindDesignerTests`.
+- Tests: `FieldChangeTests`, `FieldChangeSqlTests`, `DefinitionDesignerTests`.
 
 ## The graphical editor of a workflow and a model (SCRUM-1419)
 
@@ -1894,13 +1887,13 @@ Pages `designer-workflow`, `designer-workflow-effects` and `designer-model` are 
   - `flow-diagram`: one row for a `step-diagram`: `boxUrl`, `stepUrl`, `addUrl` with `{slug}`, `joinUrl` with `{from}` and `{to}`, `firstUrl` and `missingUrl` for an empty picture.
   - `definition-cards`: the items of `f.list` (with `f.item`) or `f.pointer` for a `card-list`: `url`, `types` (icon and title of each type), `icon`, `buttons`.
   - `definition-lines`: the columns of a list or the fields of a form of a model (`f.ref=...@stored`, `f.section=list|form`, `f.view`, `f.show=lines|rest|views`).
-- **Operations** (`IDefinitionStudio`, model `Designer`): `MoveTo`, `RemoveItem`, `SaveNextStatus`, `AddLine`, `Line`, `SaveLine`, `RemoveLine`, `UndoDraft`, `PublishSummary`, `TypeChange`, `CheckTypeChange`, `SaveTypeChange`. Each change is one save of the draft.
+- **Operations** (`IDefinitionDesigner`, model `Designer`): `MoveTo`, `RemoveItem`, `SaveNextStatus`, `AddLine`, `Line`, `SaveLine`, `RemoveLine`, `UndoDraft`, `PublishSummary`, `TypeChange`, `CheckTypeChange`, `SaveTypeChange`. Each change is one save of the draft.
 - **What nobody changes** (SCRUM-1456): `ReadOnlyParts` (`reference`, `pointer`) gives the parts of the `readOnly` list of the catalog a definition has, as cards with a lock and the reason; `BasicFields` the fields every record has; `AccessSource` the model an access is taken from. `ReadOnlyPlaces.cs` finds the places for the editor and refuses a draft that changes one when it is saved.
 - **Undo** goes back over the last 30 saves of a draft, whichever editor made them. They are kept in memory (`DraftSteps.cs`): after a restart there is nothing to undo, and the draft is as it was.
 - **`tone` of a status** - `primary`, `info`, `success`, `warning`, `danger` or `secondary`: its colour in the picture of the flow. Without it the first status is primary and an end is success. The badges in the lists of the users do not read it.
 - **A condition as rows** (`ConditionRows.cs`): comparisons over `record` joined by only `&&` or only `||` are rows of field, operator, value. Anything else stays text and is edited under Advanced. A condition nobody changed keeps its writing.
 - **A `select` column of `itemRows`** - `{ "key": "field", "kind": "select", "source": "/d/key?f.ref=eq:{ref}", "valueField": "value", "labelField": "label" }` or `"options": [{ "value": "is", "label": {...} }]`: one of both. `{ref}` is the value of that field of the form.
-- **Another type for a published field** is not possible yet: the forms `designer-field-type` and `designer-field-type-values` are ready, and `DefinitionStudio.TypeChange.cs` refuses until the engine part stands there.
+- **Another type for a published field**: the forms `designer-field-type` and `designer-field-type-values` over `DefinitionDesigner.TypeChange.cs`; what becomes of the values is the entry `changed` of the model.
 - **An older model** (fields with `name`) is shown and not changed here; the bar leads to the general editor.
 - Tests: `DefinitionStudioTests`, `ConditionRowsTests`, `DesignerStudioPagesTests`, `WorkbenchComponentTests`, `tools/js-tests/pems-definition-studio.test.js`.
 

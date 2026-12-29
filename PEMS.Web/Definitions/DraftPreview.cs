@@ -76,7 +76,8 @@ public sealed class DraftPreview(IDefinitionStore published, DraftedDefinitions 
         }
         catch (Exception ex) when (ex is JsonException or InvalidOperationException or ArgumentException or FormatException or KeyNotFoundException)
         {
-            return new RenderedPage("", null, [ex.Message]);   // a draft may be half written: the preview says what the engine cannot read
+            BrokenConditions.Told(ex);
+            return new RenderedPage("", null, [EngineText("designer.draftNotShown").Resolve(culture)]);   // a draft may be half written
         }
     }
 

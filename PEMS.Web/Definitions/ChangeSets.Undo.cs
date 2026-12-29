@@ -77,12 +77,8 @@ public sealed partial class ChangeSetService
     {
         var (item, defId, revision, previous) = step;
         if (previous is not { } back)
-        {
-            if (!await definitions.UnpublishAsync(defId, ct))
-                return ChangeSetOutcome.Refused(EngineText("changeSet.couldNotTakenOutPublished", item.Reference));
-            await ChangeSetTables.PublishedAsync(db, item.Kind, item.Key, null, actor, ct);
-            return null;
-        }
+            return await definitions.UnpublishAsync(defId, ct) ? null
+                : ChangeSetOutcome.Refused(EngineText("changeSet.couldNotTakenOutPublished", item.Reference));
         if (item.Kind == SlugKinds.Model) return await UndoModelAsync(item, defId, revision, back, actor, note, ct);
         return Refusal(item, await definitions.RollbackAsync(defId, back, revision, actor, ct, note));
     }

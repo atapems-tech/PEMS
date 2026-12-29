@@ -18,13 +18,16 @@ public sealed record RecordGate(string Name, string? Permission, JsonObject? Whe
 {
     /// <summary><c>"roles": [... ]</c>, the user is in one of these roles (as the roles of a row access rule); empty = not asked.</summary>
     public IReadOnlyList<string> Roles { get; init; } = [];
+
+    /// <summary>What a refusal of an action under this gate writes (<see cref="RecordGateRefusals"/>); null: nothing.</summary>
+    public JsonObject? Refused { get; init; }
 }
 
 public sealed record RecordGateSet(IReadOnlyDictionary<string, RecordGate> Gates, IReadOnlyDictionary<string, JsonObject> Conditions);
 
 public static class RecordGates
 {
-    public const int MaxGates = 20;
+    public const int MaxGates = 40;
     public const int MaxAny = 6;
     private const int MaxDepth = 3;
     private static readonly CatalogInputs GateProperties = CatalogInputs.Of("gate");
@@ -47,7 +50,10 @@ public static class RecordGates
                 .Select(a => a is JsonObject r ? new GateRef(Str(r["on"]), Str(r["gate"]) ?? "") : new GateRef(null, Str(a) ?? "")).ToList();
             parsed[name] = new RecordGate(name, Str(o["permission"]), o["where"] is JsonObject w ? (JsonObject)w.DeepClone()
                 : null, EntityJson.Names(o["any"]).ToList(), anyOf,
-                o["message"]?.DeepClone(), o["values"] is JsonObject v ? (JsonObject)v.DeepClone() : null) { Roles = EntityJson.Names(o["roles"]).ToList() };
+                o["message"]?.DeepClone(), o["values"] is JsonObject v ? (JsonObject)v.DeepClone() : null)
+            {
+                Roles = EntityJson.Names(o["roles"]).ToList(), Refused = o[RecordGateRefusals.Property]?.DeepClone() as JsonObject,
+            };
         }
         return new RecordGateSet(parsed, named);
     }
@@ -59,8 +65,11 @@ public static class RecordGates
         if (conditions is not null) ValidateConditions(conditions, gates, type, conditionNames, errors);
         if (gates is null) return;
         if (gates is not JsonObject g || g.Count is 0 or > MaxGates)
-            { errors.WrongType("/gates", $"gates is an object of 1 to {MaxGates} named gates {{ permission, roles, where, any, anyOf, message, values }}.");
-                return; }
+        {
+            errors.WrongType("/gates",
+                $"gates is an object of 1 to {MaxGates} named gates {{ permission, roles, where, any, anyOf, message, values, refused }}.");
+            return;
+        }
         foreach (var (name, node) in g) ValidateGate(name, node, g, conditionNames, type, errors);
     }
 
@@ -85,7 +94,11 @@ public static class RecordGates
     {
         var at = $"/gates/{name}";
         if (!IsName(name)) errors.InvalidName(at, "A gate name starts with a letter and has letters, digits and dashes (at most 40).");
-        if (node is not JsonObject o || o.Count == 0) { errors.WrongType(at, "A gate is { permission, roles, where, any, anyOf, message, values }."); return; }
+        if (node is not JsonObject o || o.Count == 0)
+        {
+            errors.WrongType(at, "A gate is { permission, roles, where, any, anyOf, message, values, refused }.");
+            return;
+        }
         errors.ExpectOnly(o, GateProperties, at, "a property of a gate");
         if (o["permission"] is { } permission && (Str(permission) is not { } pn || !RecordSql.Permission.IsMatch(pn)))
             errors.WrongType($"{at}/permission", "permission is a permission name (Module.Action).");
@@ -101,6 +114,13 @@ public static class RecordGates
                 errors.Add(new($"{at}/any", "unknown-condition", "Def_Err_UnknownField", $"'{n}' is not a condition of the model."));
         }
         if (o["anyOf"] is { } anyOf) ValidateAnyOf(anyOf, name, g, type, $"{at}/anyOf", errors);
+        if (o[RecordGateRefusals.Property] is { } refused)
+        {
+            RecordGateRefusals.Validate(refused, $"{at}/{RecordGateRefusals.Property}", errors);
+            if (o["values"] is not null)
+                errors.Add(new($"{at}/{RecordGateRefusals.Property}", "overlap", "Def_Err_Type",
+                    "refused keeps the refusal of a row; the gate of a create has none."));
+        }
         if (o["values"] is { } values)
         {
             // a create gate: memberships matched on the posted values (no row yet), so it takes exists and $or of exists only, and no row parts
@@ -293,6 +313,22 @@ public static class RecordGates
         return condition != "1 = 0" && await RecordDb.CountAsync(db, $"SELECT CASE WHEN {condition} THEN 1 ELSE 0 END;", parameters, ct) == 1;
     }
 
+    /// <summary>Whether the gate lets the row through for somebody: a user in every role and with every permission its model's gates name.</summary>
+    internal static async Task<bool> LetsOthersAsync(IServiceProvider services, PEMSDbContext db, RecordType type, string gateName, int id,
+        ActionInvocation invocation, CancellationToken ct)
+        => await AllowsAsync(services, db, Held(await BoundAsync(services, type, invocation.Roles, ct)), gateName, id, invocation.Roles,
+            invocation.UserName, ct);
+
+    private static RecordType Held(RecordType type) => type.RowBound is not { } bound ? type : type with
+    {
+        RowBound = bound with
+        {
+            Permissions = Permissions(type).OfType<string>().ToHashSet(StringComparer.Ordinal),
+            Roles = type.Gates?.Gates.Values.SelectMany(g => g.Roles).ToList() ?? [],
+            Targets = bound.Targets.ToDictionary(t => t.Key, t => Held(t.Value), StringComparer.Ordinal),
+        },
+    };
+
     /// <summary>The definition check of an action's <c>gate</c> parameter (a name; the model is checked at the run: an unknown gate lets nothing
     /// through).</summary>
     public static void CheckParameter(JsonObject? parameters, List<DefinitionFieldError> errors)
@@ -302,12 +338,14 @@ public static class RecordGates
     }
 
     /// <summary>The gate an action names (<c>"gate"</c>) for the row <paramref name="id"/>: null when it names none or the gate lets the row through, else the
-    /// gate's refusal.</summary>
+    /// gate's refusal, kept as the gate says (<see cref="RecordGateRefusals"/>).</summary>
     internal static async Task<ActionOutcome?> RefusalAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? parameters, int id,
         ActionInvocation invocation, CancellationToken ct)
-        => Str(parameters?["gate"]) is not { } gate || await AllowsAsync(services, db, type, gate, id, invocation.Roles, invocation.UserName, ct)
-            ? null
-            : ActionOutcome.Refused(MessageOf(type, gate));
+    {
+        if (Str(parameters?["gate"]) is not { } gate || await AllowsAsync(services, db, type, gate, id, invocation.Roles, invocation.UserName, ct)) return null;
+        await RecordGateRefusals.KeepAsync(services, db, type, gate, id, invocation);
+        return ActionOutcome.Refused(MessageOf(type, gate));
+    }
 
     /// <summary>The gate a create names (<c>"gate"</c>) for the values it is about to write: null when it names none or the gate lets them through, else the
     /// gate's refusal.</summary>

@@ -90,8 +90,20 @@ public sealed class CodePagesTests
             CodePagesRig.Post(("CurrentPassword", " with space "), ("NewPassword", "short"), ("ConfirmPassword", "other"), ("IsAdmin", "true")), state));
         Assert.Equal([ "ConfirmPassword", "CurrentPassword", "NewPassword" ], posted.Keys.Order(StringComparer.Ordinal));
         Assert.Equal(" with space ", posted["CurrentPassword"]);
-        Assert.Equal([ "ConfirmPassword", "NewPassword" ], state.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal([ "ConfirmPassword" ], state.Keys);   // the length of a password is the configured one, which the account service asks
         Assert.Equal("The new password and its confirmation do not match.", state["ConfirmPassword"]!.Errors[0].ErrorMessage);
+    }
+
+    [Theory]
+    [InlineData("card", "en", "Engineering Command Center")]
+    [InlineData("showcase", "fa", "مرکز فرماندهی مهندسی")]
+    public async Task The_frame_stands_around_the_page_in_both_languages(string frame, string culture, string footer)
+    {
+        var html = System.Net.WebUtility.HtmlDecode((await CodePagesRig.In(culture, () =>
+            CodePagesRig.Pages().FrameAsync(frame, new Microsoft.AspNetCore.Html.HtmlString("<b>the page</b>")))).ToString());
+        Assert.Matches("<div class=\"auth-card[^\"]*\"><b>the page</b></div>", html);
+        Assert.Contains($"© {DateTime.Now.Year} PEMS — {footer}", html);
+        Assert.Contains("PEMS</", html);
     }
 
     [Fact]

@@ -7,6 +7,13 @@
   "description": { "en": "The sign-in and security events, on the SecurityEvents table; read only.", "fa": "رویدادهای ورود و امنیت، روی جدول SecurityEvents؛ فقط خواندنی." },
   "payload": {
     "model": { "module": "core", "slug": "security-event", "titleField": "event-type" },
+    "menu": {
+      "in": "admin.sub.monitoring",
+      "order": 30,
+      "key": "admin.security-events",
+      "title": { "en": "Security Events", "fa": "رویدادهای امنیتی" },
+      "icon": "bi-shield-exclamation"
+    },
     "storage": {
       "adopt": {
         "table": { "name": "SecurityEvents", "key": "SecurityEventId" },
@@ -15,9 +22,26 @@
       }
     },
     "fields": [
-      { "slug": "event-type", "title": { "en": "Event", "fa": "رویداد" }, "maxLength": 64, "required": true },
+      {
+        "slug": "event-type",
+        "title": { "en": "Event", "fa": "رویداد" },
+        "maxLength": 64,
+        "required": true,
+        "choices": [
+          { "slug": "admin-recovery", "title": { "en": "Recovery of an administrator account", "fa": "بازیابی حساب مدیر" }, "value": "AdminRecovery" },
+          { "slug": "password-help", "title": { "en": "Help with a forgotten password", "fa": "کمک برای گذرواژه‌ی فراموش‌شده" }, "value": "PasswordHelp" }
+        ]
+      },
       { "slug": "method", "maxLength": 32, "required": true },
-      { "slug": "result", "maxLength": 16, "required": true },
+      {
+        "slug": "result",
+        "maxLength": 16,
+        "required": true,
+        "choices": [
+          { "slug": "success", "title": { "en": "Successful", "fa": "موفق" }, "value": "Success" },
+          { "slug": "failure", "title": { "en": "Failed", "fa": "ناموفق" }, "value": "Failure" }
+        ]
+      },
       { "slug": "failure-reason", "title": { "en": "Reason", "fa": "دلیل" }, "maxLength": 64 },
       { "slug": "actor-user-name", "title": { "en": "By", "fa": "انجام‌دهنده" }, "maxLength": 256 },
       { "slug": "target-user-name", "title": { "en": "On user", "fa": "روی کاربر" }, "maxLength": 256 },

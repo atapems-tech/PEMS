@@ -26,6 +26,16 @@
       "derived": "none",
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }] },
       "grants": [{ "permission": "Correspondence.Create", "fields": ["document-no", "title", "is-active", "created-at"] }]
+    },
+    "sources": {
+      "document-options": {
+        "title": { "en": "Document options", "fa": "گزینه‌های سند" },
+        "kind": "provider",
+        "provider": "record-options",
+        "byGrant": true,
+        "label": "{document-no} - {title}",
+        "order": "-created-at"
+      }
     }
   }
 }

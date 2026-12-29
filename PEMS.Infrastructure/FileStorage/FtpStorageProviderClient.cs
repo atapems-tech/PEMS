@@ -3,40 +3,22 @@ using FluentFTP.Exceptions;
 using PEMS.Application.DTOs;
 using PEMS.Application.Exceptions;
 using PEMS.Application.Interfaces;
-using PEMS.Domain.Entities;
-using static PEMS.Shared.Localization.CurrentText;
+using static PEMS.Application.Definitions.EngineWords;
 
 namespace PEMS.Infrastructure.FileStorage;
 
-/// <summary>پیاده‌سازی FTP عمومی و چند-Provider - از همان کتابخانه‌ی بالغ/نگهداری‌شده FluentFTP استفاده می‌کند که پیش از این فقط برای VDR (FtpUploadService
-/// موجود) به کار رفته بود؛ آن سرویس دست‌نخورده باقی می‌ماند (بند ۳۱) - این یک Client عمومی جدید برای زیرساخت چند-Provider است، نه جایگزینی مستقیم
-/// آن.</summary>
-public class FtpStorageProviderClient : IStorageProviderClient
+/// <summary>The one way to an FTP server (FluentFTP): the test of a provider and the upload of the platform. No <paramref name="usePassiveMode"/> leaves the
+/// data connection to the library.</summary>
+public sealed class FtpStorageProviderClient(string host, int port, string username, string password, string rootPath, bool useSsl, bool? usePassiveMode)
+    : IStorageProviderClient
 {
-    private readonly string _host;
-    private readonly int _port;
-    private readonly string _username;
-    private readonly string _password;
-    private readonly string _rootPath;
-    private readonly bool _useSsl;
-    private readonly bool _usePassiveMode;
-
-    public FtpStorageProviderClient(string host, int port, string username, string password, string rootPath, bool useSsl, bool usePassiveMode)
-    {
-        _host = host;
-        _port = port;
-        _username = username;
-        _password = password;
-        _rootPath = string.IsNullOrWhiteSpace(rootPath) ? "/" : rootPath;
-        _useSsl = useSsl;
-        _usePassiveMode = usePassiveMode;
-    }
+    private readonly string _rootPath = string.IsNullOrWhiteSpace(rootPath) ? "/" : rootPath;
 
     private AsyncFtpClient CreateClient()
     {
-        var client = new AsyncFtpClient(_host, _username, _password, _port);
-        if (_useSsl) client.Config.EncryptionMode = FtpEncryptionMode.Explicit;
-        client.Config.DataConnectionType = _usePassiveMode ? FtpDataConnectionType.PASV : FtpDataConnectionType.PORT;
+        var client = new AsyncFtpClient(host, username, password, port);
+        if (useSsl) client.Config.EncryptionMode = FtpEncryptionMode.Explicit;
+        if (usePassiveMode is { } passive) client.Config.DataConnectionType = passive ? FtpDataConnectionType.PASV : FtpDataConnectionType.PORT;
         client.Config.ConnectTimeout = 10000;
         client.Config.ReadTimeout = 30000;
         return client;
@@ -44,15 +26,15 @@ public class FtpStorageProviderClient : IStorageProviderClient
 
     private string ResolveRemotePath(string relativePath)
     {
-        // همان قاعده‌ی Path Traversal - هرگز به مسیر بیرون از RootPath اجازه نمی‌دهیم
         var normalized = relativePath.Replace('\\', '/').TrimStart('/');
         if (normalized.Contains(".."))
-            throw new StorageException(StorageErrorCodes.StoragePathInvalid, T("مسیر فایل درخواستی نامعتبر است.", "The requested file path is invalid."));
+            throw new StorageException(StorageErrorCodes.StoragePathInvalid, Say("storage.requestedFilePathInvalid"));
 
         return $"{_rootPath.TrimEnd('/')}/{normalized}";
     }
 
-    public async Task SaveAsync(string relativePath, Stream content, CancellationToken cancellationToken = default)
+    /// <summary>Writes the file below the root folder and gives its full path; an older file of that name is replaced.</summary>
+    public async Task<string> SaveAsync(string relativePath, Stream content, CancellationToken cancellationToken = default)
     {
         await using var client = CreateClient();
         try
@@ -61,91 +43,17 @@ public class FtpStorageProviderClient : IStorageProviderClient
             var remotePath = ResolveRemotePath(relativePath);
             var status = await client.UploadStream(content, remotePath, FtpRemoteExists.Overwrite, createRemoteDir: true, token: cancellationToken);
             if (status != FtpStatus.Success)
-                throw new StorageException(StorageErrorCodes.StorageWriteFailed, T("آپلود فایل روی FTP ناموفق بود.", "Uploading the file to FTP failed."));
+                throw new StorageException(StorageErrorCodes.StorageWriteFailed, Say("storage.uploadingFileFtpFailed"));
+            return remotePath;
         }
         catch (FtpAuthenticationException ex)
         {
-            throw new StorageException(StorageErrorCodes.StorageAuthenticationFailed, T("احراز هویت FTP ناموفق بود.", "FTP authentication failed."), ex);
+            throw new StorageException(StorageErrorCodes.StorageAuthenticationFailed, Say("storage.ftpAuthenticationFailed"), ex);
         }
         catch (StorageException) { throw; }
         catch (Exception ex)
         {
-            throw new StorageException(StorageErrorCodes.StorageUnavailable, T("اتصال به سرور FTP ناموفق بود.", "Connecting to the FTP server failed."), ex);
-        }
-        finally
-        {
-            if (client.IsConnected) await client.Disconnect(cancellationToken);
-        }
-    }
-
-    public async Task<Stream> OpenReadAsync(string relativePath, CancellationToken cancellationToken = default)
-    {
-        // a temporary file, never the whole file in memory; it goes when the stream is closed
-        await using var client = CreateClient();
-        var tempPath = Path.Combine(Path.GetTempPath(), $"pems_ftp_{Guid.NewGuid()}.tmp");
-
-        try
-        {
-            await client.Connect(cancellationToken);
-            var remotePath = ResolveRemotePath(relativePath);
-
-            await using (var tempStream = new FileStream(tempPath, FileMode.Create, FileAccess.Write))
-            {
-                var status = await client.DownloadStream(tempStream, remotePath, token: cancellationToken);
-                if (!status)
-                    throw new StorageException(StorageErrorCodes.StorageReadFailed,
-                        T("دانلود فایل از FTP ناموفق بود.", "Downloading the file from FTP failed."));
-            }
-
-            return new FileStream(tempPath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, FileOptions.DeleteOnClose);
-        }
-        catch (FtpAuthenticationException ex)
-        {
-            throw new StorageException(StorageErrorCodes.StorageAuthenticationFailed, T("احراز هویت FTP ناموفق بود.", "FTP authentication failed."), ex);
-        }
-        catch (StorageException) { throw; }
-        catch (Exception ex)
-        {
-            if (File.Exists(tempPath)) File.Delete(tempPath);
-            throw new StorageException(StorageErrorCodes.StorageUnavailable, T("اتصال به سرور FTP ناموفق بود.", "Connecting to the FTP server failed."), ex);
-        }
-        finally
-        {
-            if (client.IsConnected) await client.Disconnect(cancellationToken);
-        }
-    }
-
-    public async Task<bool> ExistsAsync(string relativePath, CancellationToken cancellationToken = default)
-    {
-        await using var client = CreateClient();
-        try
-        {
-            await client.Connect(cancellationToken);
-            return await client.FileExists(ResolveRemotePath(relativePath), cancellationToken);
-        }
-        catch (Exception ex)
-        {
-            throw new StorageException(StorageErrorCodes.StorageUnavailable, T("اتصال به سرور FTP ناموفق بود.", "Connecting to the FTP server failed."), ex);
-        }
-        finally
-        {
-            if (client.IsConnected) await client.Disconnect(cancellationToken);
-        }
-    }
-
-    public async Task DeleteAsync(string relativePath, CancellationToken cancellationToken = default)
-    {
-        await using var client = CreateClient();
-        try
-        {
-            await client.Connect(cancellationToken);
-            var remotePath = ResolveRemotePath(relativePath);
-            if (await client.FileExists(remotePath, cancellationToken))
-                await client.DeleteFile(remotePath, cancellationToken);
-        }
-        catch (Exception ex)
-        {
-            throw new StorageException(StorageErrorCodes.StorageDeleteFailed, T("حذف فایل از FTP ناموفق بود.", "Deleting the file from FTP failed."), ex);
+            throw new StorageException(StorageErrorCodes.StorageUnavailable, Say("storage.connectingFtpServerFailed"), ex);
         }
         finally
         {

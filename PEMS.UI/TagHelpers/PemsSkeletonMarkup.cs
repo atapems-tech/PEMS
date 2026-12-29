@@ -4,7 +4,7 @@ using PEMS.UI.Components;
 
 namespace PEMS.UI.TagHelpers;
 
-// SCRUM-337 Skeleton: the grey placeholder shown while a part of the page is still loading. One markup for the skeleton
+// The grey placeholder shown while a part of the page is still loading. One markup for the skeleton
 // component, for script-filled panels (PemsSkeleton.show in pems-skeleton.js).
 // Styles: pems-ui.css (pems-skeleton*), loaded by the layout; the pulse stops when the user asks for reduced motion.
 

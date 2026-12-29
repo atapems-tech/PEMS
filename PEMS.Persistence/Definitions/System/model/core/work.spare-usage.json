@@ -30,7 +30,7 @@
       "everyone": ["read", "create"],
       "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] },
-      "gates": { "create": { "permission": "WorkOrder.Edit" } }
+      "gates": { "create": { "permission": "WorkOrder.Edit" }, "actuals": { "anyOf": [{ "on": "work-order", "gate": "actuals" }] } }
     },
     "list": {
       "work-order-spares": {
@@ -59,8 +59,8 @@
           "fields": ["workOrderId", "materialItemId", "quantity", "unitCost", "totalCost", "returnedQuantity", "usageDate"],
           "where": { "work-order": "param:workOrderId", "is-active": true },
           "lookups": { "material": "material-item.{material-code} - {description}" },
-          "phase": { "recordType": "work.work-order", "record": "work-order", "columns": { "canIssue": "controls:SpareParts" } },
           "computed": [
+            { "name": "canIssue", "gate": "actuals" },
             { "name": "returned", "expression": "coalesce(row['returned-quantity'], 0)" },
             { "name": "canReturn", "expression": "row.canIssue && coalesce(row['returned-quantity'], 0) < row.quantity" }
           ],
@@ -78,7 +78,11 @@
           "success": { "en": "The spare part usage was recorded.", "fa": "مصرف قطعه ثبت شد." },
           "redirect": "/p/work-order-details?id={workOrderId}",
           "steps": [
-            { "use": "work.part-check", "with": { "part": "SpareParts", "action": "Add", "row": "materialItemId" }, "values": { "reason": "field:correctionReason" } },
+            {
+              "use": "work.part-check",
+              "with": { "part": "SpareParts", "action": "Add", "gate": "actuals" },
+              "values": { "row": "field:materialItemId", "reason": "field:correctionReason" }
+            },
             {
               "as": "v",
               "handler": "values.compute",
@@ -130,6 +134,7 @@
                       }
                     }
                   ],
+                  "texts": { "why": { "fa": "مصرف در WorkOrder #{{order}}", "en": "Used in WorkOrder #{{order}}" } },
                   "ledger": {
                     "model": "warehouse.movement",
                     "values": {
@@ -143,7 +148,7 @@
                       "work-order": "posted.workOrderId",
                       "employee": "user.employee",
                       "transaction-date": "now()",
-                      "reason": "'مصرف در WorkOrder #' + posted.workOrderId"
+                      "reason": "fillTokens(step.texts.why, 'order', text(posted.workOrderId))"
                     }
                   }
                 }
@@ -164,14 +169,17 @@
             },
             {
               "use": "work.part-note",
-              "with": { "part": "SpareParts", "action": "Add", "row": "materialItemId" },
-              "audit": "MaterialItemId={materialItemId}; Quantity={quantity}; UnitCost={unitCost}",
-              "values": { "reason": "field:correctionReason" }
+              "with": { "part": "SpareParts", "action": "Add" },
+              "values": {
+                "row": "field:materialItemId",
+                "reason": "field:correctionReason",
+                "after": "text:MaterialItemId={materialItemId}; Quantity={quantity}; UnitCost={unitCost}"
+              }
             }
           ]
         },
+        "record": "work-order",
         "fields": [
-          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" },
           {
             "name": "correctionReason",
             "label": { "en": "Correction reason (required after execution)", "fa": "دلیل اصلاح (پس از شروع اجرا الزامی است)" },
@@ -197,7 +205,7 @@
           "success": { "en": "The spare part return was recorded.", "fa": "برگشت قطعه ثبت شد." },
           "redirect": "/p/work-order-details?id={workOrderId}",
           "steps": [
-            { "use": "work.part-check", "with": { "part": "SpareParts", "action": "Edit", "row": "maintenanceSpareUsageId" } },
+            { "use": "work.part-check", "with": { "part": "SpareParts", "action": "Edit", "gate": "actuals" }, "values": { "row": "field:maintenanceSpareUsageId" } },
             {
               "as": "v",
               "handler": "values.compute",
@@ -207,7 +215,8 @@
                   "message": { "en": "The returned quantity must be greater than zero.", "fa": "مقدار برگشتی باید بزرگ‌تر از صفر باشه." }
                 }
               ],
-              "compute": { "why": "isEmpty(values.reason) ? 'برگشت از WorkOrder #' + values.workOrderId : values.reason" }
+              "texts": { "back": { "fa": "برگشت از WorkOrder #{{order}}", "en": "Returned from WorkOrder #{{order}}" } },
+              "compute": { "why": "isEmpty(values.reason) ? fillTokens(step.texts.back, 'order', text(values.workOrderId)) : values.reason" }
             },
             {
               "as": "usage",
@@ -280,12 +289,15 @@
               ],
               "values": { "material": "step:usage.material-item", "warehouse": "step:issue.warehouse", "location": "step:issue.storage-location", "why": "step:v.why" }
             },
-            { "use": "work.part-note", "with": { "part": "SpareParts", "action": "Edit", "row": "maintenanceSpareUsageId" }, "audit": "ReturnQuantity={returnQuantity}" }
+            {
+              "use": "work.part-note",
+              "with": { "part": "SpareParts", "action": "Edit" },
+              "values": { "row": "field:maintenanceSpareUsageId", "after": "text:ReturnQuantity={returnQuantity}" }
+            }
           ]
         },
-        "record": "maintenanceSpareUsageId",
+        "record": ["maintenanceSpareUsageId", "work-order"],
         "fields": [
-          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" },
           { "name": "returnQuantity", "kind": "number", "label": { "en": "Quantity", "fa": "تعداد" }, "required": true, "step": "0.01" },
           { "name": "reason", "label": { "en": "Correction reason", "fa": "دلیل اصلاح" }, "required": true, "maxLength": 500 }
         ]

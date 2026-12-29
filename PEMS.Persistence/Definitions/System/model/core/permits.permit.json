@@ -561,6 +561,15 @@
           ]
         },
         "reads": {
+          "permit-work-orders": {
+            "title": { "en": "Work orders", "fa": "دستورکارها" },
+            "permission": "Permit.Create",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "work.work-order",
+            "label": "work-order-number",
+            "order": "-created-at"
+          },
           "permit-locations": {
             "title": { "fa": "محل‌های عملیاتی", "en": "Functional locations" },
             "permission": "Permit.Create",
@@ -598,9 +607,9 @@
           { "field": "title", "maxLength": 300 },
           { "field": "priority", "required": true },
           { "field": "description", "kind": "text", "maxLength": 4000, "span": null },
-          { "field": "equipment", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "kind": "number" },
+          { "field": "equipment", "optionsFrom": "equipment-options", "searched": true },
           { "field": "functional-location", "optionsFrom": "permit-locations", "searched": true },
-          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه‌ی دستورکار" }, "kind": "number", "optionsFrom": null },
+          { "field": "work-order", "optionsFrom": "permit-work-orders", "searched": true },
           { "name": "permitReceiverEmployeeId", "kind": "select", "label": { "en": "Receiver", "fa": "دریافت‌کننده" }, "optionsFrom": "permit-receivers" },
           {
             "field": "valid-from",
@@ -668,7 +677,7 @@
             "use": "read-of-the-gate"
           }
         },
-        "fields": [{ "name": "reason", "maxLength": 1000, "required": true }]
+        "fields": [{ "use": "permits.reason", "required": true }]
       },
       "execution-gate-start-work": {
         "title": { "en": "Start work", "fa": "شروع کار" },
@@ -718,7 +727,7 @@
         "warnOnLeave": true,
         "step": { "take": "cancel", "permission": "Permit.Cancel" },
         "success": { "en": "The permit was cancelled.", "fa": "Permit لغو شد." },
-        "fields": [{ "name": "reason", "maxLength": 1000 }]
+        "fields": [{ "use": "permits.reason" }]
       },
       "permit-close": {
         "title": { "en": "Close the permit", "fa": "بستن مجوز" },
@@ -728,7 +737,7 @@
         "success": { "en": "The permit was closed.", "fa": "Permit بسته شد." },
         "stepUp": { "resource": "Permit", "action": "Close" },
         "save": { "steps": [{ "use": "permits.allowed-by-the-permit-rules", "with": { "permit": "id", "case": "literal:close" } }] },
-        "fields": [{ "name": "reason", "maxLength": 1000 }]
+        "fields": [{ "use": "permits.reason" }]
       },
       "permit-respond-approval": {
         "title": { "en": "Respond to the approval step", "fa": "پاسخ به مرحله‌ی تأیید" },
@@ -807,7 +816,7 @@
         "warnOnLeave": true,
         "step": { "take": "revoke", "permission": "Permit.Revoke" },
         "success": { "en": "The permit was revoked.", "fa": "Permit ابطال شد." },
-        "fields": [{ "name": "reason", "maxLength": 1000 }]
+        "fields": [{ "use": "permits.reason" }]
       },
       "permit-suspend": {
         "title": { "en": "Suspend the permit", "fa": "تعلیق مجوز" },
@@ -815,7 +824,7 @@
         "warnOnLeave": true,
         "step": { "take": "suspend", "permission": "Permit.Suspend" },
         "success": { "en": "The permit was suspended.", "fa": "Permit معلق شد." },
-        "fields": [{ "name": "reason", "maxLength": 1000 }]
+        "fields": [{ "use": "permits.reason" }]
       }
     },
     "detail": {
@@ -1038,36 +1047,36 @@
               },
               { "texts": { "nextStatusText": { "of": "nextStatus", "texts": "permits.permit.state" } } },
               {
-                "select": {
-                  "id": "id",
-                  "permitNumber": "permitNumber",
-                  "title": "title",
-                  "permitType": "permitType",
-                  "permitTypeText": "permitTypeText",
-                  "status": "status",
-                  "statusText": "statusText",
-                  "priority": "priority",
-                  "priorityText": "priorityText",
-                  "description": "description",
-                  "equipment": "equipment",
-                  "location": "location",
-                  "workOrder": "workOrder",
-                  "requestedBy": "requestedBy",
-                  "issuer": "issuer",
-                  "receiver": "receiver",
-                  "validFrom": "validFrom",
-                  "validTo": "validTo",
-                  "closedDate": "closedDate",
-                  "cancellationReason": "cancellationReason",
-                  "revocationReason": "revocationReason",
-                  "nextStatus": "nextStatus",
-                  "nextStatusText": "nextStatusText",
-                  "canSubmitForApproval": "canSubmitForApproval",
-                  "canRespond": "canRespond",
-                  "gateEligible": "gateEligible",
-                  "canEmergencyOverride": "canEmergencyOverride",
-                  "notices": "notices"
-                }
+                "select": [
+                  "id",
+                  "permitNumber",
+                  "title",
+                  "permitType",
+                  "permitTypeText",
+                  "status",
+                  "statusText",
+                  "priority",
+                  "priorityText",
+                  "description",
+                  "equipment",
+                  "location",
+                  "workOrder",
+                  "requestedBy",
+                  "issuer",
+                  "receiver",
+                  "validFrom",
+                  "validTo",
+                  "closedDate",
+                  "cancellationReason",
+                  "revocationReason",
+                  "nextStatus",
+                  "nextStatusText",
+                  "canSubmitForApproval",
+                  "canRespond",
+                  "gateEligible",
+                  "canEmergencyOverride",
+                  "notices"
+                ]
               }
             ]
           },
@@ -1097,7 +1106,7 @@
                 "compute": {
                   "let": { "open-window": "row.ownFrom == null or row.ownTo == null or row.validFrom == null or row.validTo == null" },
                   "matchBasis": "if(row.sameEquipment and row.sameLocation, 'Same Equipment + Same Functional Location', row.sameEquipment, 'Same Equipment', 'Same Functional Location')",
-                  "timeWindow": "if(let.open-window, 'Unknown', row.ownFrom <= row.validTo and row.validFrom <= row.ownTo, 'Overlap confirmed', 'No overlap')",
+                  "timeWindow": "if(let.open-window, 'unknown', row.ownFrom <= row.validTo and row.validFrom <= row.ownTo, 'overlap', 'none')",
                   "hasConflict": "row.conflict != null"
                 }
               },
@@ -1107,30 +1116,30 @@
                   "timeWindowText": {
                     "of": "timeWindow",
                     "texts": {
-                      "Unknown": { "fa": "نامعلوم", "en": "Unknown" },
-                      "Overlap confirmed": { "fa": "هم‌پوشانی دارد", "en": "Overlap confirmed" },
-                      "No overlap": { "fa": "بدون هم‌پوشانی", "en": "No overlap" }
+                      "unknown": { "fa": "نامعلوم", "en": "Unknown" },
+                      "overlap": { "fa": "هم‌پوشانی دارد", "en": "Overlap confirmed" },
+                      "none": { "fa": "بدون هم‌پوشانی", "en": "No overlap" }
                     }
                   }
                 }
               },
               {
-                "select": {
-                  "id": "id",
-                  "permitId": "permitId",
-                  "permitNumber": "permitNumber",
-                  "title": "title",
-                  "permitType": "permitType",
-                  "permitTypeText": "permitTypeText",
-                  "status": "status",
-                  "statusText": "statusText",
-                  "equipment": "equipmentTag",
-                  "matchBasis": "matchBasis",
-                  "matchBasisText": "matchBasisText",
-                  "timeWindow": "timeWindow",
-                  "timeWindowText": "timeWindowText",
-                  "hasConflict": "hasConflict"
-                }
+                "select": [
+                  "id",
+                  "permitId",
+                  "permitNumber",
+                  "title",
+                  "permitType",
+                  "permitTypeText",
+                  "status",
+                  "statusText",
+                  "matchBasis",
+                  "matchBasisText",
+                  "timeWindow",
+                  "timeWindowText",
+                  "hasConflict",
+                  { "equipment": "equipmentTag" }
+                ]
               }
             ]
           },
@@ -1527,22 +1536,7 @@
           {
             "compute": { "otherPermitId": "if(row.permitA == row.permitId, row.permitB, row.permitA)", "otherPermit": "if(row.permitA == row.permitId, row.numberB, row.numberA)" }
           },
-          {
-            "select": {
-              "id": "id",
-              "permitId": "permitId",
-              "otherPermit": "otherPermit",
-              "otherPermitId": "otherPermitId",
-              "basis": "basis",
-              "basisText": "basisText",
-              "severity": "severity",
-              "severityText": "severityText",
-              "status": "status",
-              "statusText": "statusText",
-              "raisedBy": "raisedBy",
-              "notes": "notes"
-            }
-          }
+          { "select": ["id", "permitId", "otherPermit", "otherPermitId", "basis", "basisText", "severity", "severityText", "status", "statusText", "raisedBy", "notes"] }
         ]
       }
     }

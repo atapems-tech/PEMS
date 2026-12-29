@@ -20,7 +20,7 @@ public sealed class WorkOrderChildRowsShippedTests
     private static string? S(JsonNode? node) => (string?)node;
 
     [Fact]
-    public void The_tables_are_adopted_by_the_models_and_have_no_catalog_row()
+    public void The_tables_are_adopted_by_the_models_and_written_by_nothing_else()
     {
         var catalog = EntityCatalog.Default();
         foreach (var (model, table, entity) in new[]
@@ -28,7 +28,7 @@ public sealed class WorkOrderChildRowsShippedTests
             ("work.order-task", "WorkOrderTasks", "WorkOrderTask"), ("work.order-skill", "RequiredSkills", "RequiredSkill"), ("work.work-order-material", "WorkOrderMaterials", "WorkOrderMaterial"),
         })
         {
-            Assert.Null(catalog.Get(entity));
+            Assert.NotEqual(true, catalog.Get(entity)?.IsWritten);
             var adopt = Model(model)["adopt"]!;
             Assert.Equal((table, entity, true), (S(adopt["table"]!["name"]), S(adopt["entity"]), (bool)adopt["write"]!));   // the name of the log of changes stays
             Assert.Null(adopt["system"]!["is-active"]);   // the tables have no active column
@@ -68,7 +68,7 @@ public sealed class WorkOrderChildRowsShippedTests
         var type = Type(S(parameters["recordType"])!);
         var fields = parameters["fields"]!.AsArray().Select(f => (string)f!).ToList();
         Assert.All(fields, f => Assert.NotNull(type.Field(f)));
-        var given = fields.Concat(((JsonObject)parameters["as"]!).Select(a => a.Key)).Concat(((JsonObject)parameters["phase"]!["columns"]!).Select(c => c.Key))
+        var given = fields.Concat(((JsonObject)parameters["as"]!).Select(a => a.Key))
             .Concat((parameters["computed"] as JsonArray ?? []).Select(c => (string)c!["name"]!)).ToHashSet();
         Assert.All(names.Split(','), n => Assert.Contains(n, given));
         Assert.Equal("param:workOrderId", S(parameters["where"]!["work-order"]));
@@ -95,13 +95,13 @@ public sealed class WorkOrderChildRowsShippedTests
     }
 
     [Theory]
-    [InlineData("work-order-remove-required-skill", "SkillId={skill}; Level={level}; PlannedHours={hours}")]
-    [InlineData("work-order-remove-required-material", "MaterialItemId={material}; RequiredQuantity={quantity}")]
+    [InlineData("work-order-remove-required-skill", "text:SkillId={was.skill}; Level={was.minimum-level}; PlannedHours={was.planned-hours}")]
+    [InlineData("work-order-remove-required-material", "text:MaterialItemId={was.material-item}; RequiredQuantity={was.required-quantity}")]
     public void A_removed_row_belongs_to_the_order_and_its_values_go_to_the_log(string action, string before)
     {
         var steps = Steps(action);
         var (read, delete, record) = (steps[^3], steps[^2], steps[^1]);
-        Assert.Equal(("record.read", "record.delete", "phase.record"), (S(read["handler"]), S(delete["handler"]), S(record["handler"])));
+        Assert.Equal(("record.read", "record.delete", "record.create"), (S(read["handler"]), S(delete["handler"]), S(record["handler"])));
         Assert.Empty(new RecordReadAction(null!).ValidateParameters((JsonObject)read["parameters"]!));
         Assert.Empty(new RecordDeleteAction(null!).ValidateParameters((JsonObject)delete["parameters"]!));
         Assert.Equal(S(read["values"]!["id"]), S(delete["values"]!["id"]));
@@ -109,7 +109,7 @@ public sealed class WorkOrderChildRowsShippedTests
         Assert.NotNull(EntityJson.Denied(delete["parameters"]!["deny"], new Dictionary<string, object?> { ["work-order"] = 7 }, new Dictionary<string, string?> { ["workOrderId"] = "8", ["supplied"] = "false" }, "sara", []));
         Assert.Null(EntityJson.Denied(delete["parameters"]!["deny"], new Dictionary<string, object?> { ["work-order"] = 7 }, new Dictionary<string, string?> { ["workOrderId"] = "7", ["supplied"] = "false" }, "sara", []));
 
-        Assert.Equal(before, S(record["parameters"]!["before"]));
+        Assert.Equal(before, S(record["values"]!["before"]));
         var type = Type(S(read["parameters"]!["recordType"])!);
         foreach (var (name, value) in (JsonObject)record["values"]!)
             if (S(value) is { } text && text.StartsWith("step:was.", StringComparison.Ordinal)) { Assert.Contains("{" + name + "}", before); Assert.NotNull(type.Field(text["step:was.".Length..])); }
@@ -120,9 +120,8 @@ public sealed class WorkOrderChildRowsShippedTests
     [InlineData("work-order-add-required-material", "work.work-order-material", "material-item")]
     public void A_skill_or_a_material_is_added_once_to_an_order(string action, string model, string field)
     {
-        var parameters = (JsonObject)Steps(action).Single(s => S(s["handler"]) == "record.create")["parameters"]!;
+        var parameters = (JsonObject)Steps(action).Single(s => S(s["handler"]) == "record.create" && S(s["parameters"]!["recordType"]) == model)["parameters"]!;
         Assert.Empty(new RecordCreateAction(null!).ValidateParameters(parameters));
-        Assert.Equal(model, S(parameters["recordType"]));
         var rule = Assert.Single(ShippedDefinitions.Payload("model", model)["unique"]!.AsArray())!;
         Assert.Equal(S(rule["set"]), S(parameters["rules"]));   // the form asks the rule; an order made from a job plan takes the rows of the plan as they are
         Assert.Equal(["work-order", field], rule["fields"]!.AsArray().Select(f => (string)f!));

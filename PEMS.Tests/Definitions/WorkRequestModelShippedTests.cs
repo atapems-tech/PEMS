@@ -79,6 +79,18 @@ public sealed class WorkRequestModelShippedTests
         Assert.Equal("requested=Medium; final=Medium", Worked(null, null, false, false, "Urgent")["priority-rationale"]);
     }
 
+    [Fact]
+    public void The_rationale_is_written_in_the_language_of_the_user()
+    {
+        var before = System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = new System.Globalization.CultureInfo("fa-IR");
+            Assert.Equal("درخواستی=کم؛ ریسک 4x5=20 \u2192 بحرانی؛ مرتبط با HSE \u2192 دست‌کم زیاد؛ نهایی=بحرانی", Worked(4, 5, true, false, "Low")["priority-rationale"]);
+        }
+        finally { System.Globalization.CultureInfo.CurrentUICulture = before; }
+    }
+
     /// <summary>SCRUM-1350: a step of the flow works the formulas out again; what the request was given when it was made stays, also on a row of before this model.</summary>
     [Fact]
     public void The_priority_and_the_dates_of_a_made_request_never_change()

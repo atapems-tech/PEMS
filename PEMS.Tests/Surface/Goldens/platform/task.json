@@ -474,27 +474,84 @@
       "key": "task-admin-transitions",
       "kind": "data-source",
       "parameters": {
-        "id": "id",
-        "label": "name",
-        "pair": {
-          "from": "from-status",
-          "recordType": "tasks.transition",
-          "to": "to-status",
+        "read": {
+          "fields": [
+            "name",
+            "sort-order"
+          ],
+          "recordType": "tasks.status",
+          "sort": [
+            "sort-order"
+          ],
           "where": {
+            "is-active": true,
             "work-space": "param:id"
           }
         },
-        "recordType": "tasks.status",
-        "sort": [
-          "sort-order"
-        ],
-        "where": {
-          "is-active": true,
-          "work-space": "param:id"
-        }
+        "stages": [
+          {
+            "select": {
+              "from": "id",
+              "fromLabel": "name"
+            }
+          },
+          {
+            "join": {
+              "columns": {
+                "to": "id",
+                "toLabel": "name"
+              },
+              "many": true,
+              "read": {
+                "fields": [
+                  "name",
+                  "sort-order"
+                ],
+                "recordType": "tasks.status",
+                "sort": [
+                  "sort-order"
+                ],
+                "where": {
+                  "is-active": true,
+                  "work-space": "param:id"
+                }
+              }
+            }
+          },
+          {
+            "where": "row.from != row.to"
+          },
+          {
+            "join": {
+              "columns": {
+                "transition": "id"
+              },
+              "match": {
+                "from": "from-status",
+                "to": "to-status"
+              },
+              "read": {
+                "fields": [
+                  "from-status",
+                  "to-status"
+                ],
+                "recordType": "tasks.transition",
+                "where": {
+                  "work-space": "param:id"
+                }
+              }
+            }
+          },
+          {
+            "compute": {
+              "allowed": "if(isEmpty(row.transition), 'false', 'true')",
+              "id": "param.id"
+            }
+          }
+        ]
       },
       "permission": "tasks.work-space.write",
-      "provider": "record-pairs",
+      "provider": "rows-pipeline",
       "providerGate": true,
       "serves": "grid"
     },
@@ -937,7 +994,7 @@
             "texts": "tasks.sprint.status"
           },
           {
-            "expression": "trim(coalesce(left(text(row['start-date']), 10), '') + if(row['start-date'] != null or row['end-date'] != null, ' - ', '') + coalesce(left(text(row['end-date']), 10), ''))",
+            "expression": "trim(coalesce(dateOf(row['start-date']), '') + if(row['start-date'] != null or row['end-date'] != null, ' - ', '') + coalesce(dateOf(row['end-date']), ''))",
             "name": "period"
           },
           {
@@ -1056,7 +1113,7 @@
             }
           },
           {
-            "expression": "if(row['due-date'] == null, '', ' - ' + left(text(row['due-date']), 10) + if(row.late == true, ' (' + row.lateWord + ')', ''))",
+            "expression": "if(row['due-date'] == null, '', ' - ' + dateOf(row['due-date']) + if(row.late == true, ' (' + row.lateWord + ')', ''))",
             "name": "cardDue"
           },
           {
@@ -1211,7 +1268,7 @@
             "name": "canCreate"
           },
           {
-            "expression": "' - ' + coalesce(left(text(row.sprintStart), 10), '') + ' - ' + coalesce(left(text(row.sprintEnd), 10), '')",
+            "expression": "' - ' + coalesce(dateOf(row.sprintStart), '') + ' - ' + coalesce(dateOf(row.sprintEnd), '')",
             "name": "sprintDates"
           },
           {
@@ -4040,43 +4097,22 @@
                 "fa": "وضعیت"
               },
               "name": "statusCategory",
-              "options": [
-                {
-                  "label": {
-                    "en": "Any",
-                    "fa": "همه"
-                  },
-                  "value": ""
+              "options": {
+                "also": [
+                  {
+                    "label": {
+                      "en": "Not done",
+                      "fa": "انجام‌نشده"
+                    },
+                    "value": "NotDone"
+                  }
+                ],
+                "any": {
+                  "en": "Any",
+                  "fa": "همه"
                 },
-                {
-                  "label": {
-                    "en": "Not done",
-                    "fa": "انجام‌نشده"
-                  },
-                  "value": "NotDone"
-                },
-                {
-                  "label": {
-                    "en": "To do",
-                    "fa": "برای انجام"
-                  },
-                  "value": "ToDo"
-                },
-                {
-                  "label": {
-                    "en": "In progress",
-                    "fa": "در حال انجام"
-                  },
-                  "value": "InProgress"
-                },
-                {
-                  "label": {
-                    "en": "Done",
-                    "fa": "انجام‌شده"
-                  },
-                  "value": "Done"
-                }
-              ],
+                "of": "tasks.status.category"
+              },
               "value": "{{params.statusCategory}}"
             },
             "text": {
@@ -6685,7 +6721,7 @@
                   "method": "get",
                   "showWhen": "row.canCreateSubtask == true",
                   "tone": "secondary",
-                  "url": "/f/tm-create-subtask?parentId={id}&workSpaceId={raw.workSpaceId}&typeId={raw.subtaskTypeId}&sprintId={raw.sprintId}",
+                  "url": "/f/tm-create-subtask?parentId={id}&typeId={raw.subtaskTypeId}&sprintId={raw.sprintId}",
                   "values": {}
                 },
                 {

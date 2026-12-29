@@ -19,15 +19,9 @@ public static class WhereWords
 
     public const string OptionalParamSuffix = "?";
 
-    /// <summary>One operator of a field as grid filters: <c>notIn</c> is one <c>ne</c> per value, <c>"$now"</c> the time of the read, on a column kept in UTC
-    /// the UTC time.</summary>
-    public static IEnumerable<GridFilter> Filters(string name, string op, JsonNode? value, bool utc = false) => op switch
-    {
-        "in" => [new(name, "in", string.Join(',', Values(value)))],
-        "notIn" => Values(value).Select(v => new GridFilter(name, "ne", v)),
-        _ => [new(name, op, (AsText(value) ?? "") is var text && text == "$now"
-            ? (utc ? DateTime.SpecifyKind(Clock.UtcNow, DateTimeKind.Unspecified) : Clock.Now).ToString("o", CultureInfo.InvariantCulture) : text)],
-    };
+    /// <summary>One operator of a field as a grid filter: <c>"$now"</c> is the time of the read.</summary>
+    public static GridFilter Filter(string name, string op, JsonNode? value)
+        => new(name, op, AsText(value) is "$now" ? Clock.Now.ToString("o", CultureInfo.InvariantCulture) : AsText(value) ?? "");
 
     /// <summary>True for a parameter value <c>"param:&lt;name&gt;"</c>; Or an optional one, <c>"param:&lt;name&gt;?"</c>.</summary>
     public static bool IsParamValue(JsonNode? node) => ParamOf(node) is not null;
@@ -116,6 +110,4 @@ public static class WhereWords
         }
         return missing ? null : bound;
     }
-
-    private static IEnumerable<string> Values(JsonNode? node) => node is JsonArray a ? a.Select(v => AsText(v) ?? "") : [];
 }

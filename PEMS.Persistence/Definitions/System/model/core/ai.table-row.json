@@ -41,7 +41,19 @@
       { "slug": "dcs-tag-no", "title": { "en": "DCS tag", "fa": "تگ DCS" } },
       { "slug": "loop-no", "title": { "en": "Loop", "fa": "لوپ" } },
       { "slug": "system" },
-      { "slug": "signal-class", "title": { "en": "Signal class", "fa": "رده سیگنال" } },
+      {
+        "slug": "signal-class",
+        "title": { "en": "Signal class", "fa": "رده سیگنال" },
+        "choices": [
+          { "slug": "ai", "value": "AI", "title": { "en": "Analog input (AI)", "fa": "ورودی آنالوگ (AI)" } },
+          { "slug": "ao", "value": "AO", "title": { "en": "Analog output (AO)", "fa": "خروجی آنالوگ (AO)" } },
+          { "slug": "di", "value": "DI", "title": { "en": "Digital input (DI)", "fa": "ورودی دیجیتال (DI)" } },
+          { "slug": "do", "value": "DO", "title": { "en": "Digital output (DO)", "fa": "خروجی دیجیتال (DO)" } },
+          { "slug": "pulse", "value": "Pulse", "title": { "en": "Pulse", "fa": "پالس" } },
+          { "slug": "communication", "value": "Communication", "title": { "en": "Communication", "fa": "ارتباطی" } },
+          { "slug": "other", "value": "Other", "title": { "en": "Other", "fa": "سایر" } }
+        ]
+      },
       { "slug": "remarks" },
       { "slug": "raw-extra", "title": { "en": "Other columns", "fa": "ستون‌های دیگر" } },
       { "slug": "spare", "type": "bool", "title": { "en": "Spare", "fa": "یدک" } },

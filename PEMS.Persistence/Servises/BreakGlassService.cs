@@ -21,17 +21,15 @@ public class BreakGlassService : IBreakGlassService
     private readonly UserManager<ApplicationUser> _users;
     private readonly IRecoveryEventService _events;
     private readonly BreakGlassOptions _options;
-    private readonly TimeProvider _clock;
     private readonly ILogger _log;
 
     public BreakGlassService(PEMSDbContext ctx, UserManager<ApplicationUser> users, IRecoveryEventService events, BreakGlassOptions options,
-        TimeProvider? clock = null, ILoggerFactory? loggerFactory = null)
+        ILoggerFactory? loggerFactory = null)
     {
         _ctx = ctx;
         _users = users;
         _events = events;
         _options = options;
-        _clock = clock ?? TimeProvider.System;
         _log = loggerFactory?.CreateLogger("PEMS.Security") ?? NullLogger.Instance;
     }
 
@@ -46,7 +44,7 @@ public class BreakGlassService : IBreakGlassService
         if (!file.Exists) return new BreakGlassWindow { VendorTokenAccepted = VendorTokenAccepted };
 
         var start = BreakGlassRules.WindowStart(file.CreationTimeUtc, file.LastWriteTimeUtc);
-        if (BreakGlassRules.IsWithinWindow(start, Now(), _options.WindowMinutes))
+        if (BreakGlassRules.IsWithinWindow(start, Clock.UtcNow, _options.WindowMinutes))
             return new BreakGlassWindow { IsOpen = true, ExpiresAtUtc = start.AddMinutes(_options.WindowMinutes), VendorTokenAccepted = VendorTokenAccepted };
 
         // منقضی: فایل حذف می‌شود تا پنجره با همان فایل دوباره باز نشود
@@ -98,7 +96,7 @@ public class BreakGlassService : IBreakGlassService
         try
         {
             target.MustChangePassword = true;
-            target.TemporaryPasswordExpiresAt = AdminAccountRules.ExpiryFrom(Now());
+            target.TemporaryPasswordExpiresAt = AdminAccountRules.ExpiryFrom(Clock.UtcNow);
             await AdminMfaReset.ApplyAsync(_ctx, _users, target, ct);
             await _events.CompleteSuccessAsync(attempt with { TargetUserName = target.UserName }, ct);
         }
@@ -120,7 +118,7 @@ public class BreakGlassService : IBreakGlassService
     /// <summary>Whether the vendor token is valid and was not used on this server before.</summary>
     private bool IsUnusedToken(string? vendorToken, out VendorTokenPayload? token)
     {
-        var status = VendorRecoveryTokenRules.Validate(vendorToken, _options, Now(), out token);
+        var status = VendorRecoveryTokenRules.Validate(vendorToken, _options, Clock.UtcNow, out token);
         var alreadyUsed = status == VendorTokenStatus.Valid && File.Exists(UsedMarkerPath(token!.Jti));
         if (status == VendorTokenStatus.Valid && !alreadyUsed) return true;
         _log.LogWarning("Vendor recovery token rejected: {Status}", alreadyUsed ? "AlreadyUsed" : status.ToString());
@@ -179,6 +177,4 @@ public class BreakGlassService : IBreakGlassService
     private static RecoveryAttempt Attempt(string method, int targetUserId, ApplicationUser? target, string? ip) =>
         new(method, target?.Id ?? targetUserId, target?.UserName, null,
             method == RecoveryMethods.VendorToken ? VendorTokenActor : ServerOperatorActor, ip);
-
-    private DateTime Now() => _clock.GetUtcNow().UtcDateTime;
 }

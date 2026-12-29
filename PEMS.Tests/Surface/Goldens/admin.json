@@ -96,143 +96,6 @@
         "fa": "بسته‌های تغییر ذخیره شد."
       }
     },
-    "/a/admin.definition-version.delete": {
-      "handler": "record.delete",
-      "handlerGate": true,
-      "key": "admin.definition-version.delete",
-      "kind": "action",
-      "parameters": {
-        "recordType": "admin.definition-version"
-      },
-      "permission": "admin.definition-version.delete",
-      "success": {
-        "en": "Row deleted.",
-        "fa": "ردیف حذف شد."
-      }
-    },
-    "/a/admin.definition-version.export": {
-      "handler": "file.export",
-      "handlerGate": true,
-      "key": "admin.definition-version.export",
-      "kind": "action",
-      "parameters": {
-        "columns": [
-          {
-            "field": "kind_label",
-            "header": {
-              "en": "Definition kind",
-              "fa": "نوع تعریف"
-            }
-          },
-          {
-            "field": "module",
-            "header": {
-              "en": "Module",
-              "fa": "ماژول"
-            }
-          },
-          {
-            "field": "model",
-            "header": {
-              "en": "Model",
-              "fa": "مدل"
-            }
-          },
-          {
-            "field": "slug",
-            "header": {
-              "en": "Slug",
-              "fa": "شناسه"
-            }
-          },
-          {
-            "field": "version",
-            "header": {
-              "en": "Version",
-              "fa": "نسخه"
-            }
-          },
-          {
-            "field": "hash",
-            "header": {
-              "en": "Hash",
-              "fa": "چکیده"
-            }
-          },
-          {
-            "field": "status_label",
-            "header": {
-              "en": "Status",
-              "fa": "وضعیت"
-            }
-          },
-          {
-            "field": "change-set_label",
-            "header": {
-              "en": "Change set",
-              "fa": "بستهٔ تغییر"
-            }
-          },
-          {
-            "field": "summary",
-            "header": {
-              "en": "Change summary",
-              "fa": "شرح تغییر"
-            }
-          },
-          {
-            "field": "published-at",
-            "header": {
-              "en": "Published at",
-              "fa": "زمان انتشار"
-            }
-          },
-          {
-            "field": "published-by",
-            "header": {
-              "en": "Published by",
-              "fa": "منتشرکننده"
-            }
-          }
-        ],
-        "dataSource": "admin.definition-version",
-        "fileName": "admin-definition-version",
-        "format": "xlsx",
-        "title": {
-          "en": "Definition versions",
-          "fa": "نسخه‌های تعریف"
-        }
-      },
-      "permission": "admin.definition-version.read"
-    },
-    "/a/admin.definition-version.save": {
-      "handler": "record.save",
-      "key": "admin.definition-version.save",
-      "kind": "action",
-      "parameters": {
-        "map": {
-          "change-set": "change-set",
-          "hash": "hash",
-          "kind": "kind",
-          "model": "model",
-          "module": "module",
-          "payload": "payload",
-          "published-at": "published-at",
-          "published-by": "published-by",
-          "slug": "slug",
-          "status": "status",
-          "summary": "summary",
-          "version": "version"
-        },
-        "recordType": "admin.definition-version"
-      },
-      "permission": "admin.definition-version.write",
-      "redirect": "/admin/definition-version/{id}",
-      "success": {
-        "en": "Definition versions saved.",
-        "fa": "نسخه‌های تعریف ذخیره شد."
-      }
-    },
     "/a/admin.schema-ledger.delete": {
       "handler": "record.delete",
       "handlerGate": true,
@@ -668,69 +531,6 @@
       "parameters": {
         "label": "name",
         "recordType": "admin.change-set"
-      },
-      "provider": "record-options",
-      "providerGate": true,
-      "serves": "provider"
-    },
-    "/d/admin.definition-version": {
-      "key": "admin.definition-version",
-      "kind": "data-source",
-      "parameters": {
-        "fields": [
-          "kind",
-          "module",
-          "model",
-          "slug",
-          "version",
-          "payload",
-          "hash",
-          "status",
-          "change-set",
-          "summary",
-          "published-at",
-          "published-by",
-          "is-active",
-          "created-at"
-        ],
-        "lookups": [
-          {
-            "field": "kind",
-            "name": "kind_label"
-          },
-          {
-            "field": "status",
-            "name": "status_label"
-          },
-          {
-            "field": "change-set",
-            "label": "name",
-            "name": "change-set_label"
-          }
-        ],
-        "recordType": "admin.definition-version",
-        "search": [
-          "module",
-          "model",
-          "slug",
-          "payload",
-          "hash",
-          "summary"
-        ],
-        "sort": [
-          "-created-at"
-        ]
-      },
-      "permission": "admin.definition-version.read",
-      "provider": "record",
-      "providerGate": true,
-      "serves": "grid"
-    },
-    "/d/admin.definition-version.options": {
-      "key": "admin.definition-version.options",
-      "kind": "data-source",
-      "parameters": {
-        "recordType": "admin.definition-version"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -1371,756 +1171,6 @@
         "fa": "ویرایش بسته‌های تغییر"
       }
     },
-    "/f/admin.definition-version": {
-      "fieldOrder": [
-        "kind",
-        "module",
-        "model",
-        "slug",
-        "version",
-        "payload",
-        "hash",
-        "status",
-        "change-set",
-        "summary",
-        "published-at",
-        "published-by"
-      ],
-      "fields": {
-        "change-set": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "select",
-          "label": {
-            "en": "Change set",
-            "fa": "بستهٔ تغییر"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "change-set",
-          "optionsFrom": "admin.change-set.options",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "hash": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Hash",
-            "fa": "چکیده"
-          },
-          "labelHidden": false,
-          "maxLength": 64,
-          "multiple": false,
-          "name": "hash",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "kind": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "select",
-          "label": {
-            "en": "Definition kind",
-            "fa": "نوع تعریف"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "kind",
-          "options": [
-            {
-              "label": {
-                "en": "Module",
-                "fa": "ماژول"
-              },
-              "value": "module"
-            },
-            {
-              "label": {
-                "en": "Model",
-                "fa": "مدل"
-              },
-              "value": "model"
-            },
-            {
-              "label": {
-                "en": "Screen",
-                "fa": "صفحه"
-              },
-              "value": "screen"
-            },
-            {
-              "label": {
-                "en": "Workflow",
-                "fa": "گردش‌کار"
-              },
-              "value": "flow"
-            }
-          ],
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "model": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Model",
-            "fa": "مدل"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "model",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "module": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Module",
-            "fa": "ماژول"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "module",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "payload": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "textArea",
-          "label": {
-            "en": "Content",
-            "fa": "محتوا"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "payload",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "published-at": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "dateTime",
-          "label": {
-            "en": "Published at",
-            "fa": "زمان انتشار"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "published-at",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "published-by": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Published by",
-            "fa": "منتشرکننده"
-          },
-          "labelHidden": false,
-          "maxLength": 256,
-          "multiple": false,
-          "name": "published-by",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "slug": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Slug",
-            "fa": "شناسه"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "slug",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "status": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "select",
-          "label": {
-            "en": "Status",
-            "fa": "وضعیت"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "status",
-          "options": [
-            {
-              "label": {
-                "en": "Draft",
-                "fa": "پیش‌نویس"
-              },
-              "value": "draft"
-            },
-            {
-              "label": {
-                "en": "Published",
-                "fa": "منتشرشده"
-              },
-              "value": "published"
-            },
-            {
-              "label": {
-                "en": "Retired",
-                "fa": "بازنشسته"
-              },
-              "value": "retired"
-            }
-          ],
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "summary": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Change summary",
-            "fa": "شرح تغییر"
-          },
-          "labelHidden": false,
-          "maxLength": 500,
-          "multiple": false,
-          "name": "summary",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "version": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Version",
-            "fa": "نسخه"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "version",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        }
-      },
-      "key": "admin.definition-version",
-      "kind": "form",
-      "mode": "create",
-      "permission": "admin.definition-version.write",
-      "submits": "/a/admin.definition-version.save",
-      "title": {
-        "en": "New Definition versions",
-        "fa": "ثبت نسخه‌های تعریف"
-      }
-    },
-    "/f/admin.definition-version/{id}": {
-      "fieldOrder": [
-        "kind",
-        "module",
-        "model",
-        "slug",
-        "version",
-        "payload",
-        "hash",
-        "status",
-        "change-set",
-        "summary",
-        "published-at",
-        "published-by"
-      ],
-      "fields": {
-        "change-set": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "select",
-          "label": {
-            "en": "Change set",
-            "fa": "بستهٔ تغییر"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "change-set",
-          "optionsFrom": "admin.change-set.options",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "hash": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Hash",
-            "fa": "چکیده"
-          },
-          "labelHidden": false,
-          "maxLength": 64,
-          "multiple": false,
-          "name": "hash",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "kind": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "select",
-          "label": {
-            "en": "Definition kind",
-            "fa": "نوع تعریف"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "kind",
-          "options": [
-            {
-              "label": {
-                "en": "Module",
-                "fa": "ماژول"
-              },
-              "value": "module"
-            },
-            {
-              "label": {
-                "en": "Model",
-                "fa": "مدل"
-              },
-              "value": "model"
-            },
-            {
-              "label": {
-                "en": "Screen",
-                "fa": "صفحه"
-              },
-              "value": "screen"
-            },
-            {
-              "label": {
-                "en": "Workflow",
-                "fa": "گردش‌کار"
-              },
-              "value": "flow"
-            }
-          ],
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "model": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Model",
-            "fa": "مدل"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "model",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "module": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Module",
-            "fa": "ماژول"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "module",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "payload": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "textArea",
-          "label": {
-            "en": "Content",
-            "fa": "محتوا"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "payload",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "published-at": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "dateTime",
-          "label": {
-            "en": "Published at",
-            "fa": "زمان انتشار"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "published-at",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "published-by": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Published by",
-            "fa": "منتشرکننده"
-          },
-          "labelHidden": false,
-          "maxLength": 256,
-          "multiple": false,
-          "name": "published-by",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "slug": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Slug",
-            "fa": "شناسه"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "slug",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "status": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "select",
-          "label": {
-            "en": "Status",
-            "fa": "وضعیت"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "status",
-          "options": [
-            {
-              "label": {
-                "en": "Draft",
-                "fa": "پیش‌نویس"
-              },
-              "value": "draft"
-            },
-            {
-              "label": {
-                "en": "Published",
-                "fa": "منتشرشده"
-              },
-              "value": "published"
-            },
-            {
-              "label": {
-                "en": "Retired",
-                "fa": "بازنشسته"
-              },
-              "value": "retired"
-            }
-          ],
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "summary": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Change summary",
-            "fa": "شرح تغییر"
-          },
-          "labelHidden": false,
-          "maxLength": 500,
-          "multiple": false,
-          "name": "summary",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "version": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Version",
-            "fa": "نسخه"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "version",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        }
-      },
-      "key": "admin.definition-version",
-      "kind": "form",
-      "mode": "edit",
-      "permission": "admin.definition-version.write",
-      "submits": "/a/admin.definition-version.save",
-      "title": {
-        "en": "Edit Definition versions",
-        "fa": "ویرایش نسخه‌های تعریف"
-      }
-    },
     "/f/admin.schema-ledger": {
       "fieldOrder": [
         "change-set",
@@ -2341,7 +1391,7 @@
           "kind": "textArea",
           "label": {
             "en": "SQL",
-            "fa": "SQL"
+            "fa": "دستور SQL"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2638,7 +1688,7 @@
           "kind": "textArea",
           "label": {
             "en": "SQL",
-            "fa": "SQL"
+            "fa": "دستور SQL"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3027,463 +2077,6 @@
         "fa": "بسته‌های تغییر"
       }
     },
-    "/p/admin.definition-version": {
-      "key": "admin.definition-version",
-      "kind": "page",
-      "layout": "list-page",
-      "partOrder": [
-        "new",
-        "grid"
-      ],
-      "parts": {
-        "grid": {
-          "columnOrder": [
-            "kind_label",
-            "module",
-            "model",
-            "slug",
-            "version",
-            "hash",
-            "status_label",
-            "change-set_label",
-            "summary",
-            "published-at",
-            "published-by",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "permission": "admin.definition-version.read",
-                  "tone": "secondary",
-                  "url": "/admin/definition-version/{id}",
-                  "values": {}
-                },
-                {
-                  "inDialog": false,
-                  "key": "edit",
-                  "label": {
-                    "en": "Edit",
-                    "fa": "ویرایش"
-                  },
-                  "method": "get",
-                  "permission": "admin.definition-version.write",
-                  "tone": "secondary",
-                  "url": "/admin/definition-version/{id}/edit",
-                  "values": {}
-                },
-                {
-                  "confirm": {
-                    "en": "Delete this Definition versions row?",
-                    "fa": "این ردیف «نسخه‌های تعریف» حذف شود؟"
-                  },
-                  "inDialog": false,
-                  "key": "delete",
-                  "label": {
-                    "en": "Delete",
-                    "fa": "حذف"
-                  },
-                  "method": "post",
-                  "permission": "admin.definition-version.delete",
-                  "tone": "danger",
-                  "url": "/a/admin.definition-version.delete",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 140
-            },
-            "change-set_label": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Change set",
-                "fa": "بستهٔ تغییر"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "change-set_label",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 140
-            },
-            "hash": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Hash",
-                "fa": "چکیده"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "hash",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 140
-            },
-            "kind_label": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Definition kind",
-                "fa": "نوع تعریف"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "kind_label",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 140
-            },
-            "model": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Model",
-                "fa": "مدل"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "model",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 140
-            },
-            "module": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Module",
-                "fa": "ماژول"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "module",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 140
-            },
-            "published-at": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Published at",
-                "fa": "زمان انتشار"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "published-at",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "datetime",
-              "width": 140
-            },
-            "published-by": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Published by",
-                "fa": "منتشرکننده"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "published-by",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 140
-            },
-            "slug": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Slug",
-                "fa": "شناسه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "slug",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 140
-            },
-            "status_label": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Status",
-                "fa": "وضعیت"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "status_label",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 140
-            },
-            "summary": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Change summary",
-                "fa": "شرح تغییر"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "summary",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 140
-            },
-            "version": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Version",
-                "fa": "نسخه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "version",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 140
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "exportUrl": "/api/admin/definition-version/export",
-            "url": "/d/admin.definition-version"
-          }
-        },
-        "new": {
-          "component": "button",
-          "label": {
-            "en": "New",
-            "fa": "جدید"
-          },
-          "links": {
-            "href": "/admin/definition-version/new"
-          },
-          "permission": "admin.definition-version.write"
-        }
-      },
-      "permission": "admin.definition-version.read",
-      "template": "entity-list",
-      "title": {
-        "en": "Definition versions",
-        "fa": "نسخه‌های تعریف"
-      }
-    },
-    "/p/admin.definition-version._detail": {
-      "key": "admin.definition-version._detail",
-      "kind": "page",
-      "layout": "detail-page",
-      "partOrder": [
-        "back",
-        "edit-at",
-        "record"
-      ],
-      "parts": {
-        "back": {
-          "component": "button",
-          "label": {
-            "en": "Back to the list",
-            "fa": "بازگشت به فهرست"
-          },
-          "links": {
-            "href": "/admin/definition-version"
-          }
-        },
-        "edit-at": {
-          "component": "button",
-          "label": {
-            "en": "Edit",
-            "fa": "ویرایش"
-          },
-          "links": {
-            "href": "/admin/definition-version/{{params.id|url}}/edit"
-          },
-          "permission": "admin.definition-version.write"
-        },
-        "record": {
-          "component": "record-view",
-          "fieldOrder": [
-            "kind_label",
-            "module",
-            "model",
-            "slug",
-            "version",
-            "payload",
-            "hash",
-            "status_label",
-            "change-set_label",
-            "summary",
-            "published-at",
-            "published-by"
-          ],
-          "fields": {
-            "change-set_label": {
-              "key": "change-set_label",
-              "label": {
-                "en": "Change set",
-                "fa": "بستهٔ تغییر"
-              },
-              "type": "text"
-            },
-            "hash": {
-              "key": "hash",
-              "label": {
-                "en": "Hash",
-                "fa": "چکیده"
-              },
-              "type": "text"
-            },
-            "kind_label": {
-              "key": "kind_label",
-              "label": {
-                "en": "Definition kind",
-                "fa": "نوع تعریف"
-              },
-              "type": "text"
-            },
-            "model": {
-              "key": "model",
-              "label": {
-                "en": "Model",
-                "fa": "مدل"
-              },
-              "type": "text"
-            },
-            "module": {
-              "key": "module",
-              "label": {
-                "en": "Module",
-                "fa": "ماژول"
-              },
-              "type": "text"
-            },
-            "payload": {
-              "key": "payload",
-              "label": {
-                "en": "Content",
-                "fa": "محتوا"
-              },
-              "type": "text",
-              "wide": true
-            },
-            "published-at": {
-              "key": "published-at",
-              "label": {
-                "en": "Published at",
-                "fa": "زمان انتشار"
-              },
-              "type": "datetime"
-            },
-            "published-by": {
-              "key": "published-by",
-              "label": {
-                "en": "Published by",
-                "fa": "منتشرکننده"
-              },
-              "type": "text"
-            },
-            "slug": {
-              "key": "slug",
-              "label": {
-                "en": "Slug",
-                "fa": "شناسه"
-              },
-              "type": "text"
-            },
-            "status_label": {
-              "key": "status_label",
-              "label": {
-                "en": "Status",
-                "fa": "وضعیت"
-              },
-              "type": "text"
-            },
-            "summary": {
-              "key": "summary",
-              "label": {
-                "en": "Change summary",
-                "fa": "شرح تغییر"
-              },
-              "type": "text"
-            },
-            "version": {
-              "key": "version",
-              "label": {
-                "en": "Version",
-                "fa": "نسخه"
-              },
-              "type": "number"
-            }
-          }
-        }
-      },
-      "permission": "admin.definition-version.read",
-      "problems": {
-        "Instance \"record\": the record cannot be read here.": true
-      },
-      "template": "entity-details",
-      "title": {
-        "en": "Definition versions",
-        "fa": "نسخه‌های تعریف"
-      }
-    },
     "/p/admin.schema-ledger": {
       "key": "admin.schema-ledger",
       "kind": "page",
@@ -3809,7 +2402,7 @@
               "key": "sql",
               "label": {
                 "en": "SQL",
-                "fa": "SQL"
+                "fa": "دستور SQL"
               },
               "type": "text",
               "wide": true
@@ -5088,10 +3681,6 @@
       "kind": "api",
       "runs": "/a/admin.change-set.delete"
     },
-    "DELETE /api/admin/definition-version/{id}": {
-      "kind": "api",
-      "runs": "/a/admin.definition-version.delete"
-    },
     "DELETE /api/admin/schema-ledger/{id}": {
       "kind": "api",
       "runs": "/a/admin.schema-ledger.delete"
@@ -5107,18 +3696,6 @@
     "GET /api/admin/change-set/{id}": {
       "kind": "api",
       "runs": "/d/admin.change-set"
-    },
-    "GET /api/admin/definition-version": {
-      "kind": "api",
-      "runs": "/d/admin.definition-version"
-    },
-    "GET /api/admin/definition-version/export": {
-      "kind": "api",
-      "runs": "/a/admin.definition-version.export"
-    },
-    "GET /api/admin/definition-version/{id}": {
-      "kind": "api",
-      "runs": "/d/admin.definition-version"
     },
     "GET /api/admin/schema-ledger": {
       "kind": "api",
@@ -5184,10 +3761,6 @@
       "kind": "api",
       "runs": "/a/admin.change-set.save"
     },
-    "POST /api/admin/definition-version": {
-      "kind": "api",
-      "runs": "/a/admin.definition-version.save"
-    },
     "POST /api/admin/schema-ledger": {
       "kind": "api",
       "runs": "/a/admin.schema-ledger.save"
@@ -5195,10 +3768,6 @@
     "PUT /api/admin/change-set/{id}": {
       "kind": "api",
       "runs": "/a/admin.change-set.save"
-    },
-    "PUT /api/admin/definition-version/{id}": {
-      "kind": "api",
-      "runs": "/a/admin.definition-version.save"
     },
     "PUT /api/admin/schema-ledger/{id}": {
       "kind": "api",
@@ -5212,7 +3781,6 @@
     ],
     "model": [
       "admin.change-set",
-      "admin.definition-version",
       "admin.schema-ledger",
       "admin.workflow-candidate",
       "admin.workflow-history",
@@ -5223,8 +3791,7 @@
       "admin"
     ],
     "permission-set": [
-      "admin-defaults",
-      "admin-entities"
+      "admin-defaults"
     ]
   },
   "facts": {
@@ -5254,44 +3821,6 @@
           "create": "admin.change-set.write",
           "delete": "admin.change-set.delete",
           "edit": "admin.change-set.write"
-        }
-      },
-      "admin.definition-version": {
-        "afterSave": "detail",
-        "fields": {
-          "change-set": {},
-          "hash": {},
-          "kind": {
-            "choices": [
-              "flow",
-              "model",
-              "module",
-              "screen"
-            ]
-          },
-          "model": {},
-          "module": {},
-          "payload": {},
-          "published-at": {},
-          "published-by": {},
-          "slug": {},
-          "status": {
-            "choices": [
-              "draft",
-              "published",
-              "retired"
-            ]
-          },
-          "summary": {},
-          "version": {}
-        },
-        "read": {
-          "permission": "admin.definition-version.read"
-        },
-        "write": {
-          "create": "admin.definition-version.write",
-          "delete": "admin.definition-version.delete",
-          "edit": "admin.definition-version.write"
         }
       },
       "admin.schema-ledger": {
@@ -5391,7 +3920,13 @@
       "admin.workflow-vote": {
         "fields": {
           "comment": {},
-          "decision": {},
+          "decision": {
+            "choices": [
+              "approve",
+              "pending",
+              "reject"
+            ]
+          },
           "model": {},
           "module": {},
           "participant": {},
@@ -5520,9 +4055,6 @@
         "/a/admin.change-set.delete": true,
         "/a/admin.change-set.export": true,
         "/a/admin.change-set.save": true,
-        "/a/admin.definition-version.delete": true,
-        "/a/admin.definition-version.export": true,
-        "/a/admin.definition-version.save": true,
         "/a/admin.schema-ledger.delete": true,
         "/a/admin.schema-ledger.export": true,
         "/a/admin.schema-ledger.save": true,
@@ -5532,8 +4064,6 @@
         "/a/admin.workflow-vote.export": true,
         "/d/admin.change-set": true,
         "/d/admin.change-set.options": true,
-        "/d/admin.definition-version": true,
-        "/d/admin.definition-version.options": true,
         "/d/admin.schema-ledger": true,
         "/d/admin.schema-ledger.options": true,
         "/d/admin.workflow-candidate": true,
@@ -5546,14 +4076,10 @@
         "/d/admin.workflow-vote.options": true,
         "/f/admin.change-set": true,
         "/f/admin.change-set/{id}": true,
-        "/f/admin.definition-version": true,
-        "/f/admin.definition-version/{id}": true,
         "/f/admin.schema-ledger": true,
         "/f/admin.schema-ledger/{id}": true,
         "/p/admin.change-set": true,
         "/p/admin.change-set._detail": true,
-        "/p/admin.definition-version": true,
-        "/p/admin.definition-version._detail": true,
         "/p/admin.schema-ledger": true,
         "/p/admin.schema-ledger._detail": true,
         "/p/admin.workflow-candidate": true,
@@ -5565,14 +4091,10 @@
         "/p/admin.workflow-vote": true,
         "/p/admin.workflow-vote._detail": true,
         "DELETE /api/admin/change-set/{id}": true,
-        "DELETE /api/admin/definition-version/{id}": true,
         "DELETE /api/admin/schema-ledger/{id}": true,
         "GET /api/admin/change-set": true,
         "GET /api/admin/change-set/export": true,
         "GET /api/admin/change-set/{id}": true,
-        "GET /api/admin/definition-version": true,
-        "GET /api/admin/definition-version/export": true,
-        "GET /api/admin/definition-version/{id}": true,
         "GET /api/admin/schema-ledger": true,
         "GET /api/admin/schema-ledger/export": true,
         "GET /api/admin/schema-ledger/{id}": true,
@@ -5589,10 +4111,8 @@
         "GET /api/admin/workflow-vote/export": true,
         "GET /api/admin/workflow-vote/{id}": true,
         "POST /api/admin/change-set": true,
-        "POST /api/admin/definition-version": true,
         "POST /api/admin/schema-ledger": true,
         "PUT /api/admin/change-set/{id}": true,
-        "PUT /api/admin/definition-version/{id}": true,
         "PUT /api/admin/schema-ledger/{id}": true
       },
       "menu": {
@@ -5612,19 +4132,6 @@
           "new": true
         },
         "/p/admin.change-set._detail": {
-          "back": true,
-          "edit-at": true,
-          "record": true
-        },
-        "/p/admin.definition-version": {
-          "grid": {
-            "delete": true,
-            "edit": true,
-            "open": true
-          },
-          "new": true
-        },
-        "/p/admin.definition-version._detail": {
           "back": true,
           "edit-at": true,
           "record": true

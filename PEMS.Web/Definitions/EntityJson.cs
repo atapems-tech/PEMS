@@ -1,12 +1,10 @@
 using System.Globalization;
-using System.Linq.Expressions;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.UI.Abstractions;
-using static PEMS.Web.Definitions.EntityExpressions;
 
 namespace PEMS.Web.Definitions;
 
@@ -23,7 +21,7 @@ public static class EntityJson
 
     public static bool Supported(Type t)
     {
-        t = Plain(t);
+        t = Nullable.GetUnderlyingType(t) ?? t;
         return t.IsEnum || t == typeof(TimeSpan) || t == typeof(string) || t == typeof(int) || t == typeof(long) || t == typeof(decimal) || t == typeof(double)
             || t == typeof(bool) || t == typeof(DateTime);
     }
@@ -36,13 +34,13 @@ public static class EntityJson
 
     public static object? Convert(Type type, string? text)
     {
-        var target = Plain(type);
+        var target = Nullable.GetUnderlyingType(type) ?? type;
         // Whether a text may be null the CLR cannot tell: "required" in the definition decides, and an empty text is null (SetValue writes "" where null is not
         // allowed)
         if (target == typeof(string)) return string.IsNullOrWhiteSpace(text) ? null : text.Trim();
         if (text is "$now" && target == typeof(DateTime)) return Clock.Now;
         if (text is "$utcnow" && target == typeof(DateTime)) return Clock.UtcNow;
-        if (string.IsNullOrWhiteSpace(text)) return CanBeEmpty(type) ? null : Activator.CreateInstance(type);
+        if (string.IsNullOrWhiteSpace(text)) return target != type || !type.IsValueType ? null : Activator.CreateInstance(type);
         if (target.IsEnum) return Enum.TryParse(target, text.Trim(), ignoreCase: true, out var e) && Enum.IsDefined(target, e!) ? e : new NotConvertible();
         if (target == typeof(TimeSpan))
             return TimeSpan.TryParseExact(FormEngine.NormalizeDigits(text.Trim()), ["hh\\:mm", "hh\\:mm\\:ss"], CultureInfo.InvariantCulture, out var ts) ? ts
@@ -70,13 +68,6 @@ public static class EntityJson
         _ => v.ToString() ?? "",
     };
 
-    public static Expression<Func<T, bool>> KeyEquals<T>(string keyProperty, object key)
-    {
-        var x = Expression.Parameter(typeof(T), "x");
-        var pi = typeof(T).GetProperty(keyProperty)!;
-        return Where<T>(Same(x, pi, System.Convert.ChangeType(key, Plain(pi.PropertyType), CultureInfo.InvariantCulture)), x);
-    }
-
     private static readonly NullabilityInfoContext Nullability = new();
 
     /// <summary>Sets a property; an empty text for a property that is not nullable becomes "" (the framework would refuse null).</summary>
@@ -85,9 +76,6 @@ public static class EntityJson
         if (value is null && pi.PropertyType == typeof(string) && Nullability.Create(pi).WriteState == NullabilityState.NotNull) value = "";
         pi.SetValue(row, value);
     }
-
-    public static IReadOnlyDictionary<string, object?> Row(object entity, EntityRegistration e)
-        => e.Readable.ToDictionary(n => n, n => entity.GetType().GetProperty(n)!.GetValue(entity), StringComparer.Ordinal);
 
     public static readonly string[] RuleRoots = ["row", "values", "user"];
 

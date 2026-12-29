@@ -23,7 +23,7 @@ public class Position
 
     public bool IsActive { get; set; } = true;
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     public ICollection<EmployeeAssignment> Assignments { get; set; } = new List<EmployeeAssignment>();
 }

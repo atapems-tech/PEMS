@@ -1,0 +1,241 @@
+{
+  "kind": "screen",
+  "key": "core.auth-frames",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "The frames around the sign-in pages",
+    "fa": "قاب صفحه‌های ورود"
+  },
+  "description": {
+    "en": "The brand and the footer around a page with \"frame\": card or showcase; the page stands in the region page",
+    "fa": "نشان و پانویس دور صفحه‌ای با \"frame\": card یا showcase؛ خود صفحه در ناحیه page می‌آید"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "auth-frames"
+    },
+    "pages": {
+      "frame-card": {
+        "version": 1,
+        "title": {
+          "en": "Small frame",
+          "fa": "قاب کوچک"
+        },
+        "description": {
+          "en": "A small card alone on the page",
+          "fa": "کارتی کوچک، تنها روی صفحه"
+        },
+        "payload": {
+          "layout": "auth-frame-card",
+          "regions": {
+            "icon": [
+              {
+                "id": "icon",
+                "component": "icon",
+                "inputs": {
+                  "name": "bi-diagram-3-fill"
+                }
+              }
+            ],
+            "name": [
+              {
+                "id": "name",
+                "component": "heading",
+                "settings": {
+                  "level": 1
+                },
+                "inputs": {
+                  "text": "PEMS"
+                }
+              },
+              {
+                "id": "full-name",
+                "component": "text",
+                "inputs": {
+                  "text": {
+                    "en": "Parmis Enterprise Management System",
+                    "fa": "سامانه مدیریت سازمانی پارمیس"
+                  }
+                }
+              }
+            ],
+            "footer": [
+              {
+                "id": "footer",
+                "component": "text",
+                "inputs": {
+                  "text": {
+                    "en": "© {{params.year}} PEMS — Engineering Command Center",
+                    "fa": "© {{params.year}} PEMS — مرکز فرماندهی مهندسی"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "frame-showcase": {
+        "version": 1,
+        "title": {
+          "en": "Wide frame",
+          "fa": "قاب پهن"
+        },
+        "description": {
+          "en": "The product beside the card",
+          "fa": "معرفی محصول در کنار کارت"
+        },
+        "payload": {
+          "layout": "auth-frame-showcase",
+          "regions": {
+            "logo": [
+              {
+                "id": "logo",
+                "component": "image",
+                "settings": {
+                  "css": "auth-hero-logo"
+                },
+                "inputs": {
+                  "src": "/images/pems-logo-transparent.png",
+                  "alt": "PEMS"
+                }
+              }
+            ],
+            "name": [
+              {
+                "id": "name",
+                "component": "text",
+                "settings": {
+                  "css": "auth-brand-pems"
+                },
+                "inputs": {
+                  "text": "PEMS"
+                }
+              },
+              {
+                "id": "full-name",
+                "component": "text",
+                "settings": {
+                  "css": "auth-brand-full"
+                },
+                "inputs": {
+                  "text": "Parmis Enterprise Management System"
+                }
+              }
+            ],
+            "banner": [
+              {
+                "id": "title",
+                "component": "heading",
+                "settings": {
+                  "level": 2,
+                  "css": "auth-story-title"
+                },
+                "inputs": {
+                  "text": {
+                    "en": "Parmis Enterprise Management System",
+                    "fa": "سامانه مدیریت یکپارچه سازمانی پارمیس"
+                  },
+                  "value": "Parmis Enterprise Management System (PEMS)"
+                }
+              },
+              {
+                "id": "description",
+                "component": "text",
+                "settings": {
+                  "css": "auth-story-description"
+                },
+                "inputs": {
+                  "text": {
+                    "en": "Comprehensive platform to manage operations, resources, processes and performance in a secure, unified and intelligent environment.",
+                    "fa": "پلتفرم جامع مدیریت فرآیندها، منابع، عملیات و عملکرد سازمان در محیطی امن، یکپارچه و هوشمند"
+                  }
+                }
+              }
+            ],
+            "features": [
+              {
+                "id": "features",
+                "component": "icon-notes",
+                "settings": {
+                  "variant": "cards",
+                  "css": "auth-features-row"
+                },
+                "inputs": {
+                  "items": [
+                    {
+                      "icon": "bi-gear-fill",
+                      "title": {
+                        "en": "Operations",
+                        "fa": "مدیریت عملیات"
+                      },
+                      "text": "Operations"
+                    },
+                    {
+                      "icon": "bi-boxes",
+                      "title": {
+                        "en": "Resources",
+                        "fa": "مدیریت منابع"
+                      },
+                      "text": "Resources"
+                    },
+                    {
+                      "icon": "bi-people-fill",
+                      "title": {
+                        "en": "HR Management",
+                        "fa": "مدیریت منابع انسانی"
+                      },
+                      "text": "HR Management"
+                    },
+                    {
+                      "icon": "bi-database-fill",
+                      "title": {
+                        "en": "Finance",
+                        "fa": "مدیریت مالی"
+                      },
+                      "text": "Finance"
+                    },
+                    {
+                      "icon": "bi-graph-up-arrow",
+                      "title": {
+                        "en": "Reports & Analytics",
+                        "fa": "گزارش‌ها و تحلیل‌ها"
+                      },
+                      "text": "Reports & Analytics"
+                    }
+                  ]
+                }
+              }
+            ],
+            "picture": [
+              {
+                "id": "picture",
+                "component": "image",
+                "settings": {
+                  "css": "auth-refinery-hud-img"
+                },
+                "inputs": {
+                  "src": "/images/pems-refinery-hud-hd.png",
+                  "alt": "PEMS Industrial HUD"
+                }
+              }
+            ],
+            "footer": [
+              {
+                "id": "footer",
+                "component": "text",
+                "inputs": {
+                  "text": {
+                    "en": "© {{params.year}} PEMS — Engineering Command Center",
+                    "fa": "© {{params.year}} PEMS — مرکز فرماندهی مهندسی"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

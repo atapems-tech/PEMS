@@ -55,8 +55,8 @@ public sealed partial class DefinitionService
     }
 
     private static DefinitionFieldError UnknownKind(string pointer, string kind)
-        => Err(pointer, "unknown-kind", "Def_Err_UnknownKind", $"'{kind}' is not a definition kind; a definition is a {string.Join(", ", DefinitionSections.ContainerKinds)}.",
-            $"«{kind}» نوع تعریف نیست؛ تعریف یکی از این‌هاست: {string.Join("، ", DefinitionSections.ContainerKinds)}.");
+        => Told(pointer, "unknown-kind", "Def_Err_UnknownKind", "definition.unknownKind", kind,
+            Joined(DefinitionSections.ContainerKinds));
 
     private IReadOnlyList<DefinitionFieldError> Check(string kind, string canonicalPayload)
         => DefinitionMembers.ContainerErrors(kind, canonicalPayload, _kinds, _limits);
@@ -101,7 +101,7 @@ public sealed partial class DefinitionService
     private void MarkValidated(DefinitionVersion v, string actor)
     {
         v.Status = DefinitionStatus.Validated;
-        v.ValidatedAtUtc = _clock.GetUtcNow().UtcDateTime;
+        v.ValidatedAtUtc = Clock.UtcNow;
         v.ValidatedBy = actor;
     }
 
@@ -137,7 +137,7 @@ public sealed partial class DefinitionService
 
     private async Task PublishVersionAsync(Definition def, DefinitionVersion next, string actor, CancellationToken ct, bool envelopeAlreadyTouched = false)
     {
-        var now = _clock.GetUtcNow().UtcDateTime;
+        var now = Clock.UtcNow;
         if (def.PublishedVersion is { } old)
         {
             old.Status = DefinitionStatus.Retired;
@@ -211,8 +211,8 @@ public sealed partial class DefinitionService
         return DetailOutcome.Ok(Detail(def));
     }
 
-    /// <summary>Tells what follows a publish once which definitions it changed: the parts and the head that differ. Not inside a change set: the set tells it for all its drafts after its transaction
-    /// committed.</summary>
+    /// <summary>Tells what follows a publish once which definitions it changed: the parts and the head that differ. Not inside a change set: the set tells it
+    /// for all its drafts after its transaction committed.</summary>
     private async Task<DetailOutcome> ChangedAsync(Definition def, string? beforeJson, DetailOutcome saved, string actor, CancellationToken ct)
     {
         if (!saved.Success || _changed.Count == 0 || DefinitionPublishScope.Current is not null || def.PublishedVersion is not { } published) return saved;
@@ -254,8 +254,8 @@ public sealed partial class DefinitionService
         {
             try
             {
-                await hook.DraftedAsync(new DefinitionDraft(def.Kind, def.Key, def.AppKey, draft.VersionNumber, draft.PayloadJson, draft.ContentHash,
-                    draft.ChangeSummary, actor, discarded), ct);
+                await hook.DraftedAsync(new DefinitionDraft(def.Kind, def.Key, def.AppKey, draft.VersionNumber, draft.PayloadJson, actor,
+                    discarded), ct);
             }
             catch (Exception ex) when (ex is not OperationCanceledException) { }
         }
@@ -263,10 +263,7 @@ public sealed partial class DefinitionService
 
     private static string? Trim(string? s, int max) => s == null ? null : (s.Length <= max ? s : s[..max]);
 
-    private static DefinitionFieldError Err(string pointer, string code, string key, string message, string? messageFa = null)
-        => new(pointer, code, key, message, messageFa);
-
-    private static DefinitionFieldError NotAnObject() => Err("", "type", "Def_Err_Type", "The payload must be a JSON object.", "محتوا باید یک شیء JSON باشد.");
+    private static DefinitionFieldError NotAnObject() => Told("", "type", "Def_Err_Type", "definition.payloadMustJsonObject");
 
     private static DefinitionFieldError Told(string pointer, string code, string key, string text, params object?[] args)
     {
@@ -286,16 +283,15 @@ public sealed partial class DefinitionService
     private string? Canonicalize(string? json, out DefinitionFieldError? error)
     {
         error = null;
-        if (string.IsNullOrWhiteSpace(json)) { error = Err("", "required", "Def_Err_Required", "The payload is required.", "محتوا الزامی است."); return null; }
+        if (string.IsNullOrWhiteSpace(json)) { error = Told("", "required", "Def_Err_Required", "definition.payloadRequired"); return null; }
         if (Encoding.UTF8.GetByteCount(json) > _limits.MaxPayloadBytes)
         {
-            error = Err("", "too-large", "Def_Err_TooLarge",
-                $"The payload is larger than {_limits.MaxPayloadBytes} bytes.", $"محتوا بزرگ‌تر از {_limits.MaxPayloadBytes} بایت است.");
+            error = Told("", "too-large", "Def_Err_TooLarge", "definition.payloadLargerThanBytes", _limits.MaxPayloadBytes);
             return null;
         }
         JsonNode? node;
         try { node = JsonNode.Parse(json, documentOptions: new JsonDocumentOptions { MaxDepth = _limits.MaxJsonDepth }); }
-        catch (JsonException ex) { error = Err("", "malformed", "Def_Err_Malformed", ex.Message); return null; }
+        catch (JsonException ex) { error = new("", "malformed", "Def_Err_Malformed", ex.Message); return null; }
         if (node is not JsonObject) { error = NotAnObject(); return null; }
         return Sort(node)!.ToJsonString(CanonicalOptions);
     }

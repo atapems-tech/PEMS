@@ -6,7 +6,6 @@
       "key": "reading-import-commit",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "reading-import-stage",
         "recordType": "reliability.condition-reading",
         "redirect": "/p/staged-import-review?batchId={id}&import=reading-import"
@@ -18,7 +17,6 @@
       "key": "reading-import-discard",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "reading-import-stage",
         "recordType": "reliability.condition-reading",
         "redirect": "/p/reading-import"
@@ -30,7 +28,6 @@
       "key": "reading-import-errors",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "get": true,
         "profile": "reading-import-stage",
         "recordType": "reliability.condition-reading"
@@ -42,7 +39,6 @@
       "key": "reading-import-reject",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "reading-import-stage",
         "recordType": "reliability.condition-reading",
         "redirect": "/p/reading-import"
@@ -543,6 +539,7 @@
           "maxLength": 60,
           "multiple": false,
           "name": "status",
+          "optionsFrom": "core.staged-import-row.row-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -634,6 +631,7 @@
           "maxLength": 60,
           "multiple": false,
           "name": "status",
+          "optionsFrom": "core.staged-import-row.row-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,

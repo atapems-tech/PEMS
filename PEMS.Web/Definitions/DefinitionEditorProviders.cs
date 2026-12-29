@@ -104,7 +104,8 @@ public sealed class DefinitionSchemaGridProvider(IServiceScopeFactory scopes,
 /// <summary>Every finding of the kind's validator for a payload, with its JSON Pointer.</summary>
 public static class DefinitionEditorProblems
 {
-    /// <summary>What the checker of a part says of its document; of a whole definition (<paramref name="stored"/>), what the checkers of all its parts say.</summary>
+    /// <summary>What the checker of a part says of its document; of a whole definition (<paramref name="stored"/>), what the checkers of all its parts
+    /// say.</summary>
     public static IReadOnlyList<DefinitionFieldError> Of(IServiceProvider services, string kind, string payload, bool stored = false)
     {
         var kinds = services.GetServices<IDefinitionPart>().ToDictionary(k => k.Key, StringComparer.Ordinal);

@@ -34,7 +34,7 @@ public static class FieldConversion
     public static string To(ModelField field, string text, string? held, (string Table, string Key)? target)
     {
         var t = Trimmed(text);
-        if (held == field.Type && field.Type is ("user" or "file" or "status" or "reference" or "choice")) return Fitting(text, field.SqlType);   // as it is
+        if (held == field.Type && field.Type is ("user" or "file" or "status" or "choice")) return Fitting(text, field.SqlType);   // as it is
         return field.Type switch
         {
             "text" => Fitting(text, field.SqlType),
@@ -47,7 +47,7 @@ public static class FieldConversion
             "date" => $"CONVERT(date, {Moment(t)})",
             "datetime" => Moment(t),
             "choice" when field.Titles.Count > 0 => Choice(text, field),
-            _ => $"CAST(NULL AS {field.SqlType})",   // a person, a file, a status or a reference is no other type's value
+            _ => $"CAST(NULL AS {field.SqlType})",   // a person, a file or a status is no other type's value
         };
     }
 

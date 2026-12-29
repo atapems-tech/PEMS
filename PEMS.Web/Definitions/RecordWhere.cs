@@ -35,8 +35,6 @@ public static class RecordWhere
     }
     public const int MaxOr = 10;
 
-    private static bool IsCandidate(string name, JsonNode? value) => name == RecordRowAccess.Candidate && On(value);
-
     /// <summary><c>"status": { "byParam": "statusCategory", "map": { "ToDo": "open", "Done": { "in": ["completed", "cancelled"] } }, "other":..., "missing":...
     /// }</c>.</summary>
     public const string ByParam = "byParam";
@@ -87,10 +85,7 @@ public static class RecordWhere
     /// column.</summary>
     internal static (string Table, string Key, IReadOnlyDictionary<string, string> Columns)? EntityKeyTable(string name)
     {
-        if (Model is null || EntityTable(name) is not { } table) return null;
-        var key = Model.GetEntityTypes()
-            .FirstOrDefault(t => !t.IsOwned() && t.ClrType.Name == name && t.GetTableName() is not null)?.FindPrimaryKey()?.Properties;
-        return key is { Count: 1 } && table.Columns.TryGetValue(key[0].Name, out var column) ? (table.Table, column, table.Columns) : null;
+        return EntityTable(name) is { Key: { } key } table ? (table.Table, key, table.Columns) : null;
     }
 
     /// <summary>The own fields a where reads (the keys, the first part of a path, the own side of an exists match, the entries of the groups of <c>$or</c>):
@@ -100,7 +95,7 @@ public static class RecordWhere
         foreach (var (name, value) in where ?? [])
         {
             if (name == ExprKey) { foreach (var n in ExprNames(Str(value)) ?? []) yield return n; }
-            else if (IsCandidate(name, value)) continue;   // no field
+            else if (On(value) && WhereSql.IsReaderWord(name)) continue;   // no field
             else if (name == RecordWhereWhen.Key) { foreach (var n in RecordWhereWhen.FieldNames(value)) yield return n; }
             else if (name == RecordWhereGroups.AllKey) { foreach (var group in Objects(value)) foreach (var inner in FieldNames(group)) yield return inner; }
             else if (name == WhereWords.OrKey)
@@ -240,12 +235,13 @@ public static class RecordWhere
     internal static bool Special(RecordFilter filter, RecordType type, string name, JsonNode? value, string? userName)
     {
         if (name == ExprKey) { filter.Add(ExprSql(type, value)); return true; }
-        if (IsCandidate(name, value)) { filter.Add(RecordRowAccess.CandidateCondition(type, userName, filter.Param)); return true; }
+        if (On(value) && WhereSql.IsReaderWord(name)) { filter.Add(WhereSql.ReaderWord(type, name, userName, filter.Param)); return true; }
         if (name == RecordWhereWhen.Key) { filter.Add("1 = 0"); return true; }   // a read that did not prepare its where keeps no row (never a wider read)
         if (name == WhereWords.OrKey)
         {
-            var branches = (value as JsonArray ?? []).OfType<JsonObject>().Select(b => $"({Inner(filter.Branch(), b, userName)})").ToList();
-            filter.Add(branches.Count == 0 ? "1 = 0" : "(" + string.Join(" OR ", branches) + ")");
+            var branches = value as JsonArray ?? [];   // an empty branch would keep every row
+            filter.Add(branches.Count == 0 || branches.Any(b => b is not JsonObject { Count: > 0 }) ? "1 = 0"
+                : $"({string.Join(" OR ", branches.Select(b => $"({Inner(filter.Branch(), (JsonObject)b!, userName)})"))})");
             return true;
         }
         if (name == RecordWhereGroups.AllKey)
@@ -255,13 +251,14 @@ public static class RecordWhere
         }
         if (name is Exists or NotExists)
         {
-            filter.Add((name == NotExists ? "NOT " : "") + WhereSql.Membership(type, value as JsonObject, userName, filter.Param));
+            if (!filter.Access) filter.Add((name == NotExists ? "NOT " : "") + WhereSql.Membership(type, value as JsonObject, userName, filter.Param));
+            else filter.Add(name == NotExists ? "1 = 0" : RecordRowAccess.ExistsCondition(type, value as JsonObject, userName, filter.Param));
             return true;
         }
         if (name.Contains('.'))
         {
-            var parts = name.Split('.');
-            if (parts.Length != 2 || type.Field(parts[0]) is not { Type: "lookup" } || filter.Targets?.GetValueOrDefault(parts[0]) is not { } target)
+            var parts = name.Split('.', 2);   // lookup.lookup.field asks the next model the same way
+            if (filter.Target(parts[0]) is not { } target)
                 throw new GridQueryException($"'{name}' is not a field of a model the lookup '{parts[0]}' of {type.Key} points to.");
             var rows = Inner(filter.Branch(target), new JsonObject { [parts[1]] = value?.DeepClone() }, userName);
             filter.Add($"{RecordSql.Column(type, parts[0])} IN (SELECT {RecordSql.Column(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {rows})");
@@ -273,8 +270,8 @@ public static class RecordWhere
     private static string ExprSql(RecordType type, JsonNode? value)
     {
         var compiled = ExpressionCompiler.Compile(Str(value) ?? "", ["row"]);
-        var (sql, _) = compiled.ToSql(n => RecordFields.Of(type, n) is { } f ? (RecordSql.Column(type, n), f.Type == "bool")
-            : throw new GridQueryException($"'{n}' is not a field of {type.Key}."), Clock.Now);
+        var (sql, _) = compiled.ToSql(
+            n => RecordFields.InExpression(type, n) ?? throw new GridQueryException($"'{n}' is not a field of {type.Key}."), Clock.Now);
         return "(" + sql + ")";
     }
 

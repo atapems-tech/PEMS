@@ -107,7 +107,7 @@
     "fields": [
       { "slug": "tag-number", "title": { "en": "Tag number", "fa": "شماره تگ" }, "maxLength": 100, "required": true },
       { "slug": "name", "maxLength": 200, "required": true },
-      { "slug": "equipment-type", "title": { "en": "Equipment type", "fa": "نوع تجهیز" }, "maxLength": 100, "required": true },
+      { "slug": "equipment-type", "title": { "en": "Equipment type", "fa": "نوع تجهیز" }, "maxLength": 100, "required": true, "choices": "used" },
       { "slug": "project", "type": "lookup", "target": "core.project", "targetLabel": "project-name", "labelWith": "model", "required": true },
       { "slug": "discipline", "type": "lookup", "target": "organization.discipline", "targetLabel": "name", "labelWith": "model", "required": true },
       { "slug": "manufacturer", "maxLength": 200 },
@@ -573,7 +573,7 @@
         "submitLabel": { "en": "Confirm reject", "fa": "تأیید رد ردیف‌ها" },
         "record": "id",
         "fields": [
-          { "name": "rows", "label": { "en": "Row ids to reject (separated by commas)", "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)" }, "maxLength": 4000 },
+          { "name": "rows", "kind": "multiSelect", "label": { "en": "Rows to reject", "fa": "ردیف‌های ردشونده" }, "optionsFrom": "staged-import-row-choices", "searched": true },
           { "name": "status", "kind": "text", "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" }, "maxLength": 60 }
         ]
       },
@@ -1236,199 +1236,31 @@
             "result": { "recordType": "assets.equipment-class", "code": "code" },
             "tiers": [
               {
-                "name": "EXACT",
-                "do": "fill",
+                "name": "EXACT", "do": "fill",
                 "match": { "equipment-type": "equals" },
-                "rules": [
-                  { "when": ["pump"], "result": "PUMP", "reason": "مقدار متن دقیقاً برابر نام عمومی کلاس Pump است" },
-                  { "when": ["pummp"], "result": "PUMP", "reason": "نگارش اشتباه شناخته‌شده‌ی 'pump' در داده‌ی موجود" },
-                  { "when": ["compressor"], "result": "COMPRESSOR", "reason": "مقدار متن دقیقاً برابر نام کلاس Compressor است" },
-                  { "when": ["blower"], "result": "BLOWER", "reason": "مقدار متن دقیقاً برابر نام کلاس Blower است" },
-                  { "when": ["filter"], "result": "FILTER", "reason": "مقدار متن دقیقاً برابر نام کلاس Filter است" },
-                  { "when": ["reactor"], "result": "REACTOR", "reason": "مقدار متن دقیقاً برابر نام کلاس Reactor است" },
-                  { "when": ["valve"], "result": "VALVE", "reason": "مقدار متن دقیقاً برابر نام کلاس Valve است" },
-                  { "when": ["fan"], "result": "FAN", "reason": "مقدار متن دقیقاً برابر نام کلاس Fan است" },
-                  { "when": ["motor"], "result": "MOTOR", "reason": "مقدار متن دقیقاً برابر نام کلاس Electric Motor است" },
-                  { "when": ["vessel"], "result": "PRESSURE_VESSEL", "reason": "مترادف صنعتی استاندارد برای Pressure Vessel" },
-                  { "when": ["drum"], "result": "PRESSURE_VESSEL", "reason": "در صنعت نفت/گاز، Drum یک مخزن تحت فشار فرآیندی است" },
-                  { "when": ["exchanger"], "result": "HEAT_EXCHANGER", "reason": "مترادف صنعتی استاندارد برای Heat Exchanger" },
-                  { "when": ["air cooler"], "result": "HEAT_EXCHANGER", "reason": "Air Cooler یک مبدل حرارتی هوایی (Fin-Fan) است" },
-                  { "when": ["tank"], "result": "STORAGE_TANK", "reason": "مترادف صنعتی استاندارد برای Storage Tank" },
-                  { "when": ["tower"], "result": "COLUMN", "reason": "Tower مترادف صنعتی استاندارد برای Column (برج تقطیر) است" },
-                  { "when": ["mixer"], "result": "MIXER_AGITATOR", "reason": "مقدار متن دقیقاً برابر نام کلاس Mixer/Agitator است" },
-                  { "when": ["agitator"], "result": "MIXER_AGITATOR", "reason": "مقدار متن دقیقاً برابر نام کلاس Mixer/Agitator است" },
-                  { "when": ["conveyor"], "result": "CONVEYOR", "reason": "مقدار متن دقیقاً برابر نام کلاس Conveyor است" }
-                ]
+                "rules": { "use": "assets.classification-rules", "with": { "tier": "type" }, "when": ["equipment-type"] }
               },
               {
-                "name": "HIGH",
-                "label": "HIGH (exact Type+Name)",
-                "do": "fill",
+                "name": "HIGH", "label": "HIGH (exact Type+Name)", "do": "fill",
                 "match": { "equipment-type": "equals", "name": "equals" },
-                "rules": [
-                  { "when": ["DEVICE", "THERMOWELL"], "result": "THERMOWELL", "reason": "نام دقیقاً 'THERMOWELL' است" },
-                  { "when": ["DEVICE", "PRESSURE GAUGE"], "result": "PRESSURE_GAUGE", "reason": "نام دقیقاً 'PRESSURE GAUGE' است" },
-                  { "when": ["DEVICE", "TEMP. GAUGE"], "result": "TEMPERATURE_GAUGE", "reason": "نام دقیقاً 'TEMP. GAUGE' است" },
-                  { "when": ["DEVICE", "RTD ELEMENT DUPLEX"], "result": "RTD_ELEMENT", "reason": "نام دقیقاً 'RTD ELEMENT DUPLEX' است" },
-                  { "when": ["DEVICE", "SOLENOID VALVE"], "result": "ON_OFF_VALVE", "reason": "شیر سولنوییدی از نظر عملکردی یک On/Off Valve است" },
-                  { "when": ["DEVICE", "VALVE CLOSED POSITION SWITCH"], "result": "LIMIT_SWITCH", "reason": "سوئیچ فیدبک وضعیت شیر - یک Limit Switch است" },
-                  { "when": ["DEVICE", "VALVE OPEN POSITION SWITCH"], "result": "LIMIT_SWITCH", "reason": "سوئیچ فیدبک وضعیت شیر - یک Limit Switch است" },
-                  { "when": ["DEVICE", "ACTUATING ON/OFF VALVE"], "result": "ON_OFF_VALVE", "reason": "نام دقیقاً یک On/Off Valve را توصیف می‌کند" },
-                  { "when": ["DEVICE", "TEMP. TRANSMITTER"], "result": "TEMPERATURE_TRANSMITTER", "reason": "نام دقیقاً یک Temperature Transmitter را توصیف می‌کند" },
-                  {
-                    "when": ["DEVICE", "TEMP. TRANSMITTER FieldBusFF"],
-                    "result": "TEMPERATURE_TRANSMITTER",
-                    "reason": "نوع پروتکل (FieldBus FF) نوع تجهیز را تغییر نمی‌دهد"
-                  },
-                  { "when": ["DEVICE", "PRESSURE TRANSMITTER"], "result": "PRESSURE_TRANSMITTER", "reason": "نام دقیقاً یک Pressure Transmitter را توصیف می‌کند" },
-                  {
-                    "when": ["DEVICE", "PRESSURE TRANSMITTER FieldBusFF"],
-                    "result": "PRESSURE_TRANSMITTER",
-                    "reason": "نوع پروتکل (FieldBus FF) نوع تجهیز را تغییر نمی‌دهد"
-                  },
-                  { "when": ["DEVICE", "FLOW RESTRICTION ORIFICE"], "result": "FLOW_ELEMENT", "reason": "نام دقیقاً یک Flow Element (اوریفیس) را توصیف می‌کند" },
-                  { "when": ["DEVICE", "FLOW ELEMENT - ORIFICE"], "result": "FLOW_ELEMENT", "reason": "نام دقیقاً یک Flow Element (اوریفیس) را توصیف می‌کند" },
-                  { "when": ["DEVICE", "GLOBE CONTROL VALVE"], "result": "CONTROL_VALVE_EQ", "reason": "شیر کنترل گلوب - یک Control Valve است" },
-                  { "when": ["DEVICE", "PRESSURE SAFETY VALVE"], "result": "PRESSURE_SAFETY_VALVE", "reason": "نام دقیقاً یک PSV را توصیف می‌کند" },
-                  { "when": ["DEVICE", "ROTAMETER"], "result": "ROTAMETER", "reason": "نام دقیقاً 'ROTAMETER' است" },
-                  { "when": ["DEVICE", "CAPACITIVE TYPE LEVEL SWITCH"], "result": "LEVEL_SWITCH", "reason": "سوئیچ سطح خازنی - یک Level Switch است" },
-                  { "when": ["DEVICE", "HAND SWITCH"], "result": "HAND_SWITCH", "reason": "نام دقیقاً 'HAND SWITCH' است" },
-                  { "when": ["DEVICE", "LEVEL SWITCH LOW"], "result": "LEVEL_SWITCH", "reason": "نام دقیقاً یک Level Switch را توصیف می‌کند" },
-                  { "when": ["DEVICE", "LEVEL SWITCH HIGH"], "result": "LEVEL_SWITCH", "reason": "نام دقیقاً یک Level Switch را توصیف می‌کند" },
-                  { "when": ["DEVICE", "LEVEL GAUGE"], "result": "LEVEL_GAUGE", "reason": "نام دقیقاً 'LEVEL GAUGE' است" },
-                  { "when": ["DEVICE", "PRESSURE REGULATING VALVE"], "result": "CONTROL_VALVE_EQ", "reason": "شیر تنظیم فشار - یک Control Valve است" },
-                  { "when": ["DEVICE", "DIFF PRESSURE XMTR"], "result": "PRESSURE_TRANSMITTER", "reason": "ترانسمیتر فشار افتراقی یک نوع Pressure Transmitter است" },
-                  {
-                    "when": ["DEVICE", "DIFF PRESSURE XMTR FieldBusFF"],
-                    "result": "PRESSURE_TRANSMITTER",
-                    "reason": "ترانسمیتر فشار افتراقی یک نوع Pressure Transmitter است"
-                  },
-                  { "when": ["DEVICE", "PRESSURE SWITCH HIGH"], "result": "PRESSURE_SWITCH", "reason": "نام دقیقاً یک Pressure Switch را توصیف می‌کند" },
-                  { "when": ["DEVICE", "MASS FLOW TRANSMITTER"], "result": "FLOW_TRANSMITTER", "reason": "ترانسمیتر دبی جرمی یک نوع Flow Transmitter است" },
-                  { "when": ["DEVICE", "RUPTURE DISC"], "result": "PRESSURE_SAFETY_VALVE", "reason": "دیسک پارگی یک وسیله‌ی تخلیه‌ی اضطراری فشار مشابه PSV است" },
-                  {
-                    "when": ["DEVICE", "DYNISCO PRESSURE TRANSMITTER"],
-                    "result": "PRESSURE_TRANSMITTER",
-                    "reason": "نام دقیقاً یک Pressure Transmitter را توصیف می‌کند (برند Dynisco)"
-                  },
-                  {
-                    "when": ["DEVICE", "ELECTRONIC LEVEL INDICATOR FieldBusFF"],
-                    "result": "LEVEL_TRANSMITTER",
-                    "reason": "نشانگر سطح الکترونیکی یک نوع Level Transmitter است"
-                  },
-                  {
-                    "when": ["DEVICE", "PRESSURE DIFFERENTIAL TRANSMITTER"],
-                    "result": "PRESSURE_TRANSMITTER",
-                    "reason": "ترانسمیتر فشار افتراقی یک نوع Pressure Transmitter است"
-                  },
-                  { "when": ["DEVICE", "FLOW TRANSMITTER"], "result": "FLOW_TRANSMITTER", "reason": "نام دقیقاً 'FLOW TRANSMITTER' است" },
-                  {
-                    "when": ["DEVICE", "TEMPERATURE SAFETY VALVE"],
-                    "result": "PRESSURE_SAFETY_VALVE",
-                    "reason": "شیر اطمینان حرارتی از خانواده‌ی شیرهای تخلیه‌ی اضطراری است"
-                  },
-                  { "when": ["DEVICE", "FLOW SWITCH LOW"], "result": "FLOW_SWITCH", "reason": "نام دقیقاً یک Flow Switch را توصیف می‌کند" },
-                  { "when": ["DEVICE", "ELECTRONIC LEVEL INDICATOR"], "result": "LEVEL_TRANSMITTER", "reason": "نشانگر سطح الکترونیکی یک نوع Level Transmitter است" },
-                  { "when": ["DEVICE", "PRESSURE SWITCH LOW"], "result": "PRESSURE_SWITCH", "reason": "نام دقیقاً یک Pressure Switch را توصیف می‌کند" },
-                  {
-                    "when": ["DEVICE", "TEMPERATURE TRANSMITTER"],
-                    "result": "TEMPERATURE_TRANSMITTER",
-                    "reason": "نام دقیقاً 'TEMPERATURE TRANSMITTER' است (نسخه‌ی کامل 'TEMP. TRANSMITTER')"
-                  },
-                  { "when": ["DEVICE", "TEMPERATURE GAUGE"], "result": "TEMPERATURE_GAUGE", "reason": "نام دقیقاً 'TEMPERATURE GAUGE' است (نسخه‌ی کامل 'TEMP. GAUGE')" },
-                  { "when": ["DEVICE", "FLOW SWITCH HIGH"], "result": "FLOW_SWITCH", "reason": "نام دقیقاً یک Flow Switch را توصیف می‌کند" },
-                  { "when": ["DEVICE", "LEVEL SWITCH HIGH HIGH"], "result": "LEVEL_SWITCH", "reason": "نام دقیقاً یک Level Switch را توصیف می‌کند" },
-                  {
-                    "when": ["DEVICE", "PRESSURE DIFFERENTIAL TRANSMITTER FieldBusFF"],
-                    "result": "PRESSURE_TRANSMITTER",
-                    "reason": "ترانسمیتر فشار افتراقی یک نوع Pressure Transmitter است"
-                  },
-                  {
-                    "when": ["DEVICE", "ELECTRONIC PRESSURE INDICATOR"],
-                    "result": "PRESSURE_GAUGE",
-                    "reason": "نشانگر فشار الکترونیکی از نظر عملکردی معادل Pressure Gauge محلی است"
-                  },
-                  {
-                    "when": ["DEVICE", "ELECTRONIC TEMP. INDICATOR"],
-                    "result": "TEMPERATURE_GAUGE",
-                    "reason": "نشانگر دمای الکترونیکی از نظر عملکردی معادل Temperature Gauge محلی است"
-                  },
-                  { "when": ["DEVICE", "PRESSURE INDICATOR"], "result": "PRESSURE_GAUGE", "reason": "نشانگر فشار از نظر عملکردی معادل Pressure Gauge محلی است" },
-                  { "when": ["DEVICE", "MAGNETIC FLOAT LEVEL GAUGE"], "result": "LEVEL_GAUGE", "reason": "نوع خاصی از Level Gauge (شناور مغناطیسی)" },
-                  { "when": ["DEVICE", "LEVEL SWITCH - TUNING FORK"], "result": "LEVEL_SWITCH", "reason": "نوع خاصی از Level Switch (چنگک ارتعاشی)" },
-                  { "when": ["DEVICE", "RF/RADAR LEVEL XMTR"], "result": "LEVEL_TRANSMITTER", "reason": "ترانسمیتر سطح راداری یک نوع Level Transmitter است" },
-                  { "when": ["DEVICE", "DYNSCO TEMPERATURE ELEMENT"], "result": "RTD_ELEMENT", "reason": "المان دما (برند Dynisco) - یک RTD Element است" },
-                  { "when": ["DEVICE", "BURST INDICATOR"], "result": "PRESSURE_SAFETY_VALVE", "reason": "نشانگر پارگی معمولاً همراه با Rupture Disc/PSV نصب می‌شود" },
-                  { "when": ["DEVICE", "DIVERTER VALVE"], "result": "ON_OFF_VALVE", "reason": "شیر مسیرگردان معمولاً دوحالته (باز/بسته) است، نه مدولاتینگ" },
-                  { "when": ["F&G DEVICE", "SMOKE DETECTOR"], "result": "FIRE_DETECTOR", "reason": "نام دقیقاً یک آشکارساز دود را توصیف می‌کند" },
-                  { "when": ["F&G DEVICE", "HYDROCARBON GAS DETECTOR"], "result": "GAS_DETECTOR", "reason": "نام دقیقاً یک آشکارساز گاز را توصیف می‌کند" },
-                  { "when": ["F&G DEVICE", "MANUAL CALL POINT"], "result": "MANUAL_CALL_POINT", "reason": "نام دقیقاً 'MANUAL CALL POINT' است" },
-                  { "when": ["F&G DEVICE", "TOXIC GAS DETECTOR"], "result": "GAS_DETECTOR", "reason": "نام دقیقاً یک آشکارساز گاز را توصیف می‌کند" },
-                  { "when": ["F&G DEVICE", "FLASHING LIGHT (FIRE)"], "result": "ALARM_NOTIFICATION_DEVICE", "reason": "دستگاه اعلام هشدار بصری آتش" },
-                  { "when": ["F&G DEVICE", "HOOTER (FIRE)"], "result": "ALARM_NOTIFICATION_DEVICE", "reason": "دستگاه اعلام هشدار صوتی آتش" },
-                  { "when": ["F&G DEVICE", "HOOTER (GAS)"], "result": "ALARM_NOTIFICATION_DEVICE", "reason": "دستگاه اعلام هشدار صوتی گاز" },
-                  { "when": ["F&G DEVICE", "FLASHING LIGHT (TOXIC GAS)"], "result": "ALARM_NOTIFICATION_DEVICE", "reason": "دستگاه اعلام هشدار بصری گاز سمی" },
-                  { "when": ["F&G DEVICE", "ANALYSER ELEMENT"], "result": "ANALYZER_EQ", "reason": "المان آنالایزر - یک Analyzer است" },
-                  { "when": ["F&G DEVICE", "LINEAR HEAT DETECTOR"], "result": "FIRE_DETECTOR", "reason": "آشکارساز حرارتی خطی یک نوع آشکارساز آتش است" },
-                  { "when": ["F&G DEVICE", "HAND SWITCH"], "result": "HAND_SWITCH", "reason": "نام دقیقاً 'HAND SWITCH' است" },
-                  { "when": ["F&G DEVICE", "SOLENOID VALVE"], "result": "ON_OFF_VALVE", "reason": "شیر سولنوییدی از نظر عملکردی یک On/Off Valve است" }
-                ]
+                "rules": { "use": "assets.classification-rules", "with": { "tier": "type-and-name" }, "when": ["equipment-type", "name-text"] }
               },
               {
-                "name": "HIGH",
-                "label": "HIGH (Type+Name prefix)",
-                "do": "fill",
+                "name": "HIGH", "label": "HIGH (Type+Name prefix)", "do": "fill",
                 "match": { "equipment-type": "equals", "name": "starts" },
-                "rules": [
-                  {
-                    "when": ["F&G DEVICE", "SMOKE DETECTOR"],
-                    "result": "FIRE_DETECTOR",
-                    "reason": "پیشوند نام دقیقاً 'SMOKE DETECTOR' است (پسوند محل نصب نوع تجهیز را تغییر نمی‌دهد)"
-                  },
-                  { "when": ["F&G DEVICE", "SMOKE/HEAT DETECTOR"], "result": "FIRE_DETECTOR", "reason": "پیشوند نام دقیقاً 'SMOKE/HEAT DETECTOR' است" },
-                  { "when": ["F&G DEVICE", "SMOKE / HEAT DETECTOR"], "result": "FIRE_DETECTOR", "reason": "پیشوند نام دقیقاً 'SMOKE / HEAT DETECTOR' است" },
-                  { "when": ["F&G DEVICE", "HEAT DETECTOR"], "result": "FIRE_DETECTOR", "reason": "پیشوند نام دقیقاً 'HEAT DETECTOR' است" },
-                  { "when": ["F&G DEVICE", "TOXIC GAS DETECTOR"], "result": "GAS_DETECTOR", "reason": "پیشوند نام دقیقاً 'TOXIC GAS DETECTOR' است" },
-                  { "when": ["F&G DEVICE", "HYDROCARBON GAS DETECTOR"], "result": "GAS_DETECTOR", "reason": "پیشوند نام دقیقاً 'HYDROCARBON GAS DETECTOR' است" },
-                  { "when": ["F&G DEVICE", "HYDROGEN GAS DETECTOR"], "result": "GAS_DETECTOR", "reason": "پیشوند نام دقیقاً 'HYDROGEN GAS DETECTOR' است" },
-                  { "when": ["F&G DEVICE", "OXYGEN GAS DETECTOR"], "result": "GAS_DETECTOR", "reason": "پیشوند نام دقیقاً 'OXYGEN GAS DETECTOR' است" },
-                  { "when": ["F&G DEVICE", "UV/IR FLAME DETECTOR"], "result": "FIRE_DETECTOR", "reason": "پیشوند نام دقیقاً 'UV/IR FLAME DETECTOR' است" },
-                  { "when": ["F&G DEVICE", "MANUAL CALL POINT"], "result": "MANUAL_CALL_POINT", "reason": "پیشوند نام دقیقاً 'MANUAL CALL POINT' است" },
-                  { "when": ["F&G DEVICE", "HOOTER"], "result": "ALARM_NOTIFICATION_DEVICE", "reason": "پیشوند نام دقیقاً 'HOOTER' است" },
-                  { "when": ["F&G DEVICE", "FLASHING LIGHT"], "result": "ALARM_NOTIFICATION_DEVICE", "reason": "پیشوند نام دقیقاً 'FLASHING LIGHT' است" },
-                  { "when": ["F&G DEVICE", "BLUE FLASHER"], "result": "ALARM_NOTIFICATION_DEVICE", "reason": "پیشوند نام دقیقاً 'BLUE FLASHER' است" },
-                  { "when": ["F&G DEVICE", "RED FLASHER"], "result": "ALARM_NOTIFICATION_DEVICE", "reason": "پیشوند نام دقیقاً 'RED FLASHER' است" }
-                ]
+                "rules": { "use": "assets.classification-rules", "with": { "tier": "name-start" }, "when": ["equipment-type", "name-text"] }
               },
               {
-                "name": "MEDIUM",
-                "label": "MEDIUM (review queue only)",
-                "do": "suggest",
+                "name": "MEDIUM", "label": "MEDIUM (review queue only)", "do": "suggest",
                 "match": { "equipment-type": "equals", "name": "equals" },
-                "rules": [
-                  {
-                    "when": ["DEVICE", "CUMULATIVE ALARM"],
-                    "result": "FIRE_ALARM_PANEL",
-                    "reason": "احتمالاً بخشی از سامانه‌ی پنل هشدار است؛ بدون بررسی نقشه نمی‌توان قطعی گفت"
-                  },
-                  {
-                    "when": ["F&G DEVICE", "SWITCH HIGH"],
-                    "result": "GAS_DETECTOR",
-                    "reason": "در بافت F&G احتمالاً سوئیچ هشدار سطح‌بالای یک آشکارساز است؛ کلاس دقیق نامطمئن"
-                  },
-                  {
-                    "when": ["F&G DEVICE", "SWITCH LOW"],
-                    "result": "GAS_DETECTOR",
-                    "reason": "در بافت F&G احتمالاً سوئیچ هشدار سطح‌پایین یک آشکارساز است؛ کلاس دقیق نامطمئن"
-                  }
-                ]
+                "rules": { "use": "assets.classification-rules", "with": { "tier": "review" }, "when": ["equipment-type", "name-text"] }
               }
             ],
             "fill": { "equipment-class": "result", "classification-confidence": "tier", "classification-source": "literal:RULE" },
             "suggest": {
               "recordType": "assets.classification-suggestion",
               "once": ["equipment", "suggested-class"],
-              "set": { "equipment": "record", "suggested-class": "result", "confidence": "tier", "source": "literal:RULE", "reason": "reason", "status": "literal:PENDING" }
+              "set": { "equipment": "record", "suggested-class": "result", "confidence": "tier", "source": "literal:RULE", "reason": "reason", "reason-fa": "reason.fa", "status": "literal:PENDING" }
             }
           }
         }
@@ -1525,7 +1357,7 @@
                     "Top unclassified tag patterns": { "en": "Top unclassified tag patterns", "fa": "پرتکرارترین الگوهای تگ طبقه‌بندی‌نشده" }
                   }
                 },
-                { "key": "key", "width": 260, "labels": { "(بدون الگوی مشخص)": { "en": "(no clear pattern)", "fa": "(بدون الگوی مشخص)" } } },
+                { "key": "key", "width": 260, "labels": { "no-pattern": { "en": "(no clear pattern)", "fa": "(بدون الگوی مشخص)" } } },
                 { "key": "count", "width": 100, "type": "number" }
               ]
             }
@@ -1617,7 +1449,7 @@
                   "tag": "startsWith(row['tag-number'], '-') ? after(row['tag-number'], '-') : row['tag-number']",
                   "rest": "after(row.tag, '-')",
                   "part": "before(startsWith(row.rest, '-') ? after(row.rest, '-') : row.rest, '-')",
-                  "key": "matches(row.part, '.*[A-Za-z\\\\u00c0-\\\\u065f\\\\u066e-\\\\u06ef\\\\u06fa-\\\\uffff].*') ? upper(row.part) : '(بدون الگوی مشخص)'",
+                  "key": "matches(row.part, '.*[A-Za-z\\\\u00c0-\\\\u065f\\\\u066e-\\\\u06ef\\\\u06fa-\\\\uffff].*') ? upper(row.part) : 'no-pattern'",
                   "group": "'Top unclassified tag patterns'"
                 }
               },

@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 namespace PEMS.UI.Binding;
 
 /// <summary>
-/// Binds numbers and dates the way a browser submits them, in every culture (SCRUM-421, ADR-0008): a number input posts "12.5" even when the
+/// Binds numbers and dates the way a browser submits them, in every culture: a number input posts "12.5" even when the
 /// page language is Persian, whose culture expects a different decimal mark; a Persian user may also type Persian digits. The value is
 /// normalised with <see cref="PemsDigits"/>, numbers are parsed with the invariant culture and dates as ISO first, then with the request
 /// culture (as the built-in binder does). Empty values, nullable types and MVC's error messages behave exactly as in the built-in binder.

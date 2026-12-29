@@ -532,7 +532,7 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
         foreach (var p in world.GridProviders) AddAll(p.AllowedRoles);
         foreach (var p in world.OptionsProviders) AddAll(p.AllowedRoles);
         foreach (var t in await world.Services.GetRequiredService<RecordTypeRegistry>().ModelsAsync(ct)) { AddAll(t.ReadRoles); AddAll(t.WriteRoles); }
-        foreach (var e in world.Entities.Names.Select(world.Entities.Get).OfType<EntityRegistration>()) { AddAll(e.ReadRoles); AddAll(e.WriteRoles); }
+        foreach (var e in world.Entities.Names.Select(world.Entities.Get).OfType<EntityRegistration>()) AddAll(e.WriteRoles);
         AddAll(world.Db.DefinitionGrants.Select(g => g.RoleName).ToList());
         return roles;
     }

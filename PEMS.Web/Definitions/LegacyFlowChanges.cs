@@ -202,7 +202,7 @@ public static class LegacyFlowChanges
             var name = action == "Cancel" ? "cancelled" : "rejected";
             if (Statuses.All(s => Slug(s) != name))
             {
-                var (en, fa) = (WorkflowComponents.Taken(action, false).Title, WorkflowComponents.Taken(action, true).Title);
+                var (en, fa) = (WorkflowComponents.Taken(action, "en").Title, WorkflowComponents.Taken(action, "fa").Title);
                 ((JsonArray)_flow["statuses"]!).Add((JsonNode)new JsonObject { ["slug"] = name, ["title"] = Text(en, fa), ["final"] = true, ["aside"] = true });
                 _flow["legacy"]![name] = name;
             }

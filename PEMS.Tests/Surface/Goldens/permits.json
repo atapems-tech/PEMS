@@ -6663,10 +6663,24 @@
         "fields": {
           "changed-by": {},
           "changed-date": {},
-          "from-status": {},
+          "from-status": {
+            "choices": [
+              "failed",
+              "invalidated",
+              "passed",
+              "recorded"
+            ]
+          },
           "gas-test": {},
           "reason": {},
-          "to-status": {}
+          "to-status": {
+            "choices": [
+              "failed",
+              "invalidated",
+              "passed",
+              "recorded"
+            ]
+          }
         },
         "read": {},
         "rowAccess": [
@@ -6717,7 +6731,21 @@
             "default": "$employee"
           },
           "decision-date": {},
-          "from-status": {},
+          "from-status": {
+            "choices": [
+              "active",
+              "approved",
+              "cancelled",
+              "closed",
+              "draft",
+              "issued",
+              "rejected",
+              "revoked",
+              "submitted",
+              "suspended",
+              "under-review"
+            ]
+          },
           "is-override": {},
           "override-reason": {},
           "permit": {},
@@ -6728,7 +6756,21 @@
               "eligible"
             ]
           },
-          "to-status": {}
+          "to-status": {
+            "choices": [
+              "active",
+              "approved",
+              "cancelled",
+              "closed",
+              "draft",
+              "issued",
+              "rejected",
+              "revoked",
+              "submitted",
+              "suspended",
+              "under-review"
+            ]
+          }
         },
         "read": {},
         "rowAccess": [
@@ -6745,10 +6787,26 @@
         "fields": {
           "changed-by": {},
           "changed-date": {},
-          "from-status": {},
+          "from-status": {
+            "choices": [
+              "cancelled",
+              "deisolated",
+              "isolated",
+              "requested",
+              "verified"
+            ]
+          },
           "isolation-point": {},
           "reason": {},
-          "to-status": {}
+          "to-status": {
+            "choices": [
+              "cancelled",
+              "deisolated",
+              "isolated",
+              "requested",
+              "verified"
+            ]
+          }
         },
         "read": {},
         "rowAccess": [
@@ -6868,10 +6926,38 @@
         "fields": {
           "changed-by": {},
           "changed-date": {},
-          "from-status": {},
+          "from-status": {
+            "choices": [
+              "active",
+              "approved",
+              "cancelled",
+              "closed",
+              "draft",
+              "issued",
+              "rejected",
+              "revoked",
+              "submitted",
+              "suspended",
+              "under-review"
+            ]
+          },
           "permit": {},
           "reason": {},
-          "to-status": {}
+          "to-status": {
+            "choices": [
+              "active",
+              "approved",
+              "cancelled",
+              "closed",
+              "draft",
+              "issued",
+              "rejected",
+              "revoked",
+              "submitted",
+              "suspended",
+              "under-review"
+            ]
+          }
         },
         "read": {},
         "rowAccess": [
@@ -6934,10 +7020,24 @@
         "fields": {
           "changed-by": {},
           "changed-date": {},
-          "from-status": {},
+          "from-status": {
+            "choices": [
+              "accepted-risk",
+              "confirmed",
+              "potential",
+              "resolved"
+            ]
+          },
           "reason": {},
           "simops-conflict": {},
-          "to-status": {}
+          "to-status": {
+            "choices": [
+              "accepted-risk",
+              "confirmed",
+              "potential",
+              "resolved"
+            ]
+          }
         },
         "read": {},
         "rowAccess": [

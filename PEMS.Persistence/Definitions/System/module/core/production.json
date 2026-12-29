@@ -7,6 +7,12 @@
   "payload": {
     "module": { "slug": "production" },
     "shared": {
+      "unit": { "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "warehouse.unit", "targetLabel": "code", "labelWith": "model" },
+      "of-run": { "type": "lookup", "title": { "fa": "اجرای تولید", "en": "Production run" }, "target": "production.run" },
+      "from-to": [
+        { "name": "from", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date" },
+        { "name": "to", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date" }
+      ],
       "cancel-with-reason": [
         {
           "as": "reason",
@@ -117,11 +123,15 @@
         }
       },
       "place-in-stock": { "material-item": "record.material", "warehouse": "number(posted.warehouseId)", "storage-location": "posted.storageLocationId" },
-      "run-id": { "name": "productionRunId", "kind": "number", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "required": true },
       "run-and-place": [
-        { "use": "production.run-id" },
         { "name": "warehouseId", "kind": "select", "required": true, "optionsFrom": "production-warehouses" },
-        { "name": "storageLocationId", "kind": "number", "label": { "en": "Storage location id", "fa": "شناسه‌ی محل نگهداری" } }
+        {
+          "name": "storageLocationId",
+          "kind": "select",
+          "label": { "en": "Storage location", "fa": "محل نگهداری" },
+          "optionsFrom": "production-storage-locations",
+          "searched": true
+        }
       ],
       "recorded-by": {
         "slug": "employee",
@@ -216,69 +226,33 @@
         }
       },
       "production-entities": {
-        "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
+        "title": { "en": "Tables of the module: who may write which fields from a feed or an import", "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد" },
         "payload": {
           "module": "Production",
           "entities": {
             "ProductionProduct": {
-              "key": "ProductionProductId",
-              "permissions": { "read": "Production.View", "create": "Production.Create", "edit": "Production.Edit", "delete": "Production.Delete" },
-              "fields": {
-                "Code": "read-write",
-                "Name": "read-write",
-                "Grade": "read-write",
-                "Category": "read-write",
-                "DefaultUnit": "read-write",
-                "IsActive": "read",
-                "Notes": "read-write",
-                "CreatedDate": "read"
-              }
+              "create": "Production.Create",
+              "edit": "Production.Edit",
+              "fields": ["Code", "Name", "Grade", "Category", "DefaultUnit", "Notes"]
             },
             "ProductionWorkCenter": {
-              "key": "ProductionWorkCenterId",
-              "permissions": { "read": "Production.View", "create": "Production.Create", "edit": "Production.Edit", "delete": "Production.Delete" },
-              "fields": {
-                "Code": "read-write",
-                "Name": "read-write",
-                "FunctionalLocationId": "read-write",
-                "EquipmentId": "read-write",
-                "Description": "read-write",
-                "IsActive": "read",
-                "CreatedDate": "read"
-              }
+              "create": "Production.Create",
+              "edit": "Production.Edit",
+              "fields": ["Code", "Name", "FunctionalLocationId", "EquipmentId", "Description"]
             },
             "ProductionRecipeItem": {
-              "key": "ProductionRecipeItemId",
-              "permissions": { "read": "Production.View", "create": "Production.Edit" },
-              "fields": {
-                "ProductionRecipeId": "read-write",
-                "SequenceNo": "read-write",
-                "MaterialCode": "read-write",
-                "MaterialName": "read-write",
-                "ItemType": "read-write",
-                "StandardQuantityPerBase": "read-write",
-                "Unit": "read-write",
-                "ScrapAllowancePercent": "read-write",
-                "IsCritical": "read-write",
-                "Notes": "read-write"
-              }
+              "create": "Production.Edit",
+              "fields": [
+                "ProductionRecipeId", "SequenceNo", "MaterialCode", "MaterialName", "ItemType", "StandardQuantityPerBase", "Unit",
+                "ScrapAllowancePercent", "IsCritical", "Notes"
+              ]
             },
             "ProductionRecipe": {
-              "key": "ProductionRecipeId",
-              "permissions": { "read": "Production.View", "create": "Production.Create" },
-              "fields": {
-                "Code": "read-write",
-                "Name": "read-write",
-                "ProductionProductId": "read-write",
-                "ProductCode": "read-write",
-                "ProductName": "read-write",
-                "VersionNumber": "read-write",
-                "ManufacturingMode": "read-write",
-                "BaseOutputQuantity": "read-write",
-                "BaseOutputUnit": "read-write",
-                "IsActive": "read",
-                "Notes": "read-write"
-              }
+              "create": "Production.Create",
+              "fields": [
+                "Code", "Name", "ProductionProductId", "ProductCode", "ProductName", "VersionNumber", "ManufacturingMode", "BaseOutputQuantity",
+                "BaseOutputUnit", "Notes"
+              ]
             }
           }
         }
@@ -318,6 +292,15 @@
       }
     },
     "sources": {
+      "production-batches": {
+        "title": { "en": "Batches", "fa": "بچ‌ها" },
+        "permission": "Production.Create",
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "production.batch",
+        "label": "batch-number",
+        "order": "-id"
+      },
       "production-employees": {
         "title": { "en": "People", "fa": "افراد" },
         "kind": "provider",
@@ -341,6 +324,14 @@
         "provider": "record-options",
         "recordType": "warehouse.warehouse",
         "label": "{code} {name}",
+        "order": "code"
+      },
+      "production-storage-locations": {
+        "title": { "en": "Storage locations", "fa": "محل‌های نگهداری" },
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "warehouse.storage-location",
+        "label": "{warehouse.code} - {code} {name}",
         "order": "code"
       }
     }

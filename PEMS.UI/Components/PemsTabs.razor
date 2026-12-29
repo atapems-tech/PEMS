@@ -1,0 +1,40 @@
+@namespace PEMS.UI.Components
+@attribute [PEMS.UI.Rendering.PemsComponent("tabs", Category = "navigation", Icon = "bi-segmented-nav")]
+@inject IPemsLocale Locale
+<div class="@FrameMarkup.Join("pems-tabs", Options.Css)" id="@Options.Id" data-pems-tabs
+    data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" @attributes="Options.Attributes">
+    <div class="@FrameMarkup.Join(IsNav ? "nav nav-tabs" : "pems-tabs__list", Options.ListCss)" role="tablist">
+        @foreach (var item in Options.Items)
+        {
+            <button type="button" role="tab" id="@TabId(item)" class="@TabCss(item)" data-tab-key="@item.Key" aria-controls="@PanelId(item)"
+                aria-selected="@(IsOpen(item) ? "true" : "false")" tabindex="@(IsOpen(item) ? "0" : "-1")"
+                data-hide-empty="@(item.HideWhenEmpty ? "1" : null)" data-show-count="@(item.ShowCount ? "1" : null)">@if (item.Icon is { Length: > 0 })
+                {<i class="@("bi " + item.Icon + " me-1")" aria-hidden="true"></i>}@Locale.Text(item.Label)</button>
+        }
+    </div>
+    @if (Options.PanelsCss is { } css)
+    {
+        <div class="@css">@Panels</div>
+    }
+    else
+    {
+        @Panels
+    }
+</div>
+@code {
+    [Parameter, EditorRequired] public TabsOptions Options { get; set; } = default!;
+    /// <summary>What the panel of a tab holds.</summary>
+    [Parameter] public RenderFragment<TabItem>? ChildContent { get; set; }
+
+    private bool IsNav => Options.Variant == "nav";
+    private bool IsOpen(TabItem item) => item.Key == (Options.Open ?? Options.Items[0].Key);
+    private string TabId(TabItem item) => $"{Options.Id}-tab-{item.Key}";
+    private string PanelId(TabItem item) => $"{Options.Id}-panel-{item.Key}";
+    private string TabCss(TabItem item) => !IsNav ? "pems-tabs__tab" : IsOpen(item) ? "nav-link active" : "nav-link";
+
+    private RenderFragment Panels => @<text>@foreach (var item in Options.Items)
+    {
+        <div role="tabpanel" id="@PanelId(item)" class="@(IsNav ? null : "pems-tabs__panel")" aria-labelledby="@TabId(item)" hidden="@(!IsOpen(item))"
+            @attributes="item.PanelAttributes">@ChildContent?.Invoke(item)</div>
+    }</text>;
+}

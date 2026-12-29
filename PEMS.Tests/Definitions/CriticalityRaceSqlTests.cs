@@ -55,14 +55,14 @@ public sealed class CriticalityRaceSqlTests
 
     private static async Task<int> EquipmentAsync(DisposableSqlDatabase sql)
     {
-        await using var db = sql.NewContext();
+        await using var db = sql.NewTables();
         var project = new Project { ProjectName = "Criticality race", ProjectCode = "CRIT-RACE", IsActive = true };
         var discipline = new Discipline { Name = "Criticality race", Code = "CRACE", IsActive = true };
         db.Projects.Add(project);
         db.Disciplines.Add(discipline);
         await db.SaveChangesAsync();
         var equipment = new Equipment { TagNumber = "P-RACE-1", Name = "Pump", EquipmentType = "Pump", ProjectId = project.ProjectId, DisciplineId = discipline.DisciplineId, IsActive = true };
-        db.Equipments.Add(equipment);
+        db.Set<Equipment>().Add(equipment);
         await db.SaveChangesAsync();
         return equipment.EquipmentId;
     }
@@ -74,16 +74,16 @@ public sealed class CriticalityRaceSqlTests
         var store = new StubDefinitionStore(Shipped("model", Model), Shipped("model", Asked), Shipped("action", Assess));
         var access = new OpenDefinitionAccess();
         var services = new ServiceCollection()
-            .AddScoped(_ => sql.NewContext())
+            .AddScoped(_ => sql.NewTables())
             .AddSingleton(catalog)
             .AddSingleton<IDefinitionStore>(store)
             .AddSingleton<IDefinitionAccess>(access)
             .AddScoped<RecordTypeRegistry>()
             .AddScoped<IRichTextSanitizerService, RichTextSanitizerService>()
             .BuildServiceProvider();
-        await using (var db = sql.NewContext())
+        await using (var db = sql.NewTables())
             foreach (var key in new[] { Model, Asked })
-                Assert.Empty(ModelAdoptions.Register(ModelRecords.Parse("assets", key["assets.".Length..], ShippedDefinitions.Payload("model", key)), catalog, db.Model));
+                Assert.Empty(ModelAdoptions.Register(ModelRecords.Parse("assets", key["assets.".Length..], ShippedDefinitions.Payload("model", key)), db.Model));
 
         var scopes = services.GetRequiredService<IServiceScopeFactory>();
         var steps = new ServiceCollection();

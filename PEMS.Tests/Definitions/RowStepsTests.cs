@@ -53,6 +53,20 @@ public sealed class RowStepsTests
         Assert.Null(none["best"]);
     }
 
+    [Theory]
+    [InlineData("fa", "A: 3 مورد، B: 1 مورد")]
+    [InlineData("en-US", "A: 3 items, B: 1 items")]
+    public void A_text_of_the_rows_may_stand_in_both_languages(string culture, string expected)
+    {
+        var parameters = Obj("""
+            { "source": "top-items", "texts": { "line": { "row": { "fa": "{name}: {count} مورد", "en": "{name}: {count} items" }, "separator": { "fa": "، ", "en": ", " } } } }
+            """);
+        Assert.Empty(new RowsReadStep(null!).ValidateParameters(parameters));
+        Assert.Equal(expected, RowsReadStep.Returned(parameters, [Row(("name", "A"), ("count", 3)), Row(("name", "B"), ("count", 1))], culture: culture)["line"]);
+        parameters["texts"]!["line"]!["row"] = Obj("""{ "fa": "{name}" }""");
+        Assert.NotEmpty(new RowsReadStep(null!).ValidateParameters(parameters));   // one language alone is no text
+    }
+
     [Fact]
     public void The_check_of_reading_rows_names_a_wrong_input()
     {

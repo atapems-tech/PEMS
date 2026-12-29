@@ -522,14 +522,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Related document id",
-            "fa": "شناسه‌ی سند مرتبط"
+            "en": "Related document",
+            "fa": "سند مرتبط"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "relatedDocumentId",
+          "optionsFrom": "document-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -538,7 +539,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -546,14 +547,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Related equipment id",
-            "fa": "شناسه‌ی تجهیز مرتبط"
+            "en": "Related equipment",
+            "fa": "تجهیز مرتبط"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "relatedEquipmentId",
+          "optionsFrom": "equipment-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -562,7 +564,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -767,14 +769,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Related document id",
-            "fa": "شناسه‌ی سند مرتبط"
+            "en": "Related document",
+            "fa": "سند مرتبط"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "relatedDocumentId",
+          "optionsFrom": "document-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -783,7 +786,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -791,14 +794,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Related equipment id",
-            "fa": "شناسه‌ی تجهیز مرتبط"
+            "en": "Related equipment",
+            "fa": "تجهیز مرتبط"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "relatedEquipmentId",
+          "optionsFrom": "equipment-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -807,7 +811,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },

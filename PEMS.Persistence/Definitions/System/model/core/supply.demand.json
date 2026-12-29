@@ -11,10 +11,7 @@
   "payload": {
     "model": { "module": "supply", "slug": "demand", "titleField": "description" },
     "shared": {
-      "decided": {
-        "gate": "decide",
-        "map": { "status": "status", "decidedAt": "decided-at", "decidedByEmployee": "decided-by-employee", "decidedByUser": "decided-by-user", "requisition": "requisition" }
-      },
+      "decided": { "gate": "decide", "map": ["status", "decidedAt", "decidedByEmployee", "decidedByUser", "requisition"] },
       "close-review": {
         "as": "review",
         "handler": "workflow.transition",
@@ -143,7 +140,7 @@
       { "slug": "requisition", "type": "lookup", "title": { "en": "MR", "fa": "MR" }, "target": "supply.material-requisition" },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "maxLength": 500 },
       { "scale": 4, "slug": "quantity", "type": "decimal", "title": { "en": "Quantity", "fa": "تعداد" } },
-      { "slug": "project", "type": "number" },
+      { "slug": "project", "type": "lookup", "target": "core.project", "targetLabel": "project-name" },
       {
         "slug": "status",
         "choices": [
@@ -154,7 +151,7 @@
         ]
       },
       { "slug": "raised-at", "type": "datetime", "title": { "en": "Raised at", "fa": "زمان ثبت" } },
-      { "slug": "raised-by-employee", "type": "number", "title": { "en": "Raised by (employee)", "fa": "ثبت‌کننده (کارمند)" } },
+      { "slug": "raised-by-employee", "type": "lookup", "title": { "en": "Raised by (employee)", "fa": "ثبت‌کننده (کارمند)" }, "target": "organization.employee" },
       { "slug": "raised-by-user", "title": { "en": "Raised by", "fa": "ثبت‌کننده" } },
       { "slug": "material-item", "type": "lookup", "title": { "en": "Stock item", "fa": "قلم انبار" }, "target": "supply.material-part", "targetLabel": "material-code" },
       { "slug": "uom-id", "type": "lookup", "title": { "en": "Unit", "fa": "واحد" }, "target": "warehouse.unit", "targetLabel": "name" },
@@ -162,7 +159,7 @@
       { "slug": "work-order", "type": "lookup", "target": "work.work-order", "targetLabel": "work-order-number" },
       { "slug": "decision-reason", "title": { "en": "Reason", "fa": "دلیل" }, "maxLength": 1000 },
       { "slug": "decided-at", "type": "datetime", "title": { "en": "Decided at", "fa": "زمان تصمیم" } },
-      { "slug": "decided-by-employee", "type": "number", "title": { "en": "Decided by (employee)", "fa": "تصمیم‌گیرنده (کارمند)" } },
+      { "slug": "decided-by-employee", "type": "lookup", "title": { "en": "Decided by (employee)", "fa": "تصمیم‌گیرنده (کارمند)" }, "target": "organization.employee" },
       { "slug": "decided-by-user", "title": { "en": "Decided by", "fa": "تصمیم‌گیرنده" } }
     ],
     "access": {
@@ -208,7 +205,6 @@
                 { "name": "source", "kind": "select", "source": "/d/supply.demand.source-type.options", "allText": { "en": "All sources", "fa": "همه‌ی منابع" } }
               ],
               "inputId": "ppr-filters",
-              "settings": { "variant": "minimal" },
               "resetUrl": "/p/pre-procurement"
             },
             { "id": "queue", "list": "def:entity-list" }

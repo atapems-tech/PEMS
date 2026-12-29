@@ -24,10 +24,10 @@ public class RcmRealSqlTests
         var cls = new EquipmentClass { Code = "CLS_" + U(), Name = "RCM test class", IsActive = true };
         ctx.Projects.Add(project);
         ctx.Disciplines.Add(discipline);
-        ctx.EquipmentClasses.Add(cls);
+        ctx.Set<EquipmentClass>().Add(cls);
         await ctx.SaveChangesAsync();
         var mode = new FailureMode { Code = "FM_" + U(), Name = "Legacy vibration " + U(), EquipmentClassId = cls.EquipmentClassId, IsActive = true };
-        ctx.FailureModes.Add(mode);
+        ctx.Set<FailureMode>().Add(mode);
         await ctx.SaveChangesAsync();
         return (cls, mode, project, discipline);
     }
@@ -39,7 +39,7 @@ public class RcmRealSqlTests
             TagNumber = "RCM-" + U(), Name = "rcm tag", EquipmentType = "Pump", ProjectId = p.ProjectId, DisciplineId = d.DisciplineId,
             EquipmentClassId = cls?.EquipmentClassId, IsActive = true
         };
-        ctx.Equipments.Add(e);
+        ctx.Set<Equipment>().Add(e);
         await ctx.SaveChangesAsync();
         return e;
     }

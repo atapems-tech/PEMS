@@ -14,7 +14,7 @@
         "handler": "record.create",
         "recordType": "work.shift-handover-history",
         "gate": "{gate}",
-        "map": { "handoverId": "shift-handover", "to": "to-status", "by": "changed-by", "reason": "reason", "from": "from-status" },
+        "map": ["reason", { "handoverId": "shift-handover", "to": "to-status", "by": "changed-by", "from": "from-status" }],
         "values": { "handoverId": "field:id", "to": "step:upd.status", "by": "context:employeeId", "from": "step:before.status" }
       },
       "row": {
@@ -150,8 +150,8 @@
               "handler": "record.create",
               "recordType": "work.shift-handover-history",
               "gate": "create",
-              "map": { "handoverId": "shift-handover", "to": "to-status", "by": "changed-by", "reason": "reason" },
-              "values": { "handoverId": "step:h.id", "to": "literal:Draft", "by": "field:outgoingEmployeeId", "reason": "literal:ایجاد اولیه" }
+              "map": ["reason", { "handoverId": "shift-handover", "to": "to-status", "by": "changed-by" }],
+              "values": { "handoverId": "step:h.id", "to": "literal:Draft", "by": "field:outgoingEmployeeId", "reason": { "fa": "ایجاد اولیه", "en": "Created" } }
             }
           ]
         },
@@ -159,7 +159,7 @@
         "fields": [
           { "field": "outgoing-employee", "optionsFrom": "production-employees", "searched": true },
           { "field": "incoming-employee", "optionsFrom": "production-employees", "searched": true },
-          { "field": "shift-label", "kind": "text", "maxLength": 100, "span": null },
+          { "field": "shift-label", "kind": "text", "maxLength": 100 },
           {
             "field": "handover-date",
             "kind": "text",
@@ -167,7 +167,7 @@
             "placeholder": { "en": "YYYY-MM-DD HH:mm", "fa": "YYYY-MM-DD HH:mm" },
             "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?"
           },
-          { "field": "notes", "kind": "text", "maxLength": 2000, "span": null }
+          { "field": "notes", "kind": "text", "maxLength": 2000 }
         ]
       },
       "shift-handover-acknowledge": {
@@ -212,10 +212,10 @@
                   "message": { "fa": "گذار به «Acknowledged» از این وضعیت مجاز نیست.", "en": "The step to «Acknowledged» is not allowed from this status." }
                 }
               ],
-              "map": { "status": "status", "at": "acknowledged-date" },
-              "values": { "status": "literal:Acknowledged", "employeeId": "context:employeeId", "at": "step:at.time" }
+              "map": ["status", "acknowledgedDate"],
+              "values": { "status": "literal:Acknowledged", "employeeId": "context:employeeId", "acknowledgedDate": "step:at.time" }
             },
-            { "use": "log", "with": { "gate": "acknowledge" }, "values": { "reason": "literal:تایید دریافت توسط کارمند ورودی" } }
+            { "use": "log", "with": { "gate": "acknowledge" }, "values": { "reason": { "fa": "تایید دریافت توسط کارمند ورودی", "en": "Receipt confirmed by the incoming employee" } } }
           ]
         },
         "record": "id"
@@ -262,10 +262,10 @@
                   "message": { "fa": "گذار به «Completed» از این وضعیت مجاز نیست.", "en": "The step to «Completed» is not allowed from this status." }
                 }
               ],
-              "map": { "status": "status", "at": "completed-date" },
-              "values": { "status": "literal:Completed", "employeeId": "context:employeeId", "at": "step:at.time" }
+              "map": ["status", "completedDate"],
+              "values": { "status": "literal:Completed", "employeeId": "context:employeeId", "completedDate": "step:at.time" }
             },
-            { "use": "log", "with": { "gate": "complete" }, "values": { "reason": "literal:بستن نهایی توسط کارمند خروجی" } }
+            { "use": "log", "with": { "gate": "complete" }, "values": { "reason": { "fa": "بستن نهایی توسط کارمند خروجی", "en": "Closed by the outgoing employee" } } }
           ]
         },
         "record": "id"
@@ -312,8 +312,8 @@
                   "message": { "fa": "گذار به «Prepared» از این وضعیت مجاز نیست.", "en": "The step to «Prepared» is not allowed from this status." }
                 }
               ],
-              "map": { "status": "status", "at": "prepared-date" },
-              "values": { "status": "literal:Prepared", "employeeId": "context:employeeId", "at": "step:at.time" }
+              "map": ["status", "preparedDate"],
+              "values": { "status": "literal:Prepared", "employeeId": "context:employeeId", "preparedDate": "step:at.time" }
             },
             {
               "as": "items",
@@ -346,7 +346,7 @@
                   "map": {
                     "use": "item",
                     "with": { "type": "OpenWorkOrder", "of": "WorkOrder" },
-                    "description": { "text": "{work-order-number} — {work-order-type} — Status: {status}" }
+                    "description": { "text": { "en": "{work-order-number} — {work-order-type} — Status: {status}", "fa": "{work-order-number} — {work-order-type} — وضعیت: {status}" } }
                   }
                 },
                 {
@@ -355,7 +355,7 @@
                   "map": {
                     "use": "item",
                     "with": { "type": "ActiveIsolation", "of": "IsolationPoint" },
-                    "description": { "text": "{permit.permit-number} / {energy-type} — {location} — Status: {state.stored}" }
+                    "description": { "text": { "en": "{permit.permit-number} / {energy-type} — {location} — Status: {state.stored}", "fa": "{permit.permit-number} / {energy-type} — {location} — وضعیت: {state.stored}" } }
                   }
                 },
                 {
@@ -364,13 +364,13 @@
                   "map": {
                     "use": "item",
                     "with": { "type": "ValidGasTest", "of": "GasTest" },
-                    "description": { "text": "{permit.permit-number} — {location} — Valid Until {valid-until:yyyy-MM-dd HH:mm}" }
+                    "description": { "text": { "en": "{permit.permit-number} — {location} — Valid Until {valid-until:yyyy-MM-dd HH:mm}", "fa": "{permit.permit-number} — {location} — معتبر تا {valid-until:yyyy-MM-dd HH:mm}" } }
                   }
                 },
                 {
                   "recordType": "permits.permit",
                   "where": { "is-active": true, "state": "under-review" },
-                  "map": { "use": "item", "with": { "type": "OpenApproval", "of": "Permit" }, "description": { "text": "{permit-number} — در انتظار تایید" } }
+                  "map": { "use": "item", "with": { "type": "OpenApproval", "of": "Permit" }, "description": { "text": { "en": "{permit-number} — Waiting for approval", "fa": "{permit-number} — در انتظار تایید" } } }
                 },
                 {
                   "recordType": "permits.simops-conflict",
@@ -378,14 +378,14 @@
                   "map": {
                     "use": "item",
                     "with": { "type": "OutstandingHazard", "of": "SimopsConflict" },
-                    "description": { "text": "{permit-a.permit-number} vs {permit-b.permit-number} — Severity {severity} — {state.stored}" }
+                    "description": { "text": { "en": "{permit-a.permit-number} vs {permit-b.permit-number} — Severity {severity} — {state.stored}", "fa": "{permit-a.permit-number} در برابر {permit-b.permit-number} — شدت {severity} — {state.stored}" } }
                   }
                 },
                 { "lines": "notes", "map": { "handover": { "input": "id" }, "item-type": { "value": "OutstandingAction" }, "description": { "from": "line" } } }
               ],
               "values": { "notes": "step:before.notes" }
             },
-            { "use": "log", "with": { "gate": "prepare" }, "values": { "reason": "literal:آماده‌سازی و ثبت وضعیت لحظه‌ای عملیات" } }
+            { "use": "log", "with": { "gate": "prepare" }, "values": { "reason": { "fa": "آماده‌سازی و ثبت وضعیت لحظه‌ای عملیات", "en": "Prepared, with the state of the operation at that moment" } } }
           ]
         },
         "record": "id"
@@ -404,7 +404,7 @@
               "id": "record",
               "record": "/d/shift-handover-head",
               "inputId": "shift-handover-record",
-              "bindings": { "record": { "source": "/d/shift-handover-head", "idField": "shiftHandoverId" } },
+              "bindings": { "record": { "source": "/d/shift-handover-head" } },
               "fields": [
                 { "key": "shiftLabel", "wide": null },
                 { "key": "handoverDate", "label": { "en": "Date", "fa": "تاریخ" }, "type": "date" },
@@ -430,7 +430,7 @@
             { "id": "history", "component": "def:shift-handover-history", "inputs": { "asked": "?f.shiftHandoverId=eq:{{params.id|url}}" } }
           ]
         },
-        "reads": { "shift-handover-head": { "use": "row", "title": { "en": "Shift handover", "fa": "تحویل شیفت" }, "more": { "fields": ["notes"] } } }
+        "reads": { "shift-handover-head": { "use": "row", "more": { "fields": ["notes"] } } }
       }
     },
     "sources": {

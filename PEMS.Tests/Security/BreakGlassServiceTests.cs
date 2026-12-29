@@ -40,7 +40,7 @@ public sealed class BreakGlassServiceTests : IDisposable
         MachineFingerprint = fingerprint
     };
 
-    private static BreakGlassService Service(RecoveryTestWorld w, BreakGlassOptions o) => new(w.Ctx, w.Users, w.Events, o, w.Clock);
+    private static BreakGlassService Service(RecoveryTestWorld w, BreakGlassOptions o) => new(w.Ctx, w.Users, w.Events, o);
 
     /// <summary>فایل درخواست با زمان ایجاد/نوشتن «چند دقیقه پیش» نسبت به ساعت ثابت تست.</summary>
     private void PlaceRequest(RecoveryTestWorld w, double minutesAgo)

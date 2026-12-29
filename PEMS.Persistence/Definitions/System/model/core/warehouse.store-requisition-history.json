@@ -26,8 +26,8 @@
         "target": "warehouse.store-requisition",
         "required": true
       },
-      { "slug": "from-status", "title": { "fa": "از", "en": "From" }, "maxLength": 50 },
-      { "slug": "to-status", "title": { "fa": "به", "en": "To" }, "maxLength": 50 },
+      { "slug": "from-status", "title": { "fa": "از", "en": "From" }, "maxLength": 50, "choices": "warehouse.store-requisition.state" },
+      { "slug": "to-status", "title": { "fa": "به", "en": "To" }, "maxLength": 50, "choices": "warehouse.store-requisition.state" },
       { "slug": "changed-by", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
       { "slug": "changed-date", "type": "datetime", "title": { "fa": "تاریخ تغییر", "en": "Changed" } },
       { "slug": "reason", "multiline": true },

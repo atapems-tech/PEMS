@@ -110,7 +110,6 @@
     },
     "detail": {
       "productivity.project.detail": {
-        "title": { "fa": "پروژه‌ی بهبود", "en": "Improvement project" },
         "parts": {
           "content": [
             {

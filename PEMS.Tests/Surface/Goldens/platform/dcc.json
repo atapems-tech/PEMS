@@ -162,7 +162,7 @@
               ],
               "values": {
                 "partyName": "trim(coalesce(values.newPartyName, ''))",
-                "received": "if(isEmpty(values.receivedDate), today(), left(values.receivedDate, 10))",
+                "received": "if(isEmpty(values.receivedDate), today(), dateOf(values.receivedDate))",
                 "reference": "trim(coalesce(values.senderReference, ''))"
               }
             }
@@ -344,11 +344,12 @@
                 "confidentialityLevel": "given(values.confidentialityLevel, 'Internal')",
                 "document": "if(isEmpty(values.linkDocumentIds), before(coalesce(values.linkVdrItemIds, '') + ',', ','), before(values.linkDocumentIds + ',', ','))",
                 "letterDate": "if(values.received == today(), now(), values.received)",
+                "move": "if(isEmpty(values.ownerId), 'arrive', 'arrive-referred')",
                 "priority": "given(values.priority, 'Normal')",
                 "receiptChannel": "given(values.receiptChannel, 'OfficialLetter')",
                 "referredBy": "coalesce(user.employeeName, 'DCC')",
                 "requisition": "before(coalesce(values.linkRequisitionIds, '') + ',', ',')",
-                "responseDueDate": "if(values.responseRequired == 'true', left(values.responseDueDate, 10), '')",
+                "responseDueDate": "if(values.responseRequired == 'true', dateOf(values.responseDueDate), '')",
                 "responseRequired": "values.responseRequired == 'true'",
                 "state": "if(isEmpty(values.ownerId), 'registered', 'referred')",
                 "subject": "trim(values.subject)"
@@ -595,21 +596,8 @@
             },
             "values": {
               "id": "step:l.id",
-              "transition": "literal:arrive"
-            },
-            "when": "steps.v.state == 'registered'"
-          },
-          {
-            "as": "arrivedToOwner",
-            "handler": "workflow.transition",
-            "parameters": {
-              "recordType": "correspondence.letter"
-            },
-            "values": {
-              "id": "step:l.id",
-              "transition": "literal:arrive-referred"
-            },
-            "when": "steps.v.state == 'referred'"
+              "transition": "step:v.move"
+            }
           }
         ]
       },
@@ -658,6 +646,20 @@
       "providerGate": true,
       "serves": "provider"
     },
+    "/d/dcc-incoming-documents-opts": {
+      "key": "dcc-incoming-documents-opts",
+      "kind": "data-source",
+      "parameters": {
+        "label": "{document-no}",
+        "order": "document-no",
+        "recordType": "documents.item",
+        "value": "id"
+      },
+      "permission": "EngineeringDocuments.View",
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
     "/d/dcc-incoming-employees-opts": {
       "key": "dcc-incoming-employees-opts",
       "kind": "data-source",
@@ -679,6 +681,20 @@
         "recordType": "core.project"
       },
       "permission": "Correspondence.Create",
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/dcc-incoming-requisitions-opts": {
+      "key": "dcc-incoming-requisitions-opts",
+      "kind": "data-source",
+      "parameters": {
+        "label": "{mr-number}",
+        "order": "mr-number",
+        "recordType": "supply.material-requisition",
+        "value": "id"
+      },
+      "permission": "MaterialRequisition.View",
       "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
@@ -809,15 +825,20 @@
       "parameters": {
         "as": {
           "documentId": "id",
-          "documentNo": "document-no",
-          "modifiedDate": "updated-at"
+          "documentNo": "document-no"
         },
+        "computed": [
+          {
+            "expression": "if(row['updated-at'] != null, row['updated-at'], row['created-at'])",
+            "name": "modifiedDate"
+          }
+        ],
         "fields": [
           "document-no",
           "title",
-          "updated-at"
+          "updated-at",
+          "created-at"
         ],
-        "limit": 10,
         "recordType": "documents.item",
         "sort": [
           "-updated-at"
@@ -1130,7 +1151,8 @@
           "searchable": false,
           "searched": true,
           "secret": false,
-          "slugFrozen": false
+          "slugFrozen": false,
+          "span": 2
         },
         "disciplineId": {
           "autoFocus": false,
@@ -1182,6 +1204,7 @@
           "slugFrozen": false
         },
         "files": {
+          "accept": ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg,.gif,.webp,.zip,.dwg,.dxf",
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -1204,7 +1227,10 @@
           "searched": false,
           "secret": false,
           "slugFrozen": false,
-          "span": 2
+          "span": 2,
+          "upload": {
+            "maxMb": 25
+          }
         },
         "instruction": {
           "autoFocus": false,
@@ -1243,6 +1269,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "linkDocumentIds",
+          "optionsFrom": "dcc-incoming-documents-opts",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1250,9 +1277,8 @@
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
-          "searchSource": "EngineeringDocument",
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false,
           "span": 2
@@ -1269,6 +1295,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "linkRequisitionIds",
+          "optionsFrom": "dcc-incoming-requisitions-opts",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1276,9 +1303,8 @@
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
-          "searchSource": "MaterialRequisition",
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false,
           "span": 2
@@ -1329,7 +1355,7 @@
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
-          "searchable": false,
+          "searchable": true,
           "searched": false,
           "secret": false,
           "slugFrozen": false,
@@ -1385,6 +1411,7 @@
           "slugFrozen": false
         },
         "original": {
+          "accept": ".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.tif,.tiff",
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -1407,7 +1434,10 @@
           "searched": false,
           "secret": false,
           "slugFrozen": false,
-          "span": 2
+          "span": 2,
+          "upload": {
+            "maxMb": 25
+          }
         },
         "ownerEmployeeId": {
           "autoFocus": false,
@@ -1444,8 +1474,8 @@
           "hidden": false,
           "kind": "select",
           "label": {
-            "en": "In reply to (letter id)",
-            "fa": "در پاسخ به (شناسه نامه)"
+            "en": "In reply to",
+            "fa": "در پاسخ به"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1871,7 +1901,8 @@
           "searchable": false,
           "searched": true,
           "secret": false,
-          "slugFrozen": false
+          "slugFrozen": false,
+          "span": 2
         },
         "disciplineId": {
           "autoFocus": false,
@@ -1923,6 +1954,7 @@
           "slugFrozen": false
         },
         "files": {
+          "accept": ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg,.gif,.webp,.zip,.dwg,.dxf",
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -1945,7 +1977,10 @@
           "searched": false,
           "secret": false,
           "slugFrozen": false,
-          "span": 2
+          "span": 2,
+          "upload": {
+            "maxMb": 25
+          }
         },
         "instruction": {
           "autoFocus": false,
@@ -1984,6 +2019,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "linkDocumentIds",
+          "optionsFrom": "dcc-incoming-documents-opts",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1991,9 +2027,8 @@
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
-          "searchSource": "EngineeringDocument",
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false,
           "span": 2
@@ -2010,6 +2045,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "linkRequisitionIds",
+          "optionsFrom": "dcc-incoming-requisitions-opts",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2017,9 +2053,8 @@
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
-          "searchSource": "MaterialRequisition",
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false,
           "span": 2
@@ -2070,7 +2105,7 @@
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
-          "searchable": false,
+          "searchable": true,
           "searched": false,
           "secret": false,
           "slugFrozen": false,
@@ -2126,6 +2161,7 @@
           "slugFrozen": false
         },
         "original": {
+          "accept": ".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.tif,.tiff",
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -2148,7 +2184,10 @@
           "searched": false,
           "secret": false,
           "slugFrozen": false,
-          "span": 2
+          "span": 2,
+          "upload": {
+            "maxMb": 25
+          }
         },
         "ownerEmployeeId": {
           "autoFocus": false,
@@ -2185,8 +2224,8 @@
           "hidden": false,
           "kind": "select",
           "label": {
-            "en": "In reply to (letter id)",
-            "fa": "در پاسخ به (شناسه نامه)"
+            "en": "In reply to",
+            "fa": "در پاسخ به"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2443,85 +2482,62 @@
     "/p/dcc": {
       "key": "dcc",
       "kind": "page",
-      "layout": "list-page",
+      "layout": "dashboard-page",
       "partOrder": [
-        "actions",
-        "dcc-counts",
-        "h-pending",
+        "btn-register",
+        "kpi-pending-issue",
+        "kpi-unlinked",
+        "kpi-relationships",
         "pending",
         "pending.table",
         "pending.table.grid",
-        "h-unlinked",
         "unlinked",
         "unlinked.table",
         "unlinked.table.grid",
-        "h-recent",
         "recent",
         "recent.table",
         "recent.table.grid"
       ],
       "parts": {
-        "actions": {
-          "component": "content-blocks",
-          "links": {
-            "blocks[0].href": "/f/dcc-register-incoming",
-            "blocks[1].href": "/p/relationship-explorer"
-          }
-        },
-        "dcc-counts": {
-          "columnOrder": [
-            "pendingIssue",
-            "unlinkedIncoming"
-          ],
-          "columns": {
-            "pendingIssue": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Pending issue",
-                "fa": "در انتظار صدور"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "pendingIssue",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 200
-            },
-            "unlinkedIncoming": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Unlinked incoming",
-                "fa": "وارده‌های بدون پیوند"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "unlinkedIncoming",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 200
-            }
+        "btn-register": {
+          "component": "button",
+          "label": {
+            "en": "Register an incoming letter",
+            "fa": "ثبت مکاتبه‌ی وارده"
           },
-          "component": "data-grid",
           "links": {
-            "url": "/d/dcc-counts"
+            "href": "/f/dcc-register-incoming"
           }
         },
-        "h-pending": {
-          "component": "content-blocks"
+        "kpi-pending-issue": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Documents ready to issue (Approved)",
+            "fa": "مدارک آماده‌ی صدور (تأییدشده)"
+          },
+          "links": {
+            "href": "/p/eng-docs?status=Approved"
+          }
         },
-        "h-recent": {
-          "component": "content-blocks"
+        "kpi-relationships": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Relationship Explorer",
+            "fa": "کاوشگر روابط"
+          },
+          "links": {
+            "href": "/p/relationship-explorer"
+          }
         },
-        "h-unlinked": {
-          "component": "content-blocks"
+        "kpi-unlinked": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Unlinked incoming letters",
+            "fa": "مکاتبات وارده‌ی وصل‌نشده"
+          },
+          "links": {
+            "href": "/p/letters?folder=Inbox"
+          }
         },
         "pending": {
           "component": "def:dcc-pending-issue"
@@ -2549,7 +2565,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 160
+              "width": 240
             },
             "modifiedDate": {
               "actions": [],
@@ -2566,7 +2582,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "date",
-              "width": 130
+              "width": 150
             },
             "title": {
               "actions": [],
@@ -2583,7 +2599,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 320
+              "width": 460
             }
           },
           "component": "def:related-table",
@@ -2614,7 +2630,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 160
+              "width": 240
             },
             "modifiedDate": {
               "actions": [],
@@ -2631,7 +2647,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "date",
-              "width": 130
+              "width": 150
             },
             "title": {
               "actions": [],
@@ -2648,7 +2664,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 320
+              "width": 460
             }
           },
           "component": "data-grid",
@@ -3032,6 +3048,10 @@
         }
       },
       "permission": "DCC.View",
+      "problems": {
+        "Instance \"kpi-pending-issue\": the record cannot be read here.": true,
+        "Instance \"kpi-unlinked\": the record cannot be read here.": true
+      },
       "title": {
         "en": "Document Control Center (DCC)",
         "fa": "مرکز کنترل مدارک (DCC)"
@@ -3051,8 +3071,10 @@
     "data-source": [
       "dcc-counts",
       "dcc-incoming-disciplines-opts",
+      "dcc-incoming-documents-opts",
       "dcc-incoming-employees-opts",
       "dcc-incoming-projects-opts",
+      "dcc-incoming-requisitions-opts",
       "dcc-incoming-transmittals-opts",
       "dcc-party-thread-items",
       "dcc-pending-count",
@@ -3214,8 +3236,10 @@
       "may": {
         "/a/dcc-register-incoming": true,
         "/d/dcc-incoming-disciplines-opts": true,
+        "/d/dcc-incoming-documents-opts": true,
         "/d/dcc-incoming-employees-opts": true,
         "/d/dcc-incoming-projects-opts": true,
+        "/d/dcc-incoming-requisitions-opts": true,
         "/d/dcc-incoming-transmittals-opts": true,
         "/d/dcc-party-thread-items": true,
         "/d/dcc-pending-issue": true,
@@ -3229,6 +3253,7 @@
       "may": {
         "/a/dcc-register-incoming": true,
         "/d/dcc-incoming-disciplines-opts": true,
+        "/d/dcc-incoming-documents-opts": true,
         "/d/dcc-incoming-employees-opts": true,
         "/d/dcc-incoming-projects-opts": true,
         "/d/dcc-incoming-transmittals-opts": true,
@@ -3244,8 +3269,10 @@
       "may": {
         "/a/dcc-register-incoming": true,
         "/d/dcc-incoming-disciplines-opts": true,
+        "/d/dcc-incoming-documents-opts": true,
         "/d/dcc-incoming-employees-opts": true,
         "/d/dcc-incoming-projects-opts": true,
+        "/d/dcc-incoming-requisitions-opts": true,
         "/d/dcc-incoming-transmittals-opts": true,
         "/d/dcc-party-thread-items": true,
         "/d/dcc-pending-issue": true,
@@ -3259,6 +3286,7 @@
       "may": {
         "/a/dcc-register-incoming": true,
         "/d/dcc-incoming-disciplines-opts": true,
+        "/d/dcc-incoming-documents-opts": true,
         "/d/dcc-incoming-employees-opts": true,
         "/d/dcc-incoming-projects-opts": true,
         "/d/dcc-incoming-transmittals-opts": true,
@@ -3533,6 +3561,7 @@
     },
     "PRC.Buyer": {
       "may": {
+        "/d/dcc-incoming-requisitions-opts": true,
         "/d/dcc-pending-issue": true,
         "/f/dcc-register-incoming": true,
         "/f/dcc-register-incoming/{id}": true
@@ -3542,6 +3571,7 @@
     },
     "PRC.Manager": {
       "may": {
+        "/d/dcc-incoming-requisitions-opts": true,
         "/d/dcc-pending-issue": true,
         "/f/dcc-register-incoming": true,
         "/f/dcc-register-incoming/{id}": true
@@ -3833,8 +3863,10 @@
         "/a/dcc-register-incoming": true,
         "/d/dcc-counts": true,
         "/d/dcc-incoming-disciplines-opts": true,
+        "/d/dcc-incoming-documents-opts": true,
         "/d/dcc-incoming-employees-opts": true,
         "/d/dcc-incoming-projects-opts": true,
+        "/d/dcc-incoming-requisitions-opts": true,
         "/d/dcc-incoming-transmittals-opts": true,
         "/d/dcc-party-thread-items": true,
         "/d/dcc-pending-count": true,
@@ -3851,11 +3883,10 @@
       },
       "shows": {
         "/p/dcc": {
-          "actions": true,
-          "dcc-counts": true,
-          "h-pending": true,
-          "h-recent": true,
-          "h-unlinked": true,
+          "btn-register": true,
+          "kpi-pending-issue": true,
+          "kpi-relationships": true,
+          "kpi-unlinked": true,
           "pending": true,
           "pending.table": true,
           "pending.table.grid": true,
@@ -3870,6 +3901,7 @@
     },
     "Viewer": {
       "may": {
+        "/d/dcc-incoming-documents-opts": true,
         "/d/dcc-incoming-transmittals-opts": true,
         "/d/dcc-pending-issue": true,
         "/f/dcc-register-incoming": true,

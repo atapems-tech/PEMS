@@ -1,0 +1,259 @@
+{
+  "kind": "model",
+  "key": "core.applied-package",
+  "appKey": "core",
+  "version": 1,
+  "title": { "en": "Package", "fa": "بسته" },
+  "description": {
+    "en": "A package run on this installation, on the table AppliedPackages, with the forms that build, inspect and run one.",
+    "fa": "بسته‌ای که روی این نصب اجرا شده، روی جدول AppliedPackages، با فرم‌های ساخت، بررسی و اجرای بسته."
+  },
+  "payload": {
+    "model": { "module": "core", "slug": "applied-package", "titleField": "version" },
+    "shared": {
+      "feed-fields": [
+        { "name": "toVersion", "label": { "en": "Product version", "fa": "نسخه محصول" }, "required": true, "maxLength": 30 },
+        { "name": "entity", "required": true, "maxLength": 100 },
+        { "name": "mode", "label": { "en": "Mode (append, overwrite or merge)", "fa": "حالت (append، overwrite یا merge)" }, "required": true, "maxLength": 20 },
+        {
+          "name": "keyFields",
+          "label": { "en": "Key fields (comma separated; default Code, else Name)", "fa": "فیلدهای کلید (با ویرگول؛ پیش‌فرض Code سپس Name)" },
+          "maxLength": 200
+        },
+        {
+          "name": "rows",
+          "kind": "textArea",
+          "label": { "en": "Rows (a JSON array of objects, or CSV with the field names in the first line)", "fa": "ردیف‌ها (آرایه JSON از اشیا، یا CSV با نام فیلدها در خط اول)" },
+          "required": true,
+          "messages": { "required": { "en": "Rows (JSON array of objects) is required.", "fa": "ردیف‌ها (آرایه JSON) الزامی است." } },
+          "maxLength": 2000000,
+          "span": 2
+        }
+      ]
+    },
+    "menu": {
+      "in": "definition-studio",
+      "order": 70,
+      "key": "definition-studio.migrator",
+      "title": { "en": "Migrator center", "fa": "مرکز مهاجرت" },
+      "icon": "bi-box-seam",
+      "page": "migrator-history"
+    },
+    "storage": {
+      "adopt": {
+        "table": { "name": "AppliedPackages", "key": "AppliedPackageId" },
+        "write": false,
+        "columns": { "applied-at": "AppliedAtUtc" },
+        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
+      }
+    },
+    "fields": [
+      { "slug": "applied-at", "title": { "en": "Run (UTC)", "fa": "اجرا (UTC)" }, "type": "datetime" },
+      { "slug": "kind", "maxLength": 20, "choices": "used" },
+      { "slug": "version", "maxLength": 40 },
+      { "slug": "succeeded", "title": { "en": "Succeeded", "fa": "موفق" }, "type": "bool" },
+      { "slug": "summary", "title": { "en": "What it did", "fa": "نتیجه کار" }, "maxLength": 1000 },
+      { "slug": "backup-point", "title": { "en": "Backup point", "fa": "نقطه پشتیبان" }, "maxLength": 260 },
+      { "slug": "applied-by", "title": { "en": "By", "fa": "توسط" }, "maxLength": 200 },
+      { "slug": "package-hash", "title": { "en": "Package", "fa": "بسته" }, "maxLength": 64 }
+    ],
+    "access": { "everyone": ["read"], "derived": "none", "fixed": { "read": ["SystemAdmin"] } },
+    "sources": {
+      "migrator-history-grid": {
+        "title": { "en": "Packages run on this installation", "fa": "بسته‌های اجراشده روی این نصب" },
+        "description": { "en": "History of the migrator center", "fa": "تاریخچه مرکز مهاجرت" },
+        "payload": { "kind": "grid", "provider": "migrator-history", "permission": "Definitions.Create", "parameters": {} }
+      }
+    },
+    "list": {
+      "migrator-history": {
+        "title": { "en": "Migrator center history", "fa": "تاریخچه مرکز مهاجرت" },
+        "description": { "en": "Packages run on this installation, with the backup point and the result", "fa": "بسته‌های اجراشده با نقطه پشتیبان و نتیجه" },
+        "permission": "Definitions.Create",
+        "width": 100,
+        "columns": [
+          { "key": "at", "width": 170, "header": { "en": "Run (UTC)", "fa": "اجرا (UTC)" }, "type": "datetime" },
+          { "key": "kind", "width": 90 },
+          "version",
+          "result",
+          { "key": "summary", "width": 420, "header": { "en": "What it did", "fa": "نتیجه کار" } },
+          { "key": "backup", "width": 260, "header": { "en": "Backup point", "fa": "نقطه پشتیبان" } },
+          { "key": "by", "width": 140 },
+          { "key": "hash", "width": 120, "header": { "en": "Package", "fa": "بسته" } }
+        ],
+        "args": { "newUrl": "/f/migrator-run", "newLabel": { "en": "Run a package", "fa": "اجرای بسته" }, "viewsKey": null },
+        "layout": "list-page"
+      }
+    },
+    "form": {
+      "migrator-inspect": {
+        "title": { "en": "Migrator center: inspect a package", "fa": "مرکز مهاجرت: بررسی بسته" },
+        "submitLabel": { "en": "Inspect", "fa": "بررسی" },
+        "permission": "Definitions.Create",
+        "warnOnLeave": true,
+        "save": {
+          "title": { "en": "Inspect a migration package", "fa": "بررسی بسته مهاجرت" },
+          "description": {
+            "en": "Verifies the signature (a definitions package may be unsigned) and the checksums, and shows what the migrator would do",
+            "fa": "امضا (بستهٔ تعریف می‌تواند بی‌امضا باشد) و چکیده‌ها را بررسی و کار مهاجرت‌گر را نشان می‌دهد"
+          },
+          "success": { "en": "The package was read.", "fa": "بسته خوانده شد." },
+          "redirect": "/f/migrator-inspect",
+          "handler": "operation.invoke",
+          "model": "Migrator",
+          "action": "Inspect",
+          "args": { "package": "file:file", "actor": "context:userName" },
+          "upload": { "profile": "migrationPackage", "maxFileMb": 100 }
+        },
+        "fields": [{ "name": "file", "label": { "en": "Package (.zip)", "fa": "بسته (‎.zip)" }, "kind": "file", "required": true }]
+      },
+      "migrator-run": {
+        "columns": 1,
+        "title": { "en": "Run a package (inspect it first; the run changes the database)", "fa": "اجرای بسته (نخست بررسی کنید؛ اجرا پایگاه داده را تغییر می‌دهد)" },
+        "submitLabel": { "en": "Run", "fa": "اجرا" },
+        "permission": "Definitions.Create",
+        "warnOnLeave": true,
+        "name": { "en": "Migrator center: run a package", "fa": "مرکز مهاجرت: اجرای بسته" },
+        "description": { "en": "Run a signed package, or a definitions package, on this installation", "fa": "اجرای بستهٔ امضاشده یا بستهٔ تعریف روی این نصب" },
+        "save": {
+          "title": { "en": "Run a package", "fa": "اجرای بسته" },
+          "description": {
+            "en": "Runs an install, update, feed or definitions package after the confirmation; its definitions become drafts in your open change set",
+            "fa": "بستهٔ نصب، به‌روزرسانی، تغذیهٔ داده یا تعریف را پس از تأیید اجرا می‌کند؛ تعریف‌های آن پیش‌نویس‌هایی در بستهٔ تغییر باز شما می‌شوند"
+          },
+          "success": { "en": "The package was run.", "fa": "بسته اجرا شد." },
+          "redirect": "/p/migrator-history",
+          "handler": "operation.invoke",
+          "model": "Migrator",
+          "action": "Run",
+          "args": { "package": "file:file", "confirm": "field:confirm", "actor": "context:userName" },
+          "upload": { "profile": "migrationPackage", "maxFileMb": 100 }
+        },
+        "fields": [
+          { "name": "file", "label": { "en": "Package (.zip)", "fa": "بسته (‎.zip)" }, "kind": "file", "required": true },
+          {
+            "name": "confirm",
+            "kind": "switch",
+            "label": {
+              "en": "I confirm that this run changes the database (a backup is taken first when it is configured)",
+              "fa": "تأیید می‌کنم که این اجرا پایگاه داده را تغییر می‌دهد"
+            }
+          }
+        ]
+      },
+      "packager-definitions": {
+        "title": { "en": "Vendor: build a package of definitions", "fa": "فروشنده: ساخت بستهٔ تعریف‌ها" },
+        "submitLabel": { "en": "Build and download", "fa": "ساخت و دریافت" },
+        "permission": "Definitions.Create",
+        "warnOnLeave": true,
+        "description": {
+          "en": "A signed package that brings only definitions: no version step, no data, safe to run again",
+          "fa": "بستهٔ امضاشده‌ای که فقط تعریف می‌آورد: بدون گام نسخه و بدون داده، و اجرای دوبارهٔ آن بی‌خطر است"
+        },
+        "save": {
+          "title": { "en": "Build a package of definitions", "fa": "ساخت بستهٔ تعریف‌ها" },
+          "handler": "operation.invoke",
+          "model": "Packager",
+          "action": "BuildDefinitions",
+          "args": { "definitionRefs": "field:definitions" }
+        },
+        "fields": [
+          {
+            "name": "definitions",
+            "kind": "textArea",
+            "label": { "en": "Definitions (appKey:kind:key, one per line or comma separated)", "fa": "تعریف‌ها (appKey:kind:key، هر کدام در یک خط یا جدا با ویرگول)" },
+            "required": true,
+            "messages": { "required": { "en": "Name at least one definition.", "fa": "دست‌کم یک تعریف را نام ببرید." } },
+            "maxLength": 20000,
+            "span": 2
+          }
+        ]
+      },
+      "packager-feed": {
+        "title": { "en": "Vendor: build a feed package", "fa": "فروشنده: ساخت بسته داده" },
+        "submitLabel": { "en": "Build and download", "fa": "ساخت و دریافت" },
+        "permission": "Definitions.Create",
+        "warnOnLeave": true,
+        "save": {
+          "title": { "en": "Build a feed package", "fa": "ساخت بسته داده" },
+          "handler": "operation.invoke",
+          "model": "Packager",
+          "action": "BuildFeed",
+          "args": { "toVersion": "field:toVersion", "entity": "field:entity", "mode": "field:mode", "rowsJson": "field:rows", "keyFields": "field:keyFields" }
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": { "use": "feed-fields" }
+      },
+      "packager-feed-preview": {
+        "title": { "en": "Preview what the feed package would contain (nothing is signed)", "fa": "پیش‌نمایش محتوای بسته (چیزی امضا نمی‌شود)" },
+        "submitLabel": { "en": "Preview", "fa": "پیش‌نمایش" },
+        "permission": "Definitions.Create",
+        "warnOnLeave": true,
+        "name": { "en": "Vendor panel: preview a feed package", "fa": "پنل فروشنده: پیش‌نمایش بسته تغذیه داده" },
+        "description": { "en": "Vendor: build a feed package", "fa": "فروشنده: ساخت بسته داده" },
+        "save": {
+          "title": { "en": "Preview a feed package", "fa": "پیش‌نمایش بسته تغذیه داده" },
+          "description": { "en": "What the feed package would contain, before it is signed and downloaded", "fa": "محتوای بسته پیش از امضا و دریافت" },
+          "success": { "en": "The preview was made.", "fa": "پیش‌نمایش ساخته شد." },
+          "handler": "operation.invoke",
+          "model": "Packager",
+          "action": "PreviewFeed",
+          "args": { "toVersion": "field:toVersion", "entity": "field:entity", "mode": "field:mode", "rowsJson": "field:rows", "keyFields": "field:keyFields" }
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": { "use": "feed-fields" }
+      },
+      "packager-install": {
+        "title": { "en": "Vendor: build an install package", "fa": "فروشنده: ساخت بسته نصب" },
+        "submitLabel": { "en": "Build and download", "fa": "ساخت و دریافت" },
+        "permission": "Definitions.Create",
+        "warnOnLeave": true,
+        "save": {
+          "title": { "en": "Build an install package", "fa": "ساخت بسته نصب" },
+          "handler": "operation.invoke",
+          "model": "Packager",
+          "action": "BuildInstall",
+          "args": { "toVersion": "field:toVersion", "schemaLevel": "field:schemaLevel", "definitionRefs": "field:definitions" }
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [
+          { "name": "toVersion", "label": { "en": "Product version", "fa": "نسخه محصول" }, "required": true, "maxLength": 30 },
+          { "name": "schemaLevel", "label": { "en": "Schema level (last migration id)", "fa": "سطح شما" }, "required": true, "maxLength": 200 },
+          {
+            "name": "definitions",
+            "kind": "textArea",
+            "label": { "en": "Definitions (appKey:kind:key, comma separated)", "fa": "تعریف‌ها (appKey:kind:key)" },
+            "maxLength": 20000,
+            "span": 2
+          }
+        ]
+      },
+      "packager-update": {
+        "title": { "en": "Vendor: build an update package", "fa": "فروشنده: ساخت بسته به‌روزرسانی" },
+        "submitLabel": { "en": "Build and download", "fa": "ساخت و دریافت" },
+        "permission": "Definitions.Create",
+        "warnOnLeave": true,
+        "save": {
+          "title": { "en": "Build an update package", "fa": "ساخت بسته به‌روزرسانی" },
+          "handler": "operation.invoke",
+          "model": "Packager",
+          "action": "BuildUpdate",
+          "args": { "fromVersion": "field:fromVersion", "toVersion": "field:toVersion", "schemaLevel": "field:schemaLevel", "definitionRefs": "field:definitions" }
+        },
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [
+          { "name": "fromVersion", "label": { "en": "From version", "fa": "از نسخه" }, "required": true, "maxLength": 30 },
+          { "name": "toVersion", "label": { "en": "To version", "fa": "به نسخه" }, "required": true, "maxLength": 30 },
+          { "name": "schemaLevel", "label": { "en": "Schema level (last migration id)", "fa": "سطح شما" }, "required": true, "maxLength": 200 },
+          {
+            "name": "definitions",
+            "kind": "textArea",
+            "label": { "en": "Definitions (appKey:kind:key, comma separated)", "fa": "تعریف‌ها (appKey:kind:key)" },
+            "maxLength": 20000,
+            "span": 2
+          }
+        ]
+      }
+    }
+  }
+}

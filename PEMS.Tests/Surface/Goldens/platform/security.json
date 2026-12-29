@@ -345,7 +345,20 @@
     "records": {}
   },
   "group": "platform/security",
-  "menus": {},
+  "menus": {
+    "admin.security-events": {
+      "kind": "Link",
+      "order": 30,
+      "parent": "admin.sub.monitoring",
+      "rule": "Always",
+      "title": {
+        "en": "Security Events",
+        "fa": "رویدادهای امنیتی"
+      },
+      "titleKey": "Security Events",
+      "url": "/p/security-events"
+    }
+  },
   "roles": {
     "(nothing)": {
       "may": {
@@ -1617,7 +1630,9 @@
         "/p/security-events": true,
         "/p/security-events-details": true
       },
-      "menu": {},
+      "menu": {
+        "admin.security-events": true
+      },
       "shows": {
         "/p/security-events": {
           "grid": true

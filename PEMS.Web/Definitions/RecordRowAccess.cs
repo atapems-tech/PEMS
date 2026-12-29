@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Definitions;
 
 namespace PEMS.Web.Definitions;
 
@@ -55,50 +56,20 @@ public static partial class RecordRowAccess
             foreach (var inner in Branches(branch)) yield return inner;
     }
 
-    /// <summary>The condition "the user's employee is a selected candidate of the row's open flow task" (no user, no employee or no task: false).</summary>
-    public static string CandidateCondition(RecordType type, string? userName, Func<object?, string> param)
-        => userName is null || !RecordSql.IsModelKey(type.FlowKey, out var module, out var model) ? "1 = 0"
-            : $"EXISTS (SELECT 1 FROM [admin].[workflow-task] c_t INNER JOIN [admin].[workflow-candidate] c_c ON c_c.[task] = c_t.[id] INNER JOIN "
-                + $"[AspNetUsers] c_u ON c_u.[EmployeeId] = c_c.[employee] WHERE c_t.[module] = {param(module)} AND c_t.[model] = {param(model)} AND "
-                + $"c_t.[record] = {RecordSql.Column(type, "id")} AND c_t.[closed-at] IS NULL AND c_c.[selected] = 1 AND c_u.[UserName] = {param(userName)})";
-
-    public static string ActiveEmployeeCondition(string? userName, Func<object?, string> param)
-        => userName is null ? "1 = 0"
-            : $"EXISTS (SELECT 1 FROM [AspNetUsers] a_au INNER JOIN [Employees] a_ae ON a_ae.[EmployeeId] = a_au.[EmployeeId] WHERE a_au.[UserName] = "
-                + $"{param(userName)} AND a_ae.[IsActive] = 1)";
-
-    public static string NoEmployeeCondition(string? userName, Func<object?, string> param)
-        => userName is null ? "1 = 0" : $"EXISTS (SELECT 1 FROM [AspNetUsers] n_u WHERE n_u.[UserName] = {param(userName)} AND n_u.[EmployeeId] IS NULL)";
-
     /// <summary><paramref name="type"/> with the row access <paramref name="access"/> in place of its own, not bound to a reader yet.</summary>
     public static RecordType With(RecordType type, JsonObject access)
         => type with { RowAccess = Parse(access), RowAccessDefaultAll = DefaultAll(access), RowGrant = ParseGrant(access), RowGranted = null, RowBound = null };
 
-    /// <summary>The SQL of one where on the rows of <paramref name="type"/>, with the grammar and the code of the row access rules (<see cref="Condition"/>):
-    /// the where is read as the one rule of every user.</summary>
+    /// <summary>The SQL of one where on the rows of <paramref name="type"/>, read as an access rule is (<see cref="RecordFilter.Access"/>).</summary>
     public static string WhereCondition(RecordType type, JsonObject? where, string? userName, Func<object?, string> param)
     {
-        if (where is null || where.Count == 0) return "1 = 1";
-        var everyone = new RowAccessRule([], where) { Everyone = true };
-        return Condition(type with { RowAccess = [everyone], RowAccessDefaultAll = false, RowGrant = null }, [], userName, param) ?? "1 = 1";
+        var filter = new RecordFilter(type, param) { Access = true };
+        filter.Fixed(where, userName);
+        return where is { Count: > 0 } ? $"({filter.Condition})" : filter.Condition;
     }
 
-    private static string OrCondition(RecordType type, JsonNode? value, string? userName, Func<object?, string> param)
-        => value is JsonArray { Count: > 0 } branches && branches.All(b => b is JsonObject { Count: > 0 })
-            ? "(" + string.Join(" OR ", branches.Select(b => WhereCondition(type, (JsonObject)b!, userName, param))) + ")"
-            : "1 = 0";
-
-    /// <summary><c>lookup.field: value</c>, the row the lookup points to holds the value (the target is bound; else no row).</summary>
-    private static string PathCondition(RecordType type, string path, JsonNode? value, string? userName, Func<object?, string> param)
-    {
-        var parts = path.Split('.');
-        if (parts.Length is < 2 or > RecordPathHops.MaxParts || BoundTarget(type, parts[0]) is not { } target) return "1 = 0";
-        // lookup.lookup.field asks the next model the same way
-        var inner = WhereCondition(target, new JsonObject { [string.Join('.', parts[1..])] = value?.DeepClone() }, userName, param);
-        return $"{RecordSql.Column(type, parts[0])} IN (SELECT {RecordSql.Column(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {inner})";
-    }
-
-    private static RecordType? BoundTarget(RecordType type, string lookup)
+    /// <summary>The model a lookup points to, when the type is bound to it.</summary>
+    internal static RecordType? BoundTarget(RecordType type, string lookup)
         => type.Field(lookup) is { Type: "lookup", Target: { } key } && key != type.Key ? type.RowBound?.Targets.GetValueOrDefault(key) : null;
 
     /// <summary>The model a lookup of the type points to; null when the field is no lookup to a model.</summary>
@@ -120,14 +91,6 @@ public static partial class RecordRowAccess
         return WhereSql.Membership(type, exists, userName, param, entity => type.RowBound?.Entities.GetValueOrDefault(entity), own);
     }
 
-    // not a JsonArray: a node keeps its one parent; Or a notIn list
-    private static List<JsonNode?> Values(JsonNode? value)
-        => value is not JsonObject o ? [value] : (o["in"] ?? o["notIn"]) is JsonArray list ? list.ToList() : [];
-
-    private static bool IsNotIn(JsonNode? value) => value is JsonObject o && o["notIn"] is JsonArray;
-
-    private static bool? IsEmptyTest(JsonNode? value) => value is JsonObject { Count: 1 } o && IsYesNo(o["null"]) ? On(o["null"]) : null;
-
     /// <summary>The condition of <see cref="Condition"/> to add to a WHERE that exists, its values added to <paramref name="parameters"/>; empty when the user
     /// sees every row.</summary>
     public static string AndCondition(RecordType type, IReadOnlyCollection<string> roles, string? userName, List<object?> parameters)
@@ -144,39 +107,13 @@ public static partial class RecordRowAccess
         var any = new List<string>();
         foreach (var rule in mine)
         {
-            var all = new List<string>();
-            if (rule.From is { } from) all.Add(FromCondition(type, from, roles, userName, param));
-            foreach (var (name, value) in rule.Where ?? []) all.Add(EntryCondition(type, name, value, userName, param));
-            any.Add("(" + string.Join(" AND ", all) + ")");
+            var filter = new RecordFilter(type, param) { Access = true };
+            if (rule.From is { } from) filter.Add(FromCondition(type, from, roles, userName, param));
+            filter.Fixed(rule.Where, userName);
+            any.Add($"({filter.Condition})");
         }
         if (GrantCondition(type, param) is { } granted) any.Add(granted);   // or a granted row
         return "(" + string.Join(" OR ", any) + ")";
-    }
-
-    private static string EntryCondition(RecordType type, string name, JsonNode? value, string? userName, Func<object?, string> param)
-    {
-        switch (name)
-        {
-            case Exists: return ExistsCondition(type, value as JsonObject, userName, param);   // a membership
-            case Or: return OrCondition(type, value, userName, param);   // one of several wheres
-            case ActiveEmployee: return ActiveEmployeeCondition(userName, param);
-            case NoEmployee: return NoEmployeeCondition(userName, param);
-            case Candidate: return CandidateCondition(type, userName, param);
-        }
-        if (name.Contains('.')) return PathCondition(type, name, value, userName, param);   // the field of a looked-up row
-        if (RecordFields.Of(type, name) is not { } field) return "1 = 0";
-        var column = RecordSql.Column(type, name);
-        if (value is null) return column + " IS NULL";
-        if (IsEmptyTest(value) is { } empty) return column + (empty ? " IS NULL" : " IS NOT NULL");
-        var word = Str(value);
-        if (word is not null && WhereSql.IsUserWord(word)) return WhereSql.UserWord(column, word, userName, param);   // no employee = no row
-        var texts = Values(value).Select(v => Str(v) is User ? userName : Str(v) ?? v?.ToJsonString());
-        var converted = texts.Select(text => text is null ? null : RecordValues.Convert(field, text, userName)).ToList();
-        // "$user" of no user, or a value that does not fit
-        if (converted.Count == 0 || converted.Any(c => c is null or EntityJson.NotConvertible)) return "1 = 0";
-        if (converted.Count == 1 && value is not JsonObject) return $"{column} = {param(converted[0])}";
-        var list = string.Join(", ", converted.Select(param));
-        return IsNotIn(value) ? $"({column} IS NULL OR {column} NOT IN ({list}))" : $"{column} IN ({list})";
     }
 
     /// <summary>The lookup <paramref name="from"/> points to a row the user may see by the target's own row access (the target is bound with the type; else no
@@ -295,13 +232,10 @@ public static partial class RecordRowAccess
     /// when no entity of the model has that name or it has no table. A secret property is left out, so no condition, label or step can name it.</summary>
     public static AdoptedTable? EntityTable(Microsoft.EntityFrameworkCore.Metadata.IModel model, string name)
     {
-        var efType = model.GetEntityTypes().FirstOrDefault(t => !t.IsOwned() && t.ClrType.Name == name && t.GetTableName() is not null);
-        if (efType?.GetTableName() is not { } tableName) return null;
-        var store = Microsoft.EntityFrameworkCore.Metadata.StoreObjectIdentifier.Table(tableName, efType.GetSchema());
-        var columns = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var property in efType.GetProperties())
-            if (!property.IsSecret() && property.GetColumnName(store) is { } column) columns[property.Name] = "[" + column.Replace("]", "]]") + "]";
-        return new AdoptedTable($"[{(efType.GetSchema() ?? "dbo").Replace("]", "]]")}].[{tableName.Replace("]", "]]")}]", columns);
+        if (NamedTable.Of(model, name) is not { } table) return null;
+        static string Bracket(string text) => $"[{text.Replace("]", "]]", StringComparison.Ordinal)}]";
+        return new AdoptedTable($"{Bracket(table.Schema)}.{Bracket(table.Table)}",
+            table.Columns.Keys.ToDictionary(column => column, Bracket, StringComparer.Ordinal)) { Key = table.Key is { } key ? Bracket(key) : null };
     }
 
     /// <summary>Adds the condition to a record filter (nothing when the user may see every row).</summary>

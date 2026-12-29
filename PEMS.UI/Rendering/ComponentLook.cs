@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 namespace PEMS.UI.Rendering;
 
 /// <summary>
-/// Typed Baseline (owner decision 2026-12-02, guideline 02 section 1; SCRUM-934, named variant by SCRUM-1024). A component's base variant
+/// Typed Baseline (owner decision 2026-12-02, guideline 02 section 1). A component's base variant
 /// <c>default</c> is its baseline look; a screen that shows it differently sets <c>options.variant</c> (a general look name: <c>minimal</c>,
 /// <c>toolbar</c>, <c>icons</c>, never a screen name) and <c>options.size</c> (<c>sm</c>, <c>md</c>, <c>lg</c>). Every component instance of a
 /// page accepts both. A component whose own options declare one of them maps it itself (its variant table); for every other component the
@@ -19,7 +19,7 @@ public static partial class ComponentLook
     public const string Size = "size";
     public static readonly IReadOnlyList<string> Options = [Variant, Size];
 
-    /// <summary>SCRUM-1217: the third shared setting, extra classes after the component's own; the page engine adds them to the root of a component that
+    /// <summary>The third shared setting, extra classes after the component's own; the page engine adds them to the root of a component that
     /// does not map css itself.</summary>
     public const string Css = "css";
 
@@ -31,10 +31,10 @@ public static partial class ComponentLook
 
     public static bool IsValidCss(string? css) => css is not null && CssPattern().IsMatch(css);
 
-    /// <summary>The base variant: the baseline look, the same as no variant (SCRUM-1024).</summary>
+    /// <summary>The base variant: the baseline look, the same as no variant.</summary>
     public const string Default = "default";
 
-    /// <summary>The name the look input had before SCRUM-1024, still read as the variant of a component that gives <c>type</c> no meaning of its own.</summary>
+    /// <summary>The name the look input had at first, still read as the variant of a component that gives <c>type</c> no meaning of its own.</summary>
     public const string LegacyVariant = "type";
 
     /// <summary>The attribute an option is written as on the component's root.</summary>
@@ -44,7 +44,7 @@ public static partial class ComponentLook
     public const string NamePatternText = "^[a-z0-9][a-z0-9-]{0,63}$";
 
     /// <summary>
-    /// SCRUM-1213: the schema annotation of a look option the manifest generator adds for a component that does not declare it itself, so every
+    /// The schema annotation of a look option the manifest generator adds for a component that does not declare it itself, so every
     /// manifest shows <c>variant</c> (default <c>default</c>) while the page engine, not the component, applies it.
     /// </summary>
     public const string EngineProvided = "x-pems-engine";
@@ -53,7 +53,7 @@ public static partial class ComponentLook
     [GeneratedRegex(NamePatternText, RegexOptions.CultureInvariant)]
     private static partial Regex NamePattern();
 
-    /// <summary>The message of a refused name, the same for components and forms (SCRUM-936).</summary>
+    /// <summary>The message of a refused name, the same for components and forms.</summary>
     public const string NameRule =
         "A variant or size is a general look name in lower case letters, digits and hyphens (default, minimal, toolbar, icons; sm, md, lg), "
         + "never a screen name.";
@@ -64,7 +64,7 @@ public static partial class ComponentLook
     public static string? Named(string? variant) => variant == Default ? null : variant;
 
     /// <summary>
-    /// SCRUM-1024: moves a legacy <c>type</c> of the options to <c>variant</c> when the component gives <c>type</c> no meaning of its own and the
+    /// Moves a legacy <c>type</c> of the options to <c>variant</c> when the component gives <c>type</c> no meaning of its own and the
     /// options set no variant, so a definition written before the rename keeps its look. Returns whether it moved.
     /// </summary>
     public static bool ReadLegacy(JsonObject? options, bool declaresType)
@@ -96,7 +96,7 @@ public static partial class ComponentLook
         if (end < 0) return html;
         if (css is not null)
         {
-            // SCRUM-1217: the css setting goes after the component's own classes
+            // The css setting goes after the component's own classes
             var classAt = html.IndexOf(" class=\"", start, end - start, StringComparison.Ordinal);
             if (classAt >= 0)
             {

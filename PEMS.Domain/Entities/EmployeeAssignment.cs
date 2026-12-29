@@ -12,7 +12,7 @@ public class EmployeeAssignment : BaseEntity
     public int EmployeeId { get; set; }
     public Employee? Employee { get; set; }
 
-    public DateTime StartDate { get; set; } = DateTime.Now;
+    public DateTime StartDate { get; set; } = Clock.Now;
 
     public DateTime? EndDate { get; set; }
 
@@ -24,7 +24,7 @@ public class EmployeeAssignment : BaseEntity
 
     public string? Notes { get; set; }
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     public bool IsEffective(DateTime now) => IsActive && StartDate <= now && (!EndDate.HasValue || EndDate.Value >= now);
 }

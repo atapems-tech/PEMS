@@ -4,8 +4,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// The two inputs of a model's derived form that are not plain values. - A file field. An edit without a new file keeps the old key. - A reference field: a
-// value set or changed points to an owner row the user may edit, so a preset owner from the query cannot attach a record to a row the user may not change.
+// The input of a model's derived form that is no plain value: a file field. An edit without a new file keeps the old key.
 public static class RecordFormInputs
 {
     /// <summary>The upload parameters of a file field whose file comes in <paramref name="formField"/>; required only while creating (an edit keeps the stored
@@ -39,33 +38,5 @@ public static class RecordFormInputs
             else values[formField] = null;
         }
         return (null, invocation with { Values = values });
-    }
-
-    /// <summary>The refusal of a reference value whose owner row the user may not edit (or that is gone): every reference field of <paramref name="row"/> set
-    /// to a new value, on its form field.</summary>
-    public static async Task<ActionOutcome?> CheckOwnersAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? parameters,
-        IReadOnlyDictionary<string, object?> row,
-        IReadOnlyDictionary<string, object?>? current, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
-    {
-        foreach (var field in type.Fields.Where(f => f.Type == ModelReferences.Type))
-        {
-            if (row.GetValueOrDefault(field.Name) is not string text || Equals(text, current?.GetValueOrDefault(field.Name))
-                || ModelReferences.Parse(text) is not { } owner) continue;
-            if (await MayEditAsync(services, db, owner, roles, userName, ct)) continue;
-            var refusal = EngineText("record.youMayNotAttachRecord");
-            var formField = (parameters?["map"] as JsonObject ?? []).FirstOrDefault(m => Str(m.Value) == field.Name).Key;
-            return formField is null ? ActionOutcome.Refused(refusal) : ActionOutcome.Refused(formField, refusal);
-        }
-        return null;
-    }
-
-    /// <summary>Whether the user may edit the owner row: its edit permission, the row and its row access.</summary>
-    public static async Task<bool> MayEditAsync(IServiceProvider services, PEMSDbContext db, ReferenceValue owner, IReadOnlyCollection<string> roles,
-        string? userName, CancellationToken ct)
-    {
-        return await services.GetRequiredService<RecordTypeRegistry>().GetAsync(owner.Target, ct) is { } target
-            && await RecordAccess.CanWriteAsync(services, target, target.EditPermission, roles, ct)
-            && await RecordFields.RowAsync(db, target, owner.Id, ct) is not null
-            && await RecordRowAccess.CanSeeAsync(db, target, owner.Id, roles, userName, ct);
     }
 }

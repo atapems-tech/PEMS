@@ -117,10 +117,7 @@
         "lookups": [{ "name": "by", "field": "changed-by", "label": "{first-name} {last-name}" }],
         "as": { "date": "changed-date", "from": "from-status", "to": "to-status" }
       },
-      "master-entity": {
-        "permissions": { "create": "InventoryMasterData.Create", "edit": "InventoryMasterData.Edit" },
-        "fields": { "Code": "read-write", "Name": "read-write", "IsActive": "read-write", "CreatedDate": "read-write" }
-      },
+      "master-rights": { "create": "InventoryMasterData.Create", "edit": "InventoryMasterData.Edit" },
       "master-form": {
         "warnOnLeave": true,
         "create": { "openIn": "dialog", "submitLabel": { "en": "Create", "fa": "ایجاد" }, "save": { "redirect": "/p/{page}", "handler": "record.create", "gate": "create" } },
@@ -155,6 +152,29 @@
       }
     },
     "seed": {
+      "material-uom": {
+        "title": { "en": "Units of measure", "fa": "واحدهای اندازه‌گیری" },
+        "payload": {
+          "list": "material-uom",
+          "owner": "platform",
+          "table": { "entity": "MaterialUOM", "key": "Code" },
+          "columns": ["key", "name"],
+          "rows": [
+            ["PCS", "Piece"],
+            ["SET", "Set"],
+            ["KG", "Kilogram"],
+            ["MT", "Metric Ton"],
+            ["LT", "Liter"],
+            ["MTR", "Meter"],
+            ["ROLL", "Roll"],
+            ["BOX", "Box"],
+            ["PAIR", "Pair"],
+            ["NO", "Number"],
+            ["DRUM", "Drum"],
+            ["BAG", "Bag"]
+          ]
+        }
+      },
       "warehouse-warehouses": {
         "title": { "en": "Warehouses", "fa": "انبارها" },
         "payload": {
@@ -258,31 +278,20 @@
         }
       },
       "warehouse-entities": {
-        "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
+        "title": { "en": "Tables of the module: who may write which fields from a feed or an import", "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد" },
         "payload": {
           "module": "Warehouse",
           "entities": {
-            "MaterialUOM": { "use": "master-entity", "key": "MaterialUOMId", "fields": { "Description": "read-write", "ConversionFactor": "read-write" } },
-            "MaterialCategory": { "use": "master-entity", "key": "MaterialCategoryId", "fields": { "Description": "read-write", "ParentCategoryId": "read-write" } },
-            "StorageLocation": { "use": "master-entity", "key": "StorageLocationId", "fields": { "WarehouseId": "read-write", "ParentLocationId": "read-write" } },
+            "MaterialUOM": { "use": "master-rights", "fields": ["Code", "Name", "IsActive", "CreatedDate", "Description", "ConversionFactor"] },
+            "MaterialCategory": { "use": "master-rights", "fields": ["Code", "Name", "IsActive", "CreatedDate", "Description", "ParentCategoryId"] },
+            "StorageLocation": { "use": "master-rights", "fields": ["Code", "Name", "IsActive", "CreatedDate", "WarehouseId", "ParentLocationId"] },
             "SparePart": {
-              "key": "SparePartId",
-              "fields": {
-                "PartNumber": "read-write",
-                "PartName": "read-write",
-                "Manufacturer": "read-write",
-                "Model": "read-write",
-                "Unit": "read-write",
-                "Description": "read-write",
-                "QuantityOnHand": "read-write",
-                "MinStockLevel": "read-write",
-                "ReorderPoint": "read-write",
-                "StorageLocation": "read-write",
-                "IsActive": "read-write",
-                "CreatedDate": "read-write"
-              }
+              "fields": [
+                "PartNumber", "PartName", "Manufacturer", "Model", "Unit", "Description", "QuantityOnHand", "MinStockLevel", "ReorderPoint",
+                "StorageLocation", "IsActive", "CreatedDate"
+              ]
             },
-            "Warehouse": { "use": "master-entity", "key": "WarehouseId", "fields": { "Description": "read-write" } }
+            "Warehouse": { "use": "master-rights", "fields": ["Code", "Name", "IsActive", "CreatedDate", "Description"] }
           }
         }
       }

@@ -114,12 +114,10 @@
           "transaction": false,
           "steps": [
             {
-              "handler": "phase.check",
-              "recordType": "work.work-order",
-              "part": "Crew",
-              "action": "Add",
-              "optional": true,
-              "values": { "recordId": "field:workOrderId", "recordRef": "field:code" }
+              "use": "work.part-check",
+              "with": { "part": "Crew", "action": "Add", "gate": "requirements" },
+              "when": "not isEmpty(values.workOrderId)",
+              "values": { "row": "field:code" }
             },
             {
               "as": "crew",
@@ -127,13 +125,10 @@
               "deny": [{ "when": "isEmpty(values.code) or isEmpty(values.name)", "message": { "en": "Crew code and name are required.", "fa": "کد و نام Crew الزامی هستند." } }]
             },
             {
-              "handler": "phase.record",
-              "recordType": "work.work-order",
-              "part": "Crew",
-              "action": "Add",
-              "optional": true,
-              "audit": "Code={code}; Name={name}",
-              "values": { "recordId": "field:workOrderId", "recordRef": "step:crew.id" }
+              "use": "work.part-note",
+              "with": { "part": "Crew", "action": "Add" },
+              "when": "not isEmpty(values.workOrderId)",
+              "values": { "row": "step:crew.id", "after": "text:Code={code}; Name={name}" }
             }
           ]
         },
@@ -180,27 +175,14 @@
         "redirect": "/p/work-order-details?id={workOrderId}",
         "transaction": false,
         "steps": [
-          {
-            "handler": "phase.check",
-            "recordType": "work.work-order",
-            "part": "Crew",
-            "action": "Add",
-            "values": { "recordId": "field:workOrderId", "recordRef": "field:code" }
-          },
+          { "use": "work.part-check", "with": { "part": "Crew", "action": "Add", "gate": "requirements" }, "values": { "row": "field:code" } },
           {
             "as": "crew",
             "handler": "record.create",
             "writes": ["code", "name", "work-order"],
             "deny": [{ "when": "isEmpty(values.code) or isEmpty(values.name)", "message": { "en": "Crew code and name are required.", "fa": "کد و نام Crew الزامی هستند." } }]
           },
-          {
-            "handler": "phase.record",
-            "recordType": "work.work-order",
-            "part": "Crew",
-            "action": "Add",
-            "audit": "Code={code}; Name={name}",
-            "values": { "recordId": "field:workOrderId", "recordRef": "step:crew.id" }
-          }
+          { "use": "work.part-note", "with": { "part": "Crew", "action": "Add" }, "values": { "row": "step:crew.id", "after": "text:Code={code}; Name={name}" } }
         ]
       }
     }

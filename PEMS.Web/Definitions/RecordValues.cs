@@ -29,8 +29,6 @@ public static class RecordValues
         value = FieldNormalize.Clamp(field, value);
         if (value is string s)
         {
-            // target/id of a listed target
-            if (field.Type == ModelReferences.Type) return ModelReferences.Fit(field, s) ?? (object)new EntityJson.NotConvertible();
             var max = field.Type switch { "text" => field.MaxLength ?? (field.Multiline ? int.MaxValue : 200), "user" => 256, "file" => 400, _ => 100 };
             if (s.Length > max) return new EntityJson.NotConvertible();
             // a model's choice field takes the value of one of its choices only
@@ -85,10 +83,11 @@ public static class RecordValues
 
 /// <summary>Computed fields of a model: expressions over <c>values</c>, the record's fields as the deny rules see them (dates as ISO text, numbers), and
 /// <c>settings</c>, the newest active row of the settings model the field names (<c>"settings": "x-settings"</c>). <c>choices</c>, the title of the choice each
-/// field with choices holds (<c>choices.kind.fa</c>), so a stored text of it changes with the choices of the model.</summary>
+/// field with choices holds (<c>choices.kind.fa</c>), so a stored text of it changes with the choices of the model. <c>step.texts</c>, the words of the field
+/// (<c>texts</c>) in the language of the user.</summary>
 public static class RecordComputed
 {
-    public static readonly IReadOnlyCollection<string> Roots = ["values", "settings", "choices"];
+    public static readonly IReadOnlyCollection<string> Roots = ["values", "settings", "choices", "step"];
 
     /// <summary>Works out the computed fields of <paramref name="type"/> in declaration order (a later one sees the earlier results) into
     /// <paramref name="row"/>; the name of the first field whose result does not fit, else null.</summary>
@@ -107,7 +106,8 @@ public static class RecordComputed
                     : r.Value, StringComparer.Ordinal);
                 result = ExpressionCompiler.Compile(field.Compute!, Roots).Evaluate(new ExpressionContext(new Dictionary<string, object?>
                     { ["values"] = values, ["settings"] = settingsRow is null ? new Dictionary<string, object?>()
-                        : RecordRules.Shown(settingsRow), ["choices"] = Chosen(type, row) }, now));
+                        : RecordRules.Shown(settingsRow), ["choices"] = Chosen(type, row),
+                      ["step"] = new Dictionary<string, object?> { ["texts"] = EffectTexts.Of(field.ComputeTexts, CultureInfo.CurrentUICulture.Name) } }, now));
             }
             catch (ExpressionException broken) { BrokenConditions.Told(broken); return field.Name; }
             var text = result switch

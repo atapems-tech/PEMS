@@ -10,17 +10,7 @@
   },
   "payload": {
     "model": { "module": "supply", "slug": "po-authority-rule", "titleField": "approver-role" },
-    "shared": {
-      "columns": {
-        "level": "level",
-        "currency": "currency",
-        "minAmount": "min-amount",
-        "maxAmount": "max-amount",
-        "approverRole": "approver-role",
-        "description": "description",
-        "isActive": "is-active"
-      }
-    },
+    "shared": { "columns": ["level", "currency", "minAmount", "maxAmount", "approverRole", "description", "isActive"] },
     "menu": { "in": "admin.sub.ai", "order": 75, "key": "admin.poauthority", "title": { "en": "PO authority", "fa": "حد اختیار سفارش خرید" }, "icon": "bi-receipt-cutoff" },
     "storage": {
       "adopt": {

@@ -11,8 +11,8 @@ namespace PEMS.Persistence.Definitions;
 /// <c>{ kind, key, appKey, version, title: {fa, en}, payload }</c>. Every file is checked at load: the folder and the name agree with the envelope, every part
 /// is checked by its kind, and every translatable text carries both languages. A change to a file is picked up while the application runs; a
 /// file that became invalid keeps its last good version and is listed in <see cref="Problems"/>. A start-up with an invalid file fails when <see
-/// cref="DefinitionFileOptions.FailOnInvalid"/>. A file (<c>model</c>, <c>module</c>, <c>flow</c>, <c>screen</c>) gives every part it holds and its head by kind
-/// and key (<see cref="DefinitionSections"/>). A part that two files hold is a problem.</summary>
+/// cref="DefinitionFileOptions.FailOnInvalid"/>. A file gives every part it holds and its head by kind and key (<see cref="DefinitionSections"/>). A part
+/// that two files hold is a problem.</summary>
 public sealed class FileDefinitionStore : IDefinitionStore, IDisposable
 {
     private static readonly string[] Languages = ["fa", "en"];
@@ -133,8 +133,7 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDisposable
         catch (JsonException ex) { Bad("", "Not valid JSON: " + ex.Message); return []; }
         if (root is null) { Bad("", "The file must be one JSON object."); return []; }
 
-        string? Str(string name) => root[name] is JsonValue v && v.GetValueKind() == JsonValueKind.String ? (string?)v : null;
-        var kind = Str("kind"); var key = Str("key"); var appKey = Str("appKey") ?? "core";
+        var kind = Str(root["kind"]); var key = Str(root["key"]); var appKey = Str(root["appKey"]) ?? "core";
         if (string.IsNullOrWhiteSpace(kind)) { Bad("/kind", "kind is required."); return []; }
         if (string.IsNullOrWhiteSpace(key)) { Bad("/key", "key is required."); return []; }
         var parts = rel.Split('/');

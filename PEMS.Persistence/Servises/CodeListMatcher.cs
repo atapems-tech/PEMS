@@ -1,9 +1,9 @@
-using System.Reflection;
+using System.Globalization;
 using System.Text.Json.Nodes;
-using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Application.Numbering;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Definitions;
 
 namespace PEMS.Persistence.Services;
 
@@ -12,7 +12,7 @@ namespace PEMS.Persistence.Services;
 /// trimmed and upper-cased; the steps are tried in order and the first row (by key) that fits wins: <c>code</c> (the code, without case), <c>alias</c> (one
 /// of the comma-separated aliases), <c>name</c> (the whole name), <c>near</c> (the text starts with the code, or the name contains the text, or the text
 /// contains the name) and <c>contains</c> (the name contains the text). Only the rows whose <c>active</c> property is true are read, once per instance. A
-/// matcher whose entity or property cannot be found is not defined. Nothing here names a list or a module.</summary>
+/// matcher whose table or column cannot be found is not defined. Nothing here names a list or a module.</summary>
 public sealed class CodeListMatcher(PEMSDbContext db, IDefinitionStore definitions) : ICodeListMatcher
 {
     public static readonly IReadOnlySet<string> Steps = new HashSet<string>(CodeListSteps.All, StringComparer.Ordinal);
@@ -55,31 +55,20 @@ public sealed class CodeListMatcher(PEMSDbContext db, IDefinitionStore definitio
             && Word(spec["name"]) is { } name)
         {
             var steps = (spec["steps"] as JsonArray ?? []).Select(Str).OfType<string>().Where(Steps.Contains).ToList();
-            var clr = db.Model.GetEntityTypes().FirstOrDefault(e => e.ClrType.Name == entity && !e.HasSharedClrType)?.ClrType;
-            if (clr is not null && steps.Count > 0 && db.Model.FindEntityType(clr)?.FindPrimaryKey() is { Properties: [{ ClrType: var keyType } keyProperty] }
-                && keyType == typeof(int))
-            {
-                var task = (Task<IReadOnlyList<Row>?>)typeof(CodeListMatcher)
-                    .GetMethod(nameof(ReadAsync), BindingFlags.NonPublic | BindingFlags.Instance)!.MakeGenericMethod(clr)
-                    .Invoke(this, [keyProperty.Name, code, name, Word(spec["aliases"]), Word(spec["active"]), ct])!;
-                if (await task is { } rows) loaded = new Loaded(steps, rows);
-            }
+            if (steps.Count > 0 && await db.TableAsync(entity, ct) is { Table.Key: not null } table
+                && await ReadAsync(table, code, name, Word(spec["aliases"]), Word(spec["active"]), ct) is { } rows) loaded = new Loaded(steps, rows);
         }
         return _loaded[key] = loaded;
     }
 
-    private async Task<IReadOnlyList<Row>?> ReadAsync<T>(string key, string code, string name, string? aliases, string? active, CancellationToken ct) where T
-        : class
+    private static async Task<IReadOnlyList<Row>?> ReadAsync(TableRows table, string code, string name, string? aliases, string? active, CancellationToken ct)
     {
-        PropertyInfo? Of(string? property) => property is not null && typeof(T).GetProperty(property) is { } found && !found.IsSecret() ? found : null;
-        if (Of(key) is not { } keyInfo || Of(code) is not { } codeInfo || Of(name) is not { } nameInfo) return null;
-        var aliasInfo = Of(aliases);
-        var activeInfo = Of(active);
-        if (aliases is not null && aliasInfo is null || active is not null && (activeInfo is null || activeInfo.PropertyType != typeof(bool))) return null;
-        var rows = await db.Set<T>().AsNoTracking().ToListAsync(ct);
-        return rows.Where(r => activeInfo is null || (bool)activeInfo.GetValue(r)!)
-            .Select(r => new Row(Convert.ToInt32(keyInfo.GetValue(r)), codeInfo.GetValue(r)?.ToString() ?? "", nameInfo.GetValue(r)?.ToString() ?? "",
-                aliasInfo?.GetValue(r)?.ToString() ?? ""))
-            .OrderBy(r => r.Id).ToList();
+        var asked = new[] { code, name, aliases, active }.OfType<string>().ToList();
+        if (!asked.All(table.Columns.ContainsKey) || active is not null && table.Columns[active].Type != typeof(bool)) return null;
+        var rows = await table.ReadAsync(asked, new Dictionary<string, object?>(), ct);
+        string Text(Dictionary<string, object?> row, string? column)
+            => column is null ? "" : Convert.ToString(row[column], CultureInfo.InvariantCulture) ?? "";
+        return rows.Where(r => active is null || (bool)r[active]!)
+            .Select(r => new Row(table.KeyOf(r), Text(r, code), Text(r, name), Text(r, aliases))).ToList();
     }
 }

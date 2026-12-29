@@ -1,13 +1,5 @@
 {
   "addresses": {
-    "/d/operation-arguments-grid": {
-      "key": "operation-arguments-grid",
-      "kind": "data-source",
-      "parameters": {},
-      "permission": "Definitions.View",
-      "provider": "operation-arguments",
-      "serves": "grid"
-    },
     "/d/operation-catalog-grid": {
       "key": "operation-catalog-grid",
       "kind": "data-source",
@@ -20,7 +12,6 @@
   "appliers": {},
   "definitions": {
     "data-source": [
-      "operation-arguments-grid",
       "operation-catalog-grid"
     ]
   },
@@ -33,7 +24,6 @@
   "roles": {
     "Definitions.Editor": {
       "may": {
-        "/d/operation-arguments-grid": true,
         "/d/operation-catalog-grid": true
       },
       "menu": {},
@@ -41,7 +31,6 @@
     },
     "SystemAdmin": {
       "may": {
-        "/d/operation-arguments-grid": true,
         "/d/operation-catalog-grid": true
       },
       "menu": {},

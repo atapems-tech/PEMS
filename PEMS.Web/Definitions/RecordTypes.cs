@@ -34,6 +34,9 @@ public sealed record RecordField(string Name, string Type, int? MaxLength = null
     /// <summary>The row a computed field reads as <c>settings.x</c> (<see cref="ComputedSettings"/>); null = the expression reads values only.</summary>
     public ComputedSettings? ComputeSettings { get; init; }
 
+    /// <summary>The words of a computed text in fa and en, read by the expression as <c>step.texts.name</c> (<see cref="EffectTexts"/>).</summary>
+    public JsonObject? ComputeTexts { get; init; }
+
     /// <summary>The number pattern of a text field (<c>RSK-{jyyyy}-{seq:4}</c>) the engine fills on create when the value is empty; see
     /// <see cref="RecordNumbering"/>.</summary>
     public string? Numbering { get; init; }
@@ -97,9 +100,6 @@ public sealed record RecordField(string Name, string Type, int? MaxLength = null
     public bool RequireActive { get; init; }
     /// <summary><c>"mustExist": { "where": { "is-active": true }, "message": { "fa": "...", "en": "..." } }</c> on a lookup.</summary>
     public System.Text.Json.Nodes.JsonObject? MustExist { get; init; }
-
-    /// <summary>The targets of a polymorphic reference (models m.x; <see cref="ModelReferences"/>); null for every other field.</summary>
-    public IReadOnlyList<string>? Targets { get; init; }
 
     /// <summary>The most levels of a <c>tree</c> lookup (its parent field; <see cref="RecordTrees"/>); null for every other field.</summary>
     public int? TreeDepth { get; init; }
@@ -182,9 +182,6 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
 
     /// <summary>The named row gates and conditions of a model (null = none); see <see cref="RecordGates"/>.</summary>
     public RecordGateSet? Gates { get; init; }
-
-    /// <summary>What each phase of a record lets a user do with its parts (null = none); see <see cref="RecordPhaseAccess"/>.</summary>
-    public RecordPhaseAccess? PhaseAccess { get; init; }
 
     /// <summary>The save rules over values, settings and counts (null = none); see <see cref="RecordRules"/>.</summary>
     public IReadOnlyList<RecordRule>? Rules { get; init; }

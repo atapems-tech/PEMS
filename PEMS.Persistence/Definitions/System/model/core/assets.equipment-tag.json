@@ -74,21 +74,8 @@
             }
           ]
         },
+        "record": ["extractedTagId", "attachmentId"],
         "fields": [
-          {
-            "name": "extractedTagId",
-            "kind": "number",
-            "label": { "en": "Extracted tag id", "fa": "شناسه تگ استخراج‌شده" },
-            "required": true,
-            "messages": { "required": { "en": "The tag is required.", "fa": "تگ الزامی است." } }
-          },
-          {
-            "name": "attachmentId",
-            "kind": "number",
-            "label": { "en": "File id", "fa": "شناسه فایل" },
-            "required": true,
-            "messages": { "required": { "en": "The file is required.", "fa": "فایل الزامی است." } }
-          },
           {
             "field": "equipment",
             "required": true,

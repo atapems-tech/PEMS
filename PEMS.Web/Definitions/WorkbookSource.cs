@@ -182,17 +182,26 @@ public sealed class WorkbookProvider() : DefinitionHandler(ProviderKey), IFileSo
         {
             var columns = Objects(sheet["columns"]).ToList();
             var page = workbook.Worksheets.Add(SheetName(Text(sheet["name"], culture), workbook));
-            page.AddStyledHeaderRow(columns.Select(c => Text(c["header"], culture)).ToArray());
+            for (var c = 0; c < columns.Count; c++) page.Cell(1, c + 1).Value = Text(columns[c]["header"], culture);
+            if (columns.Count > 0) HeaderLook(page.Range(1, 1, 1, columns.Count).Style);
             var line = 2;
             foreach (var row in (data.GetValueOrDefault(Str(sheet["dataset"]) ?? "") ?? []).OfType<JsonObject>())
             {
                 for (var c = 0; c < columns.Count; c++) Write(page.Cell(line, c + 1), row[Str(columns[c]["field"])!]);
                 line++;
             }
-            page.FinalizeExportSheet();
+            page.Columns().AdjustToContents();
+            page.SheetView.FreezeRows(1);
             page.RightToLeft = culture.TextInfo.IsRightToLeft;
         }
         return Saved(workbook);
+
+        static void HeaderLook(IXLStyle style)
+        {
+            style.Font.Bold = true;
+            style.Font.FontColor = XLColor.White;
+            style.Fill.BackgroundColor = XLColor.FromHtml("#1F4E78");
+        }
     }
 
     /// <summary>The shipped template with the named cells written.</summary>

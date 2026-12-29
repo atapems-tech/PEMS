@@ -20,7 +20,7 @@ public class RichTextSanitizerService : IRichTextSanitizerService
         {
             "p", "br", "b", "strong", "i", "em", "u", "s", "strike", "span", "div",
             "ul", "ol", "li", "a", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote",
-            "table", "thead", "tbody", "tr", "td", "th", "font", "hr", "sub", "sup", "img"
+            "table", "thead", "tbody", "tr", "td", "th", "font", "hr", "sub", "sup", "img", "code"
         })
         {
             _sanitizer.AllowedTags.Add(tag);

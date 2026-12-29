@@ -42,7 +42,9 @@
             "kind": "update-records",
             "model": "documents.transmittal",
             "match": { "id": "id" },
-            "set": { "response-due-date": "if(record['response-required'] == true, addWorkingDays(now(), coalesce(number(posted.responseDueWorkingDays), 10)), null)" }
+            "set": {
+              "response-due-date": "if(record['response-required'] == true, addWorkingDays(now(), coalesce(number(posted.responseDueWorkingDays), settings['documents.settings']['answer-days'])), null)"
+            }
           }
         ]
       },

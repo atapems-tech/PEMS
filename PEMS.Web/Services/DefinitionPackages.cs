@@ -13,10 +13,9 @@ using PEMS.Web.Api.V1;
 namespace PEMS.Web.Services;
 
 /// <summary>The one service of definition packages; see <see cref="IDefinitionPackages"/>. Scoped: it shares the request's database context.</summary>
-public sealed class DefinitionPackages(IConfiguration configuration, IDefinitionService definitions, PEMSDbContext db, TimeProvider? clock = null)
+public sealed class DefinitionPackages(IConfiguration configuration, IDefinitionService definitions, PEMSDbContext db)
     : IDefinitionPackages
 {
-    private readonly TimeProvider _clock = clock ?? TimeProvider.System;
     /// <summary>The end of the name of an exported definitions package.</summary>
     public const string FileSuffix = ".pems-definitions.zip";
 
@@ -42,17 +41,18 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
         {
             // a part leaves as the definition that holds it, once: only a whole definition can come in
             if (await ServedDefinitions.FindAsync(definitions, v.Reference, drafts: false, ct) is not { } served)
-                return new(items, new($"The definition {v.Reference} does not exist.", $"تعریف {v.Reference} وجود ندارد."));
+                return new(items, PackageText.Of("package.definitionDoesNotExist", v.Reference));
             if (!rows.TryAdd(served.Row.Id, v.Version))
             {
                 if (rows[served.Row.Id] == v.Version) continue;
-                return new(items, new($"{v.Reference} is asked in two versions; a package holds one.", $"از {v.Reference} دو نسخه خواسته شده؛ بسته یکی را دارد."));
+                return new(items,
+                    PackageText.Of("package.askedInTwoVersions", v.Reference));
             }
             var exported = await definitions.ExportAsync(served.Row.Id, v.Version, ct);
             if (!exported.Success || exported.Value!.Items.Count == 0)
                 return new(items, v.Version is { } n
-                    ? new($"Version {n} of {v.Reference} no longer exists.", $"نسخهٔ {n} از {v.Reference} دیگر نیست.")
-                    : new($"The definition {v.Reference} has no published version.", $"تعریف {v.Reference} نسخهٔ منتشرشده ندارد."));
+                    ? PackageText.Of("package.versionNoLongerExists", n, v.Reference)
+                    : PackageText.Of("package.definitionNoPublishedVersion", v.Reference));
             items.AddRange(exported.Value.Items);
         }
         return new(items, null);
@@ -76,7 +76,7 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
     {
         var collected = await CollectAsync(versions, ct);
         if (!collected.Ok) return new(null, "", collected.Problem);
-        if (collected.Items.Count == 0) return new(null, "", new("There is nothing to export.", "چیزی برای خروجی نیست."));
+        if (collected.Items.Count == 0) return new(null, "", PackageText.Of("package.nothingToExport"));
         var bytes = MigrationPackageBuilder.Build(PackageKind.Definitions, null, ProductVersion, null, collected.Items.Select(ManifestName).ToList(), [],
             Files(collected.Items), null, null);
         return new(bytes, fileStem + FileSuffix, null);
@@ -84,7 +84,7 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
 
     public DefinitionPackageFile Read(byte[] package)
     {
-        if (package is null || package.Length == 0) return DefinitionPackageFile.Refused("The file is empty.", "فایل خالی است.");
+        if (package is null || package.Length == 0) return DefinitionPackageFile.Refused(PackageText.Of("file.fileEmpty"));
         return IsZip(package) ? ReadPackage(package) : ReadOlderJson(package);
     }
 
@@ -103,7 +103,7 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
                 try { item = JsonSerializer.Deserialize<DefinitionPackageItem>(bytes, Json); }
                 catch (JsonException) { item = null; }
                 if (item is null || string.IsNullOrWhiteSpace(item.Kind) || string.IsNullOrWhiteSpace(item.Key))
-                    return DefinitionPackageFile.Refused($"The file '{path}' of the package is not a definition.", $"فایل «{path}» در بسته تعریف نیست.");
+                    return DefinitionPackageFile.Refused(PackageText.Of("package.filePackageNotDefinition", path));
                 items.Add(item with
                 {
                     AppKey = string.IsNullOrWhiteSpace(item.AppKey) ? "core" : item.AppKey, TitleJson = item.TitleJson ?? "", PayloadJson = item.PayloadJson
@@ -115,7 +115,7 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
         catch (PackageRefusedException e)
         {
             var refused = DefaultTexts.Format("package.refused", e.Message);   // the texts are in default-texts.json
-            return DefinitionPackageFile.Refused(DefaultTexts.In(refused, "en"), DefaultTexts.In(refused, "fa"));
+            return DefinitionPackageFile.Refused(Both(refused));
         }
     }
 
@@ -128,22 +128,21 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
         try { resource = JsonSerializer.Deserialize<DefinitionPackageResource>(json, Json); }
         catch (JsonException) { resource = null; }
         if (resource is null || resource.Format != DefinitionPackage.CurrentFormat)
-            return DefinitionPackageFile.Refused("The file is neither a migrator package (.zip) "
-                + "nor a definition package (pems.definitions/1).", "این فایل نه بستهٔ مهاجرت (‎.zip) است و نه بستهٔ تعریف (pems.definitions/1).");
+            return DefinitionPackageFile.Refused(PackageText.Of("package.unknownFile"));
         return new(null, null, new Dictionary<string, byte[]>(), resource.ToPackage().Items, null);
     }
 
     public async Task<DefinitionPackageImport> ImportAsync(DefinitionPackageFile package, string actor, CancellationToken ct = default)
     {
         var items = package.Definitions;
-        if (items.Count == 0) return new(false, new("The package has no definitions.", "بسته تعریفی ندارد."));
-        var imported = await definitions.ImportAsync(new DefinitionPackage(DefinitionPackage.CurrentFormat, _clock.GetUtcNow().UtcDateTime, items),
+        if (items.Count == 0) return new(false, PackageText.Of("package.packageNoDefinitions"));
+        var imported = await definitions.ImportAsync(new DefinitionPackage(DefinitionPackage.CurrentFormat, Clock.UtcNow, items),
             actor, package.IsOfVendor, ct);
         if (!imported.Success)
         {
             var first = imported.Errors?.FirstOrDefault();
             var reason = first is null ? imported.Code ?? "refused" : $"{first.Pointer} {first.Message}".Trim();
-            return new(false, new($"The definitions were not imported: {reason}", $"تعریف‌ها وارد نشدند: {reason}"));
+            return new(false, PackageText.Of("package.definitionsWereNotImported", reason));
         }
         var result = imported.Value!;
         if (result.DefinitionIds.Count == 0) return new(true, Both(DefaultTexts.Text("package.nothingNew")));

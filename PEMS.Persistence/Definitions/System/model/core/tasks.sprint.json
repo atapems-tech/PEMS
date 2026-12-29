@@ -106,7 +106,7 @@
             { "name": "stateLabel", "expression": "row.stateCode", "texts": "tasks.sprint.status" },
             {
               "name": "period",
-              "expression": "trim(coalesce(left(text(row['start-date']), 10), '') + if(row['start-date'] != null or row['end-date'] != null, ' - ', '') + coalesce(left(text(row['end-date']), 10), ''))"
+              "expression": "trim(coalesce(dateOf(row['start-date']), '') + if(row['start-date'] != null or row['end-date'] != null, ' - ', '') + coalesce(dateOf(row['end-date']), ''))"
             },
             { "name": "counts", "expression": "'' + text(row.toDoCount) + ' / ' + text(row.inProgressCount) + ' / ' + text(row.doneCount)" },
             { "name": "canStart", "gate": "start" },
@@ -212,6 +212,17 @@
         "order": "start-date",
         "first": [{ "value": "", "label": { "fa": "بک‌لاگ", "en": "Backlog" } }],
         "where": { "work-space": "param:id", "status": { "ne": "closed" } }
+      },
+      "tm-sprint-options-of-a-task": {
+        "title": { "fa": "اسپرینت‌های باز فضای یک وظیفه", "en": "Open sprints of the space of a task" },
+        "permission": "Task.Create",
+        "kind": "provider",
+        "provider": "record-options",
+        "label": "{name}",
+        "order": "start-date",
+        "first": [{ "value": "", "label": { "fa": "بک‌لاگ", "en": "Backlog" } }],
+        "where": { "status": { "ne": "closed" }, "exists": { "model": "tasks.item", "match": { "work-space": "work-space" }, "where": { "id": "param:id" } } },
+        "keepCurrent": { "id": "param:id", "model": "tasks.item", "field": "sprint", "suffix": { "fa": "بسته", "en": "closed" } }
       },
       "tm-sprint-key-options-opts": {
         "title": { "fa": "اسپرینت‌های باز یک فضا", "en": "Open sprints of a space" },

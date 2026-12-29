@@ -10,17 +10,7 @@
   },
   "payload": {
     "model": { "module": "maintenance", "slug": "failure-mode", "titleField": "name" },
-    "shared": {
-      "columns": {
-        "code": "code",
-        "name": "name",
-        "nameFa": "name-fa",
-        "description": "description",
-        "equipmentClassId": "equipment-class",
-        "causeIds": "causes",
-        "isActive": "is-active"
-      }
-    },
+    "shared": { "columns": ["code", "name", "nameFa", "description", "isActive", { "equipmentClassId": "equipment-class", "causeIds": "causes" }] },
     "storage": {
       "adopt": {
         "table": { "name": "FailureModes", "key": "FailureModeId" },
@@ -123,7 +113,6 @@
                 }
               ],
               "inputId": "failure-mode-filters",
-              "settings": { "variant": "minimal" },
               "resetUrl": "/p/failure-mode-catalog"
             },
             { "id": "catalog", "list": "def:entity-list" }

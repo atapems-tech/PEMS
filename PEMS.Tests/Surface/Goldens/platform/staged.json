@@ -152,6 +152,24 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/staged-import-row-choices": {
+      "key": "staged-import-row-choices",
+      "kind": "data-source",
+      "parameters": {
+        "label": "{sheet-name} {source-row-number}: {preview-title}",
+        "order": [
+          "sheet-name",
+          "row-number"
+        ],
+        "recordType": "core.staged-import-row",
+        "where": {
+          "batch": "param:id"
+        }
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
     "/p/staged-import-review": {
       "key": "staged-import-review",
       "kind": "page",
@@ -561,7 +579,8 @@
     "data-source": [
       "staged-import-group-counts",
       "staged-import-review-batch",
-      "staged-import-review-rows"
+      "staged-import-review-rows",
+      "staged-import-row-choices"
     ],
     "page": [
       "staged-import-review"
@@ -579,6 +598,7 @@
         "/d/staged-import-group-counts": true,
         "/d/staged-import-review-batch": true,
         "/d/staged-import-review-rows": true,
+        "/d/staged-import-row-choices": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -612,6 +632,7 @@
         "/d/staged-import-group-counts": true,
         "/d/staged-import-review-batch": true,
         "/d/staged-import-review-rows": true,
+        "/d/staged-import-row-choices": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -645,6 +666,7 @@
         "/d/staged-import-group-counts": true,
         "/d/staged-import-review-batch": true,
         "/d/staged-import-review-rows": true,
+        "/d/staged-import-row-choices": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -678,6 +700,7 @@
         "/d/staged-import-group-counts": true,
         "/d/staged-import-review-batch": true,
         "/d/staged-import-review-rows": true,
+        "/d/staged-import-row-choices": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -711,6 +734,7 @@
         "/d/staged-import-group-counts": true,
         "/d/staged-import-review-batch": true,
         "/d/staged-import-review-rows": true,
+        "/d/staged-import-row-choices": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -744,6 +768,7 @@
         "/d/staged-import-group-counts": true,
         "/d/staged-import-review-batch": true,
         "/d/staged-import-review-rows": true,
+        "/d/staged-import-row-choices": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -777,6 +802,7 @@
         "/d/staged-import-group-counts": true,
         "/d/staged-import-review-batch": true,
         "/d/staged-import-review-rows": true,
+        "/d/staged-import-row-choices": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -810,6 +836,7 @@
         "/d/staged-import-group-counts": true,
         "/d/staged-import-review-batch": true,
         "/d/staged-import-review-rows": true,
+        "/d/staged-import-row-choices": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -843,6 +870,7 @@
         "/d/staged-import-group-counts": true,
         "/d/staged-import-review-batch": true,
         "/d/staged-import-review-rows": true,
+        "/d/staged-import-row-choices": true,
         "/p/staged-import-review": true
       },
       "menu": {},
@@ -876,6 +904,7 @@
         "/d/staged-import-group-counts": true,
         "/d/staged-import-review-batch": true,
         "/d/staged-import-review-rows": true,
+        "/d/staged-import-row-choices": true,
         "/p/staged-import-review": true
       },
       "menu": {},

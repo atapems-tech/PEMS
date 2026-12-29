@@ -211,6 +211,17 @@ public sealed class ModelFlowSeparationTests
     }
 
     [Fact]
+    public void An_act_of_its_own_shows_the_title_of_its_step()   // SCRUM-1499
+    {
+        var flow = Flow();
+        var done = flow.Leaving("approval", "approve")!;
+        flow = flow with { Transitions = [done with { Action = "Complete" }] };
+        var history = new List<Dictionary<string, object?>> { new() { ["transition"] = "approve", ["action"] = "Complete", ["from-status"] = "approval", ["to-status"] = "approved" } };
+        var row = ModelWorkflowProvider.Rows(flow, 3, "approved", "fa", "history", [], history).Cast<Dictionary<string, object?>>().Single();
+        Assert.Equal((done.Title("fa"), "success"), ((string?)row["title"], (string?)row["tone"]));
+    }
+
+    [Fact]
     public void Record_types_and_flows_without_the_new_properties_are_unchanged()
     {
         // record type unchanged: the old workflow document is no model flow and still validates; a flow without the new properties reads as before (no separation, no start step)

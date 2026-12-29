@@ -20,7 +20,7 @@
       }
     },
     "fields": [
-      { "slug": "run", "type": "lookup", "title": { "fa": "اجرای تولید", "en": "Production run" }, "target": "production.run", "required": true },
+      { "slug": "run", "use": "production.of-run", "required": true },
       { "slug": "work-center", "use": "production.work-center" },
       {
         "slug": "equipment",

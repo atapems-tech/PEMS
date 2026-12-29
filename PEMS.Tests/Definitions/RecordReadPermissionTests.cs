@@ -272,7 +272,7 @@ public sealed class RecordReadPermissionTests
         using (var scope = services.CreateScope())   // the columns of the adopted model, as the start of the application resolves them
         {
             var record = (await services.GetRequiredService<RecordTypeRegistry>().GetAsync((string)step["parameters"]!["recordType"]!, default))!;
-            Assert.Empty(ModelAdoptions.Register(record, EntityCatalog.Default(), scope.ServiceProvider.GetRequiredService<PEMSDbContext>().Model));
+            Assert.Empty(ModelAdoptions.Register(record, scope.ServiceProvider.GetRequiredService<PEMSDbContext>().Model));
         }
         var start = new WorkflowStartAction(services.GetRequiredService<IServiceScopeFactory>());
         ActionInvocation By(string role) => new(new Dictionary<string, string?> { ["recordId"] = "7" }, "en", [role], null, (JsonObject)step["parameters"]!);

@@ -1,88 +1,123 @@
+using System.ComponentModel.DataAnnotations;
 using System.Reflection;
+using System.Text.Json.Nodes;
+using Microsoft.EntityFrameworkCore;
+using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Definitions;
+using PEMS.Persistence.Seed;
 
 namespace PEMS.Web.Definitions;
 
-// The entity layer of the definitions.
-
-/// <summary>A registered entity: its CLR type, who may read and write it, and the properties a definition may use.</summary>
-public sealed record EntityRegistration(string Name, Type ClrType, string KeyProperty, string? ReadPermission, string? CreatePermission, string? EditPermission,
-    string? DeletePermission,
-    IReadOnlyCollection<string>? ReadRoles, IReadOnlyCollection<string>? WriteRoles, IReadOnlySet<string> Readable, IReadOnlySet<string> Writable,
-        Action<object>? BeforeCreate,
-    IReadOnlyList<EntityReadGrant>? ReadGrants = null);
-
-/// <summary>A narrow read grant: a user who holds <paramref name="Permission"/> (and not the entity's own read) may read only <paramref name="Fields"/> (the
-/// key included), on every read path (grid, counts, lookups, options, record loader). Read only: it never opens a write.</summary>
-public sealed record EntityReadGrant(string? Permission, IReadOnlySet<string> Fields, IReadOnlyCollection<string>? Roles = null);
-
-/// <summary>Fluent registration of one entity: <c>.Add&lt;Department&gt;("DepartmentId", e =>
-/// e.Create("Module.Create").Roles(["Admin"]).Readable("Code","Name").Writable("Code","Name"))</c>.</summary>
-public sealed class EntityBuilder<T> where T : class
+/// <summary>A table a definition names: its key, the columns it may read with their types, and who may write which of them from a feed or an import. A table no
+/// permission set names is written by nobody.</summary>
+public sealed record EntityRegistration(string Name, string KeyProperty, IReadOnlyDictionary<string, Type> Columns)
 {
-    internal string? ReadPermission, CreatePermission, EditPermission, DeletePermission;
-    internal IReadOnlyCollection<string>? ReadRoles, WriteRoles;
-    internal readonly List<string> ReadableNames = [], WritableNames = [];
-    internal Action<T>? Hook;
-    internal readonly List<(string? Permission, string[]? Roles, string[] Fields)> Grants = [];
+    public IEnumerable<string> Readable => Columns.Keys;
+    public string? CreatePermission { get; init; }
+    public string? EditPermission { get; init; }
+    /// <summary>The roles that may write; null: every role with the permission.</summary>
+    public IReadOnlyCollection<string>? WriteRoles { get; init; }
+    public IReadOnlySet<string> Writable { get; init; } = new HashSet<string>();
+    public bool IsWritten => Writable.Count > 0;
 
-    /// <summary>"Module.Action" needed to read; null = any signed-in user.</summary>
-    public EntityBuilder<T> Read(string? permission) { ReadPermission = permission; return this; }
-    public EntityBuilder<T> Create(string? permission) { CreatePermission = permission; return this; }
-    public EntityBuilder<T> Edit(string? permission) { EditPermission = permission; return this; }
-    public EntityBuilder<T> Delete(string? permission) { DeletePermission = permission; return this; }
-    /// <summary>Roles that may read (all), and roles that may write (create, edit, delete); null = no role restriction beyond the permission.</summary>
-    public EntityBuilder<T> Roles(string[]? read, string[]? write) { ReadRoles = read; WriteRoles = write; return this; }
-    public EntityBuilder<T> Readable(params string[] names) { ReadableNames.AddRange(names); return this; }
-    public EntityBuilder<T> Writable(params string[] names) { WritableNames.AddRange(names); return this; }
-    /// <summary>A user with <paramref name="permission"/> reads only <paramref name="fields"/> (each one of <see cref="Readable"/>; the key is always added),
-    /// for the option lists and labels another module shows today under its own permission.</summary>
-    public EntityBuilder<T> ReadFields(string permission, params string[] fields) { Grants.Add((permission, null, fields)); return this; }
-    /// <summary>The same narrow read for a user in one of <paramref name="roles"/> (for the lists that today check a role, not a permission).</summary>
-    public EntityBuilder<T> ReadFieldsForRoles(string[] roles, params string[] fields) { Grants.Add((null, roles, fields)); return this; }
-    /// <summary>A technical step for a row before it is saved (a normalized name the framework needs); not a business rule.</summary>
-    public EntityBuilder<T> BeforeCreate(Action<T> hook) { Hook = hook; return this; }
-}
+    /// <summary>Whether the user may do this write: the permission and the roles of the permission set, never the definition's say-so.</summary>
+    public async Task<bool> MayWriteAsync(IServiceProvider services, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct)
+        => IsWritten && (WriteRoles is null || WriteRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase)))
+            && await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(permission, roles, ct);
 
-public sealed class EntityCatalog
-{
-    private readonly Dictionary<string, EntityRegistration> _entities = new(StringComparer.Ordinal);
-
-    public EntityCatalog Add<T>(string keyProperty, Action<EntityBuilder<T>> configure) where T : class
+    /// <summary>The table of a class; null for one without a key of one column.</summary>
+    public static EntityRegistration? Of(Type type)
     {
-        var b = new EntityBuilder<T>();
-        configure(b);
-        var props = typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(p => !p.IsSecret()).Select(p => p.Name)
-            .ToHashSet(StringComparer.Ordinal);
-        foreach (var name in b.ReadableNames.Concat(b.WritableNames).Append(keyProperty))
-            if (!props.Contains(name)) throw new InvalidOperationException($"{typeof(T).Name} has no property '{name}', or it is a secret.");
-        var readable = b.ReadableNames.Append(keyProperty).ToHashSet(StringComparer.Ordinal);
-        foreach (var (permission, grantRoles, fields) in b.Grants)   // a grant names a permission (or roles) and readable fields only
-        {
-            var holder = permission is null ? grantRoles is { Length: > 0 } r && r.All(x => !string.IsNullOrWhiteSpace(x))
-                : !string.IsNullOrWhiteSpace(permission);
-            if (!holder || fields.Length == 0)
-                throw new InvalidOperationException($"{typeof(T).Name}: a read grant needs a permission or roles and at least one field.");
-            foreach (var f in fields)
-                if (!readable.Contains(f))
-                    throw new InvalidOperationException($"{typeof(T).Name}: the read grant of {permission ?? string.Join(",", grantRoles!)} names '{f}', which "
-                        + "is not readable.");
-        }
-        var grants = b.Grants.Select(g => new EntityReadGrant(g.Permission, g.Fields.Append(keyProperty).ToHashSet(StringComparer.Ordinal), g.Roles)).ToList();
-        var entityName = typeof(T).Name.Split('`')[0];
-        var registration = new EntityRegistration(entityName, typeof(T), keyProperty, b.ReadPermission, b.CreatePermission, b.EditPermission,
-            b.DeletePermission, b.ReadRoles, b.WriteRoles,
-            readable, b.WritableNames.ToHashSet(StringComparer.Ordinal), b.Hook is null ? null : o => b.Hook((T)o), grants);
-        _entities[entityName] = registration;
-        return this;
+        var plain = type.GetProperties().Where(p => EntityJson.Supported(p.PropertyType) && !p.IsSecret()).ToList();
+        var key = plain.Find(p => p.IsDefined(typeof(KeyAttribute))) ?? plain.Find(p => p.Name == "Id" || p.Name == p.DeclaringType!.Name + "Id");
+        return key is null ? null : new(type.Name, key.Name, plain.ToDictionary(p => p.Name, p => p.PropertyType, StringComparer.Ordinal));
     }
 
-    public EntityRegistration? Get(string? name) => name is not null && _entities.TryGetValue(name, out var e) ? e : null;
-    public IReadOnlyCollection<string> Names => _entities.Keys;
+    /// <summary>The table of a shipped model, or one no model holds; null for one without a key of one column.</summary>
+    public static EntityRegistration? Of(NamedTable table) => table.Key is not { } key ? null
+        : new(table.Name, key, table.Columns.Concat(table.Base?.Columns ?? new Dictionary<string, Type>()).DistinctBy(c => c.Key)
+            .ToDictionary(StringComparer.Ordinal));
+}
 
-    /// <summary>The entities of the product that definitions may use: one registration per entity; the definition files do the rest (see
-    /// tools/definitions).</summary>
-    public static EntityCatalog Default() => EntityCatalogDefaults.Build();
+/// <summary>The tables a feed, an import or an adoption may name, with the write rights of the <c>entities</c> of the permission sets. The program starts with
+/// the rights it ships and takes the published ones at every start and publish (<see cref="ReadAsync"/>).</summary>
+public sealed class EntityCatalog(IEnumerable<EntityRegistration>? entities = null)
+{
+    private const string Section = "entities";
+    private static readonly CatalogInputs Inputs = CatalogInputs.Of("permission-set.entity");
+
+    /// <summary>Every table a definition may name, without the rights.</summary>
+    internal static readonly IReadOnlyDictionary<string, EntityRegistration> Tables = typeof(PEMSDbContext).GetProperties()
+        .Where(p => p.PropertyType.IsGenericType && p.PropertyType.GetGenericTypeDefinition() == typeof(DbSet<>))
+        .Select(p => EntityRegistration.Of(p.PropertyType.GetGenericArguments()[0])).Concat(NamedTable.WithoutClass.Values.Select(EntityRegistration.Of))
+        .OfType<EntityRegistration>().DistinctBy(t => t.Name).ToDictionary(t => t.Name, StringComparer.Ordinal);
+
+    private static readonly Lazy<IReadOnlyDictionary<string, EntityRegistration>> Shipped = new(() => With(ShippedDefinitionFiles
+        .OfKind(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName), "permission-set").Select(d => d.PayloadJson), []));
+
+    private volatile IReadOnlyDictionary<string, EntityRegistration> _entities = (entities ?? []).ToDictionary(e => e.Name, StringComparer.Ordinal);
+
+    public EntityRegistration? Get(string? name) => name is null ? null : _entities.GetValueOrDefault(name);
+    public IEnumerable<string> Names => _entities.Keys;
+
+    /// <summary>Every table of the application, with the rights the program ships.</summary>
+    public static EntityCatalog Default() => new(Shipped.Value.Values);
+
+    /// <summary>Takes the rights of the published permission sets; returns what is wrong with them. A wrong row gives no right.</summary>
+    public async Task<IReadOnlyList<string>> ReadAsync(IDefinitionStore store, CancellationToken ct = default)
+    {
+        var errors = new List<DefinitionFieldError>();
+        _entities = With((await store.ListPublishedAsync("permission-set", ct: ct)).Select(set => set.PayloadJson), errors);
+        return errors.Select(e => $"permission sets: {e.Pointer}: {e.Message}").ToList();
+    }
+
+    /// <summary>What is wrong with the entities of one permission set.</summary>
+    public static void Check(JsonObject set, List<DefinitionFieldError> errors) => Rights(set, errors);
+
+    private static Dictionary<string, EntityRegistration> With(IEnumerable<string> sets, List<DefinitionFieldError> errors)
+    {
+        var tables = new Dictionary<string, EntityRegistration>(Tables, StringComparer.Ordinal);
+        foreach (var table in sets.SelectMany(set => Rights(JsonNode.Parse(set) as JsonObject, errors)))
+        {
+            if (tables[table.Name].IsWritten) errors.Overlap($"/{Section}/{table.Name}", $"The rights of '{table.Name}' are given twice; the last ones hold.");
+            tables[table.Name] = table;
+        }
+        return tables;
+    }
+
+    private static List<EntityRegistration> Rights(JsonObject? set, List<DefinitionFieldError> errors)
+    {
+        errors.Expect(set?[Section], rows => rows is JsonObject, "/" + Section, "entities is an object: a table to who writes which of its fields.");
+        var found = new List<EntityRegistration>();
+        foreach (var (name, node) in set?[Section] as JsonObject ?? [])
+            if (Right(name, node, errors) is { } right) found.Add(right);
+        return found;
+    }
+
+    private static EntityRegistration? Right(string name, JsonNode? node, List<DefinitionFieldError> errors)
+    {
+        var at = $"/{Section}/{name}";
+        if (Tables.GetValueOrDefault(name) is not { } table)
+            { errors.Add(new(at, "unknown-entity", "Def_Err_UnknownEntity", $"'{name}' is not a table of the application.")); return null; }
+        if (node is not JsonObject row) { errors.WrongType(at, "The rights of a table are an object: create, edit, roles, fields."); return null; }
+        var before = errors.Count;
+        errors.ExpectOnly(row, Inputs, at, "a right of a table");
+        foreach (var right in new[] { "create", "edit" })
+            errors.Expect(row[right], n => !string.IsNullOrWhiteSpace(Str(n)), $"{at}/{right}", $"{right} is the name of a permission.");
+        errors.Expect(row["roles"], AreNames, $"{at}/roles", "roles is a list of role names.");
+        if (!AreNames(row["fields"]) || !EntityJson.Names(row["fields"]).All(table.Columns.ContainsKey))
+            errors.UnknownField($"{at}/fields", $"fields is a list of fields of '{name}'; a secret one is never written.");
+        return errors.Count > before ? null : table with
+        {
+            CreatePermission = Str(row["create"]), EditPermission = Str(row["edit"]),
+            WriteRoles = row["roles"] is null ? null : EntityJson.Names(row["roles"]),
+            Writable = EntityJson.Names(row["fields"]).ToHashSet(StringComparer.Ordinal),
+        };
+    }
+
+    // a slip (an empty list, a number among the names) is refused, so it never leaves a check out
+    private static bool AreNames(JsonNode? node) => node is JsonArray { Count: > 0 } list && list.All(n => !string.IsNullOrWhiteSpace(Str(n)));
 
     internal static string Camel(string name) => char.ToLowerInvariant(name[0]) + name[1..];
 }

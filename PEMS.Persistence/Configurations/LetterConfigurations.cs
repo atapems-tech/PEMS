@@ -6,8 +6,8 @@ namespace PEMS.Persistence.Configurations;
 /// <summary>پیکربندی ماژول مکاتبات رسمی: یک کلاس به‌ازای هر Entity.</summary>
 public sealed class LetterConfiguration() : Mapping<Letter>(builder =>
 {
-    builder.Restrict(x => x.Project, x => x.Discipline, x => x.ReceiverDepartment, x => x.ReceiverEmployee, x => x.RelatedDocument, x => x.RelatedMR,
-        x => x.ParentLetter, x => x.Contract);
+    builder.Restrict(x => x.Project, x => x.Discipline, x => x.ReceiverDepartment, x => x.ReceiverEmployee, x => x.RelatedDocument,
+        x => x.ParentLetter);
 
     // جست‌وجوی ثبت تکراری (طرف مکاتبه + شماره‌ی نامه‌ی فرستنده) و رشته‌ی مکاتبه‌ی یک طرف؛ عمداً یکتا نیست (داده‌ی قدیمی ممکن است تکرار داشته باشد)
     builder.HasIndex(x => new { x.CorrespondentPartyId, x.SenderReference });
@@ -21,13 +21,6 @@ public sealed class LetterConfiguration() : Mapping<Letter>(builder =>
     builder.HasIndex(x => x.LetterType);
 });
 
-public sealed class LetterLinkConfiguration() : Mapping<LetterLink>(builder =>
-{
-    builder.PartOf(x => x.Letter, x => x.Links);
-    builder.HasIndex(x => new { x.LetterId, x.LinkType, x.TargetId }).IsUnique();
-    builder.HasIndex(x => new { x.LinkType, x.TargetId });
-});
-
 public sealed class NotificationConfiguration() : Mapping<Notification>(builder =>
 {
     builder.HasIndex(x => new { x.UserId, x.IsRead });
@@ -39,14 +32,4 @@ public sealed class NotificationConfiguration() : Mapping<Notification>(builder 
 public sealed class DocumentAttachmentLetterConfiguration() : Mapping<DocumentAttachment>(builder =>
 {
     builder.RowOf(x => x.Letter, x => x.Attachments);
-});
-
-public sealed class DocumentAttachmentTechnicalQueryConfiguration() : Mapping<DocumentAttachment>(builder =>
-{
-    builder.RowOf(x => x.TechnicalQuery, x => x.Attachments);
-});
-
-public sealed class DocumentAttachmentMOCConfiguration() : Mapping<DocumentAttachment>(builder =>
-{
-    builder.RowOf(x => x.MOC, x => x.Attachments);
 });

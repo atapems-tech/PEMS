@@ -5,7 +5,7 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>Two models over one old table share its columns, and so a column of their own with the same slug too.</summary>
-public sealed class OwnColumnCheck(EntityCatalog catalog, IDefinitionStore store) : IDefinitionKeyedCheck
+public sealed class OwnColumnCheck(IDefinitionStore store) : IDefinitionKeyedCheck
 {
     public string Kind => SlugKinds.Model;
 
@@ -33,6 +33,6 @@ public sealed class OwnColumnCheck(EntityCatalog catalog, IDefinitionStore store
         try { table = ModelTable.From(definition); }
         catch (Exception ex) when (ex is JsonException or InvalidOperationException) { return null; }   // the kind's own check says it
         if (table is not { Adopted: true, Fields.Count: > 0 } || ModelRecords.Parse(table.Module, table.Slug, table.Payload!) is not { } type) return null;
-        return ModelAdoptions.Resolve(type, catalog, model, new HashSet<string>()).Table is { } resolved ? table with { Store = resolved } : null;
+        return ModelAdoptions.Resolve(type, model, new HashSet<string>()).Table is { } resolved ? table with { Store = resolved } : null;
     }
 }

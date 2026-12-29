@@ -10,7 +10,7 @@ public sealed record IconNote
     public TranslatableText? Text { get; init; }
 }
 
-/// <summary>SCRUM-1370: inputs of <see cref="PemsIconNotes"/>: a row of short notes with an icon each, under a form or at the foot of a page.</summary>
+/// <summary>Inputs of <see cref="PemsIconNotes"/>: a row of short notes with an icon each, under a form or at the foot of a page.</summary>
 public sealed record IconNotesOptions : FrameOptions
 {
     public required IReadOnlyList<IconNote> Items { get; init; }

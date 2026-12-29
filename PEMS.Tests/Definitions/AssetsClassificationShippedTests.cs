@@ -12,9 +12,32 @@ namespace PEMS.Tests.Definitions;
 /// </summary>
 public sealed class AssetsClassificationShippedTests
 {
-    private const string Equipment = "assets.equipment", Class = "assets.equipment-class", Suggestion = "assets.classification-suggestion";
+    private const string Equipment = "assets.equipment", Class = "assets.equipment-class", Suggestion = "assets.classification-suggestion", Rule = "assets.classification-rule";
     private static JsonObject Parameters => (JsonObject)ShippedDefinitions.Payload("action", "equipment-classify")["parameters"]!;
-    private static RuleTable Table => RuleTable.Of(Parameters)!;
+    private static readonly RuleTable Table = RuleTable.ReadAsync(ShippedRules(), Parameters, default).GetAwaiter().GetResult()!;
+
+    // the rules as a new installation writes them
+    private static FakeRecordRows ShippedRules()
+    {
+        var (rows, id) = (new FakeRecordRows(), 1);
+        var list = ShippedDefinitions.Payload("reference-data", "assets-classification-rules");
+        foreach (var row in list["rows"]!.AsArray().Select(r => (JsonObject)r!["values"]!))
+            rows.Add(Rule, id++, [.. row.Select(c => (c.Key, c.Key == "display-order" ? (int)c.Value! : (object?)(string?)c.Value)), ("is-active", true)]);
+        return rows;
+    }
+
+    [Fact]
+    public async Task An_inactive_rule_and_one_without_a_text_do_not_count()
+    {
+        var rows = ShippedRules();
+        foreach (var row in rows.Rows[Rule].Where(r => (string?)r["class-code"] == "PUMP")) row["is-active"] = false;
+        rows.Add(Rule, 900, ("tier", "name-start"), ("equipment-type", "DEVICE"), ("name-text", null), ("class-code", "PUMP"), ("display-order", 1), ("is-active", true));
+
+        var table = (await RuleTable.ReadAsync(rows, Parameters, default))!;
+
+        Assert.Null(table.Find(Texts("pump", null)));
+        Assert.Null(table.Find(Texts("DEVICE", "Anything")));
+    }
 
     private static Dictionary<string, object?> Texts(string? type, string? name) => new() { ["equipment-type"] = type, ["name"] = name };
 
@@ -42,6 +65,10 @@ public sealed class AssetsClassificationShippedTests
         Assert.Equal("MaintenanceMasterData.Edit", (string?)ShippedDefinitions.Payload("action", "equipment-classify")["permission"]);
     }
 
+    [Fact]
+    public void The_Persian_reason_of_a_suggestion_has_a_column_of_its_own()   // the old table never had one
+        => Assert.True(ModelAdoption.Parse(ShippedDefinitions.Payload("model", "assets.classification-suggestion")["adopt"])!.IsOwn("reason-fa"));
+
     [Theory]
     [InlineData("pummp", "Anything", "EXACT", "PUMP")]
     [InlineData(" PUMP ", null, "EXACT", "PUMP")]
@@ -52,7 +79,8 @@ public sealed class AssetsClassificationShippedTests
     {
         var match = Table.Find(Texts(type, name));
         Assert.Equal((tier, code), (match!.Value.Tier.Label, match.Value.Rule.Result));
-        Assert.False(string.IsNullOrWhiteSpace(match.Value.Rule.Reason));
+        Assert.DoesNotContain(match.Value.Rule.ReasonIn(false)!, c => c > '\u0600' && c < '\u0700');   // each reader in the own language
+        Assert.Contains(match.Value.Rule.ReasonIn(true)!, c => c > '\u0600' && c < '\u0700');
     }
 
     [Theory]
@@ -86,6 +114,8 @@ public sealed class AssetsClassificationShippedTests
 
         var made = Assert.Single(rows.Rows[Suggestion]);
         Assert.Equal((1, "MEDIUM", "RULE", "PENDING"), (made["equipment"], made["confidence"], made["source"], made["status"]));
+        Assert.StartsWith("Probably a part of the alarm panel", (string?)made["reason"]);
+        Assert.StartsWith("احتمالاً", (string?)made["reason-fa"]);
         Assert.Null(rows.Rows[Equipment][0]["equipment-class"]);
         made["status"] = "REJECTED";
         await RunAsync(rows);
@@ -143,7 +173,7 @@ public sealed class AssetsClassificationShippedTests
 
         var rows = RowsPipelineStages.Run(stages, tags, new Dictionary<int, List<Dictionary<string, object?>>>(), new Dictionary<string, object?>(), new DateTime(2026, 12, 23));
 
-        Assert.Equal(new[] { "PSH", "(بدون الگوی مشخص)", "شیر" }, rows.Select(r => (string)r["key"]!));
+        Assert.Equal(new[] { "PSH", "no-pattern", "شیر" }, rows.Select(r => (string)r["key"]!));
         Assert.Equal(new[] { 3, 3, 1 }, rows.Select(r => Convert.ToInt32(r["count"])));   // PSH three times (an empty part is skipped), three tags without a pattern (digits of any alphabet are none), a Persian part (SCRUM-1385); a blank tag is left out
         Assert.All(rows, r => Assert.Equal("Top unclassified tag patterns", r["group"]));
     }

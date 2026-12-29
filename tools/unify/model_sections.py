@@ -19,7 +19,7 @@ from section_words import (
 from section_parts import list_args, list_part, shown_parts, whole_parts, with_list
 from adopted_columns import column_of, short_storage, whole, whole_storage   # noqa: F401
 from section_sources import (  # noqa: F401
-    ACTION, ACTION_OWN, ALL, Asked, BUTTONS_COLUMN, CREATE, EXPORT, FIELD, Model, ON_ROWS, PAGES, RECORD_LINE, SECTIONS, SOURCE, SOURCE_OWN, TEXTS,
+    ACTION, ACTION_OWN, ALL, Asked, BUTTONS_COLUMN, CREATE, EXPORT, FIELD, Model, ON_ROWS, PAGES, Places, RECORD_LINE, SECTIONS, SOURCE, SOURCE_OWN, TEXTS,
     action, asked_in, own_names, rows_key, source, step, written_sources)
 
 HELD = ("pages", "forms", "sources", "actions")   # the member sections whose entries may be short
@@ -51,17 +51,19 @@ def attached(m: Model, key: str, entry: dict, title) -> list[tuple[str, str, dic
     return out + [("actions", k, member(e, action(m, e, m.names(key, entry.get("rows"))), title)) for k, e in (entry.get("actions") or {}).items()]
 
 
-def shown_as(m: Model, key: str, e: dict, names: dict, place: dict | None) -> dict:
+def shown_as(m: Model, at: Places, e: dict, names: dict, place: dict | None) -> dict:
     """What the component of a list is given: its rows, columns and buttons, and what the entry says in `args`."""
     columns = [line(c, lambda n: m.list_column(n, names, e.get("width")), "key") for c in e["columns"]]
     if "buttons" in e:
-        columns.append({**BUTTONS_COLUMN, "width": e.get("buttonsWidth", 260), "actions": [line(b, lambda n: m.button(n, key), "key") for b in e["buttons"]]})
-    return over(list_args(key, e, place) | {"columns": columns} | ({"newUrl": "/f/" + key, "newLabel": e["new"]} if "new" in e else {}), e.get("args") or {})
+        columns.append({**BUTTONS_COLUMN, "width": e.get("buttonsWidth", at.buttons_width), "actions": [line(b, at.button, "key") for b in e["buttons"]]})
+    rows = {"url": at.rows} if at.of_model else {}
+    new = {"newUrl": at.new, "newLabel": e["new"]} if "new" in e else {}
+    return over(list_args(at.key, e, place) | rows | {"columns": columns} | new, e.get("args") or {})
 
 
 def table(m: Model, key: str, e: dict) -> dict:
     """A list that is no page: a component the pages name, with what they ask of its rows."""
-    args = shown_as(m, key, e, m.names(key, e.get("rows")), {LIST: e[TABLE]})
+    args = shown_as(m, Places.of_page(key), e, m.names(key, e.get("rows")), {LIST: e[TABLE]})
     args["url"] += "${%s}" % ASKED
     settings = over({}, e.get("settings") or {})
     return {"parameters": {ASKED: {"type": "string"}},
@@ -79,7 +81,7 @@ def page(m: Model, section: str, key: str, e: dict) -> dict:
             if k != "version"}
     if "columns" in e:
         place = list_part(e.get("parts"))
-        args = shown_as(m, key, e, names, place)
+        args = shown_as(m, Places.of_page(key), e, names, place)
         if place is None:
             out |= {"template": "entity-list", "args": args}
         else:
@@ -117,26 +119,30 @@ def with_lines(m: Model, regions):
     return {name: [part(p) for p in parts] if isinstance(parts, list) else parts for name, parts in regions.items()} if isinstance(regions, dict) else regions
 
 
-def form(m: Model, key: str, e: dict) -> list[tuple[str, str, dict]]:
+def form(m: Model, key: str, e: dict, at: Places | None = None) -> list[tuple[str, str, dict]]:
     """The form and the actions its `save` lines hold: one form, or the two modes `create` and `edit`. `title` is the heading of the form, `name` the title of
-    the definition when it differs."""
+    the definition when it differs. At the address of a model it opens in a dialog, and a way without a save of its own has the save of the model."""
+    at = at or Places.of_page(key)
     carried, e = form_steps.carried(e, m), form_steps.whole_form(e, m)
-    out = over({"id": key, "columns": 2}, {k: v for k, v in e.items() if k not in FORM_OWN})
+    out = over({"openIn": "dialog", "columns": 2} if at.of_model else {"id": key, "columns": 2}, {k: v for k, v in e.items() if k not in FORM_OWN})
     saves = []
 
     def save(written: dict, default_key: str, differs: dict) -> dict:
-        block = over({"actionKey": default_key}, {k: v for k, v in written.items() if k != "save"})
+        usual = at.named + "save" if at.of_model and "save" not in written else default_key
+        block = over({"actionKey": usual}, {k: v for k, v in written.items() if k != "save"})
         if "save" in written:
             saves.append((block["actionKey"], written["save"], differs))
         return block
 
     if "create" in e or "edit" in e:
-        out["modes"] = {mode: save(e[mode], f"{key}-{mode}", e[mode].get("fields") or {}) if isinstance(e[mode], dict) else e[mode]
+        out["modes"] = {mode: save(e[mode], at.named + mode, e[mode].get("fields") or {}) if isinstance(e[mode], dict) else e[mode]
             for mode in MODES if mode in e}
     else:
         out |= save({k: e[k] for k in ("save", "actionKey") if k in e}, key, {})
     lines = e.get("fields", []) if carried else e["fields"]
-    out["fields"] = [m.form_line(f, e.get("requiredText")) for f in lines]
+    out["fields"] = [m.form_line(f, e.get("requiredText"), at.of_model) for f in lines]
+    if out.get("columns", 2) < 2:   # a wide field takes the one column
+        out["fields"] = [{k: v for k, v in d.items() if k != "span" or isinstance(f, dict) and f.get("span")} for f, d in zip(lines, out["fields"])]
     asked = [Asked(d["name"], m.field_of(f), bool(d.get("readOnly"))) for f, d in zip(lines, out["fields"]) if m.field_of(f)]
     left = [(name, slug) for name, slug in carried if all(f["name"] != name for f in out["fields"])]
     asked += [Asked(name, slug, False) for name, slug in left if slug]

@@ -1,4 +1,4 @@
-// PEMS.UI client error handling (SCRUM-467). One fetch wrapper, one toast, global capture of script errors. Vanilla, offline, no inline handlers.
+// PEMS.UI client error handling. One fetch wrapper, one toast, global capture of script errors. Vanilla, offline, no inline handlers.
 //   PemsFetch.request(url, options) -> Promise<Response>   rejects with PemsFetchError on a network failure, a timeout or a non-2xx status
 //   PemsFetch.json(url, options)    -> Promise<any>        the same, and parses a JSON body (204 gives null)
 //     options: method, headers, body, timeout (ms, default 30000), retry (extra tries for GET and HEAD only, default 2), signal, quiet (true: no toast)

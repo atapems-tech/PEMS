@@ -91,6 +91,10 @@ public static class Slug
         _ => [],
     };
 
+    /// <summary>The types a field of a model can have.</summary>
+    public static readonly IReadOnlyList<string> FieldTypes = ["text", "number", "decimal", "date", "datetime", "bool", "user", "file", "choice", "status",
+        "lookup"];
+
     public static bool IsReserved(string kind, string slug) => Reserved(kind).Contains(slug, StringComparer.Ordinal);
 
     /// <summary>The slug in PascalCase, the name a permission set gives its module: <c>tool-loans</c> is <c>ToolLoans</c>, <c>part-2</c> is

@@ -84,7 +84,7 @@ Under two minutes of tests after the build. These are the classes named in the b
 - `PEMS.Tests.Definitions.ModelRecordsTests` (#1233, #1248, #1251)
 - `PEMS.Tests.Definitions.ChangeSetTablesTests` (#1234, #1250)
 - `PEMS.Tests.Definitions.ChangeSetServiceTests` (#1236)
-- `PEMS.Tests.Definitions.KindDesignerTests` (#1235, #1237, #1240, #1247, #1249)
+- `PEMS.Tests.Definitions.DefinitionDesignerTests` (#1235, #1237, #1240, #1247, #1249)
 - `PEMS.Tests.Definitions.WorkflowDefinitionPartTests` (#1237, #1250)
 - `PEMS.Tests.Definitions.ModelDefaultsTests` (#1238, #1248, #1250, #1251)
 - `PEMS.Tests.Definitions.ModelPermissionsTests` (#1239)

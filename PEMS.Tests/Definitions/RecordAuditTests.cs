@@ -11,15 +11,13 @@ namespace PEMS.Tests.Definitions;
 public sealed class RecordAuditTests
 {
     private const string Kpi = """
-        { "adopt": { "entity": "KpiTarget",
-                     "columns": { "key": "KpiKey", "target": "TargetValue", "state": { "column": "State", "values": { "under-review": "UnderReview", "draft": "Draft" } },
-                                  "related": { "id": "RelatedId", "type": "RelatedType", "types": { "desk.one": "One", "desk.two": "Two" } } },
+        { "adopt": { "entity": "KpiTarget", "table": { "name": "KpiTargets", "key": "KpiTargetId" },
+                     "columns": { "key": "KpiKey", "target": "TargetValue", "state": { "column": "State", "values": { "under-review": "UnderReview", "draft": "Draft" } } },
                      "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": "ModifiedDate", "updated-by": "ModifiedBy" }, "write": true },
           "fields": [
             { "slug": "key", "type": "text", "maxLength": 60, "title": { "fa": "کلید", "en": "Key" } },
             { "slug": "target", "type": "decimal", "precision": 18, "scale": 4, "title": { "fa": "هدف", "en": "Target" } },
-            { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "State" } },
-            { "slug": "related", "type": "reference", "targets": [ "desk.one", "desk.two" ], "title": { "fa": "مرتبط", "en": "Related" } } ] }
+            { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "State" } } ] }
         """;
 
     private const string Note = """
@@ -34,12 +32,11 @@ public sealed class RecordAuditTests
         var type = ModelRecords.Parse("auditqa", slug, Kpi);
         ModelAdoptions.Set(type.Key, new AdoptedTable("[dbo].[KpiTargets]", new Dictionary<string, string>
         {
-            ["id"] = "[KpiTargetId]", ["key"] = "[KpiKey]", ["target"] = "[TargetValue]", ["state"] = "(CASE [State] WHEN N'UnderReview' THEN N'under-review' ELSE [State] END)", ["related"] = "(N'x')",
+            ["id"] = "[KpiTargetId]", ["key"] = "[KpiKey]", ["target"] = "[TargetValue]", ["state"] = "(CASE [State] WHEN N'UnderReview' THEN N'under-review' ELSE [State] END)",
             ["is-active"] = "[IsActive]", ["created-at"] = "[CreatedDate]", ["created-by"] = "[CreatedBy]", ["updated-at"] = "[ModifiedDate]", ["updated-by"] = "[ModifiedBy]",
         })
         {
             Values = new Dictionary<string, AdoptedValues> { ["state"] = new("[State]", new Dictionary<string, string> { ["under-review"] = "UnderReview", ["draft"] = "Draft" }) },
-            References = new Dictionary<string, AdoptedReference> { ["related"] = new("[RelatedId]", "[RelatedType]", new Dictionary<string, string> { ["desk.one"] = "One", ["desk.two"] = "Two" }) },
         });
         return type;
     }
@@ -54,12 +51,12 @@ public sealed class RecordAuditTests
     }
 
     [Fact]
-    public void An_adopted_table_is_logged_by_its_properties_and_stored_values_with_its_stamps()
+    public void An_adopted_table_is_logged_by_its_columns_and_stored_values_with_its_stamps()
     {
-        var columns = RecordAudit.Columns(Adopted("columns"), Changes(("id", 7), ("target", 15m), ("state", "under-review"), ("related", "desk.two/9")));
-        Assert.Equal(["TargetValue", "State", "RelatedId", "RelatedType", "ModifiedDate", "ModifiedBy"], columns.Select(c => c.Name));
-        Assert.Equal(["[TargetValue]", "[State]", "[RelatedId]", "[RelatedType]", "[ModifiedDate]", "[ModifiedBy]"], columns.Select(c => c.Column));   // the raw columns, never the reading expression
-        Assert.Equal(new object?[] { 15m, "UnderReview", 9, "Two" }, columns.Take(4).Select(c => c.Given));
+        var columns = RecordAudit.Columns(Adopted("columns"), Changes(("id", 7), ("target", 15m), ("state", "under-review")));
+        Assert.Equal(["TargetValue", "State", "ModifiedDate", "ModifiedBy"], columns.Select(c => c.Name));
+        Assert.Equal(["[TargetValue]", "[State]", "[ModifiedDate]", "[ModifiedBy]"], columns.Select(c => c.Column));   // the raw columns, never the reading expression
+        Assert.Equal(new object?[] { 15m, "UnderReview" }, columns.Take(2).Select(c => c.Given));
         Assert.DoesNotContain(columns, c => c.Masked);
         Assert.StartsWith(" OUTPUT INSERTED.[KpiTargetId], DELETED.[TargetValue], INSERTED.[TargetValue], DELETED.[State], INSERTED.[State]", RecordAudit.Output(Adopted("columns"), columns), StringComparison.Ordinal);
     }

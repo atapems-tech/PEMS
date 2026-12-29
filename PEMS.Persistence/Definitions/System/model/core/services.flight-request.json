@@ -69,7 +69,6 @@
     },
     "list": {
       "services.flight-request.list": {
-        "title": { "fa": "ثبت پرواز", "en": "Flight register" },
         "new": { "fa": "ثبت پرواز", "en": "New flight" },
         "buttons": ["edit"],
         "buttonsWidth": 160,

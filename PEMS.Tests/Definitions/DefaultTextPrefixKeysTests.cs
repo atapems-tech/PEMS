@@ -54,6 +54,15 @@ public sealed class DefaultTextPrefixKeysTests
     {
         AllIn("slug.", Enum.GetValues<SlugProblem>().Select(p => new SlugCheck("a", false, null, p).ProblemCode).OfType<string>());
         AllIn("workflowReason.", ["Reject", "Cancel", "Hold", "Return"]);
+        AllIn("flowAct.", ["Approve", "Reject", "Return", "Skip", "Submit", "Cancel", "Reopen", "Start", "Comment", "Migrate", "confirm"]);
+    }
+
+    [Fact]
+    public void Every_right_every_way_of_a_recovery_and_every_kind_of_a_preview_has_a_text()
+    {
+        AllIn("designer.right.", DefinitionDesigner.ModelVerbs.Concat(DefinitionDesigner.OwnVerbs).Append("open"));
+        AllIn("recovery.method.", RecoveryMethods.All);
+        AllIn("preview.", ["page", "form", "workflow"]);
     }
 
     [Fact]

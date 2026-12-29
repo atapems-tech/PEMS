@@ -8,9 +8,8 @@ public class OrganizationSubordinateResolver : IOrganizationSubordinateResolver
 {
     private const int MaxDepth = 12;
     private readonly PEMSDbContext _ctx;
-    private readonly TimeProvider _clock;
 
-    public OrganizationSubordinateResolver(PEMSDbContext ctx, TimeProvider? clock = null) => (_ctx, _clock) = (ctx, clock ?? TimeProvider.System);
+    public OrganizationSubordinateResolver(PEMSDbContext ctx) => _ctx = ctx;
 
     public async Task<IReadOnlyList<SubordinateInfo>> GetSubordinatesAsync(int employeeId, bool includeIndirect = true, DateTime? asOf = null,
         CancellationToken ct = default)
@@ -18,7 +17,7 @@ public class OrganizationSubordinateResolver : IOrganizationSubordinateResolver
 
     public async Task<OrgRelations> GetRelationsAsync(int employeeId, DateTime? asOf = null, CancellationToken ct = default)
     {
-        var now = asOf ?? _clock.GetLocalNow().LocalDateTime;
+        var now = asOf ?? Clock.Now;
         var positions = await _ctx.Positions.AsNoTracking().Where(p => p.IsActive)
             .Select(p => new { p.PositionId, p.Title, p.ParentPositionId }).ToListAsync(ct);
         var byId = positions.ToDictionary(p => p.PositionId);

@@ -39,12 +39,13 @@
         "cases": [
           {
             "write": "create",
+            "texts": { "purpose": { "fa": "تأمین اقلام دستورکار {{order}}", "en": "Warehouse intake of work order {{order}}" } },
             "set": {
               "warehouse": "sets.site.first.id",
               "work-order": "row.id",
               "requested-by": "user.employee",
               "requested-date": "now()",
-              "purpose": "'Warehouse intake of work order ' + row.number"
+              "purpose": "fillTokens(step.texts.purpose, 'order', text(row.number))"
             },
             "children": [
               {
@@ -56,7 +57,11 @@
             ]
           }
         ],
-        "returns": { "finished": "coalesce(sets.left.first.quantity, 0) <= 0", "comment": "'All stock lines sourced (' + saved['requisition-number'] + ')'" }
+        "texts": { "sourced": { "fa": "همه‌ی اقلام انباری تأمین شد ({{number}})", "en": "All stock lines sourced ({{number}})" } },
+        "returns": {
+          "finished": "coalesce(sets.left.first.quantity, 0) <= 0",
+          "comment": "fillTokens(step.texts.sourced, 'number', saved['requisition-number'])"
+        }
       },
       "warehouse": {
         "field": "warehouse",
@@ -422,7 +427,19 @@
           "permission": "StoreRequisition.Create",
           "success": { "fa": "درخواست کالا ایجاد شد.", "en": "The store requisition was created." },
           "redirect": "/p/store-requisitions",
-          "handler": "record.create"
+          "steps": [
+            {
+              "as": "order",
+              "handler": "record.read",
+              "when": "not isEmpty(values.workOrderNumber)",
+              "recordType": "work.work-order",
+              "permission": "StoreRequisition.Create",
+              "match": { "work-order-number": "number" },
+              "missing": { "fa": "دستور کاری با این شماره پیدا نشد.", "en": "There is no work order with this number." },
+              "values": { "number": "field:workOrderNumber" }
+            },
+            { "handler": "record.create", "map": ["*", { "order": "work-order" }], "values": { "order": "step:order.id" } }
+          ]
         },
         "reads": {
           "store-requisition-warehouses": {
@@ -436,7 +453,7 @@
         },
         "fields": [
           { "field": "warehouse", "optionsFrom": "store-requisition-warehouses" },
-          { "field": "work-order", "kind": "number", "label": { "en": "Work order id (optional)", "fa": "شناسه‌ی دستور کار (اختیاری)" } },
+          { "name": "workOrderNumber", "label": { "en": "Work order number (optional)", "fa": "شماره‌ی دستور کار (اختیاری)" }, "maxLength": 50 },
           { "field": "purpose", "span": 2 }
         ]
       },
@@ -657,7 +674,7 @@
               "use": "warehouse.intake-of-an-order",
               "runs": {
                 "model": "admin.workflow-history",
-                "fields": { "id": "id", "started": "created-at" },
+                "fields": ["id", { "started": "created-at" }],
                 "where": { "module": "warehouse", "model": "warehouse-intake", "record": "param:id", "from-status": { "null": true }, "legacy": { "ne": true } },
                 "sort": ["-id"],
                 "limit": 1

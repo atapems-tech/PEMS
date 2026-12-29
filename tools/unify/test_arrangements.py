@@ -36,6 +36,13 @@ class ArrangementTests(unittest.TestCase):
     def test_the_entries_give_the_example(self):
         self.assertEqual({f"{k} {key}": {**d, "at": at} for k, key, d, at in ar.expand(model())}, EXAMPLE["gives"])
 
+    def test_an_entry_without_a_title_has_that_of_the_model(self):
+        doc = model()
+        for name in ("title", "description"):
+            doc["payload"]["list"]["shop.order.list"].pop(name, None)
+        given = {key: d for _, key, d, _ in ar.expand(doc)}["shop.order.list"]
+        self.assertEqual((doc["title"], doc["title"]), (given["title"], given["description"]))
+
     def test_a_screen_comes_back_from_the_entry_the_converter_writes(self):
         docs = as_files(model())
         before, home = ar.served(docs), "model/core/shop.order.json"

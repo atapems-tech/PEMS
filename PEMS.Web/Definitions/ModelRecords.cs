@@ -85,7 +85,7 @@ public static class ModelRecords
         }, root), root);   // the roles of a fixed access
     }
 
-    /// <summary>The model with what limits its rows and fields for a reader: row access, grants, gates and phases.</summary>
+    /// <summary>The model with what limits its rows and fields for a reader: row access, grants and gates.</summary>
     private static RecordType WithRowRights(RecordType type, JsonObject root) => type with
     {
         RowAccess = RecordRowAccess.Parse(root["rowAccess"]),
@@ -93,7 +93,6 @@ public static class ModelRecords
         RowGrant = RecordRowAccess.ParseGrant(root["rowAccess"]),
         Grants = RecordFieldGrants.Parse(root[RecordFieldGrants.Property]),
         Gates = RecordGates.Parse(root["gates"], root["conditions"]),
-        PhaseAccess = RecordPhaseAccess.Parse(root[RecordPhaseAccess.Property]),
     };
 
     /// <summary>The fields in use, and the title of each: the message of a filter rule names them.</summary>
@@ -137,6 +136,7 @@ public static class ModelRecords
             // A formula is worked out by the engine on every write and stored in the field's column, so it is listed, sorted and exported like any field
             Compute = ModelDefinitionKind.CanCompute(type) ? Str(f["formula"]) : null,
             ComputeSettings = Str(f["formula"]) is null ? null : ComputedSettings.Parse(f["settings"]),
+            ComputeTexts = f["texts"] as JsonObject,
             ReadRoles = Roles(f["read"]),
             WriteRoles = Roles(f["write"]),
             Rollup = RecordRollups.Parse(f["rollup"]),   // a total of the child rows of a model or record type, written by the engine
@@ -153,7 +153,6 @@ public static class ModelRecords
             ClampToRange = number && On(f["clampInsteadOfRefuse"]),
             DefaultForInvalid = On(f["defaultInsteadOfRefuse"]),
             NextScope = number ? FieldNormalize.NextScope(f["default"]) : null,
-            Targets = ModelReferences.TargetsOf(f),
         };
         return text ? Numbered(field, f) : lookup ? LookedUp(field, f) : field;
     }

@@ -144,6 +144,20 @@
     --auth-card-text-muted: #93a2b8;
     --auth-card-label: #cbd6e4;
     --auth-card-border: #2a3444;
+
+    /* badges */
+    --pems-badge-danger-bg: #5a1d19;
+    --pems-badge-danger-text: #ffd0cb;
+    --pems-badge-info-bg: #12365a;
+    --pems-badge-info-text: #cfe4ff;
+    --pems-badge-neutral-bg: #2a3444;
+    --pems-badge-neutral-text: #e4e9f0;
+    --pems-badge-primary-bg: #12365a;
+    --pems-badge-primary-text: #cfe4ff;
+    --pems-badge-success-bg: #143d24;
+    --pems-badge-success-text: #b8e6c6;
+    --pems-badge-warning-bg: #4a3210;
+    --pems-badge-warning-text: #ffd9a3;
 }
 
 /* turquoise */
@@ -261,4 +275,18 @@
     --auth-card-text-muted: #97b2b6;
     --auth-card-label: #cfe4e3;
     --auth-card-border: #4a7a8c;
+
+    /* badges */
+    --pems-badge-danger-bg: #5a211d;
+    --pems-badge-danger-text: #ffd6d1;
+    --pems-badge-info-bg: #1b3566;
+    --pems-badge-info-text: #d3e3ff;
+    --pems-badge-neutral-bg: #1b3441;
+    --pems-badge-neutral-text: #dcebea;
+    --pems-badge-primary-bg: #0a4a4a;
+    --pems-badge-primary-text: #c3f5ee;
+    --pems-badge-success-bg: #123f2e;
+    --pems-badge-success-text: #bdf2d3;
+    --pems-badge-warning-bg: #4d3a12;
+    --pems-badge-warning-text: #ffe0a6;
 }

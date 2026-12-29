@@ -83,6 +83,17 @@ public sealed class StoreRequisitionShippedTests
         Assert.Equal(new[] { "/e/to" }, errors.Select(e => e.Pointer).ToArray());
     }
 
+    [Fact]
+    public void A_ledger_row_may_read_the_texts_of_its_effect()
+    {
+        var errors = new List<DefinitionFieldError>();
+        RecordAllocations.Validate(new JsonObject { ["kind"] = "allocate", ["ledger"] = new JsonObject { ["model"] = "shop.movement",
+            ["values"] = new JsonObject { ["reason"] = "fillTokens(step.texts.why, 'number', record.number)", ["wrong"] = "steps.why" } } }, "/e", errors);
+
+        Assert.DoesNotContain(errors, e => e.Pointer == "/e/ledger/values/reason");
+        Assert.Contains(errors, e => e.Pointer == "/e/ledger/values/wrong" && e.Code == "expression");
+    }
+
     // ------------------------------------------------------------------ the shipped definitions
 
     private static JsonObject Flow => ShippedDefinitions.Load("workflow", "warehouse.store-requisition")["payload"]!.AsObject();

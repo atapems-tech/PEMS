@@ -59,7 +59,6 @@ public static class RecordSql
         "datetime" => "datetime2",
         "bool" => "bit",
         "user" => "nvarchar(256)",
-        "reference" => "nvarchar(160)",   // target/id
         "file" => "nvarchar(400)",
         _ => "nvarchar(100)",   // choice, status
     };

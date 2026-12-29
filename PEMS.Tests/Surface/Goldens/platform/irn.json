@@ -628,7 +628,10 @@
             },
             "values": {
               "actionType": "literal:Complete",
-              "comment": "literal:Hold resolved",
+              "comment": {
+                "en": "Hold resolved",
+                "fa": "تعلیق رفع شد"
+              },
               "id": "field:id",
               "recordId": "field:id"
             },
@@ -974,6 +977,30 @@
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
+    },
+    "/d/irn-order-lines": {
+      "key": "irn-order-lines",
+      "kind": "data-source",
+      "parameters": {
+        "label": "{line-no} - {description}",
+        "order": "line-no",
+        "recordType": "warehouse.order-line",
+        "where": {
+          "order": {
+            "inRows": {
+              "model": "warehouse.irn",
+              "take": "purchase-order",
+              "where": {
+                "id": "param:id"
+              }
+            }
+          }
+        }
+      },
+      "permission": "IRN.Create",
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
     },
     "/d/irn-osd": {
       "key": "irn-osd",
@@ -2210,24 +2237,10 @@
             "fa": "تصمیم"
           },
           "labelHidden": false,
+          "maxLength": 20,
           "multiple": false,
           "name": "action",
-          "options": [
-            {
-              "label": {
-                "en": "Replace",
-                "fa": "جایگزینی"
-              },
-              "value": "Replace"
-            },
-            {
-              "label": {
-                "en": "Close short",
-                "fa": "بستن با کسری"
-              },
-              "value": "CloseShort"
-            }
-          ],
+          "optionsFrom": "warehouse.irn-line.rejection-action.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2315,24 +2328,10 @@
             "fa": "تصمیم"
           },
           "labelHidden": false,
+          "maxLength": 20,
           "multiple": false,
           "name": "action",
-          "options": [
-            {
-              "label": {
-                "en": "Replace",
-                "fa": "جایگزینی"
-              },
-              "value": "Replace"
-            },
-            {
-              "label": {
-                "en": "Close short",
-                "fa": "بستن با کسری"
-              },
-              "value": "CloseShort"
-            }
-          ],
+          "optionsFrom": "warehouse.irn-line.rejection-action.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3124,14 +3123,18 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Order line id",
-            "fa": "شناسه‌ی خط سفارش"
+            "en": "Order line",
+            "fa": "خط سفارش"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "purchaseOrderLineId",
+          "optionsArgs": {
+            "id": "id"
+          },
+          "optionsFrom": "irn-order-lines",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3217,14 +3220,18 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Order line id",
-            "fa": "شناسه‌ی خط سفارش"
+            "en": "Order line",
+            "fa": "خط سفارش"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "purchaseOrderLineId",
+          "optionsArgs": {
+            "id": "id"
+          },
+          "optionsFrom": "irn-order-lines",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -5810,6 +5817,7 @@
       "irn-grid",
       "irn-history",
       "irn-lines",
+      "irn-order-lines",
       "irn-osd",
       "irn-po-lines",
       "irn-purchase-orders",
@@ -6293,6 +6301,7 @@
         "/d/irn-grid": true,
         "/d/irn-history": true,
         "/d/irn-lines": true,
+        "/d/irn-order-lines": true,
         "/d/irn-osd": true,
         "/d/irn-po-lines": true,
         "/d/irn-purchase-orders": true,
@@ -7120,6 +7129,7 @@
         "/d/irn-grid": true,
         "/d/irn-history": true,
         "/d/irn-lines": true,
+        "/d/irn-order-lines": true,
         "/d/irn-osd": true,
         "/d/irn-po-lines": true,
         "/d/irn-purchase-orders": true,
@@ -8357,6 +8367,7 @@
         "/d/irn-grid": true,
         "/d/irn-history": true,
         "/d/irn-lines": true,
+        "/d/irn-order-lines": true,
         "/d/irn-osd": true,
         "/d/irn-po-lines": true,
         "/d/irn-purchase-orders": true,
@@ -8641,6 +8652,7 @@
         "/d/irn-grid": true,
         "/d/irn-history": true,
         "/d/irn-lines": true,
+        "/d/irn-order-lines": true,
         "/d/irn-osd": true,
         "/d/irn-po-lines": true,
         "/d/irn-purchase-orders": true,

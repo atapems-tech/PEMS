@@ -20,7 +20,6 @@ public static partial class EngineRegistrations
         services.AddScoped<PersonSources>();   // the models that are a source of responsible persons
         services.AddSingleton<RecordFormLoader>();
         services.AddScoped<IRecordFlowPosition, RecordFlowPosition>();
-        services.AddScoped<IRecordPhaseAccess, RecordPhaseAccessService>();   // the phase access of the records of a model
         services.AddScoped<ICodeListMatcher, CodeListMatcher>();   // the matchers that {code:key} of a number pattern names
         services.AddScoped<ModelAttachmentAccess>();   // the download decision of /Files for the files of a record
         services.AddSingleton<IFieldCodec, NodeEdgeLinesCodec>();   // a small graph edited as text lines
@@ -35,9 +34,8 @@ public static partial class EngineRegistrations
         services.AddScoped<IMyWorkService, MyWorkService>();   // the steps waiting for a user, of every flow
         services.AddScoped<IMyWorkSource, ModelInboxSource>();
         services.AddScoped<IDefinitionPublished, ModelFlowResponsiblesOnPublish>();   // publishing a flow creates its responsibility rows
-        services.AddHostedService<ModelFlowCutoverStep>();   // the cut-over of record workflows, once per model, after the start appliers
+        services.AddHostedService<ModelFlowCutoverStep>();   // the approvals of the old workflow tables, once per model, after the start appliers
         services.AddHostedService<RowCatchUp>();   // the rows that follow what people write, after every start
-        services.AddHostedService<EntityFlowCutoverStart>();   // the cut-over of EF entity flows, once per model
     }
 
     /// <summary>What a definition is held to at publish, besides the check of its kind.</summary>

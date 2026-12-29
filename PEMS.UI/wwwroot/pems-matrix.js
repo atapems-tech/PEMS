@@ -1,14 +1,14 @@
-// PEMS.UI editable matrix (SCRUM-627): <div data-pems-matrix="/a/{action}"> is written by the matrix component. A changed cell (input or select with
+// PEMS.UI editable matrix: <div data-pems-matrix="/a/{action}"> is written by the matrix component. A changed cell (input or select with
 // data-row and data-column) posts
 // { row, column, value, id } as JSON to the stored action (antiforgery header); on failure the value is restored and the status line says so. No
 // markup is written here.
-// A checkbox matrix field with tools (SCRUM-932) gets its row and column toggles and its row filter here as well.
+// A checkbox matrix field with tools gets its row and column toggles and its row filter here as well.
 (function () {
     'use strict';
 
     var Dom = window.PemsDom;
 
-    // SCRUM-932: the tools of a checkbox matrix field (<table data-pems-matrix data-pems-matrix-tools>): a toggle per row and per column that ticks
+    // The tools of a checkbox matrix field (<table data-pems-matrix data-pems-matrix-tools>): a toggle per row and per column that ticks
     // or clears it
     // (a column only for the rows shown), and a text filter over the row labels. The toggles have no name, so only the cells are posted; a changed cell fires
     // "change" so the form knows it has unsaved changes. Rows and columns are found by position, so the cells need no extra attributes.

@@ -11,20 +11,18 @@ public sealed class WhereWordsTests
     private static JsonObject Obj(string json) => (JsonObject)JsonNode.Parse(json)!;
 
     [Fact]
-    public void An_operator_becomes_grid_filters_and_now_is_the_time_of_the_read()
+    public void An_operator_becomes_a_grid_filter_and_now_is_the_time_of_the_read()
     {
-        Assert.Equal([new GridFilter("status", "in", "Open,Held")], WhereWords.Filters("status", "in", JsonNode.Parse("""["Open", "Held"]""")));
-        Assert.Equal([new GridFilter("status", "ne", "Open"), new GridFilter("status", "ne", "Held")], WhereWords.Filters("status", "notIn", JsonNode.Parse("""["Open", "Held"]""")));
-        var before = Assert.Single(WhereWords.Filters("due", "lt", JsonValue.Create("$now")));
+        Assert.Equal(new GridFilter("status", "ne", "Open"), WhereWords.Filter("status", "ne", JsonValue.Create("Open")));
+        var before = WhereWords.Filter("due", "lt", JsonValue.Create("$now"));
         Assert.True((DateTime.Now - DateTime.Parse(before.Value, CultureInfo.InvariantCulture)).Duration() < TimeSpan.FromMinutes(1));
     }
 
     [Fact]
-    public void Now_is_the_utc_time_on_a_column_kept_in_utc_and_the_clock_can_be_set()
+    public void Now_is_the_local_time_and_the_clock_can_be_set()
     {
-        using var at = PEMS.Application.Common.Clock.At(new Fixed(new DateTimeOffset(2026, 3, 2, 21, 0, 0, TimeSpan.Zero)));
-        Assert.Equal("2026-03-02T21:00:00.0000000", Assert.Single(WhereWords.Filters("created-at", "lt", JsonValue.Create("$now"), utc: true)).Value);
-        Assert.StartsWith("2026-03-03T00:30:00.0000000", Assert.Single(WhereWords.Filters("due", "lt", JsonValue.Create("$now"))).Value);
+        using var at = Clock.At(new Fixed(new DateTimeOffset(2026, 3, 2, 21, 0, 0, TimeSpan.Zero)));
+        Assert.StartsWith("2026-03-03T00:30:00.0000000", WhereWords.Filter("due", "lt", JsonValue.Create("$now")).Value);
     }
 
     private sealed class Fixed(DateTimeOffset utc) : TimeProvider

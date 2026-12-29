@@ -11,6 +11,16 @@
   "payload": {
     "model": { "module": "supply", "slug": "contract", "titleField": "contract-no" },
     "shared": {
+      "reviewer-roles": {
+        "let": {
+          "engineering": "settings['supply.contract-reviewers']['engineering']",
+          "inspection": "settings['supply.contract-reviewers']['technical-inspection']",
+          "legal": "settings['supply.contract-reviewers']['legal']",
+          "finance": "settings['supply.contract-reviewers']['finance']",
+          "procurement": "settings['supply.contract-reviewers']['procurement']",
+          "hse": "settings['supply.contract-reviewers']['hse']"
+        }
+      },
       "row": {
         "version": 2,
         "permission": "Contracts.View",
@@ -241,7 +251,7 @@
                 "recordType": "supply.contract-review",
                 "key": ["contract", "discipline"],
                 "onExisting": "keep",
-                "map": { "contractId": "contract", "discipline": "discipline" },
+                "map": ["discipline", { "contractId": "contract" }],
                 "values": { "contractId": "field:contractId", "discipline": "literal:{discipline}" }
               }
             },
@@ -256,10 +266,15 @@
             { "handler": "workflow.cancel", "flow": "supply.contract-finalization", "transition": "cancel", "values": { "recordId": "field:contractId" } },
             { "as": "move", "handler": "workflow.transition", "id": "field:contractId", "values": { "transition": "literal:submit" } },
             {
+              "as": "roles",
+              "handler": "values.compute",
+              "compute": { "use": "reviewer-roles", "all": "let.engineering + ',' + let.inspection + ',' + let.legal + ',' + let.finance + ',' + let.procurement + ',' + let.hse" }
+            },
+            {
               "as": "approval",
               "handler": "workflow.start",
               "flow": "supply.contract-finalization",
-              "values": { "recordId": "field:contractId", "participants": "literal:EngineeringManager,QAManager,Legal,Finance,ContractManager,HSE" }
+              "values": { "recordId": "field:contractId", "participants": "step:roles.all" }
             }
           ]
         },
@@ -282,6 +297,17 @@
               "missing": { "en": "The review row of this discipline was not found.", "fa": "ردیف بازبینی این رشته یافت نشد." }
             },
             {
+              "as": "vote",
+              "handler": "values.compute",
+              "compute": {
+                "use": "reviewer-roles",
+                "role": "pick(values.discipline, 'Engineering', let.engineering, 'TechnicalInspection', let.inspection, 'Legal', let.legal, 'Finance', let.finance, 'Procurement', let.procurement, 'HSE', let.hse)",
+                "act": "values.decision == 'Approved' ? 'Approve' : 'Reject'",
+                "comment": "trim(coalesce(values.comment, '')) == '' ? values.discipline : values.comment"
+              },
+              "values": { "discipline": "field:disciplineRole" }
+            },
+            {
               "as": "decision",
               "handler": "record.update",
               "recordType": "supply.contract-review",
@@ -298,25 +324,12 @@
                   "message": { "en": "This discipline has already recorded its decision ({row.decision}).", "fa": "این رشته قبلاً تصمیم خود را ثبت کرده است ({row.decision})." }
                 },
                 {
-                  "let": {
-                    "reviewer": "pick(row.discipline, 'Engineering', 'EngineeringManager', 'TechnicalInspection', 'QAManager', 'Procurement', 'ContractManager', 'Legal', 'Legal', 'Finance', 'Finance', 'HSE', 'HSE')"
-                  },
-                  "when": "not hasRole(let.reviewer)",
+                  "when": "not hasRole(values.reviewerRole)",
                   "message": { "en": "You are not allowed to record the review of this discipline.", "fa": "شما مجاز به ثبت بازبینی این رشته نیستید." }
                 }
               ],
-              "map": { "reviewDate": "review-date", "reviewerId": "reviewer" },
-              "values": { "reviewDate": "literal:$now", "reviewerId": "context:employeeId" }
-            },
-            {
-              "as": "vote",
-              "handler": "values.compute",
-              "compute": {
-                "role": "pick(values.discipline, 'Engineering', 'EngineeringManager', 'TechnicalInspection', 'QAManager', 'Procurement', 'ContractManager', values.discipline)",
-                "act": "values.decision == 'Approved' ? 'Approve' : 'Reject'",
-                "comment": "trim(coalesce(values.comment, '')) == '' ? values.discipline : values.comment"
-              },
-              "values": { "discipline": "field:disciplineRole" }
+              "map": ["reviewDate", { "reviewerId": "reviewer" }],
+              "values": { "reviewDate": "literal:$now", "reviewerId": "context:employeeId", "reviewerRole": "step:vote.role" }
             },
             {
               "as": "approval",
@@ -341,20 +354,13 @@
             "kind": "select",
             "label": { "en": "Discipline", "fa": "دیسیپلین" },
             "required": true,
-            "options": [
-              { "value": "Engineering", "label": { "en": "Engineering", "fa": "مهندسی" } },
-              { "value": "TechnicalInspection", "label": { "en": "Technical inspection", "fa": "بازرسی فنی" } },
-              { "value": "Legal", "label": { "en": "Legal", "fa": "حقوقی" } },
-              { "value": "Finance", "label": { "en": "Finance", "fa": "مالی" } },
-              { "value": "Procurement", "label": { "en": "Procurement", "fa": "تدارکات" } },
-              { "value": "HSE" }
-            ]
+            "optionsFrom": "supply.contract-review.discipline.options"
           },
           {
             "name": "decision",
             "kind": "select",
             "required": true,
-            "options": [{ "value": "Approved", "label": { "en": "Approved", "fa": "تأیید" } }, { "value": "Rejected", "label": { "en": "Rejected", "fa": "رد" } }]
+            "options": { "of": "supply.contract-review.decision", "only": ["approved", "rejected"] }
           },
           { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 2000 }
         ]
@@ -537,7 +543,7 @@
               "record": "/d/contract-head",
               "inputId": "contract-hero",
               "settings": { "variant": "minimal" },
-              "bindings": { "record": { "source": "/d/contract-head", "idField": "contractId" } },
+              "bindings": { "record": { "source": "/d/contract-head" } },
               "fields": [],
               "hero": {
                 "titleKey": "contractNo",
@@ -673,7 +679,7 @@
               "tab": { "key": "summary", "label": { "en": "Overview", "fa": "نمای کلی" }, "icon": "bi-info-circle", "variant": "minimal", "default": true },
               "inputId": "contract-record",
               "settings": { "variant": "minimal" },
-              "bindings": { "record": { "source": "/d/contract-head", "idField": "contractId" } },
+              "bindings": { "record": { "source": "/d/contract-head" } },
               "fields": [
                 {
                   "key": "contractValue",

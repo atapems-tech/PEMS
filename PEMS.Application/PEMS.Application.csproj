@@ -7,6 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Using Include="PEMS.Domain.Common.Clock" Alias="Clock" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\PEMS.Domain\PEMS.Domain.csproj" />
     <ProjectReference Include="..\PEMS.UI.Abstractions\PEMS.UI.Abstractions.csproj" />
   </ItemGroup>

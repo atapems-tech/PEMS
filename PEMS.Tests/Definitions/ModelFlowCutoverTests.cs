@@ -497,7 +497,7 @@ public sealed class ModelFlowCutoverTests : IDisposable
         Assert.Equal((1, "pending-approval"), Assert.Single(target.Tasks.Select(t => (t.Id, t.Status))));   // the receipt's own step, which My Work lists it by; the third has it
         Assert.Equal(new[] { "Start", "Migrate" }, target.History.Where(h => h.Id == 1).Select(h => h.Row.Action));
         Assert.Equal(new[] { null, "approve" }, target.History.Where(h => h.Id == 2).Select(h => h.Row.Transition));
-        Assert.Equal("Goes on in the record", PEMS.Web.Models.WorkflowComponents.Taken("Migrate", false).Title);
+        Assert.Equal("Goes on in the record", PEMS.Web.Models.WorkflowComponents.Taken("Migrate", "en").Title);
         Assert.All(new[] { open, listed }, r => Assert.Equal("Migrated", Ctx.WorkflowInstances.Single(i => i.WorkflowInstanceId == r.WorkflowInstanceId).Status));
         Assert.Equal("Completed", Ctx.WorkflowInstances.Single(i => i.WorkflowInstanceId == ended.WorkflowInstanceId).Status);
         Assert.All(flow.Leaving("pending-approval"), t => Assert.Equal("SystemAdmin|QAManager", string.Join("|", t.Roles)));   // the same people decide

@@ -2,7 +2,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-58 (#58): the workflow action bar of a Details page: one comment box and one button per action the engine offers to this user. Denied actions are
+// The workflow action bar of a Details page: one comment box and one button per action the engine offers to this user. Denied actions are
 // shown disabled with the reason as the tooltip, so the user sees why. The form posts actionType and comment (and the hidden fields, such as the record id)
 // to the module's workflow action.
 

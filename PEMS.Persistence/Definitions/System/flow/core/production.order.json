@@ -140,7 +140,7 @@
         "inbox": false,
         "effects": [
           { "kind": "update-records", "model": "production.order", "match": { "id": "id" }, "set": { "actual-start": "coalesce(record['actual-start'], now())" } },
-          { "kind": "create-record", "model": "production.event", "values": { "event-type": "'OrderInProgress'", "details": "'اولین اجرا شروع شد.'" } }
+          { "kind": "create-record", "model": "production.event", "texts": { "first": { "fa": "اولین اجرا شروع شد.", "en": "The first run was started." } }, "values": { "event-type": "'OrderInProgress'", "details": "step.texts.first" } }
         ]
       }
     ]

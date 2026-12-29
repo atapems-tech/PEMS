@@ -33,8 +33,6 @@
         "owns": [
           "LicenseSeal",
           "LicenseEvent",
-          "AppliedPackages",
-          "DatabaseUpdateRuns",
           "WorkflowConfigAudits",
           "WorkflowHistories",
           "WorkflowInstances",

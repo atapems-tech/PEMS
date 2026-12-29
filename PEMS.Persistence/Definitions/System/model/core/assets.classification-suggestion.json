@@ -34,6 +34,7 @@
         "entity": "EquipmentClassificationSuggestion",
         "table": { "name": "EquipmentClassificationSuggestions", "key": "EquipmentClassificationSuggestionId" },
         "columns": { "suggested-class": "SuggestedEquipmentClassId" },
+        "own": ["reason-fa"],
         "write": true,
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
@@ -48,7 +49,8 @@
         "maxLength": 20,
         "required": true
       },
-      { "slug": "reason", "maxLength": 1000, "required": true },
+      { "slug": "reason", "maxLength": 1000, "required": true, "twin": "reason-fa" },
+      { "slug": "reason-fa", "title": { "en": "Reason (Persian)", "fa": "دلیل (فارسی)" }, "maxLength": 1000 },
       {
         "slug": "status",
         "choices": [
@@ -191,7 +193,7 @@
             "fields": { "use": "fields" },
             "sort": ["-created-at"],
             "permission": "MaintenanceMasterData.View",
-            "where": { "status": { "byParam": "status", "missing": "PENDING", "map": { "PENDING": "PENDING", "ACCEPTED": "ACCEPTED", "REJECTED": "REJECTED" } } },
+            "where": { "status": { "byParam": "status", "missing": "PENDING" } },
             "lookups": {
               "tagNumber": "equipment.tag-number",
               "equipmentName": "equipment.name",

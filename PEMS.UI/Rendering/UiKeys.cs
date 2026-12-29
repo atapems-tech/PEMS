@@ -1,7 +1,7 @@
 namespace PEMS.UI.Rendering;
 
 /// <summary>
-/// The component keys, the one vocabulary shared by views (through the <c>pems-*</c> tag helpers), descriptors and the dynamic page host (ADR-0013).
+/// The component keys, the one vocabulary shared by views (through the <c>pems-*</c> tag helpers), descriptors and the dynamic page host.
 /// Code that needs a component by key uses these constants, never a string literal. <see cref="PemsComponentRegistry"/> maps each key to its type.
 /// </summary>
 public static class UiKeys
@@ -40,7 +40,6 @@ public static class UiKeys
     public const string Date = "date";
     public const string ButtonFrame = "button-frame";
     public const string DropdownMenu = "dropdown-menu";
-    public const string Nav = "nav";
     public const string Toast = "toast";
     public const string ScriptTemplates = "script-templates";
     public const string Input = "input";
@@ -51,7 +50,7 @@ public static class UiKeys
     public const string DataView = "data-view";
     public const string RecordView = "record-view";
     public const string Matrix = "matrix";
-    public const string LayeredDiagram = "layered-diagram";   // SCRUM-1010
+    public const string LayeredDiagram = "layered-diagram";
     public const string ContentBlocks = "content-blocks";
     public const string PageFilters = "page-filters";
     public const string WorkflowHistory = "workflow-history";
@@ -60,9 +59,7 @@ public static class UiKeys
     public const string WorkflowActionBar = "workflow-action-bar";
     public const string ContentCard = "content-card";
     public const string Flex = "flex";
-    public const string TabContent = "tab-content";
-    public const string TabPane = "tab-pane";
-    public const string Tab = "tab";
+    public const string Tabs = "tabs";
     public const string NavLink = "nav-link";
     public const string Heading = "heading";
     public const string Text = "text";

@@ -40,9 +40,7 @@ public sealed class FileHostController(IDefinitionStore store, IDefinitionAccess
         { Path: { } path } => Url.IsLocalUrl(path) ? LocalRedirect(path) : NotFound(),   // only a path of this site is led to
         { Status: DataStatus.Forbidden } => Forbid(),
         // the rows were refused: more than a file may hold
-        { Status: DataStatus.Invalid } => BadRequest(TranslatableText.Of(
-            ("en", "The file could not be made from these filters. Narrow them and try again."),
-            ("fa", "با این فیلترها فایل ساخته نشد. فیلترها را محدودتر کنید و دوباره تلاش کنید.")).Resolve(CultureInfo.CurrentUICulture)),
+        { Status: DataStatus.Invalid } => BadRequest(DefaultTexts.Text("file.tooManyRows").Resolve(CultureInfo.CurrentUICulture)),
         _ => NotFound(),
     };
 

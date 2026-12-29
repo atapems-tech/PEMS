@@ -311,7 +311,11 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
 
     private static ActionOutcome Told(IServiceProvider services, object answer, (bool Success, string? Error, object?[] Args) result)
     {
-        if (!result.Success) return ActionOutcome.Refused(WithFa(ResultMessage(services, result), answer));
+        if (!result.Success)
+        {
+            var text = WithFa(ResultMessage(services, result), answer);
+            return Read(answer, "Field") is string field ? ActionOutcome.Refused(field, text) : ActionOutcome.Refused(text);   // the field the refusal is about
+        }
         return ActionOutcome.Done(result.Error is null ? null : WithFa(ResultMessage(services, result), answer), returned: ReturnedOf(answer));
     }
 }

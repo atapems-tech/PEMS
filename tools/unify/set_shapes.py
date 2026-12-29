@@ -12,7 +12,7 @@ import re
 
 import name_lists
 from model_sections import same
-from section_sources import name_list
+from stage_shapes import name_list
 
 SETS = "sets"
 

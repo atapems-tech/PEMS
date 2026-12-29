@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Security;
 
@@ -279,16 +280,13 @@ public static partial class RecordRules
     // a link list holds the right when every user of it does (an empty list has nobody who does not)
     private static async Task<bool> AllHoldAsync(PEMSDbContext db, RecordType type, string field, object? held, string? permission, CancellationToken ct)
     {
-        if (type.Adopt?.Links.GetValueOrDefault(field) is not { } links) return await HoldsAsync(db, RecordLookups.Id(held), permission, ct);
-        foreach (var user in links.Ids(RecordValues.Shown(held), 0)) if (!await HoldsAsync(db, user, permission, ct)) return false;
-        return true;
+        List<int> users;
+        if (type.Adopt?.Links.GetValueOrDefault(field) is { } links) users = links.Ids(RecordValues.Shown(held), 0).Distinct().ToList();
+        else if (RecordLookups.Id(held) is { } one) users = [one];
+        else return false;
+        var holders = AccessRule.Holders(db, permission);
+        return users.Count == 0 || await db.Users.CountAsync(u => u.IsActive && users.Contains(u.Id) && holders.Contains(u.Id), ct) == users.Count;
     }
-
-    private static async Task<bool> HoldsAsync(PEMSDbContext db, int? user, string? permission, CancellationToken ct)
-        => user is { } id && await db.Users.AnyAsync(u => u.Id == id && u.IsActive
-            && db.UserRoles.Any(ur => ur.UserId == u.Id
-                && db.RolePermissionGrants.Any(g => g.IsActive && g.RoleId == ur.RoleId
-                    && db.Permissions.Any(p => p.PermissionId == g.PermissionId && p.IsActive && p.Name == permission))), ct);
 
     private static async Task<bool> SubordinateAsync(IServiceProvider services, PEMSDbContext db, int? employee, string? userName, CancellationToken ct)
     {
@@ -314,7 +312,7 @@ public static partial class RecordRules
         foreach (var (property, given) in c.Where ?? [])
         {
             if (table.Columns.GetValueOrDefault(property) is not { } column) return 0d;
-            object? value = ModelFlowRouting.Plain(given);
+            object? value = Plain(given);
             if (value is string word && word.StartsWith("lookups.", StringComparison.Ordinal))
             {
                 var path = word.Split('.');

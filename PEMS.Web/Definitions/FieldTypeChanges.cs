@@ -30,7 +30,7 @@ public sealed class FieldTypeChanges(IServiceProvider services, PEMSDbContext db
 
         var next = (JsonObject)now.DeepClone();
         var changed = Field(next, field)!;
-        KindDesigner.DeclareChange(next, now, field, FieldChange.ConvertValues);
+        DefinitionDesigner.DeclareChange(next, now, field, FieldChange.ConvertValues);
         foreach (var (name, value) in new (string, JsonNode?)[] { ("type", type), ("maxLength", Number(maxLength)), ("precision", Number(precision)),
             ("scale", Number(scale)), ("target", string.IsNullOrWhiteSpace(target) ? null : target) })
             if (value is null) changed.Remove(name); else changed[name] = value;
@@ -38,10 +38,14 @@ public sealed class FieldTypeChanges(IServiceProvider services, PEMSDbContext db
             && Field(draft, field)?["choices"] is { } choices) changed["choices"] = choices.DeepClone();
 
         // the whole container: the lists and forms beside the head name the field too
-        var whole = ServedDefinitions.Parse((await ServedDefinitions.CurrentAsync(definitions, new ServedDefinition(served.Row, null)))?.RowPayload) ?? now;
+        var whole = ServedDefinitions.Parse((await ServedDefinitions.CurrentAsync(definitions, new ServedDefinition(served.Row, null)))?.OwnJson) ?? now;
         var answer = new FieldTypeChange(from, type, 0, 0, 0, [], !await SeesEveryValueAsync(key, field), await PlacesAsync(key, whole, field), null);
         try { return [await CountedAsync(ModelTable.Parse(module, model, next), field, answer)]; }
-        catch (DbException ex) { return [answer with { Problem = ex.Message }]; }
+        catch (DbException fault)
+        {
+            SideWork.Failed(services.GetService<ILoggerFactory>(), fault, "The count of a type change");
+            return [answer with { Problem = EngineText("designer.valuesNotCounted").Resolve(CultureInfo.CurrentUICulture) }];
+        }
     }
 
     private async Task<bool> SeesEveryValueAsync(string key, string field)

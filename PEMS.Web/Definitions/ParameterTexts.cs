@@ -20,8 +20,8 @@ public sealed partial class ParameterSettings
     public static bool IsNamed(string? text) => text is not null && NamedTexts().Match($"\"texts\":\"{text}\"").Groups["field"].Value == text;
 
     // the choices of a field in place of a list of options: { "of": "shop.order.kind", "only": ["draft", "sent"], "any": { "fa": "همه", "en": "All" } },
-    // and "also": [ { value, label } ] for choices of the page itself
-    private const string Options = "options", Of = "of", Only = "only", Any = "any", Also = "also";
+    // "also": [ { value, label } ] for choices of the page itself, and "by": "slug" where the slug of a choice is posted (a step of a flow named by it)
+    private const string Options = "options", Of = "of", Only = "only", Any = "any", Also = "also", By = "by", Slug = "slug";
 
     /// <summary>The <paramref name="payload"/> with the texts, labels, choices and options it names by a field; the same object when it names none.</summary>
     internal async Task<JsonNode?> WithTextsAsync(JsonNode? payload, CancellationToken ct)
@@ -65,7 +65,9 @@ public sealed partial class ParameterSettings
             var (asked, of) = ((JsonObject)holder[Options]!, choices(FieldOf(holder)!));
             var shown = of is null ? [new RecordChoice("value", "text", null)]
                 : asked[Only] is JsonArray only ? only.Select(o => of.FirstOrDefault(c => c.Slug == Str(o) || c.Value == Str(o))).OfType<RecordChoice>() : of;
-            var options = new JsonArray(shown.Select(c => (JsonNode)new JsonObject { ["value"] = c.Value, ["label"] = Both(c.En, c.Fa, c.Value) }).ToArray());
+            var bySlug = Str(asked[By]) == Slug;
+            var options = new JsonArray(shown
+                .Select(c => (JsonNode)new JsonObject { ["value"] = bySlug ? c.Slug : c.Value, ["label"] = Both(c.En, c.Fa, c.Value) }).ToArray());
             if (asked[Any] is { } any) options.Insert(0, new JsonObject { ["value"] = "", ["label"] = any.DeepClone() });
             foreach (var own in asked[Also] as JsonArray ?? []) options.Add(own?.DeepClone());
             holder[Options] = options;

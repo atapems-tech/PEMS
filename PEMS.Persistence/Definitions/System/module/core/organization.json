@@ -7,13 +7,19 @@
   "payload": {
     "module": { "slug": "organization", "enabled": true },
     "shared": {
+      "proficiency-levels": [
+        { "slug": "basic", "value": "Basic", "title": { "fa": "مقدماتی", "en": "Basic" } },
+        { "slug": "intermediate", "value": "Intermediate", "title": { "fa": "متوسط", "en": "Intermediate" } },
+        { "slug": "advanced", "value": "Advanced", "title": { "fa": "پیشرفته", "en": "Advanced" } },
+        { "slug": "expert", "value": "Expert", "title": { "fa": "خبره", "en": "Expert" } }
+      ],
       "engineering-managers-only": { "deny": [{ "use": "organization.not-an-engineering-manager" }] },
       "remove-from-employee": [
         {
           "as": "row",
           "handler": "record.update",
           "deny": [{ "use": "organization.not-an-engineering-manager" }],
-          "map": { "isActive": "is-active" },
+          "map": ["isActive"],
           "values": { "isActive": "literal:false" }
         }
       ],
@@ -29,10 +35,10 @@
         }
       },
       "expiry-values": [
-        { "name": "issueDate", "expression": "row['issue-date'] == null ? '' : left(text(row['issue-date']), 10)" },
-        { "name": "expiryDate", "expression": "row['expiry-date'] == null ? '' : left(text(row['expiry-date']), 10)" },
+        { "name": "issueDate", "expression": "dateOf(row['issue-date'])" },
+        { "name": "expiryDate", "expression": "dateOf(row['expiry-date'])" },
         {
-          "let": { "day": "left(text(row['expiry-date']), 10)", "soon-until": "addDays(today(), settings['organization.settings']['certificate-soon-days'])" },
+          "let": { "day": "dateOf(row['expiry-date'])", "soon-until": "addDays(today(), settings['organization.settings']['certificate-soon-days'])" },
           "name": "expiry",
           "expression": "row['expiry-date'] == null ? 'Unknown' : (let.day < today() ? 'Overdue' : (let.day <= let.soon-until ? 'Due soon' : 'OK'))"
         }
@@ -90,8 +96,7 @@
         "match": { "position": "id" },
         "where": { "is-active": true },
         "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
-      },
-      "employee-of-the-form": { "field": "employee", "label": { "en": "Employee id", "fa": "شناسه کارمند" }, "kind": "number" }
+      }
     },
     "access": {
       "proofs-of-an-employee": {
@@ -118,100 +123,27 @@
         }
       },
       "organization-entities": {
-        "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
+        "title": { "en": "Tables of the module: who may write which fields from a feed or an import", "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد" },
         "payload": {
           "module": "Organization",
           "entities": {
-            "Department": {
-              "key": "DepartmentId",
-              "roles": { "read": ["SystemAdmin", "EngineeringManager"], "write": ["SystemAdmin", "EngineeringManager"] },
-              "fields": { "Code": "read-write", "Name": "read-write", "Description": "read-write", "IsActive": "read-write", "CreatedDate": "read-write" },
-              "grants": [
-                { "permission": "EngineeringDocuments.View", "fields": ["Name", "IsActive"] },
-                { "permission": "Correspondence.Create", "fields": ["Name", "IsActive"] },
-                { "permission": "Correspondence.View", "fields": ["Name", "IsActive"] }
-              ]
-            },
+            "Department": { "roles": ["SystemAdmin", "EngineeringManager"], "fields": ["Code", "Name", "Description", "IsActive", "CreatedDate"] },
             "Discipline": {
-              "key": "DisciplineId",
-              "permissions": { "read": "DisciplineMaster.View", "create": "DisciplineMaster.Create", "edit": "DisciplineMaster.Edit" },
-              "fields": {
-                "Code": "read-write",
-                "Name": "read-write",
-                "Description": "read-write",
-                "ImportAliases": "read-write",
-                "TransmittalCode": "read-write",
-                "IsActive": "read-write",
-                "CreatedDate": "read-write"
-              },
-              "grants": [
-                { "permission": "PreProcurement.View", "fields": ["Code", "Name", "IsActive"] },
-                { "permission": "ProcurementPackage.Create", "fields": ["Name", "IsActive"] },
-                { "permission": "ProcurementPackage.View", "fields": ["Name"] },
-                { "permission": "EngineeringDocuments.View", "fields": ["Name", "IsActive"] },
-                { "permission": "VDR.View", "fields": ["Name", "IsActive"] },
-                { "permission": "Correspondence.Create", "fields": ["Name", "IsActive"] },
-                { "permission": "Correspondence.View", "fields": ["Name", "IsActive"] },
-                { "permission": "MaterialItem.View", "fields": ["Name", "IsActive"] },
-                { "permission": "MaterialRequisition.Create", "fields": ["Name", "IsActive"] },
-                { "permission": "DisciplineWorkspace.View", "fields": ["Name", "IsActive"] },
-                { "permission": "MaintenanceStrategy.View", "fields": ["Name", "IsActive"] },
-                { "permission": "MaintenanceMasterData.View", "fields": ["Name", "IsActive"] },
-                { "permission": "WorkOrder.View", "fields": ["Name", "IsActive"] },
-                { "permission": "Team.View", "fields": ["Name"] },
-                { "roles": ["SystemAdmin", "EngineeringManager"], "fields": ["Name", "IsActive"] },
-                { "permission": "Relationship.View", "fields": ["Name"] }
-              ]
+              "create": "DisciplineMaster.Create",
+              "edit": "DisciplineMaster.Edit",
+              "fields": ["Code", "Name", "Description", "ImportAliases", "TransmittalCode", "IsActive", "CreatedDate"]
             },
             "Employee": {
-              "key": "EmployeeId",
-              "roles": { "read": ["SystemAdmin", "EngineeringManager"], "write": ["SystemAdmin", "EngineeringManager"] },
-              "fields": {
-                "PersonnelCode": "read-write",
-                "FirstName": "read-write",
-                "LastName": "read-write",
-                "Email": "read-write",
-                "Phone": "read-write",
-                "DepartmentId": "read-write",
-                "DisciplineId": "read-write",
-                "PersonnelType": "read-write",
-                "VendorId": "read-write",
-                "IsActive": "read",
-                "HireDate": "read-write",
-                "Location": "read-write",
-                "Shift": "read-write",
-                "HomeAddress": "read-write",
-                "Position": "read"
-              },
-              "grants": [
-                { "permission": "WorkOrder.View", "fields": ["FirstName", "LastName", "IsActive"] },
-                { "permission": "Crew.View", "fields": ["FirstName", "LastName", "IsActive"] },
-                { "permission": "ShiftHandover.View", "fields": ["FirstName", "LastName", "IsActive"] },
-                { "permission": "Team.View", "fields": ["FirstName", "LastName", "IsActive"] },
-                { "permission": "DisciplineWorkspace.View", "fields": ["FirstName", "LastName", "IsActive"] },
-                { "permission": "Production.View", "fields": ["FirstName", "LastName", "IsActive"] },
-                { "permission": "MaterialRequisition.Create", "fields": ["FirstName", "LastName", "IsActive"] },
-                { "permission": "Correspondence.Create", "fields": ["FirstName", "LastName", "IsActive"] },
-                { "permission": "DisciplineMaster.View", "fields": ["DisciplineId"] },
-                { "permission": "Permit.View", "fields": ["FirstName", "LastName"] },
-                { "permission": "MaterialItem.View", "fields": ["FirstName", "LastName"] },
-                { "permission": "PartCatalogue.Admin", "fields": ["FirstName", "LastName", "PersonnelCode", "IsActive"] }
+              "roles": ["SystemAdmin", "EngineeringManager"],
+              "fields": [
+                "PersonnelCode", "FirstName", "LastName", "Email", "Phone", "DepartmentId", "DisciplineId", "PersonnelType", "VendorId", "HireDate",
+                "Location", "Shift", "HomeAddress"
               ]
             },
             "MaintenanceGroup": {
-              "key": "MaintenanceGroupId",
-              "permissions": { "read": "MaintenanceMasterData.View", "create": "MaintenanceMasterData.Create", "edit": "MaintenanceMasterData.Edit" },
-              "fields": {
-                "Code": "read-write",
-                "Name": "read-write",
-                "DisciplineId": "read-write",
-                "ParentMaintenanceGroupId": "read-write",
-                "Description": "read-write",
-                "IsSystemDefault": "read",
-                "IsActive": "read-write",
-                "CreatedDate": "read-write"
-              },
-              "grants": [{ "permission": "Team.View", "fields": ["Name", "IsActive", "DisciplineId"] }]
+              "create": "MaintenanceMasterData.Create",
+              "edit": "MaintenanceMasterData.Edit",
+              "fields": ["Code", "Name", "DisciplineId", "ParentMaintenanceGroupId", "Description", "IsActive", "CreatedDate"]
             }
           }
         }

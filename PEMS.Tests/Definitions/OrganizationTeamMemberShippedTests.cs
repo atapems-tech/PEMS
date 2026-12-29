@@ -109,7 +109,7 @@ public sealed class OrganizationTeamMemberShippedTests
 
         var group = Shipped("maintenance-group");
         var team = Shipped("team");
-        foreach (var type in new[] { group, team }) Assert.Empty(ModelAdoptions.Register(type, new EntityCatalog(), new Microsoft.EntityFrameworkCore.ModelBuilder().FinalizeModel()));   // the columns of the tables, as the start resolves them
+        foreach (var type in new[] { group, team }) Assert.Empty(ModelAdoptions.Register(type, new Microsoft.EntityFrameworkCore.ModelBuilder().FinalizeModel()));   // the columns of the tables, as the start resolves them
         Assert.StartsWith("(1 = 1 OR ", Sql(team with { RowBound = Bound(["EngineeringManager"], ("organization.maintenance-group", group)) }, "scope"));
         var other = Sql(team with { RowBound = Bound(["MaintenanceEngineer"], ("organization.maintenance-group", group)) }, "scope");
         Assert.StartsWith("(1 = 0 OR ", other);

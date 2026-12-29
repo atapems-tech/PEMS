@@ -8,7 +8,7 @@ public static partial class DefinitionSections
 {
     public const string Model = "model", Flow = "flow", Screen = "screen", Module = "module";
 
-    /// <summary>The kinds, in the order they are shown (also the folder names of the shipped package). Nothing else is stored, versioned or published.</summary>
+    /// <summary>The kinds, in the order they are shown, also the folders of the shipped package. Nothing else is stored, versioned or published.</summary>
     public static readonly IReadOnlyList<string> ContainerKinds = [Model, Module, Flow, Screen];
 
     /// <summary>The member sections and the part each entry of one is (MEMBER_KIND of the converter).</summary>
@@ -41,7 +41,6 @@ public static partial class DefinitionSections
                     ("grants", "access", "grants"), ("fixed", "access", "fixed"),
                 ("permissions", "access", "permissions"), ("listPage", "list", "page"),   // the permissions the model names itself, and its list
                 ("gates", "access", "gates"), ("conditions", "access", "conditions"),   // the named row gates
-                ("phaseAccess", "access", "phaseAccess"),   // what each phase of a record lets a user do with its parts
                 ("detailPage", "detail", "page"),   // detail.page
                 ("attachments", "storage", "attachments"),   // the files of a record (storage.attachments, ModelAttachments)
                 ("follows", "storage", "follows"),   // a row for every row of a platform table (storage.follows, RecordFollows)
@@ -83,7 +82,10 @@ public static partial class DefinitionSections
     public static bool IsContainerKind(string? kind) => kind is Model or Flow or Screen or Module;
 
     private static JsonObject WrittenOut(JsonObject payload, List<DefinitionFieldError> problems, ModulePieces? modules = null)
-        => SeedRows.Whole(GrantShapes.Whole(StepShapes.Whole(PartShapes.WholeSections(FilteredParts.WholeLists(SharedPieces.Whole(payload, problems, modules))))));
+    {
+        var whole = FilteredParts.WholeLists(SharedPieces.Whole(payload, problems, modules));
+        return SeedRows.Whole(GrantShapes.Whole(StepShapes.Whole(PartShapes.WholeSections(whole))));
+    }
 
     /// <summary>Every part the definition gives: its head (if it says anything) and what its member sections hold, in section order.</summary>
     public static SectionedContainer Expand(string kind, string key, JsonObject payload, ModulePieces? modules = null)

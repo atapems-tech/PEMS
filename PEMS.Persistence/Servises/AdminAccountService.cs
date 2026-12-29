@@ -14,14 +14,12 @@ public class AdminAccountService : IAdminAccountService
     private readonly PEMSDbContext _ctx;
     private readonly UserManager<ApplicationUser> _users;
     private readonly IRecoveryEventService _events;
-    private readonly TimeProvider _clock;
 
-    public AdminAccountService(PEMSDbContext ctx, UserManager<ApplicationUser> users, IRecoveryEventService events, TimeProvider? clock = null)
+    public AdminAccountService(PEMSDbContext ctx, UserManager<ApplicationUser> users, IRecoveryEventService events)
     {
         _ctx = ctx;
         _users = users;
         _events = events;
-        _clock = clock ?? TimeProvider.System;
     }
 
     public async Task<bool> WouldLeaveNoActiveAdminAsync(int userId, bool willBeActive, bool willBeAdmin, CancellationToken ct = default)
@@ -64,7 +62,7 @@ public class AdminAccountService : IAdminAccountService
         try
         {
             // ۲) تغییر اجباری رمز + انقضای ۲۴ ساعته
-            var now = _clock.GetUtcNow().UtcDateTime;
+            var now = Clock.UtcNow;
             target.MustChangePassword = true;
             target.TemporaryPasswordExpiresAt = AdminAccountRules.ExpiryFrom(now);
 

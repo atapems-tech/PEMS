@@ -43,10 +43,13 @@
           "values": {
             "transaction-type": "'ReservationRelease'",
             "store-requisition-line": "allocation['store-requisition-line']",
-            "reason": "isEmpty(posted.reason) ? 'آزادسازی رزرو StoreRequisition #' + record['requisition-number'] : posted.reason"
+            "reason": "isEmpty(posted.reason) ? fillTokens(step.texts.why, 'number', record['requisition-number']) : posted.reason"
           }
         },
-        "texts": { "ambiguous": { "use": "ambiguous-lot" } }
+        "texts": {
+          "why": { "fa": "آزادسازی رزرو StoreRequisition #{{number}}", "en": "Reservation released: StoreRequisition #{{number}}" },
+          "ambiguous": { "use": "ambiguous-lot" }
+        }
       },
       "ambiguous-lot": {
         "fa": "برای متریال ردیف {line} در این انبار چند ردیف موجودی فعال وجود دارد (ردیف‌های {ids})؛ ابتدا آن‌ها را یکی کنید.",
@@ -190,10 +193,11 @@
                 "material-reservation": "allocation.id",
                 "employee": "user.employee",
                 "transaction-date": "now()",
-                "reason": "'رزرو برای StoreRequisition #' + record['requisition-number']"
+                "reason": "fillTokens(step.texts.why, 'number', record['requisition-number'])"
               }
             },
             "texts": {
+              "why": { "fa": "رزرو برای StoreRequisition #{{number}}", "en": "Reserved for StoreRequisition #{{number}}" },
               "short": { "fa": "موجودی قابل‌رزرو کافی نیست برای ردیف {line}.", "en": "There is not enough stock to reserve for line {line}." },
               "ambiguous": { "use": "ambiguous-lot" }
             }
@@ -228,10 +232,11 @@
               "values": {
                 "transaction-type": "'Issue'",
                 "store-requisition-line": "line.id",
-                "reason": "isEmpty(posted.reason) ? 'تحویل برای StoreRequisition #' + record['requisition-number'] : posted.reason"
+                "reason": "isEmpty(posted.reason) ? fillTokens(step.texts.why, 'number', record['requisition-number']) : posted.reason"
               }
             },
             "texts": {
+              "why": { "fa": "تحویل برای StoreRequisition #{{number}}", "en": "Issued for StoreRequisition #{{number}}" },
               "ambiguous": { "use": "ambiguous-lot" },
               "noBalance": { "fa": "ردیف موجودی متریال ردیف {line} یافت نشد.", "en": "The stock row of the material of line {line} was not found." },
               "insufficient": {

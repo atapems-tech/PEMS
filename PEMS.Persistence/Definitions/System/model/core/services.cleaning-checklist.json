@@ -16,7 +16,6 @@
     ],
     "list": {
       "services.cleaning-checklist.list": {
-        "title": { "fa": "چک‌لیست نظافت", "en": "Cleaning checklist" },
         "new": { "fa": "چک‌لیست نظافت جدید", "en": "New cleaning checklist" },
         "buttons": [{ "key": "details", "label": { "fa": "ردیف‌ها و جمع", "en": "Rows and totals" } }, "edit"],
         "columns": [

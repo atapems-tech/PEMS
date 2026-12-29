@@ -255,7 +255,7 @@ public sealed class StagedImportErrorsAction(IServiceScopeFactory scopes) : Stag
     {
         if (invocation.Parameters is not { } p)
             return ActionOutcome.Refused(EngineText("stagedImport.errorReportActionNotSet"));
-        if (BatchId(invocation, p) is not { } batchId) return ActionOutcome.Refused(NoBatchId);
+        if (BatchId(invocation) is not { } batchId) return ActionOutcome.Refused(NoBatchId);
 
         using var scope = ActionScope.Open(Scopes);
         var services = scope.ServiceProvider;

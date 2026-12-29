@@ -165,7 +165,7 @@ public sealed class ScreenViewsTests
     [Fact]
     public async Task A_view_field_that_the_model_lacks_is_refused_at_its_pointer()
     {
-        var (_, _, _, check) = await KindDesignerTests.CheckedWorldAsync(("model", "desk.ticket", Ticket), ("model", "desk.team", Team));
+        var (_, _, _, check) = await DefinitionDesignerTests.CheckedWorldAsync(("model", "desk.ticket", Ticket), ("model", "desk.team", Team));
 
         Assert.Empty(await check.CheckAsync("core", "desk.ticket.plan", """
             { "purpose": "custom", "view": { "kind": "calendar", "date": "planned-start", "end": "planned-finish", "lane": "assigned-team", "subtitle": "assigned-team.name",
@@ -191,7 +191,7 @@ public sealed class ScreenViewsTests
     [Fact]
     public async Task A_tree_parent_must_be_a_lookup_to_the_same_model()
     {
-        var (_, _, _, check) = await KindDesignerTests.CheckedWorldAsync(("model", "desk.ticket", Ticket), ("model", "desk.team", Team));
+        var (_, _, _, check) = await DefinitionDesignerTests.CheckedWorldAsync(("model", "desk.ticket", Ticket), ("model", "desk.team", Team));
 
         Assert.Empty(await check.CheckAsync("core", "desk.ticket.tree", """{ "purpose": "custom", "view": { "kind": "tree", "parent": "parent", "title": "title" } }"""));
         Assert.Empty(await check.CheckAsync("core", "desk.ticket.chart", """{ "purpose": "custom", "view": { "kind": "org-chart", "parent": "parent", "title": "title" } }"""));
@@ -220,7 +220,7 @@ public sealed class ScreenViewsTests
         Assert.Equal("/desk/ticket", options.BackUrl);
         Assert.Equal("Ticket", DefaultTexts.In(options.Texts.ChartLabel, "en"));          // not the maintenance chart's texts
         Assert.Equal("Back to the list", DefaultTexts.In(options.Texts.Back, "en"));
-        Assert.Null(options.TreeUrl);
+        Assert.Null(options.Tree);
 
         // a tree is the data-view tree, with all rows of the source on one page
         var tree = Options<DataViewOptions>(ScreenViews.Instance(Info(), "desk.ticket.tree", View("""{ "kind": "tree", "parent": "parent", "title": "title" }""")));
@@ -512,7 +512,7 @@ public sealed class ScreenViewsTests
         Assert.Equal("/a/desk.file.file?key=m%2Fdesk%2Ffile%2Fa1.pdf&id=1", (string?)files[2]["preview"]);
         Assert.Equal("b2.dwg", (string?)files[1]["name"]);   // no title: the stored file's name
         Assert.Null(files[0]["preview"]);   // no stored file, no link
-        Assert.Equal("desk.ticket/7", ScreenViews.OwnerOf("desk.ticket", 7));   // the owner value of a reference field (A8)
+        Assert.Equal("desk.ticket/7", ScreenViews.OwnerOf("desk.ticket", 7));   // the owner value of a file row (A8)
     }
 
     [Fact]

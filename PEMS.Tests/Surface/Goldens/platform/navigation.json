@@ -349,7 +349,7 @@
             "fa": "نماد"
           },
           "labelHidden": false,
-          "maxLength": 100,
+          "maxLength": 60,
           "multiple": false,
           "name": "icon",
           "ordered": false,
@@ -374,6 +374,7 @@
             "fa": "والد"
           },
           "labelHidden": false,
+          "maxLength": 100,
           "multiple": false,
           "name": "parentKey",
           "optionsFrom": "navigation-menu-parents",
@@ -571,7 +572,7 @@
             "fa": "نماد"
           },
           "labelHidden": false,
-          "maxLength": 100,
+          "maxLength": 60,
           "multiple": false,
           "name": "icon",
           "ordered": false,
@@ -596,6 +597,7 @@
             "fa": "والد"
           },
           "labelHidden": false,
+          "maxLength": 100,
           "multiple": false,
           "name": "parentKey",
           "optionsFrom": "navigation-menu-parents",
@@ -717,6 +719,7 @@
             "fa": "شمارنده"
           },
           "labelHidden": false,
+          "maxLength": 60,
           "multiple": false,
           "name": "badgeKey",
           "optionsFrom": "navigation-menu-badges",
@@ -742,7 +745,7 @@
             "fa": "نماد"
           },
           "labelHidden": false,
-          "maxLength": 100,
+          "maxLength": 60,
           "multiple": false,
           "name": "icon",
           "ordered": false,
@@ -791,6 +794,7 @@
             "fa": "والد"
           },
           "labelHidden": false,
+          "maxLength": 100,
           "multiple": false,
           "name": "parentKey",
           "optionsFrom": "navigation-menu-parents",
@@ -911,6 +915,7 @@
             "fa": "شمارنده"
           },
           "labelHidden": false,
+          "maxLength": 60,
           "multiple": false,
           "name": "badgeKey",
           "optionsFrom": "navigation-menu-badges",
@@ -936,7 +941,7 @@
             "fa": "نماد"
           },
           "labelHidden": false,
-          "maxLength": 100,
+          "maxLength": 60,
           "multiple": false,
           "name": "icon",
           "ordered": false,
@@ -985,6 +990,7 @@
             "fa": "والد"
           },
           "labelHidden": false,
+          "maxLength": 100,
           "multiple": false,
           "name": "parentKey",
           "optionsFrom": "navigation-menu-parents",

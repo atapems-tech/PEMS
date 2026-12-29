@@ -11,9 +11,8 @@ public class UserRoleAssignmentSynchronizer : IUserRoleAssignmentSynchronizer
 {
     public const string MirrorReason = "IdentityRoleMirror";
     private readonly PEMSDbContext _ctx;
-    private readonly TimeProvider _clock;
 
-    public UserRoleAssignmentSynchronizer(PEMSDbContext ctx, TimeProvider? clock = null) => (_ctx, _clock) = (ctx, clock ?? TimeProvider.System);
+    public UserRoleAssignmentSynchronizer(PEMSDbContext ctx) => _ctx = ctx;
 
     /// <summary>تخصیص «آینه‌ای»: Direct + Global + بدون ScopeValue + بدون بازه‌ی زمانی (Reason خالی = ساخته‌ی Seeder قدیمی، یا IdentityRoleMirror).</summary>
     private static bool IsMirror(RoleAssignment a) =>
@@ -30,7 +29,7 @@ public class UserRoleAssignmentSynchronizer : IUserRoleAssignmentSynchronizer
         foreach (var a in assignments.Where(a => a.IsActive && IsMirror(a) && !roleIds.Contains(a.RoleId)))
         {
             a.IsActive = false;                     // غیرفعال‌سازی، نه حذف (تاریخچه حفظ می‌شود)
-            a.EffectiveTo = _clock.GetLocalNow().LocalDateTime;
+            a.EffectiveTo = Clock.Now;
             a.Reason = MirrorReason;
             changes++;
         }

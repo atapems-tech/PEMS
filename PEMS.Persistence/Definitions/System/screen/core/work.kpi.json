@@ -21,7 +21,7 @@
       },
       "kpi-figure": { "source": "kpi-work-totals", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
       "history-of-the-period": { "is-active": true, "execution-date": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
-      "figure": { "record": { "source": "/d/kpi-dashboard-grid", "idField": "field", "id": "{field}", "map": { "value": "value" } } }
+      "figure": { "record": { "source": "/d/kpi-dashboard-grid", "idField": "field", "id": "{field}" } }
     },
     "menu": { "in": "sec.cmms", "order": 210, "key": "cmms.kpi", "title": { "en": "KPI Dashboard", "fa": "داشبورد شاخص‌ها" }, "icon": "bi-speedometer2" },
     "pages": {
@@ -329,7 +329,7 @@
               "permission": "Reliability.View",
               "maxRows": 50000,
               "stages": [
-                { "compute": { "age": "diffDays(today(), left(row.createdAt, 10))", "late": "not isEmpty(row.dueDate) and left(row.dueDate, 10) < today()" } },
+                { "compute": { "age": "diffDays(today(), dateOf(row.createdAt))", "late": "not isEmpty(row.dueDate) and dateOf(row.dueDate) < today()" } },
                 {
                   "group": {
                     "by": [],

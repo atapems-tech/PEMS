@@ -99,41 +99,19 @@ public static partial class ModelAdoptions
         };
     }
 
-    /// <summary>The expression that reads a reference on two columns (<paramref name="columns"/>, bracketed) as <c>target/id</c>: with a type column, the
-    /// target whose type value the row holds (none of <paramref name="targets"/>: empty).</summary>
-    public static string ReadSql(AdoptedReference columns, IReadOnlyList<string> targets)
-    {
-        var id = $"CAST({columns.Id} AS nvarchar(20))";
-        if (columns.Type is not { } typeColumn) return targets.Count == 0 ? "CAST(NULL AS nvarchar(160))" : $"({Literal(targets[0] + "/")} + {id})";
-        var whens = targets.Where(columns.Types.ContainsKey).Select(t => $" WHEN {Literal(columns.Types[t])} THEN {Literal(t + "/")} + {id}").ToList();
-        return whens.Count == 0 ? "CAST(NULL AS nvarchar(160))" : $"(CASE {typeColumn}{string.Concat(whens)} END)";
-    }
-
-    /// <summary>The two columns a reference value <c>target/id</c> is written to: the key, and the type value of its target (empty for an empty or unlisted
-    /// value).</summary>
-    public static IReadOnlyList<(string Column, object? Value)> Split(AdoptedReference columns, object? value)
-    {
-        var parsed = ModelReferences.Parse(value as string);
-        var written = new List<(string Column, object? Value)> { (columns.Id, parsed?.Id) };
-        if (columns.Type is { } typeColumn) written.Add((typeColumn, parsed is { } r ? columns.Types.GetValueOrDefault(r.Target) : null));
-        return written;
-    }
-
-    /// <summary>The columns a write of the field <paramref name="name"/> sets, with their values: its own column, or the two columns of a reference on an
-    /// adopted table.</summary>
+    /// <summary>The columns a write of the field <paramref name="name"/> sets, with their values: its own column.</summary>
     public static IReadOnlyList<(string Column, object? Value)> WriteColumns(RecordType type, string name, object? value)
     {
         if (type.Adopt is { } adopt && adopt.IsSide(name)) return [];   // stored outside the record's own row (RecordSideRows writes it)
         if (type.Adopt is not null && TableOf(type.Key) is { } table)
         {
             if (table.Constants.Contains(name)) return [];   // no column (yet)
-            if (table.References.GetValueOrDefault(name) is { } reference) return Split(reference, value);
             if (table.Values.GetValueOrDefault(name) is { } stored) return new[] { (stored.Column, stored.Stored(value)) };
         }
         return new[] { (RecordSql.Column(type, name), value) };
     }
 
-    /// <summary>The one column a write of the field <paramref name="name"/> sets (not a reference on two columns), with its value as stored.</summary>
+    /// <summary>The one column a write of the field <paramref name="name"/> sets, with its value as stored.</summary>
     public static (string Column, object? Value) WriteColumn(RecordType type, string name, object? value) => WriteColumns(type, name, value)[0];
 
     /// <summary>Whether the field's own column is not in the adopted table yet: it reads empty and a save that gives it a value is refused
@@ -195,27 +173,6 @@ public static partial class ModelAdoptions
     public static string Stamp(RecordType type, string user)
         => (HasSystem(type, "updated-at") ? $", {RecordSql.Column(type, "updated-at")} = {Now(type)}" : "")
             + (HasSystem(type, "updated-by") ? $", {RecordSql.Column(type, "updated-by")} = {user}" : "");
-
-    /// <summary>Whether a field type fits a property's CLR type (nullable or not).</summary>
-    public static bool Fits(string? type, Type clr)
-    {
-        var t = Nullable.GetUnderlyingType(clr) ?? clr;
-        return type switch
-        {
-            "number" or "lookup" => t == typeof(int) || t == typeof(long) || t == typeof(short),
-            "decimal" => t == typeof(decimal) || t == typeof(double) || t == typeof(float),
-            "date" or "datetime" => t == typeof(DateTime) || t == typeof(DateTimeOffset) || t == typeof(DateOnly),
-            "bool" => t == typeof(bool),
-            _ => t == typeof(string),
-        };
-    }
-
-    private static bool IsScalar(Type clr)
-    {
-        var t = Nullable.GetUnderlyingType(clr) ?? clr;
-        return t.IsPrimitive || t.IsEnum || t == typeof(string) || t == typeof(decimal) || t == typeof(DateTime) || t == typeof(DateTimeOffset)
-            || t == typeof(DateOnly) || t == typeof(Guid);
-    }
 
     private static string Bracket(string name) => "[" + name.Replace("]", "]]") + "]";
 

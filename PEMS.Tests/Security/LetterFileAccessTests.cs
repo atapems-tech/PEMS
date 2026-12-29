@@ -52,7 +52,7 @@ public class LetterFileAccessTests
         {
             var name = key.Split('.');
             var model = ModelRecords.Parse(name[0], name[1], ShippedDefinitions.Payload("model", key));
-            Assert.Empty(ModelAdoptions.Register(model, EntityCatalog.Default(), db.Model));   // the columns of the adopted table, as at start
+            Assert.Empty(ModelAdoptions.Register(model, db.Model));   // the columns of the adopted table, as at start
             var type = RecordRowAccess.With(model, owners.Single(o => o.Model == key).Spec.Access!);
             return RecordRowAccess.Condition(type with { RowBound = new RowAccessBound(permissions.ToHashSet(), new Dictionary<string, AdoptedTable?>()) }, ["Engineer"], "sara", _ => "@p");
         }

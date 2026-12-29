@@ -80,7 +80,7 @@
       { "slug": "tender-number", "title": { "fa": "شماره مناقصه", "en": "Tender number" }, "maxLength": 50, "numbering": "TND-{yyyy}-{counter:Tender:{yyyy}:4}" },
       { "slug": "package", "type": "lookup", "title": { "fa": "بسته", "en": "Package" }, "target": "supply.procurement-package", "required": true },
       { "slug": "title", "required": true, "maxLength": 300 },
-      { "slug": "issue-date", "type": "datetime", "title": { "fa": "تاریخ انتشار", "en": "Issued" } },
+      { "slug": "issue-date", "type": "datetime", "title": { "fa": "تاریخ انتشار", "en": "Issue date" } },
       { "slug": "response-deadline", "type": "datetime", "title": { "fa": "مهلت پاسخ", "en": "Response deadline" } },
       {
         "slug": "requires-vendor-qualification",
@@ -123,7 +123,7 @@
         "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
-      { "slug": "contract", "type": "number" }
+      { "slug": "contract", "type": "lookup", "target": "supply.contract", "targetLabel": "contract-no" }
     ],
     "rules": {
       "validation": [
@@ -188,7 +188,6 @@
               "id": "filters",
               "filters": [{ "name": "procurementPackageId", "label": { "en": "Package id", "fa": "شناسه‌ی پکیج" }, "kind": "text" }],
               "inputId": "tender-filters",
-              "settings": { "variant": "minimal" },
               "resetUrl": "/p/tenders"
             },
             { "id": "tenders", "list": "def:entity-list" }
@@ -352,7 +351,7 @@
         "record": "procurementPackageId",
         "fields": [
           "title",
-          { "field": "issue-date", "label": { "en": "Issue date", "fa": "تاریخ انتشار" }, "kind": "date" },
+          { "field": "issue-date", "kind": "date" },
           { "field": "response-deadline", "kind": "date" },
           { "field": "requires-vendor-qualification" },
           { "field": "technical-requirements", "kind": "text", "maxLength": 4000, "span": null },
@@ -517,7 +516,7 @@
               "recordType": "supply.procurement-package",
               "id": "step:tender.package",
               "gate": "clarify",
-              "map": { "stage": "stage", "status": "package-status" },
+              "map": ["stage", { "status": "package-status" }],
               "permission": "Tender.Edit",
               "values": { "stage": "literal:VendorInquiry", "status": "literal:InProgress" }
             },
@@ -969,7 +968,7 @@
             "handler": "record.create",
             "recordType": "supply.procurement-communication-response",
             "gate": "clarify",
-            "map": { "communicationId": "communication", "responseText": "response-text" }
+            "map": ["responseText", { "communicationId": "communication" }]
           },
           { "use": "supply.question-answered", "gate": "clarify", "permission": "Tender.Edit" }
         ]

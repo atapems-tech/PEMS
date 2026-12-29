@@ -6,6 +6,7 @@ using PEMS.Application.Expressions;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
+using PEMS.Persistence.Services;
 
 namespace PEMS.Web.Definitions;
 
@@ -164,9 +165,10 @@ public static class RecordNotify
                 continue;
             }
             if (Str(target["permission"]) is { } right)
-                found.AddRange(await ReadAsync(db.Users.Where(u => db.UserRoles.Any(ur => ur.UserId == u.Id
-                    && db.RolePermissionGrants.Any(g => g.IsActive && g.RoleId == ur.RoleId
-                        && db.Permissions.Any(p => p.PermissionId == g.PermissionId && p.IsActive && p.Name == right)))), ct));
+            {
+                var holders = AccessRule.Holders(db, right);
+                found.AddRange(await ReadAsync(db.Users.Where(u => holders.Contains(u.Id)), ct));
+            }
             roleNames.AddRange(EntityJson.Names(target["roles"]));
             // the selected candidates of the record's open task (who may act on the status it is in)
             if (target["candidates"] is not null)

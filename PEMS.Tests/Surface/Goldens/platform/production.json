@@ -382,7 +382,10 @@
               "recordType": "production.event"
             },
             "values": {
-              "details": "text:سفارش {new.order-number} ایجاد شد.",
+              "details": {
+                "en": "Order {new.order-number} was created.",
+                "fa": "سفارش {new.order-number} ایجاد شد."
+              },
               "employeeId": "context:employeeId",
               "eventType": "literal:OrderPlanned",
               "id": "literal:",
@@ -912,7 +915,7 @@
                       "material-item": "record.material",
                       "production-batch": "record['source-batch']",
                       "quantity": "delta['on-hand-quantity']",
-                      "reason": "'مصرف تولید - اجرای ' + coalesce(posted.runNumber, '')",
+                      "reason": "fillTokens(step.texts.why, 'run', coalesce(posted.runNumber, ''))",
                       "reference-id": "record.id",
                       "reference-type": "'ProductionInput'",
                       "storage-location": "posted.storageLocationId",
@@ -961,7 +964,13 @@
                   },
                   "when": "isEmpty(posted.warehouseId)"
                 }
-              ]
+              ],
+              "texts": {
+                "why": {
+                  "en": "Production use - run {{run}}",
+                  "fa": "مصرف تولید - اجرای {{run}}"
+                }
+              }
             },
             "values": {
               "id": "field:productionInputId",
@@ -1059,7 +1068,7 @@
                       "material-item": "record.material",
                       "production-batch": "record.batch",
                       "quantity": "delta['on-hand-quantity']",
-                      "reason": "'دریافت تولید - بچ ' + coalesce(posted.batchNumber, '')",
+                      "reason": "fillTokens(step.texts.why, 'batch', coalesce(posted.batchNumber, ''))",
                       "reference-id": "record.id",
                       "reference-type": "'ProductionOutput'",
                       "storage-location": "posted.storageLocationId",
@@ -1095,7 +1104,13 @@
                   },
                   "when": "isEmpty(posted.warehouseId)"
                 }
-              ]
+              ],
+              "texts": {
+                "why": {
+                  "en": "Production receipt - batch {{batch}}",
+                  "fa": "دریافت تولید - بچ {{batch}}"
+                }
+              }
             },
             "values": {
               "batchNumber": "step:batch.batch-number",
@@ -1179,7 +1194,10 @@
               "recordType": "production.event"
             },
             "values": {
-              "details": "text:{quantity} از متریال #{materialItemId}",
+              "details": {
+                "en": "{quantity} of material #{materialItemId}",
+                "fa": "{quantity} از متریال #{materialItemId}"
+              },
               "employeeId": "context:employeeId",
               "eventType": "literal:InputConsumed",
               "id": "literal:",
@@ -1373,7 +1391,10 @@
               "recordType": "production.event"
             },
             "values": {
-              "details": "text:{quantity} به بچ {given.batch-number}{made.batch-number}",
+              "details": {
+                "en": "{quantity} to batch {given.batch-number}{made.batch-number}",
+                "fa": "{quantity} به بچ {given.batch-number}{made.batch-number}"
+              },
               "employeeId": "context:employeeId",
               "eventType": "literal:OutputRecorded",
               "id": "literal:",
@@ -1702,6 +1723,19 @@
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
+    },
+    "/d/production-batches": {
+      "key": "production-batches",
+      "kind": "data-source",
+      "parameters": {
+        "label": "batch-number",
+        "order": "-id",
+        "recordType": "production.batch"
+      },
+      "permission": "Production.Create",
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
     },
     "/d/production-employees": {
       "key": "production-employees",
@@ -3639,7 +3673,7 @@
               "uom": "uom"
             },
             "model": "production.order",
-            "when": "(isEmpty(sets.window.first.fromDay) or isEmpty(row.finish) or left(row.finish, 10) >= sets.window.first.fromDay) and (isEmpty(sets.window.first.toDay) or isEmpty(row.start) or left(row.start, 10) <= sets.window.first.toDay)",
+            "when": "(isEmpty(sets.window.first.fromDay) or isEmpty(row.finish) or dateOf(row.finish) >= sets.window.first.fromDay) and (isEmpty(sets.window.first.toDay) or isEmpty(row.start) or dateOf(row.start) <= sets.window.first.toDay)",
             "where": {
               "status": {
                 "in": [
@@ -3662,7 +3696,7 @@
               "plannedQuantity": "row.quantity",
               "plannedStartDate": "row.start",
               "productionOrderId": "row.id",
-              "scheduleHealth": "isEmpty(row.start) ? 'Unscheduled' : not isEmpty(row.finish) and left(row.finish, 10) < today() ? 'Delayed' : row.state == 'on-hold' ? 'AtRisk' : 'OnTrack'",
+              "scheduleHealth": "isEmpty(row.start) ? 'Unscheduled' : not isEmpty(row.finish) and dateOf(row.finish) < today() ? 'Delayed' : row.state == 'on-hold' ? 'AtRisk' : 'OnTrack'",
               "status": "row.state == 'draft' ? 'Draft' : row.state == 'planned' ? 'Planned' : row.state == 'released' ? 'Released' : row.state == 'in-progress' ? 'InProgress' : 'OnHold'",
               "uomCode": "coalesce(unit.code, '')",
               "workCenterCode": "coalesce(place.code, '')"
@@ -3723,6 +3757,18 @@
       "providerGate": true,
       "serves": "provider"
     },
+    "/d/production-storage-locations": {
+      "key": "production-storage-locations",
+      "kind": "data-source",
+      "parameters": {
+        "label": "{warehouse.code} - {code} {name}",
+        "order": "code",
+        "recordType": "warehouse.storage-location"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
     "/d/production-uoms": {
       "key": "production-uoms",
       "kind": "data-source",
@@ -3766,9 +3812,9 @@
         "sets": {
           "booked": {
             "add": {
-              "firstDay": "max(left(row.start, 10), sets.window.first.startDay)",
+              "firstDay": "max(dateOf(row.start), sets.window.first.startDay)",
               "hours": "(diffDays(row.lastDay, row.firstDay) + 1) * sets.window.first.hours",
-              "lastDay": "max(row.firstDay, min(left(coalesce(row.finish, row.start), 10), sets.window.first.endDay))"
+              "lastDay": "max(row.firstDay, min(dateOf(coalesce(row.finish, row.start)), sets.window.first.endDay))"
             },
             "fields": {
               "center": "work-center",
@@ -3796,7 +3842,7 @@
               }
             },
             "model": "production.order",
-            "when": "isEmpty(row.finish) or left(row.finish, 10) >= sets.window.first.startDay",
+            "when": "isEmpty(row.finish) or dateOf(row.finish) >= sets.window.first.startDay",
             "where": {
               "planned-start": {
                 "lt": "expr:addDays(sets.window.first.endDay, 1)"
@@ -6939,11 +6985,11 @@
         "productionRecipeId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Recipe ID",
-            "fa": "فرمول"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -7208,11 +7254,11 @@
         "productionRecipeId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Recipe ID",
-            "fa": "فرمول"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8617,11 +8663,11 @@
         "productionRunId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Run id",
-            "fa": "شناسه‌ی اجرا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8642,14 +8688,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Storage location id",
-            "fa": "شناسه‌ی محل نگهداری"
+            "en": "Storage location",
+            "fa": "محل نگهداری"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "storageLocationId",
+          "optionsFrom": "production-storage-locations",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -8658,7 +8705,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -8732,11 +8779,11 @@
         "productionRunId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Run id",
-            "fa": "شناسه‌ی اجرا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8757,14 +8804,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Storage location id",
-            "fa": "شناسه‌ی محل نگهداری"
+            "en": "Storage location",
+            "fa": "محل نگهداری"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "storageLocationId",
+          "optionsFrom": "production-storage-locations",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -8773,7 +8821,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -8847,11 +8895,11 @@
         "productionRunId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Run id",
-            "fa": "شناسه‌ی اجرا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8872,14 +8920,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Storage location id",
-            "fa": "شناسه‌ی محل نگهداری"
+            "en": "Storage location",
+            "fa": "محل نگهداری"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "storageLocationId",
+          "optionsFrom": "production-storage-locations",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -8888,7 +8937,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -8962,11 +9011,11 @@
         "productionRunId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Run id",
-            "fa": "شناسه‌ی اجرا"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8987,14 +9036,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Storage location id",
-            "fa": "شناسه‌ی محل نگهداری"
+            "en": "Storage location",
+            "fa": "محل نگهداری"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "storageLocationId",
+          "optionsFrom": "production-storage-locations",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -9003,7 +9053,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -9154,14 +9204,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Source batch id",
-            "fa": "شناسه‌ی بچ مبدأ"
+            "en": "Source batch",
+            "fa": "بچ مبدأ"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "sourceProductionBatchId",
+          "optionsFrom": "production-batches",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -9170,7 +9221,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -9321,14 +9372,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Source batch id",
-            "fa": "شناسه‌ی بچ مبدأ"
+            "en": "Source batch",
+            "fa": "بچ مبدأ"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "sourceProductionBatchId",
+          "optionsFrom": "production-batches",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -9337,7 +9389,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -9751,14 +9803,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Existing batch id (empty = new batch)",
-            "fa": "شناسه‌ی بچ موجود (خالی = بچ جدید)"
+            "en": "Existing batch (empty = new batch)",
+            "fa": "بچ موجود (خالی = بچ جدید)"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "productionBatchId",
+          "optionsFrom": "production-batches",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -9767,7 +9820,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -9945,14 +9998,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Existing batch id (empty = new batch)",
-            "fa": "شناسه‌ی بچ موجود (خالی = بچ جدید)"
+            "en": "Existing batch (empty = new batch)",
+            "fa": "بچ موجود (خالی = بچ جدید)"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "productionBatchId",
+          "optionsFrom": "production-batches",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -9961,7 +10015,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -11425,14 +11479,20 @@
           ],
           "fields": {
             "from": {
-              "kind": "text",
-              "label": "From (YYYY-MM-DD)",
+              "kind": "date",
+              "label": {
+                "en": "From",
+                "fa": "از تاریخ"
+              },
               "name": "from",
               "value": "{{params.from}}"
             },
             "to": {
-              "kind": "text",
-              "label": "To (YYYY-MM-DD)",
+              "kind": "date",
+              "label": {
+                "en": "To",
+                "fa": "تا تاریخ"
+              },
               "name": "to",
               "value": "{{params.to}}"
             }
@@ -14968,14 +15028,20 @@
           ],
           "fields": {
             "from": {
-              "kind": "text",
-              "label": "From (YYYY-MM-DD)",
+              "kind": "date",
+              "label": {
+                "en": "From",
+                "fa": "از تاریخ"
+              },
               "name": "from",
               "value": "{{params.from}}"
             },
             "to": {
-              "kind": "text",
-              "label": "To (YYYY-MM-DD)",
+              "kind": "date",
+              "label": {
+                "en": "To",
+                "fa": "تا تاریخ"
+              },
               "name": "to",
               "value": "{{params.to}}"
             }
@@ -19328,6 +19394,7 @@
       "production-active-orders",
       "production-active-run-count",
       "production-batch-head",
+      "production-batches",
       "production-employees",
       "production-equipment",
       "production-functional-locations",
@@ -19357,6 +19424,7 @@
       "production-run-variance",
       "production-schedule",
       "production-shifts",
+      "production-storage-locations",
       "production-uoms",
       "production-warehouses",
       "production-work-center-load",
@@ -20678,7 +20746,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "diffHours(values['target-date'], left(values['target-date'], 10)) != 0"
+            "when": "diffHours(values['target-date'], dateOf(values['target-date'])) != 0"
           },
           {
             "counts": [],
@@ -20798,6 +20866,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -21068,6 +21137,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -21338,6 +21408,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -21608,6 +21679,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -21878,6 +21950,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -22148,6 +22221,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -22418,6 +22492,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -22688,6 +22763,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -22958,6 +23034,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -23228,6 +23305,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -23498,6 +23576,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -23768,6 +23847,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -24038,6 +24118,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -24310,6 +24391,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -24581,6 +24663,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -24875,6 +24958,7 @@
         "/d/production-active-orders": true,
         "/d/production-active-run-count": true,
         "/d/production-batch-head": true,
+        "/d/production-batches": true,
         "/d/production-employees": true,
         "/d/production-equipment": true,
         "/d/production-functional-locations": true,
@@ -24904,6 +24988,7 @@
         "/d/production-run-variance": true,
         "/d/production-schedule": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-center-load": true,
@@ -25317,6 +25402,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -25587,6 +25673,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -25857,6 +25944,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -26127,6 +26215,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -26397,6 +26486,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -26667,6 +26757,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -26937,6 +27028,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -27207,6 +27299,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -27477,6 +27570,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -27747,6 +27841,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -28017,6 +28112,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -28287,6 +28383,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -28557,6 +28654,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -28827,6 +28925,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -29097,6 +29196,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -29367,6 +29467,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -29637,6 +29738,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -29907,6 +30009,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -30177,6 +30280,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -30447,6 +30551,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -30717,6 +30822,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -30987,6 +31093,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -31257,6 +31364,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -31527,6 +31635,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -31797,6 +31906,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -32067,6 +32177,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -32354,6 +32465,7 @@
         "/d/production-active-orders": true,
         "/d/production-active-run-count": true,
         "/d/production-batch-head": true,
+        "/d/production-batches": true,
         "/d/production-employees": true,
         "/d/production-equipment": true,
         "/d/production-functional-locations": true,
@@ -32383,6 +32495,7 @@
         "/d/production-run-variance": true,
         "/d/production-schedule": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-center-load": true,
@@ -32794,6 +32907,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -33064,6 +33178,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -33334,6 +33449,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -33604,6 +33720,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -33874,6 +33991,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -34144,6 +34262,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -34414,6 +34533,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -34684,6 +34804,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -34954,6 +35075,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -35224,6 +35346,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -35494,6 +35617,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -35764,6 +35888,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -36063,6 +36188,7 @@
         "/d/production-run-variance": true,
         "/d/production-schedule": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-center-load": true,
@@ -36474,6 +36600,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -36744,6 +36871,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -37014,6 +37142,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -37284,6 +37413,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -37554,6 +37684,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -37824,6 +37955,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -38094,6 +38226,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -38364,6 +38497,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -38634,6 +38768,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -38904,6 +39039,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -39174,6 +39310,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -39444,6 +39581,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -39714,6 +39852,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -39984,6 +40123,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -40254,6 +40394,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -40524,6 +40665,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -40794,6 +40936,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -41064,6 +41207,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -41334,6 +41478,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -41604,6 +41749,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -41874,6 +42020,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -42144,6 +42291,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -42414,6 +42562,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -42711,6 +42860,7 @@
         "/d/production-active-orders": true,
         "/d/production-active-run-count": true,
         "/d/production-batch-head": true,
+        "/d/production-batches": true,
         "/d/production-employees": true,
         "/d/production-equipment": true,
         "/d/production-functional-locations": true,
@@ -42740,6 +42890,7 @@
         "/d/production-run-variance": true,
         "/d/production-schedule": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-center-load": true,
@@ -43205,6 +43356,7 @@
         "/d/production-run-variance": true,
         "/d/production-schedule": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-center-load": true,
@@ -43616,6 +43768,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,
@@ -43886,6 +44039,7 @@
         "/d/production-recipe-items": true,
         "/d/production-recipes": true,
         "/d/production-shifts": true,
+        "/d/production-storage-locations": true,
         "/d/production-uoms": true,
         "/d/production-warehouses": true,
         "/d/production-work-centers": true,

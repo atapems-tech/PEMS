@@ -6,9 +6,9 @@ Known bugs and gaps from earlier rounds. Each line cost at least one fix round a
 
 1. Code written without a build had compile errors (6 in 35 PRs). Before you use any type, method, property or constructor, `git grep` it and read its exact signature, namespace and usings. No guessing names.
 2. In C#, a pattern or out variable in an if-condition stays in scope for the rest of the block. Do not reuse the same name later in the method (CS0136).
-3. When you append to `EntityCatalogDefaults.cs`, keep the closing `))` (PR 995 broke `main`). Re-read every edit to a shared list line by line.
+3. Re-read every edit to a shared list line by line (PR 995 broke `main` with a missing `))`).
 4. Two streams editing the same method conflict (B1 against the surface test in `ModelWorkflowRuntime.CheckAsync`). Stay inside your stream's files. If you must touch a shared method, add a small new method and call it, instead of rewriting the body.
-5. Never edit `Program.cs`, `PEMSDbContext.cs` or `EntityCatalogDefaults.cs` directly. A new public action handler, grid provider or data source provider is registered by itself (`EngineRegistrations.cs`); a service behind it gets one line in `EngineRegistrations.Platform.cs`. A table a model uses is not registered at all: the model names it in `storage.adopt.table` (chapter 14 section 11).
+5. Never edit `Program.cs` or `PEMSDbContext.cs` directly. A new public action handler, grid provider or data source provider is registered by itself (`EngineRegistrations.cs`); a service behind it gets one line in `EngineRegistrations.Platform.cs`. A table a model uses is not registered at all: the model names it in `storage.adopt.table` (chapter 14 section 11).
 
 ## Access and security
 

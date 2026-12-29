@@ -108,6 +108,9 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
 
     internal static List<FlowEffect> EffectsOf(JsonNode? node) => Objects(node).Select(EffectOf).ToList();
 
+    /// <summary>The create-record effect another part writes as its own object (<c>refused</c> of a gate).</summary>
+    public static FlowEffect CreateEffect(JsonObject e) => EffectOf(e) with { Kind = "create-record" };
+
     private static FlowEffect EffectOf(JsonObject e)
     {
         var kind = Str(e["kind"]) ?? "";

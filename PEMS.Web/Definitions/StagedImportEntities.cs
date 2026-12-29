@@ -1,11 +1,9 @@
 using System.Globalization;
-using System.Linq.Expressions;
-using System.Reflection;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Definitions;
 using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
@@ -22,6 +20,7 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
     // "entity|scope" to the normalised key text to the row's key
     private readonly Dictionary<string, Dictionary<string, int>> _cache = new(StringComparer.Ordinal);
     private readonly List<(string Cache, string Key)> _made = [];
+    private readonly Dictionary<string, Table?> _tables = new(StringComparer.Ordinal);
 
     public static string Normal(string? text) => Spaces.Replace((text ?? "").Trim(), " ").ToLowerInvariant();
 
@@ -41,8 +40,8 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
         => OldTargets.TableOf(field.Target) is not null
             && !((Str(spec["code"]) ?? Str(spec["name"])) is { Length: > 0 } name && char.IsAsciiLetterLower(name[0]));
 
-    private static string? LabelOf(EntityRegistration entity, RecordField field)
-        => entity.Readable.FirstOrDefault(p => OldTargets.Field(entity.Name, p) == field.TargetLabel);
+    private static string? LabelOf(Table table, RecordField field)
+        => table.Rows.Columns.Keys.FirstOrDefault(c => OldTargets.Field(table.Name, c) == field.TargetLabel);
 
     // ---- stage: the candidates of a lookup field
 
@@ -51,39 +50,42 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
     public async Task<IReadOnlyList<StagedImportClassifier.LookupCandidate>?> CandidatesAsync(RecordField field, JsonObject spec,
         IReadOnlyDictionary<string, object?> context, CancellationToken ct)
     {
-        if (OldTargets.TableOf(field.Target) is not { } entityName || catalog.Get(entityName) is not { } entity) return null;
-        string? Named(string key, string? fallback) => (Str(spec[key]) ?? fallback) is { } name && entity.Readable.Contains(name) ? name : null;
+        if (await OpenAsync(OldTargets.TableOf(field.Target), ct) is not { } table) return null;
+        string? Named(string key, string? fallback) => (Str(spec[key]) ?? fallback) is { } name && table.Has(name) ? name : null;
         var code = Named("code", null);
-        var title = Named("name", LabelOf(entity, field));
+        var title = Named("name", LabelOf(table, field));
         var aliases = Named("aliases", null);
         var parent = Named("parent", null);
-        var active = entity.Readable.Contains("IsActive") ? "IsActive" : null;
-        var scope = ScopeOf(entity, spec, name => context.GetValueOrDefault(name));
+        var active = table.Has("IsActive") ? "IsActive" : null;
+        var scope = ScopeOf(table, spec, name => context.GetValueOrDefault(name));
         if (scope is null) return [];   // a scope the row has no value for: nothing to match
         var agree = StagedImportConfirm.AgreeNames(spec);
         var names = new[] { code, title, aliases, parent, active }.Concat(agree).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
-        var rows = await RowsAsync(entity, names, scope, ct);
+        var rows = await table.Rows.ReadAsync(names, scope, ct);
         // parentCode { entity, code, source }: the code of the parent row of each candidate (the parent is named by its text in another column of the file)
         Dictionary<int, string>? parentCodes = null;
-        if (parent is not null && spec["parentCode"] is JsonObject parentCode && catalog.Get(Str(parentCode["entity"])) is { } parentEntity
-            && Str(parentCode["code"]) is { } parentCodeName && parentEntity.Readable.Contains(parentCodeName))
+        if (parent is not null && spec["parentCode"] is JsonObject parentCode && await OpenAsync(Str(parentCode["entity"]), ct) is { } parents
+            && Str(parentCode["code"]) is { } parentCodeName && parents.Has(parentCodeName))
         {
             var wanted = rows.Where(r => r[parent] is not null).Select(r => Convert.ToInt32(r[parent], CultureInfo.InvariantCulture)).ToHashSet();
-            parentCodes = (await RowsAsync(parentEntity, [parentCodeName], new Dictionary<string, object?>(StringComparer.Ordinal), ct))
-                .Select(r => (Id: Convert.ToInt32(r[parentEntity.KeyProperty], CultureInfo.InvariantCulture), Code: EntityJson.Show(r[parentCodeName])))
+            parentCodes = (await parents.Rows.ReadAsync([parentCodeName], new Dictionary<string, object?>(), ct))
+                .Select(r => (Id: parents.Rows.KeyOf(r), Code: EntityJson.Show(r[parentCodeName])))
                 .Where(x => wanted.Contains(x.Id)).ToDictionary(x => x.Id, x => x.Code);
         }
-        return rows.Select(r => new StagedImportClassifier.LookupCandidate(
-            Convert.ToInt32(r[entity.KeyProperty], CultureInfo.InvariantCulture),
-            code is null ? null : EntityJson.Show(r[code]),
-            title is null ? null : EntityJson.Show(r[title]),
-            aliases is null ? null : EntityJson.Show(r[aliases])
-                .Split([',', ';', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
-            active is null || r[active] is not false,
-            parent is not null && r[parent] is { } pv ? Convert.ToInt32(pv, CultureInfo.InvariantCulture) : null,
-            parentCodes is not null && parent is not null && r[parent] is { } pk
-                ? parentCodes.GetValueOrDefault(Convert.ToInt32(pk, CultureInfo.InvariantCulture)) : null,
-            StagedImportConfirm.AgreeValues(agree, r))).ToList();
+        return rows.Select(r => Candidate(r, table.Right.KeyProperty, active, (code, title, aliases, parent), agree))
+            .Select(c => c with { ParentCode = c.ParentId is { } above ? parentCodes?.GetValueOrDefault(above) : null }).ToList();
+    }
+
+    /// <summary>A row a lookup can resolve to; a name that is null is not read.</summary>
+    public static StagedImportClassifier.LookupCandidate Candidate(IReadOnlyDictionary<string, object?> row, string key, string? active,
+        (string? Code, string? Title, string? Aliases, string? Parent) names, IReadOnlyList<string> agree)
+    {
+        string? Text(string? name) => name is null ? null : EntityJson.Show(row[name]);
+        return new(Convert.ToInt32(row[key], CultureInfo.InvariantCulture), Text(names.Code), Text(names.Title),
+            Text(names.Aliases)?.Split([',', ';', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+            active is null || row[active] is not false,
+            names.Parent is { } parent && row[parent] is { } above ? Convert.ToInt32(above, CultureInfo.InvariantCulture) : null,
+            Compared: StagedImportConfirm.AgreeValues(agree, row));
     }
 
     /// <summary>The rows of a catalog entity for <see cref="StagedImportFill"/>, in key order: the one of key <paramref name="id"/> (when given) that also
@@ -91,27 +93,19 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
     public async Task<IReadOnlyList<IReadOnlyDictionary<string, object?>>?> ReadAsync(string entityName, object? id, IReadOnlyDictionary<string, object?> where,
         CancellationToken ct)
     {
-        if (catalog.Get(entityName) is not { } entity) return null;
-        var filter = new Dictionary<string, object?>(StringComparer.Ordinal);
-        if (id is not null) filter[entity.KeyProperty] = id;
-        foreach (var (property, value) in where)
-        {
-            if (!entity.Readable.Contains(property) || entity.ClrType.GetProperty(property) is null) return null;
-            filter[property] = value;
-        }
-        var readable = entity.Readable.Where(n => entity.ClrType.GetProperty(n) is not null).ToList();
-        var rows = await RowsAsync(entity, readable, filter, ct);
-        return rows.OrderBy(r => Convert.ToInt32(r[entity.KeyProperty], CultureInfo.InvariantCulture)).Select(r => (IReadOnlyDictionary<string, object?>)r)
-            .ToList();
+        if (await OpenAsync(entityName, ct) is not { } table || !where.Keys.All(table.Has)) return null;
+        var filter = new Dictionary<string, object?>(where, StringComparer.Ordinal);
+        if (id is not null) filter[table.Right.KeyProperty] = id;
+        return await table.Rows.ReadAsync([], filter, ct);
     }
 
-    private static Dictionary<string, object?>? ScopeOf(EntityRegistration entity, JsonObject spec, Func<string, object?> value)
+    private static Dictionary<string, object?>? ScopeOf(Table table, JsonObject spec, Func<string, object?> value)
     {
         var scope = new Dictionary<string, object?>(StringComparer.Ordinal);
         if (spec["scope"] is not JsonObject given) return scope;
         foreach (var (property, from) in given)
         {
-            if (!entity.Readable.Contains(property) || Str(from) is not { } fieldName) return null;
+            if (!table.Has(property) || Str(from) is not { } fieldName) return null;
             var v = value(fieldName);
             if (Blank(v)) return null;
             scope[property] = v;
@@ -120,21 +114,20 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
     }
 
     /// <summary>The problem of a profile lookup of an entity (an unknown or unreadable property), or null.</summary>
-    public string? Problem(RecordField field, JsonObject spec)
+    public async Task<string?> ProblemAsync(RecordField field, JsonObject spec, CancellationToken ct)
     {
-        if (OldTargets.TableOf(field.Target) is not { } entityName || catalog.Get(entityName) is not { } entity)
+        if (await OpenAsync(OldTargets.TableOf(field.Target), ct) is not { } table)
             return $"'{field.Target}' is not an entity of the catalog.";
         foreach (var key in new[] { "code", "name", "aliases", "parent" })
-            if (Str(spec[key]) is { } n && !entity.Readable.Contains(n)) return $"'{n}' is not a readable property of {entity.Name}.";
+            if (Str(spec[key]) is { } n && !table.Has(n)) return $"'{n}' is not a readable property of {table.Name}.";
         foreach (var n in StagedImportConfirm.AgreeNames(spec))
-            if (!entity.Readable.Contains(n)) return $"'{n}' is not a readable property of {entity.Name}.";
+            if (!table.Has(n)) return $"'{n}' is not a readable property of {table.Name}.";
         foreach (var (property, _) in spec["scope"] as JsonObject ?? [])
-            if (!entity.Readable.Contains(property)) return $"'{property}' is not a readable property of {entity.Name}.";
+            if (!table.Has(property)) return $"'{property}' is not a readable property of {table.Name}.";
         if (spec["parentCode"] is JsonObject parentCode)   // the parent entity and its code property
         {
-            if (catalog.Get(Str(parentCode["entity"])) is not { } parentEntity) return $"'{Str(parentCode["entity"])}' is not an entity of the catalog.";
-            if (Str(parentCode["code"]) is not { } parentCodeName || !parentEntity.Readable.Contains(parentCodeName))
-                return $"'{Str(parentCode["code"])}' is not a readable property of {parentEntity.Name}.";
+            if (await OpenAsync(Str(parentCode["entity"]), ct) is not { } parents) return $"'{Str(parentCode["entity"])}' is not an entity of the catalog.";
+            if (!parents.Has(Str(parentCode["code"]))) return $"'{Str(parentCode["code"])}' is not a readable property of {parents.Name}.";
         }
         return null;
     }
@@ -184,31 +177,30 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
     public async Task<(int? Id, TranslatableText? Refusal)> EnsureAsync(RecordField field, JsonObject spec, string text, Func<string, object?> token,
         CancellationToken ct)
     {
-        if (OldTargets.TableOf(field.Target) is not { } entityName || catalog.Get(entityName) is not { } entity || spec["create"] is not JsonObject create)
+        if (await OpenAsync(OldTargets.TableOf(field.Target), ct) is not { } table || spec["create"] is not JsonObject create)
             return (null, EngineText("stagedImport.lookupCannotCreateRows", field.Name));
         foreach (var required in EntityJson.Names(create["requires"]))
             if (Blank(token(required))) return (null, null);
         var match = EntityJson.Names(spec["match"]);
-        var keyProperty = (match.Contains("code") ? Str(spec["code"]) : null) ?? Str(spec["name"]) ?? LabelOf(entity, field);
-        if (keyProperty is null || !entity.Readable.Contains(keyProperty))
+        var keyProperty = (match.Contains("code") ? Str(spec["code"]) : null) ?? Str(spec["name"]) ?? LabelOf(table, field);
+        if (keyProperty is null || !table.Has(keyProperty))
             return (null, EngineText("stagedImport.lookupNoKeyProperty", field.Name));
         // a scope field is empty: the field stays empty, as for a blank required field, and no row is searched or made outside the scope
-        if (ScopeOf(entity, spec, token) is not { } scope) return (null, null);
-        var cacheKey = entity.Name + "|" + string.Join(",", scope.Select(s => s.Key + "=" + EntityJson.Show(s.Value)));
+        if (ScopeOf(table, spec, token) is not { } scope) return (null, null);
+        var cacheKey = table.Name + "|" + string.Join(",", scope.Select(s => s.Key + "=" + EntityJson.Show(s.Value)));
         if (!_cache.TryGetValue(cacheKey, out var map))
         {
             map = new Dictionary<string, int>(StringComparer.Ordinal);
-            foreach (var r in await RowsAsync(entity, [keyProperty], scope, ct))
-                if (!Blank(r[keyProperty]))
-                    map.TryAdd(Normal(EntityJson.Show(r[keyProperty])), Convert.ToInt32(r[entity.KeyProperty], CultureInfo.InvariantCulture));
+            foreach (var r in await table.Rows.ReadAsync([keyProperty], scope, ct))
+                if (!Blank(r[keyProperty])) map.TryAdd(Normal(EntityJson.Show(r[keyProperty])), table.Rows.KeyOf(r));
             _cache[cacheKey] = map;
         }
         var normal = Normal(text);
         if (map.TryGetValue(normal, out var found)) return (found, null);
 
-        var (row, refusal) = Build(entity, create["values"] as JsonObject ?? [], name => name == "text" ? text.Trim() : token(name));
+        var (row, refusal) = Build(table, create["values"] as JsonObject ?? [], name => name == "text" ? text.Trim() : token(name));
         if (refusal is not null) return (null, refusal);
-        var id = await InsertAsync(entity, row!, ct);
+        var id = await table.Rows.InsertAsync(row, ct);
         map[normal] = id;
         _made.Add((cacheKey, normal));
         return (id, null);
@@ -221,52 +213,41 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
     /// <summary>A row of an entity made once for a pair of values: <c>{ entity, when, unique, values }</c>.</summary>
     public async Task<Linked> LinkAsync(JsonObject link, Func<string, object?> token, CancellationToken ct)
     {
-        if (catalog.Get(Str(link["entity"])) is not { } entity)
+        if (await OpenAsync(Str(link["entity"]), ct) is not { } table)
             return new(EngineText("stagedImport.linkNamesEntityNotCatalog"), null, false);
         var whens = link["when"] is JsonArray ? EntityJson.Names(link["when"]) : Str(link["when"]) is { } single ? [single] : (IReadOnlyList<string>)[];
         if (whens.Count > 0 && whens.All(w => Blank(token(w)))) return new(null, null, false);
-        var (row, refusal) = Build(entity, link["values"] as JsonObject ?? [], token);
+        var (row, refusal) = Build(table, link["values"] as JsonObject ?? [], token);
         if (refusal is not null) return new(refusal, null, false);
         var unique = EntityJson.Names(link["unique"]);
         if (unique.Count > 0)
         {
-            var where = unique.ToDictionary(n => n, n => entity.ClrType.GetProperty(n)?.GetValue(row), StringComparer.Ordinal);
-            if ((await RowsAsync(entity, unique, where, ct)) is { Count: > 0 } found)
-                return new(null, Convert.ToInt32(found[0][entity.KeyProperty], CultureInfo.InvariantCulture), false);
+            var where = unique.ToDictionary(n => n, n => row.GetValueOrDefault(n), StringComparer.Ordinal);
+            if ((await table.Rows.ReadAsync(unique, where, ct)) is [var found, ..]) return new(null, table.Rows.KeyOf(found), false);
         }
-        return new(null, await InsertAsync(entity, row!, ct), true);
+        return new(null, await table.Rows.InsertAsync(row, ct), true);
     }
 
     /// <summary>Sets one writable property of the row of an entity (the chain of a link: the older revision names the newer).</summary>
     public async Task<TranslatableText?> SetAsync(string entityName, int id, string property, object? value, CancellationToken ct)
     {
-        if (catalog.Get(entityName) is not { } entity || !entity.Writable.Contains(property) || entity.ClrType.GetProperty(property) is not { } pi)
+        if (await OpenAsync(entityName, ct) is not { } table || table.Writable(property) is null)
             return EngineText("stagedImport.notWritableProperty", property, entityName);
-        var row = await db.FindAsync(entity.ClrType, [id], ct);
-        if (row is null) return null;
-        EntityJson.SetValue(pi, row, value);
-        await db.SaveChangesAsync(ct);
-        db.Entry(row).State = EntityState.Detached;
+        await table.Rows.UpdateAsync(id, new Dictionary<string, object?> { [property] = value }, ct);
         return null;
     }
 
-    private static (object? Row, TranslatableText? Refusal) Build(EntityRegistration entity, JsonObject values, Func<string, object?> token)
+    private static (Dictionary<string, object?> Row, TranslatableText? Refusal) Build(Table table, JsonObject values, Func<string, object?> token)
     {
-        var row = Activator.CreateInstance(entity.ClrType)!;
-        foreach (var (property, template) in values)
+        var row = new Dictionary<string, object?>(StringComparer.Ordinal);
+        foreach (var (name, template) in values)
         {
-            var pi = entity.ClrType.GetProperty(property);
-            if (pi is null || !entity.Writable.Contains(property))
-                return (null, EngineText("stagedImport.notWritableProperty", property, entity.Name));
-            object? value;
-            if (Str(template) is { } written)
-            {
-                var typed = Expand(written, token);
-                value = typed is null ? null : pi.PropertyType.IsInstanceOfType(typed) ? typed : EntityJson.Convert(pi.PropertyType, EntityJson.Show(typed));
-            }
-            else value = EntityJson.Convert(pi.PropertyType, template);
-            if (value is EntityJson.NotConvertible) return (null, EngineText("stagedImport.valueDoesNotFit", property));
-            EntityJson.SetValue(pi, row, value);
+            if (table.Writable(name) is not { } column) return (row, EngineText("stagedImport.notWritableProperty", name, table.Name));
+            var typed = Str(template) is { } written ? Expand(written, token) : null;
+            var value = Str(template) is null ? EntityJson.Convert(column.Type, template)
+                : typed is null || column.Type.IsInstanceOfType(typed) ? typed : EntityJson.Convert(column.Type, EntityJson.Show(typed));
+            if (value is EntityJson.NotConvertible) return (row, EngineText("stagedImport.valueDoesNotFit", name));
+            row[name] = value;
         }
         return (row, null);
     }
@@ -275,37 +256,19 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
     /// replaced by their text; <c>{now}</c> is the time of the import.</summary>
     private static object? Expand(string template, Func<string, object?> token) => StagedImportTemplates.Expand(template, token);
 
-    private async Task<int> InsertAsync(EntityRegistration entity, object row, CancellationToken ct)
+    /// <summary>A table a definition names: who may write it, and its rows.</summary>
+    private sealed record Table(EntityRegistration Right, TableRows Rows)
     {
-        entity.BeforeCreate?.Invoke(row);
-        db.Add(row);
-        await db.SaveChangesAsync(ct);
-        var id = Convert.ToInt32(entity.ClrType.GetProperty(entity.KeyProperty)!.GetValue(row), CultureInfo.InvariantCulture);
-        db.Entry(row).State = EntityState.Detached;
-        return id;
+        public string Name => Right.Name;
+        public bool Has(string? column) => column is not null && Rows.Columns.ContainsKey(column);
+        public TableColumn? Writable(string column) => Right.Writable.Contains(column) ? Rows.Columns.GetValueOrDefault(column) : null;
     }
 
-    // ---- reading rows of an entity by reflection (the properties asked for and the key)
-
-    private Task<List<Dictionary<string, object?>>> RowsAsync(EntityRegistration entity, IReadOnlyCollection<string> properties,
-        IReadOnlyDictionary<string, object?> where, CancellationToken ct)
-        => (Task<List<Dictionary<string, object?>>>)typeof(StagedImportEntities).GetMethod(nameof(Read), BindingFlags.NonPublic | BindingFlags.Instance)!
-            .MakeGenericMethod(entity.ClrType).Invoke(this, [entity.KeyProperty, properties, where, ct])!;
-
-    private async Task<List<Dictionary<string, object?>>> Read<T>(string key, IReadOnlyCollection<string> properties,
-        IReadOnlyDictionary<string, object?> where, CancellationToken ct) where T : class
+    private async Task<Table?> OpenAsync(string? name, CancellationToken ct)
     {
-        IQueryable<T> query = db.Set<T>().AsNoTracking();
-        foreach (var (name, value) in where)
-        {
-            var p = Expression.Parameter(typeof(T), "x");
-            var pi = typeof(T).GetProperty(name)!;
-            var underlying = Nullable.GetUnderlyingType(pi.PropertyType) ?? pi.PropertyType;
-            var constant = Expression.Constant(value is null ? null : Convert.ChangeType(value, underlying, CultureInfo.InvariantCulture), pi.PropertyType);
-            query = query.Where(Expression.Lambda<Func<T, bool>>(Expression.Equal(Expression.Property(p, pi), constant), p));
-        }
-        var rows = await query.ToListAsync(ct);
-        var names = properties.Append(key).Distinct(StringComparer.Ordinal).ToList();
-        return rows.Select(r => names.ToDictionary(n => n, n => typeof(T).GetProperty(n)!.GetValue(r), StringComparer.Ordinal)).ToList();
+        if (name is null || catalog.Get(name) is not { } right) return null;
+        if (!_tables.TryGetValue(name, out var table))
+            _tables[name] = table = await db.TableAsync(name, ct) is { } rows ? new(right, rows) : null;
+        return table;
     }
 }

@@ -124,7 +124,7 @@
         }
       },
       { "slug": "state", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } },
-      { "slug": "package", "type": "number", "title": { "en": "Procurement package", "fa": "بسته‌ی تدارکاتی" } }
+      { "slug": "package", "type": "lookup", "title": { "en": "Procurement package", "fa": "بسته‌ی تدارکاتی" }, "target": "supply.procurement-package" }
     ],
     "rules": { "unique": [{ "fields": ["mr-number"], "message": { "en": "MR number \"{mr-number}\" is already used.", "fa": "شماره MR «{mr-number}» قبلاً استفاده شده است." } }] },
     "access": {

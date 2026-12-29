@@ -15,7 +15,6 @@
     ],
     "list": {
       "survey.questionnaire.list": {
-        "title": { "fa": "پرسشنامه‌ها", "en": "Questionnaires" },
         "new": { "fa": "پرسشنامه‌ی جدید", "en": "New questionnaire" },
         "columns": ["title", "title-fa"],
         "buttons": ["new", "open", "edit"],

@@ -7,7 +7,6 @@ using PEMS.Domain.Entities;
 using PEMS.Persistence.Identity;
 using PEMS.Web.Navigation;
 using PEMS.Web.Resources;
-using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Web.Services;
 
@@ -88,7 +87,7 @@ public sealed class NavigationVisibilityPageService(INavigationMenuService menu,
     public async Task<NavigationSaveResult> SetRoleOverridesAsync(string roleName, string? cells, string? actingUser)
     {
         var role = await roles.FindByNameAsync(roleName ?? string.Empty);
-        if (role == null) return new NavigationSaveResult(false, T("این نقش وجود ندارد.", "The role does not exist."));
+        if (role == null) return new NavigationSaveResult(false, Say("navigation.roleDoesNotExist"));
         var wanted = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var cell in (cells ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {

@@ -69,17 +69,7 @@
               ],
               "texts": { "empty": { "en": "There is no such module", "fa": "چنین ماژولی نیست" } }
             },
-            {
-              "id": "fixed",
-              "component": "card-list",
-              "settings": { "showHeader": true },
-              "inputs": {
-                "id": "studio-fixed",
-                "label": { "en": "What cannot be changed", "fa": "آنچه تغییر نمی‌کند" },
-                "empty": { "en": "Everything here can be changed.", "fa": "هر چیزی در اینجا قابل تغییر است." }
-              },
-              "bindings": { "fill": { "source": "/d/designer-read-only?f.ref=eq:core:module:{{params.module|url}}@stored", "into": "items" } }
-            },
+            { "use": "core.studio-fixed", "with": { "shown": "core:module:{{params.module" } },
             {
               "id": "models-title",
               "blocks": [
@@ -200,27 +190,7 @@
                 }
               ]
             },
-            {
-              "id": "rights",
-              "grid": "/d/designer-module-rights?f.module=eq:{{params.module|url}}",
-              "idField": "permission",
-              "columns": [
-                { "key": "part", "header": { "en": "Part", "fa": "بخش" }, "width": 240, "sortable": false, "filterable": false },
-                { "key": "right", "header": { "en": "Right", "fa": "حق" }, "width": 220, "sortable": false, "filterable": false },
-                { "field": "roles", "width": 320, "sortable": false, "filterable": false },
-                {
-                  "width": 120,
-                  "actions": [
-                    {
-                      "key": "edit",
-                      "label": { "en": "Choose roles", "fa": "انتخاب نقش‌ها" },
-                      "url": "/f/designer-module-right?module={raw.module}&permission={raw.permission}"
-                    }
-                  ]
-                }
-              ],
-              "texts": { "empty": { "en": "The module has no model, flow or page yet", "fa": "ماژول هنوز مدل، گردش‌کار یا صفحه‌ای ندارد" } }
-            },
+            { "use": "core.studio-rights" },
             {
               "id": "parts-title",
               "blocks": [
@@ -233,178 +203,13 @@
                 }
               ]
             },
-            {
-              "id": "parts",
-              "grid": "/d/definition-schema-grid?f.ref=eq:core:module:{{params.module|url}}@stored&f.pointer=eq:/",
-              "idField": "rowId",
-              "columns": [
-                { "key": "name", "header": { "en": "Part", "fa": "بخش" }, "sortable": false, "filterable": false },
-                { "key": "description", "header": { "en": "What it says", "fa": "چه می‌گوید" }, "width": 420, "sortable": false, "filterable": false },
-                { "key": "present", "header": { "en": "Written", "fa": "نوشته‌شده" }, "width": 100, "sortable": false, "filterable": false, "type": "bool" },
-                {
-                  "width": 160,
-                  "actions": [
-                    { "key": "open", "url": "{raw.openUrl}", "showWhen": "row.openUrl != ''", "icon": "bi-box-arrow-in-down-right" },
-                    { "key": "edit", "url": "{raw.editUrl}", "showWhen": "row.editUrl != ''" }
-                  ]
-                }
-              ],
-              "texts": { "empty": { "en": "Nothing to show yet", "fa": "هنوز چیزی برای نمایش نیست" } }
-            },
-            {
-              "id": "problems-title",
-              "blocks": [
-                { "level": 2, "text": { "en": "Problems of the draft", "fa": "مشکلات پیش‌نویس" } },
-                {
-                  "text": {
-                    "en": "What the check of the kind finds in the draft; publish when the list is empty.",
-                    "fa": "آنچه بررسی نوع تعریف در پیش‌نویس می‌یابد؛ وقتی فهرست خالی است منتشر کنید."
-                  }
-                }
-              ]
-            },
-            {
-              "id": "problems",
-              "grid": "/d/definition-problems-grid?f.ref=eq:core:module:{{params.module|url}}",
-              "idField": "rowId",
-              "columns": [
-                { "key": "pointer", "header": { "en": "Where", "fa": "کجا" }, "width": 200, "sortable": false, "filterable": false },
-                { "key": "message", "header": { "en": "Problem", "fa": "مشکل" }, "width": 420, "sortable": false, "filterable": false },
-                { "width": 120, "actions": [{ "key": "open", "url": "{raw.openUrl}", "showWhen": "row.openUrl != ''", "icon": "bi-box-arrow-in-down-right" }] }
-              ],
-              "texts": { "empty": { "en": "No problems", "fa": "مشکلی نیست" } }
-            }
+            { "use": "core.studio-parts", "with": { "shown": "core:module:{{params.module" } },
+            { "use": "core.studio-problems-title" },
+            { "use": "core.studio-problems", "with": { "shown": "core:module:{{params.module" } }
           ]
         },
         "layout": "detail-page",
         "permission": "Definitions.View"
-      }
-    },
-    "forms": {
-      "designer-module-model": {
-        "title": { "en": "Create a model", "fa": "ساخت مدل" },
-        "submitLabel": { "en": "Create", "fa": "ساختن" },
-        "permission": "Definitions.Create",
-        "warnOnLeave": true,
-        "load": { "model": "Designer", "action": "ModuleValues", "args": { "module": "param:module" } },
-        "name": { "en": "Create a model in a module", "fa": "ساخت مدل در ماژول" },
-        "description": { "en": "Create a model in a module (module page)", "fa": "ساخت یک مدل در ماژول (صفحه‌ی ماژول)" },
-        "actionKey": "designer-create-model",
-        "save": {
-          "description": { "en": "Create a model in a module (module page)", "fa": "ساخت یک مدل در ماژول (صفحه‌ی ماژول)" },
-          "success": { "en": "The model was created as a draft; add its fields.", "fa": "مدل به‌صورت پیش‌نویس ساخته شد؛ فیلدهایش را بیفزایید." },
-          "redirect": "/p/designer-model?key={module}.{slug}&module={module}",
-          "handler": "operation.invoke",
-          "model": "Designer",
-          "action": "CreateModel",
-          "args": { "module": "field:module", "slug": "field:slug", "titleEn": "field:titleEn", "titleFa": "field:titleFa", "actor": "context:userName" }
-        },
-        "fields": [
-          { "name": "module", "hidden": true, "maxLength": 60 },
-          { "name": "models", "label": { "en": "Slugs of the models of the module", "fa": "شناسه‌ی مدل‌های ماژول" }, "hidden": true, "maxLength": 8000 },
-          { "name": "titleEn", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "required": true, "maxLength": 200, "autoFocus": true },
-          { "name": "titleFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "required": true, "maxLength": 200 },
-          {
-            "name": "slug",
-            "label": { "en": "Slug", "fa": "شناسه" },
-            "maxLength": 60,
-            "helpText": {
-              "en": "Made from the English name; unique among the models of this module. It names the table and the addresses of the model, so it is fixed once published.",
-              "fa": "از نام انگلیسی ساخته می‌شود و در میان مدل‌های همین ماژول یکتاست. نام جدول و نشانی‌های مدل است، پس پس از انتشار ثابت می‌ماند."
-            },
-            "slugFrom": "titleEn",
-            "slugCheck": { "url": "/d/slug-available?f.kind=eq:model", "scope": { "module": "module", "taken": "models" } }
-          }
-        ]
-      },
-      "designer-module-settings": {
-        "title": { "en": "Module settings", "fa": "تنظیمات ماژول" },
-        "submitLabel": { "en": "Save in the draft", "fa": "ذخیره در پیش‌نویس" },
-        "permission": "Definitions.Edit",
-        "warnOnLeave": true,
-        "load": { "model": "Designer", "action": "ModuleValues", "args": { "module": "param:module" } },
-        "description": { "en": "The name, enabled flag, menu order and licence key of a module (module page)", "fa": "نام، روشن بودن، ترتیب منو و کلید مجوز یک ماژول (صفحه‌ی ماژول)" },
-        "actionKey": "designer-save-module",
-        "save": {
-          "title": { "en": "Save the settings of a module", "fa": "ذخیره‌ی تنظیمات ماژول" },
-          "description": { "en": "Save the name, enabled flag, menu order and licence key of a module", "fa": "ذخیره‌ی نام، روشن بودن، ترتیب منو و کلید مجوز یک ماژول" },
-          "success": { "en": "The settings were saved in the draft of the module.", "fa": "تنظیمات در پیش‌نویس ماژول ذخیره شد." },
-          "redirect": "/p/designer-module?module={module}",
-          "handler": "operation.invoke",
-          "model": "Designer",
-          "action": "SaveModule",
-          "args": {
-            "module": "field:module",
-            "titleEn": "field:titleEn",
-            "titleFa": "field:titleFa",
-            "enabled": "field:enabled",
-            "order": "field:order",
-            "license": "field:license",
-            "actor": "context:userName"
-          }
-        },
-        "fields": [
-          { "name": "module", "hidden": true, "maxLength": 60 },
-          { "name": "titleEn", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "required": true, "maxLength": 200, "autoFocus": true },
-          { "name": "titleFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "required": true, "maxLength": 200 },
-          {
-            "name": "enabled",
-            "kind": "switch",
-            "label": { "en": "Enabled (its pages and menu are shown)", "fa": "روشن (صفحه‌ها و منویش نمایش داده می‌شوند)" },
-            "span": 2
-          },
-          {
-            "name": "order",
-            "label": { "en": "Menu order", "fa": "ترتیب در منو" },
-            "kind": "number",
-            "helpText": {
-              "en": "A whole number, 0 or more; smaller comes first. Empty: after the numbered ones.",
-              "fa": "عددی درست، ۰ یا بیشتر؛ کوچک‌تر زودتر می‌آید. خالی: پس از شماره‌دارها."
-            }
-          },
-          {
-            "name": "license",
-            "label": { "en": "Licence key", "fa": "کلید مجوز" },
-            "maxLength": 100,
-            "dir": "ltr",
-            "helpText": { "en": "The licence the module needs; empty: no licence.", "fa": "مجوزی که ماژول لازم دارد؛ خالی: بدون مجوز." }
-          }
-        ]
-      },
-      "designer-module-right": {
-        "columns": 1,
-        "title": { "en": "Roles of a right", "fa": "نقش‌های یک حق" },
-        "submitLabel": { "en": "Save", "fa": "ذخیره" },
-        "permission": "Definitions.Edit",
-        "warnOnLeave": true,
-        "load": { "model": "Designer", "action": "ModuleRights", "args": { "module": "param:module", "permission": "param:permission", "culture": "context:culture" } },
-        "description": { "en": "Choose the roles that get a right of the module (module page)", "fa": "انتخاب نقش‌هایی که یک حق ماژول را می‌گیرند (صفحه‌ی ماژول)" },
-        "actionKey": "designer-save-right",
-        "save": {
-          "title": { "en": "Save the roles of a right", "fa": "ذخیره‌ی نقش‌های یک حق" },
-          "description": { "en": "Give a right of the module to roles, in the draft", "fa": "دادن یک حق ماژول به نقش‌ها، در پیش‌نویس" },
-          "success": { "en": "Saved in the draft; it counts once the module is published.", "fa": "در پیش‌نویس ذخیره شد؛ با انتشار ماژول اثر می‌کند." },
-          "redirect": "/p/designer-module?module={module}",
-          "handler": "operation.invoke",
-          "model": "Designer",
-          "action": "SaveRight",
-          "args": { "module": "field:module", "permission": "field:permission", "roles": "field:roles", "actor": "context:userName" }
-        },
-        "fields": [
-          { "name": "module", "hidden": true, "maxLength": 60 },
-          { "name": "permission", "label": { "en": "Permission", "fa": "مجوز" }, "hidden": true, "maxLength": 200 },
-          { "name": "part", "label": { "en": "Part", "fa": "بخش" }, "readOnly": true },
-          { "name": "right", "label": { "en": "Right", "fa": "حق" }, "readOnly": true },
-          {
-            "name": "roles",
-            "kind": "tags",
-            "maxLength": 4000,
-            "helpText": {
-              "en": "Type the role names. They get the right when the module is published. Without a role the module gives it to nobody; a role that has it already keeps it until it is taken back on the page of roles.",
-              "fa": "نام نقش‌ها را بنویسید. با انتشار ماژول این حق را می‌گیرند. بدون نقش، ماژول آن را به کسی نمی‌دهد؛ نقشی که از پیش آن را دارد نگهش می‌دارد تا در صفحه‌ی نقش‌ها پس گرفته شود."
-            }
-          }
-        ]
       }
     },
     "sources": {

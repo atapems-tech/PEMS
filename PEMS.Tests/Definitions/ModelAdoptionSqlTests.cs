@@ -16,7 +16,7 @@ namespace PEMS.Tests.Definitions;
 public sealed class ModelAdoptionSqlTests
 {
     private const string Minute = """
-        { "adopt": { "entity": "Project", "columns": { "title": "ProjectName" }, "system": { "is-active": "IsActive", "created-at": "CreatedDate" } },
+        { "adopt": { "entity": "Project", "table": { "name": "Projects", "key": "ProjectId" }, "columns": { "title": "ProjectName" }, "system": { "is-active": "IsActive", "created-at": "CreatedDate" } },
           "fields": [ { "slug": "title", "type": "text", "maxLength": 200, "title": { "fa": "عنوان", "en": "Title" } } ] }
         """;
 
@@ -24,9 +24,8 @@ public sealed class ModelAdoptionSqlTests
     public async Task The_record_sql_reads_the_dbo_rows()
     {
         await using var db = PemsDbContextFactory.CreateSqlServerOrThrow();
-        var catalog = new EntityCatalog().Add<Project>("ProjectId", b => b.Read("Desk.Meeting.Read").Readable("ProjectName", "IsActive", "CreatedDate"));
         var type = ModelRecords.Parse("adoptsql", "minute", Minute);
-        Assert.Empty(ModelAdoptions.Register(type, catalog, db.Model));
+        Assert.Empty(ModelAdoptions.Register(type, db.Model));
         var meeting = new Project { ProjectCode = "QA" + Guid.NewGuid().ToString("N")[..8], ProjectName = "QA adopted " + Guid.NewGuid().ToString("N")[..8] };
         db.Projects.Add(meeting);
         await db.SaveChangesAsync();
@@ -44,50 +43,9 @@ public sealed class ModelAdoptionSqlTests
         }
     }
 
-    // SCRUM-1302 (A8): a reference on the task's two columns (RelatedId, RelatedType) reads as target/id
-    private const string Note = """
-        { "adopt": { "entity": "Notification",
-                     "columns": { "title": "Title", "related": { "id": "RelatedId", "type": "RelatedType", "types": { "desk.meeting": "Meeting", "desk.minute": "Minute" } } },
-                     "system": { "is-active": null, "created-at": "CreatedDate" } },
-          "fields": [
-            { "slug": "title", "type": "text", "maxLength": 200, "title": { "fa": "عنوان", "en": "Title" } },
-            { "slug": "related", "type": "reference", "targets": [ "desk.meeting", "desk.minute" ], "title": { "fa": "مرتبط", "en": "Related" } } ] }
-        """;
-
-    [Fact]
-    public async Task A_reference_on_two_columns_reads_as_target_and_id()
-    {
-        await using var db = PemsDbContextFactory.CreateSqlServerOrThrow();
-        var catalog = new EntityCatalog().Add<Notification>("NotificationId", b => b.Read("Task.Read").Readable("Title", "RelatedId", "RelatedType", "CreatedDate"));
-        var type = ModelRecords.Parse("adoptsql", "note", Note);
-        Assert.Empty(ModelAdoptions.Register(type, catalog, db.Model));
-        var mark = "QA adopted " + Guid.NewGuid().ToString("N")[..8];
-        var minute = new Notification { UserId = 1, Title = mark, RelatedType = "Minute", RelatedId = 5 };
-        var other = new Notification { UserId = 1, Title = mark, RelatedType = "Other", RelatedId = 6 };
-        db.Notifications.AddRange(minute, other);
-        await db.SaveChangesAsync();
-        try
-        {
-            await db.Database.OpenConnectionAsync();
-            async Task<object?> Related(int id)
-            {
-                await using var command = db.Database.GetDbConnection().CreateCommand();
-                command.CommandText = $"SELECT {RecordSql.Column(type, "related")} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, "id")} = {id.ToString(CultureInfo.InvariantCulture)};";
-                return await command.ExecuteScalarAsync();
-            }
-            Assert.Equal("desk.minute/5", await Related(minute.NotificationId));
-            Assert.Equal(DBNull.Value, await Related(other.NotificationId));   // a type value no target names reads empty
-        }
-        finally
-        {
-            db.Notifications.RemoveRange(minute, other);
-            await db.SaveChangesAsync();
-        }
-    }
-
-    // SCRUM-1302 (A7): a writable adoption of an entity the catalog does not write, every system column mapped (KpiTarget: IsActive, CreatedDate, CreatedBy, ModifiedDate, ModifiedBy)
+    // SCRUM-1302 (A7): a writable adoption, every system column mapped (KpiTarget: IsActive, CreatedDate, CreatedBy, ModifiedDate, ModifiedBy)
     private const string Kpi = """
-        { "adopt": { "entity": "KpiTarget", "columns": { "key": "KpiKey", "target": "TargetValue", "warn": "WarnValue" },
+        { "adopt": { "entity": "KpiTarget", "table": { "name": "KpiTargets", "key": "KpiTargetId" }, "columns": { "key": "KpiKey", "target": "TargetValue", "warn": "WarnValue" },
                      "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": "ModifiedDate", "updated-by": "ModifiedBy" }, "write": true },
           "titleField": "key",
           "fields": [
@@ -116,8 +74,7 @@ public sealed class ModelAdoptionSqlTests
     public async Task The_record_engine_writes_a_writable_adoption(bool sizeWritten)
     {
         var definition = sizeWritten ? Kpi : Kpi.Replace(" \"precision\": 18, \"scale\": 4,", "", StringComparison.Ordinal);
-        var catalog = new EntityCatalog().Add<KpiTarget>("KpiTargetId", b => b.Read("Kpi.Read").Readable("KpiKey", "TargetValue", "WarnValue", "IsActive", "CreatedDate"));
-        Assert.Empty(new ModelDefinitionKind(catalog).Validate(definition, new DefinitionLimits()));
+        Assert.Empty(new ModelDefinitionKind().Validate(definition, new DefinitionLimits()));
         var module = "qa" + Guid.NewGuid().ToString("N")[..12];
         var key = Slug.Address(module, "kpi");
         await using var services = new ServiceCollection()
@@ -129,7 +86,7 @@ public sealed class ModelAdoptionSqlTests
             .BuildServiceProvider();
         var scopes = services.GetRequiredService<IServiceScopeFactory>();
         await using var db = PemsDbContextFactory.CreateSqlServerOrThrow();
-        Assert.Empty(ModelAdoptions.Register(ModelRecords.Parse(module, "kpi", definition), catalog, db.Model));
+        Assert.Empty(ModelAdoptions.Register(ModelRecords.Parse(module, "kpi", definition), db.Model));
         var kpiKey = "qa_" + Guid.NewGuid().ToString("N")[..12];
         int? id = null;
         try
@@ -172,7 +129,6 @@ public sealed class ModelAdoptionSqlTests
     [Fact]
     public async Task A_write_without_a_user_is_stamped_by_the_system_actor()
     {
-        var catalog = new EntityCatalog().Add<KpiTarget>("KpiTargetId", b => b.Read("Kpi.Read").Readable("KpiKey", "TargetValue", "WarnValue", "IsActive", "CreatedDate"));
         var module = "qa" + Guid.NewGuid().ToString("N")[..12];
         var key = Slug.Address(module, "kpi");
         await using var services = new ServiceCollection()
@@ -184,7 +140,7 @@ public sealed class ModelAdoptionSqlTests
             .BuildServiceProvider();
         var scopes = services.GetRequiredService<IServiceScopeFactory>();
         await using var db = PemsDbContextFactory.CreateSqlServerOrThrow();
-        Assert.Empty(ModelAdoptions.Register(ModelRecords.Parse(module, "kpi", Kpi), catalog, db.Model));
+        Assert.Empty(ModelAdoptions.Register(ModelRecords.Parse(module, "kpi", Kpi), db.Model));
         var kpiKey = "qa_" + Guid.NewGuid().ToString("N")[..12];
         int? id = null;
         try
@@ -216,9 +172,8 @@ public sealed class ModelAdoptionSqlTests
     [Fact]
     public async Task An_adopted_row_is_updated_with_and_without_a_mapped_version_column()
     {
-        var catalog = new EntityCatalog().Add<KpiTarget>("KpiTargetId", b => b.Read("Kpi.Read").Readable("KpiKey", "TargetValue", "WarnValue", "IsActive", "CreatedDate"));
         var versionedPayload = Kpi.Replace("\"updated-by\": \"ModifiedBy\" }", "\"updated-by\": \"ModifiedBy\", \"row-version\": \"RowVersion\" }", StringComparison.Ordinal);
-        Assert.Empty(new ModelDefinitionKind(catalog).Validate(versionedPayload, new DefinitionLimits()));
+        Assert.Empty(new ModelDefinitionKind().Validate(versionedPayload, new DefinitionLimits()));
         var module = "qa" + Guid.NewGuid().ToString("N")[..12];
         await using var services = new ServiceCollection()
             .AddScoped(_ => PemsDbContextFactory.CreateSqlServerOrThrow())
@@ -232,8 +187,8 @@ public sealed class ModelAdoptionSqlTests
         await using var db = PemsDbContextFactory.CreateSqlServerOrThrow();
         var plain = ModelRecords.Parse(module, "kpi", Kpi);
         var versioned = ModelRecords.Parse(module, "kpiv", versionedPayload);
-        Assert.Empty(ModelAdoptions.Register(plain, catalog, db.Model));
-        Assert.Empty(ModelAdoptions.Register(versioned, catalog, db.Model));
+        Assert.Empty(ModelAdoptions.Register(plain, db.Model));
+        Assert.Empty(ModelAdoptions.Register(versioned, db.Model));
         var kpiKey = "qa_" + Guid.NewGuid().ToString("N")[..12];
         var row = new KpiTarget { KpiKey = kpiKey, TargetValue = 10m, IsActive = true, CreatedBy = "tester" };
         db.Set<KpiTarget>().Add(row);

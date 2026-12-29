@@ -29,7 +29,7 @@ public static class RecordLookupPaths
         => Path(nodes, id, Separator(path), maxDepth) is not { } text ? null : On((path as JsonObject)?[Own]) ? $"{nodes[id].Text} {text}" : text;
 
     private static bool IsShape(JsonNode node)
-        => node is JsonValue v ? v.TryGetValue<bool>(out _) : node is JsonObject o && o.All(p => p.Key is "separator" or Own)
+        => IsYesNo(node) || node is JsonObject o && o.All(p => p.Key is "separator" or Own)
             && (o[Own] is null || IsYesNo(o[Own]))
             && (o["separator"] is null || Str(o["separator"]) is { Length: > 0 and <= MaxSeparator });
 

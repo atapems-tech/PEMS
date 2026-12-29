@@ -9,8 +9,9 @@ public static class StagedImportParser
 {
     private static readonly Regex MultiSpace = new(@"\s+", RegexOptions.Compiled);
 
-    /// <summary>RFC 4180 CSV parser supporting quoted fields, embedded commas, escaped quotes ("") and CRLF/LF newlines.</summary>
-    public static List<List<string>> ParseCsvRows(TextReader reader, int maxLines)
+    /// <summary>RFC 4180 CSV parser supporting quoted fields, embedded separators, escaped quotes ("") and CRLF/LF newlines. A <paramref name="strict"/> read
+    /// refuses a quote that is never closed and keeps the empty lines, so a line is told by its number.</summary>
+    public static List<List<string>> ParseCsvRows(TextReader reader, int maxLines, char separator = ',', bool strict = false)
     {
         var rows = new List<List<string>>();
         var current = new List<string>();
@@ -31,19 +32,20 @@ public static class StagedImportParser
                 continue;
             }
             if (c == '"' && field.Length == 0) { inQuotes = true; continue; }
-            if (c == ',') { current.Add(field.ToString()); field.Clear(); continue; }
+            if (c == separator) { current.Add(field.ToString()); field.Clear(); continue; }
             if (c == '\r' || c == '\n')
             {
                 if (c == '\r' && reader.Peek() == '\n') reader.Read();
                 current.Add(field.ToString());
                 field.Clear();
-                if (current.Count > 1 || current[0].Length > 0) rows.Add(current);
+                if (strict || current.Count > 1 || current[0].Length > 0) rows.Add(current);
                 current = new List<string>();
                 if (rows.Count > maxLines) break;
                 continue;
             }
             field.Append(c);
         }
+        if (strict && inQuotes) throw new FormatException(Say("package.csvQuoteNeverClosed"));
         if (field.Length > 0 || current.Count > 0)
         {
             current.Add(field.ToString());

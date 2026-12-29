@@ -60,7 +60,6 @@
     ],
     "list": {
       "services.sport-activity-plan.list": {
-        "title": { "fa": "برنامه و گزارش فعالیت ورزشی", "en": "Sport activity plan and log" },
         "new": { "fa": "برنامه‌ی فعالیت ورزشی جدید", "en": "New sport activity plan" },
         "buttons": [
           { "key": "details", "label": { "fa": "ثبت‌نام‌ها", "en": "Registrations" } },

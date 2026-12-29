@@ -21,11 +21,8 @@ public sealed record InboxRow(IReadOnlyDictionary<string, object?> Record, int T
 /// <summary>The inbox of model flows (see the file comment). <see cref="Items"/> is pure, so the rules are tested without a database.</summary>
 public static class ModelInbox
 {
-    /// <summary>The most rows one model gives the inbox.</summary>
-    public const int MaxPerModel = 200;
-
-    /// <summary>The most pages of <see cref="MaxPerModel"/> rows read of one model to find what the user may act on.</summary>
-    public const int MaxPages = 10;
+    /// <summary>The rows of a model read at a time.</summary>
+    public const int PageRows = 1000;
 
     public const string CandidateTasksSelect = """
         SELECT DISTINCT t.[id], t.[module], t.[model], t.[record] FROM [admin].[workflow-task] AS t JOIN [admin].[workflow-candidate] AS c ON c.[task] = t.[id]
@@ -74,7 +71,7 @@ public static class ModelInbox
         catch (ExpressionException broken) { BrokenConditions.Told(broken); return true; }
     }
 
-    /// <summary>The inbox items of one model: each row (in order, at most <see cref="MaxPerModel"/>) in a live, not final status with a step the user may take.
+    /// <summary>The inbox items of one model: each row (in order) in a live, not final status with a step the user may take.
     /// <paramref name="now"/> is the local time the due date is compared with. a step marked <c>"inbox": false</c> never makes a row.</summary>
     public static IReadOnlyList<MyApprovalItemDto> Items(RecordType type, ModelFlow flow, IReadOnlyList<InboxRow> rows, IReadOnlySet<string> open, int? actor,
         Func<FlowTransition, IReadOnlyDictionary<string, object?>, bool> condition, string? moduleEn, string? moduleFa, DateTime now)
@@ -84,7 +81,6 @@ public static class ModelInbox
         if (ModelFlow.StatusField(type) is not { } statusField) return items;
         foreach (var row in rows)
         {
-            if (items.Count == MaxPerModel) break;
             if (flow.Status(flow.Current(row.Record.GetValueOrDefault(statusField.Name))) is not { Final: false, Retired: false } status
                 || ModelFlowActors.Employee(row.Record.GetValueOrDefault("id")) is not { } id)
                 continue;
@@ -138,19 +134,17 @@ public static class ModelInbox
         catch (SqlException e) when (ModelFlowActors.NotMadeYet(e.Number)) { return []; }
     }
 
-    /// <summary>The items of one model from its pages of rows: read until <see cref="MaxPerModel"/> items are found, the rows end, or <see cref="MaxPages"/>
-    /// are read (<c>Cut</c>: there are more).</summary>
-    public static async Task<(IReadOnlyList<MyApprovalItemDto> Items, bool Cut)> CollectAsync(Func<int, Task<IReadOnlyList<InboxRow>>> page,
+    /// <summary>The items of one model from its pages of rows, read to the end: a count of the open work that stops somewhere is wrong.</summary>
+    public static async Task<IReadOnlyList<MyApprovalItemDto>> CollectAsync(Func<int, Task<IReadOnlyList<InboxRow>>> page,
         Func<IReadOnlyList<InboxRow>, IReadOnlyList<MyApprovalItemDto>> items)
     {
         var found = new List<MyApprovalItemDto>();
-        for (var number = 0; number < MaxPages; number++)
+        for (var number = 0; ; number++)
         {
             var rows = await page(number);
-            found.AddRange(items(rows).Take(MaxPerModel - found.Count));
-            if (found.Count == MaxPerModel || rows.Count < MaxPerModel) return (found, false);
+            found.AddRange(items(rows));
+            if (rows.Count < PageRows) return found;
         }
-        return (found, true);
     }
 
     public static async Task<IReadOnlyList<InboxRow>> RowsAsync(PEMSDbContext db, RecordType type, ModelFlow flow, IReadOnlyList<string> roleStatuses,
@@ -160,7 +154,7 @@ public static class ModelInbox
         var voting = Voting(type, flow).Keys.ToList();
         if (ModelFlow.StatusField(type) is not { } statusField || (roleStatuses.Count == 0 && candidateRecords.Count == 0 && voting.Count == 0)) return [];
         RecordSql.IsModelKey(type.FlowKey, out var module, out var model);
-        var parameters = new List<object?> { module, model, MaxPerModel, page * MaxPerModel };
+        var parameters = new List<object?> { module, model, PageRows, page * PageRows };
         string Param(object? value) => RecordDb.Param(parameters, value);
 
         var any = new List<string>();
@@ -186,7 +180,7 @@ public static class ModelInbox
         return read.Select(r =>
         {
             var task = ModelFlowActors.Employee(r["inbox:task"]) ?? 0;
-            var entered = r["inbox:entered"] is DateTime at ? DateTime.SpecifyKind(at, DateTimeKind.Utc).ToLocalTime() : default;
+            var entered = r["inbox:entered"] is DateTime at ? Clock.Local(at) : default;
             var record = names.ToDictionary(n => n, n => r[n], StringComparer.Ordinal);
             if (type.Beside is not null) record[statusField.Name] = r["inbox:status"];
             return new InboxRow(record, task, r["inbox:status"] as string, entered, ModelFlowActors.Employee(r["inbox:initiator"]),
@@ -241,15 +235,11 @@ public static class ModelInbox
             // the steps the actor already took, one read per flow whose rules name them
             var taken = actor is { } taker && flow.Transitions.Any(t => t.Inbox && FlowUser.Whens(t.Deny).Any(FlowUser.NeedsSteps))
                 ? await FlowUser.StepsAsync(db, type, taker, null, ct) : null;
-            var (listed, cut) = await CollectAsync(async page => page == 0 ? first
+            items.AddRange(await CollectAsync(async page => page == 0 ? first
                 : await RowsAsync(db, type, flow, roleStatuses, mine, selected, roles, userName, page, ct), rows => Items(type, flow, rows, open, actor,
                 (t, record) => Holds(t, record, taken is not null && ModelFlowActors.Employee(record.GetValueOrDefault("id")) is { } id
                     && taken.TryGetValue(id, out var steps) ? conditionUser with { Steps = steps } : conditionUser),
-                title.En, title.Fa, Clock.Now));
-            items.AddRange(listed);
-            if (cut)
-                services.GetService<ILoggerFactory>()?.CreateLogger(typeof(ModelInbox))
-                    .LogWarning("The inbox of {Model} stopped after {Rows} open tasks; older ones are not listed.", type.Key, MaxPages * MaxPerModel);
+                title.En, title.Fa, Clock.Now)));
         }
         return items;
     }

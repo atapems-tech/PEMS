@@ -104,12 +104,11 @@
           "steps": [
             { "as": "crew", "handler": "record.read", "recordType": "organization.crew", "id": "field:crewId" },
             {
-              "handler": "phase.check",
-              "recordType": "work.work-order",
-              "part": "Crew",
-              "action": "Add",
-              "optional": true,
-              "values": { "recordId": "step:crew.work-order", "recordRef": "field:crewId" }
+              "use": "work.part-check",
+              "with": { "part": "Crew", "action": "Add", "gate": "requirements" },
+              "when": "not isEmpty(steps.crew['work-order'])",
+              "id": "step:crew.work-order",
+              "values": { "row": "field:crewId" }
             },
             {
               "as": "member",
@@ -134,13 +133,10 @@
               "set": { "joined-date": "now()", "left-date": "null" }
             },
             {
-              "handler": "phase.record",
-              "recordType": "work.work-order",
-              "part": "Crew",
-              "action": "Add",
-              "optional": true,
-              "audit": "EmployeeId={employeeIdToAdd}; RoleId={roleId}",
-              "values": { "recordId": "step:crew.work-order", "recordRef": "field:crewId" }
+              "use": "work.part-note",
+              "with": { "part": "Crew", "action": "Add" },
+              "when": "not isEmpty(steps.crew['work-order'])",
+              "values": { "row": "field:crewId", "after": "text:EmployeeId={employeeIdToAdd}; RoleId={roleId}" }
             }
           ]
         },
@@ -161,11 +157,8 @@
             "label": "name"
           }
         },
-        "fields": [
-          { "field": "crew", "label": { "en": "Crew id", "fa": "شناسه‌ی گروه" }, "kind": "number" },
-          { "field": "employee", "name": "employeeIdToAdd", "optionsFrom": "crew-employees", "searched": true },
-          { "field": "role", "optionsFrom": "crew-roles" }
-        ]
+        "record": "crew",
+        "fields": [{ "field": "employee", "name": "employeeIdToAdd", "optionsFrom": "crew-employees", "searched": true }, { "field": "role", "optionsFrom": "crew-roles" }]
       },
       "crew-remove-member": {
         "title": { "en": "Remove a crew member", "fa": "خروج عضو" },
@@ -179,23 +172,18 @@
             { "as": "member", "handler": "record.read", "id": "field:crewMemberId" },
             { "as": "crew", "handler": "record.read", "recordType": "organization.crew", "id": "step:member.crew" },
             {
-              "handler": "phase.check",
-              "recordType": "work.work-order",
-              "part": "Crew",
-              "action": "Remove",
-              "optional": true,
-              "values": { "recordId": "step:crew.work-order", "recordRef": "field:crewMemberId" }
+              "use": "work.part-check",
+              "with": { "part": "Crew", "action": "Remove", "gate": "requirements" },
+              "when": "not isEmpty(steps.crew['work-order'])",
+              "id": "step:crew.work-order",
+              "values": { "row": "field:crewMemberId" }
             },
             { "as": "left", "handler": "record.update-where", "where": { "id": "param:crewMemberId" }, "set": { "is-active": "false", "left-date": "now()" } },
             {
-              "handler": "phase.record",
-              "recordType": "work.work-order",
-              "part": "Crew",
-              "action": "Remove",
-              "optional": true,
-              "audit": "Active=false",
-              "before": "CrewMemberId={crewMemberId}; Active=true",
-              "values": { "recordId": "step:crew.work-order", "recordRef": "field:crewMemberId" }
+              "use": "work.part-note",
+              "with": { "part": "Crew", "action": "Remove" },
+              "when": "not isEmpty(steps.crew['work-order'])",
+              "values": { "row": "field:crewMemberId", "before": "text:CrewMemberId={crewMemberId}; Active=true", "after": "literal:Active=false" }
             }
           ]
         },

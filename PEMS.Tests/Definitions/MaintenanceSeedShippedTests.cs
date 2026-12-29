@@ -60,10 +60,10 @@ public sealed class MaintenanceSeedShippedTests
         var lists = Shipped.Select(s => s.List).ToArray();
         await ShippedSeedRows.ApplyAsync(db, lists);
         await ShippedSeedRows.ApplyAsync(db, lists);
-        Assert.Equal(18, await db.FailureCauses.CountAsync());
-        Assert.Equal(9, await db.FailureEffects.CountAsync());
-        Assert.Equal(10, await db.MaintenanceStrategyTypes.CountAsync());
-        var none = await db.FailureConsequences.SingleAsync(c => c.Code == "NONE");
+        Assert.Equal(18, await db.Set<FailureCause>().CountAsync());
+        Assert.Equal(9, await db.Set<FailureEffect>().CountAsync());
+        Assert.Equal(10, await db.Set<MaintenanceStrategyType>().CountAsync());
+        var none = await db.Set<FailureConsequence>().SingleAsync(c => c.Code == "NONE");
         Assert.Equal(("None / Negligible", "NONE", 60, true, true), (none.Name, none.Category, none.DisplayOrder, none.IsSystemDefault, none.IsActive));
     }
 }

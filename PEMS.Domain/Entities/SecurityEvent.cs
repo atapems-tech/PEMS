@@ -26,7 +26,7 @@ public class SecurityEvent
 
     public string? IpAddress { get; set; }
 
-    public DateTime OccurredAtUtc { get; set; } = DateTime.UtcNow;
+    public DateTime OccurredAtUtc { get; set; } = Clock.UtcNow;
 
     public DateTime? ForwardedToSiemAt { get; set; }
 }

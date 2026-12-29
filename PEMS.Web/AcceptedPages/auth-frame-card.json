@@ -1,0 +1,60 @@
+{
+  "kind": "layout",
+  "key": "auth-frame-card",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "The small sign-in frame",
+    "fa": "قاب کوچک ورود"
+  },
+  "payload": {
+    "root": {
+      "tag": "div",
+      "css": "auth-wrapper",
+      "children": [
+        {
+          "tag": "div",
+          "css": "auth-brand",
+          "children": [
+            {
+              "tag": "div",
+              "css": "auth-brand-icon",
+              "children": [
+                {
+                  "region": "icon"
+                }
+              ]
+            },
+            {
+              "tag": "div",
+              "css": "auth-brand-text",
+              "children": [
+                {
+                  "region": "name"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "css": "auth-card",
+          "children": [
+            {
+              "region": "page"
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "css": "auth-footer",
+          "children": [
+            {
+              "region": "footer"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "kind": "model",
+  "key": "assets.classification-rule",
+  "appKey": "core",
+  "version": 1,
+  "title": { "en": "Equipment classification rule", "fa": "قاعده‌ی طبقه‌بندی تجهیز" },
+  "description": {
+    "en": "The class an equipment without one gets from its type and name. The first rule that fits decides; an inactive rule does not count.",
+    "fa": "کلاسی که تجهیز بدون کلاس از روی نوع و نام خود می‌گیرد. نخستین قاعده‌ای که جور باشد تصمیم می‌گیرد؛ قاعده‌ی غیرفعال به حساب نمی‌آید."
+  },
+  "payload": {
+    "model": { "module": "assets", "slug": "classification-rule", "titleField": "equipment-type" },
+    "menu": { "in": "admin.sub.settings", "order": 15 },
+    "fields": [
+      {
+        "slug": "tier",
+        "title": { "en": "What must fit", "fa": "چه چیزی باید جور باشد" },
+        "required": true,
+        "choices": [
+          { "slug": "type", "title": { "en": "The type", "fa": "نوع" } },
+          { "slug": "type-and-name", "title": { "en": "The type and the name", "fa": "نوع و نام" } },
+          { "slug": "name-start", "title": { "en": "The type and the start of the name", "fa": "نوع و آغاز نام" } },
+          { "slug": "review", "title": { "en": "The type and the name, only as a suggestion", "fa": "نوع و نام، فقط به‌صورت پیشنهاد" } }
+        ]
+      },
+      { "slug": "equipment-type", "title": { "en": "Equipment type", "fa": "نوع تجهیز" }, "required": true, "maxLength": 200, "choices": "used" },
+      { "slug": "name-text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 200 },
+      { "slug": "class-code", "title": { "en": "Class code", "fa": "کد کلاس" }, "required": true, "maxLength": 30, "choices": "used" },
+      { "slug": "reason", "title": { "en": "Reason (English)", "fa": "دلیل (انگلیسی)" }, "required": true, "maxLength": 1000, "twin": "reason-fa" },
+      { "slug": "reason-fa", "title": { "en": "Reason (Persian)", "fa": "دلیل (فارسی)" }, "maxLength": 1000 },
+      { "slug": "display-order", "type": "number", "default": 0 }
+    ],
+    "rules": {
+      "unique": [{ "fields": ["tier", "equipment-type", "name-text"], "message": { "en": "There is already a rule for this text.", "fa": "برای این متن از قبل قاعده‌ای هست." } }],
+      "validation": [
+        {
+          "when": "values.tier != 'type' and isEmpty(values['name-text'])",
+          "field": "name-text",
+          "message": { "en": "This kind of rule needs the name.", "fa": "این گونه قاعده به نام هم نیاز دارد." }
+        },
+        {
+          "when": "values.tier == 'type' and not isEmpty(values['name-text'])",
+          "field": "name-text",
+          "message": { "en": "A rule for the type alone has no name.", "fa": "قاعده‌ی «نوع» نام ندارد." }
+        }
+      ]
+    }
+  }
+}

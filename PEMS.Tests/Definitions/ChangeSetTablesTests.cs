@@ -5,7 +5,7 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1257 (W2-A of SCRUM-1250, design §3.4a, §3.4c): the change sets in [admin].[change-set], their drafts in [admin].[definition-version], and the publish scope.</summary>
+/// <summary>SCRUM-1257 (W2-A of SCRUM-1250, design §3.4a, §3.4c): the change sets in [admin].[change-set], and the publish scope.</summary>
 public sealed class ChangeSetTablesTests
 {
     private static Dictionary<string, ModelTable> Tables() => AdminModule.ShippedModels().Select(ModelTable.From).OfType<ModelTable>().ToDictionary(t => t.Slug, StringComparer.Ordinal);
@@ -23,21 +23,11 @@ public sealed class ChangeSetTablesTests
     }
 
     [Fact]
-    public void The_open_set_and_the_draft_batches_name_only_columns_of_the_admin_models()
+    public void The_batches_that_make_a_set_name_only_columns_of_its_model()
     {
-        Assert.All(Inserted(ChangeSetTables.OpenSetSql, "change-set"), c => Assert.Contains(c, Columns("change-set")));
-        Assert.All(Inserted(ChangeSetTables.TrackSql, "definition-version"), c => Assert.Contains(c, Columns("definition-version")));
-        Assert.Contains("[change-set]", ChangeSetTables.TrackSql, StringComparison.Ordinal);
+        foreach (var sql in new[] { ChangeSetTables.OpenSetSql, ChangeSetTables.TakeOutSql })
+            Assert.All(Inserted(sql, "change-set"), c => Assert.Contains(c, Columns("change-set")));
         Assert.Contains("WITH (UPDLOCK, HOLDLOCK)", ChangeSetTables.OpenSetSql, StringComparison.Ordinal);   // two saves at once make one set
-    }
-
-    [Fact]
-    public void The_status_of_a_version_is_a_parameter_never_a_text_in_the_sql()   // SCRUM-1282
-    {
-        Assert.Contains("[version] = @p4 AND [status] = @p10;", ChangeSetTables.TrackSql, StringComparison.Ordinal);                  // the update finds the draft
-        Assert.Contains("VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p10, @p8, @p7, @p9);", ChangeSetTables.TrackSql, StringComparison.Ordinal);   // the insert writes it
-        var source = File.ReadAllText(Path.Combine(PEMS.Tests.TestSupport.SupportedReleases.RepoRoot(), "PEMS.Persistence", "Definitions", "ChangeSetTables.cs"));
-        foreach (var status in ChangeSetItemStatus.All) Assert.DoesNotContain($"N'{status}'", source, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -59,7 +49,7 @@ public sealed class ChangeSetTablesTests
     [InlineData("screen", "survey", "question", "board", 3)]
     public void An_item_knows_its_key_its_reference_and_its_publishing_order(string kind, string module, string? model, string slug, int order)
     {
-        var item = new ChangeSetItem(1, kind, module, model, slug, 2, "draft", "{}", "", null, "editor", DateTime.UtcNow, null, null);
+        var item = new ChangeSetItem(1, kind, module, model, slug, 2, "draft", "{}", null, "editor", DateTime.UtcNow, null, null);
         Assert.Equal($"core:{kind}:{item.Key}", item.Reference);
         Assert.Equal(order, ChangeSetTables.Order(kind));
         Assert.Equal(kind == "flow" ? "survey.question" : Slug.KeyOf(kind, module, model, slug), item.Key);

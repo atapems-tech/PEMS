@@ -21,7 +21,7 @@ namespace PEMS.Tests.Security;
 /// </summary>
 public class AdminRecoveryCodeServiceTests
 {
-    private static AdminRecoveryCodeService Service(RecoveryTestWorld w) => new(w.Ctx, w.Users, w.Events, w.Clock);
+    private static AdminRecoveryCodeService Service(RecoveryTestWorld w) => new(w.Ctx, w.Users, w.Events);
 
     private static RecoveryCodeRedeemRequest Redeem(string user, string code, string password = RecoveryTestWorld.NewPassword) =>
         new(user, code, password, "10.1.2.3");

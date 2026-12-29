@@ -382,7 +382,7 @@
       "title": { "en": "Item", "fa": "کالا" },
       "payload": {
         "model": { "module": "shop", "slug": "item" },
-        "storage": { "adopt": { "entity": "Item", "columns": { "note": "Remarks" }, "write": true } },
+        "storage": { "adopt": { "entity": "Item", "table": { "name": "Items", "key": "ItemId" }, "columns": { "note": "Remarks" }, "write": true } },
         "fields": [
           { "slug": "item-code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "required": true, "maxLength": 40 },
           { "slug": "supplier", "type": "lookup", "title": { "en": "Supplier", "fa": "تامین‌کننده" }, "target": "shop.supplier", "required": true },

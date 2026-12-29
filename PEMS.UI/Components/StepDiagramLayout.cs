@@ -11,7 +11,7 @@ public sealed record PlacedPart(string Key, double X, double Y, double Width, do
 public sealed record PlacedStep(StepArrow Step, PlacedPart Label, IReadOnlyList<string> Lines, string Arrow);
 
 /// <summary>
-/// SCRUM-1419: the places of a <see cref="PemsStepDiagram"/>. The boxes stand in rows by how many steps they are away from the first one; between two rows
+/// The places of a <see cref="PemsStepDiagram"/>. The boxes stand in rows by how many steps they are away from the first one; between two rows
 /// is a row of step labels, a label right before the box it leads to (below that box for a step that goes back). A line that passes a row gets a place of
 /// its own in it, so it crosses no box. The order in a row follows the neighbours, then every part moves as near to its neighbours as the widths allow. The
 /// drawing is as large as it needs to be. Pure; right to left mirrors every x.

@@ -66,13 +66,16 @@ public sealed partial class PageRenderer
         }
     }
 
-    private static void ApplyRecord(JsonObject options, JsonObject record, JsonObject? row, ComponentManifest manifest, CultureInfo culture)
+    /// <summary>Gives a part the values of its record: what <c>map</c> says, else the whole row to a part that shows <c>values</c>, the row's <c>value</c> to
+    /// one that shows a <c>value</c>.</summary>
+    public static void ApplyRecord(JsonObject options, JsonObject record, JsonObject? row, ComponentManifest manifest, CultureInfo culture)
     {
         if (row is null)
             foreach (var (name, value) in record["empty"] as JsonObject ?? [])
                 options[name] = value is JsonObject text ? TextOf(text, culture) : value?.DeepClone();
         else if (record["map"] is JsonObject map) PageBindings.ApplyMap(options, map, row);
         else if (ComponentManifestCatalog.Declares(manifest, "values")) options["values"] = row;
+        else if (row["value"] is { } value && ComponentManifestCatalog.Declares(manifest, "value")) options["value"] = value.DeepClone();
     }
 
     private Task<string> MarkupAsync(string component, ComponentManifest manifest, JsonObject options, PageRender render)

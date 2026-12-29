@@ -6,15 +6,14 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using PEMS.Application.Definitions;
 using PEMS.Domain.Entities.Definitions;
-using PEMS.Persistence.Services;
 
 namespace PEMS.Persistence.Definitions;
 
 /// <summary>
-/// Models and flows that have a new key (<c>core.vendor</c> is <c>supply.vendor</c>): one entry of <c>moved-keys.json</c>, a name and the old keys with the
-/// new ones; null for a model the product gives no more, which is only taken out of publication (its table and rows stay). The definitions keep their rows,
-/// versions and changes. Everything stored that names an old key names the new one after it: the customer's definitions, the own table and view of the model,
-/// the steps and history of its records, rights, grants, references, links. The way back is the same with the keys turned round
+/// Models, flows and screens that have a new key (<c>core.vendor</c> is <c>supply.vendor</c>): one entry of <c>moved-keys.json</c>, a name and the old
+/// keys with the new ones; null for a model the product gives no more, which is only taken out of publication (its table and rows stay). The definitions
+/// keep their rows, versions and changes. Everything stored that names an old key names the new one after it: the customer's definitions, the own table
+/// and view of the model, the steps and history of its records, rights, grants, references, links. The way back is the same with the keys turned round
 /// (<see cref="ConversionStep"/>).
 /// </summary>
 public sealed class MovedKeysStep : ConversionStep
@@ -61,8 +60,6 @@ public sealed class MovedKeysStep : ConversionStep
                 places += await DoAsync($"UPDATE {table.Name} SET [module] = @new, [model] = @named WHERE [module] = @old AND [model] = @was;",
                     $"UPDATE {table.Name} SET [module] = @old, [model] = @was WHERE [module] = @new AND [model] = @named;",
                     [("new", to.Module), ("named", to.Slug), ("old", from.Module), ("was", from.Slug)], ct);
-            places += await DoAsync(ChangeSetSql("@old", "@was", "@new", "@named"), ChangeSetSql("@new", "@named", "@old", "@was"),
-                [("new", to.Module), ("named", to.Slug), ("old", from.Module), ("was", from.Slug)], ct);
         }
         foreach (var table in columns)
             foreach (var column in await NamingAsync(table.Name, table.Columns, ct))
@@ -80,7 +77,7 @@ public sealed class MovedKeysStep : ConversionStep
         var modules = _keys.Values.Select(k => Address(k).Module).Distinct(StringComparer.Ordinal).ToList();
         foreach (var module in await Db.Definitions.AsNoTracking().Where(d => d.Kind == DefinitionSections.Module && modules.Contains(d.Key)
             && d.PublishedVersion != null).Select(d => new { d.Key, d.PublishedVersion!.PayloadJson }).ToListAsync(ct))
-            if (ServedDefinitions.Parse(module.PayloadJson)?["module"]?["enabled"] is JsonValue on && on.TryGetValue<bool>(out var enabled) && !enabled)
+            if (Off(ServedDefinitions.Parse(module.PayloadJson)?["module"]?["enabled"]))
                 Log?.LogWarning("Conversion {Step}: the module {Module} is switched off, so {Keys} are not shown until it is switched on.", Name, module.Key,
                     string.Join(", ", _keys.Values.Where(k => Address(k).Module == module.Key)));
     }
@@ -119,11 +116,7 @@ public sealed class MovedKeysStep : ConversionStep
         // a module lists its models: the moved ones are listed by their new one
         if (def.Kind == DefinitionSections.Module && (payload["contents"] as JsonObject)?["models"] is JsonArray listed)
             foreach (var gone in listed.Where(m => Str(m) is { } key && _keys.ContainsKey(key)).ToList()) listed.Remove(gone);
-        var text = DefinitionService.Canonical(Read(payload.ToJsonString()));
-        if (text == version.PayloadJson) return;
-        version.PayloadJson = text;
-        version.ContentHash = DefinitionService.Hash(text);
-        version.Revision++;
+        Write(version, Read(payload.ToJsonString()));
     }
 
     /// <summary>The own table of a model moves with its rows, ids and indexes; the view over two old tables is made again by the start.</summary>
@@ -140,20 +133,18 @@ public sealed class MovedKeysStep : ConversionStep
                 + $"EXEC(N'ALTER SCHEMA [{to.Module}] TRANSFER [{from.Module}].[{from.Slug}]'); ")
             + (from.Slug == to.Slug ? "" : $"EXEC sys.sp_rename N'[{to.Module}].[{from.Slug}]', N'{to.Slug}'; ") + "END;";
 
-    // a version in a change set names its model or flow by module and slug
-    private static string ChangeSetSql(string module, string slug, string newModule, string newSlug)
-        => $"IF OBJECT_ID(N'{ChangeSetTables.VersionTable}', N'U') IS NOT NULL UPDATE {ChangeSetTables.VersionTable} SET [module] = {newModule}, [slug] = {newSlug} "
-            + $"WHERE [kind] IN (N'model', N'flow') AND [module] = {module} AND [slug] = {slug};";
-
     private sealed record TextTable(string Name, IReadOnlyList<string> Columns);
 
     /// <summary>The tables with their short text columns: a key, a reference (<c>core.vendor/12</c>) or a link stands in one. The long ones hold definitions
     /// (read by <see cref="DefinitionsAsync"/>), files, logs and texts of people, and stay as they are.</summary>
     private async Task<List<TextTable>> ColumnsAsync(CancellationToken ct)
-        => (await AdminDb.RowsAsync(Db, "SELECT QUOTENAME(s.name) + N'.' + QUOTENAME(t.name), c.name FROM sys.columns c INNER JOIN sys.tables t ON t.object_id "
-            + "= c.object_id INNER JOIN sys.schemas s ON s.schema_id = t.schema_id WHERE c.system_type_id IN (167, 231) AND c.max_length BETWEEN 10 AND 8000 "
-            + "AND c.is_computed = 0 AND t.name NOT IN (N'Definitions', N'ConversionUndo', N'AppliedPackages', N'__EFMigrationsHistory') ORDER BY 1, c.column_id;",
-            [], ct))
+        => (await AdminDb.RowsAsync(Db, """
+            SELECT QUOTENAME(s.name) + N'.' + QUOTENAME(t.name), c.name
+            FROM sys.columns c INNER JOIN sys.tables t ON t.object_id = c.object_id INNER JOIN sys.schemas s ON s.schema_id = t.schema_id
+            WHERE c.system_type_id IN (167, 231) AND c.max_length BETWEEN 10 AND 8000 AND c.is_computed = 0
+              AND t.name NOT IN (N'Definitions', N'ConversionUndo', N'AppliedPackages', N'__EFMigrationsHistory')
+            ORDER BY 1, c.column_id;
+            """, [], ct))
             .GroupBy(r => (string)r[0]!, r => (string)r[1]!).Select(g => new TextTable(g.Key, g.ToList())).ToList();
 
     private async Task<List<string>> NamingAsync(string table, IReadOnlyList<string> columns, CancellationToken ct)

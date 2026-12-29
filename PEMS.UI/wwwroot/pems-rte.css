@@ -1,4 +1,4 @@
-/* PEMS.UI rich-text editor (SCRUM-59): theme tokens on top of the vendored Quill snow styles (loaded on demand by pems-rte.js).
+/* PEMS.UI rich-text editor: theme tokens on top of the vendored Quill snow styles (loaded on demand by pems-rte.js).
    Logical properties only (one sheet for RTL and LTR). The textarea keeps its own class .pems-rte; the editor is the .pems-rte-box next to it. */
 .pems-rte-box { display: flex; flex-direction: column; border-radius: .5rem; overflow: visible; }
 .pems-rte-box .ql-toolbar.ql-snow,

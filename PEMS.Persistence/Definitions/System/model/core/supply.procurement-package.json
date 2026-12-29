@@ -251,7 +251,7 @@
               "when": "values.type == 'VendorInquiry' and (steps.package.stage == 'MR')",
               "id": "field:packageId",
               "gate": "edit",
-              "map": { "stage": "stage", "status": "package-status" },
+              "map": ["stage", { "status": "package-status" }],
               "values": { "stage": "literal:VendorInquiry", "status": "literal:InProgress" }
             },
             { "use": "supply.package-in-clarification", "gate": "edit", "values": { "id": "field:packageId" } },
@@ -336,7 +336,7 @@
               "when": "values.decision == 'Approved' and steps.package.stage in ['MR', 'VendorInquiry', 'TechnicalClarification', 'MRQ', 'Response']",
               "id": "field:packageId",
               "gate": "approve",
-              "map": { "stage": "stage", "status": "package-status" },
+              "map": ["stage", { "status": "package-status" }],
               "values": { "stage": "literal:Approval", "status": "literal:InProgress" }
             }
           ]
@@ -419,7 +419,7 @@
               "id": "record",
               "record": "/d/procurement-package-detail",
               "inputId": "package-record",
-              "bindings": { "record": { "source": "/d/procurement-package-detail", "idField": "procurementPackageId" } },
+              "bindings": { "record": { "source": "/d/procurement-package-detail" } },
               "fields": [
                 { "key": "packageNumber", "label": { "en": "Package", "fa": "بسته" }, "mono": true },
                 { "key": "title", "wide": true },
@@ -516,10 +516,18 @@
           "procurement-package-stages": {
             "title": { "fa": "پکیج تدارکات: مراحل", "en": "Procurement package: stages" },
             "permission": "ProcurementPackage.View",
-            "provider": "record-steps",
-            "field": "stage",
-            "steps": ["MR", "VendorInquiry", "TechnicalClarification", "MRQ", "Response", "Approval", "Closeout"],
-            "allDone": { "field": "package-status", "value": "Closed" }
+            "read": { "recordType": "supply.procurement-package", "fields": ["stage", "package-status"], "where": { "id": "param:id" } },
+            "stages": [
+              { "compute": { "steps": "',MR,VendorInquiry,TechnicalClarification,MRQ,Response,Approval,Closeout,'" } },
+              { "split": { "column": "steps", "as": "label" } },
+              {
+                "compute": {
+                  "own": "len(before(row.steps, ',' + row.label + ','))",
+                  "held": "len(before(row.steps, ',' + coalesce(row.stage, '') + ','))",
+                  "state": "if(row['package-status'] == 'Closed', 'done', row.own == row.held, 'current', row.own < row.held and row.held < len(row.steps), 'done', 'upcoming')"
+                }
+              }
+            ]
           },
           "procurement-package-mrs": {
             "title": { "fa": "MRهای بسته", "en": "Package MRs" },
@@ -564,7 +572,7 @@
             "handler": "record.create",
             "recordType": "supply.procurement-communication-response",
             "gate": "edit",
-            "map": { "communicationId": "communication", "responseText": "response-text" }
+            "map": ["responseText", { "communicationId": "communication" }]
           },
           { "use": "supply.question-answered", "gate": "edit" }
         ]

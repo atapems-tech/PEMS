@@ -70,7 +70,7 @@ public sealed class FormHostTests : IDisposable
     public FormHostTests()
     {
         var provider = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
-        _files = new InlineStore(Form, DataSource, ActionDef);
+        _files = new InlineStore(Form, NoteForm, DataSource, ActionDef);
         _renderer = provider.GetRequiredService<IPemsComponentRenderer>();
     }
 
@@ -95,6 +95,11 @@ public sealed class FormHostTests : IDisposable
        "messages":{"required":{"fa":"دپارتمان والد را انتخاب کنید.","en":"Choose the parent department of a sub-department."}}},
       {"name":"isSubDepartment","label":{"fa":"زیرمجموعه‌ی دپارتمان دیگر است","en":"Is a sub-department"},"kind":"switch","span":2},
       {"name":"description","label":{"fa":"توضیحات","en":"Description"},"kind":"textArea","maxLength":500,"span":2}]}
+    """);
+    private static readonly (string, string, string) NoteForm = ("form", "department-note", """
+    {"id":"department-note","title":{"fa":"یادداشت","en":"Note"},"submitLabel":{"fa":"ذخیره","en":"Save"},"actionKey":"department-create",
+     "fields":[{"name":"departmentId","label":{"fa":"دپارتمان","en":"Department"},"kind":"number","hidden":true,"required":true},
+               {"name":"note","label":{"fa":"یادداشت","en":"Note"},"kind":"text"}]}
     """);
     private static readonly (string, string, string) DataSource = ("data-source", "departments", """{"kind":"provider","provider":"departments"}""");
     private static readonly (string, string, string) ActionDef = ("action", "department-create", """{"kind":"handler","handler":"department.create","success":{"fa":"دپارتمان ایجاد شد.","en":"Department created."},"redirect":"/Department"}""");
@@ -182,6 +187,20 @@ public sealed class FormHostTests : IDisposable
         Assert.Null(_handler.Seen);
         var fa = System.Net.WebUtility.HtmlDecode(Html(await Host(post: new() { ["name"] = "" }, culture: "fa").Submit("department-create", null, CancellationToken.None)));
         Assert.Contains("نام دپارتمان الزامی است.", fa);
+    }
+
+    [Theory]
+    [InlineData("en", "The record is missing.")]
+    [InlineData("fa", "رکورد مشخص نیست.")]
+    public async Task A_form_opened_without_its_record_says_so_above_the_form(string culture, string message)
+    {
+        var without = await Host(post: new() { ["note"] = "x" }, culture: culture).Submit("department-note", null, CancellationToken.None);
+        Assert.Contains(message, System.Net.WebUtility.HtmlDecode(Html(without)));
+        var wrong = await Host(post: new() { ["note"] = "x", ["departmentId"] = "x" }, culture: culture).Submit("department-note", null, CancellationToken.None);
+        Assert.DoesNotContain(message, System.Net.WebUtility.HtmlDecode(Html(wrong)));   // the error of the value itself
+        Assert.Null(_handler.Seen);
+        Assert.IsNotType<ViewResult>(await Host(post: new() { ["note"] = "x", ["departmentId"] = "7" }, culture: culture).Submit("department-note", null, CancellationToken.None));
+        Assert.NotNull(_handler.Seen);
     }
 
     [Fact]

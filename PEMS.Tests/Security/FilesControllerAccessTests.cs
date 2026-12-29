@@ -37,7 +37,7 @@ public class FilesControllerAccessTests : IAsyncLifetime
         _ctx = PemsDbContextFactory.CreateIsolatedSqlServerOrThrow(IsolatedDbName);
         foreach (var key in DocumentModels)   // as at start: the models are bound to their tables, and the view over the two tables of a kind is made
         {
-            Assert.Empty(ModelAdoptions.Register(ModelRecords.Parse(key.Split('.')[0], key.Split('.')[1], ShippedDefinitions.Payload("model", key)), EntityCatalog.Default(), _ctx.Model));
+            Assert.Empty(ModelAdoptions.Register(ModelRecords.Parse(key.Split('.')[0], key.Split('.')[1], ShippedDefinitions.Payload("model", key)), _ctx.Model));
             if (ModelAdoptions.TableOf(key) is not { Parts: not null } split) continue;
             await _ctx.Database.ExecuteSqlRawAsync(ModelSql.EnsureSchema(key.Split('.')[0]));
             await _ctx.Database.ExecuteSqlRawAsync(ModelAdoptions.ViewSql(split));
@@ -81,9 +81,10 @@ public class FilesControllerAccessTests : IAsyncLifetime
         // پشتیبانی نمی‌شود - بارگذاری‌و-حذف معمولی به‌جای آن، هم‌الگو با اسکریپت پاک‌سازی قبلی این نشست
         var attachments = await _ctx.DocumentAttachments.Where(x => x.FileName.StartsWith("FST-")).ToListAsync();
         _ctx.DocumentAttachments.RemoveRange(attachments);
+        await _ctx.SaveChangesAsync();
 
-        var docs = await _ctx.EngineeringDocuments.Where(x => x.Description != null && x.Description.StartsWith("FST-")).ToListAsync();
-        _ctx.EngineeringDocuments.RemoveRange(docs);
+        var docs = await _ctx.Set<EngineeringDocument>().Where(x => x.Description != null && x.Description.StartsWith("FST-")).ToListAsync();
+        _ctx.Set<EngineeringDocument>().RemoveRange(docs);
         await _ctx.SaveChangesAsync();
 
         var users = await _ctx.Users.Where(x => x.UserName!.StartsWith("fst-")).ToListAsync();
@@ -125,7 +126,7 @@ public class FilesControllerAccessTests : IAsyncLifetime
             CreatedDate = DateTime.Now,
             Description = "FST-test"
         };
-        _ctx.EngineeringDocuments.Add(doc);
+        _ctx.Set<EngineeringDocument>().Add(doc);
         await _ctx.SaveChangesAsync();
 
         await using var stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(content));
@@ -325,7 +326,7 @@ public class FilesControllerAccessTests : IAsyncLifetime
             CreatedDate = DateTime.Now,
             Description = "FST-test"
         };
-        _ctx.EngineeringDocuments.Add(doc);
+        _ctx.Set<EngineeringDocument>().Add(doc);
         await _ctx.SaveChangesAsync();
 
         var attachment = new DocumentAttachment

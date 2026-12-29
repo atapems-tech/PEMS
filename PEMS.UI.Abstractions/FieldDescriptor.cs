@@ -165,6 +165,10 @@ public sealed record FieldDescriptor
     public bool Secret { get; init; }
     /// <summary>What of <paramref name="value"/> may go back into the page: never a password, never a value the definition calls secret.</summary>
     public string? Written(string? value) => Kind == FieldKind.Password || Secret ? null : value;
+    /// <summary>The choices in a <paramref name="value"/> of the field: several with commas between them, or the one.</summary>
+    public string[] ChosenOf(string? value) => Kind is FieldKind.MultiSelect or FieldKind.CheckboxMatrix
+        ? (value ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Distinct().ToArray()
+        : string.IsNullOrEmpty(value) ? [] : [value];
     /// <summary>A local link at the end of the line of a check box ("Remember me... Forgot password?").</summary>
     public FieldLink? Link { get; init; }
     /// <summary>A <see cref="FieldKind.Select"/> field that picks one node of a large tree (functional location, organization unit, PBS) one level at a time

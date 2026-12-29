@@ -33,7 +33,7 @@ public sealed class ModelAdoptionTableTests
             { "slug": "body", "type": "text", "maxLength": 200, "title": { "fa": "متن", "en": "Body" } } ] }
         """;
 
-    private static IReadOnlyList<DefinitionFieldError> Check(string payload) => new ModelDefinitionKind(new EntityCatalog()).Validate(payload, new DefinitionLimits());
+    private static IReadOnlyList<DefinitionFieldError> Check(string payload) => new ModelDefinitionKind().Validate(payload, new DefinitionLimits());
 
     private static Microsoft.EntityFrameworkCore.Metadata.IModel EmptyModel() => new ModelBuilder().FinalizeModel();
 
@@ -60,7 +60,7 @@ public sealed class ModelAdoptionTableTests
         { Minute.Replace("\"Gatherings\"", "\"Gatherings; DROP\"", StringComparison.Ordinal), "/adopt/table", "wrong-type" },
         { Minute.Replace("\"GatheringId\"", "\"Id]\"", StringComparison.Ordinal), "/adopt/table", "wrong-type" },
         { Minute.Replace("\"Title\"", "\"Ti tle\"", StringComparison.Ordinal), "/adopt/columns/title", "unknown-property" },
-        { Minute.Replace("\"entity\": \"Gathering\", ", "\"entity\": \"Gathering\", \"base\": \"Paper\", ", StringComparison.Ordinal), "/adopt/base", "not-allowed" },
+        { Minute.Replace("\"entity\": \"Gathering\", ", "\"entity\": \"Gathering\", \"base\": \"Paper\", ", StringComparison.Ordinal), "/adopt/base", "unknown-property" },
         { Minute.Replace(", \"created-at\": \"CreatedDate\"", "", StringComparison.Ordinal), "/adopt/system/created-at", "required" },
         { Minute.Replace("\"table\": { \"name\": \"Gatherings\", \"key\": \"GatheringId\" }", "\"table\": { \"name\": \"Gatherings\" }", StringComparison.Ordinal), "/adopt/table", "wrong-type" },
     };
@@ -97,7 +97,7 @@ public sealed class ModelAdoptionTableTests
     public void Start_resolves_the_table_and_columns_from_the_definition_alone()
     {
         var type = ModelRecords.Parse("tabqa", "minute", Minute);
-        Assert.Empty(ModelAdoptions.Register(type, new EntityCatalog(), EmptyModel()));
+        Assert.Empty(ModelAdoptions.Register(type, EmptyModel()));
         var table = ModelAdoptions.TableOf(type.Key)!;
         Assert.Equal("[dbo].[Gatherings]", table.Table);
         Assert.Equal(("[Title]", "[GatheringId]", "[HeldOn]", "[IsActive]"), (RecordSql.Column(type, "title"), RecordSql.Column(type, "id"), RecordSql.Column(type, "held-on"), RecordSql.Column(type, "is-active")));
@@ -127,12 +127,16 @@ public sealed class ModelAdoptionTableTests
     public void A_table_over_two_tables_reads_the_view_and_writes_to_the_table_that_owns_each_column()
     {
         var type = ModelRecords.Parse("tabqa", "note", Split);
-        Assert.Empty(ModelAdoptions.Register(type, new EntityCatalog(), EmptyModel()));
+        Assert.Empty(ModelAdoptions.Register(type, EmptyModel()));
         var table = ModelAdoptions.TableOf(type.Key)!;
         Assert.Equal(("[dbo].[Notes]", "[dbo].[Papers]", "[PaperId]"), (table.Parts!.Child, table.Parts.Base, table.Parts.Key));
         Assert.Equal(new[] { "[CreatedDate]", "[IsActive]", "[Title]" }, table.BaseColumns.Order(StringComparer.Ordinal).ToArray());
         Assert.Contains("[Title]", table.BaseColumns);
         Assert.DoesNotContain("[Body]", table.BaseColumns);
+        var missing = table.Missing(new HashSet<string> { "[dbo].[Notes].[PaperId]", "[dbo].[Papers].[CreatedDate]", "[dbo].[Papers].[IsActive]" });
+        Assert.Contains("[Title]", missing);   // each column is looked for in the table that owns it
+        Assert.Contains("[Body]", missing);
+        Assert.DoesNotContain("[IsActive]", missing);
         var view = ModelAdoptions.ViewSql(table);
         Assert.Contains("FROM [dbo].[Notes] c INNER JOIN [dbo].[Papers] b ON b.[PaperId] = c.[PaperId]", view, StringComparison.Ordinal);
         Assert.Contains("b.[Title]", view, StringComparison.Ordinal);

@@ -22,7 +22,7 @@
     },
     "fields": [
       { "slug": "package", "type": "lookup", "title": { "fa": "بسته", "en": "Package" }, "target": "supply.procurement-package", "required": true },
-      { "slug": "tender", "type": "number" },
+      { "slug": "tender", "type": "lookup", "target": "supply.tender", "targetLabel": "tender-number" },
       {
         "slug": "type",
         "type": "choice",
@@ -166,11 +166,8 @@
         "title": { "en": "Respond to a clarification", "fa": "پاسخ به شفاف‌سازی" },
         "submitLabel": { "en": "Respond", "fa": "پاسخ" },
         "columns": 1,
-        "record": "communicationId",
-        "fields": [
-          { "field": "package", "kind": "number", "label": { "en": "Package id", "fa": "شناسه‌ی بسته" } },
-          { "field": "response-text", "kind": "textArea", "required": true, "maxLength": 2000, "span": null }
-        ]
+        "record": ["communicationId", "package"],
+        "fields": [{ "field": "response-text", "kind": "textArea", "required": true, "maxLength": 2000, "span": null }]
       },
       "tender-respond-clarification": {
         "title": { "en": "Respond to a clarification", "fa": "پاسخ به شفاف‌سازی" },

@@ -634,7 +634,7 @@
             "name": "responseOverdue"
           },
           {
-            "expression": "if(row.state == 'cancelled', left(text(row['cancelled-date']), 10) + ' - ' + coalesce(row['cancelled-reason'], ''), null)",
+            "expression": "if(row.state == 'cancelled', dateOf(row['cancelled-date']) + ' - ' + coalesce(row['cancelled-reason'], ''), null)",
             "name": "cancelled"
           },
           {
@@ -1768,7 +1768,7 @@
         "responseDueWorkingDays": {
           "autoFocus": false,
           "columnToggles": false,
-          "default": "10",
+          "default": "settings['documents.settings']['answer-days']",
           "hidden": false,
           "kind": "number",
           "label": {
@@ -1834,7 +1834,7 @@
         "responseDueWorkingDays": {
           "autoFocus": false,
           "columnToggles": false,
-          "default": "10",
+          "default": "settings['documents.settings']['answer-days']",
           "hidden": false,
           "kind": "number",
           "label": {

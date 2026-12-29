@@ -152,8 +152,7 @@
                   "back": { "en": "Back to the positions", "fa": "بازگشت به سمت‌ها" },
                   "loading": { "en": "Loading the position chart...", "fa": "در حال بارگذاری نمودار سمت‌ها..." },
                   "error": { "en": "Loading the position chart failed. Try again.", "fa": "بارگذاری نمودار سمت‌ها با خطا مواجه شد. دوباره تلاش کنید." },
-                  "viewDetails": { "en": "Open the positions", "fa": "باز کردن سمت‌ها" },
-                  "group": { "en": "Organization", "fa": "سازمان" }
+                  "viewDetails": { "en": "Open the positions", "fa": "باز کردن سمت‌ها" }
                 }
               },
               "tab": { "key": "chart", "label": { "en": "Chart", "fa": "نمودار" }, "icon": "bi-diagram-3" }
@@ -189,8 +188,8 @@
           ],
           "computed": [
             { "name": "lifecycle", "expression": "row.holderCount == 0 ? 'VACANT' : 'OCCUPIED'" },
-            { "name": "assignmentFrom", "expression": "row.heldFrom == null ? '' : left(text(row.heldFrom), 10)" },
-            { "name": "assignmentTo", "expression": "row.heldTo == null ? '' : left(text(row.heldTo), 10)" }
+            { "name": "assignmentFrom", "expression": "dateOf(row.heldFrom)" },
+            { "name": "assignmentTo", "expression": "dateOf(row.heldTo)" }
           ],
           "as": { "parentId": "parent-position", "positionTitle": "title" }
         }
@@ -557,11 +556,11 @@
               "onCreate": { "start-date": "{today}" },
               "refuse": [
                 {
-                  "when": "!isEmpty(values['end-date']) and !isEmpty(values['start-date']) and left(values['end-date'], 10) < left(values['start-date'], 10)",
+                  "when": "!isEmpty(values['end-date']) and !isEmpty(values['start-date']) and dateOf(values['end-date']) < dateOf(values['start-date'])",
                   "message": { "en": "EffectiveTo is earlier than EffectiveFrom.", "fa": "EffectiveTo پیش از EffectiveFrom است." }
                 },
                 {
-                  "when": "!isEmpty(values['end-date']) and left(values['end-date'], 10) < today()",
+                  "when": "!isEmpty(values['end-date']) and dateOf(values['end-date']) < today()",
                   "message": {
                     "en": "The assignment has already ended; historical assignments are not imported.",
                     "fa": "این تخصیص پایان یافته است؛ تخصیص‌های گذشته ایمپورت نمی‌شوند."

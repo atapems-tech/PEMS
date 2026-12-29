@@ -23,7 +23,7 @@ public sealed class FieldChangeSqlTests
     /// <summary>What a start and a publish run for the model: its schema, then the adoption read again.</summary>
     private static async Task<SchemaRun> ApplyAsync(DisposableSqlDatabase sql, string key, string payload)
     {
-        Assert.Empty(new ModelDefinitionKind(new EntityCatalog()).Validate(payload, new DefinitionLimits()).Select(e => $"{e.Pointer}: {e.Message}"));
+        Assert.Empty(new ModelDefinitionKind().Validate(payload, new DefinitionLimits()).Select(e => $"{e.Pointer}: {e.Message}"));
         await using var db = sql.NewContext();
         await using var services = Services(db, key, payload);
         Assert.Empty(await RecordSchemaApplier.AdoptAgainAsync(services));

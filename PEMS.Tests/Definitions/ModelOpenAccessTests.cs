@@ -148,7 +148,6 @@ public sealed class ModelOpenAccessTests
     public void The_catalog_lets_a_model_adopt_the_change_table_with_write()
     {
         var entity = EntityCatalog.Default().Get("MOC")!;
-        Assert.Empty(entity.Writable);
-        Assert.Equal((null, null, null), (entity.CreatePermission, entity.EditPermission, entity.DeletePermission));   // one writer per table: the model
+        Assert.False(entity.IsWritten);   // one writer per table: the model
     }
 }

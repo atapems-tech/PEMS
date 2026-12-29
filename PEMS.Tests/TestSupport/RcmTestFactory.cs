@@ -171,10 +171,10 @@ public static class RcmTestFactory
     public static async Task<(int ClassId, int ModeId)> SeedCatalogAsync(PEMSDbContext ctx, string code = "PUMP_T")
     {
         var cls = new EquipmentClass { Code = code, Name = "Test " + code, IsActive = true };
-        ctx.EquipmentClasses.Add(cls);
+        ctx.Set<EquipmentClass>().Add(cls);
         await ctx.SaveChangesAsync();
         var mode = new FailureMode { Code = code + "_LEAK", Name = "Leakage " + code, EquipmentClassId = cls.EquipmentClassId, IsActive = true };
-        ctx.FailureModes.Add(mode);
+        ctx.Set<FailureMode>().Add(mode);
         await ctx.SaveChangesAsync();
         return (cls.EquipmentClassId, mode.FailureModeId);
     }
@@ -182,7 +182,7 @@ public static class RcmTestFactory
     public static async Task<FailureMode> AddModeAsync(PEMSDbContext ctx, int classId, string code)
     {
         var mode = new FailureMode { Code = code, Name = code, EquipmentClassId = classId, IsActive = true };
-        ctx.FailureModes.Add(mode);
+        ctx.Set<FailureMode>().Add(mode);
         await ctx.SaveChangesAsync();
         return mode;
     }
@@ -190,7 +190,7 @@ public static class RcmTestFactory
     public static async Task<Equipment> AddEquipmentAsync(PEMSDbContext ctx, string tag, int? classId = null, bool active = true)
     {
         var e = new Equipment { TagNumber = tag, Name = tag, EquipmentType = "Pump", EquipmentClassId = classId, IsActive = active };
-        ctx.Equipments.Add(e);
+        ctx.Set<Equipment>().Add(e);
         await ctx.SaveChangesAsync();
         return e;
     }

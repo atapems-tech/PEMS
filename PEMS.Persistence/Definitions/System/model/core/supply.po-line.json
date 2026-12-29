@@ -34,7 +34,7 @@
       { "slug": "order", "type": "lookup", "title": { "en": "Purchase order", "fa": "سفارش خرید" }, "target": "supply.purchase-order", "required": true },
       { "slug": "line-no", "type": "number", "title": { "en": "Line", "fa": "ردیف" }, "default": { "next": { "scope": ["order"] } } },
       { "slug": "requisition-item", "type": "lookup", "title": { "en": "MR item", "fa": "قلم MR" }, "target": "supply.mr-item" },
-      { "slug": "material-item", "type": "number", "title": { "en": "Material", "fa": "کالا" } },
+      { "slug": "material-item", "type": "lookup", "title": { "en": "Material", "fa": "کالا" }, "target": "supply.material-part", "targetLabel": "material-code" },
       { "slug": "catalogue-request", "type": "number", "title": { "en": "Catalogue request", "fa": "درخواست کاتالوگ" } },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "required": true, "maxLength": 500 },
       { "slug": "part-number", "title": { "en": "Part number", "fa": "شماره قطعه" } },
@@ -45,8 +45,8 @@
       { "slug": "is-stock-line", "type": "bool", "title": { "en": "Into stock", "fa": "ورود به انبار" } },
       { "slug": "commodity-group-id", "type": "lookup", "title": { "en": "Commodity group", "fa": "گروه کالا" }, "target": "part-catalogue.commodity-group" },
       { "slug": "free-text-reason", "title": { "en": "Reason (not catalogued)", "fa": "دلیل (خارج از کاتالوگ)" }, "maxLength": 500 },
-      { "slug": "tender", "type": "number" },
-      { "slug": "bid", "type": "number", "title": { "en": "Bid", "fa": "پیشنهاد" } },
+      { "slug": "tender", "type": "lookup", "target": "supply.tender", "targetLabel": "tender-number" },
+      { "slug": "bid", "type": "lookup", "title": { "en": "Bid", "fa": "پیشنهاد" }, "target": "supply.bid" },
       { "slug": "warehouse-id", "type": "lookup", "title": { "en": "Delivery warehouse", "fa": "انبار تحویل" }, "target": "warehouse.warehouse", "targetLabel": "code" },
       { "slug": "inspection-plan", "type": "number", "title": { "en": "Inspection test plan", "fa": "طرح بازرسی" } },
       { "slug": "inspection-released-at", "type": "datetime", "title": { "en": "Inspection released", "fa": "زمان آزادسازی بازرسی" } },
@@ -93,10 +93,30 @@
           { "field": "unit-price", "required": true },
           { "field": "required-date", "kind": "date" },
           { "field": "is-stock-line", "kind": "switch", "label": { "en": "Stock line", "fa": "قلم انباری" } },
-          { "name": "commodityGroupId", "kind": "number", "label": { "en": "Commodity group id", "fa": "شناسه‌ی گروه کالا" } },
+          { "field": "commodity-group-id", "name": "commodityGroupId", "optionsFrom": "po-line-commodity-groups", "searched": true },
           { "field": "free-text-reason", "label": { "en": "Reason for a free-text line", "fa": "دلیل قلم آزاد" } },
-          { "name": "warehouseId", "kind": "number", "label": { "en": "Delivery warehouse id", "fa": "شناسه‌ی انبار تحویل" } }
-        ]
+          { "field": "warehouse-id", "name": "warehouseId", "optionsFrom": "po-line-warehouses" }
+        ],
+        "reads": {
+          "po-line-commodity-groups": {
+            "title": { "en": "Commodity groups", "fa": "گروه‌های کالا" },
+            "permission": "PurchaseOrder.Edit",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "part-catalogue.commodity-group",
+            "label": "{code} - {description}",
+            "order": "code"
+          },
+          "po-line-warehouses": {
+            "title": { "en": "Delivery warehouses", "fa": "انبارهای تحویل" },
+            "permission": "PurchaseOrder.Edit",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "warehouse.warehouse",
+            "label": "{code} - {name}",
+            "order": "code"
+          }
+        }
       }
     },
     "actions": {

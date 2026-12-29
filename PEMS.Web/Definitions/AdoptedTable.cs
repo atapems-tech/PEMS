@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore.Metadata;
+using PEMS.Persistence.Definitions;
 
 namespace PEMS.Web.Definitions;
 
@@ -21,21 +22,15 @@ public sealed record AdoptedStore(string Schema, string Name, string Key, Adopte
                 ?? "dbo", baseName, baseKey, (b["columns"] as JsonArray ?? []).Select(Str).OfType<string>().ToHashSet(StringComparer.Ordinal));
         return new AdoptedStore(Str(o["schema"]) ?? "dbo", name, key, baseStore);
     }
+
+    /// <summary>The store of an adoption that names its entity alone, when the application has no class of it; null for one that has.</summary>
+    public static AdoptedStore? Of(string? entity)
+        => NamedTable.WithoutClass.GetValueOrDefault(entity ?? "") is not { Key: { } key } table ? null : new(table.Schema, table.Table, key,
+            table.Base is { } b ? new(b.Schema, b.Table, b.Key!, b.Columns.Keys.ToHashSet(StringComparer.Ordinal)) : null);
 }
 
 /// <summary>The base table of a table-per-type store: its schema, name, key and the columns (names) it owns.</summary>
 public sealed record AdoptedBaseStore(string Schema, string Name, string Key, IReadOnlySet<string> Columns);
-
-/// <summary>The two columns of a reference field on an adopted table.</summary>
-public sealed record AdoptedReference(string Id, string? Type, IReadOnlyDictionary<string, string> Types)
-{
-    /// <summary>The map of a reference column entry <c>{ id, type, types }</c>; null when it is not one (a plain column name).</summary>
-    public static AdoptedReference? Parse(JsonNode? node)
-        => node is JsonObject o && Str(o["id"]) is { } id
-            ? new AdoptedReference(id, Str(o["type"]),
-                (o["types"] as JsonObject ?? []).Where(p => Str(p.Value) is not null).ToDictionary(p => p.Key, p => Str(p.Value)!, StringComparer.Ordinal))
-            : null;
-}
 
 /// <summary>A field on one column of the entity whose stored values differ from the model's (an EF status column the services and readers keep
 /// reading).</summary>
@@ -193,6 +188,9 @@ public sealed record AdoptedParts(string Child, string Base, string Key, string 
 /// included).</summary>
 public sealed record AdoptedTable(string Table, IReadOnlyDictionary<string, string> Columns)
 {
+    /// <summary>Of a table named by a word: its bracketed key when that is one column.</summary>
+    public string? Key { get; init; }
+
     /// <summary>The system slugs the table has no column for, and the fields whose own column is not there yet; <see cref="Columns"/> holds the constant each
     /// reads as.</summary>
     public IReadOnlySet<string> Constants { get; init; } = new HashSet<string>(StringComparer.Ordinal);
@@ -211,11 +209,14 @@ public sealed record AdoptedTable(string Table, IReadOnlyDictionary<string, stri
     /// list.</summary>
     public IReadOnlyDictionary<string, AdoptedLinks> Links { get; init; } = new Dictionary<string, AdoptedLinks>(StringComparer.Ordinal);
 
-    /// <summary>The reference fields on two columns, slug to their bracketed columns; <see cref="Columns"/> holds the expression that reads each one as
-    /// target/id.</summary>
-    public IReadOnlyDictionary<string, AdoptedReference> References { get; init; } = new Dictionary<string, AdoptedReference>(StringComparer.Ordinal);
-
     /// <summary>The fields that keep the entity's stored values, slug to their bracketed column and map; <see cref="Columns"/> holds the expression that reads
     /// each one as its slug.</summary>
     public IReadOnlyDictionary<string, AdoptedValues> Values { get; init; } = new Dictionary<string, AdoptedValues>(StringComparer.Ordinal);
+
+    /// <summary>The columns of the record's own row that are not among <paramref name="present"/> (<c>[dbo].[Meetings].[Title]</c>), which a list would fail
+    /// on.</summary>
+    public IReadOnlyList<string> Missing(IReadOnlySet<string> present)
+        => Columns.Where(c => !Constants.Contains(c.Key) && !Children.ContainsKey(c.Key) && !Links.ContainsKey(c.Key))
+            .Select(c => Values.GetValueOrDefault(c.Key)?.Column ?? c.Value).Where(c => c.StartsWith('[') && c.EndsWith(']')).Distinct(StringComparer.Ordinal)
+            .Where(c => !present.Contains($"{(Parts is null ? Table : BaseColumns.Contains(c) ? Parts.Base : Parts.Child)}.{c}")).ToList();
 }

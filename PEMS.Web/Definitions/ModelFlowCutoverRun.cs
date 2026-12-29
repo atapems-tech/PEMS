@@ -87,7 +87,7 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
         if (before is not null) await GoOnAsync(row, id, status, newest!, ct);
         // the end of the run
         else if (type.Beside is not null && newest is { Status: not "Migrated" })
-            await target.OpenTaskAsync(id, status, Utc(newest.CompletionDate ?? newest.StartDate), null, null, ct);
+            await target.OpenTaskAsync(id, status, Clock.Utc(newest.CompletionDate ?? newest.StartDate), null, null, ct);
     }
 
     private async Task HistoryAsync(int id, List<WorkflowInstance> mine, CancellationToken ct)
@@ -112,7 +112,7 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
         await target.AddHistoryAsync(id, new CutoverHistoryRow(null, status, status, null, null, null, Clock.UtcNow, null, true, "Migrate"), ct);
         if (flow.Status(status) is { Final: false } && !await target.HasTaskAsync(id, ct))
         {
-            await target.OpenTaskAsync(id, status!, Utc(running[0].StartDate), null, null, ct);
+            await target.OpenTaskAsync(id, status!, Clock.Utc(running[0].StartDate), null, null, ct);
             _report.Tasks++;
         }
         foreach (var instance in running) Close(instance, _lines[instance.WorkflowInstanceId].Where(s => s.Status == "Pending").ToList());
@@ -134,7 +134,7 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
         if (decided is not null) await RowAsync(decided.Slug, first, decided.To, decided.Action ?? "");
         if (!runs) await RowAsync(null, _statuses.GetValueOrDefault(running[0].CurrentStageId ?? 0), legacy.Cancelled!, "Cancel");
         var status = runs ? decided?.To ?? first : legacy.Cancelled!;
-        var task = await target.OpenTaskAsync(id, status, running.Count > 0 ? Utc(running[0].StartDate) : Clock.UtcNow, null, null, ct);
+        var task = await target.OpenTaskAsync(id, status, running.Count > 0 ? Clock.Utc(running[0].StartDate) : Clock.UtcNow, null, null, ct);
         if (status == first) foreach (var vote in votes) await target.AddVoteAsync(task, id, status, vote, ct);
         if (runs) _report.Tasks++;
         foreach (var instance in running) Close(instance, _lines[instance.WorkflowInstanceId].Where(s => s.Status == "Pending").ToList());
@@ -165,7 +165,7 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
     private async Task CarryTaskAsync(int id, string status, WorkflowInstance instance, List<WorkflowInstanceStage> open, CancellationToken ct)
     {
         var current = open.FirstOrDefault(s => s.WorkflowStageId == instance.CurrentStageId) ?? open[0];
-        var task = await target.OpenTaskAsync(id, status, Utc(open.Min(s => s.AssignedDate)), current.ResolutionState, current.ResolutionDetails, ct);
+        var task = await target.OpenTaskAsync(id, status, Clock.Utc(open.Min(s => s.AssignedDate)), current.ResolutionState, current.ResolutionDetails, ct);
         foreach (var c in open.SelectMany(s => s.Candidates).OrderBy(c => c.WorkflowInstanceStageCandidateId))
             await target.AddCandidateAsync(task, new FlowCandidate(c.EmployeeId, c.IsSelected, c.Reason), ct);
         if (flow.Status(status)?.Vote is not null)
@@ -189,77 +189,51 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
         CutoverWriter.Close(db, flow, instance, open);
         _report.Closed++;
     }
-
-    private static DateTime Utc(DateTime local) => DateTime.SpecifyKind(local, DateTimeKind.Local).ToUniversalTime();
 }
 
 /// <summary>The cut-over's writes to the model, its history, the task tables and the ledger.</summary>
-public sealed class SqlCutoverTarget(IServiceProvider services, PEMSDbContext db, RecordType type, ModelFlow flow) : ICutoverTarget
+public sealed class SqlCutoverTarget(IServiceProvider services, PEMSDbContext db, RecordType type, ModelFlow flow)
+    : CutoverWriter(db, type, type.FlowKey, Actor), ICutoverTarget
 {
     private const string Actor = "system";
 
-    private readonly CutoverWriter _write = new(db, type, type.FlowKey, Actor);
-
-    public Task<bool> DoneAsync(CancellationToken ct) => _write.DoneAsync(ModelFlowCutover.LedgerChange, ct);
+    public Task<bool> DoneAsync(CancellationToken ct) => DoneAsync(ModelFlowCutover.LedgerChange, ct);
 
     public async Task<IReadOnlyList<Dictionary<string, object?>>> RecordsAsync(CancellationToken ct)
     {
-        var names = RecordFields.All(type);
-        return await RecordDb.RowsAsync(db,
-            $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))} "
-            + $"FROM {RecordSql.Quoted(type.Key)} ORDER BY {RecordSql.Column(type, "id")};",
+        var names = RecordFields.All(Type);
+        return await RecordDb.RowsAsync(Db,
+            $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(Type, n)))} "
+            + $"FROM {RecordSql.Quoted(Type.Key)} ORDER BY {RecordSql.Column(Type, "id")};",
             [], names, ct);
     }
-
-    public Task SetStatusAsync(int id, string status, CancellationToken ct) => _write.SetStatusAsync(id, status, ct);
-
-    public Task AddHistoryAsync(int id, CutoverHistoryRow r, CancellationToken ct)
-        => _write.AddHistoryAsync(new(id, r.Transition, r.From, r.To, r.Comment, r.Role, r.CreatedBy, r.Employee, r.Legacy, r.Action, r.CreatedAtUtc), ct);
-
-    public Task<int> OpenTaskAsync(int id, string status, DateTime enteredAtUtc, string? state, string? details, CancellationToken ct)
-        => _write.OpenTaskAsync(id, status, enteredAtUtc, state, details, ct);
 
     public async Task<IReadOnlyList<Dictionary<string, object?>>> ReviewsAsync(string recordType, string match, int id, CancellationToken ct)
     {
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(recordType, ct) is not { } reviews)
             throw new InvalidOperationException($"legacy.follows names the unknown model {recordType}.");
         var names = RecordFields.All(reviews);
-        return await RecordDb.RowsAsync(db,
+        return await RecordDb.RowsAsync(Db,
             $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(reviews, n)))} FROM {RecordSql.Quoted(reviews.Key)} WHERE "
             + $"{RecordSql.Column(reviews, match)} = @p0;", [id], names, ct);
     }
 
-    public async Task<bool> HasTaskAsync(int id, CancellationToken ct) => await ModelFlowActors.OpenTaskAsync(db, type, id, ct) is not null;
-
-    public Task AddCandidateAsync(int task, FlowCandidate candidate, CancellationToken ct) => _write.AddCandidateAsync(task, candidate, ct);
-
-    public Task AddVoteAsync(int task, int id, string status, CarriedVote vote, CancellationToken ct) => _write.AddVoteAsync(task, id, status, vote, ct);
+    public async Task<bool> HasTaskAsync(int id, CancellationToken ct) => await ModelFlowActors.OpenTaskAsync(Db, Type, id, ct) is not null;
 
     public Task<ActionOutcome?> StartAsync(Dictionary<string, object?> row, string userName, CancellationToken ct)
-        => OrUndoneAsync(row, userName, call => ModelFlows.StartedAsync(services, db, flow, type, row, call, ct), ct);
+        => OrUndoneAsync(Db, row["id"], userName, call => ModelFlows.StartedAsync(services, Db, flow, Type, row, call, ct), ct);
 
     public Task<ActionOutcome?> EnterAsync(Dictionary<string, object?> row, string status, int? initiator, CancellationToken ct)
-        => OrUndoneAsync(row, Actor, call => ModelFlows.EnterAsync(services, db, flow, type, row, null, status, initiator, call, ct), ct);
-
-    private async Task<ActionOutcome?> OrUndoneAsync(Dictionary<string, object?> row, string userName, Func<ActionInvocation, Task<ActionOutcome?>> step,
-        CancellationToken ct)
-    {
-        var transaction = db.Database.CurrentTransaction!;
-        var savepoint = "cutover" + Convert.ToString(row["id"], CultureInfo.InvariantCulture);
-        await transaction.CreateSavepointAsync(savepoint, ct);
-        var refused = await step(new ActionInvocation(new Dictionary<string, string?>(), "en", [], userName));
-        if (refused is not null) await transaction.RollbackToSavepointAsync(savepoint, ct);
-        return refused;
-    }
+        => OrUndoneAsync(Db, row["id"], Actor, call => ModelFlows.EnterAsync(services, Db, flow, Type, row, null, status, initiator, call, ct), ct);
 
     public Task LedgerAsync(CutoverReport report, CancellationToken ct)
-        => RecordDb.ExecuteAsync(db, ModelSql.Ledger,
-            [_write.Module, _write.Model, 0, ModelFlowCutover.LedgerChange, flow.ModelKey, report.Summary(), report.Complete ? "applied" : "failed",
+        => RecordDb.ExecuteAsync(Db, ModelSql.Ledger,
+            [Module, Model, 0, ModelFlowCutover.LedgerChange, flow.ModelKey, report.Summary(), report.Complete ? "applied" : "failed",
             report.Complete ? null : string.Join("; ", report.Unknown), Actor, null], ct);
 }
 
-/// <summary>The start step: once per published flow with a <c>legacy</c> block (not an EF entity block), after the start appliers (the schema applier's legacy
-/// move) ran.</summary>
+/// <summary>The start step: once per published flow with a <c>legacy</c> block, after the start appliers (the schema applier's legacy move) ran; the flows of
+/// an EF entity after the others (<see cref="EntityFlowCutoverRun"/>).</summary>
 public sealed class ModelFlowCutoverStep(IServiceScopeFactory scopes, ILogger<ModelFlowCutoverStep> logger) : IHostedService
 {
     public async Task StartAsync(CancellationToken cancellationToken)
@@ -283,6 +257,8 @@ public sealed class ModelFlowCutoverStep(IServiceScopeFactory scopes, ILogger<Mo
                 logger.LogError(e, "The cut-over of {Flow} failed and was undone; it runs again at the next start.", published.Key);
             }
         }
+        foreach (var problem in await EntityFlowCutoverRun.ApplyAsync(services, cancellationToken))
+            logger.LogWarning("Entity flow cut-over: {Problem}", problem);
         foreach (var left in await db.WorkflowInstances.Where(i => i.Status == "Running").GroupBy(i => i.BusinessObjectType)
             .Select(g => new { g.Key, Count = g.Count() }).ToListAsync(cancellationToken))
             logger.LogWarning("{Count} approvals of {Type} run in the old workflow tables and no flow takes them; they stay readable there.", left.Count,

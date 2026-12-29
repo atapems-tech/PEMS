@@ -105,6 +105,25 @@
         "fa": "پیش‌نویس منتشر شد."
       }
     },
+    "/a/definition-editor-undo": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "definition-editor-undo",
+      "kind": "action",
+      "parameters": {
+        "action": "UndoDraft",
+        "args": {
+          "actor": "context:userName",
+          "reference": "field:id"
+        },
+        "model": "Designer"
+      },
+      "redirect": "/p/definition-editor?ref={id}&pointer=%2F",
+      "success": {
+        "en": "The last step was undone.",
+        "fa": "آخرین گام بازگردانده شد."
+      }
+    },
     "/a/definition-editor-validate": {
       "handler": "operation.invoke",
       "handlerGate": true,
@@ -510,6 +529,7 @@
             "fa": "نوع"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "messages": {
             "required": {
               "en": "Kind is required.",
@@ -518,36 +538,7 @@
           },
           "multiple": false,
           "name": "kind",
-          "options": [
-            {
-              "label": {
-                "en": "Model",
-                "fa": "مدل"
-              },
-              "value": "model"
-            },
-            {
-              "label": {
-                "en": "Module",
-                "fa": "ماژول"
-              },
-              "value": "module"
-            },
-            {
-              "label": {
-                "en": "Workflow",
-                "fa": "گردش کار"
-              },
-              "value": "flow"
-            },
-            {
-              "label": {
-                "en": "Screen",
-                "fa": "صفحه"
-              },
-              "value": "screen"
-            }
-          ],
+          "optionsFrom": "core.definition.kind.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -777,6 +768,7 @@
             "fa": "نوع"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "messages": {
             "required": {
               "en": "Kind is required.",
@@ -785,36 +777,7 @@
           },
           "multiple": false,
           "name": "kind",
-          "options": [
-            {
-              "label": {
-                "en": "Model",
-                "fa": "مدل"
-              },
-              "value": "model"
-            },
-            {
-              "label": {
-                "en": "Module",
-                "fa": "ماژول"
-              },
-              "value": "module"
-            },
-            {
-              "label": {
-                "en": "Workflow",
-                "fa": "گردش کار"
-              },
-              "value": "flow"
-            },
-            {
-              "label": {
-                "en": "Screen",
-                "fa": "صفحه"
-              },
-              "value": "screen"
-            }
-          ],
+          "optionsFrom": "core.definition.kind.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1042,7 +1005,7 @@
           "ordered": false,
           "readOnly": false,
           "reload": false,
-          "required": false,
+          "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -1067,7 +1030,7 @@
           "ordered": false,
           "readOnly": false,
           "reload": false,
-          "required": false,
+          "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -1254,7 +1217,7 @@
           "ordered": false,
           "readOnly": false,
           "reload": false,
-          "required": false,
+          "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -1279,7 +1242,7 @@
           "ordered": false,
           "readOnly": false,
           "reload": false,
-          "required": false,
+          "required": true,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -1404,21 +1367,22 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Effect (allow or deny; a deny always wins)",
-            "fa": "اثر (allow یا deny؛ deny همیشه برنده است)"
+            "en": "Effect (deny always wins)",
+            "fa": "اثر (ممنوع همیشه برنده است)"
           },
           "labelHidden": false,
           "maxLength": 10,
           "messages": {
             "required": {
-              "en": "Effect (allow or deny; a deny always wins) is required.",
-              "fa": "اثر (allow یا deny؛ deny همیشه برنده است) الزامی است."
+              "en": "Effect (deny always wins) is required.",
+              "fa": "اثر (ممنوع همیشه برنده است) الزامی است."
             }
           },
           "multiple": false,
           "name": "effect",
+          "optionsFrom": "core.definition-grant.effect.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1435,21 +1399,22 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Kind (page, form, action or data-source)",
+            "en": "Kind",
             "fa": "نوع"
           },
           "labelHidden": false,
           "maxLength": 40,
           "messages": {
             "required": {
-              "en": "Kind (page, form, action or data-source) is required.",
+              "en": "Kind is required.",
               "fa": "نوع الزامی است."
             }
           },
           "multiple": false,
           "name": "kind",
+          "optionsFrom": "core.definition-grant.kind.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1574,21 +1539,22 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Effect (allow or deny; a deny always wins)",
-            "fa": "اثر (allow یا deny؛ deny همیشه برنده است)"
+            "en": "Effect (deny always wins)",
+            "fa": "اثر (ممنوع همیشه برنده است)"
           },
           "labelHidden": false,
           "maxLength": 10,
           "messages": {
             "required": {
-              "en": "Effect (allow or deny; a deny always wins) is required.",
-              "fa": "اثر (allow یا deny؛ deny همیشه برنده است) الزامی است."
+              "en": "Effect (deny always wins) is required.",
+              "fa": "اثر (ممنوع همیشه برنده است) الزامی است."
             }
           },
           "multiple": false,
           "name": "effect",
+          "optionsFrom": "core.definition-grant.effect.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1605,21 +1571,22 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
-            "en": "Kind (page, form, action or data-source)",
+            "en": "Kind",
             "fa": "نوع"
           },
           "labelHidden": false,
           "maxLength": 40,
           "messages": {
             "required": {
-              "en": "Kind (page, form, action or data-source) is required.",
+              "en": "Kind is required.",
               "fa": "نوع الزامی است."
             }
           },
           "multiple": false,
           "name": "kind",
+          "optionsFrom": "core.definition-grant.kind.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1997,7 +1964,9 @@
       "partOrder": [
         "add",
         "validate",
-        "preview",
+        "undo",
+        "preview-fa",
+        "preview-en",
         "publish",
         "discard",
         "reset",
@@ -2740,14 +2709,24 @@
         "parts-title": {
           "component": "content-blocks"
         },
-        "preview": {
+        "preview-en": {
           "component": "button",
           "label": {
-            "en": "Preview",
-            "fa": "پیش‌نمایش"
+            "en": "Preview (English)",
+            "fa": "پیش‌نمایش (انگلیسی)"
           },
           "links": {
-            "href": "/preview/definition?ref={{params.ref|url}}"
+            "href": "/preview/definition?ref={{params.ref|url}}&culture=en&dir=ltr&theme=light"
+          }
+        },
+        "preview-fa": {
+          "component": "button",
+          "label": {
+            "en": "Preview (Persian)",
+            "fa": "پیش‌نمایش (فارسی)"
+          },
+          "links": {
+            "href": "/preview/definition?ref={{params.ref|url}}&culture=fa&dir=rtl&theme=light"
           }
         },
         "problems-title": {
@@ -2790,6 +2769,13 @@
             "href": "/p/definition-editor?ref={{params.ref|url}}&pointer=%2F"
           }
         },
+        "undo": {
+          "component": "action-button",
+          "label": {
+            "en": "Undo",
+            "fa": "واگرد"
+          }
+        },
         "upstream-title": {
           "component": "content-blocks"
         },
@@ -2815,11 +2801,186 @@
       "kind": "page",
       "layout": "list-page",
       "partOrder": [
-        "new",
-        "grid"
+        "grants",
+        "grants.new",
+        "grants.grid",
+        "roles-title",
+        "roles"
       ],
       "parts": {
-        "grid": {
+        "grants": {
+          "columnOrder": [
+            "Kind",
+            "DefinitionKey",
+            "RoleName",
+            "Effect",
+            "Reason",
+            "CreatedBy",
+            "CreatedDate",
+            "_actions"
+          ],
+          "columns": {
+            "CreatedBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "By",
+                "fa": "توسط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "CreatedBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "CreatedDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Created",
+                "fa": "ایجاد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "CreatedDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 160
+            },
+            "DefinitionKey": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Definition",
+                "fa": "تعریف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "DefinitionKey",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "Effect": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Effect",
+                "fa": "اثر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "Effect",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 90
+            },
+            "Kind": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Kind",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "Kind",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "Reason": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "Reason",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            },
+            "RoleName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Role",
+                "fa": "نقش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "RoleName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "_actions": {
+              "actions": [
+                {
+                  "confirm": {
+                    "en": "Remove this grant?",
+                    "fa": "این مجوز حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "remove",
+                  "label": {
+                    "en": "Remove",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/definition-grant-delete",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            }
+          },
+          "component": "def:entity-list",
+          "links": {
+            "newUrl": "/f/definition-grant-create",
+            "url": "/d/definition-grants-grid"
+          }
+        },
+        "grants.grid": {
           "columnOrder": [
             "Kind",
             "DefinitionKey",
@@ -2990,7 +3151,7 @@
             "url": "/d/definition-grants-grid"
           }
         },
-        "new": {
+        "grants.new": {
           "component": "button",
           "label": {
             "en": "Grant a role",
@@ -2999,10 +3160,130 @@
           "links": {
             "href": "/f/definition-grant-create"
           }
+        },
+        "roles": {
+          "columnOrder": [
+            "role",
+            "view",
+            "create",
+            "edit",
+            "approve",
+            "separation"
+          ],
+          "columns": {
+            "approve": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Approve (publish)",
+                "fa": "تأیید (انتشار)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "approve",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "create": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Create",
+                "fa": "ایجاد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "create",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 90
+            },
+            "edit": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Edit",
+                "fa": "ویرایش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "edit",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 90
+            },
+            "role": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Role",
+                "fa": "نقش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "role",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "separation": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Separation of duties",
+                "fa": "تفکیک وظایف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "separation",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 280
+            },
+            "view": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "View",
+                "fa": "مشاهده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "view",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 90
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/definition-sod-grid"
+          }
+        },
+        "roles-title": {
+          "component": "content-blocks"
         }
       },
       "permission": "Definitions.View",
-      "template": "entity-list",
       "title": {
         "en": "Role grants of definitions",
         "fa": "مجوزهای نقش برای تعریف‌ها"
@@ -3377,7 +3658,13 @@
       "partOrder": [
         "size",
         "size.chart",
-        "grid"
+        "grid",
+        "largest-title",
+        "largest",
+        "growth-title",
+        "growth",
+        "health-title",
+        "health"
       ],
       "parts": {
         "grid": {
@@ -3516,254 +3803,6 @@
             "url": "/d/definition-kinds-grid"
           }
         },
-        "size": {
-          "component": "def:entity-chart",
-          "links": {
-            "url": "/d/definition-kinds-grid"
-          }
-        },
-        "size.chart": {
-          "component": "chart"
-        }
-      },
-      "permission": "Definitions.View",
-      "problems": {
-        "Instance \"size.chart\": the chart cannot be read here.": true
-      },
-      "template": "entity-list",
-      "title": {
-        "en": "Definition kinds and storage",
-        "fa": "انواع تعریف و حجم ذخیره"
-      }
-    },
-    "/p/definition-sod": {
-      "key": "definition-sod",
-      "kind": "page",
-      "layout": "list-page",
-      "partOrder": [
-        "grid"
-      ],
-      "parts": {
-        "grid": {
-          "columnOrder": [
-            "role",
-            "view",
-            "create",
-            "edit",
-            "approve",
-            "separation"
-          ],
-          "columns": {
-            "approve": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Approve (publish)",
-                "fa": "تأیید (انتشار)"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "approve",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 140
-            },
-            "create": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Create",
-                "fa": "ایجاد"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "create",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 90
-            },
-            "edit": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Edit",
-                "fa": "ویرایش"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "edit",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 90
-            },
-            "role": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Role",
-                "fa": "نقش"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "role",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 220
-            },
-            "separation": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Separation of duties",
-                "fa": "تفکیک وظایف"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "separation",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 280
-            },
-            "view": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "View",
-                "fa": "مشاهده"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "view",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 90
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/definition-sod-grid"
-          }
-        }
-      },
-      "permission": "Definitions.View",
-      "template": "entity-list",
-      "title": {
-        "en": "Who may design and publish",
-        "fa": "چه کسی طراحی و منتشر می‌کند"
-      }
-    },
-    "/p/definition-storage": {
-      "key": "definition-storage",
-      "kind": "page",
-      "layout": "list-page",
-      "partOrder": [
-        "grid",
-        "growth-title",
-        "growth",
-        "health-title",
-        "health"
-      ],
-      "parts": {
-        "grid": {
-          "columnOrder": [
-            "kind",
-            "key",
-            "versions",
-            "totalBytes"
-          ],
-          "columns": {
-            "key": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Key",
-                "fa": "کلید"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "key",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 260
-            },
-            "kind": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Kind",
-                "fa": "نوع"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "kind",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 110
-            },
-            "totalBytes": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "All versions, bytes",
-                "fa": "حجم همه نسخه‌ها"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "totalBytes",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 170
-            },
-            "versions": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Versions",
-                "fa": "نسخه‌ها"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "versions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 110
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/definition-largest-grid"
-          }
-        },
         "growth": {
           "columnOrder": [
             "month",
@@ -3897,13 +3936,110 @@
         },
         "health-title": {
           "component": "content-blocks"
+        },
+        "largest": {
+          "columnOrder": [
+            "kind",
+            "key",
+            "versions",
+            "totalBytes"
+          ],
+          "columns": {
+            "key": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Key",
+                "fa": "کلید"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "key",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "kind": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Kind",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "kind",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "totalBytes": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "All versions, bytes",
+                "fa": "حجم همه نسخه‌ها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "totalBytes",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 170
+            },
+            "versions": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Versions",
+                "fa": "نسخه‌ها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "versions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/definition-largest-grid"
+          }
+        },
+        "largest-title": {
+          "component": "content-blocks"
+        },
+        "size": {
+          "component": "def:entity-chart",
+          "links": {
+            "url": "/d/definition-kinds-grid"
+          }
+        },
+        "size.chart": {
+          "component": "chart"
         }
       },
       "permission": "Definitions.View",
+      "problems": {
+        "Instance \"size.chart\": the chart cannot be read here.": true
+      },
       "template": "entity-list",
       "title": {
-        "en": "Definition storage",
-        "fa": "حجم ذخیره تعریف‌ها"
+        "en": "Definition kinds and storage",
+        "fa": "انواع تعریف و حجم ذخیره"
       }
     },
     "/p/definition-texts": {
@@ -3911,7 +4047,9 @@
       "kind": "page",
       "layout": "list-page",
       "partOrder": [
-        "grid"
+        "grid",
+        "missing-title",
+        "missing"
       ],
       "parts": {
         "grid": {
@@ -4026,32 +4164,47 @@
           "links": {
             "url": "/d/definition-texts-grid"
           }
-        }
-      },
-      "permission": "Definitions.View",
-      "template": "entity-list",
-      "title": {
-        "en": "Texts of the program",
-        "fa": "متن‌های برنامه"
-      }
-    },
-    "/p/definition-translations": {
-      "key": "definition-translations",
-      "kind": "page",
-      "layout": "list-page",
-      "partOrder": [
-        "grid"
-      ],
-      "parts": {
-        "grid": {
+        },
+        "missing": {
           "columnOrder": [
             "kind",
             "key",
             "path",
             "missing",
-            "shown"
+            "shown",
+            "_actions"
           ],
           "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "{raw.editUrl}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
             "key": {
               "actions": [],
               "filterable": true,
@@ -4142,13 +4295,16 @@
           "links": {
             "url": "/d/definition-translations-grid"
           }
+        },
+        "missing-title": {
+          "component": "content-blocks"
         }
       },
       "permission": "Definitions.View",
       "template": "entity-list",
       "title": {
-        "en": "Missing translations",
-        "fa": "ترجمه‌های ناقص"
+        "en": "Texts of the program",
+        "fa": "متن‌های برنامه"
       }
     },
     "/p/definition-workbench": {
@@ -4450,6 +4606,7 @@
       "definition-edit-json",
       "definition-editor-discard",
       "definition-editor-publish",
+      "definition-editor-undo",
       "definition-editor-validate",
       "definition-export",
       "definition-grant-create",
@@ -4488,10 +4645,7 @@
       "definition-grants",
       "definition-history",
       "definition-kinds",
-      "definition-sod",
-      "definition-storage",
       "definition-texts",
-      "definition-translations",
       "definition-workbench"
     ]
   },
@@ -4501,6 +4655,18 @@
   },
   "group": "platform/definition",
   "menus": {
+    "definition-studio.grants": {
+      "kind": "Link",
+      "order": 90,
+      "parent": "definition-studio",
+      "rule": "Always",
+      "title": {
+        "en": "Rights on definitions",
+        "fa": "مجوز تعریف‌ها"
+      },
+      "titleKey": "Rights on definitions",
+      "url": "/p/definition-grants"
+    },
     "definition-studio.import": {
       "kind": "Link",
       "order": 60,
@@ -4557,6 +4723,7 @@
         "/a/definition-discard": true,
         "/a/definition-edit-json": true,
         "/a/definition-editor-discard": true,
+        "/a/definition-editor-undo": true,
         "/a/definition-editor-validate": true,
         "/a/definition-export": true,
         "/a/definition-import": true,
@@ -4586,13 +4753,11 @@
         "/p/definition-grants": true,
         "/p/definition-history": true,
         "/p/definition-kinds": true,
-        "/p/definition-sod": true,
-        "/p/definition-storage": true,
         "/p/definition-texts": true,
-        "/p/definition-translations": true,
         "/p/definition-workbench": true
       },
       "menu": {
+        "definition-studio.grants": true,
         "definition-studio.import": true,
         "definition-studio.kinds": true,
         "definition-studio.sidebar": true,
@@ -4633,21 +4798,28 @@
           "history": true,
           "json": true,
           "parts-title": true,
-          "preview": true,
+          "preview-en": true,
+          "preview-fa": true,
           "problems-title": true,
           "publish": true,
           "reset": true,
           "schema-title": true,
           "stored": true,
           "top": true,
+          "undo": true,
           "upstream-title": true,
           "validate": true
         },
         "/p/definition-grants": {
-          "grid": {
+          "grants": {
             "remove": true
           },
-          "new": true
+          "grants.grid": {
+            "remove": true
+          },
+          "grants.new": true,
+          "roles": true,
+          "roles-title": true
         },
         "/p/definition-history": {
           "diff": true,
@@ -4661,26 +4833,23 @@
         },
         "/p/definition-kinds": {
           "grid": true,
-          "size": true,
-          "size.chart": true
-        },
-        "/p/definition-sod": {
-          "grid": true
-        },
-        "/p/definition-storage": {
-          "grid": true,
           "growth": true,
           "growth-title": true,
           "health": true,
-          "health-title": true
+          "health-title": true,
+          "largest": true,
+          "largest-title": true,
+          "size": true,
+          "size.chart": true
         },
         "/p/definition-texts": {
           "grid": {
             "edit": true
-          }
-        },
-        "/p/definition-translations": {
-          "grid": true
+          },
+          "missing": {
+            "edit": true
+          },
+          "missing-title": true
         },
         "/p/definition-workbench": {
           "grid": {
@@ -4703,6 +4872,7 @@
         "/a/definition-edit-json": true,
         "/a/definition-editor-discard": true,
         "/a/definition-editor-publish": true,
+        "/a/definition-editor-undo": true,
         "/a/definition-editor-validate": true,
         "/a/definition-export": true,
         "/a/definition-grant-create": true,
@@ -4739,13 +4909,11 @@
         "/p/definition-grants": true,
         "/p/definition-history": true,
         "/p/definition-kinds": true,
-        "/p/definition-sod": true,
-        "/p/definition-storage": true,
         "/p/definition-texts": true,
-        "/p/definition-translations": true,
         "/p/definition-workbench": true
       },
       "menu": {
+        "definition-studio.grants": true,
         "definition-studio.import": true,
         "definition-studio.kinds": true,
         "definition-studio.sidebar": true,
@@ -4786,21 +4954,28 @@
           "history": true,
           "json": true,
           "parts-title": true,
-          "preview": true,
+          "preview-en": true,
+          "preview-fa": true,
           "problems-title": true,
           "publish": true,
           "reset": true,
           "schema-title": true,
           "stored": true,
           "top": true,
+          "undo": true,
           "upstream-title": true,
           "validate": true
         },
         "/p/definition-grants": {
-          "grid": {
+          "grants": {
             "remove": true
           },
-          "new": true
+          "grants.grid": {
+            "remove": true
+          },
+          "grants.new": true,
+          "roles": true,
+          "roles-title": true
         },
         "/p/definition-history": {
           "diff": true,
@@ -4814,26 +4989,23 @@
         },
         "/p/definition-kinds": {
           "grid": true,
-          "size": true,
-          "size.chart": true
-        },
-        "/p/definition-sod": {
-          "grid": true
-        },
-        "/p/definition-storage": {
-          "grid": true,
           "growth": true,
           "growth-title": true,
           "health": true,
-          "health-title": true
+          "health-title": true,
+          "largest": true,
+          "largest-title": true,
+          "size": true,
+          "size.chart": true
         },
         "/p/definition-texts": {
           "grid": {
             "edit": true
-          }
-        },
-        "/p/definition-translations": {
-          "grid": true
+          },
+          "missing": {
+            "edit": true
+          },
+          "missing-title": true
         },
         "/p/definition-workbench": {
           "grid": {

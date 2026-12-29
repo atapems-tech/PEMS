@@ -22,7 +22,38 @@ public static partial class SharedPieces
         if (!payload.ContainsKey(Section) && !Holds(payload)) return payload;
         if (payload[Section] is not (null or JsonObject)) problems.Add(Wrong("/" + Section, "shared gives each piece a name: { name: piece }."));
         var reader = new Reader(payload[Section] as JsonObject ?? [], modules, problems);
-        return new JsonObject(payload.Where(p => p.Key != Section).Select(p => KeyValuePair.Create(p.Key, reader.Read(p.Value, "/" + p.Key))));
+        var whole = new JsonObject(payload.Where(p => p.Key != Section).Select(p => KeyValuePair.Create(p.Key, reader.Read(p.Value, "/" + p.Key))));
+        foreach (var (at, name) in Unnamed(whole, ""))
+            problems.Add(Wrong(at, $"{Let}.{name} is read here, and no {Let} around it says what it is."));
+        return whole;
+    }
+
+    // the names of a let that are still there once everything is written out
+    private static IEnumerable<(string At, string Name)> Unnamed(JsonNode? node, string at) => node switch
+    {
+        JsonObject o => o.SelectMany(p => Unnamed(p.Value, $"{at}/{DefinitionSections.Escape(p.Key)}")),
+        JsonArray list => list.SelectMany((n, i) => Unnamed(n, $"{at}/{i}")),
+        _ => LetName().Matches(Str(node) ?? "").Select(m => (at, m.Groups[1].Value)),
+    };
+
+    /// <summary>A stored definition as the studio shows it: the pieces it uses written out, and its own pieces beside them (a copy).</summary>
+    public static JsonObject Shown(JsonObject payload)
+    {
+        var shown = (JsonObject)Whole(payload, []).DeepClone();
+        if (payload[Section] is { } own) shown[Section] = own.DeepClone();
+        return shown;
+    }
+
+    /// <summary>Changes <paramref name="payload"/> by what <paramref name="change"/> does to it as it is <see cref="Shown"/>; a section it leaves alone keeps
+    /// its pieces, and in a changed one only what was changed is written out.</summary>
+    public static string? Edit(JsonObject payload, Func<JsonObject, string?> change)
+    {
+        var (before, after) = (Shown(payload), Shown(payload));
+        if (change(after) is { } problem) return problem;
+        foreach (var name in before.Select(p => p.Key).Where(name => !after.ContainsKey(name)).ToList()) payload.Remove(name);
+        foreach (var (name, value) in after)
+            if (!before.ContainsKey(name) || !JsonNode.DeepEquals(before[name], value)) payload[name] = KeptShort.Of(payload[name], before[name], value);
+        return null;
     }
 
     /// <summary>The names of the pieces <paramref name="node"/> uses, each as often as it stands there.</summary>
@@ -33,16 +64,23 @@ public static partial class SharedPieces
         _ => [],
     };
 
-    /// <summary>Takes away the expressions of the object's <c>let</c> that nothing in it names any more.</summary>
-    public static void DropUnusedNames(JsonObject node)
+    /// <summary>Takes away the expressions of the object's <c>let</c> that <paramref name="before"/> named and nothing in the object names any more. A name
+    /// that <paramref name="before"/> did not name itself is read by a piece it uses, or beside the piece it stands in, and stays.</summary>
+    public static void DropUnusedNames(JsonObject node, JsonObject before)
     {
         if (node[Let] is not JsonObject named) return;
-        var asked = LetName().Matches(string.Join('\n', node.Where(p => p.Key != Let).Select(p => p.Value?.ToJsonString()))).Select(m => m.Groups[1].Value)
-            .ToHashSet(StringComparer.Ordinal);
-        foreach (var _ in named)   // a name may use another one, wherever that stands
-            asked.UnionWith(asked.ToList().SelectMany(name => LetName().Matches(Str(named[name]) ?? "")).Select(m => m.Groups[1].Value));
-        foreach (var name in named.Select(n => n.Key).Where(n => !asked.Contains(n)).ToList()) named.Remove(name);
+        var (was, now) = (Asked(before), Asked(node));
+        foreach (var name in named.Select(n => n.Key).Where(n => was.Contains(n) && !now.Contains(n)).ToList()) named.Remove(name);
         if (named.Count == 0) node.Remove(Let);
+    }
+
+    // the names an object with a let reads itself, and the names those use
+    private static HashSet<string> Asked(JsonObject node)
+    {
+        static IEnumerable<string> In(string? text) => LetName().Matches(text ?? "").Select(m => m.Groups[1].Value);
+        var asked = node.Where(p => p.Key != Let).SelectMany(p => In(p.Value?.ToJsonString())).ToHashSet(StringComparer.Ordinal);
+        for (var more = asked.ToList(); more.Count > 0;) more = more.SelectMany(name => In(Str(node[Let]?[name]))).Where(asked.Add).ToList();
+        return asked;
     }
 
     private static bool IsUse(JsonNode? node) => node is JsonObject o && Str(o[Use]) is not null;
@@ -147,7 +185,7 @@ public static partial class SharedPieces
         {
             if (let is not JsonObject { Count: > 0 } names) return read;
             foreach (var (name, _) in names.Where(n => Str(n.Value) is null)) problems.Add(Wrong($"{at}/{Let}/{name}", "let names an expression: a text."));
-            var open = new HashSet<string>(StringComparer.Ordinal);   // the names being written out: one that means itself stays as it stands
+            var open = new HashSet<string>(StringComparer.Ordinal);   // the names being written out: one that means itself stays, and is told at the end
             string In(string text) => LetName().Replace(text, Meant);
             string Meant(Match said)
             {

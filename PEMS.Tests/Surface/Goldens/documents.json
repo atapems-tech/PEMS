@@ -90,6 +90,13 @@
               "en": "Discipline risk: weight of revisions",
               "fa": "ریسک دیسیپلین: وزن ویرایش‌ها"
             }
+          },
+          {
+            "field": "answer-days",
+            "header": {
+              "en": "Answer to a transmittal due within (working days)",
+              "fa": "مهلت پاسخ یک ترنسمیتال (روز کاری)"
+            }
           }
         ],
         "dataSource": "documents.settings",
@@ -108,6 +115,7 @@
       "kind": "action",
       "parameters": {
         "map": {
+          "answer-days": "answer-days",
           "critical-rejections-over": "critical-rejections-over",
           "critical-revisions-from": "critical-revisions-from",
           "health-approved-weight": "health-approved-weight",
@@ -276,6 +284,7 @@
           "critical-revisions-from",
           "risk-rejected-weight",
           "risk-revisions-weight",
+          "answer-days",
           "is-active",
           "created-at"
         ],
@@ -776,9 +785,37 @@
         "critical-rejections-over",
         "critical-revisions-from",
         "risk-rejected-weight",
-        "risk-revisions-weight"
+        "risk-revisions-weight",
+        "answer-days"
       ],
       "fields": {
+        "answer-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "10",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Answer to a transmittal due within (working days)",
+            "fa": "مهلت پاسخ یک ترنسمیتال (روز کاری)"
+          },
+          "labelHidden": false,
+          "max": 366,
+          "min": 1,
+          "multiple": false,
+          "name": "answer-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
         "critical-rejections-over": {
           "autoFocus": false,
           "columnToggles": false,
@@ -1071,9 +1108,37 @@
         "critical-rejections-over",
         "critical-revisions-from",
         "risk-rejected-weight",
-        "risk-revisions-weight"
+        "risk-revisions-weight",
+        "answer-days"
       ],
       "fields": {
+        "answer-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "10",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Answer to a transmittal due within (working days)",
+            "fa": "مهلت پاسخ یک ترنسمیتال (روز کاری)"
+          },
+          "labelHidden": false,
+          "max": 366,
+          "min": 1,
+          "multiple": false,
+          "name": "answer-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
         "critical-rejections-over": {
           "autoFocus": false,
           "columnToggles": false,
@@ -2113,6 +2178,7 @@
             "critical-revisions-from",
             "risk-rejected-weight",
             "risk-revisions-weight",
+            "answer-days",
             "_actions"
           ],
           "columns": {
@@ -2175,6 +2241,23 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
+              "width": 140
+            },
+            "answer-days": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Answer to a transmittal due within (working days)",
+                "fa": "مهلت پاسخ یک ترنسمیتال (روز کاری)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "answer-days",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
               "width": 140
             },
             "critical-rejections-over": {
@@ -2416,9 +2499,18 @@
             "critical-rejections-over",
             "critical-revisions-from",
             "risk-rejected-weight",
-            "risk-revisions-weight"
+            "risk-revisions-weight",
+            "answer-days"
           ],
           "fields": {
+            "answer-days": {
+              "key": "answer-days",
+              "label": {
+                "en": "Answer to a transmittal due within (working days)",
+                "fa": "مهلت پاسخ یک ترنسمیتال (روز کاری)"
+              },
+              "type": "number"
+            },
             "critical-rejections-over": {
               "key": "critical-rejections-over",
               "label": {
@@ -4175,8 +4267,36 @@
           "by": {},
           "comment": {},
           "document": {},
-          "from-status": {},
-          "to-status": {}
+          "from-status": {
+            "choices": [
+              "approved",
+              "archived",
+              "checked",
+              "client-approved",
+              "draft",
+              "idc-review",
+              "issued",
+              "rejected",
+              "revise",
+              "submitted",
+              "superseded"
+            ]
+          },
+          "to-status": {
+            "choices": [
+              "approved",
+              "archived",
+              "checked",
+              "client-approved",
+              "draft",
+              "idc-review",
+              "issued",
+              "rejected",
+              "revise",
+              "submitted",
+              "superseded"
+            ]
+          }
         },
         "read": {},
         "rowAccess": [
@@ -4212,7 +4332,17 @@
               "d"
             ]
           },
-          "comment-status": {},
+          "comment-status": {
+            "choices": [
+              "ac",
+              "ap",
+              "co",
+              "nc",
+              "re",
+              "w-f-c",
+              "wfc"
+            ]
+          },
           "contract": {},
           "deleted-date": {},
           "description": {},
@@ -4260,7 +4390,21 @@
           "review-disciplines": {},
           "revision-no": {},
           "state": {},
-          "status": {},
+          "status": {
+            "choices": [
+              "approved",
+              "archived",
+              "checked",
+              "client-approved",
+              "draft",
+              "idc-review",
+              "issued",
+              "rejected",
+              "revise",
+              "submitted",
+              "superseded"
+            ]
+          },
           "title": {},
           "unfreeze-reason": {},
           "unfrozen-by": {},
@@ -4437,7 +4581,21 @@
           "reviewer": {},
           "revision-date": {},
           "revision-no": {},
-          "status": {},
+          "status": {
+            "choices": [
+              "approved",
+              "archived",
+              "checked",
+              "client-approved",
+              "draft",
+              "idc-review",
+              "issued",
+              "rejected",
+              "revise",
+              "submitted",
+              "superseded"
+            ]
+          },
           "superseded-revision": {},
           "vendor-comment": {}
         },
@@ -4507,6 +4665,9 @@
       "documents.settings": {
         "afterSave": "detail",
         "fields": {
+          "answer-days": {
+            "default": 10
+          },
           "critical-rejections-over": {
             "default": 2
           },

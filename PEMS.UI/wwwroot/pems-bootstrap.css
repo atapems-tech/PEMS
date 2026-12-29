@@ -49,28 +49,9 @@
 .pems-content .btn-outline-secondary { --bs-btn-color: var(--pems-text-muted); --bs-btn-border-color: var(--pems-surface-border);
     --bs-btn-hover-bg: var(--pems-row-hover); --bs-btn-hover-color: var(--pems-text); --bs-btn-hover-border-color: var(--pems-steel); }
 .pems-content .btn-sm { --bs-btn-padding-y: .22rem; --bs-btn-padding-x: .6rem; --bs-btn-font-size: .8rem; }
-/* Status badges: restrained pill, one vocabulary (matches .vs-pill). Bootstrap bg-* semantics are kept, only restyled. pems-ui.js prepends an icon so
-   a status is never colour-only. Counters (numeric) stay compact. */
+/* A badge is a small pill; its tones are .pems-badge--* (pems-ui.css) */
 .pems-content .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; letter-spacing: .02em;
     line-height: 14px; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
-.pems-content .badge.bg-success { background: var(--pems-badge-success-bg) !important; color: var(--pems-badge-success-text) !important; }
-.pems-content .badge.bg-danger { background: var(--pems-badge-danger-bg) !important; color: var(--pems-badge-danger-text) !important; }
-.pems-content .badge.bg-warning { background: var(--pems-badge-warning-bg) !important; color: var(--pems-badge-warning-text) !important; }
-.pems-content .badge.bg-info, .pems-content .badge.bg-primary { background: var(--pems-badge-info-bg) !important;
-    color: var(--pems-badge-info-text) !important; }
-.pems-content .badge.bg-secondary, .pems-content .badge.bg-light, .pems-content .badge.bg-dark { background: var(--pems-badge-neutral-bg) !important;
-    color: var(--pems-badge-neutral-text) !important; }
-[data-theme="dark"] .pems-content .badge.bg-success { background: var(--pems-badge-dark-success-bg) !important;
-    color: var(--pems-badge-dark-success-text) !important; }
-[data-theme="dark"] .pems-content .badge.bg-danger { background: var(--pems-badge-dark-danger-bg) !important;
-    color: var(--pems-badge-dark-danger-text) !important; }
-[data-theme="dark"] .pems-content .badge.bg-warning { background: var(--pems-badge-dark-warning-bg) !important;
-    color: var(--pems-badge-dark-warning-text) !important; }
-[data-theme="dark"] .pems-content .badge.bg-info, [data-theme="dark"] .pems-content .badge.bg-primary {
-    background: var(--pems-badge-dark-info-bg) !important; color: var(--pems-badge-dark-info-text) !important; }
-[data-theme="dark"] .pems-content .badge.bg-secondary, [data-theme="dark"] .pems-content .badge.bg-light,
-[data-theme="dark"] .pems-content .badge.bg-dark { background: var(--pems-badge-dark-neutral-bg) !important;
-    color: var(--pems-badge-dark-neutral-text) !important; }
 .pems-content .badge .bi { font-size: 11px; }
 .nav-tabs .badge { font-size: 10.5px; padding: 2px 7px; }
 /* Forms: compact, legible labels, brand focus ring */
@@ -84,25 +65,6 @@
 .modal-body { padding: 16px; }
 .modal-footer { padding: 10px 16px; border-top: 1px solid var(--pems-surface-border); }
 .nav-tabs .nav-link { font-size: 13px; padding: .5rem .85rem; }
-/* text-bg-* badges share the same restrained tones as bg */
-.pems-content .badge.text-bg-success { background: var(--pems-badge-success-bg) !important; color: var(--pems-badge-success-text) !important; }
-.pems-content .badge.text-bg-danger { background: var(--pems-badge-danger-bg) !important; color: var(--pems-badge-danger-text) !important; }
-.pems-content .badge.text-bg-warning { background: var(--pems-badge-warning-bg) !important; color: var(--pems-badge-warning-text) !important; }
-.pems-content .badge.text-bg-info, .pems-content .badge.text-bg-primary { background: var(--pems-badge-info-bg) !important;
-    color: var(--pems-badge-info-text) !important; }
-.pems-content .badge.text-bg-secondary, .pems-content .badge.text-bg-light, .pems-content .badge.text-bg-dark {
-    background: var(--pems-badge-neutral-bg) !important; color: var(--pems-badge-neutral-text) !important; }
-[data-theme="dark"] .pems-content .badge.text-bg-success { background: var(--pems-badge-dark-success-bg) !important;
-    color: var(--pems-badge-dark-success-text) !important; }
-[data-theme="dark"] .pems-content .badge.text-bg-danger { background: var(--pems-badge-dark-danger-bg) !important;
-    color: var(--pems-badge-dark-danger-text) !important; }
-[data-theme="dark"] .pems-content .badge.text-bg-warning { background: var(--pems-badge-dark-warning-bg) !important;
-    color: var(--pems-badge-dark-warning-text) !important; }
-[data-theme="dark"] .pems-content .badge.text-bg-info, [data-theme="dark"] .pems-content .badge.text-bg-primary {
-    background: var(--pems-badge-dark-info-bg) !important; color: var(--pems-badge-dark-info-text) !important; }
-[data-theme="dark"] .pems-content .badge.text-bg-secondary, [data-theme="dark"] .pems-content .badge.text-bg-light,
-[data-theme="dark"] .pems-content .badge.text-bg-dark { background: var(--pems-badge-dark-neutral-bg) !important;
-    color: var(--pems-badge-dark-neutral-text) !important; }
 /* Action hierarchy inside tables: row actions are quiet outline buttons, never a column of filled colour blocks */
 .pems-content td .btn-primary, .pems-content td .btn-success, .pems-content td .btn-warning, .pems-content td .btn-info,
 .pems-content td .btn-pems-solid { --bs-btn-bg: transparent; --bs-btn-hover-bg: var(--pems-row-hover); --bs-btn-active-bg: var(--pems-row-hover);
@@ -162,21 +124,6 @@
     --bs-btn-hover-bg: var(--pems-glass-danger-fill); --bs-btn-hover-color: var(--pems-text-on-color);
     --bs-btn-hover-border-color: var(--pems-glass-danger-fill); --bs-btn-active-bg: var(--pems-glass-danger-fill-pressed);
     --bs-btn-active-color: var(--pems-text-on-color); --bs-btn-active-border-color: var(--pems-glass-danger-fill-pressed); }
-/* colours of the palette; pems-ui.js puts an icon before the text, so a state is never a colour only */
-[data-theme="turquoise"] .pems-content .badge.bg-success, [data-theme="turquoise"] .pems-content .badge.text-bg-success {
-    background: var(--pems-glass-badge-success-bg) !important; color: var(--pems-glass-badge-success-text) !important; }
-[data-theme="turquoise"] .pems-content .badge.bg-danger, [data-theme="turquoise"] .pems-content .badge.text-bg-danger {
-    background: var(--pems-glass-badge-danger-bg) !important; color: var(--pems-glass-badge-danger-text) !important; }
-[data-theme="turquoise"] .pems-content .badge.bg-warning, [data-theme="turquoise"] .pems-content .badge.text-bg-warning {
-    background: var(--pems-glass-badge-warning-bg) !important; color: var(--pems-glass-badge-warning-text) !important; }
-[data-theme="turquoise"] .pems-content .badge.bg-primary, [data-theme="turquoise"] .pems-content .badge.text-bg-primary {
-    background: var(--pems-glass-badge-primary-bg) !important; color: var(--pems-glass-badge-primary-text) !important; }
-[data-theme="turquoise"] .pems-content .badge.bg-info, [data-theme="turquoise"] .pems-content .badge.text-bg-info {
-    background: var(--pems-glass-badge-info-bg) !important; color: var(--pems-glass-badge-info-text) !important; }
-[data-theme="turquoise"] .pems-content .badge.bg-secondary, [data-theme="turquoise"] .pems-content .badge.text-bg-secondary,
-[data-theme="turquoise"] .pems-content .badge.bg-light, [data-theme="turquoise"] .pems-content .badge.text-bg-light,
-[data-theme="turquoise"] .pems-content .badge.bg-dark, [data-theme="turquoise"] .pems-content .badge.text-bg-dark {
-    background: var(--pems-glass-badge-neutral-bg) !important; color: var(--pems-glass-badge-neutral-text) !important; }
 /* the active state in deep turquoise with white text */
 [data-theme="turquoise"] .nav-tabs { border-bottom-color: var(--pems-surface-border); }
 [data-theme="turquoise"] .nav-tabs .nav-link { color: var(--pems-text-muted); }
@@ -216,6 +163,8 @@
 /* display above would win over the hidden attribute */
 /* the lines of a skeleton pulse */
 @keyframes pems-pulse {0%, 100% { opacity: .55; r: 3; } 50% { opacity: 1; r: 4; } }
+/* a button that waits for its form: its label with the icon, and what stands in their place */
+.pems-btn__icon { margin-inline-end: .25rem; }
 .pems-inline-progress { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--pems-text-muted); }
 .pems-inline-progress .pems-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--pems-primary);
     animation: pems-dot-bounce 1s ease-in-out infinite; }
@@ -278,3 +227,16 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, .form-control:focus-v
 /* danger on white a little darker for 4.5:1 */
 [data-theme="light"] .btn-outline-danger { --bs-btn-color: var(--pems-danger-fill); --bs-btn-border-color: var(--pems-danger-fill);
     --bs-btn-hover-bg: var(--pems-danger-fill); --bs-btn-hover-color: var(--pems-text-on-color); }
+/* the one large button of a page, over a glow (--glow-*); its icon stands after the label and points to the end of the line in both directions */
+.btn.btn-glow { --bs-btn-active-color: var(--glow-text, var(--pems-text-on-color)); display: flex; align-items: center; justify-content: center;
+    inline-size: 100%; min-block-size: 48px; padding: 10px 0; border: 0; border-radius: 14px; color: var(--glow-text, var(--pems-text-on-color));
+    font-size: 16px; font-weight: 700; background: linear-gradient(90deg, var(--glow-start, var(--pems-cta-start)) 0%,
+    var(--glow-middle, var(--pems-cta-start)) 50%, var(--glow-end, var(--pems-cta-end)) 100%); box-shadow: 0 8px 24px var(--glow-shadow, var(--pems-shadow));
+    transition: transform .2s ease, box-shadow .2s ease, filter .2s ease; }
+.btn.btn-glow:hover { transform: translateY(-2px); filter: brightness(1.08); box-shadow: 0 12px 30px var(--glow-shadow-hover, var(--pems-shadow)); }
+.btn.btn-glow:active { transform: none; }
+.btn-glow .pems-btn__face { display: inline-flex; align-items: center; }
+.btn-glow .pems-btn__icon { order: 1; margin-inline: 8px 0; font-size: 18px; }
+[dir="rtl"] .btn-glow .pems-btn__icon { transform: scaleX(-1); }
+.btn-glow .pems-inline-progress { color: inherit; font-size: inherit; }
+.btn-glow .pems-dot { background: currentColor; }

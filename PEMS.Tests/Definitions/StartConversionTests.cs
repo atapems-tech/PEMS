@@ -146,6 +146,179 @@ public class StartConversionTests
         Assert.Null((await RowAsync("model", "core.gone"))!.PublishedVersionId);
     }
 
+    private static ShippedDefinition Product(string kind, string key, string payload) => new(kind, key, "core", Title, null, payload);
+
+    [Fact]
+    public async Task A_part_that_went_becomes_what_the_product_ships_there_and_own_words_stay()
+    {
+        const string old = """
+            { "list": { "users": { "rows": { "provider": "operation", "model": "Users", "action": "Rows" }, "title": "mine" } },
+              "permissions": { "a": { "payload": { "entities": { "Skill": { "key": "Id", "permissions": { "edit": "Everyone" } } } } } },
+              "views": { "v": { "content": [ { "component": "nav" }, { "component": "pems-org-chart",
+                "inputs": { "treeUrl": "/x/mine", "detailsUrl": "/p/mine", "texts": { "discipline": "Mine", "group": "G" } } } ] } } }
+            """;
+        const string now = """
+            { "list": { "users": { "rows": { "fields": [ "name" ] } } },
+              "permissions": { "a": { "payload": { "entities": { "Skill": { "edit": "Skill.Edit" } } } } },
+              "views": { "v": { "content": [ { "component": "pems-org-chart", "inputs": { "texts": { "filter": "Theirs", "empty": "None" },
+                "tree": { "url": "/x/theirs", "levels": { "team": { "id": "teamId" }, "position": {} } } } } ] } } }
+            """;
+        await PutAsync("model", "desk.item", old, customized: true);
+        await PutAsync("model", "desk.own", old, origin: DefinitionOrigin.Customer);
+        await PutAsync("model", "desk.untouched", old);
+
+        await RunAsync([.. MovedWordsStep.All([Product("model", "desk.item", now)])]);
+
+        var read = Served(await RowAsync("model", "desk.item"));
+        Assert.Equal("""{"fields":["name"]}""", read["list"]!["users"]!["rows"]!.ToJsonString());
+        Assert.Equal("mine", (string?)read["list"]!["users"]!["title"]);
+        Assert.Equal("Skill.Edit", (string?)read["permissions"]!["a"]!["payload"]!["entities"]!["Skill"]!["edit"]);
+        var chart = Assert.Single(read["views"]!["v"]!["content"]!.AsArray())!["inputs"]!;
+        Assert.Equal(("/x/mine", "/p/mine?teamId={teamId}", "teamId"), ((string?)chart["tree"]!["url"],
+            (string?)chart["tree"]!["levels"]!["team"]!["itemUrl"], (string?)chart["tree"]!["levels"]!["team"]!["id"]));
+        Assert.Equal(("Mine", "None"), ((string?)chart["texts"]!["filter"], (string?)chart["texts"]!["empty"]));
+        Assert.Null(chart["treeUrl"]);
+        Assert.Null(chart["texts"]!["group"]);
+        // the rights of a set the product does not have gave nothing before and give nothing after
+        Assert.Null(Served(await RowAsync("model", "desk.own"))["permissions"]!["a"]!["payload"]!["entities"]);
+        Assert.NotNull(Served(await RowAsync("model", "desk.untouched"))["list"]!["users"]!["rows"]!["provider"]);
+    }
+
+    private static JsonObject Tabled(string payload, List<string> told)
+    {
+        using var db = new PEMSDbContext(new DbContextOptionsBuilder<PEMSDbContext>().UseSqlServer("Server=none;Database=none").Options);
+        var read = O(payload);
+        ModelTablesStep.Read(read, db.Model, told);
+        return read;
+    }
+
+    [Fact]
+    public void A_model_that_adopts_by_its_class_names_the_table_and_its_columns()
+    {
+        var told = new List<string>();
+        var adopt = Tabled("""
+            { "storage": { "adopt": { "entity": "Project", "own": ["mine"], "columns": { "title": "ProjectName",
+                "state": { "column": "Status", "values": { "open": "Open" } } }, "system": { "created-at": "CreatedDate", "updated-at": null } } },
+              "fields": [ { "slug": "title", "type": "text" }, { "slug": "state", "type": "choice" }, { "slug": "start-date", "type": "date" },
+                { "slug": "mine", "type": "text" } ] }
+            """, told)["storage"]!["adopt"]!;
+        Assert.Equal("""{"name":"Projects","key":"ProjectId"}""", adopt["table"]!.ToJsonString());
+        Assert.Equal("""{"title":"ProjectName","state":{"column":"Status","values":{"open":"Open"}}}""", adopt["columns"]!.ToJsonString());   // start-date by its name
+        Assert.Equal("""{"created-at":"CreatedDate","updated-at":null}""", adopt["system"]!.ToJsonString());
+        Assert.Equal("Project", (string?)adopt["entity"]);   // the name in the change log
+        Assert.Single(told);
+    }
+
+    [Fact]
+    public void A_model_that_adopts_by_a_class_that_went_names_its_table_too()
+    {
+        var told = new List<string>();
+        var adopt = Tabled("""
+            { "storage": { "adopt": { "entity": "Skill", "columns": { "title": "Name" } } }, "fields": [ { "slug": "title", "type": "text" } ] }
+            """, told)["storage"]!["adopt"]!;
+        Assert.Equal("""{"name":"Skills","key":"SkillId"}""", adopt["table"]!.ToJsonString());
+        Assert.Equal("""{"title":"Name"}""", adopt["columns"]!.ToJsonString());
+        Assert.Single(told);
+    }
+
+    [Theory]
+    [InlineData("""{ "storage": { "adopt": { "entity": "NoSuchClass", "columns": { "title": "Name" } } }, "fields": [ { "slug": "title", "type": "text" } ] }""")]
+    [InlineData("""{ "storage": { "adopt": { "entity": "Project", "columns": { "title": "NoSuchColumn" } } }, "fields": [ { "slug": "title", "type": "text" } ] }""")]
+    public void An_adoption_that_cannot_be_read_whole_is_told_and_stays_as_it_is(string payload)
+    {
+        var told = new List<string>();
+        Assert.True(JsonNode.DeepEquals(O(payload), Tabled(payload, told)));
+        Assert.Single(told);
+    }
+
+    [Fact]
+    public async Task A_reference_is_a_plain_field_on_its_column_and_only_an_administrator_writes_it()
+    {
+        await PutAsync("model", "desk.paper", """
+            { "storage": { "adopt": { "entity": "Paper", "table": { "name": "Papers", "key": "Id" },
+                "columns": { "about": { "id": "RelatedId", "type": "RelatedType", "types": { "desk.ticket": "Ticket" } } } } },
+              "fields": [ { "slug": "about", "type": "reference", "targets": ["desk.ticket"], "required": true } ] }
+            """, origin: DefinitionOrigin.Customer);
+        await PutAsync("model", "desk.file", """{ "fields": [ { "slug": "owner", "type": "reference", "targets": ["desk.ticket"] } ] }""", origin: DefinitionOrigin.Customer);
+
+        await RunAsync(new ModelTablesStep());
+
+        var paper = Served(await RowAsync("model", "desk.paper"));
+        Assert.Equal("RelatedId", (string?)paper["storage"]!["adopt"]!["columns"]!["about"]);
+        Assert.True(JsonNode.DeepEquals(O("""{ "slug": "about", "type": "number", "write": ["SystemAdmin"] }"""), paper["fields"]![0]));
+        // the column of its own holds target/id, which is a text
+        Assert.True(JsonNode.DeepEquals(O("""{ "slug": "owner", "type": "text", "maxLength": 160, "write": ["SystemAdmin"] }"""),
+            Served(await RowAsync("model", "desk.file"))["fields"]![0]));
+    }
+
+    [Fact]
+    public void The_stages_of_a_part_become_gates_and_the_own_words_of_the_customer_stay()
+    {
+        var words = MovedWordsStep.Words.Single(w => w.Key == "gates-of-the-stages").Value;
+        var product = O("""
+            { "gates": { "plan": {}, "reopening": {}, "actuals": { "permission": "WorkOrder.Edit" } },
+              "list": { "x": { "rows": { "computed": [ { "name": "canRemove", "gate": "requirements" }, { "name": "word", "expression": "1" } ] } } } }
+            """);
+        var lost = new List<string>();
+
+        var read = MovedWord.Read(O("""
+            { "gates": { "plan": { "message": "mine" }, "final-approve": {} }, "phaseAccess": { "status": "status" },
+              "list": { "x": { "rows": { "phase": { "columns": { "canRemove": "controls:Crew" } }, "computed": [ { "name": "word", "expression": "2" } ] } } },
+              "steps": [
+                { "handler": "phase.check", "recordType": "work.work-order", "part": "Crew", "action": "Add", "optional": true, "values": { "recordId": "field:workOrderId", "recordRef": "field:code" } },
+                { "use": "work.part-check", "with": { "part": "Labor", "action": "Edit", "row": "laborId" } },
+                { "handler": "phase.record", "part": "Schedule", "action": "Edit", "audit": "Date={date}", "values": { "recordId": "field:id", "stage": "step:phase.stage" } } ] }
+            """), words, product, lost);
+
+        Assert.Equal(("mine", "WorkOrder.Edit"), ((string?)read["gates"]!["plan"]!["message"], (string?)read["gates"]!["actuals"]!["permission"]));
+        Assert.Equal("""[{"name":"word","expression":"2"},{"name":"canRemove","gate":"requirements"}]""", read["list"]!["x"]!["rows"]!["computed"]!.ToJsonString());
+        var steps = read["steps"]!.AsArray();
+        Assert.True(JsonNode.DeepEquals(steps[0], O("""
+            { "use": "work.part-check", "with": { "part": "Crew", "action": "Add", "gate": "requirements" }, "when": "not isEmpty(values.workOrderId)", "id": "field:workOrderId", "values": { "row": "field:code" } }
+            """)), steps[0]!.ToJsonString());
+        Assert.True(JsonNode.DeepEquals(steps[1], O("""{ "use": "work.part-check", "with": { "part": "Labor", "action": "Edit", "gate": "actuals" }, "values": { "row": "field:laborId" } }""")), steps[1]!.ToJsonString());
+        Assert.True(JsonNode.DeepEquals(steps[2], O("""
+            { "use": "work.part-note", "with": { "part": "Schedule", "action": "Edit" }, "values": { "stage": "step:phase.running-step", "after": "text:Date={date}" } }
+            """)), steps[2]!.ToJsonString());
+        Assert.StartsWith("phaseAccess is gone", Assert.Single(lost), StringComparison.Ordinal);   // levels a customer changed are told: the gates of the product hold
+    }
+
+    [Theory]
+    [InlineData("""{"module":{"slug":"core"},"menu":{"mine":1}}""", """{"module":{"slug":"core"},"menu":{"mine":1},"settings":{"userMenu":["theirs"]}}""")]
+    [InlineData("""{"module":{"slug":"core"},"settings":{"userMenu":["mine"]}}""", """{"module":{"slug":"core"},"settings":{"userMenu":["mine"]}}""")]
+    [InlineData("""{"module":{"slug":"desk"}}""", """{"module":{"slug":"desk"}}""")]
+    public void A_module_that_lacks_the_new_user_menu_gets_it_and_nothing_else(string stored, string read)
+        => Assert.Equal(read, MovedWord.Read(O(stored), MovedWordsStep.Words.Single(w => w.Key == "user-menu-of-the-module").Value,
+            O("""{"module":{"slug":"core"},"menu":{"theirs":1},"settings":{"userMenu":["theirs"]}}"""), []).ToJsonString());
+
+    [Fact]
+    public void A_legend_of_a_chart_says_the_state_of_a_node_beside_its_kind()
+        => Assert.Equal("""{"legend":[{"kind":"Team","label":{"en":"Team"}},{"state":"filled","kind":"Position","label":{"en":"Mine"}},{"state":"vacant","kind":"Position","label":{"en":"Free"}}]}""",
+            MovedWord.Read(O("""{"legend":[{"kind":"Team","label":{"en":"Team"}},{"kind":"Position-Occupied","label":{"en":"Mine"}},{"kind":"Position-Vacant","label":{"en":"Free"}}]}"""),
+                MovedWordsStep.Words.Single(w => w.Key == "state-of-a-chart-node").Value, O("{}"), []).ToJsonString());
+
+    [Fact]
+    public void Written_rules_of_a_tier_become_the_rows_of_the_product_and_are_told()
+    {
+        var words = MovedWordsStep.Words.Single(w => w.Key == "rules-are-rows").Value;
+        var product = O("""{ "tiers": [ { "name": "EXACT", "do": "fill", "match": { "kind": "equals" }, "rules": { "model": "shop.rule" } } ] }""");
+        var lost = new List<string>();
+
+        var read = MovedWord.Read(O("""
+            { "tiers": [ { "name": "EXACT", "label": "mine", "do": "suggest", "match": { "kind": "equals" }, "rules": [ { "when": [ "pump" ], "result": "PUMP" } ] } ] }
+            """), words, product, lost);
+
+        var tier = read["tiers"]![0]!;
+        Assert.Equal(("mine", "suggest", "shop.rule"), ((string?)tier["label"], (string?)tier["do"], (string?)tier["rules"]!["model"]));
+        Assert.Contains("pump", Assert.Single(lost), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Every_word_that_moved_reads_what_has_no_old_word_as_it_is()
+        => Assert.Equal("""{"a":{"component":"tabs"}}""",
+            MovedWord.Read(O("""{"a":{"component":"tabs"}}"""), MovedWordsStep.Words.SelectMany(w => w.Value), null, [])
+            .ToJsonString());
+
     [Fact]
     public void Every_move_of_the_product_reads_and_names_a_slug_address()
         => Assert.All(MovedKeysStep.All(), step => Assert.StartsWith("x ", step.Read("x core.nothing"), StringComparison.Ordinal));
@@ -155,8 +328,9 @@ public class StartConversionTests
     {
         using var stream = typeof(MovedKeysStep).Assembly.GetManifestResourceStream("PEMS.Persistence.moved-keys.json")!;
         var moves = JsonNode.Parse(stream)!.AsObject().SelectMany(m => m.Value!.AsObject()).ToList();
-        Assert.All(moves, m => Assert.False(ShippedDefinitions.Exists("model", m.Key), m.Key));
-        Assert.All(moves.Where(m => m.Value is not null), m => Assert.True(ShippedDefinitions.Exists("model", (string)m.Value!), (string)m.Value!));
+        static bool Ships(string key) => ShippedDefinitions.ContainerExists("model", key) || ShippedDefinitions.ContainerExists("screen", key);
+        Assert.All(moves, m => Assert.False(Ships(m.Key), m.Key));
+        Assert.All(moves.Where(m => m.Value is not null), m => Assert.True(Ships((string)m.Value!), (string)m.Value!));
     }
 
     [Fact]

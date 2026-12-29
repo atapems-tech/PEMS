@@ -223,8 +223,8 @@
         "stages": [
           {
             "compute": {
-              "age": "diffDays(today(), left(row.createdAt, 10))",
-              "late": "not isEmpty(row.dueDate) and left(row.dueDate, 10) < today()"
+              "age": "diffDays(today(), dateOf(row.createdAt))",
+              "late": "not isEmpty(row.dueDate) and dateOf(row.dueDate) < today()"
             }
           },
           {

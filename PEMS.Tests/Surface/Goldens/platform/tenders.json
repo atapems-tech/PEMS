@@ -105,14 +105,14 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "number",
+              "type": "text",
               "width": 90
             },
             "issueDate": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Issued",
+                "en": "Issue date",
                 "fa": "تاریخ انتشار"
               },
               "hidden": false,
@@ -298,14 +298,14 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "number",
+              "type": "text",
               "width": 90
             },
             "issueDate": {
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Issued",
+                "en": "Issue date",
                 "fa": "تاریخ انتشار"
               },
               "hidden": false,

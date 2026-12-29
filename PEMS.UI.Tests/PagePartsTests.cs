@@ -50,6 +50,7 @@ public sealed class PagePartsTests
         Assert.StartsWith("<section></section><section></section><section></section><section><div class=\"pems-grid\"", html);
         Assert.Matches("<form[^>]*class=\"[^\"]*pems-page-filters[^\"]*pems-grid__pf-pop\"", html);
         Assert.Matches("<form[^>]*pems-page-filters[^>]* hidden", html);
+        Assert.Matches("<form[^>]*data-pems-variant=\"minimal\"", html);   // the bar looks like its list
         Assert.Matches("data-act=\"pageFilters\"[^>]*data-count=\"1\"", html);   // the hidden field is no filter in use
         Assert.Contains("data-act=\"summary\"", html);
         Assert.Matches("<div[^>]*pems-grid--single-row[^>]*pems-grid__summary-dock", html);

@@ -170,15 +170,27 @@
       },
       {
         "let": {
-          "asked": "pick(lower(trim(coalesce(values['requested-priority'], ''))), 'critical', 'Critical', 'high', 'High', 'low', 'Low', 'Medium')",
-          "risk": "isEmpty(values['risk-score']) ? '' : '; risk ' + text(values['risk-likelihood']) + 'x' + text(values['risk-severity']) + '=' + text(values['risk-score']) + ' → ' + values['risk-level']",
-          "hse": "values['is-hse-related'] == true ? '; HSE → min High' : ''",
-          "emergency": "values['is-emergency'] == true ? '; Emergency → Critical' : ''"
+          "asked": "step.texts[pick(lower(trim(coalesce(values['requested-priority'], ''))), 'critical', 'Critical', 'high', 'High', 'low', 'Low', 'Medium')]",
+          "score": "text(values['risk-likelihood']) + 'x' + text(values['risk-severity']) + '=' + text(values['risk-score'])",
+          "risk": "isEmpty(values['risk-score']) ? '' : step.texts.risk + let.score + ' → ' + coalesce(step.texts[values['risk-level']], values['risk-level'])",
+          "hse": "values['is-hse-related'] == true ? step.texts.hse : ''",
+          "emergency": "values['is-emergency'] == true ? step.texts.emergency : ''"
+        },
+        "texts": {
+          "asked": { "en": "requested=", "fa": "درخواستی=" },
+          "risk": { "en": "; risk ", "fa": "؛ ریسک " },
+          "hse": { "en": "; HSE → min High", "fa": "؛ مرتبط با HSE → دست‌کم زیاد" },
+          "emergency": { "en": "; Emergency → Critical", "fa": "؛ اضطراری → بحرانی" },
+          "final": { "en": "; final=", "fa": "؛ نهایی=" },
+          "Critical": { "en": "Critical", "fa": "بحرانی" },
+          "High": { "en": "High", "fa": "زیاد" },
+          "Medium": { "en": "Medium", "fa": "متوسط" },
+          "Low": { "en": "Low", "fa": "کم" }
         },
         "slug": "priority-rationale",
         "title": { "fa": "دلیل اولویت", "en": "Priority rationale" },
         "maxLength": 500,
-        "formula": "isEmpty(values.id) ? ('requested=' + let.asked + let.risk + let.hse + let.emergency + '; final=' + values.priority) : values['priority-rationale']"
+        "formula": "isEmpty(values.id) ? (step.texts.asked + let.asked + let.risk + let.hse + let.emergency + step.texts.final + step.texts[values.priority]) : values['priority-rationale']"
       },
       {
         "let": {
@@ -379,6 +391,16 @@
           ]
         },
         "reads": {
+          "work-request-assets": {
+            "title": { "en": "Assets", "fa": "دارایی‌ها" },
+            "permission": "WorkRequest.Create",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "assets.asset",
+            "label": "asset-number",
+            "order": "asset-number",
+            "activeOnly": false
+          },
           "work-request-disciplines": {
             "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
             "permission": "WorkRequest.Create",
@@ -415,8 +437,8 @@
           "title",
           { "field": "priority", "required": true, "optionsFrom": "work.work-request.requested-priority.options", "maxLength": null },
           { "field": "description", "kind": "text", "span": null },
-          { "field": "equipment", "kind": "number", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" } },
-          { "field": "asset", "kind": "number", "label": { "en": "Asset id", "fa": "شناسه‌ی دارایی" } },
+          { "field": "equipment", "optionsFrom": "equipment-options", "searched": true },
+          { "field": "asset", "optionsFrom": "work-request-assets", "searched": true },
           { "field": "functional-location", "optionsFrom": "work-request-locations", "searched": true },
           { "field": "reported-condition", "kind": "text", "span": null },
           { "field": "suggested-discipline", "optionsFrom": "work-request-disciplines" },
@@ -598,8 +620,9 @@
           },
           {
             "field": "equipment",
-            "label": { "en": "Equipment id (needed when the request has no equipment)", "fa": "شناسه‌ی تجهیز (اگر درخواست تجهیز ندارد)" },
-            "kind": "number"
+            "label": { "en": "Equipment (needed when the request has none)", "fa": "تجهیز (اگر درخواست تجهیز ندارد)" },
+            "optionsFrom": "equipment-options",
+            "searched": true
           }
         ]
       },
@@ -617,10 +640,7 @@
         "submitLabel": { "en": "Send", "fa": "ارسال" },
         "warnOnLeave": true,
         "record": "id",
-        "fields": [
-          { "name": "actionType", "label": { "en": "Action", "fa": "اقدام" }, "maxLength": 100, "required": true },
-          { "name": "comment", "label": { "fa": "توضیح", "en": "Comment" }, "maxLength": 1000 }
-        ]
+        "fields": [{ "use": "work.action-and-comment" }]
       }
     },
     "detail": {

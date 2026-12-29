@@ -43,7 +43,7 @@ public sealed class FixedAccessTests
     [Fact]
     public void A_table_of_the_definitions_themselves_keeps_its_columns_and_takes_a_new_field()
     {
-        var shipped = Assert.Single(AdminModule.ShippedModels(), m => m.Key == "admin.definition-version");
+        var shipped = Assert.Single(AdminModule.ShippedModels(), m => m.Key == "admin.change-set");
         var edited = (JsonObject)JsonNode.Parse(shipped.PayloadJson)!;
         edited["fields"]!.AsArray().RemoveAt(0);
         edited["fields"]!.AsArray().Add(JsonNode.Parse("""{ "slug": "note", "type": "text", "maxLength": 50, "title": { "fa": "یادداشت", "en": "Note" } }"""));
@@ -90,7 +90,7 @@ public sealed class FixedAccessTests
 
     // ---------------------------------------------------------------- a draft
 
-    private static Task<IReadOnlyList<DefinitionFieldError>> DraftAsync(string key, string payload) => new FixedModelCheck(new EntityCatalog(), Package).CheckAsync("core", key, payload);
+    private static Task<IReadOnlyList<DefinitionFieldError>> DraftAsync(string key, string payload) => new FixedModelCheck(Package).CheckAsync("core", key, payload);
 
     [Theory]
     [InlineData("\"fixed\": {", "\"other\": {", "/fixed")]
@@ -210,7 +210,7 @@ public sealed class FixedAccessTests
     /// <summary>Whether a reader of this role, who holds every permission, gets the rows; a refused one asked the database nothing.</summary>
     private static async Task<bool> ReadsAsync(string payload, string role, string source, params (string Key, string Value)[] more)
     {
-        ModelAdoptions.Register(ModelRecords.Parse("safeqa", "vault", payload), new EntityCatalog(), Database);
+        ModelAdoptions.Register(ModelRecords.Parse("safeqa", "vault", payload), Database);
         var connection = new OneRowConnection();
         await using var services = new ServiceCollection().AddSingleton<IDefinitionStore>(new Store("safeqa.vault", payload)).AddSingleton<RecordTypeRegistry>().AddSingleton<IDefinitionAccess, Everything>()
             .AddScoped(_ => Context(connection)).BuildServiceProvider();

@@ -34,8 +34,20 @@
       { "slug": "batch", "type": "lookup", "title": { "fa": "دسته", "en": "Batch" }, "target": "core.staged-import-batch", "required": true },
       { "slug": "row-number", "type": "number", "title": { "fa": "شماره ردیف", "en": "Row number" }, "required": true },
       { "slug": "identity-key", "type": "text", "title": { "fa": "کلید یکتا", "en": "Identity key" }, "maxLength": 400 },
-      { "slug": "classification", "type": "text", "maxLength": 30, "required": true },
-      { "slug": "decision", "type": "text", "title": { "fa": "تصمیم بازبینی", "en": "Review decision" }, "maxLength": 20, "required": true, "default": "Include" },
+      { "slug": "classification", "type": "text", "maxLength": 30, "required": true, "choices": "used" },
+      {
+        "slug": "decision",
+        "type": "text",
+        "title": { "fa": "تصمیم بازبینی", "en": "Review decision" },
+        "maxLength": 20,
+        "required": true,
+        "default": "Include",
+        "choices": [
+          { "slug": "include", "title": { "en": "Include", "fa": "ثبت شود" }, "value": "Include" },
+          { "slug": "exclude", "title": { "en": "Leave out", "fa": "ثبت نشود" }, "value": "Exclude" },
+          { "slug": "rejected", "title": { "en": "Rejected", "fa": "رد‌شده" }, "value": "Rejected" }
+        ]
+      },
       {
         "slug": "validation-errors",
         "type": "text",
@@ -48,8 +60,17 @@
       { "slug": "preview-title", "type": "text", "title": { "fa": "عنوان پیش‌نمایش", "en": "Preview title" }, "maxLength": 300 },
       { "slug": "preview-subtitle", "type": "text", "title": { "fa": "زیرعنوان پیش‌نمایش", "en": "Preview subtitle" }, "maxLength": 300 },
       { "slug": "committed-record-id", "type": "number", "title": { "fa": "شناسه رکورد ثبت‌شده", "en": "Committed record ID" } },
-      { "slug": "level", "type": "text", "maxLength": 10 },
-      { "slug": "row-status", "type": "text", "title": { "fa": "وضعیت ردیف", "en": "Row status" }, "maxLength": 40 },
+      {
+        "slug": "level",
+        "type": "text",
+        "maxLength": 10,
+        "choices": [
+          { "slug": "valid", "title": { "en": "Valid", "fa": "معتبر" }, "value": "Valid" },
+          { "slug": "warning", "title": { "en": "Warning", "fa": "هشدار" }, "value": "Warning" },
+          { "slug": "error", "title": { "en": "Error", "fa": "خطا" }, "value": "Error" }
+        ]
+      },
+      { "slug": "row-status", "type": "text", "title": { "fa": "وضعیت ردیف", "en": "Row status" }, "maxLength": 40, "choices": "used" },
       { "slug": "row-action", "type": "text", "title": { "fa": "اقدام", "en": "Action" }, "maxLength": 30 },
       { "slug": "source-row-number", "type": "number", "title": { "fa": "شماره ردیف در فایل", "en": "Source row number" } },
       { "slug": "sheet-name", "type": "text", "title": { "fa": "برگه", "en": "Sheet" }, "maxLength": 100 },
@@ -313,6 +334,14 @@
           { "name": "changedRows", "fn": "count", "where": { "group-key": "changed" } },
           { "name": "sameRows", "fn": "count", "where": { "group-key": "same" } }
         ]
+      },
+      "staged-import-row-choices": {
+        "title": { "fa": "ردیف‌های یک دسته‌ی ایمپورت", "en": "Rows of an import batch" },
+        "kind": "provider",
+        "provider": "record-options",
+        "label": "{sheet-name} {source-row-number}: {preview-title}",
+        "order": ["sheet-name", "row-number"],
+        "where": { "batch": "param:id" }
       }
     },
     "actions": {

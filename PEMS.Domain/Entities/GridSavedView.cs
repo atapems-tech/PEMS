@@ -23,5 +23,5 @@ public class GridSavedView
     [MaxLength(200)]
     public string? CreatedBy { get; set; }
 
-    public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
+    public DateTime CreatedDate { get; set; } = Clock.UtcNow;
 }

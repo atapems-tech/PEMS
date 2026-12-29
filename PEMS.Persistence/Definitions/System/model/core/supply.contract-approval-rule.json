@@ -29,7 +29,7 @@
     "fields": [
       { "slug": "min-value", "type": "decimal", "title": { "en": "From value", "fa": "از ارزش" } },
       { "slug": "max-value", "type": "decimal", "title": { "en": "To value", "fa": "تا ارزش" } },
-      { "slug": "criticality-class", "title": { "en": "Criticality class", "fa": "کلاس بحرانی‌بودن" }, "maxLength": 10 },
+      { "slug": "criticality-class", "title": { "en": "Criticality class", "fa": "کلاس بحرانی‌بودن" }, "maxLength": 10, "choices": [{ "use": "assets.criticality-classes" }] },
       { "slug": "approver-role", "title": { "en": "Approver role", "fa": "نقش تأییدکننده" }, "required": true, "maxLength": 256 },
       { "slug": "description", "maxLength": 500 },
       { "slug": "priority", "type": "number", "default": 0 }

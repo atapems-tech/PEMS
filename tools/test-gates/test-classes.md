@@ -143,8 +143,8 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/IntakeShippedTests.cs | IntakeShippedTests | 2 |
 | free | Definitions/IrnFlowShippedTests.cs | IrnFlowShippedTests | 14 |
 | free | Definitions/KeptShortTests.cs | KeptShortTests | 5 |
-| free | Definitions/KindDesignerRightsTests.cs | KindDesignerRightsTests | 6 |
-| free | Definitions/KindDesignerTests.cs | KindDesignerTests | 11 |
+| free | Definitions/DefinitionDesignerRightsTests.cs | DefinitionDesignerRightsTests | 6 |
+| free | Definitions/DefinitionDesignerTests.cs | DefinitionDesignerTests | 11 |
 | free | Definitions/KpiPagesShippedTests.cs | KpiPagesShippedTests | 13 |
 | free | Definitions/LegacyFlowChangesTests.cs | LegacyFlowChangesTests | 9 |
 | free | Definitions/LegacyStagesTests.cs | LegacyStagesTests | 3 |
@@ -189,8 +189,6 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/ModelOpenAccessTests.cs | ModelOpenAccessTests | 8 |
 | free | Definitions/ModelPermissionsTests.cs | ModelPermissionsTests | 4 |
 | free | Definitions/ModelRecordsTests.cs | ModelRecordsTests | 5 |
-| free | Definitions/ModelReferenceFieldSqlTests.cs | ModelReferenceFieldSqlTests | 1 |
-| free | Definitions/ModelReferenceFieldTests.cs | ModelReferenceFieldTests | 6 |
 | free | Definitions/ModelRightsTests.cs | ModelRightsTests | 5 |
 | free | Definitions/ModelSingletonTests.cs | ModelSingletonTests | 2 |
 | free | Definitions/ModelSystemTablesTests.cs | ModelSystemTablesTests | 3 |
@@ -357,7 +355,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/WorkOrderChildRowsShippedTests.cs | WorkOrderChildRowsShippedTests | 6 |
 | free | Definitions/WorkOrderMaterialRequestShippedTests.cs | WorkOrderMaterialRequestShippedTests | 6 |
 | free | Definitions/WorkOrderNumberSchemeTests.cs | WorkOrderNumberSchemeTests | 4 |
-| free | Definitions/WorkOrderPhaseAccessShippedTests.cs | WorkOrderPhaseAccessShippedMatrixTests, WorkOrderPhaseAccessShippedTests | 37 |
+| in-memory | Definitions/WorkOrderGatesShippedTests.cs | WorkOrderGatesTableTests, WorkOrderGatesShippedTests | - |
 | free | Definitions/WorkbookAndImportTests.cs | WorkbookAndImportTests | 12 |
 | free | Definitions/WorkflowDefinitionPartTests.cs | WorkflowDefinitionPartTests | 3 |
 | free | Definitions/WorkflowRowsTests.cs | WorkflowRowsTests | 4 |
@@ -459,7 +457,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | in-memory | Definitions/ProductionCreateDefinitionsTests.cs | ProductionCreateDefinitionsTests | 1 |
 | in-memory | Definitions/QualityRightsShippedTests.cs | QualityRightsShippedTests | 8 |
 | in-memory | Definitions/RecordAuditSqlTests.cs | RecordAuditSqlTests | 1 |
-| in-memory | Definitions/RecordPhaseAccessTests.cs | RecordPhaseAccessTests | 24 |
+| free | Definitions/RecordGateRefusalTests.cs | RecordGateRefusalTests | 10 |
 | in-memory | Definitions/RecordReadPickTests.cs | RecordReadPickTests | 5 |
 | in-memory | Definitions/ReferenceDataApplierTests.cs | ReferenceDataApplierTests | 22 |
 | in-memory | Definitions/ReferenceTableAddOnlyTests.cs | ReferenceTableAddOnlyTests | 4 |
@@ -485,9 +483,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | in-memory | Engineering/ReverseTraceabilityTests.cs | ReverseTraceabilityTests | 2 |
 | in-memory | Engineering/RevisionFileBindingTests.cs | RevisionFileBindingTests | 6 |
 | in-memory | Engineering/TechnicalQueryAndMOCPagedListTests.cs | TechnicalQueryAndMOCPagedListTests | 3 |
-| in-memory | FileStorage/EnterpriseFileStorageServiceTests.cs | EnterpriseFileStorageServiceTests | 5 |
 | in-memory | FileStorage/StorageProviderServiceTests.cs | StorageProviderServiceTests | 8 |
-| in-memory | FileStorage/StorageRouteResolverTests.cs | StorageRouteResolverTests | 6 |
 | in-memory | FileStorage/StorageRouteServiceTests.cs | StorageRouteServiceTests | 4 |
 | in-memory | Grids/GridQueryTests.cs | GridQueryTests | 10 |
 | in-memory | Notifications/NotificationLifecycleTests.cs | NotificationLifecycleTests | 19 |

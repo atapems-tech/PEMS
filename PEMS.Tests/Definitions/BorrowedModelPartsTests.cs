@@ -76,9 +76,36 @@ public class BorrowedModelPartsTests
     }
 
     [Fact]
+    public async Task A_status_field_gives_the_statuses_of_its_flow()
+    {
+        const string order = """
+            { "fields": [ { "slug": "state", "type": "status" } ], "adopt": { "columns": { "state": { "values": { "open": "Open" } } } } }
+            """;
+        const string flow = """
+            { "statuses": [ { "slug": "open", "title": { "fa": "باز", "en": "Open" } }, { "slug": "closed", "title": { "fa": "بسته", "en": "Closed" } } ] }
+            """;
+        const string line = """
+            { "fields": [ { "slug": "to-state", "type": "text", "title": { "fa": "به", "en": "To" }, "choices": "shop.order.state" },
+                { "slug": "kind", "type": "text", "title": { "fa": "نوع", "en": "Kind" }, "choices": "used" } ] }
+            """;
+        var store = new BorrowedPartsStore(new Held(new PublishedDefinition("model", "shop.order", "core", 1, order, "h1"),
+            new PublishedDefinition("model", "shop.line", "core", 1, line, "h2"),
+            new PublishedDefinition(SlugKinds.Workflow, "shop.order", "core", 1, flow, "h3")));
+        var whole = (await store.GetPublishedAsync("model", "shop.line"))!;
+        Assert.Equal("h2:h1h3", whole.ContentHash);
+        var type = ModelRecords.Parse("shop", "line", O(whole.PayloadJson));
+        Assert.Equal(["Open", "closed"], type.Field("to-state")!.Choices!.Select(c => c.Value));
+        Assert.Null(type.Field("kind")!.Choices);
+        Assert.Empty(new ModelDefinitionKind().Validate(whole.PayloadJson, new DefinitionLimits()));
+        var kind = ModelInfo.From(whole)!.Field("kind")!;
+        Assert.Equal(("text", "shop.line.kind.options"), ((string?)ModelDefaults.FormField(kind, "shop.line")!["kind"],
+            (string?)ModelDefaults.FormField(kind, "shop.line")!["optionsFrom"]));
+    }
+
+    [Fact]
     public async Task A_change_that_breaks_the_models_that_take_the_part_is_refused()
     {
-        var check = new BorrowedPartsCheck(Store(Line), EntityCatalog.Default());
+        var check = new BorrowedPartsCheck(Store(Line));
         Assert.Empty(await check.CheckAsync("core", "shop.order", Order));
         var error = Assert.Single(await check.CheckAsync("core", "shop.order", """{ "fields": [] }"""));
         Assert.Contains("shop.line", error.Message);

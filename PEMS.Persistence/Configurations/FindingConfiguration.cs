@@ -3,13 +3,8 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-/// <summary>Finding به شش جدول مستقل پیوند دارد (Equipment، ConditionReading، InspectionRecord، FailureMode، FailureCause، WorkRequest) - همه Restrict،
-/// دقیقاً همان قرارداد کل کدبیس برای EquipmentId (رجوع کنید به ConditionMonitoringConfiguration/CriticalityAssessmentConfiguration/...). Cascade اینجا هرگز
-/// مناسب نیست چون Finding یک فرزند انحصاری هیچ‌کدام از این والدین نیست.</summary>
 public sealed class FindingConfiguration() : Mapping<Finding>(builder =>
 {
-    builder.Restrict(x => x.Equipment, x => x.FailureMode, x => x.FailureCause, x => x.WorkRequest);
-
     builder.HasIndex(x => x.EquipmentId)
         .HasDatabaseName("IX_Findings_EquipmentId");
 

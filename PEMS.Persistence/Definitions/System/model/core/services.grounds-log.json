@@ -30,18 +30,13 @@
         "slug": "supervisor-check",
         "type": "choice",
         "title": { "fa": "کنترل ناظر", "en": "Supervisor check" },
-        "choices": [
-          { "slug": "conform", "title": { "fa": "منطبق", "en": "Conform" } },
-          { "slug": "nonconform", "title": { "fa": "نامنطبق", "en": "Nonconform" } },
-          { "slug": "na", "title": { "fa": "موضوعیت ندارد", "en": "Not applicable" } }
-        ]
+        "choices": "services.accommodation-inspection-line.result"
       },
       { "slug": "officer", "type": "user", "title": { "fa": "مسئول فضای سبز", "en": "Grounds officer" }, "default": "$user" },
       { "slug": "note", "maxLength": 400 }
     ],
     "list": {
       "services.grounds-log.list": {
-        "title": { "fa": "گزارش روزانه‌ی فضای سبز", "en": "Grounds daily log" },
         "new": { "fa": "گزارش فضای سبز جدید", "en": "New grounds log" },
         "buttons": ["edit"],
         "width": 130,

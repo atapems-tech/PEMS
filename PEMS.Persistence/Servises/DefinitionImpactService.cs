@@ -66,9 +66,9 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
     public async Task<ImpactReport> PrecheckPublishAsync(int id, DraftedDefinitions drafts, CancellationToken ct = default)
     {
         var def = await LoadAsync(id, ct);
-        if (def == null) return ImpactReport.From([new ImpactItem("blocked", "/", "The definition does not exist.", "تعریف وجود ندارد.")]);
+        if (def == null) return ImpactReport.From([Finding("blocked", "/", "impact.definitionDoesNotExist")]);
         if (OpenDraft(def) is not { } draft)
-            return ImpactReport.From([new ImpactItem("blocked", "/", "There is no draft to publish.", "پیش‌نویسی برای انتشار نیست.")]);
+            return ImpactReport.From([Finding("blocked", "/", "impact.noDraft")]);
         return await CheckAsync(def, draft.PayloadJson, drafts, ct);
     }
 
@@ -91,10 +91,9 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
     public async Task<ImpactReport> PrecheckRollbackAsync(int id, int toVersion, CancellationToken ct = default)
     {
         var def = await LoadAsync(id, ct);
-        if (def == null) return ImpactReport.From([new ImpactItem("blocked", "/", "The definition does not exist.", "تعریف وجود ندارد.")]);
+        if (def == null) return ImpactReport.From([Finding("blocked", "/", "impact.definitionDoesNotExist")]);
         var target = def.Versions.FirstOrDefault(v => v.VersionNumber == toVersion && v.Status is DefinitionStatus.Published or DefinitionStatus.Retired);
-        if (target == null) return ImpactReport.From([new ImpactItem("blocked", "/toVersion",
-            "That version does not exist or was never published.", "این نسخه وجود ندارد یا هرگز منتشر نشده است.")]);
+        if (target == null) return ImpactReport.From([Finding("blocked", "/toVersion", "impact.versionNotPublished")]);
         return await CheckAsync(def, target.PayloadJson, new DraftedDefinitions([Drafted(def, target)]), ct, rollback: true);
     }
 
@@ -104,8 +103,7 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
             .FirstOrDefaultAsync(d => d.AppKey == held.ContainerAppKey && d.Kind == held.ContainerKind && d.Key == held.ContainerKey, ct);
         var target = def?.Versions.FirstOrDefault(v => v.VersionNumber == toVersion && v.Status is DefinitionStatus.Published or DefinitionStatus.Retired);
         if (def == null || target == null)
-            return ImpactReport.From([new ImpactItem("blocked", "/toVersion",
-                "That version does not exist or was never published.", "این نسخه وجود ندارد یا هرگز منتشر نشده است.")]);
+            return ImpactReport.From([Finding("blocked", "/toVersion", "impact.versionNotPublished")]);
         var (kind, key) = (held.Definition.Kind, held.Definition.Key);
         if (Published(def) is not { } current || DefinitionMembers.WithMember(def.Kind, def.Key, current, target.PayloadJson,
             kind, key) is not { } payload)
@@ -240,9 +238,7 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
             var storeKind = r.ToKind == "component-definition" ? "component" : r.ToKind;
             if (!_kinds.ContainsKey(storeKind)) continue;
             var published = await PublishedAsync(storeKind, r.ToKey, drafts, ct);
-            if (!published) items.Add(new ImpactItem("blocked", $"/references/{storeKind}/{r.ToKey}",
-                $"The {storeKind} '{r.ToKey}' ({r.Role}) "
-                    + "does not exist or is not published.", $"{storeKind} «{r.ToKey}» ({r.Role}) وجود ندارد یا منتشر نشده است."));
+            if (!published) items.Add(Finding("blocked", $"/references/{storeKind}/{r.ToKey}", "impact.referenceNotPublished", storeKind, r.ToKey, r.Role));
         }
         // Against what is served now, part by part
         if (Published(def) is { } current)

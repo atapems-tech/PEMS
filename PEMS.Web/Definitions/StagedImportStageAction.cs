@@ -127,7 +127,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
             if (field is not { Type: "lookup", Target: { } listKey }) return (null, Unreadable(name));
             if (StagedImportEntities.ByColumns(field, spec))
             {
-                if (entities.Problem(field, spec) is not null || await entities.CandidatesAsync(field, spec, context, ct) is not { } candidates)
+                if (await entities.ProblemAsync(field, spec, ct) is not null || await entities.CandidatesAsync(field, spec, context, ct) is not { } candidates)
                     return (null, Unreadable(name));
                 result[key] = StagedImportUse.Normalised(candidates, spec);
                 continue;
@@ -152,15 +152,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         var names = new[] { "id", "is-active", code, title, aliases, parent }.Concat(agree).OfType<string>().Distinct().ToList();
         var rows = await RecordDb.RowsAsync(db, $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(list, n)))} FROM {RecordSql.Quoted(list.Key)};",
             [], names, ct);
-        return rows.Select(r => new StagedImportClassifier.LookupCandidate(
-            Convert.ToInt32(r["id"], CultureInfo.InvariantCulture),
-            code is null ? null : EntityJson.Show(r[code]),
-            title is null ? null : EntityJson.Show(r[title]),
-            aliases is null ? null : EntityJson.Show(r[aliases])
-                .Split([',', ';', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
-            r["is-active"] is not false,
-            parent is not null && r[parent] is { } above ? Convert.ToInt32(above, CultureInfo.InvariantCulture) : null,
-            Compared: StagedImportConfirm.AgreeValues(agree, r))).ToList();
+        return rows.Select(r => StagedImportEntities.Candidate(r, "id", "is-active", (code, title, aliases, parent), agree)).ToList();
     }
 
     /// <summary>The model each group of the profile writes its child rows into (its <c>recordType</c>), or a refusal when one is not available.</summary>

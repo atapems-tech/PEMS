@@ -33,7 +33,17 @@
       { "slug": "display-name", "multiline": true },
       { "slug": "description", "multiline": true },
       { "slug": "domain", "title": { "en": "Domain", "fa": "حوزه" }, "multiline": true },
-      { "slug": "category", "multiline": true },
+      {
+        "slug": "category",
+        "multiline": true,
+        "choices": [
+          { "slug": "functional", "title": { "en": "Functional", "fa": "کاری" }, "value": "Functional" },
+          { "slug": "domain", "title": { "en": "Domain", "fa": "حوزه‌ای" }, "value": "Domain" },
+          { "slug": "platform", "title": { "en": "Platform", "fa": "سامانه" }, "value": "Platform" },
+          { "slug": "read-only", "title": { "en": "Read only", "fa": "فقط مشاهده" }, "value": "ReadOnly" }
+        ],
+        "newValues": true
+      },
       { "slug": "is-system-role", "type": "bool", "title": { "en": "System role", "fa": "نقش سیستمی" } },
       { "slug": "sort-order", "type": "number" }
     ],
@@ -117,17 +127,10 @@
             "title": { "en": "Delete", "fa": "حذف" },
             "success": { "en": "Role deleted.", "fa": "نقش حذف شد." },
             "redirect": "/p/roles",
-            "handler": "entity.delete",
-            "entity": "ApplicationRole",
-            "deny": [
-              {
-                "let": {
-                  "isBaseRole": "row.Name in ['ContractManager', 'DisciplineEngineer', 'DocumentController', 'EngineeringManager', 'EngineeringSupervisor', 'Finance', 'HSE', 'Legal', 'MaintenanceEngineer', 'QAManager', 'SystemAdmin', 'Viewer']"
-                },
-                "when": "row.IsSystemRole or let.isBaseRole",
-                "message": { "en": "System roles cannot be deleted.", "fa": "نقش‌های سیستمی حذف نمی‌شوند." }
-              }
-            ]
+            "handler": "operation.invoke",
+            "model": "Users",
+            "action": "DeleteRole",
+            "args": { "id": "field:id" }
           }
         }
       },
@@ -176,7 +179,6 @@
               "id": "filters",
               "filters": [{ "name": "roleName", "kind": "select", "valueField": "name", "source": "/d/navigation-visibility-roles", "labelField": "displayName" }],
               "inputId": "effective-role-filters",
-              "settings": { "variant": "minimal" },
               "resetUrl": "/p/authorization-effective-role"
             },
             { "id": "list", "list": "def:entity-list" }
@@ -210,7 +212,6 @@
               "id": "filters",
               "filters": [{ "name": "roleName", "kind": "select", "valueField": "name", "source": "/d/navigation-visibility-roles", "labelField": "displayName" }],
               "inputId": "navvis-role-filters",
-              "settings": { "variant": "minimal" },
               "resetUrl": "/p/navigation-visibility-role"
             },
             { "id": "list", "list": "def:entity-list" }
@@ -235,15 +236,10 @@
         "description": { "en": "Create a new role", "fa": "ایجاد نقش جدید" },
         "save": {
           "success": { "en": "Role created.", "fa": "نقش ایجاد شد." },
-          "redirect": "/p/roles",
-          "handler": "entity.create",
-          "parameters": {
-            "entity": "ApplicationRole",
-            "map": { "name": "Name", "displayName": "DisplayName", "description": "Description" },
-            "required": ["Name"],
-            "unique": [{ "fields": ["Name"], "message": { "en": "A role with this name already exists.", "fa": "نقشی با این نام از قبل وجود دارد." } }],
-            "redirect": "/p/permission-matrix"
-          }
+          "redirect": "/p/permission-matrix",
+          "handler": "operation.invoke",
+          "model": "Users",
+          "action": "CreateRole"
         },
         "fields": [
           {

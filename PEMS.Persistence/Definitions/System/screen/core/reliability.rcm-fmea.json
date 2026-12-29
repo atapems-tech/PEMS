@@ -163,7 +163,7 @@
         "title": { "en": "RCM and FMEA readiness", "fa": "آمادگی RCM و FMEA" },
         "source": "rcm-classes",
         "stages": [
-          { "select": { "equipmentClassId": "id", "code": "code", "name": "name" } },
+          { "select": ["code", "name", { "equipmentClassId": "id" }] },
           { "join": { "source": "rcm-class-equipment", "match": { "equipmentClassId": "equipmentClassId" }, "columns": { "equipmentCount": "count" }, "default": 0 } },
           {
             "join": { "source": "rcm-class-functions", "match": { "equipmentClassId": "equipmentClassId" }, "columns": { "functionalRequirementCount": "count" }, "default": 0 }

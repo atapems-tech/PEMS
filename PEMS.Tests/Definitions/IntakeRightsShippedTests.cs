@@ -14,7 +14,7 @@ public sealed class IntakeRightsShippedTests
     {
         var type = ModelRecords.Parse("ai", model, ShippedDefinitions.Payload("model", "ai." + model));
         using var db = PemsDbContextFactory.CreateInMemory("intake-rights-" + Guid.NewGuid());
-        Assert.Empty(ModelAdoptions.Register(type, EntityCatalog.Default(), db.Model));   // the columns of the adopted table, as at start
+        Assert.Empty(ModelAdoptions.Register(type, db.Model));   // the columns of the adopted table, as at start
         return type with { RowBound = new RowAccessBound(held.ToHashSet(), new Dictionary<string, AdoptedTable?>()) { Targets = targets.ToDictionary(t => t.Key, t => t) } };
     }
 

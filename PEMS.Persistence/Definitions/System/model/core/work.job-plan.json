@@ -158,7 +158,7 @@
               "id": "record",
               "record": "/d/job-plan-head",
               "inputId": "job-plan-record",
-              "bindings": { "record": { "source": "/d/job-plan-head", "idField": "jobPlanId" } },
+              "bindings": { "record": { "source": "/d/job-plan-head" } },
               "fields": [
                 { "key": "jobPlanNumber", "label": { "en": "Number", "fa": "شماره" } },
                 "title",

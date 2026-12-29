@@ -23,9 +23,23 @@
       { "slug": "resource-name", "maxLength": 100, "required": true },
       { "slug": "action-name", "maxLength": 100, "required": true },
       { "slug": "resource-id", "title": { "en": "Record", "fa": "رکورد" }, "maxLength": 100 },
-      { "slug": "scope-type", "title": { "en": "Scope", "fa": "دامنه" }, "maxLength": 50 },
+      { "slug": "scope-type", "title": { "en": "Scope", "fa": "دامنه" }, "maxLength": 50, "choices": "used" },
       { "slug": "scope-value", "title": { "en": "Scope value", "fa": "مقدار دامنه" }, "maxLength": 200 },
-      { "slug": "decision", "maxLength": 30, "required": true },
+      {
+        "slug": "decision",
+        "maxLength": 30,
+        "required": true,
+        "choices": [
+          { "slug": "allow", "title": { "en": "Allowed", "fa": "مجاز" }, "value": "Allow" },
+          { "slug": "denied-by-role", "title": { "en": "Refused: role", "fa": "رد: نقش" }, "value": "DeniedByRole" },
+          { "slug": "denied-by-scope", "title": { "en": "Refused: scope", "fa": "رد: محدوده" }, "value": "DeniedByScope" },
+          { "slug": "denied-by-sod", "title": { "en": "Refused: separation of duties", "fa": "رد: تفکیک وظایف" }, "value": "DeniedBySoD" },
+          { "slug": "denied-by-workflow-state", "title": { "en": "Refused: step of the workflow", "fa": "رد: مرحله‌ی گردش کار" }, "value": "DeniedByWorkflowState" },
+          { "slug": "denied-by-ownership", "title": { "en": "Refused: not the owner", "fa": "رد: مالک نیست" }, "value": "DeniedByOwnership" },
+          { "slug": "denied-by-policy", "title": { "en": "Refused: policy", "fa": "رد: سیاست" }, "value": "DeniedByPolicy" },
+          { "slug": "sod-override", "title": { "en": "Taken against separation of duties", "fa": "انجام با عبور از تفکیک وظایف" }, "value": "SoDOverride" }
+        ]
+      },
       { "slug": "reason", "maxLength": 500 },
       { "slug": "timestamp", "type": "datetime", "title": { "en": "Time", "fa": "زمان" } },
       { "slug": "ip-address", "maxLength": 64 }

@@ -11,13 +11,9 @@
   "payload": {
     "model": { "module": "work", "slug": "order-task", "titleField": "title" },
     "shared": {
-      "check-phase": { "use": "work.part-check", "with": { "part": "JobPlanTasks", "action": "Edit", "row": "workOrderTaskId" } },
-      "log-phase": { "use": "work.part-note", "with": { "part": "JobPlanTasks", "action": "Edit", "row": "workOrderTaskId" } },
-      "change": { "permission": "WorkOrder.Edit", "deny": [{ "use": "work.of-another-order" }], "map": { "done": "is-completed", "by": "completed-by", "at": "completed-at" } },
-      "fields": [
-        { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" },
-        { "name": "workOrderTaskId", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true }
-      ]
+      "check-phase": { "use": "work.part-check", "with": { "part": "JobPlanTasks", "action": "Edit", "gate": "checklist" }, "values": { "row": "field:workOrderTaskId" } },
+      "log-phase": { "use": "work.part-note", "with": { "part": "JobPlanTasks", "action": "Edit" }, "values": { "row": "field:workOrderTaskId" } },
+      "change": { "permission": "WorkOrder.Edit", "deny": [{ "use": "work.of-another-order" }], "map": { "done": "is-completed", "by": "completed-by", "at": "completed-at" } }
     },
     "storage": {
       "adopt": {
@@ -40,7 +36,8 @@
     "access": {
       "everyone": ["read", "create", "edit"],
       "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] }
+      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] },
+      "gates": { "checklist": { "anyOf": [{ "on": "work-order", "gate": "checklist" }] } }
     },
     "list": {
       "work-order-tasks": {
@@ -76,8 +73,8 @@
             "fields": ["workOrderId", "taskNumber", "title", "description", "isCompleted", "completedBy", "completed-at"],
             "where": { "work-order": "param:workOrderId" },
             "sort": ["task-number"],
-            "phase": { "recordType": "work.work-order", "record": "work-order", "columns": { "canCheck": "controls:JobPlanTasks" } },
             "computed": [
+              { "name": "canCheck", "gate": "checklist" },
               { "name": "canComplete", "expression": "row.canCheck and not row['is-completed']" },
               { "name": "canReopen", "expression": "row.canCheck and row['is-completed']" }
             ],
@@ -107,7 +104,7 @@
             { "use": "log-phase" }
           ]
         },
-        "fields": { "use": "fields" }
+        "record": ["work-order", "workOrderTaskId"]
       },
       "work-order-reopen-task": {
         "title": { "en": "Reopen the task", "fa": "بازگشایی وظیفه" },
@@ -129,7 +126,7 @@
             { "use": "log-phase" }
           ]
         },
-        "fields": { "use": "fields" }
+        "record": ["work-order", "workOrderTaskId"]
       }
     }
   }

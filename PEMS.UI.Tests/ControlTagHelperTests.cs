@@ -54,12 +54,6 @@ public sealed class ControlTagHelperTests
     [InlineData(true, "p-0", "dropdown-menu dropdown-menu-end p-0")]
     public void Dropdown_menu_classes(bool end, string? css, string expected) => Assert.Equal(expected, FrameState.DropdownMenu(end, css));
 
-    [Theory]
-    [InlineData("tabs", "mb-3", "nav nav-tabs mb-3")]
-    [InlineData(null, null, "nav nav-tabs")]
-    [InlineData("pills", null, "nav nav-pills")]
-    public void Nav_classes(string? kind, string? css, string expected) => Assert.Equal(expected, FrameState.Nav(kind, css));
-
     [Fact]
     public void A_dropdown_menu_keeps_its_attributes_and_items()
         => Assert.Equal("<ul class=\"dropdown-menu dropdown-menu-end p-0\" id=\"m\" aria-labelledby=\"b\"><li>x</li></ul>",
@@ -68,11 +62,6 @@ public sealed class ControlTagHelperTests
     [Fact]
     public void A_dropdown_panel_can_be_a_div()
         => Assert.StartsWith("<div class=\"dropdown-menu\"", Run(new PemsDropdownMenuTagHelper(UiTestRenderer.Instance) { As = "div" }, "pems-dropdown-menu", [], "x"));
-
-    [Fact]
-    public void A_tab_strip_keeps_role_and_id()
-        => Assert.Equal("<ul class=\"nav nav-tabs mb-3\" id=\"docTabs\" role=\"tablist\"><li>t</li></ul>",
-            UiTestRenderer.Html<PemsNav>(new NavOptions { Css = "mb-3", Attributes = new Dictionary<string, object> { ["id"] = "docTabs", ["role"] = "tablist" } }, "<li>t</li>"));
 
     [Theory]
     [InlineData("success", null, "toast align-items-center text-bg-success border-0 show")]

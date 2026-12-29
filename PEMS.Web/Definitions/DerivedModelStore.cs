@@ -85,10 +85,13 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
     private async Task<PublishedDefinition?> OptionsAsync(string kind, string key, string[] parts, string appKey, CancellationToken ct)
     {
         if (await ModelAsync(parts[0], parts[1], appKey, ct) is not { } owner || owner.Field(parts[2]) is not { } field) return null;
-        if (field is not { Type: "lookup", TargetLabel: not null })
-            return Make(kind, key, ModelDefaults.ListedOptions(field, field.Type == "status" ? await FlowAsync(owner, appKey, ct) : null), owner,
-                owner.Title);
-        return Make(kind, key, !owner.DerivedOff.Contains(ModelDerivedOff.Read) ? ModelDefaults.TargetOptions(field, owner) : null, owner, owner.Title);
+        var options = field switch
+        {
+            { Type: "lookup", TargetLabel: not null } => owner.DerivedOff.Contains(ModelDerivedOff.Read) ? null : ModelDefaults.TargetOptions(field, owner),
+            { Used: true } => ModelDefaults.UsedOptions(field, owner),
+            _ => ModelDefaults.ListedOptions(field, field.Type == "status" ? await FlowAsync(owner, appKey, ct) : null),
+        };
+        return Make(kind, key, options, owner, owner.Title);
     }
 
     private async Task<ModelInfo?> ModelAsync(string module, string slug, string appKey, CancellationToken ct)

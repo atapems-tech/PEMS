@@ -451,7 +451,7 @@
             { "join": { "source": "class-standard-items", "many": true, "match": { "overId": "classId" }, "columns": ["itemId"] } },
             { "use": "nearest" },
             { "where": "row.place == 1" },
-            { "join": { "source": "standard-names", "match": { "itemId": "id" }, "columns": { "code": "code", "name": "title" } } },
+            { "join": { "source": "standard-names", "match": { "itemId": "id" }, "columns": ["code", { "name": "title" }] } },
             { "compute": { "id": "row.itemId", "source": "'activities'" } },
             { "texts": { "source": { "of": "source", "texts": { "activities": { "en": "Derived from applicable Activities", "fa": "برگرفته از فعالیت‌های مربوط" } } } } },
             { "sort": ["name"] },

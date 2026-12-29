@@ -42,7 +42,6 @@
                   "options": [],
                   "allText": { "en": "All groups (no restriction)", "fa": "همه گروه‌ها (بدون محدودیت)" },
                   "source": "/d/pc-admin-group-choices",
-                  "valueField": "commodityGroupId",
                   "labelField": "label"
                 }
               ],
@@ -86,12 +85,11 @@
           "pc-admin-group-choices": {
             "title": { "en": "Part Catalogue: commodity groups", "fa": "کاتالوگ قطعه: گروه‌های کالایی" },
             "permission": "PartCatalogue.Admin",
+            "kind": "provider",
+            "provider": "record-options",
             "recordType": "part-catalogue.commodity-group",
-            "fields": ["code", "description", "id"],
-            "where": { "is-active": true },
-            "sort": ["code"],
-            "labels": [{ "name": "label", "template": "{code} - {description}" }],
-            "as": { "commodityGroupId": "id" }
+            "label": "{code} - {description}",
+            "order": "code"
           },
           "pc-admin-preview-lines": {
             "title": { "en": "Part Catalogue: resolver diagnosis", "fa": "کاتالوگ قطعه: تشخیص Resolver" },

@@ -15,13 +15,13 @@
         "entity": "DocumentWorkflow",
         "table": { "name": "DocumentWorkflows", "key": "WorkflowId" },
         "columns": { "action": "ActionType", "by": "ActionById" },
-        "system": { "is-active": null, "created-at": "ActionDate", "created-by": null, "updated-at": null, "updated-by": null }
+        "system": { "is-active": "IsActive", "created-at": "ActionDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
     "fields": [
       { "slug": "document", "type": "lookup", "target": "documents.item" },
-      { "slug": "from-status", "title": { "fa": "از", "en": "From" }, "maxLength": 50 },
-      { "slug": "to-status", "title": { "fa": "به", "en": "To" }, "maxLength": 50 },
+      { "slug": "from-status", "title": { "fa": "از", "en": "From" }, "maxLength": 50, "choices": "documents.item.state" },
+      { "slug": "to-status", "title": { "fa": "به", "en": "To" }, "maxLength": 50, "choices": "documents.item.state" },
       { "slug": "action", "maxLength": 50 },
       { "slug": "comment", "title": { "fa": "توضیح", "en": "Comment" }, "maxLength": 2000 },
       { "slug": "by", "type": "lookup", "use": "tasks.person" }

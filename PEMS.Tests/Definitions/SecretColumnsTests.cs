@@ -79,7 +79,6 @@ public sealed class SecretColumnsTests
         Model("\"UserName\"", createdAt: "PasswordHash"),
         Model("\"PasswordHash\"", table: "ASPNETUSERS"),
         Model("""{ "column": "PasswordHash", "values": { "a": "b" } }"""),
-        Model("""{ "id": "EmployeeId", "type": "PasswordHash", "types": { "x": "y" } }"""),
         Model("""{ "child": "Token", "table": "AspNetUserTokens", "key": "UserId", "column": "Value" }"""),
         Model("""{ "child": "Token", "table": "AspNetUserTokens", "key": "UserId", "column": "Name", "where": { "Value": "x" } }"""),
         Model("""{ "child": "PasswordHistoryEntry", "key": "UserId", "column": "PasswordHash" }"""),
@@ -88,19 +87,27 @@ public sealed class SecretColumnsTests
         Model("\"PasswordHash\"", table: "Employees").Replace("\"key\": \"Id\"", "\"key\": \"Id\", \"base\": { \"name\": \"AspNetUsers\", \"key\": \"Id\", \"columns\": [\"PasswordHash\"] }", StringComparison.Ordinal),
     };
 
+    [Fact]
+    public void A_column_written_in_a_way_the_engine_does_not_know_is_refused_and_never_read()
+    {
+        var payload = Model("""{ "id": "EmployeeId", "type": "PasswordHash", "types": { "x": "y" } }""");
+        Assert.Contains(new ModelDefinitionKind().Validate(payload, new DefinitionLimits()), e => e.Pointer.StartsWith("/adopt/columns/", StringComparison.Ordinal));
+        Assert.DoesNotContain("PasswordHash", ModelRecords.Parse("secretqa", "unknown", payload).Adopt!.Columns.Values);
+    }
+
     [Theory]
     [MemberData(nameof(Ways))]
     public void A_secret_column_is_refused_when_the_definition_is_checked_and_when_its_table_is_registered(string payload)
     {
         var errors = new List<DefinitionFieldError>();
-        AdoptedSecrets.Check(JsonNode.Parse(payload)!["adopt"], new EntityCatalog(), Database, errors);
+        AdoptedSecrets.Check(JsonNode.Parse(payload)!["adopt"], Database, errors);
         var error = Assert.Single(errors);
         Assert.Equal(("/adopt", "secret-column"), (error.Pointer, error.Code));
         Assert.Contains("cannot adopt a secret column", error.Message, StringComparison.Ordinal);
         Assert.Contains("ستونِ محرمانه", error.MessageFa, StringComparison.Ordinal);
 
         var type = ModelRecords.Parse("secretqa", "refused", payload);
-        Assert.Contains("a secret column is never adopted", Assert.Single(ModelAdoptions.Register(type, new EntityCatalog(), Database)), StringComparison.Ordinal);
+        Assert.Contains("a secret column is never adopted", Assert.Single(ModelAdoptions.Register(type, Database)), StringComparison.Ordinal);
         Assert.Null(ModelAdoptions.TableOf(type.Key));
     }
 
@@ -116,12 +123,12 @@ public sealed class SecretColumnsTests
     {
         var payload = Model("\"password_hash\"").Replace("\"name\": \"AspNetUsers\", \"key\": \"Id\"", table, StringComparison.Ordinal);
         var errors = new List<DefinitionFieldError>();
-        AdoptedTables.Check(JsonNode.Parse(payload)!["adopt"], new EntityCatalog(), Database, errors);
+        AdoptedTables.Check(JsonNode.Parse(payload)!["adopt"], Database, errors);
         var error = Assert.Single(errors);
         Assert.Equal(("/adopt", "foreign-schema"), (error.Pointer, error.Code));
         Assert.Contains(name, error.Message, StringComparison.Ordinal);
         Assert.Contains("جدولِ خودِ محصول", error.MessageFa, StringComparison.Ordinal);
-        Assert.Contains("no table of the product: " + name, Assert.Single(ModelAdoptions.Register(ModelRecords.Parse("secretqa", "schema", payload), new EntityCatalog(), Database)), StringComparison.Ordinal);
+        Assert.Contains("no table of the product: " + name, Assert.Single(ModelAdoptions.Register(ModelRecords.Parse("secretqa", "schema", payload), Database)), StringComparison.Ordinal);
     }
 
     /// <summary>dbo.sysusers and the like: SQL Server answers by a system view, and the EF model knows no such table. The test connection answers that the database has no table of these names.</summary>
@@ -151,18 +158,16 @@ public sealed class SecretColumnsTests
     {
         var connection = new OneRowConnection();
         await using var db = Context(connection);
-        Assert.Empty(await AdoptedTables.NoTableAsync(db, [ModelRecords.Parse("secretqa", "known", Model("\"UserName\""))], new EntityCatalog(), default));
+        Assert.Empty(await AdoptedTables.NoTableAsync(db, [ModelRecords.Parse("secretqa", "known", Model("\"UserName\""))], default));
         Assert.Empty(connection.Asked);
     }
 
     [Fact]
-    public void An_entity_of_the_catalog_and_every_shipped_model_adopt_no_secret()
+    public void Every_shipped_model_adopts_no_secret()
     {
-        var byEntity = JsonNode.Parse("""{ "entity": "ApplicationUser", "columns": { "note": "SecurityStamp" }, "system": {} }""");
-        Assert.Equal(["ApplicationUser.SecurityStamp"], AdoptedSecrets.Of(ModelAdoption.Parse(byEntity)!, EntityCatalog.Default(), Database));
         var shipped = ShippedDefinitions.All("model").Select(m => ModelAdoption.Parse(m.Payload["adopt"])).OfType<ModelAdoption>().ToList();
         Assert.True(shipped.Count > 200);
-        Assert.Empty(shipped.SelectMany(a => AdoptedSecrets.Of(a, EntityCatalog.Default(), Database)));
+        Assert.Empty(shipped.SelectMany(a => AdoptedSecrets.Of(a, Database)));
     }
 
     // ---------------------------------------------------------------- nor is one read
@@ -201,7 +206,7 @@ public sealed class SecretColumnsTests
     {
         var (key, payload) = ("secretqa." + name, Model($"\"{column}\"", table: "QaAccounts"));
         await using var accounts = new Accounts();
-        var refused = ModelAdoptions.Register(ModelRecords.Parse("secretqa", name, payload), new EntityCatalog(), accounts.Model);
+        var refused = ModelAdoptions.Register(ModelRecords.Parse("secretqa", name, payload), accounts.Model);
         if (column == "PasswordHash") Assert.EndsWith("a secret column is never adopted: QaAccounts.PasswordHash.", Assert.Single(refused), StringComparison.Ordinal);
         else Assert.Empty(refused);
         var connection = new OneRowConnection();
@@ -253,8 +258,9 @@ public sealed class SecretColumnsTests
     [Fact]
     public void The_catalog_takes_no_secret_to_read_or_to_write()
     {
-        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<ApplicationUser>("Id", e => e.Readable("PasswordHash")));
-        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<StorageProvider>("StorageProviderId", e => e.Writable("EncryptedPassword")));
+        var errors = new List<DefinitionFieldError>();
+        EntityCatalog.Check(JsonNode.Parse("""{ "entities": { "StorageProvider": { "fields": ["EncryptedPassword"] } } }""")!.AsObject(), errors);
+        Assert.Equal("/entities/StorageProvider/fields", Assert.Single(errors).Pointer);
         Assert.All(EntityCatalog.Default().Names, n => Assert.DoesNotContain(EntityCatalog.Default().Get(n)!.Readable, p => p is "PasswordHash" or "SecurityStamp" or "EncryptedPassword"));
     }
 
@@ -264,8 +270,6 @@ public sealed class SecretColumnsTests
         var byTable = ModelRecords.Parse("secretqa", "log", Model("\"PasswordHash\"")).Adopt;
         Assert.True(AdoptedSecrets.Has(byTable, Database, "PasswordHash"));
         Assert.False(AdoptedSecrets.Has(byTable, Database, "FullName"));
-        var byEntity = ModelAdoption.Parse(JsonNode.Parse("""{ "entity": "StorageProvider", "columns": { "note": "Name" }, "system": {} }"""));
-        Assert.True(AdoptedSecrets.Has(byEntity, Database, "EncryptedPassword"));
         Assert.False(AdoptedSecrets.Has(null, Database, "PasswordHash"));
     }
 }

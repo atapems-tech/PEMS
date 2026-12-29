@@ -405,7 +405,7 @@
             "flow": "warehouse.irn-hold-resolution",
             "idle": "skip",
             "unavailable": "skip",
-            "values": { "recordId": "field:id", "actionType": "literal:Complete", "comment": "literal:Hold resolved" }
+            "values": { "recordId": "field:id", "actionType": "literal:Complete", "comment": { "en": "Hold resolved", "fa": "تعلیق رفع شد" } }
           }
         ]
       }

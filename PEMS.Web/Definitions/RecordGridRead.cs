@@ -176,9 +176,11 @@ internal sealed class RecordGridRead
     {
         if (!_fields.Contains(name))
             return await LabelSqlAsync(name) is { } text ? (text, SqlKind.Text) : await CountedAsync(name) is { } number
-                ? RecordComputedSql.Field(number.Field, number.Sql) : null;
+                ? RecordComputedSql.Field(number.Field, number.Of is { } of && RecordFields.IsUtc(of, number.Field.Name)
+                    ? Clock.LocalSql(number.Sql) : number.Sql) : null;
         if ((_lookups ?? []).Concat(_counts ?? []).Any(o => Str((o as JsonObject)?["name"]) == name)) return null;
-        return _hidden.Contains(name) ? ("NULL", SqlKind.Nothing) : RecordComputedSql.Field(RecordFields.Of(_type, name)!, Read(name));
+        if (_hidden.Contains(name)) return ("NULL", SqlKind.Nothing);
+        return RecordComputedSql.Field(RecordFields.Of(_type, name)!, RecordFields.IsUtc(_type, name) ? Clock.LocalSql(Read(name)) : Read(name));
     }
 
     private async Task<RecordShownColumns.Column?> ShownAsync(string name) => _cap is not null || IsField(name) ? null : await CountedAsync(Source(name))
@@ -265,7 +267,7 @@ internal sealed class RecordGridRead
         var sql = $"SELECT {top}{string.Join(", ", _fields.Select(Read))}{from} ORDER BY {string.Join(", ", order)}{paging};";
         var rows = await RecordDb.RowsAsync(_db, sql, values, _fields, _ct);
         foreach (var row in rows)
-            foreach (var name in row.Keys.ToList()) row[name] = RecordValues.Shown(row[name]);
+            foreach (var name in row.Keys.ToList()) row[name] = RecordValues.Shown(RecordFields.Local(_type, name, row[name]));
         return rows;
     }
 
@@ -313,9 +315,6 @@ internal sealed class RecordGridRead
         var ofFields = _aliases.Where(a => !added.Contains(a.Source)).ToList();
         foreach (var row in rows)
             foreach (var (name, value) in ofFields.Select(a => (a.Name, row.GetValueOrDefault(a.Source))).ToList()) row[name] = value;
-        // the phase access of the record a row belongs to, before the computed columns (they may read it)
-        if (Json(PhaseColumns.Property) is JsonObject phase)
-            await PhaseColumns.FillAsync(_services, phase, Str(phase["record"]) ?? "id", rows, _request.Roles, _request.Culture);
         await RecordReadColumns.ApplyAsync(_services, _db, rows, _request.Parameters, _request.Roles, _request.UserName, Asked, _ct);
         await RecordLinkTexts.ApplyAsync(_services, rows, _request.Parameters, _request.Roles, _ct);
         foreach (var (name, source) in _aliases.Where(a => added.Contains(a.Source)))

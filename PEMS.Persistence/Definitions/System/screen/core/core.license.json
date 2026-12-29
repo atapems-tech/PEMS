@@ -59,7 +59,13 @@
             "kind": "select",
             "label": { "en": "Request type", "fa": "نوع درخواست" },
             "required": true,
-            "options": [{ "value": "activation" }, { "value": "renewal" }, { "value": "refresh" }, { "value": "transfer" }, { "value": "restore" }]
+            "options": [
+              { "value": "activation", "label": { "en": "Activation", "fa": "فعال‌سازی" } },
+              { "value": "renewal", "label": { "en": "Renewal", "fa": "تمدید" } },
+              { "value": "refresh", "label": { "en": "Refresh", "fa": "تازه‌سازی" } },
+              { "value": "transfer", "label": { "en": "Transfer", "fa": "انتقال" } },
+              { "value": "restore", "label": { "en": "Restore", "fa": "بازیابی" } }
+            ]
           },
           { "name": "customerRef", "label": { "en": "Customer reference", "fa": "مرجع مشتری" }, "required": true, "maxLength": 64, "kind": null },
           { "name": "orderRef", "label": { "en": "Order reference", "fa": "مرجع سفارش" }, "maxLength": 64, "kind": null },

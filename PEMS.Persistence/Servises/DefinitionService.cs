@@ -29,7 +29,6 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
     private readonly IReadOnlyList<IDefinitionKeyedCheck> _keyedChecks;
     private readonly IReadOnlyList<IDefinitionsChanged> _changed;
     private readonly ILogger<DefinitionService>? _log;
-    private readonly TimeProvider _clock;
 
     /// <param name="published">what follows a publish (the schema of a module or a model); none in the tests that do not need it.</param>
     /// <param name="drafted">what follows a saved or discarded draft (the change set of a module, model, screen or workflow); none in the tests
@@ -43,7 +42,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         IEnumerable<IDefinitionPart> kinds, DefinitionLimits limits, DefinitionStore store, IEnumerable<IDefinitionPublished>? published = null,
         IEnumerable<IDefinitionDrafted>? drafted = null, IEnumerable<IDefinitionKeyedCheck>? keyedChecks = null,
             IEnumerable<IDefinitionsChanged>? changed = null,
-        ILogger<DefinitionService>? log = null, TimeProvider? clock = null)
+        ILogger<DefinitionService>? log = null)
     {
         _db = db;
         _kinds = kinds.ToDictionary(k => k.Key, StringComparer.Ordinal);
@@ -54,7 +53,6 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         _keyedChecks = keyedChecks?.ToList() ?? [];
         _changed = changed?.ToList() ?? [];
         _log = log;
-        _clock = clock ?? TimeProvider.System;
     }
 
     public async Task<DefinitionPageResult> ListAsync(DefinitionListQuery q, CancellationToken ct = default)
@@ -126,11 +124,9 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         var key = (c.Key ?? "").Trim();
         if (!DefinitionSections.IsContainerKind(kind)) errors.Add(UnknownKind("/kind", kind));
         if (key.Length is 0 or > 200 || !KeyPattern.IsMatch(key))
-            errors.Add(Err("/key", "invalid-key", "Def_Err_InvalidKey", "Use lower-case letters, digits and . _ - "
-                + "(for example work-orders.list).", "حروف کوچک انگلیسی، رقم و . _ - به کار ببرید (مانند work-orders.list)."));
+            errors.Add(Told("/key", "invalid-key", "Def_Err_InvalidKey", "definition.keyShape"));
         if (appKey.Length > 100 || !AppKeyPattern.IsMatch(appKey))
-            errors.Add(Err("/appKey", "invalid-app-key", "Def_Err_InvalidAppKey",
-                "Use lower-case letters, digits and -.", "حروف کوچک انگلیسی، رقم و - به کار ببرید."));
+            errors.Add(Told("/appKey", "invalid-app-key", "Def_Err_InvalidAppKey", "definition.appKeyShape"));
         CheckTexts(c.TitleJson, c.DescriptionJson, errors);
         var canonical = Canonicalize(c.PayloadJson, out var payloadError);
         if (payloadError != null) errors.Add(payloadError with { Pointer = "/payload" });
@@ -140,7 +136,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
             return DetailOutcome.Fail(DefinitionFailure.Conflict, "duplicate-key");
 
         var (def, first) = AddDefinition(new(kind, key, appKey, c.TitleJson, c.DescriptionJson, canonical!), DefinitionOrigin.Customer, c.ChangeSummary,
-            _clock.GetUtcNow().UtcDateTime, actor);
+            Clock.UtcNow, actor);
         if (!await SaveAsync(ct)) return DetailOutcome.Fail(DefinitionFailure.Conflict, "duplicate-key");
         await DraftedAsync(def, first, actor, ct);
         return DetailOutcome.Ok(Detail(def));
@@ -166,11 +162,9 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
     private static void CheckTexts(string titleJson, string? descriptionJson, List<DefinitionFieldError> errors)
     {
         if (!IsJsonValue(titleJson))
-            errors.Add(Err("/title", "invalid-json", "Def_Err_InvalidJson",
-                "The title must be a string or a language map.", "عنوان باید متن یا فهرستی از متن هر زبان باشد."));
+            errors.Add(Told("/title", "invalid-json", "Def_Err_InvalidJson", "definition.titleMustStringLanguageMap"));
         if (descriptionJson != null && !IsJsonValue(descriptionJson))
-            errors.Add(Err("/description", "invalid-json", "Def_Err_InvalidJson",
-                "The description must be a string or a language map.", "توضیح باید متن یا فهرستی از متن هر زبان باشد."));
+            errors.Add(Told("/description", "invalid-json", "Def_Err_InvalidJson", "definition.descriptionMustStringLanguageMap"));
     }
 
     public async Task<VersionOutcome> CreateDraftAsync(int id, int? fromVersion, long expectedEnvelopeRevision, string actor, CancellationToken ct = default)
@@ -185,7 +179,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
             return VersionOutcome.Fail(DefinitionFailure.Conflict, fromVersion != null ? "version-not-found" : "no-published-version");
 
         Touch(def, expectedEnvelopeRevision);
-        var draft = AddVersion(def, source.PayloadJson, $"Draft from version {source.VersionNumber}", _clock.GetUtcNow().UtcDateTime, actor,
+        var draft = AddVersion(def, source.PayloadJson, $"Draft from version {source.VersionNumber}", Clock.UtcNow, actor,
             source.DefinitionVersionId);
         if (!await SaveAsync(ct)) return VersionOutcome.Stale();
         await DraftedAsync(def, draft, actor, ct);
@@ -286,7 +280,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
 
         Touch(def, expectedEnvelopeRevision);
         var copy = AddVersion(def, target.PayloadJson, changeSummary ?? $"Rollback to version {target.VersionNumber}",
-            _clock.GetUtcNow().UtcDateTime, actor, target.DefinitionVersionId);
+            Clock.UtcNow, actor, target.DefinitionVersionId);
         copy.PayloadSchemaVersion = target.PayloadSchemaVersion;
         (copy.TitleJson, copy.DescriptionJson) = (target.TitleJson, target.DescriptionJson);
         return await PublishAndTellAsync(def, copy, actor, ct, envelopeAlreadyTouched: true);

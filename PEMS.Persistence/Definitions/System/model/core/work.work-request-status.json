@@ -19,8 +19,8 @@
     },
     "fields": [
       { "slug": "work-request", "type": "lookup", "title": { "en": "Work request", "fa": "درخواست کار" }, "target": "work.work-request" },
-      { "slug": "from-status" },
-      { "slug": "to-status" },
+      { "slug": "from-status", "choices": "work.work-request.status" },
+      { "slug": "to-status", "choices": "work.work-request.status" },
       { "slug": "changed-by", "use": "work.changed-by" },
       { "slug": "changed-date", "type": "datetime", "title": { "en": "Date", "fa": "تاریخ" }, "default": "$now" },
       { "slug": "reason" }

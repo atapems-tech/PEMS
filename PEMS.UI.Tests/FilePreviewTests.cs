@@ -12,7 +12,7 @@ public sealed class FilePreviewTests
     public void A_source_is_shown_in_a_named_lazy_frame()
     {
         var html = Render(("Src", "/Files/Preview/12"), ("Title", (TranslatableText)"Drawing <A>.pdf"), ("Id", "pv"));
-        Assert.Contains("<div class=\"pems-file-preview\" id=\"pv\">", html);
+        Assert.Contains("<div class=\"pems-file-preview\" id=\"pv\" data-pems-open=\"Preview &amp; annotate\">", html);
         Assert.Contains("<iframe class=\"pems-file-preview__frame\" src=\"/Files/Preview/12\" title=\"Drawing &lt;A&gt;.pdf\" loading=\"lazy\" referrerpolicy=\"same-origin\"></iframe>", html);
     }
 

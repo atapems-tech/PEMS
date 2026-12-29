@@ -478,6 +478,20 @@
             }
           },
           {
+            "as": "vote",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "act": "values.decision == 'Approved' ? 'Approve' : 'Reject'",
+                "comment": "trim(coalesce(values.comment, '')) == '' ? values.discipline : values.comment",
+                "role": "pick(values.discipline, 'Engineering', (settings['supply.contract-reviewers']['engineering']), 'TechnicalInspection', (settings['supply.contract-reviewers']['technical-inspection']), 'Legal', (settings['supply.contract-reviewers']['legal']), 'Finance', (settings['supply.contract-reviewers']['finance']), 'Procurement', (settings['supply.contract-reviewers']['procurement']), 'HSE', (settings['supply.contract-reviewers']['hse']))"
+              }
+            },
+            "values": {
+              "discipline": "field:disciplineRole"
+            }
+          },
+          {
             "as": "decision",
             "handler": "record.update",
             "parameters": {
@@ -501,7 +515,7 @@
                     "en": "You are not allowed to record the review of this discipline.",
                     "fa": "شما مجاز به ثبت بازبینی این رشته نیستید."
                   },
-                  "when": "not hasRole((pick(row.discipline, 'Engineering', 'EngineeringManager', 'TechnicalInspection', 'QAManager', 'Procurement', 'ContractManager', 'Legal', 'Legal', 'Finance', 'Finance', 'HSE', 'HSE')))"
+                  "when": "not hasRole(values.reviewerRole)"
                 }
               ],
               "gate": "decide",
@@ -518,21 +532,8 @@
               "decision": "field:decision",
               "id": "step:review.id",
               "reviewDate": "literal:$now",
-              "reviewerId": "context:employeeId"
-            }
-          },
-          {
-            "as": "vote",
-            "handler": "values.compute",
-            "parameters": {
-              "values": {
-                "act": "values.decision == 'Approved' ? 'Approve' : 'Reject'",
-                "comment": "trim(coalesce(values.comment, '')) == '' ? values.discipline : values.comment",
-                "role": "pick(values.discipline, 'Engineering', 'EngineeringManager', 'TechnicalInspection', 'QAManager', 'Procurement', 'ContractManager', values.discipline)"
-              }
-            },
-            "values": {
-              "discipline": "field:disciplineRole"
+              "reviewerId": "context:employeeId",
+              "reviewerRole": "step:vote.role"
             }
           },
           {
@@ -921,6 +922,15 @@
             }
           },
           {
+            "as": "roles",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "all": "(settings['supply.contract-reviewers']['engineering']) + ',' + (settings['supply.contract-reviewers']['technical-inspection']) + ',' + (settings['supply.contract-reviewers']['legal']) + ',' + (settings['supply.contract-reviewers']['finance']) + ',' + (settings['supply.contract-reviewers']['procurement']) + ',' + (settings['supply.contract-reviewers']['hse'])"
+              }
+            }
+          },
+          {
             "as": "approval",
             "handler": "workflow.start",
             "parameters": {
@@ -928,7 +938,7 @@
               "recordType": "supply.contract"
             },
             "values": {
-              "participants": "literal:EngineeringManager,QAManager,Legal,Finance,ContractManager,HSE",
+              "participants": "step:roles.all",
               "recordId": "field:contractId"
             }
           }
@@ -1451,11 +1461,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1501,7 +1511,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "textArea",
           "label": {
             "en": "Document type",
             "fa": "نوع سند"
@@ -1510,6 +1520,7 @@
           "maxLength": 100,
           "multiple": false,
           "name": "documentType",
+          "optionsFrom": "supply.contract-document.document-type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1594,11 +1605,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1644,7 +1655,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "textArea",
           "label": {
             "en": "Document type",
             "fa": "نوع سند"
@@ -1653,6 +1664,7 @@
           "maxLength": 100,
           "multiple": false,
           "name": "documentType",
+          "optionsFrom": "supply.contract-document.document-type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1714,7 +1726,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Criticality class",
             "fa": "کلاس بحرانی‌بودن"
@@ -1723,6 +1735,7 @@
           "maxLength": 10,
           "multiple": false,
           "name": "criticalityClass",
+          "optionsFrom": "supply.contract-approval-rule.criticality-class.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1891,7 +1904,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Criticality class",
             "fa": "کلاس بحرانی‌بودن"
@@ -1900,6 +1913,7 @@
           "maxLength": 10,
           "multiple": false,
           "name": "criticalityClass",
+          "optionsFrom": "supply.contract-approval-rule.criticality-class.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2874,11 +2888,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2964,11 +2978,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3180,44 +3194,20 @@
           "slugFrozen": false
         },
         "decision": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
           "kind": "select",
           "label": {
             "en": "Decision",
             "fa": "تصمیم"
           },
-          "labelHidden": false,
-          "multiple": false,
           "name": "decision",
-          "options": [
-            {
-              "label": {
-                "en": "Approved",
-                "fa": "تأیید"
-              },
-              "value": "Approved"
-            },
-            {
-              "label": {
-                "en": "Rejected",
-                "fa": "رد"
-              },
-              "value": "Rejected"
-            }
-          ],
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
+          "options": {
+            "of": "supply.contract-review.decision",
+            "only": [
+              "approved",
+              "rejected"
+            ]
+          },
+          "required": true
         },
         "disciplineRole": {
           "autoFocus": false,
@@ -3231,50 +3221,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "disciplineRole",
-          "options": [
-            {
-              "label": {
-                "en": "Engineering",
-                "fa": "مهندسی"
-              },
-              "value": "Engineering"
-            },
-            {
-              "label": {
-                "en": "Technical inspection",
-                "fa": "بازرسی فنی"
-              },
-              "value": "TechnicalInspection"
-            },
-            {
-              "label": {
-                "en": "Legal",
-                "fa": "حقوقی"
-              },
-              "value": "Legal"
-            },
-            {
-              "label": {
-                "en": "Finance",
-                "fa": "مالی"
-              },
-              "value": "Finance"
-            },
-            {
-              "label": {
-                "en": "Procurement",
-                "fa": "تدارکات"
-              },
-              "value": "Procurement"
-            },
-            {
-              "label": {
-                "en": "HSE",
-                "fa": "HSE"
-              },
-              "value": "HSE"
-            }
-          ],
+          "optionsFrom": "supply.contract-review.discipline.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3355,44 +3302,20 @@
           "slugFrozen": false
         },
         "decision": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
           "kind": "select",
           "label": {
             "en": "Decision",
             "fa": "تصمیم"
           },
-          "labelHidden": false,
-          "multiple": false,
           "name": "decision",
-          "options": [
-            {
-              "label": {
-                "en": "Approved",
-                "fa": "تأیید"
-              },
-              "value": "Approved"
-            },
-            {
-              "label": {
-                "en": "Rejected",
-                "fa": "رد"
-              },
-              "value": "Rejected"
-            }
-          ],
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
+          "options": {
+            "of": "supply.contract-review.decision",
+            "only": [
+              "approved",
+              "rejected"
+            ]
+          },
+          "required": true
         },
         "disciplineRole": {
           "autoFocus": false,
@@ -3406,50 +3329,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "disciplineRole",
-          "options": [
-            {
-              "label": {
-                "en": "Engineering",
-                "fa": "مهندسی"
-              },
-              "value": "Engineering"
-            },
-            {
-              "label": {
-                "en": "Technical inspection",
-                "fa": "بازرسی فنی"
-              },
-              "value": "TechnicalInspection"
-            },
-            {
-              "label": {
-                "en": "Legal",
-                "fa": "حقوقی"
-              },
-              "value": "Legal"
-            },
-            {
-              "label": {
-                "en": "Finance",
-                "fa": "مالی"
-              },
-              "value": "Finance"
-            },
-            {
-              "label": {
-                "en": "Procurement",
-                "fa": "تدارکات"
-              },
-              "value": "Procurement"
-            },
-            {
-              "label": {
-                "en": "HSE",
-                "fa": "HSE"
-              },
-              "value": "HSE"
-            }
-          ],
+          "optionsFrom": "supply.contract-review.discipline.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3649,6 +3529,7 @@
           "maxLength": 50,
           "multiple": false,
           "name": "changeType",
+          "optionsFrom": "supply.contract-revision.change-type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3664,11 +3545,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3791,6 +3672,7 @@
           "maxLength": 50,
           "multiple": false,
           "name": "changeType",
+          "optionsFrom": "supply.contract-revision.change-type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3806,11 +3688,11 @@
         "contractId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Contract id",
-            "fa": "شناسه‌ی قرارداد"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,

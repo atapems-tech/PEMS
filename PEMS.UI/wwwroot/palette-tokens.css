@@ -47,9 +47,7 @@
     --auth-login-card-glow: rgba(14, 165, 233, .25);
     --auth-login-card-line: rgba(56, 189, 248, .45);
     --auth-login-card-shadow: rgba(0, 6, 20, .65);
-    --auth-login-check-bg: rgba(12, 34, 58, .8);
     --auth-login-check-fill: #00b4d8;
-    --auth-login-check-line: rgba(56, 189, 248, .6);
     --auth-login-check-text: #c2dcf2;
     --auth-login-cta-end: #ffa500;
     --auth-login-cta-middle: #ff8c00;
@@ -89,20 +87,12 @@
     --auth-title-shadow: rgba(0, 0, 0, .5);
     --pems-badge-danger-bg: #ffdad6;
     --pems-badge-danger-text: #93000a;
-    --pems-badge-dark-danger-bg: #5a1d19;
-    --pems-badge-dark-danger-text: #ffd0cb;
-    --pems-badge-dark-info-bg: #12365a;
-    --pems-badge-dark-info-text: #cfe4ff;
-    --pems-badge-dark-neutral-bg: #2a3444;
-    --pems-badge-dark-neutral-text: #e4e9f0;
-    --pems-badge-dark-success-bg: #143d24;
-    --pems-badge-dark-success-text: #b8e6c6;
-    --pems-badge-dark-warning-bg: #4a3210;
-    --pems-badge-dark-warning-text: #ffd9a3;
     --pems-badge-info-bg: #d1e4ff;
     --pems-badge-info-text: #00497c;
     --pems-badge-neutral-bg: #e3e8ef;
     --pems-badge-neutral-text: #2c3a4d;
+    --pems-badge-primary-bg: #d1e4ff;
+    --pems-badge-primary-text: #00497c;
     --pems-badge-success-bg: #e6f4ea;
     --pems-badge-success-text: #137333;
     --pems-badge-warning-bg: #fff0d6;
@@ -130,18 +120,6 @@
     --pems-frieze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='6' viewBox='0 0 24 6'%3E%3Crect y='5' width='2\
 4' height='1' fill='%231bc5b3' fill-opacity='.55'/%3E%3Cpath d='M12 .4 15.4 3 12 5.6 8.6 3z' fill='%231bc5b3'/%3E%3Cpath d='M3.2 3h3.4M17.4 3h3.4' str\
 oke='%232c5fb8' stroke-width='1'/%3E%3Ccircle cx='0' cy='3' r='1' fill='%23e5b04a'/%3E%3Ccircle cx='24' cy='3' r='1' fill='%23e5b04a'/%3E%3C/svg%3E");
-    --pems-glass-badge-danger-bg: #5a211d;
-    --pems-glass-badge-danger-text: #ffd6d1;
-    --pems-glass-badge-info-bg: #1b3566;
-    --pems-glass-badge-info-text: #d3e3ff;
-    --pems-glass-badge-neutral-bg: #1b3441;
-    --pems-glass-badge-neutral-text: #dcebea;
-    --pems-glass-badge-primary-bg: #0a4a4a;
-    --pems-glass-badge-primary-text: #c3f5ee;
-    --pems-glass-badge-success-bg: #123f2e;
-    --pems-glass-badge-success-text: #bdf2d3;
-    --pems-glass-badge-warning-bg: #4d3a12;
-    --pems-glass-badge-warning-text: #ffe0a6;
     --pems-glass-brand-glow: rgba(27, 197, 179, .2);
     --pems-glass-brand-ring: rgba(229, 176, 74, .65);
     --pems-glass-button-pressed-bg: rgba(27, 197, 179, .24);

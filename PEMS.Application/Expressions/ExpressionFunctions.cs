@@ -88,8 +88,7 @@ public static partial class ExpressionCompiler
             ["alphanumeric"] = OfText(s => string.Concat(s.Where(char.IsLetterOrDigit))),
             ["collapse"] = OfText(Collapse),
             ["plainText"] = OfText(HtmlText),   // the words of a rich text, without its tags
-            ["text"] = new(1, 1, a => a[0] switch { null => "", bool b => b ? "true"
-                : "false", double d => NumberText(d), string s => s, _ => throw a.Wrong($"text cannot show {Eval.Kind(a[0])}.") }),
+            ["text"] = new(1, 1, Shown),
             ["left"] = new(2, 2, a => a[0] is null ? null : a.Text(0)[..Taken(a)]),
             ["right"] = new(2, 2, a => a[0] is null ? null : a.Text(0)[^Taken(a)..]),
             ["padLeft"] = new(2, 3, PadLeft),
@@ -128,6 +127,8 @@ public static partial class ExpressionCompiler
                 ["day"] = new(1, 1, a => (double?)a.Date(0)?.Day),
             ["jalaliYear"] = OfJalali((calendar, d) => calendar.GetYear(d)), ["jalaliMonth"] = OfJalali((calendar, d) => calendar.GetMonth(d)),
                 ["jalaliDay"] = OfJalali((calendar, d) => calendar.GetDayOfMonth(d)),
+            // the day of a date or a date-time as a text (yyyy-MM-dd); "" for nothing
+            ["dateOf"] = new(1, 1, a => Shown(a) is var shown && shown.Length > 10 ? shown[..10] : shown),
             ["addDays"] = new(2, 2, a => a.Date(0) is { } d && a[1] is double days ? Iso(d.AddDays(days)) : null),
             ["diffDays"] = new(2, 2, a => (a.Date(0) - a.Date(1))?.TotalDays),
             ["dueState"] = new(2, 2, DueState),
@@ -164,6 +165,12 @@ public static partial class ExpressionCompiler
         private static string Iso(DateTime d) => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
         private static string IsoTime(DateTime d) => d.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
+
+        private static string Shown(FunctionArgs a) => a[0] switch
+        {
+            null => "", bool b => b ? "true" : "false", double d => NumberText(d), string s => s,
+            _ => throw a.Wrong($"text cannot show {Eval.Kind(a[0])}."),
+        };
 
         private static string NumberText(double d) => d == Math.Floor(d) && Math.Abs(d) < 1e15 ? ((long)d).ToString(CultureInfo.InvariantCulture)
             : d.ToString("R", CultureInfo.InvariantCulture);
@@ -301,10 +308,9 @@ public static partial class ExpressionCompiler
         private static string Normalize(string s)
         {
             var sb = new StringBuilder(s.Length);
-            foreach (var ch in s.Select(Validation.FieldValidator.Digit))
+            foreach (var ch in s.Select(Validation.FieldValidator.Compared))
             {
-                if (ch == 'ي' || ch == 'ى') sb.Append('ی');
-                else if (ch == 'ك') sb.Append('ک');
+                if (ch == 'ى') sb.Append('ی');
                 else if (ch is 'ـ' or '‌' or '​' or '‍') continue;
                 else sb.Append(ch);
             }

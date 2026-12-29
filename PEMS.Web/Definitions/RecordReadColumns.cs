@@ -118,7 +118,7 @@ public static partial class RecordReadColumns
         var by = Str(count["order"]) is { } order ? RecordSql.Column(child, order) : "NULL";
         var separator = filter.Param(Str(count["separator"]) ?? ", ");
         var composed = RecordListTexts.Sql(child, text, filter.Param, models);
-        return $"SELECT x.[k], STRING_AGG(CONVERT(nvarchar(max), x.[v]), {separator}) WITHIN GROUP (ORDER BY x.[o], x.[i]) AS [v] "
+        return $"SELECT x.[k], STRING_AGG(CONVERT(nvarchar(max), x.[v]), {separator}) WITHIN GROUP (ORDER BY x.[o], x.[i], x.[v]) AS [v] "
             + $"FROM (SELECT {parent} AS [k], {composed} AS [v], {by} AS [o], {RecordSql.Column(child, "id")} AS [i] FROM {from}) x GROUP BY x.[k];";
     }
 
@@ -304,7 +304,7 @@ public static partial class RecordReadColumns
         var models = Str(c["text"]) is { } text ? await RecordListTexts.ReadableAsync(services, child, text, RecordLookups.UnderGrid(c), roles, ct) : null;
         foreach (var found in await RecordDb.RowsAsync(db, CountSql(child, bound, keys, roles, userName, p, probe.Targets, between, own, models), p, ["k", "v"],
             ct))
-            if (RecordLookups.Id(found["k"]) is { } parent) values[parent] = RecordValues.Shown(found["v"]);
+            if (RecordLookups.Id(found["k"]) is { } parent) values[parent] = RecordValues.Shown(RecordFields.Local(child, Str(c["field"]) ?? "", found["v"]));
         return values;
     }
 

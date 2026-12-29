@@ -29,6 +29,18 @@ public sealed class PageRendererTests : IDisposable
 
     public void Dispose() => _files.Dispose();
 
+    [Fact]
+    public void A_figure_takes_the_value_of_its_row_without_a_map()
+    {
+        var catalog = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider
+            .GetRequiredService<ComponentManifestCatalog>();
+        var options = new JsonObject { ["label"] = "Cost" };
+
+        PageRenderer.ApplyRecord(options, new JsonObject { ["source"] = "/d/totals" }, new JsonObject { ["field"] = "cost", ["value"] = "12" }, catalog.Get("kpi-tile"), En);
+
+        Assert.Equal("""{"label":"Cost","value":"12"}""", options.ToJsonString());
+    }
+
     private static readonly CultureInfo Fa = new("fa");
     private static readonly CultureInfo En = new("en");
 
@@ -181,9 +193,9 @@ public sealed class PageRendererTests : IDisposable
         Assert.Contains("RevBody", en.Html);
         Assert.Contains("region-tabs-content-panel-revs\" class=\"pems-tabs__panel\" aria-labelledby=\"region-tabs-content-tab-revs\" hidden>", en.Html);
 
-        var fa = await _renderer.RenderAsync(page, Request(), Fa);
-        Assert.Contains(">فایل‌ها</button>", fa.Html);
-        Assert.Contains(">ویرایش‌ها</button>", fa.Html);
+        var fa = System.Net.WebUtility.HtmlDecode((await _renderer.RenderAsync(page, Request(), Fa)).Html);
+        Assert.Contains(">فایل‌ها</button>", fa);
+        Assert.Contains(">ویرایش‌ها</button>", fa);
     }
 
     [Fact]

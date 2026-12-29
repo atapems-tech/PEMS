@@ -137,7 +137,8 @@ public sealed partial class StepsAction(IServiceProvider services, IActionTransa
 
     public const string HandlerKey = "action.steps";
     /// <summary>The signed-in user's employee id / user id as a step value source (a key of a record.save that is the actor).</summary>
-    public const string ContextEmployee = "context:employeeId", ContextUserId = "context:userId", ContextUserName = "context:userName";
+    public const string ContextEmployee = "context:employeeId", ContextUserId = "context:userId", ContextUserName = "context:userName",
+        ContextIp = "context:ip";
     public const int MaxSteps = 20;
     /// <summary><c>"afterRefusal": true</c>: the step waits, with the values it has at its place; it runs only when a later step refuses, after the rollback,
     /// so its row says who was refused and why. Its own result never changes the refusal.</summary>
@@ -193,7 +194,9 @@ public sealed partial class StepsAction(IServiceProvider services, IActionTransa
             }
 
             if (step["values"] is JsonObject values)
-                foreach (var (target, source) in values) CheckSource($"{at}/values/{target}", Str(source) ?? "", earlier, errors);
+                foreach (var (target, source) in values)
+                    foreach (var said in IsInBoth(source) ? new[] { "fa", "en" }.Select(l => StepTexts.Prefix + Str(source![l])) : new[] { Str(source) ?? "" })
+                        CheckSource($"{at}/values/{target}", said, earlier, errors);
             else if (step["values"] is not null) errors.WrongType($"{at}/values", "values is an object.");
             if (step["when"] is { } when) CheckWhen($"{at}/when", when, errors);
 
@@ -231,8 +234,9 @@ public sealed partial class StepsAction(IServiceProvider services, IActionTransa
             foreach (var unknown in StepTexts.Steps(text).Where(n => !earlier.ContainsKey(n))) Unknown(unknown);
         }
         else if (!(text.StartsWith("field:", StringComparison.Ordinal) && text.Length > 6 || text.StartsWith("literal:", StringComparison.Ordinal)
-            || text is ContextEmployee or ContextUserId or ContextUserName))
-            Wrong("A source is field:name, literal:text, text:line, step:name.key, context:employeeId, context:userId or context:userName.");
+            || text is ContextEmployee or ContextUserId or ContextUserName or ContextIp))
+            Wrong("A source is field:name, literal:text, text:line (or the line in fa and en), step:name.key, "
+                + "context:employeeId, context:userId, context:userName or context:ip.");
     }
 
     // a step with a when runs only when it holds

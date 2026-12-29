@@ -7,7 +7,7 @@ namespace PEMS.Web.Definitions;
 public static class RecordShownColumns
 {
     /// <summary>What a column is worth in SQL for each row of the grid; <paramref name="Field"/> gives the type a filter value is read as.</summary>
-    public sealed record Column(string Sql, RecordField Field);
+    public sealed record Column(string Sql, RecordField Field, RecordType? Of = null);
 
     private const string NoValue = "(SELECT CAST(NULL AS nvarchar(1)))";   // a sub-select: SQL Server refuses a bare constant in an ORDER BY
     private const string Zero = "(SELECT 0)";
@@ -68,7 +68,7 @@ public static class RecordShownColumns
             .Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))) { ["where"] = where?.DeepClone() };
         var between = await RecordCountThrough.BetweenAsync(child, Str(count["parent"]), key => types.GetAsync(key, ct));
         var sql = RecordReadColumns.CountSql(child, bound, null, roles, userName, sqlParameters, probe.Targets, between);
-        return new Column(CountValue(sql, on is null ? RecordSql.Column(type, "id") : RecordSql.Column(type, on), measure), valued);
+        return new Column(CountValue(sql, on is null ? RecordSql.Column(type, "id") : RecordSql.Column(type, on), measure), valued, child);
     }
 
     /// <summary>The value of the row whose key is <paramref name="key"/> in the read of a count over every parent (<see cref="RecordReadColumns.CountSql"/>
@@ -119,7 +119,8 @@ public static class RecordShownColumns
         string Value(string text)
         {
             var value = RecordValues.Convert(column.Field, text.Trim(), null);
-            return value is EntityJson.NotConvertible ? throw new GridQueryException($"'{text}' is not a value of '{f.Field}'.") : param(value);
+            if (value is EntityJson.NotConvertible) throw new GridQueryException($"'{text}' is not a value of '{f.Field}'.");
+            return param(column.Of is { } of ? RecordFields.Stored(of, column.Field.Name, value) : value);
         }
         var sql = column.Sql;
         switch (f.Op)

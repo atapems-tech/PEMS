@@ -492,10 +492,28 @@
                   "when": "isEmpty(values.employee)"
                 }
               ],
+              "texts": {
+                "action": {
+                  "en": " - action: {{action}}",
+                  "fa": " - اقدام: {{action}}"
+                },
+                "alarm": {
+                  "en": "Alarm {{tag}} ({{type}}): cause «{{cause}}» → effect «{{effect}}»",
+                  "fa": "آلارم {{tag}} ({{type}}): علت «{{cause}}» → نتیجه «{{effect}}»"
+                },
+                "signal": {
+                  "en": " (signal: {{signal}})",
+                  "fa": " (سیگنال: {{signal}})"
+                },
+                "title": {
+                  "en": "I&C Alarm/Trip - {{tag}} - Equipment #{{equipment}}",
+                  "fa": "آلارم/تریپ ابزار دقیق - {{tag}} - تجهیز #{{equipment}}"
+                }
+              },
               "values": {
-                "condition": "'آلارم ' + values.alarmTag + ' (' + values.alarmType + '): علت «' + values.cause + '» → نتیجه «' + values.effect + '»' + (isEmpty(values.actionType) ? '' : (' - اقدام: ' + values.actionType)) + (isEmpty(values.tripSignal) ? '' : (' (سیگنال: ' + values.tripSignal + ')')) + '.'",
+                "condition": "fillTokens(step.texts.alarm, 'tag', (coalesce(values.alarmTag, '')), 'type', (coalesce(values.alarmType, '')), 'cause', coalesce(values.cause, ''), 'effect', coalesce(values.effect, '')) + (isEmpty(values.actionType) ? '' : fillTokens(step.texts.action, 'action', values.actionType)) + (isEmpty(values.tripSignal) ? '' : fillTokens(step.texts.signal, 'signal', values.tripSignal)) + '.'",
                 "priority": "(values.alarmPriority == 'Critical' or values.alarmPriority == 'High') ? values.alarmPriority : 'High'",
-                "title": "'I&C Alarm/Trip - ' + values.alarmTag + ' - Equipment #' + values.equipment"
+                "title": "fillTokens(step.texts.title, 'tag', (coalesce(values.alarmTag, '')), 'equipment', text(values.equipment))"
               }
             },
             "values": {
@@ -1126,11 +1144,11 @@
         "instrumentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Instrument id",
-            "fa": "شناسه ابزار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1346,11 +1364,11 @@
         "instrumentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Instrument id",
-            "fa": "شناسه ابزار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -2381,6 +2399,7 @@
           "maxLength": 200,
           "multiple": false,
           "name": "controllerType",
+          "optionsFrom": "assets.control-loop.controller-type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2550,6 +2569,7 @@
           "maxLength": 200,
           "multiple": false,
           "name": "controllerType",
+          "optionsFrom": "assets.control-loop.controller-type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2774,6 +2794,7 @@
           "maxLength": 100,
           "multiple": false,
           "name": "instrumentType",
+          "optionsFrom": "assets.instrument.instrument-type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2897,6 +2918,7 @@
           "maxLength": 100,
           "multiple": false,
           "name": "signalClass",
+          "optionsFrom": "assets.instrument.signal-class.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2922,6 +2944,7 @@
           "maxLength": 100,
           "multiple": false,
           "name": "signalType",
+          "optionsFrom": "assets.instrument.signal-type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3097,6 +3120,7 @@
           "maxLength": 100,
           "multiple": false,
           "name": "instrumentType",
+          "optionsFrom": "assets.instrument.instrument-type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3220,6 +3244,7 @@
           "maxLength": 100,
           "multiple": false,
           "name": "signalClass",
+          "optionsFrom": "assets.instrument.signal-class.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3245,6 +3270,7 @@
           "maxLength": 100,
           "multiple": false,
           "name": "signalType",
+          "optionsFrom": "assets.instrument.signal-type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3665,6 +3691,7 @@
           "maxLength": 100,
           "multiple": false,
           "name": "instrumentType",
+          "optionsFrom": "assets.instrument.instrument-type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3963,6 +3990,7 @@
           "maxLength": 200,
           "multiple": false,
           "name": "signalClass",
+          "optionsFrom": "assets.instrument.signal-class.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3988,6 +4016,7 @@
           "maxLength": 200,
           "multiple": false,
           "name": "signalType",
+          "optionsFrom": "assets.instrument.signal-type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -4088,6 +4117,7 @@
           "maxLength": 200,
           "multiple": false,
           "name": "tempClass",
+          "optionsFrom": "assets.instrument.temp-class.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -4532,6 +4562,7 @@
           "maxLength": 100,
           "multiple": false,
           "name": "instrumentType",
+          "optionsFrom": "assets.instrument.instrument-type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -4830,6 +4861,7 @@
           "maxLength": 200,
           "multiple": false,
           "name": "signalClass",
+          "optionsFrom": "assets.instrument.signal-class.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -4855,6 +4887,7 @@
           "maxLength": 200,
           "multiple": false,
           "name": "signalType",
+          "optionsFrom": "assets.instrument.signal-type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -4955,6 +4988,7 @@
           "maxLength": 200,
           "multiple": false,
           "name": "tempClass",
+          "optionsFrom": "assets.instrument.temp-class.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,

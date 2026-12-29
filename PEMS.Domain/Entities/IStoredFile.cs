@@ -12,6 +12,10 @@ public interface IStoredFile
     string? FileHash { get; set; }
     bool IsOfficial { get; set; }
     int? UploadedById { get; set; }
+
+    /// <summary>The number of the record the file was sent on to, of whatever kind; it says no owner.</summary>
+    int? RoutedEntityId { get; set; }
+
     DateTime UploadDate { get; set; }
     string AIStatus { get; set; }
     bool IsActive { get; set; }

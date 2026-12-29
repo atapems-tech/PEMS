@@ -79,21 +79,33 @@ const tree = [{
     teams: [{
         teamId: 4, name: 'Day', supervisorName: 'Lead', positionCount: 2, nodeKind: 'Shift',
         positions: [{ positionId: 1, title: 'Fitter', employeeName: 'Person A' }, { positionId: 2, title: 'Welder', isVacant: true }, { positionId: 3, title: 'Old', isActive: false }],
-        children: [{ teamId: 5, name: 'Night', positions: [{ positionId: 1, title: 'Fitter', employeeName: 'Person A' }] }]
+        children: [{ teamId: 5, name: 'Night', positionCount: 0, positions: [{ positionId: 1, title: 'Fitter', employeeName: 'Person A' }] }]
     }]
 }];
-const source = Logic.treeSource('/x/tree', '/p/team');
-const made = Logic.rowsOfTree(tree, { positions: 'posts', vacant: 'free' });
+const shape = {
+    url: '/x/tree', first: 'group',
+    levels: {
+        group: { id: 'maintenanceGroupId', title: 'name', subtitle: 'code', badge: '{disciplineName}', kind: 'Group', lists: { teams: 'team' } },
+        team: {
+            id: 'teamId', title: 'name', subtitle: 'supervisorName', badge: '{positionCount} posts', kind: 'Team', kindField: 'nodeKind', itemUrl: '/p/team?teamId={teamId}',
+            lists: { children: 'team', positions: 'position' }
+        },
+        position: { id: 'positionId', title: 'title', subtitle: 'employeeName', kind: 'Position', vacant: 'isVacant', active: 'isActive', itemUrl: '/p/team?teamId={teamId}' }
+    }
+};
+const source = Logic.treeSource(shape);
+const made = Logic.rowsOfTree(tree, shape, 'free');
+const G = '/group-0', T = G + '/team-teams-0', N = T + '/team-children-0', P = '/position-positions-';
 
 test('a_nested_tree_becomes_rows_with_the_same_summary_and_filters', () => {
     const drawn = Logic.nodes(made, source, 'root');
-    assert.deepStrictEqual(drawn.map((n) => [n.id, n.parentId, n.title, n.subtitle, n.badge, n.kind]), [
-        ['group-7', 'root', 'Shop', 'S', 'Mech', 'Group'], ['team-4', 'group-7', 'Day', 'Lead', '2 posts', 'Shift'], ['team-5', 'team-4', 'Night', '', '0 posts', 'Team'],
-        ['position-team-5-0', 'team-5', 'Fitter', 'Person A', '', 'Position-Occupied'], ['position-team-4-0', 'team-4', 'Fitter', 'Person A', '', 'Position-Occupied'],
-        ['position-team-4-1', 'team-4', 'Welder', '', 'free', 'Position-Vacant'], ['position-team-4-2', 'team-4', 'Old', '', '', 'Position-Occupied']
+    assert.deepStrictEqual(drawn.map((n) => [n.id, n.parentId, n.title, n.subtitle, n.badge, n.kind, n.state]), [
+        [G, 'root', 'Shop', 'S', 'Mech', 'Group', ''], [T, G, 'Day', 'Lead', '2 posts', 'Shift', ''], [N, T, 'Night', '', '0 posts', 'Team', ''],
+        [N + P + 0, N, 'Fitter', 'Person A', '', 'Position', 'filled'], [T + P + 0, T, 'Fitter', 'Person A', '', 'Position', 'filled'],
+        [T + P + 1, T, 'Welder', '', 'free', 'Position', 'vacant'], [T + P + 2, T, 'Old', '', '', 'Position', 'filled']
     ]);
     assert.deepStrictEqual(Logic.summarizeRows(made, { id: source.countId }, source.summary), { total: 2, filled: 1, vacant: 1, occupancyPercent: 50 });
-    assert.deepStrictEqual(ids(Logic.filterRowsByVacancy(made, source, source.summary, 'vacant')), ['group-7', 'team-4', 'position-team-4-1']);
+    assert.deepStrictEqual(ids(Logic.filterRowsByVacancy(made, source, source.summary, 'vacant')), [G, T, T + P + 1]);
     assert.deepStrictEqual(drawn.slice(0, 2).map(source.linkOf), [null, '/p/team?teamId=4']);
     assert.strictEqual(Logic.normalize('كنترل'), 'کنترل');
 });
@@ -102,9 +114,13 @@ test('rows_become_nodes_and_a_broken_parent_stands_under_the_root', () => {
     const own = Logic.rowsSource({ id: 'id', parent: 'parent', title: 'name', subtitle: 'holder', itemUrl: '/p/x?id={id}' }, '/d/rows');
     const drawn = Logic.nodes([{ id: 'a', parent: 'b' }, { id: 'b', parent: 'a' }, { id: 'c', parent: 'c' }, { id: 'd', parent: 'gone' }, { ID: 'e', parent: 'd', holder: 'P' }, { id: 'd' }, { name: 'n' }], own, 'root');
     assert.deepStrictEqual(drawn.map((n) => n.id + '<' + n.parentId), ['a<root', 'b<root', 'c<root', 'd<root', 'e<d', 'row-6<root']);
-    assert.deepStrictEqual(drawn.slice(3, 5).map((n) => n.kind), ['Position-Vacant', 'Position-Occupied']);
+    assert.deepStrictEqual(drawn.slice(3, 5).map((n) => n.state), ['vacant', 'filled']);
     assert.strictEqual(own.linkOf({ id: 'a b' }), '/p/x?id=a%20b');
-    assert.deepStrictEqual([{ kind: 'Post' }, {}].map((more) => Logic.nodes([{ id: 1 }], Object.assign({ id: 'id' }, more), 'root')[0].kind), ['Post', 'Team']);
+    assert.deepStrictEqual([{ kind: 'Post' }, {}].map((more) => Logic.nodes([{ id: 1 }], Object.assign({ id: 'id' }, more), 'root')[0].kind), ['Post', '']);
+    // rows of one named kind are not asked whether somebody holds them
+    assert.strictEqual(Logic.nodes([{ id: 1 }], { id: 'id', subtitle: 'holder', kind: 'Post' }, 'root')[0].state, '');
+    assert.deepStrictEqual(Object.assign({}, Logic.tonesOf([{ kind: 'Plant' }, { kind: 'Line', also: ['Cell'] }, { kind: 'Post', state: 'vacant' }, { kind: 'Shift' }])),
+        { Plant: 1, Line: 2, Cell: 2, Shift: 3 });
 });
 
 if (failed) { console.error(failed + ' of ' + total + ' tests failed'); process.exit(1); }

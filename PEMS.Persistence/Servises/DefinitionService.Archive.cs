@@ -45,7 +45,7 @@ public sealed partial class DefinitionService
         foreach (var batch in ids.Chunk(200))
         {
             var rows = await _db.Definitions.Include(d => d.PublishedVersion).Where(d => batch.Contains(d.DefinitionId)).ToListAsync(ct);
-            var now = _clock.GetUtcNow().UtcDateTime;
+            var now = Clock.UtcNow;
             foreach (var def in rows.Where(d => d.PublishedVersion is not null))
             {
                 Unpublish(def, now);

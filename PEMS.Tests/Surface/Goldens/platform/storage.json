@@ -1510,7 +1510,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "textArea",
           "label": {
             "en": "Document type (optional, blank = module-wide default)",
             "fa": "نوع سند (اختیاری؛ خالی = پیش‌فرض ماژول)"
@@ -1519,6 +1519,7 @@
           "maxLength": 100,
           "multiple": false,
           "name": "documentType",
+          "optionsFrom": "core.storage-route.document-type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1529,7 +1530,8 @@
           "searchable": false,
           "searched": false,
           "secret": false,
-          "slugFrozen": false
+          "slugFrozen": false,
+          "span": 2
         },
         "isDefault": {
           "autoFocus": false,
@@ -1715,7 +1717,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "textArea",
           "label": {
             "en": "Document type (optional, blank = module-wide default)",
             "fa": "نوع سند (اختیاری؛ خالی = پیش‌فرض ماژول)"
@@ -1724,6 +1726,7 @@
           "maxLength": 100,
           "multiple": false,
           "name": "documentType",
+          "optionsFrom": "core.storage-route.document-type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1734,7 +1737,8 @@
           "searchable": false,
           "searched": false,
           "secret": false,
-          "slugFrozen": false
+          "slugFrozen": false,
+          "span": 2
         },
         "isDefault": {
           "autoFocus": false,

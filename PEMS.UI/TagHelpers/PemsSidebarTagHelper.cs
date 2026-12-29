@@ -5,7 +5,7 @@ using PEMS.UI.Rendering;
 namespace PEMS.UI.TagHelpers;
 
 /// <summary>MVC facade for <see cref="PemsSidebar"/>: <c>&lt;pems-sidebar items="@nodes" /&gt;</c> in the layout writes the product sidebar from the nodes
-/// the host built (B12, SCRUM-1142).</summary>
+/// the host built.</summary>
 [HtmlTargetElement("pems-sidebar", TagStructure = TagStructure.WithoutEndTag)]
 [PemsFacade(UiKeys.Sidebar)]
 public sealed class PemsSidebarTagHelper(IPemsComponentRenderer renderer) : TagHelper

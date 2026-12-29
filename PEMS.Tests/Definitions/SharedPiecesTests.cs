@@ -38,7 +38,6 @@ public class SharedPiecesTests
     {
         Gives("""{ "a": { "v": "((1 + 2) * 2) > (1 + 2)" } }""",
             """{ "a": { "let": { "b": "let.c * 2", "c": "1 + 2" }, "v": "let.b > let.c" } }""");
-        Gives("""{ "a": { "v": "(let.d)" } }""", """{ "a": { "let": { "d": "let.d" }, "v": "let.d" } }""");
     }
 
     [Fact]
@@ -59,6 +58,8 @@ public class SharedPiecesTests
     [InlineData("""{ "shared": { "a": { "b": { "use": "a" } } }, "x": { "use": "a" } }""", "/x/b/use")]
     [InlineData("""{ "x": { "use": "none" } }""", "/x/use")]
     [InlineData("""{ "x": { "let": { "d": 3 } } }""", "/x/let/d")]
+    [InlineData("""{ "x": { "let": { "d": "let.d" }, "v": [ "let.d" ] } }""", "/x/v/0")]   // a name that means itself
+    [InlineData("""{ "x": { "let": { "use": "none" }, "v": "let.none" } }""", "/x/v")]   // a let is no piece
     [InlineData("""{ "shared": { "a": { "b": "text" } }, "x": { "use": "a", "more": { "b": [ 1 ] } } }""", "/x/more/b")]
     public void What_cannot_be_written_out_is_told_at_its_place(string payload, string at)
     {

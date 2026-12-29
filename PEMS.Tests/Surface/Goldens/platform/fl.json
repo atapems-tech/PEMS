@@ -6,7 +6,6 @@
       "key": "fl-import-commit",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "fl-import-stage",
         "recordType": "assets.functional-location",
         "redirect": "/p/staged-import-review?batchId={id}&import=fl-import"
@@ -18,7 +17,6 @@
       "key": "fl-import-discard",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "fl-import-stage",
         "recordType": "assets.functional-location",
         "redirect": "/p/fl-import"
@@ -30,7 +28,6 @@
       "key": "fl-import-errors",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "get": true,
         "profile": "fl-import-stage",
         "recordType": "assets.functional-location"
@@ -42,7 +39,6 @@
       "key": "fl-import-reject",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "fl-import-stage",
         "recordType": "assets.functional-location",
         "redirect": "/p/fl-import"
@@ -476,6 +472,7 @@
           "maxLength": 60,
           "multiple": false,
           "name": "status",
+          "optionsFrom": "core.staged-import-row.row-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -567,6 +564,7 @@
           "maxLength": 60,
           "multiple": false,
           "name": "status",
+          "optionsFrom": "core.staged-import-row.row-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,

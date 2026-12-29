@@ -20,16 +20,13 @@ public class AdminRecoveryCodeService : IAdminRecoveryCodeService
     private readonly PEMSDbContext _ctx;
     private readonly UserManager<ApplicationUser> _users;
     private readonly IRecoveryEventService _events;
-    private readonly TimeProvider _clock;
     private readonly ILogger _log;
 
-    public AdminRecoveryCodeService(PEMSDbContext ctx, UserManager<ApplicationUser> users, IRecoveryEventService events,
-        TimeProvider? clock = null, ILoggerFactory? loggerFactory = null)
+    public AdminRecoveryCodeService(PEMSDbContext ctx, UserManager<ApplicationUser> users, IRecoveryEventService events, ILoggerFactory? loggerFactory = null)
     {
         _ctx = ctx;
         _users = users;
         _events = events;
-        _clock = clock ?? TimeProvider.System;
         _log = loggerFactory?.CreateLogger("PEMS.Security") ?? NullLogger.Instance;
     }
 
@@ -39,7 +36,7 @@ public class AdminRecoveryCodeService : IAdminRecoveryCodeService
         if (user == null || !user.IsActive || !await _users.IsInRoleAsync(user, SystemRoles.SystemAdmin))
             return new RecoveryCodeSetResult { Succeeded = false };
 
-        var now = Now();
+        var now = Clock.UtcNow;
 
         var previous = await ValidCodes(userId).ToListAsync(ct);
         foreach (var old in previous) old.RevokedAtUtc = now;
@@ -111,7 +108,7 @@ public class AdminRecoveryCodeService : IAdminRecoveryCodeService
         string newPassword, CancellationToken ct)
     {
         // مصرف کد؛ concurrency token تضمین می‌کند دو درخواست هم‌زمان با یک کد فقط یکی موفق شود
-        match.UsedAtUtc = Now();
+        match.UsedAtUtc = Clock.UtcNow;
         try { await _ctx.SaveChangesAsync(ct); }
         catch (DbUpdateConcurrencyException)
         {
@@ -164,6 +161,4 @@ public class AdminRecoveryCodeService : IAdminRecoveryCodeService
         await _events.RecordFailureAsync(attempt, reason, ct);
         return new RecoveryCodeRedeemResult { Status = status };
     }
-
-    private DateTime Now() => _clock.GetUtcNow().UtcDateTime;
 }

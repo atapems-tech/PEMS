@@ -226,6 +226,9 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : DefinitionHa
     /// <summary><c>"optional": true</c> - a match that finds no row is not a refusal: the step is done with <c>found</c> = false and no field (a later step's
     /// <c>when</c> reads it).</summary>
     public const string Optional = "optional", Found = "found";
+    /// <summary><c>"flowStep": true</c> - the step also returns where the record stands in the flow of its model, by title: <c>flow-step</c>, the open step of
+    /// a record that started in it, and <c>running-step</c>, the same while the flow still runs.</summary>
+    public const string FlowStep = "flowStep";
     /// <summary><c>"allRows": true</c> - a match reads the rows its where keeps, whoever may see them (a check over records of other users), as <c>allRows</c>
     /// of a grid source; the read right of the model is still asked.</summary>
     private static bool AllRows(JsonObject p) => On(p["allRows"]);
@@ -248,6 +251,8 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : DefinitionHa
         RecordReadPick.Check(parameters, errors);   // orderExpr, agree
         // "gate" names a row gate of the model; the row read must pass it (a read that is a right check)
         RecordGates.CheckParameter(parameters, errors);
+        errors.AddRange(EntityJson.CheckDeny(parameters["deny"]));   // asked after the gate
+        if (parameters[FlowStep] is { } flowStep && !IsYesNo(flowStep)) errors.WrongType("/" + FlowStep, "flowStep is true or false.");
         if (parameters["missing"] is { } missing) DataSourceDefinitionPart.CheckLabel(missing, "/missing", errors);
         if (parameters["allRows"] is { } every && (parameters["match"] is null || parameters["where"] is null || !IsYesNo(every)))
             errors.WrongType("/allRows", "allRows is true or false, on a read with match and a where that says which rows may be read.");
@@ -333,6 +338,11 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : DefinitionHa
         if (await RecordReadPick.RefusalAsync(db, type, invocation, row, ct) is { } differs) return differs;   // agree
         // found first, then the gate (not found before not allowed)
         if (await RecordGates.RefusalAsync(services, db, type, p, found, invocation, ct) is { } gated) return gated;
+        if (await RefusalTexts.DeniedAsync(services, db, type, p["deny"], row, invocation, ct) is { } denied)
+        {
+            if (Str(p["gate"]) is { } gate) await RecordGateRefusals.KeepAsync(services, db, type, gate, found, invocation, byRule: true);
+            return ActionOutcome.Refused(denied);
+        }
         var hidden = type.HiddenFrom(invocation.Roles);
         var returned = row.Where(r => !hidden.Contains(r.Key))
             .ToDictionary(r => r.Key, r => (string?)EntityJson.Show(RecordValues.Shown(r.Value)), StringComparer.Ordinal);
@@ -341,6 +351,8 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : DefinitionHa
             if (row.ContainsKey(name) && !hidden.Contains(name)) returned[name + ".stored"] = EntityJson.Show(map.Stored(row[name]));
         returned["id"] = found.ToString(CultureInfo.InvariantCulture);
         returned[Found] = "true";
+        if (On(p[FlowStep]) && await services.GetRequiredService<IRecordFlowPosition>().ReadAsync(type, found, ct) is { Started: true } at)
+            (returned["flow-step"], returned["running-step"]) = (at.Stage, at.Running ? at.Stage : null);
         return ActionOutcome.Done(null, null, returned);
     }
 }

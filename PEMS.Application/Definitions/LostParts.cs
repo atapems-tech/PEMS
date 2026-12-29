@@ -11,7 +11,7 @@ public static partial class LostParts
     private const string Name = "name", Handler = "handler", Run = "action.run";
 
     // the steps that name each value they read; any other handler reads the posted values its own way, so nothing is said of its form
-    private static readonly string[] Naming = ["record.", "values.", "action.", "workflow.", "person.", "rows.", "notification.", "phase.", "access."];
+    private static readonly string[] Naming = ["record.", "values.", "action.", "workflow.", "person.", "rows.", "notification.", "access."];
 
     // of those, the actions of an import: they read the rows and the status the user chose by themselves
     private const string Import = "record.import.";

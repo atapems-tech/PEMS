@@ -43,7 +43,7 @@ public sealed class LetterFileAccessSqlTests(LetterFileAccessSqlTests.World worl
                 People[name] = (user.Id, employee.EmployeeId);
             }
             foreach (var slug in new[] { "letter", "letter-recipient", "letter-approval-step", "letter-referral" })   // as at start: the letter and what its access asks
-                Assert.Empty(ModelAdoptions.Register(ModelRecords.Parse("correspondence", slug, ShippedDefinitions.Payload("model", "correspondence." + slug)), EntityCatalog.Default(), db.Model));
+                Assert.Empty(ModelAdoptions.Register(ModelRecords.Parse("correspondence", slug, ShippedDefinitions.Payload("model", "correspondence." + slug)), db.Model));
         }
 
         public async Task DisposeAsync()

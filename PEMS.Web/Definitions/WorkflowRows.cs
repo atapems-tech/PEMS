@@ -56,7 +56,7 @@ public sealed class WorkflowRowsProvider(IServiceScopeFactory scopes) : Definiti
             "id");
     }
 
-    private static DateTime? Local(DateTime? utc) => utc is { } at ? DateTime.SpecifyKind(at, DateTimeKind.Utc).ToLocalTime() : null;
+    private static DateTime? Local(DateTime? utc) => utc is { } at ? Clock.Local(at) : null;
 
     private static string Name(ModelFlow flow, object? slug) => slug is string s ? flow.Status(s)?.Title("en") ?? s : "";
 

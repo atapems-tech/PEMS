@@ -651,11 +651,11 @@
         "jobPlanId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Job plan id",
-            "fa": "شناسه‌ی طرح کار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -741,11 +741,11 @@
         "jobPlanId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Job plan id",
-            "fa": "شناسه‌ی طرح کار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -832,11 +832,11 @@
         "jobPlanId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Job plan id",
-            "fa": "شناسه‌ی طرح کار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -857,15 +857,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Minimum proficiency",
             "fa": "حداقل تسلط"
           },
           "labelHidden": false,
-          "maxLength": 50,
           "multiple": false,
           "name": "minimumProficiencyLevel",
+          "optionsFrom": "work.job-plan-skill.minimum-level.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -948,11 +948,11 @@
         "jobPlanId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Job plan id",
-            "fa": "شناسه‌ی طرح کار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -973,15 +973,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Minimum proficiency",
             "fa": "حداقل تسلط"
           },
           "labelHidden": false,
-          "maxLength": 50,
           "multiple": false,
           "name": "minimumProficiencyLevel",
+          "optionsFrom": "work.job-plan-skill.minimum-level.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1114,11 +1114,11 @@
         "jobPlanId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Job plan id",
-            "fa": "شناسه‌ی طرح کار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1255,11 +1255,11 @@
         "jobPlanId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Job plan id",
-            "fa": "شناسه‌ی طرح کار"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,

@@ -48,8 +48,9 @@ public sealed partial class StoredNames
                 {
                     var written = value?.ToJsonString() ?? "";
                     // a line that fills a field of the model ("field") still has the old name
-                    _forms[form] = columns.Where(c => !written.Contains($"\"{c.Key}\"", StringComparison.Ordinal)
-                        && !written.Contains($"\"field\":\"{c.Value}\"", StringComparison.Ordinal)).ToDictionary(c => c.Key, c => c.Value, StringComparer.Ordinal);
+                    bool Says(string text) => written.Contains(text, StringComparison.Ordinal);
+                    _forms[form] = columns.Where(c => !Says($"\"{c.Key}\"") && !Says($"\"field\":\"{c.Value}\""))
+                        .ToDictionary(c => c.Key, c => c.Value, StringComparer.Ordinal);
                 }
             }
             foreach (var field in Objects(payload["fields"]))
@@ -90,7 +91,8 @@ public sealed partial class StoredNames
         foreach (var (pattern, target) in _routes)
             if (pattern.Match(text) is { Success: true } match)
             {
-                var address = match.Groups.Keys.Aggregate(target, (now, name) => now.Replace("{" + name + "}", match.Groups[name].Value, StringComparison.Ordinal));
+                var address = target;
+                foreach (var name in match.Groups.Keys) address = address.Replace("{" + name + "}", match.Groups[name].Value, StringComparison.Ordinal);
                 var rest = text[match.Length..];
                 return address + (address.Contains('?') && rest.StartsWith('?') ? "&" + rest[1..] : rest);
             }
@@ -104,7 +106,7 @@ public static class StoredWords
 {
     private static readonly string[] GoneOfField = ["mask", "mergeFields", "images", "formerOptions"], GoneOfRights = ["matrix", "actions", "viewWithAny"];
 
-    /// <summary>The payload of a definition or of one part in the words of today; <paramref name="lost"/> gets a line for what cannot be said any more.</summary>
+    /// <summary>The payload of a definition or a part in the words of today; <paramref name="lost"/> gets a line for what cannot be said any more.</summary>
     public static JsonObject Read(string kind, JsonObject payload, StoredNames names, ICollection<string> lost)
     {
         var read = OldTargets.Read(OldWords.Read(payload)).DeepClone().AsObject();
@@ -117,15 +119,18 @@ public static class StoredWords
         Contents(read);
         if (kind == "permission-set") Rights(read, names);
         else if (kind == DefinitionSections.Module)
-            foreach (var rights in (read["permissions"] as JsonObject ?? []).Select(p => p.Value).OfType<JsonObject>())
-                Rights(rights["payload"] as JsonObject ?? rights, names);
+            foreach (var rights in EntriesOf(read["permissions"])) Rights(rights, names);
         // the version before remembered the starting rows under their list of today
         if (kind == "reference-data") read.Remove("legacy");
-        foreach (var rows in (read["seed"] as JsonObject ?? []).Select(p => p.Value).OfType<JsonObject>()) (rows["payload"] as JsonObject ?? rows).Remove("legacy");
+        foreach (var rows in EntriesOf(read["seed"])) rows.Remove("legacy");
         if (kind is DefinitionSections.Flow or "workflow") Timers(read, lost);
         Change(read, names, lost);
         return read;
     }
+
+    // what the entries of a section say
+    private static IEnumerable<JsonObject> EntriesOf(JsonNode? section)
+        => (section as JsonObject ?? []).Select(p => p.Value).OfType<JsonObject>().Select(entry => entry["payload"] as JsonObject ?? entry);
 
     // a module lists the definitions of other modules it has; its own have its name in their key
     private static void Contents(JsonObject module)
@@ -220,12 +225,14 @@ public static class StoredWords
     private static void Adopted(JsonObject payload)
     {
         if (payload["storage"] is not JsonObject storage || storage["adopt"] is not JsonObject adopt || !adopt.ContainsKey("same")) return;
-        var named = (adopt["same"] as JsonArray ?? []).Select(Str).Concat((adopt["columns"] as JsonObject ?? []).Select(c => (string?)c.Key))
-            .Concat(storage["changed"] switch { JsonObject changed => changed.Select(c => (string?)c.Key), JsonArray list => list.Select(Str), _ => [] }).ToHashSet();
+        var named = new[] { adopt["same"], adopt["columns"], storage["changed"] }.SelectMany(NamesIn).ToHashSet();
         var own = Slug.SlugsIn(payload["fields"]).Where(f => !named.Contains(f)).ToList();
         adopt.Remove("same");
         if (own.Count > 0) adopt["own"] = new JsonArray(own.Select(f => (JsonNode?)f).ToArray());
     }
+
+    private static IEnumerable<string?> NamesIn(JsonNode? said)
+        => said switch { JsonObject names => names.Select(n => n.Key), JsonArray list => list.Select(Str), _ => [] };
 
     private static void Handler(string handler, JsonObject given, StoredNames names, ICollection<string> lost)
     {

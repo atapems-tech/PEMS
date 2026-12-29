@@ -155,9 +155,14 @@
       { "slug": "document-kind", "title": { "fa": "گونه مدرک", "en": "Document kind" }, "maxLength": 50, "choices": [{ "use": "documents.kinds" }] },
       { "slug": "document-no", "title": { "fa": "شماره در رجیستر مدارک", "en": "Number in the document register" }, "maxLength": 200 },
       { "slug": "title", "maxLength": 1000 },
-      { "slug": "document-type", "title": { "fa": "نوع در رجیستر مدارک", "en": "Type in the document register" }, "maxLength": 100 },
+      {
+        "slug": "document-type",
+        "title": { "fa": "نوع در رجیستر مدارک", "en": "Type in the document register" },
+        "maxLength": 100,
+        "choices": [{ "use": "documents.types" }]
+      },
       { "slug": "revision-no", "title": { "fa": "ویرایش", "en": "Revision" }, "maxLength": 50 },
-      { "slug": "status", "title": { "fa": "وضعیت در رجیستر مدارک", "en": "Status in the document register" }, "maxLength": 50 },
+      { "slug": "status", "title": { "fa": "وضعیت در رجیستر مدارک", "en": "Status in the document register" }, "maxLength": 50, "choices": "vdr.item.workflow-status" },
       { "slug": "comment-status", "title": { "fa": "وضعیت نظر", "en": "Comment status" }, "maxLength": 50, "choices": "vdr.submission.review-category" },
       { "slug": "on-hold", "type": "bool", "title": { "fa": "نگه‌داشته", "en": "On hold" } },
       { "slug": "frozen", "type": "bool", "title": { "fa": "منجمد", "en": "Frozen" } },
@@ -265,8 +270,7 @@
                   { "field": "projectId", "source": "/d/vdr-projects", "valueField": "projectId", "labelField": "projectName" },
                   { "field": "vendorId", "source": "/d/vdr-vendors", "valueField": "vendorId", "labelField": "name" }
                 ]
-              },
-              "settings": { "variant": "minimal" }
+              }
             },
             { "id": "vdr-counts", "component": "def:vdr-dashboard", "inputs": { "asked": "?f.projectId={{params.projectId|url}}" }, "filtered": ["projectId"] },
             {
@@ -1172,13 +1176,7 @@
             "kind": "select",
             "label": { "en": "Review category", "fa": "دسته بازبینی" },
             "required": true,
-            "options": [
-              { "value": "ap", "label": { "en": "AP", "fa": "AP" } },
-              { "value": "nc", "label": { "en": "NC", "fa": "NC" } },
-              { "value": "ac", "label": { "en": "AC", "fa": "AC" } },
-              { "value": "co", "label": { "en": "CO", "fa": "CO" } },
-              { "value": "re", "label": { "en": "RE", "fa": "RE" } }
-            ]
+            "options": { "of": "vdr.submission.review-category", "by": "slug" }
           },
           { "name": "clientCommentSheetNo", "label": { "en": "Comment sheet no.", "fa": "شماره برگه نظر" } },
           { "name": "clientCommentDate", "kind": "date", "label": { "en": "Comment date", "fa": "تاریخ نظر" } }

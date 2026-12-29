@@ -25,15 +25,15 @@ public sealed class BadgeButtonSkinTests
 
     // The class lists below are the ones the views carry today (counted from PEMS.Web/Views).
     [Theory]
-    [InlineData("neutral", null, "badge bg-secondary")]
-    [InlineData("danger", null, "badge bg-danger")]
-    [InlineData("success", null, "badge bg-success")]
-    [InlineData("warning", null, "badge bg-warning text-dark")]
-    [InlineData("info", null, "badge bg-info text-dark")]
-    [InlineData("light", null, "badge bg-light text-dark border")]
-    [InlineData("dark", null, "badge bg-dark")]
-    [InlineData("danger", "ms-1", "badge bg-danger ms-1")]
-    public async Task The_tag_helper_writes_the_badge_classes_the_pages_wrote(string tone, string? css, string expected)
+    [InlineData("neutral", null, "badge pems-badge--neutral")]
+    [InlineData("danger", null, "badge pems-badge--danger")]
+    [InlineData("success", null, "badge pems-badge--success")]
+    [InlineData("warning", null, "badge pems-badge--warning")]
+    [InlineData("info", null, "badge pems-badge--info")]
+    [InlineData("light", null, "badge pems-badge--neutral border")]
+    [InlineData("dark", null, "badge pems-badge--neutral")]
+    [InlineData("danger", "ms-1", "badge pems-badge--danger ms-1")]
+    public async Task The_tag_helper_writes_the_class_of_the_tone(string tone, string? css, string expected)
         => Assert.Equal($"<span class=\"{expected}\">Active <b>2</b></span>", await Badge(tone, css, "Active <b>2</b>"));
 
     [Fact]
@@ -44,7 +44,7 @@ public sealed class BadgeButtonSkinTests
     public async Task Other_attributes_of_the_tag_stay_on_the_element_and_are_encoded_once()
     {
         var attributes = new TagHelperAttributeList { new("title", "A & \"B\""), new("style", "min-width:70px;") };
-        Assert.Equal("<span class=\"badge bg-danger\" title=\"A &amp; &quot;B&quot;\" style=\"min-width:70px;\">3</span>", await Badge("danger", null, "3", attributes));
+        Assert.Equal("<span class=\"badge pems-badge--danger\" title=\"A &amp; &quot;B&quot;\" style=\"min-width:70px;\">3</span>", await Badge("danger", null, "3", attributes));
     }
 
     [Theory]

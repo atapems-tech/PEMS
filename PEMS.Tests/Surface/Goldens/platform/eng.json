@@ -1391,7 +1391,7 @@
                 }
               },
               "values": {
-                "number": "given(values.given, 'OUT-' + values.no + '-' + digits(left(now(), 10)) + '-' + digits(right(now(), 8)))",
+                "number": "given(values.given, 'OUT-' + values.no + '-' + digits(dateOf(now())) + '-' + digits(right(now(), 8)))",
                 "subject": "given(values.subject, fillTokens(values.issued, 'number', values.no))"
               }
             },
@@ -3449,11 +3449,11 @@
             }
           },
           {
-            "expression": "if(isEmpty(row['checked-by-name']), null, row['checked-by-name'] + if(row['checked-date'] == null, '', ' (' + left(text(row['checked-date']), 10) + ')'))",
+            "expression": "if(isEmpty(row['checked-by-name']), null, row['checked-by-name'] + if(row['checked-date'] == null, '', ' (' + dateOf(row['checked-date']) + ')'))",
             "name": "checkedBy"
           },
           {
-            "expression": "if(isEmpty(row['approved-by-name']), null, row['approved-by-name'] + if(row['approved-date'] == null, '', ' (' + left(text(row['approved-date']), 10) + ')'))",
+            "expression": "if(isEmpty(row['approved-by-name']), null, row['approved-by-name'] + if(row['approved-date'] == null, '', ' (' + dateOf(row['approved-date']) + ')'))",
             "name": "approvedBy"
           },
           {
@@ -3461,7 +3461,7 @@
             "name": "clientResponse"
           },
           {
-            "expression": "if(row.frozen == true, coalesce(row['revision-no'], '00') + (if(isEmpty(row.frozenByName), '', ' — ' + row.frozenByName)) + (if(row['frozen-date'] == null, '', ' — ' + left(text(row['frozen-date']), 10))) + (if(isEmpty(row['freeze-reason']), '', ' — ' + row['freeze-reason'])), null)",
+            "expression": "if(row.frozen == true, coalesce(row['revision-no'], '00') + (if(isEmpty(row.frozenByName), '', ' — ' + row.frozenByName)) + (if(row['frozen-date'] == null, '', ' — ' + dateOf(row['frozen-date']))) + (if(isEmpty(row['freeze-reason']), '', ' — ' + row['freeze-reason'])), null)",
             "name": "frozenNote"
           },
           {
@@ -4269,7 +4269,7 @@
       "parameters": {
         "computed": [
           {
-            "expression": "row['letter-number'] + ' - ' + row.subject + ' (' + left(text(row['letter-date']), 10) + ')'",
+            "expression": "row['letter-number'] + ' - ' + row.subject + ' (' + dateOf(row['letter-date']) + ')'",
             "name": "label"
           }
         ],

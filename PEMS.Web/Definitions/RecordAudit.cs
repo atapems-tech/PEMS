@@ -54,7 +54,6 @@ public static class RecordAudit
     private static IReadOnlyList<string> Names(RecordType type, string field)
     {
         if (type.Adopt is not { } adopt) return [field];
-        if (adopt.References.GetValueOrDefault(field) is { } reference) return reference.Type is null ? [reference.Id] : [reference.Id, reference.Type];
         if (adopt.Values.GetValueOrDefault(field) is { } values) return [values.Column];
         return [adopt.Columns.GetValueOrDefault(field) ?? adopt.System.GetValueOrDefault(field) ?? field];
     }

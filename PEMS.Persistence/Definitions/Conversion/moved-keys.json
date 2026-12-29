@@ -28,5 +28,11 @@
     "core.vendor": "supply.vendor",
     "core.vendor-qualification": "supply.vendor-qualification",
     "core.vendor-risk-settings": "supply.vendor-risk-settings"
+  },
+  "one-version-table": {
+    "admin.definition-version": null
+  },
+  "kpi-of-reliability": {
+    "core.kpi-executive": "reliability.kpi-executive"
   }
 }

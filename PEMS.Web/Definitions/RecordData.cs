@@ -1,12 +1,11 @@
-using System.Data;
 using System.Data.Common;
 using System.Globalization;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
 using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Definitions;
 
 namespace PEMS.Web.Definitions;
 
@@ -110,41 +109,18 @@ public static class RecordAccess
 /// like an entity write.</summary>
 internal static class RecordDb
 {
-    public static string Param(List<object?> parameters, object? value)
-    {
-        parameters.Add(value);
-        return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture);
-    }
+    public static string Param(List<object?> parameters, object? value) => AdminDb.Param(parameters, value);
 
     /// <summary>The condition that a column holds a value, added to <paramref name="parameters"/>; an empty text counts as no value.</summary>
     public static string Holds(string column, object? value, List<object?> parameters)
         => column + (value is null or "" ? " IS NULL" : " = " + Param(parameters, value));
 
-    public static string Marks<T>(IReadOnlyCollection<T> values) => string.Join(", ", values.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)));
+    public static string Marks<T>(IReadOnlyCollection<T> values) => string.Join(", ", values.Select((_, i) => AdminDb.Name(i)));
 
-    public static async Task<T> RunAsync<T>(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, Func<DbCommand, Task<T>> body,
-        CancellationToken ct)
-    {
-        if (!db.Database.IsSqlServer()) throw new GridQueryException("Record types need SQL Server.");
-        await db.Database.OpenConnectionAsync(ct);
-        try
-        {
-            await using var cmd = db.Database.GetDbConnection().CreateCommand();
-            cmd.CommandText = sql;
-            cmd.CommandTimeout = Math.Max(cmd.CommandTimeout, db.Database.GetCommandTimeout() ?? 120);
-            cmd.Transaction = db.Database.CurrentTransaction?.GetDbTransaction();
-            for (var i = 0; i < parameters.Count; i++)
-            {
-                var p = cmd.CreateParameter();
-                p.ParameterName = "@p" + i.ToString(CultureInfo.InvariantCulture);
-                p.Value = parameters[i] ?? DBNull.Value;
-                if (parameters[i] is DateTime) p.DbType = DbType.DateTime2;
-                cmd.Parameters.Add(p);
-            }
-            return await body(cmd);
-        }
-        finally { await db.Database.CloseConnectionAsync(); }
-    }
+    public static Task<T> RunAsync<T>(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, Func<DbCommand, Task<T>> body, CancellationToken ct)
+        => db.Database.IsSqlServer()
+            ? AdminDb.RunAsync(db, sql, parameters, body, ct, wait: 120)
+            : throw new GridQueryException("Record types need SQL Server.");
 
     public static Task<int> ExecuteAsync(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, CancellationToken ct)
         => RunAsync(db, sql, parameters, c => c.ExecuteNonQueryAsync(ct), ct);
@@ -200,7 +176,31 @@ public static class RecordFields
 
     /// <summary>Whether a column is kept in UTC: the stamps of a table the engine made.</summary>
     public static bool IsUtc(RecordType type, string name)
-        => type.Adopt is null && type.Field(name) is null && name is ("created-at" or "updated-at");
+        => type.Adopt is null && type.Field(name) is null && IsStamp(name);
+
+    private static bool IsStamp(string? name) => name is "created-at" or "updated-at";
+
+    /// <summary>The same of a model known by its address alone.</summary>
+    public static bool IsUtc(string? model, string? name) => IsStamp(name) && RecordSql.IsModel(model) && ModelAdoptions.TableOf(model!) is null;
+
+    /// <summary>A field as an expression in the database reads it: the time of a stamp is the one of <c>now()</c>. Null for a name the type does not
+    /// have.</summary>
+    public static (string Sql, bool IsBool)? InExpression(RecordType type, string name) => Of(type, name) is not { } field ? null
+        : (IsUtc(type, name) ? Clock.LocalSql(RecordSql.Column(type, name)) : RecordSql.Column(type, name), field.Type == "bool");
+
+    /// <summary>A stored value as the reader's clock shows it.</summary>
+    public static object? Local(RecordType type, string name, object? stored) => stored is DateTime at && IsUtc(type, name) ? Clock.Local(at) : stored;
+
+    /// <summary>A value a reader or a definition gives, as the column keeps it.</summary>
+    public static object? Stored(RecordType type, string name, object? given) => IsUtc(type, name) ? Utc(given) : given;
+
+    /// <summary>A local time, or the text of one, as a UTC column keeps it; another value as it is.</summary>
+    public static object? Utc(object? given) => given switch
+    {
+        DateTime at => Clock.Utc(at),
+        string text when DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var at) => Clock.Utc(at),
+        _ => given,
+    };
 
     public static RecordField? Of(RecordType type, string? name) => name is null ? null : type.Field(name) ?? SystemOf(type).GetValueOrDefault(name);
 

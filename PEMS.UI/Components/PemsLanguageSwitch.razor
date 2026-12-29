@@ -1,6 +1,23 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("language-switch", Category = "navigation", Icon = "bi-globe")]
 @inject IPemsLocale Locale
+@if (Options.Variant == "menu")
+{
+    var name = Locale.Text(Options.Label);
+    <div @attributes="Options.Attributes" class="@FrameMarkup.Join("dropdown", Options.Css)">
+        <a href="#" class="text-secondary dropdown-toggle" data-bs-toggle="dropdown" title="@name" aria-label="@name"><i class="bi bi-translate fs-5"
+            aria-hidden="true"></i></a>
+        <ul class="dropdown-menu dropdown-menu-end">
+            @foreach (var choice in Options.Languages)
+            {
+                <li><a class="@FrameMarkup.Join("dropdown-item culture-switch", Active(choice) ? "active" : null)"
+                    href="@Address(choice)">@Locale.Text(choice.Text)</a></li>
+            }
+        </ul>
+    </div>
+}
+else
+{
 <div @attributes="Options.Attributes" class="@FrameMarkup.Join("pems-language-switch", Options.Css)">
     @if (Options.Label is { IsEmpty: false } label)
     {
@@ -15,6 +32,7 @@
         }
     </div>
 </div>
+}
 @code {
     [Parameter, EditorRequired] public LanguageSwitchOptions Options { get; set; } = default!;
     private bool Active(LanguageChoice choice) => Locale.Culture.TwoLetterISOLanguageName == choice.Culture;

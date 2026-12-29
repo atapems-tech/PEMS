@@ -71,136 +71,136 @@
           ]
         },
         "layout": "detail-page",
-        "permission": "MaintenanceMasterData.View"
-      }
-    },
-    "sources": {
-      "cmms-readiness-classes": {
-        "title": { "en": "Class activation backlog", "fa": "بک‌لاگ فعال‌سازی کلاس‌ها" },
         "permission": "MaintenanceMasterData.View",
-        "parameters": {
-          "source": "class-coverage",
-          "permission": "MaintenanceMasterData.View",
-          "maxRows": 50000,
-          "stages": [
-            { "where": "row.equipmentCount > 0" },
-            {
-              "join": {
-                "source": "class-readiness",
-                "match": { "id": "equipmentClassId" },
-                "columns": ["criticalityReadyCount", "strategyReadyCount", "pmPlanReadyCount", "executionReadyCount"],
-                "default": 0
-              }
-            },
-            {
-              "compute": {
-                "equipmentClassId": "row.id",
-                "basis": "if(row.pmTemplates > 0 or row.failureModes > 0, 1, 0)",
-                "noCriticality": "if(row.criticalityReadyCount == 0, 'yes', '')",
-                "noBasis": "if(row.basis == 0, 'yes', '')",
-                "noStrategy": "if(row.strategyReadyCount == 0 and row.basis == 1, 'yes', '')",
-                "noJobPlan": "if(row.jobPlans == 0, 'yes', '')"
-              }
-            },
-            {
-              "texts": {
-                "noCriticality": { "of": "noCriticality", "texts": { "yes": { "en": "CRITICALITY ASSESSMENT REQUIRED", "fa": "نیازمند ارزیابی بحرانیت" } } },
-                "noBasis": {
-                  "of": "noBasis",
+        "reads": {
+          "cmms-readiness-classes": {
+            "title": { "en": "Class activation backlog", "fa": "بک‌لاگ فعال‌سازی کلاس‌ها" },
+            "permission": "MaintenanceMasterData.View",
+            "parameters": {
+              "source": "class-coverage",
+              "permission": "MaintenanceMasterData.View",
+              "maxRows": 50000,
+              "stages": [
+                { "where": "row.equipmentCount > 0" },
+                {
+                  "join": {
+                    "source": "class-readiness",
+                    "match": { "id": "equipmentClassId" },
+                    "columns": ["criticalityReadyCount", "strategyReadyCount", "pmPlanReadyCount", "executionReadyCount"],
+                    "default": 0
+                  }
+                },
+                {
+                  "compute": {
+                    "equipmentClassId": "row.id",
+                    "basis": "if(row.pmTemplates > 0 or row.failureModes > 0, 1, 0)",
+                    "noCriticality": "if(row.criticalityReadyCount == 0, 'yes', '')",
+                    "noBasis": "if(row.basis == 0, 'yes', '')",
+                    "noStrategy": "if(row.strategyReadyCount == 0 and row.basis == 1, 'yes', '')",
+                    "noJobPlan": "if(row.jobPlans == 0, 'yes', '')"
+                  }
+                },
+                {
                   "texts": {
-                    "yes": {
-                      "en": "No defensible basis yet (no PM Template or Failure Mode defined for this class)",
-                      "fa": "هنوز مبنای قابل دفاعی نیست (الگوی PM یا حالت خرابی برای این کلاس تعریف نشده است)"
+                    "noCriticality": { "of": "noCriticality", "texts": { "yes": { "en": "CRITICALITY ASSESSMENT REQUIRED", "fa": "نیازمند ارزیابی بحرانیت" } } },
+                    "noBasis": {
+                      "of": "noBasis",
+                      "texts": {
+                        "yes": {
+                          "en": "No defensible basis yet (no PM Template or Failure Mode defined for this class)",
+                          "fa": "هنوز مبنای قابل دفاعی نیست (الگوی PM یا حالت خرابی برای این کلاس تعریف نشده است)"
+                        }
+                      }
+                    },
+                    "noStrategy": {
+                      "of": "noStrategy",
+                      "texts": {
+                        "yes": {
+                          "en": "STRATEGY_REQUIRED - defensible basis exists but no MaintenanceStrategy created yet",
+                          "fa": "نیازمند استراتژی - مبنای قابل دفاع هست ولی هنوز استراتژی نگهداری ساخته نشده است"
+                        }
+                      }
+                    },
+                    "noJobPlan": { "of": "noJobPlan", "texts": { "yes": { "en": "JOB_PLAN_REQUIRED", "fa": "نیازمند دستور کار استاندارد" } } }
+                  }
+                },
+                {
+                  "compute": {
+                    "let": {
+                      "first": "if(row.noCriticality == '', '', row.noCriticality + '; ') + if(row.noBasis == '', '', row.noBasis + '; ')",
+                      "last": "if(row.noStrategy == '', '', row.noStrategy + '; ') + if(row.noJobPlan == '', '', row.noJobPlan + '; ')"
+                    },
+                    "missingList": "let.first + let.last",
+                    "missing": "if(len(row.missingList) > 2, left(row.missingList, len(row.missingList) - 2), '')"
+                  }
+                },
+                { "sort": ["-basis", "-equipmentCount", "name"] },
+                {
+                  "select": {
+                    "equipmentClassId": "equipmentClassId",
+                    "code": "code",
+                    "name": "name",
+                    "equipmentCount": "equipmentCount",
+                    "criticalityReadyCount": "criticalityReadyCount",
+                    "strategyReadyCount": "strategyReadyCount",
+                    "pmPlanReadyCount": "pmPlanReadyCount",
+                    "executionReadyCount": "executionReadyCount",
+                    "missing": "missing"
+                  }
+                }
+              ]
+            }
+          },
+          "cmms-readiness-totals": {
+            "title": { "en": "CMMS readiness totals", "fa": "جمع‌های آمادگی CMMS" },
+            "permission": "MaintenanceMasterData.View",
+            "parameters": {
+              "source": "equipment-readiness",
+              "permission": "MaintenanceMasterData.View",
+              "maxRows": 50000,
+              "stages": [
+                {
+                  "group": {
+                    "by": [],
+                    "measures": {
+                      "totalActiveEquipment": { "calc": "count" },
+                      "classifiedEquipment": { "calc": "count", "when": "row.classified" },
+                      "unclassifiedEquipment": { "calc": "count", "when": "not row.classified" },
+                      "criticalityReadyEquipment": { "calc": "count", "when": "row.assessed" },
+                      "strategyReadyEquipment": { "calc": "count", "when": "row.planned" },
+                      "pmPlanReadyEquipment": { "calc": "count", "when": "row.plans > 0" },
+                      "jobPlanReadyEquipment": { "calc": "count", "when": "row.plansWithJob > 0" },
+                      "executionReadyEquipment": { "calc": "count", "when": "row.executionReady" }
                     }
                   }
                 },
-                "noStrategy": {
-                  "of": "noStrategy",
-                  "texts": {
-                    "yes": {
-                      "en": "STRATEGY_REQUIRED - defensible basis exists but no MaintenanceStrategy created yet",
-                      "fa": "نیازمند استراتژی - مبنای قابل دفاع هست ولی هنوز استراتژی نگهداری ساخته نشده است"
+                { "compute": { "id": "1", "safetyReadyEquipment": "row.jobPlanReadyEquipment" } }
+              ]
+            }
+          },
+          "class-readiness": {
+            "title": { "en": "Ready equipment of each class", "fa": "تجهیزات آماده‌ی هر کلاس" },
+            "permission": "MaintenanceMasterData.View",
+            "parameters": {
+              "source": "equipment-readiness",
+              "permission": "MaintenanceMasterData.View",
+              "maxRows": 50000,
+              "stages": [
+                { "where": "row.classified" },
+                {
+                  "group": {
+                    "by": ["equipmentClassId"],
+                    "measures": {
+                      "criticalityReadyCount": { "calc": "count", "when": "row.assessed" },
+                      "strategyReadyCount": { "calc": "count", "when": "row.planned" },
+                      "pmPlanReadyCount": { "calc": "count", "when": "row.plans > 0" },
+                      "executionReadyCount": { "calc": "count", "when": "row.executionReady" }
                     }
                   }
-                },
-                "noJobPlan": { "of": "noJobPlan", "texts": { "yes": { "en": "JOB_PLAN_REQUIRED", "fa": "نیازمند دستور کار استاندارد" } } }
-              }
-            },
-            {
-              "compute": {
-                "let": {
-                  "first": "if(row.noCriticality == '', '', row.noCriticality + '; ') + if(row.noBasis == '', '', row.noBasis + '; ')",
-                  "last": "if(row.noStrategy == '', '', row.noStrategy + '; ') + if(row.noJobPlan == '', '', row.noJobPlan + '; ')"
-                },
-                "missingList": "let.first + let.last",
-                "missing": "if(len(row.missingList) > 2, left(row.missingList, len(row.missingList) - 2), '')"
-              }
-            },
-            { "sort": ["-basis", "-equipmentCount", "name"] },
-            {
-              "select": {
-                "equipmentClassId": "equipmentClassId",
-                "code": "code",
-                "name": "name",
-                "equipmentCount": "equipmentCount",
-                "criticalityReadyCount": "criticalityReadyCount",
-                "strategyReadyCount": "strategyReadyCount",
-                "pmPlanReadyCount": "pmPlanReadyCount",
-                "executionReadyCount": "executionReadyCount",
-                "missing": "missing"
-              }
-            }
-          ]
-        }
-      },
-      "cmms-readiness-totals": {
-        "title": { "en": "CMMS readiness totals", "fa": "جمع‌های آمادگی CMMS" },
-        "permission": "MaintenanceMasterData.View",
-        "parameters": {
-          "source": "equipment-readiness",
-          "permission": "MaintenanceMasterData.View",
-          "maxRows": 50000,
-          "stages": [
-            {
-              "group": {
-                "by": [],
-                "measures": {
-                  "totalActiveEquipment": { "calc": "count" },
-                  "classifiedEquipment": { "calc": "count", "when": "row.classified" },
-                  "unclassifiedEquipment": { "calc": "count", "when": "not row.classified" },
-                  "criticalityReadyEquipment": { "calc": "count", "when": "row.assessed" },
-                  "strategyReadyEquipment": { "calc": "count", "when": "row.planned" },
-                  "pmPlanReadyEquipment": { "calc": "count", "when": "row.plans > 0" },
-                  "jobPlanReadyEquipment": { "calc": "count", "when": "row.plansWithJob > 0" },
-                  "executionReadyEquipment": { "calc": "count", "when": "row.executionReady" }
                 }
-              }
-            },
-            { "compute": { "id": "1", "safetyReadyEquipment": "row.jobPlanReadyEquipment" } }
-          ]
-        }
-      },
-      "class-readiness": {
-        "title": { "en": "Ready equipment of each class", "fa": "تجهیزات آماده‌ی هر کلاس" },
-        "permission": "MaintenanceMasterData.View",
-        "parameters": {
-          "source": "equipment-readiness",
-          "permission": "MaintenanceMasterData.View",
-          "maxRows": 50000,
-          "stages": [
-            { "where": "row.classified" },
-            {
-              "group": {
-                "by": ["equipmentClassId"],
-                "measures": {
-                  "criticalityReadyCount": { "calc": "count", "when": "row.assessed" },
-                  "strategyReadyCount": { "calc": "count", "when": "row.planned" },
-                  "pmPlanReadyCount": { "calc": "count", "when": "row.plans > 0" },
-                  "executionReadyCount": { "calc": "count", "when": "row.executionReady" }
-                }
-              }
+              ]
             }
-          ]
+          }
         }
       }
     }

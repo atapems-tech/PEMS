@@ -1,10 +1,8 @@
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Common;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
-using PEMS.Web.Controllers;
 
 namespace PEMS.Tests.Cmms;
 
@@ -31,19 +29,14 @@ public class WorkOrderAuditFixTests : WorkOrderGovernanceTestBase
 
     // ---------------------------------------------------------------- B11
     [Fact]
-    public async Task B11_assign_executor_posts_always_end_in_a_toast_for_every_input_combination()
+    public async Task B11_assign_executor_is_done_or_says_why_not_for_every_input_combination()
     {
         var id = await CreateAsync(); await PlanAsync(id);
         var teamId = AddTeam(Mech);
-        var ctl = new WorkOrderController(Ctx, new FakeCurrentUserService { Roles = DisciplineHead.Roles.ToList() }, new PermissionService(Ctx, AccessControl),
-            null!, PhaseAccess).WithTempData();
-
         foreach (var (team, emp) in new (int?, int?)[] { (null, null), (teamId, null), (null, Executor.EmployeeId), (teamId, Executor.EmployeeId), (999999, null), (null, 999999) })
         {
-            ctl.TempData.Clear();
-            var result = await RunSectionActionAsync(ctl, DisciplineHead, "work-order-assign-executor", ("id", id.ToString()), ("teamId", team?.ToString()), ("employeeId", emp?.ToString()));
-            Assert.IsType<RedirectToActionResult>(result);                                         // هرگز استثنا/صفحه‌ی خطا
-            Assert.True(ctl.TempData.ContainsKey("Message") || ctl.TempData.ContainsKey("Error"), $"no toast for team={team} emp={emp}");
+            var (done, error) = await AssignExecutorAsync(id, team, emp, DisciplineHead);                // هرگز استثنا/صفحه‌ی خطا
+            Assert.True(done || !string.IsNullOrWhiteSpace(error), $"no message for team={team} emp={emp}");
         }
     }
 

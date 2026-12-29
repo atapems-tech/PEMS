@@ -174,6 +174,10 @@
         "permissionBId": {
           "autoFocus": false,
           "columnToggles": false,
+          "helpText": {
+            "en": "The pair has an effect only when one of the two is such an approval and the other is recorded on the same record: creating or editing an engineering document or a contract, or another of these approvals.",
+            "fa": "این جفت فقط وقتی اثر دارد که یکی از دو مجوز چنین تأییدی باشد و دیگری روی همان رکورد ثبت شود: ایجاد یا ویرایش مدرک مهندسی یا قرارداد، یا یکی دیگر از همین تأییدها."
+          },
           "hidden": false,
           "kind": "select",
           "label": {
@@ -279,6 +283,10 @@
         "permissionBId": {
           "autoFocus": false,
           "columnToggles": false,
+          "helpText": {
+            "en": "The pair has an effect only when one of the two is such an approval and the other is recorded on the same record: creating or editing an engineering document or a contract, or another of these approvals.",
+            "fa": "این جفت فقط وقتی اثر دارد که یکی از دو مجوز چنین تأییدی باشد و دیگری روی همان رکورد ثبت شود: ایجاد یا ویرایش مدرک مهندسی یا قرارداد، یا یکی دیگر از همین تأییدها."
+          },
           "hidden": false,
           "kind": "select",
           "label": {

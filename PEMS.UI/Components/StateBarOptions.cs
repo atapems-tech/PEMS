@@ -2,7 +2,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-1419: the bar above something that is worked on: its name, how it stands (marks), the parts it has (tabs as links), and what can be done with it.
+// The bar above something that is worked on: its name, how it stands (marks), the parts it has (tabs as links), and what can be done with it.
 // The page names the tabs and buttons; the marks and the notice usually come from a data source (bindings.fill).
 
 /// <summary>A short label with a colour: how something stands ("Draft, 3 changes").</summary>

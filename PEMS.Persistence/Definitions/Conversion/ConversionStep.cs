@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using PEMS.Domain.Entities;
 using PEMS.Domain.Entities.Definitions;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 
 namespace PEMS.Persistence.Definitions;
 
@@ -73,14 +74,30 @@ public abstract class ConversionStep(string name)
         return !empty && steps.Any(s => !done.Contains(s.Name));
     }
 
+    /// <summary>The definitions a customer made, changed or has a draft of, with every version.</summary>
+    protected Task<List<Definition>> OfCustomersAsync(CancellationToken ct)
+        => Db.Definitions.Include(d => d.Versions).Where(d => d.IsCustomized || d.Origin == DefinitionOrigin.Customer
+            || d.Versions.Any(v => v.Status == DefinitionStatus.Draft || v.Status == DefinitionStatus.Validated)).ToListAsync(ct);
+
     /// <summary>The row is served no more, and has no open draft; its versions stay.</summary>
     protected static void Unpublish(Definition def)
     {
         foreach (var version in def.Versions.Where(v => v.DefinitionVersionId == def.PublishedVersionId
             || v.Status is DefinitionStatus.Draft or DefinitionStatus.Validated))
-            (version.Status, version.RetiredAtUtc) = (DefinitionStatus.Retired, DateTime.UtcNow);
+            (version.Status, version.RetiredAtUtc) = (DefinitionStatus.Retired, Clock.UtcNow);
         def.PublishedVersionId = null;
         def.Revision++;
+    }
+
+    /// <summary>The version holds this payload; false when it did already.</summary>
+    protected static bool Write(DefinitionVersion version, string payload)
+    {
+        var text = DefinitionService.Canonical(payload);
+        if (text == version.PayloadJson) return false;
+        version.PayloadJson = text;
+        version.ContentHash = DefinitionService.Hash(text);
+        version.Revision++;
+        return true;
     }
 
     /// <summary>Runs a statement and keeps the one that undoes it, both with the same parameters.</summary>
@@ -110,16 +127,17 @@ public abstract class ConversionStep(string name)
         if (!Db.Database.IsSqlServer()) { await Db.SaveChangesAsync(ct); return; }
         var changed = Db.ChangeTracker.Entries().Where(e => e.State == EntityState.Modified)
             .SelectMany(e => e.Properties.Where(p => p.IsModified && !p.Metadata.IsPrimaryKey())
-                .Select(p => (Where: Where(e), Set: Column(p.Metadata), Old: Text(p.OriginalValue)))).ToList();
+                .Select(p => (Undo: $"UPDATE {Table(e)} SET {Column(p.Metadata)} = @old WHERE {Key(e)};", Old: Text(p.OriginalValue)))).ToList();
         await Db.SaveChangesAsync(ct);
-        foreach (var (where, set, old) in changed) await KeepAsync("UPDATE " + where.Replace(" WHERE ", $" SET {set} = @old WHERE ", StringComparison.Ordinal), old,
-            ct);
+        foreach (var (undo, old) in changed) await KeepAsync(undo, old, ct);
     }
 
-    private static string Where(EntityEntry row)
+    private static string Table(EntityEntry row) => $"[{row.Metadata.GetSchema() ?? "dbo"}].[{row.Metadata.GetTableName()}]";
+
+    private static string Key(EntityEntry row)
     {
         var key = row.Metadata.FindPrimaryKey()!.Properties[0];
-        return $"[{row.Metadata.GetSchema() ?? "dbo"}].[{row.Metadata.GetTableName()}] WHERE {Column(key)} = N'{Text(row.Property(key).CurrentValue)}'";
+        return $"{Column(key)} = N'{Text(row.Property(key).CurrentValue)}'";
     }
 
     private static string Column(IProperty property) => $"[{property.GetColumnName()}]";

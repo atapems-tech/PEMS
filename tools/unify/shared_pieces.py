@@ -92,7 +92,15 @@ def whole(container: dict, modules: dict | None = None) -> dict:
     elif SHARED not in payload and not holds(payload):
         return container
     pieces = {**modules, **(payload.get(SHARED) or {})}
-    return {**container, "payload": {k: read(v, pieces, ()) for k, v in payload.items() if k != SHARED}}
+    made = {k: read(v, pieces, ()) for k, v in payload.items() if k != SHARED}
+    texts(made, no_name_left)
+    return {**container, "payload": made}
+
+
+def no_name_left(text: str) -> str:
+    if found := LET_NAME.search(text):
+        raise ValueError(f"let.{found[1]} is read, and no let around it says what it is: {text}")
+    return text
 
 
 def read(node, pieces: dict, within: tuple):
@@ -157,7 +165,7 @@ def named(node: dict, let) -> dict:
     if not isinstance(let, dict) or not let:
         return node
 
-    def say(text: str, within: tuple = ()) -> str:   # a name may stand before or after the names it uses; one that means itself stays as it stands
+    def say(text: str, within: tuple = ()) -> str:   # a name may stand before or after the names it uses; one that means itself is refused at the end
         return LET_NAME.sub(lambda m: f"({say(let[m[1]], (*within, m[1]))})" if m[1] in let and m[1] not in within else m[0], text)
     return texts(node, say)
 

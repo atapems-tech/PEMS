@@ -17,7 +17,7 @@ public static class StepShapes
     [
         "record.create", "record.create-rows", "record.createFrom", "record.delete", "record.merge", "record.number", Read, "record.save",
         "record.toggle", "record.update", "record.update-where",
-        "phase.check", "phase.record", "workflow.cancel", "workflow.start", "workflow.transition",
+        "workflow.cancel", "workflow.start", "workflow.transition",
     ];
 
     // the handlers that work on the record the value id names

@@ -32,7 +32,7 @@ public class ProcurementApprovalBreakGlassTests
         await ShippedPermissionSets.ApplyAsync(ctx, ShippedPermissionSets.AccessControlPolicies);   // SCRUM-1150: was AccessControlSeeder phase 5
 
         ctx.Projects.Add(new Project { ProjectId = 1, ProjectCode = "P1", ProjectName = "Project One", IsActive = true });
-        ctx.Vendors.Add(new Vendor { VendorId = 1, Name = "Vendor A", IsActive = true });
+        ctx.Set<Vendor>().Add(new Vendor { VendorId = 1, Name = "Vendor A", IsActive = true });
         await ctx.SaveChangesAsync();
         return ctx;
     }
@@ -76,7 +76,7 @@ public class ProcurementApprovalBreakGlassTests
     [InlineData("Tender", "Edit", false)]
     [InlineData("Equipment", "Approve", false)]                  // بای‌پس سراسری برای ماژول‌های دیگر دست‌نخورده
     public void RequiresExplicitGrant_CoversExactlyTheVerifiedSensitiveApprovals(string resource, string action, bool expected)
-        => Assert.Equal(expected, AccessControlService.RequiresExplicitGrant(resource, action));
+        => Assert.Equal(expected, AccessRule.RequiresExplicitGrant(resource, action));
 
     // ───────────────────── SystemAdmin bypass scope (role-only path) ─────────────────────
 

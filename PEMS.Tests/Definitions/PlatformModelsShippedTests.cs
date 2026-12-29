@@ -25,7 +25,7 @@ public sealed class PlatformModelsShippedTests
     [Fact]
     public void Administrators_alone_read_them_and_only_the_two_tables_a_screen_writes_are_written()
     {
-        Assert.Equal(12, Package.Keys.Count);
+        Assert.Equal(17, Package.Keys.Count);
         foreach (var key in Package.Keys)
         {
             var type = ModelRecords.Parse("core", key["core.".Length..], Package.Of(key)!.ToJsonString());
@@ -46,7 +46,7 @@ public sealed class PlatformModelsShippedTests
         // what decides rights or keeps the audit trail without a page of its own
         Assert.All(new[] { "RolePermissions", "RoleModuleActions", "RoleAssignments", "NavigationVisibilityOverrides", "WorkflowConfigAudits", "WorkflowHistories", "WorkflowInstances", "WorkflowStages", "LicenseEvent" }, t => Assert.NotNull(Package.OwnerOf(null, t)));
         Assert.Empty(Models.Select(m => (m.Key, Adopt: ModelAdoption.Parse(m.Payload["adopt"]))).Where(m => m.Adopt is not null)
-            .SelectMany(m => FixedAccess.Foreign(m.Key, m.Adopt!, EntityCatalog.Default(), Database, Package).Select(t => $"{m.Key}: {t}")));
+            .SelectMany(m => FixedAccess.Foreign(m.Key, m.Adopt!, Database, Package).Select(t => $"{m.Key}: {t}")));
     }
 
     [Fact]
@@ -89,7 +89,7 @@ public sealed class PlatformModelsShippedTests
         var shown = EntityJson.Names(p["fields"]).Append("id").Select(f => names.FirstOrDefault(a => JsonText.Str(a.Value) == f).Key ?? f).Distinct();
         Assert.Empty(columns.Split(',').Except(shown));
 
-        ModelAdoptions.Register(ModelRecords.Parse("core", JsonText.Str(p["recordType"])!["core.".Length..], Package.Of(JsonText.Str(p["recordType"])!)!.ToJsonString()), EntityCatalog.Default(), Database);
+        ModelAdoptions.Register(ModelRecords.Parse("core", JsonText.Str(p["recordType"])!["core.".Length..], Package.Of(JsonText.Str(p["recordType"])!)!.ToJsonString()), Database);
         async Task<string> AskedAsync(string role)
         {
             var connection = new OneRowConnection();

@@ -28,12 +28,12 @@ public class RevisionFileBindingTests
             ProjectId = project.ProjectId,
             Status = "Draft"
         };
-        ctx.EngineeringDocuments.Add(doc);
+        ctx.Set<EngineeringDocument>().Add(doc);
         ctx.SaveChanges();
 
         var rev1 = new DocumentRevision { DocumentId = doc.DocumentId, RevisionNo = "00", Status = "Superseded", IsActive = true };
         var rev2 = new DocumentRevision { DocumentId = doc.DocumentId, RevisionNo = "01", Status = "Draft", IsActive = true };
-        ctx.DocumentRevisions.AddRange(rev1, rev2);
+        ctx.Set<DocumentRevision>().AddRange(rev1, rev2);
         ctx.SaveChanges();
 
         return (ctx, doc, rev1, rev2);
@@ -138,11 +138,11 @@ public class RevisionFileBindingTests
             ProjectId = project2.ProjectId,
             Status = "Draft"
         };
-        ctx1.EngineeringDocuments.Add(doc2);
+        ctx1.Set<EngineeringDocument>().Add(doc2);
         await ctx1.SaveChangesAsync();
 
         // همان چک مالکیتی که کنترلر قبل از هر آپلود اجرا می‌کند: آیا rev1FromDoc1 واقعاً به doc2 تعلق دارد؟
-        var revisionBelongsToDoc2 = await ctx1.DocumentRevisions
+        var revisionBelongsToDoc2 = await ctx1.Set<DocumentRevision>()
             .AnyAsync(x => x.RevisionId == rev1FromDoc1.RevisionId && x.DocumentId == doc2.DocumentId);
 
         Assert.False(revisionBelongsToDoc2);

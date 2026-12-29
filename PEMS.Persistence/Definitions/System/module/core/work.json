@@ -7,6 +7,8 @@
   "payload": {
     "module": { "slug": "work", "enabled": true },
     "shared": {
+      "asked-action": { "name": "actionType", "label": { "en": "Action", "fa": "اقدام" }, "required": true, "maxLength": 100 },
+      "action-and-comment": [{ "use": "work.asked-action" }, { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 1000 }],
       "criticality-of-equipment": [
         {
           "name": "criticalityClass",
@@ -54,23 +56,51 @@
       },
       "first-status": {
         "handler": "record.create",
-        "parameters": { "recordType": "work.work-order-status", "map": { "order": "work-order", "from": "from-status", "to": "to-status", "reason": "reason" }, "defaults": {} },
+        "parameters": { "recordType": "work.work-order-status", "map": ["reason", { "order": "work-order", "from": "from-status", "to": "to-status" }], "defaults": {} },
         "values": { "order": "step:order.id", "from": "literal:", "to": "literal:Open" }
       },
-      "job-plan-entity": { "permissions": { "read": "JobPlan.View", "create": "JobPlan.Edit", "edit": "JobPlan.Edit", "delete": "JobPlan.Edit" }, "fields": { "JobPlanId": "read-write" } },
       "part-check": {
-        "handler": "phase.check",
+        "as": "phase",
+        "handler": "record.read",
         "recordType": "work.work-order",
-        "part": "{part}",
-        "action": "{action}",
-        "values": { "recordId": "field:workOrderId", "recordRef": "field:{row}" }
+        "id": "field:workOrderId",
+        "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
+        "gate": "{gate}",
+        "flowStep": true,
+        "missing": { "en": "Work Order not found.", "fa": "Work Order یافت نشد." },
+        "deny": [
+          {
+            "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)",
+            "message": { "en": "A reason is required for a correction.", "fa": "ثبت دلیل برای اصلاح الزامی است." }
+          }
+        ],
+        "values": { "part": "literal:{part}", "action": "literal:{action}" }
       },
       "part-note": {
-        "handler": "phase.record",
-        "recordType": "work.work-order",
-        "part": "{part}",
-        "action": "{action}",
-        "values": { "recordId": "field:workOrderId", "recordRef": "field:{row}" }
+        "handler": "record.create",
+        "recordType": "work.order-change",
+        "map": {
+          "order": "work-order",
+          "part": "section",
+          "action": "action",
+          "row": "record-ref",
+          "status": "work-order-status",
+          "stage": "workflow-stage",
+          "user": "changed-by-user-id",
+          "ip": "ip-address",
+          "reason": "reason",
+          "before": "before-value",
+          "after": "after-value"
+        },
+        "values": {
+          "order": "step:phase.id",
+          "part": "literal:{part}",
+          "action": "literal:{action}",
+          "status": "step:phase.status",
+          "stage": "step:phase.flow-step",
+          "user": "context:userId",
+          "ip": "context:ip"
+        }
       },
       "of-another-order": {
         "when": "row['work-order'] != number(values.workOrderId)",
@@ -178,66 +208,23 @@
         }
       },
       "work-entities": {
-        "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
+        "title": {
+          "en": "Tables of the module: who may write which fields from a feed or an import",
+          "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد"
+        },
         "payload": {
           "module": "Work",
           "entities": {
-            "ShiftHandoverItem": {
-              "key": "ShiftHandoverItemId",
-              "permissions": { "read": "ShiftHandover.View", "create": "ShiftHandover.Prepare" },
-              "fields": {
-                "ShiftHandoverId": "read-write",
-                "ItemType": "read-write",
-                "ReferenceType": "read-write",
-                "ReferenceId": "read-write",
-                "Description": "read-write",
-                "CreatedDate": "read"
-              }
-            },
+            "ShiftHandoverItem": { "create": "ShiftHandover.Prepare", "fields": ["ShiftHandoverId", "ItemType", "ReferenceType", "ReferenceId", "Description"] },
             "ShiftHandover": {
-              "key": "ShiftHandoverId",
-              "permissions": { "read": "ShiftHandover.View", "create": "ShiftHandover.Create", "edit": "ShiftHandover.Prepare" },
-              "fields": {
-                "OutgoingEmployeeId": "read-write",
-                "IncomingEmployeeId": "read-write",
-                "ShiftLabel": "read-write",
-                "HandoverDate": "read-write",
-                "Notes": "read-write",
-                "Status": "read-write",
-                "PreparedDate": "read-write",
-                "AcknowledgedDate": "read-write",
-                "CompletedDate": "read-write",
-                "IsActive": "read",
-                "CreatedDate": "read"
-              }
+              "create": "ShiftHandover.Create",
+              "edit": "ShiftHandover.Prepare",
+              "fields": ["OutgoingEmployeeId", "IncomingEmployeeId", "ShiftLabel", "HandoverDate", "Notes", "Status", "PreparedDate", "AcknowledgedDate", "CompletedDate"]
             },
-            "ShiftHandoverStatusHistory": {
-              "key": "ShiftHandoverStatusHistoryId",
-              "permissions": { "read": "ShiftHandover.View", "create": "ShiftHandover.Create" },
-              "fields": {
-                "ShiftHandoverId": "read-write",
-                "FromStatus": "read-write",
-                "ToStatus": "read-write",
-                "ChangedById": "read-write",
-                "ChangedDate": "read",
-                "Reason": "read-write"
-              }
-            },
-            "MaintenanceTask": {
-              "use": "job-plan-entity",
-              "key": "MaintenanceTaskId",
-              "fields": { "TaskNumber": "read-write", "Title": "read-write", "Description": "read-write", "EstimatedDurationMinutes": "read-write", "IsActive": "read-write" }
-            },
-            "JobPlanRequiredSkill": {
-              "use": "job-plan-entity",
-              "key": "JobPlanRequiredSkillId",
-              "fields": { "SkillId": "read-write", "MinimumProficiencyLevel": "read-write", "PlannedHours": "read-write", "CreatedDate": "read" }
-            },
-            "JobPlanRequiredMaterial": {
-              "use": "job-plan-entity",
-              "key": "JobPlanRequiredMaterialId",
-              "fields": { "MaterialItemId": "read-write", "RequiredQuantity": "read-write", "UomId": "read", "CreatedDate": "read" }
-            }
+            "ShiftHandoverStatusHistory": { "create": "ShiftHandover.Create", "fields": ["ShiftHandoverId", "FromStatus", "ToStatus", "ChangedById", "Reason"] },
+            "MaintenanceTask": { "create": "JobPlan.Edit", "edit": "JobPlan.Edit", "fields": ["JobPlanId", "TaskNumber", "Title", "Description", "EstimatedDurationMinutes", "IsActive"] },
+            "JobPlanRequiredSkill": { "create": "JobPlan.Edit", "edit": "JobPlan.Edit", "fields": ["JobPlanId", "SkillId", "MinimumProficiencyLevel", "PlannedHours"] },
+            "JobPlanRequiredMaterial": { "create": "JobPlan.Edit", "edit": "JobPlan.Edit", "fields": ["JobPlanId", "MaterialItemId", "RequiredQuantity"] }
           }
         }
       },

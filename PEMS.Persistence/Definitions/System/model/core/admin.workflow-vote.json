@@ -18,7 +18,16 @@
       { "slug": "record", "type": "number", "title": { "fa": "رکورد", "en": "Record" }, "required": true },
       { "slug": "status", "maxLength": 60, "required": true },
       { "slug": "participant", "title": { "fa": "شرکت‌کننده", "en": "Participant" }, "maxLength": 256, "required": true },
-      { "slug": "decision", "maxLength": 20, "required": true },
+      {
+        "slug": "decision",
+        "maxLength": 20,
+        "required": true,
+        "choices": [
+          { "slug": "pending", "title": { "en": "Waiting", "fa": "در انتظار" }, "value": "Pending" },
+          { "slug": "approve", "title": { "en": "Approved", "fa": "تأیید" }, "value": "Approve" },
+          { "slug": "reject", "title": { "en": "Rejected", "fa": "رد" }, "value": "Reject" }
+        ]
+      },
       { "slug": "comment", "title": { "fa": "توضیح", "en": "Comment" }, "multiline": true },
       { "slug": "who", "title": { "fa": "رأی‌دهنده", "en": "Voter" }, "maxLength": 256 },
       { "slug": "when", "type": "datetime", "title": { "fa": "زمان رأی", "en": "Voted at" } }

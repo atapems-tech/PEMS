@@ -30,9 +30,12 @@ public static partial class ModelDefaults
 
     /// <summary>The label column of a lookup, choice or status field in the grid rows (an underscore never occurs in a slug, so it never meets a
     /// field).</summary>
-    public static string LabelColumn(string slug) => slug + "_label";
+    public static string LabelColumn(string slug) => Lines.LabelColumn(slug);
 
-    private static bool HasLabel(ModelFieldInfo f) => f.Type is "lookup" or "choice" or "status" or ModelReferences.Type;
+    private static bool HasLabel(ModelFieldInfo f) => f.Type is "lookup" or "choice" or "status";
+
+    // the column of the grid rows that shows a field
+    private static string ShownName(ModelFieldInfo f) => HasLabel(f) ? LabelColumn(f.Slug) : f.Slug;
 
     private static string ColumnType(string type) => Lines.ShownType(type) ?? "text";
 
@@ -93,6 +96,16 @@ public static partial class ModelDefaults
         return new JsonObject { ["kind"] = "provider", ["provider"] = "record-options", ["parameters"] = parameters };
     }
 
+    /// <summary>The words the rows of <paramref name="owner"/> hold in a field (<c>"choices": "used"</c>), under the read right and the row access of the
+    /// model.</summary>
+    public static JsonObject UsedOptions(ModelFieldInfo field, ModelInfo owner)
+        => new()
+        {
+            ["kind"] = "provider", ["provider"] = "record-options",
+            ["parameters"] = new JsonObject { ["recordType"] = owner.Key, ["value"] = field.Slug, ["label"] = field.Slug,
+                [RecordOptionsProvider.Distinct] = true, ["activeOnly"] = false, [RecordOptionRows.Key] = 200 },
+        };
+
     public static JsonObject TargetOptions(ModelFieldInfo field, ModelInfo owner)
     {
         var parameters = new JsonObject { ["recordType"] = field.Target, ["label"] = RecordLookups.WithoutPaths(field.TargetLabel!) };
@@ -134,22 +147,22 @@ public static partial class ModelDefaults
         var fields = new JsonArray();
         foreach (var f in arrangement.Pick(model, system: true))
         {
-            var field = new JsonObject { ["key"] = HasLabel(f) ? LabelColumn(f.Slug) : f.Slug, ["label"] = f.Label.DeepClone(), ["type"] = ColumnType(f.Type) };
+            var field = new JsonObject { ["key"] = ShownName(f), ["label"] = f.Label.DeepClone(), ["type"] = ColumnType(f.Type) };
             if (f.Multiline) field["wide"] = true;
             fields.Add(field);
         }
         var args = new JsonObject
         {
             ["id"] = model.Key + "-record",
-            ["url"] = "/d/" + model.Key,
+            ["url"] = model.Places.Rows,
             ["idField"] = "id",
             ["fields"] = fields,
-            ["backUrl"] = model.Address,
+            ["backUrl"] = model.Places.List,
             ["backLabel"] = Shipped("page.backToList"),
         };
         if (editable)
         {
-            args["editHref"] = model.Address + "/{{params.id|url}}/edit";   // the slug address of the edit screen, /m/x/{id}/edit
+            args["editHref"] = model.Places.EditOf("{{params.id|url}}");
             args["editLabel"] = DefaultTexts.Json(DefaultTexts.RowActionLabel("edit")!);   // the standard texts are in default-texts.json
             args["editPermission"] = model.EditPermission;   // shown only to who may save; Who may change
         }

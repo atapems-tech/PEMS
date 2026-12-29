@@ -7,7 +7,7 @@ namespace PEMS.Application.Definitions;
 /// (docs/guidelines/14-four-kinds-structure.md, section 2a). Pure; tools/unify/arrangements.py is the same rule and the converter.</summary>
 public static class ModelArrangements
 {
-    private const string Whole = "screen", LabelSuffix = "_label";
+    private const string Whole = "screen";
     private static readonly string[] Purposes = [ModelSections.List, ModelSections.Form, "detail"], Modes = ["create", "edit"];
 
     // what an entry says itself, and what the screen says beside its own form; the rest is of the form, or of the arrangement
@@ -75,42 +75,35 @@ public static class ModelArrangements
     // one entry being read
     private sealed class Entry(Lines fields, JsonObject payload, string model, string key, string at)
     {
-        private readonly string _address = "/" + model.Replace('.', '/');
-        private readonly JsonObject _actions = new();
-        // the saves of the form as a form of a page writes them: by its way, or of the form itself
-        private readonly JsonObject _saves = new();
+        private readonly ModelSections.Entry _asPage = new(fields, payload, key, at, ModelPlaces.AtModel(model));
 
         public List<SectionedDefinition> Give(string section, JsonObject entry)
         {
-            foreach (var (name, action) in ModelSections.Entries(entry["actions"])) _actions[name] = action.DeepClone();
+            // without a title the screen has that of the model (SectionedDefinition.TextsIn)
+            var title = entry["title"] ?? (entry["create"] as JsonObject)?["title"];
+            if (title is not (null or JsonObject)) throw new FormatException("title is a text in fa and en.");
             var screen = new JsonObject { ["purpose"] = section };
             Lines.Over(screen, entry.Where(p => OfScreen.Contains(p.Key)));
+            IEnumerable<SectionedDefinition>? beside = null;
             if (entry[Whole] is JsonObject whole) screen = (JsonObject)whole.DeepClone();
             else if (section != ModelSections.Form) Page(section, entry, screen);
-            else if (Modes.Append("actionKey").Append("save").Any(entry.ContainsKey)) screen["form"] = Form(entry);
+            else if (Modes.Append("actionKey").Append("save").Any(entry.ContainsKey))
+            {
+                var given = _asPage.Give(section, AsForm(entry, title));
+                screen["form"] = JsonNode.Parse(given[0].PayloadJson);
+                beside = given.Skip(1);
+            }
             else Arrange(entry, "fields", "name", screen);
-            if ((entry["title"] ?? (entry["create"] as JsonObject)?["title"]) is not JsonObject title)
-                throw new FormatException("title is required as a text in fa and en.");
             var description = entry.ContainsKey("description") ? entry["description"] : title;
             var version = WholeNumber(entry["version"]) ?? 1;
-            return [new(DefinitionSections.Screen, key, screen.ToJsonString(), title.ToJsonString(), description?.ToJsonString(), version, at),
-                .. Actions(title, entry["fields"])];
+            return [new(DefinitionSections.Screen, key, screen.ToJsonString(), title?.ToJsonString(), description?.ToJsonString(), version, at),
+                .. beside ?? _asPage.ActionsOf(entry, title)];
         }
 
-        // the actions, written as every other entry writes them; a save knows the fields the form asks
-        private IEnumerable<SectionedDefinition> Actions(JsonObject title, JsonNode? asked)
-        {
-            if (_actions.Count + _saves.Count == 0) return [];
-            var held = Lines.Over(_saves, [new("name", title), new("fields", _saves.Count == 0 ? new JsonArray() : asked), new("actions", _actions)]);
-            var alone = new JsonObject
-            {
-                [DefinitionSections.Model] = payload[DefinitionSections.Model]!.DeepClone(), ["fields"] = payload["fields"]?.DeepClone(),
-                [ModelSections.Form] = new JsonObject { ["held"] = held },
-            };
-            var problems = new List<DefinitionFieldError>();
-            var given = ModelSections.Read(alone, problems).Where(d => d.Kind == "action").Select(d => d with { Pointer = at }).ToList();
-            return problems.Count == 0 ? given : throw new FormatException(problems[0].Message);
-        }
+        // the entry as a form of a page writes it: without what is of the screen; a form of one way is headed by its title
+        private static JsonObject AsForm(JsonObject entry, JsonNode? title)
+            => new(entry.Where(p => !OfScreen.Contains(p.Key) && p.Key is not ("new" or "name") && (p.Key != "title" || !Modes.Any(entry.ContainsKey)))
+                .Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone())).Append(KeyValuePair.Create("name", title?.DeepClone())));
 
         private void Page(string section, JsonObject entry, JsonObject screen)
         {
@@ -118,7 +111,7 @@ public static class ModelArrangements
             if (entry["page"] is null && parts is null) { Arrange(entry, "columns", "key", screen); return; }
             var page = new JsonObject { ["layout"] = section + "-page" };
             if (parts is not null) page["regions"] = Regions(PartShapes.WholeRegions(parts));
-            else (page["template"], page["args"]) = ("entity-list", List(entry));
+            else (page["template"], page["args"]) = ("entity-list", _asPage.ListOf(entry));
             screen["page"] = Lines.Over(page, entry["page"] as JsonObject ?? []);
         }
 
@@ -127,32 +120,9 @@ public static class ModelArrangements
             foreach (var part in (regions as JsonObject ?? []).Select(r => r.Value).OfType<JsonArray>().SelectMany(r => r).OfType<JsonObject>())
                 if (Word(part["component"]) == "record-view" && part["inputs"] is JsonObject inputs && inputs["fields"] is JsonArray shown)
                     inputs["fields"] = Lines.Lines(shown,
-                        n => new JsonObject { ["key"] = n, ["label"] = fields.DetailField(n, Label(n))["label"]?.DeepClone() }, "key");
+                        n => new JsonObject { ["key"] = n, ["label"] = fields.DetailField(n, fields.LabelNames)["label"]?.DeepClone() }, "key");
             return regions;
         }
-
-        private JsonObject List(JsonObject entry)
-        {
-            var columns = Lines.Lines(entry["columns"], n => fields.ListColumn(n, Label(n), entry["width"]), "key");
-            if (entry["buttons"] is { } buttons)
-                columns.Add((JsonNode)Lines.ButtonsColumn(entry["buttonsWidth"] ?? 220, Lines.Lines(buttons, Button, "key")));
-            var args = new JsonObject { ["url"] = "/d/" + model, ["viewsKey"] = model, ["columns"] = columns };
-            if (entry["new"] is { } label) (args["newUrl"], args["newLabel"]) = (_address + "/new", label.DeepClone());
-            return Lines.Over(args, entry["args"] as JsonObject ?? []);
-        }
-
-        private JsonObject Button(string? name) => name switch
-        {
-            "open" or "details" => new() { ["key"] = name, ["url"] = _address + "/{id}", ["method"] = "get" },
-            "edit" => new() { ["key"] = name, ["url"] = _address + "/{id}/edit", ["method"] = "get" },
-            "toggle" => new() { ["key"] = name, ["url"] = $"/a/{model}.toggle", ["method"] = "post",
-                ["confirm"] = Shipped("page.toggleQuestion") },
-            _ => new() { ["key"] = name, ["url"] = $"/f/{model}.{name}/{{id}}", ["method"] = "get" },
-        };
-
-        // the column of the text of a lookup or a choice is headed by its field
-        private static Dictionary<string, string> Label(string? name)
-            => name?.EndsWith(LabelSuffix, StringComparison.Ordinal) == true ? new() { [name] = name[..^LabelSuffix.Length] } : new();
 
         // the derived list, detail page or form with the lines of the entry: their names in order (fields), and what a line changes on its derived one (lines)
         private static void Arrange(JsonObject entry, string shown, string name, JsonObject screen)
@@ -166,36 +136,6 @@ public static class ModelArrangements
                 screen["lines"] = new JsonObject(lines.Where(l => l.Count > 1).DistinctBy(l => Word(l[name]))
                     .Select(l => KeyValuePair.Create(Word(l[name])!,
                         (JsonNode?)new JsonObject(l.Where(p => p.Key != name).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))))));
-        }
-
-        private JsonObject Form(JsonObject entry)
-        {
-            var form = new JsonObject { ["openIn"] = "dialog", ["columns"] = 2 };
-            JsonObject Way(IEnumerable<KeyValuePair<string, JsonNode?>> written, string name, JsonNode? save, string? mode = null)
-            {
-                var way = Lines.Over(new() { ["actionKey"] = save is null ? model + ".save" : name }, written.Where(p => p.Key != "save"));
-                if (save is null) return way;
-                var saved = Lines.Over([], way.Where(p => p.Key is "actionKey" or "fields").Append(new("save", save)));
-                if (mode is null) Lines.Over(_saves, saved); else _saves[mode] = saved;
-                return way;
-            }
-            if (Modes.Any(entry.ContainsKey))
-                form["modes"] = new JsonObject(Modes.Where(entry.ContainsKey)
-                    .Select(m => KeyValuePair.Create(m, entry[m] is JsonObject way ? Way(way, model + "." + m, way["save"], m) : entry[m]?.DeepClone())));
-            // a form of one way is headed by its title
-            else Lines.Over(form, Way(entry.Where(p => p.Key == "actionKey"), key, entry["save"]).Append(new("title", entry["title"])));
-            Lines.Over(form, entry.Where(p => !Own.Contains(p.Key) && !OfScreen.Contains(p.Key) && !Modes.Contains(p.Key)));
-            form["fields"] = Lines.Lines(entry["fields"], Field, "name");
-            return form;
-        }
-
-        // the form lists the choices of the model itself, and a user is typed
-        private JsonObject Field(string? name)
-        {
-            var line = fields.FormField(name);
-            var field = (payload["fields"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(f => name is not null && Word(f["slug"]) == name);
-            if (field?["choices"] is not null) line.Remove("optionsFrom");
-            return Word(field?["type"]) == "user" ? Lines.Over(line, [new("kind", "text"), new("maxLength", 256)]) : line;
         }
     }
 }

@@ -29,7 +29,7 @@
     "fields": [
       { "slug": "mrq-number", "title": { "en": "MRQ number", "fa": "شماره MRQ" }, "required": true, "maxLength": 50 },
       { "slug": "requisition", "type": "lookup", "title": { "en": "MR", "fa": "MR" }, "target": "supply.material-requisition", "required": true },
-      { "slug": "package", "type": "number", "title": { "en": "Procurement package", "fa": "بسته‌ی تدارکاتی" } },
+      { "slug": "package", "type": "lookup", "title": { "en": "Procurement package", "fa": "بسته‌ی تدارکاتی" }, "target": "supply.procurement-package" },
       { "slug": "vendor-name", "title": { "en": "Vendor", "fa": "تأمین‌کننده" }, "required": true, "maxLength": 200 },
       { "slug": "inquiry-date", "type": "datetime", "title": { "en": "Inquiry date", "fa": "تاریخ استعلام" } },
       { "slug": "quoted-amount", "type": "decimal", "title": { "en": "Amount", "fa": "مبلغ" } },
@@ -192,14 +192,7 @@
           "defaults": { "quotation-status": "Sent" }
         },
         "record": "mrId",
-        "fields": [
-          { "field": "mrq-number" },
-          { "field": "vendor-name", "label": { "en": "Vendor", "fa": "تأمین‌کننده" } },
-          { "field": "inquiry-date", "kind": "date" },
-          { "field": "quoted-amount" },
-          "currency",
-          "notes"
-        ]
+        "fields": [{ "field": "mrq-number" }, { "field": "vendor-name" }, { "field": "inquiry-date", "kind": "date" }, { "field": "quoted-amount" }, "currency", "notes"]
       }
     },
     "sources": {

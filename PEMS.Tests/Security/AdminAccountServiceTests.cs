@@ -32,7 +32,7 @@ public class AdminAccountServiceTests
         public required FixedClock Clock { get; init; }
         public UserManager<ApplicationUser> Users => Sp.GetRequiredService<UserManager<ApplicationUser>>();
         public RecoveryEventService Events => new(Ctx, Users, Notes);
-        public AdminAccountService Admins => new(Ctx, Users, Events, Clock);
+        public AdminAccountService Admins => new(Ctx, Users, Events);
     }
 
     private static Env NewEnv()
@@ -43,7 +43,9 @@ public class AdminAccountServiceTests
         services.AddLogging();
         services.AddDataProtection();
         services.AddIdentityCore<ApplicationUser>().AddRoles<ApplicationRole>().AddEntityFrameworkStores<PEMSDbContext>().AddDefaultTokenProviders();
-        return new Env { Ctx = ctx, Sp = services.BuildServiceProvider(), Notes = new LetterTestNotifications(), Clock = new FixedClock() };
+        var env = new Env { Ctx = ctx, Sp = services.BuildServiceProvider(), Notes = new LetterTestNotifications(), Clock = new FixedClock() };
+        Clock.At(env.Clock);   // for the test that made it
+        return env;
     }
 
     private const string OldPassword = "Old@pass12345";

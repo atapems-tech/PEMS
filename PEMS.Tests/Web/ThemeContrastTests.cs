@@ -215,16 +215,15 @@ public class ThemeContrastTests
     }
 
     [Fact]
-    public void Turquoise_BadgeAndPillTones_AreAA()
+    public void Every_tone_of_a_badge_is_AA_in_every_theme()
     {
-        var css = Css();
-        var pairs = Regex.Matches(css, @"\[data-theme=""turquoise""\][^{}]*\.(?:badge\.(?:bg|text-bg)-\w+|vs-pill--\w+)[^{}]*\{[^{}]*background:\s*(?<bg>#[0-9a-fA-F]{6})\s*(?:!important)?;\s*color:\s*(?<fg>#[0-9a-fA-F]{6})", RegexOptions.Singleline)
-            .Select(m => (bg: m.Groups["bg"].Value, fg: m.Groups["fg"].Value)).Distinct().ToList();
-
-        // شش لحن یکتا (موفق/خطر/هشدار/اصلی/اطلاعات/خنثی)؛ Badge و Pill عمداً یک جفت‌رنگ مشترک دارند
-        Assert.True(pairs.Count >= 6, "expected the six badge/pill tones to be declared, found " + pairs.Count);
-        foreach (var (bg, fg) in pairs)
-            Assert.True(Contrast(fg, bg) >= 4.5, $"badge/pill {fg} on {bg}: {Contrast(fg, bg):0.00}:1");
+        foreach (var theme in new[] { "light", "dark", "turquoise" })
+            foreach (var tone in new[] { "success", "danger", "warning", "info", "primary", "neutral" })
+            {
+                var tokens = EffectiveTokens(theme);
+                var ratio = Contrast(T(tokens, $"--pems-badge-{tone}-text"), T(tokens, $"--pems-badge-{tone}-bg"));
+                Assert.True(ratio >= 4.5, $"{theme}, badge {tone}: {ratio:0.00}:1");
+            }
     }
 
     // ------------------------------------------------------------------ 3) structural layout contracts

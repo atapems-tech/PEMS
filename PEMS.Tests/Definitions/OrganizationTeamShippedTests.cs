@@ -168,15 +168,11 @@ public sealed class OrganizationTeamShippedTests
     [Fact]
     public void The_default_rows_of_the_team_module_are_a_permission_set_of_the_module()
     {
-        var rows = ShippedDefinitions.Payload("permission-set", "organization-defaults")["matrix"]!.AsArray().Select(r => (JsonObject)r!).ToList();
-        Assert.All(rows, r => Assert.Equal("Team", (string?)r["module"]));
+        var rights = ShippedDefinitions.Rights("organization-defaults");
         foreach (var role in new[] { "MaintenanceEngineer", "EngineeringSupervisor", "EngineeringManager" })
-        {
-            var row = rows.Single(r => (string?)r["role"] == role);
-            Assert.True((bool)row["create"]! && (bool)row["edit"]!);
-        }
+            Assert.Equal(["Team.Create", "Team.Edit", "Team.View"], rights[role].Order());
         foreach (var role in new[] { "DisciplineEngineer", "Viewer" })   // they read the members of a team in the work order
-            Assert.False(rows.Single(r => (string?)r["role"] == role).ContainsKey("edit"));
-        Assert.Equal(5, rows.Count);
+            Assert.Equal(["Team.View"], rights[role]);
+        Assert.Equal(5, rights.Count);
     }
 }

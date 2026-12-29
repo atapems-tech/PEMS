@@ -18,17 +18,34 @@
             }
           },
           {
-            "handler": "phase.check",
+            "as": "phase",
+            "handler": "record.read",
             "parameters": {
-              "action": "Add",
-              "optional": true,
-              "part": "Crew",
+              "deny": [
+                {
+                  "message": {
+                    "en": "A reason is required for a correction.",
+                    "fa": "ثبت دلیل برای اصلاح الزامی است."
+                  },
+                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
+                }
+              ],
+              "flowStep": true,
+              "gate": "requirements",
+              "missing": {
+                "en": "Work Order not found.",
+                "fa": "Work Order یافت نشد."
+              },
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
               "recordType": "work.work-order"
             },
             "values": {
-              "recordId": "step:crew.work-order",
-              "recordRef": "field:crewId"
-            }
+              "action": "literal:Add",
+              "id": "step:crew.work-order",
+              "part": "literal:Crew",
+              "row": "field:crewId"
+            },
+            "when": "not isEmpty(steps.crew['work-order'])"
           },
           {
             "as": "member",
@@ -82,18 +99,35 @@
             }
           },
           {
-            "handler": "phase.record",
+            "handler": "record.create",
             "parameters": {
-              "action": "Add",
-              "audit": "EmployeeId={employeeIdToAdd}; RoleId={roleId}",
-              "optional": true,
-              "part": "Crew",
-              "recordType": "work.work-order"
+              "map": {
+                "action": "action",
+                "after": "after-value",
+                "before": "before-value",
+                "ip": "ip-address",
+                "order": "work-order",
+                "part": "section",
+                "reason": "reason",
+                "row": "record-ref",
+                "stage": "workflow-stage",
+                "status": "work-order-status",
+                "user": "changed-by-user-id"
+              },
+              "recordType": "work.order-change"
             },
             "values": {
-              "recordId": "step:crew.work-order",
-              "recordRef": "field:crewId"
-            }
+              "action": "literal:Add",
+              "after": "text:EmployeeId={employeeIdToAdd}; RoleId={roleId}",
+              "ip": "context:ip",
+              "order": "step:phase.id",
+              "part": "literal:Crew",
+              "row": "field:crewId",
+              "stage": "step:phase.flow-step",
+              "status": "step:phase.status",
+              "user": "context:userId"
+            },
+            "when": "not isEmpty(steps.crew['work-order'])"
           }
         ],
         "transaction": false
@@ -113,17 +147,34 @@
       "parameters": {
         "steps": [
           {
-            "handler": "phase.check",
+            "as": "phase",
+            "handler": "record.read",
             "parameters": {
-              "action": "Add",
-              "optional": true,
-              "part": "Crew",
+              "deny": [
+                {
+                  "message": {
+                    "en": "A reason is required for a correction.",
+                    "fa": "ثبت دلیل برای اصلاح الزامی است."
+                  },
+                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
+                }
+              ],
+              "flowStep": true,
+              "gate": "requirements",
+              "missing": {
+                "en": "Work Order not found.",
+                "fa": "Work Order یافت نشد."
+              },
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
               "recordType": "work.work-order"
             },
             "values": {
-              "recordId": "field:workOrderId",
-              "recordRef": "field:code"
-            }
+              "action": "literal:Add",
+              "id": "field:workOrderId",
+              "part": "literal:Crew",
+              "row": "field:code"
+            },
+            "when": "not isEmpty(values.workOrderId)"
           },
           {
             "as": "crew",
@@ -147,18 +198,35 @@
             }
           },
           {
-            "handler": "phase.record",
+            "handler": "record.create",
             "parameters": {
-              "action": "Add",
-              "audit": "Code={code}; Name={name}",
-              "optional": true,
-              "part": "Crew",
-              "recordType": "work.work-order"
+              "map": {
+                "action": "action",
+                "after": "after-value",
+                "before": "before-value",
+                "ip": "ip-address",
+                "order": "work-order",
+                "part": "section",
+                "reason": "reason",
+                "row": "record-ref",
+                "stage": "workflow-stage",
+                "status": "work-order-status",
+                "user": "changed-by-user-id"
+              },
+              "recordType": "work.order-change"
             },
             "values": {
-              "recordId": "field:workOrderId",
-              "recordRef": "step:crew.id"
-            }
+              "action": "literal:Add",
+              "after": "text:Code={code}; Name={name}",
+              "ip": "context:ip",
+              "order": "step:phase.id",
+              "part": "literal:Crew",
+              "row": "step:crew.id",
+              "stage": "step:phase.flow-step",
+              "status": "step:phase.status",
+              "user": "context:userId"
+            },
+            "when": "not isEmpty(values.workOrderId)"
           }
         ],
         "transaction": false
@@ -198,17 +266,34 @@
             }
           },
           {
-            "handler": "phase.check",
+            "as": "phase",
+            "handler": "record.read",
             "parameters": {
-              "action": "Remove",
-              "optional": true,
-              "part": "Crew",
+              "deny": [
+                {
+                  "message": {
+                    "en": "A reason is required for a correction.",
+                    "fa": "ثبت دلیل برای اصلاح الزامی است."
+                  },
+                  "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)"
+                }
+              ],
+              "flowStep": true,
+              "gate": "requirements",
+              "missing": {
+                "en": "Work Order not found.",
+                "fa": "Work Order یافت نشد."
+              },
+              "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
               "recordType": "work.work-order"
             },
             "values": {
-              "recordId": "step:crew.work-order",
-              "recordRef": "field:crewMemberId"
-            }
+              "action": "literal:Remove",
+              "id": "step:crew.work-order",
+              "part": "literal:Crew",
+              "row": "field:crewMemberId"
+            },
+            "when": "not isEmpty(steps.crew['work-order'])"
           },
           {
             "as": "left",
@@ -225,19 +310,36 @@
             }
           },
           {
-            "handler": "phase.record",
+            "handler": "record.create",
             "parameters": {
-              "action": "Remove",
-              "audit": "Active=false",
-              "before": "CrewMemberId={crewMemberId}; Active=true",
-              "optional": true,
-              "part": "Crew",
-              "recordType": "work.work-order"
+              "map": {
+                "action": "action",
+                "after": "after-value",
+                "before": "before-value",
+                "ip": "ip-address",
+                "order": "work-order",
+                "part": "section",
+                "reason": "reason",
+                "row": "record-ref",
+                "stage": "workflow-stage",
+                "status": "work-order-status",
+                "user": "changed-by-user-id"
+              },
+              "recordType": "work.order-change"
             },
             "values": {
-              "recordId": "step:crew.work-order",
-              "recordRef": "field:crewMemberId"
-            }
+              "action": "literal:Remove",
+              "after": "literal:Active=false",
+              "before": "text:CrewMemberId={crewMemberId}; Active=true",
+              "ip": "context:ip",
+              "order": "step:phase.id",
+              "part": "literal:Crew",
+              "row": "field:crewMemberId",
+              "stage": "step:phase.flow-step",
+              "status": "step:phase.status",
+              "user": "context:userId"
+            },
+            "when": "not isEmpty(steps.crew['work-order'])"
           }
         ],
         "transaction": false
@@ -398,11 +500,11 @@
         "crewId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Crew id",
-            "fa": "شناسه‌ی گروه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -489,11 +591,11 @@
         "crewId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Crew id",
-            "fa": "شناسه‌ی گروه"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,

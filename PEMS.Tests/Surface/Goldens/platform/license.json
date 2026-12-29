@@ -143,36 +143,36 @@
           "options": [
             {
               "label": {
-                "en": "activation",
-                "fa": "activation"
+                "en": "Activation",
+                "fa": "فعال‌سازی"
               },
               "value": "activation"
             },
             {
               "label": {
-                "en": "renewal",
-                "fa": "renewal"
+                "en": "Renewal",
+                "fa": "تمدید"
               },
               "value": "renewal"
             },
             {
               "label": {
-                "en": "refresh",
-                "fa": "refresh"
+                "en": "Refresh",
+                "fa": "تازه‌سازی"
               },
               "value": "refresh"
             },
             {
               "label": {
-                "en": "transfer",
-                "fa": "transfer"
+                "en": "Transfer",
+                "fa": "انتقال"
               },
               "value": "transfer"
             },
             {
               "label": {
-                "en": "restore",
-                "fa": "restore"
+                "en": "Restore",
+                "fa": "بازیابی"
               },
               "value": "restore"
             }
@@ -297,36 +297,36 @@
           "options": [
             {
               "label": {
-                "en": "activation",
-                "fa": "activation"
+                "en": "Activation",
+                "fa": "فعال‌سازی"
               },
               "value": "activation"
             },
             {
               "label": {
-                "en": "renewal",
-                "fa": "renewal"
+                "en": "Renewal",
+                "fa": "تمدید"
               },
               "value": "renewal"
             },
             {
               "label": {
-                "en": "refresh",
-                "fa": "refresh"
+                "en": "Refresh",
+                "fa": "تازه‌سازی"
               },
               "value": "refresh"
             },
             {
               "label": {
-                "en": "transfer",
-                "fa": "transfer"
+                "en": "Transfer",
+                "fa": "انتقال"
               },
               "value": "transfer"
             },
             {
               "label": {
-                "en": "restore",
-                "fa": "restore"
+                "en": "Restore",
+                "fa": "بازیابی"
               },
               "value": "restore"
             }

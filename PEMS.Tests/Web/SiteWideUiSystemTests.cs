@@ -20,17 +20,16 @@ public class SiteWideUiSystemTests
         Assert.Contains("~/js/pems-ui.js", StyleSheets.Layout);
         var css = StyleSheets.Main;
         Assert.Contains(".pems-sidebar.pems-opened", css);                       // layout script toggles .pems-opened on tablet/phone
-        Assert.Contains("text-bg-success", css);                                  // every badge family shares one tone map
+        Assert.Contains(".pems-badge--success", css);                                 // every badge family shares one tone map
     }
 
     [Fact]
-    public void SharedScript_AddsStatusIcons_AndAccessibleNames()
+    public void Nothing_is_repaired_after_it_is_drawn_and_every_icon_of_the_top_bar_has_its_name()
     {
-        var js = Web("wwwroot", "js", "pems-ui.js");
-        Assert.Contains("enhanceBadges", js);
-        Assert.Contains("nameIconOnlyControls", js);
-        Assert.Contains("nameFormControls", js);
-        Assert.Contains("wrapTables", js);
+        Assert.DoesNotContain("MutationObserver", Web("wwwroot", "js", "pems-ui.js"));
+        var shell = Web("Views", "Shared", "_Shell.cshtml");
+        foreach (var name in new[] { "shell.changeTheme", "shell.notifications" }) Assert.Contains($"aria-label=\"@T(\"{name}\")\"", shell);
+        Assert.Contains("<pems-language-switch label=\"@T(\"shell.language\")\"", shell);
     }
 
     [Fact]

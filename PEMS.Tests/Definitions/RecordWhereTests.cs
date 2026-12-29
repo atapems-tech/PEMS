@@ -51,8 +51,18 @@ public sealed class RecordWhereTests
     public void A_where_of_the_old_grammar_reads_as_before()
     {
         var (sql, parameters) = Read("""{ "title": "Pump", "sprint": null, "assigned-to": { "notIn": [3, 4] }, "owner-user": "$user" }""");
-        Assert.Equal(" WHERE [title] = @p0 AND [sprint] IS NULL AND ([assigned-to] IS NULL OR [assigned-to] <> @p1) AND ([assigned-to] IS NULL OR [assigned-to] <> @p2) AND [owner-user] = @p3", sql);
+        Assert.Equal(" WHERE [title] = @p0 AND [sprint] IS NULL AND ([assigned-to] IS NULL OR [assigned-to] NOT IN (@p1, @p2)) AND [owner-user] = @p3", sql);
         Assert.Equal(new object?[] { "Pump", 3, 4, "sara" }, parameters);
+    }
+
+    [Fact]
+    public void A_stamp_kept_in_utc_is_asked_and_shown_in_local_time()   // SCRUM-1498: one clock
+    {
+        var local = new DateTime(2026, 3, 3, 0, 30, 0, DateTimeKind.Local);
+        var (_, parameters) = Read("""{ "created-at": { "gte": "2026-03-03T00:30:00" }, "due-date": "2026-03-03" }""");
+        Assert.Equal(new object?[] { local.ToUniversalTime(), new DateTime(2026, 3, 3) }, parameters);
+        Assert.Equal(local, RecordFields.Local(Type(), "created-at", DateTime.SpecifyKind(local.ToUniversalTime(), DateTimeKind.Unspecified)));
+        Assert.Equal(new DateTime(2026, 3, 3), RecordFields.Local(Type(), "due-date", new DateTime(2026, 3, 3)));
     }
 
     [Fact]

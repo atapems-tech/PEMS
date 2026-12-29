@@ -100,7 +100,7 @@ public sealed class DefinitionVersionsGridProvider(IServiceScopeFactory scopes) 
         return (rows, rows.Count);
     }
 
-    private static string Time(DateTime? at) => at?.ToString("s", System.Globalization.CultureInfo.InvariantCulture) ?? "";
+    private static string Time(DateTime? at) => at is { } utc ? Clock.Local(utc).ToString("s", System.Globalization.CultureInfo.InvariantCulture) : "";
 
     /// <summary>The versions of a definition and the number of the published one; null when the definition is gone.</summary>
     private static async Task<(IReadOnlyList<DefinitionVersionInfo> Versions, int? Published)?> VersionsAsync(IDefinitionService definitions,

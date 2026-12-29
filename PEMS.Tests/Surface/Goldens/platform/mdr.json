@@ -6,7 +6,6 @@
       "key": "mdr-import-commit",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "mdr-import-stage",
         "recordType": "documents.item",
         "redirect": "/p/staged-import-review?batchId={id}&import=mdr-import"
@@ -18,7 +17,6 @@
       "key": "mdr-import-discard",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "mdr-import-stage",
         "recordType": "documents.item",
         "redirect": "/p/mdr-import"
@@ -30,7 +28,6 @@
       "key": "mdr-import-errors",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "get": true,
         "profile": "mdr-import-stage",
         "recordType": "documents.item"
@@ -42,7 +39,6 @@
       "key": "mdr-import-reject",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "mdr-import-stage",
         "recordType": "documents.item",
         "redirect": "/p/mdr-import"
@@ -977,6 +973,7 @@
           "maxLength": 60,
           "multiple": false,
           "name": "status",
+          "optionsFrom": "core.staged-import-row.row-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1068,6 +1065,7 @@
           "maxLength": 60,
           "multiple": false,
           "name": "status",
+          "optionsFrom": "core.staged-import-row.row-status.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,

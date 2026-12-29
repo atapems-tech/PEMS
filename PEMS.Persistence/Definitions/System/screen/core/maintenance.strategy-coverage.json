@@ -285,7 +285,7 @@
                     "source": "strategy-coverage-places",
                     "args": { "functionalLocationId": "rows:functionalLocationId" },
                     "match": { "functionalLocationId": "functionalLocationId" },
-                    "columns": { "placeArea": "area", "unit": "unit" }
+                    "columns": ["unit", { "placeArea": "area" }]
                   }
                 },
                 { "compute": { "area": "if(isEmpty(row.placeArea), row.area, row.placeArea)" } },

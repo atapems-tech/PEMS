@@ -1,5 +1,5 @@
 using PEMS.Application.Interfaces;
-using static PEMS.Shared.Localization.CurrentText;
+using static PEMS.Application.Definitions.EngineWords;
 
 namespace PEMS.Infrastructure.FileStorage;
 
@@ -37,7 +37,7 @@ public class LocalFileStorageProvider : IFileStorageService
     {
         var physicalPath = ResolvePhysicalPath(key);
         if (!File.Exists(physicalPath))
-            throw new FileNotFoundException(T("فایل ذخیره‌شده یافت نشد.", "The stored file was not found."), key);
+            throw new FileNotFoundException(Say("storage.storedFileNotFound"), key);
 
         Stream stream = new FileStream(physicalPath, FileMode.Open, FileAccess.Read, FileShare.Read);
         return Task.FromResult(stream);
@@ -72,7 +72,7 @@ public class LocalFileStorageProvider : IFileStorageService
 
         if (!combined.StartsWith(rootFull, StringComparison.OrdinalIgnoreCase))
             throw new UnauthorizedAccessException(
-                T("مسیر فایل درخواستی خارج از محدوده‌ی مجاز ذخیره‌سازی است.", "The requested file path is outside the allowed storage area."));
+                Say("storage.requestedFilePathOutsideAllowed"));
 
         return combined;
     }

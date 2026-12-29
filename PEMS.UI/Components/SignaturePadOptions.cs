@@ -2,7 +2,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-729: the drawn signature. A canvas the user draws on and the two buttons to clear and save it; the save sends the PNG (a data URL) to the action
+// The drawn signature. A canvas the user draws on and the two buttons to clear and save it; the save sends the PNG (a data URL) to the action
 // definition named by Action as the value of Field, so no controller and no view hold a script of their own. pems-signature.js draws and posts (the
 // antiforgery token of the page, the answer as JSON).
 

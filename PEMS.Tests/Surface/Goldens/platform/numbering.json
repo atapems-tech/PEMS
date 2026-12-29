@@ -377,24 +377,10 @@
             "fa": "تقویم"
           },
           "labelHidden": false,
+          "maxLength": 20,
           "multiple": false,
           "name": "calendar",
-          "options": [
-            {
-              "label": {
-                "en": "Jalali",
-                "fa": "Jalali"
-              },
-              "value": "Jalali"
-            },
-            {
-              "label": {
-                "en": "Gregorian",
-                "fa": "Gregorian"
-              },
-              "value": "Gregorian"
-            }
-          ],
+          "optionsFrom": "core.numbering-scheme.calendar.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -467,7 +453,7 @@
             "fa": "الگو"
           },
           "labelHidden": false,
-          "maxLength": 100,
+          "maxLength": 60,
           "multiple": false,
           "name": "pattern",
           "ordered": false,
@@ -492,24 +478,10 @@
             "fa": "دوره‌ی بازنشانی"
           },
           "labelHidden": false,
+          "maxLength": 20,
           "multiple": false,
           "name": "resetPeriod",
-          "options": [
-            {
-              "label": {
-                "en": "Never",
-                "fa": "Never"
-              },
-              "value": "Never"
-            },
-            {
-              "label": {
-                "en": "Yearly",
-                "fa": "Yearly"
-              },
-              "value": "Yearly"
-            }
-          ],
+          "optionsFrom": "core.numbering-scheme.reset-period.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -576,24 +548,10 @@
             "fa": "تقویم"
           },
           "labelHidden": false,
+          "maxLength": 20,
           "multiple": false,
           "name": "calendar",
-          "options": [
-            {
-              "label": {
-                "en": "Jalali",
-                "fa": "Jalali"
-              },
-              "value": "Jalali"
-            },
-            {
-              "label": {
-                "en": "Gregorian",
-                "fa": "Gregorian"
-              },
-              "value": "Gregorian"
-            }
-          ],
+          "optionsFrom": "core.numbering-scheme.calendar.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -666,7 +624,7 @@
             "fa": "الگو"
           },
           "labelHidden": false,
-          "maxLength": 100,
+          "maxLength": 60,
           "multiple": false,
           "name": "pattern",
           "ordered": false,
@@ -691,24 +649,10 @@
             "fa": "دوره‌ی بازنشانی"
           },
           "labelHidden": false,
+          "maxLength": 20,
           "multiple": false,
           "name": "resetPeriod",
-          "options": [
-            {
-              "label": {
-                "en": "Never",
-                "fa": "Never"
-              },
-              "value": "Never"
-            },
-            {
-              "label": {
-                "en": "Yearly",
-                "fa": "Yearly"
-              },
-              "value": "Yearly"
-            }
-          ],
+          "optionsFrom": "core.numbering-scheme.reset-period.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1893,6 +1837,9 @@
       "numbering",
       "numbering-preview",
       "numbering-vdr"
+    ],
+    "reference-data": [
+      "numbering-scheme"
     ]
   },
   "facts": {

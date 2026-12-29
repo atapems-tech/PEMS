@@ -68,7 +68,7 @@ public sealed partial class DefinitionService
 
         Touch(def, expectedEnvelopeRevision);
         var summary = $"{kind} {key}: " + (toVersion is null ? "reset to the shipped version" : $"rollback to version {toVersion}");
-        var next = AddVersion(def, canonical!, summary, _clock.GetUtcNow().UtcDateTime, actor, current.DefinitionVersionId);
+        var next = AddVersion(def, canonical!, summary, Clock.UtcNow, actor, current.DefinitionVersionId);
         return await PublishAndTellAsync(def, next, actor, ct, envelopeAlreadyTouched: true);
     }
 
@@ -98,11 +98,7 @@ public sealed partial class DefinitionService
     private static string? Content(HeldDefinition held, DefinitionVersion version) => Located(held, version) is { } own ? Canonical(own.PayloadJson) : null;
 
     private static DefinitionFieldError HolderHasDraft(Definition container)
-    {
-        var message = $"The {container.Kind} {container.Key} that holds this definition has an open draft; publish or discard it first.";
-        var messageFa = $"{container.Kind} {container.Key} که این تعریف در آن است پیش‌نویس باز دارد؛ نخست آن را منتشر کنید یا کنار بگذارید.";
-        return Err("", "draft-exists", "Def_Err_DraftExists", message, messageFa);
-    }
+        => Told("", "draft-exists", "Def_Err_DraftExists", "workbench.containerDraft", container.Kind, container.Key);
 
     /// <summary>
     /// A definition a container's payload brings in while another container holds it, at its place there: only one of

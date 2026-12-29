@@ -244,7 +244,5 @@ public sealed class StrategyPagesShippedTests
         var type = Type("strategy-history");
         Assert.False(type.RowAccessDefaultAll);
         Assert.Equal(new[] { View }, type.RowAccess!.Where(r => r.Permission is not null).Select(r => r.Permission!));
-        var module = ShippedDefinitions.ContainerPayload("module", "maintenance");
-        Assert.Contains("maintenance.strategy-history", (module["contents"]?["models"] ?? module["models"])!.AsArray().Select(m => (string?)m));
     }
 }

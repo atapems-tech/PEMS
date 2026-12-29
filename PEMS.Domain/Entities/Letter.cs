@@ -12,7 +12,7 @@ public class Letter : BaseEntity
 
     public string LetterNumber { get; set; } = string.Empty;
 
-    public DateTime LetterDate { get; set; } = DateTime.Now;
+    public DateTime LetterDate { get; set; } = Clock.Now;
 
     public string? Sender { get; set; }
 
@@ -44,7 +44,6 @@ public class Letter : BaseEntity
     public Document? RelatedDocument { get; set; }
 
     public int? RelatedMRId { get; set; }
-    public MaterialRequisition? RelatedMR { get; set; }
 
     // Incoming: Registered, UnderReview, Referred, Closed Outgoing: Draft, PendingApproval, Approved, Rejected, Issued Internal: Sent, Acknowledged, Closed
     public string Status { get; set; } = "Registered";
@@ -114,15 +113,12 @@ public class Letter : BaseEntity
     public int? CorrespondentPartyId { get; set; }
 
     public int? ContractId { get; set; }
-    public Contract? Contract { get; set; }
 
     public bool IsReferral { get; set; }
 
     public bool IsActive { get; set; } = true;
 
-    public DateTime CreatedDate { get; set; } = DateTime.Now;
+    public DateTime CreatedDate { get; set; } = Clock.Now;
 
     public ICollection<DocumentAttachment> Attachments { get; set; } = new List<DocumentAttachment>();
-
-    public ICollection<LetterLink> Links { get; set; } = new List<LetterLink>();
 }

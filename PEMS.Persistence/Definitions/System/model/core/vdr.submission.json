@@ -13,7 +13,42 @@
     "shared": {
       "item-id": { "field": "vdr-item", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "hidden": true, "optionsFrom": null },
       "of-this-item": { "when": "number(values.vdrItemId) != row['vdr-item']", "message": { "fa": "ارسال پیدا نشد.", "en": "The submission was not found." } },
-      "kept-file": { "recordType": "vdr.file", "map": ["fileName", "fileExtension", "filePath", "fileSize", "mimeType"], "defaults": { "ai-status": "NotApplicable" } }
+      "kept-file": { "recordType": "vdr.file", "map": ["fileName", "fileExtension", "filePath", "fileSize", "mimeType"], "defaults": { "ai-status": "NotApplicable" } },
+      "file-of-the-kind": [
+        {
+          "as": "{kind}up",
+          "handler": "file.upload",
+          "when": "values.kind == '{kind}'",
+          "field": "file",
+          "profile": "attachment",
+          "folder": "{folder}",
+          "maxFileMb": 50,
+          "required": true
+        },
+        {
+          "as": "{kind}kept",
+          "handler": "record.create",
+          "when": "not isEmpty(steps.{kind}up.key)",
+          "parameters": { "use": "kept-file" },
+          "values": {
+            "id": "literal:",
+            "fileName": "step:{kind}up.fileName",
+            "fileExtension": "step:{kind}up.extension",
+            "filePath": "step:{kind}up.key",
+            "fileSize": "step:{kind}up.size",
+            "mimeType": "step:{kind}up.contentType"
+          }
+        },
+        {
+          "handler": "record.update",
+          "when": "not isEmpty(steps.{kind}kept.id)",
+          "id": "field:submissionId",
+          "gate": "edit",
+          "deny": [{ "use": "of-this-item" }],
+          "map": { "file": "{field}" },
+          "values": { "file": "step:{kind}kept.id", "vdrItemId": "field:vdrItemId" }
+        }
+      ]
     },
     "storage": {
       "adopt": {
@@ -62,18 +97,7 @@
       },
       { "slug": "comment-sheet-no", "title": { "fa": "شماره برگه نظر", "en": "Comment sheet number" }, "maxLength": 100 },
       { "slug": "comment-date", "type": "datetime", "title": { "fa": "تاریخ نظر", "en": "Comment date" } },
-      {
-        "slug": "review-category",
-        "title": { "fa": "کد بازبینی", "en": "Review category" },
-        "maxLength": 10,
-        "choices": [
-          { "slug": "ap", "value": "AP", "title": { "fa": "تأییدشده", "en": "Approved" } },
-          { "slug": "nc", "value": "NC", "title": { "fa": "بدون نظر", "en": "No Comment" } },
-          { "slug": "ac", "value": "AC", "title": { "fa": "تأیید با توضیحات", "en": "Approved with comments" } },
-          { "slug": "co", "value": "CO", "title": { "fa": "نظر / اصلاح و ارسال مجدد", "en": "Comment / Revise & Resubmit" } },
-          { "slug": "re", "value": "RE", "title": { "fa": "ردشده", "en": "Rejected" } }
-        ]
-      },
+      { "slug": "review-category", "title": { "fa": "کد بازبینی", "en": "Review category" }, "maxLength": 10, "choices": [{ "use": "documents.answers-of-a-review" }] },
       { "slug": "reply-sheet-no", "title": { "fa": "شماره برگه پاسخ", "en": "Reply sheet number" }, "maxLength": 100 },
       { "slug": "reply-sheet-date", "type": "datetime", "title": { "fa": "تاریخ برگه پاسخ", "en": "Reply sheet date" } },
       {
@@ -230,9 +254,9 @@
                 "ofContractor": "row.dueKind == 'contractor' or row.dueKind == 'contractorLate'",
                 "late": "row.dueKind == 'contractorLate' or row.dueKind == 'returnLate'"
               },
-              "expression": "if(row.dueKind == null, null, row.dueLabel + ' ' + left(if(let.ofContractor, row.contractorDue, row.returnDue), 10) + if(let.late, ' ' + row.overdueWord, ''))"
+              "expression": "if(row.dueKind == null, null, row.dueLabel + ' ' + dateOf(if(let.ofContractor, row.contractorDue, row.returnDue)) + if(let.late, ' ' + row.overdueWord, ''))"
             },
-            { "name": "ftp", "expression": "if(row['ftp-uploaded-date'] == null, null, left(row['ftp-uploaded-date'], 10))" },
+            { "name": "ftp", "expression": "if(row['ftp-uploaded-date'] == null, null, dateOf(row['ftp-uploaded-date']))" },
             { "name": "resubmission", "expression": "row['review-category'] == 'CO' or row['review-category'] == 'RE'" },
             { "name": "canCommentSheet", "expression": "row['comment-sheet-file'] == null" },
             { "name": "canReplySheet", "expression": "row['reply-sheet-file'] == null" }
@@ -376,105 +400,9 @@
           "success": { "fa": "فایل بارگذاری شد.", "en": "File uploaded." },
           "redirect": "/p/vdr-details?id={vdrItemId}",
           "steps": [
-            {
-              "as": "Mainup",
-              "handler": "file.upload",
-              "when": "values.kind == 'Main'",
-              "field": "file",
-              "profile": "attachment",
-              "folder": "vdr/documents",
-              "maxFileMb": 50,
-              "required": true
-            },
-            {
-              "as": "Mainatt",
-              "handler": "record.create",
-              "when": "(values.kind == 'Main') and (not isEmpty(steps.Mainup.key))",
-              "parameters": { "use": "kept-file" },
-              "values": {
-                "id": "literal:",
-                "fileName": "step:Mainup.fileName",
-                "fileExtension": "step:Mainup.extension",
-                "filePath": "step:Mainup.key",
-                "fileSize": "step:Mainup.size",
-                "mimeType": "step:Mainup.contentType"
-              }
-            },
-            {
-              "handler": "record.update",
-              "when": "values.kind == 'Main' and not isEmpty(steps.Mainatt.id)",
-              "id": "field:submissionId",
-              "gate": "edit",
-              "deny": [{ "use": "of-this-item" }],
-              "map": { "file": "main-file" },
-              "values": { "file": "step:Mainatt.id", "vdrItemId": "field:vdrItemId" }
-            },
-            {
-              "as": "CommentSheetup",
-              "handler": "file.upload",
-              "when": "values.kind == 'CommentSheet'",
-              "field": "file",
-              "profile": "attachment",
-              "folder": "vdr/comment-sheets",
-              "maxFileMb": 50,
-              "required": true
-            },
-            {
-              "as": "CommentSheetatt",
-              "handler": "record.create",
-              "when": "(values.kind == 'CommentSheet') and (not isEmpty(steps.CommentSheetup.key))",
-              "parameters": { "use": "kept-file" },
-              "values": {
-                "id": "literal:",
-                "fileName": "step:CommentSheetup.fileName",
-                "fileExtension": "step:CommentSheetup.extension",
-                "filePath": "step:CommentSheetup.key",
-                "fileSize": "step:CommentSheetup.size",
-                "mimeType": "step:CommentSheetup.contentType"
-              }
-            },
-            {
-              "handler": "record.update",
-              "when": "values.kind == 'CommentSheet' and not isEmpty(steps.CommentSheetatt.id)",
-              "id": "field:submissionId",
-              "gate": "edit",
-              "deny": [{ "use": "of-this-item" }],
-              "map": { "file": "comment-sheet-file" },
-              "values": { "file": "step:CommentSheetatt.id", "vdrItemId": "field:vdrItemId" }
-            },
-            {
-              "as": "ReplySheetup",
-              "handler": "file.upload",
-              "when": "values.kind == 'ReplySheet'",
-              "field": "file",
-              "profile": "attachment",
-              "folder": "vdr/reply-sheets",
-              "maxFileMb": 50,
-              "required": true
-            },
-            {
-              "as": "ReplySheetatt",
-              "handler": "record.create",
-              "when": "(values.kind == 'ReplySheet') and (not isEmpty(steps.ReplySheetup.key))",
-              "parameters": { "use": "kept-file" },
-              "values": {
-                "id": "literal:",
-                "fileName": "step:ReplySheetup.fileName",
-                "fileExtension": "step:ReplySheetup.extension",
-                "filePath": "step:ReplySheetup.key",
-                "fileSize": "step:ReplySheetup.size",
-                "mimeType": "step:ReplySheetup.contentType"
-              }
-            },
-            {
-              "handler": "record.update",
-              "when": "values.kind == 'ReplySheet' and not isEmpty(steps.ReplySheetatt.id)",
-              "id": "field:submissionId",
-              "gate": "edit",
-              "deny": [{ "use": "of-this-item" }],
-              "map": { "file": "reply-sheet-file" },
-              "values": { "file": "step:ReplySheetatt.id", "vdrItemId": "field:vdrItemId" }
-            }
+            { "use": "file-of-the-kind", "with": { "kind": "Main", "folder": "vdr/documents", "field": "main-file" } },
+            { "use": "file-of-the-kind", "with": { "kind": "CommentSheet", "folder": "vdr/comment-sheets", "field": "comment-sheet-file" } },
+            { "use": "file-of-the-kind", "with": { "kind": "ReplySheet", "folder": "vdr/reply-sheets", "field": "reply-sheet-file" } }
           ]
         },
         "fields": [

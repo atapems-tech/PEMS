@@ -20,7 +20,7 @@
     "fields": [
       { "slug": "code", "title": { "fa": "کد نسخه", "en": "Version code" }, "maxLength": 40, "unique": true, "numbering": "AVL-{jyyyy}-{seq:3}" },
       { "slug": "authority", "title": { "fa": "مرجع صادرکننده", "en": "Issuing authority" }, "maxLength": 120, "required": true },
-      { "slug": "list-type", "title": { "fa": "نوع فهرست", "en": "List type" }, "maxLength": 160, "required": true },
+      { "slug": "list-type", "title": { "fa": "نوع فهرست", "en": "List type" }, "maxLength": 160, "required": true, "choices": "used" },
       { "slug": "edition", "title": { "fa": "ویرایش / نسخه", "en": "Edition / Revision" }, "maxLength": 80, "required": true },
       { "slug": "effective-date", "type": "date", "title": { "fa": "تاریخ انتشار / اعتبار", "en": "Effective / Published date" }, "required": true },
       {

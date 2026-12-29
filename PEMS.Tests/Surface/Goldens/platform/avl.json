@@ -65,14 +65,7 @@
       "key": "avl-import-commit",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
-        "identityKey": [
-          "list-version",
-          "discipline",
-          "equipment-group-code",
-          "company-name",
-          "origin"
-        ],
+        "profile": "avl-import-stage",
         "recordType": "supply.avl-entry",
         "redirect": "/p/avl-import-review?batchId={id}"
       }
@@ -83,7 +76,29 @@
       "key": "avl-import-discard",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
+        "profile": "avl-import-stage",
+        "recordType": "supply.avl-entry",
+        "redirect": "/p/avl-imports"
+      }
+    },
+    "/a/avl-import-errors": {
+      "handler": "record.import.errors",
+      "handlerGate": true,
+      "key": "avl-import-errors",
+      "kind": "action",
+      "parameters": {
+        "get": true,
+        "profile": "avl-import-stage",
+        "recordType": "supply.avl-entry"
+      }
+    },
+    "/a/avl-import-reject": {
+      "handler": "record.import.reject",
+      "handlerGate": true,
+      "key": "avl-import-reject",
+      "kind": "action",
+      "parameters": {
+        "profile": "avl-import-stage",
         "recordType": "supply.avl-entry",
         "redirect": "/p/avl-imports"
       }
@@ -182,6 +197,7 @@
         },
         "previewSubtitle": "{discipline} | {equipment-group-code} | {origin}",
         "previewTitle": "{company-name} — {equipment-group-name}",
+        "profile": "supply.avl-entry",
         "recordType": "supply.avl-entry",
         "redirect": "/p/avl-import-review?batchId={id}",
         "required": [
@@ -190,6 +206,17 @@
           "equipment-group-name",
           "company-name"
         ]
+      }
+    },
+    "/a/avl-import-template": {
+      "handler": "record.import.template",
+      "handlerGate": true,
+      "key": "avl-import-template",
+      "kind": "action",
+      "parameters": {
+        "get": true,
+        "profile": "avl-import-stage",
+        "recordType": "supply.avl-entry"
       }
     },
     "/a/avl-version-create": {
@@ -1593,6 +1620,7 @@
           "maxLength": 160,
           "multiple": false,
           "name": "list-type",
+          "optionsFrom": "supply.avl-version.list-type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -1840,6 +1868,7 @@
           "maxLength": 160,
           "multiple": false,
           "name": "list-type",
+          "optionsFrom": "supply.avl-version.list-type.options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2993,9 +3022,12 @@
     "action": [
       "avl-import-commit",
       "avl-import-discard",
+      "avl-import-errors",
+      "avl-import-reject",
       "avl-import-row-exclude",
       "avl-import-row-include",
       "avl-import-stage",
+      "avl-import-template",
       "avl-version-create"
     ],
     "data-source": [
@@ -3107,9 +3139,12 @@
         "/a/avl-entry-edit": true,
         "/a/avl-import-commit": true,
         "/a/avl-import-discard": true,
+        "/a/avl-import-errors": true,
+        "/a/avl-import-reject": true,
         "/a/avl-import-row-exclude": true,
         "/a/avl-import-row-include": true,
         "/a/avl-import-stage": true,
+        "/a/avl-import-template": true,
         "/a/avl-version-create": true,
         "/a/avl-version-edit": true,
         "/d/avl-entries-grid": true,
@@ -3178,9 +3213,12 @@
         "/a/avl-entry-edit": true,
         "/a/avl-import-commit": true,
         "/a/avl-import-discard": true,
+        "/a/avl-import-errors": true,
+        "/a/avl-import-reject": true,
         "/a/avl-import-row-exclude": true,
         "/a/avl-import-row-include": true,
         "/a/avl-import-stage": true,
+        "/a/avl-import-template": true,
         "/a/avl-version-create": true,
         "/a/avl-version-edit": true,
         "/d/avl-entries-grid": true,
@@ -4641,9 +4679,12 @@
         "/a/avl-entry-edit": true,
         "/a/avl-import-commit": true,
         "/a/avl-import-discard": true,
+        "/a/avl-import-errors": true,
+        "/a/avl-import-reject": true,
         "/a/avl-import-row-exclude": true,
         "/a/avl-import-row-include": true,
         "/a/avl-import-stage": true,
+        "/a/avl-import-template": true,
         "/a/avl-version-create": true,
         "/a/avl-version-edit": true,
         "/d/avl-entries-grid": true,

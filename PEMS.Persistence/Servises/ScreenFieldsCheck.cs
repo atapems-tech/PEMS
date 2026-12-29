@@ -61,9 +61,8 @@ public sealed class ScreenFieldsCheck(PEMSDbContext db) : IDefinitionKeyedCheck
 
     private static DefinitionFieldError SlugTaken(string module, string slug, string address)
     {
-        var message = $"The module {module} has a model '{slug}': a module screen and a model both live at {address}, so the screen needs another slug.";
-        var messageFa = $"ماژول {module} مدل «{slug}» را دارد: صفحه‌ی ماژول و مدل هر دو در نشانی {address} هستند، پس صفحه نام کوتاه دیگری می‌خواهد.";
-        return new("", "slug-taken", "Def_Err_UnknownField", message, messageFa);
+        var (en, fa) = InBoth("screen.slugTaken", module, slug, address);
+        return new("", "slug-taken", "Def_Err_UnknownField", en, fa);
     }
 
     /// <summary>The payload of the model <paramref name="key"/>: its open draft, else its published version; null when there is none.</summary>

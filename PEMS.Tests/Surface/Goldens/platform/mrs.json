@@ -6,7 +6,6 @@
       "key": "mrs-import-commit",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "mrs-import-stage",
         "recordType": "warehouse.material-item",
         "redirect": "/p/staged-import-review?batchId={id}&import=mrs-import"
@@ -18,7 +17,6 @@
       "key": "mrs-import-discard",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "mrs-import-stage",
         "recordType": "warehouse.material-item",
         "redirect": "/p/mrs-import"
@@ -30,7 +28,6 @@
       "key": "mrs-import-errors",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "get": true,
         "profile": "mrs-import-stage",
         "recordType": "warehouse.material-item"
@@ -42,7 +39,6 @@
       "key": "mrs-import-reject",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "mrs-import-stage",
         "recordType": "warehouse.material-item",
         "redirect": "/p/mrs-import"
@@ -622,15 +618,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "multiSelect",
           "label": {
-            "en": "Row ids (separated by commas)",
-            "fa": "شناسه‌ی ردیف‌ها (با ویرگول جدا شود)"
+            "en": "Rows",
+            "fa": "ردیف‌ها"
           },
           "labelHidden": false,
-          "maxLength": 4000,
           "multiple": false,
           "name": "rows",
+          "optionsFrom": "staged-import-row-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -639,7 +635,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -713,15 +709,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "multiSelect",
           "label": {
-            "en": "Row ids (separated by commas)",
-            "fa": "شناسه‌ی ردیف‌ها (با ویرگول جدا شود)"
+            "en": "Rows",
+            "fa": "ردیف‌ها"
           },
           "labelHidden": false,
-          "maxLength": 4000,
           "multiple": false,
           "name": "rows",
+          "optionsFrom": "staged-import-row-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -730,7 +726,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -882,15 +878,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "multiSelect",
           "label": {
-            "en": "Row ids (separated by commas)",
-            "fa": "شناسه‌ی ردیف‌ها (با ویرگول جدا شود)"
+            "en": "Rows",
+            "fa": "ردیف‌ها"
           },
           "labelHidden": false,
-          "maxLength": 4000,
           "multiple": false,
           "name": "rows",
+          "optionsFrom": "staged-import-row-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -899,7 +895,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -973,15 +969,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "multiSelect",
           "label": {
-            "en": "Row ids (separated by commas)",
-            "fa": "شناسه‌ی ردیف‌ها (با ویرگول جدا شود)"
+            "en": "Rows",
+            "fa": "ردیف‌ها"
           },
           "labelHidden": false,
-          "maxLength": 4000,
           "multiple": false,
           "name": "rows",
+          "optionsFrom": "staged-import-row-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -990,7 +986,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },

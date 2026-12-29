@@ -91,31 +91,23 @@ public sealed class ModelInboxTests
 
         Assert.Equal(2, access.Calls);   // submit and cancel; approve leaves a responsible status, where only its candidates are checked
         Assert.True(open.SetEquals(["submit", "cancel", "approve"]));
-        Assert.Equal(ModelInbox.MaxPerModel, items.Count);
+        Assert.Equal(500, items.Count);
     }
 
-    [Fact]
-    public void At_most_200_items_per_model()
-    {
-        Assert.Equal(200, ModelInbox.MaxPerModel);
-        Assert.Equal(200, Items(Enumerable.Range(1, 250).Select(i => Row(i, "draft", i)).ToArray()).Count);
-    }
-
-    [Theory]   // SCRUM-1417: the first rows the user may not act on no longer hide the later ones they may
-    [InlineData(450, 1000, 4, 200, false)]    // the third page gives the first items, the fifth is not needed
-    [InlineData(450, 500, 3, 50, false)]      // the rows end
-    [InlineData(5000, 5000, 10, 0, true)]     // never more than the bound, and it is told
-    public async Task Pages_are_read_until_enough_items_are_found(int refused, int total, int read, int found, bool cut)
+    [Theory]   // every open task is listed, however many rows the user may not act on come first
+    [InlineData(450, 1500, 2, 1050)]
+    [InlineData(5000, 5000, 6, 0)]
+    [InlineData(0, 0, 1, 0)]
+    public async Task Pages_are_read_to_the_end(int refused, int total, int read, int found)
     {
         var pages = 0;
-        var (items, more) = await ModelInbox.CollectAsync(page =>
+        var items = await ModelInbox.CollectAsync(page =>
         {
             Assert.Equal(pages++, page);
-            return Task.FromResult<IReadOnlyList<InboxRow>>(Enumerable.Range(1, total).Skip(page * ModelInbox.MaxPerModel).Take(ModelInbox.MaxPerModel).Select(i => Row(i, "draft", i)).ToList());
+            return Task.FromResult<IReadOnlyList<InboxRow>>(Enumerable.Range(1, total).Skip(page * ModelInbox.PageRows).Take(ModelInbox.PageRows).Select(i => Row(i, "draft", i)).ToList());
         }, rows => ModelInbox.Items(Type, Flow, rows, AllOpen, Me, (_, record) => (int)record["id"]! > refused, "Help desk", "میز خدمت", Now));
 
-        Assert.Equal((found, cut), (items.Count, more));
-        Assert.Equal(read, pages);
+        Assert.Equal((found, read), (items.Count, pages));
         if (found > 0) Assert.Equal(refused + 1, items[0].BusinessObjectId);
     }
 

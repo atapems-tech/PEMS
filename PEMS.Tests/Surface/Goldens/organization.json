@@ -217,7 +217,6 @@
       "key": "organization-import-commit",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "organization-import-stage",
         "recordType": "organization.position",
         "redirect": "/p/organization-import-review?batchId={id}"
@@ -229,7 +228,6 @@
       "key": "organization-import-discard",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "organization-import-stage",
         "recordType": "organization.position",
         "redirect": "/p/organization-import"
@@ -241,7 +239,6 @@
       "key": "organization-import-errors",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "get": true,
         "profile": "organization-import-stage",
         "recordType": "organization.position"
@@ -253,7 +250,6 @@
       "key": "organization-import-reject",
       "kind": "action",
       "parameters": {
-        "batchField": "id",
         "profile": "organization-import-stage",
         "recordType": "organization.position",
         "redirect": "/p/organization-import"
@@ -384,14 +380,14 @@
                   "en": "EffectiveTo is earlier than EffectiveFrom.",
                   "fa": "EffectiveTo پیش از EffectiveFrom است."
                 },
-                "when": "!isEmpty(values['end-date']) and !isEmpty(values['start-date']) and left(values['end-date'], 10) < left(values['start-date'], 10)"
+                "when": "!isEmpty(values['end-date']) and !isEmpty(values['start-date']) and dateOf(values['end-date']) < dateOf(values['start-date'])"
               },
               {
                 "message": {
                   "en": "The assignment has already ended; historical assignments are not imported.",
                   "fa": "این تخصیص پایان یافته است؛ تخصیص‌های گذشته ایمپورت نمی‌شوند."
                 },
-                "when": "!isEmpty(values['end-date']) and left(values['end-date'], 10) < today()"
+                "when": "!isEmpty(values['end-date']) and dateOf(values['end-date']) < today()"
               },
               {
                 "message": {
@@ -800,11 +796,11 @@
         },
         "computed": [
           {
-            "expression": "left(text(row['start-date']), 10)",
+            "expression": "dateOf(row['start-date'])",
             "name": "startDate"
           },
           {
-            "expression": "row['end-date'] == null ? '' : left(text(row['end-date']), 10)",
+            "expression": "dateOf(row['end-date'])",
             "name": "endDate"
           }
         ],
@@ -885,11 +881,11 @@
             "name": "lifecycle"
           },
           {
-            "expression": "row.heldFrom == null ? '' : left(text(row.heldFrom), 10)",
+            "expression": "dateOf(row.heldFrom)",
             "name": "assignmentFrom"
           },
           {
-            "expression": "row.heldTo == null ? '' : left(text(row.heldTo), 10)",
+            "expression": "dateOf(row.heldTo)",
             "name": "assignmentTo"
           }
         ],
@@ -1265,7 +1261,7 @@
             "name": "code"
           },
           {
-            "expression": "left(text(row['start-date']), 10)",
+            "expression": "dateOf(row['start-date'])",
             "name": "day"
           },
           {
@@ -1328,7 +1324,7 @@
             "name": "code"
           },
           {
-            "expression": "left(text(row['end-date']), 10)",
+            "expression": "dateOf(row['end-date'])",
             "name": "day"
           },
           {

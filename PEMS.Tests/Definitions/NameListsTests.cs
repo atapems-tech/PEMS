@@ -59,6 +59,24 @@ public class NameListsTests
         Same("""{ "id": "id" }""", stages[1]!["union"]!["columns"]);
     }
 
+    [Theory]   // SCRUM-1499; tools/unify/test_name_lists.py holds the same cases
+    [InlineData("""{ "select": ["id", "code", { "name": "title" }] }""", """{ "select": { "id": "id", "code": "code", "name": "title" } }""")]
+    [InlineData("""{ "group": { "by": ["area"], "first": ["code"], "measures": { "all": { "calc": "count" } } } }""",
+        """{ "group": { "by": ["area"], "measures": { "all": { "calc": "count" }, "code": { "calc": "first", "of": "code" } } } }""")]
+    // a model a stage reads without fields: id, and what the stage takes and matches by; not what the read adds, and the field behind a second name
+    [InlineData("""
+        { "join": { "read": { "recordType": "shop.item", "as": { "itemCode": "code" }, "computed": [ { "name": "text", "expression": "row.code" } ] },
+          "match": { "item": "key" }, "columns": ["itemCode", "text", { "itemPlace": "place" }] } }
+        """, """
+        { "join": { "read": { "recordType": "shop.item", "as": { "itemCode": "code" }, "computed": [ { "name": "text", "expression": "row.code" } ],
+            "fields": ["id", "code", "key", "place"] },
+          "match": { "item": "key" }, "columns": { "itemCode": "itemCode", "text": "text", "itemPlace": "place" } } }
+        """)]
+    [InlineData("""{ "union": { "read": { "recordType": "shop.item", "fields": ["id", "code"] }, "columns": { "k": "code" } } }""",
+        """{ "union": { "read": { "recordType": "shop.item", "fields": ["id", "code"] }, "columns": { "k": "code" } } }""")]
+    public void A_stage_written_short_is_written_out(string said, string whole)
+        => Same(whole, Parameters("data-source", "sources", $$"""{ "source": "a", "stages": [ {{said}} ] }""")["stages"]![0]);
+
     [Theory]
     [InlineData("""{ "stages": [ "planned" ], "completed": "done" }""",
         """{ "recordType": "shop-order", "workflow": "shop-order", "stages": { "planned": "planned" }, "completed": "done" }""")]

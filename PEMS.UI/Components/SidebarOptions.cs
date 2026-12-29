@@ -1,6 +1,6 @@
 namespace PEMS.UI.Components;
 
-// B12 (SCRUM-1142, audit G10): the product sidebar is a registered component. The menu is data (menu definitions, synced into NavigationMenuItems); the host
+// B12 (audit G10): the product sidebar is a registered component. The menu is data (menu definitions, synced into NavigationMenuItems); the host
 // builds the nodes the current user may see (titles already in the user's language: the localizer key or the administrator's title) and passes them here.
 // The markup is the one of the former _DynamicSidebarMenu.cshtml: accordion sections, subheadings, links, icons, badges, the icon rail and keyboard behaviour
 // (pems-sidebar.js), so the look does not change.

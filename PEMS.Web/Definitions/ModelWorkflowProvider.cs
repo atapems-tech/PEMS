@@ -317,9 +317,10 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
         var to = TitleOf(flow, h.GetValueOrDefault("to-status"), culture);
         var by = h.GetValueOrDefault("created-by") as string;
         // A row marked legacy that matches no transition shows the action name it was stored with (Return, AutoSkip,...); it is no start.
+        // An act of its own (Complete) has no text here: its line is the title of its step.
         var act = slug is null ? h.GetValueOrDefault("legacy") is true ? h.GetValueOrDefault("action") as string ?? "" : null
-            : transition?.Action is { } own ? h.GetValueOrDefault("action") as string ?? own : null;
-        var (title, tone) = act is not null ? WorkflowComponents.Taken(act, LanguageOf(culture) == "fa")
+            : transition?.Action is { } own && (h.GetValueOrDefault("action") as string ?? own) is var taken && WorkflowComponents.Knows(taken) ? taken : null;
+        var (title, tone) = act is not null ? WorkflowComponents.Taken(act, LanguageOf(culture))
             : slug is null ? (DefaultTexts.In(DefaultTexts.Text("workflow.started"), LanguageOf(culture)), "info")
             : (transition?.Title(culture) ?? slug, flow.Status(h.GetValueOrDefault("to-status") as string) is { Final: true } ? "success" : "neutral");
         return new()

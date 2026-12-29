@@ -324,7 +324,7 @@
                   "tones": { "ok": "success", "info": "info", "warning": "warning", "blocked": "danger" }
                 },
                 { "key": "message", "header": { "en": "Finding", "fa": "یافته" }, "width": 420 },
-                { "key": "sql", "header": { "en": "SQL", "fa": "SQL" }, "width": 420 },
+                { "key": "sql", "header": { "en": "SQL", "fa": "دستور SQL" }, "width": 420 },
                 { "width": 120, "actions": [{ "key": "open-link", "label": { "en": "Open", "fa": "باز کردن" }, "url": "{raw.link}", "showWhen": "row.hasLink == true" }] }
               ]
             }

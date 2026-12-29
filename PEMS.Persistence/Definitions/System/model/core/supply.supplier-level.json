@@ -8,7 +8,7 @@
     "model": { "module": "supply", "slug": "supplier-level", "titleField": "effective-from" },
     "menu": { "in": "sourcing", "order": 9 },
     "fields": [
-      { "slug": "vendor-id", "type": "number", "title": { "fa": "تأمین‌کننده", "en": "Supplier" }, "required": true },
+      { "slug": "vendor-id", "type": "lookup", "title": { "fa": "تأمین‌کننده", "en": "Supplier" }, "target": "supply.vendor", "targetLabel": "name", "required": true },
       { "slug": "level", "type": "lookup", "target": "supply.code", "required": true },
       { "slug": "effective-from", "type": "date", "title": { "fa": "از تاریخ", "en": "Effective from" }, "required": true },
       { "slug": "reason", "type": "lookup", "target": "supply.code", "required": true },
@@ -50,7 +50,7 @@
         "create": { "title": { "fa": "تغییر سطح تأمین‌کننده جدید", "en": "New supplier level change" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش تغییر سطح تأمین‌کننده", "en": "Edit supplier level change" }, "warnOnLeave": true },
         "fields": [
-          { "name": "vendor-id", "kind": "select", "optionsFrom": "po-vendors", "searched": true },
+          { "name": "vendor-id", "optionsFrom": "po-vendors", "searched": true },
           { "name": "level", "optionsFrom": "supply-code-supplier-level-options" },
           "effective-from",
           { "name": "reason", "optionsFrom": "supply-code-level-reason-options" },

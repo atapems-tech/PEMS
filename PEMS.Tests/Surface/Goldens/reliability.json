@@ -2859,14 +2859,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Evaluation profile id (empty to clear)",
-            "fa": "شناسه پروفایل (خالی برای حذف)"
+            "en": "Evaluation profile (empty to clear)",
+            "fa": "پروفایل ارزیابی (خالی برای حذف)"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "evaluationProfileId",
+          "optionsFrom": "condition-point-profiles",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2875,7 +2876,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -2923,14 +2924,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Evaluation profile id (empty to clear)",
-            "fa": "شناسه پروفایل (خالی برای حذف)"
+            "en": "Evaluation profile (empty to clear)",
+            "fa": "پروفایل ارزیابی (خالی برای حذف)"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "evaluationProfileId",
+          "optionsFrom": "condition-point-profiles",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -2939,7 +2941,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -2986,14 +2988,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Reading id (last reading id in the points table)",
-            "fa": "شناسه قرائت (آخرین قرائت در جدول نقاط)"
+            "en": "Reading",
+            "fa": "قرائت"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "readingId",
+          "optionsFrom": "condition-reading-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3002,7 +3005,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         }
@@ -3025,14 +3028,15 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Reading id (last reading id in the points table)",
-            "fa": "شناسه قرائت (آخرین قرائت در جدول نقاط)"
+            "en": "Reading",
+            "fa": "قرائت"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "readingId",
+          "optionsFrom": "condition-reading-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3041,7 +3045,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         }
@@ -3069,11 +3073,11 @@
         "equipmentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment id",
-            "fa": "شناسه تجهیز"
+            "en": "Equipment",
+            "fa": "تجهیز"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3094,14 +3098,18 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Instrument id (optional)",
-            "fa": "شناسه ابزار (اختیاری)"
+            "en": "Instrument (optional)",
+            "fa": "ابزار (اختیاری)"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "instrumentId",
+          "optionsArgs": {
+            "equipmentId": "equipmentId"
+          },
+          "optionsFrom": "condition-point-instruments",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3110,7 +3118,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -3143,14 +3151,18 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Point id (shown in the points table)",
-            "fa": "شناسه نقطه (در جدول نقاط)"
+            "en": "Monitoring point",
+            "fa": "نقطه پایش"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "pointId",
+          "optionsArgs": {
+            "equipmentId": "equipmentId"
+          },
+          "optionsFrom": "condition-point-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3159,7 +3171,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -3260,11 +3272,11 @@
         "equipmentId": {
           "autoFocus": false,
           "columnToggles": false,
-          "hidden": false,
+          "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Equipment id",
-            "fa": "شناسه تجهیز"
+            "en": "Equipment",
+            "fa": "تجهیز"
           },
           "labelHidden": false,
           "multiple": false,
@@ -3285,14 +3297,18 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Instrument id (optional)",
-            "fa": "شناسه ابزار (اختیاری)"
+            "en": "Instrument (optional)",
+            "fa": "ابزار (اختیاری)"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "instrumentId",
+          "optionsArgs": {
+            "equipmentId": "equipmentId"
+          },
+          "optionsFrom": "condition-point-instruments",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3301,7 +3317,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -3334,14 +3350,18 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "number",
+          "kind": "select",
           "label": {
-            "en": "Point id (shown in the points table)",
-            "fa": "شناسه نقطه (در جدول نقاط)"
+            "en": "Monitoring point",
+            "fa": "نقطه پایش"
           },
           "labelHidden": false,
           "multiple": false,
           "name": "pointId",
+          "optionsArgs": {
+            "equipmentId": "equipmentId"
+          },
+          "optionsFrom": "condition-point-choices",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -3350,7 +3370,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "searched": false,
+          "searched": true,
           "secret": false,
           "slugFrozen": false
         },
@@ -6643,7 +6663,7 @@
               "key": "badActorCount",
               "label": {
                 "en": "Bad actors",
-                "fa": "Bad Actor"
+                "fa": "تجهیزات مشکل‌ساز"
               }
             },
             "classifiedDirectlyCount": {
@@ -10307,7 +10327,7 @@
               "key": "isBadActor",
               "label": {
                 "en": "Bad actor",
-                "fa": "Bad Actor"
+                "fa": "تجهیز مشکل‌ساز"
               }
             },
             "latestAssessmentEvidenceCount": {
@@ -19864,9 +19884,23 @@
             "default": "draft"
           },
           "source-id": {},
-          "source-type": {},
+          "source-type": {
+            "choices": [
+              "document",
+              "equipment",
+              "mr",
+              "vdr"
+            ]
+          },
           "target-id": {},
-          "target-type": {}
+          "target-type": {
+            "choices": [
+              "document",
+              "equipment",
+              "mr",
+              "vdr"
+            ]
+          }
         },
         "read": {},
         "rowAccess": [
@@ -20073,8 +20107,19 @@
           "algorithm": {},
           "description": {},
           "target-name": {},
-          "training-data-status": {},
-          "validation-status": {}
+          "training-data-status": {
+            "choices": [
+              "insufficient-data",
+              "not-ready",
+              "ready"
+            ]
+          },
+          "validation-status": {
+            "choices": [
+              "not-validated",
+              "validated"
+            ]
+          }
         },
         "read": {},
         "rowAccess": [

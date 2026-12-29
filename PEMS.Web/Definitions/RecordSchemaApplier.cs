@@ -18,7 +18,7 @@ public static class RecordSchemaApplier
         if (!db.Database.IsSqlServer()) { log?.LogInformation("Record types: skipped, the database is not SQL Server."); return problems; }
         var store = services.GetRequiredService<IDefinitionStore>();
         var models = await new RecordTypeRegistry(store).ModelsAsync(ct);
-        problems.AddRange(await ResolveAsync(db, models, services.GetService<EntityCatalog>(), ct));
+        problems.AddRange(await ResolveAsync(db, models, ct));
         if (models.Count == 0) return problems;
         foreach (var adopted in models.Where(m => m.Adopt is not null)) await ViewAsync(db, adopted, problems, ct);
         problems.AddRange(await CheckUsagesAsync(store, models, ct, () => PublishedModelsAsync(db, ct)));
@@ -37,35 +37,39 @@ public static class RecordSchemaApplier
     /// <summary>What the engines keep in memory of the EF model: every start does this, also one with nothing to install (it writes nothing).</summary>
     public static async Task<string?> StartAsync(IServiceProvider services, ILogger log, CancellationToken ct = default)
     {
-        var models = (await new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>()).ModelsAsync(ct)).Where(m => m.Adopt is not null).ToList();
-        var problems = await ResolveAsync(services.GetRequiredService<PEMSDbContext>(), models, services.GetService<EntityCatalog>(), ct);
+        var store = services.GetRequiredService<IDefinitionStore>();
+        var entities = services.GetService<EntityCatalog>();
+        var models = (await new RecordTypeRegistry(store).ModelsAsync(ct)).Where(m => m.Adopt is not null).ToList();
+        var problems = await ResolveAsync(services.GetRequiredService<PEMSDbContext>(), models, ct);
+        if (entities is not null) problems.AddRange(await entities.ReadAsync(store, ct));   // the published write rights, in place of the shipped ones
         foreach (var problem in problems) log.Log(InstallNote.Is(problem) ? LogLevel.Information : LogLevel.Error, "Record types: {Problem}", problem);
         return $"{models.Count} adopted model(s), {problems.Count} problem(s)";
     }
 
-    private static async Task<List<string>> ResolveAsync(PEMSDbContext db, IReadOnlyList<RecordType> models, EntityCatalog? catalog, CancellationToken ct)
+    private static async Task<List<string>> ResolveAsync(PEMSDbContext db, IReadOnlyList<RecordType> models, CancellationToken ct)
     {
         RecordWhere.UseModel(db.Model);
-        if (catalog is null) return [];
-        var noTable = await AdoptedTables.NoTableAsync(db, models, catalog, ct);
-        // the models' own columns the old tables have; a field whose column is not there yet waits. Asked only when a model has such a field
-        var present = db.Database.IsSqlServer() && models.Any(m => m.Adopt is { } a && m.Fields.Any(f => a.IsOwn(f.Name)))
-            ? (await RecordDb.RowsAsync(db, OwnColumns, [], ["column"], ct)).Select(r => (string)r["column"]!).ToHashSet(StringComparer.OrdinalIgnoreCase)
+        var noTable = await AdoptedTables.NoTableAsync(db, models, ct);
+        // the columns the old tables have: a field whose own column is not there yet waits, any other missing one is told
+        var present = db.Database.IsSqlServer() && models.Any(m => m.Adopt is not null && !noTable.Contains(m.Key))
+            ? (await RecordDb.RowsAsync(db, Columns, [], ["column"], ct)).Select(r => (string)r["column"]!).ToHashSet(StringComparer.OrdinalIgnoreCase)
                 : null;
         var problems = new List<string>();
         foreach (var model in models)
         {
             IReadOnlyList<string> found = noTable.Contains(model.Key)
                 ? [$"model {model.Key}: adopt: no table of this database: {string.Join(", ", noTable[model.Key])}."]
-                : ModelAdoptions.Register(model, catalog, db.Model, present);
+                : ModelAdoptions.Register(model, db.Model, present);
             if (found.Count > 0) ModelAdoptions.Forget(model.Key);
             problems.AddRange(found);
+            if (present is not null && ModelAdoptions.TableOf(model.Key) is { } table && table.Missing(present) is { Count: > 0 } missing)
+                problems.Add($"model {model.Key}: adopt: no column of {table.Table}: {string.Join(", ", missing)}.");
         }
         return problems;
     }
 
-    private const string OwnColumns = "SELECT QUOTENAME(SCHEMA_NAME(t.schema_id)) + N'.' + QUOTENAME(t.name) + N'.' + QUOTENAME(c.name) FROM sys.columns c "
-        + "INNER JOIN sys.tables t ON t.object_id = c.object_id WHERE c.name LIKE N'x-%';";
+    private const string Columns = "SELECT QUOTENAME(SCHEMA_NAME(t.schema_id)) + N'.' + QUOTENAME(t.name) + N'.' + QUOTENAME(c.name) FROM sys.columns c "
+        + "INNER JOIN sys.tables t ON t.object_id = c.object_id WHERE t.is_ms_shipped = 0;";
 
     /// <summary>Reads the adopted tables again after the schema of the models changed (an install, a publish or an undo).</summary>
     public static async Task<IReadOnlyList<string>> AdoptAgainAsync(IServiceProvider services, CancellationToken ct = default)
@@ -75,7 +79,7 @@ public static class RecordSchemaApplier
         static string? View(RecordType type) => ModelAdoptions.TableOf(type.Key) is { Parts: not null } split ? ModelAdoptions.ViewSql(split) : null;
         var models = (await new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>()).ModelsAsync(ct)).Where(m => m.Adopt is not null).ToList();
         var before = models.ToDictionary(m => m.Key, View, StringComparer.Ordinal);
-        var problems = await ResolveAsync(db, models, services.GetService<EntityCatalog>(), ct);
+        var problems = await ResolveAsync(db, models, ct);
         foreach (var changed in models.Where(m => View(m) != before[m.Key])) await ViewAsync(db, changed, problems, ct);
         return problems;
     }
@@ -114,8 +118,11 @@ public static class RecordSchemaApplier
             if (Str(root["kind"]) == ActionConventions.Kind)
             {
                 if (!ActionConventions.TryParse(d.Key, out var entry, out var verb))
-                    { problems.Add($"action {d.Key}: an action of kind convention has a key {{form or list of a model}}-{{create|edit|update|toggle|delete}} or "
-                        + $"{{module}}.{{model}}.{{create|edit|update|toggle|delete}}."); continue; }
+                {
+                    problems.Add($"action {d.Key}: an action of kind convention has a key {{form or list of a model}}-{{create|edit|update|toggle|delete}} "
+                        + "or {module}.{model}.{create|edit|update|toggle|delete}.");
+                    continue;
+                }
                 var overrides = (root["parameters"] as JsonObject)?.DeepClone() as JsonObject ?? [];
                 overrides["recordType"] = (await ActionConventions.ModelOfAsync(store, entry, "core", ct))?.Key ?? entry;
                 root = new JsonObject { ["handler"] = ActionConventions.HandlerOf(verb), ["parameters"] = overrides };

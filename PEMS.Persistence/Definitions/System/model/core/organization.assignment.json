@@ -56,7 +56,7 @@
             "message": { "en": "This employee is inactive and cannot be assigned to a position.", "fa": "این کارمند غیرفعال است و نمی‌تواند به سمتی تخصیص یابد." }
           }
         ],
-        "map": { "toPosition": "position", "toEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "notes": "notes" },
+        "map": ["notes", { "toPosition": "position", "toEmployee": "employee", "primary": "is-primary", "type": "assignment-type" }],
         "values": { "step:kind": ["primary", "type"], "id": "literal:", "positionActive": "step:to.is-active", "personActive": "step:person.is-active" }
       },
       "ends-before-start": {
@@ -190,10 +190,7 @@
             "where": { "position": "param:id", "is-active": true },
             "sort": ["id"],
             "limit": 1,
-            "computed": [
-              { "name": "startDate", "expression": "left(text(row['start-date']), 10)" },
-              { "name": "endDate", "expression": "row['end-date'] == null ? '' : left(text(row['end-date']), 10)" }
-            ]
+            "computed": [{ "name": "startDate", "expression": "dateOf(row['start-date'])" }, { "name": "endDate", "expression": "dateOf(row['end-date'])" }]
           }
         },
         "fields": [{ "field": "is-primary", "kind": "switch" }, { "field": "start-date", "kind": "date" }, { "field": "end-date", "kind": "date" }]
@@ -236,12 +233,8 @@
           ]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
-        "record": "returnTeamId",
-        "fields": [
-          { "field": "position", "label": { "en": "Position id", "fa": "شناسه سمت" }, "kind": "number" },
-          { "field": "employee", "optionsFrom": "team-employees", "searched": true },
-          { "field": "notes", "span": 2 }
-        ]
+        "record": ["returnTeamId", "position"],
+        "fields": [{ "field": "employee", "optionsFrom": "team-employees", "searched": true }, { "field": "notes", "span": 2 }]
       },
       "team-position-move-employee": {
         "openIn": "dialog",
@@ -296,6 +289,19 @@
             "source": "team-vacant-position-rows",
             "value": "id",
             "label": "{teamName} — {title}"
+          },
+          "team-vacant-position-rows": {
+            "title": { "en": "Vacant positions of the active teams", "fa": "سمت‌های خالی تیم‌های فعال" },
+            "permission": "Team.View",
+            "fields": ["title", "team"],
+            "where": {
+              "is-active": true,
+              "notExists": { "model": "organization.assignment", "match": { "position": "id" }, "where": { "is-active": true } },
+              "team.is-active": true
+            },
+            "sort": ["team.name", "title"],
+            "lookups": { "teamName": "team.name" },
+            "recordType": "organization.position"
           }
         }
       }
@@ -308,7 +314,7 @@
         "computed": [
           { "name": "severity", "expression": "'P2'" },
           { "name": "code", "expression": "'ASSIGNMENT_EXPIRED'" },
-          { "name": "day", "expression": "left(text(row['end-date']), 10)" },
+          { "name": "day", "expression": "dateOf(row['end-date'])" },
           {
             "name": "message",
             "expression": "'ASSIGNMENT_EXPIRED'",
@@ -323,7 +329,7 @@
         "computed": [
           { "name": "severity", "expression": "'P3'" },
           { "name": "code", "expression": "'ASSIGNMENT_NOT_YET_EFFECTIVE'" },
-          { "name": "day", "expression": "left(text(row['start-date']), 10)" },
+          { "name": "day", "expression": "dateOf(row['start-date'])" },
           {
             "name": "message",
             "expression": "'ASSIGNMENT_NOT_YET_EFFECTIVE'",
@@ -353,10 +359,7 @@
         "where": { "position.team": "param:teamId" },
         "sort": ["-start-date"],
         "lookups": { "positionTitle": "position.title", "employeeName": "employee.{first-name} {last-name}" },
-        "computed": [
-          { "name": "started", "expression": "left(text(row['start-date']), 10)" },
-          { "name": "ended", "expression": "row['end-date'] == null ? '' : left(text(row['end-date']), 10)" }
-        ],
+        "computed": [{ "name": "started", "expression": "dateOf(row['start-date'])" }, { "name": "ended", "expression": "dateOf(row['end-date'])" }],
         "as": { "position": "positionTitle", "employee": "employeeName" }
       },
       "employee-primary-position": {
@@ -366,15 +369,6 @@
         "where": { "employee": "param:id", "is-active": true, "is-primary": true, "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())" },
         "sort": ["id"],
         "lookups": [{ "name": "positionTitle", "field": "position", "label": "title", "columns": { "parentPosition": "parent-position", "positionActive": "is-active" } }]
-      },
-      "team-vacant-position-rows": {
-        "title": { "en": "Vacant positions of the active teams", "fa": "سمت‌های خالی تیم‌های فعال" },
-        "permission": "Team.View",
-        "fields": ["title", "team"],
-        "where": { "is-active": true, "notExists": { "model": "organization.assignment", "match": { "position": "id" }, "where": { "is-active": true } }, "team.is-active": true },
-        "sort": ["team.name", "title"],
-        "lookups": { "teamName": "team.name" },
-        "recordType": "organization.position"
       }
     },
     "actions": {

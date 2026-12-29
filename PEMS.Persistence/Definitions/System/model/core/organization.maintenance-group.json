@@ -10,6 +10,24 @@
   },
   "payload": {
     "model": { "module": "organization", "slug": "maintenance-group" },
+    "shared": {
+      "rows-of-groups": {
+        "fields": ["code", "name", "disciplineId", "isActive"],
+        "search": ["code", "name"],
+        "lookups": { "{discipline}": "discipline.name" },
+        "permission": "MaintenanceMasterData.View",
+        "as": { "maintenanceGroupId": "id" }
+      },
+      "new-group": {
+        "use": "maintenance.new-name",
+        "save": { "map": null, "rules": "mmd" },
+        "fields": [
+          { "field": "code", "maxLength": 500 },
+          { "field": "name", "maxLength": 500 },
+          { "field": "discipline", "optionsFrom": "mmd-disciplines-choices" }
+        ]
+      }
+    },
     "storage": {
       "adopt": {
         "entity": "MaintenanceGroup",
@@ -86,11 +104,10 @@
         "rows": {
           "title": { "en": "Maintenance groups rows", "fa": "ردیف‌های گروه‌های تعمیراتی" },
           "parameters": {
-            "fields": ["code", "name", "description", "isActive", "disciplineId"],
-            "search": ["code", "name", "description"],
-            "lookups": { "disciplineText": "discipline.name" },
-            "permission": "MaintenanceMasterData.View",
-            "as": { "discipline": "disciplineText", "maintenanceGroupId": "id" }
+            "use": "rows-of-groups",
+            "with": { "discipline": "disciplineText" },
+            "as": { "discipline": "disciplineText" },
+            "more": { "fields": ["description"], "search": ["description"] }
           }
         },
         "actions": {
@@ -114,15 +131,7 @@
           { "key": "isActive", "width": 80 }
         ],
         "rows": {
-          "parameters": {
-            "fields": ["code", "name", "disciplineId", "isActive"],
-            "search": ["code", "name"],
-            "sort": ["name"],
-            "where": { "is-active": true },
-            "lookups": { "detail": "discipline.name" },
-            "permission": "MaintenanceMasterData.View",
-            "as": { "maintenanceGroupId": "id" }
-          }
+          "parameters": { "use": "rows-of-groups", "with": { "discipline": "detail" }, "sort": ["name"], "where": { "is-active": true } }
         }
       }
     },
@@ -162,32 +171,17 @@
         ]
       },
       "mmd-create-group": {
+        "use": "new-group",
         "title": { "en": "Create maintenance group", "fa": "ایجاد گروه تعمیراتی" },
-        "openIn": "dialog",
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Maintenance group created.", "fa": "گروه تعمیراتی ساخته شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.create",
-          "gate": "create",
-          "rules": "mmd"
-        },
-        "columns": 1,
-        "fields": [
-          { "field": "code", "maxLength": 500 },
-          { "field": "name", "maxLength": 500 },
-          { "field": "discipline", "optionsFrom": "mmd-disciplines-choices" },
-          { "field": "description", "kind": "text", "maxLength": 500, "span": null }
-        ]
+        "save": { "success": { "en": "Maintenance group created.", "fa": "گروه تعمیراتی ساخته شد." } },
+        "more": { "fields": [{ "field": "description", "kind": "text", "maxLength": 500 }] }
       },
       "mmd-create-sub-group": {
+        "use": "new-group",
         "title": { "en": "Create maintenance sub-group", "fa": "ایجاد زیرگروه تعمیراتی" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "openIn": null,
         "save": {
           "success": { "en": "Maintenance sub-group created.", "fa": "زیرگروه تعمیراتی ساخته شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.create",
-          "gate": "create",
           "map": ["*", { "parentMaintenanceGroupId": "parent-group" }],
           "required": ["parent-group"],
           "deny": [
@@ -195,23 +189,20 @@
               "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",
               "message": { "en": "The code and the name of the maintenance group are required.", "fa": "کد و نام گروه تعمیراتی الزامی هستند." }
             }
-          ],
-          "rules": "mmd"
+          ]
         },
-        "columns": 1,
-        "fields": [
-          { "field": "code", "maxLength": 500 },
-          { "field": "name", "maxLength": 500 },
-          { "field": "discipline", "optionsFrom": "mmd-disciplines-choices" },
-          {
-            "name": "parentMaintenanceGroupId",
-            "kind": "select",
-            "label": { "en": "Parent group", "fa": "گروه والد" },
-            "required": true,
-            "optionsFrom": "mmd-groups-choices"
-          },
-          { "field": "description", "kind": "text", "maxLength": 500, "span": null }
-        ]
+        "more": {
+          "fields": [
+            {
+              "name": "parentMaintenanceGroupId",
+              "kind": "select",
+              "label": { "en": "Parent group", "fa": "گروه والد" },
+              "required": true,
+              "optionsFrom": "mmd-groups-choices"
+            },
+            { "field": "description", "kind": "text", "maxLength": 500 }
+          ]
+        }
       },
       "mmd-move-group": {
         "title": { "en": "Move maintenance group", "fa": "جابه‌جایی گروه تعمیراتی" },

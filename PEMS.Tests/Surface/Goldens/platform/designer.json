@@ -21,29 +21,6 @@
         "fa": "فیلد در پیش‌نویس نشان داده می‌شود."
       }
     },
-    "/a/designer-add-page-instance": {
-      "handler": "operation.invoke",
-      "handlerGate": true,
-      "key": "designer-add-page-instance",
-      "kind": "action",
-      "parameters": {
-        "action": "AddPageInstance",
-        "args": {
-          "actor": "context:userName",
-          "component": "field:component",
-          "id": "field:id",
-          "optionsJson": "field:options",
-          "reference": "field:ref",
-          "region": "field:region"
-        },
-        "model": "Designer"
-      },
-      "redirect": "/p/definition-workbench",
-      "success": {
-        "en": "The component was added to the draft.",
-        "fa": "مؤلفه به پیش‌نویس افزوده شد."
-      }
-    },
     "/a/designer-add-workflow-effect": {
       "handler": "operation.invoke",
       "handlerGate": true,
@@ -87,32 +64,6 @@
         "model": "Designer"
       },
       "redirect": "/f/designer-field-type-values?ref={ref}&field={field}&to={to}&target={target}"
-    },
-    "/a/designer-create-action": {
-      "handler": "operation.invoke",
-      "handlerGate": true,
-      "key": "designer-create-action",
-      "kind": "action",
-      "parameters": {
-        "action": "CreateAction",
-        "args": {
-          "action": "field:action",
-          "actor": "context:userName",
-          "appKey": "field:appKey",
-          "argsJson": "field:args",
-          "key": "field:key",
-          "model": "field:model",
-          "redirect": "field:redirect",
-          "successEn": "field:successEn",
-          "successFa": "field:successFa"
-        },
-        "model": "Designer"
-      },
-      "redirect": "/p/definition-workbench",
-      "success": {
-        "en": "The action was created; publish it from the workbench.",
-        "fa": "کنش ایجاد شد؛ از میز کار منتشرش کنید."
-      }
     },
     "/a/designer-create-model": {
       "handler": "operation.invoke",
@@ -181,28 +132,6 @@
         "fa": "گردش‌کار به‌صورت پیش‌نویس ساخته شد."
       }
     },
-    "/a/designer-instance-option": {
-      "handler": "operation.invoke",
-      "handlerGate": true,
-      "key": "designer-instance-option",
-      "kind": "action",
-      "parameters": {
-        "action": "SetInstanceOption",
-        "args": {
-          "actor": "context:userName",
-          "instanceId": "field:instanceId",
-          "option": "field:option",
-          "reference": "field:ref",
-          "valueJson": "field:valueJson"
-        },
-        "model": "Designer"
-      },
-      "redirect": "/p/definition-workbench",
-      "success": {
-        "en": "The option was set in the draft.",
-        "fa": "گزینه در پیش‌نویس تنظیم شد."
-      }
-    },
     "/a/designer-move-down": {
       "handler": "operation.invoke",
       "handlerGate": true,
@@ -221,28 +150,6 @@
       "success": {
         "en": "The part moved down in the draft.",
         "fa": "بخش در پیش‌نویس پایین رفت."
-      }
-    },
-    "/a/designer-move-instance": {
-      "handler": "operation.invoke",
-      "handlerGate": true,
-      "key": "designer-move-instance",
-      "kind": "action",
-      "parameters": {
-        "action": "MoveInstance",
-        "args": {
-          "actor": "context:userName",
-          "instanceId": "field:instanceId",
-          "position": "field:position",
-          "reference": "field:ref",
-          "region": "field:region"
-        },
-        "model": "Designer"
-      },
-      "redirect": "/p/definition-workbench",
-      "success": {
-        "en": "The component was moved in the draft.",
-        "fa": "مؤلفه در پیش‌نویس جابه‌جا شد."
       }
     },
     "/a/designer-move-to": {
@@ -722,25 +629,6 @@
         "fa": "آخرین گام بازگردانده شد."
       }
     },
-    "/a/designer-undo-screen": {
-      "handler": "operation.invoke",
-      "handlerGate": true,
-      "key": "designer-undo-screen",
-      "kind": "action",
-      "parameters": {
-        "action": "UndoDraft",
-        "args": {
-          "actor": "context:userName",
-          "reference": "field:id"
-        },
-        "model": "Designer"
-      },
-      "redirect": "/p/designer-page?ref={id}",
-      "success": {
-        "en": "The last step was undone.",
-        "fa": "آخرین گام بازگردانده شد."
-      }
-    },
     "/d/designer-access-of": {
       "key": "designer-access-of",
       "kind": "data-source",
@@ -1169,522 +1057,6 @@
       "permission": "Definitions.View",
       "provider": "definition-state",
       "serves": "grid"
-    },
-    "/f/designer-action-create": {
-      "fieldOrder": [
-        "key",
-        "appKey",
-        "model",
-        "action",
-        "args",
-        "successEn",
-        "successFa",
-        "redirect"
-      ],
-      "fields": {
-        "action": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Operation action",
-            "fa": "کنش عملیات"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "messages": {
-            "required": {
-              "en": "Operation action is required.",
-              "fa": "کنش عملیات الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "action",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "appKey": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "App",
-            "fa": "برنامه"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "multiple": false,
-          "name": "appKey",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "args": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "textArea",
-          "label": {
-            "en": "Arguments (JSON: name to field:x, literal:x or context:x)",
-            "fa": "آرگومان‌ها (JSON)"
-          },
-          "labelHidden": false,
-          "maxLength": 100000,
-          "multiple": false,
-          "name": "args",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "span": 2
-        },
-        "key": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Action key",
-            "fa": "کلید کنش"
-          },
-          "labelHidden": false,
-          "maxLength": 200,
-          "messages": {
-            "required": {
-              "en": "Action key is required.",
-              "fa": "کلید کنش الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "key",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "model": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Operation model",
-            "fa": "مدل عملیات"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "messages": {
-            "required": {
-              "en": "Operation model is required.",
-              "fa": "مدل عملیات الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "model",
-          "ordered": false,
-          "placeholder": {
-            "en": "see the operation list",
-            "fa": "فهرست عملیات را ببینید"
-          },
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "redirect": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Redirect after success",
-            "fa": "مسیر پس از موفقیت"
-          },
-          "labelHidden": false,
-          "maxLength": 300,
-          "multiple": false,
-          "name": "redirect",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "successEn": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Success message (English)",
-            "fa": "پیام موفقیت (انگلیسی)"
-          },
-          "labelHidden": false,
-          "maxLength": 300,
-          "messages": {
-            "required": {
-              "en": "Success message (English) is required.",
-              "fa": "پیام موفقیت (انگلیسی) الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "successEn",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "successFa": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Success message (Persian)",
-            "fa": "پیام موفقیت (فارسی)"
-          },
-          "labelHidden": false,
-          "maxLength": 300,
-          "messages": {
-            "required": {
-              "en": "Success message (Persian) is required.",
-              "fa": "پیام موفقیت (فارسی) الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "successFa",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        }
-      },
-      "key": "designer-action-create",
-      "kind": "form",
-      "mode": "create",
-      "permission": "Definitions.Create",
-      "submits": "/a/designer-create-action",
-      "title": {
-        "en": "Create an action from an operation",
-        "fa": "ایجاد کنش از یک عملیات"
-      }
-    },
-    "/f/designer-action-create/{id}": {
-      "fieldOrder": [
-        "key",
-        "appKey",
-        "model",
-        "action",
-        "args",
-        "successEn",
-        "successFa",
-        "redirect"
-      ],
-      "fields": {
-        "action": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Operation action",
-            "fa": "کنش عملیات"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "messages": {
-            "required": {
-              "en": "Operation action is required.",
-              "fa": "کنش عملیات الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "action",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "appKey": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "App",
-            "fa": "برنامه"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "multiple": false,
-          "name": "appKey",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "args": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "textArea",
-          "label": {
-            "en": "Arguments (JSON: name to field:x, literal:x or context:x)",
-            "fa": "آرگومان‌ها (JSON)"
-          },
-          "labelHidden": false,
-          "maxLength": 100000,
-          "multiple": false,
-          "name": "args",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "span": 2
-        },
-        "key": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Action key",
-            "fa": "کلید کنش"
-          },
-          "labelHidden": false,
-          "maxLength": 200,
-          "messages": {
-            "required": {
-              "en": "Action key is required.",
-              "fa": "کلید کنش الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "key",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "model": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Operation model",
-            "fa": "مدل عملیات"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "messages": {
-            "required": {
-              "en": "Operation model is required.",
-              "fa": "مدل عملیات الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "model",
-          "ordered": false,
-          "placeholder": {
-            "en": "see the operation list",
-            "fa": "فهرست عملیات را ببینید"
-          },
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "redirect": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Redirect after success",
-            "fa": "مسیر پس از موفقیت"
-          },
-          "labelHidden": false,
-          "maxLength": 300,
-          "multiple": false,
-          "name": "redirect",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "successEn": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Success message (English)",
-            "fa": "پیام موفقیت (انگلیسی)"
-          },
-          "labelHidden": false,
-          "maxLength": 300,
-          "messages": {
-            "required": {
-              "en": "Success message (English) is required.",
-              "fa": "پیام موفقیت (انگلیسی) الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "successEn",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "successFa": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Success message (Persian)",
-            "fa": "پیام موفقیت (فارسی)"
-          },
-          "labelHidden": false,
-          "maxLength": 300,
-          "messages": {
-            "required": {
-              "en": "Success message (Persian) is required.",
-              "fa": "پیام موفقیت (فارسی) الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "successFa",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        }
-      },
-      "key": "designer-action-create",
-      "kind": "form",
-      "mode": "edit",
-      "permission": "Definitions.Create",
-      "submits": "/a/designer-create-action",
-      "title": {
-        "en": "Create an action from an operation",
-        "fa": "ایجاد کنش از یک عملیات"
-      }
     },
     "/f/designer-field-type": {
       "fieldOrder": [
@@ -2952,290 +2324,6 @@
       "title": {
         "en": "Give the field another type",
         "fa": "دادن نوع دیگر به فیلد"
-      }
-    },
-    "/f/designer-instance-option": {
-      "fieldOrder": [
-        "ref",
-        "instanceId",
-        "option",
-        "valueJson"
-      ],
-      "fields": {
-        "instanceId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Component id on the page",
-            "fa": "شناسه مؤلفه در صفحه"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "messages": {
-            "required": {
-              "en": "Component id on the page is required.",
-              "fa": "شناسه مؤلفه در صفحه الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "instanceId",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "option": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Option (see the component catalog for its options and sample)",
-            "fa": "گزینه (فهرست مؤلفه‌ها)"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "messages": {
-            "required": {
-              "en": "Option (see the component catalog for its options and sample) is required.",
-              "fa": "گزینه (فهرست مؤلفه‌ها) الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "option",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "ref": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Page",
-            "fa": "صفحه"
-          },
-          "labelHidden": false,
-          "maxLength": 300,
-          "messages": {
-            "required": {
-              "en": "Page is required.",
-              "fa": "صفحه الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "ref",
-          "ordered": false,
-          "placeholder": {
-            "en": "appKey:page:key, for example core:page:home",
-            "fa": "appKey:page:key, for example core:page:home"
-          },
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "valueJson": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "textArea",
-          "label": {
-            "en": "Value (JSON; empty removes the option)",
-            "fa": "مقدار (JSON؛ خالی = حذف)"
-          },
-          "labelHidden": false,
-          "maxLength": 4000,
-          "multiple": false,
-          "name": "valueJson",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "span": 2
-        }
-      },
-      "key": "designer-instance-option",
-      "kind": "form",
-      "mode": "create",
-      "permission": "Definitions.Edit",
-      "submits": "/a/designer-instance-option",
-      "title": {
-        "en": "Set an option of a component",
-        "fa": "تنظیم گزینه یک مؤلفه"
-      }
-    },
-    "/f/designer-instance-option/{id}": {
-      "fieldOrder": [
-        "ref",
-        "instanceId",
-        "option",
-        "valueJson"
-      ],
-      "fields": {
-        "instanceId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Component id on the page",
-            "fa": "شناسه مؤلفه در صفحه"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "messages": {
-            "required": {
-              "en": "Component id on the page is required.",
-              "fa": "شناسه مؤلفه در صفحه الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "instanceId",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "option": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Option (see the component catalog for its options and sample)",
-            "fa": "گزینه (فهرست مؤلفه‌ها)"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "messages": {
-            "required": {
-              "en": "Option (see the component catalog for its options and sample) is required.",
-              "fa": "گزینه (فهرست مؤلفه‌ها) الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "option",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "ref": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Page",
-            "fa": "صفحه"
-          },
-          "labelHidden": false,
-          "maxLength": 300,
-          "messages": {
-            "required": {
-              "en": "Page is required.",
-              "fa": "صفحه الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "ref",
-          "ordered": false,
-          "placeholder": {
-            "en": "appKey:page:key, for example core:page:home",
-            "fa": "appKey:page:key, for example core:page:home"
-          },
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "valueJson": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "textArea",
-          "label": {
-            "en": "Value (JSON; empty removes the option)",
-            "fa": "مقدار (JSON؛ خالی = حذف)"
-          },
-          "labelHidden": false,
-          "maxLength": 4000,
-          "multiple": false,
-          "name": "valueJson",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "span": 2
-        }
-      },
-      "key": "designer-instance-option",
-      "kind": "form",
-      "mode": "edit",
-      "permission": "Definitions.Edit",
-      "submits": "/a/designer-instance-option",
-      "title": {
-        "en": "Set an option of a component",
-        "fa": "تنظیم گزینه یک مؤلفه"
       }
     },
     "/f/designer-line": {
@@ -4627,14 +3715,14 @@
           "columnToggles": false,
           "dir": "ltr",
           "helpText": {
-            "en": "This field takes its choices from that field. They are changed there; the link is below.",
-            "fa": "این فیلد گزینه‌هایش را از آن فیلد می‌گیرد. همان‌جا تغییر می‌کنند؛ پیوندش در پایین است."
+            "en": "A field of a model: its choices are changed there; the link is below. 'used': the words the rows hold today.",
+            "fa": "فیلدی از یک مدل: گزینه‌ها همان‌جا تغییر می‌کنند؛ پیوندش در پایین است. used: واژه‌هایی که امروز در ردیف‌ها آمده است."
           },
           "hidden": false,
           "kind": "text",
           "label": {
-            "en": "Choices of another field",
-            "fa": "گزینه‌های فیلدی دیگر"
+            "en": "Where the choices come from",
+            "fa": "سرچشمه‌ی گزینه‌ها"
           },
           "labelHidden": false,
           "maxLength": 200,
@@ -5602,14 +4690,14 @@
           "columnToggles": false,
           "dir": "ltr",
           "helpText": {
-            "en": "This field takes its choices from that field. They are changed there; the link is below.",
-            "fa": "این فیلد گزینه‌هایش را از آن فیلد می‌گیرد. همان‌جا تغییر می‌کنند؛ پیوندش در پایین است."
+            "en": "A field of a model: its choices are changed there; the link is below. 'used': the words the rows hold today.",
+            "fa": "فیلدی از یک مدل: گزینه‌ها همان‌جا تغییر می‌کنند؛ پیوندش در پایین است. used: واژه‌هایی که امروز در ردیف‌ها آمده است."
           },
           "hidden": false,
           "kind": "text",
           "label": {
-            "en": "Choices of another field",
-            "fa": "گزینه‌های فیلدی دیگر"
+            "en": "Where the choices come from",
+            "fa": "سرچشمه‌ی گزینه‌ها"
           },
           "labelHidden": false,
           "maxLength": 200,
@@ -7744,310 +6832,6 @@
         "fa": "تنظیمات ماژول"
       }
     },
-    "/f/designer-move-instance": {
-      "fieldOrder": [
-        "ref",
-        "instanceId",
-        "region",
-        "position"
-      ],
-      "fields": {
-        "instanceId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Component id on the page",
-            "fa": "شناسه مؤلفه در صفحه"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "messages": {
-            "required": {
-              "en": "Component id on the page is required.",
-              "fa": "شناسه مؤلفه در صفحه الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "instanceId",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "position": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Position in the region (0 = first)",
-            "fa": "جایگاه (۰ = اول)"
-          },
-          "labelHidden": false,
-          "max": 999,
-          "messages": {
-            "required": {
-              "en": "Position in the region (0 = first) is required.",
-              "fa": "جایگاه (۰ = اول) الزامی است."
-            }
-          },
-          "min": 0,
-          "multiple": false,
-          "name": "position",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "ref": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Page",
-            "fa": "صفحه"
-          },
-          "labelHidden": false,
-          "maxLength": 300,
-          "messages": {
-            "required": {
-              "en": "Page is required.",
-              "fa": "صفحه الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "ref",
-          "ordered": false,
-          "placeholder": {
-            "en": "appKey:page:key, for example core:page:home",
-            "fa": "appKey:page:key, for example core:page:home"
-          },
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "region": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Region to move it to",
-            "fa": "ناحیه مقصد"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "messages": {
-            "required": {
-              "en": "Region to move it to is required.",
-              "fa": "ناحیه مقصد الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "region",
-          "ordered": false,
-          "placeholder": {
-            "en": "content",
-            "fa": "content"
-          },
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        }
-      },
-      "key": "designer-move-instance",
-      "kind": "form",
-      "mode": "create",
-      "permission": "Definitions.Edit",
-      "submits": "/a/designer-move-instance",
-      "title": {
-        "en": "Move a component",
-        "fa": "جابه‌جایی مؤلفه"
-      }
-    },
-    "/f/designer-move-instance/{id}": {
-      "fieldOrder": [
-        "ref",
-        "instanceId",
-        "region",
-        "position"
-      ],
-      "fields": {
-        "instanceId": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Component id on the page",
-            "fa": "شناسه مؤلفه در صفحه"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "messages": {
-            "required": {
-              "en": "Component id on the page is required.",
-              "fa": "شناسه مؤلفه در صفحه الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "instanceId",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "position": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Position in the region (0 = first)",
-            "fa": "جایگاه (۰ = اول)"
-          },
-          "labelHidden": false,
-          "max": 999,
-          "messages": {
-            "required": {
-              "en": "Position in the region (0 = first) is required.",
-              "fa": "جایگاه (۰ = اول) الزامی است."
-            }
-          },
-          "min": 0,
-          "multiple": false,
-          "name": "position",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "ref": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Page",
-            "fa": "صفحه"
-          },
-          "labelHidden": false,
-          "maxLength": 300,
-          "messages": {
-            "required": {
-              "en": "Page is required.",
-              "fa": "صفحه الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "ref",
-          "ordered": false,
-          "placeholder": {
-            "en": "appKey:page:key, for example core:page:home",
-            "fa": "appKey:page:key, for example core:page:home"
-          },
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "region": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Region to move it to",
-            "fa": "ناحیه مقصد"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "messages": {
-            "required": {
-              "en": "Region to move it to is required.",
-              "fa": "ناحیه مقصد الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "region",
-          "ordered": false,
-          "placeholder": {
-            "en": "content",
-            "fa": "content"
-          },
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        }
-      },
-      "key": "designer-move-instance",
-      "kind": "form",
-      "mode": "edit",
-      "permission": "Definitions.Edit",
-      "submits": "/a/designer-move-instance",
-      "title": {
-        "en": "Move a component",
-        "fa": "جابه‌جایی مؤلفه"
-      }
-    },
     "/f/designer-next-status": {
       "fieldOrder": [
         "ref",
@@ -8770,362 +7554,6 @@
       "title": {
         "en": "Next status",
         "fa": "وضعیت بعدی"
-      }
-    },
-    "/f/designer-page-instance": {
-      "fieldOrder": [
-        "ref",
-        "region",
-        "id",
-        "component",
-        "options"
-      ],
-      "fields": {
-        "component": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Component",
-            "fa": "مؤلفه"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "messages": {
-            "required": {
-              "en": "Component is required.",
-              "fa": "مؤلفه الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "component",
-          "ordered": false,
-          "placeholder": {
-            "en": "a key of the component catalog, or def:<component definition>",
-            "fa": "کلید مؤلفه"
-          },
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "id": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Instance id",
-            "fa": "شناسه نمونه"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "messages": {
-            "required": {
-              "en": "Instance id is required.",
-              "fa": "شناسه نمونه الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "id",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "options": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "textArea",
-          "label": {
-            "en": "Options (JSON)",
-            "fa": "گزینه‌ها (JSON)"
-          },
-          "labelHidden": false,
-          "maxLength": 100000,
-          "multiple": false,
-          "name": "options",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "span": 2
-        },
-        "ref": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Definition",
-            "fa": "تعریف"
-          },
-          "labelHidden": false,
-          "maxLength": 300,
-          "messages": {
-            "required": {
-              "en": "Definition is required.",
-              "fa": "تعریف الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "ref",
-          "ordered": false,
-          "placeholder": {
-            "en": "appKey:kind:key, for example core:form:department-create",
-            "fa": "appKey:kind:key"
-          },
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "region": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Region",
-            "fa": "ناحیه"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "messages": {
-            "required": {
-              "en": "Region is required.",
-              "fa": "ناحیه الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "region",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        }
-      },
-      "key": "designer-page-instance",
-      "kind": "form",
-      "mode": "create",
-      "permission": "Definitions.Edit",
-      "submits": "/a/designer-add-page-instance",
-      "title": {
-        "en": "Add a component to a page",
-        "fa": "افزودن مؤلفه به صفحه"
-      }
-    },
-    "/f/designer-page-instance/{id}": {
-      "fieldOrder": [
-        "ref",
-        "region",
-        "id",
-        "component",
-        "options"
-      ],
-      "fields": {
-        "component": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Component",
-            "fa": "مؤلفه"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "messages": {
-            "required": {
-              "en": "Component is required.",
-              "fa": "مؤلفه الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "component",
-          "ordered": false,
-          "placeholder": {
-            "en": "a key of the component catalog, or def:<component definition>",
-            "fa": "کلید مؤلفه"
-          },
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "id": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Instance id",
-            "fa": "شناسه نمونه"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "messages": {
-            "required": {
-              "en": "Instance id is required.",
-              "fa": "شناسه نمونه الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "id",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "options": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "textArea",
-          "label": {
-            "en": "Options (JSON)",
-            "fa": "گزینه‌ها (JSON)"
-          },
-          "labelHidden": false,
-          "maxLength": 100000,
-          "multiple": false,
-          "name": "options",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "span": 2
-        },
-        "ref": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Definition",
-            "fa": "تعریف"
-          },
-          "labelHidden": false,
-          "maxLength": 300,
-          "messages": {
-            "required": {
-              "en": "Definition is required.",
-              "fa": "تعریف الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "ref",
-          "ordered": false,
-          "placeholder": {
-            "en": "appKey:kind:key, for example core:form:department-create",
-            "fa": "appKey:kind:key"
-          },
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "region": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Region",
-            "fa": "ناحیه"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "messages": {
-            "required": {
-              "en": "Region is required.",
-              "fa": "ناحیه الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "region",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        }
-      },
-      "key": "designer-page-instance",
-      "kind": "form",
-      "mode": "edit",
-      "permission": "Definitions.Edit",
-      "submits": "/a/designer-add-page-instance",
-      "title": {
-        "en": "Add a component to a page",
-        "fa": "افزودن مؤلفه به صفحه"
       }
     },
     "/f/designer-part": {
@@ -11714,6 +10142,7 @@
             "fa": "چه می‌کند"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "kind",
           "options": [
@@ -12053,6 +10482,7 @@
             "fa": "چه می‌کند"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "kind",
           "options": [
@@ -14246,97 +12676,6 @@
         "fa": "گام"
       }
     },
-    "/p/designer-actions": {
-      "key": "designer-actions",
-      "kind": "page",
-      "layout": "list-page",
-      "partOrder": [
-        "new",
-        "grid"
-      ],
-      "parts": {
-        "grid": {
-          "columnOrder": [
-            "ref",
-            "permission",
-            "arguments"
-          ],
-          "columns": {
-            "arguments": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Arguments",
-                "fa": "آرگومان‌ها"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "arguments",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 480
-            },
-            "permission": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Permission",
-                "fa": "مجوز"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "permission",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 220
-            },
-            "ref": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Operation",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "ref",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 300
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/operation-catalog-grid"
-          }
-        },
-        "new": {
-          "component": "button",
-          "label": {
-            "en": "Create an action",
-            "fa": "ایجاد کنش"
-          },
-          "links": {
-            "href": "/f/designer-action-create"
-          }
-        }
-      },
-      "permission": "Definitions.View",
-      "template": "entity-list",
-      "title": {
-        "en": "Action designer: operations",
-        "fa": "طراح کنش: عملیات‌ها"
-      }
-    },
     "/p/designer-model": {
       "key": "designer-model",
       "kind": "page",
@@ -16409,334 +14748,6 @@
         "fa": "ماژول‌ها"
       }
     },
-    "/p/designer-operation-arguments": {
-      "key": "designer-operation-arguments",
-      "kind": "page",
-      "layout": "detail-page",
-      "partOrder": [
-        "filters",
-        "args-title",
-        "args"
-      ],
-      "parts": {
-        "args": {
-          "columnOrder": [
-            "argument",
-            "source",
-            "json"
-          ],
-          "columns": {
-            "argument": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Argument",
-                "fa": "آرگومان"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "argument",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 200
-            },
-            "json": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Whole arguments object",
-                "fa": "کل آرگومان‌ها"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "json",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 520
-            },
-            "source": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Source to use",
-                "fa": "منبع پیشنهادی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "source",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 240
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/operation-arguments-grid?f.ref=eq:{{params.ref|url}}"
-          }
-        },
-        "args-title": {
-          "component": "content-blocks"
-        },
-        "filters": {
-          "component": "page-filters",
-          "fieldOrder": [
-            "ref"
-          ],
-          "fields": {
-            "ref": {
-              "kind": "text",
-              "label": {
-                "en": "Operation (Model.Action)",
-                "fa": "عملیات (مدل.کنش)"
-              },
-              "name": "ref",
-              "value": "{{params.ref}}"
-            }
-          },
-          "links": {
-            "resetUrl": "/p/designer-operation-arguments"
-          }
-        }
-      },
-      "permission": "Definitions.View",
-      "title": {
-        "en": "Arguments of an operation",
-        "fa": "آرگومان‌های یک عملیات"
-      }
-    },
-    "/p/designer-page": {
-      "key": "designer-page",
-      "kind": "page",
-      "layout": "list-page",
-      "partOrder": [
-        "new",
-        "bar",
-        "fixed",
-        "opt",
-        "mv",
-        "pv-fa",
-        "pv-en",
-        "hist",
-        "grid"
-      ],
-      "parts": {
-        "bar": {
-          "component": "state-bar",
-          "links": {
-            "links[0].url": "/f/designer-publish?ref={{params.ref|url}}&back=designer-page"
-          }
-        },
-        "fixed": {
-          "component": "card-list",
-          "label": {
-            "en": "What cannot be changed",
-            "fa": "آنچه تغییر نمی‌کند"
-          }
-        },
-        "grid": {
-          "columnOrder": [
-            "index",
-            "summary",
-            "json",
-            "_actions"
-          ],
-          "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "up",
-                  "label": {
-                    "en": "Up",
-                    "fa": "بالا"
-                  },
-                  "method": "post",
-                  "tone": "secondary",
-                  "url": "/a/designer-move-up",
-                  "values": {}
-                },
-                {
-                  "inDialog": false,
-                  "key": "down",
-                  "label": {
-                    "en": "Down",
-                    "fa": "پایین"
-                  },
-                  "method": "post",
-                  "tone": "secondary",
-                  "url": "/a/designer-move-down",
-                  "values": {}
-                },
-                {
-                  "confirm": {
-                    "en": "Remove this part from the draft?",
-                    "fa": "این بخش از پیش‌نویس حذف شود؟"
-                  },
-                  "inDialog": false,
-                  "key": "remove",
-                  "label": {
-                    "en": "Remove",
-                    "fa": "حذف"
-                  },
-                  "method": "post",
-                  "tone": "danger",
-                  "url": "/a/designer-remove-row",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 300
-            },
-            "index": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "#",
-                "fa": "#"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "index",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 70
-            },
-            "json": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Value",
-                "fa": "مقدار"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "json",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 480
-            },
-            "summary": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Part",
-                "fa": "بخش"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "summary",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 260
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/definition-payload-grid?f.ref=eq:{{params.ref|url}}&f.pointer=eq:/regions"
-          }
-        },
-        "hist": {
-          "component": "button",
-          "label": {
-            "en": "History, diff and undo by version",
-            "fa": "تاریخچه و بازگشت"
-          },
-          "links": {
-            "href": "/p/definition-history?ref={{params.ref|url}}"
-          }
-        },
-        "mv": {
-          "component": "button",
-          "label": {
-            "en": "Move a component",
-            "fa": "جابه‌جایی مؤلفه"
-          },
-          "links": {
-            "href": "/f/designer-move-instance?ref={{params.ref|url}}"
-          }
-        },
-        "new": {
-          "component": "button",
-          "label": {
-            "en": "Add a component",
-            "fa": "افزودن مؤلفه"
-          },
-          "links": {
-            "href": "/f/designer-page-instance"
-          }
-        },
-        "opt": {
-          "component": "button",
-          "label": {
-            "en": "Set an option",
-            "fa": "تنظیم گزینه"
-          },
-          "links": {
-            "href": "/f/designer-instance-option?ref={{params.ref|url}}"
-          }
-        },
-        "pv-en": {
-          "component": "button",
-          "label": {
-            "en": "Preview the draft (en, LTR)",
-            "fa": "پیش‌نمایش پیش‌نویس (انگلیسی)"
-          },
-          "links": {
-            "href": "/preview/definition?ref={{params.ref|url}}&culture=en&dir=ltr&theme=light"
-          }
-        },
-        "pv-fa": {
-          "component": "button",
-          "label": {
-            "en": "Preview the draft (fa, RTL)",
-            "fa": "پیش‌نمایش پیش‌نویس (فارسی)"
-          },
-          "links": {
-            "href": "/preview/definition?ref={{params.ref|url}}&culture=fa&dir=rtl&theme=light"
-          }
-        }
-      },
-      "permission": "Definitions.View",
-      "problems": {
-        "Instance \"bar\": the fill cannot be read here.": true,
-        "Instance \"fixed\": the fill cannot be read here.": true
-      },
-      "template": "entity-list",
-      "title": {
-        "en": "Page designer: regions (open it with ?ref=appKey:kind:key)",
-        "fa": "طراح صفحه: نواحی"
-      }
-    },
     "/p/designer-workflow": {
       "key": "designer-workflow",
       "kind": "page",
@@ -17085,16 +15096,12 @@
   "definitions": {
     "action": [
       "designer-add-line",
-      "designer-add-page-instance",
       "designer-add-workflow-effect",
       "designer-check-field-type",
-      "designer-create-action",
       "designer-create-model",
       "designer-create-module",
       "designer-create-workflow",
-      "designer-instance-option",
       "designer-move-down",
-      "designer-move-instance",
       "designer-move-to",
       "designer-move-up",
       "designer-part",
@@ -17115,8 +15122,7 @@
       "designer-set-scalar",
       "designer-set-text",
       "designer-set-value",
-      "designer-undo",
-      "designer-undo-screen"
+      "designer-undo"
     ],
     "data-source": [
       "designer-access-of",
@@ -17144,10 +15150,8 @@
       "designer-workflow-state"
     ],
     "form": [
-      "designer-action-create",
       "designer-field-type",
       "designer-field-type-values",
-      "designer-instance-option",
       "designer-line",
       "designer-model-choice",
       "designer-model-field",
@@ -17155,9 +15159,7 @@
       "designer-module-model",
       "designer-module-right",
       "designer-module-settings",
-      "designer-move-instance",
       "designer-next-status",
-      "designer-page-instance",
       "designer-part",
       "designer-publish",
       "designer-remove",
@@ -17170,13 +15172,10 @@
       "designer-workflow-transition"
     ],
     "page": [
-      "designer-actions",
       "designer-model",
       "designer-model-choices",
       "designer-module",
       "designer-modules",
-      "designer-operation-arguments",
-      "designer-page",
       "designer-workflow",
       "designer-workflow-effects"
     ]
@@ -17204,16 +15203,12 @@
     "Definitions.Editor": {
       "may": {
         "/a/designer-add-line": true,
-        "/a/designer-add-page-instance": true,
         "/a/designer-add-workflow-effect": true,
         "/a/designer-check-field-type": true,
-        "/a/designer-create-action": true,
         "/a/designer-create-model": true,
         "/a/designer-create-module": true,
         "/a/designer-create-workflow": true,
-        "/a/designer-instance-option": true,
         "/a/designer-move-down": true,
-        "/a/designer-move-instance": true,
         "/a/designer-move-to": true,
         "/a/designer-move-up": true,
         "/a/designer-part": true,
@@ -17234,7 +15229,6 @@
         "/a/designer-set-text": true,
         "/a/designer-set-value": true,
         "/a/designer-undo": true,
-        "/a/designer-undo-screen": true,
         "/d/designer-access-of": true,
         "/d/designer-basic-fields": true,
         "/d/designer-effect-cards": true,
@@ -17258,14 +15252,10 @@
         "/d/designer-state": true,
         "/d/designer-status-options": true,
         "/d/designer-workflow-state": true,
-        "/f/designer-action-create": true,
-        "/f/designer-action-create/{id}": true,
         "/f/designer-field-type": true,
         "/f/designer-field-type-values": true,
         "/f/designer-field-type-values/{id}": true,
         "/f/designer-field-type/{id}": true,
-        "/f/designer-instance-option": true,
-        "/f/designer-instance-option/{id}": true,
         "/f/designer-line": true,
         "/f/designer-line/{id}": true,
         "/f/designer-model-choice": true,
@@ -17280,12 +15270,8 @@
         "/f/designer-module-right/{id}": true,
         "/f/designer-module-settings": true,
         "/f/designer-module-settings/{id}": true,
-        "/f/designer-move-instance": true,
-        "/f/designer-move-instance/{id}": true,
         "/f/designer-next-status": true,
         "/f/designer-next-status/{id}": true,
-        "/f/designer-page-instance": true,
-        "/f/designer-page-instance/{id}": true,
         "/f/designer-part": true,
         "/f/designer-part/{id}": true,
         "/f/designer-remove": true,
@@ -17304,13 +15290,10 @@
         "/f/designer-workflow-status/{id}": true,
         "/f/designer-workflow-transition": true,
         "/f/designer-workflow-transition/{id}": true,
-        "/p/designer-actions": true,
         "/p/designer-model": true,
         "/p/designer-model-choices": true,
         "/p/designer-module": true,
         "/p/designer-modules": true,
-        "/p/designer-operation-arguments": true,
-        "/p/designer-page": true,
         "/p/designer-workflow": true,
         "/p/designer-workflow-effects": true
       },
@@ -17318,10 +15301,6 @@
         "definition-studio.modules": true
       },
       "shows": {
-        "/p/designer-actions": {
-          "grid": true,
-          "new": true
-        },
         "/p/designer-model": {
           "add-field": true,
           "bar": true,
@@ -17379,26 +15358,6 @@
           },
           "modules-title": true
         },
-        "/p/designer-operation-arguments": {
-          "args": true,
-          "args-title": true,
-          "filters": true
-        },
-        "/p/designer-page": {
-          "bar": true,
-          "fixed": true,
-          "grid": {
-            "down": true,
-            "remove": true,
-            "up": true
-          },
-          "hist": true,
-          "mv": true,
-          "new": true,
-          "opt": true,
-          "pv-en": true,
-          "pv-fa": true
-        },
         "/p/designer-workflow": {
           "bar": true,
           "flow": true,
@@ -17416,16 +15375,12 @@
     "SystemAdmin": {
       "may": {
         "/a/designer-add-line": true,
-        "/a/designer-add-page-instance": true,
         "/a/designer-add-workflow-effect": true,
         "/a/designer-check-field-type": true,
-        "/a/designer-create-action": true,
         "/a/designer-create-model": true,
         "/a/designer-create-module": true,
         "/a/designer-create-workflow": true,
-        "/a/designer-instance-option": true,
         "/a/designer-move-down": true,
-        "/a/designer-move-instance": true,
         "/a/designer-move-to": true,
         "/a/designer-move-up": true,
         "/a/designer-part": true,
@@ -17447,7 +15402,6 @@
         "/a/designer-set-text": true,
         "/a/designer-set-value": true,
         "/a/designer-undo": true,
-        "/a/designer-undo-screen": true,
         "/d/designer-access-of": true,
         "/d/designer-basic-fields": true,
         "/d/designer-effect-cards": true,
@@ -17471,14 +15425,10 @@
         "/d/designer-state": true,
         "/d/designer-status-options": true,
         "/d/designer-workflow-state": true,
-        "/f/designer-action-create": true,
-        "/f/designer-action-create/{id}": true,
         "/f/designer-field-type": true,
         "/f/designer-field-type-values": true,
         "/f/designer-field-type-values/{id}": true,
         "/f/designer-field-type/{id}": true,
-        "/f/designer-instance-option": true,
-        "/f/designer-instance-option/{id}": true,
         "/f/designer-line": true,
         "/f/designer-line/{id}": true,
         "/f/designer-model-choice": true,
@@ -17493,12 +15443,8 @@
         "/f/designer-module-right/{id}": true,
         "/f/designer-module-settings": true,
         "/f/designer-module-settings/{id}": true,
-        "/f/designer-move-instance": true,
-        "/f/designer-move-instance/{id}": true,
         "/f/designer-next-status": true,
         "/f/designer-next-status/{id}": true,
-        "/f/designer-page-instance": true,
-        "/f/designer-page-instance/{id}": true,
         "/f/designer-part": true,
         "/f/designer-part/{id}": true,
         "/f/designer-publish": true,
@@ -17519,13 +15465,10 @@
         "/f/designer-workflow-status/{id}": true,
         "/f/designer-workflow-transition": true,
         "/f/designer-workflow-transition/{id}": true,
-        "/p/designer-actions": true,
         "/p/designer-model": true,
         "/p/designer-model-choices": true,
         "/p/designer-module": true,
         "/p/designer-modules": true,
-        "/p/designer-operation-arguments": true,
-        "/p/designer-page": true,
         "/p/designer-workflow": true,
         "/p/designer-workflow-effects": true
       },
@@ -17533,10 +15476,6 @@
         "definition-studio.modules": true
       },
       "shows": {
-        "/p/designer-actions": {
-          "grid": true,
-          "new": true
-        },
         "/p/designer-model": {
           "add-field": true,
           "bar": true,
@@ -17593,26 +15532,6 @@
             "open": true
           },
           "modules-title": true
-        },
-        "/p/designer-operation-arguments": {
-          "args": true,
-          "args-title": true,
-          "filters": true
-        },
-        "/p/designer-page": {
-          "bar": true,
-          "fixed": true,
-          "grid": {
-            "down": true,
-            "remove": true,
-            "up": true
-          },
-          "hist": true,
-          "mv": true,
-          "new": true,
-          "opt": true,
-          "pv-en": true,
-          "pv-fa": true
         },
         "/p/designer-workflow": {
           "bar": true,

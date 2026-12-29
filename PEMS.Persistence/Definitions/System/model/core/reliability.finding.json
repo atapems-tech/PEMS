@@ -158,9 +158,13 @@
                 },
                 { "when": "isEmpty(values.employeeId)", "message": { "fa": "کارمند مرتبط با این کاربر پیدا نشد.", "en": "No employee is linked to this user." } }
               ],
+              "texts": {
+                "titleText": { "en": "Finding - {{condition}} - Equipment #{{equipment}}", "fa": "یافته - {{condition}} - تجهیز شماره {{equipment}}" },
+                "reportedText": { "en": "Finding ({{condition}}) on {{date}}: {{description}}", "fa": "یافته ({{condition}}) در تاریخ {{date}}: {{description}}" }
+              },
               "compute": {
-                "title": "'Finding - ' + coalesce(values.condition, '') + ' - Equipment #' + coalesce(values.equipment, '')",
-                "reported": "'یافته (' + coalesce(values.condition, '') + ') در تاریخ ' + left(values.observedAt, 10) + ': ' + coalesce(values.description, '')",
+                "title": "fillTokens(values.titleText, 'condition', coalesce(values.condition, ''), 'equipment', coalesce(values.equipment, ''))",
+                "reported": "fillTokens(values.reportedText, 'condition', coalesce(values.condition, ''), 'date', dateOf(values.observedAt), 'description', coalesce(values.description, ''))",
                 "source": "'Finding#' + coalesce(values.id, '')"
               },
               "values": {

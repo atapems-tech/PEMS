@@ -58,7 +58,7 @@ public sealed class RecordGatesTests
     public void A_gate_is_its_where_and_one_of_its_conditions()
     {
         var (sql, parameters) = Sql(Bound("Task.Edit"), "edit");
-        Assert.StartsWith("(([is-active] = @p0)) AND (", sql);
+        Assert.StartsWith("([is-active] = @p0) AND (", sql);
         // involved: three branches, joined by OR; lead: a membership with the role and an active employee
         Assert.Contains("[assigned-to] IN (SELECT u.[EmployeeId] FROM [AspNetUsers] u WHERE u.[UserName] = @p", sql);
         Assert.Contains("[reporter] IN (SELECT u.[EmployeeId]", sql);
@@ -87,7 +87,7 @@ public sealed class RecordGatesTests
     public void A_gate_may_be_one_of_other_gates_also_of_the_row_a_lookup_points_to()
     {
         var (sql, _) = Sql(Bound("Task.Edit", "Space.Manage"), "either");
-        Assert.Contains(" OR [work-space] IN (SELECT [id] FROM [wq].[space] WHERE (([is-active] = @p", sql);
+        Assert.Contains(" OR [work-space] IN (SELECT [id] FROM [wq].[space] WHERE ([is-active] = @p", sql);
         // without the target's permission that side lets nothing through, the other still does
         var (narrow, _) = Sql(Bound("Task.Edit"), "either");
         Assert.EndsWith(" OR [work-space] IN (SELECT [id] FROM [wq].[space] WHERE 1 = 0))", narrow);
@@ -99,9 +99,9 @@ public sealed class RecordGatesTests
         var parameters = new List<object?>();
         var type = Bound();
         var sql = RecordRowAccess.WhereCondition(type, type.Gates!.Conditions["sameUnit"], "sara", v => { parameters.Add(v); return "@p" + (parameters.Count - 1); });
-        Assert.Contains("[work-space] IN (SELECT [id] FROM [wq].[space] WHERE (([owner-department] IN (SELECT", sql);
+        Assert.Contains("[work-space] IN (SELECT [id] FROM [wq].[space] WHERE [owner-department] IN (SELECT", sql);
         // an unbound target lets no row through
-        Assert.Equal("((1 = 0))", RecordRowAccess.WhereCondition(ModelRecords.Parse("wq", "item", Item), type.Gates.Conditions["sameUnit"], "sara", v => "@p"));
+        Assert.Equal("(1 = 0)", RecordRowAccess.WhereCondition(ModelRecords.Parse("wq", "item", Item), type.Gates.Conditions["sameUnit"], "sara", v => "@p"));
     }
 
     [Fact]

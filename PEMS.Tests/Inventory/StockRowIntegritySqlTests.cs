@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
-using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Tests.TestSupport;
 
@@ -74,7 +73,7 @@ public class StockRowIntegritySqlTests : IAsyncLifetime
         var (item, wh) = await SeedKeysAsync(ctx);
         var (_, wh2) = await SeedKeysAsync(ctx);
         var loc = new StorageLocation { WarehouseId = wh, Code = "L1", Name = "L1", IsActive = true };
-        ctx.StorageLocations.Add(loc);
+        ctx.Set<StorageLocation>().Add(loc);
         await ctx.SaveChangesAsync();
 
         ctx.Set<MaterialStock>().Add(new MaterialStock { MaterialItemId = item, WarehouseId = wh, IsActive = true });

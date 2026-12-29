@@ -1,5 +1,5 @@
 @namespace PEMS.UI.Components
-@* SCRUM-1222: not a registered component any more; pems-field renders it for a file field with an uploader (FieldDescriptor.Upload). *@
+@* Not a registered component any more; pems-field renders it for a file field with an uploader (FieldDescriptor.Upload). *@
 @using System.Text.Json
 @inject IPemsLocale Locale
 <div class="@Join("pems-upload", Options.Css)" data-pems-upload="" data-config="@Config()">
@@ -23,7 +23,8 @@
             accept = Options.Accept,
             multiple = Options.Multiple,
             texts = new { drop = Locale.Text(t.Drop), choose = Locale.Text(t.Choose), tooBig = Locale.Text(t.TooBig), wrongType = Locale.Text(t.WrongType),
-            remove = Locale.Text(t.Remove) }
+            remove = Locale.Text(t.Remove), preview = Locale.Text(t.Preview), noPreview = Locale.Text(t.NoPreview), download = Locale.Text(t.Download),
+            close = Locale.Text(t.Close) }
         };
         return JsonSerializer.Serialize(config, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
             DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull });

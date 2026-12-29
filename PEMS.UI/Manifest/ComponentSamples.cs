@@ -57,7 +57,12 @@ public static class ComponentSamples
         ["context-button"] = """{"contextKey":"example"}""",
         ["context-drawer"] = """{"contextUrl":"/x/context","articleUrl":"/p/article?code={code}","indexUrl":"/p/index"}""",
         ["pems-org-chart"] = """
-            {"treeUrl":"/x/team-organization-tree","disciplinesUrl":"/x/team-chart-disciplines","detailsUrl":"/p/team-details","backUrl":"/p/teams"}
+            {"backUrl":"/p/shops","legend":[{"kind":"Group","label":{"en":"Shop","fa":"کارگاه"}},{"kind":"Team","label":{"en":"Team","fa":"تیم"}}],
+            "tree":{"url":"/x/shop-tree","first":"shop","filter":{"url":"/x/shop-kinds","parameter":"kindId"},"levels":{
+            "shop":{"id":"shopId","title":"name","badge":"{city}","kind":"Group","lists":{"teams":"team"}},
+            "team":{"id":"teamId","title":"name","subtitle":"lead","badge":{"en":"{size} posts","fa":"{size} سمت"},"kind":"Team","kindField":"nodeKind",
+            "itemUrl":"/p/team?id={teamId}","lists":{"children":"team","posts":"post"}},
+            "post":{"id":"postId","title":"title","subtitle":"holder","kind":"Position","vacant":"isVacant","active":"isActive"}}}}
             """,
         ["script-island"] = """
             {"id":"island","bootId":"island-boot","module":"/dist/dashboards/dashboards.js","styles":["/dist/dashboards/dashboards.css"],
@@ -82,7 +87,6 @@ public static class ComponentSamples
         ["date"] = """{"attributes":{"class":"form-control","type":"date","name":"due","value":"2026-11-05"}}""",
         ["button-frame"] = """{"tone":"primary","size":"sm"}""",
         ["dropdown-menu"] = """{"end":true}""",
-        ["nav"] = """{"kind":"pills"}""",
         ["toast"] = """{"tone":"success"}""",
         ["input"] = """{"size":"sm"}""",
         ["icon"] = """{"name":"bi-gear","css":"me-1"}""",
@@ -188,15 +192,13 @@ public static class ComponentSamples
             """,
         ["content-card"] = """{"css":"mb-3"}""",
         ["form-frame"] = """{"css":"row g-2"}""",
-        ["tab-content"] = """{"css":"pt-3"}""",
         ["heading"] = """{"level":6,"css":"mb-3"}""",
         ["text"] = """{"css":"small text-muted"}""",
         ["link"] = """{"css":"link-primary"}""",
         ["bullet"] = """{"css":"small"}""",
         ["divider"] = """{"css":"my-3"}""",
         ["nav-link"] = """{"active":true,"sub":false,"css":"py-1"}""",
-        ["tab"] = """{"target":"tab-info","active":true,"css":"px-3"}""",
-        ["tab-pane"] = """{"active":true,"css":"pt-2"}""",
+        ["tabs"] = """{"id":"t","items":[{"key":"a","label":{"en":"Overview","fa":"نمای کلی"}},{"key":"b","label":{"en":"Files","fa":"فایل‌ها"}}]}""",
         ["flex"] = """{"justify":"between","align":"center","wrap":true,"gap":"2","css":"mb-3"}""",
         ["form"] = """{"definition":{"id":"item","title":{"en":"Item","fa":"مورد"},"action":"/items","fields":[{"name":"tag","label":{"en":"Tag","fa":"تگ"}}]"""
             + ""","submitLabel":{"en":"Save","fa":"ذخیره"}}}"""

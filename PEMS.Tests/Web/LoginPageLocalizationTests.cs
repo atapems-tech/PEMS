@@ -76,9 +76,10 @@ public class LoginPageLocalizationTests
         var icon = Path.Combine(Web(), "wwwroot", "images", "pems-icon-512.png");
 
         Assert.Contains("\"frame\": \"showcase\"", login);
-        Assert.Contains("auth-wrapper-login", layout);
-        Assert.Contains("Auth_HeroTitle", layout);
-        Assert.Contains("<pems-card css=\"auth-feature-card\">", layout);   // SCRUM-1013: the redesigned feature cards are library cards
+        Assert.Contains("@await Pages.FrameAsync(frame, RenderBody())", layout);
+        Assert.Contains("auth-wrapper-login", Read("AcceptedPages/auth-frame-showcase.json"));
+        var frame = Read("AcceptedPages/auth-frames.json");
+        foreach (var part in new[] { "\"component\": \"icon-notes\"", "/images/pems-logo-transparent.png", "bi-graph-up-arrow" }) Assert.Contains(part, frame);
         Assert.Contains("\"src\": \"/images/pems-icon-512.png\"", login);   // SCRUM-477 redesign: the card badge is a picture of the page, not a CSS background
         Assert.Contains("@media (max-width: 1100px)", css);
         Assert.True(File.Exists(icon), "The login brand icon must be served from the local static assets.");

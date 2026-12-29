@@ -24,8 +24,8 @@
         "target": "permits.isolation-point",
         "required": true
       },
-      { "slug": "from-status" },
-      { "slug": "to-status", "required": true },
+      { "slug": "from-status", "choices": "permits.isolation-point.state" },
+      { "slug": "to-status", "required": true, "choices": "permits.isolation-point.state" },
       { "slug": "changed-by", "type": "lookup", "title": { "fa": "اقدام‌کننده", "en": "Changed by" }, "use": "tasks.person" },
       { "slug": "changed-date", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" } },
       { "slug": "reason", "multiline": true }

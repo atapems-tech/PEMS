@@ -6,19 +6,8 @@
   "title": { "fa": "طبقه‌ی یافته", "en": "Finding classes" },
   "payload": {
     "model": { "module": "erm", "slug": "finding-class", "titleField": "title", "options": { "use": "erm.by-code" } },
-    "fields": [
-      { "slug": "code", "maxLength": 40, "required": true, "unique": true },
-      { "slug": "title", "maxLength": 200, "required": true, "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "twin": "title-fa" },
-      { "slug": "title-fa", "maxLength": 200, "required": true },
-      { "slug": "display-order", "type": "number" }
-    ],
+    "fields": [{ "use": "erm.fields-of-a-value" }],
     "rules": { "unique": [{ "use": "erm.unique-code" }] },
-    "list": {
-      "erm.finding-class.list": {
-        "title": { "fa": "طبقه‌ی یافته", "en": "Finding classes" },
-        "buttons": ["new", "edit", "toggle"],
-        "columns": ["code", "title", "title-fa", "display-order", "is-active"]
-      }
-    }
+    "list": { "erm.finding-class.list": { "use": "erm.list-of-values" } }
   }
 }

@@ -889,7 +889,7 @@
                 "rawExtra": "{ \"anyOtherColumnName\": \"value\" }",
                 "remarks": "string or null",
                 "service": "string or null",
-                "signalClass": "one of [\"AI\", \"AO\", \"DI\", \"DO\", \"Pulse\", \"Communication\", \"Other\"] or null",
+                "signalClass": "one of choices['ai.table-row.signal-class'] or null",
                 "signalType": "string or null",
                 "spareOrHotSpare": "boolean or null",
                 "system": "one of [\"DCS\", \"ESD\", \"F&G\", \"PLC\", \"Other\"] or null",

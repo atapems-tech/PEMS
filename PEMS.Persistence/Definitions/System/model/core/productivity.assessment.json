@@ -155,7 +155,6 @@
     },
     "detail": {
       "productivity.assessment.detail": {
-        "title": { "fa": "خودارزیابی معیار", "en": "Criterion self-assessment" },
         "parts": {
           "content": [
             {

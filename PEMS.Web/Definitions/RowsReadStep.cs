@@ -46,13 +46,13 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
                     if (composed["where"] is { } where) Condition(where, at + "/where", errors);
                     if (composed["limit"] is { } limit && WholeNumber(limit) is not (>= 1 and <= MaxRows))
                         errors.Add(new(at + "/limit", "out-of-range", "Def_Err_Range", $"limit is a whole number from 1 to {MaxRows}."));
-                    if (composed["more"] is { } more && (Str(more) is not { Length: > 0 } || composed["limit"] is null))
+                    if (composed["more"] is { } more && (!IsText(more) || composed["limit"] is null))
                         errors.WrongType(at + "/more", "more is the text after a list that limit cut.");
                 }
                 if (section == "first" ? Str(value) is not { Length: > 0 } : value is not JsonObject text || TextProperties.Unknown(text).Any()
-                    || Str(text["row"]) is not { Length: > 0 } || text["separator"] is { } s && Str(s) is null)
+                    || !IsText(text["row"]) || text["separator"] is { } s && Str(s) is null && !IsInBoth(s))
                     errors.WrongType(at, section == "first" ? "A value of first names a column of the source."
-                        : "A text is { row, separator }: the text of one row with {column} places.");
+                        : "A text is { row, separator }: the text of one row with {column} places, one for all or in fa and en.");
             }
         }
     }
@@ -116,13 +116,16 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
         }
     }
 
+    // a text for every language, or one in fa and en
+    private static bool IsText(JsonNode? text) => Str(text) is { Length: > 0 } || IsInBoth(text);
+
     internal static string? Show(object? value) => value is null ? null : EntityJson.Show(RecordValues.Shown(value));
 
     internal static string Fill(string text, Dictionary<string, object?> row) => Slot.Replace(text, m => Show(row.GetValueOrDefault(m.Groups[1].Value)) ?? "");
 
     /// <summary>What the step returns for the rows: their number, the named columns of the first one, the counts and the composed texts. Pure.</summary>
     public static Dictionary<string, string?> Returned(JsonObject parameters, IReadOnlyList<Dictionary<string, object?>> rows,
-        IReadOnlyDictionary<string, string?>? values = null)
+        IReadOnlyDictionary<string, string?>? values = null, string? culture = null)
     {
         var given = (values ?? new Dictionary<string, string?>()).ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal);
         List<Dictionary<string, object?>> Kept(string? where)
@@ -145,23 +148,25 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
         {
             var kept = Kept(Str(text?["where"]));
             var shown = WholeNumber(text?["limit"]) is { } limit ? kept.Take(limit).ToList() : kept;
-            returned[name] = string.Join(Separator(text), shown.Select(row => Fill(Str(text?["row"]) ?? "", row)))
-                + (shown.Count < kept.Count ? (Str(text?["more"]) ?? "")
+            var line = ValuesComputeStep.TextIn(text?["row"], culture);
+            returned[name] = string.Join(Separator(text, culture), shown.Select(row => Fill(line, row)))
+                + (shown.Count < kept.Count ? ValuesComputeStep.TextIn(text?["more"], culture)
                     .Replace("{more}", (kept.Count - shown.Count).ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal) : "");
         }
         return returned;
     }
 
-    private static string Separator(JsonNode? text) => Str(text?["separator"]) ?? "; ";
+    private static string Separator(JsonNode? text, string? culture) => text?["separator"] is { } said ? ValuesComputeStep.TextIn(said, culture) : "; ";
 
     /// <summary>What two batches of rows return together: the numbers added, the texts one after the other, the first row of the first batch. Pure.</summary>
-    public static Dictionary<string, string?> Together(JsonObject parameters, Dictionary<string, string?> sum, IReadOnlyDictionary<string, string?> part)
+    public static Dictionary<string, string?> Together(JsonObject parameters, Dictionary<string, string?> sum, IReadOnlyDictionary<string, string?> part,
+        string? culture = null)
     {
         foreach (var name in (parameters["counts"] as JsonObject ?? []).Select(c => c.Key).Append("count"))
             sum[name] = (int.Parse(sum[name]!, CultureInfo.InvariantCulture) + int.Parse(part[name]!, CultureInfo.InvariantCulture))
                 .ToString(CultureInfo.InvariantCulture);
         foreach (var (name, text) in parameters["texts"] as JsonObject ?? [])
-            sum[name] = string.Join(Separator(text), new[] { sum[name], part[name] }.Where(t => !string.IsNullOrEmpty(t)));
+            sum[name] = string.Join(Separator(text, culture), new[] { sum[name], part[name] }.Where(t => !string.IsNullOrEmpty(t)));
         return sum;
     }
 
@@ -173,9 +178,9 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
         await foreach (var (rows, refused) in RowsInBatches.ReadAsync(scope.ServiceProvider, invocation, DefaultRows, ct))
         {
             if (refused is not null && !On(p["optional"])) return refused;
-            var part = Returned(p, rows, invocation.Values);
-            returned = returned is null ? part : Together(p, returned, part);
+            var part = Returned(p, rows, invocation.Values, invocation.Culture);
+            returned = returned is null ? part : Together(p, returned, part, invocation.Culture);
         }
-        return ActionOutcome.Done(null, null, returned ?? Returned(p, [], invocation.Values));
+        return ActionOutcome.Done(null, null, returned ?? Returned(p, [], invocation.Values, invocation.Culture));
     }
 }

@@ -13,7 +13,7 @@ public static partial class ModelFlows
     /// <summary>Create-record: a new record of the model <c>m.y</c> the effect names (<see cref="NewRow"/>), written through the create pipeline (E1-B4:
     /// compute, required, rules, unique, numbering, its own initial status and start, rollups; <see cref="RecordWrites.CreateAsync"/>) in the step's
     /// transaction, so a refusal undoes the whole step.</summary>
-    private static async Task<ActionOutcome?> CreateRecordAsync(FlowRecord on, FlowEffect effect, IReadOnlyDictionary<string, object?> step,
+    internal static async Task<ActionOutcome?> CreateRecordAsync(FlowRecord on, FlowEffect effect, IReadOnlyDictionary<string, object?> step,
         IReadOnlyDictionary<string, object?>? matched, CancellationToken ct)
     {
         var (services, db, type, id, _, _, invocation) = on;
@@ -41,8 +41,8 @@ public static partial class ModelFlows
             await RecordLookups.ApplyAsync(services, db, type, labelled, lookups.ToJsonString(), invocation.Roles, invocation.UserName, invocation.Culture, ct);
             record = labelled[0];
         }
-        var (row, problem) = NewRow(type, id, record, target, effect, invocation.UserName, invocation.Roles, await EffectUserAsync(db, effect, invocation, ct),
-            invocation.Values, step, matched);
+        var (row, problem) = NewRow(type, id, record, target, effect, invocation.UserName, invocation.Roles,
+            await EffectUserAsync(services, db, effect, invocation, ct), invocation.Values, step, matched);
         if (row is null) return ActionOutcome.Refused(problem ?? NotSetUpText);
         if (effect.Key.Count > 0 && await KeyedRowAsync(db, target, effect, row, ct) is { } held)
         {
@@ -93,7 +93,8 @@ public static partial class ModelFlows
     private static async Task<ActionOutcome?> CloneRecordAsync(FlowRecord on, FlowEffect effect, CancellationToken ct)
     {
         var (services, db, type, id, row, _, invocation) = on;
-        var (copy, problem) = CloneOf(type, id, row, effect, invocation.UserName, invocation.Roles, await EffectUserAsync(db, effect, invocation, ct));
+        var (copy, problem) = CloneOf(type, id, row, effect, invocation.UserName, invocation.Roles,
+            await EffectUserAsync(services, db, effect, invocation, ct));
         if (copy is null) return ActionOutcome.Refused(problem!);
         if (await RecordWrites.CreateAsync(services, db, type, copy, invocation.UserName, invocation.Roles, null, ct) is { } refused) return refused;
         var copyId = Convert.ToInt32(copy["id"], CultureInfo.InvariantCulture);
@@ -187,7 +188,7 @@ public static partial class ModelFlows
             }
             if (await RecordFields.RowAsync(db, target, matched, ct) is not { } current) continue;
             var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
-            var user = await EffectUserAsync(db, effect, invocation, ct);
+            var user = await EffectUserAsync(services, db, effect, invocation, ct);
             if (Worked(effect.Set, row, target, changes, invocation.UserName, invocation.Roles, user, invocation.Values, step, current) is { } problem)
                 return ActionOutcome.Refused(problem);
             if (await RecordWrites.UpdateAsync(services, db, target, matched, current, changes, invocation.UserName, ct) is { } refused) return refused;

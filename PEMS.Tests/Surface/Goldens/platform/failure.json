@@ -1220,6 +1220,9 @@
     ],
     "page": [
       "failure-mode-catalog"
+    ],
+    "reference-data": [
+      "failure-mechanism"
     ]
   },
   "facts": {

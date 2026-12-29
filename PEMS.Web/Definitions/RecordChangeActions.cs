@@ -29,9 +29,6 @@ public sealed class RecordUpdateAction(IServiceScopeFactory scopes) : RecordWrit
         if (unresolved is not null) return unresolved;
         invocation = resolvedInvocation;
         if (Apply(type, p, invocation, changes, current) is { } invalid) return invalid;
-        // a changed owner the user may edit
-        if (await RecordFormInputs.CheckOwnersAsync(services, db, type, p, changes, current, invocation.Roles, invocation.UserName, ct) is { } foreignOwner)
-            return foreignOwner;
         // The steps of the write in RecordWrites (the status guard, required for the changed fields, compute, rules, unique, the update, rollups) "version":
         // the posted name of the row version the page was built on
         var expected = Str(p["version"]) is { Length: > 0 } versionName && !string.IsNullOrWhiteSpace(invocation.Values.GetValueOrDefault(versionName))
@@ -68,18 +65,9 @@ public sealed class RecordSaveAction(IServiceScopeFactory scopes) : DefinitionHa
         RecordUpserts.Check(parameters, errors);   // key, onExisting, remove
         foreach (var mode in Modes)
         {
-            switch (parameters[mode])
-            {
-                case null:
-                case JsonValue v when v.TryGetValue<bool>(out _):
-                    break;
-                case JsonObject own when own.All(p => p.Key == "map") && own["map"] is JsonObject map:
-                    RecordFields.CheckNames(map.Select(x => Str(x.Value) ?? ""), $"/{mode}/map", errors);
-                    break;
-                default:
-                    errors.WrongType($"/{mode}", mode + " is true, false (no form offers it) or { map } (the fields it writes).");
-                    break;
-            }
+            if (parameters[mode] is JsonObject own && own.All(p => p.Key == "map") && own["map"] is JsonObject map)
+                RecordFields.CheckNames(map.Select(x => Str(x.Value) ?? ""), $"/{mode}/map", errors);
+            else errors.Expect(parameters[mode], IsYesNo, $"/{mode}", mode + " is true, false (no form offers it) or { map } (the fields it writes).");
         }
     }
 

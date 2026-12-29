@@ -1,0 +1,93 @@
+{
+  "accounts-and-rights": [
+    { "with": { "provider": "operation", "model": "Users", "action": "Rows" }, "shipped": true },
+    { "with": { "handler": "operation.invoke", "model": "Users", "action": "Export" }, "shipped": true },
+    { "with": { "handler": "^entity\\.(create|delete)$", "entity": "ApplicationRole" }, "shipped": true },
+    { "with": { "handler": "^entity\\.(create|delete)$", "parameters": { "entity": "ApplicationRole" } }, "shipped": true },
+    { "with": { "entities": { "*": { "key": "*" } } }, "word": "entities", "shipped": true }
+  ],
+  "steps-and-pairs": [
+    { "with": { "provider": "record-steps" }, "shipped": true },
+    { "with": { "provider": "record-pairs" }, "shipped": true }
+  ],
+  "chart-of-any-tree": [
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.texts.discipline", "now": ["inputs.texts.filter"] },
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.texts.allDisciplines", "now": ["inputs.texts.filterAll"] },
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.texts.searchDiscipline", "now": ["inputs.texts.filterSearch"] },
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.texts.positions" },
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.texts.noDiscipline" },
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.texts.members" },
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.texts.group" },
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.texts.team" },
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.texts.shift" },
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.texts.occupied" },
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.texts.vacantPosition" },
+    { "with": { "component": "pems-org-chart", "inputs": { "treeUrl": "*" } }, "shipped": { "component": "pems-org-chart" } },
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.treeUrl", "now": ["inputs.tree.url"] },
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.disciplinesUrl", "now": ["inputs.tree.filter.url"] },
+    { "with": { "component": "pems-org-chart" }, "word": "inputs.detailsUrl", "as": "*?teamId={teamId}",
+      "now": ["inputs.tree.levels.team.itemUrl", "inputs.tree.levels.position.itemUrl"] },
+    { "with": { "component": "^(nav|tab|tab-pane|tab-content)$" } }
+  ],
+  "gates-of-the-stages": [
+    {"with": {"handler": "^phase\\.(check|record)$", "part": "{part}"}, "shipped": true},
+    {"with": {"while-done": "*"}, "shipped": {"denied": "*"}},
+    {"with": {"while-done": "*"}, "word": "while-done", "now": []},
+    {"with": {"plan": "*", "final-approve": "*"}, "shipped": {"plan": "*", "reopening": "*"}},
+    {"with": {"add": {"permission": "WorkOrder.Edit"}}, "shipped": {"add": "*", "requirements": {"anyOf": "*"}}},
+    {"with": {"create": {"permission": "WorkOrder.Edit"}}, "shipped": {"create": "*", "actuals": {"anyOf": "*"}}},
+    {"with": {"rowAccess": "*", "gates": null}, "shipped": {"rowAccess": "*", "gates": {"checklist": {"anyOf": "*"}}}},
+    {"with": {"phaseAccess": "*"}, "word": "phaseAccess"},
+    {"with": {"phase": {"columns": "*"}}, "word": "phase", "now": ["computed"], "shipped": true},
+    {"with": {"values": {"stage": "step:phase.stage"}}, "word": "values.stage", "now": ["values.stage"], "as": "step:phase.running-step"},
+    {"with": {"handler": "^phase\\.(check|record)$", "recordType": "work.work-order"}, "word": "recordType", "now": []},
+    {"with": {"handler": "^phase\\.(check|record)$", "recordType": null, "optional": true, "when": null, "values": {"recordId": "field:workOrderId"}}, "word": "optional", "now": ["when"], "as": "not isEmpty(values.workOrderId)"},
+    {"with": {"handler": "^phase\\.(check|record)$", "recordType": null, "optional": true, "when": null, "values": {"recordId": "step:crew.work-order"}}, "word": "optional", "now": ["when"], "as": "not isEmpty(steps.crew['work-order'])"},
+    {"with": {"handler": "phase.check", "recordType": null}, "word": "values.recordId", "now": ["id"]},
+    {"with": {"handler": "phase.record", "recordType": null}, "word": "values.recordId", "now": []},
+    {"with": {"handler": "^phase\\.(check|record)$", "recordType": null}, "word": "values.recordRef", "now": ["values.row"]},
+    {"with": {"handler": "^phase\\.(check|record)$", "recordType": null}, "word": "logAs", "now": ["action"]},
+    {"with": {"handler": "^phase\\.(check|record)$", "recordType": null}, "word": "action", "now": ["with.action"]},
+    {"with": {"handler": "^phase\\.(check|record)$", "recordType": null}, "word": "part", "now": ["with.part"]},
+    {"with": {"handler": "phase.record", "recordType": null}, "word": "handler", "now": ["use"], "as": "work.part-note"},
+    {"with": {"handler": "phase.check", "recordType": null}, "word": "handler", "now": ["use"], "as": "work.part-check"},
+    {"with": {"use": "^work\\.part-(check|note)$"}, "word": "with.row", "now": ["values.row"], "as": "field:*"},
+    {"with": {"use": "work.part-check", "with": {"gate": null}}, "word": "with.part", "now": ["with.part", "with.gate"]},
+    {"with": {"use": "work.part-check", "with": {"gate": "^(RequiredSkills|RequiredMaterials|Crew)$"}}, "word": "with.gate", "now": ["with.gate"], "as": "requirements"},
+    {"with": {"use": "work.part-check", "with": {"gate": "^(Labor|SpareParts)$"}}, "word": "with.gate", "now": ["with.gate"], "as": "actuals"},
+    {"with": {"use": "work.part-check", "with": {"gate": "^(DisciplineReview)$"}}, "word": "with.gate", "now": ["with.gate"], "as": "review"},
+    {"with": {"use": "work.part-check", "with": {"gate": "^(ResponsibleDiscipline)$"}}, "word": "with.gate", "now": ["with.gate"], "as": "discipline"},
+    {"with": {"use": "work.part-check", "with": {"gate": "^(ExecutorAssignment|Schedule)$"}}, "word": "with.gate", "now": ["with.gate"], "as": "assignment"},
+    {"with": {"use": "work.part-check", "with": {"gate": "^(JobPlanTasks)$"}}, "word": "with.gate", "now": ["with.gate"], "as": "checklist"},
+    {"with": {"use": "work.part-check", "with": {"gate": "^(WorkOrder)$"}}, "word": "with.gate", "now": ["with.gate"], "as": "reopening"},
+    {"with": {"use": "work.part-note", "before": "SkillId={skill}; Level={level}; PlannedHours={hours}"}, "word": "before", "now": ["values.before"], "as": "text:SkillId={was.skill}; Level={was.minimum-level}; PlannedHours={was.planned-hours}"},
+    {"with": {"use": "work.part-note", "before": "MaterialItemId={material}; RequiredQuantity={quantity}"}, "word": "before", "now": ["values.before"], "as": "text:MaterialItemId={was.material-item}; RequiredQuantity={was.required-quantity}"},
+    {"with": {"use": "work.part-note", "before": "SupplyCode={was}"}, "word": "before", "now": ["values.before"], "as": "text:SupplyCode={was.supply-code}"},
+    {"with": {"use": "work.part-note", "audit": "{to}"}, "word": "audit", "now": ["values.after"], "as": "step:target.to"},
+    {"with": {"use": "work.part-note"}, "word": "before", "now": ["values.before"], "as": "text:*"},
+    {"with": {"use": "work.part-note"}, "word": "audit", "now": ["values.after"], "as": "text:*"}
+  ],
+  "user-menu-of-the-module": [
+    { "with": { "module": { "slug": "core" } }, "word": "settings.userMenu", "shipped": "missing" }
+  ],
+  "state-of-a-chart-node": [
+    {"with": {"kind": "^Position-Occupied$", "label": "*"}, "word": "kind", "now": ["kind", "state"]},
+    {"with": {"state": "^Position-Occupied$", "label": "*"}, "word": "state", "now": ["state"], "as": "filled"},
+    {"with": {"kind": "^Position-Occupied$", "label": "*"}, "word": "kind", "now": ["kind"], "as": "Position"},
+    {"with": {"kind": "^Position-Vacant$", "label": "*"}, "word": "kind", "now": ["kind", "state"]},
+    {"with": {"state": "^Position-Vacant$", "label": "*"}, "word": "state", "now": ["state"], "as": "vacant"},
+    {"with": {"kind": "^Position-Vacant$", "label": "*"}, "word": "kind", "now": ["kind"], "as": "Position"}
+  ],
+  "inputs-nothing-reads": [
+    {"with": {"batchField": "id"}, "word": "batchField"},
+    {"with": {"$schema": "*"}, "word": "$schema"}
+  ],
+  "rules-are-rows": [
+    {"with": {"do": "*", "match": "*", "rules": "*"}, "word": "rules"},
+    {"with": {"do": "*", "rules": null, "name": "EXACT"}, "shipped": {"do": "*", "rules": "*", "name": "EXACT"}},
+    {"with": {"do": "*", "rules": null, "name": "HIGH", "label": "HIGH (exact Type+Name)"}, "shipped": {"do": "*", "rules": "*", "name": "HIGH", "label": "HIGH (exact Type+Name)"}},
+    {"with": {"do": "*", "rules": null, "name": "HIGH", "label": "HIGH (Type+Name prefix)"}, "shipped": {"do": "*", "rules": "*", "name": "HIGH", "label": "HIGH (Type+Name prefix)"}},
+    {"with": {"do": "*", "rules": null, "name": "MEDIUM"}, "shipped": {"do": "*", "rules": "*", "name": "MEDIUM"}},
+    {"with": {"recordType": "assets.classification-suggestion", "set": {"reason": "reason"}}, "shipped": {"recordType": "assets.classification-suggestion", "set": "*"}}
+  ]
+}

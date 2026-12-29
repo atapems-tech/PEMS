@@ -51,10 +51,12 @@ public sealed class ReferenceTableAddOnlyTests
     {
         var db = Db();
         var ours = new EquipmentClass { Code = "OURS", Name = "Ours" };
-        db.EquipmentClasses.AddRange(ours, new EquipmentClass { Code = "FAN", Name = "Fan", ParentEquipmentClass = ours }, new EquipmentClass { Code = "BLOWER", Name = "Blower" });
+        db.Set<EquipmentClass>().Add(ours);
+        await db.SaveChangesAsync();
+        db.Set<EquipmentClass>().AddRange(new EquipmentClass { Code = "FAN", Name = "Fan", ParentEquipmentClassId = ours.EquipmentClassId }, new EquipmentClass { Code = "BLOWER", Name = "Blower" });
         await db.SaveChangesAsync();
         Assert.Equal(68, (await ReferenceDataCatalog.ApplyAsync(db, "maintenance-equipment-classes")).Inserted);
-        string? Parent(string code) => db.EquipmentClasses.Include(c => c.ParentEquipmentClass).Single(c => c.Code == code).ParentEquipmentClass?.Code;
+        string? Parent(string code) => db.Set<EquipmentClass>().Single(c => c.Code == code).ParentEquipmentClassId is { } id ? db.Set<EquipmentClass>().Single(c => c.EquipmentClassId == id).Code : null;
         Assert.Equal(("OURS", "ROTATING_EQUIPMENT", "PUMP", null), (Parent("FAN"), Parent("BLOWER"), Parent("PUMP_CENT"), Parent("PIPING")));
         var again = await ReferenceDataCatalog.ApplyAsync(db, "maintenance-equipment-classes");
         Assert.Equal((0, 0), (again.Inserted, again.Updated));

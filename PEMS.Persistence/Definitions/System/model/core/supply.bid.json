@@ -10,7 +10,6 @@
   },
   "payload": {
     "model": { "module": "supply", "slug": "bid", "titleField": "bid-number" },
-    "shared": { "bid": { "name": "bidId", "label": { "en": "Bid id", "fa": "شناسه‌ی پیشنهاد" }, "kind": "number", "required": true } },
     "storage": {
       "adopt": {
         "entity": "Bid",
@@ -134,19 +133,16 @@
         "title": { "en": "Approve the negotiation", "fa": "تأیید مذاکره" },
         "submitLabel": { "en": "Approve", "fa": "تأیید" },
         "warnOnLeave": true,
-        "record": "tenderId",
-        "fields": [{ "use": "bid" }],
         "columns": 1,
-        "actions": {}
+        "record": ["tenderId", "bidId"]
       },
       "tender-record-evaluation": {
         "title": { "en": "Record an evaluation", "fa": "ثبت ارزیابی" },
         "submitLabel": { "en": "Record evaluation", "fa": "ثبت ارزیابی" },
         "warnOnLeave": true,
         "columns": 1,
-        "record": "bidId",
+        "record": ["bidId", "tender"],
         "fields": [
-          { "field": "tender", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number" },
           {
             "name": "evaluationType",
             "kind": "select",
@@ -156,30 +152,22 @@
           },
           { "name": "decision", "kind": "select", "optionsFrom": "supply.bid-evaluation.decision.options", "required": true },
           { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 1000 }
-        ],
-        "actions": {}
+        ]
       },
       "tender-request-negotiation": {
         "title": { "en": "Propose a negotiation", "fa": "پیشنهاد مذاکره" },
         "submitLabel": { "en": "Propose", "fa": "پیشنهاد" },
         "warnOnLeave": true,
         "columns": 1,
-        "record": "bidId",
-        "fields": [
-          { "field": "tender", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number" },
-          { "field": "negotiated-value", "label": { "en": "New value", "fa": "مبلغ جدید" }, "required": true },
-          { "name": "justification", "maxLength": 1000 }
-        ],
-        "actions": {}
+        "record": ["bidId", "tender"],
+        "fields": [{ "field": "negotiated-value", "label": { "en": "New value", "fa": "مبلغ جدید" }, "required": true }, { "name": "justification", "maxLength": 1000 }]
       },
       "tender-select-winner": {
         "title": { "en": "Select the winner", "fa": "انتخاب برنده" },
         "submitLabel": { "en": "Select as winner", "fa": "انتخاب به‌عنوان برنده" },
         "warnOnLeave": true,
-        "record": "tenderId",
-        "fields": [{ "use": "bid" }],
         "columns": 1,
-        "actions": {}
+        "record": ["tenderId", "bidId"]
       },
       "tender-submit-bid": {
         "title": { "en": "Submit a bid", "fa": "ثبت پیشنهاد" },
@@ -227,31 +215,31 @@
             { "as": "bid", "handler": "record.create", "gate": "edit" }
           ]
         },
+        "record": "tender",
         "fields": [
-          { "field": "tender", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number" },
           { "field": "vendor", "optionsFrom": "tender-invited-vendor-options" },
           { "field": "original-value", "label": { "en": "Value", "fa": "مبلغ" }, "required": true },
           "currency",
           { "field": "technical-submission-reference" },
           { "field": "commercial-submission-reference" }
-        ],
-        "reads": {
-          "tender-invited-vendor-options": {
-            "title": { "en": "Invited vendors", "fa": "فروشندگان دعوت‌شده" },
-            "description": { "en": "Invited vendors of the tender", "fa": "فروشندگان دعوت‌شده‌ی مناقصه" },
-            "version": 2,
-            "permission": "Tender.View",
-            "kind": "provider",
-            "provider": "record-options",
-            "parameters": {
-              "recordType": "supply.tender-invited-vendor",
-              "value": "vendor",
-              "label": "{vendor.name}",
-              "activeOnly": false,
-              "where": { "tender": "param:tenderId", "is-active": true },
-              "permission": "Tender.View"
-            }
-          }
+        ]
+      }
+    },
+    "sources": {
+      "tender-invited-vendor-options": {
+        "title": { "en": "Invited vendors", "fa": "فروشندگان دعوت‌شده" },
+        "description": { "en": "Invited vendors of the tender", "fa": "فروشندگان دعوت‌شده‌ی مناقصه" },
+        "version": 2,
+        "permission": "Tender.View",
+        "kind": "provider",
+        "provider": "record-options",
+        "parameters": {
+          "recordType": "supply.tender-invited-vendor",
+          "value": "vendor",
+          "label": "{vendor.name}",
+          "activeOnly": false,
+          "where": { "tender": "param:tenderId", "is-active": true },
+          "permission": "Tender.View"
         }
       }
     }

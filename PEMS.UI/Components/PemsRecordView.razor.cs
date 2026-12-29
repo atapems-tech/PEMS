@@ -60,8 +60,10 @@ public partial class PemsRecordView
                 break;
             case "badge":
                 b.OpenElement(2, "span");
-                b.AddAttribute(3, "class", "badge text-bg-secondary");
-                b.AddContent(4, Locale.Stored(raw));
+                b.AddAttribute(3, "class", "badge pems-badge--neutral");
+                var word = Locale.Stored(raw);
+                if (BadgeIcon.Of(Tone.Neutral, word) is { } icon) b.AddMarkupContent(4, $"<i class=\"bi {icon}\" aria-hidden=\"true\"></i>");
+                b.AddContent(5, word);
                 b.CloseElement();
                 break;
             case "number" when decimal.TryParse(raw, NumberStyles.Any, CultureInfo.InvariantCulture, out var n):
@@ -74,8 +76,10 @@ public partial class PemsRecordView
             case "datetime" when DateTime.TryParse(raw, CultureInfo.InvariantCulture, DateTimeStyles.None, out var dt):
                 b.AddContent(10, Locale.Format(dt, ValueKind.DateTime));
                 break;
-            case "html":   // SCRUM-830: markup the operation has already sanitized or encoded (a template body with its values put in)
-                b.AddMarkupContent(12, raw);
+            case "html" when Services.GetService(typeof(IStoredMarkup)) is IStoredMarkup markup:   // without a cleaner it is text like any other
+                var clean = markup.Clean(raw);
+                // a table in it scrolls by itself, the page never does
+                b.AddMarkupContent(12, clean.Contains("<table", StringComparison.OrdinalIgnoreCase) ? $"<div class=\"table-responsive\">{clean}</div>" : clean);
                 break;
             case "image" when raw.StartsWith("/", StringComparison.Ordinal) && !raw.StartsWith("//", StringComparison.Ordinal):
                 b.OpenElement(13, "img");
