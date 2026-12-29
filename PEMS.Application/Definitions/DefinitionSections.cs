@@ -89,7 +89,9 @@ public static partial class DefinitionSections
         if (!IsContainerKind(kind))
             { problems.Add(new("", "unknown-kind", "Def_Err_Type", $"'{kind}' is not a container kind (model, flow, screen, module)."));
                 return new(kind, key, found, problems); }
-        payload = WrittenOut(payload, problems, modules);
+        var nested = NestedDefinitions.In(kind, payload, problems);
+        var whole = payload;
+        payload = WrittenOut(NestedDefinitions.Without(kind, payload), problems, modules);
         foreach (var (name, _) in payload)
             if (name != "$schema" && !Sections[kind].Contains(name))
                 problems.Add(new("/" + name, "unknown-section", "Def_Err_UnknownProperty", $"'{name}' is not a section of a {kind}."));
@@ -127,8 +129,14 @@ public static partial class DefinitionSections
                     at + "/payload", appKey));
             }
         }
+        foreach (var (nest, entry, inner) in nested)
+        {
+            var own = Expand(nest.Kind, nest.Key, NestedDefinitions.Named(key, whole, nest, inner), modules);
+            problems.AddRange(own.Problems.Select(p => p with { Pointer = nest.At + p.Pointer }));
+            found.AddRange(own.Definitions.Select(d => d.In(nest, entry)));
+        }
         foreach (var twice in found.Where(d => !d.Own).GroupBy(d => (d.Kind, d.Key, d.AppKey)).Where(g => g.Count() > 1))
-            problems.Add(new(twice.Last().Pointer, "duplicate-key", "Def_Err_Duplicate",
+            problems.Add(new(twice.Last().Place, "duplicate-key", "Def_Err_Duplicate",
                 $"The {twice.Key.Kind} '{twice.Key.Key}' stands twice in this {kind}."));
         return new(kind, key, found, problems);
     }

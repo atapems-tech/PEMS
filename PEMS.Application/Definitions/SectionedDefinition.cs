@@ -7,6 +7,23 @@ namespace PEMS.Application.Definitions;
 public sealed record SectionedDefinition(string Kind, string Key, string PayloadJson, string? TitleJson, string? DescriptionJson, int? Version, string Pointer,
     string? AppKey = null)
 {
+    /// <summary>The definition inside the container that gives this one (a workflow of a model, a screen of a module); null when the container itself does. The
+    /// <see cref="Pointer"/> is a place in that inner definition then.</summary>
+    public Nest? Nest { get; init; }
+
+    /// <summary>As the inner definition of <paramref name="entry"/> gives it, with the texts of that entry where it has none.</summary>
+    public SectionedDefinition In(Nest nest, JsonObject entry)
+    {
+        var (title, description) = TextsIn(entry["title"]?.ToJsonString(), entry["description"]?.ToJsonString());
+        return this with { Nest = nest, TitleJson = title, DescriptionJson = description };
+    }
+
+    /// <summary>The kind and key of the definition whose part this is: the inner one, or the row (<paramref name="kind"/>, <paramref name="key"/>).</summary>
+    public (string Kind, string Key) OwnerIn(string kind, string key) => Nest is null ? (kind, key) : (Nest.Kind, Nest.Key);
+
+    /// <summary>The place in the row.</summary>
+    public string Place => Nest?.At + Pointer;
+
     /// <summary>True for the container's own head, false for an old definition it holds.</summary>
     public bool Own => Pointer.Length == 0;
 
@@ -32,11 +49,15 @@ public sealed record SectionedDefinition(string Kind, string Key, string Payload
 
     /// <summary>The place in the container of a pointer into this definition's document (a menu section is written in another shape, so its pointers are
     /// translated: <see cref="MenuSection"/>).</summary>
-    public string At(string pointer) => MenuSection.Holds(this) ? MenuSection.ToSection(this, pointer) : Made ? Pointer : Pointer + pointer;
+    public string At(string pointer) => Nest?.At + (MenuSection.Holds(this) ? MenuSection.ToSection(this, pointer) : Made ? Pointer : Pointer + pointer);
 
     /// <summary>The reverse of <see cref="At"/>: the pointer into this definition's document of a place in the container at or under
-    /// <see cref="Pointer"/>.</summary>
-    public string Inside(string place) => MenuSection.Holds(this) ? MenuSection.ToItems(this, place) : Made ? "" : place[Pointer.Length..];
+    /// <see cref="Place"/>.</summary>
+    public string Inside(string place)
+    {
+        place = place[(Nest?.At.Length ?? 0)..];
+        return MenuSection.Holds(this) ? MenuSection.ToItems(this, place) : Made ? "" : place[Pointer.Length..];
+    }
 }
 
 /// <summary>A place of a container that nothing reads (<see cref="DefinitionSections.Unread"/>): a whole section, or an unknown property inside a read

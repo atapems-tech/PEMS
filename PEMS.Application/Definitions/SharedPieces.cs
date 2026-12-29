@@ -39,8 +39,16 @@ public static partial class SharedPieces
     /// <summary>A stored definition as the studio shows it: the pieces it uses written out, and its own pieces beside them (a copy).</summary>
     public static JsonObject Shown(JsonObject payload)
     {
-        var shown = (JsonObject)Whole(payload, []).DeepClone();
+        var kind = payload[DefinitionSections.Model] is null ? DefinitionSections.Module : DefinitionSections.Model;
+        var shown = (JsonObject)Whole(NestedDefinitions.Without(kind, payload), []).DeepClone();
         if (payload[Section] is { } own) shown[Section] = own.DeepClone();
+        foreach (var (nest, entry, inner) in NestedDefinitions.In(kind, payload))   // each with its own pieces
+        {
+            var written = (JsonObject)entry.DeepClone();
+            written["payload"] = Shown(inner);
+            NestedDefinitions.EntryIn(shown, nest, make: true);
+            shown[nest.Section]![nest.Key] = written;
+        }
         return shown;
     }
 

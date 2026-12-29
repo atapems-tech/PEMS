@@ -225,6 +225,19 @@
         "pages": { "$ref": "#/definitions/pageMembers", "description": { "en": "The pages this model owns, by key.", "fa": "صفحه‌های این مدل، به تفکیک کلید." } },
         "forms": { "$ref": "#/definitions/formMembers", "description": { "en": "The forms this model owns, by key.", "fa": "فرم‌های این مدل، به تفکیک کلید." } },
         "sources": { "$ref": "#/definitions/sourceMembers", "description": { "en": "The data sources this model owns, by key.", "fa": "منبع‌های داده این مدل، به تفکیک کلید." } },
+        "workflows": {
+          "type": "object",
+          "description": { "en": "The workflows of this model, by key: each with its own steps and transitions.", "fa": "گردش‌کارهای این مدل، به تفکیک کلید: هر کدام با وضعیت‌ها و گذارهای خود." },
+          "additionalProperties": {
+            "type": "object",
+            "required": ["title", "payload"],
+            "properties": {
+              "title": { "$ref": "#/definitions/texts", "description": { "en": "Its name in fa and en.", "fa": "نام آن به فارسی و انگلیسی." } },
+              "description": { "$ref": "#/definitions/texts", "description": { "en": "What it is for, in fa and en.", "fa": "کاربرد آن به فارسی و انگلیسی." } },
+              "payload": { "$ref": "#/kinds/flow" }
+            }
+          }
+        },
         "actions": { "$ref": "#/definitions/actionMembers", "description": { "en": "The actions this model owns, by key.", "fa": "کنش‌های این مدل، به تفکیک کلید." } },
         "components": { "$ref": "#/definitions/members", "description": { "en": "The tables of this model that pages show, by key.", "fa": "جدول‌های این مدل که صفحه‌ها نشان می‌دهند، به تفکیک کلید." } }
       }
@@ -300,6 +313,19 @@
         "pages": { "$ref": "#/definitions/pageMembers", "description": { "en": "Pages shared across the module, by key.", "fa": "صفحه‌های مشترک ماژول، به تفکیک کلید." } },
         "forms": { "$ref": "#/definitions/formMembers", "description": { "en": "Forms shared across the module, by key.", "fa": "فرم‌های مشترک ماژول، به تفکیک کلید." } },
         "sources": { "$ref": "#/definitions/sourceMembers", "description": { "en": "Data sources shared across the module, by key.", "fa": "منبع‌های داده مشترک ماژول، به تفکیک کلید." } },
+        "screens": {
+          "type": "object",
+          "description": { "en": "The screens of this module that are about several models, by key.", "fa": "صفحه‌های این ماژول که درباره‌ی چند مدل هستند، به تفکیک کلید." },
+          "additionalProperties": {
+            "type": "object",
+            "required": ["title", "payload"],
+            "properties": {
+              "title": { "$ref": "#/definitions/texts", "description": { "en": "Its name in fa and en.", "fa": "نام آن به فارسی و انگلیسی." } },
+              "description": { "$ref": "#/definitions/texts", "description": { "en": "What it is for, in fa and en.", "fa": "کاربرد آن به فارسی و انگلیسی." } },
+              "payload": { "$ref": "#/kinds/screen" }
+            }
+          }
+        },
         "actions": { "$ref": "#/definitions/actionMembers", "description": { "en": "Actions shared across the module, by key.", "fa": "کنش‌های مشترک ماژول، به تفکیک کلید." } },
         "components": { "$ref": "#/definitions/members", "description": { "en": "Components shared across the module, by key.", "fa": "مؤلفه‌های مشترک ماژول، به تفکیک کلید." } },
         "layouts": { "$ref": "#/definitions/members", "description": { "en": "The page layouts of the module (which regions a page has and where), by key.", "fa": "چیدمان‌های صفحه در ماژول (ناحیه‌های هر صفحه و جای آن‌ها)، به تفکیک کلید." } }

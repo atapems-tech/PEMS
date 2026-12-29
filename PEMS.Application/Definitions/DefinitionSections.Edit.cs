@@ -43,6 +43,9 @@ public static partial class DefinitionSections
     /// <summary>Puts the document <paramref name="flat"/> of a part back where <paramref name="held"/> came from (<see cref="Expand"/> backwards).</summary>
     public static string? Replace(string containerKind, JsonObject payload, SectionedDefinition held, JsonObject flat)
     {
+        if (held.Nest is { } nest)
+            return NestedDefinitions.PayloadIn(payload, nest) is { } inner ? Replace(nest.Kind, inner, held with { Nest = null }, flat)
+                : $"The {nest.Kind} '{nest.Key}' is not in the {containerKind} any more.";
         if (MenuSection.Holds(held)) return MenuSection.Replace(containerKind, held, payload, flat);
         if (!held.Own) return ReplaceMember(containerKind, payload, held, flat);
         if (containerKind != held.Kind) return $"The {held.Kind} '{held.Key}' is not the head of this {containerKind}.";
@@ -138,6 +141,10 @@ public static partial class DefinitionSections
     {
         var found = new List<UnreadPlace>();
         if (!IsContainerKind(kind)) return found;
+        foreach (var (nest, _, inner) in NestedDefinitions.In(kind, payload))
+            found.AddRange(Unread(nest.Kind, inner, published is null ? null : NestedDefinitions.PayloadIn(published, nest))
+                .Select(place => place with { Pointer = nest.At + place.Pointer }));
+        payload = NestedDefinitions.Without(kind, payload);
         (payload, published) = (SharedPieces.Whole(payload, []), published is null ? null : SharedPieces.Whole(published, []));
         var rows = Heads[kind];
         var whole = (rows?.Values ?? []).Where(r => r.Property is null).Select(r => r.Section).ToHashSet(StringComparer.Ordinal);

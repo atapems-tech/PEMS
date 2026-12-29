@@ -26,7 +26,7 @@ public sealed class SlugAvailability(IDefinitionStore store, ISlugDrafts? drafts
 
         var flow = Slug.Address(module, model);
         var workflowExists = q.Kind == SlugKinds.Flow && q.Self is null && (await store.GetPublishedAsync(SlugKinds.Flow, flow, "core", ct) is not null
-            || drafts is not null && (await drafts.KeysAsync(SlugKinds.Flow, "core", ct)).Contains(flow, StringComparer.Ordinal));
+            || drafts is not null && await drafts.DraftPayloadAsync(SlugKinds.Flow, flow, "core", ct) is not null);
         var taken = (await SiblingsAsync(q.Kind, module, model, parent, ct)).ToHashSet(StringComparer.Ordinal);
         if (q.Self is { Length: > 0 } self) taken.Remove(self.Trim());
         if (q.Taken is not null) taken.UnionWith(q.Taken.Select(t => t.Trim()).Where(t => t.Length > 0 && t != q.Self?.Trim()));
@@ -122,8 +122,8 @@ public sealed class DefinitionSlugDrafts(IDefinitionService definitions) : ISlug
 
     public async Task<string?> DraftPayloadAsync(string kind, string key, string appKey, CancellationToken ct = default)
     {
-        if (await definitions.FindAsync(appKey, kind, key, ct) is not { HasDraft: true } row) return null;
-        return await definitions.GetDraftAsync(row.Id, ct) is { Success: true, Value: { } draft }
-            ? DefinitionSections.HeadOf(row.Kind, row.Key, draft.PayloadJson) : null;
+        if (await ServedDefinitions.FindAsync(definitions, appKey, kind, key, ct: ct) is not { Row.HasDraft: true } served) return null;
+        return await definitions.GetDraftAsync(served.Row.Id, ct) is { Success: true, Value: { } draft } && ServedDefinitions.Parse(draft.PayloadJson) is { } root
+            ? DefinitionSections.Locate(served.Row.Kind, served.Row.Key, root, kind, key)?.PayloadJson : null;
     }
 }

@@ -12,6 +12,9 @@ public sealed record StoredContainer(string Kind, string Key, string AppKey, int
 /// <summary>A part a stored definition gives (a member, or its head), and the definition that holds it.</summary>
 public sealed record HeldDefinition(PublishedDefinition Definition, string ContainerKind, string ContainerKey, string ContainerAppKey, string? DescriptionJson)
 {
+    /// <summary>The kind of the definition whose part it is: of the row, or of the one inside it (<see cref="Nest"/>).</summary>
+    public string OwnerKind { get; init; } = ContainerKind;
+
     /// <summary>The part has the name of its row: the head of a model, screen or module.</summary>
     public bool SameRow => ContainerKind == Definition.Kind && ContainerKey == Definition.Key && ContainerAppKey == Definition.AppKey;
 }
@@ -68,10 +71,11 @@ public sealed class DefinitionSectionIndex
                 var id = (appKey, d.Kind, d.Key);
                 if (held.ContainsKey(id)) continue;
                 var (title, description) = d.TextsIn(row.TitleJson, row.DescriptionJson);
+                var owner = d.OwnerIn(row.Kind, row.Key);
                 var published = new PublishedDefinition(d.Kind, d.Key, appKey, d.Version
-                    ?? row.Version, d.PayloadJson, Hash(d.PayloadJson), title) { Module = modules.ModuleOf(row.Kind, row.Key),
-                    Model = row.Kind == DefinitionSections.Model ? row.Key : null };
-                held[id] = new HeldDefinition(published, row.Kind, row.Key, row.AppKey, description);
+                    ?? row.Version, d.PayloadJson, Hash(d.PayloadJson), title) { Module = modules.ModuleOf(owner.Kind, owner.Key),
+                    Model = owner.Kind == DefinitionSections.Model ? owner.Key : null };
+                held[id] = new HeldDefinition(published, row.Kind, row.Key, row.AppKey, description) { OwnerKind = owner.Kind };
             }
         }
         return new DefinitionSectionIndex(held, containers) { Pieces = pieces, Texts = texts };
@@ -95,7 +99,7 @@ public sealed class DefinitionSectionIndex
     public HeldDefinition? MenuWith(string payloadJson, string appKey = "core")
     {
         var links = MenuSection.KeysOf(payloadJson);
-        return _held.Values.Where(h => h.ContainerKind != DefinitionSections.Module && h.Definition is { Kind: MenuSection.Kind } menu && menu.AppKey == appKey)
+        return _held.Values.Where(h => h.OwnerKind != DefinitionSections.Module && h.Definition is { Kind: MenuSection.Kind } menu && menu.AppKey == appKey)
             .OrderBy(h => h.Definition.Key, StringComparer.Ordinal).FirstOrDefault(h => MenuSection.KeysOf(h.Definition.PayloadJson).Overlaps(links));
     }
 

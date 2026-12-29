@@ -76,13 +76,21 @@ public static class ServedDefinitions
         // a part made on its own stands in a screen of its key (DefinitionSections.ScreenOf)
         var row = await definitions.FindAsync(appKey, kind, key, ct)
             ?? await definitions.FindAsync(appKey, DefinitionSections.Screen, key, ct);
-        if (row is null) return null;
+        if (row is null) return drafts ? await InDraftOfHomeAsync(definitions, appKey, kind, key, ct) : null;
         // before the first publish the head and the parts are found as the open draft has them
         if (drafts && row.PublishedVersion is null && await definitions.GetDraftAsync(row.Id, ct) is { Success: true, Value: { } draft }
             && PartOf(row, draft.PayloadJson, kind, key) is { } part)
             return new(row, new(new(kind, key, appKey, draft.Info.Number, part, "", row.TitleJson), row.Kind, row.Key, row.AppKey, row.DescriptionJson));
         return row.Kind == kind ? new(row, null) : null;
     }
+
+    // a workflow or screen that only the open draft of its model or module has
+    private static async Task<ServedDefinition?> InDraftOfHomeAsync(IDefinitionService definitions, string appKey, string kind, string key, CancellationToken ct)
+        => NestedDefinitions.HomeOf(kind, key) is { } home && await definitions.FindAsync(appKey, home.Kind, home.Key, ct) is { HasDraft: true } row
+            && await definitions.GetDraftAsync(row.Id, ct) is { Success: true, Value: { } draft } && Parse(draft.PayloadJson) is { } root
+            && DefinitionSections.Locate(row.Kind, row.Key, root, kind, key) is { } own
+            ? new(row, new(new(kind, key, appKey, draft.Info.Number, own.PayloadJson, "", own.TitleJson), row.Kind, row.Key, row.AppKey, own.DescriptionJson))
+            : null;
 
     private static string? PartOf(DefinitionSummary row, string payloadJson, string kind, string key)
         => row.Kind == kind ? DefinitionSections.HeadOf(row.Kind, row.Key, payloadJson)

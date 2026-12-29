@@ -197,24 +197,38 @@ public sealed class DefinitionPlaces(DefinitionSummary row, string? payloadJson)
     private readonly IReadOnlyList<SectionedDefinition> _held = ServedDefinitions.Parse(payloadJson) is { } root
         ? DefinitionSections.Expand(row.Kind, row.Key, root).Definitions : [];
 
+    // the workflow of a model or the screen of a module the place is in, as if it were stored alone
+    private (DefinitionPlaces Places, string Reference, string Pointer)? Inner(string pointer)
+        => _held.FirstOrDefault(d => d.Nest is { } n && (pointer == n.Entry || pointer.StartsWith(n.Entry + "/", StringComparison.Ordinal)))?.Nest is { } nest
+            ? (new(row with { Kind = nest.Kind, Key = nest.Key }, JsonPointer.Resolve(ServedDefinitions.Parse(payloadJson), nest.At)?.ToJsonString()),
+                $"{row.AppKey}:{nest.Kind}:{nest.Key}", pointer.StartsWith(nest.At + "/", StringComparison.Ordinal) ? pointer[nest.At.Length..] : "/") : null;
+
     /// <summary>The member that holds the pointer, the pointer inside it and its document; null when no member does (a finding in the head already has the old
     /// document's pointer).</summary>
     public (string Reference, string Pointer, JsonNode? Document)? MemberAt(string pointer)
-        => _held.FirstOrDefault(d => !d.Own && (pointer == d.Pointer || pointer.StartsWith(d.Pointer + "/", StringComparison.Ordinal))) is { } member
+        => Inner(pointer) is { } inner ? inner.Places.MemberAt(inner.Pointer) ?? HeadAt(inner)
+            : _held.FirstOrDefault(d => d is { Own: false, Nest: null } && (pointer == d.Pointer || pointer.StartsWith(d.Pointer + "/", StringComparison.Ordinal))) is { } member
             // a module menu's places are translated
             ? (Reference(member), DefinitionEditorProblems.Normalize(member.Inside(pointer)), DefinitionEditorPayload.Parse(member.PayloadJson)) : null;
+
+    private static (string Reference, string Pointer, JsonNode? Document) HeadAt((DefinitionPlaces Places, string Reference, string Pointer) inner)
+    {
+        var at = inner.Places.StoredAt(inner.Reference, inner.Pointer);
+        return (at.Reference, at.Pointer, DefinitionEditorPayload.Parse(inner.Places._held.FirstOrDefault(d => d.Own)?.PayloadJson));
+    }
 
     /// <summary>Where the editor opens a part of the container as it is stored: in a member, in the head's old document, or at the root of what is
     /// nearest.</summary>
     public (string Reference, string Pointer) StoredAt(string reference, string pointer)
     {
         if (_held.Count == 0) return (reference, pointer);
+        if (Inner(pointer) is { } nested) return nested.Places.StoredAt(nested.Reference, nested.Pointer);
         if (MemberAt(pointer) is { } inside) return (inside.Reference, inside.Pointer);
         var parts = JsonPointer.Segments(pointer);
         // its title or description
-        if (parts.Count > 1 && _held.FirstOrDefault(d => !d.Own
+        if (parts.Count > 1 && _held.FirstOrDefault(d => d is { Own: false, Nest: null }
             && d.Pointer.StartsWith(JsonPointer.Of(parts.Take(2)) + "/", StringComparison.Ordinal)) is { } entry) return (Reference(entry), "/");
-        if (_held.FirstOrDefault(d => d.Own) is not { } head || parts.Count == 0) return (reference, "/");
+        if (_held.FirstOrDefault(d => d is { Own: true, Nest: null }) is not { } head || parts.Count == 0) return (reference, "/");
         var rows = DefinitionSections.Heads[head.Kind];
         if (rows is null) return (reference, parts[0] == row.Kind ? JsonPointer.Of(parts.Skip(1)) : "/");   // a screen's section is the old document itself
         foreach (var (name, place) in rows.OrderBy(r => r.Value.Property is null))

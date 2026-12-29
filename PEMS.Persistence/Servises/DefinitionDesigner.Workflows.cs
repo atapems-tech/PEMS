@@ -15,19 +15,23 @@ public sealed partial class DefinitionDesigner
     {
         if (Unnamed(titleEn, titleFa) is { } unnamed) return (false, unnamed);
         var model = await FindAsync(reference);
-        if (model is null || model.Kind != SlugKinds.Model || !Slug.TryParseKey(SlugKinds.Model, model.Key, out _, out _, out var modelSlug))
+        if (model is null || model.Kind != SlugKinds.Model || !Slug.TryParseKey(SlugKinds.Model, model.Key, out _, out _, out _))
             return (false, Say("package.definitionDoesNotExist", reference));
         if (await ServedDefinitions.FindAsync(definitions, model.AppKey, SlugKinds.Flow, model.Key) is not null)
             return (false, Say("designer.modelHasWorkflow"));
         var s = Clean(slug) ?? Slug.FromName(titleEn);
         var check = Slug.Check(SlugKinds.Flow, s, []);
         if (!check.Available) return (false, Refusal(check));
-        var payload = new JsonObject
+        return await EditAsync($"{model.AppKey}:{model.Kind}:{model.Key}{ServedDefinitions.StoredMark}", actor, "Designer: workflow " + s, root =>
         {
-            [DefinitionSections.Flow] = new JsonObject { ["slug"] = s, ["model"] = modelSlug },
-            ["statuses"] = new JsonArray(), ["transitions"] = new JsonArray(),
-        };
-        return await CreateAsync(DefinitionSections.Flow, model.Key, model.AppKey, titleEn, titleFa, payload, "workflow " + s, actor);
+            var entry = NestedDefinitions.EntryIn(root, new(NestedDefinitions.SectionOf(SlugKinds.Model)!, SlugKinds.Flow, model.Key), make: true)!;
+            entry["title"] = InBoth(titleEn, titleFa);
+            entry["payload"] = new JsonObject
+            {
+                [DefinitionSections.Flow] = new JsonObject { ["slug"] = s }, ["statuses"] = new JsonArray(), ["transitions"] = new JsonArray(),
+            };
+            return null;
+        });
     }
 
     public Task<(bool Success, string? Error)> SaveWorkflowStatusAsync(string reference, WorkflowStatusInput input, string actor)
