@@ -15,11 +15,12 @@
             { "use": "reliability.pages" },
             {
               "id": "fleet",
+              "tab": { "key": "fleet", "label": { "en": "Fleet reliability", "fa": "قابلیت اطمینان ناوگان" }, "icon": "bi-speedometer2", "variant": "minimal", "default": true, "showCount": true },
               "grid": "/d/rel-fleet",
-              "settings": { "pageSize": 15, "height": 420 },
+              "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 15 },
               "idField": "equipmentId",
               "columns": [
-                { "key": "tagNumber", "width": 130 },
+                { "key": "tagNumber", "width": 150, "href": "/p/reliability-equipment?id={id}" },
                 { "key": "equipmentType", "header": { "en": "Type", "fa": "نوع" }, "width": 130 },
                 { "key": "failureCount", "header": { "en": "Failures", "fa": "خرابی" }, "width": 90, "type": "number" },
                 { "key": "lastFailureDate", "header": { "en": "Last failure", "fa": "آخرین خرابی" }, "width": 120, "type": "date" },
@@ -36,11 +37,12 @@
             },
             {
               "id": "classes",
+              "tab": { "key": "classes", "label": { "en": "By class", "fa": "بر اساس کلاس" }, "icon": "bi-diagram-3", "showCount": true },
               "grid": "/d/rel-class-reliability",
-              "settings": { "pageSize": 15, "height": 320 },
+              "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 15 },
               "idField": "equipmentClassId",
               "columns": [
-                { "key": "code", "width": 110 },
+                { "key": "code", "width": 115, "href": "/p/reliability-class?id={id}" },
                 { "key": "name", "header": { "en": "Class", "fa": "کلاس" }, "width": 200 },
                 { "key": "equipmentPopulation", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 100, "type": "number" },
                 { "key": "equipmentWithFailureHistory", "header": { "en": "With failures", "fa": "دارای خرابی" }, "width": 120, "type": "number" },
@@ -58,15 +60,17 @@
             },
             {
               "id": "bad-actors",
+              "tab": { "key": "pareto", "label": { "en": "Bad actors & Pareto", "fa": "بدعملکردها و پارتو" }, "icon": "bi-exclamation-triangle", "showCount": true },
               "grid": "/d/rel-bad-actors?f.top=10",
-              "settings": { "pageSize": 10, "height": 320 },
+              "settings": { "variant": "minimal", "pageSize": 10 },
               "idField": "equipmentId",
               "columns": [{ "use": "reliability.columns-bad-actors" }]
             },
             {
               "id": "pareto",
+              "tab": { "key": "pareto" },
               "grid": "/d/rel-failure-mode-pareto?f.top=10",
-              "settings": { "pageSize": 10, "height": 320 },
+              "settings": { "variant": "minimal", "pageSize": 10 },
               "idField": "key",
               "columns": [
                 { "key": "key", "width": 240 },
@@ -77,8 +81,9 @@
             },
             {
               "id": "pm",
+              "tab": { "key": "maintenance", "label": { "en": "PM & Maintenance", "fa": "PM و تعمیرات" }, "icon": "bi-wrench" },
               "grid": "/d/rel-pm-compliance",
-              "settings": { "pageSize": 5, "height": 130 },
+              "settings": { "variant": "minimal", "pageSize": 5 },
               "idField": "totalQualifyingWorkOrders",
               "columns": [
                 { "key": "totalQualifyingWorkOrders", "header": { "en": "Qualifying work orders", "fa": "دستور کار واجد شرایط" }, "width": 170, "type": "number" },
@@ -95,15 +100,17 @@
             },
             {
               "id": "types",
+              "tab": { "key": "maintenance" },
               "grid": "/d/rel-maintenance-types",
-              "settings": { "pageSize": 10, "height": 220 },
+              "settings": { "variant": "minimal", "pageSize": 10 },
               "idField": "typeName",
               "columns": [{ "use": "reliability.columns-maintenance-types" }]
             },
             {
               "id": "emergency",
+              "tab": { "key": "maintenance" },
               "grid": "/d/rel-emergency-work",
-              "settings": { "pageSize": 5, "height": 130 },
+              "settings": { "variant": "minimal", "pageSize": 5 },
               "idField": "totalWorkOrdersInPeriod",
               "columns": [
                 { "key": "totalWorkOrdersInPeriod", "header": { "en": "Work orders in the period", "fa": "دستور کار در دوره" }, "width": 170, "type": "number" },
@@ -114,29 +121,33 @@
             },
             {
               "id": "repeat",
+              "tab": { "key": "maintenance" },
               "grid": "/d/rel-repeat-failures",
-              "settings": { "pageSize": 10, "height": 260 },
+              "settings": { "variant": "minimal", "pageSize": 10 },
               "idField": "tagNumber",
               "columns": [{ "use": "reliability.columns-repeat-failures" }]
             },
             {
               "id": "crit",
+              "tab": { "key": "criticality", "label": { "en": "Criticality matrix", "fa": "ماتریس بحرانیت" }, "icon": "bi-grid-3x3" },
               "grid": "/d/rel-criticality-matrix",
-              "settings": { "pageSize": 10, "height": 200 },
+              "settings": { "variant": "minimal", "pageSize": 10 },
               "idField": "criticalityClass",
               "columns": [{ "use": "reliability.columns-criticality-and-failures" }]
             },
             {
               "id": "critm",
+              "tab": { "key": "criticality" },
               "grid": "/d/rel-criticality-maintenance-matrix",
-              "settings": { "pageSize": 10, "height": 200 },
+              "settings": { "variant": "minimal", "pageSize": 10 },
               "idField": "criticalityClass",
               "columns": [{ "use": "reliability.columns-criticality-and-maintenance" }]
             },
             {
               "id": "quality",
+              "tab": { "key": "quality", "label": { "en": "Data quality", "fa": "کیفیت داده" }, "icon": "bi-clipboard-data" },
               "grid": "/d/rel-data-quality",
-              "settings": { "pageSize": 5, "height": 130 },
+              "settings": { "variant": "minimal", "pageSize": 5 },
               "idField": "totalActiveEquipment",
               "columns": [
                 { "key": "totalActiveEquipment", "header": { "en": "Active equipment", "fa": "تجهیز فعال" }, "width": 130, "type": "number" },
@@ -165,8 +176,9 @@
             },
             {
               "id": "foundation",
+              "tab": { "key": "predictive", "label": { "en": "Condition & Predictive", "fa": "پایش وضعیت و پیش‌بینی" }, "icon": "bi-activity" },
               "grid": "/d/rel-condition-foundation",
-              "settings": { "pageSize": 5, "height": 130 },
+              "settings": { "variant": "minimal", "pageSize": 5 },
               "idField": "foundationStatus",
               "columns": [
                 { "key": "foundationStatus", "header": { "en": "Foundation", "fa": "زیرساخت" } },
@@ -177,8 +189,9 @@
             },
             {
               "id": "predictive",
+              "tab": { "key": "predictive" },
               "grid": "/d/rel-predictive-readiness",
-              "settings": { "pageSize": 5, "height": 130 },
+              "settings": { "variant": "minimal", "pageSize": 5 },
               "idField": "engineStatus",
               "columns": [
                 { "key": "engineStatus", "header": { "en": "Engine", "fa": "موتور" } },
