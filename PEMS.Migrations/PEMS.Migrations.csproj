@@ -25,4 +25,23 @@
     <ProjectReference Include="..\PEMS.Persistence\PEMS.Persistence.csproj" />
   </ItemGroup>
 
+  <!-- These files name only the context, so a change elsewhere in PEMS.Persistence is no reason to compile them again (many minutes and GBs).
+       The compiler reads the referenced PEMS assemblies from a copy, renewed only when a file of this project changed. -->
+  <PropertyGroup>
+    <KeptReferences>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)kept\</KeptReferences>
+  </PropertyGroup>
+  <Target Name="KeepReferences" AfterTargets="FindReferenceAssembliesForReferences" Inputs="@(Compile);$(MSBuildProjectFullPath)" Outputs="@(IntermediateAssembly)">
+    <Copy SourceFiles="@(ReferencePathWithRefAssemblies)" DestinationFolder="$(KeptReferences)"
+          Condition="'%(ReferencePathWithRefAssemblies.ReferenceSourceTarget)' == 'ProjectReference'" />
+  </Target>
+  <Target Name="CompileWithKeptReferences" AfterTargets="KeepReferences">
+    <ItemGroup>
+      <KeptReference Include="@(ReferencePathWithRefAssemblies->'$(KeptReferences)%(Filename)%(Extension)')"
+                     Condition="'%(ReferencePathWithRefAssemblies.ReferenceSourceTarget)' == 'ProjectReference'" />
+      <ReferencePathWithRefAssemblies Remove="@(ReferencePathWithRefAssemblies)"
+                                      Condition="'%(ReferencePathWithRefAssemblies.ReferenceSourceTarget)' == 'ProjectReference' and Exists('$(KeptReferences)%(Filename)%(Extension)')" />
+      <ReferencePathWithRefAssemblies Include="@(KeptReference)" Condition="Exists('%(FullPath)')" />
+    </ItemGroup>
+  </Target>
+
 </Project>
