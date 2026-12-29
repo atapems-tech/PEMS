@@ -280,7 +280,7 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
         => ShippedAsync(who, "work-order-request-review", ("workOrderId", id.ToString()), ("disciplineIds", string.Join(",", disciplines)));
 
     private Task<(bool Success, string? Error)> AnswerAsync(int id, WorkOrderActor who, string decision, string? findings = null)
-        => ShippedAsync(who, "work-order-respond-discipline-review", ("workOrderId", id.ToString()), ("decision", decision), ("findings", findings), ("failureModeCode", "ELP"), ("failureCauseCode", null));
+        => ShippedAsync(who, "work-order-respond-discipline-review", ("workOrderId", id.ToString()), ("decision", decision), ("findings", findings), ("failureModeCode", "Leakage"), ("failureCauseCode", null));
 
     /// <summary>The statuses the discipline review of an order entered, the oldest first.</summary>
     private IReadOnlyList<string> Reviews(int id) => InMemoryFlowBook.For(Ctx).Of(ShippedFlows.WorkOrderReview, id).Select(e => e.To).ToList();
@@ -314,7 +314,7 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
         var (second, secondError) = await AnswerAsync(id, instrument, "Approve");
         Assert.True(second, secondError);
         var finding = await Ctx.Set<WorkOrderDisciplineFinding>().AsNoTracking().SingleAsync(f => f.DisciplineId == Elec);
-        Assert.Equal((id, "Comment", "check the cable", "ELP", ElecExecutor.EmployeeId), (finding.WorkOrderId, finding.Decision, finding.Findings, finding.FailureModeCode, finding.RespondedById));
+        Assert.Equal((id, "Comment", "check the cable", "Leakage", ElecExecutor.EmployeeId), (finding.WorkOrderId, finding.Decision, finding.Findings, finding.FailureModeCode, finding.RespondedById));
         Assert.Equal(["discipline-review", "completed"], Reviews(id));
         Assert.Contains("no active", (await AnswerAsync(id, ElecExecutor, "Approve")).Error);
 

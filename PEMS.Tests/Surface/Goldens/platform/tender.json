@@ -4944,7 +4944,10 @@
       "parts": {
         "back": {
           "component": "button",
-          "label": "Back to the list",
+          "label": {
+            "en": "Back to list",
+            "fa": "بازگشت به فهرست"
+          },
           "links": {
             "href": "/p/tenders"
           }
@@ -5761,7 +5764,7 @@
                 "en": "Deadline",
                 "fa": "مهلت"
               },
-              "type": "datetime"
+              "type": "date"
             },
             "status": {
               "key": "status",
