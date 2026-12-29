@@ -95,7 +95,55 @@
         "title": { "en": "Equipment criticality analysis", "fa": "تحلیل بحرانی‌بودن تجهیز" },
         "permission": "EquipmentCriticality.View",
         "parts": {
+          "header": [
+            {
+              "id": "btn-assess",
+              "component": "button",
+              "settings": { "tone": "primary" },
+              "inputs": {
+                "label": { "en": "Assess an equipment", "fa": "ارزیابی بحرانی‌بودن تجهیز" },
+                "icon": "bi-plus-lg",
+                "href": "/f/equipment-criticality-assess"
+              }
+            }
+          ],
           "content": [
+            {
+              "source": "/d/equipment-criticality-counts",
+              "tiles": [
+                {
+                  "id": "k-class-a",
+                  "value": "classA",
+                  "label": { "en": "Class A (Critical)", "fa": "کلاس A (بحرانی)" },
+                  "icon": "bi-exclamation-octagon",
+                  "href": "/p/equipment-criticalities?criticalityClass=A",
+                  "settings": { "variant": "minimal", "tone": "danger" }
+                },
+                {
+                  "id": "k-class-b",
+                  "value": "classB",
+                  "label": { "en": "Class B (Important)", "fa": "کلاس B (مهم)" },
+                  "icon": "bi-exclamation-triangle",
+                  "href": "/p/equipment-criticalities?criticalityClass=B",
+                  "settings": { "variant": "minimal", "tone": "warning" }
+                },
+                {
+                  "id": "k-class-c",
+                  "value": "classC",
+                  "label": { "en": "Class C (Normal)", "fa": "کلاس C (عادی)" },
+                  "icon": "bi-check-circle",
+                  "href": "/p/equipment-criticalities?criticalityClass=C",
+                  "settings": { "variant": "minimal", "tone": "info" }
+                },
+                {
+                  "id": "k-unassessed",
+                  "value": "unassessed",
+                  "label": { "en": "Unassessed", "fa": "بدون تحلیل" },
+                  "icon": "bi-question-circle",
+                  "settings": { "variant": "minimal" }
+                }
+              ]
+            },
             {
               "id": "filters",
               "filters": [
@@ -110,39 +158,16 @@
               "resetUrl": "/p/equipment-criticalities"
             },
             {
-              "id": "links",
-              "blocks": [
-                {
-                  "text": {
-                    "en": "Equipment criticality classes (A = critical, B = important, C = normal) set the maintenance priority, following ISO 55000 / RCM.",
-                    "fa": "کلاس‌های بحرانی بودن تجهیز (A = بحرانی، B = مهم، C = عادی) اولویت نگهداری را بر پایه‌ی ISO 55000 / RCM تعیین می‌کنند."
-                  }
-                },
-                { "href": "/f/equipment-criticality-assess", "text": { "en": "Assess an equipment", "fa": "ارزیابی تجهیز" } }
-              ]
-            },
-            {
-              "id": "counts",
-              "grid": "/d/equipment-criticality-counts",
-              "settings": { "pageSize": 5, "height": 120 },
-              "columns": [
-                { "key": "classA", "header": { "en": "Class A", "fa": "کلاس A" }, "width": 100, "type": "number" },
-                { "key": "classB", "header": { "en": "Class B", "fa": "کلاس B" }, "width": 100, "type": "number" },
-                { "key": "classC", "header": { "en": "Class C", "fa": "کلاس C" }, "width": 100, "type": "number" },
-                { "key": "unassessed", "header": { "en": "Unassessed", "fa": "بدون تحلیل" }, "width": 120, "type": "number" }
-              ]
-            },
-            {
               "id": "list",
               "grid": "/d/equipment-criticality-list",
-              "settings": { "pageSize": 50, "height": 560 },
+              "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 50 },
               "columns": [
-                { "key": "equipmentTag", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 160 },
-                { "key": "criticalityClass", "header": { "en": "Class", "fa": "کلاس" }, "width": 90 },
-                { "key": "riskLevel", "header": { "en": "Risk", "fa": "ریسک" }, "width": 100 },
-                { "key": "safetyImpact", "header": { "en": "Safety", "fa": "ایمنی" }, "width": 180 },
-                { "key": "productionImpact", "header": { "en": "Production", "fa": "تولید" }, "width": 180 },
-                { "key": "environmentImpact", "header": { "en": "Environment", "fa": "محیط‌زیست" }, "width": 180 }
+                { "key": "equipmentTag", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 170, "href": "/p/equipment-passport?id={raw.equipmentId}" },
+                { "key": "criticalityClass", "header": { "en": "Class", "fa": "کلاس" }, "width": 100, "type": "badge", "tones": { "A": "danger", "B": "warning", "C": "neutral" } },
+                { "key": "riskLevel", "header": { "en": "Risk", "fa": "ریسک" }, "width": 110, "type": "badge", "tones": { "High": "danger", "Medium": "warning", "Low": "success" } },
+                { "key": "safetyImpact", "header": { "en": "Safety", "fa": "ایمنی" }, "width": 220 },
+                { "key": "productionImpact", "header": { "en": "Production", "fa": "تولید" }, "width": 220 },
+                { "key": "environmentImpact", "header": { "en": "Environment", "fa": "محیط‌زیست" }, "width": 220 }
               ],
               "filtered": true
             }
