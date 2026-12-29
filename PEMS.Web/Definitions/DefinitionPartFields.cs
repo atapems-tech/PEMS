@@ -64,8 +64,8 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
         foreach (var ((name, text), i) in DefinitionParts.Shown(input.Type, input.Name, input.Value).Select((s, i) => (s, i)))
         {
             var label = input.Name.Length == 0 ? OwnValue : input.Type == DefinitionValueTypes.Texts
-                ? EngineText(i == 0 ? "part.inEnglish" : "part.inPersian", input.Name)
-                : TranslatableText.Literal(input.Name);
+                ? EngineText(i == 0 ? "part.inEnglish" : "part.inPersian", InputName(input.Name))
+                : InputName(input.Name);
             var field = new FieldDescriptor { Name = name, Label = label, HelpText = i == 0 ? help
                 : null, Required = false, Default = text, Kind = KindOf(input, text), Dir = DirOf(input.Type, i) };
             yield return input.Type switch

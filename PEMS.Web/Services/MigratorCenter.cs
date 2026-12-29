@@ -28,22 +28,17 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
         var manifest = read.Manifest;
         var hash = read.PackageHash!;
         var plan = await PlanAsync(manifest, hash);
-        var lines = new List<string> { $"{plan.Action}: {plan.Reason}",
-            $"Package {manifest.Kind} to version {manifest.ToVersion}, {read.Files.Count} files, {read.Definitions.Count} definitions." };
-        lines.AddRange(manifest.DataSets.Select(d => $"Data set {d.Entity}: {d.Rows} rows, mode {d.Mode}."));
-        var en = string.Join(" ", lines);
-        // The texts are in default-texts.json; the Persian summary is followed by the English details of the package
-        var fa = plan.Action == PackageAction.Refused
-            ? Fa(DefaultTexts.Format("migrator.refused", plan.Reason))
-            : $"{Fa(DefaultTexts.Format("migrator.summary", ActionText(plan.Action), read.Files.Count, read.Definitions.Count))} {en}";
-        if (read.Definitions.Count > 0 && plan.Action != PackageAction.Refused)
-        {
-            var note = DefaultTexts.Text("migrator.draftsNote");
-            en += " " + DefaultTexts.In(note, "en");
-            fa += " " + Fa(note);
-        }
         log.LogInformation("Migrator inspect by {Actor}: {Action} package {Hash}", actor, plan.Action, hash[..12]);
-        return new(plan.Action != PackageAction.Refused, en, fa);
+        var refused = plan.Action == PackageAction.Refused;
+        List<TranslatableText> lines =
+        [
+            refused ? DefaultTexts.Format("migrator.refused", plan.Reason) : ActionText(plan.Action),
+            .. refused ? [] : new[] { plan.Reason },
+            DefaultTexts.Format("migrator.package", manifest.ToVersion, read.Files.Count, read.Definitions.Count),
+            .. manifest.DataSets.Select(d => DefaultTexts.Format("migrator.dataSet", d.Entity, d.Rows, d.Mode)),
+            .. read.Definitions.Count > 0 && !refused ? new[] { DefaultTexts.Text("migrator.draftsNote") } : [],
+        ];
+        return new(!refused, string.Join(" ", lines.Select(l => DefaultTexts.In(l, "en"))), string.Join(" ", lines.Select(Fa)));
     }
 
     /// <summary>The text of a package action (migrator.action.*), empty for an action with none.</summary>

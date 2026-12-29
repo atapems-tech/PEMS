@@ -4,7 +4,7 @@ const assert = require('assert');
 const page = require('./page.js');
 
 const window = { location: { search: '?status=Open&type=' } };
-page.run({ window, URLSearchParams, Intl, document: { documentElement: { lang: 'en' } } },
+const world = page.run({ window, URLSearchParams, Intl, document: { documentElement: { lang: 'en' }, querySelector: () => null } },
     'pems-grid-columns.js', 'pems-grid-data.js', 'pems-grid-cells.js', 'pems-grid-actions.js', 'pems-grid-bulk.js', 'pems-grid-keys.js');
 const Grid = window.PemsGridParts;
 const plain = (v) => JSON.parse(JSON.stringify(v));   // objects of the page have other prototypes
@@ -71,4 +71,34 @@ assert.ok(Grid.isKey('j', { key: 'J' }) && Grid.isKey('j', { key: 'ت', code: 'K
 assert.ok(Grid.isKey('/', { key: '/', code: 'Slash', shiftKey: false }) && !Grid.isKey('/', { key: '؟', code: 'Slash', shiftKey: true }));
 assert.ok(Grid.isKey('?', { key: '؟', code: 'Slash', shiftKey: true }));
 
-console.log('pems-grid: ok');
+// a day and its time follow the calendar and the digits of the page
+assert.strictEqual(Grid.plainText({ type: 'datetime' }, '2026-12-29T08:05:00'), '2026-12-29 08:05');
+
+// "select all" reads every page of the query; the ids are posted in parts, and the first refusal stops the rest with its reason
+(async () => {
+    const posts = [], pages = [];
+    const answer = (ok, body) => Promise.resolve({ ok, json: () => Promise.resolve(body) });
+    let refuseFrom = 9;
+    world.fetch = (address, options) => {
+        if (options && options.method === 'POST') {
+            posts.push(JSON.parse(options.body).ids.length);
+            return posts.length < refuseFrom ? answer(true, { message: 'saved' }) : answer(false, { error: 'closed' });
+        }
+        const n = Number(/page=(\d+)/.exec(address)[1]);
+        pages.push(n);
+        return answer(true, { total: 620, items: Array.from({ length: n === 1 ? 500 : 120 }, (_, i) => ({ id: n * 1000 + i })) });
+    };
+    const told = [];
+    Object.assign(Grid, { reloadAndTell: (_, text) => told.push(text), asked: (_, a, run) => run() });
+    const many = () => Object.assign(grid(), { T: { showing: '{0}-{1}/{2}', error: 'failed', tooMany: 'max {0}' }, el: { status: {} }, selection: {}, allMatching: true });
+    cfg.url = '/d/x';
+    await Grid.runBulk(many(), { key: 'read', url: '/a/x' });
+    assert.deepStrictEqual([pages, posts, told], [[1, 2], [100, 100, 100, 100, 100, 100, 20], ['saved']]);
+    posts.length = 0; refuseFrom = 3;
+    await Grid.runBulk(many(), { key: 'read', url: '/a/x' });
+    assert.deepStrictEqual([posts, told[1]], [[100, 100, 100], 'saved closed']);
+    const form = many();
+    await Grid.runBulk(form, { key: 'assign', formUrl: '/f/x' });
+    assert.strictEqual(form.el.status.textContent, 'max 500', 'an address holds only so many ids');
+    console.log('pems-grid: ok');
+})().catch((e) => { console.error(e); process.exit(1); });

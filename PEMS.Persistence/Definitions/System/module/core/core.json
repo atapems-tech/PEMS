@@ -46,7 +46,7 @@
         "grid": "/d/definition-schema-grid?f.ref=eq:{shown}|url}}@stored&f.pointer=eq:/",
         "idField": "rowId",
         "columns": [
-          { "key": "name", "header": { "en": "Part", "fa": "بخش" }, "sortable": false, "filterable": false },
+          { "key": "title", "header": { "en": "Part", "fa": "بخش" }, "sortable": false, "filterable": false },
           { "key": "description", "header": { "en": "What it says", "fa": "چه می‌گوید" }, "width": 420, "sortable": false, "filterable": false },
           { "key": "present", "header": { "en": "Written", "fa": "نوشته‌شده" }, "width": 100, "sortable": false, "filterable": false, "type": "bool" },
           {

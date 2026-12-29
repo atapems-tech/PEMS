@@ -21,7 +21,7 @@
         return {
             root: root, url: root.getAttribute('data-url'), hidden: root.querySelector('[data-pems-tree-select-value]'),
             button: treePart('button'), panel: treePart('panel'), search: treePart('search'), tree: treePart('tree'), status: treePart('status'),
-            loaded: false, asked: 0
+            loaded: false
         };
     }
 
@@ -58,11 +58,11 @@
 
     /** Reads a page of nodes into a list; query names the parent or the searched text. "More" asks the next page of the same list. */
     function fillNodes(s, list, query, level, page) {
-        var params = new URLSearchParams(query), mine = ++s.asked;
+        var params = new URLSearchParams(query), mine = list.pemsAsked = (list.pemsAsked || 0) + 1;   // a branch waits for its own answer only
         if (page > 1) params.set('page', String(page));
         sayTree(s, treeText(s, 'loading'));
         return Dom.getJson(Dom.withQuery(s.url, params.toString())).then(function (data) {
-            if (mine !== s.asked) return;
+            if (mine !== list.pemsAsked) return;
             var more = list.querySelector(':scope > .pems-tree-select__more-item');
             if (more) more.remove();
             (data.items || []).forEach(function (d) { list.appendChild(nodeItem(s, d, level)); });
@@ -74,7 +74,7 @@
             sayTree(s, list.querySelector('[role="treeitem"]') ? '' : treeText(s, 'no-results'));
             var first = visibleNodes(s)[0];
             if (first && !s.tree.querySelector('[tabindex="0"]')) first.setAttribute('tabindex', '0');
-        }).catch(function () { if (mine === s.asked) sayTree(s, treeText(s, 'no-results')); });
+        }).catch(function () { if (mine === list.pemsAsked) sayTree(s, treeText(s, 'no-results')); });
     }
 
     function drawTree(s) {
@@ -151,7 +151,7 @@
         s.search.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { drawTree(s); }, DELAY); });
         s.tree.addEventListener('click', function (e) {
             var li = e.target.closest('[role="treeitem"]');
-            if (!li) return;
+            if (!li || e.target.closest('.pems-tree-select__more-item')) return;
             if (e.target.closest('.pems-tree-select__toggle')) setExpanded(s, li, !isExpanded(li)); else pickNode(s, li);
         });
         s.panel.addEventListener('keydown', function (e) {

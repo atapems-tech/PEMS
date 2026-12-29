@@ -41,8 +41,6 @@ else
 @code {
     [Parameter, EditorRequired] public MatrixOptions Options { get; set; } = default!;
 
-    private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
-
     private MatrixCell? Get(MatrixAxis r, MatrixAxis c) => Options.Cells.GetValueOrDefault(r.Key + "|" + c.Key);
 
     private bool Heatmap => Options.Variant == "heatmap";

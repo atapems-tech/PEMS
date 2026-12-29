@@ -5,6 +5,7 @@
     var Dom = window.PemsDom;
     var Grid = window.PemsGridParts = window.PemsGridParts || {};
 
+    var LARGEST_PAGE = 500;   // GridRequest.MaxPageSize
     var CELL_OPS = { '>=': 'gte', '<=': 'lte', '>': 'gt', '<': 'lt', '!=': 'ne', '=': 'eq' };
 
     /** Reads a key of the browser storage, or writes it when a value is given. */
@@ -74,7 +75,7 @@
     /** Forgets the rows and asks again from the first page. */
     function reloadGrid(g, keepSelection) {
         g.generation++;
-        Object.assign(g, { pages: {}, inflight: {}, total: null, failed: false, logicalPage: 1 });
+        Object.assign(g, { pages: {}, inflight: {}, total: null, failed: false, told: '', logicalPage: 1 });
         if (g.abort) g.abort.abort();
         g.abort = typeof AbortController !== 'undefined' ? new AbortController() : null;
         if (!keepSelection) Grid.clearSelection(g);
@@ -86,6 +87,12 @@
         fetchPage(g, 1);
     }
 
+    /** Reads the rows again after an action and keeps what the action answered in the status line. */
+    function reloadAndTell(g, text) {
+        reloadGrid(g);
+        g.told = text || '';
+    }
+
     /** The row at an index; null while its page is on the way. */
     function rowAt(g, i) {
         var size = g.cfg.pageSize, n = Math.floor(i / size) + 1, page = g.pages[n];
@@ -95,16 +102,24 @@
 
     function rowId(g, item) { return String(item[g.cfg.idField]); }
 
-    /** The ids of every row of the query, not only the loaded ones. */
+    /** The ids of every row of the query, not only the loaded ones: read page by page, in the largest page a source gives. */
     function matchingIds(g) {
-        var p = query(g, 0);
-        p.set('page', '1');
-        p.set('pageSize', String(Math.min(Math.max(g.total || 0, g.cfg.pageSize || 50), 5000)));
-        return Dom.getJson(gridAddress(g, p)).then(function (d) { return (d.items || []).map(function (r) { return rowId(g, r); }); });
+        var ids = [];
+        function readPage(n) {
+            var p = query(g, 0);
+            p.set('page', String(n));
+            p.set('pageSize', String(LARGEST_PAGE));
+            return Dom.getJson(gridAddress(g, p)).then(function (d) {
+                var rows = d.items || [];
+                rows.forEach(function (r) { ids.push(rowId(g, r)); });
+                return rows.length && ids.length < d.total ? readPage(n + 1) : ids;
+            });
+        }
+        return readPage(1);
     }
 
     Object.assign(Grid, {
-        store: store, post: postBody, postForm: postForm, query: query, fetchPage: fetchPage, reload: reloadGrid, rowAt: rowAt, idOf: rowId, matchingIds:
+        store: store, post: postBody, postForm: postForm, query: query, fetchPage: fetchPage, reload: reloadGrid, reloadAndTell: reloadAndTell, rowAt: rowAt, idOf: rowId, matchingIds:
         matchingIds
     });
 })();

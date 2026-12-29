@@ -14,8 +14,6 @@
     private IReadOnlyDictionary<string, object>? Attributes =>
         Options.Attributes?.Where(a => !string.Equals(a.Key, "id", StringComparison.OrdinalIgnoreCase)).ToDictionary(a => a.Key, a => a.Value);
 
-    private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
-
     // The node markup lives in render fragments so the component's markup holds no C# statements (the literal-text gate reads markup only).
     private RenderFragment Node(SidebarNodeOptions node) => __builder =>
     {

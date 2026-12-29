@@ -49,9 +49,13 @@ public sealed class DefinitionCardsProvider(IServiceScopeFactory scopes) : Studi
     {
         var target = Str(item["target"]);
         var pointsTo = target is null ? null : view.TextOf(ModelTargets.Title(target, models));
-        string?[] parts = [view.TextOf(type?["title"]) ?? Str(item["type"]), pointsTo, item["maxLength"]?.ToString(), Str(item["when"])];
+        string?[] parts = [view.TextOf(type?["title"]) ?? Str(item["type"]), pointsTo, item["maxLength"]?.ToString(), Str(item["when"]),
+            item["fields"] is JsonArray fields ? view.Join(fields.Select(f => FieldTitle(view, Str(f)))) : null];
         return parts.Any(p => p is not null) ? string.Join(" · ", parts.OfType<string>()) : null;
     }
+
+    private static string FieldTitle(StudioView view, string? slug) => (view.Current["fields"] as JsonArray)?.OfType<JsonObject>()
+        .FirstOrDefault(f => Str(f["slug"]) == slug) is { } field && view.TextOf(field["title"]) is { } title ? title : slug ?? "";
 
     private static JsonArray Marks(StudioView view, JsonObject item, string list, string slug)
     {

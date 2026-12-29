@@ -117,7 +117,7 @@ public sealed partial class DefinitionDesigner
         if (expression is not null)
         {
             try { ExpressionCompiler.Compile(expression, ConditionRoots); }
-            catch (ExpressionException e) { return (false, Say("designer.conditionNotValid", e.Message)); }
+            catch (ExpressionException e) { return (false, Say("designer.conditionNotValid", Finding(IsPersian, e.Code, e.Message))); }
         }
         return await EditAsync(reference, actor, "Designer: transition " + (Clean(input.Self) ?? Clean(input.Slug) ?? Slug.FromName(input.TitleEn)), (root, published) =>
         {
@@ -197,7 +197,7 @@ public sealed partial class DefinitionDesigner
         {
             if (value is null) continue;
             if (value.Length > MaxFormula) return ([], Say("designer.effectValueTooLong", field, MaxFormula));
-            if (!ExpressionCompiler.TryCompile(value, out _, out var error, ValueRows.Roots)) return ([], Say("designer.effectValueNotValid", field, error!.Message));
+            if (!ExpressionCompiler.TryCompile(value, out _, out var error, ValueRows.Roots)) return ([], Say("designer.effectValueNotValid", field, Finding(IsPersian, error!.Code, error.Message)));
         }
         return (rows, null);
     }

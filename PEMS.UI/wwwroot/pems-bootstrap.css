@@ -2,8 +2,6 @@
 [data-pems-busy][hidden] { display: none; }
 .bg-orange { background-color: var(--pems-fill-orange) !important; }
 .bg-purple { background-color: var(--pems-fill-purple) !important; }
-/* a narrow screen scrolls the box, the table keeps its width */
-.pems-grid-scroll { overflow-x: auto; }
 [data-theme="dark"] .table, [data-theme="dark"] .table td, [data-theme="dark"] .table th, [data-theme="turquoise"] .table td,
 [data-theme="turquoise"] .table th { color: var(--pems-text); background-color: var(--pems-surface); }
 /* opaque; the chosen row has a line at its start */

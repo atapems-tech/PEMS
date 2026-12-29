@@ -30,6 +30,12 @@
         try { return PERSIAN_DATE.format(new Date(iso + 'T12:00:00Z')); } catch (e) { return iso; }
     }
 
+    /** A day and its time (yyyy-MM-ddTHH:mm...) in the calendar and digits of the page. */
+    function momentText(v) {
+        var time = String(v).slice(11, 16);
+        return dateText(v) + ' ' + (isFa() ? time.replace(/\d/g, function (d) { return Grid.number(Number(d)); }) : time);
+    }
+
     // ---- icon: one for true (icon), one for false (iconOff); with an action the icon is a button that runs it
 
     function iconCell(g, c, item, v) {
@@ -71,7 +77,7 @@
 
     function daysUntil(v) {
         var due = Date.parse(String(v).slice(0, 10) + 'T00:00:00Z'), now = new Date();
-        return isNaN(due) ? 0 : Math.round((due - Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())) / DAY_MS);
+        return isNaN(due) ? 0 : Math.round((due - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / DAY_MS);
     }
 
     function dueText(T, days, soon) {
@@ -99,7 +105,7 @@
         if (v === null || v === undefined) return '';
         if (c.type === 'bool') return v ? '✓' : '';
         if (c.type === 'date' || c.type === 'due-date') return dateText(v);
-        if (c.type === 'datetime') return String(v).slice(0, 16).replace('T', ' ');
+        if (c.type === 'datetime') return momentText(v).trim();
         if (c.type === 'number' && typeof v === 'number') return c.hideZero && v === 0 ? '—' : numberText(v);
         return valueLabel(c, v);
     }
@@ -164,5 +170,5 @@
         return cell;
     }
 
-    Object.assign(Grid, { has: has, icon: icon, number: numberText, dueText: dueText, toneOf: cellTone, cellFor: cellFor });
+    Object.assign(Grid, { has: has, icon: icon, number: numberText, dueText: dueText, toneOf: cellTone, plainText: plainText, cellFor: cellFor });
 })();

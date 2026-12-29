@@ -1,13 +1,10 @@
-/* Tabs, side navigation, mailbox, content blocks, breadcrumb and the stepper. */
+/* Tabs, side navigation, mailbox, content blocks and the stepper. */
 .pems-tabs__list { display: flex; gap: .25rem; border-block-end: 1px solid var(--pems-surface-border); }
 .pems-tabs__tab { padding-block: .5rem; padding-inline: 1rem; border: 0; border-block-end: 2px solid transparent; background: transparent;
     color: var(--pems-text-muted); cursor: pointer; font: inherit; }
 .pems-tabs__tab[aria-selected="true"] { border-block-end-color: var(--pems-primary); color: var(--pems-text); font-weight: 600; }
 .pems-tabs__tab:focus-visible { outline: 2px solid var(--pems-focus); outline-offset: -2px; }
 .pems-tabs__panel { padding-block: 1rem; }
-.pems-breadcrumb__list { display: flex; flex-wrap: wrap; gap: .25rem; margin: 0; padding: 0; list-style: none; color: var(--pems-text-muted); }
-.pems-breadcrumb__item + .pems-breadcrumb__item::before { content: "/"; margin-inline-end: .25rem; }
-.pems-breadcrumb__item a { color: var(--pems-link, var(--pems-primary)); }
 .pems-stepper__list { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0; padding: 0; list-style: none; }
 .pems-stepper__step { display: flex; align-items: center; gap: .5rem; color: var(--pems-text-muted); }
 .pems-stepper__mark { inline-size: .75rem; block-size: .75rem; border: 2px solid var(--pems-surface-border); border-radius: 50%; }

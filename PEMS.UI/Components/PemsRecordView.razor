@@ -197,8 +197,6 @@ else
 @code {
     [Parameter, EditorRequired] public RecordViewOptions Options { get; set; } = default!;
 
-    private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
-
     private static readonly System.Text.RegularExpressions.Regex MergeToken = new(@"\{\{([A-Za-z0-9_]{1,64})\}\}",
         System.Text.RegularExpressions.RegexOptions.Compiled);
 

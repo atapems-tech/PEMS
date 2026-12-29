@@ -45,8 +45,6 @@
 
     private static TranslatableText Reset => DefaultTexts.Text("ui.id.reset");
 
-    private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
-
     private static bool OfThisSite(string? url) => url is not null && url.StartsWith('/') && !url.StartsWith("//", StringComparison.Ordinal);
 
     private string? FormAction => OfThisSite(Options.ResetUrl) ? Options.ResetUrl!.Split('?', 2)[0] : null;

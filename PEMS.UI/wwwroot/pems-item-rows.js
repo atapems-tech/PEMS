@@ -16,8 +16,8 @@
     var DEBOUNCE_MS = 250;
     var seq = 0;
 
-    // a value may not break the line format: no line break, no column separator
-    function clean(v) { return text(v).replace(/[\r\n|]+/g, ' ').trim(); }
+    // a value may not break the line format: no line break, no column separator (a formula says its || with the word or)
+    function clean(v) { return text(v).replace(/\|\|/g, ' or ').replace(/[\r\n|]+/g, ' ').trim(); }
 
     function parse(value, count) {
         return text(value).split(/\r?\n/).filter(function (line) { return line.trim() !== ''; }).map(function (line) {

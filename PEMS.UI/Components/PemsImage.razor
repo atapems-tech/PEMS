@@ -13,5 +13,4 @@ else if (Options.Empty is not null)
 @code {
     [Parameter, EditorRequired] public ImageOptions Options { get; set; } = default!;
     private bool HasSrc => !string.IsNullOrEmpty(Options.Src) && Options.Src.StartsWith('/') && !Options.Src.StartsWith("//");
-    private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
 }

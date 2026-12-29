@@ -157,8 +157,16 @@
           "type": "object",
           "description": { "en": "Rules over a whole record: validation and unique combinations.", "fa": "قاعده‌های کل رکورد: اعتبارسنجی و ترکیب‌های یکتا." },
           "properties": {
-            "validation": { "type": "array", "description": { "en": "Expressions that must hold on save, each with its message.", "fa": "عبارت‌هایی که هنگام ذخیره باید برقرار باشند، هرکدام با پیام خود." } },
-            "unique": { "type": "array", "description": { "en": "Combinations of fields that no two rows share: fields, message, where (only these rows; with own only for a row that is one of them itself), ignoreEmpty, whenChanged, and set for a rule only the writes that name it in rules ask.", "fa": "ترکیب فیلدهایی که هیچ دو ردیفی در آن مشترک نیستند: fields، message، where (فقط این ردیف‌ها؛ با own فقط برای ردیفی که خودش یکی از آن‌هاست)، ignoreEmpty، whenChanged و set برای قاعده‌ای که فقط نوشتنی می‌پرسد که آن را در rules نام ببرد." } }
+            "validation": { "type": "array", "items": { "$ref": "#/inputs/rule" }, "description": { "en": "Expressions that must hold on save, each with its message.", "fa": "عبارت‌هایی که هنگام ذخیره باید برقرار باشند، هرکدام با پیام خود." } },
+            "unique": { "type": "array", "items": { "type": "object", "properties": {
+              "fields": { "type": "array", "items": { "type": "string" }, "description": { "en": "The fields that together may not repeat.", "fa": "فیلدهایی که با هم نباید تکرار شوند." } },
+              "message": { "$ref": "#/definitions/texts", "description": { "en": "What the user reads when it does not hold.", "fa": "آنچه کاربر می‌خواند وقتی برقرار نیست." } },
+              "where": { "type": "object", "description": { "en": "Only the rows with these values count.", "fa": "فقط ردیف‌هایی با این مقدارها شمرده می‌شوند." } },
+              "own": { "type": "boolean", "description": { "en": "Asked only for a row that is one of them itself.", "fa": "فقط برای ردیفی پرسیده می‌شود که خودش یکی از آن‌هاست." } },
+              "ignoreEmpty": { "type": "boolean", "description": { "en": "Rows with an empty value may repeat.", "fa": "ردیف‌های دارای مقدار خالی می‌توانند تکرار شوند." } },
+              "whenChanged": { "type": "boolean", "description": { "en": "Asked only when one of the fields changed.", "fa": "فقط وقتی یکی از فیلدها تغییر کرده باشد پرسیده می‌شود." } },
+              "set": { "type": "string", "description": { "en": "Asked only by the writes that name this set in rules.", "fa": "فقط نوشتنی می‌پرسد که این مجموعه را در rules نام ببرد." } }
+            } }, "description": { "en": "Combinations of fields that no two rows share: fields, message, where (only these rows; with own only for a row that is one of them itself), ignoreEmpty, whenChanged, and set for a rule only the writes that name it in rules ask.", "fa": "ترکیب فیلدهایی که هیچ دو ردیفی در آن مشترک نیستند: fields، message، where (فقط این ردیف‌ها؛ با own فقط برای ردیفی که خودش یکی از آن‌هاست)، ignoreEmpty، whenChanged و set برای قاعده‌ای که فقط نوشتنی می‌پرسد که آن را در rules نام ببرد." } }
           }
         },
         "numbering": { "description": { "en": "Reserved: the number pattern of a model is the numbering input of its field.", "fa": "رزرو: الگوی شماره مدل همان ورودی numbering روی فیلد است." } },

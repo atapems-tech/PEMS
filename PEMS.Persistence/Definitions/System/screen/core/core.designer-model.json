@@ -249,8 +249,24 @@
               "visible": "params.part == 'rules'",
               "blocks": [
                 { "level": 2, "text": { "en": "What must be right before a record is saved", "fa": "پیش از ذخیره‌ی رکورد چه باید درست باشد" } },
-                { "text": { "en": "Each rule with the message the users see.", "fa": "هر قاعده با پیامی که کاربران می‌بینند." } }
+                {
+                  "text": {
+                    "en": "Each rule with the message the users see. Required fields, sizes, choices and types are checked at the field itself; a check of one form stands in that form.",
+                    "fa": "هر قاعده با پیامی که کاربران می‌بینند. الزامی‌بودن، اندازه، گزینه‌ها و نوع در خود فیلد بررسی می‌شود؛ بررسی ویژه‌ی یک فرم در همان فرم است."
+                  }
+                }
               ]
+            },
+            {
+              "id": "rules-add",
+              "component": "button",
+              "settings": { "tone": "neutral" },
+              "inputs": {
+                "label": { "en": "Add a rule", "fa": "افزودن قاعده" },
+                "icon": "bi-plus-lg",
+                "href": "/f/designer-part?ref=core:model:{{params.key|url}}@stored&pointer=/rules/validation&add=yes&back=%2Frules"
+              },
+              "visible": "params.part == 'rules'"
             },
             {
               "id": "rules",
@@ -262,6 +278,29 @@
               },
               "visible": "params.part == 'rules'",
               "bindings": { "fill": { "source": "/d/designer-rule-cards?f.ref=eq:core:model:{{params.key|url}}@stored&f.pointer=eq:/rules/validation", "into": "items" } }
+            },
+            {
+              "id": "unique-rules",
+              "component": "card-list",
+              "settings": { "showHeader": true },
+              "inputs": {
+                "id": "studio-unique-rules",
+                "label": { "en": "What may not repeat", "fa": "آنچه نباید تکرار شود" },
+                "empty": { "en": "Every value may repeat.", "fa": "هر مقداری می‌تواند تکرار شود." }
+              },
+              "visible": "params.part == 'rules'",
+              "bindings": { "fill": { "source": "/d/designer-rule-cards?f.ref=eq:core:model:{{params.key|url}}@stored&f.pointer=eq:/rules/unique", "into": "items" } }
+            },
+            {
+              "id": "unique-rules-add",
+              "component": "button",
+              "settings": { "tone": "neutral" },
+              "inputs": {
+                "label": { "en": "Add fields that may not repeat", "fa": "افزودن فیلدهای بدون تکرار" },
+                "icon": "bi-plus-lg",
+                "href": "/f/designer-part?ref=core:model:{{params.key|url}}@stored&pointer=/rules/unique&add=yes&back=%2Frules"
+              },
+              "visible": "params.part == 'rules'"
             },
             {
               "id": "access-title",

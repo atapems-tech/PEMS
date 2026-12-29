@@ -74,9 +74,9 @@ public static class ConditionRows
 
     private static string Text(ConditionRow row, Func<string, string?> typeOf)
     {
-        if (typeOf(row.Field) is not { } type) throw new FormatException($"'{row.Field}' is not a field of the model.");
+        if (typeOf(row.Field) is not { } type) throw new FormatException(Say("condition.field", row.Field));
         var field = OfRecord(row.Field);
-        if (!Operators.TryGetValue(row.Operator, out var sign)) throw new FormatException($"Choose what is asked of '{row.Field}'.");
+        if (!Operators.TryGetValue(row.Operator, out var sign)) throw new FormatException(Say("condition.operator", row.Field));
         if (row.Operator == Empty) return $"isEmpty({field})";
         if (row.Operator == Filled) return $"!isEmpty({field})";
         return $"{field} {sign} {Value(row, type)}";
@@ -84,15 +84,15 @@ public static class ConditionRows
 
     private static string Value(ConditionRow row, string type)
     {
-        if (row.Value.Length == 0) throw new FormatException($"Write the value '{row.Field}' is compared with.");
+        if (row.Value.Length == 0) throw new FormatException(Say("condition.value", row.Field));
         switch (type)
         {
             case "number" or "decimal":
                 return decimal.TryParse(row.Value, NumberStyles.Number, CultureInfo.InvariantCulture, out var number)
                     ? number.ToString(CultureInfo.InvariantCulture)
-                    : throw new FormatException($"'{row.Field}' is compared with a number, not with '{row.Value}'.");
+                    : throw new FormatException(Say("condition.number", row.Field, row.Value));
             case "bool":
-                return row.Value is "true" or "false" ? row.Value : throw new FormatException($"'{row.Field}' is compared with true or false.");
+                return row.Value is "true" or "false" ? row.Value : throw new FormatException(Say("condition.yesNo", row.Field));
             default:
                 return Quoted(row.Value);
         }

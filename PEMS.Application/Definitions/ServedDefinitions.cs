@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -125,19 +124,15 @@ public static class ServedDefinitions
     }
 
     public static string Missing(string? reference)
-        => Plain(reference).Split(':', 3) is [_, var kind, var key] ? $"The definition {kind}/{key} does not exist." : BadReference;
+        => Plain(reference).Split(':', 3) is [_, var kind, var key] ? Say("workbench.definitionDoesNotExist", kind, key) : BadReference;
 
     /// <summary>An outcome of the definition service as success and the text of its first problem.</summary>
     public static (bool Success, string? Error) Answer<T>(DefinitionOutcome<T> outcome)
     {
         if (outcome.Success) return (true, null);
         var first = outcome.Errors?.FirstOrDefault();
-        return (false, first is null ? outcome.Code ?? "The definition could not be saved." : $"{first.Pointer} {TextOf(first)}".Trim());
+        return (false, first is null ? outcome.Code ?? Say("workbench.notSaved") : $"{first.Pointer} {first.In(IsPersian)}".Trim());
     }
-
-    /// <summary>What a check found, in the language of the person who is signed in when it has a Persian text.</summary>
-    public static string TextOf(DefinitionFieldError error)
-        => error.MessageFa is { } persian && CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? persian : error.Message;
 
     public static JsonObject? Parse(string? payloadJson)
     {
