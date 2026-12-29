@@ -9,7 +9,7 @@
       "engine": "PEMS.Web/Definitions/ModelWorkflowRuntime.cs",
       "solution": "write the life cycle as the flow of the model: one status per state, one transition per button, who may press it in roles or actors, the rule in condition or guards, what it changes in effects",
       "guideline": "guideline 14 section 3; guideline 10 section 0.2a rule 1",
-      "example": "PEMS.Persistence/Definitions/System/flow/core/corp-strategy.corrective-action.json"
+      "example": "PEMS.Persistence/Definitions/System/model/core/corp-strategy.corrective-action.json"
     },
     {
       "id": "computed",
@@ -129,7 +129,7 @@
       "engine": "PEMS.Web/Definitions/ScreenViews.cs",
       "solution": "make the page a screen: it refers to the lists and measures of the models; a page of one model is that model's list or detail",
       "guideline": "guideline 14 section 4; guideline 10 section 0.2a rule 1",
-      "example": "PEMS.Persistence/Definitions/System/screen/core/core.discipline-workspace.json"
+      "example": "PEMS.Persistence/Definitions/System/module/core/core.json"
     },
     {
       "id": "print",
