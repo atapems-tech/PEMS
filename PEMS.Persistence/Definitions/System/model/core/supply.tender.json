@@ -556,7 +556,7 @@
         "description": { "en": "One tender with its vendors, bids, clarifications and next steps", "fa": "یک مناقصه با فروشندگان، پیشنهادها، شفاف‌سازی‌ها و گام‌های بعدی" },
         "version": 2,
         "parts": {
-          "header": [{ "id": "back", "component": "button", "settings": { "tone": "neutral" }, "inputs": { "label": "Back to the list", "href": "/p/tenders" } }],
+          "header": [{ "id": "back", "component": "button", "settings": { "tone": "neutral" }, "inputs": { "label": { "en": "Back to list", "fa": "بازگشت به فهرست" }, "icon": "bi-arrow-left", "href": "/p/tenders" } }],
           "content": [
             {
               "id": "head",
@@ -567,8 +567,8 @@
                 "title",
                 { "key": "packageNumber", "label": { "en": "Package", "fa": "پکیج" }, "hrefTemplate": "/p/procurement-package-details?id={{procurementPackageId}}" },
                 { "key": "status", "type": "badge" },
-                { "key": "responseDeadline", "label": { "en": "Deadline", "fa": "مهلت" } },
-                "requiresVendorQualification",
+                { "key": "responseDeadline", "label": { "en": "Deadline", "fa": "مهلت" }, "type": "date" },
+                { "key": "requiresVendorQualification", "type": "bool" },
                 { "key": "awardedTo", "label": { "en": "Awarded to", "fa": "برنده" }, "wide": true }
               ],
               "hero": {
