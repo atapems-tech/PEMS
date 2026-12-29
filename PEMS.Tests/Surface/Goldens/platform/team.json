@@ -959,7 +959,7 @@
               },
               "missing": {
                 "en": "This position is already vacant.",
-                "fa": "این سمت هم‌اکنون خالی (Vacant) است."
+                "fa": "این سمت هم‌اکنون خالی است."
               },
               "model": "organization.assignment",
               "where": {

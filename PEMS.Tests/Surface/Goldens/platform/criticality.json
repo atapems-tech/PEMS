@@ -364,7 +364,7 @@
       "redirect": "/p/criticality-assessment-details?id={id}",
       "success": {
         "en": "Returned to DRAFT.",
-        "fa": "به DRAFT بازگشت داده شد."
+        "fa": "به پیش‌نویس بازگشت داده شد."
       }
     },
     "/a/criticality-assessment-set-scores": {
@@ -397,7 +397,7 @@
                 {
                   "message": {
                     "en": "Only an assessment in the DRAFT status can be edited (current status: {status}).",
-                    "fa": "فقط ارزیابی در وضعیت DRAFT قابل‌ویرایش است (وضعیت فعلی: {status})."
+                    "fa": "فقط ارزیابی در وضعیت پیش‌نویس قابل‌ویرایش است (وضعیت فعلی: {status})."
                   },
                   "when": "values.state != 'draft'"
                 },
@@ -497,7 +497,7 @@
                 {
                   "message": {
                     "en": "Only a DRAFT assessment can be sent for review (current status: {status}).",
-                    "fa": "فقط ارزیابی DRAFT قابل‌ارسال برای بازبینی است (وضعیت فعلی: {status})."
+                    "fa": "فقط ارزیابی پیش‌نویس قابل‌ارسال برای بازبینی است (وضعیت فعلی: {status})."
                   },
                   "when": "values.state != 'draft'"
                 },
@@ -511,7 +511,7 @@
                 {
                   "message": {
                     "en": "At least one evidence must be recorded before the assessment is sent for review.",
-                    "fa": "حداقل یک شاهد (Evidence) باید قبل از ارسال برای بازبینی ثبت شود."
+                    "fa": "حداقل یک شاهد باید قبل از ارسال برای بازبینی ثبت شود."
                   },
                   "when": "values.evidence != 'true'"
                 }

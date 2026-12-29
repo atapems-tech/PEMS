@@ -16,7 +16,7 @@
               },
               "missing": {
                 "en": "The package was not found.",
-                "fa": "Package یافت نشد."
+                "fa": "بسته‌ی تدارکات یافت نشد."
               },
               "model": "supply.procurement-package"
             }
@@ -118,21 +118,21 @@
                 {
                   "message": {
                     "en": "The Closeout stage is not reached by a stage change; use the Closeout action (it needs the Approve permission and the inspection gate).",
-                    "fa": "مرحله‌ی Closeout از مسیر تغییر مرحله‌ی عمومی قابل‌انجام نیست؛ از عملیات «Closeout» (نیازمند مجوز Approve و گیت بازرسی) استفاده کنید."
+                    "fa": "مرحله‌ی خاتمه از مسیر تغییر مرحله‌ی عمومی قابل‌انجام نیست؛ از عملیات «خاتمه» (نیازمند مجوز تأیید و گیت بازرسی) استفاده کنید."
                   },
                   "when": "values.newStage == 'Closeout'"
                 },
                 {
                   "message": {
                     "en": "The package is Closed and its stage can no longer change.",
-                    "fa": "Package در وضعیت Closed است و مرحله‌ی آن دیگر قابل‌تغییر نیست."
+                    "fa": "بسته‌ی تدارکات در وضعیت بسته‌شده است و مرحله‌ی آن دیگر قابل‌تغییر نیست."
                   },
                   "when": "row['package-status'] == 'Closed'"
                 },
                 {
                   "message": {
                     "en": "The package is Cancelled and its stage can no longer change.",
-                    "fa": "Package در وضعیت Cancelled است و مرحله‌ی آن دیگر قابل‌تغییر نیست."
+                    "fa": "بسته‌ی تدارکات در وضعیت لغوشده است و مرحله‌ی آن دیگر قابل‌تغییر نیست."
                   },
                   "when": "row['package-status'] == 'Cancelled'"
                 }
@@ -185,7 +185,7 @@
               },
               "missing": {
                 "en": "The package was not found.",
-                "fa": "Package یافت نشد."
+                "fa": "بسته‌ی تدارکات یافت نشد."
               },
               "model": "supply.procurement-package"
             }
@@ -255,14 +255,14 @@
                 {
                   "message": {
                     "en": "The package is Closed and its stage can no longer change.",
-                    "fa": "Package در وضعیت Closed است و مرحله‌ی آن دیگر قابل‌تغییر نیست."
+                    "fa": "بسته‌ی تدارکات در وضعیت بسته‌شده است و مرحله‌ی آن دیگر قابل‌تغییر نیست."
                   },
                   "when": "row['package-status'] == 'Closed'"
                 },
                 {
                   "message": {
                     "en": "The package is Cancelled and its stage can no longer change.",
-                    "fa": "Package در وضعیت Cancelled است و مرحله‌ی آن دیگر قابل‌تغییر نیست."
+                    "fa": "بسته‌ی تدارکات در وضعیت لغوشده است و مرحله‌ی آن دیگر قابل‌تغییر نیست."
                   },
                   "when": "row['package-status'] == 'Cancelled'"
                 }
@@ -288,7 +288,7 @@
       "redirect": "/p/procurement-package-details?id={packageId}",
       "success": {
         "en": "The package was closed out.",
-        "fa": "بسته بسته شد."
+        "fa": "بسته‌ی تدارکات بسته شد."
       }
     },
     "/a/procurement-package-communication-status": {
@@ -393,7 +393,7 @@
               },
               "missing": {
                 "en": "The package was not found.",
-                "fa": "Package یافت نشد."
+                "fa": "بسته‌ی تدارکات یافت نشد."
               },
               "model": "supply.procurement-package"
             }
@@ -1609,7 +1609,7 @@
           "kind": "text",
           "label": {
             "en": "Status (Open, Responded, Closed)",
-            "fa": "وضعیت (Open, Responded, Closed)"
+            "fa": "وضعیت (باز، پاسخ‌داده‌شده، بسته‌شده)"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1698,7 +1698,7 @@
           "kind": "text",
           "label": {
             "en": "Status (Open, Responded, Closed)",
-            "fa": "وضعیت (Open, Responded, Closed)"
+            "fa": "وضعیت (باز، پاسخ‌داده‌شده، بسته‌شده)"
           },
           "labelHidden": false,
           "multiple": false,

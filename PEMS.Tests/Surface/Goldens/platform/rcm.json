@@ -171,7 +171,7 @@
             "parameters": {
               "missing": {
                 "en": "The RCM decision was not found.",
-                "fa": "RCM Decision یافت نشد."
+                "fa": "تصمیم RCM یافت نشد."
               },
               "model": "reliability.rcm-decision",
               "permission": "RCMFMEA.Approve"
@@ -258,7 +258,7 @@
                 {
                   "message": {
                     "en": "Only RCM decisions in the APPROVED status can be applied (current status: {= upper(values.status)}).",
-                    "fa": "فقط تصمیمات RCM با وضعیت APPROVED قابل اعمال هستند (وضعیت فعلی: {= upper(values.status)})."
+                    "fa": "فقط تصمیمات RCM با وضعیت تأییدشده قابل اعمال هستند (وضعیت فعلی: {= upper(values.status)})."
                   },
                   "when": "values.status != 'approved'"
                 },
@@ -590,7 +590,7 @@
       "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
       "success": {
         "en": "The maintenance strategy was created or updated.",
-        "fa": "Maintenance Strategy ساخته یا به‌روزرسانی شد."
+        "fa": "استراتژی نگهداری ساخته یا به‌روزرسانی شد."
       }
     },
     "/a/rcm-decision-approve": {
@@ -644,7 +644,7 @@
             "parameters": {
               "missing": {
                 "en": "The failure mode was not found.",
-                "fa": "Failure Mode یافت نشد."
+                "fa": "حالت خرابی یافت نشد."
               },
               "model": "maintenance.failure-mode",
               "permission": "RCMFMEA.Edit"
@@ -893,7 +893,7 @@
       "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
       "success": {
         "en": "Returned to DRAFT.",
-        "fa": "به DRAFT بازگشت داده شد."
+        "fa": "به پیش‌نویس بازگشت داده شد."
       }
     },
     "/a/rcm-fmea-submit": {
@@ -911,7 +911,7 @@
                 {
                   "message": {
                     "en": "This analysis is not in the DRAFT status.",
-                    "fa": "این تحلیل در وضعیت DRAFT نیست."
+                    "fa": "این تحلیل در وضعیت پیش‌نویس نیست."
                   },
                   "when": "row.state != 'draft'"
                 }
@@ -952,7 +952,7 @@
       "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
       "success": {
         "en": "Functional failure created.",
-        "fa": "Functional Failure ساخته شد."
+        "fa": "خرابی کارکردی ساخته شد."
       }
     },
     "/a/rcm-functional-requirement-create": {
@@ -978,7 +978,7 @@
             ],
             "message": {
               "en": "A functional requirement with this code already exists on this class.",
-              "fa": "Functional Requirement ای با همین کد از قبل روی این کلاس وجود دارد."
+              "fa": "الزام کارکردی‌ای با همین کد از قبل روی این کلاس وجود دارد."
             }
           }
         ]
@@ -986,7 +986,7 @@
       "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
       "success": {
         "en": "Functional requirement created.",
-        "fa": "Functional Requirement ساخته شد."
+        "fa": "الزام کارکردی ساخته شد."
       }
     },
     "/a/rcm-reject": {
@@ -1024,7 +1024,7 @@
       "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
       "success": {
         "en": "Returned to DRAFT.",
-        "fa": "به DRAFT بازگشت داده شد."
+        "fa": "به پیش‌نویس بازگشت داده شد."
       }
     },
     "/a/rcm-submit": {
@@ -1042,7 +1042,7 @@
                 {
                   "message": {
                     "en": "This analysis is not in the DRAFT status.",
-                    "fa": "این تحلیل در وضعیت DRAFT نیست."
+                    "fa": "این تحلیل در وضعیت پیش‌نویس نیست."
                   },
                   "when": "row.state != 'draft'"
                 }

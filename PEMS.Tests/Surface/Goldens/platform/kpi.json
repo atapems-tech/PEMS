@@ -450,7 +450,7 @@
               "key": "'backlog_count'",
               "name": {
                 "en": "Open backlog (work orders)",
-                "fa": "دستورکارهای باز (Backlog)"
+                "fa": "دستورکارهای باز"
               },
               "section": {
                 "en": "Maintenance",
@@ -470,7 +470,7 @@
               "key": "'backlog_hours'",
               "name": {
                 "en": "Backlog planned hours",
-                "fa": "ساعت برنامه‌ریزی‌شده‌ی Backlog"
+                "fa": "ساعت برنامه‌ریزی‌شده‌ی بک‌لاگ"
               },
               "section": {
                 "en": "Maintenance",
@@ -490,7 +490,7 @@
               "key": "'backlog_overdue_pct'",
               "name": {
                 "en": "Backlog past due date",
-                "fa": "سهم Backlog عقب‌افتاده"
+                "fa": "سهم بک‌لاگ عقب‌افتاده"
               },
               "section": {
                 "en": "Maintenance",
@@ -510,7 +510,7 @@
               "key": "'wo_aging_days'",
               "name": {
                 "en": "Average backlog age",
-                "fa": "میانگین سن Backlog"
+                "fa": "میانگین سن بک‌لاگ"
               },
               "section": {
                 "en": "Maintenance",

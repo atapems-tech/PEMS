@@ -10,7 +10,7 @@
         "maxFileMb": 10,
         "noRow": {
           "en": "No employee is linked to your account; to save a photo or a signature your account must be linked to an Employee record.",
-          "fa": "کارمند مرتبط با این حساب کاربری یافت نشد - برای ثبت عکس/امضا باید حساب شما به یک رکورد Employee وصل باشد."
+          "fa": "کارمند مرتبط با این حساب کاربری یافت نشد - برای ثبت عکس/امضا باید حساب شما به یک رکورد کارمند وصل باشد."
         },
         "row": {
           "entity": "Employee",
@@ -34,7 +34,7 @@
         "folder": "signatures",
         "noRow": {
           "en": "No employee is linked to your account; to save a photo or a signature your account must be linked to an Employee record.",
-          "fa": "کارمند مرتبط با این حساب کاربری یافت نشد - برای ثبت عکس/امضا باید حساب شما به یک رکورد Employee وصل باشد."
+          "fa": "کارمند مرتبط با این حساب کاربری یافت نشد - برای ثبت عکس/امضا باید حساب شما به یک رکورد کارمند وصل باشد."
         },
         "row": {
           "entity": "Employee",

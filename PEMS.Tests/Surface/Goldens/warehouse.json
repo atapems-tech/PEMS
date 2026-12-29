@@ -3738,7 +3738,7 @@
       "template": "entity-list",
       "title": {
         "en": "Incoming receipt disposition",
-        "fa": "ثبت Disposition رسید ورودی"
+        "fa": "ثبت تعیین تکلیف رسید ورودی"
       }
     },
     "/p/warehouse.irn-disposition._detail": {
@@ -3829,7 +3829,7 @@
       "template": "entity-details",
       "title": {
         "en": "Incoming receipt disposition",
-        "fa": "ثبت Disposition رسید ورودی"
+        "fa": "ثبت تعیین تکلیف رسید ورودی"
       }
     },
     "/p/warehouse.irn-history": {
@@ -11031,7 +11031,7 @@
             "lookups": {},
             "message": {
               "en": "Disposition quantities cannot be negative.",
-              "fa": "مقادیر Disposition نمی‌توانند منفی باشند."
+              "fa": "مقادیر تعیین تکلیف نمی‌توانند منفی باشند."
             },
             "missing": false,
             "on": "update",
@@ -11045,7 +11045,7 @@
             "lookups": {},
             "message": {
               "en": "Accepted + Rejected + Hold of a line ({= (coalesce(values['accepted-quantity'], 0) + coalesce(values['rejected-quantity'], 0) + coalesce(values['hold-quantity'], 0))}) must equal exactly its received quantity ({received-quantity}).",
-              "fa": "جمع Accepted+Rejected+Hold هر خط ({= (coalesce(values['accepted-quantity'], 0) + coalesce(values['rejected-quantity'], 0) + coalesce(values['hold-quantity'], 0))}) باید دقیقاً برابر مقدار دریافتی آن ({received-quantity}) باشد."
+              "fa": "جمع پذیرفته، ردشده و معلق هر خط ({= (coalesce(values['accepted-quantity'], 0) + coalesce(values['rejected-quantity'], 0) + coalesce(values['hold-quantity'], 0))}) باید دقیقاً برابر مقدار دریافتی آن ({received-quantity}) باشد."
             },
             "missing": false,
             "on": "update",
@@ -39686,7 +39686,7 @@
           "roles": [],
           "title": {
             "en": "Record the disposition of every line",
-            "fa": "ثبت Disposition همه‌ی اقلام"
+            "fa": "ثبت تعیین تکلیف همه‌ی اقلام"
           },
           "to": "pending-approval"
         },
@@ -39701,7 +39701,7 @@
           "roles": [],
           "title": {
             "en": "Record the disposition of the lines",
-            "fa": "ثبت Disposition اقلام"
+            "fa": "ثبت تعیین تکلیف اقلام"
           },
           "to": "submitted"
         },
@@ -39716,7 +39716,7 @@
           "roles": [],
           "title": {
             "en": "Record the disposition of one line",
-            "fa": "ثبت Disposition یک قلم"
+            "fa": "ثبت تعیین تکلیف یک قلم"
           },
           "to": "submitted"
         },
@@ -39735,7 +39735,7 @@
           "roles": [],
           "title": {
             "en": "Send the recorded disposition of the lines",
-            "fa": "ارسال Disposition ثبت‌شده‌ی اقلام"
+            "fa": "ارسال تعیین تکلیف ثبت‌شده‌ی اقلام"
           },
           "to": "pending-approval"
         },

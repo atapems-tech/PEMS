@@ -387,7 +387,7 @@
                 {
                   "message": {
                     "en": "An NTP is only issued after the contract is signed or effective (current status: {state}).",
-                    "fa": "صدور NTP فقط پس از امضا (Signed) یا اثربخشی (Effective) قرارداد مجاز است (وضعیت فعلی: {state})."
+                    "fa": "صدور NTP فقط پس از امضا یا اثربخشی قرارداد مجاز است (وضعیت فعلی: {state})."
                   },
                   "when": "!(values.state in ['signed', 'effective'])"
                 }
@@ -731,7 +731,7 @@
       "redirect": "/p/contract-details?id={contractId}",
       "success": {
         "en": "The kick-off meeting was scheduled.",
-        "fa": "جلسه‌ی Kick-off برنامه‌ریزی شد."
+        "fa": "جلسه‌ی آغاز به کار برنامه‌ریزی شد."
       }
     },
     "/a/contract-sign": {
@@ -3892,7 +3892,7 @@
       "submits": "/a/contract-schedule-kickoff",
       "title": {
         "en": "Schedule the kick-off meeting",
-        "fa": "برنامه‌ریزی جلسه Kick-off"
+        "fa": "برنامه‌ریزی جلسه آغاز به کار"
       }
     },
     "/f/contract-schedule-kickoff/{id}": {
@@ -4019,7 +4019,7 @@
       "submits": "/a/contract-schedule-kickoff",
       "title": {
         "en": "Schedule the kick-off meeting",
-        "fa": "برنامه‌ریزی جلسه Kick-off"
+        "fa": "برنامه‌ریزی جلسه آغاز به کار"
       }
     },
     "/f/contract-sign": {
@@ -5044,7 +5044,7 @@
           "component": "def:related-table",
           "label": {
             "en": "Kick-off meetings",
-            "fa": "جلسات Kick-off"
+            "fa": "جلسات آغاز به کار"
           },
           "links": {
             "url": "/d/contract-kickoffs?f.id={{params.id|url}}"

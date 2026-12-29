@@ -3006,7 +3006,7 @@
             ],
             "message": {
               "en": "This asset number is already used.",
-              "fa": "این شماره Asset قبلاً استفاده شده است."
+              "fa": "این شماره دارایی قبلاً استفاده شده است."
             },
             "where": {
               "is-active": true
@@ -3018,7 +3018,7 @@
             ],
             "message": {
               "en": "This equipment already has an asset.",
-              "fa": "این تجهیز از قبل یک Asset دارد."
+              "fa": "این تجهیز از قبل یک دارایی دارد."
             },
             "whenChanged": true,
             "where": {
@@ -3459,7 +3459,7 @@
             },
             "message": {
               "en": "The selected parent was not found.",
-              "fa": "Parent انتخاب‌شده پیدا نشد."
+              "fa": "والد انتخاب‌شده پیدا نشد."
             },
             "missing": true,
             "show": {},
@@ -3474,7 +3474,7 @@
             },
             "message": {
               "en": "The selected parent {= lookups.above.code} is inactive.",
-              "fa": "Parent انتخاب‌شده ({= lookups.above.code}) غیرفعال است."
+              "fa": "والد انتخاب‌شده ({= lookups.above.code}) غیرفعال است."
             },
             "missing": false,
             "show": {},
@@ -3632,7 +3632,7 @@
             "ignoreEmpty": true,
             "message": {
               "en": "This equipment already has a mechanical equipment profile.",
-              "fa": "این تجهیز از قبل یک پروفایل Mechanical Equipment دارد."
+              "fa": "این تجهیز از قبل یک پروفایل تجهیز مکانیکی دارد."
             },
             "whenChanged": true
           }

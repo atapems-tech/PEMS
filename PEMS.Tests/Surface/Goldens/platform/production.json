@@ -152,7 +152,7 @@
       "redirect": "/p/production-batch-details?id={id}",
       "success": {
         "en": "The batch was released.",
-        "fa": "بچ Release شد."
+        "fa": "بچ آزادسازی شد."
       }
     },
     "/a/production-batch-submit-qc": {
@@ -516,7 +516,7 @@
       "redirect": "/p/production-order-details?id={id}",
       "success": {
         "en": "The order was released.",
-        "fa": "سفارش Release شد."
+        "fa": "سفارش آزادسازی شد."
       }
     },
     "/a/production-order-resume": {
@@ -1093,7 +1093,7 @@
                 {
                   "message": {
                     "en": "This output cannot be posted to stock: its batch is not released yet (status: {posted.batchStatus}). Only a released batch is posted to stock.",
-                    "fa": "این خروجی قابل ارسال به موجودی نیست - بچ مربوطه هنوز Released نشده (وضعیت فعلی: {posted.batchStatus}). فقط بچ‌های Released قابل ارسال به موجودی هستند."
+                    "fa": "این خروجی قابل ارسال به موجودی نیست - بچ مربوطه هنوز آزادشده نشده (وضعیت فعلی: {posted.batchStatus}). فقط بچ‌های آزادشده قابل ارسال به موجودی هستند."
                   },
                   "when": "posted.batchStatus != 'released'"
                 },
@@ -4614,21 +4614,21 @@
         {
           "label": {
             "en": "Hybrid",
-            "fa": "ترکیبی (Hybrid)"
+            "fa": "ترکیبی"
           },
           "value": "Hybrid"
         },
         {
           "label": {
             "en": "Process / Batch",
-            "fa": "فرآیندی / بچ (Process)"
+            "fa": "فرآیندی / بچ"
           },
           "value": "Process"
         },
         {
           "label": {
             "en": "Discrete",
-            "fa": "گسسته (Discrete)"
+            "fa": "گسسته"
           },
           "value": "Discrete"
         }
@@ -5114,7 +5114,7 @@
       "submits": "/a/production-batch-release",
       "title": {
         "en": "Release the batch",
-        "fa": "Release بچ"
+        "fa": "آزادسازی بچ"
       }
     },
     "/f/production-batch-release/{id}": {
@@ -5153,7 +5153,7 @@
       "submits": "/a/production-batch-release",
       "title": {
         "en": "Release the batch",
-        "fa": "Release بچ"
+        "fa": "آزادسازی بچ"
       }
     },
     "/f/production-batch-submit-qc": {
@@ -6384,7 +6384,7 @@
       "submits": "/a/production-order-release",
       "title": {
         "en": "Release the order",
-        "fa": "Release سفارش"
+        "fa": "آزادسازی سفارش"
       }
     },
     "/f/production-order-release/{id}": {
@@ -6423,7 +6423,7 @@
       "submits": "/a/production-order-release",
       "title": {
         "en": "Release the order",
-        "fa": "Release سفارش"
+        "fa": "آزادسازی سفارش"
       }
     },
     "/f/production-order-resume": {
@@ -11114,7 +11114,7 @@
           "component": "kpi-tile",
           "label": {
             "en": "Released orders",
-            "fa": "سفارش‌های Release"
+            "fa": "سفارش‌های آزادسازی"
           }
         },
         "k-runs": {
@@ -15472,7 +15472,7 @@
       "permission": "Production.View",
       "title": {
         "en": "Work Center Guide",
-        "fa": "راهنمای کامل مرکز کار (Work Center)"
+        "fa": "راهنمای کامل مرکز کار"
       }
     },
     "/p/production-work-centers": {
@@ -15636,7 +15636,7 @@
       "permission": "Production.View",
       "title": {
         "en": "Production Work Centers",
-        "fa": "مراکز کار تولید (Work Centers)"
+        "fa": "مراکز کار تولید"
       }
     },
     "/p/production.batch": {
@@ -20069,7 +20069,7 @@
             },
             "message": {
               "en": "An input is recorded only on a run in progress.",
-              "fa": "ثبت ورودی فقط برای اجرای در حال انجام (InProgress) مجاز است."
+              "fa": "ثبت ورودی فقط برای اجرای در حال انجام مجاز است."
             },
             "missing": false,
             "on": "create",
@@ -20184,7 +20184,7 @@
             },
             "message": {
               "en": "A loss is recorded only on a run in progress.",
-              "fa": "ثبت افت فقط برای اجرای در حال انجام (InProgress) مجاز است."
+              "fa": "ثبت افت فقط برای اجرای در حال انجام مجاز است."
             },
             "missing": false,
             "on": "create",
@@ -20373,7 +20373,7 @@
             },
             "message": {
               "en": "An output is recorded only on a run in progress.",
-              "fa": "ثبت خروجی فقط برای اجرای در حال انجام (InProgress) مجاز است."
+              "fa": "ثبت خروجی فقط برای اجرای در حال انجام مجاز است."
             },
             "missing": false,
             "on": "create",
@@ -20625,7 +20625,7 @@
             },
             "message": {
               "en": "Only a released or in-progress order can have a new run.",
-              "fa": "فقط سفارش‌های «Released» یا «InProgress» می‌توانند اجرای جدید داشته باشند."
+              "fa": "فقط سفارش‌های «آزادشده» یا «در حال انجام» می‌توانند اجرای جدید داشته باشند."
             },
             "missing": false,
             "on": "create",

@@ -16,7 +16,7 @@
               },
               "missing": {
                 "en": "The permit was not found.",
-                "fa": "Permit پیدا نشد."
+                "fa": "مجوز کار پیدا نشد."
               },
               "model": "permits.permit",
               "permission": "GasTest.Create",
@@ -115,7 +115,7 @@
                 {
                   "message": {
                     "en": "The validity period of gas tests is not set for this permit type: contact the administrator.",
-                    "fa": "دوره‌ی اعتبار تست گاز برای این نوع Permit پیکربندی نشده - با مدیر سیستم تماس بگیرید."
+                    "fa": "دوره‌ی اعتبار تست گاز برای این نوع مجوز کار پیکربندی نشده - با مدیر سیستم تماس بگیرید."
                   },
                   "when": "values.found != 'true'"
                 },
@@ -452,7 +452,7 @@
                 {
                   "message": {
                     "en": "This gas test does not belong to this permit.",
-                    "fa": "این تست گاز متعلق به این Permit نیست."
+                    "fa": "این تست گاز متعلق به این مجوز کار نیست."
                   },
                   "when": "number(row.permit) != number(values.permitId)"
                 }

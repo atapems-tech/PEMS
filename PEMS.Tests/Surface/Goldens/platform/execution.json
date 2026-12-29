@@ -96,21 +96,21 @@
                 {
                   "message": {
                     "en": "The reason of the emergency override is required.",
-                    "fa": "دلیل Emergency Override الزامی است."
+                    "fa": "دلیل عبور اضطراری الزامی است."
                   },
                   "when": "isEmpty(values.reason)"
                 },
                 {
                   "message": {
                     "en": "The status \"{row.state}\" does not allow an emergency override either: it must be Issued or Suspended.",
-                    "fa": "وضعیت «{row.state}» برای Emergency Override هم مناسب نیست - باید Issued یا Suspended باشد."
+                    "fa": "وضعیت «{row.state}» برای عبور اضطراری هم مناسب نیست - باید صادرشده یا معلق باشد."
                   },
                   "when": "not (row.state in ['issued', 'suspended'])"
                 },
                 {
                   "message": {
                     "en": "The permit has expired: an emergency override cannot pass over that.",
-                    "fa": "Permit منقضی شده - Emergency Override نمی‌تواند انقضای Permit را نادیده بگیرد."
+                    "fa": "مجوز کار منقضی شده - عبور اضطراری نمی‌تواند انقضای مجوز کار را نادیده بگیرد."
                   },
                   "when": "row['valid-to'] < now()"
                 }
@@ -132,7 +132,7 @@
       "stepUp": true,
       "success": {
         "en": "Emergency override recorded and work started.",
-        "fa": "Emergency Override ثبت و کار آغاز شد."
+        "fa": "عبور اضطراری ثبت و کار آغاز شد."
       }
     },
     "/a/execution-gate-start-work": {
@@ -210,7 +210,7 @@
             "parameters": {
               "missing": {
                 "en": "The permit was not found.",
-                "fa": "Permit پیدا نشد."
+                "fa": "مجوز کار پیدا نشد."
               },
               "model": "permits.permit",
               "permission": "ExecutionGate.StartWork"
@@ -282,7 +282,7 @@
       "stepUp": true,
       "success": {
         "en": "Work started: the permit is now Active.",
-        "fa": "کار آغاز شد - Permit به Active منتقل شد."
+        "fa": "کار آغاز شد - مجوز کار به فعال منتقل شد."
       }
     },
     "/f/execution-gate-emergency-override": {

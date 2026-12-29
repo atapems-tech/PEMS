@@ -129,7 +129,7 @@
                 {
                   "message": {
                     "en": "This finding is already linked to a work request.",
-                    "fa": "این یافته از قبل به یک Work Request متصل است."
+                    "fa": "این یافته از قبل به یک درخواست کار متصل است."
                   },
                   "when": "not isEmpty(values.workRequest)"
                 },
@@ -247,7 +247,7 @@
       "redirect": "/p/findings?f.equipmentId={equipmentId}",
       "success": {
         "en": "The work request was created from the finding.",
-        "fa": "Work Request از یافته ساخته شد."
+        "fa": "درخواست کار از یافته ساخته شد."
       }
     },
     "/d/finding-failure-causes": {
