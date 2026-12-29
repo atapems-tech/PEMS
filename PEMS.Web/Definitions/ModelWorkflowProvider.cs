@@ -228,17 +228,12 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
 
     private static CultureInfo ShownIn(string culture) => CultureInfo.GetCultureInfo(LanguageOf(culture));
 
-    /// <summary>The roles of the step or of its gate, else the permission of the gate, of the steps out of <paramref name="status"/> that make a row in the inbox (the forward steps),
+    /// <summary>The roles, else the permission of the gate, of the steps out of <paramref name="status"/> that make a row in the inbox (the forward steps),
     /// each once.</summary>
     public static IReadOnlyList<string> WaitingFor(RecordModel type, ModelFlow flow, string status)
         => flow.Leaving(status).Where(t => t.Inbox)
-            .SelectMany(t => (t.Roles, type.Gates?.Gates.GetValueOrDefault(t.Gate ?? "")) switch
-            {
-                ({ Count: > 0 } roles, _) => roles,
-                (_, { Roles: { Count: > 0 } roles }) => roles,
-                (_, { Permission: { } permission }) => [permission],
-                _ => (IReadOnlyList<string>)[],
-            })
+            .SelectMany(t => t.Roles.Count > 0 ? t.Roles : type.Gates?.Gates.GetValueOrDefault(t.Gate ?? "")?.Permission is { } p ? [p]
+            : (IReadOnlyList<string>)[])
             .Distinct(StringComparer.Ordinal).ToList();
 
     /// <summary>What is wrong with the place of a record in its flow: nobody may take the next step, or the stage is past its time.</summary>

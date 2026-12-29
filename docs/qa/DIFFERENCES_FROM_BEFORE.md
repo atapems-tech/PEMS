@@ -946,6 +946,7 @@ Words that changed (page or form: before → now):
 | PG38 | Improvement | State names, missing-work notes and the reasons of stock movements were written in the words of the code (JOB_PLAN_REQUIRED, WorkOrder #12) | They are plain words; old rows keep what they say | CMMS readiness; stock movements of a work order |
 | PG39 | Improvement | An import of vendor documents or of the document register wrote new vendors, orders and equipment straight into their tables | They are created as the form creates them: with the defaults, rules, uniqueness and history of their model; a row a rule refuses is named with the reason | Import a vendor document list with a new vendor and a new order |
 | PG40 | Limitation | With the supply module switched off these imports still made vendors and orders nobody could open | A line that needs one is refused while the module is off | Switch supply off, import a vendor document list |
+| PG41 | Improvement | In a form with a field named "item" (an effect of a workflow step, for example) fields that depend on a choice did not appear, and the form could not always be sent | They appear with the choice and the form is sent | Definition studio, a workflow, a step, Add an effect: choose each kind and add one |
 
 ## ERP definitions, fourth round (SCRUM-1501)
 

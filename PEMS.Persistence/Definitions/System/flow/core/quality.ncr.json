@@ -38,13 +38,13 @@
         "inbox": false,
         "effects": { "use": "disposition" }
       },
-      { "slug": "approve", "title": { "fa": "تأیید", "en": "Approve" }, "from": ["pending-approval"], "to": "dispositioned", "gate": "approve-disposition" },
+      { "slug": "approve", "title": { "fa": "تأیید", "en": "Approve" }, "from": ["pending-approval"], "to": "dispositioned", "roles": ["SystemAdmin", "QAManager"] },
       {
         "slug": "reject",
         "title": { "fa": "رد", "en": "Reject" },
         "from": ["pending-approval"],
         "to": "open",
-        "gate": "approve-disposition",
+        "roles": ["SystemAdmin", "QAManager"],
         "effects": [{ "kind": "set-field", "field": "disposition" }]
       },
       {
