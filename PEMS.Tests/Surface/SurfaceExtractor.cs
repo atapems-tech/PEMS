@@ -299,12 +299,16 @@ internal sealed partial class SurfaceExtractor(SurfaceWorld world)
             ["permission"] = Str(payload["permission"]), ["layout"] = Str(payload["layout"]), ["template"] = Str(payload["template"]), ["route"] = Str(payload["route"]),
         };
         var observer = new Observer();
-        var rendered = await _openRenderer.RenderAsync(result.Resolved, Request("page", key, []), CultureInfo.GetCultureInfo(SurfaceWorld.Culture), observer, ct);
+        var culture = CultureInfo.GetCultureInfo(SurfaceWorld.Culture);
+        var problems = (await _openRenderer.RenderAsync(result.Resolved, Request("page", key, []), culture, observer, ct)).Problems;
+        if (problems.Count > 0)   // the parts keep the names of the choices; what is wrong is told with their texts read, as the product shows the page
+            problems = (await _openRenderer.RenderAsync(new ResolvedDefinition(result.Resolved.Source, JsonNode.Parse(ParameterSettings.CheckedLists(payload.ToJsonString()))!),
+                Request("page", key, []), culture, null, ct)).Problems;
         var parts = new SortedDictionary<string, JsonNode?>(StringComparer.Ordinal);
         foreach (var (id, component, instance, _, _) in observer.Parts) parts[Unique(parts, id)] = Part(component, instance);
         entry["parts"] = Obj(parts);
         entry["partOrder"] = new JsonArray(observer.Parts.Select(p => (JsonNode?)p.Id).Distinct().ToArray());
-        if (rendered.Problems.Count > 0) entry["problems"] = Obj(rendered.Problems.Distinct().Order(StringComparer.Ordinal).Select(p => (p, (JsonNode?)true)));
+        if (problems.Count > 0) entry["problems"] = Obj(problems.Distinct().Order(StringComparer.Ordinal).Select(p => (p, (JsonNode?)true)));
         return entry;
     }
 

@@ -126,7 +126,8 @@ public sealed class DefinitionStudioTests
     public async Task A_model_is_published_undone_and_told_together_with_its_workflow()
     {
         var world = await NewAsync(("module", """{ "module": { "slug": "shop" } }"""), ("model", WithLife));
-        Assert.True((await world.Workbench.PublishAsync(Model, User)).Success);
+        var published = await world.Workbench.PublishAsync(Model, User);
+        Assert.True(published.Success, published.Message);
         Assert.Equal([Flow], (await world.Designer.FlowsAsync(Model, "en")).Select(f => f.Value));
         Assert.False(Assert.Single(await world.Designer.TreeAsync("shop"), r => r.Key == "shop.order").Draft);
 
