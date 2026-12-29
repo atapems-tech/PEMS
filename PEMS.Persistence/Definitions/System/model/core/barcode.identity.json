@@ -695,22 +695,12 @@
         "parts": {
           "header": [
             {
-              "id": "btn-back",
-              "component": "button",
-              "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Barcodes", "fa": "فهرست بارکدها" }, "icon": "bi-arrow-left", "href": "/p/barcodes" }
-            },
-            {
-              "id": "btn-scan",
-              "component": "button",
-              "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Scan or resolve", "fa": "اسکن یا شناسایی" }, "icon": "bi-upc-scan", "href": "/p/barcode-scan" }
-            },
-            {
-              "id": "btn-bulk",
-              "component": "button",
-              "settings": { "tone": "neutral" },
-              "inputs": { "label": { "en": "Bulk generate", "fa": "ساخت گروهی" }, "icon": "bi-grid-3x3-gap", "href": "/p/barcode-bulk" }
+              "id": "nav",
+              "blocks": [
+                { "href": "/p/barcodes", "text": { "en": "Barcodes", "fa": "فهرست بارکدها" } },
+                { "href": "/p/barcode-scan", "text": { "en": "Scan or resolve", "fa": "اسکن یا شناسایی" } },
+                { "href": "/p/barcode-bulk", "text": { "en": "Bulk generate", "fa": "ساخت گروهی" } }
+              ]
             }
           ],
           "content": [
