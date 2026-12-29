@@ -184,7 +184,8 @@
               },
               "columns": {
                 "run": "status",
-                "stage": "stage"
+                "stage": "stage",
+                "step": "step"
               },
               "match": {
                 "technicalQueryId": "recordId"
@@ -194,6 +195,9 @@
           },
           {
             "compute": {
+              "canAttach": "row.status != 'Closed'",
+              "canConfirmOrReopen": "row.step == 'pending-confirmation'",
+              "canRespond": "row.step == 'pending-response'",
               "workflowStage": "if(row.run == 'Running', row.stage, '')"
             }
           }
@@ -623,8 +627,8 @@
       "mode": "create",
       "submits": "/a/tq-raise",
       "title": {
-        "en": "New TQ / TSR / RFI",
-        "fa": "TQ / TSR / RFI جدید"
+        "en": "New Technical Query (TQ / TSR / RFI)",
+        "fa": "ثبت استعلام فنی جدید (TQ / TSR / RFI)"
       }
     },
     "/f/tq-raise/{id}": {
@@ -870,8 +874,8 @@
       "mode": "edit",
       "submits": "/a/tq-raise",
       "title": {
-        "en": "New TQ / TSR / RFI",
-        "fa": "TQ / TSR / RFI جدید"
+        "en": "New Technical Query (TQ / TSR / RFI)",
+        "fa": "ثبت استعلام فنی جدید (TQ / TSR / RFI)"
       }
     },
     "/f/tq-upload-attachment": {

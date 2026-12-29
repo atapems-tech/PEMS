@@ -394,19 +394,23 @@
         },
         "computed": [
           {
-            "expression": "row.status in ['Draft', 'Requested', 'RiskAssessment']",
+            "expression": "row.status == 'pending-risk-assessment'",
             "name": "canAssessRisk"
           },
           {
-            "expression": "row.status in ['RiskAssessed', 'PendingApproval', 'SeniorApproval']",
+            "expression": "row.status in ['pending-approval', 'pending-senior-approval']",
             "name": "canApproveOrReject"
           },
           {
-            "expression": "row.status in ['Approved', 'InImplementation', 'Closure']",
-            "name": "canImplementOrClose"
+            "expression": "row.status in ['approved', 'implementing']",
+            "name": "canImplement"
           },
           {
-            "expression": "row.status != 'Closed' and row.status != 'Rejected'",
+            "expression": "row.status in ['approved', 'implementing', 'pending-closure', 'senior-approved']",
+            "name": "canClose"
+          },
+          {
+            "expression": "row.status != 'closed' and row.status != 'rejected'",
             "name": "canAttach"
           }
         ],

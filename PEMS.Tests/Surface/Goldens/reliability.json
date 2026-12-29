@@ -7567,13 +7567,14 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/reliability-class?id={id}",
               "inlineActions": 1,
               "key": "code",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 110
+              "width": 115
             },
             "equipmentPopulation": {
               "actions": [],
@@ -8252,13 +8253,14 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/reliability-equipment?id={id}",
               "inlineActions": 1,
               "key": "tagNumber",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 130
+              "width": 150
             },
             "totalDowntimeHours": {
               "actions": [],
