@@ -56,7 +56,7 @@
           { "key": "responsible", "header": { "en": "Responsible", "fa": "مسئول" }, "width": 160 },
           { "key": "dueDate", "header": { "en": "Due", "fa": "سررسید" }, "type": "date" },
           { "key": "status", "type": "badge", "tones": { "Open": "info", "InProgress": "info", "Completed": "success" } },
-          { "key": "overdue", "header": { "en": "Overdue", "fa": "معوق" }, "width": 100 },
+          { "key": "overdue", "width": 100 },
           {
             "key": "_actions",
             "header": { "en": "Status", "fa": "وضعیت" },

@@ -113,7 +113,7 @@
             {
               "id": "new",
               "component": "button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": { "label": { "en": "New TQ / TSR / RFI", "fa": "ثبت استعلام فنی جدید" }, "icon": "bi-plus-lg", "href": "/f/tq-raise" }
             },
             {

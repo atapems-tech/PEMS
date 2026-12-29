@@ -25,3 +25,22 @@ def apart(docs: dict[str, dict]) -> dict[str, dict]:
             own = {"kind": kind, "key": key, "appKey": doc.get("appKey", "core"), "version": doc.get("version", 1)}
             out[f"{kind}/{own['appKey']}/{key}.json"] = {**own, **entry, "payload": payload}
     return out
+
+
+def holds(holder: dict, doc: dict) -> bool:
+    return any((d["kind"], d["key"]) == (doc["kind"], doc["key"]) for d in apart({"": holder}).values())
+
+
+def put(holder: dict, doc: dict) -> dict:
+    """The definition of a file with `doc` (one of `apart`) in its place: what the file holds beside it stays."""
+    section, kind = SECTIONS.get(holder["kind"], ("", ""))
+    held = holder["payload"].get(section)
+    if (doc["kind"], doc["key"]) == (holder["kind"], holder["key"]):
+        return {**doc, "payload": {**doc["payload"], section: held}} if held else doc
+    entry, payload = held[doc["key"]], doc["payload"]
+    if kind == "flow":   # the model it stands in is named by `named`, not in the file
+        said = entry["payload"].get("flow") or {}
+        head = {k: v for k, v in payload["flow"].items() if k in said or k not in ("model", "of")}
+        payload = {k: head if k == "flow" else v for k, v in payload.items() if k != "flow" or head or "flow" in entry["payload"]}
+    own = {k: doc[k] for k in ("title", "description") if k in doc} | {"payload": payload}
+    return {**holder, "payload": {**holder["payload"], section: {**held, doc["key"]: own}}}

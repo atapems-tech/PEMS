@@ -293,7 +293,7 @@
             {
               "id": "new",
               "component": "button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": { "label": { "en": "New work request", "fa": "درخواست کار جدید" }, "icon": "bi-plus-lg", "href": "/f/work-request-create" }
             },
             {

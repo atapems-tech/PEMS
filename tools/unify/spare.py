@@ -169,9 +169,21 @@ def size(node) -> int:
     return 1 + sum(map(size, node.values() if isinstance(node, dict) else node if isinstance(node, list) else ()))
 
 
+def _inside(node):
+    """The identity of an object and of every object in it."""
+    if isinstance(node, (dict, list)):
+        yield id(node)
+        for value in node.values() if isinstance(node, dict) else node:
+            yield from _inside(value)
+
+
 def without_spare(doc: dict) -> tuple[dict, Counter]:
     """The container without its spare properties, and the values each rule took out."""
-    found = [(rule, size(holder[name])) for rule, holder, name in spare(doc, short=True)]
+    pieces, found, own = {*_inside(doc["payload"].get("shared"))}, [], []
+    for rule, holder, name in spare(doc, short=True):
+        if id(holder) not in pieces:   # who uses a shared piece may stand in another container
+            own.append(len(found))
+        found.append((rule, size(holder[name])))
     asked = meaning(doc) if found else ""
 
     def out(sure: list[int], more: list[int]) -> list[int]:
@@ -181,7 +193,7 @@ def without_spare(doc: dict) -> tuple[dict, Counter]:
         half = len(more) // 2
         return sure if len(more) == 1 else out(out(sure, more[:half]), more[half:])
 
-    gone = out([], [*range(len(found))])
+    gone = out([], own)
     saved = Counter()
     for at in gone:
         saved[found[at][0]] += found[at][1]
@@ -207,7 +219,7 @@ def main() -> int:
             saved += less
             spares.append(path)
             if a.write:
-                (cv.ROOT / cv.DEFS / path).write_text(rd.written(new) + "\n", encoding="utf-8", newline="\n")
+                rd.write(new)
     print(f"{len(spares)} containers {'had' if a.write else 'have'} {sum(saved.values())} spare values", *(f"SPARE {p}" for p in spares if a.check), sep="\n")
     if a.saved:
         print(*(f"{n:6} {rule}" for rule, n in saved.most_common()), sep="\n")

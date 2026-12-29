@@ -2063,7 +2063,7 @@
                       { "key": "revision", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70, "type": "number" },
                       { "field": "statusText", "width": 120 },
                       { "key": "preparedBy", "width": 130 },
-                      { "key": "approvedBy", "header": { "en": "Approved by", "fa": "تأییدکننده" }, "width": 130 },
+                      { "key": "approvedBy", "width": 130 },
                       { "key": "approvedAt", "header": { "en": "Approved", "fa": "تأیید" }, "width": 120, "type": "date" },
                       {
                         "width": 240,
@@ -2134,7 +2134,7 @@
                       { "key": "revision", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70, "type": "number" },
                       { "field": "statusText", "width": 120 },
                       { "key": "preparedBy", "width": 130 },
-                      { "key": "approvedBy", "header": { "en": "Approved by", "fa": "تأییدکننده" }, "width": 130 },
+                      { "key": "approvedBy", "width": 130 },
                       { "key": "approvedAt", "header": { "en": "Approved", "fa": "تأیید" }, "width": 120, "type": "date" },
                       {
                         "width": 240,

@@ -133,8 +133,7 @@ def main() -> int:
         print(path, (payload.get("access") or {}).get(OF, ""),
             *(f"{f['slug']} = {f[CHOICES]}" for f in fields_of(made[path]) if isinstance(f.get(CHOICES), str)))
         if given.write:
-            file = cv.ROOT / cv.DEFS / path
-            file.write_text(rd.as_before(file.read_text(encoding="utf-8-sig"), made[path]), encoding="utf-8", newline="\n")
+            rd.write(made[path])
     print(f"{len(changed)} models")
     return 0
 

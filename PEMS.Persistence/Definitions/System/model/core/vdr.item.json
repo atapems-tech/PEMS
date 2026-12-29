@@ -240,7 +240,7 @@
           { "key": "revision", "width": 70, "type": "number", "header": { "en": "Rev", "fa": "ویرایش" } },
           { "key": "latestCategory", "width": 120, "header": { "en": "Latest Category", "fa": "آخرین دسته" } },
           { "key": "status", "header": null },
-          { "key": "overdue", "width": 95, "type": "bool", "header": { "en": "Overdue", "fa": "معوق" } }
+          { "key": "overdue", "width": 95, "type": "bool" }
         ],
         "width": 160,
         "buttons": [{ "key": "open", "label": { "en": "View", "fa": "مشاهده" }, "method": null }],

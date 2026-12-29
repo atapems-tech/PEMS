@@ -2498,7 +2498,7 @@
                       { "key": "path", "header": { "en": "Where", "fa": "محل" }, "width": 320 },
                       { "key": "missing", "header": { "en": "Missing language", "fa": "زبان ناقص" }, "width": 130 },
                       { "key": "shown", "header": { "en": "Shown instead", "fa": "متن جایگزین" }, "width": 260 },
-                      { "width": 140, "actions": [{ "key": "edit", "url": "{raw.editUrl}" }] }
+                      { "actions": [{ "key": "edit", "url": "{raw.editUrl}" }] }
                     ],
                     "texts": { "empty": { "en": "Every text has both languages", "fa": "همه متن‌ها هر دو زبان را دارند" } }
                   }

@@ -139,7 +139,7 @@
         "title": { "en": "Revisions of a document", "fa": "بازنگری‌های مدرک" },
         "table": "def:related-table",
         "columns": [
-          { "key": "revision", "header": { "en": "Revision", "fa": "بازنگری" }, "width": 90 },
+          { "key": "revision", "width": 90 },
           { "key": "statusText", "width": 120, "header": { "en": "Revision status", "fa": "وضعیت بازنگری" } },
           { "key": "reasonText", "header": { "en": "Reason", "fa": "دلیل" }, "width": 160 },
           { "key": "createdBy", "header": { "en": "Created By", "fa": "ایجادکننده" } },

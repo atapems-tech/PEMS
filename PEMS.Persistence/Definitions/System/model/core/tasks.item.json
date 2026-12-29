@@ -840,7 +840,7 @@
           { "key": "status", "width": 120 },
           { "key": "priority", "width": 100 },
           { "key": "assignee", "width": 160 },
-          { "key": "dueDate", "type": "date", "header": { "en": "Due date", "fa": "سررسید" } },
+          { "key": "dueDate", "type": "date" },
           { "key": "overdue", "width": 90, "type": "bool" },
           { "key": "points", "width": 80, "type": "number", "header": { "en": "Points", "fa": "امتیاز" } },
           { "key": "sprint", "width": 160 },
