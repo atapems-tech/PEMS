@@ -14,8 +14,8 @@
       "help-access": {
         "title": { "fa": "نویسندگان راهنما", "en": "Help writers" },
         "description": {
-          "fa": "نویسندگان راهنما: نقش‌هایی که پیش‌تر آن را مدیریت می‌کردند (SystemAdmin و EngineeringManager).",
-          "en": "Who writes the help: the roles that administered it before (SystemAdmin, EngineeringManager)."
+          "fa": "نویسندگان راهنما: مدیر سامانه و مدیر مهندسی.",
+          "en": "Who writes the help: the system administrator and the engineering manager."
         },
         "payload": {
           "module": "Help",

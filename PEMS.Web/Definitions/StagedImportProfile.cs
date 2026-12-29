@@ -1,5 +1,4 @@
 using System.Text.Json.Nodes;
-using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
 using PEMS.UI.Abstractions;
 
@@ -18,7 +17,6 @@ public static class StagedImportProfile
     public static TranslatableText DifferentImport => EngineText("stagedImport.batchBelongsDifferentImport");
 
     private static readonly IReadOnlyCollection<string> SheetModes = ["all", "first", "named", "most-rows"];
-    private static readonly Regex PropertyName = new("^[A-Za-z][A-Za-z0-9-]{0,63}$", RegexOptions.Compiled);
     private static readonly IReadOnlyCollection<string> MatchWays = ["code", "name", "aliases", "import-aliases", "loose"];
 
     /// <summary>The <c>profileKey</c> a stage writes on its batch: its <c>profile</c> (its own action key) when given, else the target type's key, as
@@ -131,6 +129,7 @@ public static class StagedImportProfile
         CheckHeader(p["header"], errors);
         CheckSkipRow(p["skipRowWhen"], errors);
         CheckLookups(p["lookups"], errors);
+        errors.Expect(p["links"], IsLinks, "/links", LinksShape);
         errors.Expect(p["values"], v => v is JsonObject o
             && o.All(x => IsTextMap(x.Value)), "/values", "values maps a field to { old text: new text }; the old text * stands for every other text.");
         StagedImportGroups.Validate(p["groups"], errors);
@@ -222,17 +221,26 @@ public static class StagedImportProfile
             "missing is error, warn, ignore, create or file.");
         errors.ExpectOptionalField(lookup["source"], at + "/source");
         if (Str(lookup["missing"]) == "create" && lookup["create"] is not JsonObject { Count: > 0 })
-            errors.Required(at + "/create", "A lookup that creates a missing row names the properties to set (create.values).");
+            errors.Required(at + "/create", "A lookup that creates a missing row names the fields to set (create.values).");
+        errors.Expect((lookup["create"] as JsonObject)?["values"], IsRow, at + "/create/values", "values maps a field of the model to its value.");
         errors.Expect(lookup["whenBlank"], v => !string.IsNullOrWhiteSpace(Str(v)), at + "/whenBlank", "whenBlank is the text used when the cell is empty.");
         errors.Expect(lookup["else"], v => Str(v) == "first", at + "/else", "else is first.");
-        errors.Expect(lookup["scope"], IsTextMap, at + "/scope", "scope maps an entity property to a field of the row.");
+        errors.Expect(lookup["scope"], IsTextMap, at + "/scope", "scope maps a field of the list to a field of the row.");
         errors.ExpectOptionalField(lookup["within"], at + "/within");
         if (StagedImportConfirm.Problem(lookup["agree"]) is { } notAgree) errors.WrongType(at + "/agree", notAgree);
-        // code, name, aliases and parent of a lookup name a field of the list or, for a platform entity, a property of it (letters, digits, dash)
         foreach (var key in new[] { "code", "name", "aliases", "parent" })
-            errors.Expect(lookup[key], v => Str(v) is { } name
-                && PropertyName.IsMatch(name), at + "/" + key, key + " is a field of the list or a property of the entity.");
+            errors.Expect(lookup[key], v => Slug.IsValid(Str(v)), at + "/" + key, key + " is a field of the list.");
+        errors.Expect(lookup["model"], v => RecordSql.IsModel(Str(v)), at + "/model", "model is the model whose rows are looked up (module.model).");
+        RecordAccess.CheckPermission(lookup[RecordAccess.Permission], at + "/" + RecordAccess.Permission, errors);
     }
+
+    private const string LinksShape = "links is a list of { model, name, only, ifMade, when, unique, values, chain }; values maps a field of the model to its "
+        + "value.";
+
+    private static bool IsLinks(JsonNode? node)
+        => node is JsonArray links && links.All(x => x is JsonObject link && RecordSql.IsModel(Str(link["model"])) && IsRow(link["values"]));
+
+    private static bool IsRow(JsonNode? values) => values is JsonObject { Count: > 0 } row && row.All(x => Slug.IsValid(x.Key));
 
     private static void CheckGroup(JsonObject group, string at, List<DefinitionFieldError> errors)
     {
@@ -254,9 +262,7 @@ public static class StagedImportProfile
         errors.Expect(group["replace"], IsYesNo, at + "/replace", "replace is true or false.");
         errors.Expect(group["fromRepeat"], IsYesNo, at + "/fromRepeat", "fromRepeat is true or false.");
         errors.Expect(group["lookups"], v => v is JsonObject, at + "/lookups", "lookups maps a field of the child to its lookup rules.");
-        errors.Expect(group["links"], v => v is JsonArray links
-            && links.All(x => x is JsonObject link && !string.IsNullOrWhiteSpace(Str(link["entity"])) && link["values"] is JsonObject), at + "/links",
-            "links is a list of { entity, name, only, ifMade, when, unique, values, chain }.");
+        errors.Expect(group["links"], IsLinks, at + "/links", LinksShape);
         errors.ExpectOptionalFields(group["lenient"], at + "/lenient");
     }
 

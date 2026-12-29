@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "en": "Vendor documents (VDR)", "fa": "مدارک سازندگان (VDR)" },
   "description": {
-    "en": "The definitions of vendor documents (vdr), moved from the shared definitions of the platform by their old keys.",
-    "fa": "تعریف‌های مدارک سازندگان (VDR)، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
+    "en": "Vendor documents (VDR), with their submissions and reviews.",
+    "fa": "مدارک سازندگان (VDR)، با ارسال‌ها و بررسی‌هایشان."
   },
   "payload": {
     "module": { "slug": "vdr", "enabled": true },
@@ -38,8 +38,8 @@
         "vendorId": {
           "from": "vendorName",
           "field": "vendor",
-          "by": "Name",
-          "create": { "values": { "Name": "{text}", "RiskLevel": "Unknown", "IsActive": true, "CreatedDate": "{now}" } }
+          "by": "name",
+          "create": { "values": { "name": "{text}", "risk-level": "Unknown" } }
         }
       }
     },

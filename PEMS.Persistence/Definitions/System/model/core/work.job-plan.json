@@ -61,7 +61,7 @@
           { "key": "taskCount", "header": { "en": "Tasks", "fa": "مراحل" }, "type": "number" },
           { "key": "planUsageCount", "header": { "en": "Used by plans", "fa": "استفاده" }, "width": 100, "type": "number" },
           { "key": "permitRequired", "header": { "en": "Permit", "fa": "مجوز" } },
-          { "key": "lOTORequired", "header": { "en": "LOTO", "fa": "LOTO" } },
+          { "key": "lotoRequired", "formerKey": "lOTORequired", "header": { "en": "LOTO", "fa": "LOTO" } },
           "isActive"
         ],
         "width": 80,
@@ -87,7 +87,7 @@
               { "name": "planUsageCount", "model": "work.pm-plan", "parent": "job-plan", "on": "id", "everyRow": true, "where": { "is-active": true } }
             ],
             "permission": "JobPlan.View",
-            "as": { "lOTORequired": "loto-required", "jobPlanId": "id" }
+            "as": { "lotoRequired": "loto-required", "jobPlanId": "id" }
           }
         }
       }
@@ -167,7 +167,7 @@
                 { "key": "safetyRequirements" },
                 "equipmentClass",
                 { "key": "permitRequired" },
-                "lOTORequired",
+                "lotoRequired",
                 { "key": "isActive", "type": null }
               ]
             },
@@ -197,7 +197,7 @@
                 "equipmentClassId",
                 "permitRequired",
                 "isActive",
-                { "lOTORequired": "loto-required", "jobPlanId": "id" }
+                { "lotoRequired": "loto-required", "jobPlanId": "id" }
               ],
               "lookups": { "equipmentClass": "equipment-class.name" },
               "permission": "JobPlan.View"

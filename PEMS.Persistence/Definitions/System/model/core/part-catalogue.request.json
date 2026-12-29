@@ -667,9 +667,9 @@
                 "let": { "new-maker": "lower(text(coalesce(values.isNewManufacturer, ''))) in ['true', 'on']" },
                 "manufacturerId": "if(let.new-maker, '', coalesce(values.manufacturerId, ''))",
                 "newName": "if(let.new-maker, upper(collapse(coalesce(values.newManufacturerName, ''))), '')",
-                "number": "if(lower(coalesce(values.local, '')) == 'true', 'NO_PART_NR', trim(coalesce(values.manufacturerPartNumber, '')))",
-                "minimum": "if(upper(trim(coalesce(values.method, ''))) == 'A', '0', coalesce(values.minimumStock, ''))",
-                "maximum": "if(upper(trim(coalesce(values.method, ''))) == 'A', '0', coalesce(values.maxConsumptionRate, ''))",
+                "number": "if(lower(coalesce(values.local, '')) == 'true', 'NO_PART_NR', trim(values.manufacturerPartNumber))",
+                "minimum": "if(upper(trim(values.method)) == 'A', '0', coalesce(values.minimumStock, ''))",
+                "maximum": "if(upper(trim(values.method)) == 'A', '0', coalesce(values.maxConsumptionRate, ''))",
                 "asset": "if(values.assetType == 'FixedAsset' or values.assetType == 'LowValueAsset', values.assetType, 'None')",
                 "critical": "if(lower(coalesce(values.critical, '')) == 'true', 'true', 'false')",
                 "capital": "if(lower(coalesce(values.capital, '')) == 'true', 'true', 'false')"
@@ -737,8 +737,8 @@
               "handler": "values.compute",
               "compute": {
                 "let": {
-                  "other-name": "values.type == 'Change' and not isEmpty(trim(coalesce(values.oldName, ''))) and upper(alphanumeric(values.oldName)) != upper(alphanumeric(coalesce(values.makerName, values.newName, '')))",
-                  "other-code": "values.type == 'Change' and not isEmpty(trim(coalesce(values.oldCode, ''))) and upper(alphanumeric(values.oldCode)) != upper(alphanumeric(coalesce(values.number, '')))",
+                  "other-name": "values.type == 'Change' and not isEmpty(values.oldName) and upper(alphanumeric(values.oldName)) != upper(alphanumeric(coalesce(values.makerName, values.newName, '')))",
+                  "other-code": "values.type == 'Change' and not isEmpty(values.oldCode) and upper(alphanumeric(values.oldCode)) != upper(alphanumeric(coalesce(values.number, '')))",
                   "text": "upper(coalesce(values.fft, ''))"
                 },
                 "base": "collapse(coalesce(values.fft, ''))",
@@ -1210,7 +1210,7 @@
               "handler": "values.compute",
               "refuse": [
                 { "when": "values.type != 'Change'", "message": { "en": "This is not a Change request.", "fa": "این درخواست از نوع تغییر نیست." } },
-                { "when": "isEmpty(trim(coalesce(values.existingPartNumber, '')))", "message": { "en": "This field is required.", "fa": "این فیلد الزامی است." } }
+                { "when": "isEmpty(values.existingPartNumber)", "message": { "en": "This field is required.", "fa": "این فیلد الزامی است." } }
               ],
               "compute": { "part": "trim(values.existingPartNumber)" },
               "values": { "type": "step:req.request-type" }
@@ -1421,13 +1421,13 @@
                   "message": { "en": "This request has no step you can act on.", "fa": "این درخواست گامی ندارد که شما بتوانید روی آن اقدام کنید." }
                 },
                 {
-                  "when": "values.action == 'Cancel' and isEmpty(trim(coalesce(values.comment, '')))",
+                  "when": "values.action == 'Cancel' and isEmpty(values.comment)",
                   "message": { "en": "A comment is required.", "fa": "توضیح الزامی است." }
                 }
               ],
               "compute": {
                 "transition": "if(values.action == 'Approve', 'approve-' + coalesce(values.route, ''), lower(values.action))",
-                "number": "if(isEmpty(trim(coalesce(values.partNumber, ''))) and values.type == 'Change', coalesce(values.existing, ''), trim(coalesce(values.partNumber, '')))"
+                "number": "if(isEmpty(values.partNumber) and values.type == 'Change', coalesce(values.existing, ''), trim(values.partNumber))"
               },
               "values": { "status": "step:req.status", "route": "step:req.route-status", "type": "step:req.request-type", "existing": "step:req.existing-part-number" }
             },
@@ -2028,24 +2028,24 @@
                   "changeBox": "if(row.requestType == 'Change', '☒ CHANGE', '☐ CHANGE')",
                   "partNumber": "coalesce(row.assigned, row.existing, '')",
                   "technicalClass": "coalesce(row.className, '')",
-                  "material": "if(isEmpty(trim(coalesce(row.materialText, ''))), 'N/A', row.materialText)",
+                  "material": "if(isEmpty(row.materialText), 'N/A', row.materialText)",
                   "allAttributes": "trim(trim(coalesce(row.fft, '')) + ' ' + coalesce(row.otherText, ''))",
-                  "attributes": "if(isEmpty(trim(coalesce(row.allAttributes, ''))), 'N/A', row.allAttributes)",
-                  "equipmentSerial": "if(isEmpty(trim(coalesce(row.equipmentSerialNo, ''))), 'N/A', row.equipmentSerialNo)",
-                  "sparePartSerial": "if(isEmpty(trim(coalesce(row.spareSerialNo, ''))), 'N/A', row.spareSerialNo)",
-                  "equipmentDocNo": "if(isEmpty(trim(coalesce(row.documentNo, ''))), 'N/A', row.documentNo)",
+                  "attributes": "if(isEmpty(row.allAttributes), 'N/A', row.allAttributes)",
+                  "equipmentSerial": "if(isEmpty(row.equipmentSerialNo), 'N/A', row.equipmentSerialNo)",
+                  "sparePartSerial": "if(isEmpty(row.spareSerialNo), 'N/A', row.spareSerialNo)",
+                  "equipmentDocNo": "if(isEmpty(row.documentNo), 'N/A', row.documentNo)",
                   "maker": "if(row.isNewMaker == true, row.newMaker, row.makerName)",
-                  "manufacturerName": "if(isEmpty(trim(coalesce(row.maker, ''))), 'N/A', row.maker)",
-                  "manufacturerPartNo": "if(isEmpty(trim(coalesce(row.makerNumber, ''))), 'N/A', row.makerNumber)",
-                  "manufacturerDwgNo": "if(isEmpty(trim(coalesce(row.drawingNo, ''))), 'N/A', row.drawingNo)",
+                  "manufacturerName": "if(isEmpty(row.maker), 'N/A', row.maker)",
+                  "manufacturerPartNo": "if(isEmpty(row.makerNumber), 'N/A', row.makerNumber)",
+                  "manufacturerDwgNo": "if(isEmpty(row.drawingNo), 'N/A', row.drawingNo)",
                   "supplierShown": "coalesce(row.supplierName, '')",
-                  "supplierPartNo": "if(isEmpty(trim(coalesce(row.supplierNumber, ''))), 'N/A', row.supplierNumber)",
-                  "relatedTags": "if(isEmpty(trim(coalesce(row.tags, ''))), 'N/A', row.tags)"
+                  "supplierPartNo": "if(isEmpty(row.supplierNumber), 'N/A', row.supplierNumber)",
+                  "relatedTags": "if(isEmpty(row.tags), 'N/A', row.tags)"
                 }
               },
               {
                 "compute": {
-                  "supplierName": "if(isEmpty(trim(coalesce(row.supplierShown, ''))), 'N/A', row.supplierShown)",
+                  "supplierName": "if(isEmpty(row.supplierShown), 'N/A', row.supplierShown)",
                   "minStock": "if(row.minimum == null, '', text(row.minimum))",
                   "maxConsumption": "if(row.maximum == null, '', text(row.maximum))",
                   "installedQuantity": "coalesce(row.quantities, '')",

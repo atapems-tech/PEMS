@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "fa": "قلم رسید ورودی", "en": "Incoming receipt line" },
   "description": {
-    "fa": "یک قلم رسید ورودی روی جدول IrnReceiptLines: فهرست اقلام یک رسید و افزودن قلم تا وقتی رسید پیش‌نویس است. مقدارهای پذیرفته، ردشده و معلق را هنوز سرویس چرخه‌ی عمر می‌نویسد.",
-    "en": "One line of a goods receipt on the table IrnReceiptLines: the lines of a receipt and adding a line while the receipt is a Draft. The accepted, rejected and hold quantities are still written by the lifecycle service."
+    "fa": "یک قلم رسید ورودی روی جدول IrnReceiptLines: قلم تا وقتی رسید پیش‌نویس است افزوده می‌شود و گام‌های رسید مقدارهای پذیرفته، ردشده و معلق را تعیین می‌کنند.",
+    "en": "One line of a goods receipt on the table IrnReceiptLines: lines are added while the receipt is a draft, and the steps of the receipt set the accepted, rejected and hold quantities."
   },
   "payload": {
     "model": { "module": "warehouse", "slug": "irn-line", "titleField": "material-item" },

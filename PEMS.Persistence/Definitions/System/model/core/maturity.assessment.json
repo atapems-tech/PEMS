@@ -72,8 +72,8 @@
           "submitLabel": { "en": "Save", "fa": "ثبت" },
           "save": {
             "description": {
-              "en": "Saves a maturity assessment with one row per sub-process of its process, from the level-1 criteria (the old maturity-assessment-create, SCRUM-1309); the flow starts with the record.",
-              "fa": "ارزیابی بلوغ را با یک ردیف برای هر زیرفرآیند فرآیندش، از معیارهای سطح ۱، ثبت می‌کند (جایگزین maturity-assessment-create، SCRUM-1309)؛ گردش‌کار با ثبت رکورد آغاز می‌شود."
+              "en": "Saves a maturity assessment with one row per sub-process of its process, from the level-1 criteria; the flow starts with the record.",
+              "fa": "ارزیابی بلوغ را با یک ردیف برای هر زیرفرآیند فرآیندش، از معیارهای سطح ۱، ثبت می‌کند؛ گردش‌کار با ثبت رکورد آغاز می‌شود."
             },
             "permission": "maturity.assessment.write",
             "success": {

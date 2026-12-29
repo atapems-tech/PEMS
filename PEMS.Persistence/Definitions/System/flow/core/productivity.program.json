@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "en": "Transformation program", "fa": "برنامه‌ی تحول" },
   "description": {
-    "en": "Transformation program: the status lifecycle of productivity.program. Converted from the workflow productivity-program (SCRUM-1307); legacy maps its stages and ends for the cut-over.",
-    "fa": "برنامه‌ی تحول: چرخه‌ی وضعیت productivity.program. برگردانده از گردش‌کار productivity-program (SCRUM-1307)؛ legacy مرحله‌ها و پایان‌های آن را برای جابه‌جایی نگاشت می‌کند."
+    "en": "A transformation program from the approval of its charter to its close.",
+    "fa": "برنامه‌ی تحول از تأیید منشور تا پایان برنامه."
   },
   "payload": {
     "flow": { "slug": "program", "model": "program" },

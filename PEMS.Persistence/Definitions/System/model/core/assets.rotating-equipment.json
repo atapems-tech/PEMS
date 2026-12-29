@@ -69,7 +69,7 @@
         "width": 120,
         "args": { "id": "rotating" },
         "rows": {
-          "title": { "en": "Mechanical equipment rotating", "fa": "تجهیز مکانیکی Rotating" },
+          "title": { "en": "Rotating part of a mechanical equipment", "fa": "بخش دوار تجهیز مکانیکی" },
           "fields": ["id", "equipmentType", "flowRate", "head", "speed-rpm", "power-kw", "driverType", "bearingType", "lubricationType", "description"],
           "where": { "mechanical-equipment": "param:id", "is-active": true },
           "as": { "speedRPM": "speed-rpm", "powerKW": "power-kw" }

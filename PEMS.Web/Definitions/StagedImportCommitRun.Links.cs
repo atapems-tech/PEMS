@@ -13,10 +13,10 @@ internal sealed partial class StagedImportCommitRun
         Dictionary<string, object?> values, Func<string, object?>? outer)
     {
         if (creates is not { Count: > 0 } || specs is null) return null;
-        foreach (var name in StagedImportEntities.Order(specs, creates.Keys))
+        foreach (var name in StagedImportRows.Order(specs, creates.Keys))
         {
             if (specs[name] is not JsonObject spec || !creates.TryGetValue(name, out var text) || type.Field(name) is not { } field) continue;
-            var (id, refusal) = await _entities.EnsureAsync(field, spec, text, n => values.TryGetValue(n, out var v) ? v : outer?.Invoke(n), ct);
+            var (id, refusal) = await _others.EnsureAsync(field, spec, text, n => values.TryGetValue(n, out var v) ? v : outer?.Invoke(n), ct);
             if (refusal is not null) return refusal;
             if (id is not null) values[field.Name] = id;
         }
@@ -69,7 +69,7 @@ internal sealed partial class StagedImportCommitRun
             if (await RecordWrites.CreateRowAsync(services, _db, type, values, _user, invocation.Roles, null, flow, rules, rollups: false, ct) is { } refused)
                 return StagedImportRuns.Reason(refused);
             foreach (var made in Objects(group["links"]))
-                if ((await _entities.LinkAsync(made, n => values.TryGetValue(n, out var v) ? v : Outer(n), ct)).Refusal is { } notLinked) return notLinked;
+                if ((await _others.LinkAsync(made, n => values.TryGetValue(n, out var v) ? v : Outer(n), ct)).Refusal is { } notLinked) return notLinked;
         }
         return null;
     }
@@ -94,7 +94,7 @@ internal sealed partial class StagedImportCommitRun
     private async Task<TranslatableText?> LinkAsync(JsonObject link, int at, Func<string, object?> token, bool isLast, Made made)
     {
         if (!StagedImportCommitAction.LinkApplies(link, isLast, made.New)) return null;
-        var result = await _entities.LinkAsync(link, n => made.Keys.TryGetValue(n, out var key) ? key : token(n), ct);
+        var result = await _others.LinkAsync(link, n => made.Keys.TryGetValue(n, out var key) ? key : token(n), ct);
         if (result.Refusal is not null) return result.Refusal;
         if (result.Id is not { } id) return null;
         if (Str(link["name"]) is { } name)
@@ -103,7 +103,7 @@ internal sealed partial class StagedImportCommitRun
             made.New[name] = result.Made;
         }
         if (result.Made && Str(link["chain"]) is { } chain && made.Before.TryGetValue(at, out var earlier)
-            && await _entities.SetAsync(Str(link["entity"])!, earlier, chain, id, ct) is { } notChained) return notChained;
+            && await _others.SetAsync(Str(link["model"]), earlier, chain, id, ct) is { } notChained) return notChained;
         made.Before[at] = id;
         return null;
     }

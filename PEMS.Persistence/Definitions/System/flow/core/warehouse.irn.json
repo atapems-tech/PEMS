@@ -44,7 +44,7 @@
     "statuses": [
       { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
       { "slug": "submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" } },
-      { "slug": "pending-approval", "title": { "fa": "در انتظار تأیید", "en": "PendingApproval" } },
+      { "slug": "pending-approval", "title": { "fa": "در انتظار تأیید", "en": "Pending approval" } },
       { "slug": "closed", "title": { "en": "Closed", "fa": "بسته‌شده" } },
       { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true }
     ],

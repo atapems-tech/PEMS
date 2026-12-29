@@ -912,10 +912,10 @@
                   "fa": "این مدرک هنوز به یک MR واقعی وصل نشده (فقط شماره‌ی خام MR ثبت شده). طبق روال پروژه، پیش از شماره‌گذاری رسمی باید این ارتباط از طریق کاوشگر روابط تأیید شود.",
                   "en": "This document is not linked to a real MR yet (only the raw MR number is recorded). Per the project procedure, confirm the link in the Relationship Explorer before the official numbering."
                 },
-                "project.plant-code": { "fa": "پروژه‌ی این مدرک کد پلنت (PlantCode) ندارد.", "en": "The project of this document has no plant code (PlantCode)." },
-                "project.unit-code": { "fa": "پروژه‌ی این مدرک کد واحد (UnitCode) ندارد.", "en": "The project of this document has no unit code (UnitCode)." },
-                "vendor.vendor-code": { "fa": "فروشنده‌ی این مدرک کد فروشنده (VendorCode) ندارد.", "en": "The vendor of this document has no vendor code (VendorCode)." },
-                "material-code": { "fa": "کد متریال (MaterialCode) برای این مدرک ثبت نشده.", "en": "The material code (MaterialCode) is not recorded for this document." }
+                "project.plant-code": { "fa": "پروژه‌ی این مدرک کد پلنت ندارد.", "en": "The project of this document has no plant code." },
+                "project.unit-code": { "fa": "پروژه‌ی این مدرک کد واحد ندارد.", "en": "The project of this document has no unit code." },
+                "vendor.vendor-code": { "fa": "فروشنده‌ی این مدرک کد فروشنده ندارد.", "en": "The vendor of this document has no vendor code." },
+                "material-code": { "fa": "کد متریال برای این مدرک ثبت نشده.", "en": "The material code is not recorded for this document." }
               }
             }
           ]
@@ -952,11 +952,11 @@
                   "fa": "این مدرک هنوز به یک MR واقعی وصل نشده (فقط شماره‌ی خام MR ثبت شده). طبق روال پروژه، پیش از شماره‌گذاری رسمی باید این ارتباط از طریق کاوشگر روابط تأیید شود.",
                   "en": "This document is not linked to a real MR yet (only the raw MR number is recorded). Per the project procedure, confirm the link in the Relationship Explorer before the official numbering."
                 },
-                "project.job-number": { "fa": "پروژه‌ی این مدرک شماره‌ی کار (JobNumber) ندارد.", "en": "The project of this document has no job number (JobNumber)." },
-                "project.unit-code": { "fa": "پروژه‌ی این مدرک کد واحد (UnitCode) ندارد.", "en": "The project of this document has no unit code (UnitCode)." },
+                "project.job-number": { "fa": "پروژه‌ی این مدرک شماره‌ی کار ندارد.", "en": "The project of this document has no job number." },
+                "project.unit-code": { "fa": "پروژه‌ی این مدرک کد واحد ندارد.", "en": "The project of this document has no unit code." },
                 "typology-code": {
-                  "fa": "کد تایپولوژی مدرک فروشنده (TypologyCode - پیوست 3) برای این مدرک ثبت نشده.",
-                  "en": "The vendor document typology code (TypologyCode - Appendix 3) is not recorded for this document."
+                  "fa": "کد تایپولوژی مدرک فروشنده (پیوست 3) برای این مدرک ثبت نشده.",
+                  "en": "The vendor document typology code (Appendix 3) is not recorded for this document."
                 }
               }
             }
@@ -1314,8 +1314,8 @@
                   "equipmentId": {
                     "from": "equipmentTag",
                     "field": "equipment",
-                    "by": "TagNumber",
-                    "prefer": { "ProjectId": "project" },
+                    "by": "tag-number",
+                    "prefer": { "project": "project" },
                     "message": { "fa": "تجهیزی با این شماره‌ی تگ وجود ندارد.", "en": "No equipment has this tag number." }
                   }
                 },
@@ -1549,36 +1549,34 @@
           "lookups": {
             "vendor": {
               "match": ["name"],
-              "name": "Name",
+              "name": "name",
               "missing": "create",
               "whenBlank": "Unknown Vendor",
-              "create": { "values": { "Name": "{text}", "RiskLevel": "Unknown", "IsActive": true, "CreatedDate": "{now}" } }
+              "create": { "values": { "name": "{text}", "risk-level": "Unknown" } }
             },
             "po": {
               "match": ["code"],
-              "code": "PoNumber",
-              "name": "PoNumber",
-              "scope": { "ProjectId": "project" },
+              "code": "po-number",
+              "name": "po-number",
+              "scope": { "project-id": "project" },
               "missing": "create",
-              "create": { "values": { "PoNumber": "{text}", "ProjectId": "{project}", "VendorId": "{vendor}", "Status": "Issued", "IsActive": true, "CreatedDate": "{now}" } }
+              "create": { "values": { "po-number": "{text}", "project-id": "{project}", "vendor-id": "{vendor}", "state": "issued" } }
             },
-            "discipline": { "match": ["code", "aliases", "name", "loose"], "code": "Code", "name": "Name", "aliases": "ImportAliases", "else": "first" },
+            "discipline": { "match": ["code", "aliases", "name", "loose"], "code": "code", "name": "name", "aliases": "import-aliases", "else": "first" },
             "mr": {
               "match": ["code"],
-              "code": "MRNumber",
-              "name": "MRNumber",
-              "scope": { "ProjectId": "project" },
+              "code": "mr-number",
+              "name": "mr-number",
+              "scope": { "project-id": "project" },
               "missing": "create",
               "create": {
                 "requires": ["discipline"],
                 "values": {
-                  "MRNumber": "{text}",
-                  "ProjectId": "{project}",
-                  "DisciplineId": "{discipline}",
-                  "Description": "Auto-created from VDR import (MR/MRQ No: {text})",
-                  "Status": "Draft",
-                  "IsActive": true,
-                  "CreatedDate": "{now}"
+                  "mr-number": "{text}",
+                  "project-id": "{project}",
+                  "discipline-id": "{discipline}",
+                  "description": "Auto-created from VDR import (MR/MRQ No: {text})",
+                  "state": "draft"
                 }
               }
             }
@@ -1608,30 +1606,29 @@
               "lookups": {
                 "client-transmittal": {
                   "match": ["code"],
-                  "code": "TransmittalNo",
-                  "name": "TransmittalNo",
-                  "scope": { "ProjectId": "project" },
+                  "code": "transmittal-no",
+                  "name": "transmittal-no",
+                  "scope": { "project-id": "project" },
                   "missing": "create",
                   "create": {
                     "values": {
-                      "TransmittalNo": "{text}",
-                      "ProjectId": "{project}",
-                      "From": "VDR Import",
-                      "To": "-",
-                      "Purpose": "For Information",
-                      "Status": "Sent",
-                      "TransmittalDate": "{now}",
-                      "IsActive": true
+                      "transmittal-no": "{text}",
+                      "project-id": "{project}",
+                      "from-party": "VDR Import",
+                      "to-party": "-",
+                      "purpose-code": "For Information",
+                      "state": "sent",
+                      "transmittal-date": "{now}"
                     }
                   }
                 }
               },
               "links": [
                 {
-                  "entity": "TransmittalItem",
+                  "model": "documents.transmittal-item",
                   "when": "client-transmittal",
-                  "unique": ["TransmittalId", "DocumentId"],
-                  "values": { "TransmittalId": "{client-transmittal}", "DocumentId": "{parent.id}", "RevisionNo": "{revision-no:00}" }
+                  "unique": ["transmittal", "document"],
+                  "values": { "transmittal": "{client-transmittal}", "document": "{parent.id}", "revision-no": "{revision-no:00}" }
                 }
               ],
               "fallback": { "comment-sheet-no": "client-transmittal-no" }

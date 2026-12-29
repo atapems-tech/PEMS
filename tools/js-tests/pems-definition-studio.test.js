@@ -46,8 +46,8 @@ assert.strictEqual(steps.joinUrl('/f/step?ref=r&from={from}&to={to}', 'in-review
 
 // a select column reads its source once, with the values of the form in it, and keeps a value nobody offers
 const source = fs.readFileSync(path.join(folder, 'pems-item-rows.js'), 'utf8').replace(/\r\n/g, '\n');
-const helper = source.match(/^ {4}function optionsOf\([\s\S]*?\n {4}\}\n|^ {4}function choices\([\s\S]*?\n {4}\}\n/gm);
-assert.strictEqual(helper && helper.length, 2, 'optionsOf and choices are in pems-item-rows.js');
+const helper = source.match(/^ {4}function (optionsOf|choices|fill|follow)\([\s\S]*?\n {4}\}\n/gm);
+assert.strictEqual(helper && helper.length, 4, 'optionsOf, choices, fill and follow are in pems-item-rows.js');
 
 const asked = [];
 function Option(text, value) { this.text = text; this.value = value; }
@@ -58,7 +58,7 @@ const context = {
     text: (v) => (v === null || v === undefined ? '' : String(v)),
     valueOf: (item, name) => item[name],
     tpl: () => null,
-    slot: () => { const select = { options: [] }; select.add = (o) => select.options.push(o); return select; },
+    slot: () => { const select = { options: [], set length(n) { this.options.length = n; } }; select.add = (o) => select.options.push(o); return select; },
     fetch: (url) => { asked.push(url); return Promise.resolve({ ok: true, json: () => ({ items: [{ value: 'amount', label: 'Amount' }] }) }); },
 };
 page.run(context);
@@ -77,5 +77,18 @@ const shown = (select) => select.options.map((o) => [o.value, o.text]);
     assert.deepStrictEqual(shown(first), [['', ''], ['amount', 'Amount']]);
     assert.deepStrictEqual(shown(second), [['', ''], ['gone', 'gone'], ['amount', 'Amount']]);
     assert.deepStrictEqual(shown(fixed), [['', ''], ['is', 'is']]);
+
+    // the rows follow the field their source names: the new model's fields, and what was chosen of the old one is gone
+    let written = 0;
+    context.write = () => { written += 1; };
+    rows.columns = [column];
+    rows.body = { querySelectorAll: () => [first] };
+    context.follow(rows, 'other');
+    assert.strictEqual(written, 0);
+    rows.area.form.elements.ref.value = 'core:model:c.d';
+    context.follow(rows, 'ref');
+    await new Promise((done) => setTimeout(done, 10));
+    assert.strictEqual(asked[1], '/d/fields?f.ref=eq:core%3Amodel%3Ac.d');
+    assert.deepStrictEqual([written, shown(first)], [1, [['', ''], ['amount', 'Amount']]]);
     console.log('ok');
 })();

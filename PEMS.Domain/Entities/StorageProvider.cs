@@ -55,9 +55,6 @@ public static class StorageProviderTypes
     public const string Sftp = "Sftp";
 
     public static readonly string[] All = { Local, NetworkShare, Ftp, Sftp };
-
-    public static bool RequiresNetworkCredentials(string providerType) =>
-        providerType is Ftp or Sftp;
 }
 
 public static class StorageHealthStatuses

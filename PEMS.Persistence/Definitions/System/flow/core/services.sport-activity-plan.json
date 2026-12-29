@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "fa": "برنامه و گزارش فعالیت ورزشی", "en": "Sport activity plan and log" },
   "description": {
-    "en": "Sport activity plan and log: the flow of the model services.sport-activity-plan, converted from the record workflow services-sport-activity-flow (SCRUM-1308). Its records, history and open tasks are cut over once (legacy).",
-    "fa": "برنامه و گزارش فعالیت ورزشی: گردش کار مدل services.sport-activity-plan، برگردانده از گردش کار رکورد services-sport-activity-flow (SCRUM-1308). رکوردها، تاریخچه و کارهای باز آن یک بار منتقل می‌شوند (legacy)."
+    "en": "The approval of a sport activity plan, until the activity is held or cancelled.",
+    "fa": "تأیید برنامه‌ی فعالیت ورزشی، تا برگزاری یا لغو فعالیت."
   },
   "payload": {
     "flow": { "slug": "approval", "model": "sport-activity-plan" },

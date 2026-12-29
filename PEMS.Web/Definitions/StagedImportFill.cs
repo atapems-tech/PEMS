@@ -14,7 +14,6 @@ public static class StagedImportFill
     public const int MaxReads = 8;
 
     private static readonly Regex ReadName = new("^[a-z][A-Za-z0-9]{0,39}$", RegexOptions.Compiled);
-    private static readonly Regex PropertyName = new("^[A-Za-z][A-Za-z0-9]{0,63}$", RegexOptions.Compiled);
     private static readonly string[] BandProperties = ["low", "high", "lowInclusive", "highInclusive", "by"];
 
     private static decimal? Number(object? v) => v switch
@@ -96,12 +95,12 @@ public static class StagedImportFill
 
     /// <summary>The runner of one commit: it reads the rows of the profile's <c>read</c> list for a record and works out its <c>set</c>; a row read once is
     /// kept for the lines after it.</summary>
-    internal sealed class Run(JsonObject spec, StagedImportEntities entities)
+    internal sealed class Run(JsonObject spec, StagedImportRows others)
     {
         private static readonly IReadOnlyDictionary<string, object?> None = new Dictionary<string, object?>(StringComparer.Ordinal);
         private readonly Dictionary<string, IReadOnlyList<IReadOnlyDictionary<string, object?>>> cache = new(StringComparer.Ordinal);
 
-        public static Run? From(JsonNode? node, StagedImportEntities entities) => node is JsonObject o ? new Run(o, entities) : null;
+        public static Run? From(JsonNode? node, StagedImportRows others) => node is JsonObject o ? new Run(o, others) : null;
 
         /// <summary>Fills <paramref name="row"/> (the record about to be written). Null when done, else why the line cannot be written.</summary>
         public async Task<TranslatableText?> ApplyAsync(RecordModel target, Dictionary<string, object?> row, string? userName, CancellationToken ct)
@@ -109,13 +108,13 @@ public static class StagedImportFill
             var now = Clock.Now;
             var read = new Dictionary<string, IReadOnlyDictionary<string, object?>>(StringComparer.Ordinal);
             foreach (var step in Objects(spec["read"]))
-                if (Str(step["as"]) is { } name && Str(step["entity"]) is { } entity && await ReadAsync(step, name, entity, row, read, now, ct) is { } unread)
+                if (Str(step["as"]) is { } name && Str(step["model"]) is { } model && await ReadAsync(step, name, model, row, read, now, ct) is { } unread)
                     return unread;
             return Set(target, spec, row, read, userName, now);
         }
 
         // the row a step reads, under the name of the step; None without one
-        private async Task<TranslatableText?> ReadAsync(JsonObject step, string name, string entity, Dictionary<string, object?> row,
+        private async Task<TranslatableText?> ReadAsync(JsonObject step, string name, string model, Dictionary<string, object?> row,
             Dictionary<string, IReadOnlyDictionary<string, object?>> read, DateTime now, CancellationToken ct)
         {
             read[name] = None;
@@ -137,11 +136,11 @@ public static class StagedImportFill
                     where[property] = value;
                 }
                 if (empty) return null;
-                var key = entity + "|" + EntityJson.Show(id) + "|" + string.Join("|", where.Select(w => w.Key + "=" + EntityJson.Show(w.Value)));
+                var key = model + "|" + EntityJson.Show(id) + "|" + string.Join("|", where.Select(w => w.Key + "=" + EntityJson.Show(w.Value)));
                 if (!cache.TryGetValue(key, out var rows))
                 {
-                    if (await entities.ReadAsync(entity, id, where, ct) is not { } found)
-                        return EngineText("stagedImport.rowsCannotReadImport", entity);
+                    if (await others.ReadAsync(model, id, where, ct) is not { } found)
+                        return EngineText("stagedImport.rowsCannotReadImport", model);
                     cache[key] = rows = found;
                 }
                 var band = step["band"] as JsonObject;
@@ -162,7 +161,7 @@ public static class StagedImportFill
     internal static bool CheckBand(JsonObject? band, string at, List<DefinitionFieldError> errors)
     {
         if (band is not null && !CatalogInputs.Of("import.profile.fill.band").Unknown(band).Any() && Str(band["value"]) is { Length: > 0 }
-            && BandProperties.All(k => band[k] is null || Str(band[k]) is { } property && PropertyName.IsMatch(property))
+            && BandProperties.All(k => band[k] is null || Slug.IsValid(Str(band[k])))
             && (band["low"] is not null || band["high"] is not null) && (band["by"] is null) == (band["order"] is null)
             && (band["order"] is null || band["order"] is JsonArray { Count: > 0 } ranks && ranks.All(x => !string.IsNullOrWhiteSpace(Str(x))))) return true;
         errors.WrongType(at, "band is { value, low, high, lowInclusive, highInclusive, by, order }: low or high (or both), and by with order.");
@@ -178,7 +177,7 @@ public static class StagedImportFill
         if (p[Property] is null) return;
         if (p[Property] is not JsonObject fill || CatalogInputs.Of("import.profile.fill").Unknown(fill).Any())
         {
-            errors.WrongType("/fill", "fill is { read: [ { as, entity, id | where, band } ], set: { field: expression } }.");
+            errors.WrongType("/fill", "fill is { read: [ { as, model, id | where, band } ], set: { field: expression } }.");
             return;
         }
         var names = new List<string> { ValuesRoot };
@@ -203,36 +202,35 @@ public static class StagedImportFill
     private static void CheckParentCode(JsonObject lookup, string at, List<DefinitionFieldError> errors)
     {
         if (lookup["parentCode"] is not JsonObject parent || CatalogInputs.Of("import.profile.parentCode").Unknown(parent).Any()
-            || string.IsNullOrWhiteSpace(Str(parent["entity"]))
-            || Str(parent["code"]) is not { } code || !PropertyName.IsMatch(code) || Str(parent["source"]) is not { } source)
+            || !RecordSql.IsModel(Str(parent["model"])) || !Slug.IsValid(Str(parent["code"])) || Str(parent["source"]) is not { } source)
         {
             errors.WrongType(at + "/parentCode",
-                "parentCode is { entity, code, source }: the entity of the parent row, its code property and the column of the profile that holds the parent's "
+                "parentCode is { model, code, source }: the model of the parent row, its code field and the column of the profile that holds the parent's "
                 + "text.");
             return;
         }
         RecordFields.CheckNames([source], at + "/parentCode/source", errors);
         if (string.IsNullOrWhiteSpace(Str(lookup["parent"])))
-            errors.Required(at + "/parent", "A lookup with parentCode names the property that holds the parent's key (parent).");
+            errors.Required(at + "/parent", "A lookup with parentCode names the field that holds the parent's id (parent).");
     }
 
     private static void CheckRead(JsonNode? node, string at, List<string> names, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject step || CatalogInputs.Of("import.profile.fill.read").Unknown(step).Any())
         {
-            errors.WrongType(at, "A read is { as, entity, id } or { as, entity, where, band }.");
+            errors.WrongType(at, "A read is { as, model, id } or { as, model, where, band }.");
             return;
         }
         var name = Str(step["as"]);
         if (name is null || !ReadName.IsMatch(name) || names.Contains(name))
             errors.InvalidName(at + "/as", "as is a new name that starts with a small letter and has letters and digits only.");
-        if (string.IsNullOrWhiteSpace(Str(step["entity"]))) errors.Required(at + "/entity", "A read names the catalog entity it reads.");
+        if (!RecordSql.IsModel(Str(step["model"]))) errors.Required(at + "/model", "A read names the model it reads (module.model).");
         if ((step["id"] is null) == (step["where"] is null)) errors.WrongType(at, "A read names the row by id or by where, one of the two.");
         if (step["id"] is { } id) CheckExpression(Str(id), at + "/id", names, errors);
-        errors.Expect(step["where"], w => w is JsonObject { Count: > 0 }, at + "/where", "where maps a property of the entity to an expression or a literal.");
+        errors.Expect(step["where"], w => w is JsonObject { Count: > 0 }, at + "/where", "where maps a field of the model to an expression or a literal.");
         foreach (var (property, value) in step["where"] as JsonObject ?? [])
         {
-            if (!PropertyName.IsMatch(property)) errors.WrongType($"{at}/where/{property}", "A where key is a property of the entity.");
+            if (!Slug.IsValid(property)) errors.WrongType($"{at}/where/{property}", "A where key is a field of the model.");
             if (Str(value) is { } source) CheckExpression(source, $"{at}/where/{property}", names, errors);
             else if (value is not JsonValue)
                 errors.WrongType($"{at}/where/{property}", "A where value is an expression (a text) or a literal (true, false, a number).");

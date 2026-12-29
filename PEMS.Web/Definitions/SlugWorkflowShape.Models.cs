@@ -96,16 +96,11 @@ public static partial class SlugWorkflowShape
                 errors.Add(new(at + "/field", "status-field", "Def_Err_Type", "set-field never names the status; the step itself changes it."));
             else if (field.Rollup is not null)
                 errors.Add(new(at + "/field", "computed-field", "Def_Err_Type", $"'{slug}' is worked out from other records, no effect writes it."));
-            else if (!Fits(field, Str(effect["value"])))
+            else if (Str(effect["value"]) is { } value && ModelFlows.IsFixed(value, field, out var worked) && worked is EntityJson.NotConvertible)
                 errors.Add(new(at + "/value", "wrong-value", "Def_Err_Type", $"The value does not fit the field '{slug}' ({field.Type})."));
         }
         return errors;
     }
-
-    private static bool Fits(RecordField field, string? value)
-        => value is null || value.StartsWith(ModelFlows.PostedPrefix, StringComparison.Ordinal)
-            || (value == ModelFlows.ActorEmployee && field.Type is "number" or "lookup")
-            || RecordValues.Convert(field, ModelFlows.SetText(field, value), "user") is not EntityJson.NotConvertible;
 
     /// <summary>Create-record against the models (<paramref name="models"/>, as they will be published).</summary>
     public static IReadOnlyList<DefinitionFieldError> CreateRecordsAgainstModels(JsonObject root, RecordModel source,

@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "fa": "گردش‌کار ردیف ITP", "en": "ITP line item workflow" },
   "description": {
-    "fa": "در انتظار، اعلان‌شده، سپس قبول یا مردود با ثبت بازرسی (از هر وضعیتی، مانند قبل).",
-    "en": "Pending, notified, then passed or failed by the recorded inspection (from any status, as before)."
+    "fa": "در انتظار، اعلان‌شده، سپس قبول یا مردود با ثبت بازرسی (از هر وضعیتی).",
+    "en": "Pending, notified, then passed or failed by the recorded inspection (from any status)."
   },
   "payload": {
     "flow": { "slug": "itp-line", "model": "itp-line" },

@@ -97,7 +97,7 @@ public sealed class ConditionRowsTests
     public void An_effect_is_a_sentence_with_the_names_of_the_fields()
     {
         var words = new EffectWords(Json("""{ "fields": [ { "slug": "closed-on", "title": { "en": "Closed on", "fa": "تاریخ بستن" } } ] }"""), "en");
-        Assert.Equal("Sets \"Closed on\" to the present time.", words.Of(Json("""{ "kind": "set-field", "field": "closed-on", "value": "now" }""")));
+        Assert.Equal("Sets \"Closed on\" to the present time.", words.Of(Json("""{ "kind": "set-field", "field": "closed-on", "value": "now()" }""")));
         Assert.Equal("Tells Buyer, Manager, only under its condition.", words.Of(Json("""{ "kind": "notify", "roles": [ "Buyer", "Manager" ], "when": "record.amount > 1" }""")));
         Assert.Equal("Runs something-else.", words.Of(Json("""{ "kind": "something-else" }""")));
     }

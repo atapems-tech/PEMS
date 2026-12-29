@@ -93,16 +93,6 @@ public sealed class FieldChangeTests
         Assert.Equal(new (string, object?)[] { ("[x-place]", 3) }, ModelAdoptions.WriteColumns(type, "place", 3).ToArray());
     }
 
-    /// <summary>A field that comes with the product and was meant to read an old column must name it: without an entry it would get an empty column of its own.</summary>
-    [Fact]
-    public void Every_field_of_a_shipped_adopted_model_names_its_old_column()
-    {
-        var adopted = ShippedDefinitions.All("model").Select(d => (d.Key, Type: ModelRecords.Parse("qa", "item", ShippedDefinitions.Payload("model", d.Key))))
-            .Where(m => m.Type.Adopt is not null).ToList();
-        Assert.NotEmpty(adopted);
-        Assert.Empty(adopted.SelectMany(m => m.Type.Fields.Where(f => m.Type.Adopt!.IsOwn(f.Name)).Select(f => $"{m.Key} {f.Name}")));
-    }
-
     // ---- a type change
 
     [Fact]

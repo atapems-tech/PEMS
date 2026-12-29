@@ -80,7 +80,7 @@
                   "when": "isEmpty(values.employee)",
                   "message": { "en": "Your user account is not linked to an employee record.", "fa": "حساب کاربری شما به پرونده کارمند متصل نیست." }
                 },
-                { "when": "isEmpty(trim(coalesce(values.text, '')))", "message": { "en": "This field is required.", "fa": "این فیلد الزامی است." } }
+                { "when": "isEmpty(values.text)", "message": { "en": "This field is required.", "fa": "این فیلد الزامی است." } }
               ],
               "compute": { "text": "trim(values.text)" },
               "values": { "employee": "context:employeeId" }

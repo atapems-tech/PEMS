@@ -134,7 +134,7 @@
                       }
                     }
                   ],
-                  "texts": { "why": { "fa": "مصرف در دستور کار #{{order}}", "en": "Used in WorkOrder #{{order}}" } },
+                  "texts": { "why": { "fa": "مصرف در دستور کار #{{order}}", "en": "Used in work order #{{order}}" } },
                   "ledger": {
                     "model": "warehouse.movement",
                     "values": {
@@ -215,7 +215,7 @@
                   "message": { "en": "The returned quantity must be greater than zero.", "fa": "مقدار برگشتی باید بزرگ‌تر از صفر باشه." }
                 }
               ],
-              "texts": { "back": { "fa": "برگشت از دستور کار #{{order}}", "en": "Returned from WorkOrder #{{order}}" } },
+              "texts": { "back": { "fa": "برگشت از دستور کار #{{order}}", "en": "Returned from work order #{{order}}" } },
               "compute": { "why": "isEmpty(values.reason) ? fillTokens(step.texts.back, 'order', text(values.workOrderId)) : values.reason" }
             },
             {

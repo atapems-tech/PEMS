@@ -7,7 +7,7 @@
   "payload": {
     "flow": { "slug": "warehouse-intake", "of": "work.work-order" },
     "statuses": [
-      { "slug": "warehouseintake", "title": { "fa": "تأمین از انبار", "en": "WarehouseIntake" }, "initial": true },
+      { "slug": "warehouseintake", "title": { "fa": "تأمین از انبار", "en": "Warehouse intake" }, "initial": true },
       { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
       { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true, "aside": true }
     ],

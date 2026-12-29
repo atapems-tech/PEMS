@@ -129,8 +129,6 @@ public sealed class Ledger
     public IReadOnlyList<LedgerRow> Licences(string? customerRef = null)
         => customerRef is null ? Query("") : Query("WHERE customer_ref=$c", ("$c", customerRef));
 
-    public IReadOnlyList<LedgerRow> ForInstall(string installId) => Query("WHERE install_id=$i", ("$i", installId));
-
     /// <summary>Licences with the same fingerprint hash under another Install ID, or the same Install ID under another customer (clone flags, design 9.2).</summary>
     public IReadOnlyList<LedgerRow> CloneCandidates(string installId, string fpHash, string customerRef)
         => Query("WHERE (fp_hash=$f AND install_id<>$i) OR (install_id=$i AND customer_ref<>$c)", ("$f", fpHash), ("$i", installId), ("$c", customerRef));

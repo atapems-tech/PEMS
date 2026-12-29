@@ -467,15 +467,16 @@
     "designer.statusesBelongToWorkflow": { "en": "Statuses belong to a workflow.", "fa": "وضعیت‌ها به یک گردش‌کار تعلق دارند." },
     "designer.effectsBelongToTransition": { "en": "Effects belong to a transition of a workflow.", "fa": "اثرها به گذار یک گردش‌کار تعلق دارند." },
     "designer.statusUnknown": { "en": "'{0}' is not a status of the workflow.", "fa": "«{0}» از وضعیت‌های این گردش‌کار نیست." },
-    "designer.effectNeedsField": { "en": "A set-field effect names the field of the model.", "fa": "اثر set-field فیلدی از مدل را نام می‌برد." },
-    "designer.effectNeedsModel": {
-      "en": "A create-record effect names the model as module.model.",
-      "fa": "اثر create-record مدل را به شکل module.model نام می‌برد."
-    },
+    "designer.effectNeedsField": { "en": "Give at least one row with a field and its value.", "fa": "دست‌کم یک ردیف با فیلد و مقدار آن بنویسید." },
+    "designer.effectFieldTwice": { "en": "The field '{0}' is written twice.", "fa": "فیلد «{0}» دو بار نوشته شده است." },
+    "designer.effectValueTooLong": { "en": "The value of '{0}' is at most {1} characters.", "fa": "مقدار «{0}» حداکثر {1} نویسه است." },
+    "designer.effectValueNotValid": { "en": "The value of '{0}' is not a valid expression: {1}", "fa": "مقدار «{0}» یک عبارت معتبر نیست: {1}" },
+    "designer.effectNeedsModel": { "en": "Choose the model whose records it writes.", "fa": "مدلی را انتخاب کنید که رکوردهایش نوشته می‌شود." },
+    "designer.effectNeedsLink": { "en": "One row says which field of the other model is this record.", "fa": "یک ردیف باید بگوید کدام فیلد از مدل دیگر همین رکورد است." },
     "designer.effectNeedsRoles": { "en": "A notify effect names the roles it tells.", "fa": "اثر notify نقش‌هایی را که باخبر می‌شوند نام می‌برد." },
     "designer.effectKinds": {
-      "en": "The kind of an effect is set-field, create-record or notify.",
-      "fa": "نوع اثر یکی از این‌هاست: set-field، create-record یا notify."
+      "en": "An effect sets fields, creates a record, changes records or notifies people.",
+      "fa": "یک اثر فیلدها را تنظیم می‌کند، رکورد می‌سازد، رکوردها را تغییر می‌دهد یا افراد را آگاه می‌کند."
     },
     "designer.platformTable": { "en": "platform table", "fa": "جدول سامانه" },
     "workbench.valid": {
@@ -1268,10 +1269,7 @@
       "en": "{0}: invalid value '{1}'; the field is left empty.",
       "fa": "{0}: مقدار «{1}» معتبر نیست؛ این فیلد خالی می‌ماند."
     },
-    "stagedImport.linkNamesEntityNotCatalog": {
-      "en": "The link names an entity that is not in the catalog.",
-      "fa": "پیوند به موجودیتی اشاره دارد که در فهرست نیست."
-    },
+    "stagedImport.linkNamesNoModel": { "en": "The link names no model that exists.", "fa": "پیوند به مدلی اشاره دارد که وجود ندارد." },
     "stagedImport.listFieldCannotReadImport": {
       "en": "The list of the field {0} cannot be read for the import.",
       "fa": "فهرست فیلد {0} برای ایمپورت خوانده نمی‌شود."
@@ -2246,10 +2244,7 @@
       "en": "Filled",
       "fa": "تکمیل‌شده"
     },
-    "ui.orgChart.vacantShort": {
-      "en": "Vacant",
-      "fa": "خالی"
-    },
+    "ui.orgChart.vacantShort": "texts.ui.orgChart.vacant",
     "ui.orgChart.totalPositions": {
       "en": "Total positions",
       "fa": "کل سمت‌ها"
@@ -2581,6 +2576,18 @@
     "palette.count": {
       "en": "{0} results",
       "fa": "{0} نتیجه"
+    },
+    "request.notValid": {
+      "en": "The request could not be read. Nothing was saved.",
+      "fa": "درخواست خوانده نشد. چیزی ذخیره نشد."
+    },
+    "request.tooLarge": {
+      "en": "The request is larger than {0} KB. Nothing was saved.",
+      "fa": "درخواست بزرگ‌تر از {0} کیلوبایت است. چیزی ذخیره نشد."
+    },
+    "request.tooMany": {
+      "en": "A request carries at most {0} values, and at most {1} items in one list. Nothing was saved.",
+      "fa": "هر درخواست حداکثر {0} مقدار و در هر فهرست حداکثر {1} مورد دارد. چیزی ذخیره نشد."
     },
     "error.generic": {
       "en": "Something went wrong. Try again.",

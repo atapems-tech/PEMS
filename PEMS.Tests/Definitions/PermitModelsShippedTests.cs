@@ -78,13 +78,13 @@ public sealed class PermitModelsShippedTests
         Assert.True(Gate(Row(), until: null)["منقضی نشدن مجوز"].Passed);
         var ended = Gate(Row(), until: "2026-12-24T09:30:00")["منقضی نشدن مجوز"];
         Assert.False(ended.Passed);
-        Assert.Equal("Permit در 2026-12-24 09:30 منقضی شده.", ended.Detail);
+        Assert.Equal("مجوز کار در 2026-12-24 09:30 منقضی شده.", ended.Detail);
     }
 
     [Theory]
     [InlineData(0, 0, false, "ایزوله‌سازی برای این نوع مجوز کار الزامی است ولی نقطه‌ای ثبت نشده.")]
     [InlineData(3, 1, false, "همه‌ی نقاط ایزوله‌سازی هنوز تأییدشده نیستند.")]
-    [InlineData(3, 0, true, "همه‌ی 3 نقطه‌ی ایزوله‌سازی Verified است.")]
+    [InlineData(3, 0, true, "همه‌ی 3 نقطه‌ی ایزوله‌سازی تأییدشده است.")]
     public void A_required_isolation_needs_points_and_all_of_them_verified(int points, int unverified, bool passed, string text)
     {
         var answer = Gate(Row(("requirement", Row(("require-isolation", true), ("require-gas-test", false))), ("points", points), ("unverified", unverified)))["تأیید ایزوله‌سازی"];
@@ -108,7 +108,7 @@ public sealed class PermitModelsShippedTests
     {
         var answers = Gate(Row(("high", 2), ("other", 1)));
         var high = answers["نبود تعارض شدید حل‌نشده"];
-        Assert.Equal((false, false, "2 تعارض SIMOPS با شدت High حل‌نشده."), (high.Passed, high.Advisory, high.Detail));
+        Assert.Equal((false, false, "2 تعارض SIMOPS با شدت زیاد حل‌نشده."), (high.Passed, high.Advisory, high.Detail));
         Assert.True(answers["سایر تعارض‌های حل‌نشده"].Advisory);
         Assert.Equal(1, RecordChecksProvider.Summary(1, answers.Values.ToList(), new JsonObject())["failed"]);
     }

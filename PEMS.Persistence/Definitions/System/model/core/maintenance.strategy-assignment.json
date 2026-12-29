@@ -731,7 +731,7 @@
           "skipRowWhen": { "allBlank": ["strategy-id", "class-code", "strategy-type", "mode-code", "equipment"] },
           "normalizers": { "strategy-type": "compact" },
           "values": { "strategy-type": { "use": "maintenance.strategy-type-words" } },
-          "lookups": { "equipment": { "match": ["code"], "code": "TagNumber", "name": "Name" } },
+          "lookups": { "equipment": { "match": ["code"], "code": "tag-number", "name": "name" } },
           "find": {
             "strategy": {
               "source": "strategy-usable-codes",

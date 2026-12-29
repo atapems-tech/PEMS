@@ -35,10 +35,10 @@
                   "label": { "en": "Period", "fa": "بازه" },
                   "kind": "select",
                   "options": [
-                    { "value": "ThisMonth", "label": { "en": "ThisMonth", "fa": "این ماه" } },
-                    { "value": "LastMonth", "label": { "en": "LastMonth", "fa": "ماه گذشته" } },
-                    { "value": "ThisQuarter", "label": { "en": "ThisQuarter", "fa": "این فصل" } },
-                    { "value": "ThisYear", "label": { "en": "ThisYear", "fa": "امسال" } },
+                    { "value": "ThisMonth", "label": { "en": "This month", "fa": "این ماه" } },
+                    { "value": "LastMonth", "label": { "en": "Last month", "fa": "ماه گذشته" } },
+                    { "value": "ThisQuarter", "label": { "en": "This quarter", "fa": "این فصل" } },
+                    { "value": "ThisYear", "label": { "en": "This year", "fa": "امسال" } },
                     { "value": "All", "label": { "en": "All", "fa": "همه" } },
                     { "value": "Custom", "label": { "en": "Custom", "fa": "بازه‌ی دلخواه" } }
                   ]

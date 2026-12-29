@@ -54,7 +54,7 @@
         "gate": "invalidate",
         "inbox": false,
         "effects": [
-          { "kind": "set-field", "field": "invalidation-reason", "value": "param:reason" },
+          { "kind": "set-field", "field": "invalidation-reason", "value": "posted.reason", "when": "!isEmpty(posted.reason)" },
           { "kind": "create-record", "model": "permits.gas-test-history", "field": "gas-test", "values": { "use": "permits.the-change" } }
         ]
       }

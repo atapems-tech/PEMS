@@ -1859,7 +1859,7 @@
                   "message": { "en": "Permission WorkOrder.Edit is required.", "fa": "مجوز WorkOrder.Edit لازم است." }
                 },
                 {
-                  "when": "(values.type == 'Corrective' or values.type == 'Emergency') and isEmpty(trim(coalesce(values.mode, '')))",
+                  "when": "(values.type == 'Corrective' or values.type == 'Emergency') and isEmpty(values.mode)",
                   "message": {
                     "en": "The failure mode (ISO 14224) is required for Corrective/Emergency Work Orders.",
                     "fa": "برای کار اصلاحی/اضطراری حالت خرابی (ISO 14224) الزامی است."
@@ -1945,7 +1945,7 @@
                 "cause": "isEmpty(values.causecode) ? coalesce(values.causetext, '') : values.causecode",
                 "modeid": "isEmpty(values.modeid) ? coalesce(values.oldmode, '') : values.modeid",
                 "causeid": "isEmpty(values.causeid) ? coalesce(values.oldcause, '') : values.causeid",
-                "effect": "isEmpty(trim(coalesce(values.effect, ''))) ? coalesce(values.oldeffect, '') : values.effect"
+                "effect": "isEmpty(values.effect) ? coalesce(values.oldeffect, '') : values.effect"
               },
               "values": {
                 "step:spent": ["hours", "labor", "spares"],

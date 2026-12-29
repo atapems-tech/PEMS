@@ -37,77 +37,47 @@
     },
     "form": {
       "services.staff-evaluation.form": {
-        "warnOnLeave": true,
+        "use": "services.checklist-form",
+        "with": {
+          "model": "staff-evaluation",
+          "parent": "evaluation",
+          "fa": "ارزیابی ماهانه‌ی نیروی خدماتی",
+          "en": "Service-staff monthly evaluation",
+          "by": "evaluator",
+          "items": "staff-criterion",
+          "map": { "id": "criterion", "max-score": "max-score", "display-order": "item-order" }
+        },
         "create": {
           "title": { "fa": "ارزیابی جدید", "en": "New staff evaluation" },
-          "submitLabel": { "fa": "ثبت", "en": "Submit" },
           "save": {
-            "title": { "fa": "ثبت: ارزیابی ماهانه‌ی نیروی خدماتی", "en": "Create: Service-staff monthly evaluation" },
             "success": {
               "fa": "ثبت شد. برای هر معیار یک ردیف امتیاز اضافه شد؛ از «ردیف‌ها و جمع» امتیاز دهید.",
               "en": "Saved. A score row per criterion was added; score them from Rows and totals."
-            },
-            "redirect": "/services/staff-evaluation",
-            "steps": [
-              { "as": "row", "handler": "record.create", "defaults": { "evaluator": "$user" } },
-              {
-                "as": "items",
-                "handler": "record.createFrom",
-                "model": "services.staff-evaluation-line",
-                "source": { "model": "services.staff-criterion", "order": "display-order" },
-                "map": { "id": "criterion", "max-score": "max-score", "display-order": "item-order" },
-                "parent": "evaluation",
-                "values": { "parentId": "step:row.id" }
-              }
-            ]
+            }
           }
         },
-        "edit": { "title": { "fa": "ویرایش: ارزیابی ماهانه‌ی نیروی خدماتی", "en": "Edit: Service-staff monthly evaluation" }, "actionKey": "services.staff-evaluation.edit" },
         "fields": ["period", "staff-name", "position", { "name": "note", "span": 2 }]
       }
     },
     "detail": {
       "services.staff-evaluation.detail": {
-        "title": { "fa": "ارزیابی ماهانه‌ی نیروی خدماتی: ردیف‌ها و جمع", "en": "Service-staff monthly evaluation: rows and totals" },
-        "parts": {
-          "content": [
-            {
-              "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "href": "/services/staff-evaluation-line/new?evaluation={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
-                  { "href": "/services/staff-evaluation", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
-                ]
-              }
-            },
-            {
-              "id": "totals",
-              "table": "/d/services.staff-evaluation-line.staff-evaluation-totals?f.evaluation={{params.id|url}}",
-              "title": { "fa": "جمع", "en": "Totals" },
-              "idField": "evaluation",
-              "columns": [
-                { "key": "criteria", "header": { "fa": "معیارها", "en": "Criteria" }, "width": 90, "type": "number" },
-                { "key": "total", "header": { "fa": "جمع (از ۱۰۰)", "en": "Total (out of 100)" }, "type": "number" }
-              ]
-            },
-            {
-              "id": "rows",
-              "table": "/d/services.staff-evaluation-line?f.evaluation={{params.id|url}}",
-              "title": { "fa": "ردیف‌ها", "en": "Rows" },
-              "columns": [
-                { "key": "criterion_label", "header": { "fa": "معیار", "en": "Criterion" }, "width": 240 },
-                { "key": "score", "header": { "fa": "امتیاز", "en": "Score" }, "width": 90, "type": "number" },
-                { "key": "max-score", "header": { "fa": "وزن", "en": "Weight" }, "width": 80, "type": "number" },
-                { "key": "note", "width": 240 }
-              ],
-              "buttons": [
-                { "key": "edit", "url": "/services/staff-evaluation-line/{id}/edit" },
-                { "key": "delete", "url": "/a/services.staff-evaluation-line.delete", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" } }
-              ],
-              "buttonsWidth": 180
-            }
+        "use": "services.checklist-detail",
+        "with": {
+          "model": "staff-evaluation",
+          "parent": "evaluation",
+          "fa": "ارزیابی ماهانه‌ی نیروی خدماتی",
+          "en": "Service-staff monthly evaluation",
+          "totals": "totals",
+          "total-of": "evaluation",
+          "total-columns": [
+            { "key": "criteria", "header": { "fa": "معیارها", "en": "Criteria" }, "width": 90, "type": "number" },
+            { "key": "total", "header": { "fa": "جمع (از ۱۰۰)", "en": "Total (out of 100)" }, "type": "number" }
+          ],
+          "row-columns": [
+            { "key": "criterion_label", "header": { "fa": "معیار", "en": "Criterion" }, "width": 240 },
+            { "key": "score", "header": { "fa": "امتیاز", "en": "Score" }, "width": 90, "type": "number" },
+            { "key": "max-score", "header": { "fa": "وزن", "en": "Weight" }, "width": 80, "type": "number" },
+            { "key": "note", "width": 240 }
           ]
         }
       }

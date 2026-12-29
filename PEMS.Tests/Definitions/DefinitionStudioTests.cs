@@ -23,7 +23,7 @@ public sealed class DefinitionStudioTests
         { "flow": { "slug": "order-life", "model": "order" },
           "statuses": [ { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true }, { "slug": "done", "title": { "en": "Done", "fa": "انجام‌شده" }, "final": true } ],
           "transitions": [ { "slug": "finish", "title": { "en": "Finish", "fa": "پایان" }, "from": [ "draft" ], "to": "done", "roles": [ "Buyer" ], "condition": "record.amount > 10",
-                             "effects": [ { "kind": "set-field", "field": "code", "value": "X" } ] } ] }
+                             "effects": [ { "kind": "set-field", "field": "code", "value": "'X'" } ] } ] }
         """;
 
     internal sealed record World(DefinitionService Definitions, DefinitionDesigner Designer, DefinitionWorkbench Workbench, IServiceScopeFactory Scopes)
@@ -65,14 +65,14 @@ public sealed class DefinitionStudioTests
     public async Task The_next_status_comes_with_the_step_that_leads_to_it()
     {
         var world = await NewAsync(("model", Order), ("flow", Life));
-        Done(await world.Designer.SaveNextStatusAsync(Flow, "done", "Archived", "بایگانی", "true", "secondary", "Archive", "بایگانی کردن", "Buyer", User));
+        Done(await world.Designer.SaveNextStatusAsync(Flow, new NextStatusInput(After: "done", TitleEn: "Archived", TitleFa: "بایگانی", Final: "true", Tone: "secondary", StepEn: "Archive", StepFa: "بایگانی کردن", Roles: "Buyer"), User));
         var flow = await world.DraftAsync();
         Assert.Equal(["draft", "done", "archived"], Slug.SlugsIn(flow["statuses"]));
         Assert.Equal(("secondary", true), ((string?)flow["statuses"]![2]!["tone"], (bool)flow["statuses"]![2]!["final"]!));
         Assert.Null(flow["statuses"]![1]!["final"]);                                              // something follows it now
         Assert.Equal(("archive", "done", "archived", "Buyer"), ((string?)flow["transitions"]![1]!["slug"], (string?)flow["transitions"]![1]!["from"]![0], (string?)flow["transitions"]![1]!["to"], (string?)flow["transitions"]![1]!["roles"]![0]));
-        Assert.False((await world.Designer.SaveNextStatusAsync(Flow, "done", "Next", "", null, null, "Go", "برو", null, User)).Success);
-        Assert.False((await world.Designer.SaveNextStatusAsync(Flow, "gone", "Next", "بعدی", null, null, "Go", "برو", null, User)).Success);
+        Assert.False((await world.Designer.SaveNextStatusAsync(Flow, new NextStatusInput(After: "done", TitleEn: "Next", TitleFa: "", StepEn: "Go", StepFa: "برو"), User)).Success);
+        Assert.False((await world.Designer.SaveNextStatusAsync(Flow, new NextStatusInput(After: "gone", TitleEn: "Next", TitleFa: "بعدی", StepEn: "Go", StepFa: "برو"), User)).Success);
     }
 
     [Fact]
@@ -216,17 +216,17 @@ public sealed class DefinitionStudioTests
     public async Task A_step_is_saved_with_its_condition_as_rows_and_a_status_with_its_colour()
     {
         var world = await NewAsync(("model", Order), ("flow", Life));
-        var values = Assert.Single(await world.Designer.SlugItemAsync(Flow, "transitions", "finish", culture: "en"));
+        var values = Assert.IsType<TransitionItemValues>(Assert.Single(await world.Designer.SlugItemAsync(Flow, "transitions", "finish", culture: "en")));
         Assert.Equal(("amount | more | 10", "all", "", "Sets \"Code\" to X."), (values.ConditionRows, values.ConditionMatch, values.ConditionText, values.Effects));
 
-        Done(await world.Designer.SaveWorkflowTransitionAsync(Flow, "finish", "finish", "Finish", "پایان", "draft", "done", "Buyer", null, User, "any", "amount | more | 5\ncode | is | A"));
+        Done(await world.Designer.SaveWorkflowTransitionAsync(Flow, new WorkflowTransitionInput("finish", "finish", "Finish", "پایان", From: "draft", To: "done", Roles: "Buyer", ConditionMatch: "any", ConditionRows: "amount | more | 5\ncode | is | A"), User));
         Assert.Equal("record.amount > 5 || record.code == 'A'", (string?)(await world.DraftAsync())["transitions"]![0]!["condition"]);
         Assert.NotNull((await world.DraftAsync())["transitions"]![0]!["effects"]);                 // the form does not touch them
-        Assert.False((await world.Designer.SaveWorkflowTransitionAsync(Flow, "finish", "finish", "Finish", "پایان", "draft", "done", "Buyer", null, User, "all", "amount | more | much")).Success);
+        Assert.False((await world.Designer.SaveWorkflowTransitionAsync(Flow, new WorkflowTransitionInput("finish", "finish", "Finish", "پایان", From: "draft", To: "done", Roles: "Buyer", ConditionMatch: "all", ConditionRows: "amount | more | much"), User)).Success);
 
-        Done(await world.Designer.SaveWorkflowStatusAsync(Flow, "done", "done", "Done", "انجام‌شده", null, "true", User, "danger"));
+        Done(await world.Designer.SaveWorkflowStatusAsync(Flow, new WorkflowStatusInput("done", "done", "Done", "انجام‌شده", Final: "true", Tone: "danger"), User));
         Assert.Equal("danger", (string?)(await world.DraftAsync())["statuses"]![1]!["tone"]);
-        Done(await world.Designer.SaveWorkflowStatusAsync(Flow, "done", "done", "Done", "انجام‌شده", null, "true", User, "auto"));
+        Done(await world.Designer.SaveWorkflowStatusAsync(Flow, new WorkflowStatusInput("done", "done", "Done", "انجام‌شده", Final: "true", Tone: "auto"), User));
         Assert.Null((await world.DraftAsync())["statuses"]![1]!["tone"]);
         Assert.Contains(new WorkflowDefinitionPart().Validate(DefinitionSections.HeadOf("flow", "shop.order", Life.Replace("\"final\": true", "\"final\": true, \"tone\": \"pink\""))!, new DefinitionLimits()), e => e.Pointer == "/statuses/1/tone");
     }
@@ -236,7 +236,7 @@ public sealed class DefinitionStudioTests
     {
         var world = await NewAsync(("model", Order));
         Task<(bool Success, string? Error)> Save(string? self, string choices)
-            => world.Designer.SaveModelFieldAsync(Model, self, self, "Priority", "اولویت", "choice", null, null, null, null, null, null, null, null, null, null, null, User, choices);
+            => world.Designer.SaveModelFieldAsync(Model, new ModelFieldInput(self, self, "Priority", "اولویت", Type: "choice", Choices: choices), User);
         Done(await Save(null, "Low | کم | \nHigh | زیاد | "));
         Assert.True((await world.Workbench.PublishAsync(Model, User)).Success);
         Done(await Save("priority", "Highest | بیشترین | high\nUrgent | فوری | "));
@@ -270,7 +270,7 @@ public sealed class DefinitionStudioTests
     {
         var world = await NewAsync(("model", Order));
         Assert.True((await world.Workbench.PublishAsync(Model, User)).Success);
-        Done(await world.Designer.SaveModelFieldAsync(Model, "amount", "amount", "Total", "جمع", "decimal", null, null, null, "true", null, null, null, null, null, null, null, User));
+        Done(await world.Designer.SaveModelFieldAsync(Model, new ModelFieldInput("amount", "amount", "Total", "جمع", Type: "decimal", Required: "true"), User));
         var parameters = new Dictionary<string, string?> { ["url"] = "/f/field?slug={slug}", ["types"] = """{ "decimal": { "icon": "bi-calculator", "title": { "en": "Decimal number", "fa": "عدد اعشاری" } } }""" };
         var cards = await world.RowsAsync(new DefinitionCardsProvider(world.Scopes), parameters, ("ref", Model), ("list", "fields"));
         Assert.Equal((Model + "|/fields|1", "Total", "Decimal number", "bi-calculator", "/f/field?slug=amount"),
@@ -288,7 +288,7 @@ public sealed class DefinitionStudioTests
         Assert.All(cards, c => Assert.Null(c["url"]));
         var state = Assert.Single(await world.RowsAsync(new DefinitionStateProvider(world.Scopes), new() { ["olderUrl"] = "/p/general?ref={ref}" }, ("ref", Model)));
         Assert.Equal("/p/general?ref=core%3Amodel%3Ashop.order", (string?)state["notice"]!["url"]);
-        var refused = await world.Designer.SaveModelFieldAsync(Model, null, null, "New", "تازه", "text", null, null, null, null, null, null, null, null, null, null, null, User);
+        var refused = await world.Designer.SaveModelFieldAsync(Model, new ModelFieldInput(null, null, "New", "تازه", Type: "text"), User);
         Assert.Contains("general editor", refused.Error);
     }
 

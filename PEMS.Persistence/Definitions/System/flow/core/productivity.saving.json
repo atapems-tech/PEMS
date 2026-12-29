@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "en": "Saving approval", "fa": "تأیید صرفه" },
   "description": {
-    "en": "Saving approval: the status lifecycle of productivity.saving. Converted from the workflow productivity-saving (SCRUM-1307); legacy maps its stages and ends for the cut-over.",
-    "fa": "تأیید صرفه: چرخه‌ی وضعیت productivity.saving. برگردانده از گردش‌کار productivity-saving (SCRUM-1307)؛ legacy مرحله‌ها و پایان‌های آن را برای جابه‌جایی نگاشت می‌کند."
+    "en": "The check of a saving and its approval by finance.",
+    "fa": "بررسی یک صرفه و تأیید آن توسط مالی."
   },
   "payload": {
     "flow": { "slug": "saving", "model": "saving" },

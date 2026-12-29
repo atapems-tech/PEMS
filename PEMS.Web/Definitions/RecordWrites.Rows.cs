@@ -66,14 +66,14 @@ public static partial class RecordWrites
         foreach (var (name, value) in writable)
             foreach (var (column, stored) in ModelAdoptions.WriteColumns(type, name, value))   // a reference on an adopted table fills two columns
                 if (named.Add(column)) Set(column, RecordDb.Param(parameters, stored));
-        // the entity's table has none of the engine's defaults: a new row is active (unless the save sets it) and stamped
+        // the entity's table has none of the engine's defaults: a new row is active and stamped, unless the save says so itself
         if (type.Adopt is { Write: true })
         {
             // only the columns the table has
             if (ModelAdoptions.HasSystem(type, "is-active") && !row.ContainsKey("is-active"))
                 Set(RecordSql.Column(type, "is-active"), "1");
             // local time, as the entity's own services; a table that keeps one time only keeps that of the last change
-            if (new[] { "created-at", "updated-at" }.FirstOrDefault(s => ModelAdoptions.HasSystem(type, s)) is { } stamp)
+            if (new[] { "created-at", "updated-at" }.FirstOrDefault(s => ModelAdoptions.HasSystem(type, s)) is { } stamp && !row.ContainsKey(stamp))
                 Set(RecordSql.Column(type, stamp), ModelAdoptions.Now(type));
         }
         return (columns, values);

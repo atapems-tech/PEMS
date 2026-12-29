@@ -71,12 +71,9 @@ public interface IDefinitionDesigner
     [PemsOperation("Designer", "ModelOptions", "Definitions.View")]
     Task<List<SlugOption>> ModelOptionsAsync(string? culture = null);
 
-    /// <summary>Adds a field to a model draft (<paramref name="self"/> empty) or edits the field <paramref name="self"/>.</summary>
+    /// <summary>Adds a field to a model draft (<c>Self</c> empty) or edits the field <c>Self</c>.</summary>
     [PemsOperation("Designer", "SaveModelField", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> SaveModelFieldAsync(string reference, string? self, string? slug, string titleEn, string titleFa, string? type,
-        string? maxLength, string? precision, string? scale,
-        string? required, string? defaultValue, string? target, string? formula, string? readRoles, string? writeRoles, string? helpEn, string? helpFa,
-            string actor, string? choices = null, string? values = null);
+    Task<(bool Success, string? Error)> SaveModelFieldAsync(string reference, ModelFieldInput input, string actor);
 
     /// <summary>Adds a choice to the field <paramref name="item"/> of a model draft (<paramref name="self"/> empty) or renames the choice
     /// <paramref name="self"/>; the slug is unique among the field's choices.</summary>
@@ -89,24 +86,18 @@ public interface IDefinitionDesigner
     [PemsOperation("Designer", "CreateWorkflow", "Definitions.Create")]
     Task<(bool Success, string? Error)> CreateWorkflowAsync(string reference, string? slug, string titleEn, string titleFa, string actor);
 
-    /// <summary>Adds a status to a workflow draft (<paramref name="self"/> empty) or edits the status <paramref name="self"/>; one status at most is the
+    /// <summary>Adds a status to a workflow draft (<c>Self</c> empty) or edits the status <c>Self</c>; one status at most is the
     /// initial one (setting it clears the others).</summary>
     [PemsOperation("Designer", "SaveWorkflowStatus", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> SaveWorkflowStatusAsync(string reference, string? self, string? slug, string titleEn, string titleFa, string? initial,
-        string? final, string actor, string? tone = null);
+    Task<(bool Success, string? Error)> SaveWorkflowStatusAsync(string reference, WorkflowStatusInput input, string actor);
 
-    /// <summary>Adds a transition to a workflow draft (<paramref name="self"/> empty) or edits the transition <paramref name="self"/>.</summary>
+    /// <summary>Adds a transition to a workflow draft (<c>Self</c> empty) or edits the transition <c>Self</c>.</summary>
     [PemsOperation("Designer", "SaveWorkflowTransition", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> SaveWorkflowTransitionAsync(string reference, string? self, string? slug, string titleEn, string titleFa,
-        string fromStatuses, string toStatus, string? roles,
-        string? condition, string actor, string? conditionMatch = null, string? conditionRows = null);
+    Task<(bool Success, string? Error)> SaveWorkflowTransitionAsync(string reference, WorkflowTransitionInput input, string actor);
 
-    /// <summary>Adds an effect to the transition <paramref name="item"/> of a workflow draft: <c>set-field</c> (field, value), <c>create-record</c> (model) or
-    /// <c>notify</c> (roles, text in fa and en).</summary>
+    /// <summary>Adds an effect to a transition of a workflow draft.</summary>
     [PemsOperation("Designer", "AddWorkflowEffect", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> AddWorkflowEffectAsync(string reference, string item, string kind, string? field, string? value, string? model,
-        string? roles,
-        string? textEn, string? textFa, string actor);
+    Task<(bool Success, string? Error)> AddWorkflowEffectAsync(string reference, WorkflowEffectInput input, string actor);
 
     // ---- the module page: a module's models, workflows and screens, its menu order, enabled flag and licence key
 
@@ -160,8 +151,7 @@ public interface IDefinitionDesigner
     Task<(bool Success, string? Error)> RemoveItemAsync(string reference, string list, string slug, string actor);
 
     [PemsOperation("Designer", "SaveNextStatus", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> SaveNextStatusAsync(string reference, string after, string titleEn, string titleFa, string? final, string? tone,
-        string stepEn, string stepFa, string? roles, string actor);
+    Task<(bool Success, string? Error)> SaveNextStatusAsync(string reference, NextStatusInput input, string actor);
 
     /// <summary>Shows a field of the model in its list or form (<paramref name="pointer"/>: the list of columns or fields), at the end (before the buttons of a
     /// row); what the rows read and what the form saves follow.</summary>
@@ -228,24 +218,60 @@ public sealed record RightRow(string Module, string Permission, string Part, str
 /// separated).</summary>
 public sealed record ModuleValues(string Module, string TitleEn, string TitleFa, string Enabled, string Order, string License, string Taken, string Models);
 
-/// <summary>One item of a slug list as a designer row (the names in camel case are the grid columns).</summary>
-public sealed record SlugItemRow(string RowId, int Index, string Slug, string En, string Fa, string Type, string Size, bool Required, string Default,
-    string Target, string Formula,
-    string Read, string Write, int Choices, bool Retired, bool Published, string Summary, string From = "", string To = "", string Roles = "",
-        string Condition = "", int Effects = 0,
-    bool Initial = false, bool Final = false);
+/// <summary>One item of a slug list as a row of the designer (the names in camel case are the columns of the list).</summary>
+public sealed record SlugItemRow(string RowId, int Index, string Slug, string En, string Fa, bool Retired, bool Published);
 
-/// <summary>The values of one slug item for a designer form (the form's field names are these names in camel case). <c>Published</c> is <c>true</c> when the
-/// item is in the published version, so the edit form freezes its slug (<c>slugFrozenWhen</c>); an item that is not published keeps following its English
+/// <summary>The values of one slug item for a form of the designer (the names of its fields are these names in camel case). <c>Published</c> is <c>true</c>
+/// when the item is in the published version, so the form freezes its slug (<c>slugFrozenWhen</c>); an item that is not published keeps following its English
 /// name.</summary>
-public sealed record SlugItemValues(string Ref, string Module, string Model, string Item, string Self, string Slug, string TitleEn, string TitleFa,
-    string Taken,
-    string Type, string MaxLength, string Precision, string Scale, string Required, string DefaultValue, string Target, string Formula, string ReadRoles,
-        string WriteRoles, string HelpEn, string HelpFa,
-    string From = "", string To = "", string Roles = "", string Condition = "", string Initial = "", string Final = "", string Published = "",
-    string Tone = "", string Choices = "", string ConditionText = "", string ConditionMatch = "all", string ConditionRows = "", string Effects = "",
-        string Chosen = "", string Value = "", string Number = "",
-    string FixedType = "", string FixedReason = "", string ChoicesOf = "", string ChoicesModule = "", string ChoicesModel = "", string ChoicesField = "");
+public record SlugItemValues
+{
+    public string Ref { get; init; } = "";
+    public string Module { get; init; } = "";
+    public string Model { get; init; } = "";
+    public string Item { get; init; } = "";
+    public string Self { get; init; } = "";
+    public string Slug { get; init; } = "";
+    public string TitleEn { get; init; } = "";
+    public string TitleFa { get; init; } = "";
+    public string Taken { get; init; } = "";
+    public string Published { get; init; } = "";
+}
+
+/// <summary>A field of a model for its form. <c>FixedReason</c> says why its type cannot change here; <c>ChoicesOf</c> names the field its choices come
+/// from.</summary>
+public sealed record FieldItemValues : SlugItemValues
+{
+    public string Type { get; init; } = "";
+    public string MaxLength { get; init; } = "";
+    public string Precision { get; init; } = "";
+    public string Scale { get; init; } = "";
+    public string Required { get; init; } = "";
+    public string DefaultValue { get; init; } = "";
+    public string Target { get; init; } = "";
+    public string Formula { get; init; } = "";
+    public string ReadRoles { get; init; } = "";
+    public string WriteRoles { get; init; } = "";
+    public string HelpEn { get; init; } = "";
+    public string HelpFa { get; init; } = "";
+    public string Choices { get; init; } = "";
+    public string Chosen { get; init; } = "";
+    public string FixedType { get; init; } = "";
+    public string FixedReason { get; init; } = "";
+    public string ChoicesOf { get; init; } = "";
+    public string ChoicesModule { get; init; } = "";
+    public string ChoicesModel { get; init; } = "";
+    public string ChoicesField { get; init; } = "";
+}
+
+/// <summary>A choice of a field; <c>Number</c> is <c>true</c> when the field keeps the <c>Value</c> of the choice as a number.</summary>
+public sealed record ChoiceItemValues(string Value, string Number) : SlugItemValues;
+
+public sealed record StatusItemValues(string Initial, string Final, string Tone) : SlugItemValues;
+
+/// <summary>A step of a workflow for its form: its condition as rows, or as text when rows cannot say it, and its effects as sentences.</summary>
+public sealed record TransitionItemValues(string From, string To, string Roles, string ConditionText, string ConditionMatch, string ConditionRows,
+    string Effects) : SlugItemValues;
 
 /// <summary>A choice of a designer select.</summary>
 public sealed record SlugOption(string Value, string Label);

@@ -20,7 +20,7 @@
           "client-review-status": "posted.clientStatus",
           "client-review-comment": "posted.clientComment",
           "client-review-date": "now()",
-          "client-review-letter": "param:letter"
+          "client-review-letter": "posted.letter"
         }
       },
       "discipline-answer": [
@@ -106,9 +106,9 @@
         "to": "idc-review",
         "roles": ["SystemAdmin", "EngineeringManager", "EngineeringSupervisor"],
         "effects": [
-          { "kind": "set-field", "field": "checked-by", "value": "employee" },
-          { "kind": "set-field", "field": "checked-date", "value": "now" },
-          { "kind": "set-field", "field": "checked-by-name", "value": "param:actorName" }
+          { "kind": "set-field", "field": "checked-by", "value": "user.employee" },
+          { "kind": "set-field", "field": "checked-date", "value": "now()" },
+          { "kind": "set-field", "field": "checked-by-name", "value": "posted.actorName", "when": "!isEmpty(posted.actorName)" }
         ]
       },
       { "slug": "idc-approve", "title": { "fa": "پاسخ IDC", "en": "IDC answer" }, "from": ["idc-review"], "to": "checked", "effects": [{ "use": "discipline-answer" }] },
@@ -136,9 +136,9 @@
           }
         ],
         "effects": [
-          { "kind": "set-field", "field": "approved-by", "value": "employee" },
-          { "kind": "set-field", "field": "approved-date", "value": "now" },
-          { "kind": "set-field", "field": "approved-by-name", "value": "param:actorName" }
+          { "kind": "set-field", "field": "approved-by", "value": "user.employee" },
+          { "kind": "set-field", "field": "approved-date", "value": "now()" },
+          { "kind": "set-field", "field": "approved-by-name", "value": "posted.actorName", "when": "!isEmpty(posted.actorName)" }
         ]
       },
       {
@@ -227,7 +227,7 @@
           }
         ],
         "effects": [
-          { "kind": "set-field", "field": "issue-purpose", "value": "param:issuePurpose" },
+          { "kind": "set-field", "field": "issue-purpose", "value": "posted.issuePurpose", "when": "!isEmpty(posted.issuePurpose)" },
           {
             "kind": "update-records",
             "model": "documents.revision",
@@ -245,9 +245,9 @@
         "gate": "client-response",
         "inbox": false,
         "effects": [
-          { "kind": "set-field", "field": "client-status", "value": "param:clientStatus" },
-          { "kind": "set-field", "field": "client-comment", "value": "param:clientComment" },
-          { "kind": "set-field", "field": "client-response-date", "value": "now" },
+          { "kind": "set-field", "field": "client-status", "value": "posted.clientStatus", "when": "!isEmpty(posted.clientStatus)" },
+          { "kind": "set-field", "field": "client-comment", "value": "posted.clientComment", "when": "!isEmpty(posted.clientComment)" },
+          { "kind": "set-field", "field": "client-response-date", "value": "now()" },
           { "use": "client-answer" },
           {
             "kind": "update-records",
@@ -272,9 +272,9 @@
           { "kind": "set-field", "field": "approved-by" },
           { "kind": "set-field", "field": "approved-date" },
           { "kind": "set-field", "field": "approved-by-name" },
-          { "kind": "set-field", "field": "client-status", "value": "param:clientStatus" },
-          { "kind": "set-field", "field": "client-comment", "value": "param:clientComment" },
-          { "kind": "set-field", "field": "client-response-date", "value": "now" },
+          { "kind": "set-field", "field": "client-status", "value": "posted.clientStatus", "when": "!isEmpty(posted.clientStatus)" },
+          { "kind": "set-field", "field": "client-comment", "value": "posted.clientComment", "when": "!isEmpty(posted.clientComment)" },
+          { "kind": "set-field", "field": "client-response-date", "value": "now()" },
           { "use": "client-answer" },
           {
             "kind": "update-records",

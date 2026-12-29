@@ -75,8 +75,8 @@
       "tasks-access": {
         "title": { "fa": "مدیران فضاهای کاری", "en": "Task space administrators" },
         "description": {
-          "fa": "چه کسی فضاهای کاری، اعضا، وضعیت‌ها، گذارها و انواع را تنظیم می‌کند: مدیر سامانه، مانند قبل.",
-          "en": "Who sets up the task spaces, their members, statuses, transitions and types: the system administrator, as before."
+          "fa": "چه کسی فضاهای کاری، اعضا، وضعیت‌ها، گذارها و انواع را تنظیم می‌کند: مدیر سامانه.",
+          "en": "Who sets up the task spaces, their members, statuses, transitions and types: the system administrator."
         },
         "payload": {
           "module": "Tasks",

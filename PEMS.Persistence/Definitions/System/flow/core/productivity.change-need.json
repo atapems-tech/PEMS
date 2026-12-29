@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "en": "Change need", "fa": "نیاز به تغییر" },
   "description": {
-    "en": "Change need: the status lifecycle of productivity.change-need. Converted from the workflow productivity-change-need (SCRUM-1307); legacy maps its stages and ends for the cut-over.",
-    "fa": "نیاز به تغییر: چرخه‌ی وضعیت productivity.change-need. برگردانده از گردش‌کار productivity-change-need (SCRUM-1307)؛ legacy مرحله‌ها و پایان‌های آن را برای جابه‌جایی نگاشت می‌کند."
+    "en": "A need for change that is referred and waits for its result.",
+    "fa": "نیاز به تغییری که ارجاع می‌شود و در انتظار نتیجه می‌ماند."
   },
   "payload": {
     "flow": { "slug": "change-need", "model": "change-need" },

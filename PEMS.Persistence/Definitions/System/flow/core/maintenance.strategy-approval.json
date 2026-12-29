@@ -7,7 +7,7 @@
   "payload": {
     "flow": { "slug": "strategy-approval", "of": "maintenance.strategy" },
     "statuses": [
-      { "slug": "strategyreview", "title": { "fa": "بازبینی استراتژی", "en": "StrategyReview" }, "initial": true },
+      { "slug": "strategyreview", "title": { "fa": "بازبینی استراتژی", "en": "Strategy review" }, "initial": true },
       { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
       { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
     ],

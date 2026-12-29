@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "en": "Core platform", "fa": "هسته‌ی سامانه" },
   "description": {
-    "en": "What belongs to no module of its own: shared definitions of the platform, by their old keys.",
-    "fa": "آنچه به هیچ ماژول جداگانه‌ای تعلق ندارد: تعریف‌های مشترک سامانه، با کلیدهای قدیمی‌شان."
+    "en": "What belongs to no module of its own: the shared definitions of the platform.",
+    "fa": "آنچه به هیچ ماژول جداگانه‌ای تعلق ندارد: تعریف‌های مشترک سامانه."
   },
   "payload": {
     "module": { "slug": "core", "enabled": true },

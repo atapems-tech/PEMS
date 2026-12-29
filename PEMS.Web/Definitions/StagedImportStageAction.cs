@@ -104,8 +104,9 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         };
     }
 
-    /// <summary>The rows each <c>lookups</c> field may resolve to: the active and inactive rows of the model its lookup field points to, read with that type's
-    /// own read right (a user who may not read the list cannot import by its text).</summary>
+    /// <summary>The rows each <c>lookups</c> field may resolve to: the active and inactive rows of the model its lookup field points to (or the lookup itself
+    /// names), read with that model's own read right or the <c>permission</c> the lookup names (a user who may not read the list cannot import by its
+    /// text).</summary>
     internal static async Task<(Dictionary<string, IReadOnlyList<StagedImportClassifier.LookupCandidate>>? Lookups,
         TranslatableText? Refusal)> LookupsAsync(IServiceProvider services, PEMSDbContext db,
         RecordModelRegistry registry, RecordModel target, IReadOnlyDictionary<string, RecordModel> groupTypes, JsonObject p,
@@ -119,24 +120,14 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         static TranslatableText Unreadable(string name)
             => EngineText("stagedImport.listFieldCannotReadImport", name);
         var result = new Dictionary<string, IReadOnlyList<StagedImportClassifier.LookupCandidate>>(StringComparer.Ordinal);
-        var entities = new StagedImportEntities(db, services.GetRequiredService<EntityCatalog>());
         foreach (var (key, type, name, spec) in specs)
         {
-            // a lookup the profile names without a field of the target (entity) is read as a platform entity
-            var field = StagedImportEntities.FieldOf(type, name, spec);
-            if (field is not { Type: "lookup", Target: { } listKey }) return (null, Unreadable(name));
-            if (StagedImportEntities.ByColumns(field, spec))
-            {
-                if (await entities.ProblemAsync(field, spec, ct) is not null || await entities.CandidatesAsync(field, spec, context, ct) is not { } candidates)
-                    return (null, Unreadable(name));
-                result[key] = StagedImportUse.Normalised(candidates, spec);
-                continue;
-            }
-            if (await registry.GetAsync(listKey, ct) is not { } list) return (null, Unreadable(name));
-            if (!await RecordAccess.CanReadAsync(services, list, roles, ct))
+            if (StagedImportRows.FieldOf(type, name, spec) is not { Type: "lookup", Target: { } listKey }
+                || await registry.GetAsync(listKey, ct) is not { } list) return (null, Unreadable(name));
+            if (await RecordAccess.ReaderAsync(services, list, Str(spec[RecordAccess.Permission]), roles, ct) is null)
                 return (null, EngineText("stagedImport.youMayNotReadList", name));
-            if (StagedImportConfirm.AgreeNames(spec).Any(n => list.Field(n) is null)) return (null, Unreadable(name));
-            result[key] = StagedImportUse.Normalised(await ListAsync(db, list, spec, ct), spec);
+            if (await ListAsync(db, registry, list, spec, context, ct) is not { } candidates) return (null, Unreadable(name));
+            result[key] = StagedImportUse.Normalised(candidates, spec);
         }
         return (result, null);
     }
@@ -144,15 +135,34 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
     private static List<(string Key, RecordModel Type, string Name, JsonObject Spec)> Specs(JsonNode? lookups, RecordModel type, string prefix)
         => (lookups as JsonObject ?? []).Where(l => l.Value is JsonObject).Select(l => (prefix + l.Key, type, l.Key, (JsonObject)l.Value!)).ToList();
 
-    private static async Task<List<StagedImportClassifier.LookupCandidate>> ListAsync(PEMSDbContext db, RecordModel list, JsonObject spec, CancellationToken ct)
+    /// <summary>The rows of <paramref name="list"/> a lookup can resolve to, within its <c>scope</c>; null when it names a field the list does not
+    /// have.</summary>
+    private static async Task<List<StagedImportClassifier.LookupCandidate>?> ListAsync(PEMSDbContext db, RecordModelRegistry registry, RecordModel list,
+        JsonObject spec, IReadOnlyDictionary<string, object?> context, CancellationToken ct)
     {
-        string? Named(string key, string? fallback) => (Str(spec[key]) ?? fallback) is { } name && list.Field(name) is not null ? name : null;
-        var (code, title, aliases, parent) = (Named("code", "code"), Named("name", list.TitleField), Named("aliases", null), Named("parent", null));
+        var (code, title, aliases, parent) = (Str(spec["code"]) ?? list.Field("code")?.Name, Str(spec["name"]) ?? list.Field(list.TitleField)?.Name,
+            Str(spec["aliases"]), Str(spec["parent"]));
         var agree = StagedImportConfirm.AgreeNames(spec);
-        var names = new[] { "id", "is-active", code, title, aliases, parent }.Concat(agree).OfType<string>().Distinct().ToList();
-        var rows = await RecordDb.RowsAsync(db, $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(list, n)))} FROM {RecordSql.Quoted(list.Key)};",
-            [], names, ct);
-        return rows.Select(r => StagedImportEntities.Candidate(r, "id", "is-active", (code, title, aliases, parent), agree)).ToList();
+        if (StagedImportRows.ScopeOf(spec, n => context.GetValueOrDefault(n)) is not { } scope) return [];   // the line has no value for it: nothing to match
+        if (await StagedImportRows.ReadAsync(db, list, new[] { "is-active", code, title, aliases, parent }.OfType<string>().Concat(agree), scope,
+            ct) is not { } rows) return null;
+        // parentCode { model, code, source }: the code of the parent row of each candidate (the parent is named by its text in another column of the file)
+        var parentCodes = new Dictionary<int, string>();
+        if (parent is not null && spec["parentCode"] is JsonObject above)
+        {
+            if (Str(above["code"]) is not { } parentCode || await registry.GetAsync(Str(above["model"]), ct) is not { } parents
+                || await StagedImportRows.ReadAsync(db, parents, [parentCode], new Dictionary<string, object?>(), ct) is not { } read) return null;
+            parentCodes = read.ToDictionary(r => RecordDb.IdOf(r), r => EntityJson.Show(r[parentCode]));
+        }
+        return rows.Select(r =>
+        {
+            string? Text(string? name) => name is null ? null : EntityJson.Show(r[name]);
+            var parentId = parent is null ? null : RecordLookups.Id(r[parent]);
+            return new StagedImportClassifier.LookupCandidate(RecordDb.IdOf(r), Text(code), Text(title),
+                Text(aliases)?.Split([',', ';', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+                r["is-active"] is not false, parentId, parentId is { } known ? parentCodes.GetValueOrDefault(known) : null,
+                StagedImportConfirm.AgreeValues(agree, r));
+        }).ToList();
     }
 
     /// <summary>The model each group of the profile writes its child rows into (its <c>model</c>), or a refusal when one is not available.</summary>

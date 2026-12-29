@@ -313,6 +313,50 @@ public class StartConversionTests
         Assert.Contains("pump", Assert.Single(lost), StringComparison.Ordinal);
     }
 
+    /// <summary>SCRUM-1514: what an effect writes is an expression, in the definitions a customer made too; a posted value that is blank still leaves the field.</summary>
+    [Theory]
+    [InlineData("""{"kind":"set-field","field":"a","value":"Closed"}""", """{"kind":"set-field","field":"a","value":"'Closed'"}""")]
+    [InlineData("""{"kind":"set-field","field":"a","value":"now"}""", """{"kind":"set-field","field":"a","value":"now()"}""")]
+    [InlineData("""{"kind":"set-field","field":"a","value":"employee"}""", """{"kind":"set-field","field":"a","value":"user.employee"}""")]
+    [InlineData("""{"kind":"set-field","field":"a"}""", """{"kind":"set-field","field":"a"}""")]
+    [InlineData("""{"kind":"set-field","field":"a","value":"param:why"}""", """{"kind":"set-field","field":"a","when":"!isEmpty(posted.why)","value":"posted.why"}""")]
+    [InlineData("""{"kind":"update-records","match":{"id":"param:line"},"set":{"a":"param:why","b":"'x'"}}""",
+        """{"kind":"update-records","match":{"id":"param:line"},"set":{"a":"posted.why","b":"'x'"}}""")]
+    public void The_values_of_effects_become_expressions(string stored, string read)
+        => Assert.True(JsonNode.DeepEquals(O(read), MovedWord.Read(O(stored), MovedWordsStep.Words.Single(w => w.Key == "values-are-expressions").Value, null, [])));
+
+    /// <summary>SCRUM-1514: the lookups, links, fills and resolves of an import that name tables are those of the product again, beside what the customer changed; one the
+    /// product does not have stays and is told.</summary>
+    [Fact]
+    public void An_import_that_names_tables_names_models()
+    {
+        var words = MovedWordsStep.Words.Single(w => w.Key == "imports-name-models").Value;
+        var product = O("""
+            { "stage": { "columns": { "code": [ "Code" ] },
+                "lookups": { "maker": { "match": [ "name" ], "name": "name", "create": { "values": { "name": "{text}" } } } },
+                "links": [ { "model": "desk.note", "unique": [ "code" ], "values": { "code": "{code}" } } ],
+                "fill": { "read": [ { "as": "place", "model": "desk.place", "id": "values.place" } ], "set": { "room": "place.room" } } },
+              "resolve": { "placeId": { "from": "placeCode", "field": "place", "by": "code" } } }
+            """);
+        var lost = new List<string>();
+
+        var read = MovedWord.Read(O("""
+            { "stage": { "columns": { "code": [ "My code" ] },
+                "lookups": { "maker": { "match": [ "name" ], "name": "Name", "create": { "values": { "Name": "{text}" } } }, "mine": { "match": [ "code" ], "code": "Code" } },
+                "links": [ { "entity": "Note", "unique": [ "Code" ], "values": { "Code": "{code}" } } ],
+                "fill": { "read": [ { "as": "place", "entity": "Place", "id": "values.place" } ], "set": { "room": "place.Room" } } },
+              "resolve": { "placeId": { "from": "placeCode", "field": "place", "by": "Code" } } }
+            """), words, product, lost);
+
+        var (stage, now) = (read["stage"]!, product["stage"]!);
+        Assert.Equal("My code", (string?)stage["columns"]!["code"]![0]);
+        Assert.True(JsonNode.DeepEquals(now["lookups"]!["maker"], stage["lookups"]!["maker"]));
+        Assert.All(new[] { "links", "fill" }, part => Assert.True(JsonNode.DeepEquals(now[part], stage[part]), part));
+        Assert.Equal("code", (string?)read["resolve"]!["placeId"]!["by"]);
+        Assert.Equal("Code", (string?)stage["lookups"]!["mine"]!["code"]);
+        Assert.Contains("Code", Assert.Single(lost), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Every_word_that_moved_reads_what_has_no_old_word_as_it_is()
         => Assert.Equal("""{"a":{"component":"tabs"}}""",

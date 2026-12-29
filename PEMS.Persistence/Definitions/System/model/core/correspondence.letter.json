@@ -3516,7 +3516,7 @@
                     "message": { "fa": "سطح محرمانگی معتبر نیست.", "en": "The confidentiality level is not valid." }
                   },
                   {
-                    "when": "values.isReferral != 'true' and len(trim(coalesce(values.subject, ''))) > settings['correspondence.settings']['subject-length-max']",
+                    "when": "values.isReferral != 'true' and len(trim(values.subject)) > settings['correspondence.settings']['subject-length-max']",
                     "message": {
                       "fa": "موضوع بیشتر از {=settings['correspondence.settings']['subject-length-max']} کاراکتر است.",
                       "en": "Subject is longer than {=settings['correspondence.settings']['subject-length-max']} characters."
@@ -3569,16 +3569,16 @@
                   "letterType": "if(values.letterType == 'Outgoing', 'Outgoing', 'Internal')",
                   "isReferral": "let.referral",
                   "category": "if(let.referral, 'Instruction', values.category)",
-                  "subject": "if(let.referral, values.parentSubject, trim(coalesce(values.subject, '')))",
+                  "subject": "if(let.referral, values.parentSubject, trim(values.subject))",
                   "priority": "given(values.priority, 'Normal')",
                   "confidentialityLevel": "given(values.confidentialityLevel, 'Internal')",
                   "letterDate": "given(values.letterDate, today())",
-                  "referenceNumber": "trim(coalesce(values.referenceNumber, ''))",
+                  "referenceNumber": "trim(values.referenceNumber)",
                   "responseRequired": "values.responseRequired == 'true'",
                   "responseDueDate": "if(values.responseRequired == 'true', dateOf(values.responseDueDate), '')",
                   "approvalRequired": "let.approved-first",
                   "approverUserIds": "if(let.approved-first, values.approverIds, '')",
-                  "receiver": "if(values.letterType == 'Outgoing', trim(coalesce(values.externalReceiver, '')), left(values.toNames, 200))",
+                  "receiver": "if(values.letterType == 'Outgoing', trim(values.externalReceiver), left(values.toNames, 200))",
                   "receiverEmployeeId": "if(values.letterType == 'Outgoing', '', values.toFirst)",
                   "correspondentPartyId": "if(values.letterType == 'Outgoing', values.correspondentPartyId, '')",
                   "senderName": "coalesce(user.employeeName, '')",
@@ -4073,7 +4073,7 @@
                   "message": { "fa": "سازمان فرستنده را انتخاب یا اضافه کنید.", "en": "Choose or add the sender organisation." }
                 },
                 {
-                  "when": "isEmpty(values.correspondentPartyId) and len(trim(coalesce(values.newPartyName, ''))) > 200",
+                  "when": "isEmpty(values.correspondentPartyId) and len(trim(values.newPartyName)) > 200",
                   "message": { "fa": "نام سازمان بیش از حد طولانی است.", "en": "The organisation name is too long." }
                 },
                 {
@@ -4082,7 +4082,7 @@
                 },
                 { "when": "isEmpty(values.subject)", "message": { "fa": "موضوع را وارد کنید.", "en": "Enter the subject." } },
                 {
-                  "when": "len(trim(coalesce(values.subject, ''))) > 300",
+                  "when": "len(trim(values.subject)) > 300",
                   "message": { "fa": "موضوع حداکثر 300 کاراکتر است.", "en": "The subject can be at most 300 characters." }
                 },
                 {
@@ -4090,7 +4090,7 @@
                   "message": { "fa": "روش دریافت معتبر نیست.", "en": "The receiving method is not valid." }
                 },
                 {
-                  "when": "len(trim(coalesce(values.senderReference, ''))) > 100",
+                  "when": "len(trim(values.senderReference)) > 100",
                   "message": { "fa": "شماره‌ی نامه‌ی فرستنده بیش از حد طولانی است.", "en": "The sender's letter number is too long." }
                 },
                 {
@@ -4144,8 +4144,8 @@
                 }
               ],
               "compute": {
-                "reference": "trim(coalesce(values.senderReference, ''))",
-                "partyName": "trim(coalesce(values.newPartyName, ''))",
+                "reference": "trim(values.senderReference)",
+                "partyName": "trim(values.newPartyName)",
                 "received": "if(isEmpty(values.receivedDate), today(), dateOf(values.receivedDate))"
               }
             },
@@ -4249,7 +4249,7 @@
                 "move": "if(isEmpty(values.ownerId), 'arrive', 'arrive-referred')",
                 "letterDate": "if(values.received == today(), now(), values.received)",
                 "subject": "trim(values.subject)",
-                "body": "if(isEmpty(trim(coalesce(values.summary, ''))), '', replace(replace(fillTokensHtml('<p>{{Text}}</p>', 'Text', replace(trim(values.summary), '\r', '')), '\n', '</p><p>'), '<p></p>', ''))",
+                "body": "if(isEmpty(values.summary), '', replace(replace(fillTokensHtml('<p>{{Text}}</p>', 'Text', replace(trim(values.summary), '\r', '')), '\n', '</p><p>'), '<p></p>', ''))",
                 "priority": "given(values.priority, 'Normal')",
                 "confidentialityLevel": "given(values.confidentialityLevel, 'Internal')",
                 "receiptChannel": "given(values.receiptChannel, 'OfficialLetter')",
@@ -6008,7 +6008,7 @@
             ]
           },
           "report-correspondence-chart-volume-by-month": {
-            "title": { "en": "Correspondence chart: Volume by month", "fa": "نمودار correspondence: حجم به تفکیک ماه" },
+            "title": { "en": "Correspondence chart: Volume by month", "fa": "نمودار مکاتبات: حجم به تفکیک ماه" },
             "source": "report-correspondence-months",
             "stages": [
               {
@@ -6024,13 +6024,13 @@
             ]
           },
           "report-correspondence-chart-by-status": {
-            "title": { "en": "Correspondence chart: By status", "fa": "نمودار correspondence: بر اساس وضعیت" },
+            "title": { "en": "Correspondence chart: By status", "fa": "نمودار مکاتبات: بر اساس وضعیت" },
             "source": "report-correspondence-chart-by-status-counts",
             "args": { "use": "correspondence.asked" },
             "stages": [{ "sort": ["-count"] }, { "select": { "name": "status", "number": "count" } }]
           },
           "report-correspondence-chart-by-discipline": {
-            "title": { "en": "Correspondence chart: By discipline", "fa": "نمودار correspondence: بر اساس دیسیپلین" },
+            "title": { "en": "Correspondence chart: By discipline", "fa": "نمودار مکاتبات: بر اساس دیسیپلین" },
             "source": "report-correspondence-chart-by-discipline-counts",
             "args": { "use": "correspondence.asked" },
             "stages": [{ "sort": ["-count"] }, { "select": { "name": "disciplineName", "number": "count" } }]
@@ -6079,7 +6079,7 @@
             }
           },
           "report-correspondence-chart-by-status-counts": {
-            "title": { "en": "Correspondence chart: By status", "fa": "نمودار correspondence: بر اساس وضعیت" },
+            "title": { "en": "Correspondence chart: By status", "fa": "نمودار مکاتبات: بر اساس وضعیت" },
             "parameters": {
               "permission": "Correspondence.View",
               "where": {
@@ -6093,7 +6093,7 @@
             }
           },
           "report-correspondence-chart-by-discipline-counts": {
-            "title": { "en": "Correspondence chart: By discipline", "fa": "نمودار correspondence: بر اساس دیسیپلین" },
+            "title": { "en": "Correspondence chart: By discipline", "fa": "نمودار مکاتبات: بر اساس دیسیپلین" },
             "parameters": {
               "permission": "Correspondence.View",
               "where": {

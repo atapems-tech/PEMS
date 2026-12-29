@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "en": "Permits to work", "fa": "مجوزهای کار" },
   "description": {
-    "en": "The definitions of permits to work, moved from the shared definitions of the platform by their old keys.",
-    "fa": "تعریف‌های مجوزهای کار، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
+    "en": "Permits to work, with their approvals, isolations and gas tests.",
+    "fa": "مجوزهای کار، با تأییدها، ایزوله‌سازی‌ها و گازسنجی‌هایشان."
   },
   "payload": {
     "module": { "slug": "permits", "enabled": true },
@@ -103,7 +103,7 @@
       },
       "permit-governance": {
         "title": { "fa": "مجوز کار: تفکیک وظایف", "en": "Permits to work: separation of duties" },
-        "description": { "fa": "از AccessControlSeeder (فاز ۵) به تعریف منتقل شد.", "en": "Moved from AccessControlSeeder (phase 5) to a definition." },
+        "description": { "fa": "هیچ‌کس یک مجوز کار را هم ایجاد و هم صادر نمی‌کند.", "en": "Nobody creates and issues the same permit to work." },
         "payload": {
           "module": "Permit",
           "permissions": [

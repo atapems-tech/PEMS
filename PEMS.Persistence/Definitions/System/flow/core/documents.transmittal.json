@@ -36,8 +36,8 @@
           }
         ],
         "effects": [
-          { "kind": "set-field", "field": "sent-date", "value": "now" },
-          { "kind": "set-field", "field": "sent-by", "value": "employee" },
+          { "kind": "set-field", "field": "sent-date", "value": "now()" },
+          { "kind": "set-field", "field": "sent-by", "value": "user.employee" },
           {
             "kind": "update-records",
             "model": "documents.transmittal",
@@ -61,7 +61,7 @@
         "from": ["draft", "sent", "acknowledged"],
         "to": "cancelled",
         "gate": "cancel",
-        "effects": [{ "kind": "set-field", "field": "cancelled-date", "value": "now" }, { "kind": "set-field", "field": "cancelled-by", "value": "employee" }]
+        "effects": [{ "kind": "set-field", "field": "cancelled-date", "value": "now()" }, { "kind": "set-field", "field": "cancelled-by", "value": "user.employee" }]
       },
       {
         "slug": "reissue",

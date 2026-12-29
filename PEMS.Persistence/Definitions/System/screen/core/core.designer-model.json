@@ -470,28 +470,7 @@
         "handler": "operation.invoke",
         "service": "Designer",
         "action": "SaveModelField",
-        "args": {
-          "reference": "field:ref",
-          "self": "field:self",
-          "slug": "field:slug",
-          "titleEn": "field:titleEn",
-          "titleFa": "field:titleFa",
-          "type": "field:type",
-          "maxLength": "field:maxLength",
-          "precision": "field:precision",
-          "scale": "field:scale",
-          "required": "field:required",
-          "defaultValue": "field:defaultValue",
-          "target": "field:target",
-          "formula": "field:formula",
-          "readRoles": "field:readRoles",
-          "writeRoles": "field:writeRoles",
-          "helpEn": "field:helpEn",
-          "helpFa": "field:helpFa",
-          "actor": "context:userName",
-          "choices": "field:choices",
-          "values": "field:values"
-        }
+        "args": { "reference": "field:ref", "actor": "context:userName" }
       },
       "designer-add-line": {
         "title": { "en": "Show a field in a list or form", "fa": "نشان دادن فیلد در فهرست یا فرم" },

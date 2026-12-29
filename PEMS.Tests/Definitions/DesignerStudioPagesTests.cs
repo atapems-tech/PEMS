@@ -143,6 +143,9 @@ public sealed class DesignerStudioPagesTests : IDisposable
     [InlineData("designer-next-status")]
     [InlineData("designer-workflow-status")]
     [InlineData("designer-workflow-transition")]
+    [InlineData("designer-workflow-status")]
+    [InlineData("designer-workflow-effect")]
+    [InlineData("designer-next-status")]
     [InlineData("designer-model-field")]
     [InlineData("designer-line")]
     [InlineData("designer-field-type")]
@@ -160,7 +163,10 @@ public sealed class DesignerStudioPagesTests : IDisposable
             var given = (JsonObject)call["args"]!;
             var takes = operation!.Method.GetParameters().ToDictionary(p => p.Name!);
             Assert.All(given, a => Assert.Contains(a.Key, takes.Keys));
-            Assert.All(takes.Values.Where(p => !p.HasDefaultValue && p.ParameterType != typeof(CancellationToken)), p => Assert.Contains(p.Name, given.Select(a => a.Key)));
+            // an input object takes the fields of the form by their names
+            var input = takes.Values.SingleOrDefault(p => p.Name == "input");
+            Assert.All(takes.Values.Where(p => p != input && !p.HasDefaultValue && p.ParameterType != typeof(CancellationToken)), p => Assert.Contains(p.Name, given.Select(a => a.Key)));
+            Assert.All(input?.ParameterType.GetConstructors().Single().GetParameters() ?? [], p => Assert.Contains(char.ToLowerInvariant(p.Name![0]) + p.Name[1..], fields));
             Assert.All(given.Select(a => (string)a.Value!).Where(v => v.StartsWith("field:")), v => Assert.Contains(v[6..], fields));
         }
         Assert.All(Regex.Matches((string)action["redirect"]!, @"\{(\w+)\}").Select(m => m.Groups[1].Value), name => Assert.Contains(name, fields));

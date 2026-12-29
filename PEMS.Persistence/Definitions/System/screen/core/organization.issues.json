@@ -127,7 +127,7 @@
             {
               "id": "legacy",
               "table": "/d/organization-legacy-positions-rows",
-              "title": { "en": "Legacy Employee.PositionId vs active primary assignment", "fa": "Employee.PositionId قدیمی در برابر انتصاب اصلی فعال" },
+              "title": { "en": "Position kept on the employee vs active primary assignment", "fa": "سمت ثبت‌شده روی کارمند در برابر انتصاب اصلی فعال" },
               "idField": "employeeId",
               "columns": [
                 { "field": "employeeName", "width": 240 },

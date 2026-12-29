@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "fa": "ابزار دقیق", "en": "Instrument" },
   "description": {
-    "fa": "پروفایل ابزار دقیق یک تجهیز روی جدول Instruments: فهرست اصلی با وضعیت کالیبراسیون (سررسید گذشته، ظرف ۳۰ روز، OK، نامشخص)، سربرگ شناسنامه، شمارنده‌ها، ثبت کالیبراسیون که تاریخ آخرین کالیبراسیون و سررسید بعدی ابزار را هم می‌نویسد و درخواست کار از روی علت و معلول در تعریف است.",
-    "en": "The instrument profile of an equipment on the Instruments table: the master list with its calibration status (overdue, due within 30 days, OK, unknown), the passport head, the counts, the calibration that also sets the last and next due date of the instrument, and the work request raised from a cause and effect are data."
+    "fa": "پروفایل ابزار دقیق یک تجهیز روی جدول Instruments: فهرست اصلی با وضعیت کالیبراسیون، شناسنامه، کالیبراسیون‌ها و درخواست کار از روی علت و معلول.",
+    "en": "The instrument profile of an equipment on the Instruments table: the master list with the calibration status, the passport, the calibrations and the work request raised from a cause and effect."
   },
   "payload": {
     "model": { "module": "assets", "slug": "instrument", "titleField": "instrument-type" },
@@ -171,7 +171,7 @@
         "rows": {
           "use": "row",
           "key": "instrument-grid",
-          "title": { "en": "Instrument list", "fa": "ابزار List" },
+          "title": { "en": "Instrument list", "fa": "فهرست ابزار دقیق" },
           "where": { "is-active": true },
           "sort": ["equipment.tag-number"]
         },
@@ -379,7 +379,7 @@
           "columns": ["equipment", "instrument-type", "loop-number", "system", "-", "-", "calibration-interval"],
           "key": "equipment",
           "existing": "fill",
-          "lookups": { "equipment": { "name": "TagNumber" } }
+          "lookups": { "equipment": { "name": "tag-number" } }
         },
         "fields": [{ "name": "file", "kind": "file", "label": { "en": "Spreadsheet", "fa": "صفحه‌گسترده" }, "required": true }]
       },

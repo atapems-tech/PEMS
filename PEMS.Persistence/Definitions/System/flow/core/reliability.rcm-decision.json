@@ -21,7 +21,7 @@
         "from": ["draft"],
         "to": "approved",
         "gate": "approve",
-        "effects": [{ "kind": "set-field", "field": "approved-by", "value": "user" }, { "kind": "set-field", "field": "approved-at", "value": "now" }]
+        "effects": [{ "kind": "set-field", "field": "approved-by", "value": "user.name" }, { "kind": "set-field", "field": "approved-at", "value": "now()" }]
       }
     ]
   }

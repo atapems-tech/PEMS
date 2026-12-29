@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "en": "Procurement settings", "fa": "تنظیمات تدارکات" },
   "description": {
-    "en": "One row of switches of procurement. Catalogue only: every line of a purchase order must be a catalogued part (it replaces the server option Procurement__CatalogueOnlyLines); without a row the switch is off.",
-    "fa": "یک ردیف از کلیدهای تدارکات. فقط کاتالوگ: هر ردیف سفارش خرید باید قطعه‌ی کاتالوگ‌شده باشد (جایگزین گزینه‌ی سرور Procurement__CatalogueOnlyLines)؛ بدون ردیف، کلید خاموش است."
+    "en": "One row of switches of procurement. Catalogue only: every line of a purchase order must be a catalogued part; without a row the switch is off.",
+    "fa": "یک ردیف از کلیدهای تدارکات. فقط کاتالوگ: هر ردیف سفارش خرید باید قطعه‌ی کاتالوگ‌شده باشد؛ بدون ردیف، کلید خاموش است."
   },
   "payload": {
     "model": { "module": "supply", "slug": "procurement-settings", "singleton": true },

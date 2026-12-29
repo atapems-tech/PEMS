@@ -57,7 +57,7 @@
         "set": { "status": "'Skipped'", "skip-reason": "'NoSuperiorManager'" }
       },
       "step-starts": [
-        { "kind": "set-field", "field": "current-step-key", "value": "{step}" },
+        { "kind": "set-field", "field": "current-step-key", "value": "'{step}'" },
         {
           "kind": "update-records",
           "model": "part-catalogue.request-step",
@@ -102,7 +102,7 @@
         {
           "use": "new-step",
           "with": { "step": "InventoryControl", "order": "80" },
-          "let": { "asked": "upper(trim(coalesce(record.planningCode, ''))) != 'A'" },
+          "let": { "asked": "upper(trim(record.planningCode)) != 'A'" },
           "lookups": [{ "name": "planningCode", "field": "planning-method", "label": "code" }],
           "values": { "status": "let.asked ? 'Pending' : 'Skipped'", "skip-reason": "let.asked ? null : 'Condition:PlanningMethodNotA'" }
         }
@@ -366,8 +366,8 @@
         "title": { "fa": "تکمیل‌شده", "en": "Completed" },
         "final": true,
         "enter": [
-          { "kind": "set-field", "field": "status", "value": "Completed" },
-          { "kind": "set-field", "field": "completed-date", "value": "now" },
+          { "kind": "set-field", "field": "status", "value": "'Completed'" },
+          { "kind": "set-field", "field": "completed-date", "value": "now()" },
           { "kind": "set-field", "field": "current-step-key" },
           {
             "kind": "update-records",
@@ -407,9 +407,9 @@
         "effects": [
           { "use": "submitted", "values": { "action": "'Submit'" } },
           { "use": "new-steps" },
-          { "kind": "set-field", "field": "submitted-date", "value": "now" },
+          { "kind": "set-field", "field": "submitted-date", "value": "now()" },
           { "kind": "set-field", "field": "routing-block-reason" },
-          { "kind": "set-field", "field": "status", "value": "InApproval" }
+          { "kind": "set-field", "field": "status", "value": "'InApproval'" }
         ]
       },
       {
@@ -426,7 +426,7 @@
           { "use": "submitted", "values": { "action": "'Resubmit'" } },
           { "use": "new-steps" },
           { "kind": "set-field", "field": "routing-block-reason" },
-          { "kind": "set-field", "field": "status", "value": "InApproval" }
+          { "kind": "set-field", "field": "status", "value": "'InApproval'" }
         ]
       },
       {
@@ -437,8 +437,8 @@
         "inbox": false,
         "effects": [
           { "use": "log-block" },
-          { "kind": "set-field", "field": "submitted-date", "value": "now" },
-          { "kind": "set-field", "field": "status", "value": "OrgResolution" }
+          { "kind": "set-field", "field": "submitted-date", "value": "now()" },
+          { "kind": "set-field", "field": "status", "value": "'OrgResolution'" }
         ]
       },
       {
@@ -447,7 +447,7 @@
         "from": ["returned"],
         "to": "blocked",
         "inbox": false,
-        "effects": [{ "use": "log-block" }, { "kind": "set-field", "field": "status", "value": "OrgResolution" }]
+        "effects": [{ "use": "log-block" }, { "kind": "set-field", "field": "status", "value": "'OrgResolution'" }]
       },
       {
         "slug": "retry-routing",
@@ -461,7 +461,7 @@
           { "use": "submitted", "values": { "action": "'RetryRouting'" } },
           { "use": "new-steps" },
           { "kind": "set-field", "field": "routing-block-reason" },
-          { "kind": "set-field", "field": "status", "value": "InApproval" }
+          { "kind": "set-field", "field": "status", "value": "'InApproval'" }
         ]
       },
       { "use": "approve-step", "with": { "from": "direct-manager", "to": "superior-manager", "step": "DirectManager" } },
@@ -483,7 +483,7 @@
         "to": "inventory-control",
         "inbox": false,
         "effects": [
-          { "kind": "set-field", "field": "assigned-part-number", "value": "param:partNumber" },
+          { "kind": "set-field", "field": "assigned-part-number", "value": "posted.partNumber", "when": "!isEmpty(posted.partNumber)" },
           {
             "kind": "create-record",
             "model": "part-catalogue.request-approval",
@@ -534,7 +534,7 @@
             "values": { "text": "step.comment", "author": "user.employee", "step-key": "record['current-step-key']" }
           },
           { "use": "stop-active-step" },
-          { "kind": "set-field", "field": "status", "value": "Returned" },
+          { "kind": "set-field", "field": "status", "value": "'Returned'" },
           { "kind": "set-field", "field": "current-step-key" }
         ]
       },
@@ -561,8 +561,8 @@
         "effects": [
           { "use": "sent-back", "values": { "action": "'Cancel'", "to-status": "'Cancelled'" } },
           { "use": "stop-active-step" },
-          { "kind": "set-field", "field": "status", "value": "Cancelled" },
-          { "kind": "set-field", "field": "completed-date", "value": "now" },
+          { "kind": "set-field", "field": "status", "value": "'Cancelled'" },
+          { "kind": "set-field", "field": "completed-date", "value": "now()" },
           { "kind": "set-field", "field": "current-step-key" }
         ]
       }

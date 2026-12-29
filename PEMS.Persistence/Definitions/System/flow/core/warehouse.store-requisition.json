@@ -47,7 +47,7 @@
           }
         },
         "texts": {
-          "why": { "fa": "آزادسازی رزرو درخواست کالا #{{number}}", "en": "Reservation released: StoreRequisition #{{number}}" },
+          "why": { "fa": "آزادسازی رزرو درخواست کالا #{{number}}", "en": "Reservation released: store requisition #{{number}}" },
           "ambiguous": { "use": "ambiguous-lot" }
         }
       },
@@ -75,7 +75,7 @@
       { "slug": "submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" } },
       { "slug": "approved", "title": { "en": "Approved", "fa": "تاییدشده" } },
       { "slug": "reserved", "title": { "fa": "رزروشده", "en": "Reserved" } },
-      { "slug": "partially-issued", "title": { "fa": "تحویل بخشی", "en": "PartiallyIssued" } },
+      { "slug": "partially-issued", "title": { "fa": "تحویل بخشی", "en": "Partially issued" } },
       { "slug": "issued", "title": { "en": "Issued", "fa": "صادرشده" } },
       { "slug": "closed", "title": { "en": "Closed", "fa": "بسته‌شده" }, "final": true },
       { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true },
@@ -97,7 +97,7 @@
             "model": "warehouse.store-requisition-line",
             "match": { "store-requisition": "id", "id": "param:line" },
             "where": { "is-active": true },
-            "set": { "approved-quantity": "param:approved" }
+            "set": { "approved-quantity": "posted.approved" }
           },
           {
             "use": "warehouse.status-history",
@@ -135,8 +135,8 @@
             "where": { "is-active": true, "approved-quantity": null },
             "set": { "approved-quantity": "row['requested-quantity']" }
           },
-          { "kind": "set-field", "field": "approved-by", "value": "employee" },
-          { "kind": "set-field", "field": "approved-date", "value": "now" },
+          { "kind": "set-field", "field": "approved-by", "value": "user.employee" },
+          { "kind": "set-field", "field": "approved-date", "value": "now()" },
           { "use": "log" }
         ]
       },
@@ -197,7 +197,7 @@
               }
             },
             "texts": {
-              "why": { "fa": "رزرو برای درخواست کالا #{{number}}", "en": "Reserved for StoreRequisition #{{number}}" },
+              "why": { "fa": "رزرو برای درخواست کالا #{{number}}", "en": "Reserved for store requisition #{{number}}" },
               "short": { "fa": "موجودی قابل‌رزرو کافی نیست برای ردیف {line}.", "en": "There is not enough stock to reserve for line {line}." },
               "ambiguous": { "use": "ambiguous-lot" }
             }
@@ -236,7 +236,7 @@
               }
             },
             "texts": {
-              "why": { "fa": "تحویل برای درخواست کالا #{{number}}", "en": "Issued for StoreRequisition #{{number}}" },
+              "why": { "fa": "تحویل برای درخواست کالا #{{number}}", "en": "Issued for store requisition #{{number}}" },
               "ambiguous": { "use": "ambiguous-lot" },
               "noBalance": { "fa": "ردیف موجودی متریال ردیف {line} یافت نشد.", "en": "The stock row of the material of line {line} was not found." },
               "insufficient": {

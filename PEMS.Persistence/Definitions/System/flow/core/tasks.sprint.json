@@ -43,9 +43,9 @@
             "model": "tasks.item",
             "match": { "sprint": "id" },
             "where": { "is-active": true, "status": { "notIn": ["completed", "cancelled"] } },
-            "set": { "sprint": "param:moveTo" }
+            "set": { "sprint": "posted.moveTo" }
           },
-          { "kind": "set-field", "field": "completed-date", "value": "now" }
+          { "kind": "set-field", "field": "completed-date", "value": "now()" }
         ]
       }
     ]

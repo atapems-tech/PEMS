@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "fa": "بازرسی", "en": "Inspection" },
   "description": {
-    "fa": "رکورد بازرسی تجهیز روی جدول InspectionRecords: نتیجه‌ی بازرسی جدید (Warning وقتی مقدار اندازه‌گیری بیرون از حدود است، وگرنه Acceptable)، وضعیت و سررسید فهرست در تعریف است.",
-    "en": "The inspection record of an equipment on the InspectionRecords table: the result of a new inspection (Warning when the measured value is outside its limits, else Acceptable), the condition and the due status of the list are data."
+    "fa": "بازرسی‌های یک تجهیز روی جدول InspectionRecords: مقدار بیرون از حدود هشدار می‌دهد و فهرست سررسیدها را نشان می‌دهد.",
+    "en": "The inspections of an equipment on the InspectionRecords table: a value outside its limits gives a warning, and the list shows what is due."
   },
   "payload": {
     "model": { "module": "assets", "slug": "inspection", "titleField": "inspection-type" },

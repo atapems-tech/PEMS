@@ -111,7 +111,7 @@
             "fa": "طبق ماتریس تایید پیکربندی‌شده، این قرارداد نیازمند تایید نقش «{role}» است."
           }
         },
-        "effects": [{ "kind": "set-field", "field": "approved-date", "value": "now" }, { "kind": "set-field", "field": "approved-by", "value": "employee" }]
+        "effects": [{ "kind": "set-field", "field": "approved-date", "value": "now()" }, { "kind": "set-field", "field": "approved-by", "value": "user.employee" }]
       },
       {
         "slug": "reject",
@@ -138,8 +138,8 @@
         "gate": "approve",
         "inbox": false,
         "effects": [
-          { "kind": "set-field", "field": "signed-date", "value": "now" },
-          { "kind": "set-field", "field": "signed-by", "value": "employee" },
+          { "kind": "set-field", "field": "signed-date", "value": "now()" },
+          { "kind": "set-field", "field": "signed-by", "value": "user.employee" },
           {
             "kind": "update-records",
             "model": "supply.contract",
@@ -155,7 +155,7 @@
         "to": "effective",
         "gate": "approve",
         "inbox": false,
-        "effects": [{ "kind": "set-field", "field": "effective-date", "value": "now" }]
+        "effects": [{ "kind": "set-field", "field": "effective-date", "value": "now()" }]
       },
       {
         "slug": "complete",
@@ -182,7 +182,7 @@
             "counts": { "open": { "model": "quality.itp", "match": { "contract": "id" }, "where": { "status": { "notIn": ["closed"] } } } }
           }
         ],
-        "effects": [{ "kind": "set-field", "field": "completed-date", "value": "now" }]
+        "effects": [{ "kind": "set-field", "field": "completed-date", "value": "now()" }]
       },
       {
         "slug": "terminate",
@@ -191,7 +191,7 @@
         "to": "terminated",
         "gate": "approve",
         "inbox": false,
-        "effects": [{ "kind": "set-field", "field": "terminated-date", "value": "now" }, { "kind": "set-field", "field": "termination-reason", "value": "param:reason" }]
+        "effects": [{ "kind": "set-field", "field": "terminated-date", "value": "now()" }, { "kind": "set-field", "field": "termination-reason", "value": "posted.reason", "when": "!isEmpty(posted.reason)" }]
       },
       {
         "slug": "kickoff-signed",

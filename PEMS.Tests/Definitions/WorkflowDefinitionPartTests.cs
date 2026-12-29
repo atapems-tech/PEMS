@@ -13,7 +13,7 @@ public sealed class WorkflowDefinitionPartTests
         { "slug": "approval", "model": "order",
           "statuses": [ { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true }, { "slug": "done", "title": { "en": "Done", "fa": "انجام‌شده" }, "final": true } ],
           "transitions": [ { "slug": "finish", "title": { "en": "Finish", "fa": "پایان" }, "from": [ "draft" ], "to": "done", "roles": [ "Shop.Manager" ], "condition": "record.total > 0",
-                             "effects": [ { "kind": "set-field", "field": "closed-at", "value": "now" }, { "kind": "create-record", "model": "shop.invoice" },
+                             "effects": [ { "kind": "set-field", "field": "closed-at", "value": "now()" }, { "kind": "create-record", "model": "shop.invoice" },
                                           { "kind": "notify", "roles": [ "Shop.Clerk" ], "text": { "en": "Done", "fa": "انجام شد" } } ] } ] }
         """;
 

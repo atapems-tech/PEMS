@@ -66,7 +66,7 @@
         "title": { "en": "NTPs", "fa": "NTPها" },
         "table": "def:related-table",
         "columns": [
-          { "key": "nTPNumber" },
+          { "key": "ntpNumber", "formerKey": "nTPNumber" },
           { "key": "issuedDate", "width": 120, "type": "date" },
           { "key": "effectiveStartDate", "width": 130, "type": "date" },
           { "key": "status", "width": 100 }
@@ -78,7 +78,7 @@
           "permission": "Contracts.View",
           "fields": ["contractId", "ntp-number", "issuedDate", "effectiveStartDate", "status"],
           "sort": ["-issued-date"],
-          "as": { "nTPNumber": "ntp-number", "contractNTPId": "id" }
+          "as": { "ntpNumber": "ntp-number", "contractNTPId": "id" }
         }
       }
     },

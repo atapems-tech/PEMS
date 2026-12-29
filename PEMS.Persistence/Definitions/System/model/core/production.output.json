@@ -43,7 +43,7 @@
           { "slug": "by-product", "value": "ByProduct", "title": { "en": "By-product", "fa": "محصول فرعی" } }
         ],
         "maxLength": 50,
-        "formula": "isEmpty(trim(coalesce(values.classification, ''))) ? 'Primary' : values.classification"
+        "formula": "isEmpty(values.classification) ? 'Primary' : values.classification"
       },
       { "slug": "inventory-transaction", "type": "number", "title": { "fa": "تراکنش موجودی", "en": "Stock transaction" } },
       { "slug": "uom", "use": "production.unit" },

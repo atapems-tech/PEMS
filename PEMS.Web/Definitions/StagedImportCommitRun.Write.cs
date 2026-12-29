@@ -109,11 +109,11 @@ internal sealed partial class StagedImportCommitRun
     {
         if (!makesRows && _groups is null && _links.Count == 0 && _post is null) return await write();
         var savepoint = "row" + row.Id.ToString(CultureInfo.InvariantCulture);
-        var mark = _entities.Mark;
+        var mark = _others.Mark;
         await Transaction.CreateSavepointAsync(savepoint, ct);
         if (await write() is not { } refused) return null;
         await Transaction.RollbackToSavepointAsync(savepoint, ct);
-        _entities.Forget(mark);
+        _others.Forget(mark);
         return refused;
     }
 

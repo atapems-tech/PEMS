@@ -126,12 +126,12 @@ public sealed class EngineGapsWave2bTests
             { "slug": "strategy", "model": "strategy",
               "statuses": [ { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true }, { "slug": "done", "title": { "en": "Done", "fa": "انجام" }, "final": true } ],
               "transitions": [ { "slug": "finish", "title": { "en": "Finish", "fa": "پایان" }, "from": [ "draft" ], "to": "done",
-                "effects": [ { "kind": "update-records", "model": "plan.strategy", "match": { "parent": "id" }, "set": { "note": "param:moveTo" } } ] } ] }
+                "effects": [ { "kind": "update-records", "model": "plan.strategy", "match": { "parent": "id" }, "set": { "note": "posted.moveTo" } } ] } ] }
             """;
         Assert.Empty(SlugWorkflowShape.Validate(J(json)));
-        Assert.NotEmpty(SlugWorkflowShape.Validate(J(json.Replace("param:moveTo", "param:"))));
+        Assert.NotEmpty(SlugWorkflowShape.Validate(J(json.Replace("posted.moveTo", "param:moveTo"))));
         var type = ModelRecords.Parse("plan", "strategy", """{ "fields": [ { "slug": "note", "type": "text", "maxLength": 20, "title": { "en": "Note", "fa": "یادداشت" } } ] }""");
-        var set = ((System.Text.Json.Nodes.JsonObject)System.Text.Json.Nodes.JsonNode.Parse("""{ "note": "param:moveTo" }""")!);
+        var set = ((System.Text.Json.Nodes.JsonObject)System.Text.Json.Nodes.JsonNode.Parse("""{ "note": "posted.moveTo" }""")!);
         var into = new Dictionary<string, object?>();
         Assert.Null(ModelFlows.Worked(set, new Dictionary<string, object?>(), type, into, "planner", [], null, new Dictionary<string, string?> { ["moveTo"] = "abc" }));
         Assert.Equal("abc", into["note"]);

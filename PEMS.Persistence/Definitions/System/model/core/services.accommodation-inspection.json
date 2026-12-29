@@ -24,74 +24,39 @@
     },
     "form": {
       "services.accommodation-inspection.form": {
-        "warnOnLeave": true,
-        "create": {
-          "title": { "fa": "بازرسی اسکان جدید", "en": "New accommodation inspection" },
-          "submitLabel": { "fa": "ثبت", "en": "Submit" },
-          "save": {
-            "title": { "fa": "ثبت: بازرسی اسکان", "en": "Create: Accommodation inspection" },
-            "success": { "use": "services.saved-with-rows" },
-            "redirect": "/services/accommodation-inspection",
-            "steps": [
-              { "as": "head", "handler": "record.create", "defaults": { "inspector": "$user" } },
-              {
-                "as": "items",
-                "handler": "record.createFrom",
-                "model": "services.accommodation-inspection-line",
-                "source": { "model": "services.accommodation-item", "order": "display-order" },
-                "map": { "id": "item", "display-order": "item-order" },
-                "parent": "inspection",
-                "values": { "parentId": "step:head.id" }
-              }
-            ]
-          }
+        "use": "services.checklist-form",
+        "with": {
+          "model": "accommodation-inspection",
+          "parent": "inspection",
+          "fa": "بازرسی اسکان",
+          "en": "Accommodation inspection",
+          "by": "inspector",
+          "items": "accommodation-item",
+          "map": { "id": "item", "display-order": "item-order" }
         },
-        "edit": { "title": { "fa": "ویرایش: بازرسی اسکان", "en": "Edit: Accommodation inspection" }, "actionKey": "services.accommodation-inspection.edit" },
+        "create": { "title": { "fa": "بازرسی اسکان جدید", "en": "New accommodation inspection" } },
         "fields": ["inspection-date", "block", { "name": "note", "span": 2 }]
       }
     },
     "detail": {
       "services.accommodation-inspection.detail": {
-        "title": { "fa": "بازرسی اسکان: ردیف‌ها و جمع", "en": "Accommodation inspection: rows and totals" },
-        "parts": {
-          "content": [
-            {
-              "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "href": "/services/accommodation-inspection-line/new?inspection={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
-                  { "href": "/services/accommodation-inspection", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
-                ]
-              }
-            },
-            {
-              "id": "totals",
-              "table": "/d/services.accommodation-inspection-line.accommodation-inspection-results?f.inspection={{params.id|url}}",
-              "title": { "fa": "جمع", "en": "Totals" },
-              "idField": "result",
-              "columns": [
-                { "key": "result", "width": 160 },
-                { "key": "items", "header": { "fa": "تعداد", "en": "Items" }, "width": 100, "type": "number" },
-                { "key": "share", "header": { "fa": "سهم از اقلام (۰ تا ۱)", "en": "Share of items (0 to 1)" }, "width": 150, "type": "number" }
-              ]
-            },
-            {
-              "id": "rows",
-              "table": "/d/services.accommodation-inspection-line?f.inspection={{params.id|url}}",
-              "title": { "fa": "ردیف‌ها", "en": "Rows" },
-              "columns": [
-                { "key": "item_label", "header": { "fa": "مورد", "en": "Item" }, "width": 260 },
-                { "key": "result_label", "header": { "fa": "نتیجه", "en": "Result" }, "width": 130 },
-                { "key": "note", "width": 260 }
-              ],
-              "buttons": [
-                { "key": "edit", "url": "/services/accommodation-inspection-line/{id}/edit" },
-                { "key": "delete", "url": "/a/services.accommodation-inspection-line.delete", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" } }
-              ],
-              "buttonsWidth": 180
-            }
+        "use": "services.checklist-detail",
+        "with": {
+          "model": "accommodation-inspection",
+          "parent": "inspection",
+          "fa": "بازرسی اسکان",
+          "en": "Accommodation inspection",
+          "totals": "results",
+          "total-of": "result",
+          "total-columns": [
+            { "key": "result", "width": 160 },
+            { "key": "items", "header": { "fa": "تعداد", "en": "Items" }, "width": 100, "type": "number" },
+            { "key": "share", "header": { "fa": "سهم از اقلام (۰ تا ۱)", "en": "Share of items (0 to 1)" }, "width": 150, "type": "number" }
+          ],
+          "row-columns": [
+            { "key": "item_label", "header": { "fa": "مورد", "en": "Item" }, "width": 260 },
+            { "key": "result_label", "header": { "fa": "نتیجه", "en": "Result" }, "width": 130 },
+            { "key": "note", "width": 260 }
           ]
         }
       }

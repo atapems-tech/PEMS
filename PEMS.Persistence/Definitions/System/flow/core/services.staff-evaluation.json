@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "fa": "تأیید ارزیابی نیروی خدماتی", "en": "Service-staff evaluation approval" },
   "description": {
-    "en": "Service-staff evaluation approval: the flow of the model services.staff-evaluation, converted from the record workflow services-staff-evaluation-flow (SCRUM-1308). Its records, history and open tasks are cut over once (legacy).",
-    "fa": "تأیید ارزیابی نیروی خدماتی: گردش کار مدل services.staff-evaluation، برگردانده از گردش کار رکورد services-staff-evaluation-flow (SCRUM-1308). رکوردها، تاریخچه و کارهای باز آن یک بار منتقل می‌شوند (legacy)."
+    "en": "The scoring of a service-staff evaluation and its approval by the manager.",
+    "fa": "امتیازدهی ارزیابی نیروی خدماتی و تأیید آن توسط مدیر."
   },
   "payload": {
     "flow": { "slug": "approval", "model": "staff-evaluation" },

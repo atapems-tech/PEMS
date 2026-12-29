@@ -10,9 +10,6 @@ namespace PEMS.Web.Definitions;
 /// <summary>What a step does besides the move: its effects, each in the transaction of the move; the refusal of one undoes the step.</summary>
 public static partial class ModelFlows
 {
-    /// <summary>The value of a set-field effect on a number or lookup field that stores the actor's employee id.</summary>
-    public const string ActorEmployee = "employee";
-
     private static Task<FlowUser> EffectUserAsync(IServiceProvider services, PEMSDbContext db, FlowEffect effect, ActionInvocation invocation,
         CancellationToken ct)
         => UserOfAsync(services, db, effect.Values ?? effect.Set, invocation, ct);
@@ -59,7 +56,7 @@ public static partial class ModelFlows
                         ? RunEffectAsync(on with { Invocation = owner }, transition, from, one, ct, rule) : Task.FromResult<ActionOutcome?>(NotSetUp()), ct);
                 return null;
             case "set-field":
-                return await SetFieldAsync(on, effect, ct);
+                return await SetFieldAsync(on, effect, Step(), ct);
             case "create-record":
                 return await CreateRecordAsync(on, effect, Step(), matched, ct);
             case "update-records":
@@ -94,35 +91,17 @@ public static partial class ModelFlows
         return null;
     }
 
-    private static async Task<ActionOutcome?> SetFieldAsync(FlowRecord on, FlowEffect effect, CancellationToken ct)
+    private static async Task<ActionOutcome?> SetFieldAsync(FlowRecord on, FlowEffect effect, IReadOnlyDictionary<string, object?> step, CancellationToken ct)
     {
-        var (db, invocation) = (on.Db, on.Invocation);
-        // a field of the model (never the status, which is the transition's); "now" for a date, "user" for a user field; no value clears it
-        if (on.Type.Field(effect.Field) is not { } field || field.Name == on.StatusField.Name || field.Rollup is not null) return NotSetUp();
-        var text = AsText(effect.Value);
-        // the value the step's request posted under that name; blank leaves the field as it is
-        if (text is { } posted && posted.StartsWith(PostedPrefix, StringComparison.Ordinal))
-        {
-            text = invocation.Values.GetValueOrDefault(posted[PostedPrefix.Length..]);
-            if (string.IsNullOrWhiteSpace(text)) return null;
-            text = text.Trim();
-        }
-        // "employee" for a number or lookup field is the actor's employee id (none clears it)
-        if (text == ActorEmployee && field.Type is "number" or "lookup")
-            text = (await ModelFlowActors.EmployeeOfAsync(db, invocation.UserName, ct))?.ToString(CultureInfo.InvariantCulture);
-        var value = RecordValues.Convert(field, SetText(field, text), invocation.UserName);
-        if (value is EntityJson.NotConvertible) return NotSetUp();
-        return await WriteAsync(on.Services, db, on.Type, on.Id, on.Row, field.Name, value, invocation.UserName, ct);
+        var (services, db, type, id, row, statusField, invocation) = on;
+        // a field of the model (never the status, which is the transition's); no value clears it
+        if (type.Field(effect.Field) is not { } field || field.Name == statusField.Name || field.Rollup is not null) return NotSetUp();
+        var set = new JsonObject { [field.Name] = effect.Value?.DeepClone() };
+        var worked = new Dictionary<string, object?>(StringComparer.Ordinal) { [field.Name] = null };
+        if (effect.Value is not null && Worked(set, row, type, worked, invocation.UserName, invocation.Roles, await UserOfAsync(services, db, set, invocation, ct),
+            invocation.Values, step) is { } problem) return ActionOutcome.Refused(problem);
+        return await WriteAsync(services, db, type, id, row, field.Name, worked[field.Name], invocation.UserName, ct);
     }
-
-    /// <summary>The text a set-field effect writes into <paramref name="field"/>: "now" for a date and "user" for a user or text field are the moment and the
-    /// actor.</summary>
-    internal static string? SetText(RecordField field, string? text) => (text, field.Type) switch
-    {
-        ("now", "date" or "datetime") => "$now",
-        ("user", "user" or "text") => "$user",
-        _ => text,
-    };
 
     private static async Task<bool> EffectHoldsAsync(PEMSDbContext db, string when, IReadOnlyDictionary<string, object?> row,
         IReadOnlyDictionary<string, object?> step, ActionInvocation invocation, CancellationToken ct)
@@ -182,17 +161,8 @@ public static partial class ModelFlows
         {
             if (target.Field(slug) is not { } field || Str(node) is not { } expression) return NotSetUpText;
             string? text;
-            // "param:name" = the value the step's request posted under that name (blank = none)
-            if (expression.StartsWith(PostedPrefix, StringComparison.Ordinal))
-            {
-                text = posted?.GetValueOrDefault(expression[PostedPrefix.Length..]);
-                if (string.IsNullOrWhiteSpace(text)) { into[slug] = null; continue; }
-            }
-            else
-            {
-                try { text = Written(ExpressionCompiler.Compile(expression, SlugWorkflowShape.ValueRoots).Evaluate(context)); }
-                catch (ExpressionException broken) { BrokenConditions.Told(broken); return EngineText("engine.valueCouldNotWorkedOut", slug); }
-            }
+            try { text = Written(ExpressionCompiler.Compile(expression, SlugWorkflowShape.ValueRoots).Evaluate(context), field); }
+            catch (ExpressionException broken) { BrokenConditions.Told(broken); return EngineText("engine.valueCouldNotWorkedOut", slug); }
             var value = RecordValues.Convert(field, text, userName);
             if (value is EntityJson.NotConvertible) return EngineText("engine.valueDoesNotFitIts", slug);
             into[slug] = value;
@@ -200,9 +170,22 @@ public static partial class ModelFlows
         return null;
     }
 
-    private static string? Written(object? result) => result switch
+    /// <summary>The value of a <c>set</c> or <c>set-field</c> that reads nothing (a text, a number, <c>now()</c>), for the check before the flow is
+    /// published; false for one that is only known when the step is taken.</summary>
+    public static bool IsFixed(string expression, RecordField field, out object? value)
+    {
+        value = null;
+        if (!ExpressionCompiler.TryCompile(expression, out var fixedValue, out _, [])) return false;
+        try { value = RecordValues.Convert(field, Written(fixedValue!.Evaluate(new(new Dictionary<string, object?>(), Clock.Now)), field), null); }
+        catch (ExpressionException) { return false; }
+        return true;
+    }
+
+    private static string? Written(object? result, RecordField field) => result switch
     {
         null => null,
+        DateTime day when field.Type == "date" => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+        DateTime moment when field.Type == "datetime" => moment.ToString("yyyy-MM-ddTHH:mm:ss.fffffff", CultureInfo.InvariantCulture),
         DateTime moment => moment.ToString("s", CultureInfo.InvariantCulture),
         IFormattable number => number.ToString(null, CultureInfo.InvariantCulture),
         _ => result.ToString(),

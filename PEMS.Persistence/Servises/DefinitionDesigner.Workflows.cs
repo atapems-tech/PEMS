@@ -30,19 +30,17 @@ public sealed partial class DefinitionDesigner
         return await CreateAsync(DefinitionSections.Flow, model.Key, model.AppKey, titleEn, titleFa, payload, "workflow " + s, actor);
     }
 
-    public Task<(bool Success, string? Error)> SaveWorkflowStatusAsync(string reference, string? self, string? slug, string titleEn, string titleFa,
-        string? initial, string? final, string actor,
-        string? tone = null)
+    public Task<(bool Success, string? Error)> SaveWorkflowStatusAsync(string reference, WorkflowStatusInput input, string actor)
     {
-        if (Unnamed(titleEn, titleFa) is { } unnamed) return Refuse(unnamed);
+        if (Unnamed(input.TitleEn, input.TitleFa) is { } unnamed) return Refuse(unnamed);
         if (!IsKind(reference, SlugKinds.Flow)) return Refuse(Say("designer.statusesBelongToWorkflow"));
-        return EditAsync(reference, actor, "Designer: status " + (Clean(self) ?? Clean(slug) ?? Slug.FromName(titleEn)), (root, published) =>
+        return EditAsync(reference, actor, "Designer: status " + (Clean(input.Self) ?? Clean(input.Slug) ?? Slug.FromName(input.TitleEn)), (root, published) =>
         {
             var statuses = ListIn(root, "statuses");
-            return SaveNamed(statuses, SlugKinds.Status, self, slug, titleEn, titleFa, status =>
+            return SaveNamed(statuses, SlugKinds.Status, input.Self, input.Slug, input.TitleEn, input.TitleFa, status =>
             {
                 // A status that is not published yet was renamed: the transitions that leave or reach it follow
-                if (Clean(self) is { } old && Str(status["slug"]) is { } now && now != old)
+                if (Clean(input.Self) is { } old && Str(status["slug"]) is { } now && now != old)
                     foreach (var t in Items(root, "transitions"))
                     {
                         if (t["from"] is JsonArray sources)
@@ -50,40 +48,38 @@ public sealed partial class DefinitionDesigner
                                 if (Str(sources[i]) == old) sources[i] = now;
                         if (Str(t["to"]) == old) t["to"] = now;
                     }
-                if (IsOn(initial))
+                if (IsOn(input.Initial))
                     foreach (var other in statuses.OfType<JsonObject>()) other.Remove("initial");
-                Keep(status, "initial", IsOn(initial) ? true : null);
-                Keep(status, "final", IsOn(final) ? true : null);
-                if (Clean(tone) is { } colour) SetTone(status, colour);
+                Keep(status, "initial", IsOn(input.Initial) ? true : null);
+                Keep(status, "final", IsOn(input.Final) ? true : null);
+                if (Clean(input.Tone) is { } colour) SetTone(status, colour);
                 return null;
             }, Slug.SlugsIn(published?["statuses"]));
         });
     }
 
-    public async Task<(bool Success, string? Error)> SaveNextStatusAsync(string reference, string after, string titleEn, string titleFa, string? final,
-        string? tone, string stepEn, string stepFa,
-        string? roles, string actor)
+    public async Task<(bool Success, string? Error)> SaveNextStatusAsync(string reference, NextStatusInput input, string actor)
     {
-        if ((Unnamed(titleEn, titleFa) ?? Unnamed(stepEn, stepFa, "designer.stepNameInBoth")) is { } unnamed) return (false, unnamed);
-        return await EditAsync(reference, actor, "Designer: status after " + after, (root, _) =>
+        if ((Unnamed(input.TitleEn, input.TitleFa) ?? Unnamed(input.StepEn, input.StepFa, "designer.stepNameInBoth")) is { } unnamed) return (false, unnamed);
+        return await EditAsync(reference, actor, "Designer: status after " + input.After, (root, _) =>
         {
-            if (root["statuses"] is not JsonArray statuses || BySlug(statuses, after) is not { } before) return Gone;
+            if (root["statuses"] is not JsonArray statuses || BySlug(statuses, input.After) is not { } before) return Gone;
             var transitions = ListIn(root, "transitions");
             string? reached = null;
-            var wrong = SaveNamed(statuses, SlugKinds.Status, null, null, titleEn, titleFa, status =>
+            var wrong = SaveNamed(statuses, SlugKinds.Status, null, null, input.TitleEn, input.TitleFa, status =>
             {
-                if (IsOn(final)) status["final"] = true;
-                if (Clean(tone) is { } colour) SetTone(status, colour);
+                if (IsOn(input.Final)) status["final"] = true;
+                if (Clean(input.Tone) is { } colour) SetTone(status, colour);
                 reached = Str(status["slug"]);
                 return null;
             });
             if (wrong is not null) return wrong;
             before.Remove("final");   // something follows it now
-            return SaveNamed(transitions, SlugKinds.Transition, null, null, stepEn, stepFa, step =>
+            return SaveNamed(transitions, SlugKinds.Transition, null, null, input.StepEn, input.StepFa, step =>
             {
-                step["from"] = Words([after]);
+                step["from"] = Words([input.After]);
                 step["to"] = reached;
-                return SetRoles(step, "roles", roles);
+                return SetRoles(step, "roles", input.Roles);
             });
         });
     }
@@ -107,17 +103,15 @@ public sealed partial class DefinitionDesigner
         catch (FormatException e) { return (null, e.Message); }
     }
 
-    public async Task<(bool Success, string? Error)> SaveWorkflowTransitionAsync(string reference, string? self, string? slug, string titleEn, string titleFa,
-        string fromStatuses, string toStatus, string? roles,
-        string? condition, string actor, string? conditionMatch = null, string? conditionRows = null)
+    public async Task<(bool Success, string? Error)> SaveWorkflowTransitionAsync(string reference, WorkflowTransitionInput input, string actor)
     {
-        if (Unnamed(titleEn, titleFa) is { } unnamed) return (false, unnamed);
+        if (Unnamed(input.TitleEn, input.TitleFa) is { } unnamed) return (false, unnamed);
         if (!IsKind(reference, SlugKinds.Flow)) return (false, Say("designer.transitionsBelongToWorkflow"));
-        var leaves = (fromStatuses ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        var leaves = (input.From ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Distinct(StringComparer.Ordinal).ToList();
-        var reaches = Clean(toStatus);
+        var reaches = Clean(input.To);
         if (leaves.Count == 0 || reaches is null) return (false, Say("designer.transitionFromTo"));
-        var (expression, wrong) = await ConditionAsync(reference, self, condition, conditionMatch, conditionRows);
+        var (expression, wrong) = await ConditionAsync(reference, input.Self, input.ConditionText, input.ConditionMatch, input.ConditionRows);
         if (wrong is not null) return (false, wrong);
         if (expression is { Length: > MaxFormula }) return (false, Say("designer.conditionTooLong", MaxFormula));
         if (expression is not null)
@@ -125,65 +119,88 @@ public sealed partial class DefinitionDesigner
             try { ExpressionCompiler.Compile(expression, ConditionRoots); }
             catch (ExpressionException e) { return (false, Say("designer.conditionNotValid", e.Message)); }
         }
-        return await EditAsync(reference, actor, "Designer: transition " + (Clean(self) ?? Clean(slug) ?? Slug.FromName(titleEn)), (root, published) =>
+        return await EditAsync(reference, actor, "Designer: transition " + (Clean(input.Self) ?? Clean(input.Slug) ?? Slug.FromName(input.TitleEn)), (root, published) =>
         {
             var known = Slug.SlugsIn(root["statuses"]).ToHashSet(StringComparer.Ordinal);
             if (leaves.Concat([reaches]).FirstOrDefault(x => !known.Contains(x)) is { } unknown) return Say("designer.statusUnknown", unknown);
             var transitions = ListIn(root, "transitions");
-            return SaveNamed(transitions, SlugKinds.Transition, self, slug, titleEn, titleFa, transition =>
+            return SaveNamed(transitions, SlugKinds.Transition, input.Self, input.Slug, input.TitleEn, input.TitleFa, transition =>
             {
                 transition["from"] = Words(leaves);
                 transition["to"] = reaches;
                 Keep(transition, "condition", expression);
-                return SetRoles(transition, "roles", roles);
+                return SetRoles(transition, "roles", input.Roles);
             }, Slug.SlugsIn(published?["transitions"]));
         });
     }
 
-    public Task<(bool Success, string? Error)> AddWorkflowEffectAsync(string reference, string item, string kind, string? field, string? value,
-        string? model, string? roles,
-        string? textEn, string? textFa, string actor)
+    public Task<(bool Success, string? Error)> AddWorkflowEffectAsync(string reference, WorkflowEffectInput input, string actor)
     {
         if (!IsKind(reference, SlugKinds.Flow)) return Refuse(Say("designer.effectsBelongToTransition"));
-        var effect = new JsonObject { ["kind"] = Clean(kind) };
-        switch (Clean(kind))
+        var (effects, wrong) = Clean(input.Kind) switch
         {
-            case "set-field":
-                if (!Slug.IsValid(Clean(field))) return Refuse(Say("designer.effectNeedsField"));
-                effect["field"] = Clean(field);
-                if (Clean(value) is { } v) effect["value"] = v.Length <= MaxFormula ? v : v[..MaxFormula];
-                break;
-            case "create-record":
-                if (!Slug.TryParseKey(SlugKinds.Model, Clean(model), out _, out _, out _))
-                    return Refuse(Say("designer.effectNeedsModel"));
-                effect["model"] = Clean(model);
-                break;
-            case "notify":
-                if (SetRoles(effect, "roles", roles) is { } bad) return Refuse(bad);
-                if (!effect.ContainsKey("roles")) return Refuse(Say("designer.effectNeedsRoles"));
-                if (Halved(textEn, textFa) is { } halved) return Refuse(halved);
-                if (Clean(textEn) is { } en) effect["text"] = InBoth(en, textFa!);
-                break;
-            default:
-                return Refuse(Say("designer.effectKinds"));
-        }
-        var transitionSlug = Clean(item);
+            "set-field" => FieldsSet(input),
+            "create-record" => RowWritten(input, "values", false),
+            "update-records" => RowWritten(input, "set", true),
+            "notify" => PeopleTold(input),
+            _ => ([], Say("designer.effectKinds")),
+        };
+        if (wrong is not null) return Refuse(wrong);
+        var transitionSlug = Clean(input.Item);
         return EditAsync(reference, actor, $"Designer: effect of {transitionSlug}", root =>
         {
-            var transition = BySlug(Items(root, "transitions"), transitionSlug);
-            if (transition is null) return Say("designer.noTransition", transitionSlug);
-            ListIn(transition, "effects").Add(effect);
+            if (BySlug(Items(root, "transitions"), transitionSlug) is not { } transition) return Say("designer.noTransition", transitionSlug);
+            foreach (var effect in effects) ListIn(transition, "effects").Add(effect);
             return null;
         });
     }
 
-    private static bool IsKind(string reference, string kind) => (reference ?? "").Split(':', 3) is [_, var k, _] && k == kind;
-
-    private static string Describe(JsonObject effect) => Str(effect["kind"]) switch
+    // one effect for each row: a step writes a field of its record at a time, in the order of the rows
+    private static (List<JsonObject> Effects, string? Wrong) FieldsSet(WorkflowEffectInput input)
     {
-        "set-field" => $"{Str(effect["field"])} = {Str(effect["value"]) ?? ""}".Trim(),
-        "create-record" => "→ " + Str(effect["model"]),
-        "notify" => "→ " + Join(effect["roles"]),
-        _ => "",
-    };
+        var (rows, wrong) = ValuesOf(input.Own);
+        return (rows.Select(row => row.Value is null ? new JsonObject { ["kind"] = "set-field", ["field"] = row.Key }
+            : new JsonObject { ["kind"] = "set-field", ["field"] = row.Key, ["value"] = row.Value }).ToList(), wrong);
+    }
+
+    private static (List<JsonObject> Effects, string? Wrong) RowWritten(WorkflowEffectInput input, string written, bool existing)
+    {
+        if (!Slug.TryParseKey(SlugKinds.Model, Clean(input.Target), out _, out _, out _)) return ([], Say("designer.effectNeedsModel"));
+        var (rows, wrong) = ValuesOf(input.Theirs);
+        if (wrong is not null) return ([], wrong);
+        string? link = rows.FirstOrDefault(row => row.Value == ValueRows.ThisRecord).Key;
+        if (link is null && existing) return ([], Say("designer.effectNeedsLink"));
+        var effect = new JsonObject { ["kind"] = Clean(input.Kind), ["model"] = Clean(input.Target) };
+        if (existing) effect["match"] = new JsonObject { [link!] = "id" };
+        else if (link is not null) effect["field"] = link;
+        effect[written] = new JsonObject(rows.Where(row => row.Key != link).Select(row => KeyValuePair.Create(row.Key, (JsonNode?)(row.Value ?? "null"))));
+        return ([effect], null);
+    }
+
+    private static (List<JsonObject> Effects, string? Wrong) PeopleTold(WorkflowEffectInput input)
+    {
+        var effect = new JsonObject { ["kind"] = "notify" };
+        if (SetRoles(effect, "roles", input.Roles) is { } bad) return ([], bad);
+        if (!effect.ContainsKey("roles")) return ([], Say("designer.effectNeedsRoles"));
+        if (Halved(input.TextEn, input.TextFa) is { } halved) return ([], halved);
+        if (Clean(input.TextEn) is { } en) effect["text"] = InBoth(en, input.TextFa!);
+        return ([effect], null);
+    }
+
+    /// <summary>The rows of values as expressions; refused whole when one of them is not valid, so nothing is cut or lost.</summary>
+    private static (IReadOnlyList<KeyValuePair<string, string?>> Rows, string? Wrong) ValuesOf(string? lines)
+    {
+        var rows = ValueRows.Read(lines);
+        if (rows.Count == 0 || rows.Any(row => !Slug.IsValid(row.Key))) return ([], Say("designer.effectNeedsField"));
+        if (rows.GroupBy(row => row.Key).FirstOrDefault(same => same.Count() > 1) is { } twice) return ([], Say("designer.effectFieldTwice", twice.Key));
+        foreach (var (field, value) in rows)
+        {
+            if (value is null) continue;
+            if (value.Length > MaxFormula) return ([], Say("designer.effectValueTooLong", field, MaxFormula));
+            if (!ExpressionCompiler.TryCompile(value, out _, out var error, ValueRows.Roots)) return ([], Say("designer.effectValueNotValid", field, error!.Message));
+        }
+        return (rows, null);
+    }
+
+    private static bool IsKind(string reference, string kind) => (reference ?? "").Split(':', 3) is [_, var k, _] && k == kind;
 }

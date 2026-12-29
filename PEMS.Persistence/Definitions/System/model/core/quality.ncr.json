@@ -81,7 +81,7 @@
         "type": "choice",
         "title": { "fa": "تعیین تکلیف", "en": "Disposition" },
         "choices": [
-          { "slug": "use-as-is", "title": { "fa": "استفاده با همین وضعیت", "en": "UseAsIs" } },
+          { "slug": "use-as-is", "title": { "fa": "استفاده با همین وضعیت", "en": "Use as is" } },
           { "slug": "rework", "title": { "fa": "دوباره‌کاری", "en": "Rework" } },
           { "slug": "repair", "title": { "fa": "تعمیر", "en": "Repair" } },
           { "slug": "reject", "title": { "fa": "رد", "en": "Reject" } },

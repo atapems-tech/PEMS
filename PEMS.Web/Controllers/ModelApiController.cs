@@ -28,8 +28,6 @@ namespace PEMS.Web.Controllers;
 [Route("api/{module}/{model}")]
 public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor actions, ICurrentUserService currentUser) : Controller
 {
-    private const int MaxBody = 65536;
-
     /// <summary>What each route of this controller runs, by its method name: the grid data source <c>/d/{model}</c> or an action <c>/a/{model}.{verb}</c>,
     /// where <c>{model}</c> is the model's key <c>m.x</c>. The methods read the key they run from here (<see cref="Runs"/>), so the list is what the API
     /// does.</summary>
@@ -82,7 +80,8 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
     public async Task<IActionResult> Create([FromRoute] string module, [FromRoute] string model, CancellationToken ct)
     {
         if (KeyOf(module, model) is not { } key) return NotFound();
-        var values = await ValuesAsync(ct);
+        var (values, refusal) = await ActionValues.ReadAsync(Request, ct);
+        if (refusal is not null) return refusal;
         values.Remove("id");   // a new row; the id is the database's
         return await RunAsync(KeyRun(nameof(Create), key), values, ct);
     }
@@ -92,7 +91,8 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
     public async Task<IActionResult> Update([FromRoute] string module, [FromRoute] string model, [FromRoute] int id, CancellationToken ct)
     {
         if (KeyOf(module, model) is not { } key) return NotFound();
-        var values = await ValuesAsync(ct);
+        var (values, refusal) = await ActionValues.ReadAsync(Request, ct);
+        if (refusal is not null) return refusal;
         values["id"] = id.ToString(CultureInfo.InvariantCulture);
         return await RunAsync(KeyRun(nameof(Update), key), values, ct);
     }
@@ -114,7 +114,8 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
         [FromRoute] string transition, CancellationToken ct)
     {
         if (KeyOf(module, model) is not { } key || !Slug.IsValid(transition)) return NotFound();
-        var values = await ValuesAsync(ct);
+        var (values, refusal) = await ActionValues.ReadAsync(Request, ct);
+        if (refusal is not null) return refusal;
         values["id"] = id.ToString(CultureInfo.InvariantCulture);
         values["transition"] = transition;
         return await RunAsync(KeyRun(nameof(Transition), key), values, ct);
@@ -128,25 +129,6 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
         DataStatus.Invalid => BadRequest(new { error = result.Error }),
         _ => NotFound(),
     };
-
-    private async Task<Dictionary<string, string?>> ValuesAsync(CancellationToken ct)
-    {
-        if (!Request.HasJsonContentType())
-            return Request.HasFormContentType
-                ? Request.Form.Where(p => p.Key != "__RequestVerificationToken").Take(100)
-                    .ToDictionary(p => p.Key, p => (string?)p.Value.ToString(), StringComparer.Ordinal)
-                : new Dictionary<string, string?>(StringComparer.Ordinal);
-        using var limited = new MemoryStream();
-        await Request.Body.CopyToAsync(limited, ct);
-        if (limited.Length is 0 or > MaxBody) return new Dictionary<string, string?>(StringComparer.Ordinal);
-        limited.Position = 0;
-        try
-        {
-            using var document = await System.Text.Json.JsonDocument.ParseAsync(limited, cancellationToken: ct);
-            return ActionValues.FromJson(document.RootElement.Clone());
-        }
-        catch (System.Text.Json.JsonException) { return new Dictionary<string, string?>(StringComparer.Ordinal); }
-    }
 
     private async Task<IActionResult> RunAsync(string actionKey, Dictionary<string, string?> values, CancellationToken ct)
     {

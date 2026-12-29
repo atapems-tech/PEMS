@@ -26,7 +26,7 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
     private readonly string? _splitField = Str((p["split"] as JsonObject)?["field"]);
     private readonly StagedImportRuns.Run? _action = StagedImportRuns.ActionOf(p);   // the rows are posted to an action in place of written to the target
     private readonly bool _uses = StagedImportUse.Uses(p);   // a line is committed against the record that is there
-    private readonly StagedImportEntities _entities = new(services.GetRequiredService<PEMSDbContext>(), services.GetRequiredService<EntityCatalog>());
+    private readonly StagedImportRows _others = new(services, services.GetRequiredService<PEMSDbContext>(), invocation.UserName, invocation.Roles);
     private readonly StagedImportCommit.Unit _total = new(null);
     private readonly Dictionary<string, int> _usedIds = new(StringComparer.Ordinal);   // the record of each key, the ones this commit makes too
 
@@ -128,7 +128,7 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
             if (_uses) foreach (var (key, row) in live) _usedIds[key] = row.Id;
         }
         _flow = await ModelFlows.ForAsync(services, target, ct);   // a model with a workflow starts its rows in the initial status, as a form does
-        _fill = StagedImportFill.Run.From(p[StagedImportFill.Property], _entities);   // the values a new record takes from the rows it points to
+        _fill = StagedImportFill.Run.From(p[StagedImportFill.Property], _others);   // the values a new record takes from the rows it points to
         (_groupTypes, var groupRefusal) = await StagedImportStageAction.GroupTypesAsync(_registry, p, ct);
         return groupRefusal;
     }
@@ -143,7 +143,7 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
                 await CloseAsync();
                 _unit = new StagedImportCommit.Unit("imp" + step.Unit);
                 await Transaction.CreateSavepointAsync(_unit.Savepoint!, ct);
-                _unitMark = _entities.Mark;
+                _unitMark = _others.Mark;
                 return null;
             case StagedImportCommit.Steps.Create or StagedImportCommit.Steps.Update:
                 return await RowAsync(step, undoAll) is { } refused ? StagedImportCommit.Result.Refused(refused) : null;
@@ -179,7 +179,7 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
     private async Task UndoUnitAsync(TranslatableText reason)
     {
         await Transaction.RollbackToSavepointAsync(_unit.Savepoint!, ct);
-        _entities.Forget(_unitMark);
+        _others.Forget(_unitMark);
         _unit.Failed = true;
         _unit.Reason = reason;
     }

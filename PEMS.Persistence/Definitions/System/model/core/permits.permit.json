@@ -98,7 +98,7 @@
           "refuse": [
             {
               "when": "values.state != 'under-review'",
-              "message": { "fa": "این مجوز کار در وضعیت «در حال بازبینی» نیست (وضعیت فعلی: «{status}»).", "en": "This permit is not in \"UnderReview\" (now: \"{status}\")." }
+              "message": { "fa": "این مجوز کار در وضعیت «در حال بازبینی» نیست (وضعیت فعلی: «{status}»).", "en": "This permit is not under review (now: \"{status}\")." }
             },
             {
               "when": "values.chain != 'Running'",

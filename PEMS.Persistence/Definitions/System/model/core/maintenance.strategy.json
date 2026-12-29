@@ -45,7 +45,7 @@
           "description": "if(isEmpty(values.description), '', trim(values.description))",
           "recommendedTriggerType": "if(isEmpty(values.recommendedTriggerType), 'Calendar', trim(values.recommendedTriggerType))",
           "defaultIntervalDays": "if(isEmpty(values.defaultIntervalDays), let.by-frequency, values.defaultIntervalDays)",
-          "typeCode": "pick(trim(coalesce(values.strategyType, '')), 'Preventive', let.preventive, 'Predictive', let.predictive, 'CBM', let.cbm, 'Corrective', let.corrective, 'RunToFailure', let.run-to-failure, '')"
+          "typeCode": "pick(trim(values.strategyType), 'Preventive', let.preventive, 'Predictive', let.predictive, 'CBM', let.cbm, 'Corrective', let.corrective, 'RunToFailure', let.run-to-failure, '')"
         }
       },
       "headers": [
@@ -381,7 +381,7 @@
         },
         {
           "set": "content",
-          "when": "len(trim(coalesce(values.justification, ''))) < 20",
+          "when": "len(trim(values.justification)) < 20",
           "message": { "en": "The justification is mandatory and must be at least 20 characters.", "fa": "توجیه الزامی است و باید حداقل 20 نویسه باشد." },
           "field": "justification"
         },
@@ -836,7 +836,7 @@
                 "refuse": [
                   {
                     "when": "values.status != 'Draft'",
-                    "message": { "en": "The transition from {status} to InReview is not allowed.", "fa": "گذار از وضعیت {status} به در حال بازبینی مجاز نیست." }
+                    "message": { "en": "The transition from {status} to in review is not allowed.", "fa": "گذار از وضعیت {status} به در حال بازبینی مجاز نیست." }
                   }
                 ],
                 "compute": { "now": "now()" },
@@ -1656,9 +1656,9 @@
             "is-hidden-failure": { "1": "true", "true": "true", "yes": "true", "*": "false" }
           },
           "lookups": {
-            "equipment-class": { "match": ["code"], "code": "Code", "name": "Name" },
-            "failure-mode": { "match": ["code"], "code": "Code", "name": "Name" },
-            "owner-discipline": { "match": ["code"], "code": "Code", "name": "Name" }
+            "equipment-class": { "match": ["code"], "code": "code", "name": "name" },
+            "failure-mode": { "match": ["code"], "code": "code", "name": "name" },
+            "owner-discipline": { "match": ["code"], "code": "code", "name": "name" }
           },
           "identityKey": ["equipment-class", "failure-mode", "strategy-type"],
           "inFileDuplicate": "error",

@@ -78,7 +78,7 @@ public sealed class RcmFmeaShippedTests
 
         var effects = moves["approve"]["effects"]!.AsArray().OfType<JsonObject>().ToList();
         Assert.Contains(effects, e => (string?)e["field"] == "approved-by" && (string?)e["value"] == "user");
-        Assert.Contains(effects, e => (string?)e["field"] == "approved-at" && (string?)e["value"] == "now");
+        Assert.Contains(effects, e => (string?)e["field"] == "approved-at" && (string?)e["value"] == "now()");
         var others = effects.Where(e => (string?)e["kind"] == "update-records").ToList();
         Assert.All(others, e => Assert.Equal((flow, "approved", true), ((string)e["model"]!, (string)e["where"]!["state"]!, (bool)e["exceptSelf"]!)));
         Assert.All(others, e => Assert.Equal("equipment-class", (string?)e["match"]!["equipment-class"]));

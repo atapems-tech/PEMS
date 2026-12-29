@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "fa": "تجهیز مکانیکی", "en": "Mechanical equipment" },
   "description": {
-    "fa": "شناسنامه‌ی مکانیکی تجهیز روی جدول MechanicalEquipments: سربرگ با زیررده (دوار، ثابت یا طبقه‌بندی‌نشده) و شمارش‌های فهرست در تعریف است.",
-    "en": "The mechanical passport of an equipment on the MechanicalEquipments table: its head with the sub-class (rotating, static or unclassified) and the counts of the list are data."
+    "fa": "شناسنامه‌ی مکانیکی تجهیز روی جدول MechanicalEquipments، بر پایه‌ی زیررده (دوار، ثابت یا طبقه‌بندی‌نشده).",
+    "en": "The mechanical passport of an equipment on the MechanicalEquipments table, by sub-class (rotating, static or unclassified)."
   },
   "payload": {
     "model": { "module": "assets", "slug": "mechanical-equipment", "titleField": "tag-number" },
@@ -274,7 +274,7 @@
         },
         "reads": {
           "mechanical-equipment-head": {
-            "title": { "en": "Mechanical equipment head", "fa": "تجهیز مکانیکی Head" },
+            "title": { "en": "Mechanical equipment head", "fa": "سربرگ تجهیز مکانیکی" },
             "fields": [
               "id",
               "tagNumber",

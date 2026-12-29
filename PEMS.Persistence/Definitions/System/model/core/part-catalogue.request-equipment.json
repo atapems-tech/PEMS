@@ -107,7 +107,7 @@
                   "message": { "en": "Value cannot be negative.", "fa": "مقدار نمی‌تواند منفی باشد." }
                 },
                 {
-                  "when": "(lower(text(coalesce(values.isNew, ''))) == 'true' or lower(text(coalesce(values.isNew, ''))) == 'on') and isEmpty(trim(coalesce(values.equipmentText, '')))",
+                  "when": "(lower(text(coalesce(values.isNew, ''))) == 'true' or lower(text(coalesce(values.isNew, ''))) == 'on') and isEmpty(values.equipmentText)",
                   "message": { "en": "Enter the equipment as text.", "fa": "تجهیز را به‌صورت متن وارد کنید." }
                 },
                 {

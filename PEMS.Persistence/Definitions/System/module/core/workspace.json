@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "en": "Workspace", "fa": "میز کار" },
   "description": {
-    "en": "The definitions of workspace, moved from the shared definitions of the platform by their old keys.",
-    "fa": "تعریف‌های میز کار، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
+    "en": "The workspace of each discipline.",
+    "fa": "میز کار هر دیسیپلین."
   },
   "payload": {
     "module": { "slug": "workspace", "enabled": true },

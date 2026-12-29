@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "fa": "تأیید درخواست نیروی روزمزد", "en": "Day-labour request approval" },
   "description": {
-    "en": "Day-labour request approval: the flow of the model services.day-labour-request, converted from the record workflow services-day-labour-flow (SCRUM-1308). Its records, history and open tasks are cut over once (legacy).",
-    "fa": "تأیید درخواست نیروی روزمزد: گردش کار مدل services.day-labour-request، برگردانده از گردش کار رکورد services-day-labour-flow (SCRUM-1308). رکوردها، تاریخچه و کارهای باز آن یک بار منتقل می‌شوند (legacy)."
+    "en": "The approval of a day-labour request: services, then security for the entry, then the attendance.",
+    "fa": "تأیید درخواست نیروی روزمزد: خدمات، سپس حراست برای ورود، سپس حضور."
   },
   "payload": {
     "flow": { "slug": "approval", "model": "day-labour-request" },

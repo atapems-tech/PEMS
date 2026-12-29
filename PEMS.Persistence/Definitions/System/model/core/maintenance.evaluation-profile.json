@@ -91,7 +91,7 @@
         ],
         "reads": {
           "mmd-equipment-classes-choices": {
-            "title": { "en": "EquipmentClasses", "fa": "کلاس‌های تجهیز" },
+            "title": { "en": "Equipment classes", "fa": "کلاس‌های تجهیز" },
             "kind": "provider",
             "provider": "record-options",
             "model": "assets.equipment-class",

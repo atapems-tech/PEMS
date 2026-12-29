@@ -64,8 +64,7 @@ public static partial class SlugWorkflowShape
     private static void SetField(JsonObject effect, string e, List<DefinitionFieldError> errors)
     {
         if (!IsSlug(effect["field"])) errors.Required(e + "/field", "A set-field effect names the field of the model by its slug.");
-        if (effect["value"] is { } value && Str(value) is not { Length: <= 2000 })
-            errors.WrongType(e + "/value", "value is a text of at most 2000 characters.");
+        if (effect["value"] is { } value) Value(value, e + "/value", errors);
     }
 
     private static void Notify(JsonObject effect, string e, List<DefinitionFieldError> errors)
@@ -117,17 +116,18 @@ public static partial class SlugWorkflowShape
         foreach (var (slug, value) in values)
         {
             if (!Slug.IsValid(slug)) { errors.InvalidName($"{at}/{slug}", "A value names a field of the new record by its slug."); continue; }
-            if (Str(value) is not { Length: > 0 and <= 2000 } text)
-                { errors.WrongType($"{at}/{slug}", "A value is an expression of at most 2000 characters."); continue; }
-            if (text.StartsWith(ModelFlows.PostedPrefix, StringComparison.Ordinal))
-            {
-                if (text.Length == ModelFlows.PostedPrefix.Length || !text[ModelFlows.PostedPrefix.Length..].All(char.IsAsciiLetterOrDigit))
-                    errors.InvalidName($"{at}/{slug}", "param: names a value the step's request posts.");
-                continue;
-            }
-            try { ExpressionCompiler.Compile(text, ValueRoots); }   // posted too
-            catch (ExpressionException ex) { errors.Add(new($"{at}/{slug}", "expression", "Def_Err_Expression", "The value is not a valid expression over "
-                + "record, user and posted: " + ex.Message)); }
+            Value(value, $"{at}/{slug}", errors);
+        }
+    }
+
+    /// <summary>A value an effect writes: always an expression, a fixed text too (<c>'Closed'</c>).</summary>
+    private static void Value(JsonNode? value, string at, List<DefinitionFieldError> errors)
+    {
+        if (Str(value) is not { Length: > 0 and <= 2000 } text) { errors.WrongType(at, "A value is an expression of at most 2000 characters."); return; }
+        try { ExpressionCompiler.Compile(text, ValueRoots); }
+        catch (ExpressionException ex)
+        {
+            errors.Add(new(at, "expression", "Def_Err_Expression", "The value is not a valid expression over record, user and posted: " + ex.Message));
         }
     }
 

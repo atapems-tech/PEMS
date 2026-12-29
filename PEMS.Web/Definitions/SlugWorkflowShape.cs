@@ -20,7 +20,7 @@ public static partial class SlugWorkflowShape
     /// <summary>The roots the <c>values</c> and <c>set</c> of an effect may read: the record, the user and <c>posted</c>, the values the step's request posted
     /// (text; none = empty).</summary>
     // step (the step, ModelFlows.StepRoot), row (update-records: the matched row)
-    public static readonly string[] ValueRoots = ["record", "user", "posted", "step", "row"];
+    public static readonly string[] ValueRoots = ValueRows.Roots;
 
     /// <summary>The roots the condition (<c>when</c>) of an effect other than notify may read.</summary>
     public static readonly string[] WhenRoots = ["record", "user", "posted", "step"];

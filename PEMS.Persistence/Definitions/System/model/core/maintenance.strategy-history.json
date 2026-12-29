@@ -211,7 +211,7 @@
                   "message": { "fa": "تناوب باید بزرگ‌تر از صفر باشد.", "en": "The interval must be greater than zero." }
                 },
                 {
-                  "when": "len(trim(coalesce(values.overrideJustification, ''))) < 20",
+                  "when": "len(trim(values.overrideJustification)) < 20",
                   "message": { "fa": "توجیه الزامی است و باید حداقل 20 نویسه باشد.", "en": "The justification is mandatory and must be at least 20 characters." }
                 }
               ],

@@ -1292,18 +1292,7 @@
           "handler": "operation.invoke",
           "service": "Designer",
           "action": "SaveNextStatus",
-          "args": {
-            "reference": "field:ref",
-            "after": "field:after",
-            "titleEn": "field:titleEn",
-            "titleFa": "field:titleFa",
-            "final": "field:final",
-            "tone": "field:tone",
-            "stepEn": "field:stepEn",
-            "stepFa": "field:stepFa",
-            "roles": "field:roles",
-            "actor": "context:userName"
-          }
+          "args": { "reference": "field:ref", "actor": "context:userName" }
         },
         "fields": [
           { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
@@ -1354,18 +1343,7 @@
           "handler": "operation.invoke",
           "service": "Designer",
           "action": "AddWorkflowEffect",
-          "args": {
-            "reference": "field:ref",
-            "item": "field:item",
-            "kind": "field:kind",
-            "field": "field:field",
-            "value": "field:value",
-            "model": "field:target",
-            "roles": "field:roles",
-            "textEn": "field:textEn",
-            "textFa": "field:textFa",
-            "actor": "context:userName"
-          }
+          "args": { "reference": "field:ref", "actor": "context:userName" }
         },
         "fields": [
           { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
@@ -1379,29 +1357,99 @@
             "required": true,
             "span": 2,
             "options": [
-              { "value": "set-field", "label": { "en": "Set a field", "fa": "تنظیم یک فیلد" } },
+              { "value": "set-field", "label": { "en": "Set fields", "fa": "تنظیم فیلدها" } },
               { "value": "create-record", "label": { "en": "Create a record", "fa": "ساخت یک رکورد" } },
+              { "value": "update-records", "label": { "en": "Change the records that belong to it", "fa": "تغییر رکوردهای وابسته به آن" } },
               { "value": "notify", "label": { "en": "Notify", "fa": "آگاه کردن" } }
             ]
           },
           {
-            "name": "field",
-            "kind": "select",
-            "label": { "en": "Field", "fa": "فیلد" },
-            "optionsFrom": "designer-field-options",
-            "optionsArgs": { "ref": "ref" },
+            "name": "own",
+            "kind": "textArea",
+            "label": { "en": "Fields it sets", "fa": "فیلدهایی که تنظیم می‌کند" },
+            "span": 2,
+            "maxLength": 8000,
             "visible": "values.kind == 'set-field'",
-            "requiredWhen": "values.kind == 'set-field'"
+            "requiredWhen": "values.kind == 'set-field'",
+            "itemRows": {
+              "columns": [
+                {
+                  "key": "field",
+                  "label": { "en": "Field", "fa": "فیلد" },
+                  "kind": "select",
+                  "source": "/d/designer-field-list?f.ref=eq:{ref}&pageSize=200",
+                  "valueField": "value",
+                  "labelField": "label"
+                },
+                {
+                  "key": "from",
+                  "label": { "en": "Gets", "fa": "می‌گیرد" },
+                  "kind": "select",
+                  "options": [
+                    { "value": "text", "label": { "en": "this text", "fa": "این متن" } },
+                    { "value": "field", "label": { "en": "the field of this record", "fa": "فیلد این رکورد" } },
+                    { "value": "posted", "label": { "en": "what the form of the step asks", "fa": "آنچه فرم گام می‌پرسد" } },
+                    { "value": "now", "label": { "en": "the time of the step", "fa": "زمان گام" } },
+                    { "value": "user", "label": { "en": "who does the step", "fa": "کسی که گام را انجام می‌دهد" } },
+                    { "value": "employee", "label": { "en": "the employee who does the step", "fa": "کارمندی که گام را انجام می‌دهد" } },
+                    { "value": "expression", "label": { "en": "the result of a formula", "fa": "نتیجهٔ یک فرمول" } },
+                    { "value": "nothing", "label": { "en": "nothing (emptied)", "fa": "هیچ (خالی می‌شود)" } }
+                  ]
+                },
+                { "key": "value", "label": { "en": "Text, field or formula", "fa": "متن، فیلد یا فرمول" } }
+              ],
+              "add": { "en": "Add a field", "fa": "افزودن فیلد" },
+              "remove": { "en": "Remove", "fa": "حذف" }
+            }
           },
-          { "name": "value", "label": { "en": "Value", "fa": "مقدار" }, "maxLength": 2000, "visible": "values.kind == 'set-field'", "dir": "ltr" },
           {
             "name": "target",
-            "label": { "en": "Model of the new record", "fa": "مدل رکورد تازه" },
+            "label": { "en": "Model it writes to", "fa": "مدلی که در آن می‌نویسد" },
             "kind": "select",
             "optionsFrom": "designer-model-options",
-            "visible": "values.kind == 'create-record'",
-            "requiredWhen": "values.kind == 'create-record'",
+            "visible": "values.kind == 'create-record' || values.kind == 'update-records'",
+            "requiredWhen": "values.kind == 'create-record' || values.kind == 'update-records'",
             "span": 2
+          },
+          {
+            "name": "theirs",
+            "kind": "textArea",
+            "label": { "en": "Fields it writes there", "fa": "فیلدهایی که در آن می‌نویسد" },
+            "span": 2,
+            "maxLength": 8000,
+            "visible": "values.kind == 'create-record' || values.kind == 'update-records'",
+            "requiredWhen": "values.kind == 'create-record' || values.kind == 'update-records'",
+            "itemRows": {
+              "columns": [
+                {
+                  "key": "field",
+                  "label": { "en": "Field", "fa": "فیلد" },
+                  "kind": "select",
+                  "source": "/d/designer-field-list?f.ref=eq:core:model:{target}&pageSize=200",
+                  "valueField": "value",
+                  "labelField": "label"
+                },
+                {
+                  "key": "from",
+                  "label": { "en": "Gets", "fa": "می‌گیرد" },
+                  "kind": "select",
+                  "options": [
+                    { "value": "this", "label": { "en": "this record (the link to it)", "fa": "این رکورد (پیوند به آن)" } },
+                    { "value": "text", "label": { "en": "this text", "fa": "این متن" } },
+                    { "value": "field", "label": { "en": "the field of this record", "fa": "فیلد این رکورد" } },
+                    { "value": "posted", "label": { "en": "what the form of the step asks", "fa": "آنچه فرم گام می‌پرسد" } },
+                    { "value": "now", "label": { "en": "the time of the step", "fa": "زمان گام" } },
+                    { "value": "user", "label": { "en": "who does the step", "fa": "کسی که گام را انجام می‌دهد" } },
+                    { "value": "employee", "label": { "en": "the employee who does the step", "fa": "کارمندی که گام را انجام می‌دهد" } },
+                    { "value": "expression", "label": { "en": "the result of a formula", "fa": "نتیجهٔ یک فرمول" } },
+                    { "value": "nothing", "label": { "en": "nothing (emptied)", "fa": "هیچ (خالی می‌شود)" } }
+                  ]
+                },
+                { "key": "value", "label": { "en": "Text, field or formula", "fa": "متن، فیلد یا فرمول" } }
+              ],
+              "add": { "en": "Add a field", "fa": "افزودن فیلد" },
+              "remove": { "en": "Remove", "fa": "حذف" }
+            }
           },
           {
             "name": "roles",

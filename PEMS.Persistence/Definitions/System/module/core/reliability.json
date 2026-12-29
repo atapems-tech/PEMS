@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "en": "Reliability", "fa": "قابلیت اطمینان" },
   "description": {
-    "en": "The definitions of reliability, moved from the shared definitions of the platform by their old keys.",
-    "fa": "تعریف‌های قابلیت اطمینان، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
+    "en": "Failures, criticality, condition monitoring and the reliability analyses of the equipment.",
+    "fa": "خرابی‌ها، بحرانی‌بودن، پایش وضعیت و تحلیل‌های قابلیت اطمینان تجهیزات."
   },
   "payload": {
     "module": { "slug": "reliability", "enabled": true },
@@ -81,7 +81,7 @@
         "from": ["draft"],
         "to": "under-review",
         "gate": "submit",
-        "effects": [{ "kind": "set-field", "field": "reviewed-by", "value": "user" }]
+        "effects": [{ "kind": "set-field", "field": "reviewed-by", "value": "user.name" }]
       },
       "returned-to-the-draft": {
         "slug": "reject",
@@ -89,7 +89,7 @@
         "from": ["under-review"],
         "to": "draft",
         "gate": "reject",
-        "effects": [{ "kind": "set-field", "field": "reviewed-by", "value": "user" }]
+        "effects": [{ "kind": "set-field", "field": "reviewed-by", "value": "user.name" }]
       },
       "system-columns": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
       "step-of-the-class": {

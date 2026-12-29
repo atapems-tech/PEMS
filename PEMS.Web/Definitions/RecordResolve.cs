@@ -9,7 +9,7 @@ namespace PEMS.Web.Definitions;
 // Two optional inputs of the record write actions. Several rows: first the one whose prefer property equals the record's own field (the stored row of an
 // update, else the posted value), then the lowest id.
 
-/// <summary>The <c>resolve</c> input: a typed text to the id of the entity row it names.</summary>
+/// <summary>The <c>resolve</c> input: a typed text to the id of the row it names.</summary>
 public static class RecordResolve
 {
     public const string Parameter = "resolve";
@@ -30,12 +30,12 @@ public static class RecordResolve
         {
             var at = $"/{Parameter}/{name}";
             if (Properties.Fit(value) is not { } o || Str(o["from"]) is not { Length: > 0 } || !RecordSql.IsName(Str(o["field"]))
-                || Str(o["by"]) is not { Length: > 0 } by || !RecordLookups.ColumnName.IsMatch(by)
-                || o["prefer"] is { } prefer && (prefer is not JsonObject pr || pr.Count != 1 || !RecordLookups.ColumnName.IsMatch(pr.First().Key)
+                || !Slug.IsValid(Str(o["by"]))
+                || o["prefer"] is { } prefer && (prefer is not JsonObject pr || pr.Count != 1 || !Slug.IsValid(pr.First().Key)
                     || !RecordSql.IsName(Str(pr.First().Value))))
             {
-                errors.WrongType(at, "A resolve entry is { from: posted text, field: a lookup field to an entity, by: a property of that entity, prefer: { "
-                    + "property: own field }, message }.");
+                errors.WrongType(at, "A resolve entry is { from: posted text, field: a lookup field, by: a field of the model it points to, prefer: { "
+                    + "field of that model: own field }, message }.");
                 continue;
             }
             if (o["message"] is { } message) DataSourceDefinitionPart.CheckLabel(message, at + "/message", errors);
@@ -46,25 +46,21 @@ public static class RecordResolve
     private static void CheckCreate(JsonNode create, string at, List<DefinitionFieldError> errors)
     {
         if (CatalogInputs.Of("resolve.create").Fit(create) is not { } c || c["values"] is not JsonObject { Count: > 0 } values || values.Count > MaxCreateValues
-            || values.Any(v => !RecordLookups.ColumnName.IsMatch(v.Key) || v.Value is null or JsonObject or JsonArray))
-            errors.WrongType(at, $"create is {{ values, permission }}: values (1 to {MaxCreateValues}) is a property of the row to a text with {{text}} or "
+            || values.Any(v => !Slug.IsValid(v.Key) || v.Value is null or JsonObject or JsonArray))
+            errors.WrongType(at, $"create is {{ values, permission }}: values (1 to {MaxCreateValues}) is a field of the row to a text with {{text}} or "
                 + $"{{now}}, a number or true or false.");
         else if (c["permission"] is { } permission && (Str(permission) is not { } name || !RecordSql.Permission.IsMatch(name)))
             errors.WrongType(at + "/permission", "permission is a permission name (Module.Action).");
     }
 
-    /// <summary>The select of the row a typed text names: the entity's rows whose <paramref name="by"/> equals the text without case, the preferred one first,
-    /// then the lowest key. Null when a property is unknown (nothing is found: fail closed).</summary>
-    public static string? Sql((string Table, string Key, IReadOnlyDictionary<string, string> Columns)? entity, string by, string? prefer)
+    /// <summary>The select of the row a typed text names: the rows of the list whose <paramref name="by"/> equals the text without case, the preferred one
+    /// first, then the lowest id. Null when a field is unknown (nothing is found: fail closed).</summary>
+    public static string? Sql(RecordModel list, string? by, string? prefer)
     {
-        if (entity is not { } e || !e.Columns.TryGetValue(by, out var column)) return null;
-        var order = e.Key;
-        if (prefer is not null)
-        {
-            if (!e.Columns.TryGetValue(prefer, out var preferred)) return null;
-            order = $"CASE WHEN {preferred} = @p1 THEN 0 ELSE 1 END, {e.Key}";
-        }
-        return $"SELECT TOP (1) {e.Key} FROM {e.Table} WHERE UPPER({column}) = UPPER(@p0) ORDER BY {order};";
+        if (RecordFields.Of(list, by) is null || prefer is not null && RecordFields.Of(list, prefer) is null) return null;
+        var id = RecordSql.Column(list, "id");
+        var order = prefer is null ? id : $"CASE WHEN {RecordSql.Column(list, prefer)} = @p1 THEN 0 ELSE 1 END, {id}";
+        return $"SELECT TOP (1) {id} FROM {RecordSql.Quoted(list.Key)} WHERE UPPER({RecordSql.Column(list, by!)}) = UPPER(@p0) ORDER BY {order};";
     }
 
     /// <summary>The invocation with every resolved id posted under its entry's name; or the refusal of the first text that names no row.</summary>
@@ -83,8 +79,8 @@ public static class RecordResolve
             var message = o["message"] is JsonObject m && Str(m["en"]) is { } en && Str(m["fa"]) is { } fa
                 ? Msg(en, fa) : EngineText("record.noRowValue");
             var refused = ActionOutcome.Refused(message);
-            if (type.Field(Str(o["field"]) ?? "") is not { Type: "lookup", Target: { } target } lookup || OldTargets.TableOf(target) is not { } entityName)
-                return (refused, invocation);
+            if (type.Field(Str(o["field"])) is not { Type: "lookup" } lookup
+                || await services.GetRequiredService<RecordModelRegistry>().GetAsync(lookup.Target, ct) is not { } list) return (refused, invocation);
             var prefer = (o["prefer"] as JsonObject)?.FirstOrDefault();
             var parameters = new List<object?> { text };
             if (prefer is { Value: { } own })
@@ -92,7 +88,7 @@ public static class RecordResolve
                 var ownField = Str(own) ?? "";
                 parameters.Add(current is not null ? current.GetValueOrDefault(ownField) : invocation.Values.GetValueOrDefault(ownField));
             }
-            if (Sql(RecordWhere.EntityKeyTable(entityName), Str(o["by"]) ?? "", prefer?.Key) is not { } sql) return (refused, invocation);
+            if (Sql(list, Str(o["by"]), prefer?.Key) is not { } sql) return (refused, invocation);
             var found = await RecordDb.RowsAsync(db, sql, parameters, ["id"], ct);
             if (found.Count == 0)
             {
@@ -102,7 +98,7 @@ public static class RecordResolve
                     && !await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(needed, invocation.Roles, ct))
                     return (ActionOutcome.NotPermitted, invocation);
                 var spec = new JsonObject { ["name"] = Str(o["by"]), ["create"] = new JsonObject { ["values"] = create["values"]!.DeepClone() } };
-                var (made, why) = await new StagedImportEntities(db, services.GetRequiredService<EntityCatalog>())
+                var (made, why) = await new StagedImportRows(services, db, invocation.UserName, invocation.Roles)
                     .EnsureAsync(lookup, spec, text, n => invocation.Values.GetValueOrDefault(n), ct);
                 if (why is not null) return (ActionOutcome.Refused(why), invocation);
                 if (made is null) return (refused, invocation);

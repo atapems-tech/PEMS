@@ -55,9 +55,9 @@
               "handler": "values.compute",
               "refuse": [{ "when": "number(values.found) != 1", "message": { "en": "Unknown widget.", "fa": "ابزارک ناشناخته است." } }],
               "compute": {
-                "order": "if(isEmpty(trim(coalesce(values.newOrder, ''))), values.order, trim(values.newOrder))",
+                "order": "if(isEmpty(values.newOrder), values.order, trim(values.newOrder))",
                 "size": "if(values.newSize in ['Small', 'Medium', 'Large'], values.newSize, values.size)",
-                "shown": "lower(if(isEmpty(trim(coalesce(values.newShown, ''))), values.shown, trim(values.newShown)))"
+                "shown": "lower(if(isEmpty(values.newShown), values.shown, trim(values.newShown)))"
               },
               "values": {
                 "found": "step:now.count",

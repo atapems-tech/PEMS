@@ -261,16 +261,15 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
         foreach (var effect in step.Effects)
         {
             root["texts"] = EffectTexts.Of(effect.Texts, invocation.Culture);
+            if (effect.When is { } when && !ModelFlows.EffectHolds(when, model.Row(entity), root, user, invocation.Values, DateTime.Now)) continue;
             switch (effect.Kind)
             {
                 case "set-field":
-                    var value = (string?)effect.Value;
-                    if (value?.StartsWith("param:", StringComparison.Ordinal) == true)
-                    {
-                        if (invocation.Values.GetValueOrDefault(value[6..]) is not { } posted || string.IsNullOrWhiteSpace(posted)) break;
-                        model.Set(entity, effect.Field!, posted.Trim());
-                    }
-                    else model.Set(entity, effect.Field!, value switch { "employee" => user.Employee, "now" => DateTime.Now.ToString("s", CultureInfo.InvariantCulture), _ => value });
+                    var set = new JsonObject { [effect.Field!] = effect.Value?.DeepClone() };
+                    var worked = new Dictionary<string, object?>(StringComparer.Ordinal) { [effect.Field!] = null };
+                    if (effect.Value is not null && ModelFlows.Worked(set, model.Row(entity), model.Kind, worked, invocation.UserName, invocation.Roles, user, invocation.Values, root)
+                        is { } wrong) return ActionOutcome.Refused(wrong);
+                    model.Set(entity, effect.Field!, worked[effect.Field!]);
                     break;
                 case "create-record":
                     if (AddRow(db, model.Kind, id, model.Row(entity), effect, invocation, user, root) is { } problem) return ActionOutcome.Refused(problem);

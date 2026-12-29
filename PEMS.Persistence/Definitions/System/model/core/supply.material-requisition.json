@@ -78,7 +78,7 @@
           "package": "ProcurementPackageId"
         },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": null }
       }
     },
     "fields": [
@@ -248,7 +248,7 @@
           "computed": [{ "name": "status", "expression": "row.state", "texts": "supply.material-requisition.state" }],
           "fields": ["mr-number", "state"],
           "where": { "discipline-id": "param:disciplineId", "project-id": "param:projectId?" },
-          "as": { "mRNumber": "mr-number", "mRId": "id" }
+          "as": { "mrNumber": "mr-number" }
         }
       },
       "equipment-mrs": {
@@ -291,7 +291,7 @@
         "title": { "en": "Material requisitions", "fa": "درخواست‌های مواد" },
         "table": "def:related-table",
         "columns": [
-          { "key": "mRNumber", "header": { "en": "MR", "fa": "MR" } },
+          { "key": "mrNumber", "formerKey": "mRNumber", "header": { "en": "MR", "fa": "MR" } },
           { "key": "description", "width": 300 },
           "status",
           { "key": "requiredDate", "header": { "en": "Required", "fa": "تاریخ نیاز" }, "width": 120, "type": "date" }

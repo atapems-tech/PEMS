@@ -40,7 +40,7 @@
           { "slug": "vibration", "value": "Vibration", "title": { "en": "Vibration", "fa": "ارتعاش" } },
           { "slug": "overheating", "value": "Overheating", "title": { "en": "Overheating", "fa": "داغ شدن" } },
           { "slug": "blockage", "value": "Blockage", "title": { "en": "Blockage", "fa": "گرفتگی" } },
-          { "slug": "electrical-fault", "value": "ElectricalFault", "title": { "en": "ElectricalFault", "fa": "خرابی برقی" } },
+          { "slug": "electrical-fault", "value": "ElectricalFault", "title": { "en": "Electrical fault", "fa": "خرابی برقی" } },
           { "slug": "other", "value": "Other", "title": { "en": "Other", "fa": "سایر" } }
         ]
       },
@@ -52,9 +52,9 @@
           { "slug": "corrosion", "value": "Corrosion", "title": { "en": "Corrosion", "fa": "خوردگی" } },
           { "slug": "fatigue", "value": "Fatigue", "title": { "en": "Fatigue", "fa": "خستگی فلز" } },
           { "slug": "wear", "value": "Wear", "title": { "en": "Wear", "fa": "سایش" } },
-          { "slug": "operator-error", "value": "OperatorError", "title": { "en": "OperatorError", "fa": "خطای اپراتور" } },
-          { "slug": "design-deficiency", "value": "DesignDeficiency", "title": { "en": "DesignDeficiency", "fa": "نقص طراحی" } },
-          { "slug": "material-defect", "value": "MaterialDefect", "title": { "en": "MaterialDefect", "fa": "عیب جنس" } },
+          { "slug": "operator-error", "value": "OperatorError", "title": { "en": "Operator error", "fa": "خطای اپراتور" } },
+          { "slug": "design-deficiency", "value": "DesignDeficiency", "title": { "en": "Design deficiency", "fa": "نقص طراحی" } },
+          { "slug": "material-defect", "value": "MaterialDefect", "title": { "en": "Material defect", "fa": "عیب جنس" } },
           { "slug": "other", "value": "Other", "title": { "en": "Other", "fa": "سایر" } }
         ]
       },

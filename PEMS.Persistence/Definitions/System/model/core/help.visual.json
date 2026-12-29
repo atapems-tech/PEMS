@@ -29,11 +29,11 @@
         },
         {
           "when": "values.visualType == 'WorkflowDiagram' and (isEmpty(values.sourceWorkflowModule) or isEmpty(before(values.sourceWorkflowModule, '|')) or isEmpty(after(values.sourceWorkflowModule, '|')))",
-          "message": { "fa": "برای نمودار گردش‌کار، انتخاب Module/Category واقعی الزامی است.", "en": "A workflow diagram needs a real Module/Category." }
+          "message": { "fa": "برای نمودار گردش‌کار، انتخاب ماژول و دسته‌ی واقعی الزامی است.", "en": "A workflow diagram needs a real module and category." }
         },
         {
           "when": "values.visualType != 'WorkflowDiagram' and isEmpty(values.manualDefinitionText)",
-          "message": { "fa": "برای این نوع محتوای بصری، تعریف Node/Edge الزامی است.", "en": "This visual type needs Node/Edge definitions." }
+          "message": { "fa": "برای این نوع محتوای بصری، تعریف گره‌ها و یال‌ها الزامی است.", "en": "This visual type needs the definition of its nodes and edges." }
         }
       ]
     },
@@ -112,7 +112,7 @@
     "list": {
       "help-visuals": {
         "title": { "en": "Help visuals", "fa": "تصاویر راهنما" },
-        "description": { "en": "The visuals of one article: open it from the articles list (page definition)", "fa": "تصاویر یک مقاله (تعریف صفحه)" },
+        "description": { "en": "The visuals of one article: open it from the articles list", "fa": "تصاویر یک مقاله" },
         "columns": [
           { "key": "visualType", "header": { "en": "Type", "fa": "نوع" }, "width": 170 },
           { "key": "captionEn", "header": { "en": "Caption", "fa": "عنوان" }, "width": 300 },
@@ -264,7 +264,7 @@
           {
             "name": "sourceWorkflowModule",
             "kind": "select",
-            "label": { "en": "Real workflow source (WorkflowDiagram)", "fa": "منبع گردش‌کار" },
+            "label": { "en": "Real workflow source", "fa": "منبع گردش‌کار" },
             "optionsFrom": "help-workflow-sources"
           },
           {

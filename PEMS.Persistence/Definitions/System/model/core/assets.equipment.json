@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "en": "Equipment", "fa": "تجهیز" },
   "description": {
-    "en": "The equipment register on the Equipments table: the equipment of a functional location, the equipment count of the location list and the staged import of an equipment workbook (import section) are data. The forms are still the entity actions of the module.",
-    "fa": "ثبت تجهیزات روی جدول Equipments: تجهیزات یک محل عملکردی، شمار تجهیز فهرست محل‌ها و ورود مرحله‌ای فایل تجهیزات (بخش import) در تعریف‌اند. فرم‌ها هنوز اکشن‌های موجودیتی ماژول‌اند."
+    "en": "The equipment register on the Equipments table: the equipment of each functional location, its forms and the import of an equipment workbook.",
+    "fa": "ثبت تجهیزات روی جدول Equipments: تجهیزات هر محل عملکردی، فرم‌ها و ورود فایل تجهیزات."
   },
   "payload": {
     "model": { "module": "assets", "slug": "equipment", "titleField": "tag-number" },
@@ -392,7 +392,7 @@
           { "key": "name", "header": { "en": "Name", "fa": "نام تجهیز" }, "width": 240 },
           { "key": "equipmentType", "header": { "en": "Type", "fa": "نوع" }, "width": 130 },
           { "key": "disciplineName", "header": { "en": "Discipline", "fa": "دیسیپلین" } },
-          { "key": "pIDNumber", "header": { "en": "P&ID", "fa": "P&ID" } },
+          { "key": "pidNumber", "formerKey": "pIDNumber", "header": { "en": "P&ID", "fa": "P&ID" } },
           { "key": "status", "width": 100 }
         ],
         "args": { "id": "location-equipments-grid", "idField": "equipmentId" }
@@ -454,22 +454,22 @@
                 "handler": "values.compute",
                 "refuse": [
                   {
-                    "when": "isEmpty(trim(coalesce(values.tagNumber, ''))) or isEmpty(trim(coalesce(values.name, ''))) or isEmpty(trim(coalesce(values.equipmentType, '')))",
+                    "when": "isEmpty(values.tagNumber) or isEmpty(values.name) or isEmpty(values.equipmentType)",
                     "message": { "en": "Tag number, name and equipment type are required.", "fa": "شماره تگ، نام و نوع تجهیز الزامی است." }
                   },
                   { "use": "not-own-parent" },
                   { "use": "valid-parent" }
                 ],
                 "compute": {
-                  "tagNumber": "trim(coalesce(values.tagNumber, ''))",
-                  "name": "trim(coalesce(values.name, ''))",
-                  "equipmentType": "trim(coalesce(values.equipmentType, ''))",
-                  "manufacturer": "trim(coalesce(values.manufacturer, ''))",
-                  "model": "trim(coalesce(values.model, ''))",
-                  "status": "isEmpty(trim(coalesce(values.status, ''))) ? values.was : trim(values.status)",
-                  "area": "trim(coalesce(values.area, ''))",
-                  "pidNumber": "trim(coalesce(values.pidNumber, ''))",
-                  "description": "trim(coalesce(values.description, ''))"
+                  "tagNumber": "trim(values.tagNumber)",
+                  "name": "trim(values.name)",
+                  "equipmentType": "trim(values.equipmentType)",
+                  "manufacturer": "trim(values.manufacturer)",
+                  "model": "trim(values.model)",
+                  "status": "isEmpty(values.status) ? values.was : trim(values.status)",
+                  "area": "trim(values.area)",
+                  "pidNumber": "trim(values.pidNumber)",
+                  "description": "trim(values.description)"
                 },
                 "values": { "parents": "step:m.parents", "was": "step:now.status" }
               },
@@ -526,7 +526,7 @@
             "as": { "equipmentId": "id" }
           },
           "equipment-discipline-options": {
-            "title": { "en": "Equipment DisciplineOptions", "fa": "تجهیز DisciplineOptions" },
+            "title": { "en": "Disciplines of an equipment", "fa": "دیسیپلین‌های تجهیز" },
             "kind": "provider",
             "provider": "record-options",
             "model": "organization.discipline",
@@ -535,7 +535,7 @@
             "field": "discipline"
           },
           "equipment-project-options": {
-            "title": { "en": "Equipment ProjectOptions", "fa": "تجهیز ProjectOptions" },
+            "title": { "en": "Projects of an equipment", "fa": "پروژه‌های تجهیز" },
             "kind": "provider",
             "provider": "record-options",
             "model": "core.project",
@@ -627,7 +627,7 @@
             "where": { "functional-location": "param:functionalLocationId", "is-active": true },
             "sort": ["tag-number"],
             "lookups": { "disciplineName": "discipline.name" },
-            "as": { "equipmentId": "id", "pIDNumber": "pid-number" }
+            "as": { "equipmentId": "id", "pidNumber": "pid-number" }
           }
         }
       },
@@ -642,7 +642,7 @@
               "settings": { "variant": "minimal" },
               "bindings": { "record": { "source": "/d/equipment-head?f.id={{params.id|url}}", "first": true } },
               "fields": [
-                { "key": "pIDNumber", "label": { "en": "P&ID", "fa": "P&ID" }, "mono": true, "hrefTemplate": "/p/eng-doc-details?id={{pIDDocumentId}}" },
+                { "key": "pidNumber", "label": { "en": "P&ID", "fa": "P&ID" }, "mono": true, "hrefTemplate": "/p/eng-doc-details?id={{pIDDocumentId}}" },
                 { "key": "manufacturer", "label": { "en": "Manufacturer / Model", "fa": "سازنده / مدل" }, "template": "{{manufacturer}} / {{model}}" },
                 {
                   "key": "functionalLocationBreadcrumb",
@@ -991,7 +991,7 @@
             "provider": "record-rule-match",
             "action": "equipment-classify",
             "record": "id",
-            "labels": { "equipment-type": { "en": "EquipmentType", "fa": "نوع تجهیز" }, "name": { "en": "Name", "fa": "نام" } },
+            "labels": { "equipment-type": { "en": "Equipment type", "fa": "نوع تجهیز" }, "name": { "en": "Name", "fa": "نام" } },
             "model": null
           },
           "equipment-head": {
@@ -1028,7 +1028,7 @@
                 "expression": "row.instruments == 0 ? null : (isEmpty(row.nextCalibrationDue) ? 'Unknown' : (let.overdue ? 'Overdue' : (let.soon ? 'DueSoon' : 'OK')))"
               }
             ],
-            "as": { "pIDNumber": "pid-number" },
+            "as": { "pidNumber": "pid-number" },
             "more": {
               "fields": ["description", "pid-number", "functionalLocationId", "parentEquipmentId", "installationDate"],
               "lookups": [{ "name": "parentEquipmentTagNumber", "field": "parent-equipment", "label": "tag-number" }],
@@ -1584,7 +1584,7 @@
           "identityKey": ["project", "tag-number", { "coalesce": ["description", "name"] }],
           "existing": { "mode": "update", "keepWhenBlank": ["name", "equipment-type", "discipline"] },
           "inFileDuplicate": "warn",
-          "lookups": { "discipline": { "match": ["code", "aliases", "name", "loose"], "code": "Code", "name": "Name", "aliases": "ImportAliases", "else": "first" } },
+          "lookups": { "discipline": { "match": ["code", "aliases", "name", "loose"], "code": "code", "name": "name", "aliases": "import-aliases", "else": "first" } },
           "previewTitle": "{tag-number}",
           "previewSubtitle": "{name} | {equipment-type} | {area}",
           "permissions": { "use": "import-rights" }
@@ -1611,7 +1611,7 @@
           "required": ["tag-number", "functional-location"],
           "normalizers": { "tag-number": "trim", "functional-location": "trim" },
           "lookups": {
-            "equipment": { "entity": "Equipment", "source": "tag-number", "match": ["code"], "code": "TagNumber" },
+            "equipment": { "model": "assets.equipment", "source": "tag-number", "match": ["code"], "code": "tag-number" },
             "functional-location": { "match": ["code"], "code": "code", "agree": { "location-plant": "plant", "location-area": "area", "location-unit": "unit" } }
           },
           "identityKey": [{ "coalesce": ["equipment", "id"] }],

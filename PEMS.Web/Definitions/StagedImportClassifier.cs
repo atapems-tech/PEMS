@@ -258,7 +258,7 @@ public static partial class StagedImportClassifier
             var missing = Str(spec["missing"]);
             return new LookupSpec(x.Key, match.Count > 0 ? match : ["code", "name"], missing is "warn" or "ignore", Str(spec["within"]),
                 missing is "create" or StagedImportRelations.File, Str(spec["whenBlank"]), Str(spec["else"]) == "first",
-                Str(spec["source"]), Str(spec["entity"]) is not null, missing == "ignore", On(spec["warnWhenBlank"]),
+                Str(spec["source"]), Str(spec["model"]) is not null, missing == "ignore", On(spec["warnWhenBlank"]),
                 Str((spec["parentCode"] as JsonObject)?["source"]),   // the column that holds the text of the parent row
                 (spec["agree"] as JsonObject)?.Where(a => Str(a.Value) is not null).ToDictionary(a => a.Key, a => Str(a.Value)!, StringComparer.Ordinal));
         }).ToList();

@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "fa": "درخواست کار", "en": "Work request" },
   "description": {
-    "fa": "درخواست کار روی جدول WorkRequests: قواعد ثبت (محل، ریسک، اولویت و مهلت SLA، حالت خرابی)، شماره‌ی WR-سال-ترتیب و اعلان HSE در تعریف است؛ ثبت از دستورهای record.create انجام می‌شود.",
-    "en": "The work request on the WorkRequests table: the rules of a new request (location, risk, derived priority and SLA dates, failure mode), the number WR-year-sequence and the HSE notice are data; requests are made by record.create actions."
+    "fa": "درخواست کار روی جدول WorkRequests: محل، ریسک، اولویت، مهلت‌ها (SLA) و حالت خرابی، شماره و اعلان HSE.",
+    "en": "The work request on the WorkRequests table: its location, risk, priority, due dates (SLA) and failure mode, its number and the HSE notice."
   },
   "payload": {
     "model": { "module": "work", "slug": "work-request", "titleField": "title" },

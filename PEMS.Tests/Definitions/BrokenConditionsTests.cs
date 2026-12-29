@@ -24,7 +24,7 @@ public sealed class BrokenConditionsTests
             { "slug": "done", "title": { "en": "Done", "fa": "انجام‌شده" }, "final": true } ],
           "transitions": [
             { "slug": "submit", "title": { "en": "Submit", "fa": "ارسال" }, "from": [ "draft" ], "to": "approval",
-              "effects": [ { "kind": "set-field", "field": "title", "value": "x", "when": "1 / 0 == 1" } ] },
+              "effects": [ { "kind": "set-field", "field": "title", "value": "'x'", "when": "1 / 0 == 1" } ] },
             { "slug": "approve", "title": { "en": "Approve", "fa": "تأیید" }, "from": [ "approval" ], "to": "done" } ] }
         """;
 

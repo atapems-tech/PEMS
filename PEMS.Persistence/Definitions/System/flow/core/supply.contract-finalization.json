@@ -9,7 +9,7 @@
     "statuses": [
       {
         "slug": "discipline-review",
-        "title": { "fa": "بازبینی دیسیپلین‌ها", "en": "DisciplineReview" },
+        "title": { "fa": "بازبینی دیسیپلین‌ها", "en": "Discipline review" },
         "initial": true,
         "vote": {
           "participants": { "given": true },
@@ -20,7 +20,7 @@
           "reject": "reject-discipline-review"
         }
       },
-      { "slug": "final-approval", "title": { "fa": "تأیید نهایی", "en": "FinalApproval" } },
+      { "slug": "final-approval", "title": { "fa": "تأیید نهایی", "en": "Final approval" } },
       { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
       { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true },
       { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true, "aside": true }

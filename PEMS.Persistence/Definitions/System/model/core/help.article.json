@@ -54,21 +54,21 @@
         },
         {
           "when": "values.applicabilityStatus != 'Applicable' and values.applicabilityStatus != 'PotentiallyApplicable' and values.applicabilityStatus != 'ContextDependent' and values.applicabilityStatus != 'ReferenceOnly' and values.applicabilityStatus != 'NotVerified' and values.applicabilityStatus != 'NotApplicable'",
-          "message": { "fa": "ApplicabilityStatus نامعتبر است.", "en": "Invalid ApplicabilityStatus." }
+          "message": { "fa": "کاربردپذیری نامعتبر است.", "en": "The applicability is not valid." }
         },
         {
           "when": "values.verificationStatus != 'OfficialSourceVerified' and values.verificationStatus != 'PublisherMetadataVerified' and values.verificationStatus != 'RepositoryMappingVerified' and values.verificationStatus != 'ExpertReviewRequired' and values.verificationStatus != 'NotVerified'",
-          "message": { "fa": "VerificationStatus نامعتبر است.", "en": "Invalid VerificationStatus." }
+          "message": { "fa": "راستی‌آزمایی نامعتبر است.", "en": "The verification is not valid." }
         },
         {
           "when": "values.pEMSImplementationStatus != 'NotImplemented' and values.pEMSImplementationStatus != 'PartiallyRelated' and values.pEMSImplementationStatus != 'ConceptuallyMapped' and values.pEMSImplementationStatus != 'ImplementedButNotComplianceVerified' and values.pEMSImplementationStatus != 'ComplianceEvidenceAvailable' and values.pEMSImplementationStatus != 'NotApplicable' and values.pEMSImplementationStatus != 'NotVerified'",
-          "message": { "fa": "PEMSImplementationStatus نامعتبر است.", "en": "Invalid PEMSImplementationStatus." }
+          "message": { "fa": "پیاده‌سازی در PEMS نامعتبر است.", "en": "The PEMS implementation is not valid." }
         },
         {
           "when": "values.pEMSImplementationStatus == 'ComplianceEvidenceAvailable' and isEmpty(values.evidencePath)",
           "message": {
-            "fa": "برای PEMSImplementationStatus=ComplianceEvidenceAvailable، ثبت EvidencePath (مسیر واقعی در مخزن) الزامی است.",
-            "en": "PEMSImplementationStatus=ComplianceEvidenceAvailable needs an EvidencePath (a real path in the repository)."
+            "fa": "وقتی شواهد انطباق موجود است، ثبت مسیر شواهد (مسیر واقعی در مخزن) الزامی است.",
+            "en": "When evidence of compliance is available, the evidence path is required (a real path in the repository)."
           }
         },
         {
@@ -117,6 +117,21 @@
         "contentFa": "content-fa",
         "relatedArticleIds": "related"
       },
+      "article-text": {
+        "child": "HelpArticleTranslation",
+        "key": "HelpArticleId",
+        "where": { "LanguageCode": "{language}" },
+        "table": "HelpArticleTranslations",
+        "rowKey": "HelpArticleTranslationId",
+        "new": { "Title": "", "Summary": "", "Content": "" }
+      },
+      "standard-reference": {
+        "child": "HelpStandardReference",
+        "key": "HelpArticleId",
+        "table": "HelpStandardReferences",
+        "rowKey": "HelpStandardReferenceId",
+        "new": { "CreatedDate": "{now}", "Identifier": "", "IssuingOrganization": "", "ApplicabilityStatus": "", "VerificationStatus": "", "PEMSImplementationStatus": "" }
+      },
       "category-line": {
         "field": "category",
         "name": "helpCategoryId",
@@ -138,159 +153,25 @@
         "table": { "name": "HelpArticles", "key": "HelpArticleId" },
         "columns": {
           "category": "HelpCategoryId",
-          "title": {
-            "child": "HelpArticleTranslation",
-            "key": "HelpArticleId",
-            "where": { "LanguageCode": "en" },
-            "column": "Title",
-            "table": "HelpArticleTranslations",
-            "rowKey": "HelpArticleTranslationId",
-            "new": { "Title": "", "Summary": "", "Content": "" }
-          },
-          "summary": {
-            "child": "HelpArticleTranslation",
-            "key": "HelpArticleId",
-            "where": { "LanguageCode": "en" },
-            "column": "Summary",
-            "table": "HelpArticleTranslations",
-            "rowKey": "HelpArticleTranslationId",
-            "new": { "Title": "", "Summary": "", "Content": "" }
-          },
-          "content": {
-            "child": "HelpArticleTranslation",
-            "key": "HelpArticleId",
-            "where": { "LanguageCode": "en" },
-            "column": "Content",
-            "table": "HelpArticleTranslations",
-            "rowKey": "HelpArticleTranslationId",
-            "new": { "Title": "", "Summary": "", "Content": "" }
-          },
-          "keywords": {
-            "child": "HelpArticleTranslation",
-            "key": "HelpArticleId",
-            "where": { "LanguageCode": "en" },
-            "column": "SearchKeywords",
-            "table": "HelpArticleTranslations",
-            "rowKey": "HelpArticleTranslationId",
-            "new": { "Title": "", "Summary": "", "Content": "" }
-          },
-          "title-fa": {
-            "child": "HelpArticleTranslation",
-            "key": "HelpArticleId",
-            "where": { "LanguageCode": "fa" },
-            "column": "Title",
-            "table": "HelpArticleTranslations",
-            "rowKey": "HelpArticleTranslationId",
-            "new": { "Title": "", "Summary": "", "Content": "" }
-          },
-          "summary-fa": {
-            "child": "HelpArticleTranslation",
-            "key": "HelpArticleId",
-            "where": { "LanguageCode": "fa" },
-            "column": "Summary",
-            "table": "HelpArticleTranslations",
-            "rowKey": "HelpArticleTranslationId",
-            "new": { "Title": "", "Summary": "", "Content": "" }
-          },
-          "content-fa": {
-            "child": "HelpArticleTranslation",
-            "key": "HelpArticleId",
-            "where": { "LanguageCode": "fa" },
-            "column": "Content",
-            "table": "HelpArticleTranslations",
-            "rowKey": "HelpArticleTranslationId",
-            "new": { "Title": "", "Summary": "", "Content": "" }
-          },
-          "keywords-fa": {
-            "child": "HelpArticleTranslation",
-            "key": "HelpArticleId",
-            "where": { "LanguageCode": "fa" },
-            "column": "SearchKeywords",
-            "table": "HelpArticleTranslations",
-            "rowKey": "HelpArticleTranslationId",
-            "new": { "Title": "", "Summary": "", "Content": "" }
-          },
+          "title": { "use": "article-text", "with": { "language": "en" }, "column": "Title" },
+          "summary": { "use": "article-text", "with": { "language": "en" }, "column": "Summary" },
+          "content": { "use": "article-text", "with": { "language": "en" }, "column": "Content" },
+          "keywords": { "use": "article-text", "with": { "language": "en" }, "column": "SearchKeywords" },
+          "title-fa": { "use": "article-text", "with": { "language": "fa" }, "column": "Title" },
+          "summary-fa": { "use": "article-text", "with": { "language": "fa" }, "column": "Summary" },
+          "content-fa": { "use": "article-text", "with": { "language": "fa" }, "column": "Content" },
+          "keywords-fa": { "use": "article-text", "with": { "language": "fa" }, "column": "SearchKeywords" },
           "related": { "links": "HelpRelatedArticle", "key": "HelpArticleId", "value": "RelatedHelpArticleId", "exceptSelf": true, "table": "HelpRelatedArticles" },
-          "std-identifier": {
-            "child": "HelpStandardReference",
-            "key": "HelpArticleId",
-            "column": "Identifier",
-            "table": "HelpStandardReferences",
-            "rowKey": "HelpStandardReferenceId",
-            "new": { "CreatedDate": "{now}", "Identifier": "", "IssuingOrganization": "", "ApplicabilityStatus": "", "VerificationStatus": "", "PEMSImplementationStatus": "" }
-          },
-          "std-issuer": {
-            "child": "HelpStandardReference",
-            "key": "HelpArticleId",
-            "column": "IssuingOrganization",
-            "table": "HelpStandardReferences",
-            "rowKey": "HelpStandardReferenceId",
-            "new": { "CreatedDate": "{now}", "Identifier": "", "IssuingOrganization": "", "ApplicabilityStatus": "", "VerificationStatus": "", "PEMSImplementationStatus": "" }
-          },
-          "std-edition": {
-            "child": "HelpStandardReference",
-            "key": "HelpArticleId",
-            "column": "EditionOrYear",
-            "table": "HelpStandardReferences",
-            "rowKey": "HelpStandardReferenceId",
-            "new": { "CreatedDate": "{now}", "Identifier": "", "IssuingOrganization": "", "ApplicabilityStatus": "", "VerificationStatus": "", "PEMSImplementationStatus": "" }
-          },
-          "std-url": {
-            "child": "HelpStandardReference",
-            "key": "HelpArticleId",
-            "column": "OfficialReferenceUrl",
-            "table": "HelpStandardReferences",
-            "rowKey": "HelpStandardReferenceId",
-            "new": { "CreatedDate": "{now}", "Identifier": "", "IssuingOrganization": "", "ApplicabilityStatus": "", "VerificationStatus": "", "PEMSImplementationStatus": "" }
-          },
-          "std-module": {
-            "child": "HelpStandardReference",
-            "key": "HelpArticleId",
-            "column": "RelatedModule",
-            "table": "HelpStandardReferences",
-            "rowKey": "HelpStandardReferenceId",
-            "new": { "CreatedDate": "{now}", "Identifier": "", "IssuingOrganization": "", "ApplicabilityStatus": "", "VerificationStatus": "", "PEMSImplementationStatus": "" }
-          },
-          "std-applicability": {
-            "child": "HelpStandardReference",
-            "key": "HelpArticleId",
-            "column": "ApplicabilityStatus",
-            "table": "HelpStandardReferences",
-            "rowKey": "HelpStandardReferenceId",
-            "new": { "CreatedDate": "{now}", "Identifier": "", "IssuingOrganization": "", "ApplicabilityStatus": "", "VerificationStatus": "", "PEMSImplementationStatus": "" }
-          },
-          "std-verification": {
-            "child": "HelpStandardReference",
-            "key": "HelpArticleId",
-            "column": "VerificationStatus",
-            "table": "HelpStandardReferences",
-            "rowKey": "HelpStandardReferenceId",
-            "new": { "CreatedDate": "{now}", "Identifier": "", "IssuingOrganization": "", "ApplicabilityStatus": "", "VerificationStatus": "", "PEMSImplementationStatus": "" }
-          },
-          "std-implementation": {
-            "child": "HelpStandardReference",
-            "key": "HelpArticleId",
-            "column": "PEMSImplementationStatus",
-            "table": "HelpStandardReferences",
-            "rowKey": "HelpStandardReferenceId",
-            "new": { "CreatedDate": "{now}", "Identifier": "", "IssuingOrganization": "", "ApplicabilityStatus": "", "VerificationStatus": "", "PEMSImplementationStatus": "" }
-          },
-          "std-evidence": {
-            "child": "HelpStandardReference",
-            "key": "HelpArticleId",
-            "column": "EvidencePath",
-            "table": "HelpStandardReferences",
-            "rowKey": "HelpStandardReferenceId",
-            "new": { "CreatedDate": "{now}", "Identifier": "", "IssuingOrganization": "", "ApplicabilityStatus": "", "VerificationStatus": "", "PEMSImplementationStatus": "" }
-          },
-          "std-notes": {
-            "child": "HelpStandardReference",
-            "key": "HelpArticleId",
-            "column": "Notes",
-            "table": "HelpStandardReferences",
-            "rowKey": "HelpStandardReferenceId",
-            "new": { "CreatedDate": "{now}", "Identifier": "", "IssuingOrganization": "", "ApplicabilityStatus": "", "VerificationStatus": "", "PEMSImplementationStatus": "" }
-          }
+          "std-identifier": { "use": "standard-reference", "column": "Identifier" },
+          "std-issuer": { "use": "standard-reference", "column": "IssuingOrganization" },
+          "std-edition": { "use": "standard-reference", "column": "EditionOrYear" },
+          "std-url": { "use": "standard-reference", "column": "OfficialReferenceUrl" },
+          "std-module": { "use": "standard-reference", "column": "RelatedModule" },
+          "std-applicability": { "use": "standard-reference", "column": "ApplicabilityStatus" },
+          "std-verification": { "use": "standard-reference", "column": "VerificationStatus" },
+          "std-implementation": { "use": "standard-reference", "column": "PEMSImplementationStatus" },
+          "std-evidence": { "use": "standard-reference", "column": "EvidencePath" },
+          "std-notes": { "use": "standard-reference", "column": "Notes" }
         },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": "ModifiedDate", "updated-by": "ModifiedBy" },
         "write": true
@@ -367,7 +248,7 @@
     "list": {
       "help-admin": {
         "title": { "en": "Help administration", "fa": "مدیریت راهنما" },
-        "description": { "en": "Help articles (page definition)", "fa": "مقاله‌های راهنما (تعریف صفحه)" },
+        "description": { "en": "Help articles", "fa": "مقاله‌های راهنما" },
         "columns": [
           { "key": "code", "width": 160 },
           { "key": "title", "width": 300, "header": null },
@@ -442,7 +323,7 @@
       },
       "help-history": {
         "title": { "en": "Help article history", "fa": "تاریخچه‌ی مقاله" },
-        "description": { "en": "Type the article id in the filter (page definition)", "fa": "شناسه‌ی مقاله را در فیلتر بنویسید (تعریف صفحه)" },
+        "description": { "en": "Type the article id in the filter", "fa": "شناسه‌ی مقاله را در فیلتر بنویسید" },
         "columns": [
           { "key": "id", "header": { "en": "Article id (type it)", "fa": "شناسه‌ی مقاله" }, "width": 190, "type": "number" },
           { "key": "timestamp", "header": { "en": "When", "fa": "زمان" }, "width": 170, "type": "datetime" },
@@ -463,7 +344,7 @@
       },
       "help-standards": {
         "title": { "en": "Standards matrix", "fa": "ماتریس استانداردها" },
-        "description": { "en": "Standard references (page definition)", "fa": "مراجع استاندارد (تعریف صفحه)" },
+        "description": { "en": "Standard references", "fa": "مراجع استاندارد" },
         "columns": [
           { "key": "identifier", "header": { "en": "Identifier", "fa": "شناسه" }, "width": 160 },
           { "key": "titleEn", "header": { "en": "Title", "fa": "عنوان" }, "width": 260 },
@@ -864,8 +745,8 @@
       "help": {
         "title": { "en": "Help Center", "fa": "مرکز راهنما" },
         "description": {
-          "en": "Browse Help by module or search all articles in English and Persian (page definition)",
-          "fa": "راهنما را بر اساس ماژول مرور کنید یا در همه مقالات جستجو کنید (تعریف صفحه)"
+          "en": "Browse Help by module or search all articles in English and Persian",
+          "fa": "راهنما را بر اساس ماژول مرور کنید یا در همه مقالات جستجو کنید"
         },
         "parts": {
           "content": [

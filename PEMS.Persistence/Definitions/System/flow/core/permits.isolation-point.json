@@ -26,10 +26,10 @@
         "gate": "isolate",
         "inbox": false,
         "effects": [
-          { "kind": "set-field", "field": "isolated-by", "value": "employee" },
-          { "kind": "set-field", "field": "isolated-date", "value": "now" },
-          { "kind": "set-field", "field": "lock-number", "value": "param:lock" },
-          { "kind": "set-field", "field": "tag-number", "value": "param:tag" },
+          { "kind": "set-field", "field": "isolated-by", "value": "user.employee" },
+          { "kind": "set-field", "field": "isolated-date", "value": "now()" },
+          { "kind": "set-field", "field": "lock-number", "value": "posted.lock", "when": "!isEmpty(posted.lock)" },
+          { "kind": "set-field", "field": "tag-number", "value": "posted.tag", "when": "!isEmpty(posted.tag)" },
           { "kind": "create-record", "model": "permits.isolation-history", "field": "isolation-point", "values": { "use": "permits.the-change" } }
         ]
       },
@@ -41,8 +41,8 @@
         "gate": "verify",
         "inbox": false,
         "effects": [
-          { "kind": "set-field", "field": "verified-by", "value": "employee" },
-          { "kind": "set-field", "field": "verified-date", "value": "now" },
+          { "kind": "set-field", "field": "verified-by", "value": "user.employee" },
+          { "kind": "set-field", "field": "verified-date", "value": "now()" },
           { "kind": "create-record", "model": "permits.isolation-history", "field": "isolation-point", "values": { "use": "permits.the-change" } }
         ]
       },
@@ -54,8 +54,8 @@
         "gate": "deisolate",
         "inbox": false,
         "effects": [
-          { "kind": "set-field", "field": "deisolated-by", "value": "employee" },
-          { "kind": "set-field", "field": "deisolated-date", "value": "now" },
+          { "kind": "set-field", "field": "deisolated-by", "value": "user.employee" },
+          { "kind": "set-field", "field": "deisolated-date", "value": "now()" },
           { "kind": "create-record", "model": "permits.isolation-history", "field": "isolation-point", "values": { "use": "permits.the-change" } }
         ]
       },

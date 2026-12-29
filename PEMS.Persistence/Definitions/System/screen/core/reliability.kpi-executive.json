@@ -4,7 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Executive KPI dashboard", "fa": "داشبورد مدیریتی KPI" },
-  "description": { "en": "KPI tiles against targets, with a form to change a target (page definition)", "fa": "شاخص‌ها نسبت به هدف و فرم تغییر هدف (تعریف صفحه)" },
+  "description": { "en": "KPI tiles against targets, with a form to change a target", "fa": "شاخص‌ها نسبت به هدف و فرم تغییر هدف" },
   "payload": {
     "screen": { "module": "reliability", "slug": "kpi-executive" },
     "pages": {

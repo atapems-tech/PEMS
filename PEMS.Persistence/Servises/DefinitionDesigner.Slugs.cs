@@ -22,15 +22,10 @@ public sealed partial class DefinitionDesigner
         for (var i = 0; i < items.Count; i++)
         {
             if (items[i] is not JsonObject o) continue;
-            var effect = (list ?? "").Trim() == "effects";
-            var slug = (effect ? Str(o["kind"]) : Str(o["slug"])) ?? "";
-            var (en, fa) = Texts(effect ? o["text"] : o["title"]);
-            rows.Add(new SlugItemRow(reference + "|" + pointer + "|" + i.ToString(CultureInfo.InvariantCulture), i, slug, en, fa, Str(o["type"]) ?? "",
-                Size(o), On(o["required"]),
-                Show(o["default"]), Str(o["target"]) ?? "", Str(o["formula"]) ?? "", Join(o["read"]), Join(o["write"]), (o["choices"] as JsonArray)?.Count ?? 0,
-                On(o["retired"]), !effect && slug.Length > 0 && publishedSlugs.Contains(slug), effect ? Describe(o) : Str(o["help"]?["en"]) ?? "",
-                Join(o["from"]), Str(o["to"]) ?? "", Join(o["roles"]), Str(o["condition"]) ?? "", (o["effects"] as JsonArray)?.Count
-                    ?? 0, On(o["initial"]), On(o["final"])));
+            var slug = Str(o["slug"]) ?? Str(o["kind"]) ?? "";   // an effect has no slug: its kind
+            var (en, fa) = Texts(o["title"] ?? o["text"]);
+            rows.Add(new SlugItemRow(reference + "|" + pointer + "|" + i.ToString(CultureInfo.InvariantCulture), i, slug, en, fa, On(o["retired"]),
+                publishedSlugs.Contains(slug)));
         }
         return rows;
     }
@@ -47,32 +42,49 @@ public sealed partial class DefinitionDesigner
         var siblings = Slug.SlugsIn(items).Where(s => s != self).ToList();
         var o = self.Length == 0 ? null : BySlug(items ?? [], self);
         var (en, fa) = Texts(o?["title"]);
-        var (helpEn, helpFa) = Texts(o?["help"]);
-        var condition = Str(o?["condition"]);
-        var rows = ConditionRows.Read(condition);
-        var reason = o is null || (list ?? "").Trim() != "fields" ? null : await FixedReasonAsync(reference, $"/fields/{items!.IndexOf(o)}/type", culture);
-        var (choicesModule, choicesModel, choicesField) = NamedChoices(o);
+        SlugItemValues values = (list ?? "").Trim() switch
+        {
+            "fields" => await FieldValuesAsync(reference, items, o, culture),
+            "choices" => new ChoiceItemValues(Str(o?["value"]) ?? "", Word(IsNumber(FieldOf(current, Clean(item))))),
+            "statuses" => new StatusItemValues(Word(On(o?["initial"])), Word(On(o?["final"])), Str(o?["tone"]) ?? "auto"),
+            "transitions" => await TransitionValuesAsync(reference, o, culture),
+            _ => new SlugItemValues(),
+        };
         return
         [
-            new SlugItemValues(reference, module ?? "", modelSlug, (item ?? "").Trim(), o is null ? "" : self, o is null ? "" : self, en, fa,
-                string.Join(",", siblings),
-                Str(o?["type"]) ?? "", Show(o?["maxLength"]), Show(o?["precision"]), Show(o?["scale"]), On(o?["required"]) ? "true"
-                    : "", Show(o?["default"]), Str(o?["target"]) ?? "",
-                Str(o?["formula"]) ?? "", Join(o?["read"]), Join(o?["write"]), helpEn, helpFa,
-                o?["from"] is JsonArray from ? string.Join(",", from.Select(Str).OfType<string>()) : "", Str(o?["to"])
-                    ?? "", Join(o?["roles"]), Str(o?["condition"]) ?? "",
-                On(o?["initial"]) ? "true" : "", On(o?["final"]) ? "true" : "",
-                // The edit form freezes the slug only then
-                Published: o is not null && Slug.SlugsIn(publishedItems).Contains(self, StringComparer.Ordinal) ? "true" : "",
-                Tone: Str(o?["tone"]) ?? "auto", Choices: ChoiceLines(o?["choices"]), ConditionText: rows is null ? condition ?? ""
-                    : "", ConditionMatch: rows?.Any == true ? "any" : "all",
-                ConditionRows: ConditionRows.ToLines(rows?.Rows ?? []), Effects: o?["effects"] is JsonArray effects
-                    ? await EffectLinesAsync(reference, effects, culture) : "", Chosen: o?["choices"] is null ? "" : "true",
-                Value: list == "choices" ? Str(o?["value"]) ?? "" : "", Number: list == "choices" && IsNumber(FieldOf(current, Clean(item))) ? "true" : "",
-                FixedType: reason is null ? "" : Str(o?["type"]) ?? "", FixedReason: reason ?? "", ChoicesOf: Str(o?["choices"])
-                    ?? "", ChoicesModule: choicesModule,
-                ChoicesModel: choicesModel, ChoicesField: choicesField)
+            values with
+            {
+                Ref = reference, Module = module ?? "", Model = modelSlug, Item = (item ?? "").Trim(), Self = o is null ? "" : self,
+                Slug = o is null ? "" : self, TitleEn = en, TitleFa = fa, Taken = string.Join(",", siblings),
+                Published = Word(o is not null && Slug.SlugsIn(publishedItems).Contains(self, StringComparer.Ordinal)),
+            },
         ];
+    }
+
+    private static string Word(bool yes) => yes ? "true" : "";
+
+    private async Task<FieldItemValues> FieldValuesAsync(string reference, JsonArray? items, JsonObject? o, string? culture)
+    {
+        var (helpEn, helpFa) = Texts(o?["help"]);
+        var reason = o is null ? null : await FixedReasonAsync(reference, $"/fields/{items!.IndexOf(o)}/type", culture);
+        var (choicesModule, choicesModel, choicesField) = NamedChoices(o);
+        return new FieldItemValues
+        {
+            Type = Str(o?["type"]) ?? "", MaxLength = Show(o?["maxLength"]), Precision = Show(o?["precision"]), Scale = Show(o?["scale"]),
+            Required = Word(On(o?["required"])), DefaultValue = Show(o?["default"]), Target = Str(o?["target"]) ?? "", Formula = Str(o?["formula"]) ?? "",
+            ReadRoles = Join(o?["read"]), WriteRoles = Join(o?["write"]), HelpEn = helpEn, HelpFa = helpFa, Choices = ChoiceLines(o?["choices"]),
+            Chosen = Word(o?["choices"] is not null), FixedType = reason is null ? "" : Str(o?["type"]) ?? "", FixedReason = reason ?? "",
+            ChoicesOf = Str(o?["choices"]) ?? "", ChoicesModule = choicesModule, ChoicesModel = choicesModel, ChoicesField = choicesField,
+        };
+    }
+
+    private async Task<TransitionItemValues> TransitionValuesAsync(string reference, JsonObject? o, string? culture)
+    {
+        var condition = Str(o?["condition"]);
+        var rows = ConditionRows.Read(condition);
+        return new TransitionItemValues(o?["from"] is JsonArray from ? string.Join(",", from.Select(Str).OfType<string>()) : "", Str(o?["to"]) ?? "",
+            Join(o?["roles"]), rows is null ? condition ?? "" : "", rows?.Any == true ? "any" : "all", ConditionRows.ToLines(rows?.Rows ?? []),
+            o?["effects"] is JsonArray effects ? await EffectLinesAsync(reference, effects, culture) : "");
     }
 
     private async Task<string> EffectLinesAsync(string reference, JsonArray effects, string? culture)
@@ -232,12 +244,5 @@ public sealed partial class DefinitionDesigner
             default:
                 return ("", null, Say("designer.notADesignerList", name));
         }
-    }
-
-    private static string Size(JsonObject o)
-    {
-        if (o["maxLength"] is JsonValue m) return m.ToJsonString();
-        if (o["precision"] is JsonValue p) return p.ToJsonString() + (o["scale"] is JsonValue s ? "," + s.ToJsonString() : "");
-        return "";
     }
 }

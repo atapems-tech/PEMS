@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Mvc;
 using PEMS.Application.Definitions;
@@ -14,20 +13,6 @@ namespace PEMS.Web.Controllers;
 [Route("a/{key}")]
 public sealed class ActionHostController(ActionExecutor actions, ICurrentUserService currentUser) : Controller
 {
-    /// <summary>The values of an HTML form post: every posted field as text. A field the form lists in <c>__fields</c> (<see
-    /// cref="PEMS.UI.Components.PemsField.CarriedFields"/>) and the browser did not post (an unchecked box, no box of a list checked) is posted empty, so a
-    /// change of a model row clears it; a field the form does not carry is kept (RecordWriteAction.Apply).</summary>
-    public static Dictionary<string, string?> FormValues(IFormCollection form)
-    {
-        const string carried = PEMS.UI.Components.PemsField.CarriedFields;
-        var values = form.Where(p => p.Key is not ("__RequestVerificationToken" or "returnUrl" or carried))
-            .ToDictionary(p => p.Key, p => (string?)p.Value.ToString(), StringComparer.Ordinal);
-        if (form.TryGetValue(carried, out var names))
-            foreach (var name in names.SelectMany(n => (n ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)))
-                values.TryAdd(name, null);
-        return values;
-    }
-
     /// <summary>The stored actions a GET may run: only an inline <c>file.download</c>
     /// (<c>"inline": true</c>), whose produced file is shown in the page (an <c>&lt;iframe src&gt;</c> or <c>&lt;img src&gt;</c> needs a GET). Every other
     /// action stays POST only, with its antiforgery token.</summary>
@@ -87,11 +72,9 @@ public sealed class ActionHostController(ActionExecutor actions, ICurrentUserSer
     public async Task<IActionResult> Run([FromRoute] string key, string? returnUrl, CancellationToken ct)
     {
         if (!HostRequests.IsKey(key)) return NotFound();
-        // the values of the action: form fields, or a JSON object (a kanban card move or a calendar drag posts { "id": ..., "to": ... }); only scalars, every
-        // value as text
-        var values = Request.HasJsonContentType()
-            ? ActionValues.FromJson(await ReadJsonAsync(ct))
-            : FormValues(Request.Form);
+        // form fields, or a JSON object (a kanban card move or a calendar drag posts { "id": ..., "to": ... })
+        var (values, refusal) = await ActionValues.ReadAsync(Request, ct);
+        if (refusal is not null) return refusal;
         var roles = User.Roles();
         var result = await actions.RunAsync(key, Invocation(Request, values, roles, currentUser.UserName), "core", ct);
         if (result.Status == ActionStatus.Ok && result.Outcome?.File is { } produced) return File(produced.Content, produced.ContentType, produced.FileName);
@@ -131,18 +114,5 @@ public sealed class ActionHostController(ActionExecutor actions, ICurrentUserSer
         // redirectBack: the page the form came from (a local returnUrl) wins over the fixed redirect, which is then the fallback; the error path goes there too
         var target = result.RedirectBack && !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl) ? returnUrl : result.Redirect ?? returnUrl;
         return !string.IsNullOrEmpty(target) && Url.IsLocalUrl(target) ? LocalRedirect(target) : Redirect("~/");
-    }
-
-    private async Task<JsonElement?> ReadJsonAsync(CancellationToken ct)
-    {
-        try
-        {
-            using var limited = new MemoryStream();
-            await Request.Body.CopyToAsync(limited, ct);
-            if (limited.Length is 0 or > 65536) return null;
-            limited.Position = 0;
-            return (await JsonDocument.ParseAsync(limited, cancellationToken: ct)).RootElement.Clone();
-        }
-        catch (JsonException) { return null; }
     }
 }

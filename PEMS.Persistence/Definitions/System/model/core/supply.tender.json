@@ -696,7 +696,7 @@
               },
               {
                 "when": "values.decision != 'Pending' and values.decision != 'Passed' and values.decision != 'Failed'",
-                "message": { "fa": "تصمیم ارزیابی باید Pending/Passed/Failed باشد.", "en": "The decision is Pending, Passed or Failed." }
+                "message": { "fa": "تصمیم ارزیابی باید در انتظار، قبول یا مردود باشد.", "en": "The decision is Pending, Passed or Failed." }
               },
               {
                 "when": "values.status != 'Submitted' and values.status != 'UnderTechnicalEvaluation' and values.status != 'UnderCommercialEvaluation'",

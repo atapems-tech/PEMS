@@ -303,7 +303,7 @@
                 "use": "reviewer-roles",
                 "role": "pick(values.discipline, 'Engineering', let.engineering, 'TechnicalInspection', let.inspection, 'Legal', let.legal, 'Finance', let.finance, 'Procurement', let.procurement, 'HSE', let.hse)",
                 "act": "values.decision == 'Approved' ? 'Approve' : 'Reject'",
-                "comment": "trim(coalesce(values.comment, '')) == '' ? values.discipline : values.comment"
+                "comment": "isEmpty(values.comment) ? values.discipline : values.comment"
               },
               "values": { "discipline": "field:disciplineRole" }
             },

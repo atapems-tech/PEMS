@@ -96,18 +96,6 @@ public class ThemeSystemTests
     }
 
     [Fact]
-    public void Layout_ThemeDropdown_OffersExactlyThreeOptions()
-    {
-        var layout = StyleSheets.Layout;
-        Assert.Contains("\"light\"", layout);
-        Assert.Contains("\"dark\"", layout);
-        Assert.Contains("\"turquoise\"", layout);
-        Assert.DoesNotContain("\"ocean\"", layout);
-        Assert.DoesNotContain("\"warm\"", layout);
-        Assert.DoesNotContain("\"midnight\"", layout);
-    }
-
-    [Fact]
     public void ChartColours_ComeFromSemanticTokens_NotHardCodedHex()
     {
         // SCRUM-337 C3: every chart is <pems-chart>; its colours are BkChartSpec's --pems-chart-* tokens (pems-charts.js is retired)

@@ -115,9 +115,9 @@
         "type": "choice",
         "title": { "fa": "نوع کنتور", "en": "Meter type" },
         "choices": [
-          { "slug": "running-hours", "value": "RunningHours", "title": { "en": "RunningHours", "fa": "ساعت کارکرد" } },
+          { "slug": "running-hours", "value": "RunningHours", "title": { "en": "Running hours", "fa": "ساعت کارکرد" } },
           { "slug": "cycles", "value": "Cycles", "title": { "en": "Cycles", "fa": "تعداد سیکل" } },
-          { "slug": "production-units", "value": "ProductionUnits", "title": { "en": "ProductionUnits", "fa": "واحد تولید" } }
+          { "slug": "production-units", "value": "ProductionUnits", "title": { "en": "Production units", "fa": "واحد تولید" } }
         ]
       },
       { "slug": "meter-interval", "type": "decimal", "title": { "fa": "بازه‌ی کنتور", "en": "Meter interval" } },

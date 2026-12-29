@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "fa": "ارسال مدرک فروشنده", "en": "Vendor document submission" },
   "description": {
-    "fa": "یک ویرایش ارسال‌شده‌ی یک مدرک فروشنده، روی جدول VDRSubmissions (کنش‌های فایل و FTP آن را می‌نویسند؛ سرویس گردش‌کار و درون‌ریزی هنوز هم می‌نویسند).",
-    "en": "One submitted revision of a vendor document, on the table VDRSubmissions (the file and FTP actions write it; the workflow service and the import still write it too)."
+    "fa": "یک ویرایش ارسال‌شده‌ی یک مدرک فروشنده، روی جدول VDRSubmissions.",
+    "en": "One submitted revision of a vendor document, on the table VDRSubmissions."
   },
   "payload": {
     "model": { "module": "vdr", "slug": "submission", "titleField": "vendor-transmittal-no" },

@@ -398,12 +398,12 @@
             "parameters": { "model": "assets.equipment", "fields": ["id"], "permission": "Barcode.Create", "where": { "id": "param:id" } }
           },
           "barcode-target-material": {
-            "title": { "en": "Whether the target exists: MaterialItem", "fa": "وجود رکورد هدف: MaterialItem" },
+            "title": { "en": "Whether the target exists: material", "fa": "وجود رکورد هدف: ماده" },
             "permission": "Barcode.Create",
             "parameters": { "model": "warehouse.material-item", "fields": ["id"], "permission": "Barcode.Create", "where": { "id": "param:id" } }
           },
           "barcode-target-batch": {
-            "title": { "en": "Whether the target exists: ProductionBatch", "fa": "وجود رکورد هدف: ProductionBatch" },
+            "title": { "en": "Whether the target exists: production batch", "fa": "وجود رکورد هدف: بچ تولید" },
             "permission": "Barcode.Create",
             "parameters": { "model": "production.batch", "fields": ["id"], "permission": "Barcode.Create", "where": { "id": "param:id" } }
           },
@@ -416,7 +416,7 @@
             "as": { "warehouseId": "id" }
           },
           "barcode-target-location": {
-            "title": { "en": "Whether the target exists: StorageLocation", "fa": "وجود رکورد هدف: StorageLocation" },
+            "title": { "en": "Whether the target exists: storage location", "fa": "وجود رکورد هدف: محل انبارش" },
             "permission": "Barcode.Create",
             "model": "warehouse.storage-location",
             "fields": ["code"],

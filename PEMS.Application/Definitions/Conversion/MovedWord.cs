@@ -7,9 +7,11 @@ namespace PEMS.Application.Definitions;
 /// <paramref name="With"/>. A word and a new name may be a path from that object (<c>inputs.treeUrl</c>).</summary>
 /// <param name="With">What the object says: a text, <c>"*"</c> for anything, <c>"^…"</c> for a pattern, the name <c>"*"</c> for one of its parts,
 /// <c>null</c> for a part it does not have; without it every object that has the word.</param>
-/// <param name="Word">The old word; without it the whole object is meant.</param>
+/// <param name="Word">The old word; without it the whole object is meant. A last name <c>*</c> (<c>set.*</c>) means every part whose value fits what
+/// <paramref name="With"/> says of it.</param>
 /// <param name="Now">The new names; without them the word goes.</param>
-/// <param name="As">The new value, where <c>*</c> is the old one; without it the value stays.</param>
+/// <param name="As">The new value, where <c>*</c> is the old one and <c>$1</c> what the pattern of <paramref name="With"/> found in it; without it the value
+/// stays.</param>
 /// <param name="NotIn">The name of an object the word stays in.</param>
 /// <param name="Shipped"><c>true</c>: what is meant becomes what the product ships at the same place of the same definition, a list under a new name with the
 /// customer's own entries kept. An object: what the object lacks comes from the one of the product that says this. <c>"missing"</c>: a word the object lacks
@@ -37,6 +39,7 @@ public sealed record MovedWord(JsonObject? With, string? Word, IReadOnlyList<str
         if (Shipped is JsonObject like) Fill(o, Find(reading.Product, like));
         else if (Fits(Shipped, "missing")) Add(o, product as JsonObject);
         else if (Word is null) Replace(o, place, product, reading);
+        else if (Last(Word) == "*") Values(o);
         else if (Holder(o, Word) is { } holder && holder.ContainsKey(Last(Word))) Rename(o, holder, product, reading);
     }
 
@@ -48,6 +51,23 @@ public sealed record MovedWord(JsonObject? With, string? Word, IReadOnlyList<str
         else if (o.Parent is JsonArray list) list.Remove(o);
         else if (place is not null) (o.Parent as JsonObject)?.Remove(place);
     }
+
+    private void Values(JsonObject o)
+    {
+        if (Holder(o, Word!) is not { } holder) return;
+        foreach (var (name, value) in holder.ToList()) if (Fits(value, Asked(Word!))) holder[name] = Said(value);
+    }
+
+    // the old value in the words of the new one
+    private string Said(JsonNode? value)
+    {
+        var said = As!.Replace("*", value?.ToString(), StringComparison.Ordinal);
+        return Asked(Word!) is JsonValue asked && asked.TryGetValue<string>(out var pattern) && pattern[0] == '^'
+            ? said.Replace("$1", Regex.Match(value?.ToString() ?? "", pattern).Groups[1].Value, StringComparison.Ordinal) : said;
+    }
+
+    // what With says of the part at a path
+    private JsonNode? Asked(string path) => path.Split('.').Aggregate((JsonNode?)With, (node, name) => (node as JsonObject)?[name]);
 
     private void Add(JsonObject o, JsonObject? product)
     {
@@ -72,7 +92,7 @@ public sealed record MovedWord(JsonObject? With, string? Word, IReadOnlyList<str
         foreach (var now in Now ?? [])
         {
             var into = Holder(o, now, make: true)!;
-            var said = As is null ? value?.DeepClone() : As.Replace("*", value?.ToString(), StringComparison.Ordinal);
+            var said = As is null ? value?.DeepClone() : Said(value);
             if (into == holder && !into.ContainsKey(Last(now))) into.Insert(at, Last(now), said);
             else into[Last(now)] = said;
         }
