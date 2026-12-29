@@ -111,7 +111,7 @@
             "fa": "طبق ماتریس تایید پیکربندی‌شده، این قرارداد نیازمند تایید نقش «{role}» است."
           }
         },
-        "effects": [{ "kind": "set-field", "field": "approved-date", "value": "now" }, { "kind": "set-field", "field": "approved-by", "value": "employee" }]
+        "effects": [{ "kind": "set-field", "field": "approved-date", "value": "now()" }, { "kind": "set-field", "field": "approved-by", "value": "user.employee" }]
       },
       {
         "slug": "reject",
@@ -138,8 +138,8 @@
         "gate": "approve",
         "inbox": false,
         "effects": [
-          { "kind": "set-field", "field": "signed-date", "value": "now" },
-          { "kind": "set-field", "field": "signed-by", "value": "employee" },
+          { "kind": "set-field", "field": "signed-date", "value": "now()" },
+          { "kind": "set-field", "field": "signed-by", "value": "user.employee" },
           {
             "kind": "update-records",
             "model": "supply.contract",
@@ -155,7 +155,7 @@
         "to": "effective",
         "gate": "approve",
         "inbox": false,
-        "effects": [{ "kind": "set-field", "field": "effective-date", "value": "now" }]
+        "effects": [{ "kind": "set-field", "field": "effective-date", "value": "now()" }]
       },
       {
         "slug": "complete",
@@ -177,12 +177,12 @@
             "when": "values['requires-inspection'] == true and counts.open > 0",
             "message": {
               "en": "{counts.open} ITP(s) of this contract are not Closed yet: completion is blocked until every mandatory inspection is complete.",
-              "fa": "{counts.open} ITP این قرارداد هنوز به وضعیت Closed نرسیده است - تکمیل مسدود است تا همه‌ی بازرسی‌های الزامی کامل شوند."
+              "fa": "{counts.open} ITP این قرارداد هنوز به وضعیت بسته‌شده نرسیده است - تکمیل مسدود است تا همه‌ی بازرسی‌های الزامی کامل شوند."
             },
             "counts": { "open": { "model": "quality.itp", "match": { "contract": "id" }, "where": { "status": { "notIn": ["closed"] } } } }
           }
         ],
-        "effects": [{ "kind": "set-field", "field": "completed-date", "value": "now" }]
+        "effects": [{ "kind": "set-field", "field": "completed-date", "value": "now()" }]
       },
       {
         "slug": "terminate",
@@ -191,11 +191,11 @@
         "to": "terminated",
         "gate": "approve",
         "inbox": false,
-        "effects": [{ "kind": "set-field", "field": "terminated-date", "value": "now" }, { "kind": "set-field", "field": "termination-reason", "value": "param:reason" }]
+        "effects": [{ "kind": "set-field", "field": "terminated-date", "value": "now()" }, { "kind": "set-field", "field": "termination-reason", "value": "posted.reason", "when": "!isEmpty(posted.reason)" }]
       },
       {
         "slug": "kickoff-signed",
-        "title": { "en": "Schedule the kick-off meeting", "fa": "برنامه‌ریزی جلسه‌ی Kick-off" },
+        "title": { "en": "Schedule the kick-off meeting", "fa": "برنامه‌ریزی جلسه‌ی آغاز به کار" },
         "from": ["signed"],
         "to": "signed",
         "gate": "edit",
@@ -204,7 +204,7 @@
       },
       {
         "slug": "kickoff-effective",
-        "title": { "en": "Schedule the kick-off meeting", "fa": "برنامه‌ریزی جلسه‌ی Kick-off" },
+        "title": { "en": "Schedule the kick-off meeting", "fa": "برنامه‌ریزی جلسه‌ی آغاز به کار" },
         "from": ["effective"],
         "to": "effective",
         "gate": "edit",

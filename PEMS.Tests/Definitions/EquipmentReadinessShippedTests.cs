@@ -123,8 +123,8 @@ public sealed class EquipmentReadinessShippedTests
 
         Assert.Equal(["WITH_TEMPLATE", "WITHOUT_BASIS"], rows.Select(r => (string)r["code"]!));
         Assert.Equal([1d, 0d, 0d, 0d], new[] { "criticalityReadyCount", "strategyReadyCount", "pmPlanReadyCount", "executionReadyCount" }.Select(c => Number(rows[0][c])));
-        Assert.Equal("STRATEGY_REQUIRED - defensible basis exists but no MaintenanceStrategy created yet; JOB_PLAN_REQUIRED", rows[0]["missing"]);
-        Assert.Equal("CRITICALITY ASSESSMENT REQUIRED; No defensible basis yet (no PM Template or Failure Mode defined for this class); JOB_PLAN_REQUIRED", rows[1]["missing"]);
+        Assert.Equal("Strategy required - a defensible basis exists but no maintenance strategy is created yet; Job plan required", rows[0]["missing"]);
+        Assert.Equal("Criticality assessment required; No defensible basis yet (no PM Template or Failure Mode defined for this class); Job plan required", rows[1]["missing"]);
     }
 
     [Fact]

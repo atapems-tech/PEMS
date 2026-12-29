@@ -19,10 +19,5 @@ public sealed class EntityLabelTests
         Assert.Equal("", Show("{Code} - {Name}", new()));
         Assert.Equal(["Code", "Name"], EntityLabel.Fields("{Code} - {Name} ({Code})"));
         Assert.Equal(["Name"], EntityLabel.Fields("Name"));
-        Assert.True(EntityLabel.IsWellFormed("{Code} - {Name}"));
-        Assert.True(EntityLabel.IsWellFormed("Name"));
-        Assert.False(EntityLabel.IsWellFormed("{Code"));
-        Assert.False(EntityLabel.IsWellFormed("{}"));
-        Assert.False(EntityLabel.IsWellFormed(" "));
     }
 }

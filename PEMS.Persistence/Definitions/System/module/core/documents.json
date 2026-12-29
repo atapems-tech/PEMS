@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "en": "Engineering documents", "fa": "مدارک مهندسی" },
   "description": {
-    "en": "The definitions of engineering documents, moved from the shared definitions of the platform by their old keys.",
-    "fa": "تعریف‌های مدارک مهندسی، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
+    "en": "Engineering documents, with their revisions, reviews and transmittals.",
+    "fa": "مدارک مهندسی، با ویرایش‌ها، بررسی‌ها و ترنسمیتال‌هایشان."
   },
   "payload": {
     "module": { "slug": "documents", "enabled": true },
@@ -163,7 +163,7 @@
       },
       "document-client-response-access": {
         "title": { "fa": "مدارک: ثبت پاسخ کارفرما", "en": "Documents: recording the client response" },
-        "description": { "fa": "از AccessControlSeeder (فاز ۳) به تعریف منتقل شد.", "en": "Moved from AccessControlSeeder (phase 3) to a definition." },
+        "description": { "fa": "چه کسی می‌تواند پاسخ کارفرما به مدرک را ثبت کند.", "en": "Who may record the client response to a document." },
         "payload": {
           "module": "Document",
           "permissions": [
@@ -178,7 +178,7 @@
       },
       "engineering-documents-discipline-access": {
         "title": { "fa": "مدارک مهندسی: دسترسی به همه‌ی دیسیپلین‌ها", "en": "Engineering documents: access to all disciplines" },
-        "description": { "fa": "از AccessControlSeeder (فاز ۳) به تعریف منتقل شد.", "en": "Moved from AccessControlSeeder (phase 3) to a definition." },
+        "description": { "fa": "چه کسی مدارک همه‌ی دیسیپلین‌ها را می‌بیند و تأیید می‌کند، نه فقط دیسیپلین خود را.", "en": "Who may view and approve the documents of every discipline, not only their own." },
         "payload": {
           "module": "EngineeringDocuments",
           "permissions": [
@@ -205,7 +205,7 @@
       },
       "engineering-documents-governance": {
         "title": { "fa": "مدارک مهندسی: تفکیک وظایف", "en": "Engineering documents: separation of duties" },
-        "description": { "fa": "از AccessControlSeeder (فاز ۵) به تعریف منتقل شد.", "en": "Moved from AccessControlSeeder (phase 5) to a definition." },
+        "description": { "fa": "هیچ‌کس یک مدرک مهندسی را هم ایجاد و هم تأیید نمی‌کند.", "en": "Nobody creates and approves the same engineering document." },
         "payload": {
           "module": "EngineeringDocuments",
           "permissions": [

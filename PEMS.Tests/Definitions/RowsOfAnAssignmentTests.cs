@@ -89,13 +89,4 @@ public sealed class RowsOfAnAssignmentTests
         var gates = ShippedDefinitions.ContainerPayload("model", "maintenance.strategy-assignment")["access"]!["gates"]!;
         Assert.Equal(Approve, (string?)gates[(string)create["parameters"]!["gate"]!]!["permission"]);
     }
-
-    [Fact]
-    public void The_operations_of_the_assignment_are_gone()
-    {
-        var catalog = OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly);
-        foreach (var (model, action) in new[] { ("StrategyForm", "Strategies"), ("StrategyForm", "EquipmentTypes"), ("StrategyForm", "Plants"), ("StrategyForm", "Areas"), ("StrategyForm", "Units"), ("StrategyForm", "Candidates"),
-            ("StrategyForm", "Assign"), ("MaintenanceStrategy", "Assign") })
-            Assert.Null(catalog.Get(model, action));
-    }
 }

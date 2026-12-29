@@ -61,7 +61,7 @@
           { "key": "taskCount", "header": { "en": "Tasks", "fa": "مراحل" }, "type": "number" },
           { "key": "planUsageCount", "header": { "en": "Used by plans", "fa": "استفاده" }, "width": 100, "type": "number" },
           { "key": "permitRequired", "header": { "en": "Permit", "fa": "مجوز" } },
-          { "key": "lOTORequired", "header": { "en": "LOTO", "fa": "LOTO" } },
+          { "key": "lotoRequired", "formerKey": "lOTORequired", "header": { "en": "LOTO", "fa": "LOTO" } },
           "isActive"
         ],
         "width": 80,
@@ -87,7 +87,7 @@
               { "name": "planUsageCount", "model": "work.pm-plan", "parent": "job-plan", "on": "id", "everyRow": true, "where": { "is-active": true } }
             ],
             "permission": "JobPlan.View",
-            "as": { "lOTORequired": "loto-required", "jobPlanId": "id" }
+            "as": { "lotoRequired": "loto-required", "jobPlanId": "id" }
           }
         }
       }
@@ -101,7 +101,7 @@
           "fields": { "jobPlanId": null },
           "save": {
             "permission": "JobPlan.Create",
-            "success": { "en": "The job plan was created.", "fa": "Job Plan ساخته شد." },
+            "success": { "en": "The job plan was created.", "fa": "طرح کار ساخته شد." },
             "redirect": "/p/job-plans",
             "handler": "record.create",
             "gate": "create"
@@ -113,7 +113,7 @@
           "save": {
             "title": { "en": "Edit the job plan", "fa": "ویرایش طرح کار" },
             "permission": "JobPlan.Edit",
-            "success": { "en": "The job plan was updated.", "fa": "Job Plan ویرایش شد." },
+            "success": { "en": "The job plan was updated.", "fa": "طرح کار ویرایش شد." },
             "redirect": "/p/job-plan-details?id={jobPlanId}",
             "steps": [{ "as": "plan", "handler": "record.update", "id": "field:jobPlanId", "gate": "edit", "required": ["title"] }]
           }
@@ -167,7 +167,7 @@
                 { "key": "safetyRequirements" },
                 "equipmentClass",
                 { "key": "permitRequired" },
-                "lOTORequired",
+                "lotoRequired",
                 { "key": "isActive", "type": null }
               ]
             },
@@ -188,7 +188,7 @@
         },
         "reads": {
           "job-plan-head": {
-            "title": { "en": "Job plan: Job plan", "fa": "طرح کار: Job plan" },
+            "title": { "en": "Job plan: Job plan", "fa": "طرح کار" },
             "parameters": {
               "as": [
                 "jobPlanNumber",
@@ -197,7 +197,7 @@
                 "equipmentClassId",
                 "permitRequired",
                 "isActive",
-                { "lOTORequired": "loto-required", "jobPlanId": "id" }
+                { "lotoRequired": "loto-required", "jobPlanId": "id" }
               ],
               "lookups": { "equipmentClass": "equipment-class.name" },
               "permission": "JobPlan.View"

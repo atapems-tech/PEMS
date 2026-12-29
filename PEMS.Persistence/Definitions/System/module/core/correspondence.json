@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "en": "Correspondence", "fa": "مکاتبات" },
   "description": {
-    "en": "The definitions of correspondence, moved from the shared definitions of the platform by their old keys.",
-    "fa": "تعریف‌های مکاتبات، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
+    "en": "Incoming, outgoing and internal letters, with their referrals and approvals.",
+    "fa": "نامه‌های وارده، صادره و داخلی، با ارجاع‌ها و تأییدهایشان."
   },
   "payload": {
     "module": { "slug": "correspondence", "enabled": true },

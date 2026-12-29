@@ -49,7 +49,7 @@
           {
             "when": "isEmpty(values.equipment) and isEmpty(values.asset) and isEmpty(values['functional-location'])",
             "message": {
-              "fa": "پیش از ارسال، تجهیز، Asset یا Functional Location باید مشخص شود.",
+              "fa": "پیش از ارسال، تجهیز، دارایی یا محل عملکردی باید مشخص شود.",
               "en": "An equipment, asset or functional location must be set before submitting."
             }
           }
@@ -64,7 +64,7 @@
         "gate": "create",
         "inbox": false,
         "deny": { "use": "not-own" },
-        "effects": [{ "kind": "set-field", "field": "reviewed-by", "value": "employee" }, { "kind": "set-field", "field": "reviewed-date", "value": "now" }, { "use": "log" }]
+        "effects": [{ "kind": "set-field", "field": "reviewed-by", "value": "user.employee" }, { "kind": "set-field", "field": "reviewed-date", "value": "now()" }, { "use": "log" }]
       },
       {
         "slug": "approve",
@@ -81,7 +81,7 @@
             "override": ["SystemAdmin"]
           }
         ],
-        "effects": [{ "kind": "set-field", "field": "approved-by", "value": "employee" }, { "kind": "set-field", "field": "approved-date", "value": "now" }, { "use": "log" }]
+        "effects": [{ "kind": "set-field", "field": "approved-by", "value": "user.employee" }, { "kind": "set-field", "field": "approved-date", "value": "now()" }, { "use": "log" }]
       },
       {
         "slug": "plan",
@@ -101,8 +101,8 @@
         "gate": "approve",
         "inbox": false,
         "effects": [
-          { "kind": "set-field", "field": "linked-work-order", "value": "param:linkedWorkOrder" },
-          { "kind": "set-field", "field": "equipment", "value": "param:equipment" },
+          { "kind": "set-field", "field": "linked-work-order", "value": "posted.linkedWorkOrder", "when": "!isEmpty(posted.linkedWorkOrder)" },
+          { "kind": "set-field", "field": "equipment", "value": "posted.equipment", "when": "!isEmpty(posted.equipment)" },
           {
             "kind": "create-record",
             "model": "work.work-request-status",
@@ -127,7 +127,7 @@
         "inbox": false,
         "comment": "required",
         "deny": { "use": "not-own" },
-        "effects": [{ "kind": "set-field", "field": "rejection-reason", "value": "param:comment" }, { "use": "log" }]
+        "effects": [{ "kind": "set-field", "field": "rejection-reason", "value": "posted.comment", "when": "!isEmpty(posted.comment)" }, { "use": "log" }]
       },
       {
         "slug": "cancel",

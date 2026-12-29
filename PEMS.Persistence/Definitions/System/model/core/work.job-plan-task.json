@@ -46,7 +46,7 @@
         "buttonsWidth": 120,
         "args": { "id": "tasks", "idField": "maintenanceTaskId" },
         "rows": {
-          "title": { "en": "Job plan: Tasks", "fa": "طرح کار: Tasks" },
+          "title": { "en": "Job plan: Tasks", "fa": "طرح کار: کارها" },
           "fields": ["jobPlanId", "taskNumber", "title", "description", "estimatedDurationMinutes"],
           "sort": ["task-number"],
           "where": { "is-active": true },

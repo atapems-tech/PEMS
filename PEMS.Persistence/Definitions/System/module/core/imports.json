@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "en": "Imports", "fa": "ورود اطلاعات" },
   "description": {
-    "en": "The definitions of imports, moved from the shared definitions of the platform by their old keys.",
-    "fa": "تعریف‌های ورود اطلاعات، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
+    "en": "Who may import data into the platform.",
+    "fa": "چه کسی می‌تواند داده وارد سامانه کند."
   },
   "payload": {
     "module": { "slug": "imports" },

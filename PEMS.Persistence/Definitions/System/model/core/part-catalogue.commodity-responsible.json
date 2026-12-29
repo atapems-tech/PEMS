@@ -79,7 +79,7 @@
     "access": { "everyone": ["read", "create", "edit", "delete"], "rowAccess": { "default": "none", "rules": [{ "permission": "PartCatalogue.Admin" }] }, "derived": "none" },
     "list": {
       "pc-admin-commodity-responsibles": {
-        "title": { "en": "Part Catalogue admin: Commodity responsibles", "fa": "مدیریت کاتالوگ قطعه: Commodity responsibles" },
+        "title": { "en": "Part Catalogue admin: Commodity responsibles", "fa": "مدیریت کاتالوگ قطعه: مسئولان گروه کالا" },
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 420 },
         "columns": [

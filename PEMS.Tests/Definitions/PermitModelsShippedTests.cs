@@ -38,14 +38,6 @@ public sealed class PermitModelsShippedTests
         Assert.NotNull(type.Adopt);
     }
 
-    [Fact]
-    public void The_permit_functions_are_gone_and_the_pages_stand_in_the_model()
-    {
-        Assert.DoesNotContain(typeof(RecordChecksProvider).Assembly.GetTypes(), t => t.Namespace == "PEMS.Web.Functions.Permits");
-        Assert.False(ShippedDefinitions.Exists("screen", "core.permits") || ShippedDefinitions.Exists("screen", "core.permit-details"));
-        Assert.True(ShippedDefinitions.Exists("page", "permits") && ShippedDefinitions.Exists("page", "permit-details"));   // the addresses stay (SCRUM-1426)
-    }
-
     // ---- who counts the permit rows outside the module
 
     [Fact]
@@ -86,13 +78,13 @@ public sealed class PermitModelsShippedTests
         Assert.True(Gate(Row(), until: null)["منقضی نشدن مجوز"].Passed);
         var ended = Gate(Row(), until: "2026-12-24T09:30:00")["منقضی نشدن مجوز"];
         Assert.False(ended.Passed);
-        Assert.Equal("Permit در 2026-12-24 09:30 منقضی شده.", ended.Detail);
+        Assert.Equal("مجوز کار در 2026-12-24 09:30 منقضی شده.", ended.Detail);
     }
 
     [Theory]
-    [InlineData(0, 0, false, "ایزوله‌سازی برای این نوع Permit الزامی است ولی نقطه‌ای ثبت نشده.")]
-    [InlineData(3, 1, false, "همه‌ی نقاط ایزوله‌سازی هنوز Verified نیستند.")]
-    [InlineData(3, 0, true, "همه‌ی 3 نقطه‌ی ایزوله‌سازی Verified است.")]
+    [InlineData(0, 0, false, "ایزوله‌سازی برای این نوع مجوز کار الزامی است ولی نقطه‌ای ثبت نشده.")]
+    [InlineData(3, 1, false, "همه‌ی نقاط ایزوله‌سازی هنوز تأییدشده نیستند.")]
+    [InlineData(3, 0, true, "همه‌ی 3 نقطه‌ی ایزوله‌سازی تأییدشده است.")]
     public void A_required_isolation_needs_points_and_all_of_them_verified(int points, int unverified, bool passed, string text)
     {
         var answer = Gate(Row(("requirement", Row(("require-isolation", true), ("require-gas-test", false))), ("points", points), ("unverified", unverified)))["تأیید ایزوله‌سازی"];
@@ -100,7 +92,7 @@ public sealed class PermitModelsShippedTests
     }
 
     [Theory]
-    [InlineData(null, null, null, false, "تست گاز برای این نوع Permit الزامی است ولی ثبت نشده.")]
+    [InlineData(null, null, null, false, "تست گاز برای این نوع مجوز کار الزامی است ولی ثبت نشده.")]
     [InlineData("failed", "Failed", "2026-12-24T11:00:00", false, "آخرین تست گاز «Failed» است.")]
     [InlineData("passed", "Passed", "2026-12-24T09:59:00", false, "آخرین تست گاز منقضی شده است.")]
     [InlineData("passed", "Passed", "2026-12-24T10:30:00", true, "آخرین تست گاز معتبر است.")]
@@ -116,7 +108,7 @@ public sealed class PermitModelsShippedTests
     {
         var answers = Gate(Row(("high", 2), ("other", 1)));
         var high = answers["نبود تعارض شدید حل‌نشده"];
-        Assert.Equal((false, false, "2 تعارض SIMOPS با شدت High حل‌نشده."), (high.Passed, high.Advisory, high.Detail));
+        Assert.Equal((false, false, "2 تعارض SIMOPS با شدت زیاد حل‌نشده."), (high.Passed, high.Advisory, high.Detail));
         Assert.True(answers["سایر تعارض‌های حل‌نشده"].Advisory);
         Assert.Equal(1, RecordChecksProvider.Summary(1, answers.Values.ToList(), new JsonObject())["failed"]);
     }
@@ -148,7 +140,7 @@ public sealed class PermitModelsShippedTests
         Assert.Equal("", Authority(both, certifications: 1));
         var second = Row(("certification", null), ("qualification", 4), ("qualificationName", "HSE"));
         Assert.Equal(name + "صلاحیت الزامی «HSE» یافت نشد یا منقضی شده.", Authority(second));
-        Assert.Equal(name + "کارمند مرتبط با این کاربر پیدا نشد - ارزیابی Competency ممکن نیست.", Authority(second, employee: null, qualifications: 1));
+        Assert.Equal(name + "کارمند مرتبط با این کاربر پیدا نشد - ارزیابی صلاحیت ممکن نیست.", Authority(second, employee: null, qualifications: 1));
         Assert.Equal("", Authority(Row(("certification", null), ("qualification", null))));
     }
 

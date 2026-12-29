@@ -36,9 +36,9 @@
             }
           }
         ],
-        "effects": [{ "kind": "set-field", "field": "closed-by", "value": "employee" }, { "kind": "set-field", "field": "closed-date", "value": "now" }]
+        "effects": [{ "kind": "set-field", "field": "closed-by", "value": "user.employee" }, { "kind": "set-field", "field": "closed-date", "value": "now()" }]
       },
-      "approved-now": [{ "kind": "set-field", "field": "approved-by", "value": "employee" }, { "kind": "set-field", "field": "approved-date", "value": "now" }]
+      "approved-now": [{ "kind": "set-field", "field": "approved-by", "value": "user.employee" }, { "kind": "set-field", "field": "approved-date", "value": "now()" }]
     },
     "statuses": [
       { "slug": "pending-risk-assessment", "title": { "fa": "در انتظار ارزیابی ریسک", "en": "Pending risk assessment" }, "initial": true },
@@ -71,7 +71,7 @@
         "to": "pending-approval",
         "condition": "user.discipline != null and user.discipline == record.discipline",
         "inbox": false,
-        "effects": [{ "kind": "set-field", "field": "risk-assessed-by", "value": "employee" }, { "kind": "set-field", "field": "risk-assessed-date", "value": "now" }]
+        "effects": [{ "kind": "set-field", "field": "risk-assessed-by", "value": "user.employee" }, { "kind": "set-field", "field": "risk-assessed-date", "value": "now()" }]
       },
       { "slug": "approve", "use": "approval", "to": "approved", "condition": "record['risk-level'] != 'high'" },
       { "slug": "approve-high", "use": "approval", "to": "pending-senior-approval", "condition": "record['risk-level'] == 'high'" },
@@ -103,7 +103,7 @@
         "from": ["approved", "implementing"],
         "to": "pending-closure",
         "inbox": false,
-        "effects": [{ "kind": "set-field", "field": "implemented-by", "value": "employee" }, { "kind": "set-field", "field": "implemented-date", "value": "now" }]
+        "effects": [{ "kind": "set-field", "field": "implemented-by", "value": "user.employee" }, { "kind": "set-field", "field": "implemented-date", "value": "now()" }]
       },
       { "slug": "close", "use": "closing", "from": ["approved", "implementing", "pending-closure"], "roles": ["SystemAdmin", "EngineeringManager", "QAManager"] },
       { "slug": "close-high", "use": "closing", "from": ["senior-approved"], "roles": ["SystemAdmin", "EngineeringManager"] }

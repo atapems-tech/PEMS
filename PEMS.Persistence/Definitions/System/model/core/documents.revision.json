@@ -75,8 +75,8 @@
     },
     "list": {
       "document-revisions": {
-        "title": { "en": "Document Revision", "fa": "Revision مدارک" },
-        "description": { "en": "The revision history of the engineering documents", "fa": "تاریخچه‌ی Revision مدارک مهندسی" },
+        "title": { "en": "Document Revision", "fa": "رویژن مدارک" },
+        "description": { "en": "The revision history of the engineering documents", "fa": "تاریخچه‌ی رویژن مدارک مهندسی" },
         "layout": "detail-page",
         "columns": [
           "documentNo",
@@ -106,7 +106,7 @@
         },
         "rows": {
           "key": "document-revisions",
-          "title": { "en": "Document revisions", "fa": "Revision های مدارک" },
+          "title": { "en": "Document revisions", "fa": "رویژن‌های مدارک" },
           "permission": "EngineeringDocuments.View",
           "opensRows": true,
           "fields": [
@@ -234,7 +234,7 @@
               "refuse": [
                 {
                   "when": "values.frozen == 'true'",
-                  "message": { "en": "The document {number} is frozen and cannot get a new revision.", "fa": "مدرک {number} منجمد (Frozen) است و رویژن جدید نمی‌تواند بگیرد." }
+                  "message": { "en": "The document {number} is frozen and cannot get a new revision.", "fa": "مدرک {number} منجمد است و رویژن جدید نمی‌تواند بگیرد." }
                 }
               ],
               "values": { "high": "step:high.revision-no", "frozen": "step:d.frozen", "vendorComment": "field:vendorComment", "number": "step:d.document-no" }

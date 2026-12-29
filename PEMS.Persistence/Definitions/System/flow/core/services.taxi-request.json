@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "fa": "تأیید درخواست آژانس", "en": "Taxi request approval" },
   "description": {
-    "en": "Taxi request approval: the flow of the model services.taxi-request, converted from the record workflow services-taxi-request-approval (SCRUM-1308). Its records, history and open tasks are cut over once (legacy).",
-    "fa": "تأیید درخواست آژانس: گردش کار مدل services.taxi-request، برگردانده از گردش کار رکورد services-taxi-request-approval (SCRUM-1308). رکوردها، تاریخچه و کارهای باز آن یک بار منتقل می‌شوند (legacy)."
+    "en": "The approval of a taxi request by the manager, then by the head of services.",
+    "fa": "تأیید درخواست آژانس توسط مدیر و سپس رئیس خدمات."
   },
   "payload": {
     "flow": { "slug": "approval", "model": "taxi-request" },

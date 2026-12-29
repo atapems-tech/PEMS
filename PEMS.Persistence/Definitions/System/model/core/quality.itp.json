@@ -102,7 +102,7 @@
         "columns": [{ "key": "itpNumber", "header": { "en": "ITP", "fa": "ITP" }, "width": 160 }, { "key": "status", "width": 110 }],
         "args": { "id": "itps" },
         "rows": {
-          "title": { "en": "Contract: Linked ITPs", "fa": "قرارداد: Linked ITPs" },
+          "title": { "en": "Contract: Linked ITPs", "fa": "قرارداد: ITPهای مرتبط" },
           "version": 2,
           "permission": "Contracts.View",
           "fields": ["itpNumber", "status"],
@@ -116,7 +116,7 @@
         "columns": [{ "key": "activeItpCount", "header": { "en": "Active ITPs", "fa": "ITP فعال" }, "type": "number" }],
         "args": { "id": "itp-counts", "idField": "activeItpCount" },
         "rows": {
-          "description": { "fa": "شمار برنامه‌های فعال با وضعیت Active.", "en": "The number of active plans in the Active status." },
+          "description": { "fa": "شمار برنامه‌های فعال با وضعیت فعال.", "en": "The number of active plans in the Active status." },
           "permission": "Inspection.View",
           "where": { "is-active": true, "status": "active" },
           "measures": [{ "name": "activeItpCount", "fn": "count" }]

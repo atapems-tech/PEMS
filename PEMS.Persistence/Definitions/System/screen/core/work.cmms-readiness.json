@@ -102,7 +102,7 @@
                 },
                 {
                   "texts": {
-                    "noCriticality": { "of": "noCriticality", "texts": { "yes": { "en": "CRITICALITY ASSESSMENT REQUIRED", "fa": "نیازمند ارزیابی بحرانیت" } } },
+                    "noCriticality": { "of": "noCriticality", "texts": { "yes": { "en": "Criticality assessment required", "fa": "نیازمند ارزیابی بحرانیت" } } },
                     "noBasis": {
                       "of": "noBasis",
                       "texts": {
@@ -116,12 +116,12 @@
                       "of": "noStrategy",
                       "texts": {
                         "yes": {
-                          "en": "STRATEGY_REQUIRED - defensible basis exists but no MaintenanceStrategy created yet",
+                          "en": "Strategy required - a defensible basis exists but no maintenance strategy is created yet",
                           "fa": "نیازمند استراتژی - مبنای قابل دفاع هست ولی هنوز استراتژی نگهداری ساخته نشده است"
                         }
                       }
                     },
-                    "noJobPlan": { "of": "noJobPlan", "texts": { "yes": { "en": "JOB_PLAN_REQUIRED", "fa": "نیازمند دستور کار استاندارد" } } }
+                    "noJobPlan": { "of": "noJobPlan", "texts": { "yes": { "en": "Job plan required", "fa": "نیازمند دستور کار استاندارد" } } }
                   }
                 },
                 {

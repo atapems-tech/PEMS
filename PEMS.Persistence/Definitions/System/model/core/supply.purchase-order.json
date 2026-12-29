@@ -337,7 +337,7 @@
               "handler": "values.compute",
               "refuse": [
                 { "use": "requisition-not-open" },
-                { "when": "isEmpty(trim(coalesce(values.currency, '')))", "message": { "en": "Enter the currency.", "fa": "ارز را وارد کنید." } }
+                { "when": "isEmpty(values.currency)", "message": { "en": "Enter the currency.", "fa": "ارز را وارد کنید." } }
               ],
               "compute": { "currency": "upper(trim(values.currency))", "description": "left('From ' + values.mrNumber + ': ' + coalesce(values.mrDescription, ''), 1000)" },
               "values": { "found": "step:mr.found", "mrNumber": "step:mr.mr-number", "mrDescription": "step:mr.description" }
@@ -464,8 +464,8 @@
                   },
                   {
                     "let": {
-                      "created": "!isEmpty(trim(coalesce(values.createdBy, ''))) && !isEmpty(user.name) && lower(trim(values.createdBy)) == lower(trim(user.name))",
-                      "submitted": "!isEmpty(trim(coalesce(values.submittedBy, ''))) && !isEmpty(user.name) && lower(trim(values.submittedBy)) == lower(trim(user.name))"
+                      "created": "!isEmpty(values.createdBy) && !isEmpty(user.name) && lower(trim(values.createdBy)) == lower(trim(user.name))",
+                      "submitted": "!isEmpty(values.submittedBy) && !isEmpty(user.name) && lower(trim(values.submittedBy)) == lower(trim(user.name))"
                     },
                     "when": "let.created || let.submitted",
                     "message": {
@@ -503,7 +503,7 @@
               "as": "po",
               "handler": "record.read",
               "match": { "id": "poKey" },
-              "missing": { "en": "The purchase order was not found.", "fa": "Purchase Order یافت نشد." },
+              "missing": { "en": "The purchase order was not found.", "fa": "سفارش خرید یافت نشد." },
               "values": { "poKey": "field:id" }
             },
             {
@@ -515,7 +515,7 @@
                     "when": "values.state != 'approved'",
                     "message": {
                       "en": "Only an approved purchase order can be issued (current status: {state}).",
-                      "fa": "فقط Purchase Order تأییدشده (Approved) قابل صدور است (وضعیت فعلی: {state})."
+                      "fa": "فقط سفارش خرید تأییدشده قابل صدور است (وضعیت فعلی: {state})."
                     }
                   }
                 ],
@@ -539,7 +539,7 @@
             {
               "as": "ask",
               "handler": "values.compute",
-              "refuse": [{ "when": "isEmpty(trim(coalesce(values.reason, '')))", "message": { "en": "A reason is required.", "fa": "ذکر دلیل الزامی است." } }],
+              "refuse": [{ "when": "isEmpty(values.reason)", "message": { "en": "A reason is required.", "fa": "ذکر دلیل الزامی است." } }],
               "compute": { "reason": "left(trim(values.reason), 1000)" }
             },
             { "use": "read-order" },
@@ -680,7 +680,7 @@
               "refuse": [
                 { "use": "draft-only" },
                 { "when": "number(values.lines) == 0", "message": { "en": "A purchase order needs at least one line.", "fa": "سفارش خرید دست‌کم یک ردیف لازم دارد." } },
-                { "when": "isEmpty(trim(coalesce(values.currency, '')))", "message": { "en": "Enter the currency.", "fa": "ارز را وارد کنید." } }
+                { "when": "isEmpty(values.currency)", "message": { "en": "Enter the currency.", "fa": "ارز را وارد کنید." } }
               ],
               "compute": { "currency": "upper(trim(values.currency))" },
               "values": { "step:po": ["state", "currency"], "lines": "step:n.lines" }
@@ -692,7 +692,7 @@
               "where": { "order": "param:id", "is-stock-line": true, "material-item": { "null": true }, "catalogue-request": { "null": false } },
               "find": {
                 "source": "po-stock-material",
-                "params": { "request": "row['catalogue-request']", "code": "isEmpty(trim(coalesce(row['part-number'], ''))) ? '(none)' : trim(row['part-number'])" }
+                "params": { "request": "row['catalogue-request']", "code": "isEmpty(row['part-number']) ? '(none)' : trim(row['part-number'])" }
               },
               "refuse": [
                 {
@@ -872,8 +872,8 @@
           "purchase-order-detail": {
             "let": {
               "approver": "!isEmpty(row['approver-role']) && hasRole(row['approver-role'])",
-              "created": "!isEmpty(trim(coalesce(row['created-by'], ''))) && !isEmpty(user.name) && lower(trim(row['created-by'])) == lower(trim(user.name))",
-              "submitted": "!isEmpty(trim(coalesce(row['submitted-by'], ''))) && !isEmpty(user.name) && lower(trim(row['submitted-by'])) == lower(trim(user.name))",
+              "created": "!isEmpty(row['created-by']) && !isEmpty(user.name) && lower(trim(row['created-by'])) == lower(trim(user.name))",
+              "submitted": "!isEmpty(row['submitted-by']) && !isEmpty(user.name) && lower(trim(row['submitted-by'])) == lower(trim(user.name))",
               "own": "let.created || let.submitted"
             },
             "permission": "PurchaseOrder.View",

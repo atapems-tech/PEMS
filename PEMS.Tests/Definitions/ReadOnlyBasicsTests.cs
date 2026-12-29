@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Caching.Memory;
 using PEMS.Application.Definitions;
+using PEMS.Application.Interfaces;
 using PEMS.Persistence.Definitions;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
@@ -85,7 +86,7 @@ public sealed class ReadOnlyBasicsTests
         Assert.All(field.Values.Where(r => (string)r["index"]! is not ("slug" or "type" or "target")), r => Assert.Equal("", (string)r["readOnly"]!));
 
         var slug = (string)root["fields"]![0]!["slug"]!;
-        var form = (await new DefinitionDesigner(service, new NoTypeChanges()).SlugItemAsync("core:model:" + key, "fields", slug, null, "en")).Single();
+        var form = (FieldItemValues)(await new DefinitionDesigner(service, new NoTypeChanges()).SlugItemAsync("core:model:" + key, "fields", slug, null, "en")).Single();
         Assert.Equal(platform, form.FixedReason != "");
         Assert.Equal(platform ? form.Type : "", form.FixedType);
     }
@@ -112,8 +113,7 @@ public sealed class ReadOnlyBasicsTests
 
         // the form of a field of the product sends no type: the texts are saved, the type stays
         var slug = (string)root["fields"]![0]!["slug"]!;
-        var (saved, error) = await designer.SaveModelFieldAsync("core:model:" + Platform, slug, slug, "Label", "برچسب", null, "256", null, null, null, null,
-            null, null, null, null, null, null, User);
+        var (saved, error) = await designer.SaveModelFieldAsync("core:model:" + Platform, new ModelFieldInput(slug, slug, "Label", "برچسب", MaxLength: "256"), User);
         Assert.True(saved, error);
     }
 
@@ -129,12 +129,11 @@ public sealed class ReadOnlyBasicsTests
     {
         const string model = "core:model:shop.order";
         var world = await DefinitionStudioTests.NewAsync(("model", Borrowing));
-        var form = (await world.Designer.SlugItemAsync(model, "fields", "size")).Single();
+        var form = (FieldItemValues)(await world.Designer.SlugItemAsync(model, "fields", "size")).Single();
         Assert.Equal(("shop.item.size", "shop", "item", "size", ""), (form.ChoicesOf, form.ChoicesModule, form.ChoicesModel, form.ChoicesField, form.Choices));
 
         Task<(bool Success, string? Error)> SaveAsync(string? choices)
-            => world.Designer.SaveModelFieldAsync(model, "size", "size", "Format", "قالب", "choice", null, null, null, null, null, null, null, null, null,
-                null, null, User, choices);
+            => world.Designer.SaveModelFieldAsync(model, new ModelFieldInput("size", "size", "Format", "قالب", Type: "choice", Choices: choices), User);
         Assert.True((await SaveAsync(null)).Success);
         Assert.True((await SaveAsync("")).Success);
         Assert.False((await SaveAsync("Small | کوچک | small")).Success);

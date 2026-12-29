@@ -567,7 +567,7 @@
                 "of": "noCriticality",
                 "texts": {
                   "yes": {
-                    "en": "CRITICALITY ASSESSMENT REQUIRED",
+                    "en": "Criticality assessment required",
                     "fa": "نیازمند ارزیابی بحرانیت"
                   }
                 }
@@ -576,7 +576,7 @@
                 "of": "noJobPlan",
                 "texts": {
                   "yes": {
-                    "en": "JOB_PLAN_REQUIRED",
+                    "en": "Job plan required",
                     "fa": "نیازمند دستور کار استاندارد"
                   }
                 }
@@ -585,7 +585,7 @@
                 "of": "noStrategy",
                 "texts": {
                   "yes": {
-                    "en": "STRATEGY_REQUIRED - defensible basis exists but no MaintenanceStrategy created yet",
+                    "en": "Strategy required - a defensible basis exists but no maintenance strategy is created yet",
                     "fa": "نیازمند استراتژی - مبنای قابل دفاع هست ولی هنوز استراتژی نگهداری ساخته نشده است"
                   }
                 }

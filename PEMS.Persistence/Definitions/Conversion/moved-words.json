@@ -98,5 +98,24 @@
     { "with": { "recordType": "*" }, "word": "model", "now": ["fieldOf"] },
     { "word": "recordTypes", "now": ["models"] },
     { "word": "recordType", "now": ["model"], "notIn": "legacy" }
+  ],
+  "values-are-expressions": [
+    { "with": { "kind": "set-field", "value": "^(?!(now|user|employee)$|param:)(.*)$" }, "word": "value", "now": ["value"], "as": "'*'" },
+    { "with": { "kind": "set-field", "value": "now" }, "word": "value", "now": ["value"], "as": "now()" },
+    { "with": { "kind": "set-field", "value": "user" }, "word": "value", "now": ["value"], "as": "user.name" },
+    { "with": { "kind": "set-field", "value": "employee" }, "word": "value", "now": ["value"], "as": "user.employee" },
+    { "with": { "kind": "set-field", "value": "^param:(.+)$" }, "word": "value", "now": ["value", "when"], "as": "posted.$1" },
+    { "with": { "kind": "set-field", "when": "^posted\\.[A-Za-z0-9]+$" }, "word": "when", "now": ["when"], "as": "!isEmpty(*)" },
+    { "with": { "kind": "update-records", "set": { "*": "^param:(.+)$" } }, "word": "set.*", "as": "posted.$1" }
+  ],
+  "imports-name-models": [
+    { "with": { "storage": { "adopt": { "entity": "DocumentWorkflow", "write": null } } }, "word": "storage.adopt.write", "shipped": "missing" },
+    { "with": { "match": "*", "code": "^[A-Z]", "do": null }, "shipped": true },
+    { "with": { "match": "*", "name": "^[A-Z]", "do": null }, "shipped": true },
+    { "with": { "columns": "*", "key": "*", "lookups": { "*": { "name": "^[A-Z]" } } }, "word": "lookups", "now": ["lookups"], "shipped": true },
+    { "with": { "entity": "^[A-Z]", "values": "*", "unique": "*" }, "shipped": true },
+    { "with": { "entity": "^[A-Z]", "values": "*", "ifMade": "*" }, "shipped": true },
+    { "with": { "read": "*", "set": { "*": "^.*[a-z]\\.[A-Z]" } }, "shipped": true },
+    { "with": { "from": "*", "field": "*", "by": "^[A-Z]" }, "shipped": true }
   ]
 }

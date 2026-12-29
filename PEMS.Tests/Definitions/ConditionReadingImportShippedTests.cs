@@ -171,14 +171,14 @@ public sealed class ConditionReadingImportShippedTests
     private static IReadOnlyDictionary<string, object?> Limit(int id, string status, decimal? low, decimal? high, bool lowInclusive = true, bool highInclusive = true)
         => new Dictionary<string, object?>
         {
-            ["EvaluationLimitId"] = id, ["EvaluationProfileId"] = 3, ["Status"] = status, ["LowValue"] = low, ["HighValue"] = high, ["LowInclusive"] = lowInclusive, ["HighInclusive"] = highInclusive, ["IsActive"] = true,
+            ["id"] = id, ["evaluation-profile"] = 3, ["status"] = status, ["low-value"] = low, ["high-value"] = high, ["low-inclusive"] = lowInclusive, ["high-inclusive"] = highInclusive, ["is-active"] = true,
         };
 
     private static readonly IReadOnlyList<IReadOnlyDictionary<string, object?>> Limits =
         [Limit(1, "Normal", null, 4m, highInclusive: false), Limit(2, "Warning", 4m, 7m), Limit(3, "Alarm", 7m, 11m, lowInclusive: false), Limit(4, "Critical", 11m, null, lowInclusive: false), Limit(5, "Alarm", 6m, 8m)];
 
     private static string? Graded(object? value)
-        => StagedImportFill.Pick((JsonObject)((JsonObject)((JsonArray)Fill()["read"]!)[2]!)["band"]!, Limits, value)?["Status"] as string;
+        => StagedImportFill.Pick((JsonObject)((JsonObject)((JsonArray)Fill()["read"]!)[2]!)["band"]!, Limits, value)?["status"] as string;
 
     [Fact]
     public void The_evaluation_is_the_worst_limit_that_holds_the_value_with_the_edges_as_the_limit_says()
@@ -206,8 +206,8 @@ public sealed class ConditionReadingImportShippedTests
     [Fact]
     public void A_new_reading_takes_the_alarm_flag_from_the_thresholds_of_its_point_and_the_profile_with_its_version_and_status()
     {
-        var point = new Dictionary<string, object?> { ["ConditionMonitoringPointId"] = 1, ["AlarmThresholdLow"] = 1m, ["AlarmThresholdHigh"] = 7m, ["EvaluationProfileId"] = 3 };
-        var profile = new Dictionary<string, object?> { ["EvaluationProfileId"] = 3, ["Version"] = 2 };
+        var point = new Dictionary<string, object?> { ["id"] = 1, ["alarm-low"] = 1m, ["alarm-high"] = 7m, ["evaluation-profile"] = 3 };
+        var profile = new Dictionary<string, object?> { ["id"] = 3, ["version"] = 2 };
 
         var high = Filled(7.5m, point, profile, Limits[2]);
         Assert.True(high["is-alarm"] is true);
@@ -223,7 +223,7 @@ public sealed class ConditionReadingImportShippedTests
     [Fact]
     public void A_point_without_thresholds_and_profile_gives_no_alarm_and_no_evaluation()
     {
-        var bare = Filled(99m, new Dictionary<string, object?> { ["ConditionMonitoringPointId"] = 1, ["AlarmThresholdLow"] = null, ["AlarmThresholdHigh"] = null, ["EvaluationProfileId"] = null }, Nothing, Nothing);
+        var bare = Filled(99m, new Dictionary<string, object?> { ["id"] = 1, ["alarm-low"] = null, ["alarm-high"] = null, ["evaluation-profile"] = null }, Nothing, Nothing);
 
         Assert.True(bare["is-alarm"] is false);
         Assert.Null(bare["evaluation-profile"]);
@@ -243,15 +243,15 @@ public sealed class ConditionReadingImportShippedTests
     [Fact]
     public void A_fill_or_a_parent_code_of_a_wrong_shape_is_refused_at_its_pointer()
     {
-        Assert.Empty(Checked("""{ "fill": { "read": [ { "as": "a", "entity": "X", "id": "values.x" }, { "as": "b", "entity": "Y", "where": { "P": "a.Q", "On": true } } ], "set": { "f": "coalesce(b.R, a.S)" } } }"""));
-        Assert.Contains(Checked("""{ "fill": { "read": [ { "as": "a", "entity": "X" } ], "set": { "f": "1" } } }"""), e => e.Pointer == "/fill/read/0");   // neither id nor where
-        Assert.Contains(Checked("""{ "fill": { "read": [ { "as": "a", "entity": "X", "id": "values.x" } ], "set": { "f": "b.R" } } }"""), e => e.Pointer == "/fill/set/f");   // b was not read
-        Assert.Contains(Checked("""{ "fill": { "read": [ { "as": "a", "entity": "X", "id": "a.x" } ], "set": { "f": "1" } } }"""), e => e.Pointer == "/fill/read/0/id");   // a read sees the earlier ones only
-        Assert.Contains(Checked("""{ "fill": { "read": [ { "as": "a", "entity": "X", "where": { "P": 1 }, "band": { "value": "values.x", "by": "S" } } ], "set": { "f": "1" } } }"""), e => e.Pointer == "/fill/read/0/band");
+        Assert.Empty(Checked("""{ "fill": { "read": [ { "as": "a", "model": "desk.x", "id": "values.x" }, { "as": "b", "model": "desk.y", "where": { "p": "a.q", "on": true } } ], "set": { "f": "coalesce(b.r, a.s)" } } }"""));
+        Assert.Contains(Checked("""{ "fill": { "read": [ { "as": "a", "model": "desk.x" } ], "set": { "f": "1" } } }"""), e => e.Pointer == "/fill/read/0");   // neither id nor where
+        Assert.Contains(Checked("""{ "fill": { "read": [ { "as": "a", "model": "desk.x", "id": "values.x" } ], "set": { "f": "b.r" } } }"""), e => e.Pointer == "/fill/set/f");   // b was not read
+        Assert.Contains(Checked("""{ "fill": { "read": [ { "as": "a", "model": "desk.x", "id": "a.x" } ], "set": { "f": "1" } } }"""), e => e.Pointer == "/fill/read/0/id");   // a read sees the earlier ones only
+        Assert.Contains(Checked("""{ "fill": { "read": [ { "as": "a", "model": "desk.x", "where": { "p": 1 }, "band": { "value": "values.x", "by": "s" } } ], "set": { "f": "1" } } }"""), e => e.Pointer == "/fill/read/0/band");
         Assert.Contains(Checked("""{ "fill": { "read": [] } }"""), e => e.Pointer == "/fill/set");
-        Assert.Empty(Checked("""{ "lookups": { "p": { "parent": "ParentId", "parentCode": { "entity": "X", "code": "Code", "source": "parent-text" } } } }"""));
-        Assert.Contains(Checked("""{ "lookups": { "p": { "parentCode": { "entity": "X", "code": "Code", "source": "parent-text" } } } }"""), e => e.Pointer == "/lookups/p/parent");
-        Assert.Contains(Checked("""{ "lookups": { "p": { "parent": "ParentId", "parentCode": { "entity": "X" } } } }"""), e => e.Pointer == "/lookups/p/parentCode");
+        Assert.Empty(Checked("""{ "lookups": { "p": { "parent": "parent-item", "parentCode": { "model": "desk.x", "code": "code", "source": "parent-text" } } } }"""));
+        Assert.Contains(Checked("""{ "lookups": { "p": { "parentCode": { "model": "desk.x", "code": "code", "source": "parent-text" } } } }"""), e => e.Pointer == "/lookups/p/parent");
+        Assert.Contains(Checked("""{ "lookups": { "p": { "parent": "parent-item", "parentCode": { "model": "desk.x" } } } }"""), e => e.Pointer == "/lookups/p/parentCode");
     }
 
     [Fact]

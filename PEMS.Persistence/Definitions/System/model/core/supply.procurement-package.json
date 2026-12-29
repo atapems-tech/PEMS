@@ -12,7 +12,7 @@
     "model": { "module": "supply", "slug": "procurement-package", "titleField": "package-number" },
     "shared": {
       "fields": ["package-number", "project", "discipline", "title", "stage", "package-status", "created-at", "is-active"],
-      "read-package": { "as": "package", "handler": "record.read", "match": { "id": "packageId" }, "missing": { "fa": "Package یافت نشد.", "en": "The package was not found." } },
+      "read-package": { "as": "package", "handler": "record.read", "match": { "id": "packageId" }, "missing": { "fa": "بسته‌ی تدارکات یافت نشد.", "en": "The package was not found." } },
       "names": {
         "project": "projectText",
         "discipline": "disciplineText",
@@ -38,11 +38,11 @@
       ],
       "not-cancelled": {
         "when": "row['package-status'] == 'Cancelled'",
-        "message": { "fa": "Package در وضعیت Cancelled است و مرحله‌ی آن دیگر قابل‌تغییر نیست.", "en": "The package is Cancelled and its stage can no longer change." }
+        "message": { "fa": "بسته‌ی تدارکات در وضعیت لغوشده است و مرحله‌ی آن دیگر قابل‌تغییر نیست.", "en": "The package is Cancelled and its stage can no longer change." }
       },
       "not-closed": {
         "when": "row['package-status'] == 'Closed'",
-        "message": { "fa": "Package در وضعیت Closed است و مرحله‌ی آن دیگر قابل‌تغییر نیست.", "en": "The package is Closed and its stage can no longer change." }
+        "message": { "fa": "بسته‌ی تدارکات در وضعیت بسته‌شده است و مرحله‌ی آن دیگر قابل‌تغییر نیست.", "en": "The package is Closed and its stage can no longer change." }
       }
     },
     "menu": {
@@ -99,7 +99,7 @@
           "on": "update",
           "when": "values['package-status'] == 'Closed' and row['package-status'] != 'Closed' and values['requires-inspection'] == true and counts.plans == 0",
           "message": {
-            "fa": "این بسته نیازمند کنترل‌های بازرسی الزامی است ولی هیچ ITP ای برایش تعریف نشده - Closeout مسدود است.",
+            "fa": "این بسته نیازمند کنترل‌های بازرسی الزامی است ولی هیچ ITP ای برایش تعریف نشده - خاتمه مسدود است.",
             "en": "This package requires inspection but has no ITP - the closeout is blocked."
           },
           "counts": { "plans": { "model": "quality.itp", "match": { "package": "id" } } }
@@ -108,7 +108,7 @@
           "on": "update",
           "when": "values['package-status'] == 'Closed' and row['package-status'] != 'Closed' and values['requires-inspection'] == true and counts.plans > counts.closed",
           "message": {
-            "fa": "ITPهای این بسته هنوز همه به وضعیت Closed نرسیده‌اند - Closeout مسدود است تا همه‌ی بازرسی‌های الزامی کامل شوند.",
+            "fa": "ITPهای این بسته هنوز همه به وضعیت بسته‌شده نرسیده‌اند - خاتمه مسدود است تا همه‌ی بازرسی‌های الزامی کامل شوند.",
             "en": "Not every ITP of this package is Closed - the closeout is blocked until every required inspection is complete."
           },
           "counts": {
@@ -298,7 +298,7 @@
                 {
                   "when": "values.newStage == 'Closeout'",
                   "message": {
-                    "fa": "مرحله‌ی Closeout از مسیر تغییر مرحله‌ی عمومی قابل‌انجام نیست؛ از عملیات «Closeout» (نیازمند مجوز Approve و گیت بازرسی) استفاده کنید.",
+                    "fa": "مرحله‌ی خاتمه از مسیر تغییر مرحله‌ی عمومی قابل‌انجام نیست؛ از عملیات «خاتمه» (نیازمند مجوز تأیید و گیت بازرسی) استفاده کنید.",
                     "en": "The Closeout stage is not reached by a stage change; use the Closeout action (it needs the Approve permission and the inspection gate)."
                   }
                 },
@@ -353,7 +353,7 @@
         "submitLabel": { "en": "Close out", "fa": "بستن" },
         "save": {
           "permission": "ProcurementPackage.Approve",
-          "success": { "fa": "بسته بسته شد.", "en": "The package was closed out." },
+          "success": { "fa": "بسته‌ی تدارکات بسته شد.", "en": "The package was closed out." },
           "redirect": "/p/procurement-package-details?id={packageId}",
           "steps": [
             { "handler": "access.check", "resource": "ProcurementPackage", "action": "Approve", "mode": "strict", "values": { "resourceId": "field:packageId" } },
@@ -536,7 +536,7 @@
             "fields": ["mr-number", "description", "state", "requiredDate", "package"],
             "where": { "package": "param:id" },
             "computed": [{ "name": "status", "expression": "row.state", "texts": "supply.material-requisition.state" }],
-            "as": { "mRNumber": "mr-number", "procurementPackageId": "package", "mRId": "id" }
+            "as": { "mrNumber": "mr-number", "procurementPackageId": "package", "mRId": "id" }
           },
           "procurement-package-quotations": {
             "title": { "fa": "استعلام‌های بسته", "en": "Package quotations" },
@@ -545,7 +545,7 @@
             "fields": ["mrq-number", "requisition", "vendorName", "quotedAmount", "quotationStatus", "approval", "package"],
             "where": { "package": "param:id" },
             "lookups": { "mrNumber": "requisition.mr-number" },
-            "as": { "mRQNumber": "mrq-number", "mRId": "requisition", "approvalStatus": "approval", "procurementPackageId": "package", "mRQId": "id" }
+            "as": { "mrqNumber": "mrq-number", "mRId": "requisition", "approvalStatus": "approval", "procurementPackageId": "package", "mRQId": "id" }
           },
           "procurement-package-tenders": {
             "title": { "fa": "مناقصه‌های بسته", "en": "Package tenders" },

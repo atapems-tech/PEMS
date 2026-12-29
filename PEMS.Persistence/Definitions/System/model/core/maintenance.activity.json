@@ -125,7 +125,7 @@
         ],
         "reads": {
           "mmd-maintenance-types-choices": {
-            "title": { "en": "MaintenanceTypes", "fa": "انواع نگهداری" },
+            "title": { "en": "Maintenance types", "fa": "انواع نگهداری" },
             "kind": "provider",
             "provider": "record-options",
             "model": "maintenance.type",

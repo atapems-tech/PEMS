@@ -279,7 +279,7 @@
       "redirect": "/p/irn-details?id={id}",
       "success": {
         "en": "Disposition recorded - awaiting QA approval.",
-        "fa": "Disposition ثبت شد - در انتظار تأیید QA."
+        "fa": "تعیین تکلیف ثبت شد - در انتظار تأیید QA."
       }
     },
     "/a/irn-disposition-line": {
@@ -310,7 +310,7 @@
       "redirect": "/p/irn-details?id={id}",
       "success": {
         "en": "The disposition of the line was recorded.",
-        "fa": "Disposition این قلم ثبت شد."
+        "fa": "تعیین تکلیف این قلم ثبت شد."
       }
     },
     "/a/irn-disposition-lines": {
@@ -366,7 +366,7 @@
       "redirect": "/p/irn-details?id={id}",
       "success": {
         "en": "Disposition recorded - awaiting QA approval.",
-        "fa": "Disposition ثبت شد - در انتظار تأیید QA."
+        "fa": "تعیین تکلیف ثبت شد - در انتظار تأیید QA."
       }
     },
     "/a/irn-receive-from-po": {
@@ -1693,7 +1693,7 @@
       "submits": "/a/irn-approve",
       "title": {
         "en": "QA decision on the disposition",
-        "fa": "تصمیم QA درباره‌ی Disposition"
+        "fa": "تصمیم QA درباره‌ی تعیین تکلیف"
       }
     },
     "/f/irn-approve/{id}": {
@@ -1799,7 +1799,7 @@
       "submits": "/a/irn-approve",
       "title": {
         "en": "QA decision on the disposition",
-        "fa": "تصمیم QA درباره‌ی Disposition"
+        "fa": "تصمیم QA درباره‌ی تعیین تکلیف"
       }
     },
     "/f/irn-cancel": {
@@ -2512,7 +2512,7 @@
       "submits": "/a/irn-disposition",
       "title": {
         "en": "Record the disposition of every line",
-        "fa": "ثبت Disposition همه‌ی اقلام"
+        "fa": "ثبت تعیین تکلیف همه‌ی اقلام"
       }
     },
     "/f/irn-disposition-line": {
@@ -2651,7 +2651,7 @@
       "submits": "/a/irn-disposition-line",
       "title": {
         "en": "Record the disposition of one line",
-        "fa": "ثبت Disposition یک قلم"
+        "fa": "ثبت تعیین تکلیف یک قلم"
       }
     },
     "/f/irn-disposition-line/{id}": {
@@ -2790,7 +2790,7 @@
       "submits": "/a/irn-disposition-line",
       "title": {
         "en": "Record the disposition of one line",
-        "fa": "ثبت Disposition یک قلم"
+        "fa": "ثبت تعیین تکلیف یک قلم"
       }
     },
     "/f/irn-disposition-lines": {
@@ -2881,7 +2881,7 @@
       "submits": "/a/irn-disposition-lines",
       "title": {
         "en": "Send the recorded disposition of the lines",
-        "fa": "ارسال Disposition ثبت‌شده‌ی اقلام"
+        "fa": "ارسال تعیین تکلیف ثبت‌شده‌ی اقلام"
       }
     },
     "/f/irn-disposition-lines/{id}": {
@@ -2972,7 +2972,7 @@
       "submits": "/a/irn-disposition-lines",
       "title": {
         "en": "Send the recorded disposition of the lines",
-        "fa": "ارسال Disposition ثبت‌شده‌ی اقلام"
+        "fa": "ارسال تعیین تکلیف ثبت‌شده‌ی اقلام"
       }
     },
     "/f/irn-disposition/{id}": {
@@ -3085,7 +3085,7 @@
       "submits": "/a/irn-disposition",
       "title": {
         "en": "Record the disposition of every line",
-        "fa": "ثبت Disposition همه‌ی اقلام"
+        "fa": "ثبت تعیین تکلیف همه‌ی اقلام"
       }
     },
     "/f/irn-receive-from-po": {
@@ -3834,7 +3834,7 @@
           "component": "def:related-table",
           "label": {
             "en": "Dispositions",
-            "fa": "Dispositionها"
+            "fa": "تعیین تکلیف‌ها"
           },
           "links": {
             "url": "/d/irn-dispositions?f.id={{params.id|url}}"
@@ -4176,7 +4176,7 @@
                   "key": "disposition",
                   "label": {
                     "en": "Record the disposition",
-                    "fa": "ثبت Disposition"
+                    "fa": "ثبت تعیین تکلیف"
                   },
                   "method": "get",
                   "tone": "secondary",
@@ -4389,7 +4389,7 @@
                   "key": "disposition",
                   "label": {
                     "en": "Record the disposition",
-                    "fa": "ثبت Disposition"
+                    "fa": "ثبت تعیین تکلیف"
                   },
                   "method": "get",
                   "tone": "secondary",

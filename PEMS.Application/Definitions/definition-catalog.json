@@ -1624,7 +1624,7 @@
     "resolve": { "type": "object", "description": { "en": "The inputs of resolve.", "fa": "ورودی‌های resolve." }, "properties": {
       "from": { "type": "string", "description": { "en": "The start: the status left, the field read, or the source row.", "fa": "آغاز: وضعیتی که ترک می‌شود، فیلدی که خوانده می‌شود، یا ردیف مبدأ." } },
       "field": { "type": "string", "description": { "en": "The field this part reads or writes.", "fa": "فیلدی که این بخش می‌خواند یا می‌نویسد." } },
-      "by": { "type": "string", "description": { "en": "By which value or rule: the replacing permissions, or the property matched.", "fa": "بر پایه کدام مقدار یا قاعده: مجوزهای جایگزین، یا ویژگی تطبیق‌شده." } },
+      "by": { "type": "string", "description": { "en": "By which value or rule: the replacing permissions, or the field matched.", "fa": "بر پایه کدام مقدار یا قاعده: مجوزهای جایگزین، یا فیلد تطبیق‌شده." } },
       "prefer": { "type": "object", "description": { "en": "Which one wins when several match.", "fa": "وقتی چند مورد تطبیق می‌کنند کدام برنده است." } },
       "message": { "type": ["object", "string"], "additionalProperties": { "type": "string" }, "description": { "en": "The text shown to the user, in fa and en.", "fa": "متنی که به کاربر نشان داده می‌شود، به فارسی و انگلیسی." } },
       "create": { "$ref": "#/inputs/resolve.create", "description": { "en": "Creates the row when it is missing, or the permission to create.", "fa": "ردیف را هنگام نبودن می‌سازد، یا مجوز ایجاد." } }
@@ -2109,23 +2109,23 @@
     } },
     "import.profile.fill.read": { "type": "object", "description": { "en": "The inputs of import.profile.fill.read.", "fa": "ورودی‌های import.profile.fill.read." }, "properties": {
       "as": { "type": "string", "description": { "en": "The name a value or a row is known by afterwards.", "fa": "نامی که مقدار یا ردیف پس از آن با آن شناخته می‌شود." } },
-      "entity": { "type": "string", "description": { "en": "The registered platform entity this part reads or writes.", "fa": "موجودیت ثبت‌شده سکو که این بخش می‌خواند یا می‌نویسد." } },
+      "model": { "type": "string", "description": { "en": "The model the row is read from.", "fa": "مدلی که ردیف از آن خوانده می‌شود." } },
       "id": { "type": "string", "description": { "en": "The expression that gives the key of the row.", "fa": "عبارتی که کلید ردیف را می‌دهد." } },
-      "where": { "type": "object", "description": { "en": "Property to the value the row must hold, in place of id.", "fa": "ویژگی به مقداری که ردیف باید داشته باشد، به‌جای id." } },
+      "where": { "type": "object", "description": { "en": "Field to the value the row must hold, in place of id.", "fa": "فیلد به مقداری که ردیف باید داشته باشد، به‌جای id." } },
       "band": { "$ref": "#/inputs/import.profile.fill.band", "description": { "en": "Of the rows found, the one whose range holds a value.", "fa": "از میان ردیف‌های یافته‌شده، ردیفی که بازه‌اش مقدار را در بر دارد." } }
     } },
     "import.profile.fill.band": { "type": "object", "description": { "en": "The inputs of import.profile.fill.band.", "fa": "ورودی‌های import.profile.fill.band." }, "properties": {
       "value": { "type": "string", "description": { "en": "The expression whose value is looked for in the ranges.", "fa": "عبارتی که مقدارش در بازه‌ها جست‌وجو می‌شود." } },
-      "low": { "type": "string", "description": { "en": "The property of the lower bound.", "fa": "ویژگی کران پایین." } },
-      "high": { "type": "string", "description": { "en": "The property of the upper bound.", "fa": "ویژگی کران بالا." } },
-      "lowInclusive": { "type": "string", "description": { "en": "The yes/no property: the lower bound itself is inside.", "fa": "ویژگی بله/خیر: خود کران پایین درون بازه است." } },
-      "highInclusive": { "type": "string", "description": { "en": "The yes/no property: the upper bound itself is inside.", "fa": "ویژگی بله/خیر: خود کران بالا درون بازه است." } },
-      "by": { "type": "string", "description": { "en": "The text property overlapping ranges are ranked by.", "fa": "ویژگی متنی که بازه‌های هم‌پوشان با آن رتبه می‌گیرند." } },
+      "low": { "type": "string", "description": { "en": "The field of the lower bound.", "fa": "فیلد کران پایین." } },
+      "high": { "type": "string", "description": { "en": "The field of the upper bound.", "fa": "فیلد کران بالا." } },
+      "lowInclusive": { "type": "string", "description": { "en": "The yes/no field: the lower bound itself is inside.", "fa": "فیلد بله/خیر: خود کران پایین درون بازه است." } },
+      "highInclusive": { "type": "string", "description": { "en": "The yes/no field: the upper bound itself is inside.", "fa": "فیلد بله/خیر: خود کران بالا درون بازه است." } },
+      "by": { "type": "string", "description": { "en": "The text field overlapping ranges are ranked by.", "fa": "فیلد متنی که بازه‌های هم‌پوشان با آن رتبه می‌گیرند." } },
       "order": { "type": "array", "description": { "en": "The texts of by, the one that wins first.", "fa": "متن‌های by، برنده در آغاز." } }
     } },
     "import.profile.parentCode": { "type": "object", "description": { "en": "The inputs of import.profile.parentCode.", "fa": "ورودی‌های import.profile.parentCode." }, "properties": {
-      "entity": { "type": "string", "description": { "en": "The entity of the parent row.", "fa": "موجودیت ردیف والد." } },
-      "code": { "type": "string", "description": { "en": "The property that holds the text of the parent row.", "fa": "ویژگی‌ای که متن ردیف والد را دارد." } },
+      "model": { "type": "string", "description": { "en": "The model of the parent row.", "fa": "مدل ردیف والد." } },
+      "code": { "type": "string", "description": { "en": "The field that holds the text of the parent row.", "fa": "فیلدی که متن ردیف والد را دارد." } },
       "source": { "type": "string", "description": { "en": "The column of the file that names the parent row.", "fa": "ستونی از فایل که ردیف والد را نام می‌برد." } }
     } },
     "import.profile": { "type": "object", "description": { "en": "The inputs of import.profile.", "fa": "ورودی‌های import.profile." }, "properties": {
@@ -2151,7 +2151,7 @@
       "transient": { "type": "array", "description": { "en": "Texts read from the file that no field keeps.", "fa": "متن‌هایی که از فایل خوانده می‌شوند ولی هیچ فیلدی نگهشان نمی‌دارد." } },
       "onCreate": { "type": "object", "description": { "en": "Values of a new row.", "fa": "مقدارهای ردیف جدید." } },
       "warnWhen": { "type": "array", "description": { "en": "Conditions that mark a row with a warning.", "fa": "شرط‌هایی که ردیف را با هشدار علامت می‌زنند." } },
-      "links": { "type": "array", "description": { "en": "The link rows: the entity or rows a value is linked through.", "fa": "ردیف‌های پیوند: موجودیت یا ردیف‌هایی که مقدار از راه آن‌ها پیوند می‌خورد." } },
+      "links": { "type": "array", "description": { "en": "The rows of other models a line finds or makes: model, when, unique, values.", "fa": "ردیف‌های مدل‌های دیگر که یک خط پیدا می‌کند یا می‌سازد: model، when، unique، values." } },
       "post": { "type": "object", "description": { "en": "A posting: the balances changed for the record or line.", "fa": "یک ثبت: مانده‌هایی که برای رکورد یا خط تغییر می‌کنند." } },
       "taken": { "type": "object", "description": { "en": "The template a field takes when its value is empty or already held.", "fa": "الگویی که فیلد هنگام خالی‌بودن یا تکراری‌بودن مقدارش می‌گیرد." } },
       "cells": { "$ref": "#/inputs/import.profile.cells", "description": { "en": "The cells kept with a line: exact, names, ignore.", "fa": "خانه‌هایی که با خط نگه داشته می‌شوند: exact، names، ignore." } }
@@ -2381,9 +2381,9 @@
       "settle": { "type": "object", "description": { "en": "Fixed values written together with another change.", "fa": "مقدارهای ثابتی که همراه تغییر دیگر نوشته می‌شوند." } }
     } },
     "record.import.lookup": { "type": "object", "description": { "en": "How a column of the sheet names a row of another list.", "fa": "ستون فایل چگونه ردیفی از فهرست دیگر را نام می‌برد." }, "properties": {
-      "code": { "type": "string", "description": { "en": "The field or property with the code.", "fa": "فیلد یا ویژگی کد." } },
-      "name": { "type": "string", "description": { "en": "The field or property with the name.", "fa": "فیلد یا ویژگی نام." } },
-      "aliases": { "type": "string", "description": { "en": "The field or property with other names, separated by commas.", "fa": "فیلد یا ویژگی نام‌های دیگر، جداشده با ویرگول." } }
+      "code": { "type": "string", "description": { "en": "The field with the code.", "fa": "فیلد کد." } },
+      "name": { "type": "string", "description": { "en": "The field with the name.", "fa": "فیلد نام." } },
+      "aliases": { "type": "string", "description": { "en": "The field with other names, separated by commas.", "fa": "فیلد نام‌های دیگر، جداشده با ویرگول." } }
     } },
     "source:actor-findings": { "type": "object", "description": { "en": "The parameters of the data source provider actor-findings.", "fa": "پارامترهای ارائه‌دهنده منبع داده actor-findings." }, "properties": {} },
     "source:actor-resolution": { "type": "object", "description": { "en": "The parameters of the data source provider actor-resolution.", "fa": "پارامترهای ارائه‌دهنده منبع داده actor-resolution." }, "properties": {

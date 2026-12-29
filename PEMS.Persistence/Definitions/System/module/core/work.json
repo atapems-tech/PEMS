@@ -67,7 +67,7 @@
         "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit",
         "gate": "{gate}",
         "flowStep": true,
-        "missing": { "en": "Work Order not found.", "fa": "Work Order یافت نشد." },
+        "missing": { "en": "Work Order not found.", "fa": "دستور کار یافت نشد." },
         "deny": [
           {
             "when": "row.stage in ['completion', 'verification'] and isEmpty(values.reason)",
@@ -104,7 +104,7 @@
       },
       "of-another-order": {
         "when": "row['work-order'] != number(values.workOrderId)",
-        "message": { "en": "This row does not belong to this work order.", "fa": "این ردیف به این Work Order تعلق ندارد." }
+        "message": { "en": "This row does not belong to this work order.", "fa": "این ردیف به این دستور کار تعلق ندارد." }
       }
     },
     "access": {
@@ -241,12 +241,12 @@
             {
               "first": "WorkOrder.Create",
               "second": "WorkOrder.Close",
-              "description": { "fa": "ایجاد و بستن همان WorkOrder توسط یک نفر ممنوع است.", "en": "The same person may not create and close the same work order." }
+              "description": { "fa": "ایجاد و بستن همان دستور کار توسط یک نفر ممنوع است.", "en": "The same person may not create and close the same work order." }
             },
             {
               "first": "WorkOrder.Edit",
               "second": "WorkOrder.Close",
-              "description": { "fa": "ویرایش و بستن همان WorkOrder توسط یک نفر ممنوع است.", "en": "The same person may not edit and close the same work order." }
+              "description": { "fa": "ویرایش و بستن همان دستور کار توسط یک نفر ممنوع است.", "en": "The same person may not edit and close the same work order." }
             }
           ]
         }

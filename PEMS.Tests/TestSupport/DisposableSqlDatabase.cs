@@ -92,6 +92,7 @@ public sealed class DisposableSqlDatabase : IAsyncDisposable
         var db = new DisposableSqlDatabase(name, dbConnection, serverName, created: true);
         try
         {
+            await MigratedDatabaseCopy.RestoreAsync(master, name, () => db.NewContext());
             await using (var ctx = db.NewContext())
             {
                 await ctx.Database.MigrateAsync();      // تاریخچه‌ی Migration واقعی؛ نه EnsureCreated

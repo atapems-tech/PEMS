@@ -221,17 +221,6 @@ public sealed class LicenseManager
         finally { _gate.Release(); }
     }
 
-    /// <summary>Licence entitlement test for a sensitive operation (design V4): the named module, or the update entitlement for a build date.</summary>
-    public async Task<bool> IsModuleGrantedAsync(string module, CancellationToken ct = default)
-    {
-        if (!_settings.Enforce) return true;
-        var check = await _seal.LoadAsync(ct);
-        if (check.Record is null || check.Licence is null) return false;
-        var fingerprint = FingerprintCollector.Collect(_signals());
-        var r = LicenseVerifier.VerifyBinding(check.Licence, new VerificationContext(_trusted, check.Record.InstallId, check.Record.InstallPub, fingerprint));
-        return r.Ok && r.Value!.Match.Result != FingerprintResult.Invalid && r.Value.Payload.Grant.Modules.Contains(module, StringComparer.Ordinal);
-    }
-
     /// <summary>Update packages are allowed only for builds released up to <c>updates_until</c> (perpetual licence plus maintenance, C2).</summary>
     public async Task<bool> IsBuildEntitledAsync(DateTimeOffset buildDate, CancellationToken ct = default)
     {

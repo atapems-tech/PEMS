@@ -46,7 +46,7 @@ public sealed class AssetsEquipmentShippedTests
     {
         var compute = Steps("equipment-edit")[2]!;
         Assert.Equal("step:now.status", (string?)compute["values"]!["was"]);
-        Assert.Equal("isEmpty(trim(coalesce(values.status, ''))) ? values.was : trim(values.status)", (string?)compute["parameters"]!["values"]!["status"]);
+        Assert.Equal("isEmpty(values.status) ? values.was : trim(values.status)", (string?)compute["parameters"]!["values"]!["status"]);
     }
 
     [Fact]

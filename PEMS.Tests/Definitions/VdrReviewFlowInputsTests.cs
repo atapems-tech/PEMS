@@ -16,7 +16,7 @@ public sealed class VdrReviewFlowInputsTests
           "statuses": [ { "slug": "open", "title": { "en": "Open", "fa": "باز" }, "initial": true }, { "slug": "done", "title": { "en": "Done", "fa": "انجام" }, "final": true } ],
           "transitions": [ { "slug": "finish", "title": { "en": "Finish", "fa": "پایان" }, "from": [ "open" ], "to": "done",
             "effects": [
-              { "kind": "update-records", "model": "plan.line", "match": { "item": "id" }, "first": { "order": "revision", "desc": true }, "set": { "note": "param:note" } },
+              { "kind": "update-records", "model": "plan.line", "match": { "item": "id" }, "first": { "order": "revision", "desc": true }, "set": { "note": "posted.note" } },
               { "kind": "create-record", "model": "plan.letter", "field": "item", "lookups": [ { "name": "partyName", "field": "party", "label": "Name" } ],
                 "values": { "subject": "isEmpty(posted.number) ? record.partyName : posted.number" } } ] } ] }
         """;

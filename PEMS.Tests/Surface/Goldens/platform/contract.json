@@ -387,7 +387,7 @@
                 {
                   "message": {
                     "en": "An NTP is only issued after the contract is signed or effective (current status: {state}).",
-                    "fa": "صدور NTP فقط پس از امضا (Signed) یا اثربخشی (Effective) قرارداد مجاز است (وضعیت فعلی: {state})."
+                    "fa": "صدور NTP فقط پس از امضا یا اثربخشی قرارداد مجاز است (وضعیت فعلی: {state})."
                   },
                   "when": "!(values.state in ['signed', 'effective'])"
                 }
@@ -483,7 +483,7 @@
             "parameters": {
               "values": {
                 "act": "values.decision == 'Approved' ? 'Approve' : 'Reject'",
-                "comment": "trim(coalesce(values.comment, '')) == '' ? values.discipline : values.comment",
+                "comment": "isEmpty(values.comment) ? values.discipline : values.comment",
                 "role": "pick(values.discipline, 'Engineering', (settings['supply.contract-reviewers']['engineering']), 'TechnicalInspection', (settings['supply.contract-reviewers']['technical-inspection']), 'Legal', (settings['supply.contract-reviewers']['legal']), 'Finance', (settings['supply.contract-reviewers']['finance']), 'Procurement', (settings['supply.contract-reviewers']['procurement']), 'HSE', (settings['supply.contract-reviewers']['hse']))"
               }
             },
@@ -731,7 +731,7 @@
       "redirect": "/p/contract-details?id={contractId}",
       "success": {
         "en": "The kick-off meeting was scheduled.",
-        "fa": "جلسه‌ی Kick-off برنامه‌ریزی شد."
+        "fa": "جلسه‌ی آغاز به کار برنامه‌ریزی شد."
       }
     },
     "/a/contract-sign": {
@@ -1313,7 +1313,7 @@
           "contractNTPId": "id",
           "effectiveStartDate": "effective-start-date",
           "issuedDate": "issued-date",
-          "nTPNumber": "ntp-number"
+          "ntpNumber": "ntp-number"
         },
         "fields": [
           "contract",
@@ -3892,7 +3892,7 @@
       "submits": "/a/contract-schedule-kickoff",
       "title": {
         "en": "Schedule the kick-off meeting",
-        "fa": "برنامه‌ریزی جلسه Kick-off"
+        "fa": "برنامه‌ریزی جلسه آغاز به کار"
       }
     },
     "/f/contract-schedule-kickoff/{id}": {
@@ -4019,7 +4019,7 @@
       "submits": "/a/contract-schedule-kickoff",
       "title": {
         "en": "Schedule the kick-off meeting",
-        "fa": "برنامه‌ریزی جلسه Kick-off"
+        "fa": "برنامه‌ریزی جلسه آغاز به کار"
       }
     },
     "/f/contract-sign": {
@@ -5044,7 +5044,7 @@
           "component": "def:related-table",
           "label": {
             "en": "Kick-off meetings",
-            "fa": "جلسات Kick-off"
+            "fa": "جلسات آغاز به کار"
           },
           "links": {
             "url": "/d/contract-kickoffs?f.id={{params.id|url}}"
@@ -5153,7 +5153,7 @@
         },
         "ntps.table": {
           "columnOrder": [
-            "nTPNumber",
+            "ntpNumber",
             "issuedDate",
             "effectiveStartDate",
             "status"
@@ -5193,9 +5193,10 @@
               "type": "date",
               "width": 120
             },
-            "nTPNumber": {
+            "ntpNumber": {
               "actions": [],
               "filterable": true,
+              "formerKey": "nTPNumber",
               "header": {
                 "en": "NTP",
                 "fa": "NTP"
@@ -5203,7 +5204,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "nTPNumber",
+              "key": "ntpNumber",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -5239,7 +5240,7 @@
         },
         "ntps.table.grid": {
           "columnOrder": [
-            "nTPNumber",
+            "ntpNumber",
             "issuedDate",
             "effectiveStartDate",
             "status"
@@ -5279,9 +5280,10 @@
               "type": "date",
               "width": 120
             },
-            "nTPNumber": {
+            "ntpNumber": {
               "actions": [],
               "filterable": true,
+              "formerKey": "nTPNumber",
               "header": {
                 "en": "NTP",
                 "fa": "NTP"
@@ -5289,7 +5291,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "nTPNumber",
+              "key": "ntpNumber",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

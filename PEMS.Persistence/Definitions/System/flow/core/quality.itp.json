@@ -23,7 +23,7 @@
         "to": "active",
         "gate": "approve",
         "inbox": false,
-        "effects": [{ "kind": "set-field", "field": "approved-date", "value": "now" }, { "kind": "set-field", "field": "approved-by", "value": "employee" }]
+        "effects": [{ "kind": "set-field", "field": "approved-date", "value": "now()" }, { "kind": "set-field", "field": "approved-by", "value": "user.employee" }]
       }
     ]
   }

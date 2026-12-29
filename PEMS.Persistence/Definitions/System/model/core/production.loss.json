@@ -64,7 +64,7 @@
           "when": "lookups.run.status != 'in-progress'",
           "on": "create",
           "lookups": { "run": "run" },
-          "message": { "fa": "ثبت افت فقط برای اجرای در حال انجام (InProgress) مجاز است.", "en": "A loss is recorded only on a run in progress." }
+          "message": { "fa": "ثبت افت فقط برای اجرای در حال انجام مجاز است.", "en": "A loss is recorded only on a run in progress." }
         }
       ]
     },
@@ -98,7 +98,7 @@
         "args": { "id": "losses", "idField": "productionLossId" },
         "rows": {
           "use": "row",
-          "title": { "en": "Production: Run losses", "fa": "تولید: Run losses" },
+          "title": { "en": "Production: Run losses", "fa": "تولید: افت‌های اجرا" },
           "parameters": { "as": { "productionRunId": "run" } },
           "more": { "parameters": { "fields": ["run"] } }
         }

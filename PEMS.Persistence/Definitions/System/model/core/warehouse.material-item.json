@@ -326,7 +326,7 @@
           { "name": "rows", "kind": "multiSelect", "label": { "en": "Rows", "fa": "ردیف‌ها" }, "optionsFrom": "staged-import-row-choices", "searched": true },
           {
             "name": "status",
-            "label": { "fa": "یا وضعیت ردیف‌ها (New، MatchedExisting یا DuplicateInBatch)", "en": "Or the status of the rows (New, MatchedExisting or DuplicateInBatch)" },
+            "label": { "fa": "یا وضعیت ردیف‌ها (جدید، MatchedExisting یا DuplicateInBatch)", "en": "Or the status of the rows (New, MatchedExisting or DuplicateInBatch)" },
             "maxLength": 60
           }
         ]
@@ -349,7 +349,7 @@
           {
             "name": "status",
             "label": {
-              "fa": "یا وضعیت ردیف‌ها (New، MatchedExisting، DuplicateInBatch یا Invalid)",
+              "fa": "یا وضعیت ردیف‌ها (جدید، MatchedExisting، DuplicateInBatch یا نامعتبر)",
               "en": "Or the status of the rows (New, MatchedExisting, DuplicateInBatch or Invalid)"
             },
             "maxLength": 60
@@ -560,19 +560,20 @@
           "inFileDuplicate": "use",
           "statuses": { "new": "New", "update": "MatchedExisting", "duplicateInFile": "DuplicateInBatch", "invalid": "Invalid", "unresolved": "Invalid", "ambiguous": "Invalid" },
           "lookups": {
-            "uom": { "match": ["code", "name"], "code": "Code", "name": "Name", "missing": "ignore" },
-            "discipline": { "match": ["code", "aliases", "name", "loose"], "code": "Code", "name": "Name", "aliases": "ImportAliases", "missing": "ignore" },
+            "uom": { "match": ["code", "name"], "code": "code", "name": "name", "missing": "ignore", "permission": "MrsImport.Create" },
+            "discipline": { "match": ["code", "aliases", "name", "loose"], "code": "code", "name": "name", "aliases": "import-aliases", "missing": "ignore" },
             "vendor": {
               "match": ["name"],
-              "name": "Name",
+              "name": "name",
               "missing": "create",
-              "create": { "values": { "Name": "{text}", "RiskLevel": "Unknown", "IsActive": true, "CreatedDate": "{now}" } }
+              "create": { "values": { "name": "{text}", "risk-level": "Unknown" } }
             },
             "warehouse": {
-              "entity": "Warehouse",
+              "model": "warehouse.warehouse",
+              "permission": "MrsImport.Create",
               "match": ["code"],
-              "code": "Code",
-              "name": "Name",
+              "code": "code",
+              "name": "name",
               "codeNormalizer": "upper,capture:^(?:WH-)?(.+)$",
               "missing": "warn",
               "warnWhenBlank": true

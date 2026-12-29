@@ -42,13 +42,13 @@ public sealed class EngineInputsSpecTests
         var made = new Dictionary<string, bool> { ["revision"] = true, ["transmittal"] = false };
         static JsonObject Link(string json) => JsonNode.Parse(json)!.AsObject();
 
-        Assert.True(StagedImportCommitAction.LinkApplies(Link("""{ "entity": "X" }"""), false, made));                                   // no condition
-        Assert.True(StagedImportCommitAction.LinkApplies(Link("""{ "entity": "X", "ifMade": "revision" }"""), false, made));              // the named link made its row
-        Assert.False(StagedImportCommitAction.LinkApplies(Link("""{ "entity": "X", "ifMade": "transmittal" }"""), false, made));          // it found an existing one
-        Assert.False(StagedImportCommitAction.LinkApplies(Link("""{ "entity": "X", "ifMade": "never-run" }"""), false, made));            // no such link before it counts as not made
-        Assert.False(StagedImportCommitAction.LinkApplies(Link("""{ "entity": "X", "only": "last" }"""), false, made));
-        Assert.True(StagedImportCommitAction.LinkApplies(Link("""{ "entity": "X", "only": "last", "ifMade": "revision" }"""), true, made));
-        Assert.False(StagedImportCommitAction.LinkApplies(Link("""{ "entity": "X", "only": "last", "ifMade": "transmittal" }"""), true, made));   // both must hold
+        Assert.True(StagedImportCommitAction.LinkApplies(Link("""{ "model": "desk.x" }"""), false, made));                                   // no condition
+        Assert.True(StagedImportCommitAction.LinkApplies(Link("""{ "model": "desk.x", "ifMade": "revision" }"""), false, made));              // the named link made its row
+        Assert.False(StagedImportCommitAction.LinkApplies(Link("""{ "model": "desk.x", "ifMade": "transmittal" }"""), false, made));          // it found an existing one
+        Assert.False(StagedImportCommitAction.LinkApplies(Link("""{ "model": "desk.x", "ifMade": "never-run" }"""), false, made));            // no such link before it counts as not made
+        Assert.False(StagedImportCommitAction.LinkApplies(Link("""{ "model": "desk.x", "only": "last" }"""), false, made));
+        Assert.True(StagedImportCommitAction.LinkApplies(Link("""{ "model": "desk.x", "only": "last", "ifMade": "revision" }"""), true, made));
+        Assert.False(StagedImportCommitAction.LinkApplies(Link("""{ "model": "desk.x", "only": "last", "ifMade": "transmittal" }"""), true, made));   // both must hold
     }
 
     private static readonly RecordModel Target = ModelRecords.Parse("desk", "doc", """

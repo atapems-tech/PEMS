@@ -2433,7 +2433,7 @@
       "submits": "/a/qc-ncr-approve",
       "title": {
         "en": "Approve or reject the NCR disposition",
-        "fa": "تأیید یا رد Disposition"
+        "fa": "تأیید یا رد تعیین تکلیف"
       }
     },
     "/f/qc-ncr-approve/{id}": {
@@ -2540,7 +2540,7 @@
       "submits": "/a/qc-ncr-approve",
       "title": {
         "en": "Approve or reject the NCR disposition",
-        "fa": "تأیید یا رد Disposition"
+        "fa": "تأیید یا رد تعیین تکلیف"
       }
     },
     "/f/qc-ncr-close": {
@@ -3158,7 +3158,7 @@
       "submits": "/a/qc-ncr-disposition",
       "title": {
         "en": "Record the NCR disposition",
-        "fa": "ثبت Disposition"
+        "fa": "ثبت تعیین تکلیف"
       }
     },
     "/f/qc-ncr-disposition/{id}": {
@@ -3302,7 +3302,7 @@
       "submits": "/a/qc-ncr-disposition",
       "title": {
         "en": "Record the NCR disposition",
-        "fa": "ثبت Disposition"
+        "fa": "ثبت تعیین تکلیف"
       }
     },
     "/p/qc": {
@@ -3806,7 +3806,7 @@
                   "key": "notify",
                   "label": {
                     "en": "Notify hold point",
-                    "fa": "اعلان Hold Point"
+                    "fa": "اعلان نقطه‌ی توقف"
                   },
                   "method": "post",
                   "permission": "Inspection.Create",
@@ -4015,7 +4015,7 @@
                   "key": "notify",
                   "label": {
                     "en": "Notify hold point",
-                    "fa": "اعلان Hold Point"
+                    "fa": "اعلان نقطه‌ی توقف"
                   },
                   "method": "post",
                   "permission": "Inspection.Create",

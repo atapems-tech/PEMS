@@ -61,7 +61,7 @@
               "inputs": {
                 "id": "studio-panel",
                 "title": { "en": "Properties", "fa": "ویژگی‌ها" },
-                "empty": { "en": "Add an effect: set a field, make a record or tell someone.", "fa": "اثری بیفزایید: گذاشتن مقدار فیلد، ساختن رکورد یا خبر دادن به کسی." },
+                "empty": { "en": "Add an effect: set fields, create a record, change the records that belong to it, or notify someone.", "fa": "اثری بیفزایید: تنظیم فیلدها، ساخت رکورد، تغییر رکوردهای وابسته یا آگاه کردن کسی." },
                 "forms": ["designer-workflow-effect"],
                 "refresh": ["studio-effects"]
               },

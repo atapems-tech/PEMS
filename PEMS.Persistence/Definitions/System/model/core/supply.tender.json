@@ -61,7 +61,7 @@
         "handler": "record.read",
         "model": "supply.procurement-package",
         "match": { "id": "packageId" },
-        "missing": { "fa": "Package یافت نشد.", "en": "The package was not found." },
+        "missing": { "fa": "بسته‌ی تدارکات یافت نشد.", "en": "The package was not found." },
         "values": { "packageId": "step:tender.package" }
       },
       "pipeline-count": { "model": "supply.contract", "permission": "ProcurementPackage.View", "parent": "id", "on": "contract", "measure": "latest", "everyRow": true }
@@ -238,7 +238,7 @@
         "rows": {
           "description": {
             "en": "A row for each tender: its package, winner, evaluations, contract, purchase orders, notice to proceed and kick-off meeting",
-            "fa": "برای هر مناقصه یک ردیف: بسته، برنده، ارزیابی‌ها، قرارداد، سفارش‌های خرید، ابلاغ شروع کار و جلسه Kick-off"
+            "fa": "برای هر مناقصه یک ردیف: بسته، برنده، ارزیابی‌ها، قرارداد، سفارش‌های خرید، ابلاغ شروع کار و جلسه آغاز به کار"
           },
           "permission": "ProcurementPackage.View",
           "parameters": {
@@ -378,7 +378,7 @@
               "deny": [
                 {
                   "when": "row['tender-status'] != 'Open'",
-                  "message": { "fa": "بستن مناقصه فقط از وضعیت Open مجاز است.", "en": "Bidding is closed only while the tender is Open." }
+                  "message": { "fa": "بستن مناقصه فقط از وضعیت باز مجاز است.", "en": "Bidding is closed only while the tender is Open." }
                 }
               ],
               "map": { "status": "tender-status" },
@@ -408,7 +408,7 @@
                 {
                   "when": "values.status != 'Awarded' or isEmpty(values.bid)",
                   "message": {
-                    "fa": "پیش از ساخت قرارداد، مناقصه باید به یک برنده رسیده باشد (Awarded).",
+                    "fa": "پیش از ساخت قرارداد، مناقصه باید به یک برنده رسیده باشد.",
                     "en": "The tender must be awarded to a winner before its contract is created."
                   }
                 },
@@ -480,7 +480,7 @@
               "deny": [
                 {
                   "when": "row['tender-status'] != 'Draft'",
-                  "message": { "fa": "باز کردن مناقصه فقط از وضعیت Draft مجاز است.", "en": "A tender is opened for bidding only from Draft." }
+                  "message": { "fa": "باز کردن مناقصه فقط از وضعیت پیش‌نویس مجاز است.", "en": "A tender is opened for bidding only from Draft." }
                 }
               ],
               "map": { "status": "tender-status" },
@@ -692,11 +692,11 @@
             "refuse": [
               {
                 "when": "values.evaluationType != 'Technical' and values.evaluationType != 'Commercial'",
-                "message": { "fa": "نوع ارزیابی باید Technical یا Commercial باشد.", "en": "The evaluation is Technical or Commercial." }
+                "message": { "fa": "نوع ارزیابی باید فنی یا بازرگانی باشد.", "en": "The evaluation is Technical or Commercial." }
               },
               {
                 "when": "values.decision != 'Pending' and values.decision != 'Passed' and values.decision != 'Failed'",
-                "message": { "fa": "تصمیم ارزیابی باید Pending/Passed/Failed باشد.", "en": "The decision is Pending, Passed or Failed." }
+                "message": { "fa": "تصمیم ارزیابی باید در انتظار، قبول یا مردود باشد.", "en": "The decision is Pending, Passed or Failed." }
               },
               {
                 "when": "values.status != 'Submitted' and values.status != 'UnderTechnicalEvaluation' and values.status != 'UnderCommercialEvaluation'",

@@ -30,7 +30,7 @@
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "A work center with this code already exists.", "fa": "مرکز کاری با این کد از قبل وجود دارد." } }] },
     "list": {
       "production-work-centers": {
-        "title": { "en": "Production Work Centers", "fa": "مراکز کار تولید (Work Centers)" },
+        "title": { "en": "Production Work Centers", "fa": "مراکز کار تولید" },
         "description": { "en": "Manage production lines, process units, and workstations", "fa": "مدیریت خطوط تولید، واحدهای فرآیندی و ایستگاه‌های کاری" },
         "layout": "detail-page",
         "permission": "Production.View",
@@ -51,7 +51,7 @@
               "id": "actions",
               "blocks": [
                 { "href": "/f/production-work-center-create", "text": { "en": "New work center", "fa": "مرکز کار جدید" } },
-                { "href": "/p/production-work-center-help", "text": { "en": "Work Center Guide (Help)", "fa": "راهنمای کامل مرکز کار (Help)" } },
+                { "href": "/p/production-work-center-help", "text": { "en": "Work Center Guide (Help)", "fa": "راهنمای کامل مرکز کار" } },
                 { "href": "/p/production-orders", "text": { "en": "Production orders", "fa": "سفارش‌های تولید" } },
                 { "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } }
               ]
@@ -114,7 +114,7 @@
     },
     "views": {
       "production-work-center-help": {
-        "title": { "en": "Work Center Guide", "fa": "راهنمای کامل مرکز کار (Work Center)" },
+        "title": { "en": "Work Center Guide", "fa": "راهنمای کامل مرکز کار" },
         "description": {
           "en": "Complete guide to Production Work Centers, their role in PPC/OEE, and field definitions",
           "fa": "راهنمای جامع مراکز کار تولید، کاربرد آن‌ها در برنامه‌ریزی تولید و OEE، و توضیح کامل فیلدها"
@@ -129,7 +129,7 @@
               "inputs": {
                 "id": "work-center-guide",
                 "blocks": [
-                  { "level": 3, "text": { "en": "What is a Production Work Center?", "fa": "مرکز کار (Work Center) چیست؟" } },
+                  { "level": 3, "text": { "en": "What is a Production Work Center?", "fa": "مرکز کار چیست؟" } },
                   {
                     "text": {
                       "en": "A Work Center represents a physical or logical production capability—such as a production line, process unit, reactor train, or assembly station. It bridges Production Operations to CMMS assets via Functional Location (mandatory) and optional primary Equipment.",
@@ -147,7 +147,7 @@
                   {
                     "text": {
                       "en": "• Code (required, unique): Short identifier such as LINE-01 or UNIT-A. • Name (required): Clear operational name. • Functional Location (required): Links the work center to the plant hierarchy. • Primary Equipment (optional): Links to a specific main machine/asset in CMMS. • Description: Capacity notes, shift pattern, or operating envelope.",
-                      "fa": "• کد مرکز کار (الزامی و یکتا): شناسه کوتاه مثل LINE-01 یا UNIT-A. • نام مرکز کار (الزامی): نام گویای خط تولید یا واحد. • موقعیت عملیاتی (الزامی): اتصال مرکز کار به درخت مکان‌های کارخانه (Functional Location). • تجهیز اصلی (اختیاری): اتصال به تجهیز کلیدی در CMMS. • توضیحات: مشخصات ظرفیت اسمی، الگوی شیفت یا محدوده کاری."
+                      "fa": "• کد مرکز کار (الزامی و یکتا): شناسه کوتاه مثل LINE-01 یا UNIT-A. • نام مرکز کار (الزامی): نام گویای خط تولید یا واحد. • موقعیت عملیاتی (الزامی): اتصال مرکز کار به درخت مکان‌های کارخانه. • تجهیز اصلی (اختیاری): اتصال به تجهیز کلیدی در CMMS. • توضیحات: مشخصات ظرفیت اسمی، الگوی شیفت یا محدوده کاری."
                     }
                   },
                   { "href": "/p/production-work-centers", "text": { "en": "Back to Work Centers", "fa": "بازگشت به مراکز کار" } },

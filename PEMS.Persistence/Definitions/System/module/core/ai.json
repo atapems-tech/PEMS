@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "en": "Artificial intelligence", "fa": "هوش مصنوعی" },
   "description": {
-    "en": "The definitions of artificial intelligence, moved from the shared definitions of the platform by their old keys.",
-    "fa": "تعریف‌های هوش مصنوعی، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
+    "en": "Artificial intelligence: the intake of files, their classification and extraction, and the assistant.",
+    "fa": "هوش مصنوعی: دریافت فایل‌ها، طبقه‌بندی و استخراج آن‌ها، و دستیار."
   },
   "payload": {
     "module": { "slug": "ai" },

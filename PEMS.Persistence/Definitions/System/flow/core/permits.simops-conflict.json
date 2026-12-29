@@ -22,8 +22,8 @@
         "gate": "confirm",
         "inbox": false,
         "effects": [
-          { "kind": "set-field", "field": "assessed-by", "value": "employee" },
-          { "kind": "set-field", "field": "assessed-date", "value": "now" },
+          { "kind": "set-field", "field": "assessed-by", "value": "user.employee" },
+          { "kind": "set-field", "field": "assessed-date", "value": "now()" },
           { "kind": "create-record", "model": "permits.simops-history", "field": "simops-conflict", "values": { "use": "permits.the-change" } }
         ]
       },
@@ -35,9 +35,9 @@
         "gate": "resolve",
         "inbox": false,
         "effects": [
-          { "kind": "set-field", "field": "resolved-by", "value": "employee" },
-          { "kind": "set-field", "field": "resolved-date", "value": "now" },
-          { "kind": "set-field", "field": "resolution-notes", "value": "param:reason" },
+          { "kind": "set-field", "field": "resolved-by", "value": "user.employee" },
+          { "kind": "set-field", "field": "resolved-date", "value": "now()" },
+          { "kind": "set-field", "field": "resolution-notes", "value": "posted.reason", "when": "!isEmpty(posted.reason)" },
           { "kind": "create-record", "model": "permits.simops-history", "field": "simops-conflict", "values": { "use": "permits.the-change" } }
         ]
       },
@@ -49,9 +49,9 @@
         "gate": "accept-risk",
         "inbox": false,
         "effects": [
-          { "kind": "set-field", "field": "accepted-by", "value": "employee" },
-          { "kind": "set-field", "field": "accepted-date", "value": "now" },
-          { "kind": "set-field", "field": "acceptance-justification", "value": "param:reason" },
+          { "kind": "set-field", "field": "accepted-by", "value": "user.employee" },
+          { "kind": "set-field", "field": "accepted-date", "value": "now()" },
+          { "kind": "set-field", "field": "acceptance-justification", "value": "posted.reason", "when": "!isEmpty(posted.reason)" },
           { "kind": "create-record", "model": "permits.simops-history", "field": "simops-conflict", "values": { "use": "permits.the-change" } }
         ]
       }

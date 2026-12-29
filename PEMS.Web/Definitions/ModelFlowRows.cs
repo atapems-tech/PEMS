@@ -47,7 +47,7 @@ public static class ModelFlowRows
             if (rows[name] is { } list && (list is not JsonArray effects
                 || effects.Any(e => e is not JsonObject o || Str(o["kind"]) != "set-field" || !RecordSql.IsName(Str(o["field"]))
                 || o.Any(p => !CatalogInputs.Of("flow.rows.effect").Contains(p.Key)) || (o["value"] is not null && o["value"] is not JsonValue))))
-                Bad("/" + name, name + " lists set-field effects: { kind: set-field, field, value } (now, user, a value, or null to clear).");
+                Bad("/" + name, name + " lists set-field effects: { kind: set-field, field, value } (an expression, or null to clear).");
         if (rows["gate"] is { } gate && !RecordSql.IsName(Str(gate))) Bad("/gate", "gate is the name of a row gate of the model.");
         CheckPlain(root, errors);
     }
@@ -141,11 +141,10 @@ public static class ModelFlowRows
         foreach (var effect in Objects(effects))
         {
             if (type.Field(Str(effect["field"])) is not { } target || target.Name == field.Name || target.Rollup is not null) return null;
-            var text = AsText(effect["value"]);
-            text = (text, target.Type) switch { ("now", "date" or "datetime") => "$now", ("user", "user" or "text") => "$user", _ => text };
-            var value = RecordValues.Convert(target, text, userName);
-            if (value is EntityJson.NotConvertible) return null;
-            changes[target.Name] = value;
+            changes[target.Name] = null;
+            if (effect["value"] is { } value && ModelFlows.Worked(new JsonObject { [target.Name] = value.DeepClone() },
+                new Dictionary<string, object?>(), type, changes, userName, []) is not null)
+                return null;
         }
         return changes;
     }

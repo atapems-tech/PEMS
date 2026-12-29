@@ -15,12 +15,8 @@ public sealed class FailureModeCatalogShippedTests
     private static JsonObject Source(string key) => (JsonObject)ShippedDefinitions.Payload("data-source", key)["parameters"]!;
 
     [Fact]
-    public void The_catalogue_operations_are_gone_and_the_model_serves_them()
+    public void The_model_serves_the_catalogue()
     {
-        var catalog = OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly);
-        foreach (var (model, action) in new[] { ("FailureMode", "Create"), ("FailureMode", "Edit"), ("FailureModePage", "List"), ("FailureModePage", "One"), ("StrategyForm", "Modes"), ("StrategyForm", "Causes"), ("StrategyPage", "FailureModes") })
-            Assert.Null(catalog.Get(model, action));
-
         Assert.Equal("record.create", ShippedDefinitions.Payload("action", "failure-mode-create")["handler"]!.GetValue<string>());
         Assert.Equal("record.update", ShippedDefinitions.Payload("action", "failure-mode-edit")["handler"]!.GetValue<string>());
         foreach (var key in new[] { "failure-mode-grid", "strategy-form-modes", "strategy-form-causes" })

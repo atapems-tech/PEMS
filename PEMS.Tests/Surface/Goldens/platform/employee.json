@@ -137,14 +137,14 @@
                 {
                   "message": {
                     "en": "Choose a vendor for personnel who are not internal.",
-                    "fa": "برای پرسنل غیر-Internal، انتخاب Vendor الزامی است."
+                    "fa": "برای پرسنل غیرداخلی، انتخاب فروشنده الزامی است."
                   },
                   "when": "!isEmpty(values.kind) and values.kind != 'Internal' and isEmpty(values.vendorId)"
                 },
                 {
                   "message": {
                     "en": "Internal personnel have no vendor; leave it empty.",
-                    "fa": "برای پرسنل Internal نباید Vendor انتخاب شود؛ آن را خالی کنید."
+                    "fa": "برای پرسنل داخلی نباید فروشنده انتخاب شود؛ آن را خالی کنید."
                   },
                   "when": "(isEmpty(values.kind) or values.kind == 'Internal') and !isEmpty(values.vendorId)"
                 },
@@ -280,14 +280,14 @@
           {
             "message": {
               "en": "Choose a vendor for personnel who are not internal.",
-              "fa": "برای پرسنل غیر-Internal، انتخاب Vendor الزامی است."
+              "fa": "برای پرسنل غیرداخلی، انتخاب فروشنده الزامی است."
             },
             "when": "!isEmpty(values.personnelType) and values.personnelType != 'Internal' and isEmpty(values.vendorId)"
           },
           {
             "message": {
               "en": "Internal personnel have no vendor; leave it empty.",
-              "fa": "برای پرسنل Internal نباید Vendor انتخاب شود؛ آن را خالی کنید."
+              "fa": "برای پرسنل داخلی نباید فروشنده انتخاب شود؛ آن را خالی کنید."
             },
             "when": "(isEmpty(values.personnelType) or values.personnelType == 'Internal') and !isEmpty(values.vendorId)"
           },
@@ -426,13 +426,13 @@
         "keyOptional": true,
         "lookups": {
           "department": {
-            "code": "Code",
-            "name": "Name"
+            "code": "code",
+            "name": "name"
           },
           "discipline": {
-            "aliases": "ImportAliases",
-            "code": "Code",
-            "name": "Name"
+            "aliases": "import-aliases",
+            "code": "code",
+            "name": "name"
           }
         },
         "maxFileMb": 20,
@@ -1859,8 +1859,8 @@
           "hidden": false,
           "kind": "select",
           "label": {
-            "en": "Organizational position (SystemAdmin only)",
-            "fa": "سمت سازمانی (فقط SystemAdmin)"
+            "en": "Organizational position (system administrator only)",
+            "fa": "سمت سازمانی (فقط مدیر سامانه)"
           },
           "labelHidden": false,
           "multiple": false,

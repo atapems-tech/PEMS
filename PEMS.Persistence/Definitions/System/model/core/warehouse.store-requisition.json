@@ -504,7 +504,7 @@
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": { "use": "refuse-with-reason", "take": "close-short" },
         "save": {
-          "title": { "fa": "بستن با کسری", "en": "CloseShort" },
+          "title": { "fa": "بستن با کسری", "en": "Close short" },
           "permission": "StoreRequisition.View",
           "success": { "fa": "درخواست با کسری بسته شد.", "en": "The requisition was closed with a shortage." }
         },
@@ -514,7 +514,7 @@
         "title": { "en": "Issue everything reserved", "fa": "تحویل همه‌ی رزرو" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": { "take": "issue", "comment": "reason", "deny": { "use": "only-employees" }, "values": { "reason": "field:reason" } },
-        "save": { "title": { "fa": "تحویل همه", "en": "IssueAll" }, "permission": "StoreRequisition.View", "success": { "fa": "تحویل ثبت شد.", "en": "The issue was recorded." } },
+        "save": { "title": { "fa": "تحویل همه", "en": "Issue all" }, "permission": "StoreRequisition.View", "success": { "fa": "تحویل ثبت شد.", "en": "The issue was recorded." } },
         "fields": [{ "name": "reason", "maxLength": 500 }]
       },
       "store-requisition-reject": {
@@ -756,7 +756,7 @@
             {
               "when": "row.state != 'submitted'",
               "message": {
-                "fa": "مقدار تأییدشده فقط در وضعیت Submitted قابل تعیین است و پس از تأیید تغییر نمی‌کند.",
+                "fa": "مقدار تأییدشده فقط در وضعیت ارسال‌شده قابل تعیین است و پس از تأیید تغییر نمی‌کند.",
                 "en": "The approved quantity can only be set while the requisition is Submitted; it does not change after approval."
               }
             },

@@ -277,7 +277,7 @@
                     "en": "The person who created or submitted the PO cannot approve it (segregation of duties).",
                     "fa": "کسی که سفارش را ساخته یا ارسال کرده نمی‌تواند آن را تأیید کند (تفکیک وظایف)."
                   },
-                  "when": "(!isEmpty(trim(coalesce(values.createdBy, ''))) && !isEmpty(user.name) && lower(trim(values.createdBy)) == lower(trim(user.name))) || (!isEmpty(trim(coalesce(values.submittedBy, ''))) && !isEmpty(user.name) && lower(trim(values.submittedBy)) == lower(trim(user.name)))"
+                  "when": "(!isEmpty(values.createdBy) && !isEmpty(user.name) && lower(trim(values.createdBy)) == lower(trim(user.name))) || (!isEmpty(values.submittedBy) && !isEmpty(user.name) && lower(trim(values.submittedBy)) == lower(trim(user.name)))"
                 }
               ],
               "values": {
@@ -507,7 +507,7 @@
                     "en": "Enter the currency.",
                     "fa": "ارز را وارد کنید."
                   },
-                  "when": "isEmpty(trim(coalesce(values.currency, '')))"
+                  "when": "isEmpty(values.currency)"
                 }
               ],
               "values": {
@@ -693,7 +693,7 @@
               },
               "missing": {
                 "en": "The purchase order was not found.",
-                "fa": "Purchase Order یافت نشد."
+                "fa": "سفارش خرید یافت نشد."
               },
               "model": "supply.purchase-order"
             },
@@ -709,7 +709,7 @@
                 {
                   "message": {
                     "en": "Only an approved purchase order can be issued (current status: {state}).",
-                    "fa": "فقط Purchase Order تأییدشده (Approved) قابل صدور است (وضعیت فعلی: {state})."
+                    "fa": "فقط سفارش خرید تأییدشده قابل صدور است (وضعیت فعلی: {state})."
                   },
                   "when": "values.state != 'approved'"
                 }
@@ -759,7 +759,7 @@
                     "en": "A reason is required.",
                     "fa": "ذکر دلیل الزامی است."
                   },
-                  "when": "isEmpty(trim(coalesce(values.reason, '')))"
+                  "when": "isEmpty(values.reason)"
                 }
               ],
               "values": {
@@ -1313,7 +1313,7 @@
                     "en": "Enter the currency.",
                     "fa": "ارز را وارد کنید."
                   },
-                  "when": "isEmpty(trim(coalesce(values.currency, '')))"
+                  "when": "isEmpty(values.currency)"
                 }
               ],
               "values": {
@@ -1332,7 +1332,7 @@
             "parameters": {
               "find": {
                 "params": {
-                  "code": "isEmpty(trim(coalesce(row['part-number'], ''))) ? '(none)' : trim(row['part-number'])",
+                  "code": "isEmpty(row['part-number']) ? '(none)' : trim(row['part-number'])",
                   "request": "row['catalogue-request']"
                 },
                 "source": "po-stock-material"

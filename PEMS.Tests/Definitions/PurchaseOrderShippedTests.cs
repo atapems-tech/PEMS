@@ -189,7 +189,7 @@ public sealed class PurchaseOrderShippedTests
         Assert.Equal(["values.compute", "record.read", "record.read", "values.compute", "workflow.transition", "workflow.transition", "workflow.cancel"], Handlers("po-reject"));
         Assert.Equal(["A reason is required."], Refusals(Step("po-reject", "ask")));
         Assert.Equal("!isEmpty(values.role) && hasRole(values.role) ? 'reject' : 'take-back'", (string)Step("po-reject", "c")["parameters"]!["values"]!["transition"]!);
-        Assert.Equal(("draft", "param:reason"), ((string)Transition("reject")["to"]!, (string)Transition("reject")["effects"]![0]!["value"]!));
+        Assert.Equal(("draft", "posted.reason"), ((string)Transition("reject")["to"]!, (string)Transition("reject")["effects"]![0]!["value"]!));
         Assert.Equal(("draft", "edit"), ((string)Transition("take-back")["to"]!, (string)Transition("take-back")["gate"]!));
         Assert.Null(Transition("reject")["gate"]);
         // route again: only a submitted order without a route, or with one that no longer holds; the old task is ended and the rule is picked again

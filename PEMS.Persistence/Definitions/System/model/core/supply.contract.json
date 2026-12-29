@@ -6,7 +6,7 @@
   "title": { "en": "Contract", "fa": "قرارداد" },
   "description": {
     "en": "A contract with a vendor: its life cycle (review by the disciplines, final approval by the authority rules, signing, effect, completion, termination), value changes, notices to proceed and the kick-off meeting.",
-    "fa": "قرارداد با یک فروشنده: چرخه‌ی عمر (بازبینی رشته‌ها، تأیید نهایی بر پایه‌ی قواعد اختیار، امضا، اثربخشی، تکمیل، فسخ)، تغییر ارزش، NTP و جلسه‌ی Kick-off."
+    "fa": "قرارداد با یک فروشنده: چرخه‌ی عمر (بازبینی رشته‌ها، تأیید نهایی بر پایه‌ی قواعد اختیار، امضا، اثربخشی، تکمیل، فسخ)، تغییر ارزش، NTP و جلسه‌ی آغاز به کار."
   },
   "payload": {
     "model": { "module": "supply", "slug": "contract", "titleField": "contract-no" },
@@ -303,7 +303,7 @@
                 "use": "reviewer-roles",
                 "role": "pick(values.discipline, 'Engineering', let.engineering, 'TechnicalInspection', let.inspection, 'Legal', let.legal, 'Finance', let.finance, 'Procurement', let.procurement, 'HSE', let.hse)",
                 "act": "values.decision == 'Approved' ? 'Approve' : 'Reject'",
-                "comment": "trim(coalesce(values.comment, '')) == '' ? values.discipline : values.comment"
+                "comment": "isEmpty(values.comment) ? values.discipline : values.comment"
               },
               "values": { "discipline": "field:disciplineRole" }
             },
@@ -507,12 +507,12 @@
         "record": ["contractId", "contractRevisionId"]
       },
       "contract-schedule-kickoff": {
-        "title": { "en": "Schedule the kick-off meeting", "fa": "برنامه‌ریزی جلسه Kick-off" },
+        "title": { "en": "Schedule the kick-off meeting", "fa": "برنامه‌ریزی جلسه آغاز به کار" },
         "submitLabel": { "en": "Schedule", "fa": "برنامه‌ریزی" },
         "step": { "take": ["kickoff-signed", "kickoff-effective"], "id": "contractId" },
         "save": {
-          "title": { "en": "Schedule the kick-off meeting", "fa": "برنامه‌ریزی جلسه‌ی Kick-off" },
-          "success": { "en": "The kick-off meeting was scheduled.", "fa": "جلسه‌ی Kick-off برنامه‌ریزی شد." }
+          "title": { "en": "Schedule the kick-off meeting", "fa": "برنامه‌ریزی جلسه‌ی آغاز به کار" },
+          "success": { "en": "The kick-off meeting was scheduled.", "fa": "جلسه‌ی آغاز به کار برنامه‌ریزی شد." }
         },
         "fields": [
           {
@@ -532,7 +532,7 @@
       "contract-details": {
         "description": {
           "en": "One contract with its reviews, revisions, documents, NTPs and kick-off meetings, and the workflow commands",
-          "fa": "یک قرارداد با بررسی‌ها، بازنگری‌ها، اسناد، NTP و جلسه‌ی Kick-off و دستورهای گردش کار"
+          "fa": "یک قرارداد با بررسی‌ها، بازنگری‌ها، اسناد، NTP و جلسه‌ی آغاز به کار و دستورهای گردش کار"
         },
         "version": 3,
         "permission": "Contracts.View",
@@ -635,7 +635,7 @@
                     "when": "canExecute"
                   },
                   {
-                    "label": { "en": "Schedule kick-off", "fa": "برنامه‌ریزی Kick-off" },
+                    "label": { "en": "Schedule kick-off", "fa": "برنامه‌ریزی آغاز به کار" },
                     "href": "/f/contract-schedule-kickoff?contractId={{contractId}}",
                     "icon": "bi-calendar-event",
                     "modal": true,
@@ -729,7 +729,7 @@
             },
             {
               "id": "kickoffs",
-              "tab": { "key": "kickoffs", "label": { "en": "Kick-off meetings", "fa": "جلسات Kick-off" }, "icon": "bi-calendar-event", "showCount": true },
+              "tab": { "key": "kickoffs", "label": { "en": "Kick-off meetings", "fa": "جلسات آغاز به کار" }, "icon": "bi-calendar-event", "showCount": true },
               "component": "def:contract-kickoffs",
               "inputs": { "asked": "?f.id={{params.id|url}}" }
             },
@@ -744,7 +744,7 @@
         "reads": {
           "contract-head": {
             "use": "row",
-            "title": { "en": "Contract: Contract", "fa": "قرارداد: Contract" },
+            "title": { "en": "Contract: Contract", "fa": "قرارداد: قرارداد" },
             "more": {
               "fields": ["scopeOfWork"],
               "counts": [

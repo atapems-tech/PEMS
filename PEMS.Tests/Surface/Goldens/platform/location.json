@@ -18,7 +18,7 @@
             "name",
             "equipmentType",
             "disciplineName",
-            "pIDNumber",
+            "pidNumber",
             "status"
           ],
           "columns": {
@@ -73,9 +73,10 @@
               "type": "text",
               "width": 240
             },
-            "pIDNumber": {
+            "pidNumber": {
               "actions": [],
               "filterable": true,
+              "formerKey": "pIDNumber",
               "header": {
                 "en": "P&ID",
                 "fa": "P&ID"
@@ -83,7 +84,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "pIDNumber",
+              "key": "pidNumber",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

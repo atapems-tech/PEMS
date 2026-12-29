@@ -102,7 +102,7 @@
         "to": "issued",
         "gate": "issue",
         "inbox": false,
-        "effects": [{ "kind": "set-field", "field": "issuer", "value": "employee" }, { "use": "in-the-history" }]
+        "effects": [{ "kind": "set-field", "field": "issuer", "value": "user.employee" }, { "use": "in-the-history" }]
       },
       {
         "slug": "start-work",
@@ -152,7 +152,7 @@
         "to": "closed",
         "gate": "close",
         "inbox": false,
-        "effects": [{ "kind": "set-field", "field": "closed-date", "value": "now" }, { "use": "in-the-history" }]
+        "effects": [{ "kind": "set-field", "field": "closed-date", "value": "now()" }, { "use": "in-the-history" }]
       },
       {
         "slug": "cancel",
@@ -161,7 +161,7 @@
         "to": "cancelled",
         "gate": "cancel",
         "inbox": false,
-        "effects": [{ "kind": "set-field", "field": "cancellation-reason", "value": "param:reason" }, { "use": "in-the-history" }]
+        "effects": [{ "kind": "set-field", "field": "cancellation-reason", "value": "posted.reason", "when": "!isEmpty(posted.reason)" }, { "use": "in-the-history" }]
       },
       {
         "slug": "revoke",
@@ -170,7 +170,7 @@
         "to": "revoked",
         "gate": "revoke",
         "inbox": false,
-        "effects": [{ "kind": "set-field", "field": "revocation-reason", "value": "param:reason" }, { "use": "in-the-history" }]
+        "effects": [{ "kind": "set-field", "field": "revocation-reason", "value": "posted.reason", "when": "!isEmpty(posted.reason)" }, { "use": "in-the-history" }]
       }
     ]
   }

@@ -57,7 +57,7 @@
         "set": { "status": "'Skipped'", "skip-reason": "'NoSuperiorManager'" }
       },
       "step-starts": [
-        { "kind": "set-field", "field": "current-step-key", "value": "{step}" },
+        { "kind": "set-field", "field": "current-step-key", "value": "'{step}'" },
         {
           "kind": "update-records",
           "model": "part-catalogue.request-step",
@@ -102,7 +102,7 @@
         {
           "use": "new-step",
           "with": { "step": "InventoryControl", "order": "80" },
-          "let": { "asked": "upper(trim(coalesce(record.planningCode, ''))) != 'A'" },
+          "let": { "asked": "upper(trim(record.planningCode)) != 'A'" },
           "lookups": [{ "name": "planningCode", "field": "planning-method", "label": "code" }],
           "values": { "status": "let.asked ? 'Pending' : 'Skipped'", "skip-reason": "let.asked ? null : 'Condition:PlanningMethodNotA'" }
         }
@@ -205,7 +205,7 @@
             "other-in-materials": "counts.requests == 0 and counts.materials > 0 and counts.material == 0"
           },
           "when": "values['request-type'] == 'Change' and not isEmpty(values['existing-part-number']) and values['unit-of-measure'] != null and (let.other-in-requests or let.other-in-materials)",
-          "message": { "fa": "واحد اندازه‌گیری در درخواست Change قابل تغییر نیست.", "en": "Unit of Measure cannot be changed on a Change request." },
+          "message": { "fa": "واحد اندازه‌گیری در درخواست تغییر قابل تغییر نیست.", "en": "Unit of Measure cannot be changed on a Change request." },
           "counts": {
             "requests": { "model": "part-catalogue.request", "match": { "assigned-part-number": "existing-part-number" }, "where": { "is-active": true, "status": "Completed" } },
             "same": {
@@ -224,7 +224,7 @@
         },
         {
           "when": "values['request-type'] == 'Change' and values['changes-match-inventory'] == false and counts.support == 0",
-          "message": { "fa": "درخواست Change نیازمند پیوست مستند پشتیبان است.", "en": "A Change request needs a supporting document attachment." },
+          "message": { "fa": "درخواست تغییر نیازمند پیوست مستند پشتیبان است.", "en": "A Change request needs a supporting document attachment." },
           "counts": {
             "support": {
               "model": "part-catalogue.request-attachment",
@@ -366,8 +366,8 @@
         "title": { "fa": "تکمیل‌شده", "en": "Completed" },
         "final": true,
         "enter": [
-          { "kind": "set-field", "field": "status", "value": "Completed" },
-          { "kind": "set-field", "field": "completed-date", "value": "now" },
+          { "kind": "set-field", "field": "status", "value": "'Completed'" },
+          { "kind": "set-field", "field": "completed-date", "value": "now()" },
           { "kind": "set-field", "field": "current-step-key" },
           {
             "kind": "update-records",
@@ -407,9 +407,9 @@
         "effects": [
           { "use": "submitted", "values": { "action": "'Submit'" } },
           { "use": "new-steps" },
-          { "kind": "set-field", "field": "submitted-date", "value": "now" },
+          { "kind": "set-field", "field": "submitted-date", "value": "now()" },
           { "kind": "set-field", "field": "routing-block-reason" },
-          { "kind": "set-field", "field": "status", "value": "InApproval" }
+          { "kind": "set-field", "field": "status", "value": "'InApproval'" }
         ]
       },
       {
@@ -426,7 +426,7 @@
           { "use": "submitted", "values": { "action": "'Resubmit'" } },
           { "use": "new-steps" },
           { "kind": "set-field", "field": "routing-block-reason" },
-          { "kind": "set-field", "field": "status", "value": "InApproval" }
+          { "kind": "set-field", "field": "status", "value": "'InApproval'" }
         ]
       },
       {
@@ -437,8 +437,8 @@
         "inbox": false,
         "effects": [
           { "use": "log-block" },
-          { "kind": "set-field", "field": "submitted-date", "value": "now" },
-          { "kind": "set-field", "field": "status", "value": "OrgResolution" }
+          { "kind": "set-field", "field": "submitted-date", "value": "now()" },
+          { "kind": "set-field", "field": "status", "value": "'OrgResolution'" }
         ]
       },
       {
@@ -447,7 +447,7 @@
         "from": ["returned"],
         "to": "blocked",
         "inbox": false,
-        "effects": [{ "use": "log-block" }, { "kind": "set-field", "field": "status", "value": "OrgResolution" }]
+        "effects": [{ "use": "log-block" }, { "kind": "set-field", "field": "status", "value": "'OrgResolution'" }]
       },
       {
         "slug": "retry-routing",
@@ -461,7 +461,7 @@
           { "use": "submitted", "values": { "action": "'RetryRouting'" } },
           { "use": "new-steps" },
           { "kind": "set-field", "field": "routing-block-reason" },
-          { "kind": "set-field", "field": "status", "value": "InApproval" }
+          { "kind": "set-field", "field": "status", "value": "'InApproval'" }
         ]
       },
       { "use": "approve-step", "with": { "from": "direct-manager", "to": "superior-manager", "step": "DirectManager" } },
@@ -483,7 +483,7 @@
         "to": "inventory-control",
         "inbox": false,
         "effects": [
-          { "kind": "set-field", "field": "assigned-part-number", "value": "param:partNumber" },
+          { "kind": "set-field", "field": "assigned-part-number", "value": "posted.partNumber", "when": "!isEmpty(posted.partNumber)" },
           {
             "kind": "create-record",
             "model": "part-catalogue.request-approval",
@@ -534,7 +534,7 @@
             "values": { "text": "step.comment", "author": "user.employee", "step-key": "record['current-step-key']" }
           },
           { "use": "stop-active-step" },
-          { "kind": "set-field", "field": "status", "value": "Returned" },
+          { "kind": "set-field", "field": "status", "value": "'Returned'" },
           { "kind": "set-field", "field": "current-step-key" }
         ]
       },
@@ -561,8 +561,8 @@
         "effects": [
           { "use": "sent-back", "values": { "action": "'Cancel'", "to-status": "'Cancelled'" } },
           { "use": "stop-active-step" },
-          { "kind": "set-field", "field": "status", "value": "Cancelled" },
-          { "kind": "set-field", "field": "completed-date", "value": "now" },
+          { "kind": "set-field", "field": "status", "value": "'Cancelled'" },
+          { "kind": "set-field", "field": "completed-date", "value": "now()" },
           { "kind": "set-field", "field": "current-step-key" }
         ]
       }

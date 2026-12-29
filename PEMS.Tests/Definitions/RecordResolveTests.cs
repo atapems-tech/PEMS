@@ -19,30 +19,33 @@ public sealed class RecordResolveTests
         return errors.Select(e => e.Pointer).ToList();
     }
 
-    private static readonly (string Table, string Key, IReadOnlyDictionary<string, string> Columns) Equipment =
-        ("[Equipments]", "[EquipmentId]", new Dictionary<string, string> { ["TagNumber"] = "[TagNumber]", ["ProjectId"] = "[ProjectId]" });
+    private static readonly RecordModel Pump = ModelRecords.Parse("wq", "pump", """
+        { "fields": [ { "slug": "tag", "type": "text", "title": { "fa": "برچسب", "en": "Tag" } },
+            { "slug": "project", "type": "number", "title": { "fa": "پروژه", "en": "Project" } } ] }
+        """);
 
     [Fact]
     public void Resolve_reads_the_row_a_typed_text_names_the_preferred_one_first()
     {
-        Assert.Equal("SELECT TOP (1) [EquipmentId] FROM [Equipments] WHERE UPPER([TagNumber]) = UPPER(@p0) ORDER BY [EquipmentId];", RecordResolve.Sql(Equipment, "TagNumber", null));
-        Assert.Equal("SELECT TOP (1) [EquipmentId] FROM [Equipments] WHERE UPPER([TagNumber]) = UPPER(@p0) ORDER BY CASE WHEN [ProjectId] = @p1 THEN 0 ELSE 1 END, [EquipmentId];",
-            RecordResolve.Sql(Equipment, "TagNumber", "ProjectId"));
-        Assert.Null(RecordResolve.Sql(Equipment, "Serial", null));        // an unknown property finds nothing
-        Assert.Null(RecordResolve.Sql(Equipment, "TagNumber", "Plant"));
-        Assert.Null(RecordResolve.Sql(null, "TagNumber", null));          // an entity that is not mapped
+        var table = RecordSql.Quoted("wq.pump");
+        Assert.Equal($"SELECT TOP (1) [id] FROM {table} WHERE UPPER([tag]) = UPPER(@p0) ORDER BY [id];", RecordResolve.Sql(Pump, "tag", null));
+        Assert.Equal($"SELECT TOP (1) [id] FROM {table} WHERE UPPER([tag]) = UPPER(@p0) ORDER BY CASE WHEN [project] = @p1 THEN 0 ELSE 1 END, [id];",
+            RecordResolve.Sql(Pump, "tag", "project"));
+        Assert.Null(RecordResolve.Sql(Pump, "serial", null));        // an unknown field finds nothing
+        Assert.Null(RecordResolve.Sql(Pump, "tag", "plant"));
+        Assert.Null(RecordResolve.Sql(Pump, null, null));
     }
 
     [Fact]
     public void Resolve_is_checked_when_the_definition_is_saved()
     {
         Assert.Empty(Pointers(RecordResolve.Check, """{ "model": "wq.item" }"""));
-        Assert.Empty(Pointers(RecordResolve.Check, """{ "resolve": { "equipmentId": { "from": "equipmentTag", "field": "equipment", "by": "TagNumber", "prefer": { "ProjectId": "project" }, "message": { "fa": "ن", "en": "No" } } } }"""));
+        Assert.Empty(Pointers(RecordResolve.Check, """{ "resolve": { "equipmentId": { "from": "equipmentTag", "field": "equipment", "by": "tag-number", "prefer": { "project": "project" }, "message": { "fa": "ن", "en": "No" } } } }"""));
         Assert.Equal(["/resolve"], Pointers(RecordResolve.Check, """{ "resolve": [] }"""));
         Assert.Equal(["/resolve"], Pointers(RecordResolve.Check, """{ "resolve": { } }"""));
         Assert.Equal(["/resolve/equipmentId"], Pointers(RecordResolve.Check, """{ "resolve": { "equipmentId": { "from": "equipmentTag", "field": "equipment" } } }"""));
         Assert.Equal(["/resolve/equipmentId"], Pointers(RecordResolve.Check, """{ "resolve": { "equipmentId": { "from": "equipmentTag", "field": "equipment", "by": "Tag Number" } } }"""));
-        Assert.Equal(["/resolve/equipmentId"], Pointers(RecordResolve.Check, """{ "resolve": { "equipmentId": { "from": "equipmentTag", "field": "equipment", "by": "TagNumber", "sql": "x" } } }"""));
+        Assert.Equal(["/resolve/equipmentId"], Pointers(RecordResolve.Check, """{ "resolve": { "equipmentId": { "from": "equipmentTag", "field": "equipment", "by": "tag-number", "sql": "x" } } }"""));
     }
 
     [Fact]

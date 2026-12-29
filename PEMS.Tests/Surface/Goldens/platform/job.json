@@ -100,7 +100,7 @@
       "redirect": "/p/job-plans",
       "success": {
         "en": "The job plan was created.",
-        "fa": "Job Plan ساخته شد."
+        "fa": "طرح کار ساخته شد."
       }
     },
     "/a/job-plan-edit": {
@@ -139,7 +139,7 @@
       "redirect": "/p/job-plan-details?id={jobPlanId}",
       "success": {
         "en": "The job plan was updated.",
-        "fa": "Job Plan ویرایش شد."
+        "fa": "طرح کار ویرایش شد."
       }
     },
     "/a/job-plan-remove-material": {
@@ -238,7 +238,7 @@
           "isActive": "is-active",
           "jobPlanId": "id",
           "jobPlanNumber": "job-plan-number",
-          "lOTORequired": "loto-required",
+          "lotoRequired": "loto-required",
           "permitRequired": "permit-required",
           "safetyRequirements": "safety-requirements"
         },
@@ -277,7 +277,7 @@
           "isActive": "is-active",
           "jobPlanId": "id",
           "jobPlanNumber": "job-plan-number",
-          "lOTORequired": "loto-required",
+          "lotoRequired": "loto-required",
           "permitRequired": "permit-required"
         },
         "counts": [
@@ -1802,7 +1802,7 @@
             "safetyRequirements",
             "equipmentClass",
             "permitRequired",
-            "lOTORequired",
+            "lotoRequired",
             "isActive"
           ],
           "fields": {
@@ -1835,8 +1835,8 @@
                 "fa": "شماره"
               }
             },
-            "lOTORequired": {
-              "key": "lOTORequired",
+            "lotoRequired": {
+              "key": "lotoRequired",
               "label": {
                 "en": "LOTO required",
                 "fa": "نیازمند LOTO"
@@ -2362,7 +2362,7 @@
             "taskCount",
             "planUsageCount",
             "permitRequired",
-            "lOTORequired",
+            "lotoRequired",
             "isActive",
             "_actions"
           ],
@@ -2465,9 +2465,10 @@
               "type": "text",
               "width": 130
             },
-            "lOTORequired": {
+            "lotoRequired": {
               "actions": [],
               "filterable": true,
+              "formerKey": "lOTORequired",
               "header": {
                 "en": "LOTO",
                 "fa": "LOTO"
@@ -2475,7 +2476,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "lOTORequired",
+              "key": "lotoRequired",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,

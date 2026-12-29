@@ -383,7 +383,7 @@
             "handler": "record.read",
             "match": { "position": "heldPosition" },
             "where": { "is-active": true },
-            "missing": { "en": "This position is already vacant.", "fa": "این سمت هم‌اکنون خالی (Vacant) است." },
+            "missing": { "en": "This position is already vacant.", "fa": "این سمت هم‌اکنون خالی است." },
             "values": { "heldPosition": "field:id" }
           },
           {

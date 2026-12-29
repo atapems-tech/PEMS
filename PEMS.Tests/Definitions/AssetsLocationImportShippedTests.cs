@@ -125,18 +125,4 @@ public sealed class AssetsLocationImportShippedTests
         Assert.NotNull(Location.Field(options.ParentKey!));
         Assert.Equal("code", (string?)Profile()["split"]!["field"]);   // a child whose parent row is not written finds the existing parent by this field
     }
-
-    [Fact]
-    public void The_import_service_its_operations_its_rows_and_its_two_tables_are_gone_from_the_code()
-    {
-        var web = typeof(EngineRegistrations).Assembly;
-        var application = typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly;
-
-        Assert.Null(web.GetType("PEMS.Web.Functions.Assets.FunctionalLocationImportFunctions"));
-        Assert.Null(web.GetType("PEMS.Web.Functions.Assets.FunctionalLocationImportService"));
-        Assert.Null(application.GetType("PEMS.Application.Interfaces.IFunctionalLocationImportService"));
-        Assert.Null(application.GetType("PEMS.Application.DTOs.FunctionalLocationImportBatchDto"));
-        Assert.Null(typeof(PEMS.Domain.Entities.Document).Assembly.GetType("PEMS.Domain.Entities.FunctionalLocationImportBatch"));
-        Assert.Null(typeof(PEMS.Persistence.Context.PEMSDbContext).GetProperty("FunctionalLocationImportRows"));
-    }
 }

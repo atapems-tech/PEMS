@@ -167,19 +167,19 @@
         ],
         "lookups": {
           "equipment": {
-            "code": "TagNumber",
+            "code": "tag-number",
             "match": [
               "code"
             ],
-            "name": "TagNumber"
+            "name": "tag-number"
           },
           "work-order": {
-            "code": "WorkOrderNumber",
+            "code": "work-order-number",
             "match": [
               "code"
             ],
             "missing": "warn",
-            "name": "WorkOrderNumber"
+            "name": "work-order-number"
           }
         },
         "mappingVersion": "maintenance-history-v1",

@@ -66,10 +66,16 @@ public static class ConditionRows
         _ => null,
     };
 
+    /// <summary>A field of the record as an expression reads it.</summary>
+    internal static string OfRecord(string field) => field.All(c => char.IsAsciiLetterOrDigit(c) || c == '_') ? "record." + field : $"record['{field}']";
+
+    /// <summary>A fixed text in an expression.</summary>
+    internal static string Quoted(string text) => "'" + text.Replace("\\", "\\\\").Replace("'", "\\'") + "'";
+
     private static string Text(ConditionRow row, Func<string, string?> typeOf)
     {
         if (typeOf(row.Field) is not { } type) throw new FormatException($"'{row.Field}' is not a field of the model.");
-        var field = row.Field.All(c => char.IsAsciiLetterOrDigit(c) || c == '_') ? "record." + row.Field : $"record['{row.Field}']";
+        var field = OfRecord(row.Field);
         if (!Operators.TryGetValue(row.Operator, out var sign)) throw new FormatException($"Choose what is asked of '{row.Field}'.");
         if (row.Operator == Empty) return $"isEmpty({field})";
         if (row.Operator == Filled) return $"!isEmpty({field})";
@@ -88,7 +94,7 @@ public static class ConditionRows
             case "bool":
                 return row.Value is "true" or "false" ? row.Value : throw new FormatException($"'{row.Field}' is compared with true or false.");
             default:
-                return "'" + row.Value.Replace("\\", "\\\\").Replace("'", "\\'") + "'";
+                return Quoted(row.Value);
         }
     }
 }

@@ -364,7 +364,7 @@
             "link": "position",
             "lookups": {
               "employee": {
-                "code": "PersonnelCode",
+                "code": "personnel-code",
                 "match": [
                   "code"
                 ]
@@ -431,7 +431,7 @@
             "match": [
               "name"
             ],
-            "name": "Name"
+            "name": "name"
           },
           "parent-position": {
             "code": "position-code",
@@ -5706,8 +5706,8 @@
           },
           "component": "def:related-table",
           "label": {
-            "en": "Legacy Employee.PositionId vs active primary assignment",
-            "fa": "Employee.PositionId قدیمی در برابر انتصاب اصلی فعال"
+            "en": "Position kept on the employee vs active primary assignment",
+            "fa": "سمت ثبت‌شده روی کارمند در برابر انتصاب اصلی فعال"
           },
           "links": {
             "url": "/d/organization-legacy-positions-rows"
@@ -6979,7 +6979,7 @@
             ],
             "message": {
               "en": "A crew with the code \"{code}\" already exists.",
-              "fa": "Crew با کد «{code}» قبلاً وجود دارد."
+              "fa": "گروه کاری با کد «{code}» قبلاً وجود دارد."
             }
           }
         ],
@@ -7047,7 +7047,7 @@
             "lookups": {},
             "message": {
               "en": "This employee is inactive and cannot be added to a crew.",
-              "fa": "این کارمند غیرفعال است و نمی‌تواند به Crew جدید اضافه شود."
+              "fa": "این کارمند غیرفعال است و نمی‌تواند به گروه کاری جدید اضافه شود."
             },
             "missing": false,
             "on": "create",
@@ -7092,7 +7092,7 @@
             "lookups": {},
             "message": {
               "en": "This employee is inactive and cannot be added to a crew.",
-              "fa": "این کارمند غیرفعال است و نمی‌تواند به Crew جدید اضافه شود."
+              "fa": "این کارمند غیرفعال است و نمی‌تواند به گروه کاری جدید اضافه شود."
             },
             "missing": false,
             "on": "update",
@@ -7108,7 +7108,7 @@
             ],
             "message": {
               "en": "This employee is already an active member of this crew.",
-              "fa": "این کارمند از قبل عضو فعال این Crew است."
+              "fa": "این کارمند از قبل عضو فعال این گروه کاری است."
             },
             "where": {
               "is-active": true
@@ -7243,7 +7243,7 @@
             "ignoreEmpty": true,
             "message": {
               "en": "An import alias clashes with another discipline code, name or alias.",
-              "fa": "یک Alias با کد، نام یا Alias دیسیپلین دیگری تداخل دارد."
+              "fa": "یک نام جایگزین با کد، نام یا نام جایگزین دیسیپلین دیگری تداخل دارد."
             },
             "separator": ",",
             "whenChanged": true

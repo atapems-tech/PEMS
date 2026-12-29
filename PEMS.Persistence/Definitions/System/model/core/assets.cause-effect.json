@@ -56,7 +56,7 @@
         "buttonsWidth": 180,
         "args": { "id": "cause-effects" },
         "rows": {
-          "title": { "en": "Instrument causeeffects", "fa": "ابزار CauseEffects" },
+          "title": { "en": "Causes and effects of an instrument", "fa": "علت و معلول‌های ابزار" },
           "fields": ["id", "alarm", "cause", "effect", "actionType", "tripSignal"],
           "where": { "alarm.instrument": "param:id", "alarm.is-active": true, "is-active": true },
           "lookups": { "alarmTag": "alarm.{alarm-tag}" }
@@ -131,7 +131,7 @@
     "actions": {
       "instrument-add-cause-effect": {
         "title": { "en": "Add cause and effect", "fa": "ثبت علت و معلول" },
-        "success": { "en": "Cause and effect recorded.", "fa": "Cause & Effect ثبت شد." },
+        "success": { "en": "Cause and effect recorded.", "fa": "علت و معلول ثبت شد." },
         "redirect": "/p/instruments",
         "handler": "record.create",
         "map": ["alarmId", "cause", "effect", "actionType", "tripSignal", "description"]

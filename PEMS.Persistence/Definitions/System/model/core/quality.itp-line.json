@@ -84,7 +84,7 @@
         "buttons": [
           {
             "key": "notify",
-            "label": { "en": "Notify hold point", "fa": "اعلان Hold Point" },
+            "label": { "en": "Notify hold point", "fa": "اعلان نقطه‌ی توقف" },
             "url": "/a/qc-itp-notify-hold-point",
             "method": "post",
             "permission": "Inspection.Create",

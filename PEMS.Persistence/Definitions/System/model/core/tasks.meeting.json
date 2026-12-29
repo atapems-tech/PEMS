@@ -106,14 +106,14 @@
         }
       },
       "contract-kickoffs": {
-        "title": { "en": "Kick-off meetings", "fa": "جلسات Kick-off" },
+        "title": { "en": "Kick-off meetings", "fa": "جلسات آغاز به کار" },
         "table": "def:related-table",
         "columns": [{ "key": "title", "width": 260 }, { "key": "meetingDate", "header": { "en": "Date", "fa": "تاریخ" }, "type": "date" }, { "key": "status", "width": 110 }],
         "buttons": [{ "key": "open", "url": "/p/meeting-details?id={id}", "method": null }],
         "buttonsWidth": 120,
         "args": { "id": "kickoffs" },
         "rows": {
-          "title": { "en": "Contract: Kick-off meetings", "fa": "قرارداد: Kick-off meetings" },
+          "title": { "en": "Contract: Kick-off meetings", "fa": "قرارداد: جلسه‌های آغاز به کار" },
           "permission": "Contracts.View",
           "fields": ["title", "meetingDate", "status"],
           "where": { "contract": "param:id", "meeting-type": "KickOff" },

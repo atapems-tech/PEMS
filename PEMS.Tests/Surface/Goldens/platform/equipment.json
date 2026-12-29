@@ -48,14 +48,14 @@
                 {
                   "message": {
                     "en": "An equipment cannot be its own parent.",
-                    "fa": "یک تجهیز نمی‌تواند Parent خودش باشد."
+                    "fa": "یک تجهیز نمی‌تواند والد خودش باشد."
                   },
                   "when": "not isEmpty(values.parentEquipmentId) and text(values.parentEquipmentId) == text(values.equipmentId)"
                 },
                 {
                   "message": {
                     "en": "The chosen parent equipment is not valid.",
-                    "fa": "تجهیز Parent انتخاب‌شده نامعتبر است."
+                    "fa": "تجهیز والد انتخاب‌شده نامعتبر است."
                   },
                   "when": "not isEmpty(values.parentEquipmentId) and number(values.parents) == 0"
                 }
@@ -393,33 +393,33 @@
                     "en": "Tag number, name and equipment type are required.",
                     "fa": "شماره تگ، نام و نوع تجهیز الزامی است."
                   },
-                  "when": "isEmpty(trim(coalesce(values.tagNumber, ''))) or isEmpty(trim(coalesce(values.name, ''))) or isEmpty(trim(coalesce(values.equipmentType, '')))"
+                  "when": "isEmpty(values.tagNumber) or isEmpty(values.name) or isEmpty(values.equipmentType)"
                 },
                 {
                   "message": {
                     "en": "An equipment cannot be its own parent.",
-                    "fa": "یک تجهیز نمی‌تواند Parent خودش باشد."
+                    "fa": "یک تجهیز نمی‌تواند والد خودش باشد."
                   },
                   "when": "not isEmpty(values.parentEquipmentId) and text(values.parentEquipmentId) == text(values.equipmentId)"
                 },
                 {
                   "message": {
                     "en": "The chosen parent equipment is not valid.",
-                    "fa": "تجهیز Parent انتخاب‌شده نامعتبر است."
+                    "fa": "تجهیز والد انتخاب‌شده نامعتبر است."
                   },
                   "when": "not isEmpty(values.parentEquipmentId) and number(values.parents) == 0"
                 }
               ],
               "values": {
-                "area": "trim(coalesce(values.area, ''))",
-                "description": "trim(coalesce(values.description, ''))",
-                "equipmentType": "trim(coalesce(values.equipmentType, ''))",
-                "manufacturer": "trim(coalesce(values.manufacturer, ''))",
-                "model": "trim(coalesce(values.model, ''))",
-                "name": "trim(coalesce(values.name, ''))",
-                "pidNumber": "trim(coalesce(values.pidNumber, ''))",
-                "status": "isEmpty(trim(coalesce(values.status, ''))) ? values.was : trim(values.status)",
-                "tagNumber": "trim(coalesce(values.tagNumber, ''))"
+                "area": "trim(values.area)",
+                "description": "trim(values.description)",
+                "equipmentType": "trim(values.equipmentType)",
+                "manufacturer": "trim(values.manufacturer)",
+                "model": "trim(values.model)",
+                "name": "trim(values.name)",
+                "pidNumber": "trim(values.pidNumber)",
+                "status": "isEmpty(values.status) ? values.was : trim(values.status)",
+                "tagNumber": "trim(values.tagNumber)"
               }
             },
             "values": {
@@ -656,8 +656,8 @@
         "inFileDuplicate": "warn",
         "lookups": {
           "discipline": {
-            "aliases": "ImportAliases",
-            "code": "Code",
+            "aliases": "import-aliases",
+            "code": "code",
             "else": "first",
             "match": [
               "code",
@@ -665,7 +665,7 @@
               "name",
               "loose"
             ],
-            "name": "Name"
+            "name": "name"
           }
         },
         "mappingVersion": "equipment-register-v1",
@@ -970,7 +970,7 @@
           "equipmentId": "id",
           "equipmentType": "equipment-type",
           "functionalLocationId": "functional-location",
-          "pIDNumber": "pid-number",
+          "pidNumber": "pid-number",
           "tagNumber": "tag-number"
         },
         "fields": [
@@ -1151,7 +1151,7 @@
         "action": "equipment-classify",
         "labels": {
           "equipment-type": {
-            "en": "EquipmentType",
+            "en": "Equipment type",
             "fa": "نوع تجهیز"
           },
           "name": {
@@ -1991,8 +1991,8 @@
           "equipmentType": "equipment-type",
           "functionalLocationId": "functional-location",
           "installationDate": "installation-date",
-          "pIDNumber": "pid-number",
           "parentEquipmentId": "parent-equipment",
+          "pidNumber": "pid-number",
           "tagNumber": "tag-number"
         },
         "computed": [
@@ -11207,7 +11207,7 @@
         "record": {
           "component": "record-view",
           "fieldOrder": [
-            "pIDNumber",
+            "pidNumber",
             "manufacturer",
             "functionalLocationBreadcrumb",
             "parentEquipmentTagNumber",
@@ -11259,21 +11259,21 @@
               },
               "template": "{{manufacturer}} / {{model}}"
             },
-            "pIDNumber": {
-              "hrefTemplate": "/p/eng-doc-details?id={{pIDDocumentId}}",
-              "key": "pIDNumber",
-              "label": {
-                "en": "P&ID",
-                "fa": "P&ID"
-              },
-              "mono": true
-            },
             "parentEquipmentTagNumber": {
               "hrefTemplate": "/p/equipment-passport?id={{parentEquipmentId}}",
               "key": "parentEquipmentTagNumber",
               "label": {
                 "en": "Parent Equipment",
                 "fa": "تجهیز والد"
+              },
+              "mono": true
+            },
+            "pidNumber": {
+              "hrefTemplate": "/p/eng-doc-details?id={{pIDDocumentId}}",
+              "key": "pidNumber",
+              "label": {
+                "en": "P&ID",
+                "fa": "P&ID"
               },
               "mono": true
             }

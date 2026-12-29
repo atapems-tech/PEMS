@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "en": "Benchmarking", "fa": "هم‌طرازی" },
   "description": {
-    "en": "Benchmarking: the status lifecycle of productivity.benchmark. Converted from the workflow productivity-benchmark (SCRUM-1307); legacy maps its stages and ends for the cut-over.",
-    "fa": "هم‌طرازی: چرخه‌ی وضعیت productivity.benchmark. برگردانده از گردش‌کار productivity-benchmark (SCRUM-1307)؛ legacy مرحله‌ها و پایان‌های آن را برای جابه‌جایی نگاشت می‌کند."
+    "en": "The approval of a benchmarking visit and the recording of its report.",
+    "fa": "تأیید بازدید هم‌طرازی و ثبت گزارش آن."
   },
   "payload": {
     "flow": { "slug": "benchmark", "model": "benchmark" },

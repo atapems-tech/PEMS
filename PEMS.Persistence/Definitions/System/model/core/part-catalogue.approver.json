@@ -51,7 +51,7 @@
     "access": { "everyone": ["read", "create", "edit", "delete"], "rowAccess": { "default": "none", "rules": [{ "permission": "PartCatalogue.Admin" }] }, "derived": "none" },
     "list": {
       "pc-admin-approvers": {
-        "title": { "en": "Part Catalogue admin: Step approvers", "fa": "مدیریت کاتالوگ قطعه: Step approvers" },
+        "title": { "en": "Part Catalogue admin: Step approvers", "fa": "مدیریت کاتالوگ قطعه: تأییدکنندگان گام" },
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 360 },
         "columns": [{ "key": "stepKey", "header": { "en": "Step", "fa": "گام" }, "width": 160 }, { "key": "employee", "width": 240 }],

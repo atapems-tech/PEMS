@@ -44,7 +44,7 @@
         {
           "on": "create",
           "when": "counts.activePerson == 0",
-          "message": { "en": "This employee is inactive and cannot be added to a crew.", "fa": "این کارمند غیرفعال است و نمی‌تواند به Crew جدید اضافه شود." },
+          "message": { "en": "This employee is inactive and cannot be added to a crew.", "fa": "این کارمند غیرفعال است و نمی‌تواند به گروه کاری جدید اضافه شود." },
           "counts": { "activePerson": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } } }
         },
         {
@@ -56,7 +56,7 @@
         {
           "on": "update",
           "when": "values['is-active'] == true and counts.activePerson == 0",
-          "message": { "en": "This employee is inactive and cannot be added to a crew.", "fa": "این کارمند غیرفعال است و نمی‌تواند به Crew جدید اضافه شود." },
+          "message": { "en": "This employee is inactive and cannot be added to a crew.", "fa": "این کارمند غیرفعال است و نمی‌تواند به گروه کاری جدید اضافه شود." },
           "counts": { "activePerson": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } } }
         }
       ],
@@ -64,7 +64,7 @@
         {
           "fields": ["crew", "employee"],
           "where": { "is-active": true },
-          "message": { "en": "This employee is already an active member of this crew.", "fa": "این کارمند از قبل عضو فعال این Crew است." }
+          "message": { "en": "This employee is already an active member of this crew.", "fa": "این کارمند از قبل عضو فعال این گروه کاری است." }
         }
       ]
     },
@@ -120,7 +120,7 @@
               "deny": [
                 {
                   "when": "values.crewActive == 'false'",
-                  "message": { "en": "This crew is inactive and cannot take a new member.", "fa": "این Crew غیرفعال است و نمی‌تواند عضو جدید بگیرد." }
+                  "message": { "en": "This crew is inactive and cannot take a new member.", "fa": "این گروه کاری غیرفعال است و نمی‌تواند عضو جدید بگیرد." }
                 }
               ],
               "map": ["*", "isActive"],
@@ -165,7 +165,7 @@
         "submitLabel": { "en": "Remove", "fa": "خروج" },
         "save": {
           "permission": "Crew.Edit",
-          "success": { "en": "The member was removed from the crew.", "fa": "عضو از Crew خارج شد." },
+          "success": { "en": "The member was removed from the crew.", "fa": "عضو از گروه کاری خارج شد." },
           "redirect": "/p/crews",
           "transaction": false,
           "steps": [

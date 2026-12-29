@@ -44,9 +44,9 @@
         "gate": "review",
         "inbox": false,
         "effects": [
-          { "kind": "set-field", "field": "dismissed-at", "value": "now" },
-          { "kind": "set-field", "field": "dismissed-by", "value": "employee" },
-          { "kind": "set-field", "field": "dismissed-reason", "value": "param:reason" },
+          { "kind": "set-field", "field": "dismissed-at", "value": "now()" },
+          { "kind": "set-field", "field": "dismissed-by", "value": "user.employee" },
+          { "kind": "set-field", "field": "dismissed-reason", "value": "posted.reason", "when": "!isEmpty(posted.reason)" },
           { "use": "history", "values": { "action": "'Dismissed'", "note": "trim(posted.reason)" } }
         ]
       },

@@ -147,7 +147,7 @@
                 {
                   "text": {
                     "en": "People who may act on each step. Review/Approve permission is also required.",
-                    "fa": "افرادی که می‌توانند روی هر گام اقدام کنند. مجوز Review/Approve نیز لازم است."
+                    "fa": "افرادی که می‌توانند روی هر گام اقدام کنند. مجوز بازبینی یا تأیید نیز لازم است."
                   }
                 }
               ]
@@ -173,7 +173,7 @@
                 {
                   "text": {
                     "en": "Map a commodity group to the position (preferred) or, as an audited override, an employee. Only for responsibilities of source 'Commodity responsible'.",
-                    "fa": "یک گروه کالایی را به سمت (ترجیحی) یا به‌عنوان Override قابل‌ممیزی به یک کارمند نگاشت کنید. فقط برای مسئولیت‌های با منبع «مسئول گروه کالایی»."
+                    "fa": "یک گروه کالایی را به سمت (ترجیحی) یا به‌عنوان عبور اضطراری قابل‌ممیزی به یک کارمند نگاشت کنید. فقط برای مسئولیت‌های با منبع «مسئول گروه کالایی»."
                   }
                 }
               ]
@@ -205,7 +205,7 @@
           "pc-admin-count-supplier": { "use": "row-count", "title": { "en": "Suppliers", "fa": "تأمین‌کنندگان" }, "model": "part-catalogue.supplier" },
           "pc-admin-count-technical-class": { "use": "row-count", "title": { "en": "Technical classes", "fa": "کلاس‌های فنی" }, "model": "part-catalogue.technical-class" },
           "pc-admin-findings": {
-            "title": { "en": "Part Catalogue admin: Findings", "fa": "مدیریت کاتالوگ قطعه: Findings" },
+            "title": { "en": "Part Catalogue admin: Findings", "fa": "مدیریت کاتالوگ قطعه: یافته‌ها" },
             "permission": "PartCatalogue.Admin",
             "provider": "actor-findings"
           }
@@ -215,7 +215,7 @@
     "forms": {
       "pc-admin-import": {
         "columns": 1,
-        "title": { "en": "Import reference data", "fa": "Import داده‌های مرجع" },
+        "title": { "en": "Import reference data", "fa": "ورود از فایل داده‌های مرجع" },
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
         "name": { "en": "Import a reference workbook", "fa": "ورود فایل مرجع" },
         "save": {

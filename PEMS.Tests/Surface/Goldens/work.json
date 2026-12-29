@@ -24,7 +24,7 @@
               "gate": "actuals",
               "missing": {
                 "en": "Work Order not found.",
-                "fa": "Work Order یافت نشد."
+                "fa": "دستور کار یافت نشد."
               },
               "model": "work.work-order",
               "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
@@ -44,7 +44,7 @@
                 {
                   "message": {
                     "en": "You do not have Work Order execution authority.",
-                    "fa": "شما اختیار اجرای این Work Order را ندارید."
+                    "fa": "شما اختیار اجرای این دستور کار را ندارید."
                   },
                   "when": "not hasPermission('WorkOrder.Execute')"
                 },
@@ -75,7 +75,7 @@
             "parameters": {
               "missing": {
                 "en": "The work order was not found.",
-                "fa": "WorkOrder یافت نشد."
+                "fa": "دستور کار یافت نشد."
               },
               "model": "work.work-order",
               "permission": "WorkOrder.Edit"
@@ -157,14 +157,14 @@
                 {
                   "message": {
                     "en": "The responsible maintenance discipline of this Work Order has not been set.",
-                    "fa": "دیسیپلین مسئول نگهداری این WorkOrder هنوز تعیین نشده است."
+                    "fa": "دیسیپلین مسئول نگهداری این دستور کار هنوز تعیین نشده است."
                   },
                   "when": "isEmpty(values.responsible)"
                 },
                 {
                   "message": {
                     "en": "The employee must belong to the responsible maintenance discipline of this Work Order.",
-                    "fa": "کارمند باید عضو دیسیپلین مسئول نگهداری این WorkOrder باشد."
+                    "fa": "کارمند باید عضو دیسیپلین مسئول نگهداری این دستور کار باشد."
                   },
                   "when": "values.employeeDiscipline != values.responsible"
                 },
@@ -185,14 +185,14 @@
                 {
                   "message": {
                     "en": "You are not a member of the responsible maintenance discipline of this Work Order.",
-                    "fa": "شما عضو دیسیپلین مسئول نگهداری این Work Order نیستید."
+                    "fa": "شما عضو دیسیپلین مسئول نگهداری این دستور کار نیستید."
                   },
                   "when": "values.actorDiscipline != values.responsible"
                 },
                 {
                   "message": {
                     "en": "The team must belong to the responsible maintenance discipline of this Work Order.",
-                    "fa": "گروه کاری باید متعلق به دیسیپلین مسئول نگهداری این WorkOrder باشد."
+                    "fa": "گروه کاری باید متعلق به دیسیپلین مسئول نگهداری این دستور کار باشد."
                   },
                   "when": "not isEmpty(values.teamId) and values.teamDiscipline != values.responsible"
                 }
@@ -408,7 +408,7 @@
               "gate": "requirements",
               "missing": {
                 "en": "Work Order not found.",
-                "fa": "Work Order یافت نشد."
+                "fa": "دستور کار یافت نشد."
               },
               "model": "work.work-order",
               "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
@@ -521,7 +521,7 @@
               "gate": "requirements",
               "missing": {
                 "en": "Work Order not found.",
-                "fa": "Work Order یافت نشد."
+                "fa": "دستور کار یافت نشد."
               },
               "model": "work.work-order",
               "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
@@ -617,7 +617,7 @@
               "gate": "actuals",
               "missing": {
                 "en": "Work Order not found.",
-                "fa": "Work Order یافت نشد."
+                "fa": "دستور کار یافت نشد."
               },
               "model": "work.work-order",
               "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
@@ -740,8 +740,8 @@
                   "stamp": "last-updated",
                   "texts": {
                     "why": {
-                      "en": "Used in WorkOrder #{{order}}",
-                      "fa": "مصرف در WorkOrder #{{order}}"
+                      "en": "Used in work order #{{order}}",
+                      "fa": "مصرف در دستور کار #{{order}}"
                     }
                   }
                 }
@@ -838,7 +838,7 @@
               "gate": "assignment",
               "missing": {
                 "en": "Work Order not found.",
-                "fa": "Work Order یافت نشد."
+                "fa": "دستور کار یافت نشد."
               },
               "model": "work.work-order",
               "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
@@ -926,7 +926,7 @@
                 {
                   "message": {
                     "en": "The Work Order is not under an active workflow.",
-                    "fa": "Work Order تحت گردش‌کار فعال نیست."
+                    "fa": "دستور کار تحت گردش‌کار فعال نیست."
                   },
                   "when": "coalesce(values.stage, '') == ''"
                 },
@@ -1036,7 +1036,7 @@
             "parameters": {
               "missing": {
                 "en": "Work Order not found.",
-                "fa": "Work Order یافت نشد."
+                "fa": "دستور کار یافت نشد."
               },
               "model": "work.work-order"
             },
@@ -1099,12 +1099,12 @@
                     "en": "The failure mode (ISO 14224) is required for Corrective/Emergency Work Orders.",
                     "fa": "برای کار اصلاحی/اضطراری حالت خرابی (ISO 14224) الزامی است."
                   },
-                  "when": "(values.type == 'Corrective' or values.type == 'Emergency') and isEmpty(trim(coalesce(values.mode, '')))"
+                  "when": "(values.type == 'Corrective' or values.type == 'Emergency') and isEmpty(values.mode)"
                 },
                 {
                   "message": {
                     "en": "This Work Order must be governed by the central workflow but has no instance; it cannot advance through the legacy path.",
-                    "fa": "این Work Order باید تحت گردش‌کار مرکزی باشد و Instance ندارد؛ از مسیر Legacy قابل پیشروی نیست."
+                    "fa": "این دستور کار باید تحت گردش‌کار مرکزی باشد و نمونه‌ی در جریان ندارد؛ از مسیر قدیمی قابل پیشروی نیست."
                   },
                   "when": "startsWith(values.action, 'legacy-') and not isEmpty(values.since) and values.since != '0'"
                 }
@@ -1325,7 +1325,7 @@
                 "cause": "isEmpty(values.causecode) ? coalesce(values.causetext, '') : values.causecode",
                 "causeid": "isEmpty(values.causeid) ? coalesce(values.oldcause, '') : values.causeid",
                 "cost": "round(number(values.labor) + number(values.spares) + (isEmpty(values.contractor) ? 0 : number(values.contractor)), 2)",
-                "effect": "isEmpty(trim(coalesce(values.effect, ''))) ? coalesce(values.oldeffect, '') : values.effect",
+                "effect": "isEmpty(values.effect) ? coalesce(values.oldeffect, '') : values.effect",
                 "hours": "number(values.hours) > 0 ? values.hours : ''",
                 "mode": "isEmpty(values.modecode) ? coalesce(values.modetext, '') : values.modecode",
                 "modeid": "isEmpty(values.modeid) ? coalesce(values.oldmode, '') : values.modeid",
@@ -1490,7 +1490,7 @@
               "gate": "checklist",
               "missing": {
                 "en": "Work Order not found.",
-                "fa": "Work Order یافت نشد."
+                "fa": "دستور کار یافت نشد."
               },
               "model": "work.work-order",
               "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
@@ -1510,7 +1510,7 @@
                 {
                   "message": {
                     "en": "This row does not belong to this work order.",
-                    "fa": "این ردیف به این Work Order تعلق ندارد."
+                    "fa": "این ردیف به این دستور کار تعلق ندارد."
                   },
                   "when": "row['work-order'] != number(values.workOrderId)"
                 }
@@ -1613,7 +1613,7 @@
                 {
                   "message": {
                     "en": "Invalid Work Order type.",
-                    "fa": "نوع WorkOrder نامعتبره."
+                    "fa": "نوع دستور کار نامعتبره."
                   },
                   "when": "values.type != 'Preventive' and values.type != 'Corrective' and values.type != 'Emergency' and values.type != 'Predictive'"
                 },
@@ -1706,7 +1706,7 @@
               "gate": "requirements",
               "missing": {
                 "en": "Work Order not found.",
-                "fa": "Work Order یافت نشد."
+                "fa": "دستور کار یافت نشد."
               },
               "model": "work.work-order",
               "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
@@ -1726,7 +1726,7 @@
                 {
                   "message": {
                     "en": "Crew code and name are required.",
-                    "fa": "کد و نام Crew الزامی هستند."
+                    "fa": "کد و نام گروه کاری الزامی هستند."
                   },
                   "when": "isEmpty(values.code) or isEmpty(values.name)"
                 }
@@ -1781,7 +1781,7 @@
       "redirect": "/p/work-order-details?id={workOrderId}",
       "success": {
         "en": "Crew created.",
-        "fa": "Crew ساخته شد."
+        "fa": "گروه کاری ساخته شد."
       }
     },
     "/a/work-order-move-day": {
@@ -1808,7 +1808,7 @@
               "gate": "assignment",
               "missing": {
                 "en": "Work Order not found.",
-                "fa": "Work Order یافت نشد."
+                "fa": "دستور کار یافت نشد."
               },
               "model": "work.work-order",
               "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
@@ -1826,7 +1826,7 @@
                 {
                   "message": {
                     "en": "The Work Order is not under an active workflow.",
-                    "fa": "Work Order تحت گردش‌کار فعال نیست."
+                    "fa": "دستور کار تحت گردش‌کار فعال نیست."
                   },
                   "when": "coalesce(values.stage, '') == ''"
                 },
@@ -1915,7 +1915,7 @@
             "parameters": {
               "missing": {
                 "en": "Work Order not found.",
-                "fa": "Work Order یافت نشد."
+                "fa": "دستور کار یافت نشد."
               },
               "model": "work.work-order"
             },
@@ -1976,7 +1976,7 @@
                 {
                   "message": {
                     "en": "This Work Order must be governed by the central workflow but has no instance; it cannot advance through the legacy path.",
-                    "fa": "این Work Order باید تحت گردش‌کار مرکزی باشد و Instance ندارد؛ از مسیر Legacy قابل پیشروی نیست."
+                    "fa": "این دستور کار باید تحت گردش‌کار مرکزی باشد و نمونه‌ی در جریان ندارد؛ از مسیر قدیمی قابل پیشروی نیست."
                   },
                   "when": "startsWith(values.action, 'legacy-') and not isEmpty(values.since) and values.since != '0'"
                 }
@@ -2099,7 +2099,7 @@
             "parameters": {
               "values": {
                 "en": "(values.permitneeded == 'true' and values.status != 'Active' ? '\\n• Permit is required for this Job Plan but no Active permit is linked to this Work Order.' : '') + (values.lotoneeded == 'true' and isEmpty(values.permit) ? '\\n• LOTO (Isolation) is required for this Job Plan but no permit is linked to this Work Order.' : '') + (values.lotoneeded == 'true' and values.points == '0' ? '\\n• LOTO (Isolation) is required but no Isolation Point on the linked permit has been Verified.' : '') + (values.lotoneeded == 'true' and not isEmpty(values.points) and values.points != '0' and values.points != values.verified ? '\\n• LOTO (Isolation) is required but not all Isolation Points are Verified (' + values.verified + '/' + values.points + ').' : '') + ((values.permitneeded == 'true' or values.lotoneeded == 'true') and not isEmpty(values.rules) and values.rules != '0' and values.gas == '0' ? '\\n• A valid (Passed, not expired) Gas Test is required for this permit type but none exists.' : '')",
-                "fa": "(values.permitneeded == 'true' and values.status != 'Active' ? '\\n• این دستورالعمل کار پرمیت لازم دارد ولی پرمیت فعالی به این Work Order متصل نیست.' : '') + (values.lotoneeded == 'true' and isEmpty(values.permit) ? '\\n• این دستورالعمل کار ایزولاسیون (LOTO) لازم دارد ولی پرمیتی به این Work Order متصل نیست.' : '') + (values.lotoneeded == 'true' and values.points == '0' ? '\\n• ایزولاسیون (LOTO) لازم است ولی هیچ نقطه‌ی ایزوله‌ای روی پرمیت متصل تأیید نشده است.' : '') + (values.lotoneeded == 'true' and not isEmpty(values.points) and values.points != '0' and values.points != values.verified ? '\\n• ایزولاسیون (LOTO) لازم است ولی همه‌ی نقاط ایزوله تأیید نشده‌اند (' + values.verified + '/' + values.points + ').' : '') + ((values.permitneeded == 'true' or values.lotoneeded == 'true') and not isEmpty(values.rules) and values.rules != '0' and values.gas == '0' ? '\\n• این نوع پرمیت تست گاز معتبر (قبول و منقضی‌نشده) لازم دارد ولی چنین تستی ثبت نشده است.' : '')"
+                "fa": "(values.permitneeded == 'true' and values.status != 'Active' ? '\\n• این دستورالعمل کار پرمیت لازم دارد ولی پرمیت فعالی به این دستور کار متصل نیست.' : '') + (values.lotoneeded == 'true' and isEmpty(values.permit) ? '\\n• این دستورالعمل کار ایزولاسیون (LOTO) لازم دارد ولی پرمیتی به این دستور کار متصل نیست.' : '') + (values.lotoneeded == 'true' and values.points == '0' ? '\\n• ایزولاسیون (LOTO) لازم است ولی هیچ نقطه‌ی ایزوله‌ای روی پرمیت متصل تأیید نشده است.' : '') + (values.lotoneeded == 'true' and not isEmpty(values.points) and values.points != '0' and values.points != values.verified ? '\\n• ایزولاسیون (LOTO) لازم است ولی همه‌ی نقاط ایزوله تأیید نشده‌اند (' + values.verified + '/' + values.points + ').' : '') + ((values.permitneeded == 'true' or values.lotoneeded == 'true') and not isEmpty(values.rules) and values.rules != '0' and values.gas == '0' ? '\\n• این نوع پرمیت تست گاز معتبر (قبول و منقضی‌نشده) لازم دارد ولی چنین تستی ثبت نشده است.' : '')"
               }
             },
             "values": {
@@ -2194,7 +2194,7 @@
               "gate": "requirements",
               "missing": {
                 "en": "Work Order not found.",
-                "fa": "Work Order یافت نشد."
+                "fa": "دستور کار یافت نشد."
               },
               "model": "work.work-order",
               "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
@@ -2256,7 +2256,7 @@
                 {
                   "message": {
                     "en": "This row does not belong to this work order.",
-                    "fa": "این ردیف به این Work Order تعلق ندارد."
+                    "fa": "این ردیف به این دستور کار تعلق ندارد."
                   },
                   "when": "row['work-order'] != number(values.workOrderId)"
                 }
@@ -2334,7 +2334,7 @@
               "gate": "requirements",
               "missing": {
                 "en": "Work Order not found.",
-                "fa": "Work Order یافت نشد."
+                "fa": "دستور کار یافت نشد."
               },
               "model": "work.work-order",
               "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
@@ -2364,7 +2364,7 @@
                 {
                   "message": {
                     "en": "This row does not belong to this work order.",
-                    "fa": "این ردیف به این Work Order تعلق ندارد."
+                    "fa": "این ردیف به این دستور کار تعلق ندارد."
                   },
                   "when": "row['work-order'] != number(values.workOrderId)"
                 }
@@ -2441,7 +2441,7 @@
               "gate": "reopening",
               "missing": {
                 "en": "Work Order not found.",
-                "fa": "Work Order یافت نشد."
+                "fa": "دستور کار یافت نشد."
               },
               "model": "work.work-order",
               "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
@@ -2560,7 +2560,7 @@
               "gate": "checklist",
               "missing": {
                 "en": "Work Order not found.",
-                "fa": "Work Order یافت نشد."
+                "fa": "دستور کار یافت نشد."
               },
               "model": "work.work-order",
               "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
@@ -2580,7 +2580,7 @@
                 {
                   "message": {
                     "en": "This row does not belong to this work order.",
-                    "fa": "این ردیف به این Work Order تعلق ندارد."
+                    "fa": "این ردیف به این دستور کار تعلق ندارد."
                   },
                   "when": "row['work-order'] != number(values.workOrderId)"
                 }
@@ -2806,7 +2806,7 @@
               "gate": "review",
               "missing": {
                 "en": "Work Order not found.",
-                "fa": "Work Order یافت نشد."
+                "fa": "دستور کار یافت نشد."
               },
               "model": "work.work-order",
               "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
@@ -2865,7 +2865,7 @@
                 {
                   "message": {
                     "en": "This work order already has an active multi-discipline review.",
-                    "fa": "این WorkOrder از قبل یک بازبینی چند-دیسیپلینه‌ی فعال داره."
+                    "fa": "این دستور کار از قبل یک بازبینی چند-دیسیپلینه‌ی فعال داره."
                   },
                   "when": "number(values.referred) > number(values.answered)"
                 }
@@ -3030,14 +3030,14 @@
                 {
                   "message": {
                     "en": "Your discipline was not asked about this work order; you cannot record an opinion.",
-                    "fa": "دیسیپلین شما برای این WorkOrder ارجاع نشده - نمی‌تونی نظر ثبت کنی."
+                    "fa": "دیسیپلین شما برای این دستور کار ارجاع نشده - نمی‌تونی نظر ثبت کنی."
                   },
                   "when": "number(values.mine) == 0"
                 },
                 {
                   "message": {
                     "en": "This work order has no active multi-discipline review.",
-                    "fa": "این WorkOrder بازبینی چند-دیسیپلینه‌ی فعالی نداره."
+                    "fa": "این دستور کار بازبینی چند-دیسیپلینه‌ی فعالی نداره."
                   },
                   "when": "number(values.referred) <= number(values.answered)"
                 }
@@ -3121,7 +3121,7 @@
               "gate": "actuals",
               "missing": {
                 "en": "Work Order not found.",
-                "fa": "Work Order یافت نشد."
+                "fa": "دستور کار یافت نشد."
               },
               "model": "work.work-order",
               "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
@@ -3148,8 +3148,8 @@
               ],
               "texts": {
                 "back": {
-                  "en": "Returned from WorkOrder #{{order}}",
-                  "fa": "برگشت از WorkOrder #{{order}}"
+                  "en": "Returned from work order #{{order}}",
+                  "fa": "برگشت از دستور کار #{{order}}"
                 }
               },
               "values": {
@@ -3184,7 +3184,7 @@
                 ],
                 "message": {
                   "en": "The issues of this material for work order {workOrderId} came from several warehouses or locations (warehouses {rows.warehouse}{= isEmpty(rows['storage-location']) ? '' : '; locations ' + rows['storage-location']}) and the usage is not linked to one of them; the return destination is not guessed. Record the return in the right warehouse by hand.",
-                  "fa": "مصرف‌های این متریال برای Work Order {workOrderId} از چند انبار/محل خارج شده‌اند (انبارها {rows.warehouse}{= isEmpty(rows['storage-location']) ? '' : '؛ محل‌ها ' + rows['storage-location']}) و ثبت مصرف به یک تراکنش مشخص لینک نیست؛ مقصد برگشت حدس زده نمی‌شود. برگشت را دستی در انبار درست ثبت کنید."
+                  "fa": "مصرف‌های این متریال برای دستور کار {workOrderId} از چند انبار/محل خارج شده‌اند (انبارها {rows.warehouse}{= isEmpty(rows['storage-location']) ? '' : '؛ محل‌ها ' + rows['storage-location']}) و ثبت مصرف به یک تراکنش مشخص لینک نیست؛ مقصد برگشت حدس زده نمی‌شود. برگشت را دستی در انبار درست ثبت کنید."
                 }
               },
               "match": {
@@ -3193,7 +3193,7 @@
               },
               "missing": {
                 "en": "No Issue transaction was found for this usage (work order {workOrderId}, material {material}), so the origin warehouse cannot be determined and nothing is returned automatically. Record the return by hand from the stock page.",
-                "fa": "تراکنش خروج (Issue) این مصرف برای Work Order {workOrderId} و متریال {material} پیدا نشد؛ انبار مبدأ مشخص نیست و برگشت خودکار انجام نمی‌شود. ورود دستی برگشت را از صفحه‌ی موجودی انجام دهید."
+                "fa": "تراکنش خروج این مصرف برای دستور کار {workOrderId} و متریال {material} پیدا نشد؛ انبار مبدأ مشخص نیست و برگشت خودکار انجام نمی‌شود. ورود دستی برگشت را از صفحه‌ی موجودی انجام دهید."
               },
               "model": "warehouse.movement",
               "permission": "WorkOrder.Edit",
@@ -3331,7 +3331,7 @@
               "gate": "discipline",
               "missing": {
                 "en": "Work Order not found.",
-                "fa": "Work Order یافت نشد."
+                "fa": "دستور کار یافت نشد."
               },
               "model": "work.work-order",
               "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
@@ -3370,7 +3370,7 @@
                 {
                   "message": {
                     "en": "The Work Order is not under an active workflow.",
-                    "fa": "Work Order تحت گردش‌کار فعال نیست."
+                    "fa": "دستور کار تحت گردش‌کار فعال نیست."
                   },
                   "when": "coalesce(values.stage, '') == ''"
                 },
@@ -3465,7 +3465,7 @@
               "gate": "assignment",
               "missing": {
                 "en": "Work Order not found.",
-                "fa": "Work Order یافت نشد."
+                "fa": "دستور کار یافت نشد."
               },
               "model": "work.work-order",
               "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
@@ -3483,7 +3483,7 @@
                 {
                   "message": {
                     "en": "The Work Order is not under an active workflow.",
-                    "fa": "Work Order تحت گردش‌کار فعال نیست."
+                    "fa": "دستور کار تحت گردش‌کار فعال نیست."
                   },
                   "when": "coalesce(values.stage, '') == ''"
                 },
@@ -3584,7 +3584,7 @@
               "gate": "requirements",
               "missing": {
                 "en": "Work Order not found.",
-                "fa": "Work Order یافت نشد."
+                "fa": "دستور کار یافت نشد."
               },
               "model": "work.work-order",
               "permission": "WorkOrder.View|WorkOrder.Edit|Crew.Create|Crew.Edit"
@@ -3614,7 +3614,7 @@
                 {
                   "message": {
                     "en": "This row does not belong to this work order.",
-                    "fa": "این ردیف به این Work Order تعلق ندارد."
+                    "fa": "این ردیف به این دستور کار تعلق ندارد."
                   },
                   "when": "row['work-order'] != number(values.workOrderId)"
                 }
@@ -3685,7 +3685,7 @@
             "parameters": {
               "missing": {
                 "en": "Work Order not found.",
-                "fa": "Work Order یافت نشد."
+                "fa": "دستور کار یافت نشد."
               },
               "model": "work.work-order"
             },
@@ -3732,7 +3732,7 @@
                 {
                   "message": {
                     "en": "This Work Order must be governed by the central workflow but has no instance; it cannot advance through the legacy path.",
-                    "fa": "این Work Order باید تحت گردش‌کار مرکزی باشد و Instance ندارد؛ از مسیر Legacy قابل پیشروی نیست."
+                    "fa": "این دستور کار باید تحت گردش‌کار مرکزی باشد و نمونه‌ی در جریان ندارد؛ از مسیر قدیمی قابل پیشروی نیست."
                   },
                   "when": "startsWith(values.action, 'legacy-') and not isEmpty(values.since) and values.since != '0'"
                 }
@@ -3937,7 +3937,7 @@
               },
               "missing": {
                 "en": "The work request was not found.",
-                "fa": "Work Request پیدا نشد."
+                "fa": "درخواست کار پیدا نشد."
               },
               "model": "work.work-request",
               "permission": "WorkRequest.Approve"
@@ -3954,21 +3954,21 @@
                 {
                   "message": {
                     "en": "Only a planned request can be converted to a work order.",
-                    "fa": "فقط درخواست‌های در وضعیت Planned قابل تبدیل به WorkOrder هستند."
+                    "fa": "فقط درخواست‌های در وضعیت برنامه‌ریزی‌شده قابل تبدیل به دستور کار هستند."
                   },
                   "when": "values.status != 'planned'"
                 },
                 {
                   "message": {
                     "en": "This request has already been converted to a work order.",
-                    "fa": "این درخواست قبلاً به یک WorkOrder تبدیل شده."
+                    "fa": "این درخواست قبلاً به یک دستور کار تبدیل شده."
                   },
                   "when": "not isEmpty(values.linked)"
                 },
                 {
                   "message": {
                     "en": "An equipment is required to create a Work Order (this request only has a functional location; select the equipment in the convert form).",
-                    "fa": "برای ساخت WorkOrder باید یک تجهیز مشخص شود (این درخواست فقط به Functional Location وصل است؛ تجهیز را در فرم تبدیل انتخاب کنید)."
+                    "fa": "برای ساخت دستور کار باید یک تجهیز مشخص شود (این درخواست فقط به محل عملکردی وصل است؛ تجهیز را در فرم تبدیل انتخاب کنید)."
                   },
                   "when": "isEmpty(values.own) and isEmpty(values.equipmentId)"
                 }
@@ -4068,14 +4068,14 @@
                 {
                   "message": {
                     "en": "Invalid Work Order type.",
-                    "fa": "نوع WorkOrder نامعتبره."
+                    "fa": "نوع دستور کار نامعتبره."
                   },
                   "when": "values.type != 'Preventive' and values.type != 'Corrective' and values.type != 'Emergency' and values.type != 'Predictive'"
                 },
                 {
                   "message": {
                     "en": "The requester's organization domain / discipline is not defined; the originating discipline of the Work Order cannot be recorded.",
-                    "fa": "دامنه‌ی سازمانی/دیسیپلین درخواست‌دهنده مشخص نیست؛ دیسیپلین مبدأ Work Order ثبت نمی‌شود."
+                    "fa": "دامنه‌ی سازمانی/دیسیپلین درخواست‌دهنده مشخص نیست؛ دیسیپلین مبدأ دستور کار ثبت نمی‌شود."
                   },
                   "when": "coalesce(values.organization, '') == '' or coalesce(values.discipline, '') == ''"
                 }
@@ -4156,7 +4156,7 @@
       "redirect": "/p/work-request-details?id={id}",
       "success": {
         "en": "The work order was created from the request; find it in the work orders.",
-        "fa": "WorkOrder ساخته شد؛ آن را در دستورکارها ببینید."
+        "fa": "دستور کار ساخته شد؛ آن را در دستورکارها ببینید."
       }
     },
     "/a/work-request-create": {
@@ -4233,7 +4233,7 @@
       "redirect": "/p/work-requests",
       "success": {
         "en": "The work request was created.",
-        "fa": "Work Request ساخته شد."
+        "fa": "درخواست کار ساخته شد."
       }
     },
     "/a/work-request-reject": {
@@ -4273,7 +4273,7 @@
           {
             "message": {
               "en": "This action is performed through \"Convert to Work Order\".",
-              "fa": "این اقدام از مسیر «تبدیل به WorkOrder» انجام می‌شود."
+              "fa": "این اقدام از مسیر «تبدیل به دستور کار» انجام می‌شود."
             },
             "when": "values.actionType == 'convert'"
           }
@@ -6720,21 +6720,21 @@
         },
         {
           "label": {
-            "en": "OperatorError",
+            "en": "Operator error",
             "fa": "خطای اپراتور"
           },
           "value": "OperatorError"
         },
         {
           "label": {
-            "en": "DesignDeficiency",
+            "en": "Design deficiency",
             "fa": "نقص طراحی"
           },
           "value": "DesignDeficiency"
         },
         {
           "label": {
-            "en": "MaterialDefect",
+            "en": "Material defect",
             "fa": "عیب جنس"
           },
           "value": "MaterialDefect"
@@ -6790,7 +6790,7 @@
         },
         {
           "label": {
-            "en": "ElectricalFault",
+            "en": "Electrical fault",
             "fa": "خرابی برقی"
           },
           "value": "ElectricalFault"
@@ -10572,7 +10572,7 @@
           "kind": "text",
           "label": {
             "en": "Crew code",
-            "fa": "کد Crew"
+            "fa": "کد گروه کاری"
           },
           "labelHidden": false,
           "maxLength": 50,
@@ -10597,7 +10597,7 @@
           "kind": "text",
           "label": {
             "en": "Crew name",
-            "fa": "نام Crew"
+            "fa": "نام گروه کاری"
           },
           "labelHidden": false,
           "maxLength": 200,
@@ -10646,7 +10646,7 @@
       "submits": "/a/work-order-create-crew",
       "title": {
         "en": "Create a crew for this work order",
-        "fa": "ساخت Crew برای این WorkOrder"
+        "fa": "ساخت گروه کاری برای این دستور کار"
       }
     },
     "/f/work-order-create-crew/{id}": {
@@ -10663,7 +10663,7 @@
           "kind": "text",
           "label": {
             "en": "Crew code",
-            "fa": "کد Crew"
+            "fa": "کد گروه کاری"
           },
           "labelHidden": false,
           "maxLength": 50,
@@ -10688,7 +10688,7 @@
           "kind": "text",
           "label": {
             "en": "Crew name",
-            "fa": "نام Crew"
+            "fa": "نام گروه کاری"
           },
           "labelHidden": false,
           "maxLength": 200,
@@ -10737,7 +10737,7 @@
       "submits": "/a/work-order-create-crew",
       "title": {
         "en": "Create a crew for this work order",
-        "fa": "ساخت Crew برای این WorkOrder"
+        "fa": "ساخت گروه کاری برای این دستور کار"
       }
     },
     "/f/work-order-create/{id}": {
@@ -30495,7 +30495,7 @@
             ],
             "message": {
               "en": "This skill is already a required skill of this work order.",
-              "fa": "این مهارت از قبل به‌عنوان پیش‌نیاز این WorkOrder ثبت شده."
+              "fa": "این مهارت از قبل به‌عنوان پیش‌نیاز این دستور کار ثبت شده."
             },
             "set": "form"
           }
@@ -31094,7 +31094,7 @@
             ],
             "message": {
               "en": "This material is already a required material of this work order.",
-              "fa": "این متریال از قبل به‌عنوان نیاز این WorkOrder ثبت شده."
+              "fa": "این متریال از قبل به‌عنوان نیاز این دستور کار ثبت شده."
             },
             "set": "form"
           }
@@ -31263,7 +31263,7 @@
             "lookups": {},
             "message": {
               "en": "An equipment, asset or functional location is required (a request without a location is not accepted).",
-              "fa": "تجهیز، Asset یا Functional Location باید مشخص شود (درخواست بدون محل پذیرفته نمی‌شود)."
+              "fa": "تجهیز، دارایی یا محل عملکردی باید مشخص شود (درخواست بدون محل پذیرفته نمی‌شود)."
             },
             "missing": false,
             "show": {},
@@ -77344,7 +77344,7 @@
         "discipline-review": {
           "initial": true,
           "title": {
-            "en": "DisciplineReview",
+            "en": "Discipline review",
             "fa": "بازبینی دیسیپلین‌ها"
           }
         },

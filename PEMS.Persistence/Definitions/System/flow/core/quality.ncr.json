@@ -10,7 +10,7 @@
   },
   "payload": {
     "flow": { "slug": "ncr", "model": "ncr" },
-    "shared": { "disposition": [{ "kind": "set-field", "field": "dispositioned-by", "value": "employee" }, { "kind": "set-field", "field": "dispositioned-date", "value": "now" }] },
+    "shared": { "disposition": [{ "kind": "set-field", "field": "dispositioned-by", "value": "user.employee" }, { "kind": "set-field", "field": "dispositioned-date", "value": "now()" }] },
     "statuses": [
       { "slug": "open", "title": { "fa": "باز", "en": "Open" }, "initial": true },
       { "slug": "pending-approval", "title": { "fa": "در انتظار تأیید QA", "en": "Pending QA approval" } },
@@ -54,7 +54,7 @@
         "to": "closed",
         "gate": "approve",
         "inbox": false,
-        "effects": [{ "kind": "set-field", "field": "closed-by", "value": "employee" }, { "kind": "set-field", "field": "closed-date", "value": "now" }]
+        "effects": [{ "kind": "set-field", "field": "closed-by", "value": "user.employee" }, { "kind": "set-field", "field": "closed-date", "value": "now()" }]
       }
     ],
     "legacy": {

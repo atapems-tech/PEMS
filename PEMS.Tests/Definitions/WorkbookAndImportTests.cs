@@ -106,10 +106,10 @@ public sealed class WorkbookAndImportTests
     }
 
     [Theory]
-    [InlineData("""{ "model": "shop.item", "columns": ["colour", "-", "note", "-"], "key": "colour", "existing": "fill", "lookups": { "colour": { "code": "Code", "name": "Name", "aliases": "OtherNames" } } }""", null)]
+    [InlineData("""{ "model": "shop.item", "columns": ["colour", "-", "note", "-"], "key": "colour", "existing": "fill", "lookups": { "colour": { "code": "code", "name": "name", "aliases": "other-names" } } }""", null)]
     [InlineData("""{ "model": "shop.item", "columns": ["code", "colour"], "key": "code", "keyOptional": true }""", null)]
     [InlineData("""{ "model": "shop.item", "columns": ["code", "colour"], "key": "code", "keyOptional": "yes" }""", "/keyOptional")]
-    [InlineData("""{ "model": "shop.item", "columns": ["code"], "key": "code", "lookups": { "colour": { "name": "Name" } } }""", "/lookups/colour")]
+    [InlineData("""{ "model": "shop.item", "columns": ["code"], "key": "code", "lookups": { "colour": { "name": "name" } } }""", "/lookups/colour")]
     [InlineData("""{ "model": "shop.item", "columns": ["code"], "key": "code", "lookups": { "code": { "label": "Name" } } }""", "/lookups/code/label")]
     [InlineData("""{ "model": "shop.item", "columns": ["-", "code"], "key": "-" }""", "/key")]
     public void The_lookup_columns_of_the_import_are_checked(string json, string? pointer)

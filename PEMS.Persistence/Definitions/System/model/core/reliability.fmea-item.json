@@ -70,7 +70,7 @@
               "handler": "record.read",
               "model": "maintenance.failure-mode",
               "id": "field:failureModeId",
-              "missing": { "en": "The failure mode was not found.", "fa": "Failure Mode یافت نشد." },
+              "missing": { "en": "The failure mode was not found.", "fa": "حالت خرابی یافت نشد." },
               "permission": "RCMFMEA.Edit"
             },
             {

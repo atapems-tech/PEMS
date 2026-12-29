@@ -3,7 +3,7 @@ using PEMS.UI.Abstractions;
 namespace PEMS.UI.Components;
 
 // The view types of a record set: cards, kanban, calendar (Jalali and Gregorian) and timeline. They read the same endpoint as the data grid
-// (GridRequest / GridFields) and are configured from the field names of the entity (title, date, group), so a model gets a calendar or a status board by
+// (GridRequest) and are configured from the field names of the entity (title, date, group), so a model gets a calendar or a status board by
 // naming its fields, with no code.
 
 /// <summary>The fields of a row that the views show. Only <see cref="Title"/> is always needed; the others serve the view that uses them.</summary>

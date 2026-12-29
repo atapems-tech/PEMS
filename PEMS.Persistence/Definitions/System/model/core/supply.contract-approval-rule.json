@@ -51,7 +51,7 @@
           "when": "counts.same > 0",
           "message": {
             "en": "Another active rule already covers exactly this range and criticality class: change the priority or edit that rule.",
-            "fa": "یک قاعده‌ی فعال دیگر از قبل دقیقاً همین بازه/بحرانی‌بودن را پوشش می‌دهد - Priority را تغییر دهید یا قاعده‌ی موجود را ویرایش کنید."
+            "fa": "یک قاعده‌ی فعال دیگر از قبل دقیقاً همین بازه/بحرانی‌بودن را پوشش می‌دهد - اولویت را تغییر دهید یا قاعده‌ی موجود را ویرایش کنید."
           },
           "counts": {
             "same": {

@@ -15,11 +15,6 @@ public static class EntityLabel
         => label is null ? [] : IsTemplate(label) ? Placeholder.Matches(label).Select(m => m.Groups[1].Value).Distinct(StringComparer.Ordinal).ToList()
             : [label];
 
-    /// <summary>True for a property name, or a template with at least one placeholder and no stray brace.</summary>
-    public static bool IsWellFormed(string? label)
-        => !string.IsNullOrWhiteSpace(label)
-            && (!IsTemplate(label) || (Placeholder.IsMatch(label) && !Placeholder.Replace(label, "").Any(c => c is '{' or '}')));
-
     public static string Format(string label, Func<string, string?> text)
     {
         if (!IsTemplate(label)) return text(label) ?? "";

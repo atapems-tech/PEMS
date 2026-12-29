@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "fa": "درخواست کار", "en": "Work request" },
   "description": {
-    "fa": "درخواست کار روی جدول WorkRequests: قواعد ثبت (محل، ریسک، اولویت و مهلت SLA، حالت خرابی)، شماره‌ی WR-سال-ترتیب و اعلان HSE در تعریف است؛ ثبت از دستورهای record.create انجام می‌شود.",
-    "en": "The work request on the WorkRequests table: the rules of a new request (location, risk, derived priority and SLA dates, failure mode), the number WR-year-sequence and the HSE notice are data; requests are made by record.create actions."
+    "fa": "درخواست کار روی جدول WorkRequests: محل، ریسک، اولویت، مهلت‌ها (SLA) و حالت خرابی، شماره و اعلان HSE.",
+    "en": "The work request on the WorkRequests table: its location, risk, priority, due dates (SLA) and failure mode, its number and the HSE notice."
   },
   "payload": {
     "model": { "module": "work", "slug": "work-request", "titleField": "title" },
@@ -88,7 +88,7 @@
         "target": "assets.asset",
         "targetLabel": "asset-number",
         "labelWith": "model",
-        "mustExist": { "message": { "fa": "Asset انتخاب‌شده یافت نشد.", "en": "The selected asset was not found." } }
+        "mustExist": { "message": { "fa": "دارایی انتخاب‌شده یافت نشد.", "en": "The selected asset was not found." } }
       },
       {
         "slug": "functional-location",
@@ -97,7 +97,7 @@
         "target": "assets.functional-location",
         "targetLabel": "code",
         "labelWith": "model",
-        "mustExist": { "message": { "fa": "Functional Location انتخاب‌شده یافت نشد.", "en": "The selected functional location was not found." } }
+        "mustExist": { "message": { "fa": "محل عملکردی انتخاب‌شده یافت نشد.", "en": "The selected functional location was not found." } }
       },
       { "slug": "reported-condition", "title": { "fa": "وضعیت گزارش‌شده", "en": "Reported condition" }, "multiline": true, "maxLength": 2000 },
       {
@@ -238,7 +238,7 @@
           "when": "isEmpty(values.id) and (isEmpty(values.equipment) and isEmpty(values.asset) and isEmpty(values['functional-location']))",
           "field": "equipment",
           "message": {
-            "fa": "تجهیز، Asset یا Functional Location باید مشخص شود (درخواست بدون محل پذیرفته نمی‌شود).",
+            "fa": "تجهیز، دارایی یا محل عملکردی باید مشخص شود (درخواست بدون محل پذیرفته نمی‌شود).",
             "en": "An equipment, asset or functional location is required (a request without a location is not accepted)."
           }
         },
@@ -372,7 +372,7 @@
         "submitLabel": { "en": "Create", "fa": "ایجاد" },
         "save": {
           "permission": "WorkRequest.Create",
-          "success": { "en": "The work request was created.", "fa": "Work Request ساخته شد." },
+          "success": { "en": "The work request was created.", "fa": "درخواست کار ساخته شد." },
           "redirect": "/p/work-requests",
           "handler": "record.create",
           "map": ["*", { "priority": "requested-priority" }],
@@ -466,7 +466,7 @@
         "warnOnLeave": true,
         "save": {
           "permission": "WorkRequest.Approve",
-          "success": { "en": "The work order was created from the request; find it in the work orders.", "fa": "WorkOrder ساخته شد؛ آن را در دستورکارها ببینید." },
+          "success": { "en": "The work order was created from the request; find it in the work orders.", "fa": "دستور کار ساخته شد؛ آن را در دستورکارها ببینید." },
           "redirect": "/p/work-request-details?id={id}",
           "steps": [
             {
@@ -475,7 +475,7 @@
               "id": "field:id",
               "permission": "WorkRequest.Approve",
               "match": { "id": "id" },
-              "missing": { "fa": "Work Request پیدا نشد.", "en": "The work request was not found." }
+              "missing": { "fa": "درخواست کار پیدا نشد.", "en": "The work request was not found." }
             },
             {
               "as": "asked",
@@ -483,16 +483,16 @@
               "refuse": [
                 {
                   "when": "values.status != 'planned'",
-                  "message": { "fa": "فقط درخواست‌های در وضعیت Planned قابل تبدیل به WorkOrder هستند.", "en": "Only a planned request can be converted to a work order." }
+                  "message": { "fa": "فقط درخواست‌های در وضعیت برنامه‌ریزی‌شده قابل تبدیل به دستور کار هستند.", "en": "Only a planned request can be converted to a work order." }
                 },
                 {
                   "when": "not isEmpty(values.linked)",
-                  "message": { "fa": "این درخواست قبلاً به یک WorkOrder تبدیل شده.", "en": "This request has already been converted to a work order." }
+                  "message": { "fa": "این درخواست قبلاً به یک دستور کار تبدیل شده.", "en": "This request has already been converted to a work order." }
                 },
                 {
                   "when": "isEmpty(values.own) and isEmpty(values.equipmentId)",
                   "message": {
-                    "fa": "برای ساخت WorkOrder باید یک تجهیز مشخص شود (این درخواست فقط به Functional Location وصل است؛ تجهیز را در فرم تبدیل انتخاب کنید).",
+                    "fa": "برای ساخت دستور کار باید یک تجهیز مشخص شود (این درخواست فقط به محل عملکردی وصل است؛ تجهیز را در فرم تبدیل انتخاب کنید).",
                     "en": "An equipment is required to create a Work Order (this request only has a functional location; select the equipment in the convert form)."
                   }
                 }
@@ -573,12 +573,12 @@
               "deny": [
                 {
                   "when": "values.type != 'Preventive' and values.type != 'Corrective' and values.type != 'Emergency' and values.type != 'Predictive'",
-                  "message": { "fa": "نوع WorkOrder نامعتبره.", "en": "Invalid Work Order type." }
+                  "message": { "fa": "نوع دستور کار نامعتبره.", "en": "Invalid Work Order type." }
                 },
                 {
                   "when": "coalesce(values.organization, '') == '' or coalesce(values.discipline, '') == ''",
                   "message": {
-                    "fa": "دامنه‌ی سازمانی/دیسیپلین درخواست‌دهنده مشخص نیست؛ دیسیپلین مبدأ Work Order ثبت نمی‌شود.",
+                    "fa": "دامنه‌ی سازمانی/دیسیپلین درخواست‌دهنده مشخص نیست؛ دیسیپلین مبدأ دستور کار ثبت نمی‌شود.",
                     "en": "The requester's organization domain / discipline is not defined; the originating discipline of the Work Order cannot be recorded."
                   }
                 }
@@ -814,7 +814,7 @@
             "deny": [
               {
                 "when": "values.actionType == 'convert'",
-                "message": { "fa": "این اقدام از مسیر «تبدیل به WorkOrder» انجام می‌شود.", "en": "This action is performed through \"Convert to Work Order\"." }
+                "message": { "fa": "این اقدام از مسیر «تبدیل به دستور کار» انجام می‌شود.", "en": "This action is performed through \"Convert to Work Order\"." }
               }
             ]
           }

@@ -6,7 +6,7 @@
 (function () {
     'use strict';
 
-    var ROOTS = ['values', 'user', 'request'];
+    var Dom = window.PemsDom, ROOTS = ['values', 'user', 'request'];
 
     function parseNumber(text) {
         var s = String(text == null ? '' : text).trim();
@@ -20,14 +20,11 @@
 
     // the value of a field as the expression language sees it (the same typing as FormEngine.Typed on the server)
     function typedValue(form, field) {
-        var els = form.elements[field.name];
-        if (!els) return null;
-        var el = els.length !== undefined && !els.tagName ? els : els;
-        var list = el.length !== undefined && !el.tagName ? Array.prototype.slice.call(el) : [el];
-        var first = list[0];
+        var list = Dom.controls(form, field.name);
+        if (!list.length) return null;
         if (field.kind === 'checkbox' || field.kind === 'switch') return list.some(function (e) { return e.checked; });
         if (field.kind === 'radio') { var on = list.filter(function (e) { return e.checked; })[0]; return on ? on.value : null; }
-        var text = first.value;
+        var text = list[0].value;
         if (field.kind === 'number' || field.kind === 'money') return parseNumber(text);
         return text === '' || text == null ? null : text;
     }
@@ -53,11 +50,6 @@
             if (!compiled) return false;
             try { return compiled.condition(ctx); } catch (e) { return false; }
         }
-        function controls(name) {
-            var found = form.elements[name];
-            if (!found) return [];
-            return found.length !== undefined && !found.tagName ? Array.prototype.slice.call(found) : [found];
-        }
 
         function applyRules() {
             var values = {};
@@ -69,8 +61,10 @@
                 var readOnly = !!x.f.readOnly || ruleHolds(x.readOnly, ctx);
                 var cell = form.querySelector('[data-field="' + x.f.name + '"]');
                 if (cell) cell.hidden = !visible;
-                controls(x.f.name).forEach(function (el) {
-                    if (x.required || x.f.required) el.required = required && visible;
+                Dom.controls(form, x.f.name).forEach(function (el) {
+                    if (x.required || x.f.required) {
+                        if (el.pemsRequire) el.pemsRequire(required && visible); else el.required = required && visible;
+                    }
                     if (x.readOnly || x.f.readOnly) {
                         var types = 'readOnly' in el && el.type !== 'checkbox' && el.type !== 'radio' && el.tagName !== 'SELECT';
                         if (types) el.readOnly = readOnly; else el.disabled = readOnly;

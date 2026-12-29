@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "رسید ورودی (IRN)", "en": "Incoming receipt (IRN)" },
   "description": {
-    "fa": "رسید ورودی (IRN) روی جدول IrnReceipts: فهرست، سربرگ صفحه‌ی جزئیات، ساخت پیش‌نویس با شماره و گام‌های چرخه (ارسال، لغو، Disposition، تصمیم QA، رفع تعلیق) که گردش warehouse.irn می‌برد.",
+    "fa": "رسید ورودی (IRN) روی جدول IrnReceipts: فهرست، سربرگ صفحه‌ی جزئیات، ساخت پیش‌نویس با شماره و گام‌های چرخه (ارسال، لغو، تعیین تکلیف، تصمیم QA، رفع تعلیق) که گردش warehouse.irn می‌برد.",
     "en": "The incoming receipt (IRN) over the table IrnReceipts: the list, the head of the details page, the creation of a Draft with its IRN number and the steps of its lifecycle (submit, cancel, disposition, QA decision, hold resolution), which the flow warehouse.irn runs."
   },
   "payload": {
@@ -122,7 +122,7 @@
     "list": {
       "irn-receipts": {
         "title": { "en": "Incoming Receipts (IRN)", "fa": "رسیدهای ورودی (IRN)" },
-        "description": { "en": "Material receipts with the QC and disposition gate", "fa": "رسید مواد با گیت QC و Disposition" },
+        "description": { "en": "Material receipts with the QC and disposition gate", "fa": "رسید مواد با گیت QC و تعیین تکلیف" },
         "layout": "detail-page",
         "permission": "IRN.View",
         "columns": [
@@ -207,7 +207,7 @@
       },
       "irn-approve": {
         "columns": 1,
-        "title": { "en": "QA decision on the disposition", "fa": "تصمیم QA درباره‌ی Disposition" },
+        "title": { "en": "QA decision on the disposition", "fa": "تصمیم QA درباره‌ی تعیین تکلیف" },
         "submitLabel": { "en": "Decide", "fa": "ثبت تصمیم" },
         "save": {
           "permission": "IRN.View",
@@ -241,11 +241,11 @@
         "fields": [{ "name": "reason", "maxLength": 500 }]
       },
       "irn-disposition": {
-        "title": { "en": "Record the disposition of every line", "fa": "ثبت Disposition همه‌ی اقلام" },
+        "title": { "en": "Record the disposition of every line", "fa": "ثبت تعیین تکلیف همه‌ی اقلام" },
         "submitLabel": { "en": "Record", "fa": "ثبت" },
         "submitConfirm": { "en": "Record this disposition and start QA approval?", "fa": "این تفکیک ثبت و تأیید کنترل کیفیت شروع شود؟" },
         "step": { "take": "disposition", "comment": "notes", "values": { "field": ["mode", "notes"] } },
-        "save": { "permission": "IRN.View", "success": { "fa": "Disposition ثبت شد - در انتظار تأیید QA.", "en": "Disposition recorded - awaiting QA approval." } },
+        "save": { "permission": "IRN.View", "success": { "fa": "تعیین تکلیف ثبت شد - در انتظار تأیید QA.", "en": "Disposition recorded - awaiting QA approval." } },
         "fields": [
           {
             "name": "mode",
@@ -262,13 +262,13 @@
         ]
       },
       "irn-disposition-lines": {
-        "title": { "fa": "ارسال Disposition ثبت‌شده‌ی اقلام", "en": "Send the recorded disposition of the lines" },
+        "title": { "fa": "ارسال تعیین تکلیف ثبت‌شده‌ی اقلام", "en": "Send the recorded disposition of the lines" },
         "submitLabel": { "en": "Record", "fa": "ثبت" },
         "submitConfirm": { "en": "Record this disposition and start QA approval?", "fa": "این تفکیک ثبت و تأیید کنترل کیفیت شروع شود؟" },
         "step": { "take": "disposition-recorded", "comment": "notes", "values": { "notes": "field:notes" } },
         "save": {
           "permission": "IRN.View",
-          "success": { "fa": "Disposition ثبت شد - در انتظار تأیید QA.", "en": "Disposition recorded - awaiting QA approval." },
+          "success": { "fa": "تعیین تکلیف ثبت شد - در انتظار تأیید QA.", "en": "Disposition recorded - awaiting QA approval." },
           "steps": [
             {
               "handler": "values.compute",
@@ -312,7 +312,7 @@
         "title": { "en": "Incoming receipt", "fa": "رسید ورودی" },
         "description": {
           "en": "One IRN: lines, inspection result, disposition, QA approval, receiving against PO lines",
-          "fa": "یک IRN: اقلام، نتیجه‌ی بازرسی، Disposition، تأیید QA، دریافت از خطوط سفارش"
+          "fa": "یک IRN: اقلام، نتیجه‌ی بازرسی، تعیین تکلیف، تأیید QA، دریافت از خطوط سفارش"
         },
         "permission": "IRN.View",
         "parts": {
@@ -325,14 +325,14 @@
                 { "href": "/f/irn-add-line?irnReceiptId={{params.id}}", "text": { "en": "Add a line (Draft only)", "fa": "افزودن قلم (فقط پیش‌نویس)" } },
                 { "href": "/f/irn-submit?id={{params.id}}", "text": { "en": "Submit for inspection", "fa": "ارسال برای بازرسی" } },
                 { "href": "/f/irn-cancel?id={{params.id}}", "text": { "en": "Cancel the IRN", "fa": "لغو IRN" } },
-                { "href": "/f/irn-disposition?id={{params.id}}", "text": { "en": "Record the disposition (every line)", "fa": "ثبت Disposition (همه‌ی اقلام)" } },
+                { "href": "/f/irn-disposition?id={{params.id}}", "text": { "en": "Record the disposition (every line)", "fa": "ثبت تعیین تکلیف (همه‌ی اقلام)" } },
                 {
                   "href": "/f/irn-disposition-lines?id={{params.id}}",
-                  "text": { "fa": "ارسال Disposition ثبت‌شده‌ی اقلام", "en": "Send the disposition recorded line by line" }
+                  "text": { "fa": "ارسال تعیین تکلیف ثبت‌شده‌ی اقلام", "en": "Send the disposition recorded line by line" }
                 },
                 {
                   "href": "/f/irn-approve?id={{params.id}}",
-                  "text": { "en": "QA decision (approve or reject the disposition)", "fa": "تصمیم QA (تأیید یا رد Disposition)" }
+                  "text": { "en": "QA decision (approve or reject the disposition)", "fa": "تصمیم QA (تأیید یا رد تعیین تکلیف)" }
                 },
                 { "href": "/f/irn-receive-from-po?id={{params.id}}", "text": { "en": "Receive against an order line", "fa": "دریافت از خط سفارش" } },
                 { "href": "/p/irn-osd?id={{params.id}}", "text": { "en": "OS&D report", "fa": "گزارش OS&D" } },
@@ -381,9 +381,9 @@
     },
     "actions": {
       "irn-disposition-line": {
-        "title": { "fa": "ثبت Disposition یک قلم", "en": "Record the disposition of one line" },
+        "title": { "fa": "ثبت تعیین تکلیف یک قلم", "en": "Record the disposition of one line" },
         "permission": "IRN.View",
-        "success": { "fa": "Disposition این قلم ثبت شد.", "en": "The disposition of the line was recorded." },
+        "success": { "fa": "تعیین تکلیف این قلم ثبت شد.", "en": "The disposition of the line was recorded." },
         "redirect": "/p/irn-details?id={id}",
         "step": { "take": "disposition-line", "values": { "field": ["accepted", "rejected", "hold"], "line": "field:lineId" } }
       },

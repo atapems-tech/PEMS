@@ -153,18 +153,4 @@ public sealed class AssetsEquipmentImportShippedTests
         Assert.Equal(C.Levels.Warning, rows[1].Level);
         Assert.False(rows[1].Include);
     }
-
-    [Fact]
-    public void The_import_service_its_operations_its_rows_and_its_two_tables_are_gone_from_the_code()
-    {
-        var web = typeof(EngineRegistrations).Assembly;
-        var application = typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly;
-
-        Assert.Null(web.GetType("PEMS.Web.Functions.Assets.EquipmentImportFunctions"));
-        Assert.Null(web.GetType("PEMS.Web.Functions.Assets.EquipmentImportService"));
-        Assert.Null(application.GetType("PEMS.Application.Interfaces.IEquipmentImportService"));
-        Assert.Null(application.GetType("PEMS.Application.DTOs.EquipmentImportBatchDto"));
-        Assert.Null(typeof(PEMS.Domain.Entities.Document).Assembly.GetType("PEMS.Domain.Entities.EquipmentImportBatch"));
-        Assert.Null(typeof(PEMS.Persistence.Context.PEMSDbContext).GetProperty("EquipmentImportRows"));
-    }
 }

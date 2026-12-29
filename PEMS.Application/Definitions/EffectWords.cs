@@ -29,8 +29,9 @@ public sealed class EffectWords(JsonObject? model, string? culture)
     private string Value(JsonObject effect) => effect["value"] switch
     {
         null => Say(_fa, "effect.noValue"),
-        var v when Word(v) is "now" or "user" => Say(_fa, "effect.value." + Word(v)),
-        var v => Word(v) ?? v.ToJsonString(),
+        var v when Word(v) is "now()" => Say(_fa, "effect.value.now"),
+        var v when Word(v) is "user.name" or "user.employee" => Say(_fa, "effect.value.user"),
+        var v => (Word(v) ?? v.ToJsonString()).Trim('\''),
     };
 
     private string Told(JsonObject effect)

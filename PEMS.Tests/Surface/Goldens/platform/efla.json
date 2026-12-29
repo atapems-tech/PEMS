@@ -173,11 +173,11 @@
         ],
         "lookups": {
           "equipment": {
-            "code": "TagNumber",
-            "entity": "Equipment",
+            "code": "tag-number",
             "match": [
               "code"
             ],
+            "model": "assets.equipment",
             "source": "tag-number"
           },
           "functional-location": {

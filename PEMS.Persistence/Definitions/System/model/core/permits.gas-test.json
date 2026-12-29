@@ -137,7 +137,7 @@
               "model": "permits.permit",
               "match": { "id": "rowId" },
               "where": { "is-active": true },
-              "missing": { "fa": "Permit پیدا نشد.", "en": "The permit was not found." },
+              "missing": { "fa": "مجوز کار پیدا نشد.", "en": "The permit was not found." },
               "permission": "GasTest.Create",
               "values": { "rowId": "field:permitId" }
             },
@@ -189,7 +189,7 @@
                 {
                   "when": "values.found != 'true'",
                   "message": {
-                    "fa": "دوره‌ی اعتبار تست گاز برای این نوع Permit پیکربندی نشده - با مدیر سیستم تماس بگیرید.",
+                    "fa": "دوره‌ی اعتبار تست گاز برای این نوع مجوز کار پیکربندی نشده - با مدیر سیستم تماس بگیرید.",
                     "en": "The validity period of gas tests is not set for this permit type: contact the administrator."
                   }
                 },
@@ -293,7 +293,7 @@
             { "when": "isEmpty(values.reason)", "message": { "fa": "دلیل ابطال الزامی است.", "en": "The reason of the invalidation is required." } },
             {
               "when": "number(row.permit) != number(values.permitId)",
-              "message": { "fa": "این تست گاز متعلق به این Permit نیست.", "en": "This gas test does not belong to this permit." }
+              "message": { "fa": "این تست گاز متعلق به این مجوز کار نیست.", "en": "This gas test does not belong to this permit." }
             }
           ]
         },

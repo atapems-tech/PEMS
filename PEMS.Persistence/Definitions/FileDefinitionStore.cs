@@ -26,13 +26,13 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDisposable
     private FileSystemWatcher? _watcher;
     private Timer? _debounce;
     private volatile Snapshot _snapshot =
-        new(new Dictionary<string, PublishedDefinition>(), [], [], new Dictionary<string, string?>(), new Dictionary<string, IReadOnlyList<string>>());
+        new(new Dictionary<string, PublishedDefinition>(), [], [], new Dictionary<string, IReadOnlyList<string>>());
     private long _generation;
 
-    // Descriptions by key (the seeder ships them); FileKeys: the keys each file gave, so an invalid container keeps its last good definitions
+    // FileKeys: the keys each file gave, so an invalid container keeps its last good definitions
     private sealed record Snapshot(IReadOnlyDictionary<string, PublishedDefinition> ByKey, IReadOnlyList<PublishedDefinition> All,
         IReadOnlyList<DefinitionFileProblem> Problems,
-        IReadOnlyDictionary<string, string?> Descriptions, IReadOnlyDictionary<string, IReadOnlyList<string>> FileKeys);
+        IReadOnlyDictionary<string, IReadOnlyList<string>> FileKeys);
 
     public FileDefinitionStore(IEnumerable<IDefinitionPart> kinds, DefinitionLimits limits, DefinitionFileOptions options,
         ILogger<FileDefinitionStore>? log = null)
@@ -61,17 +61,12 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDisposable
 
     private static string KeyOf(string appKey, string kind, string key) => appKey + "|" + kind + "|" + key;
 
-    /// <summary>The description (TranslatableText JSON) of a loaded definition: its file's, or the held definition's in its container; null when it has
-    /// none.</summary>
-    public string? DescriptionOf(string kind, string key, string appKey = "core") => _snapshot.Descriptions.GetValueOrDefault(KeyOf(appKey, kind, key));
-
     public void Reload()
     {
         lock (_gate)
         {
             var previous = _snapshot;
             var found = new Dictionary<string, PublishedDefinition>(StringComparer.Ordinal);
-            var descriptions = new Dictionary<string, string?>(StringComparer.Ordinal);
             var fileKeys = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
             var owners = new Dictionary<(string Kind, string Key), string>();   // one file or container per (kind, key)
             var problems = new List<DefinitionFileProblem>();
@@ -85,17 +80,13 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDisposable
                     var rel = Path.GetRelativePath(_folder, file).Replace('\\', '/');
                     var before = problems.Count;
                     var defs = Load(file, rel, problems, modules);
-                    foreach (var (def, _) in defs)
+                    foreach (var def in defs)
                         if (!DefinitionSections.Claim(owners, def.AppKey + "|" + def.Kind, def.Key, rel, out var other))
                             problems.Add(new DefinitionFileProblem(rel, "",
                                 $"The {def.Kind} '{def.Key}' is also in {other}; a definition has one file or container."));
                     if (problems.Count != before) continue;
-                    fileKeys[rel] = defs.Select(d => KeyOf(d.Definition.AppKey, d.Definition.Kind, d.Definition.Key)).ToList();
-                    foreach (var (def, description) in defs)
-                    {
-                        found[KeyOf(def.AppKey, def.Kind, def.Key)] = def;
-                        descriptions[KeyOf(def.AppKey, def.Kind, def.Key)] = description;
-                    }
+                    fileKeys[rel] = defs.Select(d => KeyOf(d.AppKey, d.Kind, d.Key)).ToList();
+                    foreach (var def in defs) found[KeyOf(def.AppKey, def.Kind, def.Key)] = def;
                 }
             }
             // a file that is invalid now keeps the last good version of the same key (of every key the file gave)
@@ -105,7 +96,6 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDisposable
                     if (!found.ContainsKey(key) && previous.ByKey.TryGetValue(key, out var good))
                     {
                         found[key] = good;
-                        descriptions[key] = previous.Descriptions.GetValueOrDefault(key);
                         if (previous.FileKeys.TryGetValue(p.File, out var kept)) fileKeys[p.File] = kept;
                     }
             }
@@ -114,14 +104,14 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDisposable
                 foreach (var key in keys.Where(found.ContainsKey))
                     found[key] = found[key] with { Module = modules.ModuleOf(KindOf(file), Path.GetFileNameWithoutExtension(file)) };
             _snapshot = new Snapshot(found, found.Values.OrderBy(d => d.AppKey).ThenBy(d => d.Kind).ThenBy(d => d.Key).ToList(),
-                problems, descriptions, fileKeys);
+                problems, fileKeys);
             Interlocked.Increment(ref _generation);
             foreach (var p in problems) _log?.LogWarning("Definition file {File}{Pointer}: {Message}", p.File, p.Pointer, p.Message);
         }
         Reloaded?.Invoke();
     }
 
-    private IReadOnlyList<(PublishedDefinition Definition, string? Description)> Load(string path, string rel, List<DefinitionFileProblem> problems,
+    private IReadOnlyList<PublishedDefinition> Load(string path, string rel, List<DefinitionFileProblem> problems,
         ModuleContents modules)
     {
         void Bad(string pointer, string message) => problems.Add(new DefinitionFileProblem(rel, pointer, message));
@@ -149,18 +139,17 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDisposable
             Bad("/" + unknown, $"\"{unknown}\" is not a property of the envelope.");
         var version = WholeNumber(root["version"]) is { } n and > 0 ? n : 1;
         CheckTexts(root, "", Bad);
-        var description = root["description"]?.ToJsonString();
 
         if (kind == DefinitionSections.Module) modules.Add(key, payload);
-        return Held(new PublishedDefinition(kind, key, appKey, version, "", "", root["title"]?.ToJsonString()), payload, description, Bad);
+        return Held(new PublishedDefinition(kind, key, appKey, version, "", "", root["title"]?.ToJsonString()), payload, Bad);
     }
 
     /// <summary>The parts of a file, each checked by the check of its kind and held to the size limit.</summary>
-    private List<(PublishedDefinition, string?)> Held(PublishedDefinition file, JsonObject payload, string? description, Action<string, string> bad)
+    private List<PublishedDefinition> Held(PublishedDefinition file, JsonObject payload, Action<string, string> bad)
     {
         var container = DefinitionSections.Expand(file.Kind, file.Key, payload, _pieces);
         foreach (var e in container.Problems) bad("/payload" + e.Pointer, e.Message);
-        var given = new List<(PublishedDefinition, string?)>();
+        var given = new List<PublishedDefinition>();
         foreach (var held in container.Definitions)
         {
             var at = "/payload" + held.Pointer;
@@ -171,9 +160,8 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDisposable
                 continue;
             }
             foreach (var e in handler.Validate(held.PayloadJson, _limits)) bad("/payload" + held.At(e.Pointer), $"{held.Kind} '{held.Key}': {e.Message}");
-            var (title, about) = held.TextsIn(file.TitleJson, description);
-            given.Add((new PublishedDefinition(held.Kind, held.Key, held.AppKey ?? file.AppKey, held.Version ?? file.VersionNumber, held.PayloadJson,
-                Hash(held.PayloadJson), title) { Model = file.Kind == DefinitionSections.Model ? file.Key : null }, about));
+            given.Add(new PublishedDefinition(held.Kind, held.Key, held.AppKey ?? file.AppKey, held.Version ?? file.VersionNumber, held.PayloadJson,
+                Hash(held.PayloadJson), held.TextsIn(file.TitleJson, null).Title) { Model = file.Kind == DefinitionSections.Model ? file.Key : null });
         }
         return given;
     }

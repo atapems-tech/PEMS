@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "en": "Diagnose a responsibility", "fa": "تشخیص مسئولیت" },
   "description": {
-    "en": "The baseline Diagnose of the part catalogue administration: who the resolver would choose for a responsibility, a requester and a commodity group, and who it leaves out and why (page definition, SCRUM-947)",
-    "fa": "تشخیص مدیریت کاتالوگ قطعه: Resolver برای یک مسئولیت، درخواست‌دهنده و گروه کالایی چه کسی را انتخاب می‌کند و چه کسانی را کنار می‌گذارد (تعریف صفحه)"
+    "en": "Who is chosen for a responsibility, a requester and a commodity group, and who is left out and why.",
+    "fa": "برای یک مسئولیت، درخواست‌دهنده و گروه کالایی چه کسی انتخاب می‌شود و چه کسانی کنار گذاشته می‌شوند و چرا."
   },
   "payload": {
     "screen": { "module": "part-catalogue", "slug": "admin-diagnose" },
@@ -92,7 +92,7 @@
             "order": "code"
           },
           "pc-admin-preview-lines": {
-            "title": { "en": "Part Catalogue: resolver diagnosis", "fa": "کاتالوگ قطعه: تشخیص Resolver" },
+            "title": { "en": "Part Catalogue: resolver diagnosis", "fa": "کاتالوگ قطعه: تشخیص تعیین‌کننده" },
             "permission": "PartCatalogue.Admin",
             "provider": "actor-resolution",
             "parameters": { "key": "key", "requester": "requesterEmployeeId", "context": { "CommodityGroup1Id": "commodityGroupId" } }

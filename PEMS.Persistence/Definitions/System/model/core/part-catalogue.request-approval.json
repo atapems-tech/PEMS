@@ -39,7 +39,7 @@
     "access": { "everyone": ["read"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "request" }] } },
     "list": {
       "pc-request-approvals": {
-        "title": { "en": "Part Catalogue request: History", "fa": "درخواست کاتالوگ قطعه: History" },
+        "title": { "en": "Part Catalogue request: History", "fa": "درخواست کاتالوگ قطعه: تاریخچه" },
         "table": "data-grid",
         "columns": [
           { "key": "actionDate", "width": 150, "type": "date" },

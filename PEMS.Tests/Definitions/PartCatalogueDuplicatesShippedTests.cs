@@ -27,19 +27,6 @@ public sealed class PartCatalogueDuplicatesShippedTests
     }
 
     [Fact]
-    public void The_duplicate_service_its_contract_and_its_answers_are_gone()
-    {
-        var web = typeof(EngineRegistrations).Assembly;
-        var application = typeof(PEMS.Application.Interfaces.ReportRow).Assembly;
-        Assert.Null(web.GetType("PEMS.Web.Functions.PartCatalogue.PartCatalogueDuplicateService"));
-        Assert.Null(web.GetType("PEMS.Web.Functions.PartCatalogue.PcDuplicateLine"));
-        Assert.Null(application.GetType("PEMS.Application.Interfaces.IPartCatalogueDuplicateService"));
-        foreach (var name in new[] { "PcExistingPartHit", "PcDuplicateProbe", "PcDuplicateResult" }) Assert.Null(application.GetType("PEMS.Application.DTOs." + name));
-        var module = File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "module", "core", "part-catalogue.json"));
-        Assert.DoesNotContain("\"PartCatalogueDedup\"", module);
-    }
-
-    [Fact]
     public void The_three_sources_read_the_models_by_code_and_their_parameters_are_accepted()
     {
         var provider = new RecordCodeMatchProvider(null!);

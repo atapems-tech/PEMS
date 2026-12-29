@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "fa": "تأیید هزینه‌ی ایاب‌وذهاب", "en": "Travel cost claim approval" },
   "description": {
-    "en": "Travel cost claim approval: the flow of the model services.travel-cost-claim, converted from the record workflow services-travel-cost-approval (SCRUM-1308). Its records, history and open tasks are cut over once (legacy).",
-    "fa": "تأیید هزینه‌ی ایاب‌وذهاب: گردش کار مدل services.travel-cost-claim، برگردانده از گردش کار رکورد services-travel-cost-approval (SCRUM-1308). رکوردها، تاریخچه و کارهای باز آن یک بار منتقل می‌شوند (legacy)."
+    "en": "A travel cost claim from the manager's approval through the check to the payment.",
+    "fa": "هزینه‌ی ایاب‌وذهاب از تأیید مدیر و بررسی تا پرداخت."
   },
   "payload": {
     "flow": { "slug": "approval", "model": "travel-cost-claim" },

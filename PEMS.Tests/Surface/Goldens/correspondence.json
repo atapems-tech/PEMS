@@ -8179,7 +8179,7 @@
             "lookups": {},
             "message": {
               "en": "Only a step that is still pending can be reassigned.",
-              "fa": "فقط مرحله‌ی هنوز بلاتکلیف (Pending) قابل جایگزینی است."
+              "fa": "فقط مرحله‌ی هنوز بلاتکلیف قابل جایگزینی است."
             },
             "missing": false,
             "on": "update",
@@ -8236,7 +8236,7 @@
             "lookups": {},
             "message": {
               "en": "This user does not hold the approve permission of correspondence.",
-              "fa": "این کاربر مجوز Approve مکاتبات را ندارد."
+              "fa": "این کاربر مجوز تأیید مکاتبات را ندارد."
             },
             "missing": false,
             "on": "update",

@@ -49,7 +49,7 @@
         {
           "when": "values.approver != row.approver and row.status != 'Pending'",
           "on": "update",
-          "message": { "fa": "فقط مرحله‌ی هنوز بلاتکلیف (Pending) قابل جایگزینی است.", "en": "Only a step that is still pending can be reassigned." }
+          "message": { "fa": "فقط مرحله‌ی هنوز بلاتکلیف قابل جایگزینی است.", "en": "Only a step that is still pending can be reassigned." }
         },
         {
           "when": "values.approver != row.approver and lookups.letter['registered-by'] == values.approver",
@@ -67,7 +67,7 @@
           "when": "values.approver != row.approver and counts.holds == 0",
           "on": "update",
           "counts": { "holds": { "holder": { "user": "approver", "permission": "Correspondence.Approve" } } },
-          "message": { "fa": "این کاربر مجوز Approve مکاتبات را ندارد.", "en": "This user does not hold the approve permission of correspondence." }
+          "message": { "fa": "این کاربر مجوز تأیید مکاتبات را ندارد.", "en": "This user does not hold the approve permission of correspondence." }
         }
       ]
     },

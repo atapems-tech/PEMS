@@ -14,7 +14,7 @@
         "model": "permits.permit",
         "match": { "id": "rowId" },
         "where": { "is-active": true },
-        "missing": { "fa": "یکی از Permit ها پیدا نشد.", "en": "One of the permits was not found." },
+        "missing": { "fa": "یکی از مجوز کار‌ها پیدا نشد.", "en": "One of the permits was not found." },
         "permission": "Simops.Create",
         "values": { "rowId": "field:permitId" }
       },
@@ -30,7 +30,7 @@
       },
       "conflict-of-this-permit": {
         "when": "number(row['permit-a']) != number(values.permitId) and number(row['permit-b']) != number(values.permitId)",
-        "message": { "fa": "این تعارض متعلق به این Permit نیست.", "en": "This conflict does not belong to this permit." }
+        "message": { "fa": "این تعارض متعلق به این مجوز کار نیست.", "en": "This conflict does not belong to this permit." }
       }
     },
     "storage": {
@@ -143,7 +143,7 @@
             {
               "as": "two",
               "handler": "values.compute",
-              "refuse": [{ "when": "number(values.a) == number(values.b)", "message": { "fa": "دو Permit باید متفاوت باشند.", "en": "The two permits must differ." } }],
+              "refuse": [{ "when": "number(values.a) == number(values.b)", "message": { "fa": "دو مجوز کار باید متفاوت باشند.", "en": "The two permits must differ." } }],
               "values": { "a": "field:permitId", "b": "field:otherPermitId" }
             },
             { "use": "permit-of-the-pair" },
@@ -188,7 +188,7 @@
                     "fields": ["permit-a", "permit-b"],
                     "symmetric": true,
                     "where": { "is-active": true },
-                    "message": { "fa": "تعارضی برای این جفت Permit از قبل ثبت شده.", "en": "A conflict of these two permits is already recorded." }
+                    "message": { "fa": "تعارضی برای این جفت مجوز کار از قبل ثبت شده.", "en": "A conflict of these two permits is already recorded." }
                   }
                 ],
                 "map": ["basis", "severity", { "a": "permit-a", "b": "permit-b" }]

@@ -1993,7 +1993,7 @@
       "parameters": {
         "steps": [
           {
-            "as": "row",
+            "as": "head",
             "handler": "record.create",
             "parameters": {
               "defaults": {
@@ -2025,7 +2025,7 @@
               }
             },
             "values": {
-              "parentId": "step:row.id"
+              "parentId": "step:head.id"
             }
           }
         ]

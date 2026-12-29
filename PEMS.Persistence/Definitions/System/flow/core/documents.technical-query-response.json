@@ -9,13 +9,13 @@
     "statuses": [
       {
         "slug": "pending-response",
-        "title": { "fa": "در انتظار پاسخ", "en": "PendingResponse" },
+        "title": { "fa": "در انتظار پاسخ", "en": "Pending response" },
         "initial": true,
         "vote": { "participants": { "given": true }, "strategy": "last", "empty": "approve", "approve": "respond" }
       },
       {
         "slug": "pending-confirmation",
-        "title": { "fa": "در انتظار تأیید ثبت‌کننده", "en": "PendingConfirmation" },
+        "title": { "fa": "در انتظار تأیید ثبت‌کننده", "en": "Pending confirmation" },
         "vote": { "participants": { "given": true }, "strategy": "last", "empty": "approve", "approve": "confirm", "reject": "reopen" }
       },
       { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true }

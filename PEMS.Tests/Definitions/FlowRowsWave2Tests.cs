@@ -18,7 +18,7 @@ public sealed class FlowRowsWave2Tests
                     "transitions": { "model": "wq.transition", "match": { "work-space": "work-space" }, "from": "from-status", "to": "to-status" },
                     "field": "work-item-status",
                     "mirror": { "field": "status", "by": "category", "values": { "ToDo": "pending", "InProgress": "in-progress", "Done": "completed" } },
-                    "onFinal": [ { "kind": "set-field", "field": "completed-date", "value": "now" } ], "onReopen": [ { "kind": "set-field", "field": "completed-date", "value": null } ],
+                    "onFinal": [ { "kind": "set-field", "field": "completed-date", "value": "now()" } ], "onReopen": [ { "kind": "set-field", "field": "completed-date", "value": null } ],
                     "gate": "transition" },
           "statuses": [ { "slug": "pending", "title": { "fa": "در انتظار", "en": "Pending" }, "initial": true }, { "slug": "in-progress", "title": { "fa": "در جریان", "en": "In progress" } },
                         { "slug": "completed", "title": { "fa": "انجام‌شده", "en": "Completed" }, "final": true } ],

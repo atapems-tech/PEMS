@@ -30,7 +30,7 @@
                 {
                   "message": {
                     "en": "Only Draft insights can be reviewed (current status: {status}).",
-                    "fa": "فقط بینش‌های Draft قابل‌بازبینی هستند (وضعیت فعلی: {status})."
+                    "fa": "فقط بینش‌های پیش‌نویس قابل‌بازبینی هستند (وضعیت فعلی: {status})."
                   },
                   "when": "values.status != 'Draft'"
                 }
@@ -106,7 +106,7 @@
                 {
                   "message": {
                     "en": "Only Draft insights can be reviewed (current status: {status}).",
-                    "fa": "فقط بینش‌های Draft قابل‌بازبینی هستند (وضعیت فعلی: {status})."
+                    "fa": "فقط بینش‌های پیش‌نویس قابل‌بازبینی هستند (وضعیت فعلی: {status})."
                   },
                   "when": "values.status != 'Draft'"
                 }
@@ -219,7 +219,7 @@
                 {
                   "message": {
                     "en": "There is not enough real data (bad actors, Pareto, PM compliance) for an insight; nothing was sent to the AI model.",
-                    "fa": "داده‌ی واقعی کافی (Bad Actor/Pareto/PM Compliance) برای تولید بینش وجود ندارد - هیچ درخواستی به مدل هوش‌مصنوعی ارسال نشد."
+                    "fa": "داده‌ی واقعی کافی (تجهیزات پرخرابی، Pareto، انطباق PM) برای تولید بینش وجود ندارد - هیچ درخواستی به مدل هوش‌مصنوعی ارسال نشد."
                   },
                   "when": "values.bn == '0' and values.mn == '0' and number(coalesce(values.total, 0)) == 0"
                 }
@@ -296,7 +296,7 @@
       "redirect": "/p/reliability-ai-insights",
       "success": {
         "en": "New draft insights were generated; an engineer must review them.",
-        "fa": "بینش‌های جدید (Draft) تولید شد - نیازمند بازبینی مهندس است."
+        "fa": "بینش‌های جدید تولید شد - نیازمند بازبینی مهندس است."
       }
     },
     "/a/reliability-cbm-strategy-create": {
@@ -378,7 +378,7 @@
       "redirect": "/p/reliability-condition-monitoring?equipmentId={equipmentId}",
       "success": {
         "en": "CBM strategy created; build a plan from Maintenance Strategies to schedule it.",
-        "fa": "استراتژی CBM ساخته شد - برای زمان‌بندی واقعی، از Maintenance Strategies یک Plan بسازید."
+        "fa": "استراتژی CBM ساخته شد - برای زمان‌بندی واقعی، از استراتژی‌های نگهداری یک برنامه بسازید."
       }
     },
     "/a/reliability-cm-point-create": {
@@ -395,15 +395,15 @@
               "refuse": [
                 {
                   "message": {
-                    "en": "The variable type is not valid. Allowed values: Vibration, Temperature, Pressure, Flow, Current, Voltage, Lubrication, OilAnalysis, Thermography, Acoustic, ProcessDeviation",
-                    "fa": "نوع متغیر نامعتبر است. مقادیر مجاز: Vibration, Temperature, Pressure, Flow, Current, Voltage, Lubrication, OilAnalysis, Thermography, Acoustic, ProcessDeviation"
+                    "en": "The variable type is not valid. Allowed values: vibration, temperature, pressure, flow, current, voltage, lubrication, oil analysis, thermography, acoustic, process deviation",
+                    "fa": "نوع متغیر نامعتبر است. مقادیر مجاز: ارتعاش، دما، فشار، جریان سیال، جریان الکتریکی، ولتاژ، روانکاری، آنالیز روغن، ترموگرافی، آکوستیک، انحراف فرآیند"
                   },
                   "when": "not (values.type in choices['reliability.condition-point.variable-type'])"
                 },
                 {
                   "message": {
                     "en": "The tag of the monitoring point is required.",
-                    "fa": "Tag نقطه‌ی پایش الزامی است."
+                    "fa": "تگ نقطه‌ی پایش الزامی است."
                   },
                   "when": "isEmpty(values.tag)"
                 }
@@ -504,7 +504,7 @@
               },
               "missing": {
                 "en": "The evaluation profile is not valid.",
-                "fa": "Evaluation Profile معتبر نیست."
+                "fa": "پروفایل ارزیابی معتبر نیست."
               },
               "model": "maintenance.evaluation-profile",
               "permission": "Reliability.Edit",
@@ -10243,14 +10243,14 @@
               "key": "anyLinkedJobPlanRequiresLOTO",
               "label": {
                 "en": "A job plan needs LOTO",
-                "fa": "Job Plan نیازمند LOTO"
+                "fa": "طرح کار نیازمند LOTO"
               }
             },
             "anyLinkedJobPlanRequiresPermit": {
               "key": "anyLinkedJobPlanRequiresPermit",
               "label": {
                 "en": "A job plan needs a permit",
-                "fa": "Job Plan نیازمند مجوز"
+                "fa": "طرح کار نیازمند مجوز"
               }
             },
             "availabilityPercent": {

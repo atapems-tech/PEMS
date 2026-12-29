@@ -109,19 +109,27 @@ public sealed class EntityCatalogShippedTests
     }
 
     [Fact]
-    public void Every_table_a_shipped_import_names_is_found()
+    public void Every_list_a_shipped_import_names_is_a_model_with_the_fields_it_names()
     {
-        static IEnumerable<string> Named(JsonNode? node, bool import) => node switch
+        static RecordModel Model(string key) => ModelRecords.Parse(key.Split('.')[0], key.Split('.')[1], ShippedDefinitions.Payload("model", key));
+        static IEnumerable<string> Names(JsonNode? spec, string part) => (spec?[part] as JsonObject ?? []).Select(p => p.Key);
+        var lists = 0;
+        foreach (var stage in ShippedDefinitions.All("action").Select(a => (JsonObject)a.Envelope["payload"]!).Where(a => (string?)a["handler"] == StagedImportStageAction.HandlerKey))
         {
-            JsonObject o => (import && o["entity"] is JsonValue v && v.TryGetValue<string>(out var table) ? [table] : Enumerable.Empty<string>())
-                .Concat(o.SelectMany(p => Named(p.Value, import || p.Key is "stage" or "revisions" or "submissions" or "fill"))),
-            JsonArray a => a.SelectMany(n => Named(n, import)),
-            _ => [],
-        };
-        var catalog = EntityCatalog.Default();
-        var named = ShippedDefinitions.Containers("model").SelectMany(m => Named(m, false)).Distinct().ToList();
-        Assert.Contains("Equipment", named);
-        Assert.Empty(named.Where(n => catalog.Get(n) is null));
+            var profile = (JsonObject)stage["parameters"]!;
+            var parts = (profile["groups"] as JsonObject ?? []).Where(g => g.Value!["lookups"] is not null)
+                .Select(g => (Of: (string)g.Value!["model"]!, Part: (JsonObject)g.Value!)).Append(((string)profile["model"]!, profile));
+            foreach (var (of, part) in parts)
+                foreach (var (name, spec) in part["lookups"] as JsonObject ?? [])
+                {
+                    var list = Model(Model(of).Field(name)?.Target ?? (string)spec!["model"]!);
+                    var fields = new[] { "code", "name", "aliases", "parent" }.Select(p => (string?)spec![p]).OfType<string>()
+                        .Concat(Names(spec, "scope")).Concat(Names(spec!["create"], "values"));
+                    Assert.All(fields, field => Assert.True(RecordFields.Of(list, field) is not null, $"{of} {name}: {list.Key} has no {field}"));
+                    lists++;
+                }
+        }
+        Assert.True(lists > 15);
     }
 
     [Fact]

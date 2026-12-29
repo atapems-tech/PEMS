@@ -40,7 +40,7 @@
         {
           "set": "form",
           "fields": ["work-order", "material-item"],
-          "message": { "fa": "این متریال از قبل به‌عنوان نیاز این WorkOrder ثبت شده.", "en": "This material is already a required material of this work order." }
+          "message": { "fa": "این متریال از قبل به‌عنوان نیاز این دستور کار ثبت شده.", "en": "This material is already a required material of this work order." }
         }
       ],
       "validation": [

@@ -10,60 +10,57 @@ namespace PEMS.Persistence.Services;
 /// <summary>The model designer: its fields and their choices.</summary>
 public sealed partial class DefinitionDesigner
 {
-    public async Task<(bool Success, string? Error)> SaveModelFieldAsync(string reference, string? self, string? slug, string titleEn, string titleFa,
-        string? type, string? maxLength, string? precision, string? scale, string? required, string? defaultValue, string? target, string? formula,
-        string? readRoles, string? writeRoles, string? helpEn, string? helpFa, string actor,
-        string? choices = null, string? values = null)
+    public async Task<(bool Success, string? Error)> SaveModelFieldAsync(string reference, ModelFieldInput input, string actor)
     {
-        if (Unnamed(titleEn, titleFa) is { } unnamed) return (false, unnamed);
-        if (Halved(helpEn, helpFa) is { } halved) return (false, halved);
+        if (Unnamed(input.TitleEn, input.TitleFa) is { } unnamed) return (false, unnamed);
+        if (Halved(input.HelpEn, input.HelpFa) is { } halved) return (false, halved);
         var (found, current, published) = await ReadAsync(reference);
         if (found is null) return (false, Say("package.definitionDoesNotExist", reference));
         if (found.Kind != SlugKinds.Model) return (false, Say("designer.fieldsBelongToModel"));
-        var now = Clean(type) is null && current is not null ? FieldOf(current, Clean(self)) : null;   // a form with a fixed type sends none: it stays
-        var kind = Clean(type) ?? Str(now?["type"]);
+        var now = Clean(input.Type) is null && current is not null ? FieldOf(current, Clean(input.Self)) : null;   // a form with a fixed type sends none: it stays
+        var kind = Clean(input.Type) ?? Str(now?["type"]);
         if (kind is null || !Slug.FieldTypes.Contains(kind)) return (false, Say("designer.typeIsOneOf", string.Join(", ", Slug.FieldTypes)));
-        if (Clean(values) is not (null or "convert" or "empty"))
+        if (Clean(input.Values) is not (null or "convert" or "empty"))
             return (false, Twice("designer.convertOrEmpty"));
         var publishedFields = Items(published, "fields").ToList();
 
-        return await EditAsync(reference, actor, "Designer: field " + (Clean(self) ?? Clean(slug) ?? Slug.FromName(titleEn)), root =>
+        return await EditAsync(reference, actor, "Designer: field " + (Clean(input.Self) ?? Clean(input.Slug) ?? Slug.FromName(input.TitleEn)), root =>
         {
             var fields = ListIn(root, "fields");
             if (fields.OfType<JsonObject>().Any(f => f["slug"] is null && f["name"] is not null))
                 return Say("definition.modelWrittenOlderFormYou");
-            if (FieldToSave(root, fields, (self, slug, titleEn), publishedFields, out var field, out var was, out var draftType) is { } missing) return missing;
+            if (FieldToSave(root, fields, input, publishedFields, out var field, out var was, out var draftType) is { } missing) return missing;
 
-            field["title"] = InBoth(titleEn, titleFa);
+            field["title"] = InBoth(input.TitleEn, input.TitleFa);
             field["type"] = kind;
-            Keep(field, "help", Clean(helpEn) is { } help ? InBoth(help, helpFa!) : null);
+            Keep(field, "help", Clean(input.HelpEn) is { } help ? InBoth(help, input.HelpFa!) : null);
 
-            if (SetSize(field, kind, maxLength, precision, scale) is { } size) return size;
-            if (was is not null && ChangeType(root, published!, was, field, Clean(values), draftType) is { } unconfirmed) return unconfirmed;
+            if (SetSize(field, kind, input) is { } size) return size;
+            if (was is not null && ChangeType(root, published!, was, field, Clean(input.Values), draftType) is { } unconfirmed) return unconfirmed;
             if (kind != "choice" && kind != draftType) field.Remove("choices");   // a text field may have choices too
             if (kind == "lookup")
             {
-                var to = Clean(target) ?? Str(now?["target"]);
+                var to = Clean(input.Target) ?? Str(now?["target"]);
                 if (!ModelTargets.IsTarget(to)) return NoTarget;
                 field["target"] = to;
             }
             else field.Remove("target");
-            if (choices is not null && (kind == "choice" || field["choices"] is not null && Clean(choices) is not null))
+            if (input.Choices is not null && (kind == "choice" || field["choices"] is not null && Clean(input.Choices) is not null))
             {
                 var publishedChoices = Slug.SlugsIn(BySlug(publishedFields, Str(field["slug"]))?["choices"])
                     .ToHashSet(StringComparer.Ordinal);
-                if (SetChoices(field, choices, publishedChoices) is { } wrong) return wrong;
+                if (SetChoices(field, input.Choices, publishedChoices) is { } wrong) return wrong;
             }
 
-            Keep(field, "required", IsOn(required) ? true : null);
-            return SetDefault(field, kind, defaultValue) ?? SetFormula(field, formula) ?? SetRoles(field, "read", readRoles)
-                ?? SetRoles(field, "write", writeRoles);
+            Keep(field, "required", IsOn(input.Required) ? true : null);
+            return SetDefault(field, kind, input.DefaultValue) ?? SetFormula(field, input.Formula) ?? SetRoles(field, "read", input.ReadRoles)
+                ?? SetRoles(field, "write", input.WriteRoles);
         });
     }
 
     /// <summary>The field the form saves: a new one with a free slug, or the one of the draft, renamed while it is not published. <paramref name="was"/> is the
     /// published field, <paramref name="draftType"/> the type the draft had. Answers the refusal, or null.</summary>
-    private static string? FieldToSave(JsonObject root, JsonArray fields, (string? Self, string? Slug, string TitleEn) asked, List<JsonObject> publishedFields,
+    private static string? FieldToSave(JsonObject root, JsonArray fields, ModelFieldInput asked, List<JsonObject> publishedFields,
         out JsonObject field, out JsonObject? was, out string? draftType)
     {
         (field, was, draftType) = (new JsonObject(), null, null);
@@ -87,10 +84,10 @@ public sealed partial class DefinitionDesigner
         return null;
     }
 
-    private static string? SetSize(JsonObject field, string kind, string? maxLength, string? precision, string? scale)
-        => SetInt(field, "maxLength", kind == "text" ? maxLength : null, 1, 4000)
-            ?? SetInt(field, "precision", kind == "decimal" ? precision : null, 1, 38)
-            ?? SetInt(field, "scale", kind == "decimal" ? scale : null, 0, 38);
+    private static string? SetSize(JsonObject field, string kind, ModelFieldInput asked)
+        => SetInt(field, "maxLength", kind == "text" ? asked.MaxLength : null, 1, 4000)
+            ?? SetInt(field, "precision", kind == "decimal" ? asked.Precision : null, 1, 38)
+            ?? SetInt(field, "scale", kind == "decimal" ? asked.Scale : null, 0, 38);
 
     private static string? SetFormula(JsonObject field, string? formula)
     {

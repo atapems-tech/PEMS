@@ -48,7 +48,7 @@
     "access": { "everyone": ["read", "edit"], "derived": "none" },
     "list": {
       "pc-admin-steps": {
-        "title": { "en": "Part Catalogue admin: Workflow steps", "fa": "مدیریت کاتالوگ قطعه: Workflow steps" },
+        "title": { "en": "Part Catalogue admin: Workflow steps", "fa": "مدیریت کاتالوگ قطعه: گام‌های گردش‌کار" },
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 420 },
         "columns": [

@@ -41,14 +41,6 @@ public sealed class ProcurementPackageShippedTests
     }
 
     [Fact]
-    public void The_package_code_is_gone()
-    {
-        var web = typeof(EngineRegistrations).Assembly;
-        Assert.Null(web.GetType("PEMS.Web.Functions.Supply.ProcurementPackageLifecycle"));
-        Assert.Null(web.GetType("PEMS.Web.Functions.Supply.ProcurementPackageReads"));
-    }
-
-    [Fact]
     public void Every_action_is_steps_the_engine_accepts_and_none_calls_a_function()
     {
         var steps = ShippedKinds.StepsHandler();

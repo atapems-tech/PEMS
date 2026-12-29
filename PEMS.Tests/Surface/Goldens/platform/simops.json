@@ -67,7 +67,7 @@
                 {
                   "message": {
                     "en": "This conflict does not belong to this permit.",
-                    "fa": "این تعارض متعلق به این Permit نیست."
+                    "fa": "این تعارض متعلق به این مجوز کار نیست."
                   },
                   "when": "number(row['permit-a']) != number(values.permitId) and number(row['permit-b']) != number(values.permitId)"
                 }
@@ -153,7 +153,7 @@
                 {
                   "message": {
                     "en": "This conflict does not belong to this permit.",
-                    "fa": "این تعارض متعلق به این Permit نیست."
+                    "fa": "این تعارض متعلق به این مجوز کار نیست."
                   },
                   "when": "number(row['permit-a']) != number(values.permitId) and number(row['permit-b']) != number(values.permitId)"
                 }
@@ -193,7 +193,7 @@
                 {
                   "message": {
                     "en": "The two permits must differ.",
-                    "fa": "دو Permit باید متفاوت باشند."
+                    "fa": "دو مجوز کار باید متفاوت باشند."
                   },
                   "when": "number(values.a) == number(values.b)"
                 }
@@ -213,7 +213,7 @@
               },
               "missing": {
                 "en": "One of the permits was not found.",
-                "fa": "یکی از Permit ها پیدا نشد."
+                "fa": "یکی از مجوز کار‌ها پیدا نشد."
               },
               "model": "permits.permit",
               "permission": "Simops.Create",
@@ -234,7 +234,7 @@
               },
               "missing": {
                 "en": "One of the permits was not found.",
-                "fa": "یکی از Permit ها پیدا نشد."
+                "fa": "یکی از مجوز کار‌ها پیدا نشد."
               },
               "model": "permits.permit",
               "permission": "Simops.Create",
@@ -339,7 +339,7 @@
                   ],
                   "message": {
                     "en": "A conflict of these two permits is already recorded.",
-                    "fa": "تعارضی برای این جفت Permit از قبل ثبت شده."
+                    "fa": "تعارضی برای این جفت مجوز کار از قبل ثبت شده."
                   },
                   "symmetric": true,
                   "where": {
@@ -466,7 +466,7 @@
                 {
                   "message": {
                     "en": "This conflict does not belong to this permit.",
-                    "fa": "این تعارض متعلق به این Permit نیست."
+                    "fa": "این تعارض متعلق به این مجوز کار نیست."
                   },
                   "when": "number(row['permit-a']) != number(values.permitId) and number(row['permit-b']) != number(values.permitId)"
                 }

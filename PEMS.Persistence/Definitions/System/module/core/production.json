@@ -265,7 +265,7 @@
             { "name": "Production.Create", "title": { "fa": "ایجاد سفارش و بچ تولید", "en": "Create production orders and batches" }, "destructive": false },
             {
               "name": "Production.Approve",
-              "title": { "fa": "Release، تکمیل و تأیید کیفیت تولید", "en": "Release, complete and quality-approve production" },
+              "title": { "fa": "آزادسازی، تکمیل و تأیید کیفیت تولید", "en": "Release, complete and quality-approve production" },
               "destructive": true
             },
             { "name": "Production.Edit", "title": { "fa": "ویرایش و برنامه‌ریزی سفارش تولید", "en": "Edit and plan production orders" }, "destructive": false }
@@ -283,7 +283,7 @@
               "first": "Production.Edit",
               "second": "Production.Approve",
               "description": {
-                "fa": "کاربر نمی‌تواند سفارش تولیدی را که خودش برنامه‌ریزی (Plan) کرده، خودش Release/Close کند.",
+                "fa": "کاربر نمی‌تواند سفارش تولیدی را که خودش برنامه‌ریزی کرده، خودش Release/Close کند.",
                 "en": "A user cannot release or close a production order they planned."
               }
             }

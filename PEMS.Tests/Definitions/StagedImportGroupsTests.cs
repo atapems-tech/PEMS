@@ -107,7 +107,7 @@ public sealed class StagedImportGroupsTests
     [Fact]
     public void A_lookup_that_finds_no_row_keeps_the_text_to_create_it_and_two_rows_of_one_name_are_ambiguous()
     {
-        var p = P("""{ "lookups": { "vendor": { "match": ["name"], "missing": "create", "create": { "values": { "Name": "{text}" } } }, "discipline": { "match": ["code", "name"], "else": "first" } } }""");
+        var p = P("""{ "lookups": { "vendor": { "match": ["name"], "missing": "create", "create": { "values": { "name": "{text}" } } }, "discipline": { "match": ["code", "name"], "else": "first" } } }""");
         var rows = new[]
         {
             new C.SourceRow("S", 4, new Dictionary<string, string?> { ["name"] = "a", ["vendor"] = "New  Vendor", ["discipline"] = "zzz" }),

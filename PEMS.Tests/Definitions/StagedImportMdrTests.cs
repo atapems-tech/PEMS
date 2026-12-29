@@ -74,17 +74,17 @@ public sealed class StagedImportMdrTests
     }
 
     [Fact]
-    public void The_links_of_a_revision_name_only_fields_the_catalog_lets_an_import_write()
+    public void The_links_of_a_revision_name_models_the_engine_writes_and_their_fields()
     {
         var links = (JsonArray)Profile()["groups"]!["revisions"]!["links"]!;
-        Assert.Equal(["DocumentRevision", "DocumentWorkflow", "DocumentWorkflow", "DocumentWorkflow", "Transmittal", "TransmittalItem"], links.Select(l => (string)l!["entity"]!));
-        var catalog = EntityCatalog.Default();
+        Assert.Equal(["documents.revision", "documents.import-step", "documents.import-step", "documents.import-step", "documents.transmittal", "documents.transmittal-item"],
+            links.Select(l => (string)l!["model"]!));
         foreach (var link in links.Concat((JsonArray)Profile()["links"]!).OfType<JsonObject>())
         {
-            var entity = catalog.Get((string)link["entity"]!);
-            Assert.NotNull(entity);
-            foreach (var (property, _) in (JsonObject)link["values"]!)
-                Assert.Contains(property, entity!.Writable);
+            var key = ((string)link["model"]!).Split('.');
+            var model = ModelRecords.Parse(key[0], key[1], ShippedDefinitions.Payload("model", (string)link["model"]!));
+            Assert.True(model.Adopt!.Write);
+            Assert.All((JsonObject)link["values"]!, value => Assert.NotNull(RecordFields.Of(model, value.Key)));
         }
     }
 

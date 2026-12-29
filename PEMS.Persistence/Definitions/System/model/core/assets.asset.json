@@ -79,13 +79,13 @@
         {
           "fields": ["asset-number"],
           "where": { "is-active": true },
-          "message": { "en": "This asset number is already used.", "fa": "این شماره Asset قبلاً استفاده شده است." }
+          "message": { "en": "This asset number is already used.", "fa": "این شماره دارایی قبلاً استفاده شده است." }
         },
         {
           "fields": ["equipment"],
           "where": { "is-active": true },
           "whenChanged": true,
-          "message": { "en": "This equipment already has an asset.", "fa": "این تجهیز از قبل یک Asset دارد." }
+          "message": { "en": "This equipment already has an asset.", "fa": "این تجهیز از قبل یک دارایی دارد." }
         }
       ]
     },

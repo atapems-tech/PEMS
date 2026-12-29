@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "fa": "قلم رسید ورودی", "en": "Incoming receipt line" },
   "description": {
-    "fa": "یک قلم رسید ورودی روی جدول IrnReceiptLines: فهرست اقلام یک رسید و افزودن قلم تا وقتی رسید پیش‌نویس است. مقدارهای پذیرفته، ردشده و معلق را هنوز سرویس چرخه‌ی عمر می‌نویسد.",
-    "en": "One line of a goods receipt on the table IrnReceiptLines: the lines of a receipt and adding a line while the receipt is a Draft. The accepted, rejected and hold quantities are still written by the lifecycle service."
+    "fa": "یک قلم رسید ورودی روی جدول IrnReceiptLines: قلم تا وقتی رسید پیش‌نویس است افزوده می‌شود و گام‌های رسید مقدارهای پذیرفته، ردشده و معلق را تعیین می‌کنند.",
+    "en": "One line of a goods receipt on the table IrnReceiptLines: lines are added while the receipt is a draft, and the steps of the receipt set the accepted, rejected and hold quantities."
   },
   "payload": {
     "model": { "module": "warehouse", "slug": "irn-line", "titleField": "material-item" },
@@ -68,7 +68,7 @@
           "on": "update",
           "when": "coalesce(values['accepted-quantity'], 0) < 0 or coalesce(values['rejected-quantity'], 0) < 0 or coalesce(values['hold-quantity'], 0) < 0",
           "field": "accepted-quantity",
-          "message": { "fa": "مقادیر Disposition نمی‌توانند منفی باشند.", "en": "Disposition quantities cannot be negative." }
+          "message": { "fa": "مقادیر تعیین تکلیف نمی‌توانند منفی باشند.", "en": "Disposition quantities cannot be negative." }
         },
         {
           "let": {
@@ -79,7 +79,7 @@
           "when": "not let.empty and let.total != values['received-quantity']",
           "field": "accepted-quantity",
           "message": {
-            "fa": "جمع Accepted+Rejected+Hold هر خط ({= let.total}) باید دقیقاً برابر مقدار دریافتی آن ({received-quantity}) باشد.",
+            "fa": "جمع پذیرفته، ردشده و معلق هر خط ({= let.total}) باید دقیقاً برابر مقدار دریافتی آن ({received-quantity}) باشد.",
             "en": "Accepted + Rejected + Hold of a line ({= let.total}) must equal exactly its received quantity ({received-quantity})."
           }
         },
@@ -108,7 +108,7 @@
         ],
         "width": 100,
         "buttons": [
-          { "key": "disposition", "label": { "fa": "ثبت Disposition", "en": "Record the disposition" }, "url": "/f/irn-disposition-line?id={{params.id}}&lineId={id}" },
+          { "key": "disposition", "label": { "fa": "ثبت تعیین تکلیف", "en": "Record the disposition" }, "url": "/f/irn-disposition-line?id={{params.id}}&lineId={id}" },
           { "key": "reject", "label": { "en": "Decide the rejection", "fa": "تصمیم درباره‌ی رد" }, "url": "/f/irn-decide-rejection?id={{params.id}}&lineId={id}" },
           { "key": "hold", "label": { "en": "Resolve the hold", "fa": "رفع تعلیق" }, "url": "/f/irn-resolve-hold?id={{params.id}}&lineId={id}" }
         ],
@@ -309,8 +309,8 @@
       },
       "irn-resolve-hold": {
         "title": { "en": "Resolve a hold", "fa": "رفع تعلیق" },
-        "submitLabel": { "en": "Resolve Hold", "fa": "تعیین تکلیف Hold" },
-        "submitConfirm": { "en": "Resolve this Hold? The accepted part is posted to stock.", "fa": "تعیین تکلیف این Hold؟ بخش پذیرفته‌شده به موجودی اضافه می‌شود." },
+        "submitLabel": { "en": "Resolve Hold", "fa": "تعیین تکلیف تعلیق" },
+        "submitConfirm": { "en": "Resolve this Hold? The accepted part is posted to stock.", "fa": "تعیین تکلیف این تعلیق؟ بخش پذیرفته‌شده به موجودی اضافه می‌شود." },
         "record": ["id", "lineId"],
         "fields": [
           { "name": "accepted", "label": { "en": "Accepted quantity", "fa": "مقدار پذیرفته" }, "kind": "number", "required": true },
@@ -319,7 +319,7 @@
         ]
       },
       "irn-disposition-line": {
-        "title": { "fa": "ثبت Disposition یک قلم", "en": "Record the disposition of one line" },
+        "title": { "fa": "ثبت تعیین تکلیف یک قلم", "en": "Record the disposition of one line" },
         "submitLabel": { "fa": "ثبت", "en": "Record" },
         "record": ["id", "lineId"],
         "fields": [

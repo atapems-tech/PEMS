@@ -5,8 +5,8 @@
   "version": 2,
   "title": { "en": "Management of change", "fa": "مدیریت تغییر" },
   "description": {
-    "fa": "مدیریت تغییر: مدل moc.change با صفحه‌ها، فرم‌ها و دستورها، گردش‌کار آن، و نشانی‌های قدیمی که به صفحه‌های تازه می‌رسند.",
-    "en": "Management of change: the model moc.change with its pages, forms and commands, its workflow, and the old addresses that lead to the new pages."
+    "fa": "مدیریت تغییر: درخواست‌های تغییر با صفحه‌ها، فرم‌ها و گردش‌کارشان.",
+    "en": "Management of change: the change requests with their pages, forms and workflow."
   },
   "payload": {
     "module": { "slug": "moc" }

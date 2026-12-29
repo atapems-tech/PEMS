@@ -278,12 +278,12 @@
         ]
       },
       "criticality-assessment-approve": {
-        "title": { "en": "Approve and publish (writes the result to EquipmentCriticality)", "fa": "تأیید و انتشار (نتیجه در EquipmentCriticality نوشته می‌شود)" },
+        "title": { "en": "Approve and publish (writes the result to the criticality of the equipment)", "fa": "تأیید و انتشار (نتیجه در بحرانی‌بودن تجهیز نوشته می‌شود)" },
         "submitLabel": { "en": "Approve", "fa": "تأیید" },
         "save": {
           "title": { "en": "Approve and publish", "fa": "تأیید و انتشار" },
           "permission": "CriticalityAssessment.Approve",
-          "success": { "en": "The assessment was approved and published to EquipmentCriticality.", "fa": "ارزیابی تایید و در EquipmentCriticality منتشر شد." },
+          "success": { "en": "The assessment was approved and published as the criticality of the equipment.", "fa": "ارزیابی تأیید و به‌عنوان بحرانی‌بودن تجهیز منتشر شد." },
           "redirect": "/p/criticality-assessment-details?id={id}",
           "steps": [
             { "use": "the-assessment", "permission": "CriticalityAssessment.Approve" },
@@ -403,7 +403,7 @@
             }
           ]
         },
-        "success": { "en": "Returned to DRAFT.", "fa": "به DRAFT بازگشت داده شد." },
+        "success": { "en": "Returned to DRAFT.", "fa": "به پیش‌نویس بازگشت داده شد." },
         "fields": []
       },
       "criticality-assessment-set-scores": {
@@ -424,7 +424,7 @@
                     "when": "values.state != 'draft'",
                     "message": {
                       "en": "Only an assessment in the DRAFT status can be edited (current status: {status}).",
-                      "fa": "فقط ارزیابی در وضعیت DRAFT قابل‌ویرایش است (وضعیت فعلی: {status})."
+                      "fa": "فقط ارزیابی در وضعیت پیش‌نویس قابل‌ویرایش است (وضعیت فعلی: {status})."
                     }
                   },
                   {
@@ -490,7 +490,7 @@
                   "when": "values.state != 'draft'",
                   "message": {
                     "en": "Only a DRAFT assessment can be sent for review (current status: {status}).",
-                    "fa": "فقط ارزیابی DRAFT قابل‌ارسال برای بازبینی است (وضعیت فعلی: {status})."
+                    "fa": "فقط ارزیابی پیش‌نویس قابل‌ارسال برای بازبینی است (وضعیت فعلی: {status})."
                   }
                 },
                 {
@@ -504,7 +504,7 @@
                   "when": "values.evidence != 'true'",
                   "message": {
                     "en": "At least one evidence must be recorded before the assessment is sent for review.",
-                    "fa": "حداقل یک شاهد (Evidence) باید قبل از ارسال برای بازبینی ثبت شود."
+                    "fa": "حداقل یک شاهد باید قبل از ارسال برای بازبینی ثبت شود."
                   }
                 }
               ],
@@ -707,7 +707,7 @@
         ]
       },
       "criticality-assessment-dashboard": {
-        "title": { "en": "Criticality assessment dashboard", "fa": "ارزیابی بحرانی‌بودن Dashboard" },
+        "title": { "en": "Criticality assessment dashboard", "fa": "ارزیابی بحرانی‌بودن داشبورد" },
         "permission": "CriticalityAssessment.View",
         "source": "criticality-assessment-totals",
         "stages": [

@@ -3,13 +3,13 @@
   "key": "permits.permit-approval",
   "appKey": "core",
   "version": 1,
-  "title": { "fa": "تایید Permit to Work", "en": "Permit to work approval" },
+  "title": { "fa": "تایید مجوز کار", "en": "Permit to work approval" },
   "payload": {
     "flow": { "slug": "permit-approval", "of": "permits.permit" },
     "statuses": [
-      { "slug": "hse-review", "title": { "fa": "بازبینی HSE", "en": "HSEReview" }, "initial": true },
-      { "slug": "maintenance-approval", "title": { "fa": "تأیید نگهداری", "en": "MaintenanceApproval" } },
-      { "slug": "operations-approval", "title": { "fa": "تأیید عملیات", "en": "OperationsApproval" } },
+      { "slug": "hse-review", "title": { "fa": "بازبینی HSE", "en": "HSE review" }, "initial": true },
+      { "slug": "maintenance-approval", "title": { "fa": "تأیید نگهداری", "en": "Maintenance approval" } },
+      { "slug": "operations-approval", "title": { "fa": "تأیید عملیات", "en": "Operations approval" } },
       { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
       { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
     ],

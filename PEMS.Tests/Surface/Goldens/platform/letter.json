@@ -719,7 +719,7 @@
                     "en": "Subject is longer than {=settings['correspondence.settings']['subject-length-max']} characters.",
                     "fa": "موضوع بیشتر از {=settings['correspondence.settings']['subject-length-max']} کاراکتر است."
                   },
-                  "when": "values.isReferral != 'true' and len(trim(coalesce(values.subject, ''))) > settings['correspondence.settings']['subject-length-max']"
+                  "when": "values.isReferral != 'true' and len(trim(values.subject)) > settings['correspondence.settings']['subject-length-max']"
                 },
                 {
                   "message": {
@@ -781,15 +781,15 @@
                 "letterDate": "given(values.letterDate, today())",
                 "letterType": "if(values.letterType == 'Outgoing', 'Outgoing', 'Internal')",
                 "priority": "given(values.priority, 'Normal')",
-                "receiver": "if(values.letterType == 'Outgoing', trim(coalesce(values.externalReceiver, '')), left(values.toNames, 200))",
+                "receiver": "if(values.letterType == 'Outgoing', trim(values.externalReceiver), left(values.toNames, 200))",
                 "receiverEmployeeId": "if(values.letterType == 'Outgoing', '', values.toFirst)",
-                "referenceNumber": "trim(coalesce(values.referenceNumber, ''))",
+                "referenceNumber": "trim(values.referenceNumber)",
                 "responseDueDate": "if(values.responseRequired == 'true', dateOf(values.responseDueDate), '')",
                 "responseRequired": "values.responseRequired == 'true'",
                 "senderDepartmentId": "given(values.senderDepartmentId, values.oldDepartment, user.department)",
                 "senderName": "coalesce(user.employeeName, '')",
                 "senderTitle": "coalesce(user.position, '')",
-                "subject": "if((values.isReferral == 'true' and values.letterType != 'Outgoing'), values.parentSubject, trim(coalesce(values.subject, '')))"
+                "subject": "if((values.isReferral == 'true' and values.letterType != 'Outgoing'), values.parentSubject, trim(values.subject))"
               }
             },
             "values": {
@@ -1441,7 +1441,7 @@
                 {
                   "message": {
                     "en": "Only a draft can be discarded (current status: {state}).",
-                    "fa": "فقط پیش‌نویس (Draft) قابل دور انداختن است (وضعیت فعلی: {state})."
+                    "fa": "فقط پیش‌نویس قابل دور انداختن است (وضعیت فعلی: {state})."
                   },
                   "when": "row.status != 'Draft'"
                 }
@@ -1966,7 +1966,7 @@
                 {
                   "message": {
                     "en": "Only draft or rejected letters can be archived.",
-                    "fa": "فقط نامه‌های «Draft» یا «Rejected» قابل آرشیو هستند."
+                    "fa": "فقط نامه‌های «پیش‌نویس» یا «ردشده» قابل آرشیو هستند."
                   },
                   "when": "not (row.status in ['Draft', 'Rejected'])"
                 }

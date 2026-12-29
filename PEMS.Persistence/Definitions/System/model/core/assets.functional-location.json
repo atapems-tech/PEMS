@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "en": "Functional location", "fa": "محل عملکردی" },
   "description": {
-    "en": "The functional location tree on the FunctionalLocations table: the list with the parent code, the path from the root and the counts of equipment and assets, and the location choices labelled by their path are data.",
-    "fa": "درخت محل‌های عملکردی روی جدول FunctionalLocations: فهرست با کد والد، مسیر از ریشه و شمار تجهیزها و دارایی‌ها، و گزینه‌های محل با برچسب مسیر در تعریف است."
+    "en": "The functional location tree on the FunctionalLocations table, with the path of each location and its counts of equipment and assets.",
+    "fa": "درخت محل‌های عملکردی روی جدول FunctionalLocations، با مسیر هر محل و شمار تجهیزها و دارایی‌های آن."
   },
   "payload": {
     "model": { "module": "assets", "slug": "functional-location", "titleField": "code" },
@@ -36,13 +36,13 @@
           "missing": true,
           "lookups": { "above": "parent" },
           "field": "parent",
-          "message": { "en": "The selected parent was not found.", "fa": "Parent انتخاب‌شده پیدا نشد." }
+          "message": { "en": "The selected parent was not found.", "fa": "والد انتخاب‌شده پیدا نشد." }
         },
         {
           "when": "lookups.above['is-active'] != true",
           "lookups": { "above": "parent" },
           "field": "parent",
-          "message": { "en": "The selected parent {= lookups.above.code} is inactive.", "fa": "Parent انتخاب‌شده ({= lookups.above.code}) غیرفعال است." }
+          "message": { "en": "The selected parent {= lookups.above.code} is inactive.", "fa": "والد انتخاب‌شده ({= lookups.above.code}) غیرفعال است." }
         }
       ]
     },

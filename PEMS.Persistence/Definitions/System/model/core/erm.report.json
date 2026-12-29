@@ -38,7 +38,7 @@
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "جدید: فهرست گزارش‌های ریسک", "en": "New: Risk report register" },
         "rows": {
-          "title": { "fa": "فهرست فهرست گزارش‌های ریسک", "en": "Risk report register list" },
+          "title": { "fa": "فهرست گزارش‌های ریسک", "en": "Risk report register list" },
           "fields": ["code", "title", "titleFa", "reportDate", "author", "framework", "validity", "remark", "lineCount", "highCount", "isActive"],
           "search": ["code", "title", "framework", "title-fa"],
           "sort": ["code"]

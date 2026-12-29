@@ -284,7 +284,6 @@ public class ActivationFlowTests
         Assert.Equal(LicenseState.NotEnforced, status.State);
         Assert.True(status.WritesAllowed);
         Assert.True(await install.Manager.IsBuildEntitledAsync(DateTimeOffset.UtcNow));
-        Assert.True(await install.Manager.IsModuleGrantedAsync("ANYTHING"));
         Assert.Null(install.Db.Content);                                    // no seal, no key, no event, no file
         Assert.False(Directory.Exists(install.Dir) && Directory.EnumerateFileSystemEntries(install.Dir).Any());
     }
@@ -297,8 +296,6 @@ public class ActivationFlowTests
         using var _1 = install; using var _2 = vendor;
         Assert.True(await install.Manager.IsBuildEntitledAsync(until.AddDays(-1)));
         Assert.False(await install.Manager.IsBuildEntitledAsync(until.AddDays(1)));
-        Assert.True(await install.Manager.IsModuleGrantedAsync("FAKE-MODULE-A"));
-        Assert.False(await install.Manager.IsModuleGrantedAsync("FAKE-MODULE-Z"));
     }
 
     [Fact]

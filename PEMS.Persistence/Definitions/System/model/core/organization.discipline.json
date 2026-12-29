@@ -45,7 +45,7 @@
           "against": ["code", "name", "import-aliases"],
           "ignoreEmpty": true,
           "whenChanged": true,
-          "message": { "en": "An import alias clashes with another discipline code, name or alias.", "fa": "یک Alias با کد، نام یا Alias دیسیپلین دیگری تداخل دارد." }
+          "message": { "en": "An import alias clashes with another discipline code, name or alias.", "fa": "یک نام جایگزین با کد، نام یا نام جایگزین دیسیپلین دیگری تداخل دارد." }
         }
       ]
     },

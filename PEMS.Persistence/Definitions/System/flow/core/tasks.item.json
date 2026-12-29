@@ -20,8 +20,8 @@
         "link": "/p/task-details?id={id}"
       },
       "task-ended": [
-        { "kind": "set-field", "field": "completed-date", "value": "now" },
-        { "kind": "set-field", "field": "completion-note", "value": "param:comment" },
+        { "kind": "set-field", "field": "completed-date", "value": "now()" },
+        { "kind": "set-field", "field": "completion-note", "value": "posted.comment", "when": "!isEmpty(posted.comment)" },
         { "kind": "resolve-notifications", "types": ["TaskItem", "model:tasks.item"] },
         { "use": "reporter-told" }
       ]
@@ -40,7 +40,7 @@
       "transitions": { "model": "tasks.transition", "match": { "work-space": "work-space" }, "from": "from-status", "to": "to-status" },
       "field": "work-item-status",
       "mirror": { "field": "status", "by": "category", "values": { "ToDo": "open", "InProgress": "in-progress", "Done": "completed" } },
-      "onFinal": [{ "kind": "set-field", "field": "completed-date", "value": "now" }],
+      "onFinal": [{ "kind": "set-field", "field": "completed-date", "value": "now()" }],
       "onReopen": [{ "kind": "set-field", "field": "completed-date", "value": null }],
       "gate": "transition",
       "resolve": ["TaskItem", "model:tasks.item"],

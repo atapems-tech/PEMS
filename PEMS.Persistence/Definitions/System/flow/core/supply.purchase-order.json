@@ -44,7 +44,7 @@
             "message": { "en": "A purchase order needs at least one line.", "fa": "سفارش خرید دست‌کم یک ردیف لازم دارد." },
             "counts": { "lines": { "model": "supply.po-line", "match": { "order": "id" } } }
           },
-          { "when": "isEmpty(trim(coalesce(values.currency, '')))", "message": { "en": "Enter the currency.", "fa": "ارز را وارد کنید." } },
+          { "when": "isEmpty(values.currency)", "message": { "en": "Enter the currency.", "fa": "ارز را وارد کنید." } },
           {
             "when": "counts.bad > 0",
             "message": { "en": "The quantity must be greater than zero: line {counts.rows}.", "fa": "مقدار باید بیشتر از صفر باشد؛ ردیف {counts.rows}." },
@@ -130,8 +130,8 @@
           }
         ],
         "effects": [
-          { "kind": "set-field", "field": "submitted-at", "value": "now" },
-          { "kind": "set-field", "field": "submitted-by", "value": "user" },
+          { "kind": "set-field", "field": "submitted-at", "value": "now()" },
+          { "kind": "set-field", "field": "submitted-by", "value": "user.name" },
           {
             "kind": "update-records",
             "model": "supply.purchase-order",
@@ -154,7 +154,7 @@
         "to": "approved",
         "inbox": false,
         "condition": "!isEmpty(record['approver-role']) && hasRole(record['approver-role'])",
-        "effects": [{ "kind": "set-field", "field": "approved-at", "value": "now" }, { "kind": "set-field", "field": "approved-by", "value": "user" }]
+        "effects": [{ "kind": "set-field", "field": "approved-at", "value": "now()" }, { "kind": "set-field", "field": "approved-by", "value": "user.name" }]
       },
       {
         "slug": "reject",
@@ -163,7 +163,7 @@
         "to": "draft",
         "inbox": false,
         "condition": "!isEmpty(record['approver-role']) && hasRole(record['approver-role'])",
-        "effects": [{ "kind": "set-field", "field": "rejection-reason", "value": "param:reason" }]
+        "effects": [{ "kind": "set-field", "field": "rejection-reason", "value": "posted.reason", "when": "!isEmpty(posted.reason)" }]
       },
       {
         "slug": "take-back",
@@ -172,7 +172,7 @@
         "to": "draft",
         "inbox": false,
         "gate": "edit",
-        "effects": [{ "kind": "set-field", "field": "rejection-reason", "value": "param:reason" }]
+        "effects": [{ "kind": "set-field", "field": "rejection-reason", "value": "posted.reason", "when": "!isEmpty(posted.reason)" }]
       },
       {
         "slug": "issue",
@@ -184,11 +184,11 @@
         "guards": [
           {
             "when": "values['is-active'] != true",
-            "message": { "en": "The purchase order is inactive and cannot be issued.", "fa": "Purchase Order غیرفعال است و قابل صدور نیست." }
+            "message": { "en": "The purchase order is inactive and cannot be issued.", "fa": "سفارش خرید غیرفعال است و قابل صدور نیست." }
           },
           {
-            "when": "isEmpty(trim(coalesce(values['po-number'], '')))",
-            "message": { "en": "A purchase order without a number cannot be issued.", "fa": "Purchase Order بدون شماره قابل صدور نیست." }
+            "when": "isEmpty(values['po-number'])",
+            "message": { "en": "A purchase order without a number cannot be issued.", "fa": "سفارش خرید بدون شماره قابل صدور نیست." }
           }
         ]
       }

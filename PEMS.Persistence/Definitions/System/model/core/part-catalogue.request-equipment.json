@@ -55,7 +55,7 @@
     "access": { "use": "part-catalogue.access-while-editable" },
     "list": {
       "pc-request-equipment": {
-        "title": { "en": "Part Catalogue request: Equipment", "fa": "درخواست کاتالوگ قطعه: Equipment" },
+        "title": { "en": "Part Catalogue request: Equipment", "fa": "درخواست کاتالوگ قطعه: تجهیز" },
         "table": "data-grid",
         "columns": [{ "key": "text", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 320 }, { "key": "installedQuantity", "width": 130 }],
         "buttons": [
@@ -107,7 +107,7 @@
                   "message": { "en": "Value cannot be negative.", "fa": "مقدار نمی‌تواند منفی باشد." }
                 },
                 {
-                  "when": "(lower(text(coalesce(values.isNew, ''))) == 'true' or lower(text(coalesce(values.isNew, ''))) == 'on') and isEmpty(trim(coalesce(values.equipmentText, '')))",
+                  "when": "(lower(text(coalesce(values.isNew, ''))) == 'true' or lower(text(coalesce(values.isNew, ''))) == 'on') and isEmpty(values.equipmentText)",
                   "message": { "en": "Enter the equipment as text.", "fa": "تجهیز را به‌صورت متن وارد کنید." }
                 },
                 {

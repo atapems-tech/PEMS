@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "fa": "گام گردش‌کار واردشده‌ی مدرک", "en": "Imported workflow step of a document" },
   "description": {
-    "fa": "گام وضعیتی که ایمپورت MDR برای مدرک ثبت کرده، روی جدول DocumentWorkflows (فقط خواندن).",
-    "en": "A status step the MDR import registered for a document, on the table DocumentWorkflows (read only)."
+    "fa": "گام وضعیتی که ایمپورت MDR برای مدرک ثبت کرده، روی جدول DocumentWorkflows. فقط ایمپورت آن را می‌نویسد.",
+    "en": "A status step the MDR import registered for a document, on the table DocumentWorkflows. Only the import writes it."
   },
   "payload": {
     "model": { "module": "documents", "slug": "import-step", "titleField": "action" },
@@ -15,6 +15,7 @@
         "entity": "DocumentWorkflow",
         "table": { "name": "DocumentWorkflows", "key": "WorkflowId" },
         "columns": { "action": "ActionType", "by": "ActionById" },
+        "write": true,
         "system": { "is-active": "IsActive", "created-at": "ActionDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },

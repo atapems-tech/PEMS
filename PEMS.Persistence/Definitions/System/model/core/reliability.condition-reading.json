@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "fa": "قرائت وضعیت", "en": "Condition reading" },
   "description": {
-    "fa": "یک قرائت یک نقطه‌ی پایش وضعیت روی جدول ConditionReadings؛ ورود فایل اکسل قرائت‌ها (reading-import) روی ایمپورت مرحله‌ای عمومی اجرا می‌شود.",
-    "en": "One reading of a condition monitoring point, on the table ConditionReadings; the workbook import of readings (reading-import) runs on the generic staged import."
+    "fa": "یک قرائت یک نقطه‌ی پایش وضعیت روی جدول ConditionReadings؛ قرائت‌ها از فایل اکسل هم وارد می‌شوند.",
+    "en": "One reading of a condition monitoring point, on the table ConditionReadings; readings are also imported from a workbook."
   },
   "payload": {
     "model": { "module": "reliability", "slug": "condition-reading", "titleField": "reading-date" },
@@ -108,10 +108,10 @@
           "lookups": {
             "point": {
               "match": ["code"],
-              "code": "Tag",
-              "name": "Tag",
-              "parent": "EquipmentId",
-              "parentCode": { "entity": "Equipment", "code": "TagNumber", "source": "equipment-tag" }
+              "code": "tag",
+              "name": "tag",
+              "parent": "equipment",
+              "parentCode": { "model": "assets.equipment", "code": "tag-number", "source": "equipment-tag" }
             }
           },
           "statuses": {
@@ -124,28 +124,28 @@
           },
           "fill": {
             "read": [
-              { "as": "point", "entity": "ConditionMonitoringPoint", "id": "values.point" },
-              { "as": "profile", "entity": "EvaluationProfile", "id": "point.EvaluationProfileId" },
+              { "as": "point", "model": "reliability.condition-point", "id": "values.point" },
+              { "as": "profile", "model": "maintenance.evaluation-profile", "id": "point['evaluation-profile']" },
               {
                 "as": "limit",
-                "entity": "EvaluationLimit",
-                "where": { "EvaluationProfileId": "profile.EvaluationProfileId", "IsActive": true },
+                "model": "maintenance.evaluation-limit",
+                "where": { "evaluation-profile": "profile.id", "is-active": true },
                 "band": {
                   "value": "values.value",
-                  "low": "LowValue",
-                  "high": "HighValue",
-                  "lowInclusive": "LowInclusive",
-                  "highInclusive": "HighInclusive",
-                  "by": "Status",
+                  "low": "low-value",
+                  "high": "high-value",
+                  "lowInclusive": "low-inclusive",
+                  "highInclusive": "high-inclusive",
+                  "by": "status",
                   "order": ["Critical", "Alarm", "Warning", "Normal"]
                 }
               }
             ],
             "set": {
-              "is-alarm": "values.value < point.AlarmThresholdLow or values.value > point.AlarmThresholdHigh",
-              "evaluation-profile": "profile.EvaluationProfileId",
-              "evaluation-profile-version": "profile.Version",
-              "evaluation-status": "coalesce(limit.Status, 'NotEvaluated')"
+              "is-alarm": "values.value < point['alarm-low'] or values.value > point['alarm-high']",
+              "evaluation-profile": "profile.id",
+              "evaluation-profile-version": "profile.version",
+              "evaluation-status": "coalesce(limit.status, 'NotEvaluated')"
             }
           },
           "permissions": {

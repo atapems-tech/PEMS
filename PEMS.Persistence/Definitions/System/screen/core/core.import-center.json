@@ -174,7 +174,7 @@
                 "fa": "ایجاد یا به‌روزرسانی پاسپورت ابزار دقیق از اکسل (همان ستون‌های Export)."
               },
               "fileTypes": "'.xlsx'",
-              "flow": { "en": "Direct import from here with a result summary - no staging step.", "fa": "ایمپورت مستقیم از همین‌جا با گزارش نتیجه - بدون مرحله‌ی Staging." },
+              "flow": { "en": "Direct import from here with a result summary - no staging step.", "fa": "ایمپورت مستقیم از همین‌جا با گزارش نتیجه - بدون مرحله‌ی جدول موقت." },
               "url": "'/f/instrument-import'"
             }
           },
@@ -198,7 +198,7 @@
               "title": { "en": "Departments Import", "fa": "ایمپورت دپارتمان‌ها" },
               "description": { "en": "Add departments from Excel; duplicate names are skipped.", "fa": "افزودن دپارتمان‌ها از اکسل؛ نام‌های تکراری رد می‌شوند." },
               "fileTypes": "'.xlsx'",
-              "flow": { "en": "Direct import from here - no staging step.", "fa": "ایمپورت مستقیم از همین‌جا - بدون Staging." },
+              "flow": { "en": "Direct import from here - no staging step.", "fa": "ایمپورت مستقیم از همین‌جا - بدون جدول موقت." },
               "url": "'/f/departments-import'"
             }
           },
@@ -210,7 +210,7 @@
               "title": { "en": "Employees Import", "fa": "ایمپورت کارکنان" },
               "description": { "en": "Add employees from Excel; duplicates and invalid rows are skipped.", "fa": "افزودن کارکنان از اکسل؛ موارد تکراری و نامعتبر رد می‌شوند." },
               "fileTypes": "'.xlsx'",
-              "flow": { "en": "Direct import from here - no staging step.", "fa": "ایمپورت مستقیم از همین‌جا - بدون Staging." },
+              "flow": { "en": "Direct import from here - no staging step.", "fa": "ایمپورت مستقیم از همین‌جا - بدون جدول موقت." },
               "url": "'/f/employee-import'"
             }
           },

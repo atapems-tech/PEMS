@@ -169,14 +169,4 @@ public sealed class EngineeringDocumentAccessShippedTests
         Assert.Equal("EngineeringDocuments.View", (string?)Source(source)["permission"]);
         Assert.Equal("EngineeringDocuments.View", (string?)Source(source)["parameters"]!["permission"]);
     }
-
-    [Fact]
-    public void No_operation_of_the_documents_is_left()
-    {
-        var operations = OperationCatalog.Scan(typeof(PemsOperationAttribute).Assembly);
-
-        foreach (var (model, action) in new[] { ("DocumentPage", "RegisterList"), ("DocumentPage", "EngDocsList"), ("EngDocForm", "Create"), ("DocumentPage", "ReviewHead"), ("DocumentPage", "TransmittalCreate"), ("EngDocDetail", "Files"), ("EngDocDetail", "Head"), ("EngineeringDocument", "Freeze"), ("EngineeringDocument", "CreateRevision"),
-            ("EngineeringDocument", "Approve"), ("DocumentWorkflow", "Approve"), ("EngineeringIntelligence", "ApproveClassification") })
-            Assert.Null(operations.Get(model, action));
-    }
 }

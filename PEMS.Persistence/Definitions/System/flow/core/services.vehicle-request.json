@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "fa": "تأیید درخواست خودرو", "en": "Vehicle request approval" },
   "description": {
-    "en": "Vehicle request approval: the flow of the model services.vehicle-request, converted from the record workflow services-vehicle-request-approval (SCRUM-1308). Its records, history and open tasks are cut over once (legacy).",
-    "fa": "تأیید درخواست خودرو: گردش کار مدل services.vehicle-request، برگردانده از گردش کار رکورد services-vehicle-request-approval (SCRUM-1308). رکوردها، تاریخچه و کارهای باز آن یک بار منتقل می‌شوند (legacy)."
+    "en": "A vehicle request from its two approvals through the allocation to the return of the vehicle.",
+    "fa": "درخواست خودرو از دو تأیید و تخصیص تا بازگشت خودرو."
   },
   "payload": {
     "flow": { "slug": "approval", "model": "vehicle-request" },

@@ -69,7 +69,7 @@ public sealed class EveryModelEditedTests
             var before = await StoredAsync();
             var fields = before["fields"]!.AsArray().OfType<JsonObject>().ToList();
             await SavedAsTheyAreAsync(fields);
-            await TryAsync("new field", () => _designer.SaveModelFieldAsync(Reference, null, "trial-word", "Trial word", "واژه آزمایشی", "text", "50", null, null, null, null, null, null, null, null, null, null, User));
+            await TryAsync("new field", () => _designer.SaveModelFieldAsync(Reference, new ModelFieldInput(null, "trial-word", "Trial word", "واژه آزمایشی", Type: "text", MaxLength: "50"), User));
             foreach (var (list, _) in (before["list"] as JsonObject ?? []).Where(l => (l.Value as JsonObject)?["columns"] is JsonArray))
             {
                 var (added, error) = await _designer.AddLineAsync(_stored, $"/list/{list}/columns", "trial-word", User);
@@ -91,11 +91,10 @@ public sealed class EveryModelEditedTests
         {
             foreach (var slug in fields.Select(f => (string)f["slug"]!))
             {
-                var v = (await _designer.SlugItemAsync(Reference, "fields", slug)).Single();
+                var v = (FieldItemValues)(await _designer.SlugItemAsync(Reference, "fields", slug)).Single();
                 await TryAsync("field as it is", async () =>
                 {
-                    var (saved, error) = await _designer.SaveModelFieldAsync(Reference, v.Self, v.Slug, v.TitleEn, v.TitleFa, v.Type, v.MaxLength, v.Precision, v.Scale, v.Required, v.DefaultValue, v.Target, v.Formula,
-                        v.ReadRoles, v.WriteRoles, v.HelpEn, v.HelpFa, User, v.Choices);
+                    var (saved, error) = await _designer.SaveModelFieldAsync(Reference, new ModelFieldInput(v.Self, v.Slug, v.TitleEn, v.TitleFa, Type: v.Type, MaxLength: v.MaxLength, Precision: v.Precision, Scale: v.Scale, Required: v.Required, DefaultValue: v.DefaultValue, Target: v.Target, Formula: v.Formula, ReadRoles: v.ReadRoles, WriteRoles: v.WriteRoles, HelpEn: v.HelpEn, HelpFa: v.HelpFa, Choices: v.Choices), User);
                     return (saved, $"{slug}: {error}");
                 });
             }
@@ -151,7 +150,7 @@ public sealed class EveryModelEditedTests
         public async Task FlowAsync()
         {
             var last = Slug.SlugsIn((await StoredAsync())["statuses"]).Last();
-            await TryAsync("status", () => _designer.SaveNextStatusAsync(Reference, last, "Trial status", "وضعیت آزمایشی", "true", null, "Trial step", "گام آزمایشی", null, User));
+            await TryAsync("status", () => _designer.SaveNextStatusAsync(Reference, new NextStatusInput(After: last, TitleEn: "Trial status", TitleFa: "وضعیت آزمایشی", Final: "true", StepEn: "Trial step", StepFa: "گام آزمایشی"), User));
         }
     }
 

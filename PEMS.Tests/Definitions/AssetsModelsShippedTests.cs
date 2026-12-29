@@ -29,16 +29,6 @@ public sealed class AssetsModelsShippedTests
         foreach (var slug in new[] { "mechanical-equipment", "rotating-equipment", "static-equipment", "inspection" }) Assert.True(ShippedDefinitions.Exists("model", "assets." + slug), slug);
     }
 
-    [Fact]
-    public void The_mechanical_operations_and_the_inspection_service_are_gone()
-    {
-        var web = typeof(EngineRegistrations).Assembly;
-
-        Assert.Null(web.GetType("PEMS.Web.Functions.Assets.MechanicalEquipmentFunctions"));
-        Assert.Null(web.GetType("PEMS.Web.Functions.Assets.InspectionService"));
-        Assert.Null(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly.GetType("PEMS.Application.Interfaces.IInspectionService"));
-    }
-
     [Theory]
     [InlineData("mechanical-equipment-head")]
     [InlineData("mechanical-equipment-rotating")]

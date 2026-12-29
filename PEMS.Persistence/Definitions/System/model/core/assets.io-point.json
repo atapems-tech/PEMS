@@ -34,9 +34,9 @@
         "table": "def:related-table",
         "columns": [
           { "key": "tagNumber", "width": 130 },
-          "iOType",
+          { "key": "ioType", "formerKey": "iOType" },
           { "key": "signalType", "header": { "en": "Signal", "fa": "سیگنال" } },
-          { "key": "pLCName", "width": 110 },
+          { "key": "plcName", "formerKey": "pLCName", "width": 110 },
           { "key": "rack", "width": 70 },
           { "key": "slot", "width": 70 },
           { "key": "channel", "width": 80 },
@@ -50,7 +50,7 @@
           "fields": ["instrumentId", "tagNumber", "io-type", "signalType", "plc-name", "rack", "slot", "channel", "address", "description", "isActive"],
           "search": ["tag-number", "plc-name", "address", "description"],
           "where": { "is-active": true },
-          "as": { "iOType": "io-type", "pLCName": "plc-name", "iOPointId": "id" }
+          "as": { "ioType": "io-type", "plcName": "plc-name", "iOPointId": "id" }
         }
       }
     }

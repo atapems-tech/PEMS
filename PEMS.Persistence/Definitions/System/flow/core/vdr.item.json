@@ -19,7 +19,7 @@
         {
           "when": "values['on-hold'] == true",
           "message": {
-            "fa": "این مدرک VDR {document-number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
+            "fa": "این مدرک VDR {document-number} در وضعیت توقف است - اول توقف را رفع کنید.",
             "en": "This VDR item {document-number} is on hold - release the hold first."
           }
         }
@@ -94,10 +94,10 @@
         "gate": "edit",
         "guards": [{ "use": "item-is-open" }],
         "effects": [
-          { "kind": "set-field", "field": "revision-no", "value": "param:revisionNo" },
-          { "kind": "set-field", "field": "actual-date", "value": "param:vendorActualIssuedDate" },
-          { "kind": "set-field", "field": "workflow-status", "value": "UnderReview" },
-          { "kind": "set-field", "field": "status", "value": "UnderReview" },
+          { "kind": "set-field", "field": "revision-no", "value": "posted.revisionNo", "when": "!isEmpty(posted.revisionNo)" },
+          { "kind": "set-field", "field": "actual-date", "value": "posted.vendorActualIssuedDate", "when": "!isEmpty(posted.vendorActualIssuedDate)" },
+          { "kind": "set-field", "field": "workflow-status", "value": "'UnderReview'" },
+          { "kind": "set-field", "field": "status", "value": "'UnderReview'" },
           {
             "kind": "create-record",
             "model": "vdr.submission",
@@ -124,13 +124,13 @@
           "gate": "approve",
           "guards": [{ "use": "item-is-open" }],
           "effects": [
-            { "kind": "set-field", "field": "comment-status", "value": "{code}" },
+            { "kind": "set-field", "field": "comment-status", "value": "'{code}'" },
             {
               "kind": "update-records",
               "model": "vdr.submission",
               "match": { "vdr-item": "id" },
               "first": { "order": "revision-no", "desc": true },
-              "set": { "review-category": "'{code}'", "comment-sheet-no": "param:clientCommentSheetNo", "comment-date": "param:clientCommentDate" }
+              "set": { "review-category": "'{code}'", "comment-sheet-no": "posted.clientCommentSheetNo", "comment-date": "posted.clientCommentDate" }
             }
           ]
         }
@@ -145,14 +145,14 @@
         "condition": "record['comment-status'] != 'CO' and record['comment-status'] != 'RE'",
         "guards": [{ "use": "item-is-open" }],
         "effects": [
-          { "kind": "set-field", "field": "workflow-status", "value": "Closed" },
-          { "kind": "set-field", "field": "status", "value": "Closed" },
+          { "kind": "set-field", "field": "workflow-status", "value": "'Closed'" },
+          { "kind": "set-field", "field": "status", "value": "'Closed'" },
           {
             "kind": "update-records",
             "model": "vdr.submission",
             "match": { "vdr-item": "id" },
             "first": { "order": "revision-no", "desc": true },
-            "set": { "reply-sheet-no": "param:replySheetNo", "client-transmittal-no": "param:clientTransmittalNo", "reply-sheet-date": "now()" }
+            "set": { "reply-sheet-no": "posted.replySheetNo", "client-transmittal-no": "posted.clientTransmittalNo", "reply-sheet-date": "now()" }
           },
           { "use": "answer-to-vendor" }
         ]
@@ -167,14 +167,14 @@
         "condition": "record['comment-status'] == 'CO' or record['comment-status'] == 'RE'",
         "guards": [{ "use": "item-is-open" }],
         "effects": [
-          { "kind": "set-field", "field": "workflow-status", "value": "PendingResubmission" },
-          { "kind": "set-field", "field": "status", "value": "PendingResubmission" },
+          { "kind": "set-field", "field": "workflow-status", "value": "'PendingResubmission'" },
+          { "kind": "set-field", "field": "status", "value": "'PendingResubmission'" },
           {
             "kind": "update-records",
             "model": "vdr.submission",
             "match": { "vdr-item": "id" },
             "first": { "order": "revision-no", "desc": true },
-            "set": { "reply-sheet-no": "param:replySheetNo", "client-transmittal-no": "param:clientTransmittalNo", "reply-sheet-date": "now()" }
+            "set": { "reply-sheet-no": "posted.replySheetNo", "client-transmittal-no": "posted.clientTransmittalNo", "reply-sheet-date": "now()" }
           },
           { "use": "answer-to-vendor" }
         ]

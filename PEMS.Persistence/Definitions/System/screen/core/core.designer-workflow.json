@@ -139,17 +139,7 @@
         "handler": "operation.invoke",
         "service": "Designer",
         "action": "SaveWorkflowStatus",
-        "args": {
-          "reference": "field:ref",
-          "self": "field:self",
-          "slug": "field:slug",
-          "titleEn": "field:titleEn",
-          "titleFa": "field:titleFa",
-          "initial": "field:initial",
-          "final": "field:final",
-          "actor": "context:userName",
-          "tone": "field:tone"
-        }
+        "args": { "reference": "field:ref", "actor": "context:userName" }
       },
       "designer-save-workflow-transition": {
         "title": { "en": "Save a transition of a workflow", "fa": "ذخیره‌ی گذار گردش‌کار" },
@@ -159,20 +149,7 @@
         "handler": "operation.invoke",
         "service": "Designer",
         "action": "SaveWorkflowTransition",
-        "args": {
-          "reference": "field:ref",
-          "self": "field:self",
-          "slug": "field:slug",
-          "titleEn": "field:titleEn",
-          "titleFa": "field:titleFa",
-          "fromStatuses": "field:from",
-          "toStatus": "field:to",
-          "roles": "field:roles",
-          "condition": "field:conditionText",
-          "actor": "context:userName",
-          "conditionMatch": "field:conditionMatch",
-          "conditionRows": "field:conditionRows"
-        }
+        "args": { "reference": "field:ref", "actor": "context:userName" }
       }
     }
   }

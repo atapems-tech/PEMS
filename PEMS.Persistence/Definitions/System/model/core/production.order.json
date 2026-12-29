@@ -75,7 +75,7 @@
         "slug": "pre-hold-status",
         "type": "choice",
         "title": { "fa": "وضعیت پیش از تعلیق", "en": "Status before the hold" },
-        "choices": [{ "slug": "released", "title": { "fa": "Release‌شده", "en": "Released" } }, { "slug": "in-progress", "title": { "fa": "در جریان", "en": "In progress" } }]
+        "choices": [{ "slug": "released", "title": { "fa": "آزادسازی‌شده", "en": "Released" } }, { "slug": "in-progress", "title": { "fa": "در جریان", "en": "In progress" } }]
       },
       { "slug": "work-center", "use": "production.work-center" },
       { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model" },
@@ -255,7 +255,7 @@
         }
       },
       "production-order-shortage": {
-        "title": { "en": "Pre-release material shortage check", "fa": "کنترل کمبود مواد پیش از Release" },
+        "title": { "en": "Pre-release material shortage check", "fa": "کنترل کمبود مواد پیش از آزادسازی" },
         "table": "data-grid",
         "columns": [
           { "key": "materialCode", "header": { "en": "Material", "fa": "کد ماده" }, "width": 130 },
@@ -393,12 +393,12 @@
         }
       },
       "production-order-release": {
-        "title": { "en": "Release the order", "fa": "Release سفارش" },
+        "title": { "en": "Release the order", "fa": "آزادسازی سفارش" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "release",
         "save": {
           "title": { "en": "Release production order", "fa": "آزادسازی سفارش تولید" },
-          "success": { "en": "The order was released.", "fa": "سفارش Release شد." },
+          "success": { "en": "The order was released.", "fa": "سفارش آزادسازی شد." },
           "permission": "Production.Approve",
           "steps": { "use": "duties" }
         }

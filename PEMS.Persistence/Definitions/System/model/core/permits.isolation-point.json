@@ -191,7 +191,7 @@
               "model": "permits.permit",
               "match": { "id": "rowId" },
               "where": { "is-active": true },
-              "missing": { "fa": "Permit پیدا نشد.", "en": "The permit was not found." },
+              "missing": { "fa": "مجوز کار پیدا نشد.", "en": "The permit was not found." },
               "permission": "LOTO.Create",
               "values": { "rowId": "field:permitId" }
             },

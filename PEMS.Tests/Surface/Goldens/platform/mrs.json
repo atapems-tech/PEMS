@@ -274,8 +274,8 @@
         "inFileDuplicate": "use",
         "lookups": {
           "discipline": {
-            "aliases": "ImportAliases",
-            "code": "Code",
+            "aliases": "import-aliases",
+            "code": "code",
             "match": [
               "code",
               "aliases",
@@ -283,41 +283,41 @@
               "loose"
             ],
             "missing": "ignore",
-            "name": "Name"
+            "name": "name"
           },
           "uom": {
-            "code": "Code",
+            "code": "code",
             "match": [
               "code",
               "name"
             ],
             "missing": "ignore",
-            "name": "Name"
+            "name": "name",
+            "permission": "MrsImport.Create"
           },
           "vendor": {
             "create": {
               "values": {
-                "CreatedDate": "{now}",
-                "IsActive": true,
-                "Name": "{text}",
-                "RiskLevel": "Unknown"
+                "name": "{text}",
+                "risk-level": "Unknown"
               }
             },
             "match": [
               "name"
             ],
             "missing": "create",
-            "name": "Name"
+            "name": "name"
           },
           "warehouse": {
-            "code": "Code",
+            "code": "code",
             "codeNormalizer": "upper,capture:^(?:WH-)?(.+)$",
-            "entity": "Warehouse",
             "match": [
               "code"
             ],
             "missing": "warn",
-            "name": "Name",
+            "model": "warehouse.warehouse",
+            "name": "name",
+            "permission": "MrsImport.Create",
             "warnWhenBlank": true
           }
         },
@@ -646,7 +646,7 @@
           "kind": "text",
           "label": {
             "en": "Or the status of the rows (New, MatchedExisting or DuplicateInBatch)",
-            "fa": "یا وضعیت ردیف‌ها (New، MatchedExisting یا DuplicateInBatch)"
+            "fa": "یا وضعیت ردیف‌ها (جدید، MatchedExisting یا DuplicateInBatch)"
           },
           "labelHidden": false,
           "maxLength": 60,
@@ -737,7 +737,7 @@
           "kind": "text",
           "label": {
             "en": "Or the status of the rows (New, MatchedExisting or DuplicateInBatch)",
-            "fa": "یا وضعیت ردیف‌ها (New، MatchedExisting یا DuplicateInBatch)"
+            "fa": "یا وضعیت ردیف‌ها (جدید، MatchedExisting یا DuplicateInBatch)"
           },
           "labelHidden": false,
           "maxLength": 60,
@@ -906,7 +906,7 @@
           "kind": "text",
           "label": {
             "en": "Or the status of the rows (New, MatchedExisting, DuplicateInBatch or Invalid)",
-            "fa": "یا وضعیت ردیف‌ها (New، MatchedExisting، DuplicateInBatch یا Invalid)"
+            "fa": "یا وضعیت ردیف‌ها (جدید، MatchedExisting، DuplicateInBatch یا نامعتبر)"
           },
           "labelHidden": false,
           "maxLength": 60,
@@ -997,7 +997,7 @@
           "kind": "text",
           "label": {
             "en": "Or the status of the rows (New, MatchedExisting, DuplicateInBatch or Invalid)",
-            "fa": "یا وضعیت ردیف‌ها (New، MatchedExisting، DuplicateInBatch یا Invalid)"
+            "fa": "یا وضعیت ردیف‌ها (جدید، MatchedExisting، DuplicateInBatch یا نامعتبر)"
           },
           "labelHidden": false,
           "maxLength": 60,

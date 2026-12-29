@@ -121,24 +121,24 @@
               "pattern": "{field:project.plant-code}-{field:project.unit-code}-{field:vendor.vendor-code}-{code:discipline:discipline.code|discipline-code}-{code:document-type:document-type-code}-{field:material-code}-{tail:mr.mr-number:4:digits}-{counter:VdrDocument:VDRItem:{id}:3}-{field:revision-no:int}",
               "require": {
                 "material-code": {
-                  "en": "The material code (MaterialCode) is not recorded for this document.",
-                  "fa": "کد متریال (MaterialCode) برای این مدرک ثبت نشده."
+                  "en": "The material code is not recorded for this document.",
+                  "fa": "کد متریال برای این مدرک ثبت نشده."
                 },
                 "mr": {
                   "en": "This document is not linked to a real MR yet (only the raw MR number is recorded). Per the project procedure, confirm the link in the Relationship Explorer before the official numbering.",
-                  "fa": "این مدرک هنوز به یک MR واقعی وصل نشده (فقط شماره‌ی خام MR ثبت شده). طبق روال پروژه، پیش از شماره‌گذاری رسمی باید این ارتباط از طریق Relationship Explorer تأیید شود."
+                  "fa": "این مدرک هنوز به یک MR واقعی وصل نشده (فقط شماره‌ی خام MR ثبت شده). طبق روال پروژه، پیش از شماره‌گذاری رسمی باید این ارتباط از طریق کاوشگر روابط تأیید شود."
                 },
                 "project.plant-code": {
-                  "en": "The project of this document has no plant code (PlantCode).",
-                  "fa": "پروژه‌ی این مدرک کد پلنت (PlantCode) ندارد."
+                  "en": "The project of this document has no plant code.",
+                  "fa": "پروژه‌ی این مدرک کد پلنت ندارد."
                 },
                 "project.unit-code": {
-                  "en": "The project of this document has no unit code (UnitCode).",
-                  "fa": "پروژه‌ی این مدرک کد واحد (UnitCode) ندارد."
+                  "en": "The project of this document has no unit code.",
+                  "fa": "پروژه‌ی این مدرک کد واحد ندارد."
                 },
                 "vendor.vendor-code": {
-                  "en": "The vendor of this document has no vendor code (VendorCode).",
-                  "fa": "فروشنده‌ی این مدرک کد فروشنده (VendorCode) ندارد."
+                  "en": "The vendor of this document has no vendor code.",
+                  "fa": "فروشنده‌ی این مدرک کد فروشنده ندارد."
                 }
               }
             },
@@ -229,19 +229,19 @@
               "require": {
                 "mr": {
                   "en": "This document is not linked to a real MR yet (only the raw MR number is recorded). Per the project procedure, confirm the link in the Relationship Explorer before the official numbering.",
-                  "fa": "این مدرک هنوز به یک MR واقعی وصل نشده (فقط شماره‌ی خام MR ثبت شده). طبق روال پروژه، پیش از شماره‌گذاری رسمی باید این ارتباط از طریق Relationship Explorer تأیید شود."
+                  "fa": "این مدرک هنوز به یک MR واقعی وصل نشده (فقط شماره‌ی خام MR ثبت شده). طبق روال پروژه، پیش از شماره‌گذاری رسمی باید این ارتباط از طریق کاوشگر روابط تأیید شود."
                 },
                 "project.job-number": {
-                  "en": "The project of this document has no job number (JobNumber).",
-                  "fa": "پروژه‌ی این مدرک شماره‌ی کار (JobNumber) ندارد."
+                  "en": "The project of this document has no job number.",
+                  "fa": "پروژه‌ی این مدرک شماره‌ی کار ندارد."
                 },
                 "project.unit-code": {
-                  "en": "The project of this document has no unit code (UnitCode).",
-                  "fa": "پروژه‌ی این مدرک کد واحد (UnitCode) ندارد."
+                  "en": "The project of this document has no unit code.",
+                  "fa": "پروژه‌ی این مدرک کد واحد ندارد."
                 },
                 "typology-code": {
-                  "en": "The vendor document typology code (TypologyCode - Appendix 3) is not recorded for this document.",
-                  "fa": "کد تایپولوژی مدرک فروشنده (TypologyCode - Appendix 3) برای این مدرک ثبت نشده."
+                  "en": "The vendor document typology code (Appendix 3) is not recorded for this document.",
+                  "fa": "کد تایپولوژی مدرک فروشنده (پیوست 3) برای این مدرک ثبت نشده."
                 }
               }
             },
@@ -254,7 +254,7 @@
       "redirect": "/p/numbering-vdr",
       "success": {
         "en": "The vendor-format number was created.",
-        "fa": "شماره‌ی فرمت Vendor ساخته شد."
+        "fa": "شماره‌ی فرمت فروشنده ساخته شد."
       }
     },
     "/d/numbering-preview-rows": {
@@ -1000,7 +1000,7 @@
       "submits": "/a/numbering-vdr-vendor",
       "title": {
         "en": "Vendor-format number of a VDR item",
-        "fa": "شماره‌ی فرمت Vendor مدرک VDR"
+        "fa": "شماره‌ی فرمت فروشنده مدرک VDR"
       }
     },
     "/f/numbering-vdr-vendor/{id}": {
@@ -1092,7 +1092,7 @@
       "submits": "/a/numbering-vdr-vendor",
       "title": {
         "en": "Vendor-format number of a VDR item",
-        "fa": "شماره‌ی فرمت Vendor مدرک VDR"
+        "fa": "شماره‌ی فرمت فروشنده مدرک VDR"
       }
     },
     "/p/numbering": {
@@ -1711,7 +1711,7 @@
                   "key": "vendor",
                   "label": {
                     "en": "Vendor-format number",
-                    "fa": "شماره‌ی فرمت Vendor"
+                    "fa": "شماره‌ی فرمت فروشنده"
                   },
                   "method": "get",
                   "tone": "secondary",

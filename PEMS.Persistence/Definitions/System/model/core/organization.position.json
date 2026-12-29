@@ -107,7 +107,7 @@
           "roles": ["SystemAdmin"],
           "message": {
             "en": "Only a system administrator sets the organizational position; leave it empty.",
-            "fa": "تغییر سمت سازمانی فقط برای SystemAdmin مجاز است؛ آن را خالی بگذارید."
+            "fa": "تغییر سمت سازمانی فقط برای مدیر سامانه مجاز است؛ آن را خالی بگذارید."
           }
         }
       }
@@ -528,7 +528,7 @@
             "holder-from": "trim",
             "holder-to": "trim"
           },
-          "lookups": { "department": { "match": ["name"], "name": "Name" }, "parent-position": { "match": ["code"], "code": "position-code", "missing": "file" } },
+          "lookups": { "department": { "match": ["name"], "name": "name" }, "parent-position": { "match": ["code"], "code": "position-code", "missing": "file" } },
           "identityKey": ["position-code"],
           "existing": { "mode": "update", "keepWhenBlank": ["department"] },
           "inFileDuplicate": "warn",
@@ -552,7 +552,7 @@
                 },
                 { "field": "assignment-type", "from": "is-primary", "cases": { "true": "Primary", "false": "Secondary" }, "else": "Primary" }
               ],
-              "lookups": { "employee": { "match": ["code"], "code": "PersonnelCode" } },
+              "lookups": { "employee": { "match": ["code"], "code": "personnel-code" } },
               "onCreate": { "start-date": "{today}" },
               "refuse": [
                 {

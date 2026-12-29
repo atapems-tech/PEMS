@@ -146,7 +146,7 @@
       "gates": {
         "administrators": {
           "roles": ["SystemAdmin"],
-          "message": { "en": "Only a system administrator changes the organizational position.", "fa": "تغییر سمت سازمانی فقط برای SystemAdmin مجاز است." }
+          "message": { "en": "Only a system administrator changes the organizational position.", "fa": "تغییر سمت سازمانی فقط برای مدیر سامانه مجاز است." }
         },
         "import": {
           "roles": ["SystemAdmin"],
@@ -321,11 +321,11 @@
                   },
                   {
                     "when": "!isEmpty(values.kind) and values.kind != 'Internal' and isEmpty(values.vendorId)",
-                    "message": { "en": "Choose a vendor for personnel who are not internal.", "fa": "برای پرسنل غیر-Internal، انتخاب Vendor الزامی است." }
+                    "message": { "en": "Choose a vendor for personnel who are not internal.", "fa": "برای پرسنل غیرداخلی، انتخاب فروشنده الزامی است." }
                   },
                   {
                     "when": "(isEmpty(values.kind) or values.kind == 'Internal') and !isEmpty(values.vendorId)",
-                    "message": { "en": "Internal personnel have no vendor; leave it empty.", "fa": "برای پرسنل Internal نباید Vendor انتخاب شود؛ آن را خالی کنید." }
+                    "message": { "en": "Internal personnel have no vendor; leave it empty.", "fa": "برای پرسنل داخلی نباید فروشنده انتخاب شود؛ آن را خالی کنید." }
                   },
                   { "use": "name-needed" }
                 ],
@@ -384,11 +384,11 @@
               },
               {
                 "when": "!isEmpty(values.personnelType) and values.personnelType != 'Internal' and isEmpty(values.vendorId)",
-                "message": { "en": "Choose a vendor for personnel who are not internal.", "fa": "برای پرسنل غیر-Internal، انتخاب Vendor الزامی است." }
+                "message": { "en": "Choose a vendor for personnel who are not internal.", "fa": "برای پرسنل غیرداخلی، انتخاب فروشنده الزامی است." }
               },
               {
                 "when": "(isEmpty(values.personnelType) or values.personnelType == 'Internal') and !isEmpty(values.vendorId)",
-                "message": { "en": "Internal personnel have no vendor; leave it empty.", "fa": "برای پرسنل Internal نباید Vendor انتخاب شود؛ آن را خالی کنید." }
+                "message": { "en": "Internal personnel have no vendor; leave it empty.", "fa": "برای پرسنل داخلی نباید فروشنده انتخاب شود؛ آن را خالی کنید." }
               },
               { "use": "name-needed" }
             ]
@@ -414,7 +414,7 @@
           { "field": "home-address", "span": 2 },
           {
             "name": "positionId",
-            "label": { "en": "Organizational position (SystemAdmin only)", "fa": "سمت سازمانی (فقط SystemAdmin)" },
+            "label": { "en": "Organizational position (system administrator only)", "fa": "سمت سازمانی (فقط مدیر سامانه)" },
             "kind": "select",
             "optionsFrom": "employee-vacant-positions",
             "searched": true,
@@ -501,7 +501,7 @@
           "key": "personnel-code",
           "keyOptional": true,
           "existing": "keep",
-          "lookups": { "department": { "code": "Code", "name": "Name" }, "discipline": { "code": "Code", "name": "Name", "aliases": "ImportAliases" } }
+          "lookups": { "department": { "code": "code", "name": "name" }, "discipline": { "code": "code", "name": "name", "aliases": "import-aliases" } }
         },
         "fields": [{ "name": "file", "kind": "file", "label": { "en": "Spreadsheet", "fa": "صفحه‌گسترده" }, "required": true }]
       }

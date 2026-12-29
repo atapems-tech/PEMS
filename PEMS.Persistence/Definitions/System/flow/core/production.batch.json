@@ -5,14 +5,14 @@
   "version": 1,
   "title": { "fa": "گردش‌کار کیفیت بچ", "en": "Batch quality workflow" },
   "description": {
-    "fa": "تولیدشده، در انتظار QC، سپس Release، توقف (و رفع توقف) یا رد؛ هر تغییر با زمان، کاربر و دلیل آن ثبت می‌شود.",
+    "fa": "تولیدشده، در انتظار QC، سپس آزادسازی، توقف (و رفع توقف) یا رد؛ هر تغییر با زمان، کاربر و دلیل آن ثبت می‌شود.",
     "en": "Produced, awaiting QC, then released, blocked (and unblocked) or rejected; each change is kept with its time, user and reason."
   },
   "payload": {
     "flow": { "slug": "batch", "model": "batch" },
     "statuses": [
       { "slug": "produced", "title": { "fa": "تولیدشده", "en": "Produced" }, "initial": true },
-      { "slug": "awaiting-qc", "title": { "en": "AwaitingQC", "fa": "در انتظار کنترل کیفیت" } },
+      { "slug": "awaiting-qc", "title": { "en": "Awaiting QC", "fa": "در انتظار کنترل کیفیت" } },
       { "slug": "released", "title": { "en": "Released", "fa": "آزادشده" } },
       { "slug": "blocked", "title": { "en": "Blocked", "fa": "مسدود" } },
       { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
@@ -79,8 +79,8 @@
     ],
     "shared": {
       "quality-changed": [
-        { "kind": "set-field", "field": "quality-status-changed-date", "value": "now" },
-        { "kind": "set-field", "field": "quality-status-changed-by", "value": "employee" },
+        { "kind": "set-field", "field": "quality-status-changed-date", "value": "now()" },
+        { "kind": "set-field", "field": "quality-status-changed-by", "value": "user.employee" },
         {
           "use": "production.event",
           "with": { "event": "{event}" },

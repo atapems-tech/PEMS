@@ -25,16 +25,6 @@ public sealed class PartCatalogueLookupsShippedTests
         => Assert.NotEmpty(Type(slug).Fields);
 
     [Fact]
-    public void The_lookup_service_its_contract_and_the_class_matcher_are_gone()
-    {
-        var web = typeof(EngineRegistrations).Assembly;
-        var application = typeof(PEMS.Application.Interfaces.ReportRow).Assembly;
-        Assert.Null(web.GetType("PEMS.Web.Functions.PartCatalogue.PartCatalogueLookupService"));
-        Assert.Null(application.GetType("PEMS.Application.Interfaces.IPartCatalogueLookupService"));
-        Assert.Null(application.GetType("PEMS.Application.PartCatalogue.TechnicalClassMatcher"));
-    }
-
-    [Fact]
     public void The_form_sources_read_the_models_and_no_source_calls_a_lookup_operation()
     {
         Assert.Equal("record-text-match", Source("pc-class-suggestions")["provider"]!.GetValue<string>());

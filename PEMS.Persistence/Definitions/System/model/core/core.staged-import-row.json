@@ -13,7 +13,7 @@
     "shared": {
       "include-row": {
         "title": { "fa": "پذیرش ردیف برای ثبت نهایی", "en": "Include row for commit" },
-        "description": { "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد.", "en": "Marks a staged import row as Include." },
+        "description": { "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی «وارد شود» قرار می‌دهد.", "en": "Marks a staged import row as Include." },
         "success": { "fa": "ردیف برای ثبت نهایی انتخاب شد.", "en": "Row included for commit." },
         "handler": "record.update",
         "map": ["decision"],
@@ -22,7 +22,7 @@
       },
       "exclude-row": {
         "title": { "fa": "حذف ردیف از ثبت نهایی", "en": "Exclude row from commit" },
-        "description": { "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد.", "en": "Marks a staged import row as Exclude." },
+        "description": { "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی «کنار گذاشته شود» قرار می‌دهد.", "en": "Marks a staged import row as Exclude." },
         "success": { "fa": "ردیف از ثبت نهایی کنار گذاشته شد.", "en": "Row excluded from commit." },
         "handler": "record.update",
         "map": ["decision"],
@@ -273,7 +273,7 @@
           "reading-import-row-exclude": { "use": "exclude-row" },
           "mrs-import-row-include": {
             "title": { "fa": "پذیرش ردیف برای ثبت نهایی", "en": "Include row for commit" },
-            "description": { "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد.", "en": "Marks a staged import row as Include." },
+            "description": { "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی «وارد شود» قرار می‌دهد.", "en": "Marks a staged import row as Include." },
             "permission": "MrsImport.Create",
             "success": { "fa": "ردیف برای ثبت نهایی انتخاب شد.", "en": "Row included for commit." },
             "handler": "record.update",
@@ -283,7 +283,7 @@
           },
           "mrs-import-row-exclude": {
             "title": { "fa": "حذف ردیف از ثبت نهایی", "en": "Exclude row from commit" },
-            "description": { "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد.", "en": "Marks a staged import row as Exclude." },
+            "description": { "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی «کنار گذاشته شود» قرار می‌دهد.", "en": "Marks a staged import row as Exclude." },
             "permission": "MrsImport.Create",
             "success": { "fa": "ردیف از ثبت نهایی کنار گذاشته شد.", "en": "Row excluded from commit." },
             "handler": "record.update",
@@ -298,7 +298,7 @@
           "efla-row-include": { "use": "include-row" },
           "efla-row-exclude": {
             "title": { "en": "Exclude row from commit", "fa": "حذف ردیف از ثبت نهایی" },
-            "description": { "en": "Marks a staged import row as Exclude.", "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد." },
+            "description": { "en": "Marks a staged import row as Exclude.", "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی «کنار گذاشته شود» قرار می‌دهد." },
             "success": { "en": "Row excluded from commit.", "fa": "ردیف از ثبت نهایی کنار گذاشته شد." },
             "handler": "record.update",
             "map": ["decision"],

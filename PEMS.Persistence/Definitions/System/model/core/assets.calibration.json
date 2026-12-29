@@ -27,8 +27,8 @@
         "title": { "fa": "نوع", "en": "Type" },
         "choices": [
           { "slug": "routine", "value": "Routine", "title": { "en": "Routine", "fa": "دوره‌ای" } },
-          { "slug": "post-repair", "value": "PostRepair", "title": { "en": "PostRepair", "fa": "پس از تعمیر" } },
-          { "slug": "pre-commissioning", "value": "PreCommissioning", "title": { "en": "PreCommissioning", "fa": "پیش از راه‌اندازی" } }
+          { "slug": "post-repair", "value": "PostRepair", "title": { "en": "Post-repair", "fa": "پس از تعمیر" } },
+          { "slug": "pre-commissioning", "value": "PreCommissioning", "title": { "en": "Pre-commissioning", "fa": "پیش از راه‌اندازی" } }
         ],
         "required": true
       },
@@ -77,7 +77,7 @@
         "width": 100,
         "args": { "id": "calibrations" },
         "rows": {
-          "title": { "en": "Instrument calibrations", "fa": "ابزار Calibrations" },
+          "title": { "en": "Instrument calibrations", "fa": "کالیبراسیون‌های ابزار" },
           "fields": ["id", "calibrationDate", "calibrationType", "standardReference", "asFound", "asLeft", "result", "technician-employee", "certificateNo", "nextDue", "remarks"],
           "where": { "instrument": "param:id" },
           "sort": ["-calibration-date"],

@@ -211,6 +211,22 @@ public sealed class StagedImportSqlTests
         Assert.Equal(["General", "General"], await h.ColumnAsync("type"));
         Assert.Equal("Committed", await h.BatchAsync(batch, "status"));
     }
+
+    /// <summary>SCRUM-1514: a row a link makes is a record of its model: it gets the defaults a form gives and is made once for the lines that share it.</summary>
+    [Fact]
+    public async Task A_row_a_link_makes_gets_the_defaults_of_its_model()
+    {
+        var tool = Tool.Replace("""{ "slug": "type", "type": "text", "maxLength": 40,""", """{ "slug": "type", "type": "text", "maxLength": 40, "default": "General",""", StringComparison.Ordinal);
+        await using var h = await StagedImportSqlHarness.StartAsync(tool);
+        var p = h.Profile(Columns + $$""" , "identityKey": ["tag"], "links": [ { "model": "{{h.Target}}", "when": "area", "unique": ["tag"], "values": { "tag": "{area}", "name": "Area {area}" } } ] """);
+        var batch = await h.StageAsync(p, "Tag,Name,Area\nT1,One,U1\nT2,Two,U1\n");
+
+        Assert.True((await h.CommitAsync(p, batch)).Ok);
+
+        Assert.Equal(["T1", "T2", "U1"], (await h.ColumnAsync("tag")).Order(StringComparer.Ordinal));
+        Assert.Contains("Area U1", await h.ColumnAsync("name"));
+        Assert.Equal(["General", "General", "General"], await h.ColumnAsync("type"));
+    }
 }
 
 /// <summary>

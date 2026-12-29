@@ -131,22 +131,22 @@
           "read": [
             {
               "as": "point",
-              "entity": "ConditionMonitoringPoint",
-              "id": "values.point"
+              "id": "values.point",
+              "model": "reliability.condition-point"
             },
             {
               "as": "profile",
-              "entity": "EvaluationProfile",
-              "id": "point.EvaluationProfileId"
+              "id": "point['evaluation-profile']",
+              "model": "maintenance.evaluation-profile"
             },
             {
               "as": "limit",
               "band": {
-                "by": "Status",
-                "high": "HighValue",
-                "highInclusive": "HighInclusive",
-                "low": "LowValue",
-                "lowInclusive": "LowInclusive",
+                "by": "status",
+                "high": "high-value",
+                "highInclusive": "high-inclusive",
+                "low": "low-value",
+                "lowInclusive": "low-inclusive",
                 "order": [
                   "Critical",
                   "Alarm",
@@ -155,18 +155,18 @@
                 ],
                 "value": "values.value"
               },
-              "entity": "EvaluationLimit",
+              "model": "maintenance.evaluation-limit",
               "where": {
-                "EvaluationProfileId": "profile.EvaluationProfileId",
-                "IsActive": true
+                "evaluation-profile": "profile.id",
+                "is-active": true
               }
             }
           ],
           "set": {
-            "evaluation-profile": "profile.EvaluationProfileId",
-            "evaluation-profile-version": "profile.Version",
-            "evaluation-status": "coalesce(limit.Status, 'NotEvaluated')",
-            "is-alarm": "values.value < point.AlarmThresholdLow or values.value > point.AlarmThresholdHigh"
+            "evaluation-profile": "profile.id",
+            "evaluation-profile-version": "profile.version",
+            "evaluation-status": "coalesce(limit.status, 'NotEvaluated')",
+            "is-alarm": "values.value < point['alarm-low'] or values.value > point['alarm-high']"
           }
         },
         "folder": "reliability/reading-imports",
@@ -190,15 +190,15 @@
         "invalidFirst": true,
         "lookups": {
           "point": {
-            "code": "Tag",
+            "code": "tag",
             "match": [
               "code"
             ],
-            "name": "Tag",
-            "parent": "EquipmentId",
+            "name": "tag",
+            "parent": "equipment",
             "parentCode": {
-              "code": "TagNumber",
-              "entity": "Equipment",
+              "code": "tag-number",
+              "model": "assets.equipment",
               "source": "equipment-tag"
             }
           }

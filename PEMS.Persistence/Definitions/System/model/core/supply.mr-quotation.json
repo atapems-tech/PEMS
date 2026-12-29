@@ -122,7 +122,7 @@
         "title": { "en": "Quotations (MRQ)", "fa": "استعلام‌ها (MRQ)" },
         "table": "def:related-table",
         "columns": [
-          { "key": "mRQNumber", "header": { "en": "MRQ", "fa": "درخواست استعلام بها" }, "width": 130 },
+          { "key": "mrqNumber", "formerKey": "mRQNumber", "header": { "en": "MRQ", "fa": "درخواست استعلام بها" }, "width": 130 },
           { "key": "mrNumber", "header": { "en": "MR", "fa": "MR" }, "width": 130 },
           { "key": "vendorName", "width": 180, "header": { "en": "Vendor", "fa": "تأمین‌کننده" } },
           { "key": "quotedAmount", "type": "number" },

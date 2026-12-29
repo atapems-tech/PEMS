@@ -14,6 +14,66 @@
       "saved-with-rows": {
         "fa": "ثبت شد. ردیف‌ها از فهرست اقلام اضافه شد؛ از «ردیف‌ها و جمع» تکمیل کنید.",
         "en": "Saved. The rows were added from the item list; fill them in from Rows and totals."
+      },
+      "checklist-form": {
+        "warnOnLeave": true,
+        "create": {
+          "submitLabel": { "fa": "ثبت", "en": "Submit" },
+          "save": {
+            "title": { "fa": "ثبت: {fa}", "en": "Create: {en}" },
+            "success": { "use": "services.saved-with-rows" },
+            "redirect": "/services/{model}",
+            "steps": [
+              { "as": "head", "handler": "record.create", "defaults": { "{by}": "$user" } },
+              {
+                "as": "items",
+                "handler": "record.createFrom",
+                "model": "services.{model}-line",
+                "source": { "model": "services.{items}", "order": "display-order" },
+                "map": "{map}",
+                "parent": "{parent}",
+                "values": { "parentId": "step:head.id" }
+              }
+            ]
+          }
+        },
+        "edit": { "title": { "fa": "ویرایش: {fa}", "en": "Edit: {en}" }, "actionKey": "services.{model}.edit" }
+      },
+      "checklist-detail": {
+        "title": { "fa": "{fa}: ردیف‌ها و جمع", "en": "{en}: rows and totals" },
+        "parts": {
+          "content": [
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "href": "/services/{model}-line/new?{parent}={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
+                  { "href": "/services/{model}", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                ]
+              }
+            },
+            {
+              "id": "totals",
+              "table": "/d/services.{model}-line.{model}-{totals}?f.{parent}={{params.id|url}}",
+              "title": { "fa": "جمع", "en": "Totals" },
+              "idField": "{total-of}",
+              "columns": "{total-columns}"
+            },
+            {
+              "id": "rows",
+              "table": "/d/services.{model}-line?f.{parent}={{params.id|url}}",
+              "title": { "fa": "ردیف‌ها", "en": "Rows" },
+              "columns": "{row-columns}",
+              "buttons": [
+                { "key": "edit", "url": "/services/{model}-line/{id}/edit" },
+                { "key": "delete", "url": "/a/services.{model}-line.delete", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" } }
+              ],
+              "buttonsWidth": 180
+            }
+          ]
+        }
       }
     },
     "access": {
@@ -40,8 +100,8 @@
       "services-access": {
         "title": { "fa": "خدمات و پشتیبانی: مجوزها", "en": "Services and support: permissions" },
         "description": {
-          "fa": "خدمات و پشتیبانی: نقش‌ها و آنچه هر کدام می‌تواند، با مجوزهایی که مدل‌ها، جریان‌ها و صفحه‌های خدمات می‌سازند (services.x.read، write، delete، مجوز هر گام جریان و services.s.read داشبوردها و گزارش). دسترسی‌هایی که پیش‌تر با Services.View، Request، Vehicle، Travel، Manage، Catering، Accommodation، General و Sport داده شده بود، به هر نقشی، به این مجوزها منتقل می‌شود.",
-          "en": "Services and support: the roles and what each may do, through the permissions the services models, flows and screens derive (services.x.read, write, delete, one per flow step, and services.s.read of the dashboards and the report). Grants of the old Services.View, Request, Vehicle, Travel, Manage, Catering, Accommodation, General and Sport, to any role, are carried to them."
+          "fa": "خدمات و پشتیبانی: نقش‌ها و آنچه هر کدام می‌تواند، با مجوزهایی که مدل‌ها، جریان‌ها و صفحه‌های خدمات می‌سازند (services.x.read، write، delete، مجوز هر گام جریان و services.s.read داشبوردها و گزارش). نقشی که مجوز پیشین (replaces) را دارد، مجوزهای جای آن را می‌گیرد.",
+          "en": "Services and support: the roles and what each may do, through the permissions the services models, flows and screens derive (services.x.read, write, delete, one per flow step, and services.s.read of the dashboards and the report). A role that holds an earlier permission (replaces) gets the ones in its place."
         },
         "payload": {
           "module": "Services",

@@ -39,7 +39,7 @@
         "openIn": "dialog",
         "save": {
           "title": { "en": "Create functional requirement", "fa": "ایجاد نیازمندی عملکردی" },
-          "success": { "en": "Functional requirement created.", "fa": "Functional Requirement ساخته شد." },
+          "success": { "en": "Functional requirement created.", "fa": "الزام کارکردی ساخته شد." },
           "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
           "handler": "record.create",
           "gate": "create",
@@ -48,7 +48,7 @@
               "fields": ["equipment-class", "code"],
               "message": {
                 "en": "A functional requirement with this code already exists on this class.",
-                "fa": "Functional Requirement ای با همین کد از قبل روی این کلاس وجود دارد."
+                "fa": "الزام کارکردی‌ای با همین کد از قبل روی این کلاس وجود دارد."
               }
             }
           ]

@@ -90,7 +90,7 @@
         }
       },
       "permit-in-review": [
-        { "as": "permit", "handler": "record.read", "missing": { "fa": "Permit پیدا نشد.", "en": "The permit was not found." } },
+        { "as": "permit", "handler": "record.read", "missing": { "fa": "مجوز کار پیدا نشد.", "en": "The permit was not found." } },
         { "as": "chain", "handler": "rows.read", "id": "field:id", "source": "permit-approval", "args": { "id": "param:id" }, "first": { "status": "status" } },
         {
           "as": "review",
@@ -98,11 +98,11 @@
           "refuse": [
             {
               "when": "values.state != 'under-review'",
-              "message": { "fa": "این Permit در وضعیت «UnderReview» نیست (وضعیت فعلی: «{status}»).", "en": "This permit is not in \"UnderReview\" (now: \"{status}\")." }
+              "message": { "fa": "این مجوز کار در وضعیت «در حال بازبینی» نیست (وضعیت فعلی: «{status}»).", "en": "This permit is not under review (now: \"{status}\")." }
             },
             {
               "when": "values.chain != 'Running'",
-              "message": { "fa": "زنجیره‌ی تایید فعالی برای این Permit یافت نشد.", "en": "No running approval chain was found for this permit." }
+              "message": { "fa": "زنجیره‌ی تایید فعالی برای این مجوز کار یافت نشد.", "en": "No running approval chain was found for this permit." }
             }
           ],
           "values": { "state": "step:permit.state", "status": "step:permit.state.stored", "chain": "step:chain.status" }
@@ -279,7 +279,7 @@
               "category": "Required",
               "when": "record['is-active'] != true",
               "pass": "false",
-              "failed": { "fa": "Permit پیدا نشد.", "en": "The permit was not found." }
+              "failed": { "fa": "مجوز کار پیدا نشد.", "en": "The permit was not found." }
             },
             {
               "name": { "fa": "وضعیت مجوز", "en": "Permit Status" },
@@ -287,7 +287,7 @@
               "pass": "record.state in ['issued', 'suspended']",
               "passed": { "fa": "وضعیت: {= record['state.stored']}", "en": "Status: {= record['state.stored']}" },
               "failed": {
-                "fa": "وضعیت «{= record['state.stored']}» برای اجرا مناسب نیست - باید Issued یا Suspended باشد.",
+                "fa": "وضعیت «{= record['state.stored']}» برای اجرا مناسب نیست - باید صادرشده یا معلق باشد.",
                 "en": "The status \"{= record['state.stored']}\" does not allow the work: it must be Issued or Suspended."
               }
             },
@@ -297,7 +297,7 @@
               "pass": "record['valid-to'] == null or record['valid-to'] >= now()",
               "passed": { "fa": "منقضی نشده.", "en": "Not expired." },
               "failed": {
-                "fa": "Permit در {= replace(left(record['valid-to'], 16), 'T', ' ')} منقضی شده.",
+                "fa": "مجوز کار در {= replace(left(record['valid-to'], 16), 'T', ' ')} منقضی شده.",
                 "en": "The permit expired on {= replace(left(record['valid-to'], 16), 'T', ' ')}."
               }
             },
@@ -306,20 +306,20 @@
               "category": "Required",
               "pass": "facts.high == 0",
               "passed": { "fa": "تعارض شدید حل‌نشده‌ای وجود ندارد.", "en": "There is no unresolved high conflict." },
-              "failed": { "fa": "{= facts.high} تعارض SIMOPS با شدت High حل‌نشده.", "en": "{= facts.high} SIMOPS conflicts of high severity are unresolved." }
+              "failed": { "fa": "{= facts.high} تعارض SIMOPS با شدت زیاد حل‌نشده.", "en": "{= facts.high} SIMOPS conflicts of high severity are unresolved." }
             },
             {
               "name": { "fa": "تأیید ایزوله‌سازی", "en": "Isolation Verified" },
               "category": "Conditional",
               "when": "facts.requirement['require-isolation'] == true",
               "pass": "facts.points > 0 and facts.unverified == 0",
-              "passed": { "fa": "همه‌ی {= facts.points} نقطه‌ی ایزوله‌سازی Verified است.", "en": "All {= facts.points} isolation points are verified." },
+              "passed": { "fa": "همه‌ی {= facts.points} نقطه‌ی ایزوله‌سازی تأییدشده است.", "en": "All {= facts.points} isolation points are verified." },
               "failed": [
                 {
                   "when": "facts.points == 0",
-                  "text": { "fa": "ایزوله‌سازی برای این نوع Permit الزامی است ولی نقطه‌ای ثبت نشده.", "en": "This permit type needs isolation, but no point is recorded." }
+                  "text": { "fa": "ایزوله‌سازی برای این نوع مجوز کار الزامی است ولی نقطه‌ای ثبت نشده.", "en": "This permit type needs isolation, but no point is recorded." }
                 },
-                { "text": { "fa": "همه‌ی نقاط ایزوله‌سازی هنوز Verified نیستند.", "en": "Not all isolation points are verified yet." } }
+                { "text": { "fa": "همه‌ی نقاط ایزوله‌سازی هنوز تأییدشده نیستند.", "en": "Not all isolation points are verified yet." } }
               ]
             },
             {
@@ -331,7 +331,7 @@
               "failed": [
                 {
                   "when": "facts.test == null",
-                  "text": { "fa": "تست گاز برای این نوع Permit الزامی است ولی ثبت نشده.", "en": "This permit type needs a gas test, but none is recorded." }
+                  "text": { "fa": "تست گاز برای این نوع مجوز کار الزامی است ولی ثبت نشده.", "en": "This permit type needs a gas test, but none is recorded." }
                 },
                 {
                   "when": "facts.test['state'] != 'passed'",
@@ -511,7 +511,7 @@
         "title": { "en": "New permit", "fa": "مجوز جدید" },
         "submitLabel": { "en": "Create", "fa": "ایجاد" },
         "save": {
-          "success": { "en": "The permit was created.", "fa": "Permit ساخته شد." },
+          "success": { "en": "The permit was created.", "fa": "مجوز کار ساخته شد." },
           "redirect": "/p/permits",
           "permission": "Permit.Create",
           "steps": [
@@ -520,10 +520,10 @@
               "handler": "values.compute",
               "refuse": [
                 { "when": "isEmpty(values.employee)", "message": { "fa": "کارمند مرتبط با این کاربر پیدا نشد.", "en": "No employee belongs to this user." } },
-                { "when": "isEmpty(values.title)", "message": { "fa": "عنوان Permit الزامی است.", "en": "The title of the permit is required." } },
+                { "when": "isEmpty(values.title)", "message": { "fa": "عنوان مجوز کار الزامی است.", "en": "The title of the permit is required." } },
                 {
                   "when": "not (coalesce(values.type, '') in choices['permits.permit.permit-type'])",
-                  "message": { "fa": "نوع Permit نامعتبره.", "en": "The permit type is not valid." }
+                  "message": { "fa": "نوع مجوز کار نامعتبره.", "en": "The permit type is not valid." }
                 }
               ],
               "compute": { "title": "trim(values.title)" },
@@ -637,24 +637,24 @@
           "permission": "ExecutionGate.EmergencyOverride",
           "values": { "reasons": "step:passed.reasons" },
           "deny": [
-            { "when": "isEmpty(values.reason)", "message": { "fa": "دلیل Emergency Override الزامی است.", "en": "The reason of the emergency override is required." } },
+            { "when": "isEmpty(values.reason)", "message": { "fa": "دلیل عبور اضطراری الزامی است.", "en": "The reason of the emergency override is required." } },
             {
               "when": "not (row.state in ['issued', 'suspended'])",
               "message": {
-                "fa": "وضعیت «{row.state}» برای Emergency Override هم مناسب نیست - باید Issued یا Suspended باشد.",
+                "fa": "وضعیت «{row.state}» برای عبور اضطراری هم مناسب نیست - باید صادرشده یا معلق باشد.",
                 "en": "The status \"{row.state}\" does not allow an emergency override either: it must be Issued or Suspended."
               }
             },
             {
               "when": "row['valid-to'] < now()",
               "message": {
-                "fa": "Permit منقضی شده - Emergency Override نمی‌تواند انقضای Permit را نادیده بگیرد.",
+                "fa": "مجوز کار منقضی شده - عبور اضطراری نمی‌تواند انقضای مجوز کار را نادیده بگیرد.",
                 "en": "The permit has expired: an emergency override cannot pass over that."
               }
             }
           ]
         },
-        "success": { "en": "Emergency override recorded and work started.", "fa": "Emergency Override ثبت و کار آغاز شد." },
+        "success": { "en": "Emergency override recorded and work started.", "fa": "عبور اضطراری ثبت و کار آغاز شد." },
         "stepUp": { "resource": "ExecutionGate", "action": "EmergencyOverride" },
         "save": {
           "steps": [
@@ -683,7 +683,7 @@
         "title": { "en": "Start work", "fa": "شروع کار" },
         "warnOnLeave": true,
         "step": { "take": "start-work", "id": "permitId", "permission": "ExecutionGate.StartWork" },
-        "success": { "en": "Work started: the permit is now Active.", "fa": "کار آغاز شد - Permit به Active منتقل شد." },
+        "success": { "en": "Work started: the permit is now Active.", "fa": "کار آغاز شد - مجوز کار به فعال منتقل شد." },
         "stepUp": { "resource": "ExecutionGate", "action": "StartWork" },
         "save": {
           "steps": [
@@ -692,7 +692,7 @@
               "as": "permit",
               "handler": "record.read",
               "id": "field:permitId",
-              "missing": { "fa": "Permit پیدا نشد.", "en": "The permit was not found." },
+              "missing": { "fa": "مجوز کار پیدا نشد.", "en": "The permit was not found." },
               "permission": "ExecutionGate.StartWork"
             },
             {
@@ -726,7 +726,7 @@
         "title": { "en": "Cancel the permit", "fa": "لغو مجوز" },
         "warnOnLeave": true,
         "step": { "take": "cancel", "permission": "Permit.Cancel" },
-        "success": { "en": "The permit was cancelled.", "fa": "Permit لغو شد." },
+        "success": { "en": "The permit was cancelled.", "fa": "مجوز کار لغو شد." },
         "fields": [{ "use": "permits.reason" }]
       },
       "permit-close": {
@@ -734,7 +734,7 @@
         "submitLabel": { "en": "Close", "fa": "بستن" },
         "warnOnLeave": true,
         "step": { "take": "close", "permission": "Permit.Close" },
-        "success": { "en": "The permit was closed.", "fa": "Permit بسته شد." },
+        "success": { "en": "The permit was closed.", "fa": "مجوز کار بسته شد." },
         "stepUp": { "resource": "Permit", "action": "Close" },
         "save": { "steps": [{ "use": "permits.allowed-by-the-permit-rules", "with": { "permit": "id", "case": "literal:close" } }] },
         "fields": [{ "use": "permits.reason" }]
@@ -789,7 +789,7 @@
         "submitLabel": { "en": "Return for rework", "fa": "بازگشت برای اصلاح" },
         "warnOnLeave": true,
         "step": { "take": "rework", "permission": "Permit.Reject" },
-        "success": { "en": "The permit was returned for rework.", "fa": "Permit برای اصلاح بازگردانده شد." },
+        "success": { "en": "The permit was returned for rework.", "fa": "مجوز کار برای اصلاح بازگردانده شد." },
         "save": {
           "steps": [
             {
@@ -815,7 +815,7 @@
         "submitLabel": { "en": "Revoke", "fa": "ابطال" },
         "warnOnLeave": true,
         "step": { "take": "revoke", "permission": "Permit.Revoke" },
-        "success": { "en": "The permit was revoked.", "fa": "Permit ابطال شد." },
+        "success": { "en": "The permit was revoked.", "fa": "مجوز کار ابطال شد." },
         "fields": [{ "use": "permits.reason" }]
       },
       "permit-suspend": {
@@ -823,7 +823,7 @@
         "submitLabel": { "en": "Suspend", "fa": "تعلیق" },
         "warnOnLeave": true,
         "step": { "take": "suspend", "permission": "Permit.Suspend" },
-        "success": { "en": "The permit was suspended.", "fa": "Permit معلق شد." },
+        "success": { "en": "The permit was suspended.", "fa": "مجوز کار معلق شد." },
         "fields": [{ "use": "permits.reason" }]
       }
     },
@@ -1275,7 +1275,7 @@
                 "as": "permit",
                 "handler": "record.read",
                 "match": { "id": "rowId" },
-                "missing": { "fa": "Permit پیدا نشد.", "en": "The permit was not found." },
+                "missing": { "fa": "مجوز کار پیدا نشد.", "en": "The permit was not found." },
                 "values": { "rowId": "field:id" }
               },
               {
@@ -1285,13 +1285,13 @@
                   {
                     "when": "values.state in ['issued', 'suspended']",
                     "message": {
-                      "fa": "گذار به Active باید از طریق Execution Gate (Start Work) انجام شود.",
+                      "fa": "گذار به فعال باید از طریق دروازه‌ی اجرا (شروع کار) انجام شود.",
                       "en": "The step to Active is taken by the execution gate (Start Work)."
                     }
                   },
                   {
                     "when": "not (values.state in ['draft', 'approved'])",
-                    "message": { "fa": "این Permit در وضعیت نهایی است.", "en": "This permit is in a final status." }
+                    "message": { "fa": "این مجوز کار در وضعیت نهایی است.", "en": "This permit is in a final status." }
                   }
                 ],
                 "values": { "state": "step:permit.state" }
@@ -1315,7 +1315,7 @@
                 "as": "permit",
                 "handler": "record.read",
                 "match": { "id": "rowId" },
-                "missing": { "fa": "Permit پیدا نشد.", "en": "The permit was not found." },
+                "missing": { "fa": "مجوز کار پیدا نشد.", "en": "The permit was not found." },
                 "permission": "Permit.Submit",
                 "values": { "rowId": "field:id" }
               },
@@ -1326,7 +1326,7 @@
                   {
                     "when": "values.state != 'submitted'",
                     "message": {
-                      "fa": "فقط از وضعیت «Submitted» می‌توان زنجیره‌ی تایید را شروع کرد (وضعیت فعلی: «{status}»).",
+                      "fa": "فقط از وضعیت «ارسال‌شده» می‌توان زنجیره‌ی تایید را شروع کرد (وضعیت فعلی: «{status}»).",
                       "en": "The approval chain starts only from \"Submitted\" (now: \"{status}\")."
                     }
                   }
@@ -1486,7 +1486,7 @@
             "category": "Required",
             "when": "record['is-active'] != true",
             "pass": "false",
-            "failed": { "fa": "Permit پیدا نشد.", "en": "The permit was not found." }
+            "failed": { "fa": "مجوز کار پیدا نشد.", "en": "The permit was not found." }
           },
           {
             "name": { "fa": "صلاحیت لازم و اعتبار گواهینامه", "en": "Required Competency / Certification Validity" },
@@ -1498,7 +1498,7 @@
               {
                 "when": "user.employee == null",
                 "text": {
-                  "fa": "کارمند مرتبط با این کاربر پیدا نشد - ارزیابی Competency ممکن نیست.",
+                  "fa": "کارمند مرتبط با این کاربر پیدا نشد - ارزیابی صلاحیت ممکن نیست.",
                   "en": "No employee belongs to this user, so the competency cannot be judged."
                 }
               },

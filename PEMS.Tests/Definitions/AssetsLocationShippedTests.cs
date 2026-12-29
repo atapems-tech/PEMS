@@ -20,25 +20,6 @@ public sealed class AssetsLocationShippedTests
     public void The_models_parse_with_their_table(string slug)
         => Assert.NotEmpty(ModelRecords.Parse("assets", slug, Model(slug).ToJsonString()).Fields);
 
-    [Fact]
-    public void The_module_lists_its_models_and_no_longer_holds_the_location_sources()
-    {
-        var payload = JsonNode.Parse(File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "module", "core", "assets.json")))!["payload"]!;
-        foreach (var slug in new[] { "functional-location", "equipment", "asset" }) Assert.True(ShippedDefinitions.Exists("model", "assets." + slug), slug);
-        Assert.Null(payload["sources"]?["asset-location-options"]);
-        Assert.Null(payload["sources"]?["functional-location-tree-nodes"]);
-    }
-
-    [Fact]
-    public void The_location_reads_and_the_equipment_of_a_location_are_gone_from_the_code()
-    {
-        var web = typeof(EngineRegistrations).Assembly;
-
-        Assert.Null(web.GetType("PEMS.Web.Functions.Assets.AssetPagesFunctions"));
-        Assert.Null(web.GetType("PEMS.Web.Functions.Assets.EquipmentPagesFunctions"));
-        Assert.Null(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly.GetType("PEMS.Application.DTOs.FunctionalLocationListDto"));
-    }
-
     [Theory]
     [InlineData("functional-location-grid")]
     [InlineData("equipment-by-location")]

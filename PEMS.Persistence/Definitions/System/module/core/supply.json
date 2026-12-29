@@ -255,35 +255,35 @@
         }
       },
       "procurement-package-governance": {
-        "title": { "fa": "Procurement Package: تفکیک وظایف", "en": "Procurement packages: separation of duties" },
+        "title": { "fa": "بسته‌ی تدارکات: تفکیک وظایف", "en": "Procurement packages: separation of duties" },
         "payload": {
           "module": "ProcurementPackage",
           "permissions": [
-            { "name": "ProcurementPackage.Create", "title": { "fa": "ایجاد Procurement Package", "en": "Create procurement packages" }, "destructive": false },
-            { "name": "ProcurementPackage.Approve", "title": { "fa": "تأیید Procurement Package", "en": "Approve procurement packages" }, "destructive": true }
+            { "name": "ProcurementPackage.Create", "title": { "fa": "ایجاد بسته‌ی تدارکات", "en": "Create procurement packages" }, "destructive": false },
+            { "name": "ProcurementPackage.Approve", "title": { "fa": "تأیید بسته‌ی تدارکات", "en": "Approve procurement packages" }, "destructive": true }
           ],
           "separationOfDuties": [
             {
               "first": "ProcurementPackage.Create",
               "second": "ProcurementPackage.Approve",
-              "description": { "fa": "کاربر نمی‌تواند Procurement Package ای را که خودش ایجاد کرده، خودش تایید کند.", "en": "A user cannot approve a procurement package they created." }
+              "description": { "fa": "کاربر نمی‌تواند بسته‌ی تدارکاتی را که خودش ایجاد کرده، خودش تایید کند.", "en": "A user cannot approve a procurement package they created." }
             }
           ]
         }
       },
       "purchase-order-governance": {
-        "title": { "fa": "Purchase Order: تفکیک وظایف", "en": "Purchase orders: separation of duties" },
+        "title": { "fa": "سفارش خرید: تفکیک وظایف", "en": "Purchase orders: separation of duties" },
         "payload": {
           "module": "PurchaseOrder",
           "permissions": [
-            { "name": "PurchaseOrder.Create", "title": { "fa": "ایجاد Purchase Order", "en": "Create purchase orders" }, "destructive": false },
-            { "name": "PurchaseOrder.Approve", "title": { "fa": "تأیید و صدور Purchase Order", "en": "Approve and issue purchase orders" }, "destructive": true }
+            { "name": "PurchaseOrder.Create", "title": { "fa": "ایجاد سفارش خرید", "en": "Create purchase orders" }, "destructive": false },
+            { "name": "PurchaseOrder.Approve", "title": { "fa": "تأیید و صدور سفارش خرید", "en": "Approve and issue purchase orders" }, "destructive": true }
           ],
           "separationOfDuties": [
             {
               "first": "PurchaseOrder.Create",
               "second": "PurchaseOrder.Approve",
-              "description": { "fa": "کاربر نمی‌تواند Purchase Order ای را که خودش ایجاد کرده، خودش صادر (Issue) کند.", "en": "A user cannot issue a purchase order they created." }
+              "description": { "fa": "کاربر نمی‌تواند سفارش خریدی را که خودش ایجاد کرده، خودش صادر کند.", "en": "A user cannot issue a purchase order they created." }
             }
           ]
         }

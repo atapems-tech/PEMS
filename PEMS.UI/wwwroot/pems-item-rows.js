@@ -93,32 +93,49 @@
 
     // ---- a select column
 
-    /** The options of a column, read once for all rows. */
+    /** The options of a column, read once for all rows and again when a field its source names changes. */
     function optionsOf(r, column) {
         if (!column.source) return Promise.resolve(column.options || []);
-        if (r.offered[column.key]) return r.offered[column.key];
-        var source = column.source.replace(/\{(\w+)\}/g, function (all, name) {
-            var field = r.area.form && r.area.form.elements[name];
+        var empty = false, source = column.source.replace(/\{(\w+)\}/g, function (all, name) {
+            var field = Dom.control(r.area.form, name);
+            if (field && !field.value) empty = true;
             return field ? encodeURIComponent(field.value) : all;
         });
-        if (!isLocal(source)) return Promise.resolve([]);
-        r.offered[column.key] = Dom.getItems(source).then(function (items) {
+        if (empty || !isLocal(source)) return Promise.resolve([]);   // nothing is chosen to read the options of
+        if (r.offered[source]) return r.offered[source];
+        r.offered[source] = Dom.getItems(source).then(function (items) {
             return items.map(function (item) { return { value: text(valueOf(item, column.valueField)), label: text(valueOf(item, column.labelField)) }; });
         }).catch(function () { return []; });
-        return r.offered[column.key];
+        return r.offered[source];
     }
 
     function choices(r, column, value) {
         var select = slot(tpl('ir-select'), 'select');
+        fill(r, column, select, value);
+        return select;
+    }
+
+    function fill(r, column, select, value) {
+        var asked = select.pemsAsked = {};   // an answer that comes after a newer question is not shown
+        select.length = 0;
         select.add(new Option('', ''));
         if (value) select.add(new Option(value, value, true, true));
         optionsOf(r, column).then(function (options) {
-            options.forEach(function (o) {
+            if (select.pemsAsked === asked) options.forEach(function (o) {
                 var label = o.label || o.value, there = Array.prototype.find.call(select.options, function (x) { return x.value === o.value; });
                 if (there) there.text = label; else select.add(new Option(label, o.value));
             });
         });
-        return select;
+    }
+
+    /** The columns whose source names this field offer the items of its new value; what was chosen before belonged to the old one. */
+    function follow(r, name) {
+        var columns = r.columns.filter(function (c) { return c.kind === 'select' && c.source && c.source.indexOf('{' + name + '}') >= 0; });
+        if (!columns.length) return;
+        columns.forEach(function (column) {
+            r.body.querySelectorAll('[data-pems-item-col="' + column.key + '"]').forEach(function (select) { fill(r, column, select, ''); });
+        });
+        write(r);
     }
 
     // ---- the rows
@@ -166,6 +183,7 @@
         var r = { area: area, config: config, columns: config.columns, body: slot(box, 'body'), required: area.required, readOnly: area.readOnly, offered: {} };
         area.required = false;
         area.hidden = true;
+        area.pemsRequire = function (on) { r.required = on; markRequired(r); };   // the rules of the form ask the rows, not the hidden text area
         r.columns.forEach(function (c) { head.insertBefore(tpl('ir-head', { text: text(c.label) }), headTools); });
         add.disabled = r.readOnly;
         area.parentNode.insertBefore(box, area.nextSibling);
@@ -174,6 +192,7 @@
         var rows = parse(area.value, r.columns.length);
         if (rows.length) rows.forEach(function (values) { addRow(r, values); }); else addRow(r);
 
+        if (area.form) area.form.addEventListener('change', function (e) { if (e.target.name && e.target !== area) follow(r, e.target.name); });
         r.body.addEventListener('input', function () { write(r); });
         r.body.addEventListener('change', function () { write(r); });
         add.addEventListener('click', function () { rowInputs(addRow(r))[0].focus(); });

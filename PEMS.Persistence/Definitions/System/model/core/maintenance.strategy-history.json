@@ -140,12 +140,12 @@
     },
     "form": {
       "strategy-override-approve": {
-        "title": { "en": "Approve the override", "fa": "تایید Override" },
-        "submitLabel": { "en": "Approve the override", "fa": "تایید Override" },
+        "title": { "en": "Approve the override", "fa": "تایید عبور اضطراری" },
+        "submitLabel": { "en": "Approve the override", "fa": "تایید عبور اضطراری" },
         "save": {
-          "title": { "en": "The override decision was recorded.", "fa": "تصمیم درباره‌ی Override ثبت شد." },
+          "title": { "en": "The override decision was recorded.", "fa": "تصمیم درباره‌ی عبور اضطراری ثبت شد." },
           "permission": "MaintenanceStrategy.Approve",
-          "success": { "en": "The override decision was recorded.", "fa": "تصمیم درباره‌ی Override ثبت شد." },
+          "success": { "en": "The override decision was recorded.", "fa": "تصمیم درباره‌ی عبور اضطراری ثبت شد." },
           "redirect": "/p/strategy-details?id={strategyId}",
           "steps": [
             { "use": "read-assignment" },
@@ -161,12 +161,12 @@
         "fields": [{ "use": "comment" }]
       },
       "strategy-override-reject": {
-        "title": { "en": "Reject the override", "fa": "رد Override" },
-        "submitLabel": { "en": "Reject the override", "fa": "رد Override" },
+        "title": { "en": "Reject the override", "fa": "رد عبور اضطراری" },
+        "submitLabel": { "en": "Reject the override", "fa": "رد عبور اضطراری" },
         "save": {
-          "title": { "en": "The override decision was recorded.", "fa": "تصمیم درباره‌ی Override ثبت شد." },
+          "title": { "en": "The override decision was recorded.", "fa": "تصمیم درباره‌ی عبور اضطراری ثبت شد." },
           "permission": "MaintenanceStrategy.Approve",
-          "success": { "en": "The override decision was recorded.", "fa": "تصمیم درباره‌ی Override ثبت شد." },
+          "success": { "en": "The override decision was recorded.", "fa": "تصمیم درباره‌ی عبور اضطراری ثبت شد." },
           "redirect": "/p/strategy-details?id={strategyId}",
           "steps": [
             { "use": "read-assignment" },
@@ -187,12 +187,12 @@
         "fields": [{ "use": "comment" }]
       },
       "strategy-override-request": {
-        "title": { "en": "Request an override", "fa": "درخواست Override" },
+        "title": { "en": "Request an override", "fa": "درخواست عبور اضطراری" },
         "openIn": "dialog",
-        "submitLabel": { "en": "Request an override", "fa": "درخواست Override" },
+        "submitLabel": { "en": "Request an override", "fa": "درخواست عبور اضطراری" },
         "save": {
           "permission": "MaintenanceStrategy.Edit",
-          "success": { "en": "The override was requested.", "fa": "درخواست Override ثبت شد." },
+          "success": { "en": "The override was requested.", "fa": "درخواست عبور اضطراری ثبت شد." },
           "redirect": "/p/strategy-details?id={strategyId}",
           "steps": [
             { "use": "read-assignment", "permission": "MaintenanceStrategy.Edit" },
@@ -211,7 +211,7 @@
                   "message": { "fa": "تناوب باید بزرگ‌تر از صفر باشد.", "en": "The interval must be greater than zero." }
                 },
                 {
-                  "when": "len(trim(coalesce(values.overrideJustification, ''))) < 20",
+                  "when": "len(trim(values.overrideJustification)) < 20",
                   "message": { "fa": "توجیه الزامی است و باید حداقل 20 نویسه باشد.", "en": "The justification is mandatory and must be at least 20 characters." }
                 }
               ],

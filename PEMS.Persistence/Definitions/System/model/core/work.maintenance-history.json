@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "fa": "سابقه‌ی نگهداری", "en": "Maintenance history" },
   "description": {
-    "fa": "یک ردیف سابقه‌ی نگهداری یک تجهیز روی جدول MaintenanceHistories؛ ورود فایل اکسل سوابق (history-import) روی ایمپورت مرحله‌ای عمومی.",
-    "en": "One maintenance history row of an equipment, on the table MaintenanceHistories; the workbook import of old history (history-import) runs on the generic staged import."
+    "fa": "یک ردیف سابقه‌ی نگهداری یک تجهیز روی جدول MaintenanceHistories؛ سوابق از فایل اکسل هم وارد می‌شوند.",
+    "en": "One maintenance history row of an equipment, on the table MaintenanceHistories; the history is also imported from a workbook."
   },
   "payload": {
     "model": { "module": "work", "slug": "maintenance-history", "titleField": "action-taken" },
@@ -57,8 +57,8 @@
           "identityKey": ["equipment", { "date": "execution-date" }, "action-taken", "technician"],
           "inFileDuplicate": "warn",
           "lookups": {
-            "equipment": { "match": ["code"], "code": "TagNumber", "name": "TagNumber" },
-            "work-order": { "match": ["code"], "code": "WorkOrderNumber", "name": "WorkOrderNumber", "missing": "warn" }
+            "equipment": { "match": ["code"], "code": "tag-number", "name": "tag-number" },
+            "work-order": { "match": ["code"], "code": "work-order-number", "name": "work-order-number", "missing": "warn" }
           },
           "statuses": { "new": "New", "invalid": "ValidationError", "duplicateInFile": "Duplicate", "duplicateExisting": "Duplicate" },
           "permissions": {

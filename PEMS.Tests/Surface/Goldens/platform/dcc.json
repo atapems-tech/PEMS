@@ -31,7 +31,7 @@
                     "en": "The organisation name is too long.",
                     "fa": "نام سازمان بیش از حد طولانی است."
                   },
-                  "when": "isEmpty(values.correspondentPartyId) and len(trim(coalesce(values.newPartyName, ''))) > 200"
+                  "when": "isEmpty(values.correspondentPartyId) and len(trim(values.newPartyName)) > 200"
                 },
                 {
                   "message": {
@@ -52,7 +52,7 @@
                     "en": "The subject can be at most 300 characters.",
                     "fa": "موضوع حداکثر 300 کاراکتر است."
                   },
-                  "when": "len(trim(coalesce(values.subject, ''))) > 300"
+                  "when": "len(trim(values.subject)) > 300"
                 },
                 {
                   "message": {
@@ -66,7 +66,7 @@
                     "en": "The sender's letter number is too long.",
                     "fa": "شماره‌ی نامه‌ی فرستنده بیش از حد طولانی است."
                   },
-                  "when": "len(trim(coalesce(values.senderReference, ''))) > 100"
+                  "when": "len(trim(values.senderReference)) > 100"
                 },
                 {
                   "message": {
@@ -161,9 +161,9 @@
                 }
               ],
               "values": {
-                "partyName": "trim(coalesce(values.newPartyName, ''))",
+                "partyName": "trim(values.newPartyName)",
                 "received": "if(isEmpty(values.receivedDate), today(), dateOf(values.receivedDate))",
-                "reference": "trim(coalesce(values.senderReference, ''))"
+                "reference": "trim(values.senderReference)"
               }
             }
           },
@@ -340,7 +340,7 @@
                 }
               ],
               "values": {
-                "body": "if(isEmpty(trim(coalesce(values.summary, ''))), '', replace(replace(fillTokensHtml('<p>{{Text}}</p>', 'Text', replace(trim(values.summary), '\r', '')), '\n', '</p><p>'), '<p></p>', ''))",
+                "body": "if(isEmpty(values.summary), '', replace(replace(fillTokensHtml('<p>{{Text}}</p>', 'Text', replace(trim(values.summary), '\r', '')), '\n', '</p><p>'), '<p></p>', ''))",
                 "confidentialityLevel": "given(values.confidentialityLevel, 'Internal')",
                 "document": "if(isEmpty(values.linkDocumentIds), before(coalesce(values.linkVdrItemIds, '') + ',', ','), before(values.linkDocumentIds + ',', ','))",
                 "letterDate": "if(values.received == today(), now(), values.received)",

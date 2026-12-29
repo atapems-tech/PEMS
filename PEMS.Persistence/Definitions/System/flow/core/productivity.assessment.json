@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "en": "Excellence self-assessment", "fa": "خودارزیابی تعالی" },
   "description": {
-    "en": "Excellence self-assessment: the status lifecycle of productivity.assessment. Converted from the workflow productivity-assessment (SCRUM-1307); legacy maps its stages and ends for the cut-over.",
-    "fa": "خودارزیابی تعالی: چرخه‌ی وضعیت productivity.assessment. برگردانده از گردش‌کار productivity-assessment (SCRUM-1307)؛ legacy مرحله‌ها و پایان‌های آن را برای جابه‌جایی نگاشت می‌کند."
+    "en": "An excellence self-assessment from scoring through consensus to the approval of the result.",
+    "fa": "خودارزیابی تعالی از امتیازدهی و اجماع تا تأیید نتیجه."
   },
   "payload": {
     "flow": { "slug": "assessment", "model": "assessment" },

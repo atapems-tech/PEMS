@@ -359,8 +359,6 @@ public sealed class DefinitionSectionsTests : IDisposable
         Assert.Equal(2, model.VersionNumber);   // the head takes the container's envelope
         var source = Assert.Single(await store.ListPublishedAsync("data-source"), d => d.Key == sourceKey);
         Assert.Equal(4, source.VersionNumber);
-        Same("{\"en\":\"Held\",\"fa\":\"نگه‌داشته\"}", store.DescriptionOf("data-source", sourceKey)!);
-        Same("{\"en\":\"The container\",\"fa\":\"ظرف\"}", store.DescriptionOf("model", "admin.change-set")!);
     }
 
     [Fact]

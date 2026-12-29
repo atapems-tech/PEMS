@@ -52,7 +52,7 @@
       "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] },
       "gates": {
-        "create": { "permission": "WorkOrder.Execute", "message": { "en": "You do not have Work Order execution authority.", "fa": "شما اختیار اجرای این Work Order را ندارید." } }
+        "create": { "permission": "WorkOrder.Execute", "message": { "en": "You do not have Work Order execution authority.", "fa": "شما اختیار اجرای این دستور کار را ندارید." } }
       }
     },
     "list": {
@@ -96,7 +96,7 @@
               "refuse": [
                 {
                   "when": "not hasPermission('WorkOrder.Execute')",
-                  "message": { "en": "You do not have Work Order execution authority.", "fa": "شما اختیار اجرای این Work Order را ندارید." }
+                  "message": { "en": "You do not have Work Order execution authority.", "fa": "شما اختیار اجرای این دستور کار را ندارید." }
                 },
                 {
                   "when": "coalesce(number(values.regularHours), 0) < 0 or coalesce(number(values.overtimeHours), 0) < 0",
@@ -115,7 +115,7 @@
               "model": "work.work-order",
               "id": "field:workOrderId",
               "permission": "WorkOrder.Edit",
-              "missing": { "en": "The work order was not found.", "fa": "WorkOrder یافت نشد." }
+              "missing": { "en": "The work order was not found.", "fa": "دستور کار یافت نشد." }
             },
             {
               "as": "employee",
@@ -161,14 +161,14 @@
                   "when": "isEmpty(values.responsible)",
                   "message": {
                     "en": "The responsible maintenance discipline of this Work Order has not been set.",
-                    "fa": "دیسیپلین مسئول نگهداری این WorkOrder هنوز تعیین نشده است."
+                    "fa": "دیسیپلین مسئول نگهداری این دستور کار هنوز تعیین نشده است."
                   }
                 },
                 {
                   "when": "values.employeeDiscipline != values.responsible",
                   "message": {
                     "en": "The employee must belong to the responsible maintenance discipline of this Work Order.",
-                    "fa": "کارمند باید عضو دیسیپلین مسئول نگهداری این WorkOrder باشد."
+                    "fa": "کارمند باید عضو دیسیپلین مسئول نگهداری این دستور کار باشد."
                   }
                 },
                 { "when": "isEmpty(values.actor)", "message": { "en": "The employee of the current user is not known.", "fa": "کارمند مرتبط با کاربر جاری مشخص نیست." } },
@@ -180,14 +180,14 @@
                   "when": "values.actorDiscipline != values.responsible",
                   "message": {
                     "en": "You are not a member of the responsible maintenance discipline of this Work Order.",
-                    "fa": "شما عضو دیسیپلین مسئول نگهداری این Work Order نیستید."
+                    "fa": "شما عضو دیسیپلین مسئول نگهداری این دستور کار نیستید."
                   }
                 },
                 {
                   "when": "not isEmpty(values.teamId) and values.teamDiscipline != values.responsible",
                   "message": {
                     "en": "The team must belong to the responsible maintenance discipline of this Work Order.",
-                    "fa": "گروه کاری باید متعلق به دیسیپلین مسئول نگهداری این WorkOrder باشد."
+                    "fa": "گروه کاری باید متعلق به دیسیپلین مسئول نگهداری این دستور کار باشد."
                   }
                 }
               ],

@@ -15,8 +15,8 @@
       "indicators-access": {
         "title": { "en": "Indicator bank: access", "fa": "بانک شاخص: دسترسی" },
         "description": {
-          "en": "Indicator bank: the roles and what each may do, through the permissions the indicators models derive (indicators.x.read, write, delete; indicators.dashboard.read). Grants of the old Indicators.View, Indicators.Edit and Indicators.Approve, to any role, are carried to them.",
-          "fa": "بانک شاخص: نقش‌ها و آنچه هر کدام می‌تواند، با مجوزهایی که مدل‌های بانک شاخص می‌سازند (indicators.x.read، write، delete و indicators.dashboard.read). دسترسی‌هایی که پیش‌تر با Indicators.View، Indicators.Edit و Indicators.Approve داده شده بود، به هر نقشی، به این مجوزها منتقل می‌شود."
+          "en": "Indicator bank: the roles and what each may do, through the permissions the indicators models derive (indicators.x.read, write, delete; indicators.dashboard.read). A role that holds an earlier permission (replaces) gets the ones in its place.",
+          "fa": "بانک شاخص: نقش‌ها و آنچه هر کدام می‌تواند، با مجوزهایی که مدل‌های بانک شاخص می‌سازند (indicators.x.read، write، delete و indicators.dashboard.read). نقشی که مجوز پیشین (replaces) را دارد، مجوزهای جای آن را می‌گیرد."
         },
         "payload": {
           "module": "Indicators",

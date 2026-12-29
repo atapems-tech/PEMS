@@ -3,9 +3,9 @@
   "key": "vdr.hold-cycle",
   "appKey": "core",
   "version": 1,
-  "title": { "fa": "Hold مدرک فروشنده", "en": "Hold of a vendor document" },
+  "title": { "fa": "تعلیق مدرک فروشنده", "en": "Hold of a vendor document" },
   "description": {
-    "fa": "یک چرخه‌ی Hold مدرک (دلیل، چه کسی، چه زمانی و رفع) روی جدول DocumentHolds؛ برای هر چرخه یک ردیف افزوده می‌شود.",
+    "fa": "یک چرخه‌ی تعلیق مدرک (دلیل، چه کسی، چه زمانی و رفع) روی جدول DocumentHolds؛ برای هر چرخه یک ردیف افزوده می‌شود.",
     "en": "One hold cycle of a document (reason, who, when, and the release), on the table DocumentHolds: one append-only row per cycle."
   },
   "payload": {
