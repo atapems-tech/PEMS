@@ -200,15 +200,4 @@ public sealed class AssetsInstrumentShippedTests
         Assert.Empty(new RecordCreateAction(null!).ValidateParameters((JsonObject)payload["parameters"]!));
         Assert.True(ShippedDefinitions.Exists("form", action), action);
     }
-
-    [Fact]
-    public void The_screens_keep_no_source_or_action_of_the_deleted_operations()
-    {
-        foreach (var screen in new[] { "instruments", "instrument-passport" })
-        {
-            var text = ShippedDefinitions.Load("page", screen).ToJsonString();
-            foreach (var operation in new[] { "List", "Counts", "Head", "Calibrations", "CauseEffects", "AddCalibration", "AddAlarm", "AddCauseEffect", "AssignControlLoop", "RaiseWorkRequest" })
-                Assert.DoesNotContain("\"service\":\"Instrument\",\"action\":\"" + operation + "\"", text);
-        }
-    }
 }

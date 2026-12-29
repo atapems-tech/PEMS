@@ -213,19 +213,6 @@ public sealed class ContractOnDefinitionsShippedTests
     }
 
     [Fact]
-    public void The_pages_keep_no_action_of_the_deleted_operations()
-    {
-        foreach (var screen in new[] { "contract-details", "contract-approval-authority" })
-        {
-            var text = ShippedDefinitions.Load("page", screen).ToJsonString();
-            Assert.DoesNotContain("\"service\":\"Contract\"", text);
-            Assert.DoesNotContain("\"service\":\"ContractApprovalRule\"", text);
-        }
-        foreach (var key in new[] { "contract-approval-authority-create", "contract-approval-authority-edit" })
-            Assert.Equal("supply.contract-approval-rule", ShippedDefinitions.Load("action", key)["payload"]!["parameters"]!["model"]!.GetValue<string>());
-    }
-
-    [Fact]
     public void The_approval_rule_model_keeps_the_checks_of_the_service_and_only_an_administrator_reaches_its_rows()
     {
         var payload = Container("model", "supply.contract-approval-rule");

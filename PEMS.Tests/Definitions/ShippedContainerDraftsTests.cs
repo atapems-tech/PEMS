@@ -171,6 +171,10 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
             .Add(JsonNode.Parse("""{"name":"extra","label":{"en":"Extra","fa":"اضافه"},"kind":"select","optionsFrom":"no-such-source"}""")));
         Assert.Contains(source, b => b.Contains("/references/data-source/no-such-source", StringComparison.Ordinal));
 
+        // no shipped definition calls code that is not there: the check of every container above refuses it, so no test names deleted operations
+        var (_, operation) = await CheckAsync("screen", "core.license", c => c["sources"]!["license-status"]!["action"] = "NoSuchAction");
+        Assert.Contains(operation, b => b.Contains("/sources/license-status", StringComparison.Ordinal) && b.Contains("registered operation", StringComparison.Ordinal));
+
         var (_, section) = await CheckAsync("screen", "core.license", c => c["nonsense"] = new JsonObject());
         Assert.Contains(section, b => b.Contains("/nonsense", StringComparison.Ordinal));
 

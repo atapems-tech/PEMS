@@ -12,10 +12,10 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>SCRUM-1419: the shipped pages of the graphical editor, drawn through the page engine over a synthetic model and flow, and the binding that fills their parts.</summary>
-public sealed class DesignerStudioPagesTests : IDisposable
+public sealed class DesignerStudioPagesTests
 {
     private static readonly CultureInfo En = new("en");
-    private readonly FileDefinitionStore _files;
+    private static FileDefinitionStore Files => ShippedFiles.Store;
     private readonly IServiceProvider _ui = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
     private readonly ComponentManifestCatalog _catalog;
     private readonly PageDefinitionPart _pages;
@@ -26,10 +26,7 @@ public sealed class DesignerStudioPagesTests : IDisposable
         _catalog = _ui.GetRequiredService<ComponentManifestCatalog>();
         _pages = new PageDefinitionPart(registry, _catalog);
         var kinds = ShippedKinds.Build(registry, _catalog);
-        _files = new FileDefinitionStore(kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Path.Combine(AppContext.BaseDirectory, "definitions-system"), Watch = false });
     }
-
-    public void Dispose() => _files.Dispose();
 
     private sealed class Allow : IDefinitionAccess
     {
@@ -52,8 +49,8 @@ public sealed class DesignerStudioPagesTests : IDisposable
         var world = await DefinitionStudioTests.NewAsync(definitions);
         IGridDataProvider[] providers = [new DefinitionStateProvider(world.Scopes), new FlowDiagramProvider(world.Scopes), new DefinitionCardsProvider(world.Scopes), new DefinitionLinesProvider(world.Scopes),
             new OperationGridProvider(new OperationReader(world.Scopes, OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly)))];
-        var renderer = new PageRenderer(_ui.GetRequiredService<IPemsComponentRenderer>(), _catalog, _files, new DataSourceExecutor(_files, new Allow(), providers), access: new Allow());
-        var published = (await _files.GetPublishedAsync("page", page))!;
+        var renderer = new PageRenderer(_ui.GetRequiredService<IPemsComponentRenderer>(), _catalog, Files, new DataSourceExecutor(Files, new Allow(), providers), access: new Allow());
+        var published = (await Files.GetPublishedAsync("page", page))!;
         var drawn = await renderer.RenderAsync(new(published, JsonNode.Parse(published.PayloadJson)!), new PipelineRequest("page", page, "core", "en", ["SystemAdmin"], "tester", asked), En);
         Assert.Empty(drawn.Problems);
         return System.Net.WebUtility.HtmlDecode(drawn.Html);

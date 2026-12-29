@@ -127,18 +127,6 @@ public sealed class AssetsModelsShippedTests
         Assert.True(equipment["mustExist"]!["where"]!["is-active"]!.GetValue<bool>());
     }
 
-    [Fact]
-    public void The_screens_keep_no_source_or_action_of_the_deleted_operations()
-    {
-        foreach (var screen in new[] { "mechanical-equipments", "mechanical-equipment-passport", "equipment-passport" })
-        {
-            var text = ShippedDefinitions.Load("page", screen).ToJsonString();
-            Assert.DoesNotContain("\"service\":\"MechanicalEquipment\"", text);
-            Assert.DoesNotContain("\"service\":\"Inspection\"", text);
-            Assert.DoesNotContain("\"action\":\"Inspections\"", text);
-        }
-    }
-
     private static object? Evaluate(string expression, string root, Dictionary<string, object?> values)
         => ExpressionCompiler.Compile(expression, new[] { root }).Evaluate(new ExpressionContext(new Dictionary<string, object?> { [root] = values }, DateTime.Today));
 }

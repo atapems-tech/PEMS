@@ -157,25 +157,28 @@ public sealed class EveryModelEditedTests
     private static async Task<List<string>> EditAsync(string kind, Func<Editor, Task> change, string added, Dictionary<string, int> done)
     {
         var refused = new List<string>();
-        foreach (var key in ShippedDefinitions.Keys(kind))
+        void Refuse(params IEnumerable<string> lines) { lock (refused) refused.AddRange(lines); }
+        // each definition has a small world of its own, so two are changed at a time
+        await Parallel.ForEachAsync(ShippedDefinitions.Keys(kind).Where(Batch.Takes).ToList(), new ParallelOptions { MaxDegreeOfParallelism = 2 }, async (key, _) =>
         {
             var db = new DefinitionTestWorld().NewContext();
             var store = new DefinitionStore(db, new MemoryCache(new MemoryCacheOptions()));
             var service = new DefinitionService(db, Kinds, new DefinitionLimits(), store, null, null, ShippedPackageWorld.ModelChecks(store));
             var payload = (JsonObject)JsonNode.Parse(ShippedDefinitions.ContainerText(kind, key))!["payload"]!;   // as the file holds it, with its short entries
-            if (DefinitionSections.Expand(kind, key, payload).Definitions.FirstOrDefault(d => d.Kind == kind) is not { } shown) continue;   // it holds lists and actions only
+            if (DefinitionSections.Expand(kind, key, payload).Definitions.FirstOrDefault(d => d.Kind == kind) is not { } shown) return;   // it holds lists and actions only
             var made = await service.CreateAsync(new CreateDefinition(kind, key, "core", """{"en":"Trial","fa":"آزمایش"}""", null, payload.ToJsonString(), "shipped"), User);
-            if (!made.Success) { refused.Add($"{kind} {key}, stored: {string.Join("; ", made.Errors?.Select(e => $"{e.Pointer} {e.Message}") ?? [])}"); continue; }
+            if (!made.Success) { Refuse($"{kind} {key}, stored: {string.Join("; ", made.Errors?.Select(e => $"{e.Pointer} {e.Message}") ?? [])}"); return; }
             var editor = new Editor(service, kind, key, $"core:{shown.Kind}:{shown.Key}");
             await editor.PublishAsync("published as shipped");
             await change(editor);
             await editor.PublishAsync("published");
-            if (!(await editor.StoredAsync()).ToJsonString().Contains($"\"{added}\"", StringComparison.Ordinal)) refused.Add($"{kind} {key}: '{added}' is not there after the publish.");
-            if (kind == "model" && (await store.GetPublishedAsync(kind, key))?.PayloadJson.Contains($"\"{added}\"", StringComparison.Ordinal) == false) refused.Add($"{kind} {key}: the users do not get '{added}'.");
+            if (!(await editor.StoredAsync()).ToJsonString().Contains($"\"{added}\"", StringComparison.Ordinal)) Refuse($"{kind} {key}: '{added}' is not there after the publish.");
+            if (kind == "model" && (await store.GetPublishedAsync(kind, key))?.PayloadJson.Contains($"\"{added}\"", StringComparison.Ordinal) == false) Refuse($"{kind} {key}: the users do not get '{added}'.");
             if (kind == "model") { await editor.SavedByTheFormsAsync(); await editor.ShownByTheListsAsync(); }
-            refused.AddRange(editor.Refused);
-            foreach (var what in editor.Done) done[what] = done.GetValueOrDefault(what) + 1;
-        }
+            Refuse(editor.Refused);
+            lock (done) foreach (var what in editor.Done) done[what] = done.GetValueOrDefault(what) + 1;
+        });
+        refused.Sort(StringComparer.Ordinal);
         return refused;
     }
 
@@ -185,7 +188,7 @@ public sealed class EveryModelEditedTests
         var done = new Dictionary<string, int>();
         var refused = await EditAsync("model", e => e.ModelAsync(), "trial-word", done);
         Assert.True(refused.Count == 0, $"{string.Join(", ", done)}\n{refused.Count} refused\n{string.Join('\n', refused)}");
-        Assert.True(done["published"] > 390 && done["field as it is"] > 3500 && done["type"] > 100 && done["option"] > 90 && done["column"] > 70 && done["list shows"] == done["column"] && done["form saves"] > 140, string.Join(", ", done));   // it tried what it says
+        Assert.True(!Batch.Whole || done["published"] > 390 && done["field as it is"] > 3500 && done["type"] > 100 && done["option"] > 90 && done["column"] > 70 && done["list shows"] == done["column"] && done["form saves"] > 140, string.Join(", ", done));   // it tried what it says
     }
 
     [Fact]

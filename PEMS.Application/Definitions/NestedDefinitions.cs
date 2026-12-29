@@ -90,8 +90,8 @@ public static class NestedDefinitions
     {
         if (nest.Kind != DefinitionSections.Flow || inner[nest.Kind] is not (null or JsonObject)
             || inner[nest.Kind] is JsonObject said && (said["model"] ?? said["of"]) is not null) return inner;
-        var head = holder[DefinitionSections.Model];
-        var model = holderKey.Length > 0 ? holderKey : $"{Str(head?["module"])}.{Str(head?["slug"])}";
+        var head = holder[DefinitionSections.Model] as JsonObject ?? holder;
+        var model = holderKey.Length > 0 ? holderKey : Str(head["module"]) is { } module && Str(head["slug"]) is { } slug ? $"{module}.{slug}" : nest.Key;
         var named = (JsonObject)inner.DeepClone();
         if (named[nest.Kind] is not JsonObject flow) named[nest.Kind] = flow = new JsonObject();
         if (model == nest.Key) flow["model"] = model[(model.IndexOf('.') + 1)..]; else flow["of"] = model;

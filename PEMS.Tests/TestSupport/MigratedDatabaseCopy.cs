@@ -7,12 +7,12 @@ namespace PEMS.Tests.TestSupport;
 
 /// <summary>
 /// SCRUM-1510: an empty database with every migration applied, made once and copied for each test that needs one of its own (a restore takes seconds, the migrations half a minute).
-/// The copy names the build of the migrations it was made from, so a changed migration makes a new one; the caller still runs the migrations, which then find nothing to do.
+/// The copy names the build of the migrations it was made from, so a changed migration makes a new one and other changes do not; the caller still runs the migrations, which then find nothing to do.
 /// </summary>
 internal static class MigratedDatabaseCopy
 {
     private const string File = "PEMS_TEST_MIGRATED.bak";   // in the backup folder of the local test server
-    private static readonly string Build = string.Join(' ', new[] { "PEMS.Migrations", "PEMS.Persistence" }.Select(name => Assembly.Load(name).ManifestModule.ModuleVersionId.ToString("N")));
+    private static readonly string Build = Assembly.Load("PEMS.Migrations").ManifestModule.ModuleVersionId.ToString("N");
 
     /// <summary>Makes the database <paramref name="name"/> from the copy; the first caller of a build makes the copy from it.</summary>
     public static async Task RestoreAsync(string master, string name, Func<PEMSDbContext> open)

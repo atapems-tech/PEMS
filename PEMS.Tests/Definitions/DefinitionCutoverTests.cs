@@ -308,7 +308,7 @@ public sealed class DefinitionCutoverTests
         var f = new Fixture();
         var (service, dbStore, _) = f.NewService();
         await service.ShipAsync(f.PackageItems(), "system");
-        using var files = new FileDefinitionStore(f.Kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Package, Watch = false });
+        var files = ShippedFiles.Store;
         var renderer = f.Ui.GetRequiredService<IPemsComponentRenderer>();
         var catalog = f.Ui.GetRequiredService<ComponentManifestCatalog>();
         var fromFiles = new PageRenderer(renderer, catalog, files);
@@ -377,7 +377,7 @@ public sealed class DefinitionCutoverTests
         var f = new Fixture();
         var (service, dbStore, _) = f.NewService();
         await service.ShipAsync(f.PackageItems(), "system");
-        using var files = new FileDefinitionStore(f.Kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Package, Watch = false });
+        var files = ShippedFiles.Store;
         foreach (var culture in new[] { "en", "fa" })
         {
             var a = Html(await Host(f, files, culture).Index("departments-create", null, CancellationToken.None));

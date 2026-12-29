@@ -12,9 +12,9 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>SCRUM-438: a page definition is rendered through its layout definition and the component registry; visible expressions decide, a problem hides the part and never breaks the page.</summary>
-public sealed class PageRendererTests : IDisposable
+public sealed class PageRendererTests
 {
-    private readonly FileDefinitionStore _files;
+    private static FileDefinitionStore Files => ShippedFiles.Store;
     private readonly PageRenderer _renderer;
 
     public PageRendererTests()
@@ -22,12 +22,8 @@ public sealed class PageRendererTests : IDisposable
         var provider = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
         var registry = provider.GetRequiredService<IPemsComponentRegistry>();
         var catalog = provider.GetRequiredService<ComponentManifestCatalog>();
-        var kinds = ShippedKinds.Build(registry, catalog);
-        _files = new FileDefinitionStore(kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Path.Combine(AppContext.BaseDirectory, "definitions-system"), Watch = false });
-        _renderer = new PageRenderer(provider.GetRequiredService<IPemsComponentRenderer>(), catalog, _files);
+        _renderer = new PageRenderer(provider.GetRequiredService<IPemsComponentRenderer>(), catalog, Files);
     }
-
-    public void Dispose() => _files.Dispose();
 
     [Fact]
     public void A_figure_takes_the_value_of_its_row_without_a_map()
@@ -301,7 +297,7 @@ public sealed class PageRendererTests : IDisposable
     public async Task A_part_and_a_row_action_that_name_a_permission_are_shown_only_to_who_has_it()   // SCRUM-1270
     {
         var provider = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
-        var renderer = new PageRenderer(provider.GetRequiredService<IPemsComponentRenderer>(), provider.GetRequiredService<ComponentManifestCatalog>(), _files,
+        var renderer = new PageRenderer(provider.GetRequiredService<IPemsComponentRenderer>(), provider.GetRequiredService<ComponentManifestCatalog>(), Files,
             access: new Grants(new() { ["m.x.write"] = ["Manager"], ["m.x.delete"] = ["Manager"] }));
         var gated = "{\"id\":\"new\",\"permission\":\"m.x.write\",\"component\":\"alert\",\"settings\":{\"tone\":\"info\"},\"inputs\":{\"title\":{\"en\":\"NewButton\",\"fa\":\"x\"}}}";
         var grid = "{\"id\":\"grid\",\"component\":\"data-grid\",\"inputs\":{\"id\":\"g\",\"url\":\"/d/m.x\",\"columns\":[{\"key\":\"name\",\"header\":{\"en\":\"Name\",\"fa\":\"x\"}},"
@@ -337,7 +333,7 @@ public sealed class PageRendererTests : IDisposable
     {
         var provider = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
         var access = new DefinitionGrants(new() { ["m.x.write"] = ["Manager"], ["m.x.delete"] = ["Manager"] }, ("action", "m.x.delete"), ("form", "m.x"));
-        var renderer = new PageRenderer(provider.GetRequiredService<IPemsComponentRenderer>(), provider.GetRequiredService<ComponentManifestCatalog>(), _files, access: access);
+        var renderer = new PageRenderer(provider.GetRequiredService<IPemsComponentRenderer>(), provider.GetRequiredService<ComponentManifestCatalog>(), Files, access: access);
         var gated = "{\"id\":\"new\",\"permission\":\"m.x.write\",\"component\":\"button\",\"inputs\":{\"label\":{\"en\":\"NewButton\",\"fa\":\"x\"},\"href\":\"/f/m.x\"}}";
         var grid = "{\"id\":\"grid\",\"component\":\"data-grid\",\"inputs\":{\"id\":\"g\",\"url\":\"/d/m.x\",\"columns\":[{\"key\":\"name\",\"header\":{\"en\":\"Name\",\"fa\":\"x\"}},"
             + "{\"key\":\"_actions\",\"type\":\"actions\",\"actions\":[{\"key\":\"remove-it\",\"url\":\"/a/m.x.delete\",\"method\":\"post\",\"permission\":\"m.x.delete\"},"
@@ -383,7 +379,7 @@ public sealed class PageRendererTests : IDisposable
         var actions = new ActionExecutor(new ActionsOnly(
             new PublishedDefinition("action", "pin-save", "core", 1, "{\"kind\":\"handler\",\"handler\":\"test.pin-save\"}", "h1"),
             new PublishedDefinition("action", "pin-delete", "core", 1, "{\"kind\":\"handler\",\"handler\":\"test.pin-save\",\"permission\":\"m.x.edit\"}", "h2")), access, [new EditorOnlyGate()]);
-        var renderer = new PageRenderer(provider.GetRequiredService<IPemsComponentRenderer>(), provider.GetRequiredService<ComponentManifestCatalog>(), _files, access: access, actionExecutor: actions);
+        var renderer = new PageRenderer(provider.GetRequiredService<IPemsComponentRenderer>(), provider.GetRequiredService<ComponentManifestCatalog>(), Files, access: access, actionExecutor: actions);
         var direct = "{\"id\":\"pv\",\"component\":\"file-preview\",\"inputs\":{\"id\":\"pv\",\"src\":\"/Files/Preview/1\",\"fileId\":\"1\",\"annotationsUrl\":\"/d/file-pins?f.fileId=1\","
             + "\"saveUrl\":\"/a/pin-save\",\"deleteUrl\":\"/a/pin-delete\"}}";
         var derived = "{\"id\":\"screen-view\",\"component\":\"def:entity-file-preview\",\"inputs\":{\"id\":\"m-x-files-preview\",\"url\":\"/d/m.x.files?f.id={{params.id|url}}&f.part=file\","

@@ -8,13 +8,14 @@ using PEMS.UI.Abstractions;
 using PEMS.UI.Manifest;
 using PEMS.UI.Rendering;
 using PEMS.Web.Definitions;
+using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Definitions;
 
 /// <summary>SCRUM-600: the details page is data: the entity-details component definition, a record read through the permission-checked data source for params.id, a record-view that shows the fields.</summary>
-public sealed class RecordViewTests : IDisposable
+public sealed class RecordViewTests
 {
-    private readonly FileDefinitionStore _files;
+    private static FileDefinitionStore Files => ShippedFiles.Store;
     private readonly PageRenderer _renderer;
     private readonly PageDefinitionPart _pageKind;
     private readonly Dictionary<string, string> _store = new();
@@ -92,18 +93,14 @@ public sealed class RecordViewTests : IDisposable
         var provider = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
         var registry = provider.GetRequiredService<IPemsComponentRegistry>();
         var catalog = provider.GetRequiredService<ComponentManifestCatalog>();
-        var kinds = ShippedKinds.Build(registry, catalog);
         _pageKind = new PageDefinitionPart(registry, catalog);
-        _files = new FileDefinitionStore(kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Path.Combine(AppContext.BaseDirectory, "definitions-system"), Watch = false });
-        var overlay = new Overlay(_files, _store);
+        var overlay = new Overlay(Files, _store);
         _store["component/entity-details"] = ShippedComponents.Payload("entity-details");
         _store["data-source/things-grid"] = "{\"kind\":\"grid\",\"provider\":\"fake\",\"parameters\":{}}";
         _store["data-source/many-grid"] = "{\"kind\":\"grid\",\"provider\":\"many\",\"parameters\":{}}";
         _store["data-source/thing-workflow"] = "{\"kind\":\"grid\",\"provider\":\"fake-wf\",\"parameters\":{}}";
         _renderer = new PageRenderer(provider.GetRequiredService<IPemsComponentRenderer>(), catalog, overlay, new DataSourceExecutor(overlay, new Allow(open), [_rows, _workflow, _many]));
     }
-
-    public void Dispose() => _files.Dispose();
 
     private static readonly CultureInfo En = new("en");
     private const string Details = "{\"layout\":\"detail-page\",\"template\":\"entity-details\",\"args\":{\"id\":\"thing\",\"url\":\"/d/things-grid\",\"idField\":\"thingId\"," +
@@ -150,7 +147,7 @@ public sealed class RecordViewTests : IDisposable
             "\"fields\":[{\"name\":\"unitId\",\"label\":{\"en\":\"Unit\",\"fa\":\"واحد\"},\"kind\":\"select\"}]},\"bindings\":{\"filterOptions\":[{\"field\":\"unitId\",\"source\":\"/d/unit-options\",\"valueField\":\"value\",\"labelField\":\"label\"}]}}]}}";
         _store["data-source/unit-options"] = "{\"kind\":\"static\",\"items\":[{\"value\":\"u1\",\"label\":{\"en\":\"North unit\",\"fa\":\"واحد شمال\"}}]}";
         var ui = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
-        var store = new Overlay(_files, _store);
+        var store = new Overlay(Files, _store);
         var access = new Allow(open);
         var renderer = new PageRenderer(ui.GetRequiredService<IPemsComponentRenderer>(), ui.GetRequiredService<ComponentManifestCatalog>(), store, new DataSourceExecutor(store, access, [_rows]),
             optionLists: new FormOptionsHydrator(store, access, []));

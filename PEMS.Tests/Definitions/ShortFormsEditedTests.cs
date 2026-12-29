@@ -65,11 +65,10 @@ public sealed class ShortFormsEditedTests(ShippedPackageWorld world) : IClassFix
     public async Task A_short_part_is_changed_and_taken_out_alone()   // no part of a page depends on another one
     {
         var changed = 0;
-        foreach (var container in world.Package)
+        foreach (var (container, found) in world.Package.SelectMany(c => Objects(ShownOf(c)).Where(o => JsonPointer.Segments(o.Pointer) is [.., "parts", _, "0"] && (o.Object["table"] ?? o.Object["grid"]) is JsonValue
+                && o.Object["columns"] is JsonArray { Count: > 1 } && o.Object.Parent is JsonArray { Count: > 1 }).Take(2).Select(o => (c, o))))
         {
-            var found = Objects(ShownOf(container)).FirstOrDefault(o => JsonPointer.Segments(o.Pointer) is [.., "parts", _, "0"] && (o.Object["table"] ?? o.Object["grid"]) is JsonValue
-                && o.Object["columns"] is JsonArray { Count: > 1 } && o.Object.Parent is JsonArray { Count: > 1 });
-            if (found.Object is not { } part) continue;
+            var part = found.Object;
             var e = world.NewEditor();
             Assert.Contains("columns", await OfferedAsync(e, container, found.Pointer));
 
@@ -128,10 +127,12 @@ public sealed class ShortFormsEditedTests(ShippedPackageWorld world) : IClassFix
     {
         foreach (var container in world.Package)
         {
-            var served = DefinitionSections.Expand(container.Kind, container.Key, (JsonObject)JsonNode.Parse(container.PayloadJson)!);
-            var again = DefinitionSections.Expand(container.Kind, container.Key, ShippedDefinitions.ContainerPayload(container.Kind, container.Key));
-            Assert.Equal(served.Problems.Count, again.Problems.Count);
-            var written = again.Definitions.ToDictionary(d => (d.Kind, d.Key), d => d.PayloadJson);
+            var payload = (JsonObject)JsonNode.Parse(container.PayloadJson)!;
+            var served = DefinitionSections.Expand(container.Kind, container.Key, payload);
+            var again = NestedDefinitions.In(container.Kind, payload).Select(n => (n.Nest.Kind, n.Nest.Key)).Prepend((container.Kind, container.Key))   // the held workflows and screens, each on its own
+                .Select(d => DefinitionSections.Expand(d.Item1, d.Item2, ShippedDefinitions.ContainerPayload(d.Item1, d.Item2))).ToList();
+            Assert.Equal(served.Problems.Count, again.Sum(a => a.Problems.Count));
+            var written = again.SelectMany(a => a.Definitions).ToDictionary(d => (d.Kind, d.Key), d => d.PayloadJson);
             foreach (var d in served.Definitions.Where(d => !d.Own))
                 Assert.True(JsonNode.DeepEquals(JsonNode.Parse(d.PayloadJson), JsonNode.Parse(written[(d.Kind, d.Key)])), $"{container.Key}: {d.Kind} {d.Key}");
         }
