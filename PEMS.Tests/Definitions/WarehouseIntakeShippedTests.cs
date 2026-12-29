@@ -134,6 +134,7 @@ public sealed class WarehouseIntakeShippedTests
         Assert.False(Refused("Stock", "DirectPurchase", 0));
         Assert.False(Refused("Stock", "Stock", 1));
         Assert.True(Refused("Stock", "DirectPurchase", 1));
-        Assert.True(Refused("Stock", "Other", 0));
+        var code = ShippedDefinitions.Payload("model", "work.work-order-material")["fields"]!.AsArray().Single(f => (string?)f!["slug"] == "supply-code")!;
+        Assert.True((string?)code["type"] == "choice" || !(bool)code["newValues"]!);   // the field itself refuses a third code
     }
 }

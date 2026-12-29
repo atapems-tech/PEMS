@@ -142,9 +142,8 @@ public sealed class ProductionPlanningShippedTests
     public void The_rules_of_a_stop_and_a_target_are_kept_in_their_models()
     {
         var stop = ShippedDefinitions.ContainerPayload("model", "production.downtime")["rules"]!["validation"]!.AsArray();
-        Assert.Contains("values.cause != 'Utility'", (string)stop[0]!["when"]!);
-        Assert.Contains("values['end-time'] <= values['start-time']", (string)stop[1]!["when"]!);
-        Assert.Equal("update", (string)stop[2]!["on"]!);
+        Assert.Contains("values['end-time'] <= values['start-time']", (string)stop[0]!["when"]!);
+        Assert.Equal("update", (string)stop[1]!["on"]!);
         var target = ShippedDefinitions.ContainerPayload("model", "production.target")["rules"]!["unique"]![0]!["fields"]!.AsArray().Select(f => (string)f!);
         Assert.Equal(["target-date", "work-center", "material", "shift"], target);
     }

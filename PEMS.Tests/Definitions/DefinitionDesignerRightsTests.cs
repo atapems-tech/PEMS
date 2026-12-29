@@ -83,7 +83,7 @@ public sealed class DefinitionDesignerRightsTests
             ("flow", "help-desk.ticket", Flow), ("model", "help-desk.note", open));
         var rows = await designer.ModuleRightsAsync("help-desk", culture: "en");
         Assert.Equal(["Desk.View", "help-desk.note.read", "help-desk.note.write", "help-desk.note.delete"], rows.Select(r => r.Permission));
-        Assert.Equal("See the desk", rows[0].Right);
+        Assert.Equal("See the desk (Desk.View)", rows[0].Right);   // the title and the name of the right
         Assert.Contains("open to everyone", rows[1].Right);
         Assert.DoesNotContain("everyone", rows[2].Right);
 

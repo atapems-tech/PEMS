@@ -55,7 +55,9 @@ public sealed class QualityServicesGoneShippedTests
         Assert.Equal("pending-approval", transitions["disposition-critical"]["to"]!.GetValue<string>());
         Assert.Equal(4, transitions["disposition"]["from"]!.AsArray().Count);   // the old code checked no status before a disposition
         foreach (var step in new[] { "approve", "reject" })
-            Assert.Equal(new[] { "SystemAdmin", "QAManager" }, transitions[step]["roles"]!.AsArray().Select(r => r!.GetValue<string>()).ToArray());
+            Assert.Equal("quality-manager", transitions[step]["gate"]!.GetValue<string>());
+        var gate = ShippedDefinitions.ContainerPayload("model", "quality.ncr")["access"]!["gates"]!["quality-manager"]!;
+        Assert.Equal(new[] { "SystemAdmin", "QAManager" }, gate["roles"]!.AsArray().Select(r => r!.GetValue<string>()).ToArray());
         Assert.Equal("open", transitions["reject"]["to"]!.GetValue<string>());
         var clear = transitions["reject"]["effects"]![0]!;
         Assert.Equal("disposition", clear["field"]!.GetValue<string>());

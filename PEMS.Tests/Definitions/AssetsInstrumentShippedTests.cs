@@ -83,7 +83,8 @@ public sealed class AssetsInstrumentShippedTests
     {
         // the calibration work order is steps that end in a record of the work order model
         var steps = ShippedDefinitions.Payload("action", "instrument-generate-calibration-work-order")["parameters"]!["steps"]!.AsArray();
-        Assert.Equal(("record.create", "work.work-order"), ((string)steps[^1]!["handler"]!, (string)steps[^1]!["parameters"]!["model"]!));
+        Assert.Equal(("record.create", "work.work-order"), ((string)steps[^2]!["handler"]!, (string)steps[^2]!["parameters"]!["model"]!));
+        Assert.Equal("access.record", (string)steps[^1]!["handler"]!);   // who made it is kept for the duty rules
     }
 
     [Theory]

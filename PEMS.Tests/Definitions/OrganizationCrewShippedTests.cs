@@ -91,7 +91,7 @@ public sealed class OrganizationCrewShippedTests
     [Fact]
     public void A_member_is_one_row_per_crew_and_person_refused_while_active_and_joined_again_otherwise()
     {
-        Assert.Equal(new[] { "record.read", "record.read", "record.save", "record.update-where", "record.create" }, Handlers("crew-add-member"));
+        Assert.Equal(new[] { "record.read", "record.read", "record.save", "record.update-where", "access.record", "record.create" }, Handlers("crew-add-member"));
         var save = Steps("crew-add-member")[2]!;
         Assert.Equal(new[] { "crew", "employee" }, save["parameters"]!["key"]!.AsArray().Select(k => k!.GetValue<string>()));
         Assert.Equal("update", save["parameters"]!["onExisting"]!.GetValue<string>());
