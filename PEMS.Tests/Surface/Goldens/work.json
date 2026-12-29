@@ -19369,102 +19369,12 @@
       "layout": "list-page",
       "partOrder": [
         "filters",
-        "counts",
-        "counts.table",
         "links",
         "list",
         "list.new",
         "list.grid"
       ],
       "parts": {
-        "counts": {
-          "component": "def:work-order-counts"
-        },
-        "counts.table": {
-          "columnOrder": [
-            "open",
-            "inProgress",
-            "completed",
-            "criticalOpen"
-          ],
-          "columns": {
-            "completed": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Completed",
-                "fa": "تکمیل‌شده"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "href": "/p/work-orders?status=Completed",
-              "inlineActions": 1,
-              "key": "completed",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 130
-            },
-            "criticalOpen": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Critical open",
-                "fa": "بحرانی باز"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "criticalOpen",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 140
-            },
-            "inProgress": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "In progress",
-                "fa": "در حال انجام"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "href": "/p/work-orders?status=InProgress",
-              "inlineActions": 1,
-              "key": "inProgress",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 130
-            },
-            "open": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Open",
-                "fa": "باز"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "href": "/p/work-orders?status=Open",
-              "inlineActions": 1,
-              "key": "open",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 110
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/work-order-counts"
-          }
-        },
         "filters": {
           "component": "page-filters",
           "fieldOrder": [
@@ -19936,8 +19846,6 @@
       "partOrder": [
         "work-orders-mine-notice",
         "filters",
-        "counts",
-        "counts.table",
         "links",
         "list",
         "list.table",
@@ -19945,94 +19853,6 @@
         "list.table.grid"
       ],
       "parts": {
-        "counts": {
-          "component": "def:work-orders-mine-counts"
-        },
-        "counts.table": {
-          "columnOrder": [
-            "open",
-            "inProgress",
-            "completed",
-            "criticalOpen"
-          ],
-          "columns": {
-            "completed": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Completed",
-                "fa": "تکمیل‌شده"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "href": "/p/work-orders-mine?status=Completed",
-              "inlineActions": 1,
-              "key": "completed",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 130
-            },
-            "criticalOpen": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Critical open",
-                "fa": "بحرانی باز"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "criticalOpen",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 140
-            },
-            "inProgress": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "In progress",
-                "fa": "در حال انجام"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "href": "/p/work-orders-mine?status=InProgress",
-              "inlineActions": 1,
-              "key": "inProgress",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 130
-            },
-            "open": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Open",
-                "fa": "باز"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "href": "/p/work-orders-mine?status=Open",
-              "inlineActions": 1,
-              "key": "open",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 110
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/work-order-counts"
-          }
-        },
         "filters": {
           "component": "page-filters",
           "fieldOrder": [
@@ -21268,8 +21088,8 @@
       "kind": "page",
       "layout": "detail-page",
       "partOrder": [
-        "filters",
         "new",
+        "filters",
         "requests"
       ],
       "parts": {
@@ -21294,9 +21114,13 @@
           }
         },
         "new": {
-          "component": "content-blocks",
+          "component": "button",
+          "label": {
+            "en": "New work request",
+            "fa": "درخواست کار جدید"
+          },
           "links": {
-            "blocks[0].href": "/f/work-request-create"
+            "href": "/f/work-request-create"
           }
         },
         "requests": {
@@ -21307,40 +21131,9 @@
             "priority",
             "requestedBy",
             "requestedDate",
-            "equipmentTag",
-            "_actions"
+            "equipmentTag"
           ],
           "columns": {
-            "_actions": {
-              "actions": [
-                {
-                  "inDialog": false,
-                  "key": "open",
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز کردن"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/work-request-details?id={id}",
-                  "values": {}
-                }
-              ],
-              "filterable": false,
-              "header": {
-                "en": "Actions",
-                "fa": "عملیات"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "_actions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "actions",
-              "width": 120
-            },
             "equipmentTag": {
               "actions": [],
               "filterable": true,
@@ -21356,7 +21149,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 130
+              "width": 145
             },
             "priority": {
               "actions": [],
@@ -21372,8 +21165,15 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 100
+              "tones": {
+                "Critical": "danger",
+                "High": "warning",
+                "Low": "neutral",
+                "Normal": "info",
+                "Urgent": "danger"
+              },
+              "type": "badge",
+              "width": 105
             },
             "requestNumber": {
               "actions": [],
@@ -21384,13 +21184,14 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/work-request-details?id={id}",
               "inlineActions": 1,
               "key": "requestNumber",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 140
+              "width": 155
             },
             "requestedBy": {
               "actions": [],
@@ -21424,7 +21225,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "date",
-              "width": 120
+              "width": 130
             },
             "status": {
               "actions": [],
@@ -21440,8 +21241,14 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 120
+              "tones": {
+                "Approved": "success",
+                "Converted": "primary",
+                "Rejected": "danger",
+                "Submitted": "info"
+              },
+              "type": "badge",
+              "width": 125
             },
             "title": {
               "actions": [],
@@ -21458,7 +21265,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 320
+              "width": 340
             }
           },
           "component": "data-grid",
@@ -38716,8 +38523,6 @@
           "workflow-history.grid": true
         },
         "/p/work-orders": {
-          "counts": true,
-          "counts.table": true,
           "filters": true,
           "links": true,
           "list": {
@@ -38729,8 +38534,6 @@
           "list.new": true
         },
         "/p/work-orders-mine": {
-          "counts": true,
-          "counts.table": true,
           "filters": true,
           "links": true,
           "list": true,
@@ -38762,9 +38565,7 @@
         "/p/work-requests": {
           "filters": true,
           "new": true,
-          "requests": {
-            "open": true
-          }
+          "requests": true
         },
         "/p/work.discipline-finding": {
           "grid": {
@@ -39941,8 +39742,6 @@
           "workflow-history.grid": true
         },
         "/p/work-orders": {
-          "counts": true,
-          "counts.table": true,
           "filters": true,
           "links": true,
           "list": {
@@ -39954,8 +39753,6 @@
           "list.new": true
         },
         "/p/work-orders-mine": {
-          "counts": true,
-          "counts.table": true,
           "filters": true,
           "links": true,
           "list": true,
@@ -39987,9 +39784,7 @@
         "/p/work-requests": {
           "filters": true,
           "new": true,
-          "requests": {
-            "open": true
-          }
+          "requests": true
         },
         "/p/work.discipline-finding": {
           "grid": {
@@ -40648,8 +40443,6 @@
           "workflow-history.grid": true
         },
         "/p/work-orders": {
-          "counts": true,
-          "counts.table": true,
           "filters": true,
           "links": true,
           "list": {
@@ -40661,8 +40454,6 @@
           "list.new": true
         },
         "/p/work-orders-mine": {
-          "counts": true,
-          "counts.table": true,
           "filters": true,
           "links": true,
           "list": true,
@@ -40694,9 +40485,7 @@
         "/p/work-requests": {
           "filters": true,
           "new": true,
-          "requests": {
-            "open": true
-          }
+          "requests": true
         },
         "/p/work.discipline-finding": {
           "grid": {
@@ -51198,8 +50987,6 @@
           "workflow-history.grid": true
         },
         "/p/work-orders": {
-          "counts": true,
-          "counts.table": true,
           "filters": true,
           "links": true,
           "list": {
@@ -51211,8 +50998,6 @@
           "list.new": true
         },
         "/p/work-orders-mine": {
-          "counts": true,
-          "counts.table": true,
           "filters": true,
           "links": true,
           "list": true,
@@ -51894,8 +51679,6 @@
           "workflow-history.grid": true
         },
         "/p/work-orders": {
-          "counts": true,
-          "counts.table": true,
           "filters": true,
           "links": true,
           "list": {
@@ -51907,8 +51690,6 @@
           "list.new": true
         },
         "/p/work-orders-mine": {
-          "counts": true,
-          "counts.table": true,
           "filters": true,
           "links": true,
           "list": true,
@@ -52576,8 +52357,6 @@
           "workflow-history.grid": true
         },
         "/p/work-orders": {
-          "counts": true,
-          "counts.table": true,
           "filters": true,
           "links": true,
           "list": {
@@ -52589,8 +52368,6 @@
           "list.new": true
         },
         "/p/work-orders-mine": {
-          "counts": true,
-          "counts.table": true,
           "filters": true,
           "links": true,
           "list": true,
@@ -53259,8 +53036,6 @@
           "workflow-history.grid": true
         },
         "/p/work-orders": {
-          "counts": true,
-          "counts.table": true,
           "filters": true,
           "links": true,
           "list": {
@@ -53272,8 +53047,6 @@
           "list.new": true
         },
         "/p/work-orders-mine": {
-          "counts": true,
-          "counts.table": true,
           "filters": true,
           "links": true,
           "list": true,
@@ -53942,8 +53715,6 @@
           "workflow-history.grid": true
         },
         "/p/work-orders": {
-          "counts": true,
-          "counts.table": true,
           "filters": true,
           "links": true,
           "list": {
@@ -53955,8 +53726,6 @@
           "list.new": true
         },
         "/p/work-orders-mine": {
-          "counts": true,
-          "counts.table": true,
           "filters": true,
           "links": true,
           "list": true,
@@ -54638,8 +54407,6 @@
           "workflow-history.grid": true
         },
         "/p/work-orders": {
-          "counts": true,
-          "counts.table": true,
           "filters": true,
           "links": true,
           "list": {
@@ -54651,8 +54418,6 @@
           "list.new": true
         },
         "/p/work-orders-mine": {
-          "counts": true,
-          "counts.table": true,
           "filters": true,
           "links": true,
           "list": true,
@@ -55350,8 +55115,6 @@
           "workflow-history.grid": true
         },
         "/p/work-orders": {
-          "counts": true,
-          "counts.table": true,
           "filters": true,
           "links": true,
           "list": {
@@ -55363,8 +55126,6 @@
           "list.new": true
         },
         "/p/work-orders-mine": {
-          "counts": true,
-          "counts.table": true,
           "filters": true,
           "links": true,
           "list": true,
@@ -55396,9 +55157,7 @@
         "/p/work-requests": {
           "filters": true,
           "new": true,
-          "requests": {
-            "open": true
-          }
+          "requests": true
         },
         "/p/work.discipline-finding": {
           "grid": {
@@ -57075,8 +56834,6 @@
           "workflow-history.grid": true
         },
         "/p/work-orders": {
-          "counts": true,
-          "counts.table": true,
           "filters": true,
           "links": true,
           "list": {
@@ -57088,8 +56845,6 @@
           "list.new": true
         },
         "/p/work-orders-mine": {
-          "counts": true,
-          "counts.table": true,
           "filters": true,
           "links": true,
           "list": true,
@@ -74909,8 +74664,6 @@
           "workflow-history.grid": true
         },
         "/p/work-orders": {
-          "counts": true,
-          "counts.table": true,
           "filters": true,
           "links": true,
           "list": {
@@ -74922,8 +74675,6 @@
           "list.new": true
         },
         "/p/work-orders-mine": {
-          "counts": true,
-          "counts.table": true,
           "filters": true,
           "links": true,
           "list": true,
@@ -74955,9 +74706,7 @@
         "/p/work-requests": {
           "filters": true,
           "new": true,
-          "requests": {
-            "open": true
-          }
+          "requests": true
         },
         "/p/work.discipline-finding": {
           "grid": {
@@ -75622,8 +75371,6 @@
           "workflow-history.grid": true
         },
         "/p/work-orders": {
-          "counts": true,
-          "counts.table": true,
           "filters": true,
           "links": true,
           "list": {
@@ -75635,8 +75382,6 @@
           "list.new": true
         },
         "/p/work-orders-mine": {
-          "counts": true,
-          "counts.table": true,
           "filters": true,
           "links": true,
           "list": true,
@@ -75668,9 +75413,7 @@
         "/p/work-requests": {
           "filters": true,
           "new": true,
-          "requests": {
-            "open": true
-          }
+          "requests": true
         },
         "/p/work.discipline-finding": {
           "grid": {

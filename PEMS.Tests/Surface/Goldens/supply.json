@@ -42435,10 +42435,20 @@
       "supply.mr-quotation": {
         "fields": {
           "approval": {
-            "default": "Pending"
+            "choices": [
+              "approved",
+              "pending",
+              "rejected"
+            ],
+            "default": "pending"
           },
           "commercial": {
-            "default": "Pending"
+            "choices": [
+              "failed",
+              "passed",
+              "pending"
+            ],
+            "default": "pending"
           },
           "currency": {
             "default": "USD"
@@ -42460,7 +42470,12 @@
           "quoted-amount": {},
           "requisition": {},
           "technical": {
-            "default": "Pending"
+            "choices": [
+              "failed",
+              "passed",
+              "pending"
+            ],
+            "default": "pending"
           },
           "vendor-name": {}
         },

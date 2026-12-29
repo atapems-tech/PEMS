@@ -71,7 +71,8 @@ public sealed class WorkflowRowsProvider(IServiceScopeFactory scopes) : Definiti
             : slots.Where(s => s.Decision == "Pending").Select(s => s.Participant[(s.Participant.IndexOf(':') + 1)..]).ToList();
         return new(StringComparer.Ordinal)
         {
-            ["id"] = id, ["recordId"] = id, ["stage"] = ended ? "" : Name(flow, task.Status), ["status"] = ended ? Name(flow, task.Status)
+            ["id"] = id, ["recordId"] = id, ["stage"] = ended ? "" : Name(flow, task.Status),
+                ["step"] = ended ? "" : task.Status, ["status"] = ended ? Name(flow, task.Status)
                 : Running, ["owner"] = string.Join(" / ", asked),
             ["started"] = Local(started), ["completed"] = ended ? Local(task.EnteredAt)
                 : null, ["mine"] = asked.Any(r => roles.Contains(r, StringComparer.Ordinal)),

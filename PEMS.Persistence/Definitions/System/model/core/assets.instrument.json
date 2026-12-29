@@ -127,7 +127,13 @@
           { "key": "system", "width": 130 },
           { "key": "lastCalibrationDate", "width": 150, "type": "date" },
           { "key": "nextCalibrationDue", "header": { "en": "Next due", "fa": "سررسید بعدی" }, "width": 130, "type": "date" },
-          { "key": "calibrationStatus", "header": { "en": "Calibration", "fa": "کالیبراسیون" }, "width": 125, "type": "badge", "tones": { "Overdue": "danger", "DueSoon": "warning", "Valid": "success" } }
+          {
+            "key": "calibrationStatus",
+            "header": { "en": "Calibration", "fa": "کالیبراسیون" },
+            "width": 125,
+            "type": "badge",
+            "tones": { "Overdue": "danger", "DueSoon": "warning", "OK": "success" }
+          }
         ],
         "width": 160,
         "buttons": [
@@ -153,25 +159,6 @@
           "title": { "en": "Instrument list", "fa": "فهرست ابزار دقیق" },
           "where": { "is-active": true },
           "sort": ["equipment.tag-number"]
-        },
-        "reads": {
-          "instrument-counts": {
-            "title": { "en": "instrument-counts", "fa": "شمار ابزار دقیق" },
-            "where": { "is-active": true },
-            "measures": [
-              { "name": "total", "fn": "count" },
-              { "name": "overdue", "fn": "count", "where": { "next-calibration-due": { "lt": "$today" } } },
-              {
-                "name": "dueSoon",
-                "fn": "count",
-                "where": {
-                  "$expr": "row['next-calibration-due'] != null && row['next-calibration-due'] >= today() && row['next-calibration-due'] < addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1)"
-                }
-              },
-              { "name": "unknown", "fn": "count", "where": { "next-calibration-due": null } },
-              { "name": "ok", "fn": "expr", "expr": "max(0, measures.total - measures.overdue - measures.dueSoon - measures.unknown)" }
-            ]
-          }
         },
         "actions": {
           "instrument-export": {

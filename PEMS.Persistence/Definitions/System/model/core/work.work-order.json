@@ -770,31 +770,6 @@
         },
         "rows": { "key": "work-order-list", "use": "orders-of-a-person-or-all" }
       },
-      "work-order-counts": {
-        "title": { "en": "Work order counters", "fa": "شمارنده‌های دستور کار" },
-        "table": "data-grid",
-        "settings": { "pageSize": 1, "height": 90, "variant": "collapsible", "density": "comfortable" },
-        "columns": [
-          { "key": "open", "width": 110, "type": "number", "href": "/p/work-orders?status=Open", "header": { "en": "Open", "fa": "باز" } },
-          { "key": "inProgress", "type": "number", "href": "/p/work-orders?status=InProgress", "header": { "en": "In progress", "fa": "در حال انجام" } },
-          { "key": "completed", "type": "number", "href": "/p/work-orders?status=Completed", "header": { "en": "Completed", "fa": "تکمیل‌شده" } },
-          { "key": "criticalOpen", "width": 140, "type": "number", "header": { "en": "Critical open", "fa": "بحرانی باز" } }
-        ],
-        "width": 130,
-        "args": { "id": "work-orders-counts" },
-        "rows": {
-          "permission": "WorkOrder.View",
-          "where": { "is-active": true },
-          "maxRows": 200000,
-          "measures": [
-            { "name": "open", "fn": "count", "where": { "status": "Open" } },
-            { "name": "inProgress", "fn": "count", "where": { "status": { "in": ["InProgress", "Assigned"] } } },
-            { "name": "completed", "fn": "count", "where": { "status": { "in": ["Completed", "Closed"] } } },
-            { "name": "criticalOpen", "fn": "count", "where": { "priority": "Critical", "status": { "notIn": ["Completed", "Closed"] } } },
-            { "name": "id", "fn": "expr", "expr": "1" }
-          ]
-        }
-      },
       "asset-work-orders": {
         "title": { "en": "Work orders", "fa": "دستورهای کار" },
         "table": "def:related-table",
@@ -1122,19 +1097,6 @@
           }
         }
       },
-      "work-orders-mine-counts": {
-        "title": { "en": "Work order counters", "fa": "شمارنده‌های دستور کار" },
-        "table": "data-grid",
-        "settings": { "pageSize": 1, "height": 90, "variant": "collapsible", "density": "comfortable" },
-        "columns": [
-          { "key": "open", "width": 110, "type": "number", "href": "/p/work-orders-mine?status=Open", "header": { "en": "Open", "fa": "باز" } },
-          { "key": "inProgress", "type": "number", "href": "/p/work-orders-mine?status=InProgress", "header": { "en": "In progress", "fa": "در حال انجام" } },
-          { "key": "completed", "type": "number", "href": "/p/work-orders-mine?status=Completed", "header": { "en": "Completed", "fa": "تکمیل‌شده" } },
-          { "key": "criticalOpen", "width": 140, "type": "number", "header": { "en": "Critical open", "fa": "بحرانی باز" } }
-        ],
-        "width": 130,
-        "args": { "id": "work-orders-mine-counts", "url": "/d/work-order-counts" }
-      },
       "work-order-mine": {
         "title": { "en": "My work orders", "fa": "دستور کارهای من" },
         "table": "def:entity-list",
@@ -1168,12 +1130,7 @@
                 }
               ]
             },
-            {
-              "id": "filters",
-              "filters": { "use": "filters" },
-              "inputId": "work-orders-mine-filters",
-              "resetUrl": "/p/work-orders-mine"
-            },
+            { "id": "filters", "filters": { "use": "filters" }, "inputId": "work-orders-mine-filters", "resetUrl": "/p/work-orders-mine" },
             {
               "id": "links",
               "component": "content-blocks",

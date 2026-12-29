@@ -296,6 +296,9 @@ public sealed partial class InMemoryRecordSteps(IServiceScopeFactory scopes, str
             else if (field.Type == "status" && Flow(key).Initial is { } first) model.Set(entity, field.Name, first.Slug);
             else if (field.Default is not null) model.Set(entity, field.Name, RecordValues.Default(field, field.Default, invocation.UserName, employee));
         foreach (var (slug, fixedValue) in p["defaults"] as JsonObject ?? []) model.Set(entity, slug, (string?)fixedValue == "$employee" ? employee : (string?)fixedValue);
+        foreach (var (value, slug) in (JsonObject)p["map"]!)   // as the engine: a field with closed choices takes one of them only
+            if (invocation.Values.GetValueOrDefault(value) is { Length: > 0 } word && model.Kind.Field((string)slug!) is { OnlyChoices: true, Choices: { } choices } field
+                && choices.All(c => c.Value != word)) return ActionOutcome.Refused(value, RefusalTexts.NotFitting(field, word));
         foreach (var (value, slug) in (JsonObject)p["map"]!)   // as the engine: an empty value leaves the default of its field
             if (invocation.Values.GetValueOrDefault(value) is not (null or "") || model.Kind.Fields.All(f => f.Name != (string?)slug || f.Default is null)) model.Set(entity, (string)slug!, invocation.Values.GetValueOrDefault(value));
         if (Checked(db, model, p, model.Row(entity), null) is { } refused) return refused;

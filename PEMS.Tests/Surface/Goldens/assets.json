@@ -1465,18 +1465,6 @@
               "actions": [
                 {
                   "inDialog": false,
-                  "key": "details",
-                  "label": {
-                    "en": "Details",
-                    "fa": "جزئیات"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/asset-details?id={id}",
-                  "values": {}
-                },
-                {
-                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -1519,7 +1507,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 300
+              "width": 200
             },
             "assetNumber": {
               "actions": [],
@@ -1530,13 +1518,14 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/asset-details?id={id}",
               "inlineActions": 1,
               "key": "assetNumber",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 140
+              "width": 150
             },
             "commissioningDate": {
               "actions": [],
@@ -1569,8 +1558,8 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 100
+              "type": "badge",
+              "width": 110
             },
             "equipmentName": {
               "actions": [],
@@ -1671,8 +1660,12 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 100
+              "tones": {
+                "Active": "success",
+                "Inactive": "neutral"
+              },
+              "type": "badge",
+              "width": 110
             }
           },
           "component": "data-grid",
@@ -3832,9 +3825,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -3880,9 +3871,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -3928,9 +3917,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -3976,9 +3963,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -4024,9 +4009,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -4072,9 +4055,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -4120,9 +4101,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -4168,9 +4147,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -4216,9 +4193,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -4264,9 +4239,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -4312,9 +4285,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -4360,9 +4331,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -4408,9 +4377,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -4456,9 +4423,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -4504,9 +4469,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -4554,9 +4517,7 @@
       },
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -4604,9 +4565,7 @@
       },
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -4652,9 +4611,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -4700,9 +4657,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -4748,9 +4703,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -4796,9 +4749,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -4844,9 +4795,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -4892,9 +4841,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -4940,9 +4887,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -4988,9 +4933,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -5036,9 +4979,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -5084,9 +5025,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -5132,9 +5071,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -5180,9 +5117,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -5228,9 +5163,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -5276,9 +5209,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -5324,9 +5255,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -5372,9 +5301,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -5420,9 +5347,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -5468,9 +5393,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -5516,9 +5439,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -5564,9 +5485,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -5612,9 +5531,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -5660,9 +5577,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -5708,9 +5623,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -5756,9 +5669,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -5804,9 +5715,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -5855,7 +5764,6 @@
       "shows": {
         "/p/assets": {
           "grid": {
-            "details": true,
             "edit": true,
             "toggle": true
           },
@@ -5905,9 +5813,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -5953,9 +5859,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -6001,9 +5905,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -6049,9 +5951,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -6097,9 +5997,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -6145,9 +6043,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -6193,9 +6089,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -6241,9 +6135,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -6289,9 +6181,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -6337,9 +6227,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -6385,9 +6273,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -6433,9 +6319,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -6481,9 +6365,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -6529,9 +6411,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -6577,9 +6457,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -6625,9 +6503,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -6673,9 +6549,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -6721,9 +6595,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -6769,9 +6641,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -6817,9 +6687,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -6865,9 +6733,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -6913,9 +6779,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -6961,9 +6825,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -7009,9 +6871,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -7057,9 +6917,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -7105,9 +6963,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -7153,9 +7009,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -7201,9 +7055,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -7249,9 +7101,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -7297,9 +7147,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -7345,9 +7193,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -7393,9 +7239,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -7441,9 +7285,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -7489,9 +7331,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -7537,9 +7377,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -7585,9 +7423,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -7678,7 +7514,6 @@
       "shows": {
         "/p/assets": {
           "grid": {
-            "details": true,
             "edit": true,
             "toggle": true
           },
@@ -7754,9 +7589,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -7802,9 +7635,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {
@@ -7850,9 +7681,7 @@
       "menu": {},
       "shows": {
         "/p/assets": {
-          "grid": {
-            "details": true
-          }
+          "grid": true
         },
         "/p/assets.equipment-class": {
           "grid": {

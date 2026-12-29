@@ -436,13 +436,13 @@
             "args": { "id": "param:id" },
             "stages": [
               {
-                "join": { "source": "tq-workflow", "args": { "id": "param:id" }, "match": { "technicalQueryId": "recordId" }, "columns": { "stage": "stage", "run": "status" } }
+                "join": { "source": "tq-workflow", "args": { "id": "param:id" }, "match": { "technicalQueryId": "recordId" }, "columns": { "stage": "stage", "step": "step", "run": "status" } }
               },
               {
                 "compute": {
                   "workflowStage": "if(row.run == 'Running', row.stage, '')",
-                  "canRespond": "row.run == 'Running' and row.stage in ['PendingResponse', 'Pending response']",
-                  "canConfirmOrReopen": "row.run == 'Running' and row.stage in ['PendingConfirmation', 'Pending confirmation']",
+                  "canRespond": "row.step == 'pending-response'",
+                  "canConfirmOrReopen": "row.step == 'pending-confirmation'",
                   "canAttach": "row.status != 'Closed'"
                 }
               }

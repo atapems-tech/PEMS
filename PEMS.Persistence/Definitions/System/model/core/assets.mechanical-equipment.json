@@ -75,11 +75,7 @@
           "newPermission": "Equipment.Create",
           "newLabel": { "en": "New mechanical equipment", "fa": "تجهیز مکانیکی جدید" }
         },
-        "parts": {
-          "content": [
-            { "id": "list", "list": "def:entity-list" }
-          ]
-        },
+        "parts": { "content": [{ "id": "list", "list": "def:entity-list" }] },
         "rows": {
           "key": "mechanical-equipment-grid",
           "fields": ["tagNumber", "equipmentType", "manufacturer", "model", "isActive"],
@@ -90,26 +86,6 @@
             { "name": "staticCount", "model": "assets.static-equipment", "parent": "mechanical-equipment", "where": { "is-active": true } }
           ],
           "as": { "mechanicalEquipmentId": "id" }
-        },
-        "reads": {
-          "mechanical-equipment-counts": {
-            "title": { "en": "mechanical-equipment-counts", "fa": "شمار تجهیزات مکانیکی" },
-            "where": { "is-active": true },
-            "measures": [
-              { "name": "total", "fn": "count" },
-              {
-                "name": "rotating",
-                "fn": "count",
-                "where": { "exists": { "model": "assets.rotating-equipment", "match": { "mechanical-equipment": "id" }, "where": { "is-active": true } } }
-              },
-              {
-                "name": "static",
-                "fn": "count",
-                "where": { "exists": { "model": "assets.static-equipment", "match": { "mechanical-equipment": "id" }, "where": { "is-active": true } } }
-              },
-              { "name": "unclassified", "fn": "expr", "expr": "max(0, measures.total - measures.rotating - measures.static)" }
-            ]
-          }
         },
         "actions": {
           "mechanical-equipment-toggle-active": {

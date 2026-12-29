@@ -52,7 +52,7 @@
           { "key": "condition", "width": 115, "type": "badge" },
           { "key": "description", "width": 300 },
           { "key": "recommendedAction", "width": 240 },
-          { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 115, "type": "badge" },
+          { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 115, "type": "badge", "tones": { "Open": "warning", "Linked": "info", "Closed": "success" } },
           { "key": "failureMode", "width": 150 },
           { "key": "failureCause", "header": { "en": "Cause", "fa": "علت" }, "width": 150 },
           { "key": "source", "width": 115 },

@@ -477,21 +477,21 @@
                     "href": "/f/moc-record-implementation?mocId={{params.id}}",
                     "icon": "bi-wrench",
                     "modal": true,
-                    "when": "canImplementOrClose"
+                    "when": "canImplement"
                   },
                   {
                     "label": { "en": "Documents updated", "fa": "مدارک به‌روز شد" },
                     "href": "/f/moc-mark-documents-updated?mocId={{params.id}}",
                     "icon": "bi-file-earmark-check",
                     "modal": true,
-                    "when": "canImplementOrClose"
+                    "when": "canClose"
                   },
                   {
                     "label": { "en": "Training completed", "fa": "آموزش تکمیل شد" },
                     "href": "/f/moc-mark-training-completed?mocId={{params.id}}",
                     "icon": "bi-mortarboard",
                     "modal": true,
-                    "when": "canImplementOrClose"
+                    "when": "canClose"
                   },
                   {
                     "label": { "en": "Close", "fa": "بستن" },
@@ -499,7 +499,7 @@
                     "icon": "bi-flag",
                     "primary": true,
                     "modal": true,
-                    "when": "canImplementOrClose"
+                    "when": "canClose"
                   },
                   {
                     "label": { "en": "Add an attachment", "fa": "افزودن پیوست" },
@@ -564,10 +564,11 @@
               { "name": "statusName", "field": "status" }
             ],
             "computed": [
-              { "name": "canAssessRisk", "expression": "row.status in ['Draft', 'Requested', 'RiskAssessment']" },
-              { "name": "canApproveOrReject", "expression": "row.status in ['RiskAssessed', 'PendingApproval', 'SeniorApproval']" },
-              { "name": "canImplementOrClose", "expression": "row.status in ['Approved', 'InImplementation', 'Closure']" },
-              { "name": "canAttach", "expression": "row.status != 'Closed' and row.status != 'Rejected'" }
+              { "name": "canAssessRisk", "expression": "row.status == 'pending-risk-assessment'" },
+              { "name": "canApproveOrReject", "expression": "row.status in ['pending-approval', 'pending-senior-approval']" },
+              { "name": "canImplement", "expression": "row.status in ['approved', 'implementing']" },
+              { "name": "canClose", "expression": "row.status in ['approved', 'implementing', 'pending-closure', 'senior-approved']" },
+              { "name": "canAttach", "expression": "row.status != 'closed' and row.status != 'rejected'" }
             ],
             "as": { "mocId": "id", "workflowStage": "statusName" }
           }

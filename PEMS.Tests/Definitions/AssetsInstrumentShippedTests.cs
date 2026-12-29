@@ -100,17 +100,6 @@ public sealed class AssetsInstrumentShippedTests
         Assert.Empty(new RecordGridProvider(null!).ValidateParameters((JsonObject)payload["parameters"]!));
     }
 
-    [Fact]
-    public void The_counts_of_the_instrument_list_are_one_aggregate_by_calibration_status()
-    {
-        var payload = ShippedDefinitions.Payload("data-source", "instrument-counts");
-        var parameters = (JsonObject)payload["parameters"]!;
-
-        Assert.Equal("record-aggregate", payload["provider"]!.GetValue<string>());
-        Assert.Empty(new RecordAggregateProvider(null!).ValidateParameters(parameters));
-        Assert.Equal(new[] { "total", "overdue", "dueSoon", "unknown", "ok" }, parameters["measures"]!.AsArray().Select(m => m!["name"]!.GetValue<string>()).ToArray());
-    }
-
     [Theory]
     [InlineData("instrument-grid", null, "Unknown")]
     [InlineData("instrument-grid", -1, "Overdue")]

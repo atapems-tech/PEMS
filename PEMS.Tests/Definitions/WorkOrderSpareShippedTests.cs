@@ -36,7 +36,7 @@ public class WorkOrderSpareShippedTests
             .AddSingleton<IEnumerable<IActionHandler>>(sp =>
             {
                 var scopes = sp.GetRequiredService<IServiceScopeFactory>();
-                return [new ValuesComputeStep(), .. InMemoryRecordSteps.All(scopes)];
+                return [new ValuesComputeStep(), new AccessCheckAction(scopes), new AccessRecordAction(scopes), .. InMemoryRecordSteps.All(scopes)];
             }).BuildServiceProvider();
         var outcome = await new StepsAction(services, new Direct()).ExecuteAsync(new ActionInvocation(
             values.ToDictionary(v => v.Name, v => Convert.ToString(v.Value, CultureInfo.InvariantCulture)), "en", [], "u", parameters, null, null), default);

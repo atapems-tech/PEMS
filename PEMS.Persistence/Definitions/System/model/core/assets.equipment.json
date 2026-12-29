@@ -268,11 +268,7 @@
           "facets": { "field": "disciplineName", "source": "/d/equipment-discipline-counts" },
           "density": "comfortable"
         },
-        "parts": {
-          "content": [
-            { "id": "list", "list": "def:entity-list" }
-          ]
-        },
+        "parts": { "content": [{ "id": "list", "list": "def:entity-list" }] },
         "rows": {
           "use": "row",
           "key": "equipment-grid",
@@ -308,30 +304,6 @@
             "where": { "is-active": true },
             "measures": [{ "name": "count", "fn": "count" }],
             "lookups": { "disciplineName": "discipline.name" }
-          },
-          "equipment-count-active": {
-            "title": { "en": "Active equipment count", "fa": "تعداد تجهیزات فعال" },
-            "byGrant": true,
-            "groupBy": "is-active",
-            "as": ["isActive"],
-            "where": { "is-active": true, "status": "Active" },
-            "measures": [{ "name": "count", "fn": "count" }]
-          },
-          "equipment-count-inactive": {
-            "title": { "en": "Inactive equipment count", "fa": "تعداد تجهیزات غیرفعال" },
-            "byGrant": true,
-            "groupBy": "is-active",
-            "as": ["isActive"],
-            "where": { "is-active": true, "status": "Inactive" },
-            "measures": [{ "name": "count", "fn": "count" }]
-          },
-          "equipment-count-total": {
-            "title": { "en": "Equipment count", "fa": "تعداد تجهیزات" },
-            "byGrant": true,
-            "groupBy": "is-active",
-            "as": ["isActive"],
-            "where": { "is-active": true },
-            "measures": [{ "name": "count", "fn": "count" }]
           }
         }
       },

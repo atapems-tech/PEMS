@@ -392,6 +392,24 @@
           "mocId": "id",
           "workflowStage": "statusName"
         },
+        "computed": [
+          {
+            "expression": "row.status in ['Draft', 'Requested', 'RiskAssessment']",
+            "name": "canAssessRisk"
+          },
+          {
+            "expression": "row.status in ['RiskAssessed', 'PendingApproval', 'SeniorApproval']",
+            "name": "canApproveOrReject"
+          },
+          {
+            "expression": "row.status in ['Approved', 'InImplementation', 'Closure']",
+            "name": "canImplementOrClose"
+          },
+          {
+            "expression": "row.status != 'Closed' and row.status != 'Rejected'",
+            "name": "canAttach"
+          }
+        ],
         "fields": [
           "moc-number",
           "title",
@@ -2066,27 +2084,12 @@
       "layout": "detail-page",
       "partOrder": [
         "record",
-        "actions",
         "attachments",
         "attachments.table",
         "attachments.table.title",
         "attachments.table.grid"
       ],
       "parts": {
-        "actions": {
-          "component": "content-blocks",
-          "links": {
-            "blocks[0].href": "/f/moc-assess-risk?mocId={{params.id}}",
-            "blocks[1].href": "/f/moc-approve?mocId={{params.id}}",
-            "blocks[2].href": "/f/moc-reject?mocId={{params.id}}",
-            "blocks[3].href": "/f/moc-record-implementation?mocId={{params.id}}",
-            "blocks[4].href": "/f/moc-mark-documents-updated?mocId={{params.id}}",
-            "blocks[5].href": "/f/moc-mark-training-completed?mocId={{params.id}}",
-            "blocks[6].href": "/f/moc-close?mocId={{params.id}}",
-            "blocks[7].href": "/f/moc-upload-attachment?mocId={{params.id}}",
-            "blocks[8].href": "/moc/change"
-          }
-        },
         "attachments": {
           "component": "def:moc-attachments"
         },
@@ -2502,6 +2505,17 @@
                 "fa": "مرحله‌ی گردش کار"
               }
             }
+          },
+          "links": {
+            "hero.actions[0].href": "/f/moc-assess-risk?mocId={{params.id}}",
+            "hero.actions[1].href": "/f/moc-approve?mocId={{params.id}}",
+            "hero.actions[2].href": "/f/moc-reject?mocId={{params.id}}",
+            "hero.actions[3].href": "/f/moc-record-implementation?mocId={{params.id}}",
+            "hero.actions[4].href": "/f/moc-mark-documents-updated?mocId={{params.id}}",
+            "hero.actions[5].href": "/f/moc-mark-training-completed?mocId={{params.id}}",
+            "hero.actions[6].href": "/f/moc-close?mocId={{params.id}}",
+            "hero.actions[7].href": "/f/moc-upload-attachment?mocId={{params.id}}",
+            "hero.actions[8].href": "/moc/change"
           }
         }
       },
@@ -2892,7 +2906,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -2962,7 +2975,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3032,7 +3044,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3102,7 +3113,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3172,7 +3182,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3244,7 +3253,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3314,7 +3322,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3384,7 +3391,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3454,7 +3460,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3524,7 +3529,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3594,7 +3598,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3664,7 +3667,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3734,7 +3736,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3804,7 +3805,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3874,7 +3874,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -3946,7 +3945,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -4025,7 +4023,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -4098,7 +4095,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -4168,7 +4164,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -4238,7 +4233,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -4308,7 +4302,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -4378,7 +4371,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -4448,7 +4440,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -4518,7 +4509,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -4588,7 +4578,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -4658,7 +4647,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -4728,7 +4716,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -4798,7 +4785,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -4868,7 +4854,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -4938,7 +4923,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -5008,7 +4992,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -5078,7 +5061,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -5148,7 +5130,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -5218,7 +5199,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -5288,7 +5268,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -5358,7 +5337,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -5428,7 +5406,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -5498,7 +5475,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -5568,7 +5544,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -5638,7 +5613,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -5708,7 +5682,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -5778,7 +5751,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -5848,7 +5820,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -5918,7 +5889,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -5988,7 +5958,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -6058,7 +6027,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -6128,7 +6096,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -6198,7 +6165,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -6268,7 +6234,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -6338,7 +6303,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -6408,7 +6372,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -6478,7 +6441,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -6548,7 +6510,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -6618,7 +6579,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -6688,7 +6648,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -6760,7 +6719,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -6831,7 +6789,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -6901,7 +6858,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -6971,7 +6927,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -7041,7 +6996,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -7111,7 +7065,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -7181,7 +7134,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -7251,7 +7203,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -7321,7 +7272,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -7391,7 +7341,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -7461,7 +7410,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -7531,7 +7479,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -7601,7 +7548,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -7671,7 +7617,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -7741,7 +7686,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -7811,7 +7755,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -7881,7 +7824,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -7951,7 +7893,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -8021,7 +7962,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -8091,7 +8031,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -8161,7 +8100,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -8231,7 +8169,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -8301,7 +8238,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -8371,7 +8307,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -8443,7 +8378,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -8520,7 +8454,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -8590,7 +8523,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
@@ -8660,7 +8592,6 @@
           "new": true
         },
         "/p/moc.change-details": {
-          "actions": true,
           "attachments": true,
           "attachments.table": {
             "download": true
