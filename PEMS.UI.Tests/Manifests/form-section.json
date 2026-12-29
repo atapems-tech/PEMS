@@ -775,6 +775,12 @@
                 "secret": {
                   "type": "boolean"
                 },
+                "numberedBy": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "link": {
                   "type": [
                     "object",

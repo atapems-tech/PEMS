@@ -979,6 +979,9 @@ Words that changed (page or form: before → now):
 | PG59 | Improvement | Who may approve or reject the disposition of a critical NCR stood in three places | It stands once, in the rights of the NCR, and the button, the step and My Work follow it. Who may do it is unchanged: the quality manager and the administrator | An NCR of critical severity as quality manager and as engineering manager |
 | PG60 | Improvement | Some lists showed the stored word of a status or a kind (UnderMaintenance) | They show its title in the language of the user, once written in the model | Equipment in a functional location, employees, awards, the work orders of a strategy |
 | PG61 | Limitation | A workflow or a screen was a definition with a draft of its own | It is part of its model or module. A published change of a customer moves along at the update; a draft that was still open goes to the history and is made again | Definition history of a workflow with an open draft before the update |
+| PG62 | Improvement | The search found no equipment, projects, vendors and other records on the real server | It finds them, and a search the server refuses stands in the log | Ctrl+K and a vendor name; the vendor field of a new purchase order |
+| PG63 | Improvement | The details of a work order showed "-" for status and priority, section groups no section, and tables on a long page were pressed together | The stored values are shown; the parts keep their height and the page scrolls | Details of a work order, section groups |
+| PG64 | Improvement | The number of a new purchase order, contract, requisition and package was required, and then replaced by the automatic one | While a numbering scheme is active the form shows the next number and asks for none; it is read only unless the scheme lets a number be typed | The four forms, with the scheme active, inactive, and with typing allowed (Administration, Numbering) |
 
 ## ERP definitions, fourth round (SCRUM-1501)
 

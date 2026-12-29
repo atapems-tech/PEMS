@@ -397,7 +397,7 @@
         },
         "record": "id",
         "fields": [
-          { "name": "mrNumber", "label": { "en": "MR number (blank = automatic)", "fa": "شماره MR (خالی = خودکار)" }, "maxLength": 50 },
+          { "name": "mrNumber", "label": { "en": "MR number (blank = automatic)", "fa": "شماره MR (خالی = خودکار)" }, "maxLength": 50, "numberedBy": "MaterialRequisition" },
           { "name": "projectId", "kind": "select", "required": true, "optionsFrom": "pre-procurement-projects" },
           { "name": "disciplineId", "kind": "select", "required": true, "optionsFrom": "pre-procurement-disciplines" },
           { "name": "requiredDate", "kind": "date", "label": { "en": "Required date", "fa": "تاریخ نیاز" } },

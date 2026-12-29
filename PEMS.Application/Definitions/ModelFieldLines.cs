@@ -296,6 +296,7 @@ public sealed class ModelFieldLines
             MaxLength = f["maxLength"], Min = f["min"], Max = f["max"],
         }.Line(ofModel);
         if (Word(line["kind"]) == FieldInput.Long) line["span"] = 2;
+        if (Word(f["numberingScheme"]?["type"]) is { } scheme) line["numberedBy"] = scheme;
         return line;
     }
 
