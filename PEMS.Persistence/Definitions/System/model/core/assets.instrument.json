@@ -132,11 +132,11 @@
         "width": 160,
         "buttons": [
           { "key": "passport", "label": { "en": "Passport", "fa": "شناسنامه" }, "url": "/p/instrument-passport?id={id}" },
-          { "key": "edit", "url": "/f/instrument-edit/{id}" },
-          { "key": "toggle", "url": "/a/instrument-toggle-active" }
+          { "key": "edit", "url": "/f/instrument-edit/{id}", "permission": "Equipment.Edit" },
+          { "key": "toggle", "url": "/a/instrument-toggle-active", "permission": "Equipment.Edit" }
         ],
         "buttonsWidth": 300,
-        "args": { "id": "instruments", "newUrl": "/f/instrument-create", "newLabel": { "en": "New instrument", "fa": "ابزار جدید" } },
+        "args": { "id": "instruments", "newUrl": "/f/instrument-create", "newPermission": "Equipment.Create", "newLabel": { "en": "New instrument", "fa": "ابزار جدید" } },
         "parts": {
           "content": [
             {
@@ -217,7 +217,7 @@
             "title": { "en": "Activate or deactivate instrument", "fa": "فعال یا غیرفعال کردن ابزار" },
             "success": { "en": "Instrument updated.", "fa": "ابزار به‌روزرسانی شد." },
             "redirect": "/p/instruments",
-            "handler": "record.toggle"
+            "permission": "Equipment.Edit", "handler": "record.toggle"
           }
         }
       },
@@ -262,7 +262,7 @@
           "title": { "en": "Create instrument", "fa": "ایجاد ابزار" },
           "success": { "en": "Instrument created.", "fa": "ابزار ایجاد شد." },
           "redirect": "/p/instruments",
-          "handler": "record.create",
+          "permission": "Equipment.Create", "handler": "record.create",
           "defaults": { "current-status": "InService" }
         },
         "fields": [
@@ -320,7 +320,7 @@
         "save": {
           "success": { "en": "Instrument updated.", "fa": "ابزار به‌روزرسانی شد." },
           "redirect": "/p/instrument-passport?id={id}",
-          "handler": "record.update",
+          "permission": "Equipment.Edit", "handler": "record.update",
           "required": ["instrument-type"]
         },
         "fields": [
@@ -498,10 +498,10 @@
               "id": "actions",
               "blocks": [
                 { "type": "command", "command": "print", "text": { "en": "Print", "fa": "چاپ" } },
-                { "href": "/f/instrument-edit/{{params.id}}", "text": { "en": "Edit", "fa": "ویرایش" } },
+                { "href": "/f/instrument-edit/{{params.id}}", "permission": "Equipment.Edit", "text": { "en": "Edit", "fa": "ویرایش" } },
                 { "href": "/f/instrument-add-calibration?instrumentId={{params.id}}", "text": { "en": "Record a calibration", "fa": "ثبت کالیبراسیون" } },
-                { "href": "/f/instrument-add-alarm?instrumentId={{params.id}}", "text": { "en": "Add an alarm", "fa": "ثبت آلارم" } },
-                { "href": "/f/instrument-assign-control-loop?instrumentId={{params.id}}", "text": { "en": "Assign the control loop", "fa": "تخصیص حلقه کنترل" } },
+                { "href": "/f/instrument-add-alarm?instrumentId={{params.id}}", "permission": "Equipment.Create", "text": { "en": "Add an alarm", "fa": "ثبت آلارم" } },
+                { "href": "/f/instrument-assign-control-loop?instrumentId={{params.id}}", "permission": "Equipment.Create", "text": { "en": "Assign the control loop", "fa": "تخصیص حلقه کنترل" } },
                 {
                   "href": "/f/instrument-generate-calibration-work-order?instrumentId={{params.id}}",
                   "text": { "en": "Generate a calibration work order", "fa": "ایجاد دستور کار کالیبراسیون" }

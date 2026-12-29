@@ -101,6 +101,7 @@
               "parameters": { "use": "change" },
               "values": { "id": "field:workOrderTaskId", "workOrderId": "field:workOrderId", "done": "literal:true", "by": "literal:$user", "at": "literal:$now" }
             },
+            { "use": "work.edited" },
             { "use": "log-phase" }
           ]
         },
@@ -123,6 +124,7 @@
               "parameters": { "use": "change" },
               "values": { "id": "field:workOrderTaskId", "workOrderId": "field:workOrderId", "done": "literal:false", "by": "literal:", "at": "literal:" }
             },
+            { "use": "work.edited" },
             { "use": "log-phase" }
           ]
         },

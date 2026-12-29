@@ -92,6 +92,7 @@
               "rules": "form",
               "map": { "minimumProficiencyLevel": "minimum-level" }
             },
+            { "use": "work.edited" },
             {
               "use": "work.part-note",
               "with": { "part": "RequiredSkills", "action": "Add" },
@@ -128,6 +129,7 @@
               "deny": [{ "use": "work.of-another-order" }],
               "values": { "workOrderId": "field:workOrderId" }
             },
+            { "use": "work.edited" },
             {
               "use": "work.part-note",
               "with": { "part": "RequiredSkills", "action": "Remove" },

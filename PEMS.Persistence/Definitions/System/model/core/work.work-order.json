@@ -740,6 +740,7 @@
                 "deny": { "use": "may-plan" },
                 "values": { "date": "field:date", "stage": "step:phase.running-step" }
               },
+              { "use": "work.edited" },
               { "use": "work.part-note", "with": { "part": "Schedule", "action": "Edit" }, "values": { "after": "text:Date={date}" } }
             ]
           }
@@ -1234,6 +1235,8 @@
               "compute": { "action": "values.action" },
               "values": { "action": "field:actionType", "since": "step:live.since" }
             },
+            { "handler": "access.check", "resource": "WorkOrder", "action": "FinalApprove", "mode": "sod", "when": "steps.asked.action == 'close'", "values": { "resourceId": "step:order.id" } },
+            { "handler": "access.check", "resource": "WorkOrder", "action": "Approve", "mode": "sod", "when": "steps.asked.action == 'legacy-close'", "values": { "resourceId": "step:order.id" } },
             { "use": "move" },
             {
               "as": "team",
@@ -1457,7 +1460,8 @@
                 "discipline": "step:creator.discipline",
                 "requestedBy": "step:creator.employee"
               }
-            }
+            },
+            { "use": "work.created" }
           ]
         },
         "columns": 1,
@@ -1551,6 +1555,7 @@
                 "stage": "step:phase.running-step"
               }
             },
+            { "use": "work.edited" },
             {
               "use": "work.part-note",
               "with": { "part": "ExecutorAssignment", "action": "Edit" },
@@ -1611,6 +1616,7 @@
               "map": { "discipline": "responsible-discipline", "organization": "responsible-organization" },
               "values": { "discipline": "step:discipline.id", "organization": "literal:Maintenance", "stage": "step:phase.running-step" }
             },
+            { "use": "work.edited" },
             {
               "use": "work.part-note",
               "with": { "part": "ResponsibleDiscipline", "action": "Edit" },
@@ -1674,6 +1680,7 @@
                 "requestedBy": "step:creator.employee"
               }
             },
+            { "use": "work.created" },
             { "use": "work.first-status", "values": { "reason": "literal:Created" } }
           ]
         },
@@ -1759,6 +1766,7 @@
               "permission": "WorkOrder.Edit",
               "values": { "recordId": "field:workOrderId", "participants": "step:asked.participants" }
             },
+            { "use": "work.edited" },
             { "use": "work.part-note", "with": { "part": "DisciplineReview", "action": "Add" }, "values": { "after": "text:DisciplineIds={disciplineIds}" } }
           ]
         },
@@ -1796,6 +1804,7 @@
               "deny": { "use": "may-plan" },
               "values": { "start": "field:plannedStart", "end": "field:plannedFinish", "stage": "step:phase.running-step" }
             },
+            { "use": "work.edited" },
             {
               "use": "work.part-note",
               "with": { "part": "Schedule", "action": "Edit" },

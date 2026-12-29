@@ -557,7 +557,8 @@
               "values": { "title": "step:input.title", "receiverId": "field:permitReceiverEmployeeId" },
               "map": ["title", "receiverId"],
               "writes": ["permit-type", "priority", "description", "equipment", "functional-location", "work-order", "valid-from", "valid-to"]
-            }
+            },
+            { "handler": "access.record", "resource": "Permit", "action": "Create", "reason": "Created the permit", "values": { "resourceId": "step:made.id" } }
           ]
         },
         "reads": {
@@ -1301,7 +1302,8 @@
                 "handler": "workflow.transition",
                 "when": "steps.permit.state == 'draft'",
                 "values": { "transition": "literal:submit", "reason": "field:reason" }
-              }
+              },
+              { "handler": "access.check", "resource": "Permit", "action": "Issue", "mode": "sod", "when": "steps.permit.state == 'approved'", "values": { "resourceId": "step:permit.id" } }
             ],
             "step": { "take": "issue", "as": "issue", "when": "steps.permit.state == 'approved'", "values": { "reason": "field:reason" } }
           },

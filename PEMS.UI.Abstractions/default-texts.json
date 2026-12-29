@@ -1040,6 +1040,10 @@
     "model.notFieldModel2": { "en": "'{0}' is not a field of the model.", "fa": "«{0}» فیلدی از این مدل نیست." },
     "model.notMappedProperty": { "en": "'{0}' is not a mapped property of {1}.", "fa": "«{0}» ویژگیِ نگاشت‌شده‌ی {1} نیست." },
     "model.permissionRequired": { "en": "Permission \"{0}\" is required.", "fa": "مجوز «{0}» لازم است." },
+    "model.actionNamesNoRight": {
+      "en": "The action writes and names no right. Choose the right it asks for, or mark it as open to every signed-in user.",
+      "fa": "این کنش می‌نویسد ولی مجوزی نام نمی‌برد. مجوز لازم را انتخاب کنید یا آن را برای همه‌ی کاربران واردشده باز اعلام کنید."
+    },
     "model.permissionsNamesPermissionModuleAction": {
       "en": "permissions names a permission Module.Action for each of read, create, edit and delete, and stands without rights.",
       "fa": "permissions برای هر یک از read، create، edit و delete یک مجوز Module.Action نام می‌برد و بدون rights می‌آید."

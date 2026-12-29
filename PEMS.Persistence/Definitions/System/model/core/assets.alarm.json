@@ -52,7 +52,7 @@
           { "key": "description", "width": 240 }
         ],
         "width": 100,
-        "buttons": [{ "key": "cause-effect", "url": "/f/instrument-add-cause-effect?alarmId={alarmId}", "label": { "en": "Add a cause and effect", "fa": "افزودن علت و معلول" } }],
+        "buttons": [{ "key": "cause-effect", "url": "/f/instrument-add-cause-effect?alarmId={alarmId}", "permission": "Equipment.Create", "label": { "en": "Add a cause and effect", "fa": "افزودن علت و معلول" } }],
         "buttonsWidth": 160,
         "args": { "id": "alarms", "idField": "alarmId" },
         "rows": {
@@ -86,7 +86,7 @@
           "title": { "en": "Add alarm", "fa": "ثبت آلارم" },
           "success": { "en": "Alarm recorded.", "fa": "آلارم ثبت شد." },
           "redirect": "/p/instrument-passport?id={instrumentId}",
-          "handler": "record.create"
+          "permission": "Equipment.Create", "handler": "record.create"
         },
         "record": "instrument",
         "fields": [

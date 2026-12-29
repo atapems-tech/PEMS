@@ -13,10 +13,6 @@
     "shared": {
       "visual-checks": [
         {
-          "when": "values.visualType != 'WorkflowDiagram' and values.visualType != 'ProcessFlowchart' and values.visualType != 'LifecycleDiagram' and values.visualType != 'DecisionTree' and values.visualType != 'StepGuide' and values.visualType != 'EntityRelationship'",
-          "message": { "fa": "نوع محتوای بصری نامعتبر است.", "en": "Invalid visual type." }
-        },
-        {
           "when": "isEmpty(values.captionEn) or isEmpty(values.captionFa)",
           "message": { "fa": "عنوان کوتاه به هر دو زبان الزامی است.", "en": "The caption is required in both languages." }
         },
@@ -67,7 +63,8 @@
           { "slug": "decision-tree", "value": "DecisionTree" },
           { "slug": "step-guide", "value": "StepGuide" },
           { "slug": "entity-relationship", "value": "EntityRelationship" }
-        ]
+        ],
+        "newValues": false
       },
       { "slug": "display-order", "type": "number", "title": { "fa": "ترتیب", "en": "Display order" }, "default": 0 },
       { "slug": "is-published", "type": "bool", "title": { "fa": "منتشرشده", "en": "Published" } },

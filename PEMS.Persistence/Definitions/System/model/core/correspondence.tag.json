@@ -292,7 +292,7 @@
           "title": { "en": "Create tag", "fa": "ایجاد برچسب" },
           "success": { "en": "The tag was created.", "fa": "برچسب ساخته شد." },
           "redirect": "/p/tags",
-          "handler": "record.save",
+          "open": true, "handler": "record.save",
           "key": ["name"],
           "keyWhere": { "is-active": true },
           "onExisting": "keep",

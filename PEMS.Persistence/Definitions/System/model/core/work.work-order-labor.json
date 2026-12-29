@@ -239,6 +239,7 @@
               "map": ["rate", "overtimeRate", { "regular": "regular-hours", "overtime": "overtime-hours", "total": "labor-cost" }],
               "values": { "step:cost": ["rate", "overtimeRate", "total"], "step:hours": ["regular", "overtime"] }
             },
+            { "use": "work.edited" },
             {
               "use": "work.part-note",
               "with": { "part": "Labor", "action": "Add" },

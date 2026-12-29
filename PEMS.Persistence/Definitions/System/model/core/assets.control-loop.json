@@ -69,7 +69,7 @@
           "title": { "en": "Assign control loop", "fa": "تخصیص حلقه کنترل" },
           "success": { "en": "Control loop recorded.", "fa": "حلقه‌ی کنترل ثبت شد." },
           "redirect": "/p/instrument-passport?id={instrumentId}",
-          "handler": "record.create",
+          "permission": "Equipment.Create", "handler": "record.create",
           "required": ["instrument"]
         },
         "record": "instrument",

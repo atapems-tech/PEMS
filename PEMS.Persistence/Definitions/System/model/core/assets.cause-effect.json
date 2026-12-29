@@ -133,7 +133,7 @@
         "title": { "en": "Add cause and effect", "fa": "ثبت علت و معلول" },
         "success": { "en": "Cause and effect recorded.", "fa": "علت و معلول ثبت شد." },
         "redirect": "/p/instruments",
-        "handler": "record.create",
+        "permission": "Equipment.Create", "handler": "record.create",
         "map": ["alarmId", "cause", "effect", "actionType", "tripSignal", "description"]
       }
     }

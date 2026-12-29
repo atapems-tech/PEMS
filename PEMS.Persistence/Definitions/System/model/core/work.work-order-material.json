@@ -90,6 +90,7 @@
               "missing": { "fa": "قلم کالا پیدا نشد یا غیرفعال است.", "en": "The material item was not found or is inactive." }
             },
             { "as": "material", "handler": "record.create", "writes": ["work-order", "material-item", "required-quantity"], "gate": "add", "rules": "form" },
+            { "use": "work.edited" },
             {
               "use": "work.part-note",
               "with": { "part": "RequiredMaterials", "action": "Add" },
@@ -127,6 +128,7 @@
               "deny": [{ "use": "work.of-another-order" }],
               "values": { "workOrderId": "field:workOrderId" }
             },
+            { "use": "work.edited" },
             {
               "use": "work.part-note",
               "with": { "part": "RequiredMaterials", "action": "Edit" },
@@ -179,6 +181,7 @@
               ],
               "values": { "workOrderId": "field:workOrderId", "supplied": "step:supplied.found" }
             },
+            { "use": "work.edited" },
             {
               "use": "work.part-note",
               "with": { "part": "RequiredMaterials", "action": "Remove" },

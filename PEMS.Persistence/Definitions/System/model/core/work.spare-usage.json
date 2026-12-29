@@ -167,6 +167,7 @@
               "map": ["*", { "total": "total-cost", "at": "usage-date" }],
               "values": { "step:v": ["total", "at"] }
             },
+            { "use": "work.edited" },
             {
               "use": "work.part-note",
               "with": { "part": "SpareParts", "action": "Add" },
@@ -289,6 +290,7 @@
               ],
               "values": { "material": "step:usage.material-item", "warehouse": "step:issue.warehouse", "location": "step:issue.storage-location", "why": "step:v.why" }
             },
+            { "use": "work.edited" },
             {
               "use": "work.part-note",
               "with": { "part": "SpareParts", "action": "Edit" },

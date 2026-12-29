@@ -958,6 +958,9 @@ Words that changed (page or form: before → now):
 | PG50 | Improvement | Taking a document out of a data book asked nothing | It asks first | Data book, a document, Remove |
 | PG51 | Improvement | The cause of a production stop was typed and refused when it was no known word | It is chosen from a list | Production, a run, a new stop |
 | PG52 | Limitation | Nine rights nobody asks (view of gas tests, isolations and the like) stood in the default roles | New installations do not get them; what decides is Permit.View and the other rights as before; stored rights stay as they are | Roles and rights of a new installation |
+| PG53 | Limitation | Saving equipment records (assets, instruments, mechanical equipment, alarms, cause and effect, control loops) and spare parts followed no right of its own | It needs the right to create or edit equipment, or inventory master data; the buttons show only to who has it | Equipment register and spare parts, with and without the right |
+| PG54 | Limitation | The rules "who creates or edits a work order does not close it" and "who creates a permit does not issue it" stood in the list and were not applied | They are applied, counted from this version on; the refusal names the two duties | Create or edit a work order and close it as the same user, then as another; the same for a permit |
+| PG55 | Improvement | A new action that writes could be published without saying who may run it | Publishing asks for its right, or for the mark that it is open to every signed-in user | Definition editor, an action of a model open to everyone |
 
 ## ERP definitions, fourth round (SCRUM-1501)
 

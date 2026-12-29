@@ -124,6 +124,7 @@
               "handler": "record.create",
               "deny": [{ "when": "isEmpty(values.code) or isEmpty(values.name)", "message": { "en": "Crew code and name are required.", "fa": "کد و نام گروه کاری الزامی هستند." } }]
             },
+            { "use": "work.edited", "when": "not isEmpty(values.workOrderId)" },
             {
               "use": "work.part-note",
               "with": { "part": "Crew", "action": "Add" },
@@ -182,6 +183,7 @@
             "writes": ["code", "name", "work-order"],
             "deny": [{ "when": "isEmpty(values.code) or isEmpty(values.name)", "message": { "en": "Crew code and name are required.", "fa": "کد و نام گروه کاری الزامی هستند." } }]
           },
+          { "use": "work.edited" },
           { "use": "work.part-note", "with": { "part": "Crew", "action": "Add" }, "values": { "row": "step:crew.id", "after": "text:Code={code}; Name={name}" } }
         ]
       }

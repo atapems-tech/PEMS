@@ -934,6 +934,7 @@
                 "requestedBy": "step:creator.employee"
               }
             },
+            { "use": "work.created" },
             {
               "use": "from-job-plan",
               "as": "tasks",

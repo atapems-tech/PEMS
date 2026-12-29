@@ -674,6 +674,7 @@
       "kind": { "type": "string", "description": { "en": "Which kind of part this is; it decides the other inputs.", "fa": "اینکه این بخش از چه گونه‌ای است؛ ورودی‌های دیگر را تعیین می‌کند." } },
       "handler": { "type": "string", "description": { "en": "The key of the registered handler that runs the action.", "fa": "کلید هندلر ثبت‌شده‌ای که کنش را اجرا می‌کند." } },
       "permission": { "type": "string", "of": "permissions", "description": { "en": "The permission a user needs for this part.", "fa": "مجوزی که کاربر برای این بخش لازم دارد." } },
+      "open": { "type": "boolean", "description": { "en": "Any signed-in user may run it; an action that writes to a model open to everyone says this or names a right.", "fa": "هر کاربر واردشده می‌تواند آن را اجرا کند؛ کنشی که در مدلی باز برای همه می‌نویسد یا این را می‌گوید یا مجوزی نام می‌برد." } },
       "parameters": { "type": "object", "select": { "by": "handler", "in": "action:" }, "description": { "en": "The parameters of the part, as its handler, provider or component declares them.", "fa": "پارامترهای این بخش، همان‌گونه که هندلر، فراهم‌کننده یا مؤلفه آن اعلام می‌کند." } }
     } },
     "action.after": { "type": "object", "description": { "en": "What an action says about its end and its question; a form with a step says it beside the step.", "fa": "آنچه کنش درباره پایان و پرسش خود می‌گوید؛ فرمی که step دارد آن را کنار step می‌گوید." }, "properties": {
@@ -1250,6 +1251,7 @@
     "permission-set.separation": { "type": "object", "description": { "en": "The inputs of permission-set.separation.", "fa": "ورودی‌های permission-set.separation." }, "properties": {
       "first": { "type": "string", "description": { "en": "The first: options put first, the first matched row, or the first permission of a pair.", "fa": "نخست: گزینه‌های ابتدای فهرست، نخستین ردیف تطبیق‌یافته، یا مجوز اول یک جفت." } },
       "second": { "type": "string", "description": { "en": "The second permission of the pair.", "fa": "مجوز دوم جفت." } },
+      "insteadOf": { "type": "string", "description": { "en": "The permission that stood second before: the stored rule with it ends.", "fa": "مجوزی که پیش‌تر دوم بود: قاعده‌ی ذخیره‌شده با آن پایان می‌یابد." } },
       "description": { "type": ["object", "string"], "additionalProperties": { "type": "string" }, "description": { "en": "A description, in fa and en where it is shown.", "fa": "توضیح؛ اگر نشان داده شود به فارسی و انگلیسی." } }
     } },
     "action:record.bulk": { "type": "object", "description": { "en": "The parameters of the action handler record.bulk.", "fa": "پارامترهای هندلر کنش record.bulk." }, "properties": {

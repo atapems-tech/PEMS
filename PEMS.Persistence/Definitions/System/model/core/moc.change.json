@@ -337,7 +337,7 @@
         "save": {
           "success": { "en": "The attachment was added.", "fa": "پیوست اضافه شد." },
           "redirect": "/moc/change/{mocId}",
-          "handler": "record.attach",
+          "open": true, "handler": "record.attach",
           "id": "mocId",
           "file": "file",
           "nameField": "fileName"
@@ -370,7 +370,7 @@
             "title": { "en": "Raise a MOC", "fa": "ثبت MOC" },
             "success": { "en": "The MOC was raised.", "fa": "MOC ثبت شد." },
             "redirect": "/moc/change",
-            "handler": "record.create",
+            "open": true, "handler": "record.create",
             "map": [
               "title",
               "description",

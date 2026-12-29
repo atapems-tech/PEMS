@@ -15,7 +15,7 @@ public static class ShippedPermissionSets
     /// <summary>The sets that replaced AccessControlSeeder phase 5 (the default separation-of-duties policies).</summary>
     public static readonly string[] AccessControlPolicies =
     [
-        "engineering-documents-governance", "work-order-governance", "permit-governance", "production-governance",
+        "engineering-documents-governance", "work-order-access", "permit-governance", "production-governance",
         "contracts-governance", "procurement-package-governance", "purchase-order-governance",
     ];
 

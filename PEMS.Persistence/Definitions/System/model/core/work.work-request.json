@@ -597,6 +597,7 @@
                 "requestedBy": "step:requester.employee"
               }
             },
+            { "use": "work.created" },
             { "use": "work.first-status", "values": { "reason": "step:asked.reason" } },
             {
               "as": "move",

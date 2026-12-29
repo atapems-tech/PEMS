@@ -65,14 +65,14 @@
         "width": 90,
         "buttons": [
           { "key": "passport", "label": { "en": "Passport", "fa": "شناسنامه" }, "url": "/p/mechanical-equipment-passport?id={id}" },
-          { "key": "edit", "url": "/f/mechanical-equipment/{id}" },
-          { "key": "toggle", "url": "/a/mechanical-equipment-toggle-active" }
+          { "key": "edit", "url": "/f/mechanical-equipment/{id}", "permission": "Equipment.Edit" },
+          { "key": "toggle", "url": "/a/mechanical-equipment-toggle-active", "permission": "Equipment.Edit" }
         ],
         "buttonsWidth": 300,
         "args": {
           "id": "mechanical-equipments",
           "idField": "mechanicalEquipmentId",
-          "newUrl": "/f/mechanical-equipment",
+          "newUrl": "/f/mechanical-equipment", "newPermission": "Equipment.Create",
           "newLabel": { "en": "New mechanical equipment", "fa": "تجهیز مکانیکی جدید" }
         },
         "parts": {
@@ -125,7 +125,7 @@
             "title": { "en": "Activate or deactivate mechanical equipment", "fa": "فعال یا غیرفعال کردن تجهیز مکانیکی" },
             "success": { "en": "Mechanical equipment updated.", "fa": "وضعیت تجهیز مکانیکی به‌روزرسانی شد." },
             "redirect": "/p/mechanical-equipments",
-            "handler": "record.toggle"
+            "permission": "Equipment.Edit", "handler": "record.toggle"
           }
         }
       },
@@ -198,7 +198,7 @@
             "title": { "en": "Create mechanical equipment", "fa": "ایجاد تجهیز مکانیکی" },
             "success": { "en": "Mechanical equipment created.", "fa": "تجهیز مکانیکی ساخته شد." },
             "redirect": "/p/mechanical-equipments",
-            "handler": "record.create"
+            "permission": "Equipment.Create", "handler": "record.create"
           }
         },
         "edit": {
@@ -208,7 +208,7 @@
             "title": { "en": "Edit mechanical equipment", "fa": "ویرایش تجهیز مکانیکی" },
             "success": { "en": "Mechanical equipment updated.", "fa": "تجهیز مکانیکی به‌روزرسانی شد." },
             "redirect": "/p/mechanical-equipment-passport?id={id}",
-            "handler": "record.update",
+            "permission": "Equipment.Edit", "handler": "record.update",
             "required": ["equipment-type"]
           }
         },
@@ -256,7 +256,7 @@
               "id": "actions",
               "blocks": [
                 { "type": "command", "command": "print", "text": { "en": "Print", "fa": "چاپ" } },
-                { "href": "/f/mechanical-equipment/{{params.id}}", "text": { "en": "Edit", "fa": "ویرایش" } },
+                { "href": "/f/mechanical-equipment/{{params.id}}", "permission": "Equipment.Edit", "text": { "en": "Edit", "fa": "ویرایش" } },
                 {
                   "href": "/f/mechanical-equipment-classify-rotating?mechanicalEquipmentId={{params.id}}",
                   "text": { "en": "Classify as rotating", "fa": "ثبت زیررده‌ی دوار" }

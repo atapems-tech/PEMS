@@ -108,6 +108,12 @@ public static class PermissionSetApplier
         List<string> problems, CancellationToken ct)
     {
         static (int, int) Pair(int a, int b) => a < b ? (a, b) : (b, a);
+        var ended = sets.SelectMany(s => s.Of("separationOfDuties")).Where(p => Str(p["insteadOf"]) is not null)
+            .Select(p => permissions.TryGetValue(Str(p["first"]) ?? "", out var a) && permissions.TryGetValue(Str(p["insteadOf"])!, out var b) ? Pair(a, b) : default)
+            .ToHashSet();
+        foreach (var policy in await db.SoDPolicies.Where(p => p.IsActive).ToListAsync(ct))
+            if (ended.Contains(Pair(policy.PermissionAId, policy.PermissionBId))) policy.IsActive = false;
+        await db.SaveChangesAsync(ct);
         var known = (await db.SoDPolicies.AsNoTracking().Where(p => p.IsActive).Select(p => new { p.PermissionAId, p.PermissionBId }).ToListAsync(ct))
             .Select(p => Pair(p.PermissionAId, p.PermissionBId)).ToHashSet();
         var added = 0;

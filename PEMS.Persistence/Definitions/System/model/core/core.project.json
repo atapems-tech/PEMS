@@ -80,7 +80,7 @@
             "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
             "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
             "redirect": "/p/projects",
-            "handler": "record.toggle"
+            "open": true, "handler": "record.toggle"
           }
         }
       }
@@ -98,7 +98,7 @@
           "save": {
             "success": { "en": "Project created.", "fa": "پروژه ایجاد شد." },
             "redirect": "/p/projects",
-            "handler": "record.create",
+            "open": true, "handler": "record.create",
             "map": {
               "projectCode": "project-code",
               "projectName": "project-name",
@@ -118,7 +118,7 @@
             "title": { "en": "Edit project", "fa": "ویرایش پروژه" },
             "success": { "en": "Project saved.", "fa": "پروژه ذخیره شد." },
             "redirect": "/p/projects",
-            "handler": "record.update",
+            "open": true, "handler": "record.update",
             "map": {
               "projectCode": "project-code",
               "projectName": "project-name",

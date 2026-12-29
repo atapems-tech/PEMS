@@ -112,7 +112,7 @@
             {
               "first": "Permit.Create",
               "second": "Permit.Issue",
-              "description": { "fa": "نمی‌توان یک مجوز کار را ایجاد و در همان لحظه صادر کرد.", "en": "A permit cannot be created and issued at the same moment." }
+              "description": { "fa": "ایجاد و صدور همان مجوز کار توسط یک نفر ممنوع است.", "en": "The same person may not create and issue the same permit." }
             }
           ]
         }

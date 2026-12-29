@@ -65,7 +65,7 @@ public sealed class ShippedPackageWorld
 
     /// <summary>The checks of the program that know the models with a fixed access and the columns two models share.</summary>
     public static IEnumerable<IDefinitionKeyedCheck> ModelChecks(IDefinitionStore store)
-        => [new FixedModelCheck(FixedModels.Shipped), new OwnColumnCheck(store), .. FixedPartCheck.Kinds.Select(kind => new FixedPartCheck(kind, FixedModels.Shipped))];
+        => [new FixedModelCheck(FixedModels.Shipped), new OwnColumnCheck(store), new OpenWriteCheck(store), .. FixedPartCheck.Kinds.Select(kind => new FixedPartCheck(kind, FixedModels.Shipped))];
 
     public static ChangeSetItem Item(string kind, string key)
         => Slug.TryParseKey(kind, key, out var module, out var model, out var slug)

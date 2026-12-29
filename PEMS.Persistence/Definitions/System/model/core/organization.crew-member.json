@@ -132,6 +132,7 @@
               "where": { "crew": "param:crewId", "employee": "param:employeeIdToAdd", "is-active": true },
               "set": { "joined-date": "now()", "left-date": "null" }
             },
+            { "use": "work.edited", "when": "not isEmpty(steps.crew['work-order'])" },
             {
               "use": "work.part-note",
               "with": { "part": "Crew", "action": "Add" },
@@ -179,6 +180,7 @@
               "values": { "row": "field:crewMemberId" }
             },
             { "as": "left", "handler": "record.update-where", "where": { "id": "param:crewMemberId" }, "set": { "is-active": "false", "left-date": "now()" } },
+            { "use": "work.edited", "when": "not isEmpty(steps.crew['work-order'])" },
             {
               "use": "work.part-note",
               "with": { "part": "Crew", "action": "Remove" },
