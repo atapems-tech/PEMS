@@ -149,6 +149,8 @@ public sealed class ProductionServicesGoneShippedTests
         Assert.Equal("access.check", first["handler"]!.GetValue<string>());
         Assert.Equal("Approve", first["parameters"]!["action"]!.GetValue<string>());
         Assert.Equal("sod", first["parameters"]!["mode"]!.GetValue<string>());
+        // orders and batches share one right, so the record is named with its kind: batch 5 is not order 5
+        Assert.Equal($"text:{key.Split('-')[1]}-{{id}}", first["values"]!["resourceId"]!.GetValue<string>());
     }
 
     [Fact]

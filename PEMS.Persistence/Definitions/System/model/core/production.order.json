@@ -10,7 +10,7 @@
   },
   "payload": {
     "model": { "module": "production", "slug": "order", "titleField": "order-number" },
-    "shared": { "duties": [{ "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } }] },
+    "shared": { "duties": [{ "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "text:order-{id}" } }] },
     "menu": { "in": "sec.operations", "order": 20, "key": "ops.orders", "icon": "bi-clipboard-data", "page": "production-orders" },
     "storage": {
       "adopt": {
@@ -339,6 +339,7 @@
               "gate": "create",
               "map": ["*", { "productionProductId": "product", "materialItemId": "material", "plannedStartDate": "planned-start", "plannedFinishDate": "planned-finish" }]
             },
+            { "handler": "access.record", "resource": "Production", "action": "Create", "reason": "Created the production order", "values": { "resourceId": "text:order-{new.id}" } },
             {
               "use": "production.logged",
               "with": { "event": "OrderPlanned", "details": { "fa": "سفارش {new.order-number} ایجاد شد.", "en": "Order {new.order-number} was created." } },
@@ -389,7 +390,8 @@
         "save": {
           "title": { "en": "Plan production order", "fa": "برنامه‌ریزی سفارش تولید" },
           "success": { "en": "The order was planned.", "fa": "سفارش برنامه‌ریزی شد." },
-          "permission": "Production.Edit"
+          "permission": "Production.Edit",
+          "steps": [{ "handler": "access.record", "resource": "Production", "action": "Edit", "reason": "Planned the production order", "values": { "resourceId": "text:order-{id}" } }]
         }
       },
       "production-order-release": {

@@ -8,8 +8,6 @@ namespace PEMS.Tests.Definitions;
 /// <summary>Who may write, as the shipped definitions say it: no write is open by oversight, and no duty rule stands only in a list.</summary>
 public class WriteRightsShippedTests
 {
-    private static readonly string[] Unrecorded = ["Production.Create", "Production.Edit"];   // the approval asks, nothing records them yet
-
     [Fact]
     public async Task Every_write_to_a_model_open_to_everyone_names_its_right_or_says_it_is_open()
     {
@@ -40,7 +38,7 @@ public class WriteRightsShippedTests
         var (asked, done) = (Named(AccessCheckAction.HandlerKey), Named(AccessRecordAction.HandlerKey));
         var rules = steps.SelectMany(s => s["separationOfDuties"] as JsonArray ?? []).Select(r => ((string)r!["first"]!, (string)r["second"]!)).ToList();
         Assert.NotEmpty(rules);
-        Assert.Empty(rules.Where(r => !asked.Contains(r.Item2) || (!done.Contains(r.Item1) && !Unrecorded.Contains(r.Item1))));
+        Assert.Empty(rules.Where(r => !asked.Contains(r.Item2) || !done.Contains(r.Item1)));
     }
 
     private static IEnumerable<JsonObject> Objects(JsonNode? node) => node switch
