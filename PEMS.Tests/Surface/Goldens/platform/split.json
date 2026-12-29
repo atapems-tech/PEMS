@@ -1,0 +1,17 @@
+{
+  "addresses": {},
+  "appliers": {},
+  "definitions": {
+    "layout": [
+      "split-page"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "platform/split",
+  "menus": {},
+  "roles": {},
+  "workflows": {}
+}
