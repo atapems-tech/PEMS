@@ -10,59 +10,79 @@
     "menu": { "in": "sec.cmms", "order": 150, "key": "cmms.operations", "title": { "en": "CMMS Operations", "fa": "عملیات CMMS" }, "icon": "bi-speedometer2" },
     "pages": {
       "cmms-operations": {
+        "layout": "dashboard-page",
+        "permission": "WorkOrder.View",
         "parts": {
-          "content": [
+          "header": [
             {
-              "id": "links",
-              "component": "content-blocks",
+              "id": "btn-backlog",
+              "component": "button",
+              "settings": { "tone": "primary" },
               "inputs": {
-                "id": "cmms-operations-links",
-                "blocks": [
-                  { "href": "/p/maintenance-backlog", "text": { "en": "Maintenance Backlog", "fa": "بک‌لاگ نگهداری" } },
-                  { "href": "/p/work-requests", "text": { "en": "Work Requests", "fa": "درخواست‌های کار" } },
-                  { "href": "/p/work-orders", "text": { "en": "Work Orders", "fa": "دستور کارها" } },
-                  { "href": "/p/reliability-intelligence", "text": { "en": "Maintenance Intelligence", "fa": "هوش نگهداری" } }
-                ]
+                "label": { "en": "Maintenance Backlog", "fa": "بک‌لاگ نگهداری" },
+                "icon": "bi-list-task",
+                "href": "/p/maintenance-backlog"
               }
-            },
+            }
+          ],
+          "kpis": [
             {
               "source": "/d/cmms-ops-wr-totals",
               "tiles": [
                 {
                   "id": "wr-total",
                   "value": "workRequestTotal",
-                  "label": { "en": "Work requests (total active)", "fa": "درخواست‌های کار (کل فعال)" },
-                  "icon": "bi-clipboard-check"
+                  "label": { "en": "Work requests", "fa": "درخواست‌های کار" },
+                  "icon": "bi-clipboard-check",
+                  "href": "/p/work-requests",
+                  "settings": { "variant": "minimal", "tone": "primary" }
                 },
                 {
                   "id": "wr-pending",
                   "value": "workRequestPendingAction",
-                  "label": { "en": "WR pending action (submitted, under review, approved)", "fa": "درخواست‌های منتظر اقدام" },
+                  "label": { "en": "Pending WR", "fa": "درخواست منتظر اقدام" },
                   "icon": "bi-hourglass-split",
-                  "settings": { "tone": "warning" }
+                  "href": "/p/work-requests",
+                  "settings": { "variant": "minimal", "tone": "warning" }
                 }
               ]
             },
             {
               "source": "/d/cmms-ops-wo-totals",
               "tiles": [
-                { "id": "wo-total", "value": "workOrderTotal", "label": { "en": "Work orders (total active)", "fa": "دستور کارها (کل فعال)" }, "icon": "bi-tools" },
+                {
+                  "id": "wo-total",
+                  "value": "workOrderTotal",
+                  "label": { "en": "Work orders", "fa": "دستور کارها" },
+                  "icon": "bi-tools",
+                  "href": "/p/work-orders",
+                  "settings": { "variant": "minimal", "tone": "info" }
+                },
                 {
                   "id": "wo-overdue",
                   "value": "workOrderOverdue",
-                  "label": { "en": "Work orders overdue (due date passed)", "fa": "دستور کارهای معوق (گذشتن از سررسید)" },
+                  "label": { "en": "Overdue WO", "fa": "دستور کار معوق" },
                   "icon": "bi-alarm",
-                  "settings": { "tone": "danger" }
+                  "href": "/p/maintenance-backlog",
+                  "settings": { "variant": "minimal", "tone": "danger" }
                 }
               ]
+            }
+          ],
+          "footer": [
+            {
+              "id": "wo-status",
+              "tab": { "key": "wo", "label": { "en": "Work orders by status", "fa": "وضعیت دستور کارها" }, "icon": "bi-tools", "variant": "minimal", "default": true, "showCount": true },
+              "component": "def:cmms-ops-wo-status"
             },
-            { "id": "wr-title", "blocks": [{ "level": 6, "text": { "en": "Work request: by status", "fa": "درخواست کار: به تفکیک وضعیت" } }] },
-            { "id": "wr-status", "component": "def:cmms-ops-wr-status" },
-            { "id": "wo-title", "blocks": [{ "level": 6, "text": { "en": "Work order: by status", "fa": "دستور کار: به تفکیک وضعیت" } }] },
-            { "id": "wo-status", "component": "def:cmms-ops-wo-status" },
-            { "id": "pm-title", "blocks": [{ "level": 6, "text": { "en": "PM compliance", "fa": "تطابق PM" } }] },
+            {
+              "id": "wr-status",
+              "tab": { "key": "wr", "label": { "en": "Work requests by status", "fa": "وضعیت درخواست‌ها" }, "icon": "bi-clipboard-check", "showCount": true },
+              "component": "def:cmms-ops-wr-status"
+            },
             {
               "id": "pm",
+              "tab": { "key": "pm", "label": { "en": "PM compliance", "fa": "تطابق PM" }, "icon": "bi-calendar-check" },
               "record": "/d/cmms-ops-pm",
               "bindings": { "record": { "source": "/d/cmms-ops-pm", "first": true } },
               "fields": [
@@ -74,18 +94,16 @@
                 { "key": "notYetDueCount", "label": { "en": "Not yet due", "fa": "هنوز سررسید نشده" }, "type": "number" }
               ]
             },
-            { "id": "types-title", "blocks": [{ "level": 6, "text": { "en": "Maintenance type breakdown", "fa": "تفکیک نوع تعمیرات" } }] },
             {
               "id": "type-summary",
+              "tab": { "key": "types", "label": { "en": "Maintenance types", "fa": "نوع تعمیرات" }, "icon": "bi-pie-chart" },
               "record": "/d/cmms-ops-type-summary",
               "bindings": { "record": { "source": "/d/cmms-ops-type-summary", "first": true } },
               "fields": ["dataStatus", { "key": "emergencyWorkRatio", "label": { "en": "Emergency work ratio", "fa": "نسبت کار اضطراری" } }]
             },
-            { "id": "types", "component": "def:cmms-ops-types" }
+            { "id": "types", "tab": { "key": "types" }, "component": "def:cmms-ops-types" }
           ]
         },
-        "layout": "detail-page",
-        "permission": "WorkOrder.View",
         "reads": {
           "cmms-ops-pm": {
             "title": { "en": "PM compliance", "fa": "تطابق PM" },

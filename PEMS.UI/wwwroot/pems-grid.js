@@ -79,7 +79,7 @@
         root.setAttribute('data-pems-grid-ready', '');
         var tools = root.querySelector('.pems-grid__tools');
         var scope = root.parentElement && root.parentElement.closest('.mb-page, .lp-panel, .vs-page, main, section');
-        var bar = scope && scope.querySelector('.pems-page-filters-bar:not([data-pems-docked])');
+        var bar = !root.querySelector('.pems-grid__pf-pop') && scope && scope.querySelector('.pems-page-filters-bar:not([data-pems-docked])');
         if (tools && bar) { bar.setAttribute('data-pems-docked', '1'); tools.insertBefore(bar, tools.firstChild); }
         var g = gridOf(root);
         Grid.setUpPrefs(g);

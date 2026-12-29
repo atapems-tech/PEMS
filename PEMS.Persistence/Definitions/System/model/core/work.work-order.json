@@ -96,15 +96,31 @@
         { "name": "spares", "model": "work.spare-usage", "where": { "work-order": "param:id", "is-active": true }, "measure": "sum", "expr": "row['total-cost']" }
       ],
       "columns": [
-        "workOrderNumber",
-        { "key": "equipmentTag", "header": { "en": "Equipment Tag", "fa": "تگ تجهیز" } },
-        { "key": "workOrderType", "width": 120, "header": { "en": "Work order type", "fa": "نوع دستور کار" } },
-        { "key": "priority", "width": 100 },
-        "team",
-        { "key": "employee", "width": 160 },
-        { "key": "assignedTo", "width": 140, "header": { "en": "Assigned To", "fa": "تخصیص‌یافته به" } },
-        { "key": "status", "width": 120 },
-        { "key": "createdDate", "width": 140, "type": "date", "header": { "en": "Created Date", "fa": "تاریخ ایجاد" } }
+        { "key": "workOrderNumber", "width": 150, "href": "/p/work-order-details?id={id}", "header": { "en": "Work order #", "fa": "شماره دستور کار" } },
+        { "key": "equipmentTag", "width": 165, "header": { "en": "Equipment Tag", "fa": "تگ تجهیز" } },
+        {
+          "key": "workOrderType",
+          "width": 115,
+          "type": "badge",
+          "tones": { "Emergency": "danger", "Corrective": "warning", "Preventive": "info", "Predictive": "info", "Inspection": "neutral" },
+          "header": { "en": "Type", "fa": "نوع" }
+        },
+        {
+          "key": "priority",
+          "width": 100,
+          "type": "badge",
+          "tones": { "Critical": "danger", "High": "warning", "Medium": "info", "Low": "neutral" }
+        },
+        { "key": "team", "width": 115 },
+        { "key": "employee", "width": 145 },
+        { "key": "assignedTo", "width": 115, "header": { "en": "Assigned To", "fa": "تخصیص‌یافته به" } },
+        {
+          "key": "status",
+          "width": 110,
+          "type": "badge",
+          "tones": { "Open": "info", "Assigned": "warning", "InProgress": "info", "Completed": "success", "Closed": "neutral", "Cancelled": "danger", "Rejected": "danger" }
+        },
+        { "key": "createdDate", "width": 120, "type": "date", "header": { "en": "Created", "fa": "تاریخ ایجاد" } }
       ],
       "filters": [
         { "name": "equipmentId", "kind": "select", "source": "/d/equipment-options", "labelField": "label", "searched": true },
@@ -745,8 +761,6 @@
         "permission": "WorkOrder.View",
         "columns": { "use": "columns" },
         "width": 150,
-        "buttons": [{ "key": "open", "url": "/p/work-order-details?id={id}" }],
-        "buttonsWidth": 120,
         "args": {
           "id": "work-orders",
           "url": "/d/work-order-list",
@@ -1102,8 +1116,6 @@
         "table": "def:entity-list",
         "columns": { "use": "columns" },
         "width": 150,
-        "buttons": [{ "key": "open", "url": "/p/work-order-details?id={id}" }],
-        "buttonsWidth": 120,
         "args": { "id": "work-orders-mine", "viewsKey": "work-orders-mine", "newUrl": "/f/work-order-create", "newLabel": { "en": "New work order", "fa": "دستور کار جدید" } },
         "rows": { "use": "orders-of-a-person-or-all", "where": { "assigned-employee": "$userEmployee" } }
       },
