@@ -39,7 +39,7 @@ public static class ShippedDefinitions
 
     /// <summary>The definition, or null when the package has none; a page as its users see it, with the tables of the models it shows (<see cref="Drawn"/>).</summary>
     public static ShippedFileDefinition? Find(string kind, string key, string? folder = null)
-        => folder is null || folder == Folder ? Once(Found, (kind, key), at => FindIn(Folder, at.Kind, at.Key)) : FindIn(folder, kind, key);
+        => folder is null || folder == Folder ? Once(Found, (Kind: kind, Key: key), at => FindIn(Folder, at.Kind, at.Key)) : FindIn(folder, kind, key);
 
     private static ShippedFileDefinition? FindIn(string folder, string kind, string key) => ShippedDefinitionFiles.Find(folder, kind, key) is { } found ? Drawn(found, folder) : null;
 
@@ -112,7 +112,7 @@ public static class ShippedDefinitions
 
     /// <summary>The payload (the sections) of a sectioned container file, with its shared pieces, named expressions, short members, steps, parts, sources and grants, the titles of its fields and the columns of its adoption written out (SCRUM-1429, SCRUM-1443, SCRUM-1444, SCRUM-1446).</summary>
     public static JsonObject ContainerPayload(string kind, string key, string? folder = null)
-        => folder is null || folder == Folder ? (JsonObject)JsonNode.Parse(Once(Payloads, (kind, key), at => PayloadIn(Folder, at.Kind, at.Key).ToJsonString()))! : PayloadIn(folder, kind, key);
+        => folder is null || folder == Folder ? (JsonObject)JsonNode.Parse(Once(Payloads, (Kind: kind, Key: key), at => PayloadIn(Folder, at.Kind, at.Key).ToJsonString()))! : PayloadIn(folder, kind, key);
 
     private static JsonObject PayloadIn(string folder, string kind, string key)
         => Lengthened(kind, key, WithWholeParts(SeedRows.Whole(GrantShapes.Whole(StepShapes.Whole(FilteredParts.WholeLists(SharedPieces.Whole((JsonObject)JsonNode.Parse(ContainerText(kind, key, folder))!["payload"]!, [], ShippedDefinitionFiles.Pieces(folder))))))));
