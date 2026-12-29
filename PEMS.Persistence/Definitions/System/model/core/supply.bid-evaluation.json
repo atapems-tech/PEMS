@@ -11,12 +11,7 @@
   "payload": {
     "model": { "module": "supply", "slug": "bid-evaluation", "titleField": "decision" },
     "storage": {
-      "adopt": {
-        "entity": "BidEvaluation",
-        "table": { "name": "BidEvaluations", "key": "BidEvaluationId" },
-        "write": true,
-        "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
-      }
+      "adopt": { "entity": "BidEvaluation", "table": { "name": "BidEvaluations", "key": "BidEvaluationId" }, "write": true, "system": ["created-by", "is-active", "updated-by"] }
     },
     "fields": [
       { "slug": "bid", "type": "lookup", "title": { "fa": "پیشنهاد", "en": "Bid" }, "target": "supply.bid", "required": true },

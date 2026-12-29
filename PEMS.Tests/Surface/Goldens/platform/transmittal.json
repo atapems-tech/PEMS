@@ -16,7 +16,7 @@
               },
               "missing": {
                 "en": "Only the recipients of an issued (Sent) transmittal can acknowledge receipt.",
-                "fa": "فقط گیرندگان یک ترانسمیتال صادرشده قابل تایید دریافت هستند."
+                "fa": "فقط گیرندگان یک ترانسمیتال صادرشده قابل تأیید دریافت هستند."
               },
               "model": "documents.transmittal",
               "where": {
@@ -40,7 +40,7 @@
                 {
                   "message": {
                     "en": "This recipient has already acknowledged receipt.",
-                    "fa": "این گیرنده قبلاً تایید دریافت کرده است."
+                    "fa": "این گیرنده قبلاً تأیید دریافت کرده است."
                   },
                   "when": "row['acknowledged-at'] != null"
                 }
@@ -882,7 +882,7 @@
             "texts": {
               "done": {
                 "en": "Acknowledged",
-                "fa": "تایید شد"
+                "fa": "تأیید شد"
               },
               "pending": {
                 "en": "Pending",
@@ -1309,6 +1309,7 @@
             "fa": "از"
           },
           "labelHidden": false,
+          "maxLength": 200,
           "multiple": false,
           "name": "from",
           "ordered": false,
@@ -1461,6 +1462,7 @@
             "fa": "کد ترنسمیتال"
           },
           "labelHidden": false,
+          "maxLength": 100,
           "multiple": false,
           "name": "transmittalNo",
           "ordered": false,
@@ -1559,6 +1561,7 @@
             "fa": "از"
           },
           "labelHidden": false,
+          "maxLength": 200,
           "multiple": false,
           "name": "from",
           "ordered": false,
@@ -1711,6 +1714,7 @@
             "fa": "کد ترنسمیتال"
           },
           "labelHidden": false,
+          "maxLength": 100,
           "multiple": false,
           "name": "transmittalNo",
           "ordered": false,
@@ -2225,7 +2229,7 @@
               "key": "responseOverdue",
               "label": {
                 "en": "Response overdue",
-                "fa": "پاسخ دیرکرد دارد"
+                "fa": "پاسخ معوق"
               },
               "type": "bool"
             },
@@ -2335,7 +2339,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -2435,7 +2439,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "hidden": false,
               "hideZero": false,

@@ -1,3 +1,4 @@
+using PEMS.UI.Abstractions;
 using System.Text.Json.Nodes;
 using PEMS.Application.Migration;
 using PEMS.Persistence.Context;
@@ -25,16 +26,16 @@ public sealed class PackageFeedApplier(IServiceScopeFactory scopes, EntityCatalo
     public static (IReadOnlyList<string> KeyFields, IReadOnlyList<IReadOnlyDictionary<string, string?>> Rows) ReadDataFile(byte[] bytes)
     {
         JsonObject root;
-        try { root = JsonNode.Parse(bytes) as JsonObject ?? throw new PackageRefusedException("A data file is a JSON object with keyFields and rows."); }
-        catch (System.Text.Json.JsonException) { throw new PackageRefusedException("A data file is not valid JSON."); }
+        try { root = JsonNode.Parse(bytes) as JsonObject ?? throw new PackageRefusedException(DefaultTexts.Text("packageProblem.dataFileShape")); }
+        catch (System.Text.Json.JsonException) { throw new PackageRefusedException(DefaultTexts.Text("packageProblem.dataFileNotJson")); }
         var keys = (root["keyFields"] as JsonArray)?.Select(n => Str(n) ?? "").Where(k => k.Length > 0).ToList() ?? [];
-        if (keys.Count == 0) throw new PackageRefusedException("A data file names its keyFields.");
-        if (root["rows"] is not JsonArray rows) throw new PackageRefusedException("A data file has a list of rows.");
-        if (rows.Count > MaxRowsPerDataSet) throw new PackageRefusedException($"A data file has at most {MaxRowsPerDataSet} rows.");
+        if (keys.Count == 0) throw new PackageRefusedException(DefaultTexts.Text("packageProblem.dataFileKeys"));
+        if (root["rows"] is not JsonArray rows) throw new PackageRefusedException(DefaultTexts.Text("packageProblem.dataFileRows"));
+        if (rows.Count > MaxRowsPerDataSet) throw new PackageRefusedException(DefaultTexts.Format("packageProblem.dataFileTooMany", MaxRowsPerDataSet));
         var list = new List<IReadOnlyDictionary<string, string?>>();
         foreach (var node in rows)
         {
-            if (node is not JsonObject o) throw new PackageRefusedException("A row is an object.");
+            if (node is not JsonObject o) throw new PackageRefusedException(DefaultTexts.Text("packageProblem.dataFileRow"));
             list.Add(o.ToDictionary(p => p.Key, p => AsText(p.Value), StringComparer.Ordinal));
         }
         return (keys, list);

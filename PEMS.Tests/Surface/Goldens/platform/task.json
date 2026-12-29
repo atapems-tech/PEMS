@@ -1108,7 +1108,7 @@
             "texts": {
               "@overdue": {
                 "en": "Overdue",
-                "fa": "عقب‌افتاده"
+                "fa": "معوق"
               }
             }
           },
@@ -2209,7 +2209,7 @@
             "fa": "توضیح (اختیاری)"
           },
           "labelHidden": false,
-          "maxLength": 8000,
+          "maxLength": 4000,
           "multiple": false,
           "name": "description",
           "ordered": false,
@@ -2355,7 +2355,7 @@
             "fa": "توضیح (اختیاری)"
           },
           "labelHidden": false,
-          "maxLength": 8000,
+          "maxLength": 4000,
           "multiple": false,
           "name": "description",
           "ordered": false,
@@ -2839,7 +2839,7 @@
               "filterable": true,
               "header": {
                 "en": "Overdue",
-                "fa": "عقب‌افتاده"
+                "fa": "معوق"
               },
               "hidden": false,
               "hideZero": false,
@@ -4257,7 +4257,7 @@
               "filterable": true,
               "header": {
                 "en": "Overdue",
-                "fa": "عقب‌افتاده"
+                "fa": "معوق"
               },
               "hidden": false,
               "hideZero": false,
@@ -4622,7 +4622,7 @@
               "filterable": true,
               "header": {
                 "en": "Overdue",
-                "fa": "عقب‌افتاده"
+                "fa": "معوق"
               },
               "hidden": false,
               "hideZero": false,
@@ -5548,7 +5548,7 @@
               "key": "overdue",
               "label": {
                 "en": "Overdue",
-                "fa": "عقب‌افتاده"
+                "fa": "معوق"
               },
               "type": "bool"
             },
@@ -6648,7 +6648,7 @@
                   "method": "get",
                   "showWhen": "row.canEdit == true",
                   "tone": "secondary",
-                  "url": "/f/tm-update-item?id={id}&rowVersion={raw.rowVersion}&parentId={raw.parentId}&title={raw.title}&description={raw.description}&typeId={raw.typeId}&priority={raw.priorityCode}&storyPoints={raw.points}&startDate={raw.startDate}&dueDate={raw.dueDate}",
+                  "url": "/f/tm-update-item?id={id}",
                   "values": {}
                 },
                 {
@@ -6976,7 +6976,7 @@
               "filterable": true,
               "header": {
                 "en": "Overdue",
-                "fa": "عقب‌افتاده"
+                "fa": "معوق"
               },
               "hidden": false,
               "hideZero": false,

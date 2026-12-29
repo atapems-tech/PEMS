@@ -10,13 +10,7 @@
   },
   "payload": {
     "model": { "module": "supply", "slug": "material-part", "titleField": "material-code" },
-    "storage": {
-      "adopt": {
-        "entity": "MaterialItem",
-        "table": { "name": "MaterialItems", "key": "MaterialItemId" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
-      }
-    },
+    "storage": { "adopt": { "entity": "MaterialItem", "table": { "name": "MaterialItems", "key": "MaterialItemId" }, "system": ["created-at", "is-active"] } },
     "fields": [
       { "slug": "material-code", "title": { "en": "Code", "fa": "کد" } },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" } },

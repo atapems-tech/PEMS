@@ -45,7 +45,7 @@
           "status": { "column": "Status", "values": { "draft": "Draft", "active": "Active", "closed": "Closed" } }
         },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+        "system": ["created-at", "is-active"]
       }
     },
     "fields": [
@@ -195,7 +195,7 @@
         "permission": "Inspection.Create|Inspection.Approve",
         "warnOnLeave": true,
         "step": "approve",
-        "save": { "permission": "Inspection.Create|Inspection.Approve", "success": { "fa": "ITP تایید و فعال شد.", "en": "ITP approved and activated." } }
+        "save": { "permission": "Inspection.Create|Inspection.Approve", "success": { "fa": "ITP تأیید و فعال شد.", "en": "ITP approved and activated." } }
       }
     },
     "detail": {

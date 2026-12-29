@@ -69,7 +69,7 @@ public sealed class TenderInvitationOutboxTests
         Assert.True(adopt["write"]!.GetValue<bool>());
         foreach (var (slug, column) in new[] { ("to-name", "ToName"), ("subject", "Subject"), ("body", "Body"), ("to-address", "ToAddress"), ("dispatch-status", "Status"), ("attempts", "Attempts"), ("last-error", "LastError"), ("sent-at", "SentAt") })
             Assert.Equal(column, adopt["columns"]![slug]!.GetValue<string>());
-        Assert.Equal(new[] { "is-active", "created-at", "created-by", "updated-at", "updated-by" }, adopt["system"]!.AsObject().Select(s => s.Key).ToArray());   // a writable adoption names every system column
+        Assert.Equal(new[] { "created-at", "created-by", "is-active", "updated-at", "updated-by" }, adopt["system"]!.AsObject().Select(s => s.Key).ToArray());   // a writable adoption names every system column
         Assert.Null(adopt["system"]!["is-active"]);
         var type = Outbox();
         Assert.True(type.Adopt!.Write);

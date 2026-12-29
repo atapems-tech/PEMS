@@ -1052,10 +1052,7 @@
           },
           "pending-approval": {
             "actors": {
-              "roles": [
-                "QAManager",
-                "SystemAdmin"
-              ]
+              "roles": []
             }
           }
         },
@@ -1107,18 +1104,12 @@
           },
           "pending-approval > dispositioned#2": {
             "from": "pending-approval",
-            "roles": [
-              "QAManager",
-              "SystemAdmin"
-            ],
+            "roles": [],
             "to": "dispositioned"
           },
           "pending-approval > open": {
             "from": "pending-approval",
-            "roles": [
-              "QAManager",
-              "SystemAdmin"
-            ],
+            "roles": [],
             "to": "open"
           },
           "pending-approval > pending-approval": {
@@ -1359,9 +1350,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Admin": {
@@ -1392,9 +1385,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Avl.Manager": {
@@ -1425,9 +1420,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Avl.Specialist": {
@@ -1458,9 +1455,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Avl.Viewer": {
@@ -1491,9 +1490,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "ContractManager": {
@@ -1524,9 +1525,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "CorpStrategy.Committee": {
@@ -1557,9 +1560,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "CorpStrategy.Council": {
@@ -1590,9 +1595,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "CorpStrategy.Office": {
@@ -1623,9 +1630,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "CorpStrategy.UnitManager": {
@@ -1656,9 +1665,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "CorpStrategy.UnitRep": {
@@ -1689,9 +1700,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "CorpStrategy.Viewer": {
@@ -1722,9 +1735,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Definitions.Editor": {
@@ -1755,9 +1770,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "DisciplineEngineer": {
@@ -1788,9 +1805,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "DocumentController": {
@@ -1821,9 +1840,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "EngineeringManager": {
@@ -1854,9 +1875,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "EngineeringSupervisor": {
@@ -1887,9 +1910,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Erm.Auditor": {
@@ -1920,9 +1945,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Erm.Committee": {
@@ -1953,9 +1980,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Erm.RiskExpert": {
@@ -1986,9 +2015,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Erm.RiskManager": {
@@ -2019,9 +2050,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Erm.RiskOwner": {
@@ -2052,9 +2085,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Finance": {
@@ -2085,9 +2120,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "HSE": {
@@ -2118,9 +2155,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Indicators.BankKeeper": {
@@ -2151,9 +2190,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Indicators.Owner": {
@@ -2184,9 +2225,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Knowledge.Committee": {
@@ -2217,9 +2260,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Knowledge.Contributor": {
@@ -2250,9 +2295,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Knowledge.ExpertReviewer": {
@@ -2283,9 +2330,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Knowledge.Hr": {
@@ -2316,9 +2365,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Knowledge.ProcessOwner": {
@@ -2349,9 +2400,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Knowledge.Specialist": {
@@ -2382,9 +2435,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Knowledge.SuggestionCommittee": {
@@ -2415,9 +2470,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Knowledge.SuggestionSecretary": {
@@ -2448,9 +2505,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Knowledge.UnitManager": {
@@ -2481,9 +2540,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Legal": {
@@ -2514,9 +2575,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "MNT.DisciplineHead": {
@@ -2547,9 +2610,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "MNT.Expert": {
@@ -2580,9 +2645,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "MNT.Manager": {
@@ -2613,9 +2680,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "MNT.PlanningExpert": {
@@ -2646,9 +2715,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "MNT.PlanningHead": {
@@ -2679,9 +2750,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "MNT.SeniorExpert": {
@@ -2712,9 +2785,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "MaintenanceEngineer": {
@@ -2745,9 +2820,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Maturity.Assessor": {
@@ -2778,9 +2855,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Maturity.ProcessOwner": {
@@ -2811,9 +2890,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "OPS.IssueAuthority": {
@@ -2844,9 +2925,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "PRC.Buyer": {
@@ -2877,9 +2960,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "PRC.Manager": {
@@ -2910,9 +2995,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Productivity.Assessor": {
@@ -2943,9 +3030,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Productivity.Committee": {
@@ -2976,9 +3065,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Productivity.FinanceReviewer": {
@@ -3009,9 +3100,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Productivity.ProcessOwner": {
@@ -3042,9 +3135,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Productivity.ProjectLeader": {
@@ -3075,9 +3170,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Productivity.Specialist": {
@@ -3108,9 +3205,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Productivity.UnitManager": {
@@ -3141,9 +3240,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "QAManager": {
@@ -3209,9 +3310,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Services.Analyst": {
@@ -3242,9 +3345,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Services.CateringSupervisor": {
@@ -3275,9 +3380,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Services.GeneralServicesOfficer": {
@@ -3308,9 +3415,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Services.GroundsOfficer": {
@@ -3341,9 +3450,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Services.Manager": {
@@ -3374,9 +3485,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Services.NutritionOfficer": {
@@ -3407,9 +3520,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Services.Requester": {
@@ -3440,9 +3555,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Services.Security": {
@@ -3473,9 +3590,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Services.SportOfficer": {
@@ -3506,9 +3625,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Services.TravelOfficer": {
@@ -3539,9 +3660,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Services.VehicleOfficer": {
@@ -3572,9 +3695,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Supply.Buyer": {
@@ -3605,9 +3730,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Supply.Committee": {
@@ -3638,9 +3765,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Supply.Evaluator": {
@@ -3671,9 +3800,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Supply.Expeditor": {
@@ -3704,9 +3835,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Supply.FinanceGuarantee": {
@@ -3737,9 +3870,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Supply.Manager": {
@@ -3770,9 +3905,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Supply.Planner": {
@@ -3803,9 +3940,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Supply.ProcessOwner": {
@@ -3836,9 +3975,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Survey.Analyst": {
@@ -3869,9 +4010,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Survey.Manager": {
@@ -3902,9 +4045,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "Survey.Respondent": {
@@ -3935,9 +4080,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "SystemAdmin": {
@@ -4037,9 +4184,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "WH.Manager": {
@@ -4070,9 +4219,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     },
     "WH.Storekeeper": {
@@ -4103,9 +4254,11 @@
         "quality.itp-line fail": true,
         "quality.itp-line notify": true,
         "quality.itp-line pass": true,
+        "quality.ncr approve": true,
         "quality.ncr close": true,
         "quality.ncr disposition": true,
-        "quality.ncr disposition-critical": true
+        "quality.ncr disposition-critical": true,
+        "quality.ncr reject": true
       }
     }
   },
@@ -4268,10 +4421,7 @@
             "pending-approval"
           ],
           "permission": "quality.ncr.approve",
-          "roles": [
-            "QAManager",
-            "SystemAdmin"
-          ],
+          "roles": [],
           "title": {
             "en": "Approve",
             "fa": "تأیید"
@@ -4342,10 +4492,7 @@
             "pending-approval"
           ],
           "permission": "quality.ncr.reject",
-          "roles": [
-            "QAManager",
-            "SystemAdmin"
-          ],
+          "roles": [],
           "title": {
             "en": "Reject",
             "fa": "رد"

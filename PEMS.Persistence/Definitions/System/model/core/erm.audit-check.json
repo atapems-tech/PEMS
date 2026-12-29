@@ -27,7 +27,7 @@
       "erm-audit-check": {
         "columns": ["auditCode", "sortOrder", { "key": "area", "width": 280 }, "question", "score"],
         "buttons": ["edit", "toggle"],
-        "new": { "fa": "جدید: ردیف‌های چک‌لیست ممیزی", "en": "New: Audit checklist rows" },
+        "new": { "fa": "جدید: ردیف چک‌لیست ممیزی", "en": "New: Audit checklist row" },
         "rows": {
           "title": { "fa": "فهرست ردیف‌های چک‌لیست ممیزی", "en": "Audit checklist rows list" },
           "search": ["area", "question", "guide", "area-fa"],
@@ -47,8 +47,8 @@
       "erm-audit-check": {
         "openIn": "dialog",
         "warnOnLeave": true,
-        "create": { "title": { "fa": "جدید: ردیف‌های چک‌لیست ممیزی", "en": "New: Audit checklist rows" } },
-        "edit": { "title": { "fa": "ویرایش: ردیف‌های چک‌لیست ممیزی", "en": "Edit: Audit checklist rows" }, "actionKey": "erm-audit-check-update" },
+        "create": { "title": { "fa": "جدید: ردیف چک‌لیست ممیزی", "en": "New: Audit checklist row" } },
+        "edit": { "title": { "fa": "ویرایش: ردیف چک‌لیست ممیزی", "en": "Edit: Audit checklist row" }, "actionKey": "erm-audit-check-update" },
         "fields": ["audit", "sort-order", "area", "area-fa", "question", "question-fa", "guide", "guide-fa", "score", { "name": "evidence", "kind": "textArea" }]
       }
     }

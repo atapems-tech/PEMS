@@ -8,14 +8,7 @@
   "payload": {
     "model": { "module": "core", "slug": "project", "titleField": "project-code" },
     "menu": { "in": "sec.eng", "order": 20, "key": "eng.projects", "icon": "bi-kanban", "permission": "EngineeringDocuments.View" },
-    "storage": {
-      "adopt": {
-        "entity": "Project",
-        "table": { "name": "Projects", "key": "ProjectId" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
-        "write": true
-      }
-    },
+    "storage": { "adopt": { "entity": "Project", "table": { "name": "Projects", "key": "ProjectId" }, "system": ["created-at", "is-active"], "write": true } },
     "fields": [
       { "slug": "project-code", "title": { "en": "Code", "fa": "کد" }, "multiline": true, "required": true },
       { "slug": "project-name", "title": { "en": "Name", "fa": "نام" }, "multiline": true, "required": true },
@@ -26,9 +19,9 @@
         "default": "Planning",
         "choices": [
           { "slug": "planning", "value": "Planning", "title": { "en": "Planning", "fa": "برنامه‌ریزی" } },
-          { "slug": "active", "value": "Active", "title": { "en": "Active", "fa": "فعال" } },
-          { "slug": "completed", "value": "Completed", "title": { "en": "Completed", "fa": "تکمیل‌شده" } },
-          { "slug": "cancelled", "value": "Cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" } }
+          { "slug": "active", "value": "Active" },
+          { "slug": "completed", "value": "Completed" },
+          { "slug": "cancelled", "value": "Cancelled" }
         ]
       },
       { "slug": "end-date", "type": "datetime" },
@@ -62,16 +55,8 @@
         "rows": {
           "title": { "en": "Projects rows", "fa": "ردیف‌های پروژه‌ها" },
           "description": { "en": "The rows of the projects grid", "fa": "ردیف‌های جدول پروژه‌ها" },
-          "fields": ["project-code", "project-name", "client-name", "location", "start-date", "end-date", "status", "is-active"],
-          "as": {
-            "projectCode": "project-code",
-            "projectName": "project-name",
-            "clientName": "client-name",
-            "startDate": "start-date",
-            "endDate": "end-date",
-            "isActive": "is-active",
-            "projectId": "id"
-          },
+          "fields": ["projectCode", "projectName", "clientName", "location", "startDate", "endDate", "status", "isActive"],
+          "as": { "projectId": "id" },
           "search": ["project-code", "project-name", "client-name", "location"],
           "counts": [{ "name": "documentsCount", "model": "documents.item", "parent": "project", "on": "id" }]
         },
@@ -80,6 +65,7 @@
             "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
             "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
             "redirect": "/p/projects",
+            "open": true,
             "handler": "record.toggle"
           }
         }
@@ -98,6 +84,7 @@
           "save": {
             "success": { "en": "Project created.", "fa": "پروژه ایجاد شد." },
             "redirect": "/p/projects",
+            "open": true,
             "handler": "record.create",
             "map": {
               "projectCode": "project-code",
@@ -118,6 +105,7 @@
             "title": { "en": "Edit project", "fa": "ویرایش پروژه" },
             "success": { "en": "Project saved.", "fa": "پروژه ذخیره شد." },
             "redirect": "/p/projects",
+            "open": true,
             "handler": "record.update",
             "map": {
               "projectCode": "project-code",

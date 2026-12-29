@@ -43,7 +43,7 @@
           "override-approved-by": "OverrideApprovedByEmployeeId",
           "assigned-by": "AssignedByEmployeeId"
         },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+        "system": ["created-at", "created-by", "is-active", "updated-by"],
         "write": true
       }
     },
@@ -53,7 +53,7 @@
       {
         "slug": "status",
         "choices": [
-          { "slug": "active", "value": "Active", "title": { "en": "Active", "fa": "فعال" } },
+          { "slug": "active", "value": "Active" },
           { "slug": "suspended", "value": "Suspended", "title": { "en": "Suspended", "fa": "معلق" } },
           { "slug": "retired", "value": "Retired", "title": { "en": "Retired", "fa": "بایگانی‌شده" } }
         ],
@@ -66,9 +66,9 @@
         "title": { "fa": "وضعیت بازه‌ی جایگزین", "en": "Override status" },
         "choices": [
           { "slug": "none", "value": "None", "title": { "en": "None", "fa": "ندارد" } },
-          { "slug": "pending", "value": "Pending", "title": { "en": "Pending approval", "fa": "در انتظار تایید" } },
-          { "slug": "approved", "value": "Approved", "title": { "en": "Approved", "fa": "تاییدشده" } },
-          { "slug": "rejected", "value": "Rejected", "title": { "en": "Rejected", "fa": "ردشده" } }
+          { "slug": "pending", "value": "Pending", "title": { "en": "Pending approval", "fa": "در انتظار تأیید" } },
+          { "slug": "approved", "value": "Approved" },
+          { "slug": "rejected", "value": "Rejected" }
         ],
         "required": true,
         "maxLength": 20,
@@ -504,7 +504,7 @@
               "refuse": [
                 {
                   "when": "not (values.status in ['Approved', 'Active']) or lower(coalesce(values.active, '')) != 'true'",
-                  "message": { "en": "Only an approved or active strategy can be used.", "fa": "فقط استراتژی تاییدشده یا فعال قابل استفاده است." }
+                  "message": { "en": "Only an approved or active strategy can be used.", "fa": "فقط استراتژی تأییدشده یا فعال قابل استفاده است." }
                 },
                 {
                   "when": "number(values.times) > 2000",
@@ -740,9 +740,9 @@
                 "blank": { "en": "Provide StrategyId, or class code + failure mode code + type.", "fa": "StrategyId یا کد کلاس + کد حالت خرابی + نوع را وارد کنید." },
                 "none": {
                   "en": "{= isEmpty(trim(values['strategy-id'])) or matches(trim(values['strategy-id']), '^[0-9]+$') ? 'Only an approved or active strategy can be used.' : 'StrategyId is not a valid number.'}",
-                  "fa": "{= isEmpty(trim(values['strategy-id'])) or matches(trim(values['strategy-id']), '^[0-9]+$') ? 'فقط استراتژی تاییدشده یا فعال قابل استفاده است.' : 'StrategyId عدد معتبری نیست.'}"
+                  "fa": "{= isEmpty(trim(values['strategy-id'])) or matches(trim(values['strategy-id']), '^[0-9]+$') ? 'فقط استراتژی تأییدشده یا فعال قابل استفاده است.' : 'StrategyId عدد معتبری نیست.'}"
                 },
-                "many": { "en": "More than one approved strategy matches; use StrategyId.", "fa": "بیش از یک استراتژی تاییدشده مطابقت دارد؛ از StrategyId استفاده کنید." }
+                "many": { "en": "More than one approved strategy matches; use StrategyId.", "fa": "بیش از یک استراتژی تأییدشده مطابقت دارد؛ از StrategyId استفاده کنید." }
               }
             }
           },

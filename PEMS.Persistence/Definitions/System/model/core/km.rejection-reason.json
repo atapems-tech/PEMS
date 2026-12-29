@@ -32,8 +32,8 @@
       "km-rejection-reason": {
         "openIn": "dialog",
         "warnOnLeave": true,
-        "create": { "title": { "fa": "ثبت دلایل رد پیشنهاد", "en": "New suggestion rejection reasons" } },
-        "edit": { "title": { "fa": "ویرایش دلایل رد پیشنهاد", "en": "Edit suggestion rejection reasons" } },
+        "create": { "title": { "fa": "ثبت دلیل رد پیشنهاد", "en": "New suggestion rejection reason" } },
+        "edit": { "title": { "fa": "ویرایش دلیل رد پیشنهاد", "en": "Edit suggestion rejection reason" } },
         "fields": ["code", "title", "title-fa"]
       }
     }

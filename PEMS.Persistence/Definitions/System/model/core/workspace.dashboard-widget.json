@@ -15,7 +15,7 @@
         "entity": "UserDashboardWidget",
         "table": { "name": "UserDashboardWidgets", "key": "UserDashboardWidgetId" },
         "columns": { "owner": "ApplicationUserId", "shown": "IsVisible" },
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
+        "system": [],
         "write": true
       }
     },

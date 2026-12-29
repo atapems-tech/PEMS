@@ -99,6 +99,18 @@
             }
           },
           {
+            "handler": "access.record",
+            "parameters": {
+              "action": "Edit",
+              "reason": "Edited the work order",
+              "resource": "WorkOrder"
+            },
+            "values": {
+              "resourceId": "step:phase.id"
+            },
+            "when": "not isEmpty(steps.crew['work-order'])"
+          },
+          {
             "handler": "record.create",
             "parameters": {
               "map": {
@@ -196,6 +208,18 @@
               },
               "model": "organization.crew"
             }
+          },
+          {
+            "handler": "access.record",
+            "parameters": {
+              "action": "Edit",
+              "reason": "Edited the work order",
+              "resource": "WorkOrder"
+            },
+            "values": {
+              "resourceId": "step:phase.id"
+            },
+            "when": "not isEmpty(values.workOrderId)"
           },
           {
             "handler": "record.create",
@@ -308,6 +332,18 @@
                 "id": "param:crewMemberId"
               }
             }
+          },
+          {
+            "handler": "access.record",
+            "parameters": {
+              "action": "Edit",
+              "reason": "Edited the work order",
+              "resource": "WorkOrder"
+            },
+            "values": {
+              "resourceId": "step:phase.id"
+            },
+            "when": "not isEmpty(steps.crew['work-order'])"
           },
           {
             "handler": "record.create",
@@ -736,7 +772,7 @@
           "kind": "select",
           "label": {
             "en": "Work order (optional)",
-            "fa": "دستورکار (اختیاری)"
+            "fa": "دستور کار (اختیاری)"
           },
           "labelHidden": false,
           "multiple": false,
@@ -828,7 +864,7 @@
           "kind": "select",
           "label": {
             "en": "Work order (optional)",
-            "fa": "دستورکار (اختیاری)"
+            "fa": "دستور کار (اختیاری)"
           },
           "labelHidden": false,
           "multiple": false,

@@ -25,10 +25,7 @@
         "to": "awaiting-qc",
         "gate": "create",
         "inbox": false,
-        "effects": [
-          { "kind": "set-field", "field": "quality-status-reason" },
-          { "use": "quality-changed", "with": { "event": "BatchSubmittedForQC" } }
-        ]
+        "effects": [{ "kind": "set-field", "field": "quality-status-reason" }, { "use": "quality-changed", "with": { "event": "BatchSubmittedForQC" } }]
       },
       {
         "slug": "release",
@@ -37,10 +34,7 @@
         "to": "released",
         "gate": "approve",
         "inbox": false,
-        "effects": [
-          { "kind": "set-field", "field": "quality-status-reason" },
-          { "use": "quality-changed", "with": { "event": "BatchQualityStatusChanged" } }
-        ]
+        "effects": [{ "kind": "set-field", "field": "quality-status-reason" }, { "use": "quality-changed", "with": { "event": "BatchQualityStatusChanged" } }]
       },
       {
         "slug": "block",
@@ -49,9 +43,7 @@
         "to": "blocked",
         "gate": "hold",
         "inbox": false,
-        "effects": [
-          { "use": "quality-changed", "with": { "event": "BatchQualityStatusChanged" } }
-        ]
+        "effects": [{ "use": "quality-changed", "with": { "event": "BatchQualityStatusChanged" } }]
       },
       {
         "slug": "unblock",
@@ -60,21 +52,15 @@
         "to": "awaiting-qc",
         "gate": "release-hold",
         "inbox": false,
-        "effects": [
-          { "kind": "set-field", "field": "quality-status-reason" },
-          { "use": "quality-changed", "with": { "event": "BatchQualityStatusChanged" } }
-        ]
+        "effects": [{ "kind": "set-field", "field": "quality-status-reason" }, { "use": "quality-changed", "with": { "event": "BatchQualityStatusChanged" } }]
       },
       {
         "slug": "reject",
-        "title": { "fa": "رد", "en": "Reject" },
         "from": ["awaiting-qc"],
         "to": "rejected",
         "gate": "approve",
         "inbox": false,
-        "effects": [
-          { "use": "quality-changed", "with": { "event": "BatchQualityStatusChanged" } }
-        ]
+        "effects": [{ "use": "quality-changed", "with": { "event": "BatchQualityStatusChanged" } }]
       }
     ],
     "shared": {

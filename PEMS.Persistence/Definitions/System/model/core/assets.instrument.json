@@ -41,7 +41,7 @@
         "table": { "name": "Instruments", "key": "InstrumentId" },
         "columns": { "ip-rating": "IPRating", "sil": "SIL", "io-card-channel": "IOCardChannel" },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+        "system": ["created-at", "is-active"]
       }
     },
     "fields": [
@@ -127,15 +127,21 @@
           { "key": "system", "width": 130 },
           { "key": "lastCalibrationDate", "width": 150, "type": "date" },
           { "key": "nextCalibrationDue", "header": { "en": "Next due", "fa": "سررسید بعدی" }, "width": 130, "type": "date" },
-          { "key": "calibrationStatus", "header": { "en": "Calibration", "fa": "کالیبراسیون" }, "width": 125, "type": "badge", "tones": { "Overdue": "danger", "DueSoon": "warning", "Valid": "success" } }
+          {
+            "key": "calibrationStatus",
+            "header": { "en": "Calibration", "fa": "کالیبراسیون" },
+            "width": 125,
+            "type": "badge",
+            "tones": { "Overdue": "danger", "DueSoon": "warning", "OK": "success" }
+          }
         ],
         "width": 160,
         "buttons": [
-          { "key": "edit", "url": "/f/instrument-edit/{id}" },
-          { "key": "toggle", "url": "/a/instrument-toggle-active" }
+          { "key": "edit", "url": "/f/instrument-edit/{id}", "permission": "Equipment.Edit" },
+          { "key": "toggle", "url": "/a/instrument-toggle-active", "permission": "Equipment.Edit" }
         ],
         "buttonsWidth": 200,
-        "args": { "id": "instruments", "newUrl": "/f/instrument-create", "newLabel": { "en": "New instrument", "fa": "ابزار جدید" } },
+        "args": { "id": "instruments", "newUrl": "/f/instrument-create", "newPermission": "Equipment.Create", "newLabel": { "en": "New instrument", "fa": "ابزار جدید" } },
         "parts": {
           "content": [
             {
@@ -153,25 +159,6 @@
           "title": { "en": "Instrument list", "fa": "فهرست ابزار دقیق" },
           "where": { "is-active": true },
           "sort": ["equipment.tag-number"]
-        },
-        "reads": {
-          "instrument-counts": {
-            "title": { "en": "instrument-counts", "fa": "شمار ابزار دقیق" },
-            "where": { "is-active": true },
-            "measures": [
-              { "name": "total", "fn": "count" },
-              { "name": "overdue", "fn": "count", "where": { "next-calibration-due": { "lt": "$today" } } },
-              {
-                "name": "dueSoon",
-                "fn": "count",
-                "where": {
-                  "$expr": "row['next-calibration-due'] != null && row['next-calibration-due'] >= today() && row['next-calibration-due'] < addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1)"
-                }
-              },
-              { "name": "unknown", "fn": "count", "where": { "next-calibration-due": null } },
-              { "name": "ok", "fn": "expr", "expr": "max(0, measures.total - measures.overdue - measures.dueSoon - measures.unknown)" }
-            ]
-          }
         },
         "actions": {
           "instrument-export": {
@@ -196,6 +183,7 @@
             "title": { "en": "Activate or deactivate instrument", "fa": "فعال یا غیرفعال کردن ابزار" },
             "success": { "en": "Instrument updated.", "fa": "ابزار به‌روزرسانی شد." },
             "redirect": "/p/instruments",
+            "permission": "Equipment.Edit",
             "handler": "record.toggle"
           }
         }
@@ -241,6 +229,7 @@
           "title": { "en": "Create instrument", "fa": "ایجاد ابزار" },
           "success": { "en": "Instrument created.", "fa": "ابزار ایجاد شد." },
           "redirect": "/p/instruments",
+          "permission": "Equipment.Create",
           "handler": "record.create",
           "defaults": { "current-status": "InService" }
         },
@@ -299,40 +288,41 @@
         "save": {
           "success": { "en": "Instrument updated.", "fa": "ابزار به‌روزرسانی شد." },
           "redirect": "/p/instrument-passport?id={id}",
+          "permission": "Equipment.Edit",
           "handler": "record.update",
           "required": ["instrument-type"]
         },
         "fields": [
           { "field": "instrument-type", "maxLength": 100 },
-          { "field": "loop-number", "maxLength": 200 },
-          { "field": "system", "maxLength": 200 },
+          { "field": "loop-number" },
+          { "field": "system" },
           { "field": "signal-class", "maxLength": 200 },
           { "field": "current-status" },
-          { "field": "unit", "maxLength": 200 },
+          { "field": "unit" },
           { "field": "signal-type", "maxLength": 200 },
           { "field": "range-min" },
           { "field": "range-max" },
-          { "field": "process-variable", "maxLength": 200 },
-          { "field": "accuracy", "maxLength": 200 },
-          { "field": "output-signal", "maxLength": 200 },
-          { "field": "power-supply", "maxLength": 200 },
-          { "field": "communication", "maxLength": 200 },
-          { "field": "ip-rating", "maxLength": 200 },
-          { "field": "process-connection", "maxLength": 200 },
-          { "field": "electrical-connection", "maxLength": 200 },
-          { "field": "hazardous-area", "maxLength": 200 },
-          { "field": "ex-protection", "maxLength": 200 },
-          { "field": "zone", "maxLength": 200 },
-          { "field": "gas-group", "maxLength": 200 },
+          { "field": "process-variable" },
+          { "field": "accuracy" },
+          { "field": "output-signal" },
+          { "field": "power-supply" },
+          { "field": "communication" },
+          { "field": "ip-rating" },
+          { "field": "process-connection" },
+          { "field": "electrical-connection" },
+          { "field": "hazardous-area" },
+          { "field": "ex-protection" },
+          { "field": "zone" },
+          { "field": "gas-group" },
           { "field": "temp-class", "maxLength": 200 },
-          { "field": "fail-action", "maxLength": 200 },
-          { "field": "sil", "maxLength": 200 },
-          { "field": "junction-box", "maxLength": 200 },
-          { "field": "marshalling-cabinet", "maxLength": 200 },
-          { "field": "cable-number", "maxLength": 200 },
-          { "field": "barrier-relay", "maxLength": 200 },
-          { "field": "io-card-channel", "maxLength": 200 },
-          { "field": "system-cabinet", "maxLength": 200 },
+          { "field": "fail-action" },
+          { "field": "sil" },
+          { "field": "junction-box" },
+          { "field": "marshalling-cabinet" },
+          { "field": "cable-number" },
+          { "field": "barrier-relay" },
+          { "field": "io-card-channel" },
+          { "field": "system-cabinet" },
           { "field": "alarm-setpoint" },
           { "field": "trip-setpoint" },
           { "field": "calibration-interval" }
@@ -477,10 +467,14 @@
               "id": "actions",
               "blocks": [
                 { "type": "command", "command": "print", "text": { "en": "Print", "fa": "چاپ" } },
-                { "href": "/f/instrument-edit/{{params.id}}", "text": { "en": "Edit", "fa": "ویرایش" } },
+                { "href": "/f/instrument-edit/{{params.id}}", "permission": "Equipment.Edit", "text": { "en": "Edit", "fa": "ویرایش" } },
                 { "href": "/f/instrument-add-calibration?instrumentId={{params.id}}", "text": { "en": "Record a calibration", "fa": "ثبت کالیبراسیون" } },
-                { "href": "/f/instrument-add-alarm?instrumentId={{params.id}}", "text": { "en": "Add an alarm", "fa": "ثبت آلارم" } },
-                { "href": "/f/instrument-assign-control-loop?instrumentId={{params.id}}", "text": { "en": "Assign the control loop", "fa": "تخصیص حلقه کنترل" } },
+                { "href": "/f/instrument-add-alarm?instrumentId={{params.id}}", "permission": "Equipment.Create", "text": { "en": "Add an alarm", "fa": "ثبت آلارم" } },
+                {
+                  "href": "/f/instrument-assign-control-loop?instrumentId={{params.id}}",
+                  "permission": "Equipment.Create",
+                  "text": { "en": "Assign the control loop", "fa": "تخصیص حلقه کنترل" }
+                },
                 {
                   "href": "/f/instrument-generate-calibration-work-order?instrumentId={{params.id}}",
                   "text": { "en": "Generate a calibration work order", "fa": "ایجاد دستور کار کالیبراسیون" }

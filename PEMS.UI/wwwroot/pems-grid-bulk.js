@@ -1,9 +1,12 @@
-// Selection and bulk actions of a data grid (pems-grid.js). An action gets the chosen ids, or, for "all matching", the ids of every row of the query.
+// Selection and bulk actions of a data grid (pems-grid.js). An action gets the chosen ids, or, for "all matching", the ids of every row of the query; many
+// ids are posted in parts, one after another.
 (function () {
     'use strict';
 
     var Dom = window.PemsDom, tpl = Dom.tpl, slot = Dom.slot, fmt = Dom.fmt;
     var Grid = window.PemsGridParts = window.PemsGridParts || {};
+
+    var IDS_IN_PART = 100, IDS_IN_ADDRESS = 500;
 
     function clearSelection(g) { g.selection = {}; g.allMatching = false; }
 
@@ -32,22 +35,36 @@
     }
 
     function runBulk(g, a) {
-        if (!g.allMatching && !Object.keys(g.selection).length) return;
-        function failed() { g.el.status.textContent = g.T.error; }
-        function send(ids) {
-            if (a.formUrl) { location.href = Dom.withQuery(a.formUrl, 'ids=' + ids.map(encodeURIComponent).join(',')); return null; }
-            var body = { action: a.key, allMatching: g.allMatching, ids: ids, query: g.allMatching ? Grid.query(g, 0).toString() : null };
+        if (!g.allMatching && !Object.keys(g.selection).length) return null;
+        var told = [];
+        function say(text) { g.el.status.textContent = text; }
+        function failed() { say(g.T.error); }
+        function finish(text) { if (text && told.indexOf(text) < 0) told.push(text); Grid.reloadAndTell(g, told.join(' ')); }
+        /** Posts one part of the ids, then the next; the first refusal stops the rest and its reason stays in the status line. */
+        function post(ids, from) {
+            var next = Math.min(from + IDS_IN_PART, ids.length);
+            if (ids.length > IDS_IN_PART) say(fmt(g.T.showing, Grid.number(from + 1), Grid.number(next), Grid.number(ids.length)));
             return fetch(a.url, {
-                method: 'POST', credentials: 'same-origin', body: JSON.stringify(body),
-                headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': Dom.token() }
+                method: 'POST', credentials: 'same-origin', body: JSON.stringify({ action: a.key, ids: ids.slice(from, next) }),
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'RequestVerificationToken': Dom.token() }
             }).then(function (r) {
-                if (!r.ok) { failed(); return; }
-                clearSelection(g);
-                Grid.reload(g);
+                return r.json().catch(function () { return {}; }).then(function (body) {
+                    body = body || {};
+                    if (!r.ok && !from) { say(body.error || g.T.error); return null; }   // nothing is changed: the choice stays
+                    if (!r.ok || next >= ids.length) { finish(r.ok ? body.message : body.error || g.T.error); return null; }
+                    if (body.message && told.indexOf(body.message) < 0) told.push(body.message);
+                    return post(ids, next);
+                });
             });
         }
-        function startBulk() { (g.allMatching ? Grid.matchingIds(g) : Promise.resolve(Object.keys(g.selection))).then(send).catch(failed); }
-        if (a.formUrl) startBulk(); else Grid.asked(g, a, startBulk);   // a form asks for itself
+        function send(ids) {
+            if (!a.formUrl) return post(ids, 0);
+            if (ids.length > IDS_IN_ADDRESS) { say(fmt(g.T.tooMany, Grid.number(IDS_IN_ADDRESS))); return null; }
+            location.href = Dom.withQuery(a.formUrl, 'ids=' + ids.map(encodeURIComponent).join(','));
+            return null;
+        }
+        function start() { return (g.allMatching ? Grid.matchingIds(g) : Promise.resolve(Object.keys(g.selection))).then(send).catch(failed); }
+        return a.formUrl ? start() : Grid.asked(g, a, start);   // a form asks for itself
     }
 
     function allMatchingLink(g, holder, count) {
@@ -120,6 +137,6 @@
     }
 
     Object.assign(Grid, {
-        clearSelection: clearSelection, fitsPage: fitsPage, select: setSelected, selectLoaded: selectLoaded, drawBulk: drawBulk
+        clearSelection: clearSelection, fitsPage: fitsPage, select: setSelected, selectLoaded: selectLoaded, runBulk: runBulk, drawBulk: drawBulk
     });
 })();

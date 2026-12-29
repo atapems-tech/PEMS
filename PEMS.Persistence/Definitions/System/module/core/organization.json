@@ -13,6 +13,13 @@
         { "slug": "advanced", "value": "Advanced", "title": { "fa": "پیشرفته", "en": "Advanced" } },
         { "slug": "expert", "value": "Expert", "title": { "fa": "خبره", "en": "Expert" } }
       ],
+      "not-own-request": {
+        "when": "user.employee != null and user.employee == row['requested-by']",
+        "message": {
+          "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند این گام را برای درخواست خودش انجام دهد.",
+          "en": "Separation of duties: the requester may not take this step on their own request."
+        }
+      },
       "engineering-managers-only": { "deny": [{ "use": "organization.not-an-engineering-manager" }] },
       "remove-from-employee": [
         {
@@ -96,6 +103,11 @@
         "match": { "position": "id" },
         "where": { "is-active": true },
         "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
+      },
+      "held-now": {
+        "is-active": true,
+        "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
+        "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
       }
     },
     "access": {
@@ -123,7 +135,10 @@
         }
       },
       "organization-entities": {
-        "title": { "en": "Tables of the module: who may write which fields from a feed or an import", "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد" },
+        "title": {
+          "en": "Tables of the module: who may write which fields from a feed or an import",
+          "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد"
+        },
         "payload": {
           "module": "Organization",
           "entities": {
@@ -136,8 +151,19 @@
             "Employee": {
               "roles": ["SystemAdmin", "EngineeringManager"],
               "fields": [
-                "PersonnelCode", "FirstName", "LastName", "Email", "Phone", "DepartmentId", "DisciplineId", "PersonnelType", "VendorId", "HireDate",
-                "Location", "Shift", "HomeAddress"
+                "PersonnelCode",
+                "FirstName",
+                "LastName",
+                "Email",
+                "Phone",
+                "DepartmentId",
+                "DisciplineId",
+                "PersonnelType",
+                "VendorId",
+                "HireDate",
+                "Location",
+                "Shift",
+                "HomeAddress"
               ]
             },
             "MaintenanceGroup": {

@@ -50,7 +50,7 @@
           "failure-count": "FailureCountInWindow",
           "downtime-hours": "TotalDowntimeHoursInWindow"
         },
-        "system": { "use": "reliability.system-columns" },
+        "system": ["created-at", "created-by", "is-active", "updated-by"],
         "write": true
       }
     },
@@ -78,9 +78,9 @@
         "maxLength": 30,
         "default": "PENDING",
         "choices": [
-          { "slug": "pending", "value": "PENDING", "title": { "fa": "در انتظار", "en": "Pending" } },
+          { "slug": "pending", "value": "PENDING" },
           { "slug": "accepted", "value": "ACCEPTED", "title": { "fa": "پذیرفته‌شده", "en": "Accepted" } },
-          { "slug": "rejected", "value": "REJECTED", "title": { "fa": "ردشده", "en": "Rejected" } }
+          { "slug": "rejected", "value": "REJECTED" }
         ]
       },
       { "slug": "generated-date", "type": "datetime", "title": { "en": "Generated", "fa": "تاریخ تولید" } },

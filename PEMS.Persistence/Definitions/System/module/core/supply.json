@@ -29,19 +29,14 @@
         "values": { "tenderKey": "field:tenderId" }
       },
       "tender-gates": {
-        "edit": { "permission": "Tender.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+        "edit": { "use": "supply.tender-editor" },
         "approve": { "permission": "Tender.Approve", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
       },
       "communication-gates": {
         "edit": { "permission": "ProcurementPackage.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "clarify": { "permission": "Tender.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
+        "clarify": { "use": "supply.tender-editor" }
       },
-      "package-in-period": {
-        "inRows": {
-          "model": "supply.procurement-package",
-          "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } }
-        }
-      },
+      "package-in-period": { "inRows": { "model": "supply.procurement-package", "where": { "use": "core.of-the-period" } } },
       "quotation-rows": {
         "permission": "MaterialRequisition.View",
         "fields": [{ "use": "supply.quotation-fields" }],
@@ -109,7 +104,8 @@
         "args": { "newUrl": "/f/{page}", "newLabel": { "fa": "جدید", "en": "New" } },
         "rows": { "key": "{page}-grid", "title": { "fa": "فهرست {fa}", "en": "{en} list" }, "description": null, "sort": ["-code"] }
       },
-      "reject-draft": { "slug": "reject-{from}", "title": { "fa": "رد", "en": "Reject" }, "from": ["{from}"], "to": "rejected", "action": "Reject" }
+      "reject-draft": { "slug": "reject-{from}", "title": { "fa": "رد", "en": "Reject" }, "from": ["{from}"], "to": "rejected", "action": "Reject" },
+      "tender-editor": { "permission": "Tender.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
     },
     "access": {
       "suppliers": {
@@ -132,7 +128,7 @@
         "everyone": ["read", "create", "edit", "steps"],
         "derived": "read",
         "rowAccess": { "default": "none", "rules": [{ "permission": "Tender.View" }, { "permission": "Tender.Edit" }, { "permission": "Tender.Approve" }] },
-        "gates": { "edit": { "permission": "Tender.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } } }
+        "gates": { "edit": { "use": "supply.tender-editor" } }
       }
     },
     "permissions": {
@@ -175,29 +171,21 @@
         }
       },
       "supply-entities": {
-        "title": { "en": "Tables of the module: who may write which fields from a feed or an import", "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد" },
+        "title": {
+          "en": "Tables of the module: who may write which fields from a feed or an import",
+          "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد"
+        },
         "payload": {
           "module": "Supply",
           "entities": {
-            "ContractApprovalAuthorityRule": {
-              "roles": ["SystemAdmin"],
-              "fields": ["MinValue", "MaxValue", "CriticalityClass", "RequiredApproverRole", "Description", "Priority", "IsActive"]
-            },
+            "ContractApprovalAuthorityRule": { "roles": ["SystemAdmin"], "fields": ["MinValue", "MaxValue", "CriticalityClass", "RequiredApproverRole", "Description", "Priority", "IsActive"] },
             "MaterialRequisitionQuotation": { "fields": ["MRId", "MRQNumber", "VendorName", "QuotationStatus", "IsActive", "CreatedDate"] },
-            "MaterialRequisition": {
-              "fields": ["MRNumber", "ProjectId", "ProcurementPackageId", "DisciplineId", "Description", "Status", "IsActive", "CreatedDate"]
-            },
-            "ContractDocument": {
-              "create": "Contracts.Edit",
-              "fields": ["ContractId", "DocumentNo", "Title", "DocumentType", "ClauseReference", "Status", "ProjectId", "DocumentKind"]
-            },
+            "MaterialRequisition": { "fields": ["MRNumber", "ProjectId", "ProcurementPackageId", "DisciplineId", "Description", "Status", "IsActive", "CreatedDate"] },
+            "ContractDocument": { "create": "Contracts.Edit", "fields": ["ContractId", "DocumentNo", "Title", "DocumentType", "ClauseReference", "Status", "ProjectId", "DocumentKind"] },
             "Vendor": {
               "create": "Vendors.Create",
               "edit": "Vendors.Edit",
-              "fields": [
-                "Name", "VendorCode", "Country", "ContactName", "ContactEmail", "ContactPhone", "IsActive", "CreatedDate", "RiskLevel", "RiskScore",
-                "RiskAssessedDate"
-              ]
+              "fields": ["Name", "VendorCode", "Country", "ContactName", "ContactEmail", "ContactPhone", "IsActive", "CreatedDate", "RiskLevel", "RiskScore", "RiskAssessedDate"]
             },
             "PurchaseOrder": { "fields": ["PoNumber", "ProjectId", "VendorId", "Status", "IsActive", "CreatedDate"] }
           }
@@ -244,12 +232,12 @@
             {
               "first": "Contracts.Create",
               "second": "Contracts.Approve",
-              "description": { "fa": "کاربر نمی‌تواند قراردادی را که خودش ایجاد کرده، خودش تایید کند.", "en": "A user cannot approve a contract they created." }
+              "description": { "fa": "کاربر نمی‌تواند قراردادی را که خودش ایجاد کرده، خودش تأیید کند.", "en": "A user cannot approve a contract they created." }
             },
             {
               "first": "Contracts.Edit",
               "second": "Contracts.Approve",
-              "description": { "fa": "کاربر نمی‌تواند قراردادی را که خودش ویرایش کرده، خودش تایید کند.", "en": "A user cannot approve a contract they edited." }
+              "description": { "fa": "کاربر نمی‌تواند قراردادی را که خودش ویرایش کرده، خودش تأیید کند.", "en": "A user cannot approve a contract they edited." }
             }
           ]
         }
@@ -266,7 +254,7 @@
             {
               "first": "ProcurementPackage.Create",
               "second": "ProcurementPackage.Approve",
-              "description": { "fa": "کاربر نمی‌تواند بسته‌ی تدارکاتی را که خودش ایجاد کرده، خودش تایید کند.", "en": "A user cannot approve a procurement package they created." }
+              "description": { "fa": "کاربر نمی‌تواند بسته‌ی تدارکاتی را که خودش ایجاد کرده، خودش تأیید کند.", "en": "A user cannot approve a procurement package they created." }
             }
           ]
         }

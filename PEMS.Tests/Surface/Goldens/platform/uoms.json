@@ -101,7 +101,7 @@
             "fa": "کد"
           },
           "labelHidden": false,
-          "maxLength": 30,
+          "maxLength": 20,
           "messages": {
             "required": {
               "en": "Code is required.",
@@ -206,7 +206,7 @@
             "fa": "کد"
           },
           "labelHidden": false,
-          "maxLength": 30,
+          "maxLength": 20,
           "messages": {
             "required": {
               "en": "Code is required.",

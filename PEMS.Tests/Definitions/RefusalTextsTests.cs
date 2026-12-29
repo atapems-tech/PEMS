@@ -117,4 +117,17 @@ public sealed class RefusalTextsTests
         Assert.Equal(problems, errors.Count);
         Assert.All(errors, e => Assert.Equal("/message", e.Pointer));
     }
+
+    [Fact]
+    public void A_value_that_does_not_fit_is_told_what_does()   // SCRUM-1516
+    {
+        var kind = new RecordField("kind", "text") { Closed = true, Choices = [new("open", "Open", "باز"), new("shut", "Closed", "بسته")] };
+        Assert.IsType<EntityJson.NotConvertible>(RecordValues.Convert(kind, "other", null));
+        Assert.Equal("open", RecordValues.Convert(kind, "open", null));
+        Assert.Equal("other", RecordValues.Convert(kind with { Closed = false }, "other", null));
+        Assert.Equal("other", RecordValues.ConvertHeld(kind, "other", null));   // what the row holds stays
+        Assert.Contains("باز", RefusalTexts.NotFitting(kind, "other").Texts["fa"]);
+        Assert.Equal("At most 5 characters.", RefusalTexts.NotFitting(new("note", "text", MaxLength: 5), "too long").Texts["en"]);
+        Assert.Equal("Give a number between 1 and 9.", RefusalTexts.NotFitting(new("rate", "decimal", Min: 1, Max: 9), "12").Texts["en"]);
+    }
 }

@@ -6965,7 +6965,7 @@
           "ordered": false,
           "placeholder": {
             "en": "Approve",
-            "fa": "تایید"
+            "fa": "تأیید"
           },
           "readOnly": false,
           "reload": false,
@@ -7327,7 +7327,7 @@
           "ordered": false,
           "placeholder": {
             "en": "Approve",
-            "fa": "تایید"
+            "fa": "تأیید"
           },
           "readOnly": false,
           "reload": false,
@@ -13061,7 +13061,10 @@
         "panel-form",
         "form-rest",
         "rules-title",
+        "rules-add",
         "rules",
+        "unique-rules",
+        "unique-rules-add",
         "access-title",
         "access-of",
         "access-fixed",
@@ -13260,7 +13263,7 @@
         },
         "parts": {
           "columnOrder": [
-            "name",
+            "title",
             "description",
             "present",
             "_actions"
@@ -13328,23 +13331,6 @@
               "type": "text",
               "width": 420
             },
-            "name": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Part",
-                "fa": "بخش"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "name",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 140
-            },
             "present": {
               "actions": [],
               "filterable": false,
@@ -13361,6 +13347,23 @@
               "sortable": false,
               "type": "bool",
               "width": 100
+            },
+            "title": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Part",
+                "fa": "بخش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 140
             }
           },
           "component": "data-grid",
@@ -13561,8 +13564,38 @@
           },
           "visible": "params.part == 'rules'"
         },
+        "rules-add": {
+          "component": "button",
+          "label": {
+            "en": "Add a rule",
+            "fa": "افزودن قاعده"
+          },
+          "links": {
+            "href": "/f/designer-part?ref=core:model:{{params.key|url}}@stored&pointer=/rules/validation&add=yes&back=%2Frules"
+          },
+          "visible": "params.part == 'rules'"
+        },
         "rules-title": {
           "component": "content-blocks",
+          "visible": "params.part == 'rules'"
+        },
+        "unique-rules": {
+          "component": "card-list",
+          "label": {
+            "en": "What may not repeat",
+            "fa": "آنچه نباید تکرار شود"
+          },
+          "visible": "params.part == 'rules'"
+        },
+        "unique-rules-add": {
+          "component": "button",
+          "label": {
+            "en": "Add fields that may not repeat",
+            "fa": "افزودن فیلدهای بدون تکرار"
+          },
+          "links": {
+            "href": "/f/designer-part?ref=core:model:{{params.key|url}}@stored&pointer=/rules/unique&add=yes&back=%2Frules"
+          },
           "visible": "params.part == 'rules'"
         },
         "usages": {
@@ -14204,7 +14237,7 @@
         },
         "parts": {
           "columnOrder": [
-            "name",
+            "title",
             "description",
             "present",
             "_actions"
@@ -14272,23 +14305,6 @@
               "type": "text",
               "width": 420
             },
-            "name": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Part",
-                "fa": "بخش"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "name",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 140
-            },
             "present": {
               "actions": [],
               "filterable": false,
@@ -14305,6 +14321,23 @@
               "sortable": false,
               "type": "bool",
               "width": 100
+            },
+            "title": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Part",
+                "fa": "بخش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 140
             }
           },
           "component": "data-grid",
@@ -15184,7 +15217,7 @@
         },
         "parts": {
           "columnOrder": [
-            "name",
+            "title",
             "description",
             "present",
             "_actions"
@@ -15252,23 +15285,6 @@
               "type": "text",
               "width": 420
             },
-            "name": {
-              "actions": [],
-              "filterable": false,
-              "header": {
-                "en": "Part",
-                "fa": "بخش"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "name",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": false,
-              "type": "text",
-              "width": 140
-            },
             "present": {
               "actions": [],
               "filterable": false,
@@ -15285,6 +15301,23 @@
               "sortable": false,
               "type": "bool",
               "width": 100
+            },
+            "title": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Part",
+                "fa": "بخش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 140
             }
           },
           "component": "data-grid",

@@ -23,6 +23,7 @@
         "model": "assets.rotating-equipment",
         "onExisting": "update"
       },
+      "permission": "Equipment.Edit",
       "redirect": "/p/mechanical-equipment-passport?id={mechanicalEquipmentId}",
       "success": {
         "en": "Rotating sub-class recorded.",
@@ -51,6 +52,7 @@
         "model": "assets.static-equipment",
         "onExisting": "update"
       },
+      "permission": "Equipment.Edit",
       "redirect": "/p/mechanical-equipment-passport?id={mechanicalEquipmentId}",
       "success": {
         "en": "Static sub-class recorded.",
@@ -73,6 +75,7 @@
         },
         "model": "assets.mechanical-equipment"
       },
+      "permission": "Equipment.Create",
       "redirect": "/p/mechanical-equipments",
       "success": {
         "en": "Mechanical equipment created.",
@@ -101,6 +104,7 @@
           "equipment-type"
         ]
       },
+      "permission": "Equipment.Edit",
       "redirect": "/p/mechanical-equipment-passport?id={id}",
       "success": {
         "en": "Mechanical equipment updated.",
@@ -115,65 +119,12 @@
       "parameters": {
         "model": "assets.mechanical-equipment"
       },
+      "permission": "Equipment.Edit",
       "redirect": "/p/mechanical-equipments",
       "success": {
         "en": "Mechanical equipment updated.",
         "fa": "وضعیت تجهیز مکانیکی به‌روزرسانی شد."
       }
-    },
-    "/d/mechanical-equipment-counts": {
-      "key": "mechanical-equipment-counts",
-      "kind": "data-source",
-      "parameters": {
-        "measures": [
-          {
-            "fn": "count",
-            "name": "total"
-          },
-          {
-            "fn": "count",
-            "name": "rotating",
-            "where": {
-              "exists": {
-                "match": {
-                  "mechanical-equipment": "id"
-                },
-                "model": "assets.rotating-equipment",
-                "where": {
-                  "is-active": true
-                }
-              }
-            }
-          },
-          {
-            "fn": "count",
-            "name": "static",
-            "where": {
-              "exists": {
-                "match": {
-                  "mechanical-equipment": "id"
-                },
-                "model": "assets.static-equipment",
-                "where": {
-                  "is-active": true
-                }
-              }
-            }
-          },
-          {
-            "expr": "max(0, measures.total - measures.rotating - measures.static)",
-            "fn": "expr",
-            "name": "unclassified"
-          }
-        ],
-        "model": "assets.mechanical-equipment",
-        "where": {
-          "is-active": true
-        }
-      },
-      "provider": "record-aggregate",
-      "providerGate": true,
-      "serves": "grid"
     },
     "/d/mechanical-equipment-grid": {
       "key": "mechanical-equipment-grid",
@@ -2642,43 +2593,11 @@
       "kind": "page",
       "layout": "list-page",
       "partOrder": [
-        "k-total",
-        "k-rotating",
-        "k-static",
-        "k-unclassified",
         "list",
         "list.new",
         "list.grid"
       ],
       "parts": {
-        "k-rotating": {
-          "component": "kpi-tile",
-          "label": {
-            "en": "Rotating",
-            "fa": "دوار"
-          }
-        },
-        "k-static": {
-          "component": "kpi-tile",
-          "label": {
-            "en": "Static",
-            "fa": "ثابت"
-          }
-        },
-        "k-total": {
-          "component": "kpi-tile",
-          "label": {
-            "en": "Total",
-            "fa": "کل"
-          }
-        },
-        "k-unclassified": {
-          "component": "kpi-tile",
-          "label": {
-            "en": "Unclassified",
-            "fa": "طبقه‌بندی‌نشده"
-          }
-        },
         "list": {
           "columnOrder": [
             "tagNumber",
@@ -2695,24 +2614,13 @@
               "actions": [
                 {
                   "inDialog": false,
-                  "key": "passport",
-                  "label": {
-                    "en": "Passport",
-                    "fa": "شناسنامه"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/mechanical-equipment-passport?id={id}",
-                  "values": {}
-                },
-                {
-                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
                     "fa": "ویرایش"
                   },
                   "method": "get",
+                  "permission": "Equipment.Edit",
                   "tone": "secondary",
                   "url": "/f/mechanical-equipment/{id}",
                   "values": {}
@@ -2729,6 +2637,7 @@
                     "fa": "فعال / غیرفعال"
                   },
                   "method": "post",
+                  "permission": "Equipment.Edit",
                   "tone": "secondary",
                   "url": "/a/mechanical-equipment-toggle-active",
                   "values": {}
@@ -2747,7 +2656,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 300
+              "width": 200
             },
             "equipmentType": {
               "actions": [],
@@ -2781,7 +2690,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "bool",
-              "width": 90
+              "width": 95
             },
             "manufacturer": {
               "actions": [],
@@ -2832,7 +2741,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "number",
-              "width": 90
+              "width": 100
             },
             "staticCount": {
               "actions": [],
@@ -2849,7 +2758,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "number",
-              "width": 90
+              "width": 100
             },
             "tagNumber": {
               "actions": [],
@@ -2860,13 +2769,14 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/mechanical-equipment-passport?id={id}",
               "inlineActions": 1,
               "key": "tagNumber",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 160
+              "width": 165
             }
           },
           "component": "def:entity-list",
@@ -2891,24 +2801,13 @@
               "actions": [
                 {
                   "inDialog": false,
-                  "key": "passport",
-                  "label": {
-                    "en": "Passport",
-                    "fa": "شناسنامه"
-                  },
-                  "method": "get",
-                  "tone": "secondary",
-                  "url": "/p/mechanical-equipment-passport?id={id}",
-                  "values": {}
-                },
-                {
-                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
                     "fa": "ویرایش"
                   },
                   "method": "get",
+                  "permission": "Equipment.Edit",
                   "tone": "secondary",
                   "url": "/f/mechanical-equipment/{id}",
                   "values": {}
@@ -2925,6 +2824,7 @@
                     "fa": "فعال / غیرفعال"
                   },
                   "method": "post",
+                  "permission": "Equipment.Edit",
                   "tone": "secondary",
                   "url": "/a/mechanical-equipment-toggle-active",
                   "values": {}
@@ -2943,7 +2843,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 300
+              "width": 200
             },
             "equipmentType": {
               "actions": [],
@@ -2977,7 +2877,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "bool",
-              "width": 90
+              "width": 95
             },
             "manufacturer": {
               "actions": [],
@@ -3028,7 +2928,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "number",
-              "width": 90
+              "width": 100
             },
             "staticCount": {
               "actions": [],
@@ -3045,7 +2945,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "number",
-              "width": 90
+              "width": 100
             },
             "tagNumber": {
               "actions": [],
@@ -3056,13 +2956,14 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/mechanical-equipment-passport?id={id}",
               "inlineActions": 1,
               "key": "tagNumber",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 160
+              "width": 165
             }
           },
           "component": "data-grid",
@@ -3078,14 +2979,9 @@
           },
           "links": {
             "href": "/f/mechanical-equipment"
-          }
+          },
+          "permission": "Equipment.Create"
         }
-      },
-      "problems": {
-        "Instance \"k-rotating\": the record cannot be read here.": true,
-        "Instance \"k-static\": the record cannot be read here.": true,
-        "Instance \"k-total\": the record cannot be read here.": true,
-        "Instance \"k-unclassified\": the record cannot be read here.": true
       },
       "title": {
         "en": "Mechanical equipment",
@@ -3107,7 +3003,6 @@
       "mechanical-equipment-static"
     ],
     "data-source": [
-      "mechanical-equipment-counts",
       "mechanical-equipment-grid",
       "mechanical-equipment-head",
       "mechanical-equipment-rotating",
@@ -3132,12 +3027,6 @@
   "roles": {
     "(nothing)": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -3166,32 +3055,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Admin": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -3220,32 +3093,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Avl.Manager": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -3274,32 +3131,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Avl.Specialist": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -3328,32 +3169,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Avl.Viewer": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -3382,32 +3207,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "ContractManager": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -3436,32 +3245,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "CorpStrategy.Committee": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -3490,32 +3283,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "CorpStrategy.Council": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -3544,32 +3321,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "CorpStrategy.Office": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -3598,32 +3359,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "CorpStrategy.UnitManager": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -3652,32 +3397,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "CorpStrategy.UnitRep": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -3706,32 +3435,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "CorpStrategy.Viewer": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -3760,32 +3473,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Definitions.Editor": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -3814,32 +3511,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "DisciplineEngineer": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -3868,32 +3549,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "DocumentController": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -3922,32 +3587,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "EngineeringManager": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -3976,32 +3625,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "EngineeringSupervisor": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -4030,32 +3663,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Erm.Auditor": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -4084,32 +3701,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Erm.Committee": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -4138,32 +3739,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Erm.RiskExpert": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -4192,32 +3777,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Erm.RiskManager": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -4246,32 +3815,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Erm.RiskOwner": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -4300,32 +3853,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Finance": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -4354,32 +3891,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "HSE": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -4408,32 +3929,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Indicators.BankKeeper": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -4462,32 +3967,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Indicators.Owner": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -4516,32 +4005,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Knowledge.Committee": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -4570,32 +4043,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Knowledge.Contributor": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -4624,32 +4081,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Knowledge.ExpertReviewer": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -4678,32 +4119,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Knowledge.Hr": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -4732,32 +4157,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Knowledge.ProcessOwner": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -4786,32 +4195,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Knowledge.Specialist": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -4840,32 +4233,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -4894,32 +4271,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -4948,32 +4309,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Knowledge.UnitManager": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -5002,32 +4347,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Legal": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -5056,32 +4385,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "MNT.DisciplineHead": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -5110,32 +4423,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "MNT.Expert": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -5164,32 +4461,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "MNT.Manager": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -5218,32 +4499,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "MNT.PlanningExpert": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -5272,32 +4537,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "MNT.PlanningHead": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -5326,32 +4575,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "MNT.SeniorExpert": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -5380,21 +4613,11 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
@@ -5405,7 +4628,6 @@
         "/a/mechanical-equipment-create": true,
         "/a/mechanical-equipment-edit": true,
         "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -5434,18 +4656,12 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
           "list.grid": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
           "list.new": true
@@ -5454,12 +4670,6 @@
     },
     "Maturity.Assessor": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -5488,32 +4698,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Maturity.ProcessOwner": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -5542,32 +4736,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "OPS.IssueAuthority": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -5596,32 +4774,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "PRC.Buyer": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -5650,32 +4812,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "PRC.Manager": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -5704,32 +4850,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Productivity.Assessor": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -5758,32 +4888,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Productivity.Committee": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -5812,32 +4926,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Productivity.FinanceReviewer": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -5866,32 +4964,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Productivity.ProcessOwner": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -5920,32 +5002,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Productivity.ProjectLeader": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -5974,32 +5040,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Productivity.Specialist": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -6028,32 +5078,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Productivity.UnitManager": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -6082,32 +5116,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "QAManager": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -6136,32 +5154,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Services.AccommodationOfficer": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -6190,32 +5192,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Services.Analyst": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -6244,32 +5230,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Services.CateringSupervisor": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -6298,32 +5268,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Services.GeneralServicesOfficer": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -6352,32 +5306,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Services.GroundsOfficer": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -6406,32 +5344,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Services.Manager": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -6460,32 +5382,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Services.NutritionOfficer": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -6514,32 +5420,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Services.Requester": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -6568,32 +5458,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Services.Security": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -6622,32 +5496,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Services.SportOfficer": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -6676,32 +5534,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Services.TravelOfficer": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -6730,32 +5572,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Services.VehicleOfficer": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -6784,32 +5610,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Supply.Buyer": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -6838,32 +5648,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Supply.Committee": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -6892,32 +5686,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Supply.Evaluator": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -6946,32 +5724,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Supply.Expeditor": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -7000,32 +5762,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Supply.FinanceGuarantee": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -7054,32 +5800,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Supply.Manager": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -7108,32 +5838,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Supply.Planner": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -7162,32 +5876,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Supply.ProcessOwner": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -7216,32 +5914,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Survey.Analyst": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -7270,32 +5952,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Survey.Manager": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -7324,32 +5990,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "Survey.Respondent": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -7378,21 +6028,11 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
@@ -7403,7 +6043,6 @@
         "/a/mechanical-equipment-create": true,
         "/a/mechanical-equipment-edit": true,
         "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -7432,18 +6071,12 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
           "list.grid": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
           "list.new": true
@@ -7452,12 +6085,6 @@
     },
     "Viewer": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -7486,32 +6113,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "WH.Manager": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -7540,32 +6151,16 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     },
     "WH.Storekeeper": {
       "may": {
-        "/a/mechanical-equipment-classify-rotating": true,
-        "/a/mechanical-equipment-classify-static": true,
-        "/a/mechanical-equipment-create": true,
-        "/a/mechanical-equipment-edit": true,
-        "/a/mechanical-equipment-toggle-active": true,
-        "/d/mechanical-equipment-counts": true,
         "/d/mechanical-equipment-grid": true,
         "/d/mechanical-equipment-head": true,
         "/d/mechanical-equipment-rotating": true,
@@ -7594,21 +6189,11 @@
           "static.table.title": true
         },
         "/p/mechanical-equipments": {
-          "k-rotating": true,
-          "k-static": true,
-          "k-total": true,
-          "k-unclassified": true,
           "list": {
             "edit": true,
-            "passport": true,
             "toggle": true
           },
-          "list.grid": {
-            "edit": true,
-            "passport": true,
-            "toggle": true
-          },
-          "list.new": true
+          "list.grid": true
         }
       }
     }

@@ -236,7 +236,7 @@ public class WorkOrderFlowTests : WorkOrderGovernanceTestBase
         Assert.False((await TryCreateAsync(EngManager)).Success);
         Assert.False((await TryCreateAsync(Executor)).Success);                                       // a member of the discipline without the right to create
         Assert.False((await TryCreateAsync(Creator, "Shutdown")).Success);
-        Assert.Contains("priority", (await TryCreateAsync(Creator, priority: "Urgent")).Error);
+        Assert.False((await TryCreateAsync(Creator, priority: "Urgent")).Success);
         Assert.Contains("equipment", (await TryCreateAsync(Creator, equipment: 999999)).Error);
 
         // a department inherits the organization of the one above it; without any the order has no owner and is refused

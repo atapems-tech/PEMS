@@ -36,7 +36,7 @@
         "columns": { "suggested-class": "SuggestedEquipmentClassId" },
         "own": ["reason-fa"],
         "write": true,
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+        "system": ["created-at"]
       }
     },
     "fields": [
@@ -54,9 +54,9 @@
       {
         "slug": "status",
         "choices": [
-          { "slug": "pending", "value": "PENDING", "title": { "fa": "در انتظار", "en": "Pending" } },
+          { "slug": "pending", "value": "PENDING" },
           { "slug": "accepted", "value": "ACCEPTED", "title": { "fa": "پذیرفته‌شده", "en": "Accepted" } },
-          { "slug": "rejected", "value": "REJECTED", "title": { "fa": "ردشده", "en": "Rejected" } }
+          { "slug": "rejected", "value": "REJECTED" }
         ],
         "maxLength": 20,
         "required": true
@@ -103,7 +103,7 @@
           "classification-accept": {
             "title": { "en": "Accept a classification suggestion", "fa": "پذیرش پیشنهاد طبقه‌بندی" },
             "permission": "MaintenanceMasterData.Edit",
-            "success": { "en": "The classification was accepted and applied.", "fa": "طبقه‌بندی تایید و اعمال شد." },
+            "success": { "en": "The classification was accepted and applied.", "fa": "طبقه‌بندی تأیید و اعمال شد." },
             "redirect": "/p/classification-review-queue",
             "redirectBack": true,
             "steps": [

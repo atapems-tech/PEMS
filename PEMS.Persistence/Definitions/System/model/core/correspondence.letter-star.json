@@ -15,7 +15,7 @@
         "entity": "LetterStar",
         "table": { "name": "LetterStars", "key": "LetterStarId" },
         "columns": { "user": "ApplicationUserId" },
-        "system": { "use": "correspondence.system-columns" },
+        "system": ["created-at"],
         "write": true
       }
     },

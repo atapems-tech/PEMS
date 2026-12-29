@@ -6,7 +6,7 @@
   "title": { "en": "Strategy coverage", "fa": "پوشش استراتژی" },
   "description": {
     "en": "How much of the equipment has an approved or active maintenance strategy, by class and criticality, and the critical equipment without one.",
-    "fa": "چه بخشی از تجهیزات استراتژی نگهداری تاییدشده یا فعال دارد، به تفکیک کلاس و بحرانیت، و تجهیزات بحرانی بدون استراتژی."
+    "fa": "چه بخشی از تجهیزات استراتژی نگهداری تأییدشده یا فعال دارد، به تفکیک کلاس و بحرانیت، و تجهیزات بحرانی بدون استراتژی."
   },
   "payload": {
     "screen": { "module": "maintenance", "slug": "strategy-coverage" },
@@ -36,7 +36,7 @@
                 {
                   "text": {
                     "en": "Coverage is based on assignments: equipment counts as covered when it has an active assignment to an approved or active strategy.",
-                    "fa": "پوشش بر اساس تخصیص‌ها محاسبه می‌شود: تجهیز زمانی پوشش‌داده‌شده است که تخصیص فعال به یک استراتژی تاییدشده یا فعال داشته باشد."
+                    "fa": "پوشش بر اساس تخصیص‌ها محاسبه می‌شود: تجهیز زمانی پوشش‌داده‌شده است که تخصیص فعال به یک استراتژی تأییدشده یا فعال داشته باشد."
                   }
                 }
               ]

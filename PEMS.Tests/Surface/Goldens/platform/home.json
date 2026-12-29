@@ -102,7 +102,7 @@
               "count": "figures.workOrders",
               "name": {
                 "en": "Work orders assigned to you",
-                "fa": "دستورکارهای واگذارشده به شما"
+                "fa": "دستور کارهای واگذارشده به شما"
               },
               "url": "'/p/work-orders-mine'"
             },
@@ -1272,7 +1272,7 @@
           "component": "kpi-tile",
           "label": {
             "en": "Open Work Orders (CMMS)",
-            "fa": "دستورکارهای باز (CMMS)"
+            "fa": "دستور کارهای باز (CMMS)"
           }
         },
         "widgets": {

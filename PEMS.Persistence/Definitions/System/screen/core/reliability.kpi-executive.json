@@ -448,7 +448,7 @@
           {
             "columns": {
               "key": "'wo_completion_rate'",
-              "name": { "en": "Work order completion rate", "fa": "نرخ تکمیل دستورکار" },
+              "name": { "en": "Work order completion rate", "fa": "نرخ تکمیل دستور کار" },
               "section": { "en": "Maintenance", "fa": "نگهداری و تعمیرات" },
               "sectionKey": "'Maintenance'",
               "unit": "'%'",
@@ -462,7 +462,7 @@
           {
             "columns": {
               "key": "'backlog_count'",
-              "name": { "en": "Open backlog (work orders)", "fa": "دستورکارهای باز" },
+              "name": { "en": "Open backlog (work orders)", "fa": "دستور کارهای باز" },
               "section": { "en": "Maintenance", "fa": "نگهداری و تعمیرات" },
               "sectionKey": "'Maintenance'",
               "unit": "'count'",
@@ -518,7 +518,7 @@
           {
             "columns": {
               "key": "'emergency_share'",
-              "name": { "en": "Emergency work order share", "fa": "سهم دستورکار اضطراری" },
+              "name": { "en": "Emergency work order share", "fa": "سهم دستور کار اضطراری" },
               "section": { "en": "Maintenance", "fa": "نگهداری و تعمیرات" },
               "sectionKey": "'Maintenance'",
               "unit": "'%'",
@@ -816,7 +816,7 @@
           "where": { "is-active": true },
           "measures": [
             { "name": "documents", "fn": "count" },
-            { "name": "documentsInReview", "fn": "count", "where": { "status": { "in": ["Submitted", "Under Review"] } } },
+            { "name": "documentsInReview", "fn": "count", "where": { "status": "Submitted" } },
             { "name": "documentsRejected", "fn": "count", "where": { "status": "Rejected" } }
           ]
         }

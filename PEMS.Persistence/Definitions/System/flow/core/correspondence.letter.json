@@ -30,7 +30,7 @@
       "my-turn-to-decide": [
         {
           "when": "counts.steps > 0 and counts.pending == 0",
-          "message": { "fa": "برای این نامه مرحله‌ی در انتظار تاییدی باقی نمانده است.", "en": "No approval step of this letter is still pending." },
+          "message": { "fa": "برای این نامه مرحله‌ی در انتظار تأییدی باقی نمانده است.", "en": "No approval step of this letter is still pending." },
           "counts": {
             "steps": { "model": "correspondence.letter-approval-step", "parent": "letter" },
             "pending": { "model": "correspondence.letter-approval-step", "parent": "letter", "where": { "status": "Pending" } }
@@ -39,7 +39,7 @@
         {
           "when": "counts.steps > 0 and counts.mine > 0",
           "message": {
-            "fa": "نویسنده‌ی نامه نمی‌تواند نامه‌ی خودش را تایید یا رد کند (تفکیک وظایف).",
+            "fa": "نویسنده‌ی نامه نمی‌تواند نامه‌ی خودش را تأیید یا رد کند (تفکیک وظایف).",
             "en": "The author of a letter cannot approve or reject it (separation of duties)."
           },
           "counts": {
@@ -50,7 +50,7 @@
         {
           "when": "counts.steps > 0 and (counts.my == null or counts.my != counts.first)",
           "message": {
-            "fa": "نوبت تصمیم‌گیری روی این نامه با شما نیست؛ فقط تاییدکننده‌ی مرحله‌ی جاری مجاز است.",
+            "fa": "نوبت تصمیم‌گیری روی این نامه با شما نیست؛ فقط تأییدکننده‌ی مرحله‌ی جاری مجاز است.",
             "en": "It is not your turn to decide on this letter; only the approver of the current step may."
           },
           "counts": {
@@ -294,7 +294,7 @@
         "guards": [
           {
             "when": "not isEmpty(values.category) and values['approval-required'] != true",
-            "message": { "fa": "این نامه نیاز به تایید ندارد؛ مستقیماً «ارسال» کنید.", "en": "This letter needs no approval; send it directly." }
+            "message": { "fa": "این نامه نیاز به تأیید ندارد؛ مستقیماً «ارسال» کنید.", "en": "This letter needs no approval; send it directly." }
           },
           {
             "when": "not isEmpty(values.category) and isEmpty(values.subject)",
@@ -320,12 +320,12 @@
           },
           {
             "when": "not isEmpty(values.category) and values['approval-required'] == true and counts.steps == 0",
-            "message": { "fa": "زنجیره‌ی تایید تعریف نشده است.", "en": "The approval chain is not defined." },
+            "message": { "fa": "زنجیره‌ی تأیید تعریف نشده است.", "en": "The approval chain is not defined." },
             "counts": { "steps": { "model": "correspondence.letter-approval-step", "parent": "letter" } }
           },
           {
             "when": "not isEmpty(values.category) and values['approval-required'] == true and counts.author > 0",
-            "message": { "fa": "نویسنده نمی‌تواند در زنجیره‌ی تایید نامه‌ی خودش باشد.", "en": "The author cannot be in the approval chain of the letter." },
+            "message": { "fa": "نویسنده نمی‌تواند در زنجیره‌ی تأیید نامه‌ی خودش باشد.", "en": "The author cannot be in the approval chain of the letter." },
             "counts": { "author": { "model": "correspondence.letter-approval-step", "match": { "letter": "id", "approver": "registered-by" } } }
           }
         ],
@@ -358,7 +358,7 @@
           { "use": "my-turn-to-decide" },
           {
             "when": "counts.pending < 2",
-            "message": { "fa": "این آخرین مرحله‌ی تایید است.", "en": "This is the last approval step." },
+            "message": { "fa": "این آخرین مرحله‌ی تأیید است.", "en": "This is the last approval step." },
             "counts": { "pending": { "model": "correspondence.letter-approval-step", "parent": "letter", "where": { "status": "Pending" } } }
           }
         ],
@@ -384,7 +384,6 @@
       },
       {
         "slug": "approve",
-        "title": { "fa": "تأیید", "en": "Approve" },
         "from": ["pending-approval"],
         "to": "approved",
         "gate": "decide",
@@ -392,7 +391,7 @@
           { "use": "my-turn-to-decide" },
           {
             "when": "counts.pending > 1",
-            "message": { "fa": "مرحله‌های دیگری هنوز در انتظار تایید است.", "en": "Other steps are still waiting for approval." },
+            "message": { "fa": "مرحله‌های دیگری هنوز در انتظار تأیید است.", "en": "Other steps are still waiting for approval." },
             "counts": { "pending": { "model": "correspondence.letter-approval-step", "parent": "letter", "where": { "status": "Pending" } } }
           }
         ],
@@ -464,7 +463,6 @@
       },
       {
         "slug": "reject",
-        "title": { "fa": "رد", "en": "Reject" },
         "from": ["pending-approval"],
         "to": "rejected",
         "gate": "decide",
@@ -540,7 +538,6 @@
       },
       {
         "slug": "issue",
-        "title": { "fa": "صدور", "en": "Issue" },
         "from": ["approved"],
         "to": "issued",
         "gate": "manage",
@@ -577,14 +574,11 @@
         "guards": [
           {
             "when": "values['letter-type'] != 'Internal'",
-            "message": {
-              "fa": "فقط نامه‌ی داخلی «ارسال» می‌شود؛ نامه‌ی خارجی با «صدور» منتشر می‌شود.",
-              "en": "Only an internal letter is sent; an outgoing letter is issued."
-            }
+            "message": { "fa": "فقط نامه‌ی داخلی «ارسال» می‌شود؛ نامه‌ی خارجی با «صدور» منتشر می‌شود.", "en": "Only an internal letter is sent; an outgoing letter is issued." }
           },
           {
             "when": "values.state == 'draft' and values['approval-required'] == true",
-            "message": { "fa": "این نامه نیاز به تایید دارد؛ ابتدا آن را «برای تایید ارسال» کنید.", "en": "This letter needs approval; submit it for review first." }
+            "message": { "fa": "این نامه نیاز به تأیید دارد؛ ابتدا آن را «برای تأیید ارسال» کنید.", "en": "This letter needs approval; submit it for review first." }
           },
           {
             "when": "not isEmpty(values.category) and isEmpty(values.subject)",
@@ -610,12 +604,12 @@
           },
           {
             "when": "not isEmpty(values.category) and values['approval-required'] == true and counts.steps == 0",
-            "message": { "fa": "زنجیره‌ی تایید تعریف نشده است.", "en": "The approval chain is not defined." },
+            "message": { "fa": "زنجیره‌ی تأیید تعریف نشده است.", "en": "The approval chain is not defined." },
             "counts": { "steps": { "model": "correspondence.letter-approval-step", "parent": "letter" } }
           },
           {
             "when": "not isEmpty(values.category) and values['approval-required'] == true and counts.author > 0",
-            "message": { "fa": "نویسنده نمی‌تواند در زنجیره‌ی تایید نامه‌ی خودش باشد.", "en": "The author cannot be in the approval chain of the letter." },
+            "message": { "fa": "نویسنده نمی‌تواند در زنجیره‌ی تأیید نامه‌ی خودش باشد.", "en": "The author cannot be in the approval chain of the letter." },
             "counts": { "author": { "model": "correspondence.letter-approval-step", "match": { "letter": "id", "approver": "registered-by" } } }
           }
         ],
@@ -674,7 +668,6 @@
       },
       {
         "slug": "close",
-        "title": { "fa": "بستن", "en": "Close" },
         "from": ["registered", "under-review", "referred", "sent", "acknowledged", "issued"],
         "to": "closed",
         "gate": "manage",

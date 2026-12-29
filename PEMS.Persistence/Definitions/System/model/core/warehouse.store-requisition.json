@@ -32,14 +32,14 @@
         "refuse": [
           { "when": "isEmpty(user.employee)", "message": { "fa": "هیچ کارمندی به حساب کاربری شما وصل نیست.", "en": "No employee is linked to your user account." } },
           { "when": "sets.site.size == 0", "message": { "fa": "یک انبار فعال انتخاب کنید.", "en": "Pick an active warehouse." } },
-          { "when": "sets.orders.size == 0", "message": { "fa": "دستورکار یا ردیف متریال پیدا نشد.", "en": "Work order or material line not found." } },
+          { "when": "sets.orders.size == 0", "message": { "fa": "دستور کار یا ردیف متریال پیدا نشد.", "en": "Work order or material line not found." } },
           { "use": "order-takes-material" },
           { "when": "sets.picked.size == 0", "message": { "fa": "دست‌کم برای یک ردیف مقدار وارد کنید.", "en": "Enter a quantity for at least one line." } }
         ],
         "cases": [
           {
             "write": "create",
-            "texts": { "purpose": { "fa": "تأمین اقلام دستورکار {{order}}", "en": "Warehouse intake of work order {{order}}" } },
+            "texts": { "purpose": { "fa": "تأمین اقلام دستور کار {{order}}", "en": "Warehouse intake of work order {{order}}" } },
             "set": {
               "warehouse": "sets.site.first.id",
               "work-order": "row.id",
@@ -58,10 +58,7 @@
           }
         ],
         "texts": { "sourced": { "fa": "همه‌ی اقلام انباری تأمین شد ({{number}})", "en": "All stock lines sourced ({{number}})" } },
-        "returns": {
-          "finished": "coalesce(sets.left.first.quantity, 0) <= 0",
-          "comment": "fillTokens(step.texts.sourced, 'number', saved['requisition-number'])"
-        }
+        "returns": { "finished": "coalesce(sets.left.first.quantity, 0) <= 0", "comment": "fillTokens(step.texts.sourced, 'number', saved['requisition-number'])" }
       },
       "warehouse": {
         "field": "warehouse",
@@ -69,7 +66,6 @@
         "optionsFrom": "warehouse-intake-warehouses",
         "placeholder": { "en": "Pick a warehouse", "fa": "انبار را انتخاب کنید" }
       },
-      "only-employees": [{ "use": "employee-needed" }, { "use": "separate-duties" }],
       "finish-intake": {
         "as": "finish",
         "handler": "workflow.transition",
@@ -97,7 +93,7 @@
       "order-takes-material": {
         "when": "not (sets.orders.first.status in ['Assigned', 'InProgress', 'OnHold'])",
         "message": {
-          "fa": "متریال فقط وقتی دستورکار در وضعیت «واگذارشده»، «در حال انجام» یا «متوقف» است درخواست می‌شود.",
+          "fa": "متریال فقط وقتی دستور کار در وضعیت «واگذارشده»، «در حال انجام» یا «متوقف» است درخواست می‌شود.",
           "en": "Materials can be requested only while the work order is Assigned, In Progress or On Hold."
         }
       },
@@ -106,13 +102,6 @@
         "message": {
           "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
           "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
-        }
-      },
-      "separate-duties": {
-        "when": "user.employee == row['requested-by'] and (row.state == 'reserved' or row.state == 'partially-issued')",
-        "message": {
-          "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند کالای درخواست خودش را تحویل دهد.",
-          "en": "Separation of duties: the requester cannot issue the goods of their own requisition."
         }
       }
     },
@@ -145,7 +134,7 @@
           }
         },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": ["created-at", "created-by", "is-active", "updated-by"]
       }
     },
     "fields": [
@@ -381,13 +370,13 @@
               "refuse": [
                 { "when": "isEmpty(user.employee)", "message": { "fa": "هیچ کارمندی به حساب کاربری شما وصل نیست.", "en": "No employee is linked to your user account." } },
                 { "when": "sets.site.size == 0", "message": { "fa": "یک انبار فعال انتخاب کنید.", "en": "Pick an active warehouse." } },
-                { "when": "sets.orders.size == 0", "message": { "fa": "دستورکار یا ردیف متریال پیدا نشد.", "en": "Work order or material line not found." } },
+                { "when": "sets.orders.size == 0", "message": { "fa": "دستور کار یا ردیف متریال پیدا نشد.", "en": "Work order or material line not found." } },
                 { "use": "order-takes-material" },
                 {
                   "when": "coalesce(number(posted.quantity), 0) == 0",
                   "message": { "fa": "دست‌کم برای یک ردیف مقدار وارد کنید.", "en": "Enter a quantity for at least one line." }
                 },
-                { "when": "sets.picked.size == 0", "message": { "fa": "دستورکار یا ردیف متریال پیدا نشد.", "en": "Work order or material line not found." } },
+                { "when": "sets.picked.size == 0", "message": { "fa": "دستور کار یا ردیف متریال پیدا نشد.", "en": "Work order or material line not found." } },
                 {
                   "when": "not sets.picked.first.stock",
                   "message": { "fa": "فقط ردیف‌های انباری از انبار تأمین می‌شوند.", "en": "Only stock lines are sourced from a warehouse." }
@@ -470,17 +459,7 @@
             {
               "as": "move",
               "handler": "workflow.transition",
-              "deny": [
-                { "use": "employee-needed" },
-                {
-                  "when": "user.employee == row['requested-by'] and (row.state == 'submitted')",
-                  "message": {
-                    "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند درخواست خودش را تأیید کند.",
-                    "en": "Separation of duties: the requester cannot approve their own requisition."
-                  }
-                },
-                { "use": "separate-duties" }
-              ],
+              "deny": [{ "use": "employee-needed" }],
               "values": { "transition": "literal:submit,approve,reserve,issue,close", "comment": "field:reason" }
             }
           ]
@@ -513,8 +492,12 @@
       "store-requisition-issue-all": {
         "title": { "en": "Issue everything reserved", "fa": "تحویل همه‌ی رزرو" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
-        "step": { "take": "issue", "comment": "reason", "deny": { "use": "only-employees" }, "values": { "reason": "field:reason" } },
-        "save": { "title": { "fa": "تحویل همه", "en": "Issue all" }, "permission": "StoreRequisition.View", "success": { "fa": "تحویل ثبت شد.", "en": "The issue was recorded." } },
+        "step": { "use": "refuse-with-reason", "take": "issue" },
+        "save": {
+          "title": { "fa": "تحویل همه", "en": "Issue all" },
+          "permission": "StoreRequisition.View",
+          "success": { "fa": "تحویل ثبت شد.", "en": "The issue was recorded." }
+        },
         "fields": [{ "name": "reason", "maxLength": 500 }]
       },
       "store-requisition-reject": {
@@ -626,7 +609,7 @@
                 {
                   "text": {
                     "en": "Pick the warehouse that supplies the lines. A draft store requisition is raised for that warehouse with each line linked to its work-order line; submit, approve, reserve and issue it as usual. Direct-purchase lines go to procurement, not to the warehouse.",
-                    "fa": "انبار تأمین‌کننده را انتخاب کنید. برای آن انبار یک درخواست انبار پیش‌نویس ساخته می‌شود که هر ردیفش به ردیف دستورکار وصل است؛ ارسال، تأیید، رزرو و تحویل آن مثل همیشه انجام می‌شود. ردیف‌های خرید مستقیم به تدارکات می‌روند، نه انبار."
+                    "fa": "انبار تأمین‌کننده را انتخاب کنید. برای آن انبار یک درخواست انبار پیش‌نویس ساخته می‌شود که هر ردیفش به ردیف دستور کار وصل است؛ ارسال، تأیید، رزرو و تحویل آن مثل همیشه انجام می‌شود. ردیف‌های خرید مستقیم به تدارکات می‌روند، نه انبار."
                   }
                 }
               ]
@@ -742,7 +725,7 @@
         "permission": "StoreRequisition.View",
         "success": { "fa": "تحویل ثبت شد.", "en": "The issue was recorded." },
         "redirect": "/p/store-requisition-details?id={id}",
-        "step": { "take": "issue", "comment": "reason", "deny": { "use": "only-employees" }, "values": { "field": ["reason", "quantity"], "line": "field:lineId" } }
+        "step": { "take": "issue", "comment": "reason", "deny": [{ "use": "employee-needed" }], "values": { "field": ["reason", "quantity"], "line": "field:lineId" } }
       },
       "store-requisition-set-approved": {
         "title": { "fa": "تعیین مقدار تأییدشده", "en": "Set the approved quantity" },
@@ -758,13 +741,6 @@
               "message": {
                 "fa": "مقدار تأییدشده فقط در وضعیت ارسال‌شده قابل تعیین است و پس از تأیید تغییر نمی‌کند.",
                 "en": "The approved quantity can only be set while the requisition is Submitted; it does not change after approval."
-              }
-            },
-            {
-              "when": "user.employee == row['requested-by']",
-              "message": {
-                "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند مقدار تأییدشده‌ی درخواست خودش را تعیین کند.",
-                "en": "Separation of duties: the requester cannot set the approved quantity of their own requisition."
               }
             }
           ],

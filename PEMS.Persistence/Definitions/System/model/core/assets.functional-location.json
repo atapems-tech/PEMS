@@ -12,12 +12,7 @@
     "model": { "module": "assets", "slug": "functional-location", "titleField": "code" },
     "menu": { "in": "sec.cmms", "order": 230, "key": "cmms.fl", "title": { "en": "Functional Locations", "fa": "محل‌های عملکردی" }, "icon": "bi-diagram-3" },
     "storage": {
-      "adopt": {
-        "entity": "FunctionalLocation",
-        "table": { "name": "FunctionalLocations", "key": "FunctionalLocationId" },
-        "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
-      }
+      "adopt": { "entity": "FunctionalLocation", "table": { "name": "FunctionalLocations", "key": "FunctionalLocationId" }, "write": true, "system": ["created-at", "is-active"] }
     },
     "fields": [
       { "slug": "code", "maxLength": 100, "required": true },

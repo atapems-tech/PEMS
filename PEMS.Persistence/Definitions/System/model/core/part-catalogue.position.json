@@ -10,14 +10,7 @@
   },
   "payload": {
     "model": { "module": "part-catalogue", "slug": "position", "titleField": "title" },
-    "storage": {
-      "adopt": {
-        "entity": "Position",
-        "table": { "name": "Positions", "key": "PositionId" },
-        "columns": { "position-no": "PositionId" },
-        "system": { "is-active": "IsActive", "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
-      }
-    },
+    "storage": { "adopt": { "entity": "Position", "table": { "name": "Positions", "key": "PositionId" }, "columns": { "position-no": "PositionId" }, "system": ["is-active"] } },
     "fields": [
       { "slug": "position-no", "type": "number", "title": { "fa": "شناسه", "en": "Id" } },
       { "slug": "title", "maxLength": 200 },

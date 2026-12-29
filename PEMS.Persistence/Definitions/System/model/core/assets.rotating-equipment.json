@@ -16,7 +16,7 @@
         "table": { "name": "RotatingEquipments", "key": "RotatingEquipmentId" },
         "columns": { "speed-rpm": "SpeedRPM", "power-kw": "PowerKW" },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+        "system": ["created-at", "is-active"]
       }
     },
     "fields": [

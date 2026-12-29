@@ -156,8 +156,6 @@
         DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
     };
 
-    private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
-
     private static bool LocalPath(string? href) =>
         href is { Length: > 0 } && href[0] == '/' && !href.StartsWith("//", StringComparison.Ordinal) && !href.StartsWith("/\\", StringComparison.Ordinal);
 
@@ -220,7 +218,7 @@
                 selectRows = T(t.SelectRows), selectAllMatching = T(t.SelectAllMatching), filter = T(t.Filter), delete = T(t.Delete), more = T(t.More),
                 viewScopeMe = T(t.ViewScopeMe), page = T(t.Page), pageSize = T(t.PageSize), all = T(t.All), resetColumns = T(t.ResetColumns),
                 showing = T(t.Showing), dayOverdue = T(t.DayOverdue), daysOverdue = T(t.DaysOverdue), dueToday = T(t.DueToday), dayLeft = T(t.DayLeft),
-                daysLeft = T(t.DaysLeft)
+                daysLeft = T(t.DaysLeft), tooMany = T(t.TooMany)
             }
         };
         return JsonSerializer.Serialize(config, ConfigJsonOptions);

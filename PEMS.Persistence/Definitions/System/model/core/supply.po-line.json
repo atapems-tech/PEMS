@@ -27,7 +27,7 @@
           "inspection-released-by": "InspectionReleasedByUserName"
         },
         "write": true,
-        "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": ["created-by", "updated-by"]
       }
     },
     "fields": [

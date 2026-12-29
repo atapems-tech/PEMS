@@ -171,6 +171,6 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
     private static OperationAnswer Answer<T>(DefinitionOutcome<T> outcome)
     {
         var (success, error) = ServedDefinitions.Answer(outcome);
-        return new(success, error, success || outcome.Errors?.FirstOrDefault() is not { MessageFa: { } fa } first ? null : $"{first.Pointer} {fa}".Trim());
+        return new(success, error, success || outcome.Errors?.FirstOrDefault() is not { } first ? null : $"{first.Pointer} {first.In(persian: true)}".Trim());
     }
 }

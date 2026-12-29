@@ -6,21 +6,15 @@
   "title": { "en": "FMEA analysis lifecycle", "fa": "چرخه‌ی تحلیل FMEA" },
   "description": {
     "en": "A draft is submitted for review, then approved or returned to draft; approving a revision supersedes the earlier approved one of the class.",
-    "fa": "پیش‌نویس برای بازبینی ارسال و سپس تایید می‌شود یا به پیش‌نویس بازمی‌گردد؛ با تایید یک ویرایش، ویرایش تاییدشده‌ی پیشین کلاس جایگزین‌شده می‌شود."
+    "fa": "پیش‌نویس برای بازبینی ارسال و سپس تأیید می‌شود یا به پیش‌نویس بازمی‌گردد؛ با تأیید یک بازنگری، بازنگری تأییدشده‌ی پیشین کلاس جایگزین‌شده می‌شود."
   },
   "payload": {
     "flow": { "slug": "fmea-analysis", "model": "fmea-analysis" },
-    "statuses": [
-      { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true },
-      { "slug": "under-review", "title": { "en": "Under review", "fa": "در حال بازبینی" } },
-      { "slug": "approved", "title": { "en": "Approved", "fa": "تاییدشده" } },
-      { "slug": "superseded", "title": { "en": "Superseded", "fa": "جایگزین‌شده" }, "final": true }
-    ],
+    "statuses": { "use": "reliability.statuses-of-an-analysis" },
     "transitions": [
       { "use": "reliability.submitted-for-review" },
       {
         "slug": "approve",
-        "title": { "en": "Approve", "fa": "تایید" },
         "from": ["under-review"],
         "to": "approved",
         "gate": "approve",
@@ -48,7 +42,7 @@
       { "use": "reliability.returned-to-the-draft" },
       {
         "slug": "supersede",
-        "title": { "en": "Superseded by a newer revision", "fa": "جایگزین‌شده با ویرایش تازه‌تر" },
+        "title": { "en": "Superseded by a newer revision", "fa": "جایگزین‌شده با بازنگری تازه‌تر" },
         "from": ["approved"],
         "to": "superseded",
         "gate": "approve"

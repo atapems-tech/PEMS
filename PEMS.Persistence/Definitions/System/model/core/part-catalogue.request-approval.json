@@ -15,7 +15,7 @@
         "entity": "PartCatalogueRequestApproval",
         "table": { "name": "PartCatalogueRequestApprovals", "key": "RequestApprovalId" },
         "columns": { "request": "PartCatalogueRequestId", "actor": "ActorEmployeeId" },
-        "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+        "system": ["created-by", "updated-by"],
         "write": true
       }
     },

@@ -8,11 +8,7 @@
   "payload": {
     "model": { "module": "production", "slug": "work-center", "titleField": "name" },
     "storage": {
-      "adopt": {
-        "table": { "name": "ProductionWorkCenters", "key": "ProductionWorkCenterId" },
-        "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
-      }
+      "adopt": { "table": { "name": "ProductionWorkCenters", "key": "ProductionWorkCenterId" }, "write": true, "system": ["created-at", "created-by", "is-active", "updated-by"] }
     },
     "fields": [
       { "slug": "code", "title": { "en": "Work center code (e.g. LINE-01)", "fa": "کد مرکز کار (مثلاً LINE-01)" }, "maxLength": 30, "required": true },

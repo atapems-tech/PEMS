@@ -12,9 +12,9 @@ public sealed class LetterTemplateShippedTests
 
     private static JsonArray Rules() => ShippedDefinitions.ContainerPayload("model", "correspondence.letter-template")["rules"]!["validation"]!.AsArray();
 
-    private static bool Refused(string subject, string? body, string? type = null, string priority = "Normal", string confidentiality = "Internal")
+    private static bool Refused(string subject, string? body, string? type = null)
     {
-        var values = new Dictionary<string, object?> { ["name"] = "t", ["subject"] = subject, ["body"] = body, ["letter-type"] = type, ["priority"] = priority, ["confidentiality"] = confidentiality };
+        var values = new Dictionary<string, object?> { ["name"] = "t", ["subject"] = subject, ["body"] = body, ["letter-type"] = type, ["priority"] = "Normal", ["confidentiality"] = "Internal" };
         return Rules().Any(r => ExpressionCompiler.Compile((string)r!["when"]!, ["values"]).EvaluateCondition(new ExpressionContext(new Dictionary<string, object?> { ["values"] = values }, new DateTime(2026, 12, 24))));
     }
 
@@ -38,9 +38,9 @@ public sealed class LetterTemplateShippedTests
         Assert.False(Refused("Plain", null, "Incoming"));
         Assert.True(Refused("Re {{Bogus}}", null));
         Assert.True(Refused("Re", "<p>{{Other}}</p>"));
-        Assert.True(Refused("Re", null, "Fax"));
-        Assert.True(Refused("Re", null, priority: "Now"));
-        Assert.True(Refused("Re", null, confidentiality: "Open"));
+        // a word that is no choice is refused by the field itself
+        Assert.All(new[] { "letter-type", "priority", "confidentiality" },
+            slug => Assert.False((bool)Template()["fields"]!.AsArray().Single(f => (string?)f!["slug"] == slug)!["newValues"]!));
         Assert.Contains("{{SenderName}}", (string?)Rules()[^1]!["message"]!["en"]);
         Assert.Contains("{{SenderName}}", (string?)Rules()[^1]!["message"]!["fa"]);
     }

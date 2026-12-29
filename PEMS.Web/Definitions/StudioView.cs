@@ -54,7 +54,7 @@ public sealed partial class StudioView
 
     /// <summary>What is wrong with a part, all findings in it together; null when nothing is.</summary>
     public string? ProblemAt(string pointer)
-        => _problems.Where(p => p.Pointer == pointer || p.Pointer.StartsWith(pointer + "/", StringComparison.Ordinal)).Select(p => p.Message).Distinct().Take(3)
+        => _problems.Where(p => p.Pointer == pointer || p.Pointer.StartsWith(pointer + "/", StringComparison.Ordinal)).Select(p => p.In(Persian)).Distinct().Take(3)
             .ToList() is { Count: > 0 } wrong
             ? string.Join(" ", wrong) : null;
 

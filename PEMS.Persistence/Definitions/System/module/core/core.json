@@ -4,10 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Core platform", "fa": "هسته‌ی سامانه" },
-  "description": {
-    "en": "What belongs to no module of its own: the shared definitions of the platform.",
-    "fa": "آنچه به هیچ ماژول جداگانه‌ای تعلق ندارد: تعریف‌های مشترک سامانه."
-  },
+  "description": { "en": "What belongs to no module of its own: the shared definitions of the platform.", "fa": "آنچه به هیچ ماژول جداگانه‌ای تعلق ندارد: تعریف‌های مشترک سامانه." },
   "payload": {
     "module": { "slug": "core", "enabled": true },
     "shared": {
@@ -46,16 +43,10 @@
         "grid": "/d/definition-schema-grid?f.ref=eq:{shown}|url}}@stored&f.pointer=eq:/",
         "idField": "rowId",
         "columns": [
-          { "key": "name", "header": { "en": "Part", "fa": "بخش" }, "sortable": false, "filterable": false },
+          { "key": "title", "header": { "en": "Part", "fa": "بخش" }, "sortable": false, "filterable": false },
           { "key": "description", "header": { "en": "What it says", "fa": "چه می‌گوید" }, "width": 420, "sortable": false, "filterable": false },
           { "key": "present", "header": { "en": "Written", "fa": "نوشته‌شده" }, "width": 100, "sortable": false, "filterable": false, "type": "bool" },
-          {
-            "width": 160,
-            "actions": [
-              { "key": "open", "url": "{raw.openUrl}", "showWhen": "row.openUrl != ''", "icon": "bi-box-arrow-in-down-right" },
-              { "key": "edit", "url": "{raw.editUrl}", "showWhen": "row.editUrl != ''" }
-            ]
-          }
+          { "width": 160, "actions": [{ "use": "core.open-problem" }, { "key": "edit", "url": "{raw.editUrl}", "showWhen": "row.editUrl != ''" }] }
         ],
         "texts": { "empty": { "en": "Nothing to show yet", "fa": "هنوز چیزی برای نمایش نیست" } }
       },
@@ -78,7 +69,7 @@
         "columns": [
           { "key": "pointer", "header": { "en": "Where", "fa": "کجا" }, "width": 200, "sortable": false, "filterable": false },
           { "key": "message", "header": { "en": "Problem", "fa": "مشکل" }, "width": 420, "sortable": false, "filterable": false },
-          { "width": 120, "actions": [{ "key": "open", "url": "{raw.openUrl}", "showWhen": "row.openUrl != ''", "icon": "bi-box-arrow-in-down-right" }] }
+          { "width": 120, "actions": [{ "use": "core.open-problem" }] }
         ],
         "texts": { "empty": { "en": "No problems", "fa": "مشکلی نیست" } }
       },
@@ -183,7 +174,24 @@
           ]
         },
         "bindings": { "fill": { "source": "/d/{page}-state?f.ref=eq:core:{kind}:{{params.key|url}}@stored&f.done=eq:{{params.done|url}}" } }
-      }
+      },
+      "report-filters": [
+        { "name": "projectId", "kind": "select", "source": "/d/report-projects", "labelField": "label" },
+        { "name": "disciplineId", "kind": "select", "source": "/d/report-disciplines", "labelField": "label" },
+        { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date" },
+        { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date" }
+      ],
+      "of-the-period": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
+      "discard-import": {
+        "columns": 1,
+        "openIn": "dialog",
+        "title": { "en": "Discard the batch", "fa": "حذف دسته" },
+        "submitLabel": { "en": "Discard the whole batch", "fa": "حذف کل دسته" },
+        "record": "id"
+      },
+      "excel-file": { "name": "file", "kind": "file", "label": { "en": "Excel file (.xlsx)", "fa": "فایل Excel (.xlsx)" }, "required": true },
+      "date-and-time": { "pattern": { "en": "Type the date and the time as YYYY-MM-DD HH:mm.", "fa": "تاریخ و ساعت را به شکل YYYY-MM-DD HH:mm بنویسید." } },
+      "open-problem": { "key": "open", "url": "{raw.openUrl}", "showWhen": "row.openUrl != ''", "icon": "bi-box-arrow-in-down-right" }
     },
     "settings": {
       "userMenu": [
@@ -235,14 +243,27 @@
     },
     "permissions": {
       "core-entities": {
-        "title": { "en": "Tables of the module: who may write which fields from a feed or an import", "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد" },
+        "title": {
+          "en": "Tables of the module: who may write which fields from a feed or an import",
+          "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد"
+        },
         "payload": {
           "module": "Core",
           "entities": {
             "Project": {
               "fields": [
-                "ProjectCode", "ProjectName", "ClientName", "Location", "StartDate", "EndDate", "Status", "IsActive", "CreatedDate", "PlantCode",
-                "UnitCode", "JobNumber"
+                "ProjectCode",
+                "ProjectName",
+                "ClientName",
+                "Location",
+                "StartDate",
+                "EndDate",
+                "Status",
+                "IsActive",
+                "CreatedDate",
+                "PlantCode",
+                "UnitCode",
+                "JobNumber"
               ]
             }
           }

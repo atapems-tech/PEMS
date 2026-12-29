@@ -74,7 +74,13 @@
             }
           ]
         }
-      }
+      },
+      "fields-of-an-item": [
+        { "slug": "code", "maxLength": 30, "required": true, "unique": true },
+        { "slug": "title", "maxLength": 100, "required": true },
+        { "slug": "title-fa", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100 },
+        { "slug": "display-order", "type": "number" }
+      ]
     },
     "access": {
       "rows-without-delete": { "models": ["services.day-labour-worker", "services.quota-delivery-line"], "rights": ["create", "edit"] },

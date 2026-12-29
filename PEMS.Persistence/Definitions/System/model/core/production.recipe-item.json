@@ -7,13 +7,7 @@
   "description": { "en": "The materials of a recipe, on the ProductionRecipeItems table.", "fa": "مواد یک دستور ساخت، روی جدول ProductionRecipeItems." },
   "payload": {
     "model": { "module": "production", "slug": "recipe-item", "titleField": "material-name" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "ProductionRecipeItems", "key": "ProductionRecipeItemId" },
-        "write": true,
-        "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "ProductionRecipeItems", "key": "ProductionRecipeItemId" }, "write": true, "system": ["created-by", "updated-by"] } },
     "fields": [
       { "slug": "production-recipe", "type": "lookup", "title": { "en": "Recipe ID", "fa": "فرمول" }, "target": "production.recipe", "required": true },
       { "slug": "sequence-no", "type": "number", "title": { "en": "Sequence", "fa": "ترتیب" }, "default": 10, "min": 1, "defaultInsteadOfRefuse": true },

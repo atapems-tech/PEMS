@@ -31,7 +31,7 @@
           {
             "when": "values['training-required'] == true and values['training-completed'] == false",
             "message": {
-              "fa": "این MOC نیاز به آموزش دارد و هنوز تکمیل نشده - قبل از بستن باید آموزش انجام بشه.",
+              "fa": "این MOC نیاز به آموزش دارد و هنوز تکمیل نشده - پیش از بستن باید آموزش انجام شود.",
               "en": "This MOC needs training that is not completed yet; the training must be done before it is closed."
             }
           }
@@ -75,13 +75,7 @@
       },
       { "slug": "approve", "use": "approval", "to": "approved", "condition": "record['risk-level'] != 'high'" },
       { "slug": "approve-high", "use": "approval", "to": "pending-senior-approval", "condition": "record['risk-level'] == 'high'" },
-      {
-        "slug": "reject",
-        "title": { "fa": "رد", "en": "Reject" },
-        "from": ["pending-approval"],
-        "to": "rejected",
-        "roles": ["SystemAdmin", "EngineeringSupervisor", "EngineeringManager"]
-      },
+      { "slug": "reject", "from": ["pending-approval"], "to": "rejected", "roles": ["SystemAdmin", "EngineeringSupervisor", "EngineeringManager"] },
       {
         "slug": "senior-approve",
         "title": { "fa": "تأیید", "en": "Approve" },

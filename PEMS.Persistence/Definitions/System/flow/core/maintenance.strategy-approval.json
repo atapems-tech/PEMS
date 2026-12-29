@@ -3,7 +3,7 @@
   "key": "maintenance.strategy-approval",
   "appKey": "core",
   "version": 1,
-  "title": { "fa": "تایید استراتژی نگهداری (RCM)", "en": "Maintenance strategy approval (RCM)" },
+  "title": { "fa": "تأیید استراتژی نگهداری (RCM)", "en": "Maintenance strategy approval (RCM)" },
   "payload": {
     "flow": { "slug": "strategy-approval", "of": "maintenance.strategy" },
     "statuses": [
@@ -12,22 +12,8 @@
       { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
     ],
     "transitions": [
-      {
-        "slug": "approve",
-        "title": { "fa": "تأیید", "en": "Approve" },
-        "from": ["strategyreview"],
-        "to": "completed",
-        "action": "Approve",
-        "roles": ["SystemAdmin", "EngineeringSupervisor", "EngineeringManager"]
-      },
-      {
-        "slug": "reject",
-        "title": { "fa": "رد", "en": "Reject" },
-        "from": ["strategyreview"],
-        "to": "rejected",
-        "action": "Reject",
-        "roles": ["SystemAdmin", "EngineeringSupervisor", "EngineeringManager"]
-      }
+      { "slug": "approve", "from": ["strategyreview"], "to": "completed", "action": "Approve", "roles": ["SystemAdmin", "EngineeringSupervisor", "EngineeringManager"] },
+      { "slug": "reject", "from": ["strategyreview"], "to": "rejected", "action": "Reject", "roles": ["SystemAdmin", "EngineeringSupervisor", "EngineeringManager"] }
     ],
     "legacy": {
       "workflow": "maintenance-strategy-approval",

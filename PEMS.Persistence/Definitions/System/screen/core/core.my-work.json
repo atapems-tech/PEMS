@@ -70,7 +70,7 @@
                   "tone": "info",
                   "text": {
                     "en": "No time limit (SLA) is configured for these stages, so due dates and overdue status are not shown.",
-                    "fa": "برای این مرحله‌ها مهلت (SLA) تعریف نشده است؛ بنابراین سررسید و وضعیت «عقب‌افتاده» نمایش داده نمی‌شود."
+                    "fa": "برای این مرحله‌ها مهلت (SLA) تعریف نشده است؛ بنابراین سررسید و وضعیت «معوق» نمایش داده نمی‌شود."
                   }
                 }
               ]

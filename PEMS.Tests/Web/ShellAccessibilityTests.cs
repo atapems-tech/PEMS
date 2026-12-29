@@ -157,10 +157,11 @@ public class ShellAccessibilityTests
     // ------------------------------------------------------------------ status page
 
     [Fact]
-    public void PageHost_IsAnonymousAccessible_ButChallengesAPageThatIsNotPublic()
+    public void PageHost_AsksForASignIn()
     {
         var method = typeof(PEMS.Web.Controllers.PageHostController).GetMethod("Index")!;
-        Assert.NotEmpty(method.GetCustomAttributes(typeof(Microsoft.AspNetCore.Authorization.AllowAnonymousAttribute), inherit: true));   // so a 404 does not redirect to the login
+        Assert.Empty(method.GetCustomAttributes(typeof(Microsoft.AspNetCore.Authorization.AllowAnonymousAttribute), inherit: true));
+        Assert.NotEmpty(method.DeclaringType!.GetCustomAttributes(typeof(Microsoft.AspNetCore.Authorization.AuthorizeAttribute), inherit: true));
         Assert.Contains("Challenge()", Read("PEMS.Web/Controllers/PageHostController.cs"));
     }
 

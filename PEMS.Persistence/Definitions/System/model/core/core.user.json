@@ -11,14 +11,7 @@
   "payload": {
     "model": { "module": "core", "slug": "user", "titleField": "user-name" },
     "menu": { "in": "admin.sub.access", "order": 10, "key": "admin.users", "icon": "bi-people", "page": "users" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "AspNetUsers", "key": "Id" },
-        "columns": { "employee-id": "EmployeeId" },
-        "write": false,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "AspNetUsers", "key": "Id" }, "columns": { "employee-id": "EmployeeId" }, "write": false, "system": ["created-at", "is-active"] } },
     "fields": [
       { "slug": "user-name", "title": { "en": "User name", "fa": "نام کاربری" }, "maxLength": 256 },
       { "slug": "full-name", "title": { "en": "Full name", "fa": "نام کامل" }, "multiline": true, "required": true },
@@ -253,13 +246,7 @@
           "content": [{ "id": "grid", "list": "data-grid", "settings": { "variant": "minimal" } }]
         },
         "rows": {
-          "as": {
-            "userName": "user-name",
-            "fullName": "full-name",
-            "email": "email",
-            "isActive": "is-active",
-            "lastLoginDate": "last-login-date"
-          },
+          "as": { "userName": "user-name", "fullName": "full-name", "email": "email", "isActive": "is-active", "lastLoginDate": "last-login-date" },
           "search": ["user-name", "full-name", "email"],
           "sort": ["user-name"],
           "where": { "is-active": { "in": ["param:onlyActive?", true] } },
@@ -268,10 +255,7 @@
             { "name": "adminRoles", "model": "core.user-role", "parent": "user", "where": { "role.name": "SystemAdmin" } },
             { "name": "locks", "model": "core.user", "parent": "id", "on": "id", "where": { "lockout-end": { "gt": "$utcnow" } } }
           ],
-          "computed": [
-            { "name": "lockedOut", "expression": "row.locks > 0" },
-            { "name": "isAdmin", "expression": "row.adminRoles > 0" }
-          ]
+          "computed": [{ "name": "lockedOut", "expression": "row.locks > 0" }, { "name": "isAdmin", "expression": "row.adminRoles > 0" }]
         },
         "actions": {
           "users-toggle": {

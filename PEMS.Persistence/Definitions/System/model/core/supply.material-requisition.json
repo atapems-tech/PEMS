@@ -78,7 +78,7 @@
           "package": "ProcurementPackageId"
         },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": null }
+        "system": ["created-at", "created-by", "is-active"]
       }
     },
     "fields": [
@@ -246,9 +246,8 @@
         "args": { "id": "mrs", "idField": "mrNumber" },
         "rows": {
           "computed": [{ "name": "status", "expression": "row.state", "texts": "supply.material-requisition.state" }],
-          "fields": ["mr-number", "state"],
-          "where": { "discipline-id": "param:disciplineId", "project-id": "param:projectId?" },
-          "as": { "mrNumber": "mr-number" }
+          "fields": ["mrNumber", "state"],
+          "where": { "discipline-id": "param:disciplineId", "project-id": "param:projectId?" }
         }
       },
       "equipment-mrs": {

@@ -20,7 +20,7 @@
       "erm-finding": {
         "columns": ["auditCode", "findingClass", { "key": "text", "width": 280 }, "dueOn"],
         "buttons": ["edit", "toggle"],
-        "new": { "fa": "جدید: یافته‌های ممیزی", "en": "New: Audit findings" },
+        "new": { "fa": "جدید: یافته‌ی ممیزی", "en": "New: Audit finding" },
         "rows": {
           "title": { "fa": "فهرست یافته‌های ممیزی", "en": "Audit findings list" },
           "search": ["text", "capa-ref", "text-fa"],
@@ -40,8 +40,8 @@
       "erm-finding": {
         "openIn": "dialog",
         "warnOnLeave": true,
-        "create": { "title": { "fa": "جدید: یافته‌های ممیزی", "en": "New: Audit findings" } },
-        "edit": { "title": { "fa": "ویرایش: یافته‌های ممیزی", "en": "Edit: Audit findings" }, "actionKey": "erm-finding-update" },
+        "create": { "title": { "fa": "جدید: یافته‌ی ممیزی", "en": "New: Audit finding" } },
+        "edit": { "title": { "fa": "ویرایش: یافته‌ی ممیزی", "en": "Edit: Audit finding" }, "actionKey": "erm-finding-update" },
         "fields": ["audit", "finding-class", "text", "text-fa", "due-on", "capa-ref"]
       }
     }

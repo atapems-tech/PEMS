@@ -12,22 +12,8 @@
       { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true, "aside": true }
     ],
     "transitions": [
-      {
-        "slug": "complete",
-        "title": { "fa": "تکمیل", "en": "Complete" },
-        "from": ["buyerreview"],
-        "to": "completed",
-        "action": "Complete",
-        "roles": ["PRC.Buyer", "PRC.Manager"]
-      },
-      {
-        "slug": "cancel",
-        "title": { "fa": "لغو", "en": "Cancel" },
-        "from": ["buyerreview"],
-        "to": "cancelled",
-        "action": "Cancel",
-        "roles": ["PRC.Buyer", "PRC.Manager"]
-      }
+      { "slug": "complete", "from": ["buyerreview"], "to": "completed", "action": "Complete", "roles": ["PRC.Buyer", "PRC.Manager"] },
+      { "slug": "cancel", "from": ["buyerreview"], "to": "cancelled", "action": "Cancel", "roles": ["PRC.Buyer", "PRC.Manager"] }
     ],
     "legacy": {
       "workflow": "supply-pre-procurement",

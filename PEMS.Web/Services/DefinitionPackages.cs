@@ -114,7 +114,7 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
         }
         catch (PackageRefusedException e)
         {
-            var refused = DefaultTexts.Format("package.refused", e.Message);   // the texts are in default-texts.json
+            var refused = DefaultTexts.Format("package.refused", e.Reason);   // the texts are in default-texts.json
             return DefinitionPackageFile.Refused(Both(refused));
         }
     }

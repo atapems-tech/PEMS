@@ -73,7 +73,7 @@
     "statuses": [
       { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
       { "slug": "submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" } },
-      { "slug": "approved", "title": { "en": "Approved", "fa": "تاییدشده" } },
+      { "slug": "approved", "title": { "en": "Approved", "fa": "تأییدشده" } },
       { "slug": "reserved", "title": { "fa": "رزروشده", "en": "Reserved" } },
       { "slug": "partially-issued", "title": { "fa": "تحویل بخشی", "en": "Partially issued" } },
       { "slug": "issued", "title": { "en": "Issued", "fa": "صادرشده" } },
@@ -89,7 +89,7 @@
         "from": ["submitted"],
         "to": "submitted",
         "gate": "set-approved",
-        "condition": "user.employee != record['requested-by']",
+        "deny": [{ "use": "organization.not-own-request" }],
         "inbox": false,
         "effects": [
           {
@@ -108,22 +108,17 @@
       },
       {
         "slug": "approve",
-        "title": { "fa": "تأیید", "en": "Approve" },
         "from": ["submitted"],
         "to": "approved",
         "gate": "approve",
-        "condition": "user.employee != record['requested-by']",
+        "deny": [{ "use": "organization.not-own-request" }],
         "guards": [
           {
             "when": "counts.unset == 0 and counts.positive == 0",
             "message": { "fa": "حداقل یک خط باید مقدار تأییدشده‌ی مثبت داشته باشد.", "en": "At least one line must have a positive approved quantity." },
             "counts": {
               "unset": { "model": "warehouse.store-requisition-line", "match": { "store-requisition": "id" }, "where": { "is-active": true, "approved-quantity": null } },
-              "positive": {
-                "model": "warehouse.store-requisition-line",
-                "match": { "store-requisition": "id" },
-                "where": { "is-active": true, "approved-quantity": { "gt": 0 } }
-              }
+              "positive": { "model": "warehouse.store-requisition-line", "match": { "store-requisition": "id" }, "where": { "is-active": true, "approved-quantity": { "gt": 0 } } }
             }
           }
         ],
@@ -211,7 +206,7 @@
         "from": ["reserved", "partially-issued"],
         "to": "partially-issued",
         "gate": "issue",
-        "condition": "user.employee != record['requested-by']",
+        "deny": [{ "use": "organization.not-own-request" }],
         "effects": [
           {
             "kind": "consume",
@@ -273,14 +268,7 @@
           { "use": "log" }
         ]
       },
-      {
-        "slug": "close",
-        "title": { "fa": "بستن", "en": "Close" },
-        "from": ["issued"],
-        "to": "closed",
-        "gate": "close",
-        "effects": [{ "use": "release" }, { "use": "log" }]
-      },
+      { "slug": "close", "from": ["issued"], "to": "closed", "gate": "close", "effects": [{ "use": "release" }, { "use": "log" }] },
       {
         "slug": "close-short",
         "title": { "fa": "بستن با کسری", "en": "Close with a shortage" },
@@ -296,17 +284,9 @@
           }
         ]
       },
-      {
-        "slug": "reject",
-        "title": { "fa": "رد", "en": "Reject" },
-        "from": ["draft", "submitted", "approved"],
-        "to": "rejected",
-        "gate": "reject",
-        "effects": [{ "use": "release" }, { "use": "log" }]
-      },
+      { "slug": "reject", "from": ["draft", "submitted", "approved"], "to": "rejected", "gate": "reject", "effects": [{ "use": "release" }, { "use": "log" }] },
       {
         "slug": "cancel",
-        "title": { "fa": "لغو", "en": "Cancel" },
         "from": ["draft", "submitted", "approved", "reserved"],
         "to": "cancelled",
         "gate": "cancel",

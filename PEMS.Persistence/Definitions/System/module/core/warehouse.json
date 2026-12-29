@@ -266,7 +266,7 @@
           "grants": [
             {
               "roles": ["WH.Storekeeper"],
-              "permissions": ["IRN.Create", "InventoryMasterData.Create", "MaterialItem.Create", "StoreRequisition.Create", "StoreRequisition.Edit"]
+              "permissions": ["IRN.Create", "InventoryMasterData.Create", "MaterialItem.Create", "StoreRequisition.Create"]
             },
             {
               "roles": ["WH.Manager", "WH.Storekeeper"],

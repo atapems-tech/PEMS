@@ -7,14 +7,7 @@
   "description": { "en": "Two permissions one person may not hold together, on the SoDPolicies table.", "fa": "دو مجوزی که یک نفر نباید با هم داشته باشد، روی جدول SoDPolicies." },
   "payload": {
     "model": { "module": "core", "slug": "sod-policy", "titleField": "description" },
-    "storage": {
-      "adopt": {
-        "entity": "SoDPolicy",
-        "table": { "name": "SoDPolicies", "key": "SoDPolicyId" },
-        "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
-      }
-    },
+    "storage": { "adopt": { "entity": "SoDPolicy", "table": { "name": "SoDPolicies", "key": "SoDPolicyId" }, "write": true, "system": ["created-at", "is-active"] } },
     "fields": [
       { "slug": "permission-a", "type": "lookup", "title": { "en": "Permission A", "fa": "مجوز اول" }, "target": "core.permission", "required": true },
       { "slug": "permission-b", "type": "lookup", "title": { "en": "Permission B", "fa": "مجوز دوم" }, "target": "core.permission", "required": true },
@@ -54,8 +47,8 @@
         "rows": {
           "title": { "en": "Separation of duties rows", "fa": "ردیف‌های تفکیک وظایف" },
           "description": { "en": "The rows of the separation of duties grid", "fa": "ردیف‌های جدول تفکیک وظایف" },
-          "fields": ["description", "is-active", "permission-a", "permission-b"],
-          "as": { "isActive": "is-active", "permissionAId": "permission-a", "permissionBId": "permission-b", "soDPolicyId": "id" },
+          "fields": ["description", "isActive", "permission-a", "permission-b"],
+          "as": { "permissionAId": "permission-a", "permissionBId": "permission-b", "soDPolicyId": "id" },
           "lookups": { "permissionA": "permission-a.name", "permissionB": "permission-b.name" }
         },
         "actions": {

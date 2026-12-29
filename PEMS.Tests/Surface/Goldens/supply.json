@@ -1438,7 +1438,7 @@
             "field": "overdue-weight",
             "header": {
               "en": "Weight of overdue documents",
-              "fa": "وزن مدارک دیرکرد"
+              "fa": "وزن مدارک معوق"
             }
           },
           {
@@ -15183,7 +15183,7 @@
           "kind": "number",
           "label": {
             "en": "Weight of overdue documents",
-            "fa": "وزن مدارک دیرکرد"
+            "fa": "وزن مدارک معوق"
           },
           "labelHidden": false,
           "max": 1,
@@ -15343,7 +15343,7 @@
           "kind": "number",
           "label": {
             "en": "Weight of overdue documents",
-            "fa": "وزن مدارک دیرکرد"
+            "fa": "وزن مدارک معوق"
           },
           "labelHidden": false,
           "max": 1,
@@ -38264,7 +38264,7 @@
               "filterable": true,
               "header": {
                 "en": "Weight of overdue documents",
-                "fa": "وزن مدارک دیرکرد"
+                "fa": "وزن مدارک معوق"
               },
               "hidden": false,
               "hideZero": false,
@@ -38388,7 +38388,7 @@
               "key": "overdue-weight",
               "label": {
                 "en": "Weight of overdue documents",
-                "fa": "وزن مدارک دیرکرد"
+                "fa": "وزن مدارک معوق"
               },
               "type": "number"
             },
@@ -42435,10 +42435,20 @@
       "supply.mr-quotation": {
         "fields": {
           "approval": {
-            "default": "Pending"
+            "choices": [
+              "approved",
+              "pending",
+              "rejected"
+            ],
+            "default": "pending"
           },
           "commercial": {
-            "default": "Pending"
+            "choices": [
+              "failed",
+              "passed",
+              "pending"
+            ],
+            "default": "pending"
           },
           "currency": {
             "default": "USD"
@@ -42460,7 +42470,12 @@
           "quoted-amount": {},
           "requisition": {},
           "technical": {
-            "default": "Pending"
+            "choices": [
+              "failed",
+              "passed",
+              "pending"
+            ],
+            "default": "pending"
           },
           "vendor-name": {}
         },
@@ -92082,7 +92097,7 @@
         "approved": {
           "title": {
             "en": "Approved",
-            "fa": "تاییدشده"
+            "fa": "تأییدشده"
           }
         },
         "completed": {
@@ -92414,7 +92429,7 @@
         "approved": {
           "title": {
             "en": "Approved",
-            "fa": "تاییدشده"
+            "fa": "تأییدشده"
           }
         },
         "cancelled": {
@@ -92467,7 +92482,7 @@
           "roles": [],
           "title": {
             "en": "Approved",
-            "fa": "تاییدشده"
+            "fa": "تأییدشده"
           },
           "to": "approved"
         },
@@ -92683,7 +92698,7 @@
         "approved": {
           "title": {
             "en": "Approved",
-            "fa": "تاییدشده"
+            "fa": "تأییدشده"
           }
         },
         "cancelled": {
@@ -92734,7 +92749,7 @@
           "roles": [],
           "title": {
             "en": "Approve",
-            "fa": "تایید"
+            "fa": "تأیید"
           },
           "to": "approved"
         },

@@ -10,7 +10,7 @@
   },
   "payload": {
     "model": { "module": "production", "slug": "batch", "titleField": "batch-number" },
-    "shared": { "duties": { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } } },
+    "shared": { "duties": { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "text:batch-{id}" } } },
     "storage": {
       "adopt": {
         "entity": "ProductionBatch",
@@ -25,7 +25,7 @@
           }
         },
         "write": true,
-        "system": { "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "is-active": null }
+        "system": ["created-at", "created-by", "updated-by"]
       }
     },
     "fields": [

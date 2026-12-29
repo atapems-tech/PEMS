@@ -45,7 +45,6 @@
         { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
         { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
       ],
-      "system-columns": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
       "columns-of-a-relationship": [
         { "key": "nodeType", "header": { "en": "Type", "fa": "نوع" } },
         { "key": "label", "header": { "en": "Label", "fa": "عنوان" }, "width": 220 },

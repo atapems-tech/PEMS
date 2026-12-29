@@ -23,7 +23,7 @@
           "inventory-transaction": "InventoryTransactionId"
         },
         "write": true,
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
+        "system": []
       }
     },
     "fields": [
@@ -145,13 +145,7 @@
               "map": { "orderId": "order", "productionRunId": "run", "materialItemId": "material", "uomId": "uom" },
               "values": { "orderId": "step:run.order" }
             },
-            {
-              "as": "given",
-              "handler": "record.read",
-              "when": "not isEmpty(values.productionBatchId)",
-              "model": "production.batch",
-              "id": "field:productionBatchId"
-            },
+            { "as": "given", "handler": "record.read", "when": "not isEmpty(values.productionBatchId)", "model": "production.batch", "id": "field:productionBatchId" },
             {
               "as": "added",
               "handler": "record.create",
@@ -166,7 +160,29 @@
               "parameters": { "use": "output" },
               "values": { "id": "literal:", "employeeId": "context:employeeId", "batchId": "step:made.id" }
             },
-            { "use": "production.logged", "with": { "event": "OutputRecorded", "details": { "fa": "{quantity} به بچ {given.batch-number}{made.batch-number}", "en": "{quantity} to batch {given.batch-number}{made.batch-number}" } } }
+            {
+              "handler": "access.record",
+              "when": "isEmpty(values.productionBatchId)",
+              "resource": "Production",
+              "action": "Create",
+              "reason": "Created the batch",
+              "values": { "resourceId": "text:batch-{made.id}" }
+            },
+            {
+              "handler": "access.record",
+              "when": "not isEmpty(values.productionBatchId)",
+              "resource": "Production",
+              "action": "Edit",
+              "reason": "Added an output to the batch",
+              "values": { "resourceId": "text:batch-{productionBatchId}" }
+            },
+            {
+              "use": "production.logged",
+              "with": {
+                "event": "OutputRecorded",
+                "details": { "fa": "{quantity} به بچ {given.batch-number}{made.batch-number}", "en": "{quantity} to batch {given.batch-number}{made.batch-number}" }
+              }
+            }
           ]
         },
         "columns": 1,
@@ -231,7 +247,12 @@
                   "stamp": "last-updated",
                   "ledger": {
                     "use": "production.stock-movement",
-                    "with": { "type": "Receipt", "reference": "ProductionOutput", "reason": "fillTokens(step.texts.why, 'batch', coalesce(posted.batchNumber, ''))", "batch": "record.batch" }
+                    "with": {
+                      "type": "Receipt",
+                      "reference": "ProductionOutput",
+                      "reason": "fillTokens(step.texts.why, 'batch', coalesce(posted.batchNumber, ''))",
+                      "batch": "record.batch"
+                    }
                   },
                   "create": true
                 }

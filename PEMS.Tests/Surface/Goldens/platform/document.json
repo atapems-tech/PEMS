@@ -150,7 +150,7 @@
             "field": "revision",
             "header": {
               "en": "Revision",
-              "fa": "رویژن"
+              "fa": "بازنگری"
             }
           },
           {
@@ -231,7 +231,7 @@
             "field": "revision",
             "header": {
               "en": "Revision",
-              "fa": "رویژن"
+              "fa": "بازنگری"
             }
           },
           {
@@ -2587,7 +2587,7 @@
       },
       "title": {
         "en": "Document Revision",
-        "fa": "رویژن مدارک"
+        "fa": "بازنگری مدارک"
       }
     },
     "/p/document-workflow": {
@@ -2915,7 +2915,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -3060,7 +3060,7 @@
       "rule": "Perm:EngineeringDocuments.View",
       "title": {
         "en": "Document Revision",
-        "fa": "ویرایش مدرک"
+        "fa": "بازنگری مدرک"
       },
       "titleKey": "Document Revision",
       "url": "/p/document-revisions"

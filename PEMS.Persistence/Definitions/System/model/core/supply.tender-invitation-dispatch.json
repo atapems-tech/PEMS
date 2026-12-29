@@ -16,7 +16,7 @@
         "table": { "name": "TenderInvitationDispatches", "key": "TenderInvitationDispatchId" },
         "columns": { "dispatch-status": "Status", "queued-by": "QueuedByUserName" },
         "write": true,
-        "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": ["created-by", "updated-by"]
       }
     },
     "fields": [
@@ -34,7 +34,7 @@
         "default": "Queued",
         "choices": [
           { "slug": "queued", "value": "Queued", "title": { "en": "Queued", "fa": "در صف ارسال" } },
-          { "slug": "sent", "value": "Sent", "title": { "en": "Sent", "fa": "ارسال‌شده" } },
+          { "slug": "sent", "value": "Sent" },
           { "slug": "failed", "value": "Failed", "title": { "en": "Failed", "fa": "ناموفق" } },
           { "slug": "skipped", "value": "Skipped", "title": { "en": "Skipped (no email)", "fa": "ردشده (بدون ایمیل)" } }
         ]

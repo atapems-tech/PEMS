@@ -11,7 +11,7 @@
       "adopt": {
         "entity": "EmployeeCertification",
         "table": { "name": "EmployeeCertifications", "key": "EmployeeCertificationId" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": ["created-at", "is-active"],
         "write": true
       }
     },
@@ -65,7 +65,7 @@
         "fields": [
           { "field": "certification", "optionsFrom": "employee-certification-choices" },
           { "field": "certificate-number", "maxLength": 100 },
-          { "field": "issuer", "maxLength": 200 },
+          { "field": "issuer" },
           { "field": "issue-date" },
           { "field": "expiry-date" }
         ]

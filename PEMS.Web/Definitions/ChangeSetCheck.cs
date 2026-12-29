@@ -174,10 +174,8 @@ public sealed partial class ChangeSetService
 
     private static ChangeSetText Invalid(DefinitionFieldError error)
     {
-        var text = ChangeSetText.Of("changeSet.invalid", error.Pointer, error.Message);
-        var fa = error.MessageFa is null ? text.Fa : error.Pointer.Length == 0 ? error.MessageFa
-            : ChangeSetText.Of("changeSet.invalid", error.Pointer, error.MessageFa).Fa;
-        return new(text.En.Trim(), fa);
+        var fa = error.In(persian: true);
+        return new($"{error.Pointer} {error.Message}".Trim(), error.Pointer.Length == 0 ? fa : ChangeSetText.Of("changeSet.invalid", error.Pointer, fa).Fa);
     }
 
     private async Task ImpactAsync(CheckedDraft draft, string? flat, IReadOnlyList<ChangedDefinition> changed, DraftedDefinitions together,

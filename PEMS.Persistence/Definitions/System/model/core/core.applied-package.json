@@ -39,14 +39,7 @@
       "icon": "bi-box-seam",
       "page": "migrator-history"
     },
-    "storage": {
-      "adopt": {
-        "table": { "name": "AppliedPackages", "key": "AppliedPackageId" },
-        "write": false,
-        "columns": { "applied-at": "AppliedAtUtc" },
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "AppliedPackages", "key": "AppliedPackageId" }, "write": false, "columns": { "applied-at": "AppliedAtUtc" }, "system": [] } },
     "fields": [
       { "slug": "applied-at", "title": { "en": "Run (UTC)", "fa": "اجرا (UTC)" }, "type": "datetime" },
       { "slug": "kind", "maxLength": 20, "choices": "used" },

@@ -10,8 +10,6 @@
 @code {
     [Parameter, EditorRequired] public UploaderOptions Options { get; set; } = default!;
 
-    private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
-
     /// <summary>What the script reads: the limit, the allowed types and every text in the language of the request.</summary>
     private string Config()
     {

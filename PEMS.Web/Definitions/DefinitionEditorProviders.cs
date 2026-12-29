@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Definitions;
+using PEMS.UI.Abstractions;
 using PEMS.UI.Manifest;
 
 namespace PEMS.Web.Definitions;
@@ -91,7 +92,7 @@ public sealed class DefinitionSchemaGridProvider(IServiceScopeFactory scopes,
             return (object)new Dictionary<string, object?>
             {
                 ["rowId"] = reference + "|" + pointer + "|" + p.Name,
-                ["name"] = p.Name, ["type"] = p.Type, ["required"] = p.Required, ["present"] = present,
+                ["name"] = p.Name, ["title"] = DefaultTexts.In(InputName(p.Name), IsPersian ? "fa" : "en"), ["type"] = p.Type, ["required"] = p.Required, ["present"] = present,
                 ["seen"] = p.Seen > 0 ? $"{p.Present}/{p.Seen}" : "", ["examples"] = string.Join(" | ", p.Examples),
                 ["description"] = string.Join(" ", new[] { p.Description, reason }.Where(t => !string.IsNullOrEmpty(t))), ["source"] = p.Source,
                 ["pointer"] = at, ["editUrl"] = at.Length == 0 || reason is not null ? "" : DefinitionEditorLinks.Edit(reference, at, type, pointer),
@@ -182,7 +183,7 @@ public sealed class DefinitionProblemsGridProvider(IServiceScopeFactory scopes) 
             var parent = JsonPointer.Parent(inside);
             return (object)new Dictionary<string, object?>
             {
-                ["rowId"] = reference + "|" + i, ["pointer"] = pointer, ["code"] = p.Code, ["message"] = ServedDefinitions.TextOf(p),
+                ["rowId"] = reference + "|" + i, ["pointer"] = pointer, ["code"] = p.Code, ["message"] = p.In(IsPersian),
                 ["openUrl"] = DefinitionEditorLinks.Open(at, parent),
                 ["editUrl"] = inside == "/" ? ""
                     : DefinitionEditorLinks.Edit(at, inside, DefinitionValueTypes.Of(JsonPointer.Resolve(document, inside)), parent)

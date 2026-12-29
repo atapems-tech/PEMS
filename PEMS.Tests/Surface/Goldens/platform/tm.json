@@ -1986,6 +1986,40 @@
       "providerGate": true,
       "serves": "provider"
     },
+    "/d/tm-item-for-edit": {
+      "key": "tm-item-for-edit",
+      "kind": "data-source",
+      "parameters": {
+        "as": {
+          "dueDate": "due-date",
+          "parentId": "parent",
+          "startDate": "start-date",
+          "storyPoints": "story-points",
+          "typeId": "type"
+        },
+        "fields": [
+          "id",
+          "parent",
+          "title",
+          "description",
+          "type",
+          "priority",
+          "story-points",
+          "start-date",
+          "due-date"
+        ],
+        "limit": 1,
+        "model": "tasks.item",
+        "versionAs": "rowVersion",
+        "where": {
+          "id": "param:id"
+        }
+      },
+      "permission": "Task.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/tm-item-type-options-opts": {
       "key": "tm-item-type-options-opts",
       "kind": "data-source",
@@ -2881,6 +2915,7 @@
             "fa": "آیکون"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "icon",
           "ordered": false,
@@ -3024,6 +3059,7 @@
             "fa": "آیکون"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "icon",
           "ordered": false,
@@ -5407,7 +5443,7 @@
             "fa": "شرح"
           },
           "labelHidden": false,
-          "maxLength": 8000,
+          "maxLength": 4000,
           "multiple": false,
           "name": "description",
           "ordered": false,
@@ -5706,7 +5742,7 @@
             "fa": "شرح"
           },
           "labelHidden": false,
-          "maxLength": 8000,
+          "maxLength": 4000,
           "multiple": false,
           "name": "description",
           "ordered": false,
@@ -8835,7 +8871,7 @@
             "fa": "شرح"
           },
           "labelHidden": false,
-          "maxLength": 8000,
+          "maxLength": 4000,
           "multiple": false,
           "name": "description",
           "ordered": false,
@@ -9116,7 +9152,7 @@
             "fa": "شرح"
           },
           "labelHidden": false,
-          "maxLength": 8000,
+          "maxLength": 4000,
           "multiple": false,
           "name": "description",
           "ordered": false,
@@ -9472,6 +9508,7 @@
             "fa": "کلید"
           },
           "labelHidden": false,
+          "maxLength": 10,
           "multiple": false,
           "name": "key",
           "ordered": false,
@@ -9693,6 +9730,7 @@
             "fa": "کلید"
           },
           "labelHidden": false,
+          "maxLength": 10,
           "multiple": false,
           "name": "key",
           "ordered": false,
@@ -10325,6 +10363,7 @@
       "tm-assignee-key-options-opts",
       "tm-assignee-options-opts",
       "tm-item-assignee-options-opts",
+      "tm-item-for-edit",
       "tm-item-type-options-opts",
       "tm-link-targets",
       "tm-parent-options",
@@ -10869,6 +10908,7 @@
         "/d/tm-assignee-key-options-opts": true,
         "/d/tm-assignee-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
+        "/d/tm-item-for-edit": true,
         "/d/tm-item-type-options-opts": true,
         "/d/tm-link-targets": true,
         "/d/tm-parent-options": true,
@@ -11621,6 +11661,7 @@
         "/d/tm-assignee-key-options-opts": true,
         "/d/tm-assignee-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
+        "/d/tm-item-for-edit": true,
         "/d/tm-item-type-options-opts": true,
         "/d/tm-link-targets": true,
         "/d/tm-parent-options": true,
@@ -11736,6 +11777,7 @@
         "/d/tm-assignee-key-options-opts": true,
         "/d/tm-assignee-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
+        "/d/tm-item-for-edit": true,
         "/d/tm-item-type-options-opts": true,
         "/d/tm-link-targets": true,
         "/d/tm-parent-options": true,
@@ -11851,6 +11893,7 @@
         "/d/tm-assignee-key-options-opts": true,
         "/d/tm-assignee-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
+        "/d/tm-item-for-edit": true,
         "/d/tm-item-type-options-opts": true,
         "/d/tm-link-targets": true,
         "/d/tm-parent-options": true,
@@ -11966,6 +12009,7 @@
         "/d/tm-assignee-key-options-opts": true,
         "/d/tm-assignee-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
+        "/d/tm-item-for-edit": true,
         "/d/tm-item-type-options-opts": true,
         "/d/tm-link-targets": true,
         "/d/tm-parent-options": true,
@@ -14356,6 +14400,7 @@
         "/d/tm-assignee-key-options-opts": true,
         "/d/tm-assignee-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
+        "/d/tm-item-for-edit": true,
         "/d/tm-item-type-options-opts": true,
         "/d/tm-link-targets": true,
         "/d/tm-parent-options": true,
@@ -15563,6 +15608,7 @@
         "/d/tm-assignee-key-options-opts": true,
         "/d/tm-assignee-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
+        "/d/tm-item-for-edit": true,
         "/d/tm-item-type-options-opts": true,
         "/d/tm-link-targets": true,
         "/d/tm-parent-options": true,
@@ -17778,6 +17824,7 @@
         "/d/tm-assignee-key-options-opts": true,
         "/d/tm-assignee-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
+        "/d/tm-item-for-edit": true,
         "/d/tm-item-type-options-opts": true,
         "/d/tm-link-targets": true,
         "/d/tm-parent-options": true,
@@ -17893,6 +17940,7 @@
         "/d/tm-assignee-key-options-opts": true,
         "/d/tm-assignee-options-opts": true,
         "/d/tm-item-assignee-options-opts": true,
+        "/d/tm-item-for-edit": true,
         "/d/tm-item-type-options-opts": true,
         "/d/tm-link-targets": true,
         "/d/tm-parent-options": true,

@@ -126,6 +126,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
             Transition = Str(e["transition"]), Link = Str(e["link"]), Types = Names(e["types"]), First = e["first"] as JsonObject,
                 Lookups = e["lookups"] as JsonArray, Key = Names(e["key"]),
             Post = e[RecordPosting.Kind] as JsonObject, Texts = e["texts"] as JsonObject,
+            Counted = (e["counted"] as JsonObject ?? []).Select(c => (Field: c.Key, Ending: Str(c.Value) ?? "")).Where(c => c.Ending.Length > 0).ToList(),
             Children = Objects(e["children"]).Select(c => (Model: Str(c["model"]) ?? "", Parent: Str(c["parent"]) ?? "", Skip: Names(c["skip"])))
                 .Where(c => c.Model.Length > 0 && c.Parent.Length > 0).ToList(),
         };

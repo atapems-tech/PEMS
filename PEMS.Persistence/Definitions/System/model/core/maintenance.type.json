@@ -10,13 +10,7 @@
   },
   "payload": {
     "model": { "module": "maintenance", "slug": "type", "titleField": "name" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "MaintenanceTypes", "key": "MaintenanceTypeId" },
-        "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "MaintenanceTypes", "key": "MaintenanceTypeId" }, "write": true, "system": ["created-at", "created-by", "is-active", "updated-by"] } },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true },
       { "slug": "name", "maxLength": 150, "required": true },

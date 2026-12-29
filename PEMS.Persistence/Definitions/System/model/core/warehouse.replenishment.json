@@ -173,7 +173,7 @@
           "dismissed-shortage": "DismissedShortageQuantity"
         },
         "write": true,
-        "system": { "is-active": null, "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": ["created-by", "updated-by"]
       }
     },
     "fields": [
@@ -273,7 +273,7 @@
             "key": "sourceType",
             "header": { "en": "Type", "fa": "نوع" },
             "width": 140,
-            "labels": { "Store requisition": { "en": "Store requisition", "fa": "درخواست انبار" }, "Work order": { "en": "Work order", "fa": "دستورکار" } }
+            "labels": { "Store requisition": { "en": "Store requisition", "fa": "درخواست انبار" }, "Work order": { "en": "Work order", "fa": "دستور کار" } }
           },
           { "key": "number", "width": 160 },
           { "key": "gross", "header": { "en": "Gross demand", "fa": "تقاضای کل" }, "type": "number" },
@@ -1166,7 +1166,7 @@
                 "count": "attribution",
                 "texts": {
                   "noPlace": {
-                    "fa": "{{item}}: RequiresWarehouseAttribution (تقاضای دستورکار به مقدار {{gross}} انبار ندارد؛ انبار حدس زده نمی‌شود)",
+                    "fa": "{{item}}: RequiresWarehouseAttribution (تقاضای دستور کار به مقدار {{gross}} انبار ندارد؛ انبار حدس زده نمی‌شود)",
                     "en": "{{item}}: RequiresWarehouseAttribution (work-order demand {{gross}} has no warehouse; it is not assigned to one by inference)"
                   }
                 },
@@ -1271,10 +1271,7 @@
                     "use": "run-history",
                     "texts": {
                       "more": { "fa": "کمبود از {{before}} (هنگام رد) به {{now}} رسید", "en": "shortage increased from {{before}} (at dismissal) to {{now}}" },
-                      "newSource": {
-                        "fa": "منبع تقاضایی که هنگام رد نبود اکنون سهم دارد",
-                        "en": "a demand source that did not exist at dismissal now contributes"
-                      }
+                      "newSource": { "fa": "منبع تقاضایی که هنگام رد نبود اکنون سهم دارد", "en": "a demand source that did not exist at dismissal now contributes" }
                     },
                     "values": {
                       "let": { "dismissed": "coalesce(current['dismissed-shortage'], 0)" },

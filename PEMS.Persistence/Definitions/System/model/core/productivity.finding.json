@@ -41,11 +41,7 @@
         "slug": "finding-status",
         "type": "choice",
         "title": { "en": "State", "fa": "وضعیت" },
-        "choices": [
-          { "slug": "open", "title": { "en": "Open", "fa": "باز" } },
-          { "slug": "linked", "title": { "en": "Linked to an action", "fa": "پیوندشده به اقدام" } },
-          { "slug": "closed", "title": { "en": "Closed", "fa": "بسته‌شده" } }
-        ]
+        "choices": [{ "slug": "open" }, { "slug": "linked", "title": { "en": "Linked to an action", "fa": "پیوندشده به اقدام" } }, { "slug": "closed" }]
       }
     ],
     "list": {

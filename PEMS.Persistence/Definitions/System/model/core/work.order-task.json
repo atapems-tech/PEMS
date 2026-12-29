@@ -20,7 +20,7 @@
         "entity": "WorkOrderTask",
         "table": { "name": "WorkOrderTasks", "key": "WorkOrderTaskId" },
         "columns": { "completed-at": "CompletedDate" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": ["created-at"],
         "write": true
       }
     },
@@ -36,12 +36,12 @@
     "access": {
       "everyone": ["read", "create", "edit"],
       "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] },
+      "rowAccess": { "use": "work.read-by-work-orders" },
       "gates": { "checklist": { "anyOf": [{ "on": "work-order", "gate": "checklist" }] } }
     },
     "list": {
       "work-order-tasks": {
-        "title": { "en": "Work order tasks", "fa": "وظایف دستورکار" },
+        "title": { "en": "Work order tasks", "fa": "وظایف دستور کار" },
         "table": "def:related-table",
         "columns": [
           { "key": "number", "width": 70 },
@@ -101,6 +101,7 @@
               "parameters": { "use": "change" },
               "values": { "id": "field:workOrderTaskId", "workOrderId": "field:workOrderId", "done": "literal:true", "by": "literal:$user", "at": "literal:$now" }
             },
+            { "use": "work.edited" },
             { "use": "log-phase" }
           ]
         },
@@ -123,6 +124,7 @@
               "parameters": { "use": "change" },
               "values": { "id": "field:workOrderTaskId", "workOrderId": "field:workOrderId", "done": "literal:false", "by": "literal:", "at": "literal:" }
             },
+            { "use": "work.edited" },
             { "use": "log-phase" }
           ]
         },

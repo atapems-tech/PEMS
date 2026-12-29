@@ -76,6 +76,8 @@
         ],
         "values": { "part": "literal:{part}", "action": "literal:{action}" }
       },
+      "created": { "handler": "access.record", "resource": "WorkOrder", "action": "Create", "reason": "Created the work order", "values": { "resourceId": "step:order.id" } },
+      "edited": { "handler": "access.record", "resource": "WorkOrder", "action": "Edit", "reason": "Edited the work order", "values": { "resourceId": "step:phase.id" } },
       "part-note": {
         "handler": "record.create",
         "model": "work.order-change",
@@ -105,7 +107,8 @@
       "of-another-order": {
         "when": "row['work-order'] != number(values.workOrderId)",
         "message": { "en": "This row does not belong to this work order.", "fa": "این ردیف به این دستور کار تعلق ندارد." }
-      }
+      },
+      "read-by-work-orders": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] }
     },
     "access": {
       "job-plan-parts": {
@@ -144,6 +147,32 @@
             { "name": "WorkOrder.CancelExecution", "title": { "en": "Cancel during the work", "fa": "لغو در حین اجرا" } },
             { "name": "WorkOrder.Reopen", "title": { "en": "Reopen a closed work order", "fa": "بازگشایی دستور کار بسته‌شده" } },
             { "name": "WorkOrder.CorrectActuals", "title": { "en": "Correct actuals before the final approval", "fa": "اصلاح داده‌های واقعی پیش از تصویب نهایی" } }
+          ],
+          "separationOfDuties": [
+            {
+              "first": "WorkOrder.Create",
+              "second": "WorkOrder.FinalApprove",
+              "insteadOf": "WorkOrder.Close",
+              "description": { "fa": "ایجاد و بستن همان دستور کار توسط یک نفر ممنوع است.", "en": "The same person may not create and close the same work order." }
+            },
+            {
+              "first": "WorkOrder.Edit",
+              "second": "WorkOrder.FinalApprove",
+              "insteadOf": "WorkOrder.Close",
+              "description": { "fa": "ویرایش و بستن همان دستور کار توسط یک نفر ممنوع است.", "en": "The same person may not edit and close the same work order." }
+            },
+            {
+              "first": "WorkOrder.Create",
+              "second": "WorkOrder.Approve",
+              "insteadOf": "WorkOrder.Close",
+              "description": { "fa": "ایجاد و بستن همان دستور کار توسط یک نفر ممنوع است.", "en": "The same person may not create and close the same work order." }
+            },
+            {
+              "first": "WorkOrder.Edit",
+              "second": "WorkOrder.Approve",
+              "insteadOf": "WorkOrder.Close",
+              "description": { "fa": "ویرایش و بستن همان دستور کار توسط یک نفر ممنوع است.", "en": "The same person may not edit and close the same work order." }
+            }
           ],
           "grants": [
             { "roles": ["MNT.Manager"], "permissions": ["WorkOrder.Approve", "WorkOrder.CancelExecution", "WorkOrder.Reopen"] },
@@ -226,29 +255,6 @@
             "JobPlanRequiredSkill": { "create": "JobPlan.Edit", "edit": "JobPlan.Edit", "fields": ["JobPlanId", "SkillId", "MinimumProficiencyLevel", "PlannedHours"] },
             "JobPlanRequiredMaterial": { "create": "JobPlan.Edit", "edit": "JobPlan.Edit", "fields": ["JobPlanId", "MaterialItemId", "RequiredQuantity"] }
           }
-        }
-      },
-      "work-order-governance": {
-        "title": { "fa": "دستور کار: تفکیک وظایف", "en": "Work orders: separation of duties" },
-        "payload": {
-          "module": "WorkOrder",
-          "permissions": [
-            { "name": "WorkOrder.Create", "title": { "fa": "ایجاد دستور کار", "en": "Create work orders" }, "destructive": false },
-            { "name": "WorkOrder.Close", "title": { "fa": "بستن دستور کار", "en": "Close work orders" }, "destructive": true },
-            { "name": "WorkOrder.Edit", "title": { "fa": "ویرایش دستور کار", "en": "Edit work orders" }, "destructive": false }
-          ],
-          "separationOfDuties": [
-            {
-              "first": "WorkOrder.Create",
-              "second": "WorkOrder.Close",
-              "description": { "fa": "ایجاد و بستن همان دستور کار توسط یک نفر ممنوع است.", "en": "The same person may not create and close the same work order." }
-            },
-            {
-              "first": "WorkOrder.Edit",
-              "second": "WorkOrder.Close",
-              "description": { "fa": "ویرایش و بستن همان دستور کار توسط یک نفر ممنوع است.", "en": "The same person may not edit and close the same work order." }
-            }
-          ]
         }
       }
     },

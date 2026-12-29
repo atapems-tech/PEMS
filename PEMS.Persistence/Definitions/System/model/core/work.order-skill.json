@@ -15,7 +15,7 @@
         "entity": "RequiredSkill",
         "table": { "name": "RequiredSkills", "key": "RequiredSkillId" },
         "columns": { "minimum-level": "MinimumProficiencyLevel" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": ["created-at"],
         "write": true
       }
     },
@@ -37,12 +37,12 @@
     "access": {
       "everyone": ["read", "create", "delete"],
       "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] },
+      "rowAccess": { "use": "work.read-by-work-orders" },
       "gates": { "add": { "permission": "WorkOrder.Edit" }, "requirements": { "anyOf": [{ "on": "work-order", "gate": "requirements" }] } }
     },
     "list": {
       "work-order-skills": {
-        "title": { "en": "Work order required skills", "fa": "مهارت‌های موردنیاز دستورکار" },
+        "title": { "en": "Work order required skills", "fa": "مهارت‌های موردنیاز دستور کار" },
         "table": "def:related-table",
         "columns": [
           { "key": "skill", "width": 220 },
@@ -92,6 +92,7 @@
               "rules": "form",
               "map": { "minimumProficiencyLevel": "minimum-level" }
             },
+            { "use": "work.edited" },
             {
               "use": "work.part-note",
               "with": { "part": "RequiredSkills", "action": "Add" },
@@ -128,6 +129,7 @@
               "deny": [{ "use": "work.of-another-order" }],
               "values": { "workOrderId": "field:workOrderId" }
             },
+            { "use": "work.edited" },
             {
               "use": "work.part-note",
               "with": { "part": "RequiredSkills", "action": "Remove" },

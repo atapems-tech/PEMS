@@ -21,13 +21,7 @@
       ]
     },
     "menu": { "in": "admin.sub.access", "order": 20, "key": "admin.roles", "icon": "bi-shield-check", "page": "roles" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "AspNetRoles", "key": "Id" },
-        "write": false,
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "AspNetRoles", "key": "Id" }, "write": false, "system": [] } },
     "fields": [
       { "slug": "name", "maxLength": 256 },
       { "slug": "display-name", "multiline": true },
@@ -85,8 +79,7 @@
           "key": "permission-matrix-roles",
           "title": { "en": "Roles of the permission matrix", "fa": "نقش‌های ماتریس مجوز" },
           "description": { "en": "The roles whose permissions can be edited", "fa": "نقش‌هایی که مجوزهایشان قابل ویرایش است" },
-          "fields": ["name", "display-name", "domain", "category"],
-          "as": { "displayName": "display-name", "id": "id" },
+          "fields": ["id", "name", "displayName", "domain", "category"],
           "search": ["name", "display-name"],
           "sort": ["name"],
           "counts": [{ "name": "configuredModules", "model": "core.role-permission-grant", "parent": "role", "where": { "is-active": true, "permission.action": "View" } }]
@@ -113,8 +106,7 @@
         "rows": {
           "title": { "en": "Roles rows", "fa": "ردیف‌های نقش‌ها" },
           "description": { "en": "The rows of the roles grid", "fa": "ردیف‌های جدول نقش‌ها" },
-          "fields": ["name", "display-name", "description", "category", "domain", "is-system-role", "sort-order"],
-          "as": { "displayName": "display-name", "isSystemRole": "is-system-role", "sortOrder": "sort-order", "id": "id" },
+          "fields": ["id", "name", "displayName", "description", "category", "domain", "isSystemRole", "sortOrder"],
           "search": ["name", "display-name", "description"],
           "sort": ["sort-order", "name"],
           "counts": [
@@ -399,8 +391,7 @@
       "navigation-visibility-roles": {
         "title": { "en": "Roles of the navigation visibility", "fa": "نقش‌های نمایش ناوبری" },
         "description": { "en": "Roles whose navigation can be overridden", "fa": "نقش‌هایی که ناوبری‌شان قابل استثنا است" },
-        "fields": ["name", "display-name", "domain", "category"],
-        "as": { "displayName": "display-name", "id": "id" },
+        "fields": ["id", "name", "displayName", "domain", "category"],
         "search": ["name", "display-name"],
         "sort": ["name"]
       }

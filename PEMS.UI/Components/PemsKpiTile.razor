@@ -50,7 +50,6 @@ else
         }
     }
     private string LabelText => Locale.Text(Options.Label);
-    private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
     /// <summary>A row links to a path of this site only.</summary>
     private static string? SafeHref(string? href) => !string.IsNullOrWhiteSpace(href) && href.StartsWith('/')
         && !href.StartsWith("//", StringComparison.Ordinal) && !href.Contains('\\') ? href : null;

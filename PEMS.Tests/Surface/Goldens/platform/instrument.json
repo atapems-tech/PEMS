@@ -18,6 +18,7 @@
         },
         "model": "assets.alarm"
       },
+      "permission": "Equipment.Create",
       "redirect": "/p/instrument-passport?id={instrumentId}",
       "success": {
         "en": "Alarm recorded.",
@@ -119,6 +120,7 @@
         },
         "model": "assets.cause-effect"
       },
+      "permission": "Equipment.Create",
       "redirect": "/p/instruments",
       "success": {
         "en": "Cause and effect recorded.",
@@ -144,6 +146,7 @@
           "instrument"
         ]
       },
+      "permission": "Equipment.Create",
       "redirect": "/p/instrument-passport?id={instrumentId}",
       "success": {
         "en": "Control loop recorded.",
@@ -175,6 +178,7 @@
         },
         "model": "assets.instrument"
       },
+      "permission": "Equipment.Create",
       "redirect": "/p/instruments",
       "success": {
         "en": "Instrument created.",
@@ -227,6 +231,7 @@
           "instrument-type"
         ]
       },
+      "permission": "Equipment.Edit",
       "redirect": "/p/instrument-passport?id={id}",
       "success": {
         "en": "Instrument updated.",
@@ -399,6 +404,17 @@
               "requestedBy": "step:creator.employee",
               "type": "literal:Preventive"
             }
+          },
+          {
+            "handler": "access.record",
+            "parameters": {
+              "action": "Create",
+              "reason": "Created the work order",
+              "resource": "WorkOrder"
+            },
+            "values": {
+              "resourceId": "step:order.id"
+            }
           }
         ]
       },
@@ -567,6 +583,7 @@
       "parameters": {
         "model": "assets.instrument"
       },
+      "permission": "Equipment.Edit",
       "redirect": "/p/instruments",
       "success": {
         "en": "Instrument updated.",
@@ -726,51 +743,6 @@
         }
       },
       "provider": "record",
-      "providerGate": true,
-      "serves": "grid"
-    },
-    "/d/instrument-counts": {
-      "key": "instrument-counts",
-      "kind": "data-source",
-      "parameters": {
-        "measures": [
-          {
-            "fn": "count",
-            "name": "total"
-          },
-          {
-            "fn": "count",
-            "name": "overdue",
-            "where": {
-              "next-calibration-due": {
-                "lt": "$today"
-              }
-            }
-          },
-          {
-            "fn": "count",
-            "name": "dueSoon",
-            "where": {
-              "$expr": "row['next-calibration-due'] != null && row['next-calibration-due'] >= today() && row['next-calibration-due'] < addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1)"
-            }
-          },
-          {
-            "fn": "count",
-            "name": "unknown",
-            "where": {}
-          },
-          {
-            "expr": "max(0, measures.total - measures.overdue - measures.dueSoon - measures.unknown)",
-            "fn": "expr",
-            "name": "ok"
-          }
-        ],
-        "model": "assets.instrument",
-        "where": {
-          "is-active": true
-        }
-      },
-      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -3390,7 +3362,6 @@
             "fa": "دقت"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "accuracy",
           "ordered": false,
@@ -3439,7 +3410,6 @@
             "fa": "بریر / رله"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "barrierRelay",
           "ordered": false,
@@ -3464,7 +3434,6 @@
             "fa": "شماره کابل"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "cableNumber",
           "ordered": false,
@@ -3513,7 +3482,6 @@
             "fa": "پروتکل ارتباطی"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "communication",
           "ordered": false,
@@ -3563,7 +3531,6 @@
             "fa": "اتصال الکتریکی"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "electricalConnection",
           "ordered": false,
@@ -3588,7 +3555,6 @@
             "fa": "حفاظت Ex"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "exProtection",
           "ordered": false,
@@ -3613,7 +3579,6 @@
             "fa": "وضعیت ایمن در خرابی"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "failAction",
           "ordered": false,
@@ -3638,7 +3603,6 @@
             "fa": "گروه گاز"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "gasGroup",
           "ordered": false,
@@ -3663,7 +3627,6 @@
             "fa": "منطقه خطرناک"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "hazardousArea",
           "ordered": false,
@@ -3714,7 +3677,6 @@
             "fa": "کارت / کانال IO"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "ioCardChannel",
           "ordered": false,
@@ -3739,7 +3701,6 @@
             "fa": "درجه IP"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "ipRating",
           "ordered": false,
@@ -3764,7 +3725,6 @@
             "fa": "جانکشن باکس"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "junctionBox",
           "ordered": false,
@@ -3789,7 +3749,6 @@
             "fa": "شماره حلقه"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "loopNumber",
           "ordered": false,
@@ -3814,7 +3773,6 @@
             "fa": "کابینت مارشالینگ"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "marshallingCabinet",
           "ordered": false,
@@ -3839,7 +3797,6 @@
             "fa": "سیگنال خروجی"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "outputSignal",
           "ordered": false,
@@ -3864,7 +3821,6 @@
             "fa": "تغذیه"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "powerSupply",
           "ordered": false,
@@ -3889,7 +3845,6 @@
             "fa": "اتصال فرآیند"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "processConnection",
           "ordered": false,
@@ -3914,7 +3869,6 @@
             "fa": "متغیر فرآیند"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "processVariable",
           "ordered": false,
@@ -4039,7 +3993,6 @@
             "fa": "SIL"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "sil",
           "ordered": false,
@@ -4064,7 +4017,6 @@
             "fa": "سیستم"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "system",
           "ordered": false,
@@ -4089,7 +4041,6 @@
             "fa": "کابینت سیستم"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "systemCabinet",
           "ordered": false,
@@ -4164,7 +4115,6 @@
             "fa": "واحد"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "unit",
           "ordered": false,
@@ -4189,7 +4139,6 @@
             "fa": "زون"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "zone",
           "ordered": false,
@@ -4261,7 +4210,6 @@
             "fa": "دقت"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "accuracy",
           "ordered": false,
@@ -4310,7 +4258,6 @@
             "fa": "بریر / رله"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "barrierRelay",
           "ordered": false,
@@ -4335,7 +4282,6 @@
             "fa": "شماره کابل"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "cableNumber",
           "ordered": false,
@@ -4384,7 +4330,6 @@
             "fa": "پروتکل ارتباطی"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "communication",
           "ordered": false,
@@ -4434,7 +4379,6 @@
             "fa": "اتصال الکتریکی"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "electricalConnection",
           "ordered": false,
@@ -4459,7 +4403,6 @@
             "fa": "حفاظت Ex"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "exProtection",
           "ordered": false,
@@ -4484,7 +4427,6 @@
             "fa": "وضعیت ایمن در خرابی"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "failAction",
           "ordered": false,
@@ -4509,7 +4451,6 @@
             "fa": "گروه گاز"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "gasGroup",
           "ordered": false,
@@ -4534,7 +4475,6 @@
             "fa": "منطقه خطرناک"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "hazardousArea",
           "ordered": false,
@@ -4585,7 +4525,6 @@
             "fa": "کارت / کانال IO"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "ioCardChannel",
           "ordered": false,
@@ -4610,7 +4549,6 @@
             "fa": "درجه IP"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "ipRating",
           "ordered": false,
@@ -4635,7 +4573,6 @@
             "fa": "جانکشن باکس"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "junctionBox",
           "ordered": false,
@@ -4660,7 +4597,6 @@
             "fa": "شماره حلقه"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "loopNumber",
           "ordered": false,
@@ -4685,7 +4621,6 @@
             "fa": "کابینت مارشالینگ"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "marshallingCabinet",
           "ordered": false,
@@ -4710,7 +4645,6 @@
             "fa": "سیگنال خروجی"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "outputSignal",
           "ordered": false,
@@ -4735,7 +4669,6 @@
             "fa": "تغذیه"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "powerSupply",
           "ordered": false,
@@ -4760,7 +4693,6 @@
             "fa": "اتصال فرآیند"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "processConnection",
           "ordered": false,
@@ -4785,7 +4717,6 @@
             "fa": "متغیر فرآیند"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "processVariable",
           "ordered": false,
@@ -4910,7 +4841,6 @@
             "fa": "SIL"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "sil",
           "ordered": false,
@@ -4935,7 +4865,6 @@
             "fa": "سیستم"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "system",
           "ordered": false,
@@ -4960,7 +4889,6 @@
             "fa": "کابینت سیستم"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "systemCabinet",
           "ordered": false,
@@ -5035,7 +4963,6 @@
             "fa": "واحد"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "unit",
           "ordered": false,
@@ -5060,7 +4987,6 @@
             "fa": "زون"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "zone",
           "ordered": false,
@@ -5307,6 +5233,7 @@
                     "fa": "افزودن علت و معلول"
                   },
                   "method": "get",
+                  "permission": "Equipment.Create",
                   "tone": "secondary",
                   "url": "/f/instrument-add-cause-effect?alarmId={alarmId}",
                   "values": {}
@@ -5496,6 +5423,7 @@
                     "fa": "افزودن علت و معلول"
                   },
                   "method": "get",
+                  "permission": "Equipment.Create",
                   "tone": "secondary",
                   "url": "/f/instrument-add-cause-effect?alarmId={alarmId}",
                   "values": {}
@@ -7286,7 +7214,6 @@
       "instrument-calibrations",
       "instrument-cause-effects",
       "instrument-control-loop",
-      "instrument-counts",
       "instrument-grid",
       "instrument-head",
       "instrument-io-points"
@@ -7314,22 +7241,14 @@
   "roles": {
     "(nothing)": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -7359,9 +7278,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -7389,22 +7306,14 @@
     },
     "Admin": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -7434,9 +7343,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -7464,22 +7371,14 @@
     },
     "Avl.Manager": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -7509,9 +7408,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -7539,22 +7436,14 @@
     },
     "Avl.Specialist": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -7584,9 +7473,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -7614,22 +7501,14 @@
     },
     "Avl.Viewer": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -7659,9 +7538,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -7689,22 +7566,14 @@
     },
     "ContractManager": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -7734,9 +7603,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -7764,22 +7631,14 @@
     },
     "CorpStrategy.Committee": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -7809,9 +7668,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -7839,22 +7696,14 @@
     },
     "CorpStrategy.Council": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -7884,9 +7733,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -7914,22 +7761,14 @@
     },
     "CorpStrategy.Office": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -7959,9 +7798,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -7989,22 +7826,14 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -8034,9 +7863,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -8064,22 +7891,14 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -8109,9 +7928,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -8139,22 +7956,14 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -8184,9 +7993,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -8214,22 +8021,14 @@
     },
     "Definitions.Editor": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -8259,9 +8058,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -8289,22 +8086,14 @@
     },
     "DisciplineEngineer": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -8334,9 +8123,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -8364,22 +8151,14 @@
     },
     "DocumentController": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -8409,9 +8188,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -8439,22 +8216,15 @@
     },
     "EngineeringManager": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
         "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -8484,9 +8254,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -8514,22 +8282,15 @@
     },
     "EngineeringSupervisor": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
         "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -8559,9 +8320,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -8589,22 +8348,14 @@
     },
     "Erm.Auditor": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -8634,9 +8385,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -8664,22 +8413,14 @@
     },
     "Erm.Committee": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -8709,9 +8450,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -8739,22 +8478,14 @@
     },
     "Erm.RiskExpert": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -8784,9 +8515,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -8814,22 +8543,14 @@
     },
     "Erm.RiskManager": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -8859,9 +8580,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -8889,22 +8608,14 @@
     },
     "Erm.RiskOwner": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -8934,9 +8645,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -8964,22 +8673,14 @@
     },
     "Finance": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -9009,9 +8710,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -9039,22 +8738,14 @@
     },
     "HSE": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -9084,9 +8775,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -9114,22 +8803,14 @@
     },
     "Indicators.BankKeeper": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -9159,9 +8840,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -9189,22 +8868,14 @@
     },
     "Indicators.Owner": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -9234,9 +8905,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -9264,22 +8933,14 @@
     },
     "Knowledge.Committee": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -9309,9 +8970,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -9339,22 +8998,14 @@
     },
     "Knowledge.Contributor": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -9384,9 +9035,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -9414,22 +9063,14 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -9459,9 +9100,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -9489,22 +9128,14 @@
     },
     "Knowledge.Hr": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -9534,9 +9165,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -9564,22 +9193,14 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -9609,9 +9230,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -9639,22 +9258,14 @@
     },
     "Knowledge.Specialist": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -9684,9 +9295,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -9714,22 +9323,14 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -9759,9 +9360,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -9789,22 +9388,14 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -9834,9 +9425,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -9864,22 +9453,14 @@
     },
     "Knowledge.UnitManager": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -9909,9 +9490,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -9939,22 +9518,14 @@
     },
     "Legal": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -9984,9 +9555,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -10014,22 +9583,14 @@
     },
     "MNT.DisciplineHead": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -10059,9 +9620,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -10089,22 +9648,14 @@
     },
     "MNT.Expert": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -10134,9 +9685,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -10164,22 +9713,14 @@
     },
     "MNT.Manager": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -10209,9 +9750,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -10239,22 +9778,14 @@
     },
     "MNT.PlanningExpert": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -10284,9 +9815,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -10314,22 +9843,14 @@
     },
     "MNT.PlanningHead": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -10359,9 +9880,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -10389,22 +9908,14 @@
     },
     "MNT.SeniorExpert": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -10434,9 +9945,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -10479,7 +9988,6 @@
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -10539,22 +10047,14 @@
     },
     "Maturity.Assessor": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -10584,9 +10084,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -10614,22 +10112,14 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -10659,9 +10149,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -10689,22 +10177,14 @@
     },
     "OPS.IssueAuthority": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -10734,9 +10214,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -10764,22 +10242,14 @@
     },
     "PRC.Buyer": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -10809,9 +10279,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -10839,22 +10307,14 @@
     },
     "PRC.Manager": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -10884,9 +10344,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -10914,22 +10372,14 @@
     },
     "Productivity.Assessor": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -10959,9 +10409,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -10989,22 +10437,14 @@
     },
     "Productivity.Committee": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -11034,9 +10474,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -11064,22 +10502,14 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -11109,9 +10539,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -11139,22 +10567,14 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -11184,9 +10604,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -11214,22 +10632,14 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -11259,9 +10669,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -11289,22 +10697,14 @@
     },
     "Productivity.Specialist": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -11334,9 +10734,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -11364,22 +10762,14 @@
     },
     "Productivity.UnitManager": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -11409,9 +10799,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -11439,22 +10827,14 @@
     },
     "QAManager": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -11484,9 +10864,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -11514,22 +10892,14 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -11559,9 +10929,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -11589,22 +10957,14 @@
     },
     "Services.Analyst": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -11634,9 +10994,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -11664,22 +11022,14 @@
     },
     "Services.CateringSupervisor": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -11709,9 +11059,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -11739,22 +11087,14 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -11784,9 +11124,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -11814,22 +11152,14 @@
     },
     "Services.GroundsOfficer": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -11859,9 +11189,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -11889,22 +11217,14 @@
     },
     "Services.Manager": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -11934,9 +11254,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -11964,22 +11282,14 @@
     },
     "Services.NutritionOfficer": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -12009,9 +11319,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -12039,22 +11347,14 @@
     },
     "Services.Requester": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -12084,9 +11384,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -12114,22 +11412,14 @@
     },
     "Services.Security": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -12159,9 +11449,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -12189,22 +11477,14 @@
     },
     "Services.SportOfficer": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -12234,9 +11514,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -12264,22 +11542,14 @@
     },
     "Services.TravelOfficer": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -12309,9 +11579,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -12339,22 +11607,14 @@
     },
     "Services.VehicleOfficer": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -12384,9 +11644,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -12414,22 +11672,14 @@
     },
     "Supply.Buyer": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -12459,9 +11709,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -12489,22 +11737,14 @@
     },
     "Supply.Committee": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -12534,9 +11774,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -12564,22 +11802,14 @@
     },
     "Supply.Evaluator": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -12609,9 +11839,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -12639,22 +11867,14 @@
     },
     "Supply.Expeditor": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -12684,9 +11904,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -12714,22 +11932,14 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -12759,9 +11969,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -12789,22 +11997,14 @@
     },
     "Supply.Manager": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -12834,9 +12034,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -12864,22 +12062,14 @@
     },
     "Supply.Planner": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -12909,9 +12099,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -12939,22 +12127,14 @@
     },
     "Supply.ProcessOwner": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -12984,9 +12164,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -13014,22 +12192,14 @@
     },
     "Survey.Analyst": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -13059,9 +12229,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -13089,22 +12257,14 @@
     },
     "Survey.Manager": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -13134,9 +12294,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -13164,22 +12322,14 @@
     },
     "Survey.Respondent": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -13209,9 +12359,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -13254,7 +12402,6 @@
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -13314,22 +12461,14 @@
     },
     "Viewer": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -13359,9 +12498,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -13389,22 +12526,14 @@
     },
     "WH.Manager": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -13434,9 +12563,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,
@@ -13464,22 +12591,14 @@
     },
     "WH.Storekeeper": {
       "may": {
-        "/a/instrument-add-alarm": true,
         "/a/instrument-add-calibration": true,
-        "/a/instrument-add-cause-effect": true,
-        "/a/instrument-assign-control-loop": true,
-        "/a/instrument-create": true,
-        "/a/instrument-edit": true,
         "/a/instrument-export": true,
         "/a/instrument-generate-calibration-work-order": true,
-        "/a/instrument-import": true,
         "/a/instrument-raise-work-request": true,
-        "/a/instrument-toggle-active": true,
         "/d/instrument-alarms": true,
         "/d/instrument-calibrations": true,
         "/d/instrument-cause-effects": true,
         "/d/instrument-control-loop": true,
-        "/d/instrument-counts": true,
         "/d/instrument-grid": true,
         "/d/instrument-head": true,
         "/d/instrument-io-points": true,
@@ -13509,9 +12628,7 @@
           "alarms.table": {
             "cause-effect": true
           },
-          "alarms.table.grid": {
-            "cause-effect": true
-          },
+          "alarms.table.grid": true,
           "alarms.table.title": true,
           "calibrations": true,
           "calibrations.table": true,

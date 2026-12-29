@@ -12,22 +12,8 @@
       { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true, "aside": true }
     ],
     "transitions": [
-      {
-        "slug": "complete",
-        "title": { "fa": "تکمیل", "en": "Complete" },
-        "from": ["warehouseintake"],
-        "to": "completed",
-        "action": "Complete",
-        "roles": ["WH.Manager", "WH.Storekeeper"]
-      },
-      {
-        "slug": "cancel",
-        "title": { "fa": "لغو", "en": "Cancel" },
-        "from": ["warehouseintake"],
-        "to": "cancelled",
-        "action": "Cancel",
-        "roles": ["WH.Manager", "WH.Storekeeper"]
-      }
+      { "slug": "complete", "from": ["warehouseintake"], "to": "completed", "action": "Complete", "roles": ["WH.Manager", "WH.Storekeeper"] },
+      { "slug": "cancel", "from": ["warehouseintake"], "to": "cancelled", "action": "Cancel", "roles": ["WH.Manager", "WH.Storekeeper"] }
     ],
     "legacy": {
       "workflow": "warehouse-warehouse-intake",

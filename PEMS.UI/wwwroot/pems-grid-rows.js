@@ -118,7 +118,7 @@
 
     function drawStatus(g) {
         var T = g.T;
-        g.el.status.textContent = g.failed ? T.error : g.total === null ? T.loading : g.total === 0 ? T.empty : fmt(T.rows, g.total);
+        g.el.status.textContent = g.failed ? T.error : g.told ? g.told : g.total === null ? T.loading : g.total === 0 ? T.empty : fmt(T.rows, g.total);
     }
 
     function drawPager(g) {
@@ -133,13 +133,14 @@
         el.pgInfo.textContent = fmt(T.page || '{0} / {1}', number(page), number(last));
         el.prevBtn.disabled = el.firstBtn.disabled = page <= 1;
         el.nextBtn.disabled = el.lastBtn.disabled = page >= last;
-        if (g.failed || !T.showing) return;
+        if (g.failed || g.told || !T.showing) return;
         el.status.textContent = fmt(T.showing, number((page - 1) * size + 1), number(Math.min(g.total, page * size)), number(g.total));
     }
 
     /** Goes to a page by one of the pager's buttons. */
     function turnPage(g, kind) {
         var last = pageCount(g), scroller = g.el.scroller;
+        g.told = '';
         var page = { firstPage: 1, lastPage: last, prevPage: Math.max(1, g.logicalPage - 1), nextPage: Math.min(last, g.logicalPage + 1) }[kind];
         g.logicalPage = page;
         Grid.fetchPage(g, page);

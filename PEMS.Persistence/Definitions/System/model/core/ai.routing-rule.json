@@ -22,7 +22,7 @@
       "adopt": {
         "table": { "name": "RoutingRules", "key": "RoutingRuleId" },
         "columns": { "category": "DocumentCategory", "auto-route": "AllowAutoRouting" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": ["created-at", "is-active"],
         "write": true
       }
     },

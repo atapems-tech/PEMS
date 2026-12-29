@@ -2691,6 +2691,7 @@
       "kind": "page",
       "layout": "detail-page",
       "partOrder": [
+        "nav",
         "filters",
         "resolution"
       ],
@@ -2706,8 +2707,8 @@
             "code": {
               "kind": "text",
               "label": {
-                "en": "Code",
-                "fa": "کد"
+                "en": "Barcode / QR code",
+                "fa": "کد بارکد / QR"
               },
               "name": "code",
               "value": "{{params.code}}"
@@ -2722,17 +2723,62 @@
               "value": "{{params.expectedTargetId}}"
             },
             "expectedTargetType": {
-              "kind": "text",
+              "kind": "select",
               "label": {
                 "en": "Expected target type",
                 "fa": "نوع هدف مورد انتظار"
               },
               "name": "expectedTargetType",
+              "options": [
+                {
+                  "label": {
+                    "en": "Equipment",
+                    "fa": "تجهیز"
+                  },
+                  "value": "Equipment"
+                },
+                {
+                  "label": {
+                    "en": "Material",
+                    "fa": "متریال"
+                  },
+                  "value": "MaterialItem"
+                },
+                {
+                  "label": {
+                    "en": "Warehouse",
+                    "fa": "انبار"
+                  },
+                  "value": "Warehouse"
+                },
+                {
+                  "label": {
+                    "en": "Storage location",
+                    "fa": "محل نگهداری"
+                  },
+                  "value": "StorageLocation"
+                },
+                {
+                  "label": {
+                    "en": "Production batch",
+                    "fa": "بچ تولید"
+                  },
+                  "value": "ProductionBatch"
+                }
+              ],
               "value": "{{params.expectedTargetType}}"
             }
           },
           "links": {
             "resetUrl": "/p/barcode-verify"
+          }
+        },
+        "nav": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/barcodes",
+            "blocks[1].href": "/p/barcode-scan",
+            "blocks[2].href": "/p/barcode-bulk"
           }
         },
         "resolution": {
@@ -2811,8 +2857,14 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 100
+              "tones": {
+                "Active": "success",
+                "Disabled": "warning",
+                "Replaced": "neutral",
+                "Revoked": "danger"
+              },
+              "type": "badge",
+              "width": 115
             },
             "success": {
               "actions": [],
@@ -3390,6 +3442,7 @@
         },
         "/p/barcode-verify": {
           "filters": true,
+          "nav": true,
           "resolution": true
         }
       }
@@ -3978,6 +4031,7 @@
         },
         "/p/barcode-verify": {
           "filters": true,
+          "nav": true,
           "resolution": true
         }
       }
@@ -4766,6 +4820,7 @@
         },
         "/p/barcode-verify": {
           "filters": true,
+          "nav": true,
           "resolution": true
         }
       }
@@ -4807,6 +4862,7 @@
         },
         "/p/barcode-verify": {
           "filters": true,
+          "nav": true,
           "resolution": true
         }
       }
@@ -4848,6 +4904,7 @@
         },
         "/p/barcode-verify": {
           "filters": true,
+          "nav": true,
           "resolution": true
         }
       }
@@ -4897,6 +4954,7 @@
         },
         "/p/barcode-verify": {
           "filters": true,
+          "nav": true,
           "resolution": true
         }
       }

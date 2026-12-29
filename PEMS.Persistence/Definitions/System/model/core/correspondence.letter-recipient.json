@@ -11,7 +11,7 @@
         "entity": "LetterRecipient",
         "table": { "name": "LetterRecipients", "key": "LetterRecipientId" },
         "columns": { "type": "RecipientType" },
-        "system": { "use": "correspondence.system-columns" },
+        "system": ["created-at"],
         "write": true
       }
     },

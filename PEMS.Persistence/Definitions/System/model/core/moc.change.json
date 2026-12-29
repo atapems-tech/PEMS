@@ -11,7 +11,14 @@
   "payload": {
     "model": { "module": "moc", "slug": "change", "titleField": "moc-number" },
     "shared": {
-      "step-of-the-change": { "submitLabel": { "en": "Submit", "fa": "ثبت" }, "step": { "take": "{take}", "id": "mocId" }, "redirect": "/moc/change/{mocId}", "fields": [] }
+      "step-of-the-change": { "submitLabel": { "en": "Submit", "fa": "ثبت" }, "step": { "take": "{take}", "id": "mocId" }, "redirect": "/moc/change/{mocId}", "fields": [] },
+      "linked-employee": {
+        "when": "user.employee == null",
+        "message": {
+          "fa": "کاربر شما به کارمندی وصل نیست؛ از مدیر سامانه بخواهید آن را وصل کند.",
+          "en": "Your user is not linked to an employee; ask the administrator to link it."
+        }
+      }
     },
     "menu": {
       "in": "sec.quality",
@@ -61,16 +68,7 @@
         "required": true,
         "choices": [{ "slug": "permanent", "title": { "fa": "دائمی", "en": "Permanent" } }, { "slug": "temporary", "title": { "fa": "موقت", "en": "Temporary" } }]
       },
-      {
-        "slug": "risk-level",
-        "type": "choice",
-        "required": true,
-        "choices": [
-          { "slug": "low", "title": { "fa": "کم", "en": "Low" } },
-          { "slug": "medium", "title": { "fa": "متوسط", "en": "Medium" } },
-          { "slug": "high", "title": { "fa": "زیاد", "en": "High" } }
-        ]
-      },
+      { "slug": "risk-level", "type": "choice", "required": true, "choices": [{ "slug": "low" }, { "slug": "medium" }, { "slug": "high" }] },
       { "slug": "project", "type": "lookup", "required": true, "target": "core.project", "targetLabel": "project-name", "labelWith": "model" },
       { "slug": "discipline", "type": "lookup", "required": true, "target": "organization.discipline", "targetLabel": "name", "labelWith": "model" },
       { "slug": "related-document", "type": "lookup", "target": "documents.document", "targetLabel": "document-no", "labelWith": "model" },
@@ -230,7 +228,7 @@
         "use": "step-of-the-change",
         "with": { "take": ["approve", "approve-high", "senior-approve"] },
         "title": { "en": "Approve", "fa": "تأیید" },
-        "success": { "en": "Approved.", "fa": "تایید شد." }
+        "success": { "en": "Approved.", "fa": "تأیید شد." }
       },
       "moc-assess-risk": {
         "use": "step-of-the-change",
@@ -259,7 +257,7 @@
               "as": "mark",
               "handler": "record.update",
               "id": "field:mocId",
-              "deny": [{ "when": "user.employee == null", "message": { "fa": "«actorEmployeeId» الزامی است.", "en": "'actorEmployeeId' is required." } }],
+              "deny": [{ "use": "linked-employee" }],
               "map": { "note": "updated-documents-note", "documentsUpdated": "documents-updated" },
               "values": { "documentsUpdated": "literal:true" }
             }
@@ -281,7 +279,7 @@
               "as": "mark",
               "handler": "record.update",
               "id": "field:mocId",
-              "deny": [{ "when": "user.employee == null", "message": { "fa": "«actorEmployeeId» الزامی است.", "en": "'actorEmployeeId' is required." } }],
+              "deny": [{ "use": "linked-employee" }],
               "values": { "trainingCompleted": "literal:true" },
               "map": ["trainingCompleted"]
             }
@@ -303,10 +301,10 @@
               "handler": "record.update",
               "id": "field:mocId",
               "deny": [
-                { "when": "user.employee == null", "message": { "fa": "«actorEmployeeId» الزامی است.", "en": "'actorEmployeeId' is required." } },
+                { "use": "linked-employee" },
                 {
                   "when": "row.status != 'approved' and row.status != 'implementing'",
-                  "message": { "fa": "این MOC هنوز تایید نهایی نشده - ابتدا باید تایید بشه.", "en": "This MOC is not finally approved yet; it must be approved first." }
+                  "message": { "fa": "این MOC هنوز تأیید نهایی نشده است؛ ابتدا باید تأیید شود.", "en": "This MOC is not finally approved yet; it must be approved first." }
                 }
               ]
             }
@@ -337,6 +335,7 @@
         "save": {
           "success": { "en": "The attachment was added.", "fa": "پیوست اضافه شد." },
           "redirect": "/moc/change/{mocId}",
+          "open": true,
           "handler": "record.attach",
           "id": "mocId",
           "file": "file",
@@ -370,6 +369,7 @@
             "title": { "en": "Raise a MOC", "fa": "ثبت MOC" },
             "success": { "en": "The MOC was raised.", "fa": "MOC ثبت شد." },
             "redirect": "/moc/change",
+            "open": true,
             "handler": "record.create",
             "map": [
               "title",
@@ -477,21 +477,21 @@
                     "href": "/f/moc-record-implementation?mocId={{params.id}}",
                     "icon": "bi-wrench",
                     "modal": true,
-                    "when": "canImplementOrClose"
+                    "when": "canImplement"
                   },
                   {
                     "label": { "en": "Documents updated", "fa": "مدارک به‌روز شد" },
                     "href": "/f/moc-mark-documents-updated?mocId={{params.id}}",
                     "icon": "bi-file-earmark-check",
                     "modal": true,
-                    "when": "canImplementOrClose"
+                    "when": "canClose"
                   },
                   {
                     "label": { "en": "Training completed", "fa": "آموزش تکمیل شد" },
                     "href": "/f/moc-mark-training-completed?mocId={{params.id}}",
                     "icon": "bi-mortarboard",
                     "modal": true,
-                    "when": "canImplementOrClose"
+                    "when": "canClose"
                   },
                   {
                     "label": { "en": "Close", "fa": "بستن" },
@@ -499,7 +499,7 @@
                     "icon": "bi-flag",
                     "primary": true,
                     "modal": true,
-                    "when": "canImplementOrClose"
+                    "when": "canClose"
                   },
                   {
                     "label": { "en": "Add an attachment", "fa": "افزودن پیوست" },
@@ -564,10 +564,11 @@
               { "name": "statusName", "field": "status" }
             ],
             "computed": [
-              { "name": "canAssessRisk", "expression": "row.status in ['Draft', 'Requested', 'RiskAssessment']" },
-              { "name": "canApproveOrReject", "expression": "row.status in ['RiskAssessed', 'PendingApproval', 'SeniorApproval']" },
-              { "name": "canImplementOrClose", "expression": "row.status in ['Approved', 'InImplementation', 'Closure']" },
-              { "name": "canAttach", "expression": "row.status != 'Closed' and row.status != 'Rejected'" }
+              { "name": "canAssessRisk", "expression": "row.status == 'pending-risk-assessment'" },
+              { "name": "canApproveOrReject", "expression": "row.status in ['pending-approval', 'pending-senior-approval']" },
+              { "name": "canImplement", "expression": "row.status in ['approved', 'implementing']" },
+              { "name": "canClose", "expression": "row.status in ['approved', 'implementing', 'pending-closure', 'senior-approved']" },
+              { "name": "canAttach", "expression": "row.status != 'closed' and row.status != 'rejected'" }
             ],
             "as": { "mocId": "id", "workflowStage": "statusName" }
           }

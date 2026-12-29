@@ -7,8 +7,6 @@
 @code {
     [Parameter, EditorRequired] public DataViewOptions Options { get; set; } = default!;
 
-    private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
-
     /// <summary>The configuration the script reads: every text in the language of the request, the locale for month and weekday names.</summary>
     private string Config()
     {

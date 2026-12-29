@@ -4,7 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "CMMS operations dashboard", "fa": "داشبورد عملیات CMMS" },
-  "description": { "en": "Work requests, work orders, PM compliance and maintenance types", "fa": "درخواست‌ها، دستورکارها، تطابق PM و نوع تعمیرات" },
+  "description": { "en": "Work requests, work orders, PM compliance and maintenance types", "fa": "درخواست‌ها، دستور کارها، تطابق PM و نوع تعمیرات" },
   "payload": {
     "screen": { "module": "work", "slug": "cmms-operations" },
     "menu": { "in": "sec.cmms", "order": 150, "key": "cmms.operations", "title": { "en": "CMMS Operations", "fa": "عملیات CMMS" }, "icon": "bi-speedometer2" },
@@ -17,12 +17,8 @@
             {
               "id": "btn-backlog",
               "component": "button",
-              "settings": { "tone": "primary" },
-              "inputs": {
-                "label": { "en": "Maintenance Backlog", "fa": "بک‌لاگ نگهداری" },
-                "icon": "bi-list-task",
-                "href": "/p/maintenance-backlog"
-              }
+              "settings": {},
+              "inputs": { "label": { "en": "Maintenance Backlog", "fa": "بک‌لاگ نگهداری" }, "icon": "bi-list-task", "href": "/p/maintenance-backlog" }
             }
           ],
           "kpis": [
@@ -53,7 +49,7 @@
                 {
                   "id": "wo-total",
                   "value": "workOrderTotal",
-                  "label": { "en": "Work orders", "fa": "دستورکارها" },
+                  "label": { "en": "Work orders", "fa": "دستور کارها" },
                   "icon": "bi-tools",
                   "href": "/p/work-orders",
                   "settings": { "variant": "minimal", "tone": "info" }
@@ -61,7 +57,7 @@
                 {
                   "id": "wo-overdue",
                   "value": "workOrderOverdue",
-                  "label": { "en": "Overdue WO", "fa": "دستورکار معوق" },
+                  "label": { "en": "Overdue WO", "fa": "دستور کار معوق" },
                   "icon": "bi-alarm",
                   "href": "/p/maintenance-backlog",
                   "settings": { "variant": "minimal", "tone": "danger" }
@@ -72,7 +68,14 @@
           "footer": [
             {
               "id": "wo-status",
-              "tab": { "key": "wo", "label": { "en": "Work orders by status", "fa": "وضعیت دستورکارها" }, "icon": "bi-tools", "variant": "minimal", "default": true, "showCount": true },
+              "tab": {
+                "key": "wo",
+                "label": { "en": "Work orders by status", "fa": "وضعیت دستور کارها" },
+                "icon": "bi-tools",
+                "variant": "minimal",
+                "default": true,
+                "showCount": true
+              },
               "component": "def:cmms-ops-wo-status"
             },
             {
@@ -159,7 +162,7 @@
             "maxRows": 200000
           },
           "cmms-ops-wo-totals": {
-            "title": { "en": "Work order totals", "fa": "جمع‌های دستورکارها" },
+            "title": { "en": "Work order totals", "fa": "جمع‌های دستور کارها" },
             "model": "work.work-order",
             "where": { "is-active": true },
             "measures": [

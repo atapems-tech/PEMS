@@ -62,10 +62,10 @@
                   "Exec_Attn_LetterResponseOverdue": { "en": "Letters with an overdue response", "fa": "نامه‌های دارای مهلت پاسخ گذشته" },
                   "Exec_Attn_MrDraft": { "en": "Material requisitions still in draft", "fa": "درخواست‌های مواد هنوز پیش‌نویس" },
                   "Exec_Attn_ReferralOverdue": { "en": "Referrals past their due date", "fa": "ارجاعات با مهلت گذشته" },
-                  "Exec_Attn_VdrOverdue": { "en": "Vendor documents overdue", "fa": "مدارک فروشنده با تاخیر" },
+                  "Exec_Attn_VdrOverdue": { "en": "Vendor documents overdue", "fa": "مدارک فروشنده معوق" },
                   "Exec_Attn_VdrResubmission": { "en": "Vendor documents waiting for resubmission", "fa": "مدارک فروشنده در انتظار ارسال مجدد" },
                   "Exec_Bids": { "en": "Bids", "fa": "پیشنهادها" },
-                  "Exec_Bucket_Approved": { "en": "Approved", "fa": "تاییدشده" },
+                  "Exec_Bucket_Approved": { "en": "Approved", "fa": "تأییدشده" },
                   "Exec_Bucket_Draft": { "en": "Draft", "fa": "پیش‌نویس" },
                   "Exec_Bucket_InReview": { "en": "In review", "fa": "در بازبینی" },
                   "Exec_Bucket_Other": { "en": "Other", "fa": "سایر" },
@@ -77,7 +77,7 @@
                   "Exec_Documents": { "en": "Documents", "fa": "مدارک" },
                   "Exec_IssuedInMonth": { "en": "Issued this month", "fa": "صادرشده در این ماه" },
                   "Exec_Items": { "en": "Items", "fa": "آیتم‌ها" },
-                  "Exec_KpiApproved": { "en": "Approved / issued", "fa": "تاییدشده / صادرشده" },
+                  "Exec_KpiApproved": { "en": "Approved / issued", "fa": "تأییدشده / صادرشده" },
                   "Exec_KpiApprovedSub": { "en": "{approved} of {total} documents", "fa": "{approved} از {total} مدرک" },
                   "Exec_KpiDocuments": { "en": "Engineering documents", "fa": "مدارک مهندسی" },
                   "Exec_KpiDocumentsSub": { "en": "Projects: {projects}", "fa": "پروژه‌ها: {projects}" },
@@ -88,7 +88,7 @@
                   "Exec_KpiProcurement": { "en": "Purchase orders", "fa": "سفارش‌های خرید" },
                   "Exec_KpiProcurementSub": { "en": "{mr} open material requisitions", "fa": "{mr} درخواست مواد باز" },
                   "Exec_KpiProcurementValue": { "en": "{value} · {mr} open MRs", "fa": "{value} · {mr} MR باز" },
-                  "Exec_KpiRevisions": { "en": "Revisions", "fa": "رویژن‌ها" },
+                  "Exec_KpiRevisions": { "en": "Revisions", "fa": "بازنگری‌ها" },
                   "Exec_KpiRevisionsSub": { "en": "{avg} per document on average", "fa": "میانگین {avg} به‌ازای هر مدرک" },
                   "Exec_KpiRework": { "en": "Needs rework", "fa": "نیازمند اصلاح" },
                   "Exec_KpiReworkSub": { "en": "{rejected} rejected · {commented} returned with comments", "fa": "{rejected} ردشده · {commented} بازگشته با کامنت" },
@@ -98,26 +98,26 @@
                   "Exec_MaterialRequisitions": { "en": "Material requisitions", "fa": "درخواست مواد" },
                   "Exec_NavTitle": { "en": "Executive Dashboard", "fa": "داشبورد مدیریتی" },
                   "Exec_NoData": { "en": "No data yet", "fa": "هنوز داده‌ای نیست" },
-                  "Exec_NotApproved": { "en": "Not approved", "fa": "تایید نشده" },
+                  "Exec_NotApproved": { "en": "Not approved", "fa": "تأیید نشده" },
                   "Exec_Ntps": { "en": "NTPs issued", "fa": "ابلاغ شروع (NTP)" },
                   "Exec_OpenWorkOrders": { "en": "Open work orders", "fa": "دستور کارهای باز" },
                   "Exec_OtherProjects": { "en": "Other projects ({count})", "fa": "سایر پروژه‌ها ({count})" },
                   "Exec_OtherTitle": { "en": "Other indicators", "fa": "سایر شاخص‌ها" },
                   "Exec_Packages": { "en": "Packages", "fa": "پکیج‌ها" },
                   "Exec_PressureSub": { "en": "Documents re-issued most often", "fa": "مدارکی که بیشترین بار بازصادر شده‌اند" },
-                  "Exec_PressureTitle": { "en": "Revision pressure", "fa": "فشار رویژن" },
+                  "Exec_PressureTitle": { "en": "Revision pressure", "fa": "فشار بازنگری" },
                   "Exec_ProcurementSub": { "en": "Pipeline counts and material requisitions by status", "fa": "شمارش مراحل خرید و درخواست مواد به‌تفکیک وضعیت" },
                   "Exec_ProcurementTitle": { "en": "Procurement", "fa": "خرید" },
                   "Exec_Project": { "en": "Project", "fa": "پروژه" },
-                  "Exec_ProjectsSub": { "en": "Largest projects and their approval share", "fa": "بزرگ‌ترین پروژه‌ها و سهم تایید" },
+                  "Exec_ProjectsSub": { "en": "Largest projects and their approval share", "fa": "بزرگ‌ترین پروژه‌ها و سهم تأیید" },
                   "Exec_ProjectsTitle": { "en": "Projects by documents", "fa": "پروژه‌ها بر اساس مدارک" },
                   "Exec_PurchaseOrders": { "en": "Purchase orders", "fa": "سفارش‌های خرید" },
                   "Exec_QDiscipline": { "en": "Has a discipline", "fa": "دیسیپلین دارد" },
-                  "Exec_QIssued": { "en": "Has an issued revision", "fa": "رویژن صادرشده دارد" },
+                  "Exec_QIssued": { "en": "Has an issued revision", "fa": "بازنگری صادرشده دارد" },
                   "Exec_QPlanned": { "en": "Has a planned date", "fa": "تاریخ برنامه‌ریزی دارد" },
                   "Exec_QPlannedNote": {
                     "en": "No document has a planned date, so schedule variance and overdue counts cannot be measured. Fill planned dates in the MDR to unlock them.",
-                    "fa": "هیچ مدرکی تاریخ برنامه‌ریزی ندارد؛ پس انحراف زمان‌بندی و تاخیر قابل اندازه‌گیری نیست. تاریخ برنامه را در MDR وارد کنید."
+                    "fa": "هیچ مدرکی تاریخ برنامه‌ریزی ندارد؛ پس انحراف زمان‌بندی و تأخیر قابل اندازه‌گیری نیست. تاریخ برنامه را در MDR وارد کنید."
                   },
                   "Exec_QResponse": { "en": "Has a client response code", "fa": "کد پاسخ کارفرما دارد" },
                   "Exec_QualitySub": { "en": "How much of the register supports each metric", "fa": "چه بخشی از رجیستر از هر شاخص پشتیبانی می‌کند" },
@@ -134,8 +134,8 @@
                     "fa": "نمای زنده‌ی پرتفوی در مهندسی، فروشندگان، خرید و بهره‌برداری"
                   },
                   "Exec_Tenders": { "en": "Tenders", "fa": "مناقصه‌ها" },
-                  "Exec_TimelineSub": { "en": "{from} to {to} · {total} revisions issued", "fa": "{from} تا {to} · {total} رویژن صادرشده" },
-                  "Exec_TimelineTitle": { "en": "Revision issuance over time", "fa": "روند صدور رویژن‌ها در طول زمان" },
+                  "Exec_TimelineSub": { "en": "{from} to {to} · {total} revisions issued", "fa": "{from} تا {to} · {total} بازنگری صادرشده" },
+                  "Exec_TimelineTitle": { "en": "Revision issuance over time", "fa": "روند صدور بازنگری‌ها در طول زمان" },
                   "Exec_Title": { "en": "Executive Dashboard", "fa": "داشبورد مدیریتی" },
                   "Exec_Transmittals": { "en": "Transmittals sent", "fa": "ترنسمیتال‌های ارسال‌شده" },
                   "Exec_Unassigned": { "en": "Unassigned", "fa": "بدون دیسیپلین" },
@@ -167,11 +167,7 @@
     "sources": {
       "executive-projects": {
         "model": "documents.item",
-        "where": {
-          "is-active": true,
-          "project": "param:projectId?",
-          "$when": [{ "without": "EngineeringDocuments.ViewAllDisciplines", "where": { "$or": [{ "discipline": "$userDisciplines" }, { "discipline": null }] } }]
-        },
+        "where": { "is-active": true, "project": "param:projectId?", "$when": { "use": "documents.of-own-disciplines" } },
         "title": { "en": "Documents of the projects", "fa": "مدارک پروژه‌ها" },
         "groupBy": "project",
         "lookups": { "name": "project.project-name", "code": "project.project-code" },
@@ -346,11 +342,7 @@
         "title": { "en": "Engineering documents in numbers", "fa": "مدارک مهندسی به عدد" },
         "description": { "en": "The active documents the reader may see, by management state", "fa": "مدارک فعالی که خواننده می‌بیند، به تفکیک وضعیت مدیریتی" },
         "model": "documents.item",
-        "where": {
-          "is-active": true,
-          "project": "param:projectId?",
-          "$when": [{ "without": "EngineeringDocuments.ViewAllDisciplines", "where": { "$or": [{ "discipline": "$userDisciplines" }, { "discipline": null }] } }]
-        },
+        "where": { "is-active": true, "project": "param:projectId?", "$when": { "use": "documents.of-own-disciplines" } },
         "measures": [
           { "name": "total", "fn": "count" },
           { "name": "approved", "fn": "count", "where": { "status": { "in": ["Approved", "Issued", "Client Approved"] } } },
@@ -367,11 +359,7 @@
       },
       "executive-completeness": {
         "model": "documents.item",
-        "where": {
-          "is-active": true,
-          "project": "param:projectId?",
-          "$when": [{ "without": "EngineeringDocuments.ViewAllDisciplines", "where": { "$or": [{ "discipline": "$userDisciplines" }, { "discipline": null }] } }]
-        },
+        "where": { "is-active": true, "project": "param:projectId?", "$when": { "use": "documents.of-own-disciplines" } },
         "title": { "en": "Completeness of the documents", "fa": "کامل‌بودن مدارک" },
         "measures": [
           { "name": "total", "fn": "count" },
@@ -391,11 +379,7 @@
       },
       "executive-disciplines": {
         "model": "documents.item",
-        "where": {
-          "is-active": true,
-          "project": "param:projectId?",
-          "$when": [{ "without": "EngineeringDocuments.ViewAllDisciplines", "where": { "$or": [{ "discipline": "$userDisciplines" }, { "discipline": null }] } }]
-        },
+        "where": { "is-active": true, "project": "param:projectId?", "$when": { "use": "documents.of-own-disciplines" } },
         "title": { "en": "Documents of the disciplines", "fa": "مدارک دیسیپلین‌ها" },
         "description": { "en": "The ten disciplines with the most documents", "fa": "ده دیسیپلین با بیشترین مدرک" },
         "groupBy": "discipline",
@@ -435,12 +419,7 @@
       "executive-responses": {
         "title": { "en": "Client responses", "fa": "پاسخ‌های کارفرما" },
         "model": "documents.item",
-        "where": {
-          "is-active": true,
-          "project": "param:projectId?",
-          "comment-status": { "null": false, "ne": "" },
-          "$when": [{ "without": "EngineeringDocuments.ViewAllDisciplines", "where": { "$or": [{ "discipline": "$userDisciplines" }, { "discipline": null }] } }]
-        },
+        "where": { "is-active": true, "project": "param:projectId?", "comment-status": { "null": false, "ne": "" }, "$when": { "use": "documents.of-own-disciplines" } },
         "groupBy": "comment-status",
         "sort": ["-number"],
         "limit": 8,
@@ -584,7 +563,7 @@
         "stages": [{ "window": { "order": ["transmittal-date"], "columns": { "cumulative": { "calc": "runningSum", "of": "number" } } } }]
       },
       "executive-work-orders": {
-        "title": { "en": "Work orders in numbers", "fa": "دستورکارها به عدد" },
+        "title": { "en": "Work orders in numbers", "fa": "دستور کارها به عدد" },
         "model": "work.work-order",
         "where": { "is-active": true },
         "measures": [
@@ -595,7 +574,7 @@
         ]
       },
       "executive-work-order-priorities": {
-        "title": { "en": "Work orders by priority", "fa": "دستورکارها به تفکیک اولویت" },
+        "title": { "en": "Work orders by priority", "fa": "دستور کارها به تفکیک اولویت" },
         "model": "work.work-order",
         "where": { "is-active": true },
         "groupBy": "priority",
@@ -641,7 +620,7 @@
         }
       },
       "executive-referrals": {
-        "title": { "en": "Overdue referrals", "fa": "ارجاعات سررسیدگذشته" },
+        "title": { "en": "Overdue referrals", "fa": "ارجاعات معوق" },
         "permission": "Correspondence.View",
         "parameters": {
           "model": "correspondence.letter-referral",

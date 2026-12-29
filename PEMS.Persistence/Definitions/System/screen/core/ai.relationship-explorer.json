@@ -13,7 +13,7 @@
         { "field": "relationshipText", "width": 130 },
         { "key": "priority", "width": 90 },
         { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-        { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
+        { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تأخیر (روز)" }, "width": 100, "type": "number" },
         { "key": "isConfirmed", "width": 100, "type": "bool" },
         { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" }
       ],
@@ -158,7 +158,7 @@
               "filtered": ["kind", "id", "q"],
               "table": "/d/relationship-suggested",
               "idField": "link",
-              "title": { "en": "Suggested links (unconfirmed)", "fa": "پیشنهادهای اتصال (تاییدنشده)" },
+              "title": { "en": "Suggested links (unconfirmed)", "fa": "پیشنهادهای اتصال (تأییدنشده)" },
               "columns": [
                 { "key": "label", "header": { "en": "Suggestion", "fa": "پیشنهاد" }, "width": 260 },
                 { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
@@ -671,7 +671,7 @@
               "type": "MR",
               "raw": "mRNumberRaw",
               "id": "text(row.equipmentId) + '-mr'",
-              "note": { "fa": "طبق شماره‌ی خام «{mRNumberRaw}» - نیاز به تایید", "en": "By the raw number \"{mRNumberRaw}\" - needs a confirmation" }
+              "note": { "fa": "طبق شماره‌ی خام «{mRNumberRaw}» - نیاز به تأیید", "en": "By the raw number \"{mRNumberRaw}\" - needs a confirmation" }
             }
           },
           { "compute": { "shown": "lower(trim(coalesce(row.writtenTag, ''))) == lower(trim(row.tagNumber))" } },
@@ -693,7 +693,7 @@
               "type": "VDR",
               "raw": "pONumberRaw",
               "id": "text(row.equipmentId) + '-vdr'",
-              "note": { "fa": "طبق شماره‌ی PO خام «{pONumberRaw}» - نیاز به تایید", "en": "By the raw PO number \"{pONumberRaw}\" - needs a confirmation" }
+              "note": { "fa": "طبق شماره‌ی PO خام «{pONumberRaw}» - نیاز به تأیید", "en": "By the raw PO number \"{pONumberRaw}\" - needs a confirmation" }
             }
           },
           { "select": { "use": "suggestion-columns" } }

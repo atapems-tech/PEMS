@@ -11,12 +11,7 @@
   "payload": {
     "model": { "module": "organization", "slug": "employee-labor-rate" },
     "storage": {
-      "adopt": {
-        "entity": "EmployeeLaborRate",
-        "table": { "name": "EmployeeLaborRates", "key": "EmployeeLaborRateId" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
-        "write": true
-      }
+      "adopt": { "entity": "EmployeeLaborRate", "table": { "name": "EmployeeLaborRates", "key": "EmployeeLaborRateId" }, "system": ["created-at", "is-active"], "write": true }
     },
     "fields": [
       { "slug": "employee", "use": "organization.employee" },

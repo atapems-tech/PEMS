@@ -66,7 +66,7 @@
                 {
                   "message": {
                     "en": "The energy type is not valid.",
-                    "fa": "نوع انرژی نامعتبره."
+                    "fa": "نوع انرژی نامعتبر است."
                   },
                   "when": "not (coalesce(values.energy, '') in choices['permits.isolation-point.energy-type'])"
                 },
@@ -259,7 +259,7 @@
       "stepUp": true,
       "success": {
         "en": "The isolation was verified.",
-        "fa": "ایزوله‌سازی تایید شد."
+        "fa": "ایزوله‌سازی تأیید شد."
       }
     },
     "/f/isolation-cancel": {
@@ -537,7 +537,6 @@
             "fa": "وضعیت عادی"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "normalState",
           "ordered": false,
@@ -706,7 +705,6 @@
             "fa": "وضعیت عادی"
           },
           "labelHidden": false,
-          "maxLength": 200,
           "multiple": false,
           "name": "normalState",
           "ordered": false,

@@ -3,114 +3,80 @@
 @inject IPemsLocale Locale
 @* Batch 5: the filter bar of a report or search page. A GET form: the page gets the values back in its query. Text only; a select is the choices of the
     definition. *@
-@if (IsDockedInGrid)
+@if (Options.Docked)
 {
-    <form method="get" action="@FormAction" role="search" class="@Join("pems-page-filters", "row", "g-2", "align-items-end", Options.Css)" id="@Options.Id"
-        @attributes="Options.Attributes">
-        @foreach (var field in Options.Fields.Where(f => f.Hidden))
-        {
-            <input type="hidden" name="@field.Name" value="@field.Value" />
-        }
-        @foreach (var field in Options.Fields.Where(f => !f.Hidden))
-        {
-            <div class="col-12 col-md-3">
-                <label class="form-label small mb-1" for="@InputId(field)">@Locale.Text(field.Label)</label>
-                @if (field.Kind == "select")
-                {
-                    <select class="form-select form-select-sm" id="@InputId(field)" name="@field.Name"
-                        data-pems-select-url="@(OfThisSite(field.SearchUrl) ? field.SearchUrl : null)">
-                        <option value="">@Locale.Text(field.AllText ?? Options.All)</option>
-                        @foreach (var option in field.Options)
-                        {
-                            <option value="@option.Value" selected="@(option.Value == field.Value)">@Locale.Stored(option.Label)</option>
-                        }
-                    </select>
-                }
-                else
-                {
-                    <input class="form-control form-control-sm" id="@InputId(field)" name="@field.Name" type="@(field.Kind == "date" ? "date" : "text")"
-                        value="@field.Value" />
-                }
-            </div>
-        }
-        <div class="col-12 col-md-auto d-flex gap-2">
-            <button type="submit" class="btn btn-sm btn-primary">@Locale.Text(Options.Submit)</button>
-            @if (OfThisSite(Options.ResetUrl))
-            {
-                <a class="btn btn-sm btn-outline-secondary" href="@Options.ResetUrl">@Locale.Text(Reset)</a>
-            }
-        </div>
-    </form>
+    @Form
 }
 else
 {
-<div class="pems-page-filters-bar">
-    <details class="pems-page-filters-disclosure">
-        <summary class="pems-page-filters__trigger" title="@Locale.Text(Options.Submit)" aria-label="@Locale.Text(Options.Submit)">
-            <i class="bi bi-sliders" aria-hidden="true"></i>
-            @if (ActiveCount > 0)
-            {
-                <span class="pems-page-filters__count">@ActiveCount</span>
-            }
-        </summary>
-        <div class="pems-page-filters__panel">
-            <form method="get" action="@FormAction" role="search" class="@Join("pems-page-filters", "row", "g-2", "align-items-end", Options.Css)" id="@Options.Id"
-                @attributes="Options.Attributes">
-                @foreach (var field in Options.Fields.Where(f => f.Hidden))
+    <div class="pems-page-filters-bar">
+        <details class="pems-page-filters-disclosure">
+            <summary class="pems-page-filters__trigger" title="@Locale.Text(Filter)" aria-label="@Locale.Text(Filter)">
+                <i class="bi bi-sliders" aria-hidden="true"></i>
+                @if (ActiveCount > 0)
                 {
-                    @* A value the page keeps (the record id of a details page) when the filters are applied *@
-                    <input type="hidden" name="@field.Name" value="@field.Value" />
+                    <span class="pems-page-filters__count">@ActiveCount</span>
                 }
-                @foreach (var field in Options.Fields.Where(f => !f.Hidden))
-                {
-                    <div class="col-12 col-md-3">
-                        <label class="form-label small mb-1" for="@InputId(field)">@Locale.Text(field.Label)</label>
-                        @if (field.Kind == "select")
-                        {
-                            <select class="form-select form-select-sm" id="@InputId(field)" name="@field.Name"
-                                data-pems-select-url="@(OfThisSite(field.SearchUrl) ? field.SearchUrl : null)">
-                                <option value="">@Locale.Text(field.AllText ?? Options.All)</option>
-                                @foreach (var option in field.Options)
-                                {
-                                    <option value="@option.Value" selected="@(option.Value == field.Value)">@Locale.Stored(option.Label)</option>
-                                }
-                            </select>
-                        }
-                        else
-                        {
-                            <input class="form-control form-control-sm" id="@InputId(field)" name="@field.Name" type="@(field.Kind == "date" ? "date" : "text")"
-                                value="@field.Value" />
-                        }
-                    </div>
-                }
-                <div class="col-12 col-md-auto d-flex gap-2">
-                    <button type="submit" class="btn btn-sm btn-primary">@Locale.Text(Options.Submit)</button>
-                    @if (OfThisSite(Options.ResetUrl))
-                    {
-                        <a class="btn btn-sm btn-outline-secondary" href="@Options.ResetUrl">@Locale.Text(Reset)</a>
-                    }
-                </div>
-            </form>
-        </div>
-    </details>
-    @if (ActiveCount > 0 && OfThisSite(Options.ResetUrl))
-    {
-        <a class="pems-page-filters__reset" href="@Options.ResetUrl" title="@Locale.Text(Reset)" aria-label="@Locale.Text(Reset)">
-            <i class="bi bi-x-lg" aria-hidden="true"></i>
-        </a>
-    }
-</div>
+            </summary>
+            <div class="pems-page-filters__panel">
+                @Form
+            </div>
+        </details>
+        @if (ActiveCount > 0 && OfThisSite(Options.ResetUrl))
+        {
+            <a class="pems-page-filters__reset" href="@Options.ResetUrl" title="@Locale.Text(Reset)" aria-label="@Locale.Text(Reset)">
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </a>
+        }
+    </div>
 }
 @code {
     [Parameter, EditorRequired] public PageFiltersOptions Options { get; set; } = default!;
 
-    private bool IsDockedInGrid => Options.Attributes is not null && Options.Attributes.ContainsKey("hidden");
+    private int ActiveCount => Options.Fields.Count(f => f.InUse);
 
-    private int ActiveCount => Options.Fields.Count(f => !f.Hidden && !string.IsNullOrWhiteSpace(f.Value));
+    private RenderFragment Form =>
+        @<form method="get" action="@FormAction" role="search" class="@Join("pems-page-filters", "row", "g-2", "align-items-end", Options.Css)" id="@Options.Id"
+            @attributes="Options.Attributes">
+            @foreach (var item in Options.Fields.Where(f => f.Hidden))
+            {
+                @* A value the page keeps (the record id of a details page) when the filters are applied *@
+                <input type="hidden" name="@item.Name" value="@item.Value" />
+            }
+            @foreach (var item in Options.Fields.Where(f => !f.Hidden))
+            {
+                <div class="col-12 col-md-3">
+                    <label class="form-label small mb-1" for="@InputId(item)">@Locale.Text(item.Label)</label>
+                    @if (item.Kind == "select")
+                    {
+                        <select class="form-select form-select-sm" id="@InputId(item)" name="@item.Name"
+                            data-pems-select-url="@(OfThisSite(item.SearchUrl) ? item.SearchUrl : null)">
+                            <option value="">@Locale.Text(item.AllText ?? Options.All)</option>
+                            @foreach (var option in item.Options)
+                            {
+                                <option value="@option.Value" selected="@(option.Value == item.Value)">@Locale.Stored(option.Label)</option>
+                            }
+                        </select>
+                    }
+                    else
+                    {
+                        <input class="form-control form-control-sm" id="@InputId(item)" name="@item.Name" type="@(item.Kind == "date" ? "date" : "text")"
+                            value="@item.Value" />
+                    }
+                </div>
+            }
+            <div class="col-12 col-md-auto d-flex gap-2">
+                <button type="submit" class="btn btn-sm btn-primary">@Locale.Text(Options.Submit)</button>
+                @if (OfThisSite(Options.ResetUrl))
+                {
+                    <a class="btn btn-sm btn-outline-secondary" href="@Options.ResetUrl">@Locale.Text(Reset)</a>
+                }
+            </div>
+        </form>;
+
+    private static TranslatableText Filter => DefaultTexts.Text("ui.grid.filter");
 
     private static TranslatableText Reset => DefaultTexts.Text("ui.id.reset");
-
-    private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
 
     private static bool OfThisSite(string? url) => url is not null && url.StartsWith('/') && !url.StartsWith("//", StringComparison.Ordinal);
 

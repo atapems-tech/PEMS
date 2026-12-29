@@ -7,13 +7,7 @@
   "description": { "en": "Which role holds which permission, on the RolePermissionGrants table; read only.", "fa": "هر نقش چه مجوزی دارد، روی جدول RolePermissionGrants؛ فقط خواندنی." },
   "payload": {
     "model": { "module": "core", "slug": "role-permission-grant", "titleField": "role" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "RolePermissionGrants", "key": "RolePermissionGrantId" },
-        "write": false,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "RolePermissionGrants", "key": "RolePermissionGrantId" }, "write": false, "system": ["created-at", "is-active"] } },
     "fields": [
       { "slug": "role", "type": "lookup", "target": "core.role", "required": true },
       { "slug": "permission", "type": "lookup", "target": "core.permission", "required": true, "title": { "en": "Permission", "fa": "مجوز" } }

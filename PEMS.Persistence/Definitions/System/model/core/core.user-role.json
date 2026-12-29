@@ -10,17 +10,8 @@
   },
   "payload": {
     "model": { "module": "core", "slug": "user-role", "titleField": "role" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "AspNetUserRoles", "key": "UserId" },
-        "write": false,
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
-      }
-    },
-    "fields": [
-      { "slug": "role", "type": "lookup", "target": "core.role", "required": true },
-      { "slug": "user", "type": "lookup", "target": "core.user", "required": true }
-    ],
+    "storage": { "adopt": { "table": { "name": "AspNetUserRoles", "key": "UserId" }, "write": false, "system": [] } },
+    "fields": [{ "slug": "role", "type": "lookup", "target": "core.role", "required": true }, { "slug": "user", "type": "lookup", "target": "core.user", "required": true }],
     "access": { "everyone": ["read"], "derived": "none", "fixed": { "read": ["SystemAdmin"] } }
   }
 }

@@ -23,12 +23,12 @@
         "title": { "fa": "واحد سازمانی", "en": "Organization department" }
       }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
+    "rules": { "unique": [{ "use": "erm.unique-code" }] },
     "list": {
       "erm-unit": {
         "columns": ["code", { "key": "title", "width": 280 }, "category", "departmentName", "specialistOwner", "isActive"],
         "buttons": ["edit", "toggle"],
-        "new": { "fa": "جدید: واحدهای ثبت‌کننده", "en": "New: Registering units" },
+        "new": { "fa": "جدید: واحد ثبت‌کننده", "en": "New: Registering unit" },
         "rows": {
           "title": { "fa": "فهرست واحدهای ثبت‌کننده", "en": "Registering units list" },
           "search": ["code", "title", "category", "title-fa"],
@@ -42,8 +42,8 @@
       "erm-unit": {
         "openIn": "dialog",
         "warnOnLeave": true,
-        "create": { "title": { "fa": "جدید: واحدهای ثبت‌کننده", "en": "New: Registering units" } },
-        "edit": { "title": { "fa": "ویرایش: واحدهای ثبت‌کننده", "en": "Edit: Registering units" }, "actionKey": "erm-unit-update" },
+        "create": { "title": { "fa": "جدید: واحد ثبت‌کننده", "en": "New: Registering unit" } },
+        "edit": { "title": { "fa": "ویرایش: واحد ثبت‌کننده", "en": "Edit: Registering unit" }, "actionKey": "erm-unit-update" },
         "fields": [
           "code",
           "title",

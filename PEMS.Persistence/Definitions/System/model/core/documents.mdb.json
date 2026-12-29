@@ -31,7 +31,7 @@
           "state": { "column": "Status", "values": { "planned": "Planned", "index-submitted": "IndexSubmitted", "final-issued": "FinalIssued", "delivered": "Delivered" } }
         },
         "write": true,
-        "system": { "use": "documents.system-columns" }
+        "system": ["created-at", "is-active"]
       }
     },
     "fields": [
@@ -65,7 +65,7 @@
           "project",
           { "key": "plannedIssue", "header": { "en": "Planned final issue", "fa": "صدور برنامه‌ریزی‌شده" } },
           { "key": "indexDue", "width": 150, "type": "date", "header": { "en": "Index due", "fa": "سررسید اندیس" } },
-          { "key": "indexOverdue", "width": 110, "type": "bool", "header": { "en": "Index overdue", "fa": "اندیس عقب‌افتاده" } },
+          { "key": "indexOverdue", "width": 110, "type": "bool", "header": { "en": "Index overdue", "fa": "فهرست مطالب معوق" } },
           { "key": "status", "width": 110 },
           { "key": "hardCopy", "width": 100, "header": { "en": "Hard copy", "fa": "نسخه‌ی کاغذی" }, "type": "badge" },
           { "key": "softCopy", "width": 100, "header": { "en": "Soft copy", "fa": "نسخه‌ی نرم" }, "type": "badge" }
@@ -383,7 +383,7 @@
                 "status",
                 { "key": "plannedIssue", "label": { "en": "Planned final issue", "fa": "صدور نهایی برنامه‌ریزی‌شده" } },
                 { "key": "indexDue", "label": { "en": "Index of contents due", "fa": "سررسید فهرست مطالب" }, "type": "date" },
-                { "key": "indexOverdue", "label": { "en": "Index overdue", "fa": "فهرست مطالب دیرکرد دارد" }, "type": "bool" },
+                { "key": "indexOverdue", "label": { "en": "Index overdue", "fa": "فهرست مطالب معوق" }, "type": "bool" },
                 { "key": "indexSubmitted", "label": { "en": "Index submitted", "fa": "فهرست مطالب تحویل شد" }, "type": "date" },
                 { "key": "hardCopyShipped", "label": { "en": "Hard copy shipped", "fa": "ارسال نسخه‌ی کاغذی" }, "type": "date" },
                 { "key": "hardCopyCount", "type": "number" },

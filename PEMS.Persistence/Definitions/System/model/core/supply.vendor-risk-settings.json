@@ -16,7 +16,7 @@
         "precision": 6,
         "slug": "overdue-weight",
         "type": "decimal",
-        "title": { "fa": "وزن مدارک دیرکرد", "en": "Weight of overdue documents" },
+        "title": { "fa": "وزن مدارک معوق", "en": "Weight of overdue documents" },
         "required": true,
         "min": 0,
         "max": 1,

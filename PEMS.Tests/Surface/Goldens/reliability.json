@@ -6145,7 +6145,7 @@
               "filterable": true,
               "header": {
                 "en": "Days overdue",
-                "fa": "روز تأخیر"
+                "fa": "روزهای تأخیر"
               },
               "hidden": false,
               "hideZero": false,
@@ -6337,7 +6337,7 @@
               "filterable": true,
               "header": {
                 "en": "Overdue CBM plans",
-                "fa": "برنامه CBM عقب‌افتاده"
+                "fa": "برنامه CBM معوق"
               },
               "hidden": false,
               "hideZero": false,
@@ -7567,13 +7567,14 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/reliability-class?id={id}",
               "inlineActions": 1,
               "key": "code",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 110
+              "width": 115
             },
             "equipmentPopulation": {
               "actions": [],
@@ -8252,13 +8253,14 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/reliability-equipment?id={id}",
               "inlineActions": 1,
               "key": "tagNumber",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
-              "width": 130
+              "width": 150
             },
             "totalDowntimeHours": {
               "actions": [],
@@ -8616,7 +8618,7 @@
               "filterable": true,
               "header": {
                 "en": "Overdue",
-                "fa": "عقب‌افتاده"
+                "fa": "معوق"
               },
               "hidden": false,
               "hideZero": false,
@@ -11374,7 +11376,7 @@
               "filterable": true,
               "header": {
                 "en": "Overdue",
-                "fa": "عقب‌افتاده"
+                "fa": "معوق"
               },
               "hidden": false,
               "hideZero": false,
@@ -14613,7 +14615,7 @@
               "filterable": true,
               "header": {
                 "en": "Approved at",
-                "fa": "تاریخ تایید"
+                "fa": "تاریخ تأیید"
               },
               "hidden": false,
               "hideZero": false,
@@ -14630,7 +14632,7 @@
               "filterable": true,
               "header": {
                 "en": "Approved by",
-                "fa": "تاییدکننده"
+                "fa": "تأییدکننده"
               },
               "hidden": false,
               "hideZero": false,
@@ -14870,7 +14872,7 @@
               "key": "approved-at",
               "label": {
                 "en": "Approved at",
-                "fa": "تاریخ تایید"
+                "fa": "تاریخ تأیید"
               },
               "type": "datetime"
             },
@@ -14878,7 +14880,7 @@
               "key": "approved-by",
               "label": {
                 "en": "Approved by",
-                "fa": "تاییدکننده"
+                "fa": "تأییدکننده"
               },
               "type": "text"
             },
@@ -15757,7 +15759,7 @@
               "filterable": false,
               "header": {
                 "en": "Work order",
-                "fa": "دستورکار"
+                "fa": "دستور کار"
               },
               "hidden": false,
               "hideZero": false,
@@ -15911,7 +15913,7 @@
               "key": "work-order_label",
               "label": {
                 "en": "Work order",
-                "fa": "دستورکار"
+                "fa": "دستور کار"
               },
               "type": "text"
             }
@@ -16010,7 +16012,7 @@
               "filterable": true,
               "header": {
                 "en": "Approved on",
-                "fa": "زمان تایید"
+                "fa": "زمان تأیید"
               },
               "hidden": false,
               "hideZero": false,
@@ -16027,7 +16029,7 @@
               "filterable": true,
               "header": {
                 "en": "Approved by",
-                "fa": "تاییدکننده"
+                "fa": "تأییدکننده"
               },
               "hidden": false,
               "hideZero": false,
@@ -16095,7 +16097,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -16221,7 +16223,7 @@
               "key": "approved-at",
               "label": {
                 "en": "Approved on",
-                "fa": "زمان تایید"
+                "fa": "زمان تأیید"
               },
               "type": "datetime"
             },
@@ -16229,7 +16231,7 @@
               "key": "approved-by",
               "label": {
                 "en": "Approved by",
-                "fa": "تاییدکننده"
+                "fa": "تأییدکننده"
               },
               "type": "text"
             },
@@ -16270,7 +16272,7 @@
               "key": "revision",
               "label": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "type": "number"
             },
@@ -17210,7 +17212,7 @@
               "filterable": true,
               "header": {
                 "en": "Approved on",
-                "fa": "زمان تایید"
+                "fa": "زمان تأیید"
               },
               "hidden": false,
               "hideZero": false,
@@ -17227,7 +17229,7 @@
               "filterable": true,
               "header": {
                 "en": "Approved by",
-                "fa": "تاییدکننده"
+                "fa": "تأییدکننده"
               },
               "hidden": false,
               "hideZero": false,
@@ -17312,7 +17314,7 @@
               "filterable": true,
               "header": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "hidden": false,
               "hideZero": false,
@@ -17393,7 +17395,7 @@
               "key": "approved-at",
               "label": {
                 "en": "Approved on",
-                "fa": "زمان تایید"
+                "fa": "زمان تأیید"
               },
               "type": "datetime"
             },
@@ -17401,7 +17403,7 @@
               "key": "approved-by",
               "label": {
                 "en": "Approved by",
-                "fa": "تاییدکننده"
+                "fa": "تأییدکننده"
               },
               "type": "text"
             },
@@ -17441,7 +17443,7 @@
               "key": "revision",
               "label": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               },
               "type": "number"
             },
@@ -17557,7 +17559,7 @@
               "filterable": true,
               "header": {
                 "en": "Approved on",
-                "fa": "زمان تایید"
+                "fa": "زمان تأیید"
               },
               "hidden": false,
               "hideZero": false,
@@ -17574,7 +17576,7 @@
               "filterable": true,
               "header": {
                 "en": "Approved by",
-                "fa": "تاییدکننده"
+                "fa": "تأییدکننده"
               },
               "hidden": false,
               "hideZero": false,
@@ -17750,7 +17752,7 @@
               "key": "approved-at",
               "label": {
                 "en": "Approved on",
-                "fa": "زمان تایید"
+                "fa": "زمان تأیید"
               },
               "type": "datetime"
             },
@@ -17758,7 +17760,7 @@
               "key": "approved-by",
               "label": {
                 "en": "Approved by",
-                "fa": "تاییدکننده"
+                "fa": "تأییدکننده"
               },
               "type": "text"
             },
@@ -43935,7 +43937,7 @@
         "approved": {
           "title": {
             "en": "Approved",
-            "fa": "تاییدشده"
+            "fa": "تأییدشده"
           }
         },
         "draft": {
@@ -43974,7 +43976,7 @@
           "roles": [],
           "title": {
             "en": "Approve and publish",
-            "fa": "تایید و انتشار"
+            "fa": "تأیید و انتشار"
           },
           "to": "approved"
         },
@@ -44030,7 +44032,7 @@
         "approved": {
           "title": {
             "en": "Approved",
-            "fa": "تاییدشده"
+            "fa": "تأییدشده"
           }
         },
         "draft": {
@@ -44069,7 +44071,7 @@
           "roles": [],
           "title": {
             "en": "Approve",
-            "fa": "تایید"
+            "fa": "تأیید"
           },
           "to": "approved"
         },
@@ -44112,7 +44114,7 @@
           "roles": [],
           "title": {
             "en": "Superseded by a newer revision",
-            "fa": "جایگزین‌شده با ویرایش تازه‌تر"
+            "fa": "جایگزین‌شده با بازنگری تازه‌تر"
           },
           "to": "superseded"
         }
@@ -44125,7 +44127,7 @@
         "approved": {
           "title": {
             "en": "Approved",
-            "fa": "تاییدشده"
+            "fa": "تأییدشده"
           }
         },
         "draft": {
@@ -44163,7 +44165,7 @@
           "roles": [],
           "title": {
             "en": "Approve",
-            "fa": "تایید"
+            "fa": "تأیید"
           },
           "to": "approved"
         },
@@ -44206,7 +44208,7 @@
           "roles": [],
           "title": {
             "en": "Superseded by a newer revision",
-            "fa": "جایگزین‌شده با ویرایش تازه‌تر"
+            "fa": "جایگزین‌شده با بازنگری تازه‌تر"
           },
           "to": "superseded"
         }
@@ -44220,7 +44222,7 @@
           "final": true,
           "title": {
             "en": "Approved",
-            "fa": "تاییدشده"
+            "fa": "تأییدشده"
           }
         },
         "draft": {
@@ -44244,7 +44246,7 @@
           "roles": [],
           "title": {
             "en": "Approve",
-            "fa": "تایید"
+            "fa": "تأیید"
           },
           "to": "approved"
         }

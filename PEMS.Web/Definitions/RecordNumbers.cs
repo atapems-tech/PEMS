@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
 using PEMS.Application.Numbering;
@@ -201,6 +203,11 @@ public static class RecordNumbers
         if (services.GetService<INumberingService>() is not { } numbering) return null;
         return await NextFreeAsync(() => numbering.ResolveNumberAsync(scheme, null), number => TakenAsync(db, type, field, number, self, userName, ct));
     }
+
+    /// <summary><paramref name="number"/> with <paramref name="ending"/> and <paramref name="count"/> in place of such an ending it has already
+    /// (<c>T-1-R1</c> goes on as <c>T-1-R2</c>); empty for no number.</summary>
+    public static string Counted(string? number, string ending, int count)
+        => string.IsNullOrEmpty(number) ? "" : Regex.Replace(number, Regex.Escape(ending) + "[0-9]{1,3}$", "") + ending + count.ToString(CultureInfo.InvariantCulture);
 
     /// <summary>The first number <paramref name="next"/> gives that is not taken; null when it gives none.</summary>
     public static async Task<string?> NextFreeAsync(Func<Task<string>> next, Func<string, Task<bool>> taken)

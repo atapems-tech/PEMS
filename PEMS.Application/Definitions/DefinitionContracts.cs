@@ -10,10 +10,12 @@ public sealed class DefinitionLimits
     public int MaxJsonDepth { get; init; } = 32;
 }
 
-/// <param name="MessageFa">the same text in fa, where the check has one (the workbench and the change sets show it); null: only
-/// <paramref name="Message"/>.</param>
+/// <param name="MessageFa">the same text in fa, where the check has one; null: the Persian sentence of the code (<see cref="In"/>).</param>
 public sealed record DefinitionFieldError(string Pointer, string Code, string MessageKey, string Message, string? MessageFa = null)
 {
+    /// <summary>The finding as one sentence in the language that is asked.</summary>
+    public string In(bool persian) => EngineWords.Finding(persian, Code, Message, MessageFa);
+
     /// <summary>A property nobody reads stands at <paramref name="pointer"/>.</summary>
     public static DefinitionFieldError Unknown(string pointer, string message) => new(pointer, "unknown-property", "Def_Err_UnknownProperty", message);
 

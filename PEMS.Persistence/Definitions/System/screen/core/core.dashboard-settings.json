@@ -71,7 +71,7 @@
           {
             "columns": {
               "widgetKey": "'OverdueLetters'",
-              "name": { "en": "Overdue Correspondence", "fa": "مکاتبات سررسیدگذشته" },
+              "name": { "en": "Overdue Correspondence", "fa": "مکاتبات معوق" },
               "place": "2",
               "starts": "true",
               "yes": { "en": "Yes", "fa": "بله" },
@@ -134,10 +134,9 @@
         "title": { "en": "My saved widgets", "fa": "ابزارک‌های ذخیره‌شده من" },
         "description": { "en": "What the signed-in user saved for the widgets", "fa": "آنچه کاربر برای ابزارک‌ها ذخیره کرده است" },
         "model": "workspace.dashboard-widget",
-        "fields": ["id", "widget-key", "display-order", "size", "shown"],
+        "fields": ["id", "widgetKey", "displayOrder", "size", "shown"],
         "where": { "owner": "$userId" },
-        "sort": ["display-order"],
-        "as": { "widgetKey": "widget-key", "displayOrder": "display-order" }
+        "sort": ["display-order"]
       },
       "dashboard-layout-grid": {
         "title": { "en": "Dashboard widgets", "fa": "ابزارک‌های داشبورد" },

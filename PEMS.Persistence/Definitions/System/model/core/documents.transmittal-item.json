@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "قلم ترنسمیتال", "en": "Transmittal item" },
   "description": {
-    "fa": "یک مدرک در یک ترنسمیتال روی جدول TransmittalItems: ویرایش و فایل رسمی همان لحظه‌ی ساخت ترنسمیتال (بعدا هرگز تغییر نمی‌کنند).",
+    "fa": "یک مدرک در یک ترنسمیتال روی جدول TransmittalItems: بازنگری و فایل رسمی همان لحظه‌ی ساخت ترنسمیتال (بعدا هرگز تغییر نمی‌کنند).",
     "en": "One document in a transmittal, on the table TransmittalItems: the revision and the official file as they were when the transmittal was made (they never change afterwards)."
   },
   "payload": {
@@ -16,15 +16,15 @@
         "table": { "name": "TransmittalItems", "key": "TransmittalItemId" },
         "columns": { "revision-id": "DocumentRevisionId", "attachment-id": "DocumentAttachmentId" },
         "write": true,
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
+        "system": []
       }
     },
     "fields": [
       { "slug": "transmittal", "type": "lookup", "title": { "fa": "ترنسمیتال", "en": "Transmittal" }, "target": "documents.transmittal", "required": true },
       { "slug": "document", "type": "lookup", "target": "documents.document", "targetLabel": "document-no", "labelWith": "model", "required": true },
-      { "slug": "revision-no", "title": { "fa": "ویرایش", "en": "Revision" }, "required": true, "maxLength": 50, "default": "00" },
+      { "slug": "revision-no", "title": { "fa": "بازنگری", "en": "Revision" }, "required": true, "maxLength": 50, "default": "00" },
       { "slug": "remarks", "multiline": true },
-      { "slug": "revision-id", "type": "number", "title": { "fa": "رکورد ویرایش", "en": "Revision record" } },
+      { "slug": "revision-id", "type": "number", "title": { "fa": "رکورد بازنگری", "en": "Revision record" } },
       { "slug": "attachment-id", "type": "number", "title": { "fa": "رکورد فایل رسمی", "en": "Official file record" } },
       { "slug": "snapshot-file-name", "title": { "fa": "نام فایل هنگام ارسال", "en": "File name at sending" }, "maxLength": 500 },
       { "slug": "snapshot-file-hash", "title": { "fa": "هش فایل هنگام ارسال", "en": "File hash at sending" }, "maxLength": 200 },
@@ -50,7 +50,7 @@
         "args": { "id": "transmittals", "title": null },
         "rows": {
           "description": {
-            "fa": "ترنسمیتال‌هایی که مدرک در آن‌ها فرستاده شده، با ویرایشی که فرستاده شد.",
+            "fa": "ترنسمیتال‌هایی که مدرک در آن‌ها فرستاده شده، با بازنگری‌ای که فرستاده شد.",
             "en": "The transmittals a document was sent in, with the revision it was sent as."
           },
           "permission": "EngineeringDocuments.View",
@@ -81,7 +81,7 @@
         "args": { "id": "items", "title": null },
         "rows": {
           "description": {
-            "fa": "مدارکی که یک ترنسمیتال دارد، با ویرایش و فایل همان لحظه‌ی ارسال.",
+            "fa": "مدارکی که یک ترنسمیتال دارد، با بازنگری و فایل همان لحظه‌ی ارسال.",
             "en": "The documents a transmittal carries, with the revision and the file as they were at sending."
           },
           "permission": "Transmittal.View",

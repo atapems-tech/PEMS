@@ -15,7 +15,7 @@
         "entity": "ConditionReading",
         "table": { "name": "ConditionReadings", "key": "ConditionReadingId" },
         "columns": { "point": "ConditionMonitoringPointId" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": ["created-at"],
         "write": true
       }
     },
@@ -35,7 +35,7 @@
         "slug": "source",
         "default": "Manual",
         "choices": [
-          { "slug": "manual", "value": "Manual", "title": { "fa": "دستی", "en": "Manual" } },
+          { "slug": "manual", "value": "Manual" },
           { "slug": "route", "value": "Route", "title": { "fa": "مسیر بازدید", "en": "Route" } },
           { "slug": "online", "value": "Online", "title": { "fa": "برخط", "en": "Online" } },
           { "slug": "import", "value": "Import", "title": { "fa": "ورود از فایل", "en": "Import" } }
@@ -59,7 +59,7 @@
         "default": "NotEvaluated",
         "choices": [
           { "slug": "normal", "value": "Normal", "title": { "fa": "عادی", "en": "Normal" } },
-          { "slug": "warning", "value": "Warning", "title": { "fa": "هشدار", "en": "Warning" } },
+          { "slug": "warning", "value": "Warning" },
           { "slug": "alarm", "value": "Alarm", "title": { "fa": "آلارم", "en": "Alarm" } },
           { "slug": "critical", "value": "Critical", "title": { "fa": "بحرانی", "en": "Critical" } },
           {

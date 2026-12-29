@@ -237,7 +237,7 @@
               "id": "kpi-WorkOrderAgingDays",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-amber" },
-              "inputs": { "label": { "en": "WO Aging (avg days)", "fa": "عمر دستورکار (میانگین روز)" }, "icon": "bi-hourglass-split" },
+              "inputs": { "label": { "en": "WO Aging (avg days)", "fa": "عمر دستور کار (میانگین روز)" }, "icon": "bi-hourglass-split" },
               "bindings": { "use": "figure", "with": { "field": "WorkOrderAgingDays" } },
               "col": { "sm": 6, "lg": 3 },
               "filtered": true
@@ -246,7 +246,7 @@
               "id": "kpi-TotalWorkOrdersInPeriod",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-slate" },
-              "inputs": { "label": { "en": "Work orders in the period", "fa": "دستورکارهای این بازه" }, "icon": "bi-clipboard-check" },
+              "inputs": { "label": { "en": "Work orders in the period", "fa": "دستور کارهای این بازه" }, "icon": "bi-clipboard-check" },
               "bindings": { "use": "figure", "with": { "field": "TotalWorkOrdersInPeriod" } },
               "col": { "sm": 6, "lg": 3 },
               "row": "new",
@@ -570,7 +570,7 @@
                   "when": "not isEmpty(figures.orders)",
                   "columns": {
                     "field": "'TotalWorkOrdersInPeriod'",
-                    "name": { "en": "Work orders in the period", "fa": "دستورکارهای این بازه" },
+                    "name": { "en": "Work orders in the period", "fa": "دستور کارهای این بازه" },
                     "value": "text(figures.orders)",
                     "number": "figures.orders"
                   }
@@ -615,7 +615,7 @@
                   "when": "not isEmpty(figures.agingDays)",
                   "columns": {
                     "field": "'WorkOrderAgingDays'",
-                    "name": { "en": "WO Aging (avg days)", "fa": "عمر دستورکار (میانگین روز)" },
+                    "name": { "en": "WO Aging (avg days)", "fa": "عمر دستور کار (میانگین روز)" },
                     "value": "grouped(figures.agingDays, 1)",
                     "number": "figures.agingDays"
                   }

@@ -14,7 +14,7 @@
       "adopt": {
         "table": { "name": "WorkflowBindings", "key": "WorkflowBindingId" },
         "columns": { "subject": "EntityType", "live-since": "CreatedDate" },
-        "system": { "is-active": "IsActive", "created-at": null, "created-by": null, "updated-at": null, "updated-by": null },
+        "system": ["is-active"],
         "write": false
       }
     },
@@ -24,6 +24,6 @@
       { "slug": "context", "title": { "en": "Context", "fa": "زمینه" } },
       { "slug": "live-since", "type": "datetime", "title": { "en": "Live since", "fa": "فعال از" } }
     ],
-    "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] } }
+    "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "use": "work.read-by-work-orders" } }
   }
 }

@@ -13,7 +13,7 @@
         "table": { "name": "Departments", "key": "DepartmentId" },
         "columns": { "code": { "column": "Code", "empty": "" } },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+        "system": ["created-at", "is-active"]
       }
     },
     "fields": [{ "slug": "code", "maxLength": 30 }, { "slug": "name", "maxLength": 150, "required": true }, { "slug": "description", "multiline": true }],

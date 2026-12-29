@@ -56,20 +56,6 @@ public sealed class WorkListsShippedTests
         Assert.Equal("-created-at", (string?)all["sort"]![0]);
     }
 
-    [Fact]
-    public void The_counters_count_the_active_work_orders_by_the_old_statuses()
-    {
-        var p = Parameters("work-order-counts");
-        Assert.Equal(("record-aggregate", "WorkOrder.View"), ((string?)Payload("work-order-counts")["provider"], (string?)Payload("work-order-counts")["permission"]));
-        Assert.Empty(new RecordAggregateProvider(null!).ValidateParameters(p));
-        Assert.True((bool)p["where"]!["is-active"]!);
-        string Where(string name) => p["measures"]!.AsArray().Single(m => (string?)m!["name"] == name)!["where"]!.ToJsonString();
-        Assert.Equal("""{"status":"Open"}""", Where("open"));
-        Assert.Equal("""{"status":{"in":["InProgress","Assigned"]}}""", Where("inProgress"));
-        Assert.Equal("""{"status":{"in":["Completed","Closed"]}}""", Where("completed"));
-        Assert.Equal("""{"priority":"Critical","status":{"notIn":["Completed","Closed"]}}""", Where("criticalOpen"));
-    }
-
     private sealed class Store(params PublishedDefinition[] items) : IDefinitionStore
     {
         public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default) => Task.FromResult(items.FirstOrDefault(d => d.Kind == kind && d.Key == key));

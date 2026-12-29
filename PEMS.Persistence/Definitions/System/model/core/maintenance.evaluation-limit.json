@@ -10,13 +10,7 @@
   },
   "payload": {
     "model": { "module": "maintenance", "slug": "evaluation-limit", "titleField": "status" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "EvaluationLimits", "key": "EvaluationLimitId" },
-        "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "EvaluationLimits", "key": "EvaluationLimitId" }, "write": true, "system": ["created-at", "created-by", "is-active", "updated-by"] } },
     "fields": [
       {
         "slug": "evaluation-profile",

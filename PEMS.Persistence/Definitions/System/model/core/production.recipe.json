@@ -14,13 +14,7 @@
         "as": { "productionRecipeId": "id" }
       }
     },
-    "storage": {
-      "adopt": {
-        "table": { "name": "ProductionRecipes", "key": "ProductionRecipeId" },
-        "write": true,
-        "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "ProductionRecipes", "key": "ProductionRecipeId" }, "write": true, "system": ["created-by", "is-active", "updated-by"] } },
     "fields": [
       { "slug": "code", "title": { "en": "Recipe code", "fa": "کد فرمول" }, "maxLength": 64, "required": true },
       { "slug": "name", "title": { "en": "Recipe name", "fa": "نام فرمول" }, "maxLength": 200, "required": true },

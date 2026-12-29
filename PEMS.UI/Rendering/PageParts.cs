@@ -79,7 +79,7 @@ public sealed class PageParts(IPemsComponentRenderer renderer, CultureInfo cultu
         {
             var bar = (PageFiltersOptions)filters.Options;
             var look = filters.Look with { Variant = filters.Look.Variant ?? options.Variant };   // the bar looks like its list
-            places = places with { Filters = await DrawAsync(filters with { Look = look }, bar with { Attributes = Hidden(bar) }, "pems-grid__pf-pop"),
+            places = places with { Filters = await DrawAsync(filters with { Look = look }, bar with { Attributes = Hidden(bar), Docked = true }, "pems-grid__pf-pop"),
                 UsedFilters = bar.Fields.Count(f => f.InUse) };
         }
         if (Take(list, p => p.Options is DataGridOptions { OneRow: true, IsActionBar: false } && Within(p, list)) is { } counts)

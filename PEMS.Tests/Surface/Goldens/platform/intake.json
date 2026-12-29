@@ -1423,6 +1423,7 @@
             "fa": "ناحیه"
           },
           "labelHidden": false,
+          "maxLength": 200,
           "multiple": false,
           "name": "area",
           "ordered": false,
@@ -1566,9 +1567,10 @@
           "kind": "text",
           "label": {
             "en": "Revision",
-            "fa": "ویرایش"
+            "fa": "بازنگری"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "revisionNo",
           "ordered": false,
@@ -1666,6 +1668,7 @@
             "fa": "ناحیه"
           },
           "labelHidden": false,
+          "maxLength": 200,
           "multiple": false,
           "name": "area",
           "ordered": false,
@@ -1809,9 +1812,10 @@
           "kind": "text",
           "label": {
             "en": "Revision",
-            "fa": "ویرایش"
+            "fa": "بازنگری"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "revisionNo",
           "ordered": false,
@@ -2284,7 +2288,7 @@
               "key": "revision",
               "label": {
                 "en": "Revision",
-                "fa": "ویرایش"
+                "fa": "بازنگری"
               }
             },
             "routedModuleText": {

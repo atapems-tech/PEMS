@@ -53,4 +53,23 @@ public class EngineWordsTests
     [InlineData('٣', '3')]
     [InlineData('x', 'x')]
     public void A_digit_of_any_script_is_read_as_the_latin_one(char given, char expected) => Assert.Equal(expected, FieldValidator.Digit(given));
+
+    [Theory]
+    [InlineData("unknown-field", "The field 'colour' is not a field of the model.", "colour")]
+    [InlineData("no-such-code", "Something is wrong.", "Something is wrong.")]
+    public void A_finding_has_a_persian_sentence_with_the_names_of_the_english_one(string code, string english, string names)   // SCRUM-1516
+    {
+        Assert.Equal(english, EngineWords.Finding(false, code, english));
+        var persian = EngineWords.Finding(true, code, english);
+        Assert.Contains(names, persian);
+        Assert.Matches("[آ-ی]", persian);
+        Assert.Equal("گفته", EngineWords.Finding(true, code, english, "گفته"));
+    }
+
+    [Fact]
+    public void An_input_of_a_definition_has_a_name_people_read()
+    {
+        Assert.Equal(("Shown when", "شرط نمایش"), (EngineWords.InputName("showWhen").Texts["en"], EngineWords.InputName("showWhen").Texts["fa"]));
+        Assert.Equal("Own small input", EngineWords.InputName("ownSmallInput").Texts["en"]);
+    }
 }

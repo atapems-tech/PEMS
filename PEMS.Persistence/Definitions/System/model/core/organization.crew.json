@@ -6,26 +6,19 @@
   "title": { "en": "Crew", "fa": "گروه کاری" },
   "description": {
     "en": "A crew: a code, a name and, when it serves one, its work order; its members are the model organization.crew-member.",
-    "fa": "گروه کاری: کد، نام و در صورت وجود دستورکار آن؛ اعضای آن مدل organization.crew-member هستند."
+    "fa": "گروه کاری: کد، نام و در صورت وجود دستور کار آن؛ اعضای آن مدل organization.crew-member هستند."
   },
   "payload": {
     "model": { "module": "organization", "slug": "crew" },
     "menu": { "in": "sec.cmms", "order": 100, "key": "cmms.crew", "title": { "en": "Crews", "fa": "خدمه" }, "icon": "bi-people-fill" },
-    "storage": {
-      "adopt": {
-        "entity": "Crew",
-        "table": { "name": "Crews", "key": "CrewId" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
-        "write": true
-      }
-    },
+    "storage": { "adopt": { "entity": "Crew", "table": { "name": "Crews", "key": "CrewId" }, "system": ["created-at", "is-active"], "write": true } },
     "fields": [
       { "slug": "code", "required": true, "maxLength": 50 },
       { "slug": "name", "required": true, "maxLength": 200 },
       {
         "slug": "work-order",
         "type": "lookup",
-        "title": { "en": "Work order", "fa": "دستورکار" },
+        "title": { "en": "Work order", "fa": "دستور کار" },
         "target": "work.work-order",
         "targetLabel": "work-order-number",
         "labelWith": "model",
@@ -46,7 +39,7 @@
         "columns": [
           { "key": "code", "width": 120 },
           { "key": "name", "width": 220 },
-          { "key": "workOrder", "header": { "en": "Work order", "fa": "دستورکار" } },
+          { "key": "workOrder", "header": { "en": "Work order", "fa": "دستور کار" } },
           { "key": "memberCount", "header": { "en": "Members", "fa": "اعضا" }, "width": 90, "type": "number" },
           { "key": "members", "header": { "en": "Active members", "fa": "اعضای فعال" }, "width": 420 }
         ],
@@ -75,7 +68,7 @@
         }
       },
       "work-order-crews": {
-        "title": { "en": "Work order crews", "fa": "خدمه‌ی دستورکار" },
+        "title": { "en": "Work order crews", "fa": "خدمه‌ی دستور کار" },
         "table": "def:related-table",
         "columns": [{ "key": "code", "width": 120 }, { "key": "name", "width": 220 }, { "key": "members", "width": 400 }],
         "args": { "id": "crews", "title": null },
@@ -122,8 +115,14 @@
             {
               "as": "crew",
               "handler": "record.create",
-              "deny": [{ "when": "isEmpty(values.code) or isEmpty(values.name)", "message": { "en": "Crew code and name are required.", "fa": "کد و نام گروه کاری الزامی هستند." } }]
+              "deny": [
+                {
+                  "when": "isEmpty(values.code) or isEmpty(values.name)",
+                  "message": { "en": "Crew code and name are required.", "fa": "کد و نام گروه کاری الزامی هستند." }
+                }
+              ]
             },
+            { "use": "work.edited", "when": "not isEmpty(values.workOrderId)" },
             {
               "use": "work.part-note",
               "with": { "part": "Crew", "action": "Add" },
@@ -135,7 +134,7 @@
         "columns": 1,
         "reads": {
           "crew-work-orders": {
-            "title": { "en": "Open work orders", "fa": "دستورکارهای باز" },
+            "title": { "en": "Open work orders", "fa": "دستور کارهای باز" },
             "kind": "provider",
             "provider": "record-options",
             "model": "work.work-order",
@@ -147,7 +146,7 @@
         "fields": [
           "code",
           "name",
-          { "field": "work-order", "label": { "en": "Work order (optional)", "fa": "دستورکار (اختیاری)" }, "optionsFrom": "crew-work-orders", "searched": true }
+          { "field": "work-order", "label": { "en": "Work order (optional)", "fa": "دستور کار (اختیاری)" }, "optionsFrom": "crew-work-orders", "searched": true }
         ]
       }
     },
@@ -180,8 +179,14 @@
             "as": "crew",
             "handler": "record.create",
             "writes": ["code", "name", "work-order"],
-            "deny": [{ "when": "isEmpty(values.code) or isEmpty(values.name)", "message": { "en": "Crew code and name are required.", "fa": "کد و نام گروه کاری الزامی هستند." } }]
+            "deny": [
+              {
+                "when": "isEmpty(values.code) or isEmpty(values.name)",
+                "message": { "en": "Crew code and name are required.", "fa": "کد و نام گروه کاری الزامی هستند." }
+              }
+            ]
           },
+          { "use": "work.edited" },
           { "use": "work.part-note", "with": { "part": "Crew", "action": "Add" }, "values": { "row": "step:crew.id", "after": "text:Code={code}; Name={name}" } }
         ]
       }

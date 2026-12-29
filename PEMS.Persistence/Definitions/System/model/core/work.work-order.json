@@ -92,13 +92,7 @@
           "measure": "sum",
           "expr": "row['regular-hours'] + row['overtime-hours']"
         },
-        {
-          "name": "labor",
-          "model": "work.work-order-labor",
-          "where": { "work-order": "param:id", "is-active": true },
-          "measure": "sum",
-          "expr": "row['labor-cost']"
-        },
+        { "name": "labor", "model": "work.work-order-labor", "where": { "work-order": "param:id", "is-active": true }, "measure": "sum", "expr": "row['labor-cost']" },
         { "name": "spares", "model": "work.spare-usage", "where": { "work-order": "param:id", "is-active": true }, "measure": "sum", "expr": "row['total-cost']" }
       ],
       "columns": [
@@ -108,7 +102,7 @@
           "key": "workOrderType",
           "width": 115,
           "type": "badge",
-          "tones": { "Emergency": "danger", "Corrective": "warning", "Preventive": "info", "Predictive": "info", "Inspection": "neutral" },
+          "tones": { "Emergency": "danger", "Corrective": "warning", "Preventive": "info", "Predictive": "info" },
           "header": { "en": "Type", "fa": "نوع" }
         },
         {
@@ -209,7 +203,7 @@
           },
           "itemUrl": "/p/work-order-details?id={id}",
           "flags": [
-            { "value": "overdue", "label": { "en": "Overdue", "fa": "عقب‌افتاده" }, "tone": "danger", "dayCount": { "en": "{0} Overdue", "fa": "{0} عقب‌افتاده" } },
+            { "value": "overdue", "label": { "en": "Overdue", "fa": "معوق" }, "tone": "danger", "dayCount": { "en": "{0} Overdue", "fa": "{0} معوق" } },
             { "value": "conflict", "label": { "en": "Conflict", "fa": "تداخل" }, "tone": "warning", "dayCount": { "en": "{0} Conflict", "fa": "{0} تداخل" } }
           ]
         },
@@ -242,7 +236,7 @@
           "in": "sec.cmms",
           "order": 70,
           "key": "cmms.workorder",
-          "title": { "en": "Work Order", "fa": "دستورکار" },
+          "title": { "en": "Work Order", "fa": "دستور کار" },
           "icon": "bi-clipboard-check",
           "badge": "source:work-order-open-count",
           "page": "work-orders"
@@ -274,7 +268,7 @@
           }
         },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": ["created-at", "created-by", "is-active", "updated-by"]
       }
     },
     "fields": [
@@ -288,6 +282,7 @@
       { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model" },
       {
         "slug": "work-order-type",
+        "newValues": false,
         "title": { "fa": "نوع", "en": "Type" },
         "choices": [
           { "slug": "preventive", "value": "Preventive", "title": { "fa": "پیشگیرانه", "en": "Preventive" } },
@@ -296,18 +291,18 @@
           { "slug": "predictive", "value": "Predictive", "title": { "fa": "پیش‌بینانه", "en": "Predictive" } }
         ]
       },
-      { "slug": "priority", "choices": [{ "use": "work.low-to-critical" }] },
+      { "slug": "priority", "choices": [{ "use": "work.low-to-critical" }], "newValues": false },
       {
         "slug": "status",
         "choices": [
-          { "slug": "open", "value": "Open", "title": { "en": "Open", "fa": "باز" } },
+          { "slug": "open", "value": "Open" },
           { "slug": "assigned", "value": "Assigned", "title": { "en": "Assigned", "fa": "تخصیص‌یافته" } },
-          { "slug": "in-progress", "value": "InProgress", "title": { "en": "In progress", "fa": "در حال انجام" } },
+          { "slug": "in-progress", "value": "InProgress" },
           { "slug": "on-hold", "value": "OnHold", "title": { "en": "On hold", "fa": "متوقف" } },
-          { "slug": "completed", "value": "Completed", "title": { "en": "Completed", "fa": "تکمیل‌شده" } },
-          { "slug": "closed", "value": "Closed", "title": { "en": "Closed", "fa": "بسته‌شده" } },
-          { "slug": "cancelled", "value": "Cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" } },
-          { "slug": "rejected", "value": "Rejected", "title": { "en": "Rejected", "fa": "ردشده" } },
+          { "slug": "completed", "value": "Completed" },
+          { "slug": "closed", "value": "Closed" },
+          { "slug": "cancelled", "value": "Cancelled" },
+          { "slug": "rejected", "value": "Rejected" },
           { "slug": "planned", "value": "Planned", "title": { "en": "Planned", "fa": "زمان‌بندی‌شده" } }
         ]
       },
@@ -370,7 +365,7 @@
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
       "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] },
+      "rowAccess": { "use": "work.read-by-work-orders" },
       "gates": {
         "create": { "permission": "WorkOrder.Create", "message": { "fa": "شما اختیار ایجاد دستور کار را ندارید.", "en": "You do not have Work Order creation authority." } },
         "plan": { "permission": "WorkOrder.Plan", "message": { "fa": "شما اختیار برنامه‌ریزی ندارید.", "en": "You do not have planning authority." } },
@@ -492,7 +487,7 @@
         "columns": [
           { "key": "plannedStart", "header": { "en": "Start", "fa": "شروع" } },
           { "key": "plannedFinish", "header": { "en": "Finish", "fa": "پایان" } },
-          { "key": "workOrderNumber", "header": { "en": "Work order", "fa": "دستورکار" }, "width": 140 },
+          { "key": "workOrderNumber", "header": { "en": "Work order", "fa": "دستور کار" }, "width": 140 },
           { "key": "equipment", "width": 140 },
           { "key": "description", "width": 240 },
           { "key": "workOrderType", "width": 110 },
@@ -539,10 +534,10 @@
       },
       "maintenance-backlog": {
         "title": { "en": "Maintenance backlog", "fa": "بک‌لاگ تعمیرات" },
-        "description": { "en": "Open work orders with their age and due date", "fa": "دستورکارهای باز با عمر و سررسید" },
+        "description": { "en": "Open work orders with their age and due date", "fa": "دستور کارهای باز با عمر و سررسید" },
         "permission": "WorkOrder.View",
         "columns": [
-          { "key": "workOrderNumber", "header": { "en": "WO number", "fa": "شماره دستورکار" }, "width": 140 },
+          { "key": "workOrderNumber", "header": { "en": "WO number", "fa": "شماره دستور کار" }, "width": 140 },
           { "key": "equipmentTagNumber", "width": 150, "sortable": false, "filterable": false },
           { "key": "equipmentDescription", "header": { "en": "Description", "fa": "شرح" }, "width": 240, "sortable": false, "filterable": false },
           { "key": "workOrderType", "width": 120 },
@@ -613,7 +608,7 @@
                   { "href": "/p/maintenance-calendar?span=week", "text": { "en": "Week", "fa": "هفته" } },
                   { "href": "/p/maintenance-calendar", "text": { "en": "Month", "fa": "ماه" } },
                   { "href": "/p/maintenance-calendar?view=timeline", "text": { "en": "Day by day", "fa": "روز به روز" } },
-                  { "href": "/p/work-orders", "text": { "en": "Work orders", "fa": "دستورکارها" } },
+                  { "href": "/p/work-orders", "text": { "en": "Work orders", "fa": "دستور کارها" } },
                   { "href": "/p/calendar-my-work", "text": { "en": "My work", "fa": "کار من" } }
                 ]
               }
@@ -755,13 +750,14 @@
                 "deny": { "use": "may-plan" },
                 "values": { "date": "field:date", "stage": "step:phase.running-step" }
               },
+              { "use": "work.edited" },
               { "use": "work.part-note", "with": { "part": "Schedule", "action": "Edit" }, "values": { "after": "text:Date={date}" } }
             ]
           }
         }
       },
       "work-orders": {
-        "title": { "en": "Work orders", "fa": "دستورکارها" },
+        "title": { "en": "Work orders", "fa": "دستور کارها" },
         "permission": "WorkOrder.View",
         "columns": { "use": "columns" },
         "width": 150,
@@ -769,7 +765,7 @@
           "id": "work-orders",
           "url": "/d/work-order-list",
           "newUrl": "/f/work-order-create",
-          "newLabel": { "en": "New work order", "fa": "دستورکار جدید" },
+          "newLabel": { "en": "New work order", "fa": "دستور کار جدید" },
           "filtered": ["status", "equipmentId"]
         },
         "parts": {
@@ -780,38 +776,13 @@
               "component": "content-blocks",
               "inputs": {
                 "id": "work-orders-links",
-                "blocks": [{ "href": "/p/work-orders-mine", "text": { "en": "Work orders assigned to me", "fa": "دستورکارهای من" } }, { "use": "calendar-link" }]
+                "blocks": [{ "href": "/p/work-orders-mine", "text": { "en": "Work orders assigned to me", "fa": "دستور کارهای من" } }, { "use": "calendar-link" }]
               }
             },
             { "id": "list", "list": "def:entity-list" }
           ]
         },
         "rows": { "key": "work-order-list", "use": "orders-of-a-person-or-all" }
-      },
-      "work-order-counts": {
-        "title": { "en": "Work order counters", "fa": "شمارنده‌های دستورکار" },
-        "table": "data-grid",
-        "settings": { "pageSize": 1, "height": 90, "variant": "collapsible", "density": "comfortable" },
-        "columns": [
-          { "key": "open", "width": 110, "type": "number", "href": "/p/work-orders?status=Open", "header": { "en": "Open", "fa": "باز" } },
-          { "key": "inProgress", "type": "number", "href": "/p/work-orders?status=InProgress", "header": { "en": "In progress", "fa": "در حال انجام" } },
-          { "key": "completed", "type": "number", "href": "/p/work-orders?status=Completed", "header": { "en": "Completed", "fa": "تکمیل‌شده" } },
-          { "key": "criticalOpen", "width": 140, "type": "number", "header": { "en": "Critical open", "fa": "بحرانی باز" } }
-        ],
-        "width": 130,
-        "args": { "id": "work-orders-counts" },
-        "rows": {
-          "permission": "WorkOrder.View",
-          "where": { "is-active": true },
-          "maxRows": 200000,
-          "measures": [
-            { "name": "open", "fn": "count", "where": { "status": "Open" } },
-            { "name": "inProgress", "fn": "count", "where": { "status": { "in": ["InProgress", "Assigned"] } } },
-            { "name": "completed", "fn": "count", "where": { "status": { "in": ["Completed", "Closed"] } } },
-            { "name": "criticalOpen", "fn": "count", "where": { "priority": "Critical", "status": { "notIn": ["Completed", "Closed"] } } },
-            { "name": "id", "fn": "expr", "expr": "1" }
-          ]
-        }
       },
       "asset-work-orders": {
         "title": { "en": "Work orders", "fa": "دستورهای کار" },
@@ -826,7 +797,7 @@
         "args": { "id": "work-orders" }
       },
       "cmms-ops-wo-status": {
-        "title": { "en": "Work orders by status", "fa": "دستورکارها به تفکیک وضعیت" },
+        "title": { "en": "Work orders by status", "fa": "دستور کارها به تفکیک وضعیت" },
         "table": "data-grid",
         "settings": { "pageSize": 20, "height": 360 },
         "columns": [{ "key": "name", "header": { "en": "Status", "fa": "وضعیت" }, "width": 240 }, { "key": "count", "width": 120, "type": "number" }],
@@ -865,11 +836,10 @@
             { "name": "corrective", "fn": "count", "where": { "work-order-type": "Corrective" }, "label": "Corrective" },
             { "name": "emergency", "fn": "count", "where": { "work-order-type": "Emergency" }, "label": "Emergency" },
             { "name": "predictive", "fn": "count", "where": { "work-order-type": "Predictive" }, "label": "Predictive" },
-            { "name": "inspection", "fn": "count", "where": { "work-order-type": "Inspection" }, "label": "Inspection" },
             {
               "name": "other",
               "fn": "count",
-              "where": { "work-order-type": { "notIn": ["Preventive", "Corrective", "Emergency", "Predictive", "Inspection"] } },
+              "where": { "work-order-type": { "notIn": ["Preventive", "Corrective", "Emergency", "Predictive"] } },
               "label": "Other"
             }
           ],
@@ -896,10 +866,10 @@
         }
       },
       "permit-candidate-work-orders": {
-        "title": { "fa": "دستورکارهای همان تجهیز بدون مجوز", "en": "Work orders of the same equipment without a permit" },
+        "title": { "fa": "دستور کارهای همان تجهیز بدون مجوز", "en": "Work orders of the same equipment without a permit" },
         "table": "data-grid",
         "columns": [
-          { "key": "workOrderNumber", "header": { "en": "Work order", "fa": "دستورکار" }, "width": 140, "sortable": false, "filterable": false },
+          { "key": "workOrderNumber", "header": { "en": "Work order", "fa": "دستور کار" }, "width": 140, "sortable": false, "filterable": false },
           { "key": "equipment", "width": 140, "sortable": false, "filterable": false },
           { "key": "startDate", "header": { "en": "Start", "fa": "شروع" }, "sortable": false, "filterable": false, "type": "datetime" },
           { "key": "completionDate", "header": { "en": "Completion", "fa": "پایان" }, "sortable": false, "filterable": false, "type": "datetime" }
@@ -914,7 +884,7 @@
         "columns": [{ "key": "name", "width": 320 }, { "key": "number", "header": { "en": "Count", "fa": "تعداد" }, "type": "number", "width": 120 }],
         "args": { "id": "list-top-equipment", "idField": "name" },
         "rows": {
-          "description": { "en": "The ten pieces of equipment with the most active work orders", "fa": "ده تجهیز با بیشترین دستورکار فعال" },
+          "description": { "en": "The ten pieces of equipment with the most active work orders", "fa": "ده تجهیز با بیشترین دستور کار فعال" },
           "permission": "WorkOrder.View",
           "groupBy": "equipment",
           "where": {
@@ -946,7 +916,7 @@
         }
       },
       "work-order-head": {
-        "title": { "en": "Work order", "fa": "دستورکار" },
+        "title": { "en": "Work order", "fa": "دستور کار" },
         "table": "data-grid",
         "settings": { "variant": "toolbar", "pageSize": 1, "height": 110, "density": "comfortable" },
         "columns": [{ "key": "status", "width": 120, "sortable": false, "filterable": false }],
@@ -1068,14 +1038,7 @@
             { "name": "responsibleName", "field": "responsible-discipline", "label": "name", "labelAccess": "grid" }
           ],
           "counts": [
-            {
-              "name": "laborCost",
-              "model": "work.work-order-labor",
-              "parent": "work-order",
-              "measure": "sum",
-              "field": "labor-cost",
-              "where": { "is-active": true }
-            },
+            { "name": "laborCost", "model": "work.work-order-labor", "parent": "work-order", "measure": "sum", "field": "labor-cost", "where": { "is-active": true } },
             { "name": "spareCost", "model": "work.spare-usage", "parent": "work-order", "measure": "sum", "field": "total-cost", "where": { "is-active": true } },
             { "use": "work.criticality-of-equipment" }
           ],
@@ -1147,29 +1110,16 @@
           }
         }
       },
-      "work-orders-mine-counts": {
-        "title": { "en": "Work order counters", "fa": "شمارنده‌های دستورکار" },
-        "table": "data-grid",
-        "settings": { "pageSize": 1, "height": 90, "variant": "collapsible", "density": "comfortable" },
-        "columns": [
-          { "key": "open", "width": 110, "type": "number", "href": "/p/work-orders-mine?status=Open", "header": { "en": "Open", "fa": "باز" } },
-          { "key": "inProgress", "type": "number", "href": "/p/work-orders-mine?status=InProgress", "header": { "en": "In progress", "fa": "در حال انجام" } },
-          { "key": "completed", "type": "number", "href": "/p/work-orders-mine?status=Completed", "header": { "en": "Completed", "fa": "تکمیل‌شده" } },
-          { "key": "criticalOpen", "width": 140, "type": "number", "header": { "en": "Critical open", "fa": "بحرانی باز" } }
-        ],
-        "width": 130,
-        "args": { "id": "work-orders-mine-counts", "url": "/d/work-order-counts" }
-      },
       "work-order-mine": {
-        "title": { "en": "My work orders", "fa": "دستورکارهای من" },
+        "title": { "en": "My work orders", "fa": "دستور کارهای من" },
         "table": "def:entity-list",
         "columns": { "use": "columns" },
         "width": 150,
-        "args": { "id": "work-orders-mine", "viewsKey": "work-orders-mine", "newUrl": "/f/work-order-create", "newLabel": { "en": "New work order", "fa": "دستورکار جدید" } },
+        "args": { "id": "work-orders-mine", "viewsKey": "work-orders-mine", "newUrl": "/f/work-order-create", "newLabel": { "en": "New work order", "fa": "دستور کار جدید" } },
         "rows": { "use": "orders-of-a-person-or-all", "where": { "assigned-employee": "$userEmployee" } }
       },
       "work-orders-mine": {
-        "title": { "en": "My work orders", "fa": "دستورکارهای من" },
+        "title": { "en": "My work orders", "fa": "دستور کارهای من" },
         "permission": "WorkOrder.View",
         "parts": {
           "content": [
@@ -1186,23 +1136,18 @@
                   "icon": "bi-person-exclamation",
                   "text": {
                     "en": "Your user account is not linked to an employee record, so no work order can be assigned to you. Ask an administrator to link it.",
-                    "fa": "حساب کاربری شما به پرونده‌ی کارمند متصل نیست؛ بنابراین دستورکاری به شما تخصیص نمی‌یابد. از مدیر سیستم بخواهید آن را متصل کند."
+                    "fa": "حساب کاربری شما به پرونده‌ی کارمند متصل نیست؛ بنابراین دستور کاری به شما تخصیص نمی‌یابد. از مدیر سیستم بخواهید آن را متصل کند."
                   }
                 }
               ]
             },
-            {
-              "id": "filters",
-              "filters": { "use": "filters" },
-              "inputId": "work-orders-mine-filters",
-              "resetUrl": "/p/work-orders-mine"
-            },
+            { "id": "filters", "filters": { "use": "filters" }, "inputId": "work-orders-mine-filters", "resetUrl": "/p/work-orders-mine" },
             {
               "id": "links",
               "component": "content-blocks",
               "inputs": {
                 "id": "work-orders-mine-links",
-                "blocks": [{ "href": "/p/work-orders", "text": { "en": "All work orders", "fa": "همه‌ی دستورکارها" } }, { "use": "calendar-link" }]
+                "blocks": [{ "href": "/p/work-orders", "text": { "en": "All work orders", "fa": "همه‌ی دستور کارها" } }, { "use": "calendar-link" }]
               }
             },
             { "id": "list", "component": "def:work-order-mine", "inputs": { "asked": "?" }, "filtered": ["status", "equipmentId"] }
@@ -1242,6 +1187,22 @@
               ],
               "compute": { "action": "values.action" },
               "values": { "action": "field:actionType", "since": "step:live.since" }
+            },
+            {
+              "handler": "access.check",
+              "resource": "WorkOrder",
+              "action": "FinalApprove",
+              "mode": "sod",
+              "when": "steps.asked.action == 'close'",
+              "values": { "resourceId": "step:order.id" }
+            },
+            {
+              "handler": "access.check",
+              "resource": "WorkOrder",
+              "action": "Approve",
+              "mode": "sod",
+              "when": "steps.asked.action == 'legacy-close'",
+              "values": { "resourceId": "step:order.id" }
             },
             { "use": "move" },
             {
@@ -1466,7 +1427,8 @@
                 "discipline": "step:creator.discipline",
                 "requestedBy": "step:creator.employee"
               }
-            }
+            },
+            { "use": "work.created" }
           ]
         },
         "columns": 1,
@@ -1560,6 +1522,7 @@
                 "stage": "step:phase.running-step"
               }
             },
+            { "use": "work.edited" },
             {
               "use": "work.part-note",
               "with": { "part": "ExecutorAssignment", "action": "Edit" },
@@ -1620,6 +1583,7 @@
               "map": { "discipline": "responsible-discipline", "organization": "responsible-organization" },
               "values": { "discipline": "step:discipline.id", "organization": "literal:Maintenance", "stage": "step:phase.running-step" }
             },
+            { "use": "work.edited" },
             {
               "use": "work.part-note",
               "with": { "part": "ResponsibleDiscipline", "action": "Edit" },
@@ -1639,11 +1603,11 @@
         ]
       },
       "work-order-create": {
-        "title": { "en": "New work order", "fa": "دستورکار جدید" },
-        "submitLabel": { "en": "Create the work order", "fa": "ایجاد دستورکار" },
+        "title": { "en": "New work order", "fa": "دستور کار جدید" },
+        "submitLabel": { "en": "Create the work order", "fa": "ایجاد دستور کار" },
         "save": {
-          "title": { "en": "Create the work order", "fa": "ایجاد دستورکار" },
-          "success": { "en": "The work order was created.", "fa": "دستورکار ایجاد شد." },
+          "title": { "en": "Create the work order", "fa": "ایجاد دستور کار" },
+          "success": { "en": "The work order was created.", "fa": "دستور کار ایجاد شد." },
           "redirect": "/p/work-order-details?id={order.id}",
           "permission": "WorkOrder.Create",
           "steps": [
@@ -1654,7 +1618,7 @@
               "permission": "WorkOrder.Create",
               "match": { "id": "equipment" },
               "where": { "is-active": true },
-              "missing": { "fa": "تجهیز انتخاب‌شده نامعتبره.", "en": "The selected equipment is invalid." },
+              "missing": { "fa": "تجهیز انتخاب‌شده نامعتبر است.", "en": "The selected equipment is invalid." },
               "values": { "equipment": "field:equipmentId" }
             },
             { "handler": "person.read", "as": "creator", "values": { "employee": "context:employeeId" } },
@@ -1663,17 +1627,7 @@
               "handler": "record.create",
               "writes": ["priority", "description"],
               "gate": "create",
-              "deny": [
-                {
-                  "when": "values.type != 'Preventive' and values.type != 'Corrective' and values.type != 'Emergency' and values.type != 'Predictive'",
-                  "message": { "fa": "نوع دستور کار نامعتبره.", "en": "Invalid Work Order type." }
-                },
-                {
-                  "when": "values.priority != 'Low' and values.priority != 'Medium' and values.priority != 'High' and values.priority != 'Critical'",
-                  "message": { "fa": "اولویت نامعتبره.", "en": "Invalid priority." }
-                },
-                { "use": "equipment-not-found" }
-              ],
+              "deny": [{ "use": "equipment-not-found" }],
               "map": [
                 "equipment",
                 {
@@ -1691,6 +1645,7 @@
                 "requestedBy": "step:creator.employee"
               }
             },
+            { "use": "work.created" },
             { "use": "work.first-status", "values": { "reason": "literal:Created" } }
           ]
         },
@@ -1724,7 +1679,7 @@
             {
               "as": "asked",
               "handler": "values.compute",
-              "refuse": [{ "when": "isEmpty(values.disciplineIds)", "message": { "en": "Select at least one discipline.", "fa": "حداقل یک دیسیپلین باید انتخاب بشه." } }],
+              "refuse": [{ "when": "isEmpty(values.disciplineIds)", "message": { "en": "Select at least one discipline.", "fa": "حداقل یک دیسیپلین باید انتخاب شود." } }],
               "compute": {
                 "lines": "replace(replace(values.disciplineIds, ' ', ''), ',', '\n')",
                 "participants": "'Discipline:' + replace(replace(values.disciplineIds, ' ', ''), ',', ',Discipline:')"
@@ -1743,7 +1698,7 @@
               "refuse": [
                 {
                   "when": "number(values.referred) > number(values.answered)",
-                  "message": { "en": "This work order already has an active multi-discipline review.", "fa": "این دستور کار از قبل یک بازبینی چند-دیسیپلینه‌ی فعال داره." }
+                  "message": { "en": "This work order already has an active multi-discipline review.", "fa": "این دستور کار از قبل یک بازبینی چند-دیسیپلینه‌ی فعال دارد." }
                 }
               ],
               "compute": { "state": "'none'" },
@@ -1776,6 +1731,7 @@
               "permission": "WorkOrder.Edit",
               "values": { "recordId": "field:workOrderId", "participants": "step:asked.participants" }
             },
+            { "use": "work.edited" },
             { "use": "work.part-note", "with": { "part": "DisciplineReview", "action": "Add" }, "values": { "after": "text:DisciplineIds={disciplineIds}" } }
           ]
         },
@@ -1813,6 +1769,7 @@
               "deny": { "use": "may-plan" },
               "values": { "start": "field:plannedStart", "end": "field:plannedFinish", "stage": "step:phase.running-step" }
             },
+            { "use": "work.edited" },
             {
               "use": "work.part-note",
               "with": { "part": "Schedule", "action": "Edit" },
@@ -2113,11 +2070,11 @@
         }
       },
       "work-order-reopen": {
-        "title": { "en": "Reopen the work order", "fa": "بازگشایی دستورکار" },
-        "submitLabel": { "en": "Reopen the work order", "fa": "بازگشایی دستورکار" },
+        "title": { "en": "Reopen the work order", "fa": "بازگشایی دستور کار" },
+        "submitLabel": { "en": "Reopen the work order", "fa": "بازگشایی دستور کار" },
         "save": {
           "permission": "WorkOrder.View",
-          "success": { "en": "The work order was reopened.", "fa": "دستورکار بازگشایی شد." },
+          "success": { "en": "The work order was reopened.", "fa": "دستور کار بازگشایی شد." },
           "redirect": "/p/work-order-details?id={id}",
           "steps": [
             {
@@ -2190,12 +2147,12 @@
                   "when": "number(values.raised) == 0 and values.refusal == 'Whi_Err_NotReleased'",
                   "message": {
                     "en": "Materials can be requested only while the work order is Assigned, In Progress or On Hold.",
-                    "fa": "متریال فقط وقتی دستورکار در وضعیت «واگذارشده»، «در حال انجام» یا «متوقف» است درخواست می‌شود."
+                    "fa": "متریال فقط وقتی دستور کار در وضعیت «واگذارشده»، «در حال انجام» یا «متوقف» است درخواست می‌شود."
                   }
                 },
                 {
                   "when": "number(values.raised) == 0 and values.refusal == 'Whi_Err_AlreadyRequested'",
-                  "message": { "en": "The materials are already waiting in the warehouse queue.", "fa": "متریال این دستورکار از قبل در صف انبار است." }
+                  "message": { "en": "The materials are already waiting in the warehouse queue.", "fa": "متریال این دستور کار از قبل در صف انبار است." }
                 },
                 {
                   "when": "number(values.raised) == 0 and (number(values.lines) == 0 or values.refusal == 'Whi_Err_NothingToRequest')",
@@ -2277,7 +2234,7 @@
     },
     "detail": {
       "work-order-details": {
-        "title": { "en": "Work order details", "fa": "جزئیات دستورکار" },
+        "title": { "en": "Work order details", "fa": "جزئیات دستور کار" },
         "permission": "WorkOrder.View",
         "parts": {
           "header": [
@@ -2292,7 +2249,7 @@
             {
               "id": "stepper",
               "component": "stepper",
-              "inputs": { "label": { "en": "Work order stages", "fa": "مراحل دستورکار" } },
+              "inputs": { "label": { "en": "Work order stages", "fa": "مراحل دستور کار" } },
               "bindings": { "steps": { "source": "/d/work.work-order.workflow?f.id={{params.id|url}}&f.part=stages", "labelField": "label", "stateField": "state" } }
             },
             {
@@ -2300,7 +2257,7 @@
               "record": "/d/work-order-head",
               "inputId": "work-order-head",
               "fields": [
-                { "key": "workOrderNumber", "label": { "en": "Work order", "fa": "دستورکار" } },
+                { "key": "workOrderNumber", "label": { "en": "Work order", "fa": "دستور کار" } },
                 "status",
                 "priority",
                 { "key": "workOrderType" },
@@ -2468,7 +2425,7 @@
         },
         "reads": {
           "work-order-materials": {
-            "title": { "en": "Work order required materials", "fa": "مواد موردنیاز دستورکار" },
+            "title": { "en": "Work order required materials", "fa": "مواد موردنیاز دستور کار" },
             "permission": "WorkOrder.View",
             "source": "work-order-material-rows",
             "args": { "id": "param:id" },
@@ -2498,7 +2455,7 @@
             ]
           },
           "work-order-intake": {
-            "title": { "en": "Warehouse intake of a work order", "fa": "دریافت انبار دستورکار" },
+            "title": { "en": "Warehouse intake of a work order", "fa": "دریافت انبار دستور کار" },
             "permission": "WorkOrder.View",
             "source": "work-order-intake-lines",
             "args": { "id": "param:id" },
@@ -2600,7 +2557,7 @@
         }
       },
       "permit-candidate-work-orders": {
-        "title": { "fa": "دستورکارهای همان تجهیز بدون مجوز", "en": "Work orders of the same equipment without a permit" },
+        "title": { "fa": "دستور کارهای همان تجهیز بدون مجوز", "en": "Work orders of the same equipment without a permit" },
         "permission": "Permit.View",
         "opensRows": true,
         "fields": ["id", "workOrderNumber", "startDate", "completionDate", { "name": "equipment", "hidden": true }],

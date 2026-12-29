@@ -57,18 +57,9 @@
       },
       "equipment-with-class": {
         "model": "assets.equipment",
-        "fields": ["tag-number", "name", "equipment-type", "equipment-class", "parent-equipment", "discipline", "classification-confidence", "classification-source"],
+        "fields": ["tagNumber", "name", "equipmentType", "equipment-class", "parent-equipment", "discipline", "classificationConfidence", "classificationSource"],
         "permission": "Reliability.View",
-        "as": {
-          "tagNumber": "tag-number",
-          "equipmentType": "equipment-type",
-          "equipmentClassId": "equipment-class",
-          "parentEquipmentId": "parent-equipment",
-          "disciplineId": "discipline",
-          "classificationConfidence": "classification-confidence",
-          "classificationSource": "classification-source",
-          "equipmentId": "id"
-        }
+        "as": { "equipmentClassId": "equipment-class", "parentEquipmentId": "parent-equipment", "disciplineId": "discipline", "equipmentId": "id" }
       },
       "equipment-that-has-one": {
         "fields": ["id", { "name": "equipment", "hidden": true }],
@@ -118,7 +109,7 @@
       "adopt": {
         "table": { "name": "FailureRecords", "key": "FailureRecordId" },
         "columns": { "mode": "FailureModeId", "mode-text": "FailureMode", "cause": "FailureCauseId", "cause-text": "FailureCause", "effect": "FailureEffect" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": ["created-at", "is-active"],
         "write": false
       }
     },
@@ -127,7 +118,7 @@
       {
         "slug": "work-order",
         "type": "lookup",
-        "title": { "en": "Work order", "fa": "دستورکار" },
+        "title": { "en": "Work order", "fa": "دستور کار" },
         "target": "work.work-order",
         "targetLabel": "work-order-number",
         "labelWith": "model"
@@ -455,7 +446,7 @@
             "stages": [{ "group": { "by": ["equipmentId"], "measures": { "readings": { "calc": "sum", "of": "readingCount" } } } }]
           },
           "equipment-work-totals": {
-            "title": { "en": "Work orders per equipment by type", "fa": "دستورکارهای هر تجهیز به تفکیک نوع" },
+            "title": { "en": "Work orders per equipment by type", "fa": "دستور کارهای هر تجهیز به تفکیک نوع" },
             "parameters": {
               "model": "work.work-order",
               "permission": "Reliability.View",
@@ -732,7 +723,7 @@
                 { "key": "totalQualifyingWorkOrders", "header": { "en": "Qualifying work orders", "fa": "دستور کار واجد شرایط" }, "width": 170, "type": "number" },
                 { "key": "compliantCount", "header": { "en": "Compliant", "fa": "منطبق" }, "width": 100, "type": "number" },
                 { "key": "completedLateCount", "header": { "en": "Completed late", "fa": "تکمیل با تأخیر" }, "width": 130, "type": "number" },
-                { "key": "overdueCount", "header": { "en": "Overdue", "fa": "عقب‌افتاده" }, "width": 100, "type": "number" },
+                { "key": "overdueCount", "header": { "en": "Overdue", "fa": "معوق" }, "width": 100, "type": "number" },
                 { "key": "notYetDueCount", "header": { "en": "Not yet due", "fa": "سررسید نشده" }, "width": 110, "type": "number" },
                 { "key": "cancelledCount", "header": { "en": "Cancelled", "fa": "لغوشده" }, "width": 100, "type": "number" },
                 { "key": "insufficientDataCount", "header": { "en": "Insufficient data", "fa": "داده ناکافی" }, "width": 120, "type": "number" },
@@ -1320,7 +1311,7 @@
     },
     "sources": {
       "failure-rows": {
-        "title": { "en": "Failure records with their equipment, work order and coded mode and cause", "fa": "رکوردهای خرابی با تجهیز، دستورکار و مد و علت کددار" },
+        "title": { "en": "Failure records with their equipment, work order and coded mode and cause", "fa": "رکوردهای خرابی با تجهیز، دستور کار و مد و علت کددار" },
         "permission": "Reliability.View",
         "fields": [
           "effect",
@@ -1568,15 +1559,10 @@
       },
       "equipment-total": {
         "title": { "en": "Number of active equipment", "fa": "شمار تجهیزهای فعال" },
-        "parameters": {
-          "model": "assets.equipment",
-          "permission": "Reliability.View",
-          "where": { "is-active": true },
-          "measures": [{ "name": "totalActiveEquipment", "fn": "count" }]
-        }
+        "parameters": { "model": "assets.equipment", "permission": "Reliability.View", "where": { "is-active": true }, "measures": [{ "name": "totalActiveEquipment", "fn": "count" }] }
       },
       "work-order-quality": {
-        "title": { "en": "Completeness of the work orders", "fa": "کامل بودن دستورکارها" },
+        "title": { "en": "Completeness of the work orders", "fa": "کامل بودن دستور کارها" },
         "parameters": {
           "model": "work.work-order",
           "permission": "Reliability.View",
@@ -1652,7 +1638,7 @@
         ]
       },
       "pm-work-orders": {
-        "title": { "en": "Work orders a maintenance plan made", "fa": "دستورکارهای ساخته‌ی برنامه‌ی نگهداری" },
+        "title": { "en": "Work orders a maintenance plan made", "fa": "دستور کارهای ساخته‌ی برنامه‌ی نگهداری" },
         "parameters": {
           "model": "work.work-order",
           "fields": ["equipment", "status", "dueDate", "completionDate"],
@@ -1663,7 +1649,7 @@
         }
       },
       "pm-work-states": {
-        "title": { "en": "Each planned work order against its due date", "fa": "هر دستورکار برنامه‌ای در برابر سررسیدش" },
+        "title": { "en": "Each planned work order against its due date", "fa": "هر دستور کار برنامه‌ای در برابر سررسیدش" },
         "source": "pm-work-orders",
         "maxRows": 50000,
         "stages": [
@@ -1713,15 +1699,15 @@
                 "of": "dataStatusReason",
                 "texts": {
                   "none": {
-                    "fa": "در این محدوده دستورکار ساخته‌شده از PM وجود ندارد (هیچ برنامه‌ی نگهداری دستورکاری مطابق این فیلتر نساخته است).",
+                    "fa": "در این محدوده دستور کار ساخته‌شده از PM وجود ندارد (هیچ برنامه‌ی نگهداری دستور کاری مطابق این فیلتر نساخته است).",
                     "en": "No PM-generated Work Orders exist in scope (no Maintenance Plan has produced a Work Order matching this filter)."
                   },
                   "open": {
-                    "fa": "همه‌ی دستورکارهای مشمول یا هنوز سررسید نشده‌اند، یا لغو شده‌اند، یا تاریخ سررسید/تکمیل ندارند.",
+                    "fa": "همه‌ی دستور کارهای مشمول یا هنوز سررسید نشده‌اند، یا لغو شده‌اند، یا تاریخ سررسید/تکمیل ندارند.",
                     "en": "All qualifying Work Orders are Not Yet Due, Cancelled, or missing a recorded due/completion date."
                   },
                   "few": {
-                    "fa": "وضعیت انطباق فقط برای {determined} دستورکار قابل‌تعیین است - درصد را فقط جهت‌نما در نظر بگیرید.",
+                    "fa": "وضعیت انطباق فقط برای {determined} دستور کار قابل‌تعیین است - درصد را فقط جهت‌نما در نظر بگیرید.",
                     "en": "Only {determined} Work Order(s) have reached a determinable compliance state - treat the percentage as indicative only."
                   }
                 }
@@ -1731,7 +1717,7 @@
         ]
       },
       "work-order-type-rows": {
-        "title": { "en": "Work orders with their type and downtime", "fa": "دستورکارها با نوع و توقف" },
+        "title": { "en": "Work orders with their type and downtime", "fa": "دستور کارها با نوع و توقف" },
         "parameters": {
           "model": "work.work-order",
           "fields": ["workOrderType", "created-at", "downtimeHours"],
@@ -1740,7 +1726,7 @@
         }
       },
       "work-labour-rows": {
-        "title": { "en": "Labour of the work orders", "fa": "نفرساعت دستورکارها" },
+        "title": { "en": "Labour of the work orders", "fa": "نفرساعت دستور کارها" },
         "parameters": {
           "model": "work.work-order-labor",
           "fields": ["work-order", "regularHours", "overtimeHours", "laborCost"],
@@ -1750,7 +1736,7 @@
         }
       },
       "work-labour-totals": {
-        "title": { "en": "Labour per work order", "fa": "نفرساعت هر دستورکار" },
+        "title": { "en": "Labour per work order", "fa": "نفرساعت هر دستور کار" },
         "source": "work-labour-rows",
         "maxRows": 50000,
         "stages": [
@@ -1759,7 +1745,7 @@
         ]
       },
       "work-order-kinds": {
-        "title": { "en": "Work orders by kind of maintenance", "fa": "دستورکارها به تفکیک نوع نگهداری" },
+        "title": { "en": "Work orders by kind of maintenance", "fa": "دستور کارها به تفکیک نوع نگهداری" },
         "source": "work-order-type-rows",
         "maxRows": 50000,
         "stages": [

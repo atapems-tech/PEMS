@@ -46,7 +46,7 @@
           "accepted-by": "AcceptedByEmployeeId"
         },
         "write": true,
-        "system": { "use": "permits.system-columns" }
+        "system": ["created-at", "created-by", "is-active", "updated-by"]
       }
     },
     "fields": [
@@ -71,9 +71,9 @@
         "slug": "severity",
         "required": true,
         "choices": [
-          { "slug": "low", "value": "Low", "title": { "fa": "کم", "en": "Low" } },
-          { "slug": "medium", "value": "Medium", "title": { "fa": "متوسط", "en": "Medium" } },
-          { "slug": "high", "value": "High", "title": { "fa": "زیاد", "en": "High" } },
+          { "slug": "low", "value": "Low" },
+          { "slug": "medium", "value": "Medium" },
+          { "slug": "high", "value": "High" },
           { "slug": "unknown", "value": "Unknown", "title": { "fa": "نامعلوم", "en": "Unknown" } }
         ]
       },
@@ -124,7 +124,7 @@
         "title": { "en": "Confirm the SIMOPS conflict", "fa": "تأیید تعارض SIMOPS" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": { "take": "confirm", "permission": "Simops.Confirm", "deny": [{ "use": "conflict-of-this-permit" }] },
-        "success": { "en": "The conflict was confirmed.", "fa": "تعارض تایید شد." },
+        "success": { "en": "The conflict was confirmed.", "fa": "تعارض تأیید شد." },
         "stepUp": { "resource": "Simops", "action": "Confirm" },
         "save": { "steps": [{ "use": "permits.allowed-by-the-permit-rules", "with": { "permit": "permitId", "case": "literal:confirm" } }] },
         "record": "permitId",

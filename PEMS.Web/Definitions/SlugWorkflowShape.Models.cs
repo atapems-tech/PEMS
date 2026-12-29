@@ -44,6 +44,8 @@ public static partial class SlugWorkflowShape
             foreach (var (slug, _) in effect["set"] as JsonObject ?? [])
                 if (slug == status || model.Field(slug) is null)
                     errors.UnknownField($"{at}/set/{slug}", "set names a field of this model that is not its status.");
+            foreach (var (slug, _) in effect["counted"] as JsonObject ?? [])
+                if (model.Field(slug) is not { Type: "text" }) errors.UnknownField($"{at}/counted/{slug}", "counted names a text field of this model.");
             var children = effect["children"] as JsonArray ?? [];
             for (var c = 0; c < children.Count; c++)
                 if (children[c] is JsonObject child && Str(child["model"]) is { } key

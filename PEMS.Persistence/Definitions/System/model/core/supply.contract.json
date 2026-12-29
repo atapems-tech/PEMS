@@ -56,7 +56,7 @@
           }
         },
         "write": true,
-        "system": { "is-active": "IsActive", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "created-at": "CreatedDate" }
+        "system": ["created-at", "created-by", "is-active", "updated-by"]
       }
     },
     "fields": [
@@ -356,12 +356,7 @@
             "required": true,
             "optionsFrom": "supply.contract-review.discipline.options"
           },
-          {
-            "name": "decision",
-            "kind": "select",
-            "required": true,
-            "options": { "of": "supply.contract-review.decision", "only": ["approved", "rejected"] }
-          },
+          { "name": "decision", "kind": "select", "required": true, "options": { "of": "supply.contract-review.decision", "only": ["approved", "rejected"] } },
           { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 2000 }
         ]
       },
@@ -381,11 +376,11 @@
               "mode": "strict",
               "sod": {
                 "en": "By the separation of duties policy, the user who created or edited this contract cannot approve it.",
-                "fa": "طبق سیاست تفکیک وظایف، کاربری که این قرارداد را ایجاد/ویرایش کرده نمی‌تواند خودش آن را تایید کند."
+                "fa": "طبق سیاست تفکیک وظایف، کاربری که این قرارداد را ایجاد/ویرایش کرده نمی‌تواند خودش آن را تأیید کند."
               },
               "denied": {
                 "en": "You are not allowed to approve this contract (permission, access scope or separation of duties policy).",
-                "fa": "شما برای تایید نهایی این قرارداد مجاز نیستید (مجوز، محدوده‌ی دسترسی یا سیاست تفکیک وظایف)."
+                "fa": "شما برای تأیید نهایی این قرارداد مجاز نیستید (مجوز، محدوده‌ی دسترسی یا سیاست تفکیک وظایف)."
               },
               "values": { "resourceId": "field:contractId" }
             },
@@ -470,11 +465,11 @@
               "mode": "strict",
               "sod": {
                 "en": "By the separation of duties policy, the user who created or edited this contract cannot approve its change.",
-                "fa": "طبق سیاست تفکیک وظایف، کاربری که این قرارداد را ایجاد/ویرایش کرده نمی‌تواند تغییر آن را تایید کند."
+                "fa": "طبق سیاست تفکیک وظایف، کاربری که این قرارداد را ایجاد/ویرایش کرده نمی‌تواند تغییر آن را تأیید کند."
               },
               "denied": {
                 "en": "You are not allowed to approve the change of this contract (permission, access scope or separation of duties policy).",
-                "fa": "شما برای تایید تغییر این قرارداد مجاز نیستید (مجوز، محدوده‌ی دسترسی یا سیاست تفکیک وظایف)."
+                "fa": "شما برای تأیید تغییر این قرارداد مجاز نیستید (مجوز، محدوده‌ی دسترسی یا سیاست تفکیک وظایف)."
               },
               "values": { "resourceId": "step:rev.contract" }
             },
@@ -519,7 +514,7 @@
             "name": "meetingDate",
             "label": { "en": "Date and time", "fa": "تاریخ و ساعت" },
             "required": true,
-            "messages": { "pattern": { "en": "Type the date and the time as YYYY-MM-DD HH:mm.", "fa": "تاریخ و ساعت را به شکل YYYY-MM-DD HH:mm بنویسید." } },
+            "messages": { "use": "core.date-and-time" },
             "placeholder": { "en": "YYYY-MM-DD HH:mm", "fa": "YYYY-MM-DD HH:mm" },
             "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?"
           },

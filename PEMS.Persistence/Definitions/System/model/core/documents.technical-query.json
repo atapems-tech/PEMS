@@ -26,7 +26,7 @@
       "roles": ["SystemAdmin", "EngineeringManager", "EngineeringSupervisor", "DocumentController", "ContractManager"]
     },
     "storage": {
-      "adopt": { "entity": "TechnicalQuery", "table": { "name": "TechnicalQueries", "key": "TechnicalQueryId" }, "system": { "use": "documents.system-columns" }, "write": true },
+      "adopt": { "entity": "TechnicalQuery", "table": { "name": "TechnicalQueries", "key": "TechnicalQueryId" }, "system": ["created-at", "is-active"], "write": true },
       "attachments": { "link": "TechnicalQueryId", "folder": "technical-queries", "profile": "attachment", "maxFileMb": 20 }
     },
     "fields": [
@@ -49,7 +49,7 @@
       },
       { "slug": "project", "type": "lookup", "target": "core.project", "targetLabel": "project-name", "labelWith": "model", "required": true },
       { "slug": "discipline", "type": "lookup", "target": "organization.discipline", "targetLabel": "name", "labelWith": "model", "required": true },
-      { "slug": "subject", "required": true },
+      { "slug": "subject", "maxLength": 300, "required": true },
       { "slug": "related-equipment", "type": "lookup", "title": { "en": "Equipment", "fa": "تجهیز" }, "target": "assets.equipment" },
       { "slug": "raised-date", "type": "datetime", "title": { "en": "Raised on", "fa": "تاریخ ثبت" }, "default": "$now" },
       { "slug": "required-response-date", "type": "datetime", "title": { "en": "Answer due", "fa": "مهلت پاسخ" } },
@@ -59,7 +59,7 @@
         "required": true,
         "default": "Open",
         "choices": [
-          { "slug": "open", "value": "Open", "title": { "fa": "باز", "en": "Open" } },
+          { "slug": "open", "value": "Open" },
           { "slug": "pending-confirmation", "value": "PendingConfirmation", "title": { "fa": "در انتظار تأیید", "en": "Pending confirmation" } },
           { "slug": "reopened", "value": "Reopened", "title": { "fa": "بازگشایی‌شده", "en": "Reopened" } },
           { "slug": "closed", "value": "Closed", "title": { "fa": "بسته", "en": "Closed" } }
@@ -93,7 +93,7 @@
           { "key": "priorityText", "header": { "en": "Priority", "fa": "اولویت" }, "width": 110, "type": "badge", "tones": { "Low": "neutral", "Normal": "info", "High": "warning", "Urgent": "danger" } },
           { "key": "requiredResponseDate", "header": { "en": "Required by", "fa": "مهلت" }, "width": 125, "type": "date" },
           { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 150, "type": "badge", "tones": { "Open": "warning", "PendingConfirmation": "info", "Reopened": "warning", "Closed": "success" } },
-          { "key": "isOverdue", "header": { "en": "Overdue", "fa": "دیرکرد" }, "width": 90, "type": "bool" }
+          { "key": "isOverdue", "header": { "en": "Overdue", "fa": "معوق" }, "width": 90, "type": "bool" }
         ],
         "args": { "url": "/d/tq-list", "idField": "technicalQueryId", "filtered": true },
         "parts": {
@@ -109,7 +109,7 @@
               "tiles": [
                 { "id": "k-total", "value": "total", "label": { "en": "Total", "fa": "کل" }, "icon": "bi-collection", "settings": { "variant": "minimal" } },
                 { "id": "k-open", "value": "open", "label": { "en": "Open", "fa": "باز" }, "icon": "bi-hourglass-split", "settings": { "variant": "minimal", "tone": "warning" } },
-                { "id": "k-overdue", "value": "overdue", "label": { "en": "Overdue", "fa": "دیرکرد" }, "icon": "bi-clock-history", "settings": { "variant": "minimal", "tone": "danger" } }
+                { "id": "k-overdue", "value": "overdue", "label": { "en": "Overdue", "fa": "معوق" }, "icon": "bi-clock-history", "settings": { "variant": "minimal", "tone": "danger" } }
               ],
               "filtered": true
             },
@@ -235,7 +235,7 @@
         },
         "fields": [
           { "field": "query-type", "maxLength": null },
-          { "field": "subject", "maxLength": 300 },
+          { "field": "subject" },
           { "field": "description", "kind": "text", "maxLength": 4000, "span": null },
           { "field": "project", "optionsFrom": "report-projects" },
           { "field": "discipline", "optionsFrom": "tq-disciplines" },
@@ -250,7 +250,7 @@
         "openIn": "dialog",
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "save": {
-          "title": { "en": "Confirm technical query response", "fa": "تایید پاسخ پرسش فنی" },
+          "title": { "en": "Confirm technical query response", "fa": "تأیید پاسخ پرسش فنی" },
           "success": { "en": "The query was closed.", "fa": "بسته شد." },
           "redirect": "/p/technical-query-details?id={technicalQueryId}",
           "steps": [
@@ -339,7 +339,8 @@
           "handler": "record.attach",
           "id": "technicalQueryId",
           "file": "file",
-          "nameField": "fileName"
+          "nameField": "fileName",
+          "open": true
         },
         "columns": 1,
         "record": "technicalQueryId",
@@ -367,7 +368,7 @@
                 { "key": "relatedEquipment", "label": { "en": "Related equipment", "fa": "تجهیز مرتبط" } },
                 { "key": "raisedDate", "label": { "en": "Raised", "fa": "ثبت" }, "type": "date" },
                 { "key": "requiredResponseDate", "label": { "en": "Required by", "fa": "مهلت" }, "type": "date" },
-                { "key": "isOverdue", "label": { "en": "Overdue", "fa": "دیرکرد" }, "type": "bool" },
+                { "key": "isOverdue", "label": { "en": "Overdue", "fa": "معوق" }, "type": "bool" },
                 { "key": "description", "wide": true },
                 { "key": "responseText", "wide": true },
                 { "key": "respondedDate", "label": { "en": "Responded", "fa": "تاریخ پاسخ" }, "type": "date" }
@@ -435,13 +436,13 @@
             "args": { "id": "param:id" },
             "stages": [
               {
-                "join": { "source": "tq-workflow", "args": { "id": "param:id" }, "match": { "technicalQueryId": "recordId" }, "columns": { "stage": "stage", "run": "status" } }
+                "join": { "source": "tq-workflow", "args": { "id": "param:id" }, "match": { "technicalQueryId": "recordId" }, "columns": { "stage": "stage", "step": "step", "run": "status" } }
               },
               {
                 "compute": {
                   "workflowStage": "if(row.run == 'Running', row.stage, '')",
-                  "canRespond": "row.run == 'Running' and row.stage in ['PendingResponse', 'Pending response']",
-                  "canConfirmOrReopen": "row.run == 'Running' and row.stage in ['PendingConfirmation', 'Pending confirmation']",
+                  "canRespond": "row.step == 'pending-response'",
+                  "canConfirmOrReopen": "row.step == 'pending-confirmation'",
                   "canAttach": "row.status != 'Closed'"
                 }
               }

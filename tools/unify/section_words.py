@@ -25,7 +25,7 @@ for texts in (group for name, group in DEFAULT_TEXTS.items() if isinstance(group
     for same, place in [(key, text) for key, text in texts.items() if isinstance(text, str)]:   # a text of another key: "columns.tagNumber" (DefaultTexts.cs)
         group, _, key = place.partition(".")
         texts[same] = DEFAULT_TEXTS[group][key]
-STANDARD, WORDS = DEFAULT_TEXTS["columns"], DEFAULT_TEXTS["texts"]
+STANDARD, WORDS, STATES = DEFAULT_TEXTS["columns"], DEFAULT_TEXTS["texts"], DEFAULT_TEXTS["states"]
 ENDINGS = re.compile("(?<=.)(Text|Name|Id|Label)$")   # what a name says beside the field it shows: statusText, projectId
 
 
@@ -50,6 +50,12 @@ def as_value(choice, label: str):
     return {**choice, label: {"en": held, "fa": held}} if isinstance(held, str) else choice
 
 
+def as_state(line):
+    """A status, step or choice without a title has the standard text of its slug, a choice else the value it holds (StandardTexts.cs)."""
+    text = isinstance(line, dict) and "title" not in line and STATES.get(line.get("slug"))
+    return {**line, "title": text} if text else as_value(line, "title")
+
+
 def with_options(line: dict) -> dict:
     return {**line, "options": [as_value(o, "label") for o in line["options"]]} if isinstance(line.get("options"), list) else line
 
@@ -64,7 +70,7 @@ def whole_field(field: dict) -> dict:
     """A field with its title, type and size: without a title it has the standard text of its name."""
     out = {**unsaid(field), **field}
     out = {**out, "title": text} if "title" not in field and (text := standard(field.get("slug") or field.get("name"))) else out
-    return {**out, "choices": [as_value(c, "title") for c in out["choices"]]} if isinstance(out.get("choices"), list) else out
+    return {**out, "choices": [as_state(c) for c in out["choices"]]} if isinstance(out.get("choices"), list) else out
 
 
 def norm(obj) -> str:

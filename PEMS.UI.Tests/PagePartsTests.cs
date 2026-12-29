@@ -80,7 +80,7 @@ public sealed class PagePartsTests
     public async Task An_embedded_list_takes_the_buttons_of_an_action_and_leaves_the_filters()
     {
         var html = await PageAsync(("action-button", Run, Main), ("page-filters", Filters(), Main), ("data-grid", List("embedded"), Main));
-        Assert.StartsWith("<section></section><section><form", html);
+        Assert.StartsWith("<section></section><section><div class=\"pems-page-filters-bar\"", html);
         Assert.Matches("<form[^>]*action=\"/a/item-check\"[^>]*class=\"pems-action-button d-inline-flex m-0\"", html);
         Assert.Contains("d-inline-flex align-items-center gap-1 btn-sm pems-grid__create-btn\"", html);
     }

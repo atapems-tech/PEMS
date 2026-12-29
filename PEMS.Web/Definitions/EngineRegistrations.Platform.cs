@@ -47,6 +47,7 @@ public static partial class EngineRegistrations
         services.AddScoped<IDefinitionKeyedCheck, EntityFlowCheck>();
         services.AddScoped<IDefinitionKeyedCheck, FixedModelCheck>();
         services.AddScoped<IDefinitionKeyedCheck, OwnColumnCheck>();
+        services.AddScoped<IDefinitionKeyedCheck, OpenWriteCheck>();
         services.AddScoped<IDefinitionKeyedCheck, BorrowedPartsCheck>();
         services.AddScoped<IDefinitionKeyedCheck, ModulePieceCheck>();
         services.AddScoped<IFieldTypeChanges, FieldTypeChanges>();

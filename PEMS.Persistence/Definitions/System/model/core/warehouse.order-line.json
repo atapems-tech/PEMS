@@ -71,14 +71,7 @@
             "where": { "is-active": true, "irn.is-active": true, "irn.state": "closed" },
             "everyRow": true
           },
-          {
-            "name": "inspectedTenders",
-            "model": "supply.tender",
-            "parent": "id",
-            "on": "tender",
-            "where": { "package.requires-inspection": true },
-            "everyRow": true
-          }
+          { "name": "inspectedTenders", "model": "supply.tender", "parent": "id", "on": "tender", "where": { "package.requires-inspection": true }, "everyRow": true }
         ],
         "computed": [
           { "name": "outstanding", "expression": "max(0, row.quantity - row.received + row.replaced)" },
@@ -97,7 +90,7 @@
         "entity": "PurchaseOrderLine",
         "table": { "name": "PurchaseOrderLines", "key": "PurchaseOrderLineId" },
         "columns": { "order": "PoId", "warehouse-id": "WarehouseId", "inspection-plan": "InspectionTestPlanId" },
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
+        "system": []
       }
     },
     "fields": [

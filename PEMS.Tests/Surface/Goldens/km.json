@@ -5349,8 +5349,8 @@
       "mode": "create",
       "submits": "/a/km-category-create",
       "title": {
-        "en": "New knowledge categories",
-        "fa": "ثبت دسته‌های دانش"
+        "en": "New knowledge category",
+        "fa": "ثبت دسته‌ی دانش"
       }
     },
     "/f/km-category/{id}": {
@@ -5468,8 +5468,8 @@
       "mode": "edit",
       "submits": "/a/km-category-edit",
       "title": {
-        "en": "Edit knowledge categories",
-        "fa": "ویرایش دسته‌های دانش"
+        "en": "Edit knowledge category",
+        "fa": "ویرایش دسته‌ی دانش"
       }
     },
     "/f/km-criterion": {
@@ -5587,8 +5587,8 @@
       "mode": "create",
       "submits": "/a/km-criterion-create",
       "title": {
-        "en": "New suggestion scoring criteria",
-        "fa": "ثبت معیارهای امتیازدهی پیشنهاد"
+        "en": "New suggestion scoring criterion",
+        "fa": "ثبت معیار امتیازدهی پیشنهاد"
       }
     },
     "/f/km-criterion/{id}": {
@@ -5706,8 +5706,8 @@
       "mode": "edit",
       "submits": "/a/km-criterion-edit",
       "title": {
-        "en": "Edit suggestion scoring criteria",
-        "fa": "ویرایش معیارهای امتیازدهی پیشنهاد"
+        "en": "Edit suggestion scoring criterion",
+        "fa": "ویرایش معیار امتیازدهی پیشنهاد"
       }
     },
     "/f/km-critical-item": {
@@ -6461,8 +6461,8 @@
       "mode": "create",
       "submits": "/a/km-exit-check-create",
       "title": {
-        "en": "New exit checklist items",
-        "fa": "ثبت بندهای چک‌لیست خروج"
+        "en": "New exit checklist item",
+        "fa": "ثبت بند چک‌لیست خروج"
       }
     },
     "/f/km-exit-check/{id}": {
@@ -6578,8 +6578,8 @@
       "mode": "edit",
       "submits": "/a/km-exit-check-edit",
       "title": {
-        "en": "Edit exit checklist items",
-        "fa": "ویرایش بندهای چک‌لیست خروج"
+        "en": "Edit exit checklist item",
+        "fa": "ویرایش بند چک‌لیست خروج"
       }
     },
     "/f/km-exit-item": {
@@ -9271,8 +9271,8 @@
       "mode": "create",
       "submits": "/a/km-question-create",
       "title": {
-        "en": "New interview questions",
-        "fa": "ثبت پرسش‌های مصاحبه"
+        "en": "New interview question",
+        "fa": "ثبت پرسش مصاحبه"
       }
     },
     "/f/km-question/{id}": {
@@ -9388,8 +9388,8 @@
       "mode": "edit",
       "submits": "/a/km-question-edit",
       "title": {
-        "en": "Edit interview questions",
-        "fa": "ویرایش پرسش‌های مصاحبه"
+        "en": "Edit interview question",
+        "fa": "ویرایش پرسش مصاحبه"
       }
     },
     "/f/km-rejection-reason": {
@@ -9480,8 +9480,8 @@
       "mode": "create",
       "submits": "/a/km-rejection-reason-create",
       "title": {
-        "en": "New suggestion rejection reasons",
-        "fa": "ثبت دلایل رد پیشنهاد"
+        "en": "New suggestion rejection reason",
+        "fa": "ثبت دلیل رد پیشنهاد"
       }
     },
     "/f/km-rejection-reason/{id}": {
@@ -9572,8 +9572,8 @@
       "mode": "edit",
       "submits": "/a/km-rejection-reason-edit",
       "title": {
-        "en": "Edit suggestion rejection reasons",
-        "fa": "ویرایش دلایل رد پیشنهاد"
+        "en": "Edit suggestion rejection reason",
+        "fa": "ویرایش دلیل رد پیشنهاد"
       }
     },
     "/f/km-round": {

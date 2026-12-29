@@ -17,7 +17,7 @@
         "slug": "service-status",
         "type": "choice",
         "title": { "en": "State", "fa": "وضعیت" },
-        "choices": [{ "slug": "active", "title": { "en": "Active", "fa": "فعال" } }, { "slug": "paused", "title": { "en": "Paused", "fa": "متوقف" } }]
+        "choices": [{ "slug": "active" }, { "slug": "paused", "title": { "en": "Paused", "fa": "متوقف" } }]
       },
       { "slug": "last-result", "title": { "en": "Last result", "fa": "آخرین نتیجه" }, "maxLength": 300 }
     ],

@@ -14,7 +14,7 @@
       "in": "admin.sub.ai",
       "order": 70,
       "key": "admin.contractauthority",
-      "title": { "en": "Contract Approval Authority", "fa": "اختیار تایید قرارداد" },
+      "title": { "en": "Contract Approval Authority", "fa": "اختیار تأیید قرارداد" },
       "icon": "bi-shield-check"
     },
     "storage": {
@@ -23,13 +23,18 @@
         "table": { "name": "ContractApprovalAuthorityRules", "key": "ContractApprovalAuthorityRuleId" },
         "columns": { "approver-role": "RequiredApproverRole" },
         "write": true,
-        "system": { "is-active": "IsActive", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "created-at": "CreatedDate" }
+        "system": ["created-at", "created-by", "is-active", "updated-by"]
       }
     },
     "fields": [
       { "slug": "min-value", "type": "decimal", "title": { "en": "From value", "fa": "از ارزش" } },
       { "slug": "max-value", "type": "decimal", "title": { "en": "To value", "fa": "تا ارزش" } },
-      { "slug": "criticality-class", "title": { "en": "Criticality class", "fa": "کلاس بحرانی‌بودن" }, "maxLength": 10, "choices": [{ "use": "assets.criticality-classes" }] },
+      {
+        "slug": "criticality-class",
+        "title": { "en": "Criticality class", "fa": "کلاس بحرانی‌بودن" },
+        "maxLength": 10,
+        "choices": [{ "use": "assets.criticality-classes" }]
+      },
       { "slug": "approver-role", "title": { "en": "Approver role", "fa": "نقش تأییدکننده" }, "required": true, "maxLength": 256 },
       { "slug": "description", "maxLength": 500 },
       { "slug": "priority", "type": "number", "default": 0 }

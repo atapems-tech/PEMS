@@ -89,7 +89,7 @@
                 { "key": "totalQualifyingWorkOrders", "header": { "en": "Qualifying work orders", "fa": "دستور کار واجد شرایط" }, "width": 170, "type": "number" },
                 { "key": "compliantCount", "header": { "en": "Compliant", "fa": "منطبق" }, "width": 100, "type": "number" },
                 { "key": "completedLateCount", "header": { "en": "Completed late", "fa": "تکمیل با تأخیر" }, "width": 130, "type": "number" },
-                { "key": "overdueCount", "header": { "en": "Overdue", "fa": "عقب‌افتاده" }, "width": 100, "type": "number" },
+                { "key": "overdueCount", "header": { "en": "Overdue", "fa": "معوق" }, "width": 100, "type": "number" },
                 { "key": "notYetDueCount", "header": { "en": "Not yet due", "fa": "سررسید نشده" }, "width": 110, "type": "number" },
                 { "key": "cancelledCount", "header": { "en": "Cancelled", "fa": "لغوشده" }, "width": 100, "type": "number" },
                 { "key": "insufficientDataCount", "header": { "en": "Insufficient data", "fa": "داده ناکافی" }, "width": 120, "type": "number" },

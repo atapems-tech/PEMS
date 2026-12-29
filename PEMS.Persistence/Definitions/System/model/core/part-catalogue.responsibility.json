@@ -23,7 +23,7 @@
             "order": "Priority"
           }
         },
-        "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+        "system": ["created-by", "is-active", "updated-by"],
         "write": true
       }
     },

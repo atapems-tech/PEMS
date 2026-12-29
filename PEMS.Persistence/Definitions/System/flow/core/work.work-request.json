@@ -18,14 +18,7 @@
         "field": "work-request",
         "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
       },
-      "requester": {
-        "when": "user.employee != null and user.employee == row['requested-by']",
-        "message": {
-          "fa": "درخواست‌دهنده نمی‌تواند همان درخواست را بازبینی/تأیید/برنامه‌ریزی/رد کند (تفکیک وظایف).",
-          "en": "The requester cannot review, approve, plan or reject their own request (segregation of duties)."
-        },
-        "override": ["SystemAdmin"]
-      }
+      "requester": { "use": "organization.not-own-request", "override": ["SystemAdmin"] }
     },
     "statuses": [
       { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
@@ -48,10 +41,7 @@
         "guards": [
           {
             "when": "isEmpty(values.equipment) and isEmpty(values.asset) and isEmpty(values['functional-location'])",
-            "message": {
-              "fa": "پیش از ارسال، تجهیز، دارایی یا محل عملکردی باید مشخص شود.",
-              "en": "An equipment, asset or functional location must be set before submitting."
-            }
+            "message": { "fa": "پیش از ارسال، تجهیز، دارایی یا محل عملکردی باید مشخص شود.", "en": "An equipment, asset or functional location must be set before submitting." }
           }
         ],
         "effects": [{ "use": "log" }]
@@ -64,11 +54,14 @@
         "gate": "create",
         "inbox": false,
         "deny": { "use": "not-own" },
-        "effects": [{ "kind": "set-field", "field": "reviewed-by", "value": "user.employee" }, { "kind": "set-field", "field": "reviewed-date", "value": "now()" }, { "use": "log" }]
+        "effects": [
+          { "kind": "set-field", "field": "reviewed-by", "value": "user.employee" },
+          { "kind": "set-field", "field": "reviewed-date", "value": "now()" },
+          { "use": "log" }
+        ]
       },
       {
         "slug": "approve",
-        "title": { "fa": "تأیید", "en": "Approve" },
         "from": ["under-review"],
         "to": "approved",
         "gate": "approve",
@@ -81,7 +74,11 @@
             "override": ["SystemAdmin"]
           }
         ],
-        "effects": [{ "kind": "set-field", "field": "approved-by", "value": "user.employee" }, { "kind": "set-field", "field": "approved-date", "value": "now()" }, { "use": "log" }]
+        "effects": [
+          { "kind": "set-field", "field": "approved-by", "value": "user.employee" },
+          { "kind": "set-field", "field": "approved-date", "value": "now()" },
+          { "use": "log" }
+        ]
       },
       {
         "slug": "plan",
@@ -120,7 +117,6 @@
       },
       {
         "slug": "reject",
-        "title": { "fa": "رد", "en": "Reject" },
         "from": ["under-review", "approved"],
         "to": "rejected",
         "gate": "approve",

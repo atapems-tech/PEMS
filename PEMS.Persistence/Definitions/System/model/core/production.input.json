@@ -16,7 +16,7 @@
         "table": { "name": "ProductionInputs", "key": "ProductionInputId" },
         "columns": { "run": "ProductionRunId", "material": "MaterialItemId", "source-batch": "SourceProductionBatchId", "inventory-transaction": "InventoryTransactionId" },
         "write": true,
-        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
+        "system": []
       }
     },
     "fields": [

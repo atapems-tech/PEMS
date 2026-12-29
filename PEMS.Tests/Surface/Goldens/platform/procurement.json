@@ -581,7 +581,7 @@
             "name": "isOpen"
           },
           {
-            "expression": "row['package-status'] != \"Closed\" and row['package-status'] != \"Cancelled\" and row.stage == \"Closeout\"",
+            "expression": "row['package-status'] != \"Closed\" and row['package-status'] != \"Cancelled\"",
             "name": "canCloseout"
           }
         ],
@@ -1223,6 +1223,7 @@
             "fa": "مرحله"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "newStage",
           "ordered": false,
@@ -1287,6 +1288,7 @@
             "fa": "مرحله"
           },
           "labelHidden": false,
+          "maxLength": 50,
           "multiple": false,
           "name": "newStage",
           "ordered": false,

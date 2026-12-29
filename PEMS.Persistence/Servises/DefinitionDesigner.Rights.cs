@@ -4,9 +4,10 @@ using PEMS.Application.Interfaces;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>Who may do what with the parts of a module, on the module page. Every right its models, flows and screens have is a row with the roles the module
-/// gives it to; a right with no role is nobody's, so a new module is closed. A right is given in the draft of the module (a permission set of its
-/// <c>permissions</c> section), and counts once that is published.</summary>
+/// <summary>Who may do what with the parts of a module, on the module page. Every right that decides something is a row with the roles the module gives it to:
+/// first the ones the module names itself (<c>Permit.View</c>), then those of its models, flows and screens. A model that names its rights has no others, and a
+/// verb open to everyone says so. A right with no role is nobody's, so a new module is closed. A right is given in the draft of the module (a permission set
+/// of its <c>permissions</c> section), and counts once that is published.</summary>
 public sealed partial class DefinitionDesigner
 {
     private const string PermissionSection = "permissions", Grants = "grants";
@@ -16,25 +17,37 @@ public sealed partial class DefinitionDesigner
 
     public async Task<List<RightRow>> ModuleRightsAsync(string module, string? permission = null, string? culture = null)
     {
-        if (Clean(module) is not { } m || await ReadAsync(Stored(m)) is not { Current: { } root }) return [];
-        var given = Sets(GrantShapes.Whole(root)).SelectMany(GrantsOf).ToLookup(g => Str(g["permission"]) ?? "", g => Join(g["roles"]));
+        if (Clean(module) is not { } m || await ReadAsync(Stored(m)) is not { Found: { } found, Current: { } root }) return [];
+        var sets = Sets(GrantShapes.Whole(root)).ToList();
+        var given = sets.SelectMany(GrantsOf).ToLookup(g => Str(g["permission"]) ?? "", g => Join(g["roles"]));
         var rows = new List<RightRow>();
-        void Add(string key, string owner, string verb, string text)
+        void AddRight(string right, string owner, string text)
         {
-            var right = $"{key}.{verb}";
             if (rows.All(r => r.Permission != right))
                 rows.Add(new RightRow(m, right, owner, text, string.Join(", ", given[right].SelectMany(r => r.Split(", ")).Distinct(StringComparer.Ordinal))));
         }
-        string Text(string verb) => Say(DefinitionChanges.IsPersian(culture), "designer.right." + verb);
+        void Add(string key, string owner, string verb, string text) => AddRight($"{key}.{verb}", owner, text);
+        string Words(string text, params object?[] values) => Say(DefinitionChanges.IsPersian(culture), "designer.right." + text, values);
+        string Text(string verb, IReadOnlyCollection<string>? open = null) => open is null || !(verb == "write" ? OwnVerbs.All(open.Contains) : open.Contains(verb))
+            ? Words(verb) : Words("everyone", Words(verb));
         bool Asked(string key) => Clean(permission) is not { } only || only.StartsWith(key + ".", StringComparison.Ordinal);
 
+        var name = Label(m, ParseOrNull(found.TitleJson), culture);
+        foreach (var set in sets)
+        {
+            foreach (var declared in Items(set, "permissions"))
+                if (Str(declared["name"]) is { } right) AddRight(right, name, Label(right, declared["title"], culture));
+            foreach (var right in GrantsOf(set).Select(g => Str(g["permission"])).OfType<string>().Where(r => r.Split('.').Length == 2)) AddRight(right, name, right);
+        }
         foreach (var model in (await AllAsync(SlugKinds.Model)).Where(d => InModule(SlugKinds.Model, d.Key, m) && Asked(d.Key)))
         {
-            var owner = Label(model.Key, ParseOrNull(model.TitleJson), culture);
-            foreach (var verb in ModelVerbs) Add(model.Key, owner, verb, Text(verb));
             var (_, document, _) = await ReadAsync($"core:{SlugKinds.Model}:{model.Key}");
+            if (document?["permissions"] is JsonObject) continue;   // the rights it names decide, for its steps too
+            var owner = Label(model.Key, ParseOrNull(model.TitleJson), culture);
+            var open = (document?["everyone"] as JsonArray ?? []).Select(Str).OfType<string>().ToList();
+            foreach (var verb in ModelVerbs) Add(model.Key, owner, verb, Text(verb, open));
             foreach (var verb in (document?["rights"] as JsonArray ?? []).Select(Str).OfType<string>().Where(OwnVerbs.Contains))
-                Add(model.Key, owner, verb, Text(verb));
+                Add(model.Key, owner, verb, Text(verb, open));
             var (_, flow, _) = await ReadAsync($"core:{SlugKinds.Flow}:{model.Key}");
             foreach (var step in Items(flow, "transitions"))
                 if (Str(step["slug"]) is { } slug) Add(model.Key, owner, slug, Label(slug, step["title"], culture));
@@ -71,8 +84,10 @@ public sealed partial class DefinitionDesigner
             (other.Parent as JsonArray)?.Remove(other);
         if (grant is null)
         {
-            var set = Sets(root).FirstOrDefault(s => Str(s["module"]) == name && s[Grants] is JsonArray) ?? NewSet(module, name, root);
-            ((JsonArray)set[Grants]!).Add(grant = new JsonObject { ["permission"] = permission });
+            var set = Sets(root).FirstOrDefault(s => Items(s, "permissions").Any(p => Str(p["name"]) == permission))
+                ?? Sets(root).FirstOrDefault(s => Str(s["module"]) == name && s[Grants] is JsonArray) ?? NewSet(module, name, root);
+            if (set[Grants] is not JsonArray grants) set[Grants] = grants = [];
+            grants.Add(grant = new JsonObject { ["permission"] = permission });
         }
         if (SetRoles(grant, "roles", roles) is { } bad) return bad;
         if (grant["roles"] is null) (grant.Parent as JsonArray)?.Remove(grant);

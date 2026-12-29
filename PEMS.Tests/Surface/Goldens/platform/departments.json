@@ -694,11 +694,7 @@
   "roles": {
     "(nothing)": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -721,11 +717,7 @@
     },
     "Admin": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -748,11 +740,7 @@
     },
     "Avl.Manager": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -775,11 +763,7 @@
     },
     "Avl.Specialist": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -802,11 +786,7 @@
     },
     "Avl.Viewer": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -829,11 +809,7 @@
     },
     "ContractManager": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -856,11 +832,7 @@
     },
     "CorpStrategy.Committee": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -883,11 +855,7 @@
     },
     "CorpStrategy.Council": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -910,11 +878,7 @@
     },
     "CorpStrategy.Office": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -937,11 +901,7 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -964,11 +924,7 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -991,11 +947,7 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1018,11 +970,7 @@
     },
     "Definitions.Editor": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1045,11 +993,7 @@
     },
     "DisciplineEngineer": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1072,11 +1016,7 @@
     },
     "DocumentController": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1128,11 +1068,7 @@
     },
     "EngineeringSupervisor": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1155,11 +1091,7 @@
     },
     "Erm.Auditor": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1182,11 +1114,7 @@
     },
     "Erm.Committee": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1209,11 +1137,7 @@
     },
     "Erm.RiskExpert": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1236,11 +1160,7 @@
     },
     "Erm.RiskManager": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1263,11 +1183,7 @@
     },
     "Erm.RiskOwner": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1290,11 +1206,7 @@
     },
     "Finance": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1317,11 +1229,7 @@
     },
     "HSE": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1344,11 +1252,7 @@
     },
     "Indicators.BankKeeper": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1371,11 +1275,7 @@
     },
     "Indicators.Owner": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1398,11 +1298,7 @@
     },
     "Knowledge.Committee": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1425,11 +1321,7 @@
     },
     "Knowledge.Contributor": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1452,11 +1344,7 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1479,11 +1367,7 @@
     },
     "Knowledge.Hr": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1506,11 +1390,7 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1533,11 +1413,7 @@
     },
     "Knowledge.Specialist": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1560,11 +1436,7 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1587,11 +1459,7 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1614,11 +1482,7 @@
     },
     "Knowledge.UnitManager": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1641,11 +1505,7 @@
     },
     "Legal": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1668,11 +1528,7 @@
     },
     "MNT.DisciplineHead": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1695,11 +1551,7 @@
     },
     "MNT.Expert": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1722,11 +1574,7 @@
     },
     "MNT.Manager": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1749,11 +1597,7 @@
     },
     "MNT.PlanningExpert": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1776,11 +1620,7 @@
     },
     "MNT.PlanningHead": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1803,11 +1643,7 @@
     },
     "MNT.SeniorExpert": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1830,11 +1666,7 @@
     },
     "MaintenanceEngineer": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1857,11 +1689,7 @@
     },
     "Maturity.Assessor": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1884,11 +1712,7 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1911,11 +1735,7 @@
     },
     "OPS.IssueAuthority": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1938,11 +1758,7 @@
     },
     "PRC.Buyer": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1965,11 +1781,7 @@
     },
     "PRC.Manager": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -1992,11 +1804,7 @@
     },
     "Productivity.Assessor": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2019,11 +1827,7 @@
     },
     "Productivity.Committee": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2046,11 +1850,7 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2073,11 +1873,7 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2100,11 +1896,7 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2127,11 +1919,7 @@
     },
     "Productivity.Specialist": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2154,11 +1942,7 @@
     },
     "Productivity.UnitManager": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2181,11 +1965,7 @@
     },
     "QAManager": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2208,11 +1988,7 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2235,11 +2011,7 @@
     },
     "Services.Analyst": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2262,11 +2034,7 @@
     },
     "Services.CateringSupervisor": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2289,11 +2057,7 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2316,11 +2080,7 @@
     },
     "Services.GroundsOfficer": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2343,11 +2103,7 @@
     },
     "Services.Manager": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2370,11 +2126,7 @@
     },
     "Services.NutritionOfficer": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2397,11 +2149,7 @@
     },
     "Services.Requester": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2424,11 +2172,7 @@
     },
     "Services.Security": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2451,11 +2195,7 @@
     },
     "Services.SportOfficer": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2478,11 +2218,7 @@
     },
     "Services.TravelOfficer": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2505,11 +2241,7 @@
     },
     "Services.VehicleOfficer": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2532,11 +2264,7 @@
     },
     "Supply.Buyer": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2559,11 +2287,7 @@
     },
     "Supply.Committee": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2586,11 +2310,7 @@
     },
     "Supply.Evaluator": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2613,11 +2333,7 @@
     },
     "Supply.Expeditor": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2640,11 +2356,7 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2667,11 +2379,7 @@
     },
     "Supply.Manager": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2694,11 +2402,7 @@
     },
     "Supply.Planner": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2721,11 +2425,7 @@
     },
     "Supply.ProcessOwner": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2748,11 +2448,7 @@
     },
     "Survey.Analyst": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2775,11 +2471,7 @@
     },
     "Survey.Manager": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2802,11 +2494,7 @@
     },
     "Survey.Respondent": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2858,11 +2546,7 @@
     },
     "Viewer": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2885,11 +2569,7 @@
     },
     "WH.Manager": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,
@@ -2912,11 +2592,7 @@
     },
     "WH.Storekeeper": {
       "may": {
-        "/a/departments-create": true,
-        "/a/departments-edit": true,
         "/a/departments-export": true,
-        "/a/departments-import": true,
-        "/a/departments-toggle": true,
         "/d/departments-grid": true,
         "/f/departments": true,
         "/f/departments-import": true,

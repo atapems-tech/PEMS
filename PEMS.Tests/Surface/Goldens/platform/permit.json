@@ -63,6 +63,18 @@
             "when": "steps.permit.state == 'draft'"
           },
           {
+            "handler": "access.check",
+            "parameters": {
+              "action": "Issue",
+              "mode": "sod",
+              "resource": "Permit"
+            },
+            "values": {
+              "resourceId": "step:permit.id"
+            },
+            "when": "steps.permit.state == 'approved'"
+          },
+          {
             "as": "issue",
             "handler": "workflow.transition",
             "parameters": {
@@ -216,7 +228,7 @@
                 {
                   "message": {
                     "en": "The permit type is not valid.",
-                    "fa": "نوع مجوز کار نامعتبره."
+                    "fa": "نوع مجوز کار نامعتبر است."
                   },
                   "when": "not (coalesce(values.type, '') in choices['permits.permit.permit-type'])"
                 }
@@ -240,7 +252,7 @@
               },
               "missing": {
                 "en": "The requesting employee is not valid.",
-                "fa": "کارمند درخواست‌دهنده نامعتبره."
+                "fa": "کارمند درخواست‌دهنده نامعتبر است."
               },
               "model": "organization.employee",
               "permission": "Permit.Create",
@@ -302,6 +314,17 @@
               "validTo": "field:validTo",
               "workOrderId": "field:workOrderId"
             }
+          },
+          {
+            "handler": "access.record",
+            "parameters": {
+              "action": "Create",
+              "reason": "Created the permit",
+              "resource": "Permit"
+            },
+            "values": {
+              "resourceId": "step:made.id"
+            }
           }
         ]
       },
@@ -327,7 +350,7 @@
                 {
                   "message": {
                     "en": "The decision is not valid.",
-                    "fa": "تصمیم نامعتبره."
+                    "fa": "تصمیم نامعتبر است."
                   },
                   "when": "not (values.decision in ['Approve', 'Reject'])"
                 }
@@ -438,7 +461,7 @@
                 {
                   "message": {
                     "en": "No running approval chain was found for this permit.",
-                    "fa": "زنجیره‌ی تایید فعالی برای این مجوز کار یافت نشد."
+                    "fa": "زنجیره‌ی تأیید فعالی برای این مجوز کار یافت نشد."
                   },
                   "when": "values.chain != 'Running'"
                 }
@@ -585,7 +608,7 @@
                 {
                   "message": {
                     "en": "No running approval chain was found for this permit.",
-                    "fa": "زنجیره‌ی تایید فعالی برای این مجوز کار یافت نشد."
+                    "fa": "زنجیره‌ی تأیید فعالی برای این مجوز کار یافت نشد."
                   },
                   "when": "values.chain != 'Running'"
                 }
@@ -695,7 +718,7 @@
                 {
                   "message": {
                     "en": "The approval chain starts only from \"Submitted\" (now: \"{status}\").",
-                    "fa": "فقط از وضعیت «ارسال‌شده» می‌توان زنجیره‌ی تایید را شروع کرد (وضعیت فعلی: «{status}»)."
+                    "fa": "فقط از وضعیت «ارسال‌شده» می‌توان زنجیره‌ی تأیید را شروع کرد (وضعیت فعلی: «{status}»)."
                   },
                   "when": "values.state != 'submitted'"
                 }
@@ -736,7 +759,7 @@
       "redirect": "/p/permit-details?id={id}",
       "success": {
         "en": "The approval chain was started.",
-        "fa": "زنجیره‌ی تایید شروع شد."
+        "fa": "زنجیره‌ی تأیید شروع شد."
       }
     },
     "/a/permit-suspend": {
@@ -1365,7 +1388,7 @@
               },
               "Overdue": {
                 "en": "Overdue",
-                "fa": "سررسید گذشته"
+                "fa": "معوق"
               },
               "Unknown": {
                 "en": "Unknown",
@@ -4551,6 +4574,12 @@
         "add-gas-test",
         "head",
         "actions",
+        "candidate-work-orders",
+        "candidate-work-orders.table",
+        "handovers",
+        "handovers.table",
+        "status-history",
+        "status-history.table",
         "gate-checks",
         "gate-checks.table",
         "gate-decisions",
@@ -4564,13 +4593,7 @@
         "gas-tests",
         "gas-tests.table",
         "simops-conflicts",
-        "simops-candidates",
-        "candidate-work-orders",
-        "candidate-work-orders.table",
-        "handovers",
-        "handovers.table",
-        "status-history",
-        "status-history.table"
+        "simops-candidates"
       ],
       "parts": {
         "actions": {
@@ -5050,7 +5073,10 @@
         },
         "back": {
           "component": "button",
-          "label": "Back to the list",
+          "label": {
+            "en": "Back to list",
+            "fa": "بازگشت به فهرست"
+          },
           "links": {
             "href": "/p/permits"
           }
@@ -5122,7 +5148,7 @@
               "filterable": false,
               "header": {
                 "en": "Work order",
-                "fa": "دستورکار"
+                "fa": "دستور کار"
               },
               "hidden": false,
               "hideZero": false,

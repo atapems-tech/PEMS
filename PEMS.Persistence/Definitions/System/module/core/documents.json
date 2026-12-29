@@ -4,10 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Engineering documents", "fa": "مدارک مهندسی" },
-  "description": {
-    "en": "Engineering documents, with their revisions, reviews and transmittals.",
-    "fa": "مدارک مهندسی، با ویرایش‌ها، بررسی‌ها و ترنسمیتال‌هایشان."
-  },
+  "description": { "en": "Engineering documents, with their revisions, reviews and transmittals.", "fa": "مدارک مهندسی، با بازنگری‌ها، بررسی‌ها و ترنسمیتال‌هایشان." },
   "payload": {
     "module": { "slug": "documents", "enabled": true },
     "shared": {
@@ -73,7 +70,6 @@
         { "slug": "engineering", "value": "Engineering", "title": { "fa": "مهندسی", "en": "Engineering" } },
         { "slug": "vendor", "value": "Vendor", "title": { "fa": "فروشنده", "en": "Vendor" } }
       ],
-      "system-columns": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
       "types": [
         { "slug": "drawing", "value": "Drawing", "title": { "fa": "نقشه", "en": "Drawing" } },
         { "slug": "datasheet", "value": "Datasheet", "title": { "fa": "دیتاشیت", "en": "Datasheet" } },
@@ -86,7 +82,8 @@
         { "slug": "ac", "value": "AC", "title": { "fa": "تأیید با توضیحات", "en": "Approved with comments" } },
         { "slug": "co", "value": "CO", "title": { "fa": "نظر / اصلاح و ارسال مجدد", "en": "Comment / Revise & Resubmit" } },
         { "slug": "re", "value": "RE", "title": { "fa": "ردشده", "en": "Rejected" } }
-      ]
+      ],
+      "of-own-disciplines": [{ "without": "EngineeringDocuments.ViewAllDisciplines", "where": { "$or": [{ "discipline": "$userDisciplines" }, { "discipline": null }] } }]
     },
     "access": {
       "open-to-the-members": { "models": ["documents.tag-link", "documents.technical-query"], "everyone": ["read", "create", "edit"], "derived": "none" },
@@ -145,14 +142,26 @@
         }
       },
       "documents-entities": {
-        "title": { "en": "Tables of the module: who may write which fields from a feed or an import", "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد" },
+        "title": {
+          "en": "Tables of the module: who may write which fields from a feed or an import",
+          "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد"
+        },
         "payload": {
           "module": "Documents",
           "entities": {
             "DocumentRevision": {
               "fields": [
-                "DocumentId", "RevisionNo", "Status", "IssuedDate", "IsActive", "PreviousRevisionNo", "IssuePurpose", "Comment", "RevisionDate",
-                "SupersededRevisionId", "CreatedDate"
+                "DocumentId",
+                "RevisionNo",
+                "Status",
+                "IssuedDate",
+                "IsActive",
+                "PreviousRevisionNo",
+                "IssuePurpose",
+                "Comment",
+                "RevisionDate",
+                "SupersededRevisionId",
+                "CreatedDate"
               ]
             },
             "DocumentWorkflow": { "fields": ["DocumentId", "ActionType", "ActionDate", "FromStatus", "ToStatus", "Comment", "IsActive"] },
@@ -178,7 +187,10 @@
       },
       "engineering-documents-discipline-access": {
         "title": { "fa": "مدارک مهندسی: دسترسی به همه‌ی دیسیپلین‌ها", "en": "Engineering documents: access to all disciplines" },
-        "description": { "fa": "چه کسی مدارک همه‌ی دیسیپلین‌ها را می‌بیند و تأیید می‌کند، نه فقط دیسیپلین خود را.", "en": "Who may view and approve the documents of every discipline, not only their own." },
+        "description": {
+          "fa": "چه کسی مدارک همه‌ی دیسیپلین‌ها را می‌بیند و تأیید می‌کند، نه فقط دیسیپلین خود را.",
+          "en": "Who may view and approve the documents of every discipline, not only their own."
+        },
         "payload": {
           "module": "EngineeringDocuments",
           "permissions": [
@@ -217,7 +229,7 @@
             {
               "first": "EngineeringDocuments.Create",
               "second": "EngineeringDocuments.Approve",
-              "description": { "fa": "کاربر نمی‌تواند مدرک را خودش ایجاد و سپس همان رکورد را تایید کند.", "en": "A user cannot create a document and then approve the same record." }
+              "description": { "fa": "کاربر نمی‌تواند مدرک را خودش ایجاد و سپس همان رکورد را تأیید کند.", "en": "A user cannot create a document and then approve the same record." }
             },
             {
               "first": "EngineeringDocuments.Edit",
@@ -245,13 +257,7 @@
         "where": { "is-active": true },
         "as": { "projectId": "id" }
       },
-      "tq-projects-filter": {
-        "title": { "en": "Projects", "fa": "پروژه‌ها" },
-        "model": "core.project",
-        "fields": ["projectName"],
-        "where": { "is-active": true },
-        "as": { "projectId": "id" }
-      }
+      "tq-projects-filter": { "title": { "en": "Projects", "fa": "پروژه‌ها" }, "model": "core.project", "fields": ["projectName"], "where": { "is-active": true }, "as": { "projectId": "id" } }
     },
     "settings": {
       "paletteActions": [

@@ -16,7 +16,7 @@
         "table": { "name": "IrnDispositionRecords", "key": "IrnDispositionRecordId" },
         "columns": { "irn": "IrnReceiptId" },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": ["created-at", "created-by", "is-active", "updated-by"]
       }
     },
     "fields": [
@@ -39,7 +39,7 @@
         "choices": [
           { "slug": "accepted", "value": "Accepted", "title": { "fa": "پذیرفته", "en": "Accepted" } },
           { "slug": "partially-accepted", "value": "PartiallyAccepted", "title": { "fa": "پذیرش بخشی", "en": "Partially accepted" } },
-          { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } },
+          { "slug": "rejected", "value": "Rejected" },
           { "slug": "hold", "value": "Hold", "title": { "fa": "معلق", "en": "Hold" } }
         ]
       },

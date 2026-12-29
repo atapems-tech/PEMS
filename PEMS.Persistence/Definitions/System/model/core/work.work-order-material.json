@@ -16,7 +16,7 @@
         "table": { "name": "WorkOrderMaterials", "key": "WorkOrderMaterialId" },
         "columns": { "uom": "UomId" },
         "write": true,
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
+        "system": ["created-at"]
       }
     },
     "fields": [
@@ -44,12 +44,6 @@
         }
       ],
       "validation": [
-        {
-          "on": "update",
-          "when": "values['supply-code'] != 'Stock' and values['supply-code'] != 'DirectPurchase'",
-          "field": "supply-code",
-          "message": { "fa": "نوع تأمین نامعتبر است.", "en": "Unknown supply code." }
-        },
         {
           "on": "update",
           "when": "values['supply-code'] != row['supply-code'] and counts.linked > 0",
@@ -96,6 +90,7 @@
               "missing": { "fa": "قلم کالا پیدا نشد یا غیرفعال است.", "en": "The material item was not found or is inactive." }
             },
             { "as": "material", "handler": "record.create", "writes": ["work-order", "material-item", "required-quantity"], "gate": "add", "rules": "form" },
+            { "use": "work.edited" },
             {
               "use": "work.part-note",
               "with": { "part": "RequiredMaterials", "action": "Add" },
@@ -133,6 +128,7 @@
               "deny": [{ "use": "work.of-another-order" }],
               "values": { "workOrderId": "field:workOrderId" }
             },
+            { "use": "work.edited" },
             {
               "use": "work.part-note",
               "with": { "part": "RequiredMaterials", "action": "Edit" },
@@ -185,6 +181,7 @@
               ],
               "values": { "workOrderId": "field:workOrderId", "supplied": "step:supplied.found" }
             },
+            { "use": "work.edited" },
             {
               "use": "work.part-note",
               "with": { "part": "RequiredMaterials", "action": "Remove" },

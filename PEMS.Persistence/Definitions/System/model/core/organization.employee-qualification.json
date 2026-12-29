@@ -11,7 +11,7 @@
       "adopt": {
         "entity": "EmployeeQualification",
         "table": { "name": "EmployeeQualifications", "key": "EmployeeQualificationId" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": ["created-at", "is-active"],
         "write": true
       }
     },
@@ -60,12 +60,7 @@
           ]
         },
         "record": "employee",
-        "fields": [
-          { "field": "qualification", "optionsFrom": "employee-qualification-choices" },
-          { "field": "issuer", "maxLength": 200 },
-          { "field": "issue-date" },
-          { "field": "expiry-date" }
-        ]
+        "fields": [{ "field": "qualification", "optionsFrom": "employee-qualification-choices" }, { "field": "issuer" }, { "field": "issue-date" }, { "field": "expiry-date" }]
       }
     }
   }

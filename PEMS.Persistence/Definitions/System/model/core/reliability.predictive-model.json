@@ -10,13 +10,7 @@
   },
   "payload": {
     "model": { "module": "reliability", "slug": "predictive-model", "titleField": "target-name" },
-    "storage": {
-      "adopt": {
-        "table": { "name": "PredictiveMaintenanceModels", "key": "PredictiveMaintenanceModelId" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
-        "write": false
-      }
-    },
+    "storage": { "adopt": { "table": { "name": "PredictiveMaintenanceModels", "key": "PredictiveMaintenanceModelId" }, "system": ["created-at", "is-active"], "write": false } },
     "fields": [
       { "slug": "target-name", "required": true },
       { "slug": "algorithm", "title": { "en": "Algorithm", "fa": "الگوریتم" } },
@@ -81,7 +75,7 @@
                   "of": "reason",
                   "texts": {
                     "some": {
-                      "fa": "{validatedModelCount} مدل با شواهد اعتبارسنجی ثبت شده، اما هنوز برای استفاده‌ی تولیدی کامل تایید نشده.",
+                      "fa": "{validatedModelCount} مدل با شواهد اعتبارسنجی ثبت شده، اما هنوز برای استفاده‌ی تولیدی کامل تأیید نشده.",
                       "en": "{validatedModelCount} model(s) with validation evidence are recorded, but not yet approved for full production use."
                     },
                     "none": {

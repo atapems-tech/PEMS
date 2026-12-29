@@ -36,7 +36,7 @@
           { "slug": "project", "title": { "en": "Make a project", "fa": "تبدیل به پروژه" } },
           { "slug": "queued", "title": { "en": "Queued", "fa": "در صف" } },
           { "slug": "referred", "title": { "en": "Referred to another owner", "fa": "ارجاع به مالک دیگر" } },
-          { "slug": "rejected", "title": { "en": "Rejected", "fa": "ردشده" } }
+          { "slug": "rejected" }
         ]
       },
       { "slug": "reason", "multiline": true },

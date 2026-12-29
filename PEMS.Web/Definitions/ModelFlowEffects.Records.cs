@@ -96,6 +96,14 @@ public static partial class ModelFlows
         var (copy, problem) = CloneOf(type, id, row, effect, invocation.UserName, invocation.Roles,
             await EffectUserAsync(services, db, effect, invocation, ct));
         if (copy is null) return ActionOutcome.Refused(problem!);
+        foreach (var (field, ending) in effect.Counted)
+        {
+            var count = 0;
+            var number = await RecordNumbers.NextFreeAsync(() => Task.FromResult(RecordNumbers.Counted(row.GetValueOrDefault(field) as string, ending, ++count)),
+                next => RecordNumbers.TakenAsync(db, type, field, next, null, invocation.UserName, ct));
+            copy[field] = RecordValues.Convert(type.Field(field)!, number, invocation.UserName);
+            if (copy[field] is EntityJson.NotConvertible) return ActionOutcome.Refused(EngineText("engine.valueDoesNotFitIts", field));
+        }
         if (await RecordWrites.CreateAsync(services, db, type, copy, invocation.UserName, invocation.Roles, null, ct) is { } refused) return refused;
         var copyId = Convert.ToInt32(copy["id"], CultureInfo.InvariantCulture);
         var registry = services.GetRequiredService<RecordModelRegistry>();

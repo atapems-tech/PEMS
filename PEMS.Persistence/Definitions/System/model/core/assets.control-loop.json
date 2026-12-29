@@ -10,14 +10,7 @@
   },
   "payload": {
     "model": { "module": "assets", "slug": "control-loop", "titleField": "loop-number" },
-    "storage": {
-      "adopt": {
-        "entity": "ControlLoop",
-        "table": { "name": "ControlLoops", "key": "LoopId" },
-        "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
-      }
-    },
+    "storage": { "adopt": { "entity": "ControlLoop", "table": { "name": "ControlLoops", "key": "LoopId" }, "write": true, "system": ["created-at", "is-active"] } },
     "fields": [
       { "slug": "loop-number", "title": { "fa": "شماره حلقه", "en": "Loop number" }, "maxLength": 100, "required": true },
       { "slug": "description", "maxLength": 200 },
@@ -69,6 +62,7 @@
           "title": { "en": "Assign control loop", "fa": "تخصیص حلقه کنترل" },
           "success": { "en": "Control loop recorded.", "fa": "حلقه‌ی کنترل ثبت شد." },
           "redirect": "/p/instrument-passport?id={instrumentId}",
+          "permission": "Equipment.Create",
           "handler": "record.create",
           "required": ["instrument"]
         },

@@ -159,8 +159,6 @@ else
         => RunFrom(i).Select(t => (Tab: t, Href: SafeHref(t.Href))).Where(t => t.Href is not null)
             .Select(t => (t.Tab, t.Href!, string.Equals(t.Href!.Split('?')[0].TrimEnd('/'), CurrentPath, StringComparison.OrdinalIgnoreCase)));
 
-    private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
-
     private static string Tone(string? tone) => tone is "success" or "warning" or "danger" ? tone : "info";
 
     /// <summary>A link goes to a path of this site only: it starts with one "/" and has no scheme, no second "/" and no backslash.</summary>

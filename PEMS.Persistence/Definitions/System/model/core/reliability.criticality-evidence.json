@@ -14,7 +14,7 @@
       "adopt": {
         "table": { "name": "CriticalityAssessmentEvidences", "key": "CriticalityAssessmentEvidenceId" },
         "columns": { "assessment": "CriticalityAssessmentId" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": null },
+        "system": ["created-at", "created-by"],
         "write": true
       }
     },
@@ -30,7 +30,7 @@
           { "slug": "equipment", "value": "Equipment", "title": { "fa": "رکورد تجهیز", "en": "Equipment record" } },
           { "slug": "equipment-class", "value": "EquipmentClass", "title": { "fa": "کلاس تجهیز", "en": "Equipment class" } },
           { "slug": "document", "value": "Document", "title": { "fa": "سند", "en": "Document" } },
-          { "slug": "other", "value": "Other", "title": { "fa": "سایر", "en": "Other" } }
+          { "slug": "other", "value": "Other" }
         ]
       },
       { "slug": "source-identifier", "title": { "en": "Source identifier", "fa": "شناسه‌ی منبع" }, "maxLength": 200 },
