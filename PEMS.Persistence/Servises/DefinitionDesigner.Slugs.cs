@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.Application.Interfaces;
+using PEMS.Domain.Entities;
 using PEMS.UI.Abstractions;
 
 namespace PEMS.Persistence.Services;
@@ -113,6 +114,19 @@ public sealed partial class DefinitionDesigner
         var published = store is null ? [] : (await store.ListPublishedAsync(kind)).Select(d => (d.Key, d.TitleJson));
         return own.OrderBy(d => d.Key, StringComparer.Ordinal).Concat(published.OrderBy(d => d.Key, StringComparer.Ordinal)).DistinctBy(d => d.Key)
             .Select(d => new SlugOption(prefix + d.Key, Label(d.Key, ParseOrNull(d.TitleJson), culture))).ToList();
+    }
+
+    public async Task<List<SlugOption>> MenuOptionsAsync(string? culture = null)
+    {
+        var options = new List<SlugOption>();
+        foreach (var module in (await AllAsync(SlugKinds.Module)).Where(m => m.HasDraft))
+            if ((await ReadAsync(Stored(module.Key))).Current is { } root && MenuSection.Read(SlugKinds.Module, module.Key, root, [])?.PayloadJson is { } payload)
+                options.AddRange(Items(ParseOrNull(payload), "items").Where(i => Str(i["kind"]) != "link" && Str(i["key"]) is not null)
+                    .Select(i => new SlugOption(Str(i["key"])!, Label(Str(i["key"])!, i["title"], culture))));
+        if (menu is not null)
+            options.AddRange((await menu.GetAllForAdminAsync()).Where(i => i.Kind != NavigationMenuItemKinds.Link)
+                .Select(i => new SlugOption(i.Key, Label(i.Key, i.TitleEn is { } en ? InBoth(en, i.TitleFa ?? en) : null, culture))));
+        return options.DistinctBy(o => o.Value).ToList();
     }
 
     public async Task<List<SlugOption>> ComponentOptionsAsync(string? culture = null, string? reference = null)

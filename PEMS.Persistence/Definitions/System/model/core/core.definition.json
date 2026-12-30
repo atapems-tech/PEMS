@@ -521,7 +521,7 @@
         "fieldsFrom": {
           "source": "definition-part",
           "rest": { "en": "More settings", "fa": "تنظیمات بیشتر" },
-          "names": { "fields": "designer-field-options", "models": "designer-model-options", "statuses": "designer-status-options", "permissions": "designer-right-options", "roles": "designer-role-options", "menus": "navigation-menu-parents", "layouts": "designer-layout-options", "components": "designer-component-options", "rows": "designer-row-options", "pages": "designer-page-options", "forms": "designer-form-options", "screens": "designer-screen-options" },
+          "names": { "fields": "designer-field-options", "models": "designer-model-options", "statuses": "designer-status-options", "permissions": "designer-right-options", "roles": "designer-role-options", "menus": "designer-menu-options", "layouts": "designer-layout-options", "components": "designer-component-options", "rows": "designer-row-options", "pages": "designer-page-options", "forms": "designer-form-options", "screens": "designer-screen-options" },
           "nameArgs": { "ref": "ref", "pointer": "pointer" }
         },
         "links": [{ "label": { "en": "As JSON", "fa": "به شکل JSON" }, "href": "/f/designer-set-value?ref={ref}&pointer={pointer}&back={back}" }],
@@ -1661,6 +1661,18 @@
         "service": "Designer",
         "action": "KeyOptions",
         "args": { "kind": "literal:model", "prefix": "literal:/d/", "culture": "context:culture" },
+        "value": "value",
+        "label": "label"
+      },
+      "designer-menu-options": {
+        "title": { "en": "Designer: submenus a place can stand in", "fa": "طراح: زیرمنوهایی که یک جا در آن می‌نشیند" },
+        "description": { "en": "The submenus of the open drafts, then those of the menu (value: the key).", "fa": "زیرمنوهای پیش‌نویس‌های باز و سپس زیرمنوهای منو (مقدار: کلید)." },
+        "permission": "Definitions.View",
+        "kind": "provider",
+        "provider": "operation-options",
+        "service": "Designer",
+        "action": "MenuOptions",
+        "args": { "culture": "context:culture" },
         "value": "value",
         "label": "label"
       },

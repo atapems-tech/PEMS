@@ -1478,6 +1478,17 @@
                     "bindings": { "fill": { "source": "/d/designer-menu-cards?f.ref=eq:core:module:{{params.module|url}}@stored&f.pointer=eq:/menu", "into": "items" } }
                   },
                   {
+                    "id": "menu-heading-edit",
+                    "component": "button",
+                    "settings": { "tone": "neutral" },
+                    "inputs": {
+                      "label": { "en": "Set the heading of the module", "fa": "تعیین سرتیتر ماژول" },
+                      "icon": "bi-plus-lg",
+                      "href": "/f/designer-part?ref=core:module:{{params.module|url}}@stored&pointer=/menu&back=%2F"
+                    },
+                    "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'menu'"
+                  },
+                  {
                     "id": "menu-items",
                     "component": "card-list",
                     "settings": { "showHeader": true },

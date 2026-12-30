@@ -54,6 +54,12 @@ public static class DefinitionEditorPayload
         => await ServedDefinitions.FindAsync(definitions, reference, ct: ct) is { } served
             ? (served, await ServedDefinitions.CurrentAsync(definitions, served, ct)) : (null, null);
 
+    /// <summary>The page the grid asks of finished rows: searched, filtered and sorted. The definition and its place are read by the source itself.</summary>
+    internal static (IReadOnlyList<object> Items, int Total) Page(List<object> rows, GridDataRequest request)
+        => GridRows.Page(rows.Cast<IDictionary<string, object?>>(), request.Grid, Asked);
+
+    private static readonly HashSet<string> Asked = new(StringComparer.OrdinalIgnoreCase) { "ref", "pointer" };
+
     public static JsonNode? Parse(string? payload)
     {
         if (payload is null) return null;
@@ -76,8 +82,7 @@ public sealed class DefinitionSchemaGridProvider(IServiceScopeFactory scopes,
         if (await PartSchema.ReadAsync(scope.ServiceProvider, catalog, reference, pointer, request.Culture, ct) is not { } part) return ([], 0);
 
         var rows = Rows(reference, pointer, part.Node, part.Properties, part.Fixed);
-        var page = Math.Max(1, request.Grid.Page);
-        return (rows.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToList(), rows.Count);
+        return DefinitionEditorPayload.Page(rows, request);
     }
 
     /// <summary>The rows of the schema at a node: for an object one row per expected property with its pointer and edit link; for a list the properties of its
@@ -198,8 +203,7 @@ public sealed class DefinitionProblemsGridProvider(IServiceScopeFactory scopes) 
         var (served, version, document, problems) = found;
         var rows = Rows(reference, DefinitionEditorPayload.Parse(document), problems, served.IsMember ? null
             : new DefinitionPlaces(served.Row, version.RowPayload));
-        var page = Math.Max(1, request.Grid.Page);
-        return (rows.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToList(), rows.Count);
+        return DefinitionEditorPayload.Page(rows, request);
     }
 
     public static List<object> Rows(string reference, JsonNode? root, IReadOnlyList<DefinitionFieldError> problems, DefinitionPlaces? places = null)
@@ -284,8 +288,7 @@ public sealed class DefinitionUpstreamGridProvider(IServiceScopeFactory scopes) 
         var places = served.Held is { SameRow: true }
             ? new DefinitionPlaces(served.Row, (await ServedDefinitions.PublishedAsync(definitions, served.Row, ct))?.PayloadJson) : null;
         var rows = Rows(reference, upstream.Value!, places);
-        var page = Math.Max(1, request.Grid.Page);
-        return (rows.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToList(), rows.Count);
+        return DefinitionEditorPayload.Page(rows, request);
     }
 
     public static List<object> Rows(string reference, DefinitionUpstream upstream, DefinitionPlaces? places = null)

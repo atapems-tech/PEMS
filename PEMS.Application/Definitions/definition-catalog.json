@@ -244,7 +244,7 @@
         "form": { "type": "object", "description": { "en": "The forms of the model by key, each with what it saves with.", "fa": "فرم‌های مدل به تفکیک کلید؛ هرکدام همراه با کنشی که با آن ذخیره می‌شود." }, "additionalProperties": { "$ref": "#/inputs/model.form.entry" }, "tab": "views", "names": "address" },
         "detail": {
           "type": "object",
-          "description": { "en": "The pages of one record of the model, by address.", "fa": "صفحه‌های یک رکورد مدل، به تفکیک نشانی." },
+          "description": { "en": "The pages of one record of the model, by address. Named <list>-details, a page shows the record of that list, and the button Open of its rows leads there.", "fa": "صفحه‌های یک رکورد مدل، به تفکیک نشانی. صفحه‌ای با نام «<فهرست>-details» رکورد همان فهرست را نشان می‌دهد و دکمه‌ی باز کردن ردیف‌های آن به اینجا می‌رسد." },
           "additionalProperties": { "$ref": "#/inputs/model.page.entry" },
           "tab": "views",
           "properties": { "page": { "type": "string", "description": { "en": "The address with {id} a record's links open.", "fa": "نشانی‌ای با {id} که پیوندهای رکورد باز می‌کنند." } } },

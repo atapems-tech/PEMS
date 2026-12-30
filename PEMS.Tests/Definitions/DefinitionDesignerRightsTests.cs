@@ -37,6 +37,16 @@ public sealed class DefinitionDesignerRightsTests
     }
 
     [Fact]
+    public async Task A_submenu_of_a_draft_can_be_chosen_at_once()
+    {
+        var (designer, _) = await WorldAsync("""
+            { "module": { "enabled": true }, "menu": { "title": { "en": "Help desk", "fa": "میز کمک" },
+              "items": [ { "key": "help-more", "kind": "subheading", "title": { "en": "More", "fa": "بیشتر" } }, { "key": "help-link", "url": "/x", "title": { "en": "A link", "fa": "پیوند" } } ] } }
+            """);
+        Assert.Equal(["help-desk", "help-more"], (await designer.MenuOptionsAsync("en")).Select(o => o.Value));
+    }
+
+    [Fact]
     public async Task A_right_is_given_changed_and_taken_out_in_the_draft_and_the_settings_stay()
     {
         var (designer, service) = await WorldAsync("""{ "module": { "enabled": true, "order": 7 } }""");

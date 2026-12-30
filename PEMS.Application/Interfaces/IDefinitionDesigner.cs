@@ -149,6 +149,10 @@ public interface IDefinitionDesigner
     [PemsOperation("Designer", "ModuleRights", "Definitions.View")]
     Task<List<RightRow>> ModuleRightsAsync(string module, string? permission = null, string? culture = null, string? model = null);
 
+    /// <summary>The submenus a place may stand in, as choices: those of the open drafts of modules, then those of the menu.</summary>
+    [PemsOperation("Designer", "MenuOptions", "Definitions.View")]
+    Task<List<SlugOption>> MenuOptionsAsync(string? culture = null);
+
     /// <summary>The rights a part may ask, as choices: those of the module of <paramref name="reference"/>, then the ones to see a page.</summary>
     [PemsOperation("Designer", "RightOptions", "Definitions.View")]
     Task<List<SlugOption>> RightOptionsAsync(string reference, string? culture = null);
