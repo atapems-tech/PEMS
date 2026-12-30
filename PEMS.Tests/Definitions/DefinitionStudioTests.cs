@@ -65,6 +65,18 @@ public sealed class DefinitionStudioTests
     private static void Done((bool Success, string? Error) result) => Assert.True(result.Success, result.Error);
 
     [Fact]
+    public async Task Everything_a_definition_can_say_has_a_card_also_what_it_does_not_say_yet()
+    {
+        var world = await NewAsync(("model", Order), ("flow", Life));
+        async Task<JsonArray> CardsAsync(string show, string at, string tab = "") => (JsonArray)Assert.Single(await world.RowsAsync(new DefinitionSectionsProvider(world.Scopes),
+            new() { ["openUrl"] = "/p/x?at={at}" }, ("ref", Stored), ("show", show), ("at", at), ("tab", tab)))["items"]!;
+        Assert.Contains(await CardsAsync("tab", "", "workflow"), c => (string?)c!["url"] == "/p/x?at=%2Freminders");
+        Assert.Empty(await CardsAsync("held", "/reminders"));
+        Assert.EndsWith("&add=yes", (string)Assert.Single(await CardsAsync("more", "/reminders"))!["url"]!, StringComparison.Ordinal);
+        Assert.NotEmpty(await CardsAsync("held", "/fields/0"));
+    }
+
+    [Fact]
     public async Task The_next_status_comes_with_the_step_that_leads_to_it()
     {
         var world = await NewAsync(("model", Order), ("flow", Life));

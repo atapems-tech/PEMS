@@ -31,6 +31,13 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
         return fields;
     }
 
+    /// <summary>The part the form edits, by its name.</summary>
+    public TranslatableText? Title(PipelineRequest request)
+    {
+        var names = JsonPointer.Segments(request.Parameters?.GetValueOrDefault("pointer")).Where(n => n != "payload" && !n.All(char.IsAsciiDigit)).ToList();
+        return names.Count == 0 ? null : request.Parameters?.GetValueOrDefault("add") == "yes" ? EngineText("part.newIn", InputName(names[^1])) : InputName(names[^1]);
+    }
+
     // what has a value or is required stands open; with less than this, the first inputs of the catalog too, as they are the main ones
     private const int Open = 8;
 
@@ -52,7 +59,7 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
     {
         if (schema.Type == DefinitionValueTypes.List)
         {
-            if (!add && schema.Short is null && (schema.Node is null ? schema.Properties.Count == 0 : DefinitionParts.IsPlain(schema.Node)))
+            if (!add && schema.IsLines)
                 return (DefinitionParts.Values, [Own(DefinitionParts.Lines, schema)]);
             return (DefinitionParts.Item, schema.Properties.Count > 0 ? DefinitionParts.Inputs(null, schema.Properties)
                 : [Own(DefinitionValueTypes.Text, schema)]);

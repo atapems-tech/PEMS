@@ -1604,6 +1604,20 @@
                 "additionalProperties": {
                   "type": "string"
                 }
+              },
+              "rest": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "minProperties": 1,
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                ]
               }
             },
             "required": [

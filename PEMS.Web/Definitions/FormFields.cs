@@ -13,6 +13,9 @@ public interface IFormFieldsSource
 
     Task<IReadOnlyList<FieldDescriptor>> FieldsAsync(FormFieldsFrom from, PipelineRequest request, CancellationToken ct);
 
+    /// <summary>What the form is called for this request; null keeps its own title.</summary>
+    TranslatableText? Title(PipelineRequest request) => null;
+
     /// <summary>The names of the fields that stand folded under <see cref="FormFieldsFrom.Rest"/>.</summary>
     IReadOnlyList<string> Seldom(IReadOnlyList<FieldDescriptor> fields) => [];
 }
@@ -31,6 +34,7 @@ public sealed class FormFieldsHydrator(IEnumerable<IFormFieldsSource> sources) :
         var found = await source.FieldsAsync(from, request, ct);
         foreach (var field in found) fields.Add(JsonSerializer.SerializeToNode(field, PemsJson.Options));
         definition.Counts["fields"] = found.Count;
+        if (source.Title(request) is { } called) definition.Payload["title"] = JsonSerializer.SerializeToNode(called, PemsJson.Options);
         if (from.Rest is not { } title || source.Seldom(found) is not { Count: > 0 } folded) return;
         if (definition.Payload["sections"] is not JsonArray sections) definition.Payload["sections"] = sections = [];
         sections.Add(JsonSerializer.SerializeToNode(new FormSectionDefinition

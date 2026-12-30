@@ -1240,7 +1240,7 @@
             "place": {
               "id": "place",
               "component": "card-list",
-              "inputs": { "id": "studio-{show}", "label": "{label}", "layout": "{layout}", "showHeader": "{named}", "empty": "{empty}" },
+              "inputs": { "id": "studio-{show}", "label": "{label}", "layout": "{layout}", "css": "{css}", "showHeader": "{named}", "empty": "{empty}" },
               "bindings": {
                 "fill": {
                   "source": "/d/designer-sections?f.ref=eq:{shown}|url}}@stored&f.show=eq:{show}&f.at=eq:{{params.at|url}}&f.module=eq:{{params.module|url}}&f.model=eq:{{params.key|url}}"
@@ -1253,7 +1253,7 @@
               "inputId": "studio-problems",
               "idField": "rowId",
               "columns": [
-                { "key": "pointer", "header": { "en": "Where", "fa": "کجا" }, "width": 200, "sortable": false, "filterable": false },
+                { "key": "where", "header": { "en": "Where", "fa": "کجا" }, "width": 260, "sortable": false, "filterable": false },
                 { "key": "message", "header": { "en": "Problem", "fa": "مشکل" }, "width": 420, "sortable": false, "filterable": false },
                 {
                   "width": 120,
@@ -1427,7 +1427,7 @@
                   {
                     "id": "settings-edit",
                     "component": "button",
-                    "settings": {},
+                    "settings": { "tone": "neutral" },
                     "inputs": {
                       "label": { "en": "Change the settings", "fa": "تغییر تنظیمات" },
                       "icon": "bi-pencil",
@@ -1563,6 +1563,20 @@
                     "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'access'"
                   },
                   {
+                    "id": "module-problems-title",
+                    "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'advanced'",
+                    "blocks": [
+                      { "level": 2, "text": { "en": "Problems of the draft", "fa": "مشکلات پیش‌نویس" } },
+                      { "text": { "en": "Publish when the list is empty.", "fa": "وقتی فهرست خالی است منتشر کنید." } }
+                    ]
+                  },
+                  {
+                    "use": "problems",
+                    "id": "module-problems",
+                    "with": { "shown": "core:module:{{params.module" },
+                    "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'advanced'"
+                  },
+                  {
                     "use": "product",
                     "id": "module-product",
                     "with": { "shown": "core:module:{{params.module" },
@@ -1581,20 +1595,6 @@
                     "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'advanced'"
                   },
                   {
-                    "id": "module-problems-title",
-                    "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'advanced'",
-                    "blocks": [
-                      { "level": 2, "text": { "en": "Problems of the draft", "fa": "مشکلات پیش‌نویس" } },
-                      { "text": { "en": "Publish when the list is empty.", "fa": "وقتی فهرست خالی است منتشر کنید." } }
-                    ]
-                  },
-                  {
-                    "use": "problems",
-                    "id": "module-problems",
-                    "with": { "shown": "core:module:{{params.module" },
-                    "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'advanced'"
-                  },
-                  {
                     "use": "place",
                     "id": "module-way",
                     "with": {
@@ -1602,6 +1602,7 @@
                       "show": "way",
                       "label": { "en": "Where you are", "fa": "جایی که هستید" },
                       "layout": "row",
+                      "css": "pems-cards--wrap",
                       "named": false,
                       "empty": { "en": "This place is gone.", "fa": "این جا دیگر نیست." }
                     },
@@ -1615,6 +1616,7 @@
                       "show": "held",
                       "label": { "en": "What it says", "fa": "آنچه می‌گوید" },
                       "layout": "list",
+                      "css": "",
                       "named": true,
                       "empty": { "en": "Nothing is set here yet.", "fa": "هنوز چیزی اینجا تنظیم نشده است." }
                     },
@@ -1628,6 +1630,7 @@
                       "show": "more",
                       "label": { "en": "What can be added", "fa": "آنچه می‌توان افزود" },
                       "layout": "list",
+                      "css": "",
                       "named": true,
                       "empty": { "en": "Nothing more can be added here.", "fa": "چیز دیگری نمی‌توان اینجا افزود." }
                     },
@@ -1636,7 +1639,7 @@
                   {
                     "id": "add-field",
                     "component": "button",
-                    "settings": {},
+                    "settings": { "tone": "neutral" },
                     "inputs": { "label": { "en": "Add a field", "fa": "افزودن فیلد" }, "icon": "bi-plus-lg", "href": "/f/designer-model-field?ref=core:model:{{params.key|url}}" },
                     "visible": "!isEmpty(params.key) && (isEmpty(params.part) || params.part == 'fields')"
                   },
@@ -1882,7 +1885,7 @@
                   {
                     "id": "add-effect",
                     "component": "button",
-                    "settings": {},
+                    "settings": { "tone": "neutral" },
                     "inputs": {
                       "label": { "en": "Add an effect", "fa": "افزودن اثر" },
                       "icon": "bi-plus-lg",
@@ -2102,6 +2105,20 @@
                     "visible": "!isEmpty(params.key) && params.part == 'texts'"
                   },
                   {
+                    "id": "problems-title",
+                    "visible": "!isEmpty(params.key) && params.part == 'advanced'",
+                    "blocks": [
+                      { "level": 2, "text": { "en": "Problems of the draft", "fa": "مشکلات پیش‌نویس" } },
+                      { "text": { "en": "Publish when the list is empty.", "fa": "وقتی فهرست خالی است منتشر کنید." } }
+                    ]
+                  },
+                  {
+                    "use": "problems",
+                    "id": "model-problems",
+                    "with": { "shown": "core:model:{{params.key" },
+                    "visible": "!isEmpty(params.key) && params.part == 'advanced'"
+                  },
+                  {
                     "id": "usages-title",
                     "blocks": [{ "level": 2, "text": { "en": "Where the model is used", "fa": "مدل کجا به کار رفته است" } }],
                     "visible": "!isEmpty(params.key) && params.part == 'advanced'"
@@ -2133,20 +2150,6 @@
                     "visible": "!isEmpty(params.key) && params.part == 'advanced'"
                   },
                   {
-                    "id": "problems-title",
-                    "visible": "!isEmpty(params.key) && params.part == 'advanced'",
-                    "blocks": [
-                      { "level": 2, "text": { "en": "Problems of the draft", "fa": "مشکلات پیش‌نویس" } },
-                      { "text": { "en": "Publish when the list is empty.", "fa": "وقتی فهرست خالی است منتشر کنید." } }
-                    ]
-                  },
-                  {
-                    "use": "problems",
-                    "id": "model-problems",
-                    "with": { "shown": "core:model:{{params.key" },
-                    "visible": "!isEmpty(params.key) && params.part == 'advanced'"
-                  },
-                  {
                     "use": "place",
                     "id": "model-way",
                     "with": {
@@ -2154,6 +2157,7 @@
                       "show": "way",
                       "label": { "en": "Where you are", "fa": "جایی که هستید" },
                       "layout": "row",
+                      "css": "pems-cards--wrap",
                       "named": false,
                       "empty": { "en": "This place is gone.", "fa": "این جا دیگر نیست." }
                     },
@@ -2167,6 +2171,7 @@
                       "show": "held",
                       "label": { "en": "What it says", "fa": "آنچه می‌گوید" },
                       "layout": "list",
+                      "css": "",
                       "named": true,
                       "empty": { "en": "Nothing is set here yet.", "fa": "هنوز چیزی اینجا تنظیم نشده است." }
                     },
@@ -2180,6 +2185,7 @@
                       "show": "more",
                       "label": { "en": "What can be added", "fa": "آنچه می‌توان افزود" },
                       "layout": "list",
+                      "css": "",
                       "named": true,
                       "empty": { "en": "Nothing more can be added here.", "fa": "چیز دیگری نمی‌توان اینجا افزود." }
                     },
@@ -2240,8 +2246,21 @@
                         "studio-settings",
                         "studio-menu-head",
                         "studio-menu-items",
-                        "studio-parts",
-                        "studio-problems"
+                        "studio-problems",
+                        "studio-screens",
+                        "studio-way",
+                        "studio-held",
+                        "studio-more",
+                        "studio-sections-fields",
+                        "studio-sections-views",
+                        "studio-sections-workflow",
+                        "studio-sections-rules",
+                        "studio-sections-texts",
+                        "studio-sections-settings",
+                        "studio-sections-menu",
+                        "studio-sections-screens",
+                        "studio-sections-access",
+                        "studio-sections-advanced"
                       ]
                     },
                     "visible": "!isEmpty(params.module) || !isEmpty(params.key)"
@@ -2366,7 +2385,15 @@
               "permission": "Definitions.View",
               "provider": "definition-cards",
               "url": "/f/designer-part?ref={ref}&pointer={pointer}&back=%2F",
-              "icon": "bi-signpost"
+              "icon": "bi-signpost",
+              "buttons": [
+                {
+                  "label": { "en": "Take out", "fa": "برداشتن" },
+                  "action": "designer-remove-line-row",
+                  "icon": "bi-trash",
+                  "confirm": { "en": "Take this part out of the draft?", "fa": "این بخش از پیش‌نویس برداشته شود؟" }
+                }
+              ]
             },
             "designer-product": {
               "title": { "en": "Designer: what differs from the product", "fa": "طراح: آنچه با محصول فرق دارد" },
@@ -2437,7 +2464,15 @@
               "permission": "Definitions.View",
               "provider": "definition-cards",
               "url": "/f/designer-part?ref={ref}&pointer={pointer}&back=%2Frules",
-              "icon": "bi-shield-check"
+              "icon": "bi-shield-check",
+              "buttons": [
+                {
+                  "label": { "en": "Take out", "fa": "برداشتن" },
+                  "action": "designer-remove-line-row",
+                  "icon": "bi-trash",
+                  "confirm": { "en": "Take this part out of the draft?", "fa": "این بخش از پیش‌نویس برداشته شود؟" }
+                }
+              ]
             },
             "designer-views": {
               "title": { "en": "Designer: lists or forms of a model", "fa": "طراح: فهرست‌ها یا فرم‌های یک مدل" },
@@ -2530,6 +2565,7 @@
               "description": { "en": "The effects of a step as sentences (f.ref, f.list=effects, f.item).", "fa": "اثرهای یک گام به‌صورت جمله (f.ref، f.list=effects، f.item)." },
               "permission": "Definitions.View",
               "provider": "definition-cards",
+              "url": "/f/designer-part?ref={ref}&pointer={pointer}&back=%2F",
               "icon": "bi-lightning",
               "buttons": [
                 {
@@ -2579,7 +2615,7 @@
               "title": { "en": "Take a part out", "fa": "برداشتن یک بخش" },
               "description": { "en": "Take the part of a card (an effect, an item, a setting) out of the draft", "fa": "برداشتن بخشِ یک کارت (اثر، مورد، تنظیم) از پیش‌نویس" },
               "success": { "en": "The part was taken out of the draft.", "fa": "بخش از پیش‌نویس برداشته شد." },
-              "redirect": "/p/definition-workbench",
+              "redirect": "/p/definition-studio",
               "handler": "operation.invoke",
               "service": "Designer",
               "action": "RemoveRow",
@@ -2612,7 +2648,7 @@
               "title": { "en": "Move an item to a place", "fa": "بردن مورد به یک جا" },
               "description": { "en": "Put an item of a list at another place in the draft", "fa": "گذاشتن مورد یک فهرست در جایی دیگر در پیش‌نویس" },
               "success": { "en": "The order was saved in the draft.", "fa": "ترتیب در پیش‌نویس ذخیره شد." },
-              "redirect": "/p/definition-workbench",
+              "redirect": "/p/definition-studio",
               "handler": "operation.invoke",
               "service": "Designer",
               "action": "MoveTo",

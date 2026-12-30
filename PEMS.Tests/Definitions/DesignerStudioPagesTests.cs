@@ -196,14 +196,18 @@ public sealed class DesignerStudioPagesTests
     [Fact]
     public void The_panel_reads_again_only_what_the_page_has()
     {
-        var text = ShippedDefinitions.ContainerText("screen", "core.definition-studio");
-        var panel = Parts(JsonNode.Parse(text)!).Single(p => (string?)p["component"] == "side-panel");
-        Assert.All((JsonArray)panel["inputs"]!["refresh"]!, id => Assert.Matches($"\"(id|inputId)\": \"{id}\"", text));
+        var parts = Parts(SharedPieces.Whole((JsonObject)JsonNode.Parse(ShippedDefinitions.ContainerText("screen", "core.definition-studio"))!["payload"]!, [])).ToList();
+        var read = ((JsonArray)parts.Single(p => (string?)p["component"] == "side-panel")["inputs"]!["refresh"]!).Select(id => (string)id!).ToHashSet();
+        var shown = parts.Select(p => (string?)p["inputs"]?["id"] ?? (string?)p["inputId"]).OfType<string>().ToHashSet();
+        Assert.Empty(read.Except(shown));
+        // and every list with something to change is read again
+        Assert.Empty(parts.Where(p => (string?)p["component"] == "card-list" && p["bindings"]?["fill"] is not null).Select(p => (string)p["inputs"]!["id"]!)
+            .Except(read).Except(["studio-fixed", "studio-access-fixed", "studio-basic-fields", "studio-list-page"]));
     }
 
     private static IEnumerable<JsonObject> Parts(JsonNode? node) => node switch
     {
-        JsonObject o => (o.ContainsKey("component") ? [o] : Enumerable.Empty<JsonObject>()).Concat(o.SelectMany(p => Parts(p.Value))),
+        JsonObject o => (o.ContainsKey("component") || o.ContainsKey("grid") ? [o] : Enumerable.Empty<JsonObject>()).Concat(o.SelectMany(p => Parts(p.Value))),
         JsonArray a => a.SelectMany(Parts),
         _ => [],
     };

@@ -23,6 +23,10 @@ public sealed record PartSchema(JsonNode? Node, string Type, IReadOnlyList<Schem
     public string EntryType { get; init; } = DefinitionValueTypes.Text;
     public IReadOnlyList<SchemaProperty> Entries { get; init; } = [];
 
+    /// <summary>Whether it is a list of plain texts, typed in one form with one in each line; an empty list is what it is declared to be.</summary>
+    public bool IsLines => Type == DefinitionValueTypes.List && Short is null
+        && (Node is JsonArray { Count: > 0 } ? DefinitionParts.IsPlain(Node) : Properties.Count == 0);
+
     /// <summary>What nobody changes in the definition of this part.</summary>
     public ReadOnlyPlaces Fixed { get; init; } = ReadOnlyPlaces.None;
 
@@ -40,9 +44,6 @@ public sealed class PartSchemaReader
     /// <summary>How many published definitions of a kind the inference reads (the most recently changed first).</summary>
     public const int MaxExamples = 400;
 
-    // the components a part of a page may name are those registered, not entries of the catalog
-    private const string Components = "component:";
-
     private readonly ComponentManifestCatalog? _catalog;
     private readonly JsonNode? _current;
     private readonly IReadOnlyList<JsonNode?> _examples;
@@ -53,11 +54,26 @@ public sealed class PartSchemaReader
     private readonly bool _stored;
     private readonly string _culture;
     private readonly ReadOnlyPlaces _fixed;
+    private readonly Lazy<Dictionary<string, HashSet<string>>> _registered;   // what a part may name, by what the names are of in the catalog
 
     private PartSchemaReader(ComponentManifestCatalog? catalog, string kind, bool stored, JsonNode? current, IReadOnlyList<JsonNode?> examples, JsonNode? root,
-        JsonNode? declared, JsonNode? general, string culture, ReadOnlyPlaces places)
-        => (_catalog, _kind, _stored, _current, _examples, _root, _declared, _general, _culture, _fixed)
+        JsonNode? declared, JsonNode? general, string culture, ReadOnlyPlaces places, IServiceProvider services)
+    {
+        (_catalog, _kind, _stored, _current, _examples, _root, _declared, _general, _culture, _fixed)
             = (catalog, kind, stored, current, examples, root, declared, general, culture, places);
+        _registered = new(() => new()
+        {
+            ["action:"] = services.GetServices<IActionHandler>().Select(h => h.Key).ToHashSet(StringComparer.Ordinal),
+            ["source:"] = services.GetServices<IGridDataProvider>().Select(p => p.Key).Concat(services.GetServices<IDataSourceProvider>().Select(p => p.Key))
+                .ToHashSet(StringComparer.Ordinal),
+            ["component:"] = catalog?.All().Select(c => c.Key).ToHashSet(StringComparer.Ordinal) ?? [],
+        });
+    }
+
+    // the registered ones: the catalog also has entries that are only a part of a handler or provider, and none for most components
+    private SchemaProperty Offered(SchemaProperty property)
+        => property.ChoicesIn is { } of && _registered.Value.GetValueOrDefault(of) is { Count: > 0 } known
+            ? property with { Choices = known.Order(StringComparer.Ordinal).ToList() } : property;
 
     /// <summary>Opens a definition; without <paramref name="examples"/> only what the catalog declares and the definition itself says is known.</summary>
     public static async Task<PartSchemaReader?> OpenAsync(IServiceProvider services, ComponentManifestCatalog? catalog, string reference, string culture,
@@ -86,7 +102,7 @@ public sealed class PartSchemaReader
         var declared = services.GetServices<IDefinitionPart>().OfType<IDefinitionPartSchema>().FirstOrDefault(k => k.Key == kind)?.Schema;
         return new PartSchemaReader(catalog, kind, stored, current, others.Select(DefinitionEditorPayload.Parse).Append(current).ToList(),
             declared ?? DefinitionCatalog.Root, declared ?? DefinitionCatalog.SchemaFor(kind, current as JsonObject, stored),
-            declared ?? DefinitionCatalog.SchemaFor(kind, null, stored), culture, ReadOnlyPlaces.Of(served, version));
+            declared ?? DefinitionCatalog.SchemaFor(kind, null, stored), culture, ReadOnlyPlaces.Of(served, version), services);
     }
 
     public PartSchema At(string pointer)
@@ -133,7 +149,7 @@ public sealed class PartSchemaReader
             return DefinitionSchemas.Merge(options.Declared, DefinitionSchemas.Infer([options.Value], options.Under));
         var own = DefinitionSchemas.Merge(DefinitionSchemas.FromSchema(_root, _declared, pointer, _culture),
             DefinitionSchemas.Infer(_examples, pointer, new InferOptions(_general, _root, _current, DefinitionCatalog.Discriminators)))
-            .Select(p => p.ChoicesIn == Components && _catalog is not null ? p with { Choices = _catalog.All().Select(c => c.Key).ToList() } : p).ToList();
+            .Select(Offered).ToList();
         // on a short part of a page stand also the inputs of its component
         return ManifestOf(_catalog, _current, JsonPointer.Segments(pointer)) is { Short: true, Manifest: var manifest }
             ? DefinitionSchemas.Merge(own, [.. DefinitionSchemas.FromSchema(ManifestGroups.Of(manifest, ComponentSettings.InputsKey), "/")

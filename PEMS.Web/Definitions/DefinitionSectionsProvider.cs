@@ -31,7 +31,8 @@ public sealed class DefinitionSectionsProvider(IServiceScopeFactory scopes, Comp
             found = [.. found, .. show == "held" ? cards.Held(inner, reader.At(inner)) : cards.More(inner, reader.At(inner))];
         }
         var row = Row(found);
-        if (show == "more") row["collapsible"] = found.Count > Many;
+        // what can be added stands open where nothing is said yet
+        if (show == "more") row["collapsible"] = found.Count > Many && part.Node is JsonObject { Count: > 0 } or JsonArray { Count: > 0 };
         else if (cards.InOrder(at, part)) row["moveUrl"] = request.Parameters.GetValueOrDefault("moveUrl");
         return [row];
     }
@@ -51,13 +52,14 @@ public sealed class DefinitionSectionsProvider(IServiceScopeFactory scopes, Comp
     private sealed class Cards(StudioView view, GridDataRequest request)
     {
         public List<JsonObject> OfTab(string tab, PartSchema whole)
-            => whole.Properties.Where(p => DefinitionCatalog.TabOf(view.Served.Row.Kind, p.Name) == tab).Select(p => Of("/", p, whole)).OfType<JsonObject>()
-                .OrderBy(card => On(card["muted"])).ToList();
+            => whole.Properties.Where(p => DefinitionCatalog.TabOf(view.Served.Row.Kind, p.Name) == tab)
+                .OrderBy(p => ObjectOf(whole)?[p.Name] is null).Select(p => Of("/", p, whole, tell: true)).OfType<JsonObject>().ToList();
 
         /// <summary>The place itself: its own values in one card (they are one form), then the parts in it; or the items of a list in their order.</summary>
         public List<JsonObject> Held(string at, PartSchema part)
         {
-            if (part.Node is JsonArray list && !IsOneForm(part)) return list.Select((item, i) => Item(JsonPointer.Append(at, $"{i}"), item, part)).ToList();
+            if (part.Type == DefinitionValueTypes.List && !part.IsLines)
+                return (part.Node as JsonArray ?? []).Select((item, i) => Item(JsonPointer.Append(at, $"{i}"), item, part)).ToList();
             if (part.Keyed) return (part.Node as JsonObject ?? []).Select(entry => Item(JsonPointer.Append(at, entry.Key), entry.Value, part)).ToList();
             var parts = Inner(part).Where(p => ObjectOf(part)?[p.Name] is not null).Select(p => Of(at, p, part));
             return parts.Prepend(Values(at, part)).OfType<JsonObject>().ToList();
@@ -68,7 +70,7 @@ public sealed class DefinitionSectionsProvider(IServiceScopeFactory scopes, Comp
         {
             if (part.Type != DefinitionValueTypes.List && !part.Keyed)
                 return Inner(part).Where(p => ObjectOf(part)?[p.Name] is null).Select(p => Of(at, p, part)).OfType<JsonObject>().ToList();
-            if (IsOneForm(part) || !Changes(at, part)) return [];
+            if (part.IsLines || !Changes(at, part)) return [];
             var named = part.Keyed ? part.Properties.Where(p => ObjectOf(part)?[p.Name] is null).Select(p => Of(at, p, part)).OfType<JsonObject>() : [];
             var add = Card(at, "+", view.Say(EngineText("studio.addHere")), null, FormUrl(at, DefinitionValueTypes.Object, at) + "&add=yes", "bi-plus-lg");
             return [add, .. named];
@@ -77,42 +79,39 @@ public sealed class DefinitionSectionsProvider(IServiceScopeFactory scopes, Comp
         /// <summary>The tab the place belongs to and every part on the way down to it.</summary>
         public List<JsonObject> Way(string at)
         {
-            var names = JsonPointer.Segments(at);
-            var tab = names.Count == 0 ? null : DefinitionCatalog.TabOf(view.Served.Row.Kind, names[0]);
+            var tab = JsonPointer.Segments(at) is [var section, ..] ? DefinitionCatalog.TabOf(view.Served.Row.Kind, section) : null;
             var cards = new List<JsonObject> { Card("/", "", view.Say(EngineText("studio.backToTab")), null, Url("tabUrl", ("tab", tab ?? "")), "bi-arrow-up") };
-            for (var i = 0; i < names.Count; i++)
-            {
-                if (names[i] == Payload) continue;
-                var here = JsonPointer.Of(names.Take(i + 1));
-                var title = (i == 0 ? null : NameOf(JsonPointer.Resolve(view.Current, here))) ?? TitleOf(names[i]);
-                cards.Add(Card(JsonPointer.Parent(here), names[i], title, null, i < names.Count - 1 ? Url("openUrl", ("at", here)) : null));
-            }
+            cards.AddRange(PartNames.Way(view.Current, at, view.Persian).Select(p => Card(JsonPointer.Parent(p.Pointer), JsonPointer.Segments(p.Pointer)[^1],
+                p.Title, null, p.Pointer == at ? null : Url("openUrl", ("at", p.Pointer)))));
             return cards;
         }
 
         /// <summary>Whether the items of the place have an order that can be changed.</summary>
-        public bool InOrder(string at, PartSchema part) => part.Node is JsonArray { Count: > 1 } && !IsOneForm(part) && Changes(at, part);
+        public bool InOrder(string at, PartSchema part) => part.Node is JsonArray { Count: > 1 } && !part.IsLines && Changes(at, part);
 
         private bool Changes(string at, PartSchema part) => !view.Older && part.Fixed.At(at) is null;
 
         // the plain values of a part, all in the one form that edits them
         private JsonObject? Values(string at, PartSchema part)
         {
-            var form = IsOneForm(part);
+            var form = part.IsLines;
             var inputs = form ? [] : DefinitionParts.Inputs(ObjectOf(part), part.Properties);
             if (!form && inputs.Count == 0) return null;
             var told = form ? (part.Node as JsonArray ?? []).Select(TextOf).ToList()
                 : inputs.Where(i => i.Value is not null).Select(i => $"{TitleOf(i.Name)}: {ValueOf(i)}").ToList();
             var text = told.Count == 0 ? view.Say(EngineText("studio.nothingSet")) : view.Join(told.Take(Told)) + (told.Count > Told ? " …" : "");
-            return Card(at, "", view.Say(EngineText("studio.ownValues")), part.Fixed.At(at)?.Reason(view.Persian) ?? text,
+            var card = Card(at, "", view.Say(EngineText("studio.ownValues")), part.Fixed.At(at)?.Reason(view.Persian) ?? text,
                 Changes(at, part) ? FormUrl(at, DefinitionValueTypes.Object, at) : null, "bi-pencil");
+            card["problem"] = form ? view.ProblemAt(at)
+                : inputs.Select(i => view.ProblemAt(JsonPointer.Append(at, i.Name))).FirstOrDefault(problem => problem is not null);
+            return card;
         }
 
         private string ValueOf(PartInput input) => input.Property.Choices.Count > 0 && Str(input.Value) is { } chosen
             ? view.Say(ChoiceName(input.Name, chosen)) : TextOf(input.Value);
 
-        // a part under its own name; null for one that is kept for later and not written
-        private JsonObject? Of(string at, SchemaProperty property, PartSchema part)
+        // a part under its own name, with what is new or missing told in a tab; null for one that is edited as text only and not written
+        private JsonObject? Of(string at, SchemaProperty property, PartSchema part, bool tell = false)
         {
             var place = JsonPointer.Append(at, property.Name);
             var value = ObjectOf(part)?[property.Name];
@@ -123,7 +122,7 @@ public sealed class DefinitionSectionsProvider(IServiceScopeFactory scopes, Comp
                 : type is DefinitionValueTypes.Object or DefinitionValueTypes.List ? Url("openUrl", ("at", place))
                 : FormUrl(place, type == DefinitionValueTypes.Empty ? DefinitionValueTypes.Text : type, at);
             var card = Card(at, property.Name, TitleOf(property.Name), part.Fixed.At(place)?.Reason(view.Persian) ?? property.AsText ?? property.Description, url);
-            (card["muted"], card["marks"]) = (value is null, Marks(place, value));
+            if (tell || value is not null) card["marks"] = Marks(place, value);
             return card;
         }
 
@@ -132,8 +131,9 @@ public sealed class DefinitionSectionsProvider(IServiceScopeFactory scopes, Comp
             var (at, name) = (JsonPointer.Parent(place), JsonPointer.Segments(place)[^1]);
             var opens = part.Short is not null || !DefinitionParts.IsPlain(value)
                 && DefinitionValueTypes.Of(value) is DefinitionValueTypes.Object or DefinitionValueTypes.List;
-            var title = NameOf(value) ?? (part.Keyed ? name : TextOf(value));
-            var told = !part.Keyed ? null : opens ? (title == name ? null : name) : TextOf(value);
+            var title = PartNames.Of(value, view.Persian) ?? (part.Keyed ? name : TextOf(value));
+            var what = PartNames.What(value, view.Persian);
+            var told = part.Keyed && !opens ? TextOf(value) : part.Keyed && title != name ? name : what == title ? null : what;
             var changes = Changes(place, part);
             var card = Card(at, name, title, part.Fixed.At(place)?.Reason(view.Persian) ?? told,
                 !changes ? null : opens ? Url("openUrl", ("at", place)) : FormUrl(place, DefinitionValueTypes.Of(value), at));
@@ -163,11 +163,6 @@ public sealed class DefinitionSectionsProvider(IServiceScopeFactory scopes, Comp
 
         private string TitleOf(string name) => view.Say(InputName(name));
 
-        /// <summary>The name an item gives itself: a text for people first, else its slug or key; null when it has none.</summary>
-        private string? NameOf(JsonNode? item) => item is not JsonObject part ? null
-            : new[] { "title", "label", "header", "name", "message", "slug", "key", "field", "id", "as", "handler", "component" }
-                .Select(name => view.TextOf(part[name])).FirstOrDefault(text => !string.IsNullOrWhiteSpace(text));
-
         private string TextOf(JsonNode? value) => view.TextOf(value) ?? value switch
         {
             JsonArray list => view.Join(list.Select(TextOf)),
@@ -179,15 +174,11 @@ public sealed class DefinitionSectionsProvider(IServiceScopeFactory scopes, Comp
         private static JsonObject? ObjectOf(PartSchema part) => part.Node as JsonObject
             ?? (part.Short is { } name && part.Node is JsonValue plain ? new JsonObject { [name] = plain.DeepClone() } : null);
 
-        // the parts that are opened, not typed: what the form of the values leaves out
+        // the parts that are opened, not typed: what the form of the values leaves out; a written payload is shown opened
         private static IEnumerable<SchemaProperty> Inner(PartSchema part)
         {
-            var typed = DefinitionParts.Inputs(ObjectOf(part), part.Properties).Select(i => i.Name).Append(Payload).ToHashSet(StringComparer.Ordinal);
-            return part.Properties.Where(p => !typed.Contains(p.Name));
+            var typed = DefinitionParts.Inputs(ObjectOf(part), part.Properties).Select(i => i.Name).ToHashSet(StringComparer.Ordinal);
+            return part.Properties.Where(p => !typed.Contains(p.Name) && (p.Name != Payload || ObjectOf(part)?[Payload] is not JsonObject));
         }
-
-        // a list of plain texts is typed in one form, one in each line
-        private static bool IsOneForm(PartSchema part) => part.Type == DefinitionValueTypes.List && part.Short is null
-            && (part.Node is null ? part.Properties.Count == 0 : DefinitionParts.IsPlain(part.Node));
     }
 }

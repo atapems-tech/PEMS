@@ -26,9 +26,17 @@ public sealed class ReadOnlyPlaces
         if ((head ? shown!.Root : stored) is not { } document) return None;
         var places = ReadOnlyParts.In(row.Kind, document, sectioned: !head, PlatformOf(row.AppKey, row.Kind, row.Key))
             .Where(p => p.Part.Platform || row.PublishedVersion is not null);
+        if (!head && row.PublishedVersion is not null) places = places.Concat(Inside(row.Kind, document));
         return new(held is null || head ? places
             : places.Where(p => Under(p.Pointer, held.Pointer)).Select(p => (Pointer: held.Inside(p.Pointer), p.Part)));
     }
+
+    // the basics of the workflows of a model and the screens of a module; one that is only being made does not have them yet
+    private static IEnumerable<(string Pointer, ReadOnlyPart Part)> Inside(string kind, JsonObject document)
+        => from held in NestedDefinitions.In(kind, document)
+           from place in ReadOnlyParts.In(held.Nest.Kind, held.Payload, sectioned: true, platform: null)
+           where JsonPointer.Resolve(held.Payload, place.Pointer) is not null
+           select (held.Nest.At + place.Pointer, place.Part);
 
     /// <summary>The read-only part a pointer is or stands in; null when it can be changed.</summary>
     public ReadOnlyPart? At(string pointer) => _places.FirstOrDefault(p => p.Pointer == pointer || Under(pointer, p.Pointer)).Part;

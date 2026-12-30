@@ -6,7 +6,7 @@
 //    page after the save: the parts named in data-refresh are taken from it, the message is said in the panel, and the focus goes back to the link that
 //    opened the form. With data-stay a save that leads to another page leaves the user here and the parts are read again.
 //  - An action button (a form to /a/) inside such a part runs in place too, and window "pems:changed" reads the parts again (a card was moved); its
-//    detail may say what follows (then). The focus stays where it was in a part that is read again, and a list stays scrolled as it was.
+//    detail may say what follows (then). The focus stays where it was in a part that is read again, and a list stays scrolled and unfolded as it was.
 // Without script, and for every other link, nothing changes. Texts are inputs on the panel.
 (function (root, factory) {
     var api = factory();
@@ -180,6 +180,12 @@
         old.querySelectorAll(SCROLLED).forEach(function (list, i) { if (list.scrollLeft && lists[i]) lists[i].scrollLeft = list.scrollLeft; });
     }
 
+    /** What was unfolded stays unfolded. */
+    function keepOpen(old, now) {
+        var folds = now.querySelectorAll('details');
+        old.querySelectorAll('details').forEach(function (fold, i) { if (folds[i]) folds[i].open = fold.open; });
+    }
+
     /** Takes the parts of the page from a newer copy of it; the focus stays on the same thing when it is still there. */
     function refreshParts(p, doc) {
         partsOf(p).forEach(function (old) {
@@ -189,6 +195,7 @@
             now = document.importNode(now, true);
             old.after(now);
             keepScroll(old, now);
+            keepOpen(old, now);
             old.remove();
             if (window.PemsOverlay) window.PemsOverlay.init(now);   // its menus close on Escape again
             if (focused) focusAgain(now, focused);

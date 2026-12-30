@@ -87,7 +87,8 @@ public static class DefinitionValueTypes
         };
         return type switch
         {
-            "object" => s["additionalProperties"] is JsonObject ap && ap["type"]?.ToString() == "string" && !s.ContainsKey("properties") ? Texts : Object,
+            // a text in each language holds at least one; any other object of texts is a map
+            "object" => s["additionalProperties"] is JsonObject ap && ap["type"]?.ToString() == "string" && s.ContainsKey("minProperties") ? Texts : Object,
             "array" => List,
             "string" => Text,
             "number" or "integer" => Number,

@@ -212,6 +212,9 @@ public sealed partial class DefinitionCatalogInputsTests
         Assert.Superset(new HashSet<string> { "handler", "dataSource" }, send.Select(p => p.Name).ToHashSet());
         Assert.DoesNotContain("profile", send.Select(p => p.Name));
         Assert.Contains("file.upload", send.Single(p => p.Name == "handler").Choices);
+        // a text in each language is told from a map of texts, also when nothing is written yet
+        var button = DefinitionSchemas.FromSchema(DefinitionCatalog.Root, DefinitionCatalog.Root["inputs"]!["definition-card.button"], "/", "en").ToDictionary(p => p.Name, p => p.Type);
+        Assert.Equal((DefinitionValueTypes.Texts, DefinitionValueTypes.Object), (button["label"], button["values"]));
         // the catalog itself is not changed by the exact schema of a document
         Assert.Null(DefinitionCatalog.Root["inputs"]!["action"]!["properties"]!["parameters"]!["properties"]);
     }

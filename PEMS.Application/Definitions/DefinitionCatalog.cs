@@ -61,9 +61,10 @@ public static class DefinitionCatalog
         var required = (entry["required"] as JsonArray)?.Select(r => r?.ToString()).ToHashSet(StringComparer.Ordinal) ?? [];
         return new CatalogInputs(k, (entry["properties"] as JsonObject ?? new JsonObject()).Select(p =>
         {
-            var line = p.Value as JsonObject;
-            return new CatalogInput(p.Key, DefinitionValueTypes.OfSchema(Resolve(line)), required.Contains(p.Key) || On(line?["required"]),
-                line?["default"]?.DeepClone(), Text(line?["description"], "en") ?? "", Text(line?["description"], "fa") ?? "");
+            var (line, whole) = (p.Value as JsonObject, Resolve(p.Value));
+            string Said(string culture) => Text(line?["description"] ?? (whole as JsonObject)?["description"], culture) ?? "";
+            return new CatalogInput(p.Key, DefinitionValueTypes.OfSchema(whole), required.Contains(p.Key) || On(line?["required"]),
+                line?["default"]?.DeepClone(), Said("en"), Said("fa"));
         }));
     });
 
