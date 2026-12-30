@@ -236,7 +236,7 @@ Section 0.5. The guard and the lock refuse these files (sections 4a and 6).
 | `python tools/unify/convert.py --check` | kinds, sections, nothing held or said twice, menus, size |
 | `python tools/unify/homes.py --check` | a source or action outside its home; it may not find more than before |
 | `python tools/unify/lost_parts.py --check`, `spare.py --check` | a form field no step reads; a written default |
-| `python tools/definitions/faults.py --check` | 15 classes of faults over all definitions, a button where its action refuses, a link its page does not read, a word no field holds; an accepted hit needs a reason in the file |
+| `python tools/definitions/faults.py --check` | 16 classes of faults over all definitions, a button where its action refuses, a link its page does not read, a word no field holds; an accepted hit needs a reason in the file |
 
 - `guard.py`, `module_code.py`, `g3_literals.py`, `file_audit.py` and `simple.py` run in CI for pull requests to `main` (`module-guard.yml`). The checks of `tools/unify` run nowhere by themselves: run them.
 - A new check goes into a test over all definitions or into `tools/unify`. A changed guard file has its own pull request and needs the owner.

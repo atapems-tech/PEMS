@@ -140,6 +140,11 @@ class ClassTests(unittest.TestCase):
         self.assertIn("without choices", found(15, shop(**page())))
         self.assertEqual("", found(15, shop(**page(bindings=bound))))
 
+    def test_16_a_unit_stands_in_both_languages(self):
+        column = lambda fa: {"key": "name", "header": {"en": "Downtime (h)", "fa": fa}}
+        self.assertIn("unit in English only", found(16, shop(columns=[column("توقف")])))
+        self.assertEqual("", found(16, shop(columns=[column("توقف (ساعت)")])))
+
 
 class AcceptedTests(unittest.TestCase):
     def test_a_reason_counts_for_its_own_place_and_class_only(self):

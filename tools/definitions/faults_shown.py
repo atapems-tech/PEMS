@@ -17,6 +17,8 @@ DUE = re.compile(r"due|deadline|expir|until|finish|valid-?to|end-?date", re.I)
 SETTING = re.compile(r"settings\[?'([\w-]+\.[\w.-]+)'")
 FEW = 5   # below it a number is a count of things, no limit
 COMMON = set("from days number least most above below after before first score weight maximum minimum count that with percent".split())
+UNIT = re.compile(r"\((h|hours|hrs|min|minutes|d|days|%)\)")
+UNIT_FA = re.compile(r"ساع|دقیقه|روز|٪|%|درصد|\bh\b")
 SITE = 25   # MB a field without its own limit takes (UploadOptions.MaxFileSizeMb), unless the site says otherwise
 
 
@@ -316,6 +318,15 @@ def choices_nobody_fills(s: Shipped):
             for f in fields:
                 if f.get("kind") == "select" and not f.get("options") and f.get("name") not in filled:
                     yield f"{place(m)} {at}/inputs/{f.get('name')}", "a select without choices"
+
+
+def units_in_one_language(s: Shipped):
+    """16. A text whose English names its unit, "Downtime (h)", and whose Persian leaves it out: the reader cannot tell hours from days."""
+    for name, doc in s.docs.items():
+        for at, o in objects(doc["payload"]):
+            en, fa = o.get("en"), o.get("fa")
+            if isinstance(en, str) and isinstance(fa, str) and UNIT.search(en) and not UNIT_FA.search(fa):
+                yield f"{name.split('/')[-1]} {at}", f"{en} has its unit in English only"
 
 
 def doc_table(model: dict):

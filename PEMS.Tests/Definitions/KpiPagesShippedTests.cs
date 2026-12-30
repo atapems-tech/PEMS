@@ -62,6 +62,15 @@ public sealed class KpiPagesShippedTests
     }
 
     [Fact]
+    public void A_unit_is_said_in_the_language_of_the_reader()
+    {
+        var none = new Dictionary<string, object?>();
+        var rows = FiguresProvider.Rows(Kpis, none, FiguresProvider.Context(none, none, none, none, []), "fa").ToDictionary(r => (string)r["key"]!);
+        Assert.Equal(("ساعت", " ساعت"), ((string)rows["backlog_hours"]["unit"]!, (string)rows["backlog_hours"]["suffix"]!));
+        Assert.All(rows.Values, r => Assert.DoesNotMatch("[A-Za-z]", (string)r["unit"]! + r["suffix"]));
+    }
+
+    [Fact]
     public void Without_records_every_kpi_is_listed_once_and_no_number_is_invented()
     {
         var tiles = Over().Read("kpi-tiles-grid");
