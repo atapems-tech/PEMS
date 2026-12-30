@@ -3,6 +3,9 @@
 const assert = require('assert');
 const page = require('./page.js');
 
+process.env.TZ = 'Asia/Tehran';   // one o'clock at night of the 27th there, still the 26th in UTC
+class Clock extends Date { constructor(...at) { super(...(at.length ? at : ['2026-12-26T21:30:00Z'])); } }
+
 const window = {};
 let total = 0, asked = [];
 /** A data source of so many rows that serves the page it is asked for. */
@@ -12,7 +15,7 @@ function fetch(url) {
     const items = Array.from({ length: Math.max(0, Math.min(+q.get('pageSize'), total - from)) }, (_, i) => ({ id: from + i }));
     return Promise.resolve({ ok: true, json: () => Promise.resolve({ items, total }) });
 }
-page.run({ window, Intl, URLSearchParams, fetch, document: { documentElement: { lang: 'en' } } }, 'pems-views-base.js', 'pems-views-gantt.js', 'pems-views-calendar.js');
+page.run({ window, Intl, Date: Clock, URLSearchParams, fetch, document: { documentElement: { lang: 'en' } } }, 'pems-views-base.js', 'pems-views-gantt.js', 'pems-views-calendar.js');
 const Views = window.PemsViewParts;
 const plain = (v) => JSON.parse(JSON.stringify(v));   // objects of the page have other prototypes
 
@@ -77,4 +80,29 @@ async function readsAllRows() {
     assert.strictEqual(asked.length, 1);
 }
 
-readsAllRows().then(() => console.log('views ok')).catch((e) => { console.error(e); process.exitCode = 1; });
+// the day marked as today is the day of the user, in the days of a month and in the lanes of a week
+function element(name, values) {
+    const slots = {}, el = {
+        name, values, attributes: {}, classes: new Set(), style: { setProperty() {} }, matches: () => false, addEventListener() {}, appendChild() {},
+        querySelector: (s) => slots[s] = slots[s] || element(), setAttribute: (k, x) => { el.attributes[k] = x; },
+        classList: { add() {}, toggle: (c, on) => { if (on) el.classes.add(c); } }
+    };
+    return el;
+}
+async function markedDays(more) {
+    const made = [];
+    window.PemsTemplate = { clone: (name) => name, fill: (name, values) => { made.push(element(name, values)); return made[made.length - 1]; } };
+    total = 0;
+    const v = view(Object.assign({ generation: 0, el: { status: {}, title: {}, body: element() }, T: {}, F: { date: 'at', group: 'g' } }, more));
+    v.cfg.url = '/d/rows';
+    Views.showCalendar(v);
+    await new Promise((done) => setTimeout(done, 20));
+    return made.filter((el) => el.classes.has('is-today')).map((el) => el.name + ' ' + (el.values.text || el.attributes['data-date']));
+}
+async function marksTheDayOfTheUser() {
+    assert.deepStrictEqual(await markedDays(), ['dv-cal-day 2026-12-27']);
+    const lanes = { weekStart: 6, locale: 'en', lanes: true, groups: [{ value: 'a', label: 'A' }] };
+    assert.deepStrictEqual(await markedDays({ span: 'week', cfg: lanes }), ['dv-cal-wd 27 Sun', 'dv-cal-day 2026-12-27']);
+}
+
+readsAllRows().then(marksTheDayOfTheUser).then(() => console.log('views ok')).catch((e) => { console.error(e); process.exitCode = 1; });
