@@ -148,7 +148,8 @@
         "submitLabel": { "en": "Approve", "fa": "تأیید" },
         "warnOnLeave": true,
         "columns": 1,
-        "record": ["tenderId", "bidId"]
+        "record": ["tenderId", "bidId"],
+        "actions": {}
       },
       "tender-record-evaluation": {
         "title": { "en": "Record an evaluation", "fa": "ثبت ارزیابی" },
@@ -166,7 +167,54 @@
           },
           { "name": "decision", "kind": "select", "optionsFrom": "supply.bid-evaluation.decision.options", "required": true },
           { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 1000 }
-        ]
+        ],
+        "actions": {
+          "tender-record-evaluation": {
+            "title": { "fa": "ثبت ارزیابی", "en": "Record an evaluation" },
+            "permission": "Tender.Edit",
+            "success": { "fa": "ارزیابی ثبت شد.", "en": "The evaluation was recorded." },
+            "redirect": "/p/tender-details?id={tenderId}",
+            "steps": [
+              { "use": "supply.read-bid" },
+              {
+                "as": "v",
+                "handler": "values.compute",
+                "refuse": [
+                  {
+                    "when": "values.evaluationType != 'Technical' and values.evaluationType != 'Commercial'",
+                    "message": { "fa": "نوع ارزیابی باید فنی یا بازرگانی باشد.", "en": "The evaluation is Technical or Commercial." }
+                  },
+                  {
+                    "when": "values.decision != 'Pending' and values.decision != 'Passed' and values.decision != 'Failed'",
+                    "message": { "fa": "تصمیم ارزیابی باید در انتظار، قبول یا مردود باشد.", "en": "The decision is Pending, Passed or Failed." }
+                  },
+                  {
+                    "when": "values.status != 'Submitted' and values.status != 'UnderTechnicalEvaluation' and values.status != 'UnderCommercialEvaluation'",
+                    "message": { "fa": "ارزیابی روی این پیشنهاد در وضعیت فعلی مجاز نیست.", "en": "This bid cannot be evaluated in its present status." }
+                  }
+                ],
+                "compute": { "next": "values.evaluationType == 'Technical' ? 'UnderTechnicalEvaluation' : 'UnderCommercialEvaluation'" },
+                "values": { "status": "step:bid.bid-status" }
+              },
+              {
+                "as": "evaluation",
+                "handler": "record.create",
+                "model": "supply.bid-evaluation",
+                "gate": "edit",
+                "map": ["evaluationType", "evaluator", "disciplineRole", "decision", "comment", { "bidId": "bid" }],
+                "values": { "evaluator": "context:employeeId" }
+              },
+              {
+                "handler": "record.update",
+                "model": "supply.bid",
+                "id": "field:bidId",
+                "gate": "edit",
+                "map": { "next": "bid-status" },
+                "values": { "next": "step:v.next" }
+              }
+            ]
+          }
+        }
       },
       "tender-request-negotiation": {
         "title": { "en": "Propose a negotiation", "fa": "پیشنهاد مذاکره" },
@@ -174,14 +222,63 @@
         "warnOnLeave": true,
         "columns": 1,
         "record": ["bidId", "tender"],
-        "fields": [{ "field": "negotiated-value", "label": { "en": "New value", "fa": "مبلغ جدید" }, "required": true }, { "name": "justification", "maxLength": 1000 }]
+        "fields": [{ "field": "negotiated-value", "label": { "en": "New value", "fa": "مبلغ جدید" }, "required": true }, { "name": "justification", "maxLength": 1000 }],
+        "actions": {
+          "tender-request-negotiation": {
+            "title": { "fa": "پیشنهاد مذاکره", "en": "Propose a negotiation" },
+            "permission": "Tender.Edit",
+            "success": { "fa": "مذاکره پیشنهاد شد.", "en": "The negotiation was proposed." },
+            "redirect": "/p/tender-details?id={tenderId}",
+            "steps": [
+              { "use": "supply.read-bid" },
+              {
+                "as": "m",
+                "handler": "record.measure",
+                "measures": [{ "name": "rounds", "model": "supply.bid-negotiation", "where": { "bid": "param:bidKey" } }],
+                "values": { "bidKey": "field:bidId" }
+              },
+              {
+                "as": "v",
+                "handler": "values.compute",
+                "compute": { "round": "number(values.rounds) + 1", "previous": "isEmpty(values.negotiated) ? values.original : values.negotiated" },
+                "values": { "rounds": "step:m.rounds", "negotiated": "step:bid.negotiated-value", "original": "step:bid.original-value" }
+              },
+              {
+                "as": "negotiation",
+                "handler": "record.create",
+                "model": "supply.bid-negotiation",
+                "gate": "edit",
+                "map": [
+                  "negotiatedValue",
+                  "participants",
+                  "commercialChanges",
+                  "technicalChanges",
+                  "contractualChanges",
+                  "justification",
+                  "supportingDocumentReference",
+                  { "bidId": "bid", "round": "round-no", "previous": "previous-value" }
+                ],
+                "values": { "step:v": ["round", "previous"] }
+              },
+              {
+                "handler": "record.update",
+                "model": "supply.bid",
+                "id": "field:bidId",
+                "gate": "edit",
+                "map": { "next": "bid-status" },
+                "values": { "next": "literal:UnderNegotiation" }
+              }
+            ]
+          }
+        }
       },
       "tender-select-winner": {
         "title": { "en": "Select the winner", "fa": "انتخاب برنده" },
         "submitLabel": { "en": "Select as winner", "fa": "انتخاب به‌عنوان برنده" },
         "warnOnLeave": true,
         "columns": 1,
-        "record": ["tenderId", "bidId"]
+        "record": ["tenderId", "bidId"],
+        "actions": {}
       },
       "tender-submit-bid": {
         "title": { "en": "Submit a bid", "fa": "ثبت پیشنهاد" },

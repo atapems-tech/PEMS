@@ -931,10 +931,16 @@
                       },
                       { "name": "from", "label": { "en": "From (custom)", "fa": "از (دلخواه)" }, "kind": "date" },
                       { "name": "to", "label": { "en": "To (custom)", "fa": "تا (دلخواه)" }, "kind": "date" },
-                      { "name": "sectionId", "kind": "select", "options": [] },
-                      { "name": "requestType", "label": { "en": "Type", "fa": "نوع" }, "kind": "select" },
-                      { "name": "status", "kind": "text" },
-                      { "name": "employeeId", "label": { "en": "Person", "fa": "فرد" }, "kind": "select", "options": [] },
+                      { "name": "sectionId", "kind": "select", "source": "/d/pc-report-sections-filter", "valueField": "id", "labelField": "code" },
+                      { "name": "requestType", "label": { "en": "Type", "fa": "نوع" }, "kind": "select", "source": "/d/part-catalogue.request.request-type.options" },
+                      { "name": "status", "kind": "select", "source": "/d/part-catalogue.request.status.options" },
+                      {
+                        "name": "employeeId",
+                        "label": { "en": "Person", "fa": "فرد" },
+                        "kind": "select",
+                        "source": "/d/pc-report-employees-filter",
+                        "labelField": "label"
+                      },
                       {
                         "name": "equipmentId",
                         "label": { "en": "Equipment", "fa": "تجهیز" },
@@ -945,13 +951,6 @@
                       }
                     ],
                     "inputId": "pc-report-filters",
-                    "bindings": {
-                      "filterOptions": [
-                        { "field": "sectionId", "source": "/d/pc-report-sections-filter", "valueField": "id", "labelField": "code" },
-                        { "field": "employeeId", "source": "/d/pc-report-employees-filter", "valueField": "value", "labelField": "label" },
-                        { "field": "requestType", "source": "/d/part-catalogue.request.request-type.options", "valueField": "value" }
-                      ]
-                    },
                     "resetUrl": "/p/pc-report"
                   },
                   {

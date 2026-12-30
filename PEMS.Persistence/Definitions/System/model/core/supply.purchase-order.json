@@ -32,14 +32,6 @@
         "missing": { "en": "Purchase order or line not found.", "fa": "سفارش خرید یا ردیف پیدا نشد." },
         "values": { "poKey": "field:id" }
       },
-      "read-line": {
-        "as": "line",
-        "handler": "record.read",
-        "model": "supply.po-line",
-        "match": { "id": "lineKey" },
-        "missing": { "en": "Purchase order or line not found.", "fa": "سفارش خرید یا ردیف پیدا نشد." },
-        "values": { "lineKey": "field:lineId" }
-      },
       "open-requisitions": {
         "is-active": true,
         "state": { "notIn": ["closed", "cancelled"] },
@@ -990,7 +982,7 @@
         "success": { "en": "The line was saved.", "fa": "قلم ذخیره شد." },
         "redirect": "/p/purchase-order-details?id={id}",
         "steps": [
-          { "use": "read-line" },
+          { "use": "supply.read-line" },
           { "use": "read-order-of-line" },
           {
             "as": "c",
@@ -1036,7 +1028,7 @@
         "success": { "en": "The line was removed.", "fa": "قلم حذف شد." },
         "redirect": "/p/purchase-order-details?id={id}",
         "steps": [
-          { "use": "read-line" },
+          { "use": "supply.read-line" },
           { "use": "read-order-of-line" },
           {
             "as": "c",

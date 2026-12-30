@@ -24,13 +24,6 @@
         "isActive": "is-active",
         "procurementPackageId": "id"
       },
-      "read-communication": {
-        "as": "communication",
-        "handler": "record.read",
-        "model": "supply.procurement-communication",
-        "match": { "id": "communicationId", "package": "packageId" },
-        "missing": { "fa": "شفاف‌سازی در این بسته یافت نشد.", "en": "The clarification was not found in this package." }
-      },
       "counts": [
         { "name": "mrs", "model": "supply.material-requisition", "parent": "package", "on": "id" },
         { "name": "mrqs", "model": "supply.mr-quotation", "parent": "package", "on": "id" },
@@ -561,35 +554,6 @@
             "as": { "status": "tender-status", "awardedBidId": "awarded-bid", "contractId": "contract", "procurementPackageId": "package", "tenderId": "id" }
           }
         }
-      }
-    },
-    "actions": {
-      "procurement-package-respond": {
-        "title": { "fa": "پاسخ به شفاف‌سازی", "en": "Respond to a clarification" },
-        "permission": "ProcurementPackage.Edit",
-        "success": { "fa": "پاسخ ثبت شد.", "en": "The response was saved." },
-        "redirect": "/p/procurement-package-details?id={packageId}",
-        "steps": [
-          { "use": "read-communication" },
-          {
-            "as": "response",
-            "handler": "record.create",
-            "model": "supply.procurement-communication-response",
-            "gate": "edit",
-            "map": ["responseText", { "communicationId": "communication" }]
-          },
-          { "use": "supply.question-answered", "gate": "edit" }
-        ]
-      },
-      "procurement-package-communication-status": {
-        "title": { "fa": "تعیین وضعیت شفاف‌سازی", "en": "Set the status of a clarification" },
-        "permission": "ProcurementPackage.Edit",
-        "success": { "fa": "وضعیت ثبت شد.", "en": "The status was saved." },
-        "redirect": "/p/procurement-package-details?id={packageId}",
-        "steps": [
-          { "use": "read-communication" },
-          { "handler": "record.update", "model": "supply.procurement-communication", "id": "field:communicationId", "gate": "edit", "map": ["actionStatus"] }
-        ]
       }
     }
   }

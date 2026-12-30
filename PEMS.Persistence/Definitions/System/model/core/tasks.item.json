@@ -518,7 +518,12 @@
                 },
                 { "name": "priority", "kind": "select", "source": "/d/tasks.item.priority.options" },
                 { "name": "typeId", "kind": "select", "source": "/d/tm-all-type-options" },
-                { "name": "includeArchived", "label": { "en": "Include archived", "fa": "شامل بایگانی‌شده" }, "kind": "select" }
+                {
+                  "name": "includeArchived",
+                  "label": { "en": "Include archived", "fa": "شامل بایگانی‌شده" },
+                  "kind": "select",
+                  "options": [{ "value": "true", "label": { "en": "Yes", "fa": "بله" } }]
+                }
               ],
               "inputId": "task-all-work-filters",
               "resetUrl": "/p/task-all-work"

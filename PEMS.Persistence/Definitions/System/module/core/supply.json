@@ -105,7 +105,30 @@
         "rows": { "key": "{page}-grid", "title": { "fa": "فهرست {fa}", "en": "{en} list" }, "description": null, "sort": ["-code"] }
       },
       "reject-draft": { "slug": "reject-{from}", "title": { "fa": "رد", "en": "Reject" }, "from": ["{from}"], "to": "rejected", "action": "Reject" },
-      "tender-editor": { "permission": "Tender.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
+      "tender-editor": { "permission": "Tender.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+      "read-communication": {
+        "as": "communication",
+        "handler": "record.read",
+        "model": "supply.procurement-communication",
+        "match": { "id": "communicationId", "package": "packageId" },
+        "missing": { "fa": "شفاف‌سازی در این بسته یافت نشد.", "en": "The clarification was not found in this package." }
+      },
+      "read-line": {
+        "as": "line",
+        "handler": "record.read",
+        "model": "supply.po-line",
+        "match": { "id": "lineKey" },
+        "missing": { "en": "Purchase order or line not found.", "fa": "سفارش خرید یا ردیف پیدا نشد." },
+        "values": { "lineKey": "field:lineId" }
+      },
+      "read-bid": {
+        "as": "bid",
+        "handler": "record.read",
+        "model": "supply.bid",
+        "match": { "id": "bidKey" },
+        "missing": { "fa": "پیشنهاد یافت نشد.", "en": "The bid was not found." },
+        "values": { "bidKey": "field:bidId" }
+      }
     },
     "access": {
       "suppliers": {

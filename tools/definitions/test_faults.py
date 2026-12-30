@@ -130,6 +130,12 @@ class ClassTests(unittest.TestCase):
         docs = {**shop().docs, "module/core/shop.json": {"kind": "module", "key": "shop", "title": {"en": "Shop"}, "payload": seed}}
         self.assertIn("shop.rate has no list and form", found(14, Shipped(docs)))
 
+    def test_15_a_select_of_the_filters_has_choices(self):
+        field, bound = {"name": "status", "kind": "select"}, {"filterOptions": [{"field": "status", "source": "/d/x"}]}
+        page = lambda **more: {"pages": {"orders": held({"regions": {"content": [{"id": "f", "component": "page-filters", "inputs": {"fields": [field]}, **more}]}})}}
+        self.assertIn("without choices", found(15, shop(**page())))
+        self.assertEqual("", found(15, shop(**page(bindings=bound))))
+
 
 class AcceptedTests(unittest.TestCase):
     def test_a_reason_counts_for_its_own_place_and_class_only(self):

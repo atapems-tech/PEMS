@@ -10,7 +10,7 @@ For who starts a task and does not know yet where a thing is. Do not search the 
 | What a definition or component can say | `python tools/definitions/inputs.py record.save` |
 | What an engine part is for, by need | [read rows](read-rows.md), [write records](write-records.md), [workflows](flows.md), [files and import](files-and-import.md) |
 | What went wrong here before | [known pitfalls](../guidelines/13-known-pitfalls.md) |
-| Which faults stand in the shipped definitions | `python tools/definitions/faults.py` (14 classes; `--class 5` for one) |
+| Which faults stand in the shipped definitions | `python tools/definitions/faults.py` (15 classes; `--class 5` for one) |
 
 The finder reads the first line each file says about itself. A file it finds badly has a bad first line: correct that line in the same task, and the next one finds it.
 

@@ -166,14 +166,45 @@
         "title": { "en": "Set the status of a clarification", "fa": "تعیین وضعیت شفاف‌سازی" },
         "record": ["packageId", "communicationId"],
         "fields": [{ "name": "actionStatus", "label": { "en": "Status (Open, Responded, Closed)", "fa": "وضعیت (باز، پاسخ‌داده‌شده، بسته‌شده)" }, "required": true }],
-        "columns": 1
+        "columns": 1,
+        "actions": {
+          "procurement-package-communication-status": {
+            "title": { "fa": "تعیین وضعیت شفاف‌سازی", "en": "Set the status of a clarification" },
+            "permission": "ProcurementPackage.Edit",
+            "success": { "fa": "وضعیت ثبت شد.", "en": "The status was saved." },
+            "redirect": "/p/procurement-package-details?id={packageId}",
+            "steps": [
+              { "use": "supply.read-communication" },
+              { "handler": "record.update", "model": "supply.procurement-communication", "id": "field:communicationId", "gate": "edit", "map": ["actionStatus"] }
+            ]
+          }
+        }
       },
       "procurement-package-respond": {
         "title": { "en": "Respond to a clarification", "fa": "پاسخ به شفاف‌سازی" },
         "submitLabel": { "en": "Respond", "fa": "پاسخ" },
         "columns": 1,
         "record": ["communicationId", "package"],
-        "fields": [{ "field": "response-text", "kind": "textArea", "required": true, "maxLength": 2000, "span": null }]
+        "fields": [{ "field": "response-text", "kind": "textArea", "required": true, "maxLength": 2000, "span": null }],
+        "actions": {
+          "procurement-package-respond": {
+            "title": { "fa": "پاسخ به شفاف‌سازی", "en": "Respond to a clarification" },
+            "permission": "ProcurementPackage.Edit",
+            "success": { "fa": "پاسخ ثبت شد.", "en": "The response was saved." },
+            "redirect": "/p/procurement-package-details?id={packageId}",
+            "steps": [
+              { "use": "supply.read-communication" },
+              {
+                "as": "response",
+                "handler": "record.create",
+                "model": "supply.procurement-communication-response",
+                "gate": "edit",
+                "map": ["responseText", { "communicationId": "communication" }]
+              },
+              { "use": "supply.question-answered", "gate": "edit" }
+            ]
+          }
+        }
       },
       "tender-respond-clarification": {
         "title": { "en": "Respond to a clarification", "fa": "پاسخ به شفاف‌سازی" },
@@ -181,7 +212,35 @@
         "warnOnLeave": true,
         "columns": 1,
         "record": ["tenderId", "communicationId"],
-        "fields": [{ "field": "response-text", "kind": "textArea", "maxLength": 4000, "required": true, "span": null }]
+        "fields": [{ "field": "response-text", "kind": "textArea", "maxLength": 4000, "required": true, "span": null }],
+        "actions": {
+          "tender-respond-clarification": {
+            "title": { "fa": "پاسخ به شفاف‌سازی", "en": "Respond to a clarification" },
+            "permission": "Tender.Edit",
+            "success": { "fa": "پاسخ ثبت شد.", "en": "The response was recorded." },
+            "redirect": "/p/tender-details?id={tenderId}",
+            "steps": [
+              { "use": "supply.read-tender" },
+              {
+                "as": "communication",
+                "handler": "record.read",
+                "model": "supply.procurement-communication",
+                "match": { "id": "communicationId", "package": "packageId" },
+                "missing": { "fa": "شفاف‌سازی در این بسته یافت نشد.", "en": "The clarification was not found in this package." },
+                "permission": "Tender.Edit",
+                "values": { "packageId": "step:tender.package" }
+              },
+              {
+                "as": "response",
+                "handler": "record.create",
+                "model": "supply.procurement-communication-response",
+                "gate": "clarify",
+                "map": ["responseText", { "communicationId": "communication" }]
+              },
+              { "use": "supply.question-answered", "gate": "clarify", "permission": "Tender.Edit" }
+            ]
+          }
+        }
       }
     }
   }

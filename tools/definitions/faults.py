@@ -34,6 +34,7 @@ CLASSES = {
     12: ("nothing leads to it", opened.nobody_reaches),
     13: ("two limits for one thing", shown.limits_that_differ),
     14: ("rows of the customer without a place", shown.rows_without_a_place),
+    15: ("a select nobody fills", shown.choices_nobody_fills),
 }
 
 # (class, the reason): the address of each accepted hit, without its file when no other file has it. The reason counts for these places only.

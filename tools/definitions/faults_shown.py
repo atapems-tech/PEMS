@@ -306,5 +306,17 @@ def rows_without_a_place(s: Shipped):
             yield f"{at}", f"{model} has no {missing}"
 
 
+def choices_nobody_fills(s: Shipped):
+    """15. A select in the filters of a page without choices: `bindings.filterOptions` written beside fields that name their own `source` takes their place."""
+    for m in s.of("pages"):
+        for at, o in s.objects(m.payload):
+            if o.get("component") != "page-filters" or not isinstance(fields := (o.get("inputs") or {}).get("fields"), list):
+                continue
+            filled = {c.get("field") for c in (o.get("bindings") or {}).get("filterOptions") or []}
+            for f in fields:
+                if f.get("kind") == "select" and not f.get("options") and f.get("name") not in filled:
+                    yield f"{place(m)} {at}/inputs/{f.get('name')}", "a select without choices"
+
+
 def doc_table(model: dict):
     return (((model.get("storage") or {}).get("adopt") or {}).get("table") or {}).get("name")

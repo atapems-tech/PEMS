@@ -63,6 +63,9 @@
         "title": { "en": "Activate or deactivate maintenance strategy type", "fa": "فعال یا غیرفعال کردن نوع استراتژی تعمیرات" },
         "save": { "success": { "en": "Maintenance strategy type status updated.", "fa": "وضعیت نوع استراتژی به‌روزرسانی شد." } }
       }
+    },
+    "sources": {
+      "rcm-strategy-type-options": { "title": { "en": "RCM strategy type choices", "fa": "گزینه‌های نوع راهبرد" }, "kind": "provider", "provider": "record-options", "label": "name", "byGrant": true }
     }
   }
 }
