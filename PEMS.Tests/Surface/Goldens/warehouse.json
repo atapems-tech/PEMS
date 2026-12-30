@@ -11099,7 +11099,9 @@
           "category": {},
           "description": {},
           "discipline": {},
-          "is-critical": {},
+          "is-critical": {
+            "default": false
+          },
           "is-stock-item": {
             "default": true
           },
@@ -11241,7 +11243,9 @@
           "first-run": {},
           "gross-demand": {},
           "input-fingerprint": {},
-          "is-definitive": {},
+          "is-definitive": {
+            "default": false
+          },
           "last-evaluated-at": {},
           "last-run": {},
           "material-item": {},

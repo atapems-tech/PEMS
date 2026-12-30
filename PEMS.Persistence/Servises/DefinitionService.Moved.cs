@@ -64,7 +64,7 @@ public sealed partial class DefinitionService
             fits.Add(name);
         }
         if (merged is null || !await PublishUpdateAsync(def!, def!.PublishedVersion!, merged,
-            "Product update: customized before the move: " + string.Join(", ", fits), actor, Clock.UtcNow, ct)) return;
+            UpdateSummary + ": customized before the move: " + string.Join(", ", fits), actor, Clock.UtcNow, ct)) return;
         _store.Evict(kind);
         carried.AddRange(fits.Select(name => $"{name} (now in {kind} {key})"));
     }
@@ -94,7 +94,7 @@ public sealed partial class DefinitionService
             }
             _db.ChangeTracker.Clear();
             var def = await _db.Definitions.Include(d => d.Versions).FirstAsync(d => d.DefinitionId == id, ct);
-            if (await PublishUpdateAsync(def, def.PublishedVersion!, rest, "Product update: other containers hold what is no longer here", actor,
+            if (await PublishUpdateAsync(def, def.PublishedVersion!, rest, UpdateSummary + ": other containers hold what is no longer here", actor,
                 Clock.UtcNow, ct)) _store.Evict(row.Kind);
         }
         await ArchiveRowsAsync(empty, ct);

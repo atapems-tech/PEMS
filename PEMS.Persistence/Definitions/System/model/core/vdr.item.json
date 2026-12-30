@@ -112,7 +112,7 @@
       { "slug": "project", "type": "lookup", "target": "core.project", "targetLabel": "project-name", "labelWith": "model", "required": true },
       { "slug": "discipline", "type": "lookup", "target": "organization.discipline", "targetLabel": "name", "labelWith": "model" },
       { "slug": "discipline-code", "title": { "fa": "کد دیسیپلین", "en": "Discipline code" }, "maxLength": 50, "normalize": ["trim", "upper"] },
-      { "slug": "multi-discipline", "type": "bool", "title": { "fa": "چنددیسیپلینی", "en": "Multi-discipline" } },
+      { "slug": "multi-discipline", "type": "bool", "title": { "fa": "چنددیسیپلینی", "en": "Multi-discipline" }, "default": false },
       { "slug": "sequence-no", "type": "number", "title": { "fa": "ردیف", "en": "Sequence" } },
       { "slug": "mr-number", "title": { "fa": "شماره MR", "en": "MR number" }, "maxLength": 100 },
       {
@@ -170,8 +170,8 @@
         "formula": "values['workflow-status']"
       },
       { "slug": "comment-status", "title": { "fa": "وضعیت نظر", "en": "Comment status" }, "maxLength": 50, "choices": "vdr.submission.review-category" },
-      { "slug": "on-hold", "type": "bool", "title": { "fa": "نگه‌داشته", "en": "On hold" } },
-      { "slug": "frozen", "type": "bool", "title": { "fa": "منجمد", "en": "Frozen" } },
+      { "slug": "on-hold", "type": "bool", "title": { "fa": "نگه‌داشته", "en": "On hold" }, "default": false },
+      { "slug": "frozen", "type": "bool", "title": { "fa": "منجمد", "en": "Frozen" }, "default": false },
       { "slug": "planned-date", "type": "datetime", "title": { "fa": "تاریخ برنامه‌ای", "en": "Planned date" } },
       { "slug": "actual-date", "type": "datetime", "title": { "fa": "تاریخ واقعی", "en": "Actual date" } },
       { "slug": "ai-stage", "title": { "fa": "مرحله پردازش", "en": "Processing stage" }, "maxLength": 50 },

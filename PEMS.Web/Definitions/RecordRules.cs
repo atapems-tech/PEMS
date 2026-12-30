@@ -212,7 +212,15 @@ public static partial class RecordRules
         // empty; an empty required one counts no row), so a count can compare a range of the counted rows with the saved one
         string? Saved(string field) => RecordValues.Shown(row.GetValueOrDefault(field)) is { } shown ? Convert.ToString(shown, CultureInfo.InvariantCulture)
             : null;
-        await filter.WhereAsync(services, c.Where, Saved, userName, ct);
+        var where = (JsonObject?)c.Where?.DeepClone();
+        foreach (var (name, path) in c.Where ?? [])
+        {
+            if (!IsLooked(path)) continue;
+            if (Looked(path, looked) is not { } found) return c.Measure == "list" ? new List<object?>() : 0d;   // nothing to compare with
+            filter.Equal(name, found);
+            where!.Remove(name);
+        }
+        await filter.WhereAsync(services, where, Saved, userName, ct);
         foreach (var (countField, own) in c.Match ?? [])
         {
             var value = row.GetValueOrDefault(Str(own) ?? "");
@@ -296,6 +304,13 @@ public static partial class RecordRules
         return own is { } me && (await chart.GetSubordinatesAsync(me, ct: ct)).Any(s => s.EmployeeId == employee);
     }
 
+    // "lookups.{name}.{field}" in the where of a count: a field of a record the rule looked up
+    private static bool IsLooked(JsonNode? given) => Str(given)?.StartsWith("lookups.", StringComparison.Ordinal) == true;
+
+    private static object? Looked(JsonNode? given, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>? looked)
+        => Str(given)!.Split('.') is [_, var name, var field] && looked?.GetValueOrDefault(name)?.GetValueOrDefault(field) is { } found and not DBNull
+            ? found : null;
+
     private static async Task<double> EntityCountAsync(PEMSDbContext db, RecordRuleCount c, IReadOnlyDictionary<string, object?> row,
         IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>? looked, CancellationToken ct)
     {
@@ -313,13 +328,7 @@ public static partial class RecordRules
         {
             if (table.Columns.GetValueOrDefault(property) is not { } column) return 0d;
             object? value = Plain(given);
-            if (value is string word && word.StartsWith("lookups.", StringComparison.Ordinal))
-            {
-                var path = word.Split('.');
-                var found = path.Length == 3 ? looked?.GetValueOrDefault(path[1])?.GetValueOrDefault(path[2]) : null;
-                if (found is null or DBNull) return 0d;
-                value = found;
-            }
+            if (IsLooked(given) && (value = Looked(given, looked)) is null) return 0d;
             conditions.Add(value is null ? $"{column} IS NULL" : $"{column} = {Param(value)}");
         }
         if (conditions.Count == 0) return 0d;

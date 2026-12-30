@@ -86,7 +86,7 @@ public sealed partial class DefinitionService
         // the member is customized when it differs from the shipped one; the update changed it when the shipped version its container descends from held
         // another document
         var customized = def.IsCustomized && !JsonNode.DeepEquals(JsonNode.Parse(mine), JsonNode.Parse(product));
-        var basedOn = BasedOnShipped(def, published);
+        var basedOn = ProductIn(def, published)?.VersionNumber;
         var upstreamChanged = customized && basedOn != null && basedOn != shipped.VersionNumber
             && !(def.Versions.FirstOrDefault(v => v.VersionNumber == basedOn) is { } origin && Located(held, origin)?.PayloadJson is { } was
                 && JsonNode.DeepEquals(JsonNode.Parse(was), JsonNode.Parse(product)));

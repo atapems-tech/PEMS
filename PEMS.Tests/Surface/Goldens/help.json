@@ -7201,7 +7201,9 @@
             "default": 0
           },
           "help-key": {},
-          "is-published": {},
+          "is-published": {
+            "default": false
+          },
           "keywords": {},
           "keywords-fa": {},
           "related": {},
@@ -7329,7 +7331,9 @@
           "display-order": {
             "default": 0
           },
-          "is-published": {},
+          "is-published": {
+            "default": false
+          },
           "legend": {},
           "legend-fa": {},
           "related-help-key": {},

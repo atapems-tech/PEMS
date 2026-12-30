@@ -42,7 +42,7 @@
       { "slug": "unit" },
       { "slug": "unit-price", "type": "decimal", "title": { "en": "Unit price", "fa": "قیمت واحد" } },
       { "slug": "required-date", "type": "datetime", "title": { "en": "Required date", "fa": "تاریخ نیاز" } },
-      { "slug": "is-stock-line", "type": "bool", "title": { "en": "Into stock", "fa": "ورود به انبار" } },
+      { "slug": "is-stock-line", "type": "bool", "title": { "en": "Into stock", "fa": "ورود به انبار" }, "default": false },
       { "slug": "commodity-group-id", "type": "lookup", "title": { "en": "Commodity group", "fa": "گروه کالا" }, "target": "part-catalogue.commodity-group" },
       { "slug": "free-text-reason", "title": { "en": "Reason (not catalogued)", "fa": "دلیل (خارج از کاتالوگ)" }, "maxLength": 500 },
       { "slug": "tender", "type": "lookup", "target": "supply.tender", "targetLabel": "tender-number" },

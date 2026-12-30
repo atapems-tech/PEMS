@@ -4366,7 +4366,9 @@
           },
           "equipment": {},
           "freeze-reason": {},
-          "frozen": {},
+          "frozen": {
+            "default": false
+          },
           "frozen-by": {},
           "frozen-date": {},
           "issue-purpose": {
@@ -4381,7 +4383,9 @@
               "ifr"
             ]
           },
-          "on-hold": {},
+          "on-hold": {
+            "default": false
+          },
           "planned-date": {},
           "prepared-by": {},
           "prepared-by-name": {},
@@ -4732,7 +4736,9 @@
       },
       "documents.tag-link": {
         "fields": {
-          "ai-proposed": {},
+          "ai-proposed": {
+            "default": false
+          },
           "confidence": {},
           "document": {},
           "review-status": {

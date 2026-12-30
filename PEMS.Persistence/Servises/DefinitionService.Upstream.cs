@@ -17,8 +17,7 @@ public sealed partial class DefinitionService
         if (def.Origin != DefinitionOrigin.System || shipped == null || def.PublishedVersion is not { } published)
             return DefinitionOutcome<DefinitionUpstream>.NotFound();
 
-        // the shipped version the customer's published version descends from: follow ClonedFromVersionId back to a version made by shipping
-        var basedOn = BasedOnShipped(def, published);
+        var basedOn = ProductIn(def, published)?.VersionNumber;
         var upstreamChanged = def.IsCustomized && basedOn != null && basedOn != shipped.VersionNumber;
         return Upstream(def.IsCustomized, upstreamChanged, shipped.VersionNumber, basedOn, published.VersionNumber, published.PayloadJson, shipped.PayloadJson);
     }
@@ -32,13 +31,19 @@ public sealed partial class DefinitionService
             diff.Count >= MaxDiffEntries));
     }
 
-    private static int? BasedOnShipped(Definition def, DefinitionVersion from)
+    /// <summary>The product's version whose changes <paramref name="from"/> already has: the shipped one it descends from, or for a merged product update the
+    /// one shipped just before it. Not always the last shipped one: an update that did not fit is missing.</summary>
+    private static DefinitionVersion? ProductIn(Definition def, DefinitionVersion? from)
     {
+        static bool Says(DefinitionVersion v, string summary) => v.ChangeSummary?.StartsWith(summary, StringComparison.Ordinal) == true;
+        static bool Ships(DefinitionVersion v) => v.IsShipped || Says(v, ShippedSummary);   // the summary: an older version
         var seen = new HashSet<int>();
         for (var v = from; v != null && seen.Add(v.DefinitionVersionId);
             v = v.ClonedFromVersionId is { } id ? def.Versions.FirstOrDefault(x => x.DefinitionVersionId == id) : null)
-            // the summary: an older version
-            if (v.IsShipped || v.ChangeSummary?.StartsWith(ShippedSummary, StringComparison.Ordinal) == true) return v.VersionNumber;
+        {
+            if (Ships(v)) return v;
+            if (Says(v, UpdateSummary)) return def.Versions.Where(x => Ships(x) && x.VersionNumber < v.VersionNumber).MaxBy(x => x.VersionNumber);
+        }
         return null;
     }
 

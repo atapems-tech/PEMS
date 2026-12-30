@@ -203,9 +203,9 @@ public sealed record DefinitionFileProblem(string File, string Pointer, string M
 public sealed record ShippedDefinition(string Kind, string Key, string AppKey, string TitleJson, string? DescriptionJson, string PayloadJson);
 
 /// <summary>What shipping did: new definitions, upgraded ones, ones already current, ones a customer changed (kept as they are), keys a customer created
-/// themselves (never touched), and what could not be shipped.</summary>
+/// themselves (never touched), what could not be shipped, and the customized ones (<c>Behind</c>) the product's changes do not fit into, with the reason.</summary>
 public sealed record DefinitionShipResult(int Created, int Upgraded, int Unchanged, int KeptCustomized, int CustomerOwned, IReadOnlyList<string> Problems,
-    IReadOnlyList<string>? KeptMembers = null)
+    IReadOnlyList<string>? KeptMembers = null, IReadOnlyList<string>? Behind = null)
 {
     public bool Ok => Problems.Count == 0;
 }

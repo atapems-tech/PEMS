@@ -95,7 +95,9 @@ public static class DefinitionMembers
             {
                 var was = kind == DefinitionSections.Module ? shippedBefore : null;
                 // a module that is only switched off still gets the product's settings
+                var pieces = Pieces(shippedBefore, published, shippedNow);
                 TakeHead(kind, result, published, name => was is not null && JsonNode.DeepEquals(published[name], was[name]));
+                if (pieces is not null) result[SharedPieces.Section] = pieces;
                 if (additions && shippedBefore is not null)
                     TakeAdditions(kind, result, shippedBefore, shippedNow);
                 // a model whose whole access the customer took away stays closed when its module gives one now: an empty access is an access of its own
@@ -144,6 +146,17 @@ public static class DefinitionMembers
                 declared[name] = added;
             }
             else if (On(known["required"]) && known["default"] is null && spec?["default"] is { } value) known["default"] = value.DeepClone();
+    }
+
+    /// <summary>The shared pieces: the product's, which its new parts use, with those the customer changed or made, and those only the customer's parts use
+    /// still.</summary>
+    private static JsonObject? Pieces(JsonObject? before, JsonObject mine, JsonObject now)
+    {
+        if (mine[SharedPieces.Section] is not JsonObject own) return now[SharedPieces.Section]?.DeepClone() as JsonObject;
+        var pieces = now[SharedPieces.Section]?.DeepClone() as JsonObject ?? new JsonObject();
+        foreach (var (name, piece) in own)
+            if (!pieces.ContainsKey(name) || !JsonNode.DeepEquals(piece, before?[SharedPieces.Section]?[name])) pieces[name] = piece?.DeepClone();
+        return pieces;
     }
 
     private static void TakeOut(JsonObject container, string kind, string key)

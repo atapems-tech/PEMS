@@ -3716,7 +3716,9 @@
           "author-name": {},
           "author-user": {},
           "body": {},
-          "is-deleted": {},
+          "is-deleted": {
+            "default": false
+          },
           "item": {}
         },
         "read": {},
@@ -4482,7 +4484,9 @@
       "tasks.type": {
         "fields": {
           "icon": {},
-          "is-subtask": {},
+          "is-subtask": {
+            "default": false
+          },
           "name": {},
           "name-fa": {},
           "sort-order": {

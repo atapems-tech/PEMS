@@ -74,7 +74,7 @@ public sealed class ModelFlowSlaTests
     {
         var rows = ModelWorkflowProvider.Rows(Flow(), 4, "review", "en", "stages", [], [], null, [Entered], Entered.AddDays(11)).Cast<Dictionary<string, object?>>().ToList();
         var review = rows.Single(r => (string?)r["key"] == "review");
-        Assert.Equal(("current", (int?)240, "Knowledge.ProcessOwner", "2026-12-11T08:00:00.0000000Z", true),
+        Assert.Equal(("current", (int?)240, "Knowledge.ProcessOwner", Clock.Local(new DateTime(2026, 12, 11, 8, 0, 0)).ToString("s"), true),
             ((string?)review["state"], (int?)review["slaHours"], (string?)review["escalationRole"], (string?)review["due"], (bool)review["overdue"]!));
         var draft = rows.Single(r => (string?)r["key"] == "draft");
         Assert.Equal(((string?)null, false), ((string?)draft["due"], (bool)draft["overdue"]!));

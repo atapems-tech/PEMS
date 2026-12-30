@@ -16308,13 +16308,19 @@
           "document-type-code": {},
           "engineering-expeditor-name": {},
           "equipment": {},
-          "frozen": {},
+          "frozen": {
+            "default": false
+          },
           "ftp-folder": {},
           "material-code": {},
           "mr": {},
           "mr-number": {},
-          "multi-discipline": {},
-          "on-hold": {},
+          "multi-discipline": {
+            "default": false
+          },
+          "on-hold": {
+            "default": false
+          },
           "package-description": {},
           "planned-date": {},
           "planned-first-issue-date": {},

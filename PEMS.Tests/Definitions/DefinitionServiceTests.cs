@@ -554,6 +554,34 @@ public class DefinitionServiceTests
     }
 
     [Fact]
+    public async Task SCRUM_1541_a_product_update_that_did_not_fit_a_customized_container_comes_with_a_later_start()
+    {
+        static ShippedDefinition Product(string edit) => new("screen", "items.screen", "core", ScreenTitle, null, TwoForms(FormTitled("New v1"), FormTitled(edit)));
+        var w = new DefinitionTestWorld();
+        var (s, _, db) = w.NewService();
+        Assert.True((await s.ShipAsync([Product("Edit v1")], "system")).Ok);
+        var id = (await db.Definitions.SingleAsync(d => d.Kind == "screen" && d.Key == "items.screen")).DefinitionId;
+        var (editor, _, _) = w.NewService();
+        var draft = await editor.CreateDraftAsync(id, null, (await editor.GetAsync(id)).Value!.Summary.Revision, User);
+        var mine = "New mine " + new string('x', 60);
+        var saved = await editor.SaveDraftAsync(id, draft.Value!.PayloadJson.Replace("New v1", mine, StringComparison.Ordinal), "mine", draft.Value.Info.Revision, User);
+        Assert.True((await editor.PublishAsync(id, saved.Value!.Info.Revision, User)).Success);
+
+        // what the product ships fits the limit, with the customer's longer form it does not: nothing changes, and the reason is told
+        var limit = new DefinitionLimits { MaxPayloadBytes = System.Text.Encoding.UTF8.GetByteCount(Product("Edit v2").PayloadJson) + 30 };
+        var held = await w.NewService(limit).Service.ShipAsync([Product("Edit v2")], "system");
+        Assert.True(held.Ok, string.Join("; ", held.Problems));
+        Assert.StartsWith("screen items.screen: ", Assert.Single(held.Behind!));
+        Assert.Contains("Edit v1", (await w.NewService().Store.GetPublishedAsync("form", "items.edit"))!.PayloadJson);
+
+        // the same package at a later start: the missed change comes, the customer's part stays
+        var late = await w.NewService().Service.ShipAsync([Product("Edit v2")], "system");
+        Assert.Empty(late.Behind!);
+        Assert.Contains("Edit v2", (await w.NewService().Store.GetPublishedAsync("form", "items.edit"))!.PayloadJson);
+        Assert.Contains(mine, (await w.NewService().Store.GetPublishedAsync("form", "items.new"))!.PayloadJson);
+    }
+
+    [Fact]
     public async Task SCRUM_1316_the_impact_check_reads_a_container_member_by_member()
     {
         var w = new DefinitionTestWorld();

@@ -30,7 +30,7 @@
         ]
       },
       { "slug": "vendor", "type": "lookup", "target": "supply.vendor", "targetLabel": "name" },
-      { "slug": "is-provisional", "type": "bool", "title": { "fa": "موقت", "en": "Provisional" } }
+      { "slug": "is-provisional", "type": "bool", "title": { "fa": "موقت", "en": "Provisional" }, "default": false }
     ],
     "access": {
       "everyone": ["read", "create"],

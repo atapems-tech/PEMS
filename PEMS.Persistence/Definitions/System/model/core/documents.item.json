@@ -366,9 +366,9 @@
       { "slug": "description", "title": { "fa": "ملاحظات", "en": "Remark" }, "multiline": true, "maxLength": 4000 },
       { "slug": "actual-date", "type": "datetime", "title": { "fa": "تاریخ واقعی", "en": "Actual date" } },
       { "slug": "planned-date", "type": "datetime", "title": { "en": "Planned date", "fa": "تاریخ برنامه‌ریزی‌شده" } },
-      { "slug": "frozen", "type": "bool", "title": { "fa": "منجمد", "en": "Frozen" } },
+      { "slug": "frozen", "type": "bool", "title": { "fa": "منجمد", "en": "Frozen" }, "default": false },
       { "slug": "frozen-date", "type": "datetime", "title": { "fa": "تاریخ انجماد", "en": "Frozen on" } },
-      { "slug": "on-hold", "type": "bool", "title": { "fa": "نگه‌داشته", "en": "On hold" } },
+      { "slug": "on-hold", "type": "bool", "title": { "fa": "نگه‌داشته", "en": "On hold" }, "default": false },
       { "slug": "document-kind", "title": { "fa": "گونه مدرک", "en": "Document kind" }, "maxLength": 50, "choices": [{ "use": "documents.kinds" }] },
       { "slug": "ai-stage", "title": { "fa": "مرحله پردازش", "en": "Processing stage" }, "maxLength": 50 },
       {

@@ -191,7 +191,7 @@
       { "scale": 3, "slug": "shortage-quantity", "type": "decimal", "title": { "fa": "کمبود", "en": "Shortage" } },
       { "scale": 3, "slug": "recommended-quantity", "type": "decimal", "title": { "fa": "مقدار پیشنهادی", "en": "Recommended quantity" } },
       { "slug": "notice-codes", "title": { "fa": "هشدارها", "en": "Notices" }, "maxLength": 500 },
-      { "slug": "is-definitive", "type": "bool", "title": { "fa": "قطعی", "en": "Definitive" } },
+      { "slug": "is-definitive", "type": "bool", "title": { "fa": "قطعی", "en": "Definitive" }, "default": false },
       { "slug": "blocking-codes", "title": { "fa": "علت غیرقطعی بودن", "en": "Why not definitive" }, "maxLength": 500 },
       { "slug": "input-fingerprint", "title": { "fa": "اثر ورودی‌ها", "en": "Input fingerprint" }, "maxLength": 64, "required": true },
       { "slug": "stock-last-updated-at", "type": "datetime", "title": { "fa": "به‌روزرسانی موجودی", "en": "Stock updated" } },

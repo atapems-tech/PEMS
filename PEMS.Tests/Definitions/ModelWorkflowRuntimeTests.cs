@@ -103,7 +103,7 @@ public sealed class ModelWorkflowRuntimeTests
 
         var entries = rows.Where(r => (string?)r["part"] == "history").ToList();
         Assert.Equal(("Reopen", "Closed → Open", "Sample Agent", "again"), ((string?)entries[0]["title"], (string?)entries[0]["detail"], (string?)entries[0]["actor"], (string?)entries[0]["comment"]));
-        Assert.Equal("2026-12-01T08:00:00.0000000Z", (string?)entries[0]["when"]);
+        Assert.Equal(Clock.Local(new DateTime(2026, 12, 1, 8, 0, 0)).ToString("s"), (string?)entries[0]["when"]);
         Assert.Equal(("Started", "Open", "info"), ((string?)entries[1]["title"], (string?)entries[1]["detail"], (string?)entries[1]["tone"]));
         Assert.Equal("شروع شد", (string?)((Dictionary<string, object?>)ModelWorkflowProvider.Rows(flow, 7, "open", "fa", "history", [], history)[1])["title"]);
     }

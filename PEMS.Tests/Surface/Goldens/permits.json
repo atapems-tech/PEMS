@@ -6558,8 +6558,12 @@
               "working-at-height"
             ]
           },
-          "require-gas-test": {},
-          "require-isolation": {}
+          "require-gas-test": {
+            "default": false
+          },
+          "require-isolation": {
+            "default": false
+          }
         },
         "read": {},
         "rowAccess": [
@@ -6730,7 +6734,9 @@
           "actor": {
             "default": "$employee"
           },
-          "decision-date": {},
+          "decision-date": {
+            "default": "$now"
+          },
           "from-status": {
             "choices": [
               "active",
@@ -6746,7 +6752,9 @@
               "under-review"
             ]
           },
-          "is-override": {},
+          "is-override": {
+            "default": false
+          },
           "override-reason": {},
           "permit": {},
           "reasons": {},

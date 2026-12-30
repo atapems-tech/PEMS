@@ -18,6 +18,7 @@ namespace PEMS.Persistence.Services;
 public sealed partial class DefinitionService
 {
     private const string ShippedSummary = "Shipped with the product";
+    private const string UpdateSummary = "Product update";
 
     // Rows of before the four kinds stay in the database as they are; nothing here reads them
     private static readonly List<string> FourKinds = [.. DefinitionSections.ContainerKinds];

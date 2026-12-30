@@ -262,6 +262,9 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
         return rows;
     }
 
+    // the flow keeps UTC; a source gives the local time, as every other date of the program
+    private static string? Shown(DateTime? utc) => utc is { } at ? Clock.Local(at).ToString("s", CultureInfo.InvariantCulture) : null;
+
     private static string? TitleOf(ModelFlow flow, object? slug, string culture) => slug is string s ? flow.Status(s)?.Title(culture) ?? s : null;
 
     private static Dictionary<string, object?> InstanceRow(ModelFlow flow, int id, string? current, string culture, IReadOnlyList<DateTime> openEntries,
@@ -290,7 +293,7 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
                 ["part"] = "stage", ["instanceId"] = id, ["key"] = s.Slug, ["label"] = s.Title(culture),
                 ["state"] = s.Slug == current ? "current" : visited.Contains(s.Slug) ? "done" : "upcoming", ["order"] = order,
                 ["slaHours"] = s.SlaHours, ["escalationRole"] = s.EscalationRole,
-                ["due"] = due is { } d ? DateTime.SpecifyKind(d, DateTimeKind.Utc).ToString("o", CultureInfo.InvariantCulture) : null,
+                ["due"] = Shown(due),
                 ["overdue"] = ModelFlow.Overdue(due, now ?? Clock.UtcNow),
                 ["waitingFor"] = s.Slug == current ? string.Join(", ", info?.WaitingFor ?? []) : "",
             };
@@ -330,8 +333,7 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
             ["detail"] = from is null ? to : to is null ? from : from + " → " + to,
             ["actor"] = by is not null && actors is not null && actors.TryGetValue(by, out var name) && name.Length > 0 ? name : by,
             ["comment"] = h.GetValueOrDefault("comment") as string,
-            ["when"] = h.GetValueOrDefault("created-at") is DateTime at
-                ? DateTime.SpecifyKind(at, DateTimeKind.Utc).ToString("o", CultureInfo.InvariantCulture) : null,
+            ["when"] = Shown(h.GetValueOrDefault("created-at") as DateTime?),
             ["tone"] = tone,
         };
     }

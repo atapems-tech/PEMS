@@ -155,7 +155,7 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         // A form with modes has one title per mode (the payload's, after the mode was applied); the definition's own title names the form in the store
         var title = result.Resolved.Hydrated.ContainsKey(FormModes.Property) ? (form.PageTitle ?? form.Title).Resolve(CultureInfo.CurrentUICulture)
             : PageRenderer.TitleOf(result.Resolved.Source.TitleJson, CultureInfo.CurrentUICulture);
-        var query = id is null ? Request.QueryString : Request.QueryString.Add("id", id);
+        var query = id is null || Request.Query.ContainsKey("id") ? Request.QueryString : Request.QueryString.Add("id", id);
         var fields = form.Fields.Select(f => f.Searched ? f with { SearchUrl = Url.Content($"~/f/{key}/options/{f.Name}") + query } : f).ToList();
         return new Loaded(null, form with { Id = key, Action = Url.Action(nameof(Submit), new { key, id })! + Request.QueryString.Value, Fields = fields },
             context, options, title, request);

@@ -42800,7 +42800,9 @@
           "inspection-plan": {},
           "inspection-released-at": {},
           "inspection-released-by": {},
-          "is-stock-line": {},
+          "is-stock-line": {
+            "default": false
+          },
           "line-no": {
             "default": {
               "next": {

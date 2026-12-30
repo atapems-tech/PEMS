@@ -18,7 +18,7 @@
       { "slug": "name", "maxLength": 100, "normalize": ["trim"], "twin": "name-fa", "required": true },
       { "slug": "name-fa", "maxLength": 100, "normalize": ["trim", "emptyNull"] },
       { "slug": "icon", "title": { "fa": "آیکن (کلاس Bootstrap Icons)", "en": "Icon (Bootstrap Icons class)" }, "maxLength": 50, "normalize": ["trim"] },
-      { "slug": "is-subtask", "type": "bool", "title": { "fa": "زیروظیفه", "en": "Subtask" } },
+      { "slug": "is-subtask", "type": "bool", "title": { "fa": "زیروظیفه", "en": "Subtask" }, "default": false },
       { "slug": "sort-order", "type": "number", "default": { "next": { "scope": ["work-space"] } } }
     ],
     "rules": {

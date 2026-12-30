@@ -19750,7 +19750,9 @@
             "default": "notevaluated"
           },
           "instrument": {},
-          "is-alarm": {},
+          "is-alarm": {
+            "default": false
+          },
           "notes": {},
           "point": {},
           "provenance": {
@@ -19869,7 +19871,9 @@
       },
       "reliability.engineering-relationship": {
         "fields": {
-          "ai-proposed": {},
+          "ai-proposed": {
+            "default": false
+          },
           "confidence": {},
           "relationship-type": {
             "choices": [

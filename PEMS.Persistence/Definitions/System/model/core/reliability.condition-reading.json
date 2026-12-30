@@ -42,7 +42,7 @@
         ]
       },
       { "slug": "provenance", "title": { "fa": "منشأ داده", "en": "Provenance" }, "default": "OBSERVED" },
-      { "slug": "is-alarm", "type": "bool", "title": { "fa": "هشدار", "en": "Alarm" } },
+      { "slug": "is-alarm", "type": "bool", "title": { "fa": "هشدار", "en": "Alarm" }, "default": false },
       {
         "slug": "evaluation-profile",
         "type": "lookup",

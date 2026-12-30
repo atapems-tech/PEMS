@@ -196,7 +196,7 @@
       { "slug": "help-key", "title": { "fa": "کلید راهنمای زمینه", "en": "Context help key" }, "maxLength": 200, "normalize": ["trim", "emptyNull"] },
       { "slug": "relevant-roles", "title": { "fa": "نقش‌های مرتبط", "en": "Relevant roles" }, "maxLength": 500 },
       { "slug": "display-order", "type": "number", "title": { "fa": "ترتیب نمایش", "en": "Display order" }, "default": 0 },
-      { "slug": "is-published", "type": "bool", "title": { "fa": "منتشرشده", "en": "Published" } },
+      { "slug": "is-published", "type": "bool", "title": { "fa": "منتشرشده", "en": "Published" }, "default": false },
       { "slug": "title", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 300, "normalize": ["trim"], "twin": "title-fa" },
       {
         "slug": "summary",

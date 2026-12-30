@@ -26,7 +26,7 @@
       { "slug": "name", "maxLength": 200 },
       { "slug": "name-fa", "maxLength": 200 },
       { "slug": "display-order", "type": "number" },
-      { "slug": "system-default", "type": "bool", "title": { "en": "Shipped row", "fa": "ردیف پیش‌فرض سامانه" } },
+      { "slug": "system-default", "type": "bool", "title": { "en": "Shipped row", "fa": "ردیف پیش‌فرض سامانه" }, "default": false },
       { "slug": "mechanisms", "title": { "en": "Failure mechanisms", "fa": "مکانیزم‌های خرابی" }, "maxLength": 2000 }
     ],
     "access": {

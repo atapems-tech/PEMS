@@ -30333,7 +30333,9 @@
             "default": "Allowed"
           },
           "ip-address": {},
-          "is-security-event": {},
+          "is-security-event": {
+            "default": false
+          },
           "outcome": {
             "default": "Allowed"
           },
