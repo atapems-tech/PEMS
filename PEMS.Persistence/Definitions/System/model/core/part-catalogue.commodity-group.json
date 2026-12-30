@@ -23,6 +23,16 @@
       { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 200, "required": true },
       { "slug": "needs-confirmation", "type": "bool", "title": { "fa": "نیازمند تأیید", "en": "Needs confirmation" }, "default": false }
     ],
-    "access": { "everyone": ["read", "create"], "derived": "none" }
+    "access": { "everyone": ["read", "create"], "derived": "none" },
+    "sources": {
+      "pc-admin-group-choices": {
+        "title": { "en": "Part Catalogue: commodity groups", "fa": "کاتالوگ قطعه: گروه‌های کالایی" },
+        "permission": "PartCatalogue.Admin",
+        "kind": "provider",
+        "provider": "record-options",
+        "label": "{code} - {description}",
+        "order": "code"
+      }
+    }
   }
 }

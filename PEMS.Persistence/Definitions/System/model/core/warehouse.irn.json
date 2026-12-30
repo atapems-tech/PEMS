@@ -383,18 +383,6 @@
         }
       }
     },
-    "sources": {
-      "irn-purchase-orders": {
-        "title": { "fa": "سفارش‌های خرید صادرشده", "en": "Issued purchase orders" },
-        "permission": "IRN.Create",
-        "kind": "provider",
-        "provider": "record-options",
-        "model": "supply.purchase-order",
-        "label": "{po-number} - {vendor-id.name}",
-        "order": "-id",
-        "where": { "state": "issued" }
-      }
-    },
     "actions": {
       "irn-disposition-line": {
         "title": { "fa": "ثبت تعیین تکلیف یک قلم", "en": "Record the disposition of one line" },

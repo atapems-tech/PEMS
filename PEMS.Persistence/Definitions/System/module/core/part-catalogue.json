@@ -544,15 +544,6 @@
                   "label": "{personnel-code} - {first-name} {last-name}",
                   "order": ["last-name", "first-name"]
                 },
-                "pc-admin-group-choices": {
-                  "title": { "en": "Part Catalogue: commodity groups", "fa": "کاتالوگ قطعه: گروه‌های کالایی" },
-                  "permission": "PartCatalogue.Admin",
-                  "kind": "provider",
-                  "provider": "record-options",
-                  "model": "part-catalogue.commodity-group",
-                  "label": "{code} - {description}",
-                  "order": "code"
-                },
                 "pc-admin-preview-lines": {
                   "title": { "en": "Part Catalogue: resolver diagnosis", "fa": "کاتالوگ قطعه: تشخیص تعیین‌کننده" },
                   "permission": "PartCatalogue.Admin",

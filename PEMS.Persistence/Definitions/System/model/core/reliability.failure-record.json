@@ -1364,7 +1364,6 @@
         }
       },
       "equipment-figures-base": { "title": { "en": "Equipment with its class", "fa": "تجهیزها با کلاس" }, "parameters": { "use": "equipment-with-class", "where": { "is-active": true } } },
-      "equipment-one": { "title": { "en": "One equipment", "fa": "یک تجهیز" }, "parameters": { "use": "equipment-with-class", "where": { "id": "param:id" } } },
       "failure-steps": {
         "title": { "en": "Failures with the time since the one before and the repair time", "fa": "خرابی‌ها با فاصله از خرابی پیشین و زمان تعمیر" },
         "source": "failure-rows",
@@ -1505,14 +1504,6 @@
         "where": { "is-active": true },
         "groupBy": ["equipment"],
         "measures": [{ "name": "count", "fn": "count" }]
-      },
-      "equipment-published-criticality": {
-        "title": { "en": "Published criticality per equipment", "fa": "بحرانیت منتشرشده‌ی هر تجهیز" },
-        "model": "assets.equipment-criticality",
-        "fields": ["id", { "name": "equipment", "hidden": true }, { "name": "criticalityClass", "hidden": true }, { "name": "riskLevel", "hidden": true }],
-        "where": { "is-active": true },
-        "sort": ["id"],
-        "as": { "equipmentId": "equipment" }
       },
       "rel-bad-actors": {
         "title": { "en": "Equipment that fails most", "fa": "پرخرابی‌ترین تجهیزها" },

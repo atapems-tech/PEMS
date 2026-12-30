@@ -151,70 +151,6 @@
         "rowAccess": { "default": "none", "rules": [{ "permission": "StoreRequisition.View" }] }
       }
     },
-    "seed": {
-      "material-uom": {
-        "title": { "en": "Units of measure", "fa": "واحدهای اندازه‌گیری" },
-        "payload": {
-          "list": "material-uom",
-          "owner": "platform",
-          "table": { "entity": "MaterialUOM", "key": "Code" },
-          "columns": ["key", "name"],
-          "rows": [
-            ["PCS", "Piece"],
-            ["SET", "Set"],
-            ["KG", "Kilogram"],
-            ["MT", "Metric Ton"],
-            ["LT", "Liter"],
-            ["MTR", "Meter"],
-            ["ROLL", "Roll"],
-            ["BOX", "Box"],
-            ["PAIR", "Pair"],
-            ["NO", "Number"],
-            ["DRUM", "Drum"],
-            ["BAG", "Bag"]
-          ]
-        }
-      },
-      "warehouse-warehouses": {
-        "title": { "en": "Warehouses", "fa": "انبارها" },
-        "payload": {
-          "list": "warehouse-warehouses",
-          "owner": "application",
-          "table": { "entity": "Warehouse", "key": "Code", "addOnly": true },
-          "columns": ["key", "name"],
-          "rows": [
-            ["WH-EL", "انبار الکتریکال"],
-            ["WH-CH", "انبار شیمیایی"],
-            ["WH-HV", "انبار عایق/HV"],
-            ["WH-SF", "انبار ایمنی"],
-            ["WH-TANK", "انبار تانک"],
-            ["WH-ME", "انبار مکانیکال"],
-            ["WH-GEN", "انبار عمومی"],
-            ["WH-CV", "انبار سیویل"],
-            ["WH-IN", "انبار ابزار دقیق"]
-          ]
-        }
-      },
-      "warehouse-material-categories": {
-        "title": { "en": "Material categories", "fa": "دسته‌بندی‌های کالا" },
-        "payload": {
-          "list": "warehouse-material-categories",
-          "owner": "platform",
-          "table": { "entity": "MaterialCategory", "key": "Code", "addOnly": true },
-          "columns": ["key", "name"],
-          "rows": [
-            ["MECH", "Mechanical"],
-            ["ELEC", "Electrical"],
-            ["INST", "Instrumentation"],
-            ["SAFT", "Safety"],
-            ["CHEM", "Chemical"],
-            ["CIVL", "Civil"],
-            ["GEN", "General"],
-            ["TANK", "Tank & Storage"]
-          ]
-        }
-      }
-    },
     "permissions": {
       "warehouse-access": {
         "title": { "fa": "دسترسی پیش‌فرض انبار", "en": "Warehouse default access" },
@@ -306,18 +242,71 @@
         }
       }
     },
-    "sources": {
-      "irn-vendors": {
-        "title": { "en": "Vendors", "fa": "فروشندگان" },
-        "version": 2,
-        "permission": "IRN.Create",
-        "kind": "provider",
-        "provider": "record-options",
-        "model": "supply.vendor",
-        "label": "name"
+    "settings": { "linkTargets": { "warehouse.irn-hold-resolution": "/p/irn-details?id={id}", "warehouse.warehouse-intake": "/p/warehouse-intake?id={id}" } },
+    "seed": {
+      "material-uom": {
+        "title": { "en": "Units of measure", "fa": "واحدهای اندازه‌گیری" },
+        "payload": {
+          "list": "material-uom",
+          "owner": "platform",
+          "table": { "entity": "MaterialUOM", "key": "Code" },
+          "columns": ["key", "name"],
+          "rows": [
+            ["PCS", "Piece"],
+            ["SET", "Set"],
+            ["KG", "Kilogram"],
+            ["MT", "Metric Ton"],
+            ["LT", "Liter"],
+            ["MTR", "Meter"],
+            ["ROLL", "Roll"],
+            ["BOX", "Box"],
+            ["PAIR", "Pair"],
+            ["NO", "Number"],
+            ["DRUM", "Drum"],
+            ["BAG", "Bag"]
+          ]
+        }
+      },
+      "warehouse-warehouses": {
+        "title": { "en": "Warehouses", "fa": "انبارها" },
+        "payload": {
+          "list": "warehouse-warehouses",
+          "owner": "application",
+          "table": { "entity": "Warehouse", "key": "Code", "addOnly": true },
+          "columns": ["key", "name"],
+          "rows": [
+            ["WH-EL", "انبار الکتریکال"],
+            ["WH-CH", "انبار شیمیایی"],
+            ["WH-HV", "انبار عایق/HV"],
+            ["WH-SF", "انبار ایمنی"],
+            ["WH-TANK", "انبار تانک"],
+            ["WH-ME", "انبار مکانیکال"],
+            ["WH-GEN", "انبار عمومی"],
+            ["WH-CV", "انبار سیویل"],
+            ["WH-IN", "انبار ابزار دقیق"]
+          ]
+        }
+      },
+      "warehouse-material-categories": {
+        "title": { "en": "Material categories", "fa": "دسته‌بندی‌های کالا" },
+        "payload": {
+          "list": "warehouse-material-categories",
+          "owner": "platform",
+          "table": { "entity": "MaterialCategory", "key": "Code", "addOnly": true },
+          "columns": ["key", "name"],
+          "rows": [
+            ["MECH", "Mechanical"],
+            ["ELEC", "Electrical"],
+            ["INST", "Instrumentation"],
+            ["SAFT", "Safety"],
+            ["CHEM", "Chemical"],
+            ["CIVL", "Civil"],
+            ["GEN", "General"],
+            ["TANK", "Tank & Storage"]
+          ]
+        }
       }
     },
-    "settings": { "linkTargets": { "warehouse.irn-hold-resolution": "/p/irn-details?id={id}", "warehouse.warehouse-intake": "/p/warehouse-intake?id={id}" } },
     "screens": {
       "warehouse.inventory": {
         "title": { "en": "Inventory Dashboard", "fa": "داشبورد موجودی" },

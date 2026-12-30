@@ -266,7 +266,6 @@
       "linkTargets": { "work.work-order-review": "/p/work-order-details?id={id}" }
     },
     "sources": {
-      "job-plan-skills": { "title": { "en": "Skills", "fa": "مهارت‌ها" }, "kind": "provider", "provider": "record-options", "model": "maintenance.skill", "label": "name" },
       "work-order-material-item-options-opts": {
         "title": { "en": "Stock material items", "fa": "اقلام انباری" },
         "kind": "provider",

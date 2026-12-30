@@ -232,7 +232,16 @@
         "kind": "provider",
         "provider": "record-options",
         "label": "name"
-      }
+      },
+      "letter-compose-disciplines-opts": { "title": { "en": "Disciplines (letter compose)", "fa": "دیسیپلین‌ها (نگارش نامه)" }, "kind": "provider", "provider": "record-options", "label": "name" },
+      "dw-disciplines": {
+        "title": { "en": "Discipline workspace disciplines", "fa": "دیسیپلین‌های فضای کاری" },
+        "fields": ["name"],
+        "sort": ["name"],
+        "where": { "is-active": true },
+        "as": { "disciplineId": "id" }
+      },
+      "mmd-disciplines-choices": { "title": { "en": "Disciplines", "fa": "رشته‌ها" }, "kind": "provider", "provider": "record-options", "label": "name" }
     }
   }
 }

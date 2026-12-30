@@ -4382,6 +4382,16 @@
         "model": "core.project",
         "label": "project-name",
         "activeOnly": false
+      },
+      "report-disciplines": {
+        "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
+        "description": { "en": "The active disciplines, for the filter of the reports", "fa": "دیسیپلین‌های فعال، برای فیلتر گزارش‌ها" },
+        "kind": "provider",
+        "provider": "record-options",
+        "model": "organization.discipline",
+        "label": "name",
+        "fieldOf": "documents.item",
+        "field": "discipline"
       }
     },
     "actions": {

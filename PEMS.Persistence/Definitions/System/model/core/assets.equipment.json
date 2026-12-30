@@ -1694,6 +1694,21 @@
         "byGrant": true,
         "label": "tag-number",
         "activeOnly": false
+      },
+      "rcm-class-equipment": {
+        "title": { "en": "Active equipment per class", "fa": "شمار تجهیزهای فعال هر کلاس" },
+        "permission": "MaintenanceMasterData.View",
+        "groupBy": "equipment-class",
+        "as": { "equipmentClassId": "equipment-class" },
+        "where": { "is-active": true },
+        "measures": [{ "name": "count", "fn": "count" }]
+      },
+      "equipment-one": {
+        "title": { "en": "One equipment", "fa": "یک تجهیز" },
+        "permission": "Reliability.View",
+        "fields": ["tagNumber", "name", "equipmentType", "equipment-class", "parent-equipment", "discipline", "classificationConfidence", "classificationSource"],
+        "as": { "equipmentClassId": "equipment-class", "parentEquipmentId": "parent-equipment", "disciplineId": "discipline", "equipmentId": "id" },
+        "where": { "id": "param:id" }
       }
     }
   }

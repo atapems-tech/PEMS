@@ -4,26 +4,23 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Workspace", "fa": "میز کار" },
-  "description": {
-    "en": "The workspace of each discipline.",
-    "fa": "میز کار هر دیسیپلین."
-  },
+  "description": { "en": "The workspace of each discipline.", "fa": "میز کار هر دیسیپلین." },
   "payload": {
     "module": { "slug": "workspace", "enabled": true },
     "contents": { "screens": ["core.discipline-workspace", "core.discipline-workspaces"] },
     "permissions": {
       "workspace-entities": {
-        "title": { "en": "Tables of the module: who may write which fields from a feed or an import", "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد" },
+        "title": {
+          "en": "Tables of the module: who may write which fields from a feed or an import",
+          "fa": "جدول‌های ماژول: چه کسی کدام فیلدها را از بسته‌ی داده یا ورود گروهی می‌نویسد"
+        },
         "payload": {
           "module": "Workspace",
           "entities": {
             "DisciplineTask": {
               "create": "DisciplineWorkspace.Create",
               "edit": "DisciplineWorkspace.Edit",
-              "fields": [
-                "DisciplineId", "ProjectId", "Title", "Description", "Type", "ResponsibleEmployeeId", "DueDate", "Status", "CompletedDate",
-                "CreatedDate"
-              ]
+              "fields": ["DisciplineId", "ProjectId", "Title", "Description", "Type", "ResponsibleEmployeeId", "DueDate", "Status", "CompletedDate", "CreatedDate"]
             }
           }
         }
@@ -60,18 +57,7 @@
         "provider": "rows-json",
         "source": "notification-count",
         "first": true
-      },
-      "report-disciplines": {
-        "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
-        "description": { "en": "The active disciplines, for the filter of the reports", "fa": "دیسیپلین‌های فعال، برای فیلتر گزارش‌ها" },
-        "kind": "provider",
-        "provider": "record-options",
-        "model": "organization.discipline",
-        "label": "name",
-        "fieldOf": "documents.item",
-        "field": "discipline"
-      },
-      "report-projects": { "title": { "en": "Projects", "fa": "پروژه‌ها" }, "kind": "provider", "provider": "record-options", "model": "core.project", "label": "project-name" }
+      }
     }
   }
 }
