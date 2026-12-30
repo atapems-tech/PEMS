@@ -130,10 +130,8 @@
     }
 
     function showGantt(v) {
-        var query = { page: '1', pageSize: String(Views.BOARD_LIMIT) };
-        if (v.F.date) query.sort = v.F.date;
         v.el.body.textContent = '';
-        Views.load(v, query, function (items) {
+        Views.loadAll(v, v.F.date ? { sort: v.F.date } : {}, function (items) {
             var scale = scaleOf(v, items), box = tpl('dv-gantt');
             if (!scale.rows.length) { Views.say(v, v.T.empty); return; }
             drawTicks(v, slot(box, 'scale'), scale);

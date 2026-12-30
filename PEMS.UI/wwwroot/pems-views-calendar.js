@@ -173,10 +173,10 @@
     }
 
     function showCalendar(v) {
-        var range = rangeOf(v), query = { page: '1', pageSize: '500' }, laned = v.cfg.lanes && v.F.group && v.span !== 'month';
+        var range = rangeOf(v), query = {}, laned = v.cfg.lanes && v.F.group && v.span !== 'month';
         query['f.' + v.F.date] = 'range:' + Views.iso(range.start) + '..' + Views.iso(Views.addDays(range.start, range.days));
         v.el.title.textContent = range.title;
-        Views.load(v, query, function (items) {
+        Views.loadAll(v, query, function (items) {
             var byDay = {};
             items.forEach(function (item) { var key = Views.dateKey(item[v.F.date]); (byDay[key] = byDay[key] || []).push(item); });
             var box = (laned ? lanesOf : calendarBox)(v, range, items, byDay);

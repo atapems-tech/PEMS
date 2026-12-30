@@ -1,10 +1,18 @@
-// The rules of the view types that need no page: the days of the two calendars, the scale of the gantt bars and how a bar changes, groups and flags.
+// The rules of the view types: the days of the two calendars, the scale of the gantt bars and how a bar changes, groups and flags, reading all rows.
 'use strict';
 const assert = require('assert');
 const page = require('./page.js');
 
 const window = {};
-page.run({ window, Intl, document: { documentElement: { lang: 'en' } } }, 'pems-views-base.js', 'pems-views-gantt.js', 'pems-views-calendar.js');
+let total = 0, asked = [];
+/** A data source of so many rows that serves the page it is asked for. */
+function fetch(url) {
+    const q = new URL(url, 'http://localhost').searchParams, from = (q.get('page') - 1) * q.get('pageSize');
+    asked.push(url);
+    const items = Array.from({ length: Math.max(0, Math.min(+q.get('pageSize'), total - from)) }, (_, i) => ({ id: from + i }));
+    return Promise.resolve({ ok: true, json: () => Promise.resolve({ items, total }) });
+}
+page.run({ window, Intl, URLSearchParams, fetch, document: { documentElement: { lang: 'en' } } }, 'pems-views-base.js', 'pems-views-gantt.js', 'pems-views-calendar.js');
 const Views = window.PemsViewParts;
 const plain = (v) => JSON.parse(JSON.stringify(v));   // objects of the page have other prototypes
 
@@ -42,4 +50,31 @@ const groups = Views.grouped(board, [{ g: 'x' }, { g: 'a' }], [{ value: 'a', lab
 assert.deepStrictEqual(groups.map((x) => [x.label, x.items.length]), [['A', 1], ['B', 0], ['None', 1]]);
 assert.strictEqual(Views.grouped(board, [{ g: 'a' }], [{ value: 'a', label: 'A' }]).length, 1);
 assert.strictEqual(Views.flagsOf(board, { marks: 'late, other' }).map((f) => f.value).join(), 'late');
-console.log('views ok');
+
+// a view that draws its rows at once gets the rows of all pages, up to a limit it tells
+function loading(rows) {
+    total = rows;
+    asked = [];
+    const v = view({ generation: 0, el: { status: {} }, T: { loading: '...', limited: '{0} of {1}' }, cfg: { url: '/d/rows' } });
+    v.read = new Promise((done) => Views.loadAll(v, { sort: 'from' }, (items) => { Views.say(v, ''); done(items); }));
+    return v;
+}
+async function readsAllRows() {
+    let v = loading(1200);
+    assert.deepStrictEqual(plain(await v.read).map((r) => r.id), Array.from({ length: 1200 }, (_, i) => i));
+    assert.deepStrictEqual(asked, [1, 2, 3].map((n) => '/d/rows?page=' + n + '&pageSize=500&sort=from'));
+    assert.strictEqual(v.el.status.textContent, '');
+
+    v = loading(6000);
+    assert.strictEqual((await v.read).length, 5000);
+    assert.strictEqual(v.el.status.textContent, '5000 of 6000');
+
+    // a view that shows something else by now stops reading and draws nothing
+    v = loading(1200);
+    v.read.then(() => assert.fail('an old answer was drawn'));
+    v.generation++;
+    await new Promise((done) => setTimeout(done, 20));
+    assert.strictEqual(asked.length, 1);
+}
+
+readsAllRows().then(() => console.log('views ok')).catch((e) => { console.error(e); process.exitCode = 1; });

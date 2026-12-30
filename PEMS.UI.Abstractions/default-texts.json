@@ -2520,6 +2520,10 @@
       "en": "This move is not allowed.",
       "fa": "این انتقال مجاز نیست."
     },
+    "ui.view.limited": {
+      "en": "Only the first {0} of {1} rows are shown.",
+      "fa": "فقط {0} ردیف اول از {1} ردیف نمایش داده می‌شود."
+    },
     "ui.view.collapse": {
       "en": "Collapse",
       "fa": "بستن"
