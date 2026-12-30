@@ -7,6 +7,33 @@
   "description": { "en": "The materials of a recipe, on the ProductionRecipeItems table.", "fa": "مواد یک دستور ساخت، روی جدول ProductionRecipeItems." },
   "payload": {
     "model": { "module": "production", "slug": "recipe-item", "titleField": "material-name" },
+    "shared": {
+      "item-lines": [
+        { "field": "sequence-no", "name": "sequence", "min": null },
+        {
+          "field": "material-code",
+          "name": "componentCode",
+          "suggest": { "use": "production.find-material", "with": { "code": "componentCode", "name": "componentName" } }
+        },
+        { "field": "material-name", "name": "componentName" },
+        { "field": "item-type", "maxLength": null },
+        { "field": "standard-quantity-per-base", "name": "quantityPerBaseOutput", "required": true },
+        { "field": "unit", "kind": "select", "optionsFrom": "production-unit-codes" },
+        { "field": "scrap-allowance-percent" },
+        { "field": "is-critical" },
+        "notes"
+      ],
+      "item-amounts": [
+        {
+          "when": "number(values.quantityPerBaseOutput) != null and number(values.quantityPerBaseOutput) <= 0",
+          "message": { "en": "Standard quantity per base must be greater than zero.", "fa": "مقدار استاندارد به ازای خروجی پایه باید بیشتر از صفر باشد." }
+        },
+        {
+          "when": "number(values.scrapAllowancePercent) != null and (number(values.scrapAllowancePercent) < 0 or number(values.scrapAllowancePercent) > 100)",
+          "message": { "en": "Scrap allowance percent must be between 0 and 100.", "fa": "درصد مجاز پرت باید بین ۰ و ۱۰۰ باشد." }
+        }
+      ]
+    },
     "storage": { "adopt": { "table": { "name": "ProductionRecipeItems", "key": "ProductionRecipeItemId" }, "write": true, "system": ["created-by", "updated-by"] } },
     "fields": [
       { "slug": "production-recipe", "type": "lookup", "title": { "en": "Recipe ID", "fa": "فرمول" }, "target": "production.recipe", "required": true },
@@ -23,7 +50,7 @@
           { "slug": "utility", "value": "Utility", "title": { "fa": "مصرفی / یوتیلیتی", "en": "Utility / Consumable" } }
         ],
         "maxLength": 32,
-        "default": "Input"
+        "default": "RawMaterial"
       },
       {
         "scale": 4,
@@ -38,7 +65,7 @@
       { "slug": "notes", "maxLength": 500 }
     ],
     "access": {
-      "everyone": ["read", "create"],
+      "everyone": ["read", "create", "edit"],
       "rowAccess": { "default": "none", "rules": [{ "permission": "Production.View" }] },
       "gates": { "create": { "permission": "Production.Edit" } },
       "derived": "none"
@@ -78,7 +105,9 @@
           "search": ["material-code", "material-name"],
           "sort": ["sequence-no"],
           "as": { "productionRecipeItemId": "id" }
-        }
+        },
+        "buttons": [{ "key": "edit", "url": "/f/production-recipe-item/{id}", "permission": "Production.Edit" }],
+        "buttonsWidth": 110
       }
     },
     "form": {
@@ -89,34 +118,29 @@
         "save": {
           "description": { "en": "Add a BOM component line to a production recipe", "fa": "افزودن یک ردیف BOM به فرمول تولید" },
           "success": { "en": "The component was added to the recipe.", "fa": "قلم با موفقیت به فرمول اضافه شد." },
-          "redirect": "/p/production-recipes",
+          "redirect": "/p/production-recipe-details?id={productionRecipeId}",
           "handler": "record.create",
           "gate": "create",
           "required": ["standard-quantity-per-base"],
           "defaults": { "item-type": "RawMaterial" },
-          "deny": [
-            {
-              "when": "number(values.quantityPerBaseOutput) != null and number(values.quantityPerBaseOutput) <= 0",
-              "message": { "en": "Standard quantity per base must be greater than zero.", "fa": "مقدار استاندارد به ازای خروجی پایه باید بیشتر از صفر باشد." }
-            },
-            {
-              "when": "number(values.scrapAllowancePercent) != null and (number(values.scrapAllowancePercent) < 0 or number(values.scrapAllowancePercent) > 100)",
-              "message": { "en": "Scrap allowance percent must be between 0 and 100.", "fa": "درصد مجاز پرت باید بین ۰ و ۱۰۰ باشد." }
-            }
-          ]
+          "deny": [{ "use": "item-amounts" }]
         },
         "record": "production-recipe",
-        "fields": [
-          { "field": "sequence-no", "name": "sequence", "min": null },
-          { "field": "material-code", "name": "componentCode" },
-          { "field": "material-name", "name": "componentName" },
-          { "field": "item-type", "maxLength": null },
-          { "field": "standard-quantity-per-base", "name": "quantityPerBaseOutput", "required": true },
-          { "field": "unit", "maxLength": 24 },
-          { "field": "scrap-allowance-percent" },
-          { "field": "is-critical" },
-          "notes"
-        ]
+        "fields": [{ "use": "item-lines" }]
+      },
+      "production-recipe-item": {
+        "edit": {
+          "title": { "en": "Edit a recipe component", "fa": "ویرایش قلم فرمول" },
+          "save": {
+            "success": { "en": "Changes saved.", "fa": "تغییرات ذخیره شد." },
+            "redirect": "/p/production-recipe-details?id={productionRecipeId}",
+            "handler": "record.update",
+            "gate": "create",
+            "required": ["standard-quantity-per-base"],
+            "deny": [{ "use": "item-amounts" }]
+          }
+        },
+        "fields": [{ "field": "production-recipe", "kind": "number", "optionsFrom": null, "hidden": true }, { "use": "item-lines" }]
       }
     }
   }

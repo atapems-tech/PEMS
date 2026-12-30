@@ -7,7 +7,7 @@ public sealed class ProductionCreateDefinitionsTests
     [Fact]
     public void Work_center_form_takes_as_many_characters_as_the_columns_hold()
     {
-        var fields = Payload("form", "production-work-center-create")["fields"]!.AsArray();
+        var fields = Payload("form", "production-work-center")["fields"]!.AsArray();
         int? Limit(string field) => (int?)fields.Single(f => (string?)f!["name"] == field)!["maxLength"];
         Assert.Equal<(int?, int?)>((30, 150), (Limit("code"), Limit("name")));   // nvarchar(30) and nvarchar(150) of ProductionWorkCenters
     }

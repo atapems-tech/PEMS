@@ -52,6 +52,28 @@
         "scrap": "scrap-allowance-percent",
         "critical": "is-critical"
       },
+      "edit-way": {
+        "title": { "en": "Edit {en}", "fa": "ویرایش {fa}" },
+        "save": {
+          "title": { "en": "Edit {en}", "fa": "ویرایش {fa}" },
+          "success": { "en": "Changes saved.", "fa": "تغییرات ذخیره شد." },
+          "redirect": "/p/{page}",
+          "handler": "record.update",
+          "gate": "edit"
+        }
+      },
+      "toggle": {
+        "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
+        "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
+        "handler": "record.toggle",
+        "gate": "edit"
+      },
+      "find-material": {
+        "source": "/d/production-material-search?q={value}",
+        "fill": { "{code}": "code", "{name}": "name" },
+        "labelField": "text",
+        "ambiguous": { "en": "Materials that fit:", "fa": "مواد منطبق:" }
+      },
       "material-choice": {
         "name": "materialItemId",
         "kind": "select",
@@ -199,10 +221,10 @@
       },
       "master-data": {
         "models": ["production.product", "production.recipe", "production.work-center"],
-        "everyone": ["read", "create"],
+        "everyone": ["read", "create", "edit"],
         "derived": "none",
         "rowAccess": { "default": "none", "rules": [{ "permission": "Production.View" }] },
-        "gates": { "create": { "permission": "Production.Create" } }
+        "gates": { "create": { "permission": "Production.Create" }, "edit": { "permission": "Production.Edit" } }
       }
     },
     "permissions": {
@@ -308,7 +330,27 @@
         "label": "{material-code} {description}",
         "order": "material-code"
       },
+      "production-material-search": {
+        "title": { "en": "Materials by code or description", "fa": "مواد بر اساس کد یا شرح" },
+        "model": "warehouse.material-item",
+        "fields": ["material-code", "description"],
+        "where": { "is-active": true },
+        "search": ["material-code", "description"],
+        "sort": ["material-code"],
+        "limit": 10,
+        "computed": [{ "name": "text", "expression": "row['material-code'] + ' - ' + coalesce(row.description, '')" }],
+        "as": { "code": "material-code", "name": "description" }
+      },
       "production-uoms": { "title": { "en": "Units", "fa": "واحدها" }, "kind": "provider", "provider": "record-options", "model": "warehouse.unit", "label": "code" },
+      "production-unit-codes": {
+        "title": { "en": "Unit codes", "fa": "کد واحدها" },
+        "kind": "provider",
+        "provider": "record-options",
+        "model": "warehouse.unit",
+        "value": "code",
+        "label": "code",
+        "order": "code"
+      },
       "production-warehouses": {
         "title": { "en": "Warehouses", "fa": "انبارها" },
         "kind": "provider",
@@ -372,6 +414,7 @@
                       { "href": "/p/production-orders", "text": { "en": "Production orders", "fa": "سفارش‌های تولید" } },
                       { "href": "/f/production-order-create", "text": { "en": "New production order", "fa": "سفارش تولید جدید" } },
                       { "href": "/p/production-recipes", "text": { "en": "Recipes & BOM", "fa": "فرمول‌ها و BOM" } },
+                      { "href": "/p/production-targets", "text": { "en": "Production targets", "fa": "هدف‌های تولید" } },
                       { "href": "/p/production-schedule", "text": { "en": "Schedule & Capacity", "fa": "زمان‌بندی و ظرفیت" } },
                       { "href": "/p/production-oee", "text": { "en": "OEE Analytics", "fa": "تحلیل OEE" } }
                     ]

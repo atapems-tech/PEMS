@@ -42,7 +42,8 @@
           "category",
           { "key": "defaultUnit", "header": { "en": "Unit", "fa": "واحد" }, "width": 80 },
           { "key": "notes", "width": 220 },
-          { "key": "createdDate", "header": { "en": "Created", "fa": "تاریخ ایجاد" }, "width": 120, "type": "date" }
+          { "key": "createdDate", "header": { "en": "Created", "fa": "تاریخ ایجاد" }, "width": 120, "type": "date" },
+          "isActive"
         ],
         "width": 130,
         "args": { "url": "/d/production-products?f.category={{params.category|url}}&q={{params.search|url}}", "idField": "productionProductId" },
@@ -77,22 +78,31 @@
           "search": ["code", "name", "grade"],
           "sort": ["code"],
           "as": { "createdDate": "created-at", "productionProductId": "id" }
-        }
+        },
+        "buttons": [
+          { "key": "edit", "url": "/f/production-product/{id}", "permission": "Production.Edit" },
+          { "key": "toggle", "url": "/a/production-products-toggle", "permission": "Production.Edit" }
+        ],
+        "buttonsWidth": 200,
+        "actions": { "production-products-toggle": { "use": "production.toggle" } }
       }
     },
     "form": {
-      "production-product-create": {
-        "title": { "en": "New production product", "fa": "محصول تولیدی جدید" },
-        "description": { "en": "Define a manufactured product in the Operations catalog", "fa": "تعریف محصول تولیدی در کاتالوگ بهره‌برداری" },
-        "submitLabel": { "en": "Create", "fa": "ایجاد" },
-        "save": {
-          "description": { "en": "Create a new product in the Operations Product Catalog", "fa": "تعریف محصول تولیدی جدید در کاتالوگ بهره‌برداری" },
-          "success": { "en": "The production product was created.", "fa": "محصول تولیدی ایجاد شد." },
-          "redirect": "/p/production-products",
-          "handler": "record.create",
-          "gate": "create"
+      "production-product": {
+        "warnOnLeave": true,
+        "create": {
+          "title": { "en": "New production product", "fa": "محصول تولیدی جدید" },
+          "submitLabel": { "en": "Create", "fa": "ایجاد" },
+          "save": {
+            "description": { "en": "Create a new product in the Operations Product Catalog", "fa": "تعریف محصول تولیدی جدید در کاتالوگ بهره‌برداری" },
+            "success": { "en": "The production product was created.", "fa": "محصول تولیدی ایجاد شد." },
+            "redirect": "/p/production-products",
+            "handler": "record.create",
+            "gate": "create"
+          }
         },
-        "fields": ["code", "name", "grade", "category", { "field": "default-unit" }, "notes"]
+        "edit": { "use": "production.edit-way", "with": { "page": "production-products", "en": "product", "fa": "محصول" } },
+        "fields": ["code", "name", "grade", "category", { "field": "default-unit", "kind": "select", "optionsFrom": "production-unit-codes" }, "notes"]
       }
     },
     "sources": {

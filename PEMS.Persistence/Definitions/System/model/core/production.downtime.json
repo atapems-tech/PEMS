@@ -59,6 +59,102 @@
         },
         { "when": "not isEmpty(row['end-time'])", "on": "update", "message": { "fa": "این رویداد توقف قبلاً بسته شده است.", "en": "This stop is already closed." } }
       ]
+    },
+    "list": {
+      "production-run-downtime": {
+        "title": { "en": "Stops", "fa": "توقف‌ها" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "startTime", "width": 150, "type": "datetime" },
+          { "key": "endTime", "width": 150, "type": "datetime" },
+          { "key": "cause", "width": 110 },
+          { "key": "workCenter", "width": 120 },
+          { "key": "equipment" },
+          { "key": "description", "width": 240 }
+        ],
+        "buttons": [
+          {
+            "key": "close",
+            "label": { "en": "Close the stop", "fa": "پایان توقف" },
+            "url": "/f/production-run-close-stop?id={id}&productionRunId={raw.productionRunId}",
+            "showWhen": "isEmpty(row.endTime)",
+            "permission": "Production.Create"
+          }
+        ],
+        "buttonsWidth": 130,
+        "args": { "id": "stops", "idField": "productionDowntimeEventId" },
+        "rows": {
+          "title": { "en": "Production: Stops of a run", "fa": "تولید: توقف‌های اجرا" },
+          "permission": "Production.View",
+          "fields": ["run", "startTime", "endTime", "cause", "work-center", "equipment", "description"],
+          "sort": ["-start-time"],
+          "lookups": [
+            { "name": "workCenterText", "field": "work-center", "label": "code" },
+            { "name": "equipmentText", "field": "equipment", "label": "tag-number", "byGrant": true }
+          ],
+          "as": { "workCenter": "workCenterText", "equipment": "equipmentText", "productionRunId": "run", "productionDowntimeEventId": "id" }
+        }
+      }
+    },
+    "form": {
+      "production-run-record-stop": {
+        "title": { "en": "Record a stop", "fa": "ثبت توقف" },
+        "submitLabel": { "en": "Record", "fa": "ثبت" },
+        "save": {
+          "success": { "en": "The stop was recorded.", "fa": "توقف ثبت شد." },
+          "redirect": "/p/production-run-details?id={productionRunId}",
+          "permission": "Production.Create",
+          "steps": [
+            { "as": "run", "handler": "record.read", "model": "production.run", "id": "field:productionRunId" },
+            { "as": "order", "handler": "record.read", "model": "production.order", "id": "step:run.order" },
+            {
+              "as": "place",
+              "handler": "values.compute",
+              "compute": { "center": "coalesce(values.ofRun, values.ofOrder)" },
+              "values": { "ofRun": "step:run.work-center", "ofOrder": "step:order.work-center" },
+              "refuse": [
+                {
+                  "when": "isEmpty(values.ofRun) and isEmpty(values.ofOrder)",
+                  "message": { "en": "The run and its order have no work center, so a stop has no place.", "fa": "اجرا و سفارش آن مرکز کار ندارند و جای توقف مشخص نیست." }
+                }
+              ]
+            },
+            {
+              "as": "new",
+              "handler": "record.create",
+              "id": "literal:",
+              "gate": "create",
+              "map": ["*", { "productionRunId": "run", "center": "work-center" }],
+              "values": { "center": "step:place.center" }
+            }
+          ]
+        },
+        "columns": 1,
+        "record": "productionRunId",
+        "fields": [
+          "start-time",
+          {
+            "field": "end-time",
+            "helpText": { "en": "Leave it empty while the stop goes on, and close it later.", "fa": "تا وقتی توقف ادامه دارد خالی بگذارید و بعداً پایان آن را ثبت کنید." }
+          },
+          "cause",
+          { "field": "equipment", "optionsFrom": "production-equipment", "searched": true },
+          { "field": "description" }
+        ]
+      },
+      "production-run-close-stop": {
+        "title": { "en": "Close the stop", "fa": "پایان توقف" },
+        "submitLabel": { "en": "Close", "fa": "ثبت پایان" },
+        "save": {
+          "success": { "en": "The stop was closed.", "fa": "پایان توقف ثبت شد." },
+          "redirect": "/p/production-run-details?id={productionRunId}",
+          "permission": "Production.Create",
+          "steps": [{ "as": "closed", "handler": "record.update", "id": "field:id", "gate": "create", "map": { "endTime": "end-time" } }]
+        },
+        "columns": 1,
+        "record": ["id", "productionRunId"],
+        "fields": [{ "field": "end-time", "name": "endTime", "required": true }]
+      }
     }
   }
 }
