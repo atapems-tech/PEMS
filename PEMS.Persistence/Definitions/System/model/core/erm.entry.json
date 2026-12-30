@@ -59,7 +59,7 @@
     "access": {
       "permissions": { "read": "Erm.View", "create": "Erm.Identify", "edit": "Erm.Identify", "delete": "Erm.Manage" },
       "rowAccess": [{ "roles": ["SystemAdmin", "Erm.RiskManager", "Erm.RiskExpert", "Erm.Committee", "Erm.Auditor"] }, { "roles": ["Erm.RiskOwner"], "where": { "owner": "$user" } }],
-      "derived": "read"
+      "derived": ["read", "transition"]
     },
     "list": {
       "erm-entry": {

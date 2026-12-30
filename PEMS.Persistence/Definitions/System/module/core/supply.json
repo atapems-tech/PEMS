@@ -111,7 +111,7 @@
       "suppliers": {
         "models": ["supply.audit-finding", "supply.blocked-supplier", "supply.supplier-audit", "supply.supplier-level"],
         "permissions": { "read": "Supply.View", "create": "Supply.Suppliers", "edit": "Supply.Suppliers", "delete": "Supply.Suppliers" },
-        "derived": "read"
+        "derived": ["read", "transition"]
       },
       "settings": {
         "models": ["supply.code", "supply.deal-level", "supply.progress-step", "supply.purchase-model"],
@@ -121,7 +121,7 @@
       "opening": {
         "models": ["supply.award", "supply.opening-envelope", "supply.opening-minutes"],
         "permissions": { "read": "Supply.View", "create": "Supply.Tender", "edit": "Supply.Tender", "delete": "Supply.Approve" },
-        "derived": "read"
+        "derived": ["read", "transition"]
       },
       "tender-parts": {
         "models": ["supply.bid-evaluation", "supply.tender-invitation-dispatch", "supply.tender-invited-vendor"],

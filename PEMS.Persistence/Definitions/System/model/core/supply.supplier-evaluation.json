@@ -96,7 +96,7 @@
       { "slug": "improvements", "title": { "fa": "نیازهای بهبود", "en": "Improvement needs" }, "multiline": true },
       { "slug": "status", "type": "status" }
     ],
-    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Evaluate", "edit": "Supply.Evaluate", "delete": "Supply.Approve" }, "derived": "read" },
+    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Evaluate", "edit": "Supply.Evaluate", "delete": "Supply.Approve" }, "derived": ["read", "transition"] },
     "list": {
       "page": "/p/supply-evaluations",
       "supply-evaluations": {

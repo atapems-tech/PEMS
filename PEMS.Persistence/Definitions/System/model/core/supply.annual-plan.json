@@ -15,7 +15,7 @@
       { "slug": "basis", "title": { "fa": "مبنای برنامه‌ریزی", "en": "Planning basis" }, "multiline": true },
       { "slug": "status", "type": "status" }
     ],
-    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Plan", "edit": "Supply.Plan", "delete": "Supply.Approve" }, "derived": "read" },
+    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Plan", "edit": "Supply.Plan", "delete": "Supply.Approve" }, "derived": ["read", "transition"] },
     "list": {
       "page": "/p/supply-annual-plans",
       "supply-annual-plans": {

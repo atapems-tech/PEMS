@@ -33,7 +33,7 @@
       { "slug": "buyer", "type": "user", "title": { "fa": "کارشناس خرید", "en": "Buyer" }, "default": "$user" },
       { "slug": "status", "type": "status" }
     ],
-    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Route", "edit": "Supply.Route", "delete": "Supply.Approve" }, "derived": "read" },
+    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Route", "edit": "Supply.Route", "delete": "Supply.Approve" }, "derived": ["read", "transition"] },
     "list": {
       "page": "/p/supply-routes",
       "supply-routes": {
