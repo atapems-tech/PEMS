@@ -3,13 +3,21 @@
   "key": "reliability.functional-failure",
   "appKey": "core",
   "version": 1,
-  "title": { "en": "Functional failure", "fa": "خرابی عملکردی" },
+  "title": { "en": "Functional failure", "fa": "خرابی کارکردی" },
   "description": {
     "en": "The ways an equipment class fails its functional requirement, on the FunctionalFailures table.",
-    "fa": "راه‌هایی که یک کلاس تجهیز الزام عملکردی خود را برآورده نمی‌کند، روی جدول FunctionalFailures."
+    "fa": "راه‌هایی که یک کلاس تجهیز الزام کارکردی خود را برآورده نمی‌کند، روی جدول FunctionalFailures."
   },
   "payload": {
     "model": { "module": "reliability", "slug": "functional-failure", "titleField": "title" },
+    "shared": {
+      "words": [
+        { "field": "functional-requirement", "optionsFrom": "rcm-functional-requirement-options", "optionsArgs": { "equipmentClassId": "equipmentClassId" } },
+        "code",
+        "title",
+        { "field": "failure-definition", "kind": "textArea", "maxLength": 2000, "span": null }
+      ]
+    },
     "storage": {
       "adopt": { "table": { "name": "FunctionalFailures", "key": "FunctionalFailureId" }, "write": true, "system": ["created-at", "created-by", "is-active", "updated-by"] }
     },
@@ -17,7 +25,7 @@
       {
         "slug": "functional-requirement",
         "type": "lookup",
-        "title": { "en": "Functional requirement", "fa": "کارکرد الزامی" },
+        "title": { "en": "Functional requirement", "fa": "الزام کارکردی" },
         "target": "reliability.functional-requirement",
         "required": true
       },
@@ -43,7 +51,8 @@
           "where": { "is-active": true, "functional-requirement.equipment-class": "param:id" },
           "lookups": { "requirementCode": "functional-requirement.code" },
           "as": { "functionalFailureId": "id" }
-        }
+        },
+        "buttons": [{ "key": "edit", "url": "/f/rcm-functional-failure-edit?functionalFailureId={id}&equipmentClassId={{params.id}}" }]
       }
     },
     "form": {
@@ -51,7 +60,7 @@
         "title": { "en": "New functional failure", "fa": "خرابی کارکردی جدید" },
         "openIn": "dialog",
         "save": {
-          "title": { "en": "Create functional failure", "fa": "ایجاد شکست عملکردی" },
+          "title": { "en": "Create functional failure", "fa": "ایجاد خرابی کارکردی" },
           "success": { "en": "Functional failure created.", "fa": "خرابی کارکردی ساخته شد." },
           "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
           "handler": "record.create",
@@ -59,7 +68,7 @@
         },
         "reads": {
           "rcm-functional-requirement-options": {
-            "title": { "en": "RCM functional requirement choices", "fa": "گزینه‌های نیاز کارکردی" },
+            "title": { "en": "RCM functional requirement choices", "fa": "گزینه‌های الزام کارکردی" },
             "kind": "provider",
             "provider": "record-options",
             "model": "reliability.functional-requirement",
@@ -69,12 +78,44 @@
           }
         },
         "record": "equipmentClassId",
-        "fields": [
-          { "field": "functional-requirement", "optionsFrom": "rcm-functional-requirement-options", "optionsArgs": { "equipmentClassId": "equipmentClassId" } },
-          "code",
-          "title",
-          { "field": "failure-definition", "kind": "textArea", "maxLength": 2000, "span": null }
-        ]
+        "fields": [{ "use": "words" }]
+      },
+      "rcm-functional-failure-edit": {
+        "title": { "en": "Change a functional failure", "fa": "ویرایش خرابی کارکردی" },
+        "openIn": "dialog",
+        "save": {
+          "title": { "en": "Change a functional failure", "fa": "ویرایش خرابی کارکردی" },
+          "permission": "RCMFMEA.Edit",
+          "success": { "en": "Functional failure changed.", "fa": "خرابی کارکردی ویرایش شد." },
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
+          "steps": [
+            {
+              "as": "used",
+              "handler": "record.read",
+              "model": "reliability.fmea-item",
+              "match": { "functional-failure": "id" },
+              "where": { "analysis.is-active": true, "analysis.state": { "in": ["under-review", "approved"] } },
+              "optional": true,
+              "permission": "RCMFMEA.Edit",
+              "values": { "id": "field:functionalFailureId" }
+            },
+            { "use": "reliability.not-in-a-closed-fmea" },
+            { "as": "saved", "handler": "record.update", "id": "field:functionalFailureId", "gate": "edit" }
+          ]
+        },
+        "record": ["equipmentClassId", "functionalFailureId"],
+        "load": { "source": "rcm-functional-failure-form", "args": { "id": "param:functionalFailureId" } },
+        "reads": {
+          "rcm-functional-failure-form": {
+            "title": { "en": "Functional failure", "fa": "خرابی کارکردی" },
+            "description": { "en": "The saved values of one record for its form", "fa": "مقادیر ذخیره‌شده‌ی یک رکورد برای فرم آن" },
+            "permission": "RCMFMEA.Edit",
+            "fields": ["functionalRequirementId", "code", "title", "failureDefinition"],
+            "where": { "id": "param:id" },
+            "asStored": true
+          }
+        },
+        "fields": [{ "use": "words" }]
       }
     }
   }

@@ -53,6 +53,17 @@ public sealed class OfferedWhereItFitsShippedTests
     }
 
     [Theory]
+    [InlineData("TIME_BASED", null, true)]
+    [InlineData("OTHER", "Preventive", true)]
+    [InlineData("OTHER", null, false)]
+    [InlineData("NO_SCHEDULED_MAINTENANCE", null, false)]
+    public void A_decision_that_says_no_strategy_is_not_offered_to_be_applied(string decision, string? type, bool offered)
+    {
+        var apply = Objects(ShippedDefinitions.Payload("page", "rcm-fmea-class")).Single(o => (o["url"] as JsonValue)?.ToString().StartsWith("/f/rcm-decision-apply", StringComparison.Ordinal) == true);
+        Assert.Equal(offered, Holds((string)apply["showWhen"]!, ("status", "APPROVED"), ("decisionType", decision), ("strategyTypeName", type)));
+    }
+
+    [Theory]
     [InlineData("production.order", "/f/production-run-create", "state", "released", "planned")]
     [InlineData("production.run", "/f/production-run-record-input", "state", "in-progress", "completed")]
     [InlineData("production.run", "/f/production-run-record-output", "state", "in-progress", "planned")]

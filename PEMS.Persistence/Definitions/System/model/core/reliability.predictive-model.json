@@ -39,8 +39,8 @@
         "layout": "detail-page",
         "permission": "Reliability.View",
         "columns": [
-          { "key": "engineStatus", "header": { "en": "Engine", "fa": "موتور" }, "width": null, "labels": { "use": "reliability.data-words" } },
-          { "key": "productionModelStatus", "header": { "en": "Production model", "fa": "مدل تولید" }, "width": 160, "labels": { "use": "reliability.data-words" } },
+          { "key": "engineStatus", "header": { "en": "Engine", "fa": "موتور پیش‌بینی" }, "width": null, "labels": { "use": "reliability.data-words" } },
+          { "key": "productionModelStatus", "header": { "en": "Production model", "fa": "مدل عملیاتی" }, "width": 160, "labels": { "use": "reliability.data-words" } },
           { "key": "modelCount", "header": { "en": "Models", "fa": "مدل‌ها" }, "type": "number" },
           { "key": "validatedModelCount", "header": { "en": "Validated", "fa": "اعتبارسنجی‌شده" }, "width": 130, "type": "number" },
           { "key": "resultCount", "header": { "en": "Results", "fa": "نتایج" }, "type": "number" },
@@ -79,7 +79,7 @@
                       "en": "{validatedModelCount} model(s) with validation evidence are recorded, but not yet approved for full production use."
                     },
                     "none": {
-                      "fa": "هیچ مدل پیش‌بینانه‌ای هنوز با داده‌ی واقعی خرابی/نگهداری اعتبارسنجی نشده - معماری/زیرساخت آماده است، مدل تولیدی آماده نیست.",
+                      "fa": "هیچ مدل پیش‌بینانه‌ای هنوز با داده‌ی واقعی خرابی/نگهداری اعتبارسنجی نشده - معماری/زیرساخت آماده است، مدل عملیاتی آماده نیست.",
                       "en": "No predictive model is validated with real failure or maintenance data yet: the structure is ready, a production model is not."
                     }
                   }

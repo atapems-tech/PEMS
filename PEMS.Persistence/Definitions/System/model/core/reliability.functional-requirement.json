@@ -3,13 +3,27 @@
   "key": "reliability.functional-requirement",
   "appKey": "core",
   "version": 1,
-  "title": { "en": "Functional requirement", "fa": "الزام عملکردی" },
+  "title": { "en": "Functional requirement", "fa": "الزام کارکردی" },
   "description": {
     "en": "What an equipment class must do, the start of an RCM study, on the FunctionalRequirements table.",
     "fa": "کاری که یک کلاس تجهیز باید انجام دهد، آغاز مطالعه‌ی RCM، روی جدول FunctionalRequirements."
   },
   "payload": {
     "model": { "module": "reliability", "slug": "functional-requirement", "titleField": "title" },
+    "shared": {
+      "words": [
+        "code",
+        "title",
+        { "field": "required-function", "kind": "text", "maxLength": 500, "span": null },
+        { "field": "description", "kind": "textArea", "maxLength": 2000, "span": null }
+      ],
+      "code-once": [
+        {
+          "fields": ["equipment-class", "code"],
+          "message": { "en": "A functional requirement with this code already exists on this class.", "fa": "الزام کارکردی‌ای با همین کد از قبل روی این کلاس وجود دارد." }
+        }
+      ]
+    },
     "storage": {
       "adopt": {
         "table": { "name": "FunctionalRequirements", "key": "FunctionalRequirementId" },
@@ -22,47 +36,87 @@
       { "slug": "code", "maxLength": 50, "required": true },
       { "slug": "title", "maxLength": 200, "required": true },
       { "slug": "description", "multiline": true },
-      { "slug": "required-function", "title": { "en": "Required function", "fa": "کارکرد الزامی" }, "multiline": true }
+      { "slug": "required-function", "title": { "en": "Required function", "fa": "کارکرد موردنیاز" }, "multiline": true }
     ],
     "list": {
       "rcm-fmea-functional-requirements": {
         "title": { "en": "Functional requirements", "fa": "الزامات کارکردی" },
         "table": "def:related-table",
-        "columns": [{ "key": "label", "header": { "en": "Functional requirement", "fa": "الزام کارکردی" }, "width": 420 }],
+        "columns": [
+          { "key": "label", "header": { "en": "Functional requirement", "fa": "الزام کارکردی" }, "width": 300 },
+          { "key": "requiredFunction", "width": 280 },
+          { "key": "description", "width": 320 }
+        ],
         "args": { "idField": "functionalRequirementId", "id": "fr" },
         "rows": {
-          "fields": ["code", "title"],
+          "fields": ["code", "title", "requiredFunction", "description"],
           "sort": ["code"],
           "where": { "is-active": true, "equipment-class": "param:id" },
           "computed": [{ "name": "label", "expression": "row.code + \" - \" + row.title" }],
           "as": { "functionalRequirementId": "id" }
-        }
+        },
+        "buttons": [{ "key": "edit", "url": "/f/rcm-functional-requirement-edit?functionalRequirementId={id}&equipmentClassId={{params.id}}" }]
       }
     },
     "form": {
       "rcm-functional-requirement-create": {
-        "title": { "en": "New functional requirement", "fa": "کارکرد الزامی جدید" },
+        "title": { "en": "New functional requirement", "fa": "الزام کارکردی جدید" },
         "openIn": "dialog",
         "save": {
-          "title": { "en": "Create functional requirement", "fa": "ایجاد نیازمندی عملکردی" },
+          "title": { "en": "Create functional requirement", "fa": "ایجاد الزام کارکردی" },
           "success": { "en": "Functional requirement created.", "fa": "الزام کارکردی ساخته شد." },
           "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
           "handler": "record.create",
           "gate": "create",
-          "unique": [
-            {
-              "fields": ["equipment-class", "code"],
-              "message": { "en": "A functional requirement with this code already exists on this class.", "fa": "الزام کارکردی‌ای با همین کد از قبل روی این کلاس وجود دارد." }
-            }
-          ]
+          "unique": { "use": "code-once" }
         },
         "record": "equipment-class",
-        "fields": [
-          "code",
-          "title",
-          { "field": "required-function", "kind": "text", "maxLength": 500, "span": null },
-          { "field": "description", "kind": "textArea", "maxLength": 2000, "span": null }
-        ]
+        "fields": [{ "use": "words" }]
+      },
+      "rcm-functional-requirement-edit": {
+        "title": { "en": "Change a functional requirement", "fa": "ویرایش الزام کارکردی" },
+        "openIn": "dialog",
+        "save": {
+          "title": { "en": "Change a functional requirement", "fa": "ویرایش الزام کارکردی" },
+          "permission": "RCMFMEA.Edit",
+          "success": { "en": "Functional requirement changed.", "fa": "الزام کارکردی ویرایش شد." },
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
+          "steps": [
+            {
+              "as": "used",
+              "handler": "record.read",
+              "model": "reliability.functional-failure",
+              "match": { "functional-requirement": "id" },
+              "where": {
+                "id": {
+                  "inRows": {
+                    "model": "reliability.fmea-item",
+                    "take": "functional-failure",
+                    "where": { "analysis.is-active": true, "analysis.state": { "in": ["under-review", "approved"] } }
+                  }
+                }
+              },
+              "optional": true,
+              "permission": "RCMFMEA.Edit",
+              "values": { "id": "field:functionalRequirementId" }
+            },
+            { "use": "reliability.not-in-a-closed-fmea" },
+            { "as": "saved", "handler": "record.update", "id": "field:functionalRequirementId", "gate": "edit", "unique": { "use": "code-once" } }
+          ]
+        },
+        "record": ["equipmentClassId", "functionalRequirementId"],
+        "load": { "source": "rcm-functional-requirement-form", "args": { "id": "param:functionalRequirementId" } },
+        "reads": {
+          "rcm-functional-requirement-form": {
+            "title": { "en": "Functional requirement", "fa": "الزام کارکردی" },
+            "description": { "en": "The saved values of one record for its form", "fa": "مقادیر ذخیره‌شده‌ی یک رکورد برای فرم آن" },
+            "permission": "RCMFMEA.Edit",
+            "fields": ["code", "title", "requiredFunction", "description"],
+            "where": { "id": "param:id" },
+            "asStored": true
+          }
+        },
+        "fields": [{ "use": "words" }]
       }
     }
   }

@@ -107,6 +107,20 @@
         "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
         "columns": 2
       },
+      "not-in-a-closed-fmea": {
+        "as": "open",
+        "handler": "values.compute",
+        "refuse": [
+          {
+            "when": "values.used == 'true'",
+            "message": {
+              "en": "An FMEA under review or approved is built on this text, so it is not changed. Add a new one.",
+              "fa": "یک FMEA در حال بررسی یا تأییدشده بر این متن بنا شده است؛ پس ویرایش نمی‌شود. مورد جدیدی بیفزایید."
+            }
+          }
+        ],
+        "values": { "used": "step:used.found" }
+      },
       "analysis-to-review": {
         "use": "reliability.step-of-the-class",
         "with": {
@@ -165,10 +179,10 @@
     "access": {
       "functions-of-an-asset": {
         "models": ["reliability.functional-failure", "reliability.functional-requirement"],
-        "everyone": ["read", "create"],
+        "everyone": ["read", "create", "edit"],
         "derived": "none",
         "rowAccess": { "default": "none", "rules": [{ "permission": "RCMFMEA.View" }] },
-        "gates": { "create": { "permission": "RCMFMEA.Edit" } }
+        "gates": { "create": { "permission": "RCMFMEA.Edit" }, "edit": { "permission": "RCMFMEA.Edit" } }
       },
       "suggestions": {
         "models": ["reliability.ai-insight", "reliability.rcm-recommendation"],
@@ -481,10 +495,10 @@
                     "settings": { "variant": "minimal", "pageSize": 5 },
                     "idField": "engineStatus",
                     "columns": [
-                      { "key": "engineStatus", "header": { "en": "Engine", "fa": "موتور" }, "labels": { "use": "reliability.data-words" } },
+                      { "key": "engineStatus", "header": { "en": "Engine", "fa": "موتور پیش‌بینی" }, "labels": { "use": "reliability.data-words" } },
                       {
                         "key": "productionModelStatus",
-                        "header": { "en": "Production model", "fa": "مدل تولید" },
+                        "header": { "en": "Production model", "fa": "مدل عملیاتی" },
                         "width": 160,
                         "labels": { "use": "reliability.data-words" }
                       },
@@ -2061,7 +2075,7 @@
                       "blocks": [
                         {
                           "href": "/f/rcm-functional-requirement-create?equipmentClassId={{params.id|url}}",
-                          "text": { "en": "New functional requirement", "fa": "کارکرد الزامی جدید" }
+                          "text": { "en": "New functional requirement", "fa": "الزام کارکردی جدید" }
                         },
                         {
                           "href": "/f/rcm-functional-failure-create?equipmentClassId={{params.id|url}}",
@@ -2093,6 +2107,7 @@
                     "title": { "en": "FMEA analyses", "fa": "تحلیل‌های FMEA" },
                     "columns": [
                       { "key": "title", "header": { "en": "FMEA", "fa": "FMEA" }, "width": 240 },
+                      { "key": "description", "width": 240 },
                       { "key": "revision", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70, "type": "number" },
                       { "field": "statusText", "width": 120 },
                       { "key": "preparedBy", "width": 130 },
@@ -2131,6 +2146,7 @@
                     "columns": [
                       { "key": "analysisTitle", "header": { "en": "FMEA", "fa": "FMEA" }, "width": 180 },
                       { "field": "failureModeName", "width": 200 },
+                      { "key": "functionalFailureTitle", "header": { "en": "Functional failure", "fa": "خرابی کارکردی" }, "width": 180 },
                       { "key": "failureCauseName", "header": { "en": "Cause", "fa": "علت" }, "width": 150 },
                       { "key": "failureEffectName", "header": { "en": "Effect", "fa": "اثر" }, "width": 150 },
                       { "key": "failureConsequenceName", "header": { "en": "Consequence", "fa": "پیامد" }, "width": 150 },
@@ -2138,7 +2154,14 @@
                       { "key": "occurrence", "header": { "en": "O", "fa": "O" }, "width": 60, "type": "number" },
                       { "key": "detectability", "header": { "en": "D", "fa": "D" }, "width": 60, "type": "number" },
                       { "key": "riskPriorityNumber", "header": { "en": "RPN", "fa": "RPN" }, "width": 70, "type": "number" },
-                      { "key": "strategyTypeName", "header": { "en": "Strategy type", "fa": "نوع استراتژی" }, "width": 150 }
+                      { "key": "strategyTypeName", "header": { "en": "Strategy type", "fa": "نوع استراتژی" }, "width": 150 },
+                      { "key": "detectionMethod", "header": { "en": "Detection method", "fa": "روش کشف" }, "width": 200 },
+                      { "key": "existingControl", "header": { "en": "Existing control", "fa": "کنترل موجود" }, "width": 200 },
+                      { "key": "recommendedAction", "header": { "en": "Recommended action", "fa": "اقدام پیشنهادی" }, "width": 220 },
+                      {
+                        "width": 90,
+                        "actions": [{ "key": "edit", "url": "/f/rcm-fmea-edit-item?fmeaItemId={id}&equipmentClassId={{params.id}}", "showWhen": "row.analysisStatus == 'DRAFT'" }]
+                      }
                     ]
                   },
                   {
@@ -2164,6 +2187,7 @@
                     "title": { "en": "RCM analyses", "fa": "تحلیل‌های RCM" },
                     "columns": [
                       { "key": "revision", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70, "type": "number" },
+                      { "key": "fmeaTitle", "header": { "en": "Based on the FMEA", "fa": "بر پایه‌ی FMEA" }, "width": 220 },
                       { "field": "statusText", "width": 120 },
                       { "key": "preparedBy", "width": 130 },
                       { "key": "approvedBy", "width": 130 },
@@ -2201,16 +2225,22 @@
                       { "key": "strategyTypeName", "header": { "en": "Strategy type", "fa": "نوع استراتژی" }, "width": 150 },
                       { "key": "pmTemplateName", "header": { "en": "PM template", "fa": "الگوی PM" }, "width": 150 },
                       { "key": "consequenceText", "header": { "en": "Consequence", "fa": "پیامد" }, "width": 120 },
+                      { "key": "rationale", "header": { "en": "Rationale", "fa": "دلیل" }, "width": 260 },
                       { "field": "statusText", "width": 110 },
                       {
-                        "width": 220,
+                        "width": 260,
                         "actions": [
+                          {
+                            "key": "edit",
+                            "url": "/f/rcm-edit-decision?rcmDecisionId={id}&equipmentClassId={{params.id}}",
+                            "showWhen": "row.status == 'DRAFT' and row.rcmStatus == 'DRAFT'"
+                          },
                           { "key": "approve", "url": "/f/rcm-decision-approve?rcmDecisionId={id}&equipmentClassId={{params.id}}", "showWhen": "row.status == 'DRAFT'" },
                           {
                             "key": "apply",
                             "label": { "en": "Apply to equipment", "fa": "اعمال روی تجهیز" },
                             "url": "/f/rcm-decision-apply?rcmDecisionId={id}&equipmentClassId={{params.id}}",
-                            "showWhen": "row.status == 'APPROVED'"
+                            "showWhen": "row.status == 'APPROVED' and not (row.decisionType in ['NO_SCHEDULED_MAINTENANCE', 'OTHER'] and isEmpty(row.strategyTypeName))"
                           }
                         ]
                       }
