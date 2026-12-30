@@ -125,8 +125,6 @@
   <data name="Nav_Badge_MyWorkOverdue" xml:space="preserve"><value>My Work: overdue</value></data>
   <data name="Nav_Badge_NotificationsUnread" xml:space="preserve"><value>Unread notifications</value></data>
   <data name="Tm_Err_NotAuthorized" xml:space="preserve"><value>You are not allowed to do this.</value></data>
-  <data name="Tm_Err_InvalidSprint" xml:space="preserve"><value>Invalid sprint.</value></data>
-  <data name="Tm_Err_StaleOrder" xml:space="preserve"><value>The list changed meanwhile. Reload and try again.</value></data>
   <data name="Nav_TaskManager" xml:space="preserve"><value>Task Manager</value></data>
   <data name="جستجوی دیسیپلین..." xml:space="preserve"><value>Search disciplines...</value></data>
   <data name="هیچ دیسیپلینی یافت نشد" xml:space="preserve"><value>No discipline found</value></data>

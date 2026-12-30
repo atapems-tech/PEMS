@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
@@ -43,15 +42,6 @@ public static class RecordCreateFromValues
     public static TranslatableText? EmptyText(JsonObject parameters)
         => parameters[Empty] is JsonObject text ? text.Deserialize<TranslatableText>(PemsJson.Options) : null;
 
-    private static string? Text(object? result) => result switch
-    {
-        null => null,
-        DateTime d => d.ToString("s", CultureInfo.InvariantCulture),
-        bool b => b ? "true" : "false",
-        IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),
-        _ => result.ToString(),
-    };
-
     /// <summary>Writes the worked-out fields of one child row into <paramref name="row"/>: each expression of <c>values</c> over the source row and the step's
     /// values, converted as a posted text is. Null when all fit; else the name of the field whose value is unknown to the child, cannot be worked out or does
     /// not fit.</summary>
@@ -70,7 +60,7 @@ public static class RecordCreateFromValues
             object? result;
             try { result = ExpressionCompiler.Compile(Str(expression) ?? "", Roots).Evaluate(context); }
             catch (ExpressionException broken) { BrokenConditions.Told(broken); return name; }
-            var value = RecordValues.Convert(field, Text(result) is { Length: > 0 } text ? text : null, userName);
+            var value = RecordValues.Convert(field, RecordPosting.Filled(result), userName);
             if (value is EntityJson.NotConvertible) return name;
             row[field.Name] = value;
         }

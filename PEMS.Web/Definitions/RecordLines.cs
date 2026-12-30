@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
@@ -64,16 +63,6 @@ public static class RecordLines
         return rows;
     }
 
-    /// <summary>What an expression gives, as the text a field converts: a number without a group sign, true / false, else its text; empty is none.</summary>
-    public static string? Text(object? value) => value switch
-    {
-        null => null,
-        bool b => b ? "true" : "false",
-        double d => d.ToString("R", CultureInfo.InvariantCulture),
-        IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),
-        _ => value.ToString() is { Length: > 0 } s ? s : null,
-    };
-
     /// <summary>The values of one line (field to text), or null when the line is skipped.</summary>
     public static Dictionary<string, string?>? Work(JsonObject lines, IReadOnlyDictionary<string, object?> line, IReadOnlyDictionary<string, object?> found,
         DateTime now)
@@ -85,7 +74,7 @@ public static class RecordLines
             catch (ExpressionException broken) { BrokenConditions.Told(broken); }
         var worked = new Dictionary<string, string?>(StringComparer.Ordinal);
         foreach (var (field, expression) in lines["values"] as JsonObject ?? [])
-            try { worked[field] = Text(ExpressionCompiler.Compile(Str(expression) ?? "null", Roots).Evaluate(context)); }
+            try { worked[field] = RecordPosting.Filled(ExpressionCompiler.Compile(Str(expression) ?? "null", Roots).Evaluate(context)); }
             catch (ExpressionException broken) { BrokenConditions.Told(broken); worked[field] = null; }
         return worked;
     }
