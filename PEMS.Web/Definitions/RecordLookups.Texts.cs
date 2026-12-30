@@ -22,7 +22,7 @@ public static partial class RecordLookups
         if (source.Choices is { } own)   // a model's choice field holds its own choices
             return own.GroupBy(c => c.Value, StringComparer.Ordinal).ToDictionary(g => g.Key, g => (object?)g.First().Title(culture), StringComparer.Ordinal);
         var values = rows.Select(r => r.GetValueOrDefault(source.Name)).Where(v => v is not null).Select(v => EntityJson.Show(v)).Where(v => v.Length > 0);
-        return await ChoiceLabelsAsync(services, db, source, label, values.Distinct(StringComparer.Ordinal).Take(MaxIds).ToList(), roles, culture, ct);
+        return await ChoiceLabelsAsync(services, db, source, label, values.Distinct(StringComparer.Ordinal).ToList(), roles, culture, ct);
     }
 
     private static bool IsPersian(string? culture) => culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
@@ -35,8 +35,11 @@ public static partial class RecordLookups
         if (values.Count == 0 || source.List is null || await ListAsync(services, source.List, roles, ct) is not (var options, var name)) return labels;
         var shown = label.Length > 0 ? label : options.TitleField ?? "code";
         if (RecordFields.Of(options, shown) is null) throw new GridQueryException($"'{shown}' is not a field of {options.Key}.");
-        var (sql, p) = ListSql(options, name, shown, values);
-        foreach (var f in await RecordDb.RowsAsync(db, sql, p, ["code", "en", "fa"], ct))
+        foreach (var f in await InPartsAsync(values, part =>
+            {
+                var (sql, p) = ListSql(options, name, shown, part);
+                return RecordDb.RowsAsync(db, sql, p, ["code", "en", "fa"], ct);
+            }))
             labels.TryAdd(EntityJson.Show(f["code"]), RecordValues.Shown(f[IsPersian(culture) ? "fa" : "en"]));
         return labels;
     }
@@ -138,31 +141,31 @@ public static partial class RecordLookups
         IReadOnlyList<int> ids,
         IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
     {
-        var values = new Dictionary<int, Dictionary<string, object?>>();
-        if (ids.Count == 0) return values;
-        var (sql, p) = ValuesSql(target, names, ids, roles, userName, culture);
-        foreach (var f in await RecordDb.RowsAsync(db, sql, p, [.. names.Prepend("\u0001id")], ct))
-            values[(int)f["\u0001id"]!] = names.ToDictionary(n => n, n => RecordValues.Shown(f[n]), StringComparer.Ordinal);
-        return values;
+        var found = await InPartsAsync(ids, part =>
+        {
+            var (sql, p) = ValuesSql(target, names, part, roles, userName, culture);
+            return RecordDb.RowsAsync(db, sql, p, [.. names.Prepend("\u0001id")], ct);
+        });
+        return found.ToDictionary(f => (int)f["\u0001id"]!, f => names.ToDictionary(n => n, n => RecordValues.Shown(f[n]), StringComparer.Ordinal));
     }
 
     private static async Task<HashSet<int>> ExistingAsync(PEMSDbContext db, RecordModel target, IReadOnlyList<int> ids, CancellationToken ct)
     {
-        if (ids.Count == 0) return [];
         var id = RecordSql.Column(target, "id");
-        var found = await RecordDb.RowsAsync(db, $"SELECT {id} FROM {RecordSql.Quoted(target.Key)} WHERE {id} IN ({RecordDb.Marks(ids)});",
-            ids.Cast<object?>().ToList(), ["id"], ct);
+        var found = await InPartsAsync(ids, part => RecordDb.RowsAsync(db,
+            $"SELECT {id} FROM {RecordSql.Quoted(target.Key)} WHERE {id} IN ({RecordDb.Marks(part)});", part.Cast<object?>().ToList(), ["id"], ct));
         return [.. found.Select(f => (int)f["id"]!)];
     }
 
     internal static async Task<Dictionary<int, object?>> LabelsAsync(PEMSDbContext db, RecordModel target, string label, IReadOnlyList<int> ids,
         IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
     {
-        var labels = new Dictionary<int, object?>();
-        if (ids.Count == 0) return labels;
-        var (sql, p) = ValuesSql(target, [label], ids, roles, userName, culture);   // a row of the target the user may not see gives no label
-        var found = await RecordDb.RowsAsync(db, sql, p, ["id", "label"], ct);
-        foreach (var f in found) labels[(int)f["id"]!] = RecordValues.Shown(f["label"]);
-        return labels;
+        // a row of the target the user may not see gives no label
+        var found = await InPartsAsync(ids, part =>
+        {
+            var (sql, p) = ValuesSql(target, [label], part, roles, userName, culture);
+            return RecordDb.RowsAsync(db, sql, p, ["id", "label"], ct);
+        });
+        return found.ToDictionary(f => (int)f["id"]!, f => RecordValues.Shown(f["label"]));
     }
 }

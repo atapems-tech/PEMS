@@ -75,8 +75,16 @@ public static partial class RecordLookups
         return text.Length == 0 ? null : text;
     }
 
-    /// <summary>The most distinct ids labelled in one read.</summary>
-    public const int MaxIds = 500;
+    /// <summary>The most distinct ids or words one read asks for; more of them take more reads, so no row stays without its label.</summary>
+    public const int ReadSize = 500;
+
+    /// <summary>The rows <paramref name="read"/> gives for all the <paramref name="keys"/>, read in parts of <see cref="ReadSize"/>.</summary>
+    public static async Task<List<Dictionary<string, object?>>> InPartsAsync<T>(IEnumerable<T> keys, Func<T[], Task<List<Dictionary<string, object?>>>> read)
+    {
+        var rows = new List<Dictionary<string, object?>>();
+        foreach (var part in keys.Distinct().Chunk(ReadSize)) rows.AddRange(await read(part));
+        return rows;
+    }
 
     /// <summary>Checks <c>parameters.lookups</c>: each names a field among <paramref name="fields"/> (<paramref name="among"/> says which list, for the
     /// message).</summary>
@@ -241,7 +249,7 @@ public static partial class RecordLookups
             return;
         }
         if (source?.Type != "lookup" || label.Length == 0) throw new GridQueryException($"The lookup '{column}' is not set up.");
-        var ids = rows.Select(r => Id(r.GetValueOrDefault(source.Name))).OfType<int>().Distinct().Take(MaxIds).ToList();
+        var ids = rows.Select(r => Id(r.GetValueOrDefault(source.Name))).OfType<int>().Distinct().ToList();
         if (EntityLabel.IsTemplate(label) || l["columns"] is JsonObject || l["visibleAs"] is not null)
         {
             await WideAsync(services, db, source, l, column, label, ids, rows, roles, userName, culture, ct);
