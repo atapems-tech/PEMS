@@ -39,8 +39,9 @@
     }
 
     function titleOf(v, item) {
-        var end = Views.dateKey(Views.field(v, item, 'end'));
-        return Views.field(v, item, 'title') + ' (' + Views.dateKey(item[v.F.date]) + (end ? ' - ' + end : '') + ')';
+        var end = Views.dateKey(Views.field(v, item, 'end')), name = Views.formatter(v, v.calendar, { day: 'numeric', month: 'short', year: 'numeric' });
+        function written(key) { return name.format(Views.dayOf(key)); }
+        return Views.field(v, item, 'title') + ' (' + written(Views.dateKey(item[v.F.date])) + (end ? ' - ' + written(end) : '') + ')';
     }
 
     // ---- changing a bar

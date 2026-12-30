@@ -10,13 +10,13 @@
     function showCounts(counts) {
         badges.forEach(function (b) {
             var n = parseInt(counts[b.getAttribute('data-nav-badge')], 10) || 0;
-            b.textContent = n > 99 ? '99+' : (n > 0 ? String(n) : '');
+            b.textContent = n > 99 ? PemsDom.number(99) + '+' : (n > 0 ? PemsDom.number(n) : '');
             b.classList.toggle('d-none', n <= 0);
             var link = b.closest('.nav-link');
             if (link) {
                 var label = link.querySelector('.nav-label');
                 // a screen reader hears "title: 5", so the colour is not needed
-                b.setAttribute('aria-label', n > 0 ? (label ? label.textContent.trim() + ': ' : '') + n : '');
+                b.setAttribute('aria-label', n > 0 ? (label ? label.textContent.trim() + ': ' : '') + PemsDom.number(n) : '');
             }
         });
     }

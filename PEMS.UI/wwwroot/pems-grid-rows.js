@@ -144,7 +144,7 @@
     }
 
     function drawPager(g) {
-        var el = g.el, T = g.T, size = g.cfg.pageSize, last = pageCount(g), several = last > 1, number = Grid.number;
+        var el = g.el, T = g.T, size = g.cfg.pageSize, last = pageCount(g), several = last > 1, number = Dom.number;
         var page = g.logicalPage = Math.max(1, Math.min(g.logicalPage, last));
         el.pager.hidden = g.singleRow || !g.total;
         if (el.pager.hidden) return;

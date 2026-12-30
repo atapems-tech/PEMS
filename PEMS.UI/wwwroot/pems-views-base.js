@@ -37,7 +37,8 @@
 
     /** A formatter of days in a calendar (jalali or gregorian) and the language of the view. */
     function formatter(v, calendar, parts) {
-        var locale = calendar === 'jalali' ? 'fa-u-ca-persian-nu-latn' : (v.cfg.locale === 'fa' ? 'fa' : 'en') + '-u-ca-gregory-nu-latn';
+        var fa = v.cfg.locale === 'fa', locale = (fa || calendar === 'jalali' ? 'fa' : 'en') + (calendar === 'jalali' ? '-u-ca-persian' : '-u-ca-gregory')
+            + (fa ? '-nu-arabext' : '-nu-latn');
         return new Intl.DateTimeFormat(locale, Object.assign({ timeZone: 'UTC' }, parts));
     }
 

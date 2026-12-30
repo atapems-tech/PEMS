@@ -21,6 +21,8 @@ const Dom = context.window.PemsDom;
 
 assert.strictEqual(Dom.fmt('{0} of {1}, {0}', 3, '7'), '۳ of 7, ۳');   // a number in the digits of the page, a text as it is
 assert.strictEqual(Dom.fmt(null, 3), '');
+assert.deepStrictEqual([Dom.digits('08:05'), Dom.number(1234), Dom.day('2026-03-21T10:00:00'), Dom.moment('2026-03-21T10:05:00'), Dom.moment(null)],
+    ['۰۸:۰۵', '۱٬۲۳۴', '۱۴۰۵/۰۱/۰۱', '۱۴۰۵/۰۱/۰۱ ۱۰:۰۵', '']);
 assert.strictEqual(Dom.text(0), '0');
 assert.strictEqual(Dom.text(undefined), '');
 assert.strictEqual(Dom.normalize('  مدير\u200cيك  Test '), 'مدیریک test');
@@ -49,6 +51,20 @@ Dom.focusAgain(part(again), { href: '/f/gone', at: 5 });
 assert.deepStrictEqual(again.map((t) => t.focused), [1, 2]);
 assert.strictEqual(Dom.focusIn(part([link])), null);
 (async () => {
+    // a text is copied by the clipboard, else from the page; a no is told and leaves the text selected for the hand
+    const shown = { textContent: ' key ' }, selected = [], written = [];
+    let allowed = true;
+    context.window.getSelection = () => ({ selectAllChildren: (el) => selected.push(el) });
+    context.document.execCommand = () => allowed;
+    context.navigator = { clipboard: { writeText: (t) => { written.push(t); return Promise.resolve(); } } };
+    assert.strictEqual(await Dom.copy(shown), true);
+    assert.deepStrictEqual([written, selected.length], [['key'], 0]);
+    context.navigator = {};
+    assert.strictEqual(await Dom.copy(shown), true);
+    allowed = false;
+    assert.strictEqual(await Dom.copy(shown), false);
+    assert.deepStrictEqual(selected, [shown, shown]);
+
     assert.deepStrictEqual((await Dom.getJson('/d/x', { cache: 'no-store' })).items, [1]);
     assert.strictEqual(asked[0].options.cache, 'no-store');
     await Dom.postJson('/a/x', { id: 5 });

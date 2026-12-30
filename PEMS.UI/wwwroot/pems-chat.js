@@ -48,7 +48,7 @@
         if (!rows.length) return;
         rows.forEach(function (item) {
             var own = text(item[F.role] || '').toLowerCase() === user;
-            c.log.appendChild(bubble(own ? c.T.you : c.T.assistant, text(item[F.content]), own, text(item[F.time]).replace('T', ' ').slice(0, 16)));
+            c.log.appendChild(bubble(own ? c.T.you : c.T.assistant, text(item[F.content]), own, Dom.moment(item[F.time])));
         });
         c.log.scrollTop = c.log.scrollHeight;
     }

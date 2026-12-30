@@ -127,7 +127,7 @@
                 if (saved.form) adopt(form, saved.form, saved.url);
                 state.autoSaved = at;
                 if (!values.unsentFile) state.saved = at;
-                showSaved('saved', new Date().toTimeString().slice(0, 5));
+                showSaved('saved', window.PemsDom.digits(new Date().toTimeString().slice(0, 5)));
             }).catch(function () { showSaved('failed'); }).then(function () {
                 state.busy = false;
                 var submitter = waiting;

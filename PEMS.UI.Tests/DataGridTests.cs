@@ -413,6 +413,6 @@ public sealed class DataGridTests
         Assert.Contains("AbortController", js);
         Assert.Contains("Grid.syncHeader(g)", js);
         Assert.Contains("is-dropup", js);
-        Assert.Contains("PERSIAN_DATE", js);
+        Assert.Contains("Dom.day(v)", js);   // the calendar of the page, from pems-dom.js
     }
 }

@@ -77,7 +77,7 @@
     // ---- kanban: a card moved to another column posts its move fields, { id, to }
 
     function count(board) {
-        board.querySelectorAll('.pems-view__col').forEach(function (c) { slot(c, 'count').textContent = String(slot(c, 'list').children.length); });
+        board.querySelectorAll('.pems-view__col').forEach(function (c) { slot(c, 'count').textContent = Dom.number(slot(c, 'list').children.length); });
     }
 
     function moveToColumn(v, card, column) {

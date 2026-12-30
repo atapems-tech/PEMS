@@ -124,7 +124,7 @@
         box.setAttribute('data-span', v.span);
         daysOf(range, Math.min(7, range.days)).forEach(function (d) { slot(box, 'weekdays').appendChild(tpl('dv-cal-wd', { text: name.format(d) })); });
         daysOf(range, range.days).forEach(function (d) {
-            var cell = dayCell(v, d, String(dayNumber(v, d)));
+            var cell = dayCell(v, d, Dom.number(dayNumber(v, d)));
             cell.classList.toggle('is-other', !range.within(d));
             fillDay(v, cell, byDay[Views.iso(d)] || []);
             slot(box, 'grid').appendChild(cell);

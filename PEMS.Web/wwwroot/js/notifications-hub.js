@@ -9,7 +9,7 @@
         var badge = document.getElementById('notifBadge');
         if (!badge) return;
         count = parseInt(count, 10) || 0;
-        badge.textContent = count > 0 ? String(count) : '';
+        badge.textContent = count > 0 ? PemsDom.number(count) : '';
         badge.classList.toggle('d-none', count <= 0);
     }
 

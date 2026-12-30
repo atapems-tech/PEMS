@@ -20,6 +20,24 @@
     /** A number in the digits of the page. */
     function number(n) { return n.toLocaleString(isFa() ? 'fa-IR' : 'en'); }
 
+    /** A text with its digits in those of the page. */
+    function digits(v) { return isFa() ? text(v).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; }) : text(v); }
+
+    var persianDay = null;
+    try {
+        persianDay = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeZone: 'UTC', year: 'numeric', month: '2-digit', day: '2-digit' });
+    } catch (e) { /* a browser without the Persian calendar shows the date as it is stored */ }
+
+    /** A day (yyyy-MM-dd...) in the calendar and digits of the page. */
+    function day(v) {
+        var iso = text(v).slice(0, 10);
+        if (!isFa() || !persianDay || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+        try { return persianDay.format(new Date(iso + 'T12:00:00Z')); } catch (e) { return iso; }
+    }
+
+    /** A day and its time (yyyy-MM-ddTHH:mm...) in the calendar and digits of the page. */
+    function moment(v) { return (day(v) + ' ' + digits(text(v).slice(11, 16))).trim(); }
+
     function text(v) { return v === null || v === undefined ? '' : String(v); }
 
     /** The text with {0}, {1}... replaced by the values after it; a number (not a text of digits) in the digits of the page. */
@@ -145,6 +163,18 @@
         if (next) next.focus(options);
     }
 
+    // ---- the clipboard
+
+    /** Copies the text that an element shows; gives yes or no. Where the browser gives no clipboard (a page without https) the text is selected and copied
+        from there; on a no it stays selected, to be copied by hand. */
+    function copy(el) {
+        var board = navigator.clipboard, written = board && board.writeText ? board.writeText(el.textContent.trim()) : Promise.reject(new Error('no clipboard'));
+        return written.then(function () { return true; }, function () {
+            window.getSelection().selectAllChildren(el);
+            return document.execCommand('copy');
+        });
+    }
+
     // ---- start-up
 
     function ready(run) {
@@ -184,7 +214,7 @@
     }
 
     window.PemsDom = {
-        tpl: tpl, slot: slot, text: text, number: number, fmt: fmt, normalize: normalize, linkLabel: linkLabel, markBadge: markBadge, isFa: isFa,
+        tpl: tpl, slot: slot, text: text, number: number, digits: digits, day: day, moment: moment, fmt: fmt, copy: copy, normalize: normalize, linkLabel: linkLabel, markBadge: markBadge, isFa: isFa,
         isRtl: isRtl, valueOf: valueOf, isLocal: isLocal, withQuery: withQuery, token: token, getJson: getJson, getItems: getItems, getPage: getPage,
         getAll: getAll, postJson: postJson, control: control, controls: controls, linksTo: linksTo, focusIn: focusIn,
         focusAgain: focusAgain, ready: ready, mount: mount

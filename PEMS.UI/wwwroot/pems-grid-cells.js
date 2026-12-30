@@ -2,15 +2,11 @@
 (function () {
     'use strict';
 
-    var Dom = window.PemsDom, tpl = Dom.tpl, slot = Dom.slot, isFa = Dom.isFa;
+    var Dom = window.PemsDom, tpl = Dom.tpl, slot = Dom.slot;
     var Grid = window.PemsGridParts = window.PemsGridParts || {};
 
     var TONES = /^(success|danger|warning|info|primary|accent|neutral)$/;
     var DAY_MS = 86400000;
-    var PERSIAN_DATE = null;
-    try {
-        PERSIAN_DATE = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeZone: 'UTC', year: 'numeric', month: '2-digit', day: '2-digit' });
-    } catch (e) { /* a browser without the Persian calendar shows the date as it is stored */ }
 
     function own(map, key) { return map && Object.prototype.hasOwnProperty.call(map, key) ? map[key] : null; }
     function has(v) { return v !== null && v !== undefined && v !== ''; }
@@ -20,20 +16,6 @@
     function icon(classes, label) {
         var attrs = label === undefined ? { 'aria-hidden': 'true' } : { role: 'img', 'aria-label': label, title: label };
         return tpl('dg-row-icon', { icon: { attrs: Object.assign({ class: 'bi ' + classes }, attrs) } });
-    }
-
-    function numberText(n) { return n.toLocaleString(isFa() ? 'fa-IR' : 'en'); }
-
-    function dateText(v) {
-        var iso = String(v).slice(0, 10);
-        if (!isFa() || !PERSIAN_DATE || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
-        try { return PERSIAN_DATE.format(new Date(iso + 'T12:00:00Z')); } catch (e) { return iso; }
-    }
-
-    /** A day and its time (yyyy-MM-ddTHH:mm...) in the calendar and digits of the page. */
-    function momentText(v) {
-        var time = String(v).slice(11, 16);
-        return dateText(v) + ' ' + (isFa() ? time.replace(/\d/g, function (d) { return Grid.number(Number(d)); }) : time);
     }
 
     // ---- icon: one for true (icon), one for false (iconOff); with an action the icon is a button that runs it
@@ -85,11 +67,11 @@
         if (days < 0) text = n === 1 ? T.dayOverdue : T.daysOverdue;
         else if (days === 0) text = T.dueToday;
         else if (soon) text = n === 1 ? T.dayLeft : T.daysLeft;
-        return text.replace('{0}', isFa() ? numberText(n) : n);
+        return Dom.fmt(text, n);
     }
 
     function dueCell(g, c, item, v) {
-        var days = daysUntil(v), date = dateText(v);
+        var days = daysUntil(v), date = Dom.day(v);
         var overdue = days < 0 || !!(c.overdueField && item[c.overdueField]), soon = !overdue && days <= 2;
         var sign = overdue ? 'bi bi-exclamation-triangle ' : soon ? 'bi bi-clock ' : '';
         var cell = tpl('dg-cell-due', { text: dueText(g.T, days, soon) || date, icon: { attrs: { class: sign + 'pems-grid__due-icon' } } });
@@ -104,9 +86,9 @@
     function plainText(c, v) {
         if (v === null || v === undefined) return '';
         if (c.type === 'bool') return v ? '✓' : '';
-        if (c.type === 'date' || c.type === 'due-date') return dateText(v);
-        if (c.type === 'datetime') return momentText(v).trim();
-        if (c.type === 'number' && typeof v === 'number') return c.hideZero && v === 0 ? '—' : numberText(v);
+        if (c.type === 'date' || c.type === 'due-date') return Dom.day(v);
+        if (c.type === 'datetime') return Dom.moment(v);
+        if (c.type === 'number' && typeof v === 'number') return c.hideZero && v === 0 ? '—' : Dom.number(v);
         return valueLabel(c, v);
     }
 
@@ -170,5 +152,5 @@
         return cell;
     }
 
-    Object.assign(Grid, { has: has, icon: icon, number: numberText, dueText: dueText, toneOf: cellTone, plainText: plainText, cellFor: cellFor });
+    Object.assign(Grid, { has: has, icon: icon, dueText: dueText, toneOf: cellTone, plainText: plainText, cellFor: cellFor });
 })();

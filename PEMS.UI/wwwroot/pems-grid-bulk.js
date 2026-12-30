@@ -43,7 +43,7 @@
         /** Posts one part of the ids, then the next; the first refusal stops the rest and its reason stays in the status line. */
         function post(ids, from) {
             var next = Math.min(from + IDS_IN_PART, ids.length);
-            if (ids.length > IDS_IN_PART) say(fmt(g.T.showing, Grid.number(from + 1), Grid.number(next), Grid.number(ids.length)));
+            if (ids.length > IDS_IN_PART) say(fmt(g.T.showing, Dom.number(from + 1), Dom.number(next), Dom.number(ids.length)));
             return window.PemsFetch.answer(a.url, {
                 method: 'POST', body: JSON.stringify({ action: a.key, ids: ids.slice(from, next) }),
                 headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }
@@ -59,7 +59,7 @@
         }
         function send(ids) {
             if (!a.formUrl) return post(ids, 0);
-            if (ids.length > IDS_IN_ADDRESS) { say(fmt(g.T.tooMany, Grid.number(IDS_IN_ADDRESS))); return null; }
+            if (ids.length > IDS_IN_ADDRESS) { say(fmt(g.T.tooMany, Dom.number(IDS_IN_ADDRESS))); return null; }
             location.href = Dom.withQuery(a.formUrl, 'ids=' + ids.map(encodeURIComponent).join(','));
             return null;
         }
