@@ -165,7 +165,7 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
         var layoutRoot = (JsonObject)JsonNode.Parse(layout.PayloadJson)!["root"]!;
         var known = new HashSet<string>(StringComparer.Ordinal);
         CollectRegions(layoutRoot, known);
-        var regions = await ResolveRegionsAsync(root, page.Source.AppKey, problems, ct, page.Source.Key);
+        var regions = await ResolveRegionsAsync(root, page.Source.AppKey, request.Roles, problems, ct, page.Source.Key);
         foreach (var name in regions.Select(r => r.Key).Where(n => !known.Contains(n)))
             problems.Add($"The page fills the region \"{name}\", which the layout \"{layoutKey}\" does not have.");
 

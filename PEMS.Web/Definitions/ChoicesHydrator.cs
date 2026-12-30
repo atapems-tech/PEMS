@@ -12,7 +12,7 @@ public sealed class ChoicesHydrator(ParameterSettings settings) : IDefinitionHyd
     public async Task HydrateAsync(ResolvedDefinition definition, PipelineRequest request, CancellationToken ct = default)
     {
         if (definition.Source.Kind is not ("page" or "form") || definition.Payload is not JsonObject payload) return;
-        if (await settings.WithTextsAsync(payload, ct) is not JsonObject whole || ReferenceEquals(whole, payload)) return;
+        if (await settings.WithTextsAsync(payload, ct, request.Roles) is not JsonObject whole || ReferenceEquals(whole, payload)) return;
         foreach (var name in payload.Select(p => p.Key).ToList())
         {
             var value = whole[name];

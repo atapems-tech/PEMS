@@ -23,8 +23,9 @@ public sealed partial class ParameterSettings
     // "also": [ { value, label } ] for choices of the page itself, and "by": "slug" where the slug of a choice is posted (a step of a flow named by it)
     private const string Options = "options", Of = "of", Only = "only", Any = "any", Also = "also", By = "by", Slug = "slug";
 
-    /// <summary>The <paramref name="payload"/> with the texts, labels, choices and options it names by a field; the same object when it names none.</summary>
-    internal async Task<JsonNode?> WithTextsAsync(JsonNode? payload, CancellationToken ct)
+    /// <summary>The <paramref name="payload"/> with the texts, labels, choices and options it names by a field; the same object when it names none. The titles
+    /// of a value list are rows, so they are given only to <paramref name="roles"/> that may read the list.</summary>
+    internal async Task<JsonNode?> WithTextsAsync(JsonNode? payload, CancellationToken ct, IReadOnlyCollection<string>? roles = null)
     {
         var text = payload?.ToJsonString(PemsJson.Options) ?? "";
         var asked = NamedTexts().Matches(text).Concat(NamedChoices().Matches(text)).Select(m => m.Groups["field"].Value).ToHashSet(StringComparer.Ordinal);
@@ -34,7 +35,8 @@ public sealed partial class ParameterSettings
             new Dictionary<string, IReadOnlyList<RecordChoice>>(StringComparer.Ordinal));
         foreach (var named in asked)
             if (await FieldAsync(named.Split('.'), ct) is (var type, var field, var flow))
-                maps[named] = TextsOf(type, field, flow, named.EndsWith(".stored", StringComparison.Ordinal));
+                maps[named] = field is { Choices: null, List: { } list } ? roles is null ? null
+                        : TextsOf(await RecordLookups.ListChoicesAsync(services, list, roles, ct)) : TextsOf(type, field, flow, named.EndsWith(".stored", StringComparison.Ordinal));
         foreach (var named in lists)
             if (await FieldAsync(named.Split('.'), ct) is (var type, var field, var flow)) choices[named] = ChoicesOf(type, field, flow, live: true);
         return WithOptions(WithTexts(payload!, named => maps.GetValueOrDefault(named)), named => choices.GetValueOrDefault(named) ?? []);
@@ -112,7 +114,7 @@ public sealed partial class ParameterSettings
     public static JsonObject? TextsOf(RecordModel type, RecordField field, string? flowJson, bool stored = false)
     {
         var choices = ChoicesOf(type, field, flowJson);
-        if (field.Type != "status") return Map(choices.Select(c => (c.Value, c.En, c.Fa)));
+        if (field.Type != "status") return TextsOf(choices);
         return Map(stored ? choices.Select(c => (c.Slug, (string?)c.Value, (string?)null))
             : choices.Select(c => (c.Slug, c.En, c.Fa)).Concat(choices.Select(c => (c.Value, c.En, c.Fa))));
     }
@@ -127,6 +129,8 @@ public sealed partial class ParameterSettings
             .Select(s => (Slug: Str(s["slug"])!, Title: s["title"])).Select(s => new RecordChoice(s.Slug, Str(s.Title?["en"]), Str(s.Title?["fa"]))
                 { Value = words?.GetValueOrDefault(s.Slug) ?? s.Slug }).ToList();
     }
+
+    private static JsonObject? TextsOf(IEnumerable<RecordChoice> choices) => Map(choices.Select(c => (c.Value, c.En, c.Fa)));
 
     private static JsonObject? Map(IEnumerable<(string Value, string? En, string? Fa)> named)
     {

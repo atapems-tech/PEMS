@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
 using PEMS.Persistence.Context;
@@ -31,25 +32,50 @@ public static partial class RecordLookups
         IReadOnlyCollection<string> roles, string culture, CancellationToken ct)
     {
         var labels = new Dictionary<string, object?>(StringComparer.Ordinal);
-        if (values.Count == 0 || source.List is null) return labels;
-        // a model is the list itself; else the list may sit in a module bundle, it is found by its own key either way
-        var byModel = RecordSql.IsModel(source.List);
-        var listJson = byModel ? null : await ReferenceDataPart.FindAsync(services.GetRequiredService<IDefinitionStore>(), source.List, "core", ct);
-        var options = await services.GetRequiredService<RecordModelRegistry>()
-            .GetAsync(byModel ? source.List : Str(listJson is null ? null : JsonNode.Parse(listJson)?["model"]), ct);
-        if (options is null || options.Field("code") is null) return labels;
+        if (values.Count == 0 || source.List is null || await ListAsync(services, source.List, roles, ct) is not (var options, var name)) return labels;
         var shown = label.Length > 0 ? label : options.TitleField ?? "code";
         if (RecordFields.Of(options, shown) is null) throw new GridQueryException($"'{shown}' is not a field of {options.Key}.");
-        if (!await RecordAccess.CanReadAsync(services, options, roles, ct)) return labels;
-        var p = values.Cast<object?>().ToList();
-        var where = $"{RecordSql.Column(options, "code")} IN ({RecordDb.Marks(values)})";
-        if (options.Field("list") is not null && listJson is not null && ListName(listJson) is { } name)
-            where += $" AND {RecordSql.Column(options, "list")} = {RecordDb.Param(p, name)}";
-        var found = await RecordDb.RowsAsync(db,
-            $"SELECT {RecordSql.Column(options, "code")}, {RecordFields.Shown(options, shown, culture)} FROM {RecordSql.Quoted(options.Key)} WHERE {where} "
-            + $"ORDER BY {RecordSql.Column(options, "is-active")} DESC, {RecordSql.Column(options, "id")};", p, ["code", "label"], ct);
-        foreach (var f in found) labels.TryAdd(EntityJson.Show(f["code"]), RecordValues.Shown(f["label"]));
+        var (sql, p) = ListSql(options, name, shown, values);
+        foreach (var f in await RecordDb.RowsAsync(db, sql, p, ["code", "en", "fa"], ct))
+            labels.TryAdd(EntityJson.Show(f["code"]), RecordValues.Shown(f[IsPersian(culture) ? "fa" : "en"]));
         return labels;
+    }
+
+    /// <summary>The words of a value list with their titles in both languages; none for who may not read it, and where models have no tables.</summary>
+    internal static async Task<IReadOnlyList<RecordChoice>> ListChoicesAsync(IServiceProvider services, string list, IReadOnlyCollection<string> roles,
+        CancellationToken ct)
+    {
+        if (services.GetService<PEMSDbContext>() is not { } db || !db.Database.IsSqlServer()
+            || await ListAsync(services, list, roles, ct) is not (var options, var name)) return [];
+        var (sql, p) = ListSql(options, name, options.TitleField ?? "code", null);
+        return (await RecordDb.RowsAsync(db, sql, p, ["code", "en", "fa"], ct))
+            .Select(r => new RecordChoice(EntityJson.Show(r["code"]), r["en"] as string, r["fa"] as string)).ToList();
+    }
+
+    // the model that holds a value list, and the name of the list where the model holds several; null for who may not read it.
+    // a model is the list itself; else the list may sit in a module bundle, it is found by its own key either way
+    private static async Task<(RecordModel Options, string? Name)?> ListAsync(IServiceProvider services, string list, IReadOnlyCollection<string> roles,
+        CancellationToken ct)
+    {
+        var byModel = RecordSql.IsModel(list);
+        var listJson = byModel ? null : await ReferenceDataPart.FindAsync(services.GetRequiredService<IDefinitionStore>(), list, "core", ct);
+        var options = await services.GetRequiredService<RecordModelRegistry>()
+            .GetAsync(byModel ? list : Str(listJson is null ? null : JsonNode.Parse(listJson)?["model"]), ct);
+        return options?.Field("code") is null || !await RecordAccess.CanReadAsync(services, options, roles, ct) ? null
+            : (options, options.Field("list") is null ? null : ListName(listJson));
+    }
+
+    /// <summary>The read of a value list, <paramref name="shown"/> of each word in both languages: of <paramref name="values"/>, else of all. The words in use
+    /// come first. Pure.</summary>
+    public static (string Sql, List<object?> Parameters) ListSql(RecordModel options, string? name, string shown, IReadOnlyList<string>? values)
+    {
+        var p = (values ?? []).Cast<object?>().ToList();
+        var asked = new List<string>();
+        if (values is not null) asked.Add($"{RecordSql.Column(options, "code")} IN ({RecordDb.Marks(values)})");
+        if (name is not null) asked.Add($"{RecordSql.Column(options, "list")} = {RecordDb.Param(p, name)}");
+        return ($"SELECT {RecordSql.Column(options, "code")}, {RecordFields.Shown(options, shown, "en")}, {RecordFields.Shown(options, shown, "fa")} "
+            + $"FROM {RecordSql.Quoted(options.Key)}{(asked.Count == 0 ? "" : " WHERE " + string.Join(" AND ", asked))} "
+            + $"ORDER BY {RecordSql.Column(options, "is-active")} DESC, {RecordSql.Column(options, "id")};", p);
     }
 
     // the label (a template or a name), the extra columns and the visible flag of one lookup, from one read of the target rows

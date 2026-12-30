@@ -106,9 +106,10 @@ public sealed partial class PageRenderer
 
     /// <summary>The source of the searched filter <paramref name="field"/> of the page or of its template; null when there is none.</summary>
     public async Task<string?> SearchedFilterAsync(ResolvedDefinition page, string field, string appKey, CancellationToken ct)
-        => page.Payload is JsonObject root ? PageFilterChoices.SearchedSource(await ResolveRegionsAsync(root, appKey, [], ct, page.Source.Key), field) : null;
+        => page.Payload is JsonObject root ? PageFilterChoices.SearchedSource(await ResolveRegionsAsync(root, appKey, null, [], ct, page.Source.Key), field) : null;
 
-    private async Task<JsonObject> ResolveRegionsAsync(JsonObject root, string appKey, List<string> problems, CancellationToken ct, string? pageKey = null)
+    private async Task<JsonObject> ResolveRegionsAsync(JsonObject root, string appKey, IReadOnlyCollection<string>? roles, List<string> problems,
+        CancellationToken ct, string? pageKey = null)
     {
         var regions = new JsonObject();
         if (Str(root["template"]) is { } key)
@@ -119,7 +120,7 @@ public sealed partial class PageRenderer
                 try
                 {
                     // ${page} defaults take the page key
-                    foreach (var (name, list) in ComponentTemplate.ExpandRegions(await PieceAsync(definition, ct),
+                    foreach (var (name, list) in ComponentTemplate.ExpandRegions(await PieceAsync(definition, roles, ct),
                         root["args"] as JsonObject, pageKey))
                         regions[name] = list?.DeepClone();
                 }
