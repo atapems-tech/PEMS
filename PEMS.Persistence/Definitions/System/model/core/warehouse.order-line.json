@@ -204,18 +204,6 @@
         "fields": [{ "field": "inspection-plan", "name": "inspectionTestPlanId", "optionsFrom": "qc-itp-options", "searched": true }],
         "columns": 1
       }
-    },
-    "sources": {
-      "irn-order-lines": {
-        "title": { "en": "Lines of the order of a receipt", "fa": "ردیف‌های سفارش یک رسید" },
-        "permission": "IRN.Create",
-        "kind": "provider",
-        "provider": "record-options",
-        "model": "warehouse.order-line",
-        "label": "{line-no} - {description}",
-        "order": "line-no",
-        "where": { "order": { "inRows": { "model": "warehouse.irn", "take": "purchase-order", "where": { "id": "param:id" } } } }
-      }
     }
   }
 }
