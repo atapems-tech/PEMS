@@ -123,6 +123,7 @@ public sealed class PipelinePermissionTests
         ["maintenance.failure-mode"] = "MaintenanceMasterData.View",
         ["maintenance.failure-cause"] = "MaintenanceMasterData.View",
         ["maintenance.failure-effect"] = "MaintenanceMasterData.View",
+        ["maintenance.failure-mechanism"] = "MaintenanceMasterData.View",
         ["maintenance.failure-consequence"] = "MaintenanceMasterData.View",
         ["maintenance.strategy-type"] = "MaintenanceStrategy.View",
         ["maintenance.strategy"] = "MaintenanceStrategy.View",

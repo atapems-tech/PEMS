@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "en": "Failure cause", "fa": "علت خرابی" },
   "description": {
-    "en": "The failure causes of the ISO 14224 catalogue on the FailureCauses table (read only): the causes a failure mode links.",
-    "fa": "علل خرابی کاتالوگ ISO 14224 روی جدول FailureCauses (فقط خواندنی): عللی که یک حالت خرابی به آن‌ها پیوند دارد."
+    "en": "The failure causes of the ISO 14224 catalogue on the FailureCauses table: the causes a failure mode links, each with its mechanisms.",
+    "fa": "علل خرابی کاتالوگ ISO 14224 روی جدول FailureCauses: عللی که یک حالت خرابی به آن‌ها پیوند دارد، هر کدام با مکانیزم‌هایش."
   },
   "payload": {
     "model": { "module": "maintenance", "slug": "failure-cause", "titleField": "name" },
@@ -22,18 +22,42 @@
       }
     },
     "fields": [
-      { "slug": "code", "maxLength": 50 },
-      { "slug": "name", "maxLength": 200, "twin": "name-fa" },
+      { "slug": "code", "maxLength": 50, "required": true },
+      { "slug": "name", "maxLength": 200, "twin": "name-fa", "required": true },
       { "slug": "name-fa", "maxLength": 200 },
-      { "slug": "display-order", "type": "number" },
+      { "slug": "display-order", "type": "number", "default": 0 },
       { "slug": "system-default", "type": "bool", "title": { "en": "Shipped row", "fa": "ردیف پیش‌فرض سامانه" }, "default": false },
       { "slug": "mechanisms", "title": { "en": "Failure mechanisms", "fa": "مکانیزم‌های خرابی" }, "maxLength": 2000 }
     ],
+    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code is already used.", "fa": "این کد قبلاً استفاده شده است." } }] },
     "access": {
-      "everyone": ["read"],
+      "everyone": ["read", "create", "edit"],
       "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
+      "gates": { "use": "maintenance.master-data-gates" },
       "grants": [{ "permission": "CMFinding.View" }, { "permission": "WorkOrder.View", "fields": ["code", "name", "display-order", "is-active"] }]
+    },
+    "list": {
+      "failure-causes": {
+        "use": "maintenance.catalogue-list",
+        "with": { "page": "failure-causes", "one": "failure cause", "oneFa": "علت خرابی", "en": "Failure causes", "fa": "علل خرابی" }
+      }
+    },
+    "form": {
+      "failure-causes": {
+        "use": "maintenance.catalogue-form",
+        "with": { "page": "failure-causes", "one": "failure cause", "en": "Failure cause", "fa": "علت خرابی" },
+        "reads": {
+          "failure-mechanism-options": {
+            "title": { "en": "Failure mechanisms", "fa": "مکانیزم‌های خرابی" },
+            "kind": "provider",
+            "provider": "record-options",
+            "model": "maintenance.failure-mechanism",
+            "label": "name"
+          }
+        },
+        "fields": [{ "use": "maintenance.catalogue-fields" }, { "field": "mechanisms", "kind": "multiSelect", "optionsFrom": "failure-mechanism-options", "maxLength": null }]
+      }
     }
   }
 }

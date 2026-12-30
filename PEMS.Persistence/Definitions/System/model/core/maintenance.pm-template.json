@@ -41,11 +41,12 @@
       { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false },
       { "slug": "display-order", "type": "number", "default": 0 }
     ],
+    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code is already used.", "fa": "این کد قبلاً استفاده شده است." } }] },
     "access": {
-      "everyone": ["read", "edit"],
+      "everyone": ["read", "create", "edit"],
       "derived": "none",
       "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
-      "gates": { "edit": { "permission": "MaintenanceMasterData.Edit" } },
+      "gates": { "use": "maintenance.master-data-gates" },
       "grants": [
         { "permission": "RCMFMEA.View", "fields": ["name", "is-active", "equipment-class"] },
         { "permission": "Equipment.View", "fields": ["equipment-class", "code", "name", "trigger-type", "interval-days", "is-active"] }
@@ -68,10 +69,41 @@
           ],
           "asStored": true,
           "as": { "pMTemplateId": "id" }
-        }
+        },
+        "buttons": [
+          { "key": "edit", "url": "/f/pm-template/{pMTemplateId}" },
+          {
+            "key": "toggle",
+            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
+            "url": "/f/mmd-toggle-p-m-template-active?id={pMTemplateId}",
+            "method": "get",
+            "confirm": null
+          }
+        ],
+        "buttonsWidth": 240
       }
     },
     "form": {
+      "pm-template": {
+        "use": "maintenance.catalogue-form",
+        "with": { "page": "maintenance-master-data", "one": "PM template", "en": "PM template", "fa": "قالب نگهداری پیشگیرانه" },
+        "fields": [
+          "code",
+          "name",
+          { "field": "name-fa" },
+          { "field": "equipment-class", "optionsFrom": "mmd-equipment-classes-choices" },
+          { "field": "maintenance-strategy-type", "optionsFrom": "rcm-strategy-type-options" },
+          { "field": "maintenance-type", "optionsFrom": "mmd-maintenance-types-choices" },
+          { "field": "trigger-type", "required": true, "default": "Calendar" },
+          { "field": "interval-days", "min": 1 },
+          { "field": "meter-type" },
+          { "field": "meter-interval" },
+          { "field": "applicable-criticality-classes" },
+          { "field": "standard-reference", "optionsFrom": "mmd-standards-choices" },
+          { "field": "description", "kind": "textArea" },
+          { "field": "display-order", "required": true, "default": 0 }
+        ]
+      },
       "mmd-toggle-p-m-template-active": {
         "use": "maintenance.toggle",
         "title": { "en": "Activate or deactivate PM template", "fa": "فعال یا غیرفعال کردن قالب نگهداری پیشگیرانه" },

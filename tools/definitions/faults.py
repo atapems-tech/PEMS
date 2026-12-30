@@ -65,6 +65,10 @@ ACCEPTED = {
         "forms/designer-set-scalar", "forms/designer-workflow-transition"],
     (12, "only the vendor's own installation signs a package, every other one refuses; docs/deployment/SCRUM-767-rehearsal names the addresses"): [
         "forms/packager-definitions", "forms/packager-feed", "forms/packager-feed-preview", "forms/packager-install", "forms/packager-update"],
+    (14, "links between two lists, chosen in the form of a failure mode or a failure cause"): [
+        "seed/maintenance-cause-mechanisms", "seed/maintenance-mode-causes"],
+    (14, "no right exists yet for who may keep these rows: a question to the owner"): [
+        "seed/permits-execution-requirement", "seed/permits-gas-limit", "seed/permits-gas-validity", "seed/permits-simops-rule"],
 }
 
 

@@ -23,7 +23,22 @@
       { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 200, "required": true },
       { "slug": "needs-confirmation", "type": "bool", "title": { "fa": "نیازمند تأیید", "en": "Needs confirmation" }, "default": false }
     ],
-    "access": { "everyone": ["read", "create"], "derived": "none" },
+    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
+    "list": {
+      "pc-admin-commodity-groups": {
+        "use": "part-catalogue.reference-list",
+        "with": { "page": "pc-admin-commodity-groups", "one": "commodity group", "oneFa": "گروه کالا", "en": "Commodity groups", "fa": "گروه‌های کالا" },
+        "columns": [{ "key": "code", "width": 160 }, { "key": "description", "width": 360 }, { "key": "needsConfirmation", "width": 160 }, { "key": "isActive", "width": 90 }],
+        "rows": { "fields": ["code", "description", "needsConfirmation", "isActive"], "search": ["code", "description"], "sort": ["code"] }
+      }
+    },
+    "form": {
+      "pc-admin-commodity-groups": {
+        "use": "part-catalogue.reference-form",
+        "with": { "page": "pc-admin-commodity-groups", "one": "commodity group", "en": "Commodity group", "fa": "گروه کالا" },
+        "fields": ["code", "description", { "field": "needs-confirmation", "kind": "switch" }]
+      }
+    },
     "sources": {
       "pc-admin-group-choices": {
         "title": { "en": "Part Catalogue: commodity groups", "fa": "کاتالوگ قطعه: گروه‌های کالایی" },

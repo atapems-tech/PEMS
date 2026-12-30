@@ -43,6 +43,7 @@ What no file says is derived from the model: lists, forms and pages by `ModelDef
 | A value that is refused | `rules` of the model, read by `RecordRules.cs` |
 | The text of a stored value | `RecordLookups.Texts.cs` for rows, `StandardTexts.cs` for a common word |
 | What a list says about a column | `ModelFieldLines.cs`, from the field |
+| Rows a module ships once and the customer keeps | a list and a form of their model, linked from the page of the module: the pieces `maintenance.catalogue-list` and `part-catalogue.reference-list` show how; `faults.py --class 14` finds one without |
 | A screen part in the browser | one script `PEMS.UI/wwwroot/pems-<part>.js` beside its component |
 
 ## Before you say it is done

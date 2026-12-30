@@ -55,7 +55,8 @@
                       { "href": "/f/qc-itp-create", "text": { "en": "New ITP", "fa": "ITP جدید" }, "permission": "Inspection.Create" },
                       { "href": "/f/qc-ncr-create", "text": { "en": "Raise an NCR", "fa": "ثبت NCR" }, "permission": "Inspection.Create" },
                       { "href": "/p/qc-itps", "text": { "en": "All ITPs", "fa": "همه ITP ها" } },
-                      { "href": "/p/qc-ncrs", "text": { "en": "All NCRs", "fa": "همه NCR ها" } }
+                      { "href": "/p/qc-ncrs", "text": { "en": "All NCRs", "fa": "همه NCR ها" } },
+                      { "href": "/p/qc-disciplines", "text": { "en": "Disciplines", "fa": "دیسیپلین‌ها" }, "permission": "quality.settings.write" }
                     ]
                   },
                   { "id": "counts", "component": "def:qc-open-ncr-count" },

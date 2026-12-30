@@ -7,8 +7,62 @@
   "description": { "en": "The disciplines of quality control, on the QCDisciplines table; read only.", "fa": "دیسیپلین‌های کنترل کیفیت، روی جدول QCDisciplines؛ فقط خواندنی." },
   "payload": {
     "model": { "module": "quality", "slug": "discipline", "titleField": "name" },
-    "storage": { "adopt": { "table": { "name": "QCDisciplines", "key": "QCDisciplineId" }, "write": false, "system": ["created-at", "created-by", "is-active", "updated-by"] } },
+    "storage": { "adopt": { "table": { "name": "QCDisciplines", "key": "QCDisciplineId" }, "write": true, "system": ["created-at", "created-by", "is-active", "updated-by"] } },
     "fields": [{ "slug": "code", "maxLength": 30, "required": true }, { "slug": "name", "maxLength": 150, "required": true }],
-    "access": { "everyone": ["read"], "derived": "none" }
+    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
+    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code is already used.", "fa": "این کد قبلاً استفاده شده است." } }] },
+    "list": {
+      "qc-disciplines": {
+        "title": { "en": "Disciplines of quality control", "fa": "دیسیپلین‌های کنترل کیفیت" },
+        "permission": "quality.settings.write",
+        "columns": [{ "key": "code", "width": 160 }, { "key": "name", "width": 360 }, { "key": "isActive", "width": 100 }],
+        "buttons": ["edit", "toggle"],
+        "buttonsWidth": 280,
+        "new": { "en": "New discipline", "fa": "دیسیپلین جدید" },
+        "rows": {
+          "title": { "en": "Disciplines of quality control, all rows", "fa": "دیسیپلین‌های کنترل کیفیت، همه‌ی ردیف‌ها" },
+          "permission": "quality.settings.write",
+          "fields": ["code", "name", "isActive"],
+          "search": ["code", "name"],
+          "sort": ["code"]
+        },
+        "actions": {
+          "qc-disciplines-toggle": {
+            "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
+            "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
+            "redirect": "/p/qc-disciplines",
+            "permission": "quality.settings.write",
+            "handler": "record.toggle"
+          }
+        }
+      }
+    },
+    "form": {
+      "qc-disciplines": {
+        "name": { "en": "New discipline", "fa": "دیسیپلین جدید" },
+        "warnOnLeave": true,
+        "create": {
+          "title": { "en": "New discipline", "fa": "دیسیپلین جدید" },
+          "submitLabel": { "en": "Create", "fa": "ایجاد" },
+          "save": {
+            "success": { "en": "Discipline created.", "fa": "دیسیپلین ایجاد شد." },
+            "redirect": "/p/qc-disciplines",
+            "permission": "quality.settings.write",
+            "handler": "record.create"
+          }
+        },
+        "edit": {
+          "title": { "en": "Edit discipline", "fa": "ویرایش دیسیپلین" },
+          "save": {
+            "title": { "en": "Edit discipline", "fa": "ویرایش دیسیپلین" },
+            "success": { "en": "Discipline saved.", "fa": "دیسیپلین ذخیره شد." },
+            "redirect": "/p/qc-disciplines",
+            "permission": "quality.settings.write",
+            "handler": "record.update"
+          }
+        },
+        "fields": ["code", "name"]
+      }
+    }
   }
 }
