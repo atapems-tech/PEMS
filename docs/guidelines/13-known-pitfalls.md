@@ -13,7 +13,7 @@ Read it before every push. Each fault happened here. **The numbers stay**; a mis
 - **117.** A search for `Name(` does not prove that a method is dead: `Select(X.Of)` calls it without brackets. Compile before you hand over deletions, or say that you did not.
 - **119.** A required member left out, or a changed signature, breaks its callers. Set every required member, search code and tests for callers, and give a new parameter a default.
 - **120.** A second enum or constant for one meaning splits it. Search before you add one.
-- **121.** A dump or temporary file came into a commit. Stage only your paths after `git status`. A script with quotes or `$` is a file, not an inline text.
+- **121.** A dump or temporary file came into a commit. Stage only your paths after `git status`; in a worktree with other helpers write the names yourself, a list taken from `git status` holds their files too. A script with quotes or `$` is a file, not an inline text.
 
 ## Access and security
 
