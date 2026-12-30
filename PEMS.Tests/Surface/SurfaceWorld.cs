@@ -175,9 +175,10 @@ internal sealed class SurfaceWorld : IDisposable
     public PEMS.Web.Navigation.MenuVisibility MenuVisibility
         => new(Pipeline(), _scope.GetRequiredService<DataSourceExecutor>(), Store, Access, new NavigationVisibilityOverrideService(Db), Db, _scope);
 
-    public PageRenderer Renderer(bool open = false, bool choices = false)
+    /// <param name="offered">The buttons are asked about the form or action they open, as in the product.</param>
+    public PageRenderer Renderer(bool open = false, bool choices = false, bool offered = false)
         => new(_ui.GetRequiredService<IPemsComponentRenderer>(), _ui.GetRequiredService<ComponentManifestCatalog>(), Store, data: null, access: open ? Open : Access,
-            choices: choices ? new ParameterSettings(_scope) : null);
+            actionExecutor: offered ? Actions() : null, choices: choices ? new ParameterSettings(_scope) : null);
 
     /// <summary>The action executor with the product's access and every registered handler (their gates answer in <see cref="ActionExecutor.AccessAsync"/>, which runs nothing).</summary>
     public ActionExecutor Actions() => new(Store, Access, Handlers.Values);

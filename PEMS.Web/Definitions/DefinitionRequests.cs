@@ -31,7 +31,11 @@ public interface IDataSourceProvider
 /// <summary>The values an action works on and who runs it.</summary>
 public sealed record ActionInvocation(IReadOnlyDictionary<string, string?> Values, string Culture, IReadOnlyCollection<string> Roles, string? UserName,
     JsonObject? Parameters = null, string? IpAddress = null, string? UserAgent = null,
-    IReadOnlyList<UploadedFile>? Files = null);
+    IReadOnlyList<UploadedFile>? Files = null)
+{
+    /// <summary>Only the right is asked, to offer a button: a step the run may skip (<c>when</c>) does not count.</summary>
+    public bool Offered { get; init; }
+}
 
 /// <summary>One value of a secret page: its label and the value (shown once, never stored).</summary>
 public sealed record SecretItem(TranslatableText Label, string Value);

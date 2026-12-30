@@ -127,6 +127,7 @@ public sealed partial class StepsAction(IServiceProvider services, IActionTransa
         var handlers = Handlers();
         foreach (var node in (invocation.Parameters?["steps"] as JsonArray ?? []).OfType<JsonObject>())
         {
+            if (invocation.Offered && node["when"] is not null) continue;
             if (Str(node["handler"]) is not { } key || !handlers.TryGetValue(key, out var handler)) continue;
             if (!DefinitionRoles.HasOne(handler.AllowedRoles, invocation.Roles)) return false;
             if (handler is IAccessGate<ActionInvocation> gate && !await gate.MayAsync(invocation with { Parameters = node["parameters"] as JsonObject }, ct))

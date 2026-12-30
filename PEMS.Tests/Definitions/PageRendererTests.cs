@@ -427,4 +427,52 @@ public sealed class PageRendererTests
         Assert.DoesNotContain("pin-delete", System.Net.WebUtility.HtmlDecode(reader.Html));
         Assert.Contains("file-pins", System.Net.WebUtility.HtmlDecode(reader.Html));
     }
+
+    private sealed class Beside(IDefinitionStore under, params PublishedDefinition[] items) : IDefinitionStore
+    {
+        public async Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
+            => items.FirstOrDefault(i => i.Kind == kind && i.Key == key) ?? await under.GetPublishedAsync(kind, key, appKey, ct);
+    }
+
+    [Fact]
+    public async Task A_button_without_a_right_of_its_own_is_offered_to_who_may_use_the_form_or_action_it_opens()   // SCRUM-1469
+    {
+        var provider = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
+        static PublishedDefinition Given(string kind, string key, string payload) => new(kind, key, "core", 1, payload, key);
+        const string Step = "\"handler\":\"test.pin-save\",\"parameters\":{}";
+        var store = new Beside(Files,
+            Given("form", "order", "{\"permission\":\"m.x.edit\",\"actionKey\":\"order-note\",\"fields\":[]}"),
+            Given("form", "order-close", "{\"actionKey\":\"order-shut\",\"fields\":[]}"),   // its action has the right
+            Given("form", "order-say", "{\"actionKey\":\"order-shut\",\"submitActions\":[{\"key\":\"note\",\"actionKey\":\"order-note\"}],\"fields\":[]}"),   // one of its buttons is open
+            Given("action", "order-shut", "{\"kind\":\"handler\",\"handler\":\"test.pin-save\"}"),
+            Given("action", "order-note", "{\"kind\":\"handler\",\"handler\":\"action.steps\",\"parameters\":{\"steps\":[{" + Step + ",\"when\":\"values.shut == 'yes'\"}]}}"),   // the run may skip the step
+            Given("action", "order-mark", "{\"kind\":\"handler\",\"handler\":\"action.steps\",\"parameters\":{\"steps\":[{" + Step + "}]}}"));
+        var access = new DefinitionGrants(new() { ["m.x.edit"] = ["Editor"], ["m.x.read"] = ["Editor", "Reader"] });
+        var gate = new EditorOnlyGate();
+        var steps = new StepsAction(new ServiceCollection().AddSingleton<IActionHandler>(gate).BuildServiceProvider(), null!);
+        var renderer = new PageRenderer(provider.GetRequiredService<IPemsComponentRenderer>(), provider.GetRequiredService<ComponentManifestCatalog>(), store, access: access,
+            actionExecutor: new ActionExecutor(store, access, [gate, steps]));
+        static string Button(string url, string own = "") => "{\"key\":\"b\",\"url\":\"" + url + "\"" + own + "}";
+        var page = Page("{\"content\":[{\"id\":\"grid\",\"component\":\"data-grid\",\"inputs\":{\"id\":\"g\",\"url\":\"/d/m.x\",\"columns\":[{\"key\":\"_actions\",\"type\":\"actions\",\"actions\":["
+            + string.Join(",", Button("/f/order/{id}"), Button("/f/order?id={id}&own=1", ",\"permission\":\"m.x.read\""), Button("/f/order-say"), Button("/a/order-mark?id={id}"), Button("/a/order-note"), Button("/p/orders"))
+            + "]}]}},"
+            + "{\"id\":\"links\",\"component\":\"content-blocks\",\"inputs\":{\"id\":\"l\",\"blocks\":[{\"type\":\"link\",\"href\":\"/f/order-close\",\"text\":{\"en\":\"Close\",\"fa\":\"x\"}}]}},"
+            + "{\"id\":\"new\",\"component\":\"button\",\"inputs\":{\"label\":{\"en\":\"NewButton\",\"fa\":\"x\"},\"href\":\"/f/order\"}}]}");
+
+        async Task<(string Html, List<string?> Buttons)> OfAsync(string role)
+        {
+            var parts = new Rendered();
+            var html = (await renderer.RenderAsync(page, Request(role), En, parts)).Html;
+            return (html, parts.Parts.Single(p => p.Component == "data-grid").Options["columns"]![0]!["actions"]!.AsArray().Select(a => (string?)a!["url"]).ToList());
+        }
+
+        var editor = await OfAsync("Editor");
+        Assert.Equal(6, editor.Buttons.Count);
+        Assert.Contains("NewButton", editor.Html);
+        Assert.Contains("/f/order-close", editor.Html);
+        var reader = await OfAsync("Reader");
+        Assert.Equal(["/f/order?id={id}&own=1", "/f/order-say", "/a/order-note", "/p/orders"], reader.Buttons);
+        Assert.DoesNotContain("NewButton", reader.Html);
+        Assert.DoesNotContain("/f/order-close", reader.Html);
+    }
 }

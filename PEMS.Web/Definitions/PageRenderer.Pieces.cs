@@ -36,9 +36,10 @@ public sealed partial class PageRenderer
     private async IAsyncEnumerable<string> PiecesAsync(JsonObject instance, string component, PageRender render, int depth)
     {
         var options = RuntimeValues.Substitute(ComponentSettings.Options(instance), render.Request) as JsonObject ?? [];   // settings, then inputs
-        await KeepPermittedActionsAsync(options, render);
-        await KeepRunnableActionAddressesAsync(options, render);   // no post the run would refuse
+        var filled = await KeepPermittedAsync(options, render);
+        await KeepUsableAddressesAsync(options, render);   // no post the run would refuse
         Observe(render.Id, instance, options, null);
+        if (!filled) yield break;
         var manifest = catalog.Get(component);
         // a legacy type is the variant
         if (options.ContainsKey(ComponentLook.LegacyVariant))

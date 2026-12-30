@@ -128,7 +128,7 @@ public sealed class SurfaceProofTests(SurfaceFixture fixture)
 
     /// <summary>
     /// corp-strategy as a record-type module that has every feature the losses need: the shipped package with a permission on a page part (the record part of the cost details), a permission on
-    /// a row action (the toggle of the actions grid, kept or dropped by the renderer's KeepPermittedActionsAsync) and a repeating-row field on the cost form (the module ships none of these today).
+    /// a row action (the toggle of the actions grid, kept or dropped by the renderer's KeepPermittedAsync) and a repeating-row field on the cost form (the module ships none of these today).
     /// </summary>
     private static PublishedDefinition? Base(PublishedDefinition d) => (d.Kind, d.Key) switch
     {
