@@ -209,7 +209,7 @@
           "description": { "en": "Rules over a whole record: validation and unique combinations.", "fa": "قاعده‌های کل رکورد: اعتبارسنجی و ترکیب‌های یکتا." },
           "tab": "rules",
           "properties": {
-            "validation": { "type": "array", "items": { "$ref": "#/inputs/rule.written" }, "description": { "en": "Expressions that must hold on save, each with its message.", "fa": "عبارت‌هایی که هنگام ذخیره باید برقرار باشند، هرکدام با پیام خود." } },
+            "validation": { "type": "array", "items": { "$ref": "#/inputs/rule.written" }, "description": { "en": "What must not be saved: each rule says when a save is refused, with the message the user sees.", "fa": "آنچه نباید ذخیره شود: هر قاعده می‌گوید چه وقت ذخیره رد می‌شود و کاربر چه پیامی می‌بیند." } },
             "unique": { "type": "array", "items": { "$ref": "#/inputs/model.unique" }, "description": { "en": "Combinations of fields that no two rows share: fields, message, where (only these rows; with own only for a row that is one of them itself), ignoreEmpty, whenChanged, and set for a rule only the writes that name it in rules ask.", "fa": "ترکیب فیلدهایی که هیچ دو ردیفی در آن مشترک نیستند: fields، message، where (فقط این ردیف‌ها؛ با own فقط برای ردیفی که خودش یکی از آن‌هاست)، ignoreEmpty، whenChanged و set برای قاعده‌ای که فقط نوشتنی می‌پرسد که آن را در rules نام ببرد." } },
             "let": { "$ref": "#/inputs/let", "description": { "en": "Parts of the expressions of all the rules by name; let.name puts one in.", "fa": "تکه‌های عبارت‌های همه‌ی قاعده‌ها به تفکیک نام؛ let.name یکی را جای می‌دهد." }, "type": "object", "additionalProperties": { "type": "string" } }
           }
@@ -489,7 +489,7 @@
       "screen": { "type": "string", "description": { "en": "The screen whose address it opens.", "fa": "صفحه‌نمایی که نشانی آن را باز می‌کند." } },
       "url": { "type": "string", "description": { "en": "A path of this site it opens.", "fa": "مسیری از همین سایت که باز می‌کند." } },
       "permission": { "of": "permissions", "type": "string", "description": { "en": "Only for what the page cannot know: the right that shows the link (several with |).", "fa": "فقط برای چیزی که صفحه نمی‌داند: مجوزی که پیوند را نشان می‌دهد (چند تا با |)." } },
-      "roles": { "type": "array", "items": { "type": "string" }, "description": { "en": "Only for what the page cannot know: the roles that see the link.", "fa": "فقط برای چیزی که صفحه نمی‌داند: نقش‌هایی که پیوند را می‌بینند." } },
+      "roles": { "type": "array", "items": { "type": "string", "of": "roles" }, "description": { "en": "Only for what the page cannot know: the roles that see the link.", "fa": "فقط برای چیزی که صفحه نمی‌داند: نقش‌هایی که پیوند را می‌بینند." } },
       "links": { "type": "array", "items": { "$ref": "#/inputs/menu.place.other" }, "description": { "en": "Several places in place of one, each written as this one.", "fa": "چند جایگاه به جای یکی، هر کدام به همین شکل." } }
     } },
     "action:access.check": { "type": "object", "description": { "en": "Asks the access rules (permission, scope, policy, separation of duties) and writes one audit row; a refusal stops the action.", "fa": "از قاعده‌های دسترسی (مجوز، محدوده، سیاست، تفکیکِ وظایف) می‌پرسد و یک ردیفِ ممیزی می‌نویسد؛ رد شدن اقدام را می‌بندد." }, "properties": {
@@ -728,7 +728,7 @@
       "provider": { "type": "string", "description": { "en": "The key of the registered provider that gives the rows or options.", "fa": "کلید فراهم‌کننده ثبت‌شده‌ای که ردیف‌ها یا گزینه‌ها را می‌دهد." } },
       "parameters": { "type": "object", "select": { "by": "provider", "in": "source:" }, "description": { "en": "The parameters of the part, as its handler, provider or component declares them.", "fa": "پارامترهای این بخش، همان‌گونه که هندلر، فراهم‌کننده یا مؤلفه آن اعلام می‌کند." } },
       "permission": { "type": "string", "of": "permissions", "description": { "en": "The right (Module.Action) to read the source, several with a bar between them: one is enough.", "fa": "مجوزِ (Module.Action) خواندنِ منبع؛ چند مجوز با خطِ عمودی میانشان: یکی کافی است." } },
-      "roles": { "type": "array", "description": { "en": "Only a user in one of these roles may use this part (beside the permission, when both are written).", "fa": "فقط کاربری که یکی از این نقش‌ها را دارد می‌تواند از این بخش استفاده کند (در کنار مجوز، اگر هر دو نوشته شده باشند)." }, "items": { "type": "string" } },
+      "roles": { "type": "array", "description": { "en": "Only a user in one of these roles may use this part (beside the permission, when both are written).", "fa": "فقط کاربری که یکی از این نقش‌ها را دارد می‌تواند از این بخش استفاده کند (در کنار مجوز، اگر هر دو نوشته شده باشند)." }, "items": { "type": "string", "of": "roles" } },
       "opened": { "type": "string", "description": { "en": "The action that runs after a page has read one row of a grid source: it gets the id of the row.", "fa": "کنشی که پس از خواندن یک ردیف از منبع جدولی اجرا می‌شود و شناسه ردیف را می‌گیرد." } },
       "let": { "$ref": "#/inputs/let", "description": { "en": "A name to an expression; the expressions here read it by its name.", "fa": "یک نام به یک عبارت؛ عبارت‌های همین‌جا آن را با نامش می‌خوانند." } }
     } },
@@ -745,7 +745,7 @@
       "redirectBack": { "type": "boolean", "description": { "en": "Go back to the address the form posted as returnUrl.", "fa": "بازگشت به نشانی‌ای که فرم به‌عنوان returnUrl فرستاده است." } },
       "confirm": { "type": ["object", "string"], "minProperties": 1, "additionalProperties": { "type": "string" }, "description": { "en": "The question asked before the action runs, in fa and en.", "fa": "پرسشی که پیش از اجرای کنش پرسیده می‌شود، به فارسی و انگلیسی." } },
       "stepUp": { "$ref": "#/inputs/action.stepUp", "description": { "en": "A security-key confirmation before the action: resource and action.", "fa": "تأیید با کلید امنیتی پیش از کنش: resource و action." } },
-      "roles": { "type": "array", "description": { "en": "Only a user in one of these roles may use this part (beside the permission, when both are written).", "fa": "فقط کاربری که یکی از این نقش‌ها را دارد می‌تواند از این بخش استفاده کند (در کنار مجوز، اگر هر دو نوشته شده باشند)." }, "items": { "type": "string" } }
+      "roles": { "type": "array", "description": { "en": "Only a user in one of these roles may use this part (beside the permission, when both are written).", "fa": "فقط کاربری که یکی از این نقش‌ها را دارد می‌تواند از این بخش استفاده کند (در کنار مجوز، اگر هر دو نوشته شده باشند)." }, "items": { "type": "string", "of": "roles" } }
     } },
     "action.stepUp": { "type": "object", "description": { "en": "The user confirms who they are again before the action runs.", "fa": "کاربر پیش از اجرای اقدام دوباره هویتش را تأیید می‌کند." }, "properties": {
       "resource": { "type": "string", "description": { "en": "The resource named in the audit of the confirmation.", "fa": "منبعی که در ممیزی این تأیید نام برده می‌شود." } },
@@ -1308,14 +1308,14 @@
     } },
     "permission-set.grant": { "type": "object", "description": { "en": "Which roles start with a permission.", "fa": "کدام نقش‌ها از آغاز یک مجوز را دارند." }, "properties": {
       "permission": { "type": "string", "of": "permissions", "description": { "en": "The permission the roles get (Module.Action).", "fa": "مجوزی که نقش‌ها می‌گیرند (Module.Action)." } },
-      "roles": { "type": "array", "description": { "en": "The roles that get it.", "fa": "نقش‌هایی که آن را می‌گیرند." }, "items": { "type": "string" } },
+      "roles": { "type": "array", "description": { "en": "The roles that get it.", "fa": "نقش‌هایی که آن را می‌گیرند." }, "items": { "type": "string", "of": "roles" } },
       "permissions": { "type": "array", "items": { "type": "string" }, "description": { "en": "Several permissions the same roles get, in place of permission.", "fa": "چند مجوز که همین نقش‌ها می‌گیرند، به جای permission." } },
       "keepActive": { "type": "boolean", "description": { "en": "Keeps a grant that an administrator turned on.", "fa": "اعطایی را که مدیر روشن کرده نگه می‌دارد." } }
     } },
     "permission-set.entity": { "type": "object", "description": { "en": "Who may write a table from a feed or an import. A table no set names is written by nobody.", "fa": "چه کسی از بسته‌ی داده یا ورود گروهی در یک جدول می‌نویسد. جدولی که هیچ مجموعه‌ای نام نبرده، نوشته نمی‌شود." }, "properties": {
       "create": { "type": "string", "description": { "en": "The permission to add rows; empty: everyone with the roles.", "fa": "مجوز افزودن ردیف؛ خالی: همه‌ی دارندگان نقش‌ها." } },
       "edit": { "type": "string", "description": { "en": "The permission to change rows; empty: everyone with the roles.", "fa": "مجوز تغییر ردیف؛ خالی: همه‌ی دارندگان نقش‌ها." } },
-      "roles": { "type": "array", "items": { "type": "string" }, "description": { "en": "The roles that may write; empty: every role with the permission.", "fa": "نقش‌هایی که می‌نویسند؛ خالی: هر نقشی که مجوز را دارد." } },
+      "roles": { "type": "array", "items": { "type": "string", "of": "roles" }, "description": { "en": "The roles that may write; empty: every role with the permission.", "fa": "نقش‌هایی که می‌نویسند؛ خالی: هر نقشی که مجوز را دارد." } },
       "fields": { "type": "array", "required": true, "items": { "type": "string" }, "description": { "en": "The fields that may be written.", "fa": "فیلدهایی که نوشته می‌شوند." } }
     } },
     "permission-set.replacement": { "type": "object", "description": { "en": "An old permission and what takes its place: who held the old one gets the new ones.", "fa": "یک مجوزِ قدیمی و جانشینش: دارندهٔ مجوزِ قدیمی مجوزهای تازه را می‌گیرد." }, "properties": {
@@ -1354,7 +1354,7 @@
     } },
     "effect.notify": { "type": "object", "description": { "en": "Tells people about the record, after the write or the move.", "fa": "پس از ذخیره یا گذار، دربارهٔ رکورد به افراد خبر می‌دهد." }, "include": ["notify.extended"], "properties": {
       "kind": { "type": "string", "description": { "en": "Always notify.", "fa": "همیشه notify." } },
-      "roles": { "type": "array", "description": { "en": "The roles: declared, or allowed for this part.", "fa": "نقش‌ها: اعلام‌شده، یا مجاز برای این بخش." }, "items": { "type": "string" } },
+      "roles": { "type": "array", "description": { "en": "The roles: declared, or allowed for this part.", "fa": "نقش‌ها: اعلام‌شده، یا مجاز برای این بخش." }, "items": { "type": "string", "of": "roles" } },
       "text": { "type": ["object", "string"], "minProperties": 1, "additionalProperties": { "type": "string" }, "description": { "en": "The text, in fa and en where it is shown to a user.", "fa": "متن؛ اگر به کاربر نشان داده شود به فارسی و انگلیسی." } }
     } },
     "gate": { "type": "object", "description": { "en": "A named row gate (access.gates): who may write a row. The row is first looked for under row access, then the gate is asked; without a gate only the permission counts.", "fa": "درگاهِ نام‌دارِ ردیف (access.gates): چه کسی می‌تواند ردیف را بنویسد. اول ردیف با دسترسی ردیفی پیدا می‌شود، بعد درگاه پرسیده می‌شود؛ بی درگاه فقط مجوز شرط است." }, "properties": {
@@ -1364,7 +1364,7 @@
       "anyOf": { "type": "array", "description": { "en": "One of these is enough: the name of a condition of access.conditions, or { on, gate }: the row the lookup on points to passes that gate of its own model.", "fa": "یکی از این‌ها کافی است: نام یک شرط از access.conditions، یا { on, gate }: ردیفی که فیلد مرجعِ on به آن اشاره دارد از آن درگاهِ مدل خودش می‌گذرد." }, "items": { "type": ["string", "object"], "properties": { "on": { "type": "string", "description": { "en": "The lookup that points to the row whose gate is asked.", "fa": "مرجعی که به ردیفی اشاره می‌کند که دروازه‌اش پرسیده می‌شود." } }, "gate": { "type": "string", "description": { "en": "The gate of the model of that row.", "fa": "دروازه مدل آن ردیف." } } } } },
       "message": { "$ref": "#/definitions/texts", "description": { "en": "The refusal shown when the gate does not pass.", "fa": "پیام ردی که هنگام عبورنکردن از دروازه نشان داده می‌شود." } },
       "values": { "description": { "en": "For a new record, which has no row yet: a condition over the posted values; { blank: field } holds when the field was posted empty.", "fa": "برای رکورد تازه که هنوز ردیفی ندارد: شرطی روی مقدارهای فرستاده‌شده؛ { blank: فیلد } وقتی برقرار است که فیلد خالی فرستاده شده باشد." }, "$ref": "#/inputs/gate.values" },
-      "roles": { "type": "array", "description": { "en": "Role names; the user must be in one of them.", "fa": "نام نقش‌ها؛ کاربر باید یکی از آن‌ها را داشته باشد." }, "items": { "type": "string" } },
+      "roles": { "type": "array", "description": { "en": "Role names; the user must be in one of them.", "fa": "نام نقش‌ها؛ کاربر باید یکی از آن‌ها را داشته باشد." }, "items": { "type": "string", "of": "roles" } },
       "refused": { "$ref": "#/inputs/gate.refused", "description": { "en": "What is written when an action under the gate is refused.", "fa": "آنچه هنگام رد شدن کنشی زیر این دروازه نوشته می‌شود." } }
     } },
     "gate.refused": { "type": "object", "description": { "en": "The row a refused action leaves, written after everything else was undone. Its expressions read record, posted, user and step (step.by: row, permission or rule).", "fa": "ردیفی که اقدامِ ردشده بر جا می‌گذارد و پس از برگشتِ همه‌چیز نوشته می‌شود. عبارت‌هایش record، posted، user و step را می‌خوانند (step.by: ‏row، permission یا rule)." }, "properties": {
@@ -1666,7 +1666,7 @@
     } },
     "model.grant": { "type": "object", "description": { "en": "One entry of access.grants: who reads which fields.", "fa": "یک مورد از access.grants: چه کسی کدام فیلدها را می‌خواند." }, "properties": {
       "permission": { "of": "permissions", "type": "string", "description": { "en": "The permission (Module.Action) whose holders read the fields; or roles.", "fa": "مجوز (Module.Action) که دارندگانش فیلدها را می‌خوانند؛ یا roles." } },
-      "roles": { "type": "array", "items": { "type": "string" }, "description": { "en": "The roles that read the fields; or permission.", "fa": "نقش‌هایی که فیلدها را می‌خوانند؛ یا permission." } },
+      "roles": { "type": "array", "items": { "type": "string", "of": "roles" }, "description": { "en": "The roles that read the fields; or permission.", "fa": "نقش‌هایی که فیلدها را می‌خوانند؛ یا permission." } },
       "fields": { "type": "array", "items": { "type": "string" }, "description": { "en": "The fields of the model they read; every field when left out.", "fa": "فیلدهایی از مدل که می‌خوانند؛ بدون آن همه فیلدها." } }
     } },
     "model.grant.sources": { "type": "object", "description": { "en": "The sources of a grant: they show only fields the grant opens.", "fa": "منبع‌های یک اجازه: فقط فیلدهایی را نشان می‌دهند که اجازه باز کرده است." }, "asText": { "en": "Not written anywhere: the names of the inputs of a source a grant looks at; the source itself holds them.", "fa": "جایی نوشته نمی‌شود: نام ورودی‌هایی از منبع که اعطای دسترسی به آن‌ها نگاه می‌کند؛ خود منبع آن‌ها را دارد." }, "properties": {
@@ -1700,7 +1700,7 @@
       "grant": { "$ref": "#/inputs/rowAccess.grant", "description": { "en": "A row grant: who gets access through a value of the row.", "fa": "اعطای ردیفی: چه کسی از راه مقداری در ردیف دسترسی می‌گیرد." } }
     } },
     "rowAccess.rule": { "type": "object", "description": { "en": "One way to see rows: who (roles, permission or everyone) and which rows. A user sees the rows of every rule that fits; without a fitting rule, none.", "fa": "یک راهِ دیدنِ ردیف‌ها: چه کسی (نقش، مجوز یا همه) و کدام ردیف‌ها. کاربر ردیف‌های همهٔ قاعده‌هایی را می‌بیند که با او جور است؛ بی قاعدهٔ جور، هیچ." }, "properties": {
-      "roles": { "type": "array", "description": { "en": "The users with one of these roles.", "fa": "کاربرانی که یکی از این نقش‌ها را دارند." }, "items": { "type": "string" } },
+      "roles": { "type": "array", "description": { "en": "The users with one of these roles.", "fa": "کاربرانی که یکی از این نقش‌ها را دارند." }, "items": { "type": "string", "of": "roles" } },
       "where": { "description": { "en": "The rows the rule opens; left out, all rows.", "fa": "ردیف‌هایی که قاعده باز می‌کند؛ اگر نیاید، همهٔ ردیف‌ها." }, "$ref": "#/inputs/where" },
       "permission": { "type": "string", "of": "permissions", "description": { "en": "The users with this permission (Module.Action).", "fa": "کاربرانی که این مجوز (Module.Action) را دارند." } },
       "everyone": { "type": "boolean", "description": { "en": "true: every signed-in user.", "fa": "true: هر کاربرِ واردشده." } },
@@ -1730,7 +1730,7 @@
     } },
     "rule": { "type": "object", "description": { "en": "A check before a write: when when holds, the write is refused with message. Roots: values (what is saved), row (the stored record, empty on a create), settings, counts, lookups.", "fa": "بررسیِ پیش از ذخیره: وقتی when برقرار باشد ذخیره با message رد می‌شود. ریشه‌ها: values (آنچه ذخیره می‌شود)، row (رکورد ذخیره‌شده؛ در ایجاد خالی)، settings، counts، lookups." }, "properties": {
       "set": { "type": "string", "description": { "en": "The rule set the rule belongs to: it is asked only by a write that names the set in rules.", "fa": "مجموعه‌ای که قاعده به آن تعلق دارد: فقط نوشتنی آن را می‌پرسد که مجموعه را در rules نام ببرد." } },
-      "when": { "type": "string", "description": { "en": "An expression or condition: the part applies only when it holds.", "fa": "عبارت یا شرط: این بخش فقط وقتی برقرار باشد اعمال می‌شود." } },
+      "when": { "type": "string", "description": { "en": "The save is refused when this is true: values.amount <= 0 refuses an amount that is not above zero.", "fa": "وقتی این شرط درست باشد ذخیره رد می‌شود: values.amount <= 0 مبلغی را که بیشتر از صفر نیست رد می‌کند." } },
       "message": { "type": ["object", "string"], "minProperties": 1, "additionalProperties": { "type": "string" }, "description": { "en": "The text shown to the user, in fa and en; {name} shows a field, {root.name} a value of a root, {= expression} a worked-out value, never what the reader may not read.", "fa": "متنی که به کاربر نشان داده می‌شود، به فارسی و انگلیسی؛ {name} یک فیلد، {root.name} مقداری از یک ریشه و {= expression} مقدار محاسبه‌شده را نشان می‌دهد و هرگز آنچه خواننده اجازه‌ی دیدنش را ندارد." } },
       "field": { "type": "string", "of": "fields", "description": { "en": "The field of the form the message is shown at; left out, it is shown for the whole form.", "fa": "فیلدی از فرم که پیام کنارش نشان داده می‌شود؛ اگر نیاید پیام برای کل فرم است." } },
       "settings": { "type": "string", "description": { "en": "The settings model whose limits the rule reads as settings['field'], so that an administrator can change them.", "fa": "مدلِ تنظیماتی که قاعده حدهایش را با settings['field'] می‌خواند تا مدیر بتواند تغییرشان دهد." } },
@@ -1902,7 +1902,7 @@
       "title": { "$ref": "#/definitions/texts", "description": { "en": "The title, in fa and en.", "fa": "عنوان، به فارسی و انگلیسی." } },
       "from": { "type": "array", "description": { "en": "The statuses the move starts from.", "fa": "وضعیت‌هایی که گذار از آن‌ها شروع می‌شود." }, "items": { "type": "string", "of": "statuses" } },
       "to": { "of": "statuses", "type": "string", "description": { "en": "The status the record gets.", "fa": "وضعیتی که رکورد می‌گیرد." } },
-      "roles": { "type": "array", "description": { "en": "Who may take the move: one of these roles is enough.", "fa": "چه کسی می‌تواند گذار را انجام دهد: یکی از این نقش‌ها کافی است." }, "items": { "type": "string" } },
+      "roles": { "type": "array", "description": { "en": "Who may take the move: one of these roles is enough.", "fa": "چه کسی می‌تواند گذار را انجام دهد: یکی از این نقش‌ها کافی است." }, "items": { "type": "string", "of": "roles" } },
       "condition": { "type": "string", "description": { "en": "The condition under which the move is offered.", "fa": "شرطی که جابه‌جایی با آن عرضه می‌شود." } },
       "effects": { "type": "array", "items": { "$ref": "#/inputs/flow.effect" }, "description": { "en": "What the move does after it is taken.", "fa": "کاری که پس از انجام جابه‌جایی صورت می‌گیرد." } },
       "retired": { "type": "boolean", "description": { "en": "No longer offered; old rows keep it.", "fa": "دیگر عرضه نمی‌شود؛ ردیف‌های قدیمی آن را نگه می‌دارند." } },
@@ -2083,13 +2083,13 @@
       "field": { "of": "fields", "type": "string", "description": { "en": "set-field: the field that is written.", "fa": "set-field: فیلدی که نوشته می‌شود." }, "for": { "kind": ["set-field", "create-record"] } },
       "value": { "type": "string", "description": { "en": "set-field: the value, as an expression; now() is the time of the move.", "fa": "set-field: مقدار، به شکلِ عبارت؛ now()‎ زمانِ گذار است." }, "for": { "kind": ["set-field"] } },
       "model": { "of": "models", "type": "string", "description": { "en": "The model (module.slug) the effect writes to.", "fa": "مدلی (module.slug) که اثر در آن می‌نویسد." }, "for": { "kind": ["create-record", "update-records", "personal-rules"] } },
-      "roles": { "type": "array", "description": { "en": "The roles: declared, or allowed for this part.", "fa": "نقش‌ها: اعلام‌شده، یا مجاز برای این بخش." }, "items": { "type": "string" }, "for": { "kind": ["notify"] } },
+      "roles": { "type": "array", "description": { "en": "The roles: declared, or allowed for this part.", "fa": "نقش‌ها: اعلام‌شده، یا مجاز برای این بخش." }, "items": { "type": "string", "of": "roles" }, "for": { "kind": ["notify"] } },
       "text": { "type": "object", "description": { "en": "The text, in fa and en where it is shown to a user.", "fa": "متن؛ اگر به کاربر نشان داده شود به فارسی و انگلیسی." }, "minProperties": 1, "additionalProperties": { "type": "string" }, "for": { "kind": ["notify"] } },
-      "values": { "type": "object", "description": { "en": "create-record: field to an expression.", "fa": "create-record: فیلد به عبارت." }, "additionalProperties": { "type": "string" }, "for": { "kind": ["create-record"] } },
-      "match": { "type": "object", "description": { "en": "update-records: field of the target row to a field of the record, or to param:name for a posted value (nothing posted: no row).", "fa": "update-records: فیلدِ ردیفِ مقصد به فیلدِ رکورد، یا param:نام برای مقدارِ فرستاده‌شده (اگر نیاید: هیچ ردیف)." }, "additionalProperties": { "type": "string" }, "for": { "kind": ["update-records"] } },
+      "values": { "names": "fields", "type": "object", "description": { "en": "Each field of the new record with its value; the value is a formula: 'Closed' (a text in single quotes), record.amount (a field of this record) or now().", "fa": "هر فیلد رکورد تازه با مقدارش؛ مقدار یک فرمول است: 'Closed' (متن در گیومه‌ی تکی)، record.amount (فیلدی از همین رکورد) یا now()." }, "additionalProperties": { "type": "string" }, "for": { "kind": ["create-record"] } },
+      "match": { "names": "fields", "type": "object", "description": { "en": "update-records: field of the target row to a field of the record, or to param:name for a posted value (nothing posted: no row).", "fa": "update-records: فیلدِ ردیفِ مقصد به فیلدِ رکورد، یا param:نام برای مقدارِ فرستاده‌شده (اگر نیاید: هیچ ردیف)." }, "additionalProperties": { "type": "string" }, "for": { "kind": ["update-records"] } },
       "where": { "description": { "en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر." }, "$ref": "#/inputs/where", "for": { "kind": ["update-records", "personal-rules"] } },
       "exceptSelf": { "type": "boolean", "description": { "en": "update-records: the record itself is not changed.", "fa": "update-records: خودِ رکورد تغییر نمی‌کند." }, "for": { "kind": ["update-records"] } },
-      "set": { "type": "object", "description": { "en": "update-records: field to an expression.", "fa": "update-records: فیلد به عبارت." }, "additionalProperties": { "type": "string" }, "for": { "kind": ["update-records", "clone-record"] } },
+      "set": { "names": "fields", "type": "object", "description": { "en": "Each field that is written with its value; the value is a formula: 'Closed' (a text in single quotes), record.amount (a field of this record) or now().", "fa": "هر فیلدی که نوشته می‌شود با مقدارش؛ مقدار یک فرمول است: 'Closed' (متن در گیومه‌ی تکی)، record.amount (فیلدی از همین رکورد) یا now()." }, "additionalProperties": { "type": "string" }, "for": { "kind": ["update-records", "clone-record"] } },
       "transition": { "type": "string", "description": { "en": "The transition taken or named.", "fa": "جابه‌جایی‌ای که انجام یا نام برده می‌شود." }, "for": { "kind": ["update-records"] } },
       "counted": { "type": "object", "description": { "en": "For clone-record: text field to ending. The copy gets the value of the source with this ending and the next free count (T-1, T-1-R1, T-1-R2).", "fa": "برای clone-record: فیلد متنی به پسوند. نسخه‌ی تازه مقدار مبدأ را با این پسوند و شماره‌ی آزاد بعدی می‌گیرد (T-1، سپس T-1-R1 و T-1-R2)." }, "additionalProperties": { "type": "string" }, "for": { "kind": ["clone-record"] } },
       "children": { "type": "array", "description": { "en": "The child parts or child rows.", "fa": "بخش‌ها یا ردیف‌های فرزند." }, "items": { "$ref": "#/inputs/flow.effect.child" }, "for": { "kind": ["clone-record"] } },
@@ -2161,7 +2161,7 @@
       "inFileDuplicate": { "type": "string", "description": { "en": "A row repeated in the file: warn, error or use.", "fa": "ردیف تکراری در فایل: warn، error یا use." } },
       "conflictOn": { "type": "array", "description": { "en": "The fields whose difference from the saved row marks a conflict for the review.", "fa": "فیلدهایی که تفاوتشان با ردیفِ ذخیره‌شده در بازبینی تعارض شمرده می‌شود." }, "items": { "type": "string", "of": "fields" } },
       "commit": { "$ref": "#/inputs/import.profile.commit", "description": { "en": "How staged rows are committed: mode, groupBy, parentKey, partial, auto, flush.", "fa": "شیوه ثبت ردیف‌های مرحله‌ای: mode، groupBy، parentKey، partial، auto، flush." } },
-      "permissions": { "type": "object", "description": { "en": "The permissions: declared, or needed per step.", "fa": "مجوزها: اعلام‌شده، یا لازم برای هر گام." }, "properties": { "stage": { "type": "string", "of": "permissions", "description": { "en": "Who may upload a file.", "fa": "چه کسی می‌تواند فایل بارگذاری کند." } }, "commit": { "type": "string", "of": "permissions", "description": { "en": "Who may write the rows.", "fa": "چه کسی می‌تواند ردیف‌ها را بنویسد." } }, "discard": { "type": "string", "of": "permissions", "description": { "en": "Who may throw a batch away.", "fa": "چه کسی می‌تواند یک دسته را دور بیندازد." } }, "reject": { "type": "string", "of": "permissions", "description": { "en": "Who may reject a batch.", "fa": "چه کسی می‌تواند یک دسته را رد کند." } }, "read": { "type": "string", "of": "permissions", "description": { "en": "Who may see the batches.", "fa": "چه کسی می‌تواند دسته‌ها را ببیند." } }, "roles": { "type": "array", "items": { "type": "string" }, "description": { "en": "The roles that may use the import, beside the permissions.", "fa": "نقش‌هایی که می‌توانند از این ورود استفاده کنند، افزون بر مجوزها." } } } },
+      "permissions": { "type": "object", "description": { "en": "The permissions: declared, or needed per step.", "fa": "مجوزها: اعلام‌شده، یا لازم برای هر گام." }, "properties": { "stage": { "type": "string", "of": "permissions", "description": { "en": "Who may upload a file.", "fa": "چه کسی می‌تواند فایل بارگذاری کند." } }, "commit": { "type": "string", "of": "permissions", "description": { "en": "Who may write the rows.", "fa": "چه کسی می‌تواند ردیف‌ها را بنویسد." } }, "discard": { "type": "string", "of": "permissions", "description": { "en": "Who may throw a batch away.", "fa": "چه کسی می‌تواند یک دسته را دور بیندازد." } }, "reject": { "type": "string", "of": "permissions", "description": { "en": "Who may reject a batch.", "fa": "چه کسی می‌تواند یک دسته را رد کند." } }, "read": { "type": "string", "of": "permissions", "description": { "en": "Who may see the batches.", "fa": "چه کسی می‌تواند دسته‌ها را ببیند." } }, "roles": { "type": "array", "items": { "type": "string", "of": "roles" }, "description": { "en": "The roles that may use the import, beside the permissions.", "fa": "نقش‌هایی که می‌توانند از این ورود استفاده کنند، افزون بر مجوزها." } } } },
       "template": { "$ref": "#/inputs/import.profile.template" },
       "statuses": { "type": "object", "description": { "en": "The outcomes a staged row can have and their texts.", "fa": "نتیجه‌هایی که یک ردیفِ بازبینی می‌تواند داشته باشد، با متنشان." }, "additionalProperties": { "type": "string" } },
       "actions": { "type": "object", "description": { "en": "An outcome to its action text.", "fa": "هر نتیجه به متن کنش آن." }, "additionalProperties": { "type": "string" } },
@@ -2858,7 +2858,7 @@
     } },
     "source:record-audit": { "type": "object", "description": { "en": "The changes of one record from the audit log, newest first; asked with ?f.id=. The reader needs the read right and must see the record.", "fa": "تغییرهای یک رکورد از گزارشِ ممیزی، تازه‌ترین در ابتدا؛ با ‎?f.id=‎ خوانده می‌شود. خواننده حق خواندن می‌خواهد و باید رکورد را ببیند." }, "properties": {
       "model": { "type": "string", "description": { "en": "The model (module.slug) this part works on.", "fa": "مدلی (module.slug) که این بخش روی آن کار می‌کند." } },
-      "roles": { "type": "array", "items": { "type": "string" }, "description": { "en": "The roles that may read the history, beside the read right of the record.", "fa": "نقش‌هایی که افزون بر حق دیدن رکورد می‌توانند تاریخچه را ببینند." } },
+      "roles": { "type": "array", "items": { "type": "string", "of": "roles" }, "description": { "en": "The roles that may read the history, beside the read right of the record.", "fa": "نقش‌هایی که افزون بر حق دیدن رکورد می‌توانند تاریخچه را ببینند." } },
       "limit": { "type": "number", "description": { "en": "The most rows, 1 to 500; 100 when left out.", "fa": "بیشترین ردیف، ۱ تا ۵۰۰؛ اگر نیاید ۱۰۰." } },
       "also": { "type": "array", "description": { "en": "Other entities whose audit rows carry the same key.", "fa": "موجودیت‌های دیگری که ردیف‌های ممیزی‌شان همان کلید را دارند." }, "items": { "type": "string" } },
       "fields": { "type": "array", "description": { "en": "Only the changes of these columns, as the audit log names them.", "fa": "فقط تغییرهای این ستون‌ها، با نامی که در گزارش ممیزی نوشته شده است." }, "items": { "type": "string" } },
@@ -3303,7 +3303,7 @@
       "override": { "type": "array", "items": { "type": "string" }, "description": { "en": "Roles that may take the move against this rule; each such move is written to the log.", "fa": "نقش‌هایی که می‌توانند با وجود این قاعده گذار را انجام دهند؛ هر بار در لاگ ثبت می‌شود." } }
     } },
     "flow.vote.participants": { "type": "object", "include": ["flow.vote.each"], "description": { "en": "Who votes in a status, in one of these ways.", "fa": "چه کسانی در یک وضعیت رأی می‌دهند، به یکی از این راه‌ها." }, "properties": {
-      "roles": { "type": "array", "items": { "type": "string" }, "description": { "en": "The roles that vote.", "fa": "نقش‌هایی که رأی می‌دهند." } },
+      "roles": { "type": "array", "items": { "type": "string", "of": "roles" }, "description": { "en": "The roles that vote.", "fa": "نقش‌هایی که رأی می‌دهند." } },
       "field": { "type": "string", "of": "fields", "description": { "en": "The field of the record that names the person who votes.", "fa": "فیلدی از رکورد که رأی‌دهنده را نام می‌برد." } },
       "given": { "type": "boolean", "description": { "en": "true: the step that enters the status names the voters in its value participants.", "fa": "true: گامی که وارد وضعیت می‌شود رأی‌دهندگان را در مقدار participants خود نام می‌برد." } }
     } },
@@ -3323,7 +3323,7 @@
     "notify.target": { "type": "object", "description": { "en": "Who is told: one of these ways.", "fa": "به چه کسی خبر داده می‌شود: یکی از این راه‌ها." }, "properties": {
       "employee": { "type": "string", "description": { "en": "The field that names an employee.", "fa": "فیلدی که یک کارمند را نام می‌برد." } },
       "user": { "type": "string", "description": { "en": "The field that names a user.", "fa": "فیلدی که یک کاربر را نام می‌برد." } },
-      "roles": { "type": "array", "items": { "type": "string" }, "description": { "en": "Everyone in one of these roles.", "fa": "همه کسانی که یکی از این نقش‌ها را دارند." } },
+      "roles": { "type": "array", "items": { "type": "string", "of": "roles" }, "description": { "en": "Everyone in one of these roles.", "fa": "همه کسانی که یکی از این نقش‌ها را دارند." } },
       "candidates": { "type": "boolean", "description": { "en": "true: the people chosen for the open task of the record.", "fa": "true: کسانی که برای کار باز رکورد انتخاب شده‌اند." } },
       "department": { "type": "string", "description": { "en": "The name of a department; its people are told.", "fa": "نام یک واحد؛ به افراد آن خبر داده می‌شود." } },
       "discipline": { "type": "string", "description": { "en": "The code of a discipline; its people are told.", "fa": "کد یک دیسیپلین؛ به افراد آن خبر داده می‌شود." } },
@@ -3675,7 +3675,8 @@
       "rowLabelField": { "type": "string", "description": { "en": "The text of the row.", "fa": "متن ردیف." } },
       "columnLabelField": { "type": "string", "description": { "en": "The text of the column.", "fa": "متن ستون." } },
       "idField": { "type": "string", "description": { "en": "The id of the row behind a cell.", "fa": "شناسه‌ی ردیف پشت هر خانه." } },
-      "sort": { "type": "string", "description": { "en": "The order of the rows.", "fa": "ترتیب ردیف‌ها." } }
+      "sort": { "type": "string", "description": { "en": "The order of the rows.", "fa": "ترتیب ردیف‌ها." } },
+      "bands": { "type": "string", "description": { "en": "The local address of the rows { from, to, tone } that colour a cell, for limits kept in a record.", "fa": "نشانی محلی ردیف‌های { from, to, tone } که خانه را رنگ می‌کنند، برای مرزهایی که در یک رکورد نگه داشته می‌شوند." } }
     } },
     "binding.filterOption": { "type": "object", "required": ["field", "source", "valueField"], "description": { "en": "The choices of one filter.", "fa": "گزینه‌های یک فیلتر." }, "properties": {
       "field": { "type": "string", "description": { "en": "The name of the filter.", "fa": "نام فیلتر." } },
@@ -3919,7 +3920,7 @@
       "url": { "type": "string", "description": { "en": "A path of this site it opens.", "fa": "نشانی‌ای از همین سایت که باز می‌کند." } },
       "newTab": { "type": "boolean", "description": { "en": "It opens in a new tab.", "fa": "در زبانه‌ی تازه باز می‌شود." } },
       "permission": { "type": "string", "of": "permissions", "description": { "en": "Only a user with this permission sees it.", "fa": "فقط کاربر دارای این مجوز آن را می‌بیند." } },
-      "roles": { "type": "array", "items": { "type": "string" }, "description": { "en": "Only users in one of these roles see it.", "fa": "فقط کاربران یکی از این نقش‌ها آن را می‌بینند." } }
+      "roles": { "type": "array", "items": { "type": "string", "of": "roles" }, "description": { "en": "Only users in one of these roles see it.", "fa": "فقط کاربران یکی از این نقش‌ها آن را می‌بینند." } }
     } },
     "menu.place.other": { "type": "object", "description": { "en": "One of several places in the menu.", "fa": "یکی از چند جایگاه در منو." }, "properties": {
       "in": { "type": "string", "description": { "en": "The key of the submenu the link stands in.", "fa": "کلید زیرمنویی که پیوند در آن می‌ایستد." } },
@@ -3936,7 +3937,7 @@
       "url": { "type": "string", "description": { "en": "A path of this site it opens.", "fa": "نشانی‌ای از همین سایت که باز می‌کند." } },
       "newTab": { "type": "boolean", "description": { "en": "It opens in a new tab.", "fa": "در زبانه‌ی تازه باز می‌شود." } },
       "permission": { "type": "string", "of": "permissions", "description": { "en": "Only a user with this permission sees it.", "fa": "فقط کاربر دارای این مجوز آن را می‌بیند." } },
-      "roles": { "type": "array", "items": { "type": "string" }, "description": { "en": "Only users in one of these roles see it.", "fa": "فقط کاربران یکی از این نقش‌ها آن را می‌بینند." } }
+      "roles": { "type": "array", "items": { "type": "string", "of": "roles" }, "description": { "en": "Only users in one of these roles see it.", "fa": "فقط کاربران یکی از این نقش‌ها آن را می‌بینند." } }
     } },
     "reference-data.seed": { "type": "object", "include": ["reference-data.list"], "description": { "en": "Shipped rows: one list, or several.", "fa": "ردیف‌های عرضه‌شده: یک فهرست یا چند فهرست." }, "properties": {
       "lists": { "type": "array", "items": { "$ref": "#/inputs/reference-data.seed.list" }, "description": { "en": "Several lists in one place, each with its key.", "fa": "چند فهرست در یک جا، هر کدام با کلیدش." } }

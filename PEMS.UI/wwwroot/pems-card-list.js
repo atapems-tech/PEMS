@@ -52,9 +52,11 @@
         return fetch(list.getAttribute('data-pems-card-list'), post)
             .then(function (r) { return r.json(); })
             .then(function (a) {
-                if (!a.ok) list.removeAttribute('aria-busy');
                 if (!document.querySelector('[data-pems-side-panel]')) { location.reload(); return; }
-                window.dispatchEvent(new CustomEvent('pems:changed', { detail: { message: a.ok ? a.message : a.error, then: a.ok ? moved : null } }));
+                window.dispatchEvent(new CustomEvent('pems:changed', { detail: {
+                    message: a.ok ? a.message : a.error,
+                    then: function () { list.removeAttribute('aria-busy'); if (a.ok && moved) moved(); }   // the list may stand there still
+                } }));
             })
             .catch(function () { location.reload(); });
     }

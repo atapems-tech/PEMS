@@ -26,10 +26,7 @@ public sealed partial class DefinitionDesigner
         {
             var entry = NestedDefinitions.EntryIn(root, new(NestedDefinitions.SectionOf(SlugKinds.Model)!, SlugKinds.Flow, model.Key), make: true)!;
             entry["title"] = InBoth(titleEn, titleFa);
-            entry["payload"] = new JsonObject
-            {
-                [DefinitionSections.Flow] = new JsonObject { ["slug"] = s }, ["statuses"] = new JsonArray(), ["transitions"] = new JsonArray(),
-            };
+            entry["payload"] = NestedDefinitions.New(SlugKinds.Flow, s);
             return null;
         });
     }

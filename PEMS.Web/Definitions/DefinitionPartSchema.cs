@@ -27,6 +27,13 @@ public sealed record PartSchema(JsonNode? Node, string Type, IReadOnlyList<Schem
     public bool IsLines => Type == DefinitionValueTypes.List && Short is null
         && (Node is JsonArray { Count: > 0 } ? DefinitionParts.IsPlain(Node) : Properties.Count == 0);
 
+    /// <summary>What the value is for, or an entry of it when the catalog says that.</summary>
+    public string? Description { get; init; }
+
+    /// <summary>The model whose fields name the entries (the <c>names</c> of a catalog line): the one its neighbour <c>model</c> says, else empty for the
+    /// model of the definition itself; null when the names are free.</summary>
+    public string? FieldsOf { get; init; }
+
     /// <summary>What nobody changes in the definition of this part.</summary>
     public ReadOnlyPlaces Fixed { get; init; } = ReadOnlyPlaces.None;
 
@@ -113,7 +120,10 @@ public sealed class PartSchemaReader
         var schema = DefinitionSchemas.SchemaAt(_root, _declared, JsonPointer.Segments(pointer)) as JsonObject;
         var properties = PropertiesAt(pointer).Where(p => p.Fits(node as JsonObject)).ToList();
         var type = node is not null ? DefinitionValueTypes.Of(node) : TypeOf(pointer, schema);
-        var part = new PartSchema(node, type, properties) { Short = DefinitionParts.ShortOf(_kind, _current, pointer, _stored), Fixed = _fixed };
+        var part = new PartSchema(node, type, properties) { Short = DefinitionParts.ShortOf(_kind, _current, pointer, _stored), Fixed = _fixed,
+            Description = DefinitionCatalog.Text((schema?["additionalProperties"] as JsonObject)?["description"] ?? schema?["description"], _culture),
+            FieldsOf = Str(schema?["names"]) != "fields" ? null : Str((JsonPointer.Resolve(_current, JsonPointer.Parent(pointer)) as JsonObject)?["model"]) ?? "",
+        };
         // what a component is given has the names of its manifest, no free ones
         if (type != DefinitionValueTypes.Object || ComponentOptions(_catalog, _current, pointer) is { Declared.Count: > 0 }) return part;
         var free = schema?["additionalProperties"] is JsonObject;

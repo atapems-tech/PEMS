@@ -60,7 +60,7 @@ public interface IDefinitionDesigner
 
     /// <summary>The items of a slug list as choices (value = slug, label = the title in the language of the request).</summary>
     [PemsOperation("Designer", "SlugOptions", "Definitions.View")]
-    Task<List<SlugOption>> SlugOptionsAsync(string reference, string list, string? culture = null);
+    Task<List<SlugOption>> SlugOptionsAsync(string reference, string list, string? culture = null, string? pointer = null);
 
     /// <summary>The workflows of a model: their references and names, its own first.</summary>
     [PemsOperation("Designer", "Flows", "Definitions.View")]

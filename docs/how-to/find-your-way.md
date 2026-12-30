@@ -1,0 +1,49 @@
+# Find your way in the code
+
+For who starts a task and does not know yet where a thing is. Do not search the folders again: ask, then read the two or three files the answer names.
+
+| You want to know | Ask |
+|---|---|
+| Which file does something, by words | `python tools/definitions/where.py row access` |
+| Which file runs an action, source or effect a definition names | `python tools/definitions/where.py record.save` |
+| Who uses a class, its tests, its last changes | `python tools/definitions/where.py RecordLookups` |
+| What a definition or component can say | `python tools/definitions/inputs.py record.save` |
+| What an engine part is for, by need | [read rows](read-rows.md), [write records](write-records.md), [workflows](flows.md), [files and import](files-and-import.md) |
+| What went wrong here before | [known pitfalls](../guidelines/13-known-pitfalls.md) |
+
+The finder reads the first line each file says about itself. A file it finds badly has a bad first line: correct that line in the same task, and the next one finds it.
+
+## The way of a request
+
+| Address | Way |
+|---|---|
+| `/p/<key>` a page | `PageHostController.cs` -> `DefinitionPipeline.cs` (find it, may this person open it, fill in the expressions) -> `PageRenderer.cs` -> components of `PEMS.UI` |
+| `/d/<key>` rows | `DataHostController.cs` -> `DataSourceExecutor` in `DefinitionActions.cs` -> the source; `record` is `RecordGrid.cs`, stages are `RowsPipeline.cs` |
+| `/f/<key>` a form | `FormHostController.cs` -> the pipeline -> `FormEngine.cs` (conditions, checks) -> its action |
+| `/a/<key>` an action | `ActionHostController.cs` -> `ActionExecutor` in `DefinitionActions.cs` -> the action; a save is `RecordChangeActions.cs`, several steps are `StepActions.cs` |
+| a step of a workflow | the action `workflow.transition` in `ModelWorkflowProvider.cs` -> `ModelWorkflowRuntime.cs` (role, right, guard) -> `ModelFlowEffects.cs` |
+
+What no file says is derived from the model: lists, forms and pages by `ModelDefaults.cs`, the usual actions by `ActionConventions.cs`, served by `DerivedModelStore.cs`.
+
+## The way of a definition
+
+1. A file in `PEMS.Persistence/Definitions/System/{model,module}/core/` ships; `SystemDefinitionSeeder.cs` brings it into the database at the start and keeps what the customer changed.
+2. The short forms are written out by `DefinitionSections.cs` with `ModelSections.cs`, `StepShapes.cs`, `PartShapes.cs`, `SharedPieces.cs` and `StandardTexts.cs`. An engine reads only the full form.
+3. `ModelRecords.cs` makes of a model what the record engine reads; `ModelSchema.cs` makes its table.
+4. The editor changes the draft in `DefinitionDesigner.cs` and its parts; `DefinitionPublishGuard.cs` checks it before it goes live.
+
+## Where a rule belongs
+
+| It is about | Place |
+|---|---|
+| Who may read which row | `RecordRowAccess.cs`, said in `access` of the model |
+| Who may do what | `ModelPermissions.cs`; a page, form or action names a permission |
+| A value that is refused | `rules` of the model, read by `RecordRules.cs` |
+| The text of a stored value | `RecordLookups.Texts.cs` for rows, `StandardTexts.cs` for a common word |
+| What a list says about a column | `ModelFieldLines.cs`, from the field |
+| A screen part in the browser | one script `PEMS.UI/wwwroot/pems-<part>.js` beside its component |
+
+## Before you say it is done
+
+- The same fault may stand elsewhere: search all definitions, not the file you had open. A wide fault gets one check over all of them, so it cannot come back.
+- What you had to find out and the next one will need goes in one line to the place it was missed: the first line of the file, this page, a how-to page or the pitfalls. Nothing to add is fine.

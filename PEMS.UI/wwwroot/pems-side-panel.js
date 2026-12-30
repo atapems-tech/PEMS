@@ -46,12 +46,12 @@
 
     function plainClick(e) { return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey; }
 
-    // ---- one panel `p`: its elements, the forms it takes, the address of the form shown (opened) and the number of the last request (asked)
+    // ---- one panel `p`: its elements, the forms it takes, the address of the form shown (opened) and the number of the last request (asked) for a form and for the parts
 
     function panelParts(panel) {
         var heading = panel.querySelector('.pems-side__title');
         return {
-            panel: panel, heading: heading, restingTitle: heading.textContent, opened: '', asked: 0,
+            panel: panel, heading: heading, restingTitle: heading.textContent, opened: '', asked: { form: 0, parts: 0 },
             stay: panel.hasAttribute('data-stay'), forms: wordsOf(panel.getAttribute('data-pems-side-panel')), partIds: wordsOf(panel.getAttribute('data-refresh')),
             body: panel.querySelector('[data-pems-side-body]'), empty: panel.querySelector('[data-pems-side-empty]'),
             status: panel.querySelector('[data-pems-side-status]'), close: panel.querySelector('[data-pems-side-close]')
@@ -132,20 +132,20 @@
 
     // ---- requests: the answer is a page; null when it failed or a newer request was made
 
-    function requestPage(p, url, options) {
-        var mine = ++p.asked;
+    function requestPage(p, url, options, what) {
+        var line = what || 'form', mine = ++p.asked[line];   // a form that is opened does not stop the parts from being read again
         sayPanel(p, 'loading');
         p.panel.setAttribute('aria-busy', 'true');
         return fetch(url, Object.assign({ credentials: 'same-origin' }, options)).then(function (r) {
             return r.text().then(function (html) { return { ok: r.ok, url: r.url, doc: new DOMParser().parseFromString(html, 'text/html') }; });
         }).then(function (answer) {
             p.panel.removeAttribute('aria-busy');
-            if (mine !== p.asked) return null;
+            if (mine !== p.asked[line]) return null;
             p.status.textContent = '';
             return answer;
         }).catch(function () {
             p.panel.removeAttribute('aria-busy');
-            if (mine === p.asked) sayPanel(p, 'failed');
+            if (mine === p.asked[line]) sayPanel(p, 'failed');
             return null;
         });
     }
@@ -204,7 +204,7 @@
     }
 
     function reloadPage(p, message, url) {
-        return requestPage(p, url || location.href).then(function (a) {
+        return requestPage(p, url || location.href, null, 'parts').then(function (a) {
             if (!a) return;
             if (!a.ok) { location.reload(); return; }
             refreshParts(p, a.doc);
@@ -223,7 +223,7 @@
             var said = (toast && toast.textContent.trim()) || panelText(p, 'saved'), again = pageAfter(a.url, location.href);
             var elsewhere = new URL(a.url, location.href).pathname !== location.pathname;
             if (elsewhere && p.stay) again = location.href;
-            if (again) { rest(p); return reloadPage(p, said, again).then(function () { backTo(p, from); }); }
+            if (again) { rest(p); return reloadPage(p, said, again).then(function () { if (!p.opened) backTo(p, from); }); }   // not out of a form opened meanwhile
             if (!elsewhere || !p.partIds.some(function (id) { return a.doc.getElementById(id); })) { location.assign(a.url); return; }   // the save leads to another page
             rest(p);
             refreshParts(p, a.doc);
