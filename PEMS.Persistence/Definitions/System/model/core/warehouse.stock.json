@@ -230,14 +230,14 @@
                   "message": { "fa": "مقدار انتقال باید بزرگ‌تر از صفر باشد.", "en": "The transferred quantity must be greater than zero." }
                 },
                 {
-                  "when": "posted.fromWarehouseId == posted.toWarehouseId && coalesce(posted.fromStorageLocationId, '') == coalesce(posted.toStorageLocationId, '')",
+                  "when": "posted.fromWarehouseId == posted.toWarehouseId",
                   "message": { "fa": "مبدأ و مقصد انتقال نمی‌توانند یکی باشند.", "en": "The source and the target of a transfer cannot be the same." }
                 }
               ],
               "legs": [
                 {
                   "balance": "warehouse.stock",
-                  "key": { "material-item": "posted.materialItemId", "warehouse": "posted.fromWarehouseId", "storage-location": "posted.fromStorageLocationId" },
+                  "key": { "material-item": "posted.materialItemId", "warehouse": "posted.fromWarehouseId", "storage-location": "null" },
                   "activeOnly": true,
                   "add": { "on-hand-quantity": "0 - number(posted.quantity)" },
                   "stamp": "last-updated",
@@ -256,7 +256,7 @@
                     "values": {
                       "material-item": "posted.materialItemId",
                       "warehouse": "posted.fromWarehouseId",
-                      "storage-location": "posted.fromStorageLocationId",
+                      "storage-location": "null",
                       "transaction-type": "'TransferOut'",
                       "quantity": "number(posted.quantity)",
                       "reference-type": "'Manual'",
@@ -268,7 +268,7 @@
                 },
                 {
                   "balance": "warehouse.stock",
-                  "key": { "material-item": "posted.materialItemId", "warehouse": "posted.toWarehouseId", "storage-location": "posted.toStorageLocationId" },
+                  "key": { "material-item": "posted.materialItemId", "warehouse": "posted.toWarehouseId", "storage-location": "null" },
                   "create": true,
                   "add": { "on-hand-quantity": "number(posted.quantity)" },
                   "stamp": "last-updated",
@@ -278,7 +278,7 @@
                     "values": {
                       "material-item": "posted.materialItemId",
                       "warehouse": "posted.toWarehouseId",
-                      "storage-location": "posted.toStorageLocationId",
+                      "storage-location": "null",
                       "transaction-type": "'TransferIn'",
                       "quantity": "number(posted.quantity)",
                       "reference-type": "'Manual'",

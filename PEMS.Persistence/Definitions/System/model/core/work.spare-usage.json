@@ -81,6 +81,7 @@
             {
               "use": "work.part-check",
               "with": { "part": "SpareParts", "action": "Add", "gate": "actuals" },
+              "deny": [{ "use": "work.correction-reason" }],
               "values": { "row": "field:materialItemId", "reason": "field:correctionReason" }
             },
             {
@@ -207,7 +208,12 @@
           "success": { "en": "The spare part return was recorded.", "fa": "برگشت قطعه ثبت شد." },
           "redirect": "/p/work-order-details?id={workOrderId}",
           "steps": [
-            { "use": "work.part-check", "with": { "part": "SpareParts", "action": "Edit", "gate": "actuals" }, "values": { "row": "field:maintenanceSpareUsageId" } },
+            {
+              "use": "work.part-check",
+              "with": { "part": "SpareParts", "action": "Edit", "gate": "actuals" },
+              "deny": [{ "use": "work.correction-reason" }],
+              "values": { "row": "field:maintenanceSpareUsageId" }
+            },
             {
               "as": "v",
               "handler": "values.compute",

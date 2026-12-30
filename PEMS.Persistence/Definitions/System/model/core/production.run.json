@@ -349,7 +349,7 @@
             },
             {
               "id": "actions",
-              "bindings": { "openSteps": { "source": "/d/production.run.workflow?f.id={{params.id|url}}&f.part=actions" } },
+              "bindings": { "record": { "source": "/d/production-run-head" }, "openSteps": { "source": "/d/production.run.workflow?f.id={{params.id|url}}&f.part=actions" } },
               "blocks": [
                 { "href": "/f/production-run-start?id={{params.id}}", "text": { "en": "Start", "fa": "شروع" }, "step": "start" },
                 { "href": "/f/production-run-pause?id={{params.id}}", "text": { "en": "Pause", "fa": "توقف موقت" }, "step": "pause" },
@@ -357,9 +357,21 @@
                 { "href": "/f/production-run-hold?id={{params.id}}", "text": { "en": "Hold", "fa": "تعلیق" }, "step": "hold" },
                 { "href": "/f/production-run-complete?id={{params.id}}", "text": { "en": "Complete", "fa": "تکمیل" }, "step": "complete" },
                 { "href": "/f/production-run-cancel?id={{params.id}}", "text": { "en": "Cancel", "fa": "لغو" }, "step": "cancel" },
-                { "href": "/f/production-run-record-input?productionRunId={{params.id}}", "text": { "en": "Record an input", "fa": "ثبت ورودی" } },
-                { "href": "/f/production-run-record-output?productionRunId={{params.id}}", "text": { "en": "Record an output", "fa": "ثبت خروجی" } },
-                { "href": "/f/production-run-record-loss?productionRunId={{params.id}}", "text": { "en": "Record a loss", "fa": "ثبت افت" } }
+                {
+                  "href": "/f/production-run-record-input?productionRunId={{params.id}}",
+                  "text": { "en": "Record an input", "fa": "ثبت ورودی" },
+                  "showWhen": "record.state == 'in-progress'"
+                },
+                {
+                  "href": "/f/production-run-record-output?productionRunId={{params.id}}",
+                  "text": { "en": "Record an output", "fa": "ثبت خروجی" },
+                  "showWhen": "record.state == 'in-progress'"
+                },
+                {
+                  "href": "/f/production-run-record-loss?productionRunId={{params.id}}",
+                  "text": { "en": "Record a loss", "fa": "ثبت افت" },
+                  "showWhen": "record.state == 'in-progress'"
+                }
               ]
             },
             { "id": "inputs", "component": "def:production-run-inputs", "inputs": { "asked": "?f.productionRunId=eq:{{params.id|url}}" } },
@@ -420,7 +432,14 @@
                 "sortable": false
               }
             ],
-            "as": { "productionOrderId": "order", "workCenter": "workCenterCode", "equipment": "equipmentName", "operator": "operatorName", "shift": "shiftName" },
+            "as": {
+              "state": "status",
+              "productionOrderId": "order",
+              "workCenter": "workCenterCode",
+              "equipment": "equipmentName",
+              "operator": "operatorName",
+              "shift": "shiftName"
+            },
             "more": {
               "fields": ["work-center", "equipment", "operator", "shift", "notes", "holdReason"],
               "lookups": [

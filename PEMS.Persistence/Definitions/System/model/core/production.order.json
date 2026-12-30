@@ -531,7 +531,7 @@
             },
             {
               "id": "actions",
-              "bindings": { "openSteps": { "source": "/d/production.order.workflow?f.id={{params.id|url}}&f.part=actions" } },
+              "bindings": { "record": { "source": "/d/production-order-head" }, "openSteps": { "source": "/d/production.order.workflow?f.id={{params.id|url}}&f.part=actions" } },
               "blocks": [
                 { "href": "/f/production-order-plan?id={{params.id}}", "text": { "en": "Plan", "fa": "برنامه‌ریزی" }, "step": "plan" },
                 { "href": "/f/production-order-release?id={{params.id}}", "text": { "en": "Release", "fa": "آزادسازی" }, "step": "release" },
@@ -540,7 +540,11 @@
                 { "href": "/f/production-order-complete?id={{params.id}}", "text": { "en": "Complete", "fa": "تکمیل" }, "step": "complete" },
                 { "href": "/f/production-order-close?id={{params.id}}", "text": { "en": "Close", "fa": "بستن" }, "step": "close" },
                 { "href": "/f/production-order-cancel?id={{params.id}}", "text": { "en": "Cancel", "fa": "لغو" }, "step": "cancel" },
-                { "href": "/f/production-run-create?productionOrderId={{params.id}}", "text": { "en": "New run", "fa": "اجرای جدید" } },
+                {
+                  "href": "/f/production-run-create?productionOrderId={{params.id}}",
+                  "text": { "en": "New run", "fa": "اجرای جدید" },
+                  "showWhen": "record.state in ['released', 'in-progress']"
+                },
                 { "href": "/p/production-orders", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
@@ -590,6 +594,7 @@
               "productionOrderId": "id",
               "material": "materialName",
               "uom": "uomCode",
+              "state": "status",
               "status": "statusName",
               "workCenter": "workCenterName",
               "equipment": "equipmentName",

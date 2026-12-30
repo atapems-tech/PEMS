@@ -212,7 +212,7 @@
               "gate": "create",
               "values": { "location": "step:given.location", "calibrationDue": "field:instrumentCalibrationDueDate", "validUntil": "step:valid.until" },
               "map": ["location", "validUntil", { "calibrationDue": "instrument-calibration-due" }],
-              "writes": ["permit", "equipment", "functional-location", "tested-at", "instrument-tag"]
+              "writes": ["permit", "tested-at", "instrument-tag"]
             },
             { "use": "stored-reading", "with": { "name": "o2", "gas": "O2", "unit": "literal:%VOL" } },
             { "use": "stored-reading", "with": { "name": "lel", "gas": "LEL", "unit": "literal:%LEL" } },
@@ -271,7 +271,7 @@
         "record": "permit",
         "fields": [
           { "field": "location" },
-          "tested-at",
+          { "field": "tested-at" },
           { "field": "instrument-tag", "maxLength": 100 },
           { "name": "instrumentCalibrationDueDate", "kind": "date", "label": { "en": "Instrument calibration due", "fa": "سررسید کالیبراسیون ابزار" } },
           { "name": "o2", "kind": "number", "label": { "en": "O2", "fa": "O2" }, "required": true },
