@@ -66,6 +66,12 @@
         "parts": {
           "content": [
             {
+              "id": "record",
+              "record": "/d/services.day-labour-request",
+              "inputId": "services-day-labour-request-record",
+              "fields": ["number", "request-date", "unit", "worker-count", "from-date", "to-date", "days", "work-time_label", "description", "requester", "status_label"]
+            },
+            {
               "id": "actions",
               "component": "content-blocks",
               "inputs": {
@@ -104,7 +110,8 @@
                 { "key": "delete", "url": "/a/services.day-labour-worker.delete", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" } }
               ],
               "buttonsWidth": 180
-            }
+            },
+            { "use": "services.approval", "with": { "model": "day-labour-request" } }
           ]
         }
       }

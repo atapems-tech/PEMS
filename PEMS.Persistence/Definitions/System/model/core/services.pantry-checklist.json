@@ -51,6 +51,7 @@
           "parent": "checklist",
           "fa": "چک‌لیست آبدارخانه",
           "en": "Pantry checklist",
+          "head": ["period", "staff-name", "pantry", "officer", "note"],
           "totals": "totals",
           "total-of": "checklist",
           "total-columns": [

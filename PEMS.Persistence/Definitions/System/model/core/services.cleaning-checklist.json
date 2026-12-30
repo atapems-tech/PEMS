@@ -51,6 +51,7 @@
           "parent": "checklist",
           "fa": "چک‌لیست نظافت",
           "en": "Cleaning checklist",
+          "head": ["week-start", "staff-name", "area", "officer", "note"],
           "totals": "totals",
           "total-of": "checklist",
           "total-columns": [

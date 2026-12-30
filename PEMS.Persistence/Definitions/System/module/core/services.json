@@ -43,6 +43,7 @@
         "title": { "fa": "{fa}: ردیف‌ها و جمع", "en": "{en}: rows and totals" },
         "parts": {
           "content": [
+            { "id": "record", "record": "/d/services.{model}", "inputId": "services-{model}-record", "fields": "{head}" },
             {
               "id": "actions",
               "component": "content-blocks",
@@ -80,7 +81,12 @@
         { "slug": "title", "maxLength": 100, "required": true },
         { "slug": "title-fa", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100 },
         { "slug": "display-order", "type": "number" }
-      ]
+      ],
+      "approval": {
+        "id": "workflow",
+        "component": "def:entity-workflow",
+        "inputs": { "id": "services-{model}-workflow", "url": "/d/services.{model}.workflow?f.id={{params.id|url}}", "action": "/a/services.{model}.transition" }
+      }
     },
     "access": {
       "rows-without-delete": { "models": ["services.day-labour-worker", "services.quota-delivery-line"], "rights": ["create", "edit"] },

@@ -37,6 +37,7 @@
         "title": { "fa": "آمار روزانه‌ی غذا: ردیف‌ها و جمع", "en": "Daily meal count: rows and totals" },
         "parts": {
           "content": [
+            { "id": "record", "record": "/d/services.meal-count", "inputId": "services-meal-count-record", "fields": ["count-date", "supervisor", "note"] },
             {
               "id": "actions",
               "component": "content-blocks",

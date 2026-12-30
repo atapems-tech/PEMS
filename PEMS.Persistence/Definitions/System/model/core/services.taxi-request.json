@@ -64,6 +64,26 @@
         "parts": {
           "content": [
             {
+              "id": "record",
+              "record": "/d/services.taxi-request",
+              "inputId": "services-taxi-request-record",
+              "fields": [
+                "number",
+                "request-date",
+                "for-person",
+                "unit",
+                "requester",
+                "out-origin",
+                "out-destination",
+                "out-at",
+                "return-origin",
+                "return-destination",
+                "return-at",
+                "notes",
+                "status_label"
+              ]
+            },
+            {
               "id": "actions",
               "component": "content-blocks",
               "inputs": {
@@ -91,7 +111,8 @@
                 { "key": "delete", "url": "/a/services.taxi-leg.delete", "confirm": { "fa": "این مسیر حذف شود؟", "en": "Delete this leg?" } }
               ],
               "buttonsWidth": 180
-            }
+            },
+            { "use": "services.approval", "with": { "model": "taxi-request" } }
           ]
         }
       }

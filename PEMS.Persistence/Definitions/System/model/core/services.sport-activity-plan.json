@@ -121,6 +121,26 @@
         "parts": {
           "content": [
             {
+              "id": "record",
+              "record": "/d/services.sport-activity-plan",
+              "inputId": "services-sport-activity-plan-record",
+              "fields": [
+                "number",
+                "activity-date",
+                "activity_label",
+                "discipline_label",
+                "venue_label",
+                "occasion",
+                "planned-participants",
+                "planned-cost",
+                "participants",
+                "cost",
+                "officer",
+                "note",
+                "status_label"
+              ]
+            },
+            {
               "id": "actions",
               "component": "content-blocks",
               "inputs": {
@@ -161,7 +181,8 @@
                 { "key": "delete", "url": "/a/services.sport-registration.delete", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" } }
               ],
               "buttonsWidth": 180
-            }
+            },
+            { "use": "services.approval", "with": { "model": "sport-activity-plan" } }
           ]
         }
       }

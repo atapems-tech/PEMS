@@ -71,6 +71,12 @@
         "parts": {
           "content": [
             {
+              "id": "record",
+              "record": "/d/services.quota-delivery",
+              "inputId": "services-quota-delivery-record",
+              "fields": ["number", "period", "delivery-date", "location", "receiver-name", "receiver", "officer", "note", "status_label"]
+            },
+            {
               "id": "actions",
               "component": "content-blocks",
               "inputs": {
@@ -108,7 +114,8 @@
                 { "key": "delete", "url": "/a/services.quota-delivery-line.delete", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" } }
               ],
               "buttonsWidth": 180
-            }
+            },
+            { "use": "services.approval", "with": { "model": "quota-delivery" } }
           ]
         }
       }

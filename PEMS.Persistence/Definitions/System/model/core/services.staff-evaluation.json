@@ -67,6 +67,7 @@
           "parent": "evaluation",
           "fa": "ارزیابی ماهانه‌ی نیروی خدماتی",
           "en": "Service-staff monthly evaluation",
+          "head": ["number", "period", "staff-name", "position_label", "evaluator", "note", "status_label"],
           "totals": "totals",
           "total-of": "evaluation",
           "total-columns": [
@@ -79,7 +80,8 @@
             { "key": "max-score", "header": { "fa": "وزن", "en": "Weight" }, "width": 80, "type": "number" },
             { "key": "note", "width": 240 }
           ]
-        }
+        },
+        "more": { "parts": { "content": [{ "use": "services.approval", "with": { "model": "staff-evaluation" } }] } }
       }
     },
     "sources": {
