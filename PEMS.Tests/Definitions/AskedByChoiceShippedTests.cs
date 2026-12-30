@@ -16,6 +16,7 @@ public sealed class AskedByChoiceShippedTests
     [InlineData("procurement-package-advance", "newStage", "supply.procurement-package.stage")]
     [InlineData("pc-admin-add-approver", "stepKey", "pc-admin-pool-step-choices")]
     [InlineData("pc-admin-add-commodity-responsible", "responsibilityKey", "pc-admin-commodity-responsibility-choices")]
+    [InlineData("dcc-register-incoming", "category", "correspondence.letter.category.options")]
     [InlineData("mrs-import-commit", "status", "warehouse.import-row.match-status")]
     [InlineData("mrs-import-reject", "status", "warehouse.import-row.match-status")]
     public void A_field_with_a_list_is_chosen_from_it(string form, string field, string list)
@@ -30,6 +31,12 @@ public sealed class AskedByChoiceShippedTests
     [InlineData("work-order-complete", "actionType")]
     [InlineData("work-request-workflow-action", "actionType")]
     public void What_the_button_gives_is_not_asked_again(string form, string field) => Assert.True((bool?)Line(form, field)["hidden"]);
+
+    [Theory]
+    [InlineData("erm-report-line-create")]
+    [InlineData("erm-report-line-update")]
+    public void The_same_register_code_stands_once_in_each_report(string action)
+        => Assert.Equal(["report", "code"], ShippedDefinitions.Payload("action", action)["parameters"]!["unique"]![0]!["fields"]!.AsArray().Select(f => (string?)f));
 
     [Fact]
     public void The_disposition_of_a_receipt_asks_no_numbers_of_its_lines()

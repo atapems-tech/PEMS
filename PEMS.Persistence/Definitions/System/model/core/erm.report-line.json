@@ -10,6 +10,9 @@
   },
   "payload": {
     "model": { "module": "erm", "slug": "report-line", "titleField": "code" },
+    "shared": {
+      "once-in-a-report": { "fields": ["report", "code"], "message": { "fa": "این کد قبلاً در این گزارش ثبت شده است.", "en": "This code already exists in this report." } }
+    },
     "menu": { "in": "erm", "order": 17, "key": "erm-report-line-link" },
     "fields": [
       { "slug": "report", "type": "lookup", "target": "erm.report", "title": { "fa": "گزارش", "en": "Report" }, "required": true },
@@ -58,12 +61,12 @@
         "warnOnLeave": true,
         "create": {
           "title": { "fa": "جدید: عکس فوری ثبت ریسک در گزارش", "en": "New: Report register snapshot" },
-          "save": { "title": { "fa": "ثبت: عکس فوری ثبت ریسک در گزارش", "en": "Create: Report register snapshot" }, "unique": [{ "use": "erm.unique-code" }] }
+          "save": { "title": { "fa": "ثبت: عکس فوری ثبت ریسک در گزارش", "en": "Create: Report register snapshot" }, "unique": [{ "use": "once-in-a-report" }] }
         },
         "edit": {
           "title": { "fa": "ویرایش: عکس فوری ثبت ریسک در گزارش", "en": "Edit: Report register snapshot" },
           "actionKey": "erm-report-line-update",
-          "save": { "title": { "fa": "ویرایش: عکس فوری ثبت ریسک در گزارش", "en": "Edit: Report register snapshot" }, "unique": [{ "use": "erm.unique-code" }] }
+          "save": { "title": { "fa": "ویرایش: عکس فوری ثبت ریسک در گزارش", "en": "Edit: Report register snapshot" }, "unique": [{ "use": "once-in-a-report" }] }
         },
         "fields": ["report", "code", "unit", "entry-type", "description", "description-fa", "rpn", "level", "strategy", "entry-status"]
       }

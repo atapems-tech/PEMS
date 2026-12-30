@@ -4457,7 +4457,7 @@
           { "field": "letter-date", "name": "documentDate", "kind": "date" },
           { "field": "received-date", "label": { "en": "Received date", "fa": "تاریخ دریافت" }, "kind": "date" },
           { "field": "priority", "default": "Normal", "maxLength": null },
-          { "field": "category", "kind": "text", "optionsFrom": null, "maxLength": null },
+          { "field": "category" },
           {
             "name": "confidentialityLevel",
             "kind": "select",
