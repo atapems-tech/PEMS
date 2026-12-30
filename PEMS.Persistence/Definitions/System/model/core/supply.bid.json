@@ -328,7 +328,7 @@
         },
         "record": "tender",
         "fields": [
-          { "field": "vendor", "optionsFrom": "tender-invited-vendor-options" },
+          { "field": "vendor", "optionsFrom": "tender-invited-vendor-options", "optionsArgs": { "tenderId": "tenderId" } },
           { "field": "original-value", "label": { "en": "Value", "fa": "مبلغ" }, "required": true },
           "currency",
           { "field": "technical-submission-reference" },

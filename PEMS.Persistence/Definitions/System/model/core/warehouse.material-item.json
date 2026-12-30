@@ -329,7 +329,14 @@
         "submitLabel": { "fa": "ثبت نهایی ردیف‌های انتخاب‌شده", "en": "Commit the chosen rows" },
         "record": "id",
         "fields": [
-          { "name": "rows", "kind": "multiSelect", "label": { "en": "Rows", "fa": "ردیف‌ها" }, "optionsFrom": "staged-import-row-choices", "searched": true },
+          {
+            "name": "rows",
+            "kind": "multiSelect",
+            "label": { "en": "Rows", "fa": "ردیف‌ها" },
+            "optionsFrom": "staged-import-row-choices",
+            "optionsArgs": { "id": "id" },
+            "searched": true
+          },
           {
             "name": "status",
             "kind": "select",
@@ -352,7 +359,14 @@
         "submitLabel": { "fa": "تأیید رد ردیف‌ها", "en": "Confirm reject" },
         "record": "id",
         "fields": [
-          { "name": "rows", "kind": "multiSelect", "label": { "en": "Rows", "fa": "ردیف‌ها" }, "optionsFrom": "staged-import-row-choices", "searched": true },
+          {
+            "name": "rows",
+            "kind": "multiSelect",
+            "label": { "en": "Rows", "fa": "ردیف‌ها" },
+            "optionsFrom": "staged-import-row-choices",
+            "optionsArgs": { "id": "id" },
+            "searched": true
+          },
           {
             "name": "status",
             "kind": "select",

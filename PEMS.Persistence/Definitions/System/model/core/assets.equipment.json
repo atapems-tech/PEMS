@@ -554,6 +554,7 @@
             "kind": "multiSelect",
             "label": { "en": "Rows to reject", "fa": "ردیف‌های ردشونده" },
             "optionsFrom": "staged-import-row-choices",
+            "optionsArgs": { "id": "id" },
             "searched": true
           },
           { "name": "status", "kind": "text", "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" }, "maxLength": 60 }

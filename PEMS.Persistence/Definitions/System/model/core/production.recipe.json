@@ -142,7 +142,7 @@
         "fields": [
           "code",
           "name",
-          { "field": "production-product", "optionsFrom": "production-recipe-products" },
+          { "field": "production-product", "optionsFrom": "production-recipe-products", "optionsArgs": { "id": "id" } },
           {
             "field": "product-code",
             "helpText": {

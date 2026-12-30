@@ -28,6 +28,17 @@ public sealed class AskedByChoiceShippedTests
     }
 
     [Theory]
+    [InlineData("tender-submit-bid", "vendorId", "tenderId")]
+    [InlineData("tender-send-invitations", "vendorIds", "tenderId")]
+    [InlineData("mrs-import-commit", "rows", "id")]
+    [InlineData("mrs-import-reject", "rows", "id")]
+    [InlineData("efla-reject", "rows", "id")]
+    [InlineData("equipment-import-reject", "rows", "id")]
+    [InlineData("production-recipe", "productionProductId", "id")]
+    public void A_list_of_one_record_is_told_which_record(string form, string field, string named)
+        => Assert.Equal(named, (string?)Line(form, field)["optionsArgs"]?[named]);
+
+    [Theory]
     [InlineData("help-article", "relatedArticleIds")]
     [InlineData("help-standard", "relatedArticleIds")]
     [InlineData("cartable-settings", "hiddenColumns")]
