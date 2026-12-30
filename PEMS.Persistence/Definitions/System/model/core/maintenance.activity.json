@@ -35,7 +35,7 @@
     },
     "fields": [
       { "slug": "code", "maxLength": 50, "required": true },
-      { "slug": "name", "maxLength": 200, "required": true },
+      { "slug": "name", "maxLength": 200, "required": true, "twin": "name-fa" },
       { "slug": "classes", "title": { "en": "Equipment classes", "fa": "کلاس‌های تجهیز" }, "maxLength": 2000 },
       { "slug": "standards", "title": { "en": "Standards", "fa": "استانداردها" }, "maxLength": 2000 },
       { "slug": "strategy-types", "title": { "en": "Strategy types", "fa": "نوع‌های استراتژی" }, "maxLength": 2000 },

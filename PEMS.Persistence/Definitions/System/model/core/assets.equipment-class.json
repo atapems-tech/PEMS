@@ -50,7 +50,7 @@
     },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true },
-      { "slug": "name", "maxLength": 150, "required": true },
+      { "slug": "name", "maxLength": 150, "required": true, "twin": "name-fa" },
       { "slug": "name-fa", "maxLength": 150 },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "parent", "type": "lookup", "title": { "en": "Parent class", "fa": "کلاس والد" }, "target": "assets.equipment-class", "tree": true, "maxDepth": 20 },

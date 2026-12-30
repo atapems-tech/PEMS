@@ -15,7 +15,7 @@
     },
     "fields": [
       { "slug": "code", "multiline": true, "required": true },
-      { "slug": "name", "multiline": true, "required": true },
+      { "slug": "name", "multiline": true, "required": true, "twin": "name-fa" },
       { "slug": "name-fa", "multiline": true },
       { "slug": "standard-reference", "type": "lookup", "title": { "en": "Standard reference", "fa": "استاندارد مرجع" }, "target": "maintenance.standard-reference" },
       { "slug": "equipment-class", "type": "lookup", "target": "assets.equipment-class" },

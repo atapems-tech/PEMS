@@ -22,7 +22,7 @@
       { "slug": "questionnaire", "type": "lookup", "title": { "fa": "پرسشنامه", "en": "Questionnaire" }, "target": "survey.questionnaire" },
       { "slug": "question", "type": "lookup", "target": "survey.campaign-question" },
       { "slug": "item-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } },
-      { "slug": "group-name", "maxLength": 100 },
+      { "slug": "group-name", "maxLength": 100, "twin": "group-name-fa" },
       { "slug": "group-name-fa", "title": { "fa": "گروه فارسی", "en": "Persian group" }, "maxLength": 100 },
       { "slug": "kind", "type": "choice", "choices": "survey.question.kind" },
       { "slug": "scale-max", "type": "number", "title": { "fa": "مقیاس (بیشترین امتیاز)", "en": "Scale (highest score)" } },

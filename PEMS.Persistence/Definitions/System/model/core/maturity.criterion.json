@@ -21,7 +21,7 @@
       { "slug": "process", "maxLength": 100, "required": true },
       { "slug": "sub-process", "title": { "en": "Sub-process", "fa": "زیرفرآیند" }, "maxLength": 200 },
       { "slug": "level", "type": "number", "title": { "en": "Level (1-5)", "fa": "سطح (۱ تا ۵)" }, "required": true, "min": 1, "max": 5 },
-      { "slug": "criterion", "maxLength": 1000, "required": true },
+      { "slug": "criterion", "maxLength": 1000, "required": true, "twin": "criterion-fa" },
       { "slug": "criterion-fa", "title": { "en": "Criterion (Persian)", "fa": "معیار (فارسی)" }, "maxLength": 1000 }
     ],
     "list": {

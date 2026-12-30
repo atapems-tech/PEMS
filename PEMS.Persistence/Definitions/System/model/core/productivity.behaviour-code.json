@@ -10,7 +10,7 @@
     "fields": [
       { "slug": "value", "type": "lookup", "title": { "en": "Value", "fa": "ارزش" }, "required": true, "target": "productivity.value" },
       { "slug": "code", "maxLength": 10, "required": true, "unique": true },
-      { "slug": "statement", "title": { "en": "Behaviour", "fa": "رفتار" }, "maxLength": 500, "required": true },
+      { "slug": "statement", "title": { "en": "Behaviour", "fa": "رفتار" }, "maxLength": 500, "required": true, "twin": "statement-fa" },
       { "slug": "statement-fa", "title": { "en": "Behaviour (Persian)", "fa": "رفتار (فارسی)" }, "maxLength": 500 },
       { "slug": "display-order", "type": "number" }
     ],

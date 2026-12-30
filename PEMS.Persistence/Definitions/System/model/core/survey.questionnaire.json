@@ -8,9 +8,9 @@
     "model": { "module": "survey", "slug": "questionnaire", "titleField": "title" },
     "menu": { "in": "survey", "order": 40, "key": "survey-questionnaire", "icon": "bi-list-check" },
     "fields": [
-      { "slug": "title", "maxLength": 200, "required": true },
+      { "slug": "title", "maxLength": 200, "required": true, "twin": "title-fa" },
       { "slug": "title-fa", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 200 },
-      { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 1000, "multiline": true },
+      { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 1000, "multiline": true, "twin": "description-fa" },
       { "slug": "description-fa", "title": { "fa": "شرح فارسی", "en": "Persian description" }, "maxLength": 1000, "multiline": true }
     ],
     "list": {

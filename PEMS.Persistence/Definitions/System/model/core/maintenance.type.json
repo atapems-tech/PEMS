@@ -13,7 +13,7 @@
     "storage": { "adopt": { "table": { "name": "MaintenanceTypes", "key": "MaintenanceTypeId" }, "write": true, "system": ["created-at", "created-by", "is-active", "updated-by"] } },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true },
-      { "slug": "name", "maxLength": 150, "required": true },
+      { "slug": "name", "maxLength": 150, "required": true, "twin": "name-fa" },
       { "slug": "name-fa", "maxLength": 150 },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false },

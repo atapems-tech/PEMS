@@ -17,7 +17,7 @@
     },
     "fields": [
       { "slug": "grade", "type": "number", "title": { "fa": "درجه", "en": "Grade" }, "required": true, "unique": true },
-      { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 400, "required": true },
+      { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 400, "required": true, "twin": "description-fa" },
       { "slug": "description-fa", "title": { "fa": "شرح فارسی", "en": "Persian description" }, "maxLength": 400 }
     ],
     "access": { "everyone": ["read"], "derived": "none" }

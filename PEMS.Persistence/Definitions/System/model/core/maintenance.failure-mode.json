@@ -26,7 +26,7 @@
     },
     "fields": [
       { "slug": "code", "maxLength": 50, "normalize": ["trim", "upper", { "replace": [" ", "_"] }] },
-      { "slug": "name", "maxLength": 200, "normalize": ["trim"] },
+      { "slug": "name", "maxLength": 200, "normalize": ["trim"], "twin": "name-fa" },
       { "slug": "name-fa", "maxLength": 200, "normalize": ["trim", "emptyNull"] },
       { "slug": "description", "multiline": true, "maxLength": 2000 },
       {

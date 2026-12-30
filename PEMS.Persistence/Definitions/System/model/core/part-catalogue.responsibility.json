@@ -29,7 +29,7 @@
     },
     "fields": [
       { "slug": "responsibility-key", "title": { "fa": "کلید", "en": "Key" }, "maxLength": 100, "required": true, "unique": true },
-      { "slug": "display-name", "title": { "fa": "نام", "en": "Name" }, "maxLength": 200, "required": true },
+      { "slug": "display-name", "title": { "fa": "نام", "en": "Name" }, "maxLength": 200, "required": true, "twin": "display-name-fa" },
       { "slug": "display-name-fa", "title": { "fa": "نام فارسی", "en": "Persian name" }, "maxLength": 200 },
       { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 500 },
       {
