@@ -37,9 +37,9 @@ else
             }
             @foreach (var box in Shown.Boxes)
             {
-                @if (box.Node.Url is { Length: > 0 })
+                @if (LocalAddress.OrNull(box.Node.Url) is { } to)
                 {
-                    <a href="@box.Node.Url" class="pems-ld__link-box" aria-label="@box.Node.Label">@Shape(box)</a>
+                    <a href="@to" class="pems-ld__link-box" aria-label="@box.Node.Label">@Shape(box)</a>
                 }
                 else
                 {
@@ -58,7 +58,7 @@ else
                             @foreach (var box in Shown.Boxes.Where(b => b.Node.Layer == layer.Layer.Key))
                             {
                                 <li>
-                                    @if (box.Node.Url is { Length: > 0 } href) { <a href="@href">@box.Node.Label</a> } else { @box.Node.Label }
+                                    @if (LocalAddress.OrNull(box.Node.Url) is { } href) { <a href="@href">@box.Node.Label</a> } else { @box.Node.Label }
                                     @if (Targets(box) is { Count: > 0
                                         } targets) { <text>: @Locale.Text(Options.Texts.LeadsTo) @string.Join(Locale.IsRightToLeft ? "، " : ", ",
                                         targets)</text> }

@@ -62,6 +62,17 @@ public sealed class OverlayComponentsTests : IAsyncLifetime
         Has("<details class=\"pems-menu\" data-pems-menu", html); Has(">Actions</summary>", html); Has("<a class=\"pems-menu__item\" href=\"/x/edit\">Edit</a>", html);
     }
 
+    /// <summary>SCRUM-1469: a link leads to a page of this site; what leads nowhere keeps its words.</summary>
+    [Fact]
+    public async Task A_trail_and_a_menu_link_to_pages_of_the_site_only()
+    {
+        var trail = await Render("breadcrumb", new BreadcrumbOptions { Label = "Trail", Items = [new Crumb { Label = "Plan", Href = "/p/plan" },
+            new Crumb { Label = "Other", Href = "https://example.test" }, new Crumb { Label = "Here" }] }, "en");
+        Has("<a href=\"/p/plan\">Plan</a>", trail); Has("<span>Other</span>", trail); HasNot("example.test", trail);
+        var menu = await Render("menu", new MenuOptions { Label = "Actions", Items = [new MenuItem { Label = "Other", Href = "https://example.test" }] }, "en");
+        Has("<a class=\"pems-menu__item\">Other</a>", menu);
+    }
+
     [Fact]
     public async Task Side_panel_nav_shows_counts_in_the_locale_digits_and_the_active_folder()
     {

@@ -10,7 +10,7 @@
                     <ol class="breadcrumb mb-0 small">
                         @foreach (var step in Options.Trail)
                         {
-                            <li class="breadcrumb-item"><a href="@step.Href">@Locale.Text(step.Label)</a></li>
+                            <li class="breadcrumb-item"><a href="@LocalAddress.OrNull(step.Href)">@Locale.Text(step.Label)</a></li>
                         }
                     </ol>
                 </nav>
@@ -52,9 +52,9 @@
     {
         <div class="@("alert alert-" + ToneName(notice.Tone) + " pems-state-bar__notice")" role="status">
             <span>@Locale.Text(notice.Text)</span>
-            @if (notice.Url is { Length: > 0 } && notice.UrlLabel is { } label)
+            @if (LocalAddress.OrNull(notice.Url) is { } more && notice.UrlLabel is { } label)
             {
-                <a class="alert-link" href="@notice.Url">@Locale.Text(label)</a>
+                <a class="alert-link" href="@more">@Locale.Text(label)</a>
             }
         </div>
     }
@@ -65,7 +65,7 @@
                 @foreach (var tab in Options.Tabs)
                 {
                     <li class="nav-item">
-                        <a class="@(tab == Open ? "nav-link active" : "nav-link")" href="@tab.Url" aria-current="@(tab == Open ? "page" : null)"><PemsIcon
+                        <a class="@(tab == Open ? "nav-link active" : "nav-link")" href="@LocalAddress.OrNull(tab.Url)" aria-current="@(tab == Open ? "page" : null)"><PemsIcon
                             Options="@(new IconOptions { Name = tab.Icon ?? "bi-dot", Css = "me-1", Attributes = Hidden })" />@Locale.Text(tab.Label)</a>
                     </li>
                 }
@@ -86,7 +86,7 @@
 
     private RenderFragment MarkOf(StateMark mark) => b =>
     {
-        if (mark.Url is { Length: > 0 } url)
+        if (LocalAddress.OrNull(mark.Url) is { } url)
         {
             b.OpenElement(0, "a");
             b.AddAttribute(1, "href", url);
@@ -101,6 +101,6 @@
     private ButtonOptions ButtonOf(StateLink link)
     {
         var filled = link.Primary && !Options.Settled;
-        return new() { Label = link.Label, Href = link.Url, Icon = link.Icon, Tone = filled ? Tone.Primary : Tone.Neutral, Outline = !filled };
+        return new() { Label = link.Label, Href = LocalAddress.OrNull(link.Url), Icon = link.Icon, Tone = filled ? Tone.Primary : Tone.Neutral, Outline = !filled };
     }
 }
