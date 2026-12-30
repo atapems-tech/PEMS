@@ -18,6 +18,8 @@ public sealed partial class DefinitionDesigner
             {
                 owner[last] = new JsonArray();
                 if (last == "fields") FormSaves.Begin(owner);
+                // a list at an address of its own needs the source of its rows; without a word it gives those of the model
+                else if (!ModelArrangements.Is(root, pointer) && owner["rows"] is null && owner["args"] is null) owner["rows"] = new JsonObject();
             }
             if (JsonPointer.Resolve(root, pointer) is not JsonArray lines) return Gone;
             if (FieldOf(root, field) is null) return Say("designer.noField", field);

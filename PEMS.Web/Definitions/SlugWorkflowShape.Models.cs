@@ -69,12 +69,11 @@ public static partial class SlugWorkflowShape
         {
             if (Str(effect["model"]) is not { } key) continue;
             if (!models.TryGetValue(key, out var target))
-                { errors.Add(new(at + "/model", "unknown-model", "Def_Err_UnknownField", $"The model {key} does not exist.")); continue; }
+                { errors.Add(new(at + "/model", "unknown-model", "Def_Err_UnknownField", $"The model '{key}' does not exist.")); continue; }
             var status = ModelFlow.StatusField(target)?.Name;
             foreach (var (slug, _) in effect["set"] as JsonObject ?? [])
                 if (slug == status)
-                    errors.Add(new($"{at}/set/{slug}", "status-field", "Def_Err_Type",
-                        "set never names the status; a status changes through the step of its own workflow (transition)."));
+                    errors.Add(DefinitionFieldError.Told($"{at}/set/{slug}", "status-field", "Def_Err_Type", EngineWords.InBoth("workflow.statusByStep")));
                 else if (target.Field(slug) is null) errors.UnknownField($"{at}/set/{slug}", $"'{slug}' is not a field of {key}.");
             foreach (var (theirs, mine) in effect["match"] as JsonObject ?? [])
                 if (RecordFields.Of(target, theirs) is null
@@ -95,7 +94,7 @@ public static partial class SlugWorkflowShape
             if (Str(effect["field"]) is not { } slug) continue;   // told by the shape
             if (model.Field(slug) is not { } field) errors.UnknownField(at + "/field", $"'{slug}' is not a field of the model {model.Key}.");
             else if (slug == status)
-                errors.Add(new(at + "/field", "status-field", "Def_Err_Type", "set-field never names the status; the step itself changes it."));
+                errors.Add(DefinitionFieldError.Told(at + "/field", "status-field", "Def_Err_Type", EngineWords.InBoth("workflow.statusByStep")));
             else if (field.Rollup is not null)
                 errors.Add(new(at + "/field", "computed-field", "Def_Err_Type", $"'{slug}' is worked out from other records, no effect writes it."));
             else if (Str(effect["value"]) is { } value && ModelFlows.IsFixed(value, field, out var worked) && worked is EntityJson.NotConvertible)
@@ -112,15 +111,15 @@ public static partial class SlugWorkflowShape
         foreach (var (effect, at) in OfKind(root, "create-record"))
         {
             if (Str((effect["each"] as JsonObject)?["model"]) is { } each && !models.ContainsKey(each))
-                errors.Add(new(at + "/each/model", "unknown-model", "Def_Err_UnknownField", $"The model {each} does not exist."));
+                errors.Add(new(at + "/each/model", "unknown-model", "Def_Err_UnknownField", $"The model '{each}' does not exist."));
             if (Str(effect["model"]) is not { } key) continue;
             if (!models.TryGetValue(key, out var target))
-                errors.Add(new(at + "/model", "unknown-model", "Def_Err_UnknownField", $"The model {key} does not exist."));
+                errors.Add(new(at + "/model", "unknown-model", "Def_Err_UnknownField", $"The model '{key}' does not exist."));
             else if (Str(effect["field"]) is { } link
                 && (target.Field(link) is not { Type: "lookup" } back || (back.Target != source.Key && RecordSql.IsModelKey(back.Target, out _, out _)
                     && !StandsOn(source, models.GetValueOrDefault(back.Target)))))
-                errors.Add(new(at + "/field", "not-a-link", "Def_Err_UnknownField",
-                    $"field is a lookup of {key} to {source.Key}: the new record keeps this one there."));
+                errors.Add(DefinitionFieldError.Told(at + "/field", "not-a-link", "Def_Err_UnknownField",
+                    EngineWords.InBoth("workflow.notALink", key, source.Key)));
             else if (Unfilled(source, target, effect) is { Count: > 0 } empty)
                 errors.Add(DefinitionFieldError.Told(at + "/values", "required", "Def_Err_Required", (Needs(false, key, empty), Needs(true, key, empty))));
         }
@@ -231,8 +230,8 @@ public sealed class ModelFlowKeyedCheck(PEMSDbContext db, IServiceProvider servi
         var errors = SlugWorkflowShape.AgainstModel(root, model).ToList();
         // a flow beside a record keeps its own
         if (root["of"] is null && ModelFlow.StatusField(model) is null)
-            errors.Add(new("/statuses", "no-status-field", "Def_Err_UnknownField",
-                $"The model {model.Key} has no field of the type status to keep the status in."));
+            errors.Add(DefinitionFieldError.Told("/statuses", "no-status-field", "Def_Err_UnknownField",
+                EngineWords.InBoth("workflow.noStatusField", model.Key)));
         var targets = await TargetsAsync(app, root, model, ct);
         IEnumerable<DefinitionFieldError> Effects(JsonObject of) =>
         [

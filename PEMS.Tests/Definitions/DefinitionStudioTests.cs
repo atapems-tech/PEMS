@@ -513,9 +513,23 @@ public sealed class DefinitionStudioTests
         Assert.Equal("Code", (string?)Assert.Single(await ShownAsync("rest"))["title"]);
         Done(await world.Designer.AddLineAsync(Stored, "/list/order/columns", "code", null, User));
         Assert.Equal("Code", (string?)Assert.Single(await ShownAsync("lines"))["title"]);
+        Assert.Contains(DefinitionSections.Expand("model", "shop.order", await world.DraftAsync("model")).Definitions, d => (d.Kind, d.Key) == ("data-source", "order-grid"));   // its page reads them
         Assert.False((await world.Designer.AddLineAsync(Stored, "/list/order/other", "code", null, User)).Success);
         Assert.Contains("order", (await world.Designer.KeyOptionsAsync("page", reference: Stored)).Select(o => o.Value));   // a place of the menu may open it at once
         Assert.Contains("kpi-tile", (await world.Designer.ComponentOptionsAsync("en")).Select(o => o.Value));
+    }
+
+    [Theory]
+    [InlineData("""[ "due" ]""", "due")]
+    [InlineData("""[ "code" ]""", "due-date")]
+    public async Task A_field_that_a_list_names_keeps_its_slug_when_its_name_changes(string columns, string expected)
+    {
+        var world = await NewAsync(("model", $$"""
+            { "model": { "module": "shop", "slug": "order" }, "fields": [ { "slug": "code", "type": "text" }, { "slug": "due", "type": "date" } ],
+              "list": { "orders": { "title": { "en": "Orders", "fa": "سفارش‌ها" }, "rows": {}, "columns": {{columns}} } } }
+            """));
+        Done(await world.Designer.SaveModelFieldAsync(Model, new ModelFieldInput("due", "due-date", "Due date", "سررسید", Type: "date"), User));
+        Assert.Equal(["code", expected], Slug.SlugsIn((await world.DraftAsync("model"))["fields"]));
     }
 
     [Fact]

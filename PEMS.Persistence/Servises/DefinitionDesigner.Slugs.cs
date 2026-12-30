@@ -215,6 +215,17 @@ public sealed partial class DefinitionDesigner
                     if (Str(fields[i]) == old) fields[i] = now;
     }
 
+    // whether a list, a form, a workflow, a rule or a formula of the model names the field; its title field and its indexes follow a new slug
+    private async Task<bool> IsNamedAsync(string model, string field)
+    {
+        if ((await ReadAsync(ServedDefinitions.Plain(model) + ServedDefinitions.StoredMark)).Current?.DeepClone() is not JsonObject root) return false;
+        if (root["fields"] is JsonArray fields && BySlug(fields, field) is { } own) fields.Remove(own);
+        (root["model"] as JsonObject)?.Remove("titleField");
+        (root["storage"] as JsonObject)?.Remove("indexes");
+        var names = LostParts.NamesIn(root);
+        return names.Contains(field) || names.Contains(ModelFieldLines.LabelColumn(field));
+    }
+
     internal static string Refusal(SlugCheck check) => check.Problem switch
     {
         SlugProblem.Empty => Say("designer.slugEmpty"),

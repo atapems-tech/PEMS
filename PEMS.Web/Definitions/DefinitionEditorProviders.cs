@@ -162,8 +162,25 @@ public static class DefinitionEditorProblems
         var problems = (served.IsMember ? await OfAsync(services, served.Summary, document, ct)
             : await OfAsync(services, served.Row, version.RowPayload, ct, stored: true)).ToList();
         // and what only a draft is refused for: what nothing reads in it, what it loses, changes or takes from another definition
-        return served.IsMember ? problems : problems.Union((await definitions.CheckDraftAsync(served.Row.Id, ct: ct)).Errors ?? []).ToList();
+        if (served.IsMember) return problems;
+        problems = problems.Union((await definitions.CheckDraftAsync(served.Row.Id, ct: ct)).Errors ?? []).ToList();
+        // and for what it names that is not there
+        if (version.IsDraft && services.GetService<IDefinitionImpact>() is { } impact && ServedDefinitions.Parse(version.RowPayload) is { } root)
+            problems.AddRange((await impact.PrecheckPublishAsync(served.Row.Id, ct)).Items.Where(i => i.Severity == "blocked")
+                .Select(i => new DefinitionFieldError(PlaceOf(root, i.Path), "missing-reference", "Def_Err_UnknownField", i.Message, i.MessageFa)));
+        return problems;
     }
+
+    // a missing definition stands where the draft names it first; an address that was only made from the name of its part has no place
+    private static string PlaceOf(JsonNode root, string path)
+        => JsonPointer.Segments(path) is ["references", _, var key, ..] ? NamedAt(root, key, "") ?? "/" : path;
+
+    private static string? NamedAt(JsonNode? node, string key, string at) => node switch
+    {
+        JsonObject o => o.Select(p => NamedAt(p.Value, key, JsonPointer.Append(at, p.Key))).FirstOrDefault(found => found is not null),
+        JsonArray list => list.Select((item, i) => NamedAt(item, key, JsonPointer.Append(at, $"{i}"))).FirstOrDefault(found => found is not null),
+        _ => JsonText.Str(node)?.Split('/', '?', '$').Contains(key) == true ? at : null,
+    };
 
     /// <summary>A pointer of a finding as the editor shows it: an empty pointer is the root.</summary>
     public static string Normalize(string pointer) => string.IsNullOrEmpty(pointer) ? "/" : pointer;

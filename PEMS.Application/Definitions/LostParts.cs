@@ -112,6 +112,14 @@ public static partial class LostParts
         _ => [],
     };
 
+    /// <summary>Every name a part of a definition uses, also inside its expressions; the texts for people name nothing.</summary>
+    public static IReadOnlySet<string> NamesIn(JsonNode? node)
+    {
+        var words = new HashSet<string>(StringComparer.Ordinal);
+        Words(node, words);
+        return words;
+    }
+
     // the words of the names and texts of a node, without what is written for people
     private static void Words(JsonNode? node, HashSet<string> into)
     {

@@ -149,6 +149,10 @@ public interface IDefinitionDesigner
     [PemsOperation("Designer", "ModuleRights", "Definitions.View")]
     Task<List<RightRow>> ModuleRightsAsync(string module, string? permission = null, string? culture = null, string? model = null);
 
+    /// <summary>The rights a part may ask, as choices: those of the module of <paramref name="reference"/>, then the ones to see a page.</summary>
+    [PemsOperation("Designer", "RightOptions", "Definitions.View")]
+    Task<List<SlugOption>> RightOptionsAsync(string reference, string? culture = null);
+
     /// <summary>Gives a right of the module to the roles of a comma separated list, in the draft of the module; an empty list takes it out of the
     /// module.</summary>
     [PemsOperation("Designer", "SaveRight", "Definitions.Edit")]

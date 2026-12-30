@@ -10,7 +10,7 @@ namespace PEMS.Persistence.Services;
 /// <summary>The editor of the definitions; see <see cref="IDefinitionDesigner"/>. Every change is one save of the open draft (<see
 /// cref="ServedDefinitions.EditAsync"/>, opened when there is none); nothing is published here, and the kinds check the whole draft again when it is.</summary>
 public sealed partial class DefinitionDesigner(IDefinitionService definitions, IFieldTypeChanges changes, IDefinitionStore? store = null,
-    DraftSteps? steps = null) : IDefinitionDesigner
+    DraftSteps? steps = null, INavigationMenuService? menu = null) : IDefinitionDesigner
 {
     private static string Gone => Say("designer.gone");
     private const int MaxRoles = 50;

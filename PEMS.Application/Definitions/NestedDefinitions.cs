@@ -106,7 +106,12 @@ public static class NestedDefinitions
     {
         if (!Sections.TryGetValue(kind, out var own) || payload[own.Section] is not JsonObject entries) return;
         foreach (var (key, value) in entries)
-            if (value is JsonObject entry && entry["payload"] is null) entry["payload"] = New(own.Kind, key[(key.IndexOf('.') + 1)..]);
+        {
+            if (value is not JsonObject entry || entry["payload"] is not null) continue;
+            var begun = New(own.Kind, key[(key.IndexOf('.') + 1)..]);
+            if (begun[DefinitionSections.Screen]?["page"] is JsonObject page) page["permission"] = key + ".read";   // its own right, which the module gives to roles
+            entry["payload"] = begun;
+        }
     }
 
     /// <summary>Takes the entry out, and the section with its last one.</summary>

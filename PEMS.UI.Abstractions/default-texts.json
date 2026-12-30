@@ -514,6 +514,34 @@
     "designer.noItem": { "en": "There is no '{0}' here.", "fa": "«{0}» اینجا وجود ندارد." },
     "designer.noTransition": { "en": "The workflow has no transition '{0}'.", "fa": "گردش‌کار گذار «{0}» را ندارد." },
     "designer.notADesignerList": { "en": "'{0}' is not a designer list.", "fa": "«{0}» از فهرست‌های طراح نیست." },
+    "workflow.noStatusField": {
+      "en": "The model {0} has no field of the type Status, which keeps the status of a record. Add one to its fields.",
+      "fa": "مدل {0} فیلدی از نوع وضعیت ندارد که وضعیت رکورد را نگه دارد. یکی به فیلدهایش بیفزایید."
+    },
+    "workflow.statusByStep": {
+      "en": "No effect writes a status: it changes only by a step of its own workflow.",
+      "fa": "هیچ اثری وضعیت را نمی‌نویسد: وضعیت فقط با یک گام از گردش کار خودش تغییر می‌کند."
+    },
+    "workflow.notALink": {
+      "en": "Choose a field of {0} that links to {1}: the new record keeps this one there.",
+      "fa": "فیلدی از {0} را انتخاب کنید که به {1} پیوند دارد: رکورد تازه این رکورد را آنجا نگه می‌دارد."
+    },
+    "workflow.oneInitial": {
+      "en": "Only one status can be where records start; without one it is the first.",
+      "fa": "فقط یک وضعیت می‌تواند آغاز رکوردها باشد؛ بدون آن، نخستین وضعیت است."
+    },
+    "workflow.responsibleOrVote": {
+      "en": "A status has either a responsible person or a vote, not both.",
+      "fa": "یک وضعیت یا مسئول دارد یا رأی‌گیری، نه هر دو."
+    },
+    "workflow.mixedOwners": {
+      "en": "A step leaves either statuses with a responsible person or statuses without one, not both: make one step for each kind.",
+      "fa": "یک گام یا از وضعیت‌های دارای مسئول بیرون می‌رود یا از وضعیت‌های بدون مسئول، نه هر دو: برای هر نوع یک گام بسازید."
+    },
+    "workflow.onlyResponsible": {
+      "en": "A step that leaves a status with a responsible person names no roles: only that person takes it.",
+      "fa": "گامی که از وضعیت دارای مسئول بیرون می‌رود نقشی نام نمی‌برد: فقط همان مسئول آن را انجام می‌دهد."
+    },
     "workflow.newRecordNeeds": {
       "en": "The new record of {0} cannot be saved without: {1}. Give them a value here.",
       "fa": "رکورد تازه‌ی {0} بدون این‌ها ذخیره نمی‌شود: {1}. اینجا به آن‌ها مقدار بدهید."
@@ -1763,8 +1791,8 @@
       "fa": "این نسخه وجود ندارد یا هرگز منتشر نشده است."
     },
     "impact.referenceNotPublished": {
-      "en": "The {0} '{1}' ({2}) does not exist or is not published.",
-      "fa": "{0} «{1}» ({2}) وجود ندارد یا منتشر نشده است."
+      "en": "{0} '{1}' does not exist or is not published.",
+      "fa": "{0} «{1}» وجود ندارد یا منتشر نشده است."
     },
     "part.valueMissing": { "en": "Give the new part a value.", "fa": "برای بخش تازه مقداری بنویسید." },
     "part.formOutOfDate": { "en": "The form is out of date. Open it again.", "fa": "فرم قدیمی است. دوباره آن را باز کنید." },

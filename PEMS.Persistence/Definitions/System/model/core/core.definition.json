@@ -521,7 +521,7 @@
         "fieldsFrom": {
           "source": "definition-part",
           "rest": { "en": "More settings", "fa": "تنظیمات بیشتر" },
-          "names": { "fields": "designer-field-options", "models": "designer-model-options", "statuses": "designer-status-options", "permissions": "navigation-menu-permissions", "roles": "designer-role-options", "menus": "navigation-menu-parents", "layouts": "designer-layout-options", "components": "designer-component-options", "rows": "designer-row-options", "pages": "designer-page-options", "forms": "designer-form-options", "screens": "designer-screen-options" },
+          "names": { "fields": "designer-field-options", "models": "designer-model-options", "statuses": "designer-status-options", "permissions": "designer-right-options", "roles": "designer-role-options", "menus": "navigation-menu-parents", "layouts": "designer-layout-options", "components": "designer-component-options", "rows": "designer-row-options", "pages": "designer-page-options", "forms": "designer-form-options", "screens": "designer-screen-options" },
           "nameArgs": { "ref": "ref", "pointer": "pointer" }
         },
         "links": [{ "label": { "en": "As JSON", "fa": "به شکل JSON" }, "href": "/f/designer-set-value?ref={ref}&pointer={pointer}&back={back}" }],
@@ -948,8 +948,8 @@
             "label": { "en": "Slug", "fa": "شناسه" },
             "maxLength": 60,
             "helpText": {
-              "en": "Made from the English name; unique among the fields of this model. It names the column, so it is fixed once the field is published.",
-              "fa": "از نام انگلیسی ساخته می‌شود و در میان فیلدهای همین مدل یکتاست. نام ستون است، پس پس از انتشار فیلد ثابت می‌ماند."
+              "en": "Made from the English name; unique among the fields of this model. It names the column, so it is fixed once the field is published or a list, a form or a workflow uses it.",
+              "fa": "از نام انگلیسی ساخته می‌شود و در میان فیلدهای همین مدل یکتاست. نام ستون است، پس همین‌که فیلد منتشر شود یا فهرست، فرم یا گردش‌کاری آن را به کار ببرد ثابت می‌ماند."
             },
             "slugFrom": "titleEn",
             "slugCheck": { "url": "/d/slug-available?f.kind=eq:field", "scope": { "module": "module", "model": "model", "taken": "taken" } }
@@ -1659,6 +1659,18 @@
         "service": "Designer",
         "action": "KeyOptions",
         "args": { "kind": "literal:model", "prefix": "literal:/d/", "culture": "context:culture" },
+        "value": "value",
+        "label": "label"
+      },
+      "designer-right-options": {
+        "title": { "en": "Designer: rights a part may ask", "fa": "طراح: مجوزهایی که یک بخش می‌خواهد" },
+        "description": { "en": "The rights of the module, then those to see a page (value: the right).", "fa": "مجوزهای ماژول و سپس مجوزهای دیدن صفحه‌ها (مقدار: خود مجوز)." },
+        "permission": "Definitions.View",
+        "kind": "provider",
+        "provider": "operation-options",
+        "service": "Designer",
+        "action": "RightOptions",
+        "args": { "reference": "param:ref", "culture": "context:culture" },
         "value": "value",
         "label": "label"
       },
