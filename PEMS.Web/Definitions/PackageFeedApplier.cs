@@ -19,7 +19,7 @@ public sealed record FeedApplyResult(bool Ok, bool Written, IReadOnlyList<FeedDa
 
 public sealed class PackageFeedApplier(IServiceScopeFactory scopes, EntityCatalog catalog, IActionTransaction transaction)
 {
-    public const int MaxRowsPerDataSet = 50_000;
+    public const int MaxRowsPerDataSet = 50_000, MaxReasons = 5;
 
     /// <summary>The key fields and rows of a data file; throws <see cref="PackageRefusedException"/> when the file is not in the format.</summary>
     public static (IReadOnlyList<string> KeyFields, IReadOnlyList<IReadOnlyDictionary<string, string?>> Rows) ReadDataFile(byte[] bytes)
@@ -71,7 +71,7 @@ public sealed class PackageFeedApplier(IServiceScopeFactory scopes, EntityCatalo
 
         var refused = results.Sum(r => r.Refused.Count);
         if (dryRun || (allOrNothing && refused > 0))
-            return new FeedApplyResult(refused == 0, false, results, refused > 0 && !dryRun ? DefaultTexts.Format("package.nothingFed", refused) : null);
+            return new FeedApplyResult(refused == 0, false, results, refused > 0 && !dryRun ? NothingFed(results, refused) : null);
 
         var outcome = await transaction.RunAsync(async () =>
         {
@@ -81,6 +81,14 @@ public sealed class PackageFeedApplier(IServiceScopeFactory scopes, EntityCatalo
         return outcome.Ok ? new FeedApplyResult(true, true, results, null)
             : new FeedApplyResult(false, false, results, DefaultTexts.Text("package.feedNotWritten"));
     }
+
+    /// <summary>That nothing was written, the first refused rows with their reasons, and how many more there are.</summary>
+    private static TranslatableText NothingFed(IEnumerable<FeedDataSetResult> results, int refused) => Joined(" ",
+    [
+        DefaultTexts.Format("package.nothingFed", refused),
+        .. results.SelectMany(s => s.Refused.Select(r => Joined(", ", [s.Entity, DefaultTexts.Format("package.rowProblem", r.Row, r.Error)]))).Take(MaxReasons),
+        .. refused > MaxReasons ? new[] { DefaultTexts.Format("screen.more2", refused - MaxReasons) } : [],
+    ]);
 
     private static async Task<(FeedPlan Plan, Func<Task> Write)> PlanAsync(TableRows table, EntityRegistration entity, string mode,
         IReadOnlyList<string> keyFields, IReadOnlyList<IReadOnlyDictionary<string, string?>> rows, CancellationToken ct)
