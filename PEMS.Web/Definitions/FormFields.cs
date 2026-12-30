@@ -12,6 +12,9 @@ public interface IFormFieldsSource
     string Key { get; }
 
     Task<IReadOnlyList<FieldDescriptor>> FieldsAsync(FormFieldsFrom from, PipelineRequest request, CancellationToken ct);
+
+    /// <summary>The names of the fields that stand folded under <see cref="FormFieldsFrom.Rest"/>.</summary>
+    IReadOnlyList<string> Seldom(IReadOnlyList<FieldDescriptor> fields) => [];
 }
 
 /// <summary>The hydrate stage of a form with <c>fieldsFrom</c>: the fields of the named source follow the fields the form has, before the options are read, so
@@ -28,6 +31,12 @@ public sealed class FormFieldsHydrator(IEnumerable<IFormFieldsSource> sources) :
         var found = await source.FieldsAsync(from, request, ct);
         foreach (var field in found) fields.Add(JsonSerializer.SerializeToNode(field, PemsJson.Options));
         definition.Counts["fields"] = found.Count;
+        if (from.Rest is not { } title || source.Seldom(found) is not { Count: > 0 } folded) return;
+        if (definition.Payload["sections"] is not JsonArray sections) definition.Payload["sections"] = sections = [];
+        sections.Add(JsonSerializer.SerializeToNode(new FormSectionDefinition
+        {
+            Key = "rest", Title = title, Fields = folded, Presentation = FormSectionPresentation.Disclosure,
+        }, PemsJson.Options));
     }
 }
 

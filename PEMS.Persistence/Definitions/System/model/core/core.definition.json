@@ -520,6 +520,7 @@
         "warnOnLeave": true,
         "fieldsFrom": {
           "source": "definition-part",
+          "rest": { "en": "More settings", "fa": "تنظیمات بیشتر" },
           "names": { "fields": "designer-field-options", "models": "designer-model-options", "statuses": "designer-status-options", "permissions": "navigation-menu-permissions" },
           "nameArgs": { "ref": "ref" }
         },

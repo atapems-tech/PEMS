@@ -47,7 +47,7 @@ public sealed class DesignerStudioPagesTests
     {
         const string page = "definition-studio";
         var world = await DefinitionStudioTests.NewAsync(definitions);
-        IGridDataProvider[] providers = [new DefinitionStateProvider(world.Scopes), new FlowDiagramProvider(world.Scopes), new DefinitionCardsProvider(world.Scopes), new DefinitionLinesProvider(world.Scopes), new ProductLinesProvider(world.Scopes),
+        IGridDataProvider[] providers = [new DefinitionStateProvider(world.Scopes), new FlowDiagramProvider(world.Scopes), new DefinitionCardsProvider(world.Scopes), new DefinitionLinesProvider(world.Scopes), new DefinitionSectionsProvider(world.Scopes), new ProductLinesProvider(world.Scopes),
             new OperationGridProvider(new OperationReader(world.Scopes, OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly)))];
         var renderer = new PageRenderer(_ui.GetRequiredService<IPemsComponentRenderer>(), _catalog, Files, new DataSourceExecutor(Files, new Allow(), providers), access: new Allow());
         var published = (await Files.GetPublishedAsync("page", page))!;
@@ -137,12 +137,24 @@ public sealed class DesignerStudioPagesTests
         Assert.Single(Regex.Matches(html, "class=\"btn[^\"]*btn-pems-solid[^\"]*\" href=\"/f/designer-publish"));
     }
 
+    [Fact]
+    public async Task A_part_opens_inside_the_screen_with_the_way_back_and_its_tab_marked()
+    {
+        var tab = await DrawAsync(Asked("workflow"), ("model", Model));
+        Assert.Contains("part=inside&at=%2Freminders", tab);
+        var html = await DrawAsync(Asked("inside", ("at", "/reminders")), ("model", Model));
+        Assert.Contains("id=\"studio-way\"", html);
+        Assert.Contains("id=\"studio-more\"", html);
+        Assert.DoesNotContain("id=\"studio-fields\"", html);
+        Assert.Matches("class=\"nav-link active\"[^>]*part=workflow\"", html);
+    }
+
     [Theory]
     [InlineData(null, "id=\"studio-settings\"")]
     [InlineData("menu", "id=\"studio-menu-items\"")]
     [InlineData("screens", "id=\"studio-screens\"")]
     [InlineData("access", "id=\"studio-rights\"")]
-    [InlineData("advanced", "id=\"studio-parts\"")]
+    [InlineData("advanced", "id=\"studio-sections-advanced\"")]
     public async Task Without_a_model_the_module_itself_is_shown(string? part, string shown)
     {
         var asked = Asked(part);

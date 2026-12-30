@@ -200,7 +200,7 @@ public sealed class DefinitionProblemsGridProvider(IServiceScopeFactory scopes) 
             return (object)new Dictionary<string, object?>
             {
                 ["rowId"] = reference + "|" + i, ["pointer"] = pointer, ["code"] = p.Code, ["message"] = p.In(IsPersian),
-                ["openUrl"] = DefinitionEditorLinks.Open(at, parent),
+                ["openUrl"] = DefinitionEditorLinks.Open(at, parent), ["place"] = JsonPointer.Parent(pointer),
                 ["editUrl"] = inside == "/" ? ""
                     : DefinitionEditorLinks.Edit(at, inside, DefinitionValueTypes.Of(JsonPointer.Resolve(document, inside)), parent)
             };

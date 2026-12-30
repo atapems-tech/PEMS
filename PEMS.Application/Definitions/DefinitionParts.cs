@@ -24,6 +24,9 @@ public static partial class DefinitionParts
 
     public static string FieldName(string type, string property) => $"{Prefix}{type}-{property}";
 
+    /// <summary>The property a field of the form writes; null for a field that is no input.</summary>
+    public static string? PropertyOf(string field) => InputField().Match(field) is { Success: true } input ? input.Groups[2].Value : null;
+
     /// <summary>A list of plain texts only (an empty one too): it is written as lines, not opened as parts.</summary>
     public static bool IsPlain(JsonNode? node) => node is JsonArray list && list.All(i => Str(i) is not null);
 

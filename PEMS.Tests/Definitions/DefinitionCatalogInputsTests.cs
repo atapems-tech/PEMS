@@ -206,6 +206,12 @@ public sealed partial class DefinitionCatalogInputsTests
         var source = new JsonObject { ["kind"] = "provider", ["provider"] = "record-object", ["parameters"] = new JsonObject() };
         Assert.Equal(CatalogInputs.Of("source:record-object").ToArray(), At("data-source", source, "/parameters").Select(p => p.Name).ToArray());
         Assert.Equal(CatalogInputs.Of("page.instance").ToArray(), At("page", new JsonObject { ["regions"] = new JsonObject { ["main"] = new JsonArray(new JsonObject()) } }, "/regions/main/0").Select(p => p.Name).ToArray());
+        // the short form: the inputs of what a part names stand on the part itself, also in a definition as it is stored
+        var model = new JsonObject { ["actions"] = new JsonObject { ["send"] = new JsonObject { ["handler"] = "file.export" } } };
+        var send = DefinitionSchemas.FromSchema(DefinitionCatalog.Root, DefinitionCatalog.SchemaFor("model", model, stored: true), "/actions/send", "en");
+        Assert.Superset(new HashSet<string> { "handler", "dataSource" }, send.Select(p => p.Name).ToHashSet());
+        Assert.DoesNotContain("profile", send.Select(p => p.Name));
+        Assert.Contains("file.upload", send.Single(p => p.Name == "handler").Choices);
         // the catalog itself is not changed by the exact schema of a document
         Assert.Null(DefinitionCatalog.Root["inputs"]!["action"]!["properties"]!["parameters"]!["properties"]);
     }

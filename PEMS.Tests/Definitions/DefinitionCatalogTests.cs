@@ -23,7 +23,7 @@ public sealed class DefinitionCatalogTests
     private static HashSet<string> Names(IEnumerable<SchemaProperty> properties) => properties.Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>The members of a section: whole ones, or (SCRUM-1429) a page, form, source or action that may stand in the short form.</summary>
-    private static bool IsMembers(string? reference) => reference is "#/definitions/members" or "#/definitions/pageMembers" or "#/definitions/formMembers" or "#/definitions/sourceMembers" or "#/definitions/actionMembers";
+    private static bool IsMembers(string? reference) => reference is "#/definitions/members" or "#/definitions/seedMembers" or "#/definitions/componentMembers" or "#/definitions/permissionMembers" or "#/definitions/layoutMembers" or "#/definitions/pageMembers" or "#/definitions/formMembers" or "#/definitions/sourceMembers" or "#/definitions/actionMembers";
 
     [Fact]
     public void The_engines_read_their_sections_from_the_catalog()
@@ -104,9 +104,9 @@ public sealed class DefinitionCatalogTests
         Assert.Null(DefinitionCatalog.HeadSchema("form"));
 
         // which schema the editor takes for a document: all the sections of a definition as it is stored, else its head
-        Assert.Same(DefinitionCatalog.Schema("model"), DefinitionCatalog.SchemaFor("model", HeldMemberWorld.Model(), stored: true));
+        Assert.Same(DefinitionCatalog.Schema("model"), DefinitionCatalog.SchemaFor("model", new JsonObject { ["fields"] = new JsonArray() }, stored: true));
         Assert.Same(DefinitionCatalog.HeadSchema("model"), DefinitionCatalog.SchemaFor("model", new JsonObject { ["fields"] = new JsonArray() }, stored: false));
-        Assert.Same(DefinitionCatalog.Schema("flow"), DefinitionCatalog.SchemaFor("flow", HeldMemberWorld.Flow(), stored: true));
+        Assert.Same(DefinitionCatalog.Schema("flow"), DefinitionCatalog.SchemaFor("flow", null, stored: true));
         Assert.Null(DefinitionCatalog.SchemaFor("form", new JsonObject { ["fields"] = new JsonArray() }, stored: false));   // SCRUM-1362: an action, a data source and a page are declared now (documents)
     }
 
