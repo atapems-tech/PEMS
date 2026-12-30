@@ -130,13 +130,7 @@
         "columns": 1,
         "fields": [
           { "field": "title", "maxLength": 200 },
-          {
-            "field": "meeting-date",
-            "kind": "text",
-            "messages": { "use": "core.date-and-time" },
-            "placeholder": { "en": "YYYY-MM-DD HH:mm", "fa": "YYYY-MM-DD HH:mm" },
-            "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?"
-          },
+          "meeting-date",
           "location",
           { "field": "organizer-name" },
           { "field": "project", "optionsFrom": "report-projects" },
@@ -154,7 +148,13 @@
           "open": true,
           "model": "tasks.attendee",
           "defaults": { "is-required": true },
-          "map": ["meeting", "employee", "external-name"]
+          "map": ["meeting", "employee", "external-name"],
+          "deny": [
+            {
+              "when": "isEmpty(values.employee) and isEmpty(values['external-name'])",
+              "message": { "en": "Choose an employee or write the name of the guest.", "fa": "کارمند را انتخاب کنید یا نام مهمان را بنویسید." }
+            }
+          ]
         },
         "record": "meeting",
         "fields": [

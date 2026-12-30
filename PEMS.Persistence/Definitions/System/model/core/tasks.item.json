@@ -643,7 +643,8 @@
             "showWhen": "row.canCreateSubtask == true",
             "label": { "en": "Subtask", "fa": "زیروظیفه" }
           },
-          { "key": "watch", "url": "/f/tm-watch?id={id}&watch={raw.watchNext}", "label": { "en": "Watch", "fa": "پیگیری" } },
+          { "key": "watch", "url": "/f/tm-watch?id={id}&watch=true", "showWhen": "row.watchNext == 'true'", "label": { "en": "Watch", "fa": "پیگیری" } },
+          { "key": "unwatch", "url": "/f/tm-watch?id={id}&watch=false", "showWhen": "row.watchNext == 'false'", "label": { "en": "Stop watching", "fa": "توقف پیگیری" } },
           {
             "key": "archive",
             "url": "/f/tm-archive?id={id}&archived={raw.archiveNext}",
@@ -957,7 +958,13 @@
         "fields": [
           { "use": "tasks.task-ids" },
           { "use": "space-key" },
-          { "name": "value", "label": { "en": "Archive (true) or restore (false)", "fa": "بایگانی (true) یا بازگردانی (false)" }, "default": "true" }
+          {
+            "name": "value",
+            "label": { "en": "Archive or restore", "fa": "بایگانی یا بازگردانی" },
+            "kind": "select",
+            "options": [{ "value": "true", "label": { "en": "Archive", "fa": "بایگانی" } }, { "value": "false", "label": { "en": "Restore", "fa": "بازگردانی" } }],
+            "default": "true"
+          }
         ]
       },
       "tm-all-bulk-assign": {
@@ -1063,7 +1070,7 @@
           ]
         },
         "record": "id",
-        "fields": [{ "name": "archived", "label": { "en": "Archive (true) or restore (false)", "fa": "بایگانی (true) یا بازگردانی (false)" }, "required": true }]
+        "fields": [{ "name": "archived", "hidden": true, "required": true }]
       },
       "tm-assign": {
         "title": { "en": "Assign the task", "fa": "تخصیص وظیفه" },

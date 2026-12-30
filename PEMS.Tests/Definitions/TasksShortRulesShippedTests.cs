@@ -4,7 +4,7 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1468: the fields a task model must have filled, and archive and restore set the state asked for.</summary>
+/// <summary>SCRUM-1468: the fields a task model must have filled, archive and restore set the state asked for, and an attendee has a name.</summary>
 public sealed class TasksShortRulesShippedTests
 {
     private static JsonObject Model(string key) => ShippedDefinitions.ContainerPayload("model", key);
@@ -29,5 +29,17 @@ public sealed class TasksShortRulesShippedTests
     {
         var step = ShippedDefinitions.Payload("action", "tm-archive")["parameters"]!["steps"]!.AsArray().Single(s => (string?)s!["handler"] == "record.toggle")!;
         Assert.Equal(turns, StepsAction.Runs((string?)step["when"], new Dictionary<string, string?> { ["archived"] = archived }, new Dictionary<string, string?> { ["task.is-active"] = active }));
+    }
+
+    [Theory]
+    [InlineData("7", null, false)]
+    [InlineData(null, "Guest", false)]
+    [InlineData(null, " ", true)]
+    [InlineData(null, null, true)]
+    public void An_attendee_is_an_employee_or_a_named_guest(string? employee, string? guest, bool refused)
+    {
+        var deny = ShippedDefinitions.Payload("action", "meeting-add-attendee")["parameters"]!["deny"];
+        var values = new Dictionary<string, string?> { ["employee"] = employee, ["external-name"] = guest };
+        Assert.Equal(refused, EntityJson.Denied(deny, null, values, "sara", []) is not null);
     }
 }
