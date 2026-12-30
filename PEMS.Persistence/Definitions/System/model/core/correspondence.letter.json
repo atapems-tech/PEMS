@@ -1433,7 +1433,7 @@
               {
                 "param": "overdueReferral",
                 "where": {
-                  "exists": { "model": "correspondence.letter-referral", "match": { "letter": "id" }, "where": { "status": { "ne": "Completed" }, "due-date": { "lt": "$now" } } }
+                  "exists": { "model": "correspondence.letter-referral", "match": { "letter": "id" }, "where": { "status": { "ne": "Completed" }, "due-date": { "lt": "$today" } } }
                 }
               },
               { "use": "answer-overdue", "param": "overdueResponse" },
@@ -1482,7 +1482,7 @@
               "model": "correspondence.letter-referral",
               "parent": "letter",
               "everyRow": true,
-              "where": { "status": { "ne": "Completed" }, "due-date": { "lt": "$now" } }
+              "where": { "status": { "ne": "Completed" }, "due-date": { "lt": "$today" } }
             },
             { "name": "lastReferred", "model": "correspondence.letter-referral", "parent": "letter", "everyRow": true, "measure": "max", "field": "created-at" },
             { "name": "lastRead", "model": "correspondence.letter-referral", "parent": "letter", "everyRow": true, "measure": "max", "field": "read-date" },
@@ -3321,7 +3321,7 @@
             "allRows": true,
             "where": {
               "status": { "ne": "Completed" },
-              "due-date": { "lt": "$now" },
+              "due-date": { "lt": "$today" },
               "exists": { "model": "correspondence.letter-recipient", "match": { "employee": "employee" }, "where": { "letter": "param:id" } }
             },
             "groupBy": "employee",
@@ -3339,7 +3339,7 @@
             "where": {
               "status": { "notIn": ["completed", "cancelled"] },
               "completed-date": null,
-              "due-date": { "lt": "$now" },
+              "due-date": { "lt": "$today" },
               "exists": { "model": "correspondence.letter-recipient", "match": { "employee": "assigned-to" }, "where": { "letter": "param:id" } }
             },
             "groupBy": "assigned-to",
@@ -5753,7 +5753,7 @@
             "fields": ["id", "letter-number", "subject"],
             "where": {
               "is-active": true,
-              "exists": { "model": "correspondence.letter-referral", "match": { "letter": "id" }, "where": { "status": { "ne": "Completed" }, "due-date": { "lt": "$now" } } }
+              "exists": { "model": "correspondence.letter-referral", "match": { "letter": "id" }, "where": { "status": { "ne": "Completed" }, "due-date": { "lt": "$today" } } }
             },
             "counts": [
               {

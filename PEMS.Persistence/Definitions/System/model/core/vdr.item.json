@@ -15,7 +15,7 @@
         "name": "overdue",
         "fn": "count",
         "where": {
-          "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] < now()",
+          "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] < today()",
           "notExists": { "model": "vdr.submission", "match": { "vdr-item": "id" } }
         }
       },
@@ -38,7 +38,7 @@
         },
         "columns": 2
       },
-      "first-issue-late": { "name": "overdue", "expression": "row['workflow-status'] != 'Closed' and row.submissionCount == 0 and row['planned-first-issue-date'] < now()" },
+      "first-issue-late": { "name": "overdue", "expression": "row['workflow-status'] != 'Closed' and row.submissionCount == 0 and row['planned-first-issue-date'] < today()" },
       "code-of-the-project": {
         "handler": "record.update",
         "when": "not isEmpty(values.{code}) and not isEmpty(steps.item.project)",
@@ -519,7 +519,7 @@
                 "name": "OverdueCount",
                 "fn": "count",
                 "where": {
-                  "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] < now()",
+                  "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] < today()",
                   "notExists": { "model": "vdr.submission", "match": { "vdr-item": "id" } }
                 }
               }
@@ -597,8 +597,8 @@
         "args": { "id": "vdr-counts" },
         "rows": {
           "description": {
-            "fa": "جمع مدارک فعال، معوق، معوق نسبت به SLA (۱۰ روز کاری برای نظر و ۱۵ روز کاری برای بازگشت)، درصد به‌موقع و شمار فروشندگان در معرض تأخیر؛ با فیلتر پروژه.",
-            "en": "The active vendor documents: total, overdue, past the SLA (10 working days for the comments and 15 for the return), the on-time percentage and the number of vendors at risk; filtered by project."
+            "fa": "جمع مدارک فعال، معوق، معوق نسبت به SLA، درصد به‌موقع و شمار فروشندگان در معرض تأخیر؛ با فیلتر پروژه.",
+            "en": "The active vendor documents: total, overdue, past the SLA, the on-time percentage and the number of vendors at risk; filtered by project."
           },
           "permission": "VDR.View",
           "where": { "is-active": true, "project": "param:projectId?" },
@@ -611,8 +611,8 @@
               "where": {
                 "exists": {
                   "let": {
-                    "commentLate": "row['comment-date'] == null and now() > addWorkingDays(row['vendor-issued-date'], settings['vdr.settings']['comment-working-days'])",
-                    "returnLate": "row['reply-sheet-date'] == null and now() > addWorkingDays(row['comment-date'], settings['vdr.settings']['return-working-days'])"
+                    "commentLate": "row['comment-date'] == null and today() > addWorkingDays(row['vendor-issued-date'], settings['vdr.settings']['comment-working-days'])",
+                    "returnLate": "row['reply-sheet-date'] == null and today() > addWorkingDays(row['comment-date'], settings['vdr.settings']['return-working-days'])"
                   },
                   "model": "vdr.submission",
                   "match": { "vdr-item": "id" },

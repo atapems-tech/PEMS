@@ -14,7 +14,7 @@
       "state-and-index": [
         { "name": "status", "expression": "row.state", "texts": "documents.mdb.state" },
         { "name": "indexDue", "expression": "addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days'])" },
-        { "name": "indexOverdue", "expression": "row['index-submitted-date'] == null and row.indexDue < now()" }
+        { "name": "indexOverdue", "expression": "row['index-submitted-date'] == null and row.indexDue < today()" }
       ]
     },
     "menu": { "in": "sec.eng", "order": 90, "key": "eng.mdb", "title": { "en": "MDB", "fa": "MDB" }, "icon": "bi-collection" },

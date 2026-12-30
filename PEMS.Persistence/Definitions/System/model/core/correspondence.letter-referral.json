@@ -9,7 +9,7 @@
     "shared": {
       "referral-counts": [
         { "name": "openReferrals", "fn": "count", "where": { "status": { "ne": "Completed" } } },
-        { "name": "overdueReferrals", "fn": "count", "where": { "status": { "ne": "Completed" }, "due-date": { "lt": "$now" } } },
+        { "name": "overdueReferrals", "fn": "count", "where": { "status": { "ne": "Completed" }, "due-date": { "lt": "$today" } } },
         { "name": "completedReferrals", "fn": "count", "where": { "status": "Completed" } },
         {
           "name": "avgReferral",
@@ -53,7 +53,7 @@
         "daily": "LetterReminders:Enabled",
         "where": {
           "status": { "ne": "Completed" },
-          "due-date": { "lt": "$now" },
+          "due-date": { "lt": "$today" },
           "exists": { "model": "correspondence.letter", "match": { "id": "letter" }, "where": { "is-active": true, "status": { "notIn": ["Closed", "Rejected"] } } }
         },
         "to": ["employee", "letter.registered-by"],
@@ -89,7 +89,7 @@
         "lookups": { "employeeName": "employee.{first-name} {last-name}", "departmentName": "department.name" },
         "computed": [
           { "name": "to", "expression": "given(row.employeeName, coalesce(row.departmentName, ''))" },
-          { "name": "overdue", "expression": "row.status != 'Completed' and not isEmpty(row['due-date']) and row['due-date'] < now()" },
+          { "name": "overdue", "expression": "row.status != 'Completed' and not isEmpty(row['due-date']) and row['due-date'] < today()" },
           { "name": "canComplete", "expression": "row.status != 'Completed'" },
           { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter-referral.status" }
         ],
@@ -119,7 +119,7 @@
         "where": { "letter.is-active": true, "status": { "ne": "Completed" } },
         "measures": [
           { "name": "openReferrals", "fn": "count" },
-          { "name": "overdueReferrals", "fn": "count", "where": { "due-date": { "lt": "$now" } } },
+          { "name": "overdueReferrals", "fn": "count", "where": { "due-date": { "lt": "$today" } } },
           { "name": "myOpenReferrals", "fn": "count", "where": { "employee": "$userEmployee" } }
         ]
       },
@@ -147,7 +147,7 @@
             "letter.letter-date": { "gte": "param:fromDate?", "lte": "param:toDate?" }
           },
           "measures": [
-            { "name": "OverdueReferrals", "fn": "count", "where": { "status": { "ne": "Completed" }, "due-date": { "lt": "$now" } } },
+            { "name": "OverdueReferrals", "fn": "count", "where": { "status": { "ne": "Completed" }, "due-date": { "lt": "$today" } } },
             {
               "name": "average",
               "fn": "avg",

@@ -2933,7 +2933,7 @@
               "groupBy": "discipline",
               "as": { "disciplineId": "discipline" },
               "where": { "is-active": true, "status": { "ne": "Completed" } },
-              "measures": [{ "name": "open", "fn": "count" }, { "name": "overdue", "fn": "count", "where": { "due-date": { "lt": "$now" } } }],
+              "measures": [{ "name": "open", "fn": "count" }, { "name": "overdue", "fn": "count", "where": { "due-date": { "lt": "$today" } } }],
               "maxRows": 200000
             },
             "dw-vdr-counts": {
@@ -3359,7 +3359,7 @@
                   "where": { "status": "Rejected", "$or": [{ "comment-status": null }, { "comment-status": { "in": ["", "RE"] } }] }
                 },
                 { "name": "returnedWithComments", "fn": "count", "where": { "status": "Rejected", "comment-status": { "in": ["CO", "AC"] } } },
-                { "name": "overdue", "fn": "count", "where": { "planned-date": { "null": false, "lt": "$now" }, "actual-date": null } }
+                { "name": "overdue", "fn": "count", "where": { "planned-date": { "null": false, "lt": "$today" }, "actual-date": null } }
               ]
             },
             "executive-completeness": {
@@ -3630,7 +3630,7 @@
               "parameters": {
                 "model": "correspondence.letter-referral",
                 "permission": "Correspondence.View",
-                "where": { "letter.is-active": true, "letter.project": "param:projectId?", "status": { "ne": "Completed" }, "due-date": { "null": false, "lt": "$now" } },
+                "where": { "letter.is-active": true, "letter.project": "param:projectId?", "status": { "ne": "Completed" }, "due-date": { "null": false, "lt": "$today" } },
                 "measures": [{ "name": "overdueReferrals", "fn": "count" }]
               }
             },
@@ -3965,7 +3965,7 @@
               "where": { "status": { "ne": "Completed" } },
               "measures": [
                 { "name": "mine", "fn": "count", "where": { "employee": "$userEmployee" } },
-                { "name": "overdue", "fn": "count", "where": { "due-date": { "lt": "$now" } } }
+                { "name": "overdue", "fn": "count", "where": { "due-date": { "lt": "$today" } } }
               ],
               "openCounts": true
             },
