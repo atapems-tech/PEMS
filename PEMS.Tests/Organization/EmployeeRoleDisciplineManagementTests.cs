@@ -16,6 +16,7 @@ using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
 using PEMS.Web.Security;
+using PEMS.Web.Services;
 
 namespace PEMS.Tests.Organization;
 
@@ -93,6 +94,23 @@ public class EmployeeRoleDisciplineManagementTests
         Assert.False(await Allowed(e, u.Id, "Thing", "View"));         // fixed
         var row = await e.Ctx.RoleAssignments.AsNoTracking().SingleAsync();
         Assert.False(row.IsActive); Assert.NotNull(row.EffectiveTo);    // deactivated, never deleted
+    }
+
+    [Fact]
+    public async Task A_role_without_a_stored_assignment_is_reported_with_the_type_of_a_stored_one()
+    {
+        var e = NewEnv();
+        var role = await Role(e, "RoleA");
+        var u = await User(e, "u1");
+        e.Ctx.UserRoles.Add(new IdentityUserRole<int> { UserId = u.Id, RoleId = role.Id }); await e.Ctx.SaveChangesAsync();
+        var report = new AuthorizationReportService(e.Ctx, null!, null!, e.Users);
+
+        var before = Assert.Single(await report.AssignmentsOfUserAsync(u.Id));
+        await new UserRoleAssignmentSynchronizer(e.Ctx).SyncAsync(u.Id);
+        var stored = Assert.Single(await report.AssignmentsOfUserAsync(u.Id));
+
+        Assert.Equal(("Direct", "Global"), (before.AssignmentType, before.ScopeType));
+        Assert.Equal((stored.AssignmentType, stored.ScopeType), (before.AssignmentType, before.ScopeType));
     }
 
     [Fact]

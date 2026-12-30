@@ -599,7 +599,16 @@
                 { "field": "roleName", "width": 200 },
                 { "key": "scopeType", "header": { "en": "Scope", "fa": "دامنه" }, "width": 120 },
                 { "key": "scopeValue", "header": { "en": "Scope value", "fa": "مقدار دامنه" }, "width": 160 },
-                { "key": "assignmentType", "header": { "en": "Type", "fa": "نوع" }, "width": 200 },
+                {
+                  "key": "assignmentType",
+                  "header": { "en": "Type", "fa": "نوع" },
+                  "width": 200,
+                  "labels": {
+                    "Direct": { "en": "Direct", "fa": "مستقیم" },
+                    "Delegated": { "en": "Delegated", "fa": "تفویض‌شده" },
+                    "Emergency": { "en": "Emergency", "fa": "اضطراری" }
+                  }
+                },
                 { "key": "effectiveFrom", "header": { "en": "From", "fa": "از" }, "width": 150, "type": "datetime" },
                 { "key": "effectiveTo", "header": { "en": "To", "fa": "تا" }, "width": 150, "type": "datetime" },
                 {

@@ -41,10 +41,10 @@ public sealed class AuthorizationReportService(PEMSDbContext context, IAccessCon
                 ScopeType = a.ScopeType, ScopeValue = a.ScopeValue, AssignmentType = a.AssignmentType, EffectiveFrom = a.EffectiveFrom,
                 EffectiveTo = a.EffectiveTo })
             .ToListAsync();
-        // direct roles (AspNetUserRoles) are global assignments, as AccessControlService resolves them
+        // a role without a stored assignment is a direct, global one, as AccessControlService resolves it
         rows.AddRange(roleNames.Where(rn => rows.All(a => a.RoleName != rn))
             .Select(rn => new RoleAssignmentReportRowDto { UserId = userId, RoleName = rn, ScopeType = "Global",
-            AssignmentType = "Direct (AspNetUserRoles)" }));
+            AssignmentType = "Direct" }));
         return rows;
     }
 
