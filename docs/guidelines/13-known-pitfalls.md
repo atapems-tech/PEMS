@@ -69,6 +69,8 @@ Read it before every push. Each fault happened here. **The numbers stay**; a mis
 - **126.** A stored word (`{status}`) or an inner number in a message is English for every reader. Say the rule in words, or give the step `texts`.
 - **127.** Choices of roles by `record-options` on the role model are empty for everybody but the system administrator. Use the provider `role-options`.
 - **128.** A lookup from a model to itself takes a loop (a location under itself) unless the field says `"tree": true`. A chain of versions needs none: a step writes it.
+- **129.** An action with written `steps` no longer has what a conventional create or update brings by itself: write `success`, `redirect` and the `map` too, also for a value a step gives.
+- **130.** The rows of a totals source hold only its groups, measures and lookups. A column is named after the measure, not after the field that is added up; else it is empty. `faults.py --class 9` finds it.
 
 ## Imports
 

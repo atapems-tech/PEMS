@@ -4495,6 +4495,9 @@
           "labelHidden": false,
           "multiple": false,
           "name": "vendorIds",
+          "optionsArgs": {
+            "tenderId": "tenderId"
+          },
           "optionsFrom": "tender-invited-vendor-options",
           "ordered": false,
           "readOnly": false,
@@ -4560,6 +4563,9 @@
           "labelHidden": false,
           "multiple": false,
           "name": "vendorIds",
+          "optionsArgs": {
+            "tenderId": "tenderId"
+          },
           "optionsFrom": "tender-invited-vendor-options",
           "ordered": false,
           "readOnly": false,
@@ -4728,6 +4734,9 @@
           "labelHidden": false,
           "multiple": false,
           "name": "vendorId",
+          "optionsArgs": {
+            "tenderId": "tenderId"
+          },
           "optionsFrom": "tender-invited-vendor-options",
           "ordered": false,
           "readOnly": false,
@@ -4896,6 +4905,9 @@
           "labelHidden": false,
           "multiple": false,
           "name": "vendorId",
+          "optionsArgs": {
+            "tenderId": "tenderId"
+          },
           "optionsFrom": "tender-invited-vendor-options",
           "ordered": false,
           "readOnly": false,

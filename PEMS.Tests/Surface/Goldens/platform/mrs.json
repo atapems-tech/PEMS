@@ -626,6 +626,9 @@
           "labelHidden": false,
           "multiple": false,
           "name": "rows",
+          "optionsArgs": {
+            "id": "id"
+          },
           "optionsFrom": "staged-import-row-choices",
           "ordered": false,
           "readOnly": false,
@@ -708,6 +711,9 @@
           "labelHidden": false,
           "multiple": false,
           "name": "rows",
+          "optionsArgs": {
+            "id": "id"
+          },
           "optionsFrom": "staged-import-row-choices",
           "ordered": false,
           "readOnly": false,
@@ -868,6 +874,9 @@
           "labelHidden": false,
           "multiple": false,
           "name": "rows",
+          "optionsArgs": {
+            "id": "id"
+          },
           "optionsFrom": "staged-import-row-choices",
           "ordered": false,
           "readOnly": false,
@@ -945,6 +954,9 @@
           "labelHidden": false,
           "multiple": false,
           "name": "rows",
+          "optionsArgs": {
+            "id": "id"
+          },
           "optionsFrom": "staged-import-row-choices",
           "ordered": false,
           "readOnly": false,
