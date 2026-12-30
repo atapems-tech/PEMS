@@ -23,13 +23,13 @@ public class NavigationMenuService : INavigationMenuService
 
     private readonly PEMSDbContext _ctx;
     private readonly IMemoryCache _cache;
-    private readonly PEMS.Application.Definitions.HydrationCache? _hydration;
+    private readonly PEMS.Application.Definitions.PermissionSetCache? _visible;
 
-    public NavigationMenuService(PEMSDbContext ctx, IMemoryCache cache, PEMS.Application.Definitions.HydrationCache? hydration = null)
+    public NavigationMenuService(PEMSDbContext ctx, IMemoryCache cache, PEMS.Application.Definitions.PermissionSetCache? visible = null)
     {
         _ctx = ctx;
         _cache = cache;
-        _hydration = hydration;   // the visible-menu results of every permission set are dropped when the menu changes
+        _visible = visible;   // the visible-menu results of every permission set are dropped when the menu changes
     }
 
     public static bool IsValidIcon(string? icon) => string.IsNullOrEmpty(icon) || IconPattern.IsMatch(icon);
@@ -89,7 +89,7 @@ public class NavigationMenuService : INavigationMenuService
         {
             await _ctx.SaveChangesAsync(ct);
             _cache.Remove(CacheKey);
-            _hydration?.Clear();
+            _visible?.Clear();
         }
         return changed;
     }
@@ -286,7 +286,7 @@ public class NavigationMenuService : INavigationMenuService
             return NavigationMenuResult.Fail("Nav_Err_Concurrency");
         }
         _cache.Remove(CacheKey);
-        _hydration?.Clear();
+        _visible?.Clear();
         return NavigationMenuResult.Ok();
     }
 

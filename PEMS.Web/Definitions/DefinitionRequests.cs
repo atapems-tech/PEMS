@@ -21,8 +21,6 @@ public interface IDataSourceProvider
     Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct);
     /// <summary>Checks the <c>parameters</c> of a data source definition that names this provider; refused at load.</summary>
     IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters) => [];
-    /// <summary>Seconds the options may be shared by the users of one permission set (the roles); 0 = never cached.</summary>
-    int CacheSeconds => 0;
     /// <summary>Whether the provider answers <see cref="DataSourceRequest.Search"/> for a source with these parameters in the database; else the host searches
     /// the list as read.</summary>
     bool Searches(IReadOnlyDictionary<string, string?> parameters) => false;

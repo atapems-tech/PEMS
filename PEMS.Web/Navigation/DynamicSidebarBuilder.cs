@@ -36,7 +36,7 @@ public sealed record SidebarRouteContext(string? Area, string Controller, string
 
 /// <summary>Builds the sidebar of the current user: structure, title, link and active item come from the menu rows, what is seen from <see
 /// cref="MenuVisibility"/>. Hidden is not forbidden: this class refuses no request.</summary>
-public class DynamicSidebarBuilder(INavigationMenuService menu, MenuVisibility visibility, PEMS.Application.Definitions.HydrationCache? cache = null,
+public class DynamicSidebarBuilder(INavigationMenuService menu, MenuVisibility visibility, PEMS.Application.Definitions.PermissionSetCache? cache = null,
     PEMS.Application.Definitions.ModuleSwitch? modules = null)
 {
     /// <summary>How long the visible items of a permission set are shared; a change of the menu clears them at once, a change of a role or an administrator
@@ -51,7 +51,7 @@ public class DynamicSidebarBuilder(INavigationMenuService menu, MenuVisibility v
         // for this request
         var visible = cache is null
             ? await visibility.KeysAsync(items, roles)
-            : await cache.GetOrAddAsync(PEMS.Application.Definitions.HydrationCache.Key("menu", roles, "-", "sidebar:" + items.Count),
+            : await cache.GetOrAddAsync(PEMS.Application.Definitions.PermissionSetCache.Key(roles, "sidebar:" + items.Count),
                 TimeSpan.FromSeconds(MenuCacheSeconds), () => visibility.KeysAsync(items, roles));
         var byParent = items.ToLookup(i => i.ParentKey ?? "");
         var isFa = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa";
