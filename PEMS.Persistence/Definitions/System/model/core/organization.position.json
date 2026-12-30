@@ -674,12 +674,7 @@
           "is-active": true,
           "parent-position.is-active": true,
           "$expr": "row['parent-position'] == null or row['parent-position'] != row.id",
-          "notExists": {
-            "model": "organization.assignment",
-            "match": { "position": "parent-position" },
-            "where": { "is-active": true },
-            "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
-          }
+          "notExists": { "use": "organization.held-now-by", "match": { "position": "parent-position" } }
         }
       },
       "organization-issue-no-department": {
@@ -806,11 +801,7 @@
                 "texts": { "HOLDER_EMPLOYEE_INACTIVE": { "en": "Holder {holder} is inactive.", "fa": "دارنده‌ی سمت، {holder}، غیرفعال است." } }
               }
             ],
-            "where": {
-              "is-active": true,
-              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-              "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": false } }
-            },
+            "where": { "use": "organization.in-force", "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": false } } },
             "as": { "positionId": "position" }
           }
         }
@@ -827,12 +818,7 @@
             "where": {
               "is-active": true,
               "exists": { "model": "core.user", "match": { "employee-id": "id" }, "where": { "is-active": true } },
-              "notExists": {
-                "model": "organization.assignment",
-                "match": { "employee": "id" },
-                "where": { "is-active": true, "is-primary": true },
-                "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
-              }
+              "notExists": { "use": "organization.held-now-by", "match": { "position": null, "employee": "id" }, "where": { "is-primary": true } }
             },
             "sort": ["id"],
             "computed": [

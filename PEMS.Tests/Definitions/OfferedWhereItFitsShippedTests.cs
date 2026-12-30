@@ -53,6 +53,21 @@ public sealed class OfferedWhereItFitsShippedTests
     }
 
     [Theory]
+    [InlineData("production.order", "/f/production-run-create", "state", "released", "planned")]
+    [InlineData("production.run", "/f/production-run-record-input", "state", "in-progress", "completed")]
+    [InlineData("production.run", "/f/production-run-record-output", "state", "in-progress", "planned")]
+    [InlineData("production.run", "/f/production-run-record-loss", "state", "in-progress", "completed")]
+    [InlineData("part-catalogue.request", "/f/pc-request-add-equipment", "canEdit", true, false)]
+    [InlineData("part-catalogue.request", "/f/pc-request-upload-attachment", "canEdit", true, false)]
+    public void A_link_of_a_page_stands_only_where_its_form_is_accepted(string model, string form, string field, object accepted, object refused)
+    {
+        var asked = ExpressionCompiler.Compile((string)Objects(Model(model)).First(o => ((string?)(o["href"] as JsonValue))?.StartsWith(form + "?", StringComparison.Ordinal) == true && o["showWhen"] is not null)["showWhen"]!, ["record"]);
+        bool Shown(object value) => asked.EvaluateCondition(new ExpressionContext(new Dictionary<string, object?> { ["record"] = ShippedRows.Row((field, value)) }, Now));
+        Assert.True(Shown(accepted));
+        Assert.False(Shown(refused));
+    }
+
+    [Theory]
     [InlineData("Active", "Approved", "CBM", true, true)]
     [InlineData("Active", "Draft", "CBM", true, false)]
     [InlineData("Active", "Active", "Corrective", true, false)]
@@ -130,6 +145,26 @@ public sealed class OfferedWhereItFitsShippedTests
         Assert.False(Holds(late, ("status", "Open"), ("due-date", Now.Date)));
         Assert.True(Holds(late, ("status", "Open"), ("due-date", Now.Date.AddDays(-1))));
         Assert.False(Holds(late, ("status", "Completed"), ("due-date", Now.Date.AddDays(-1))));
+    }
+
+    [Fact]
+    public void An_assignment_holds_until_the_end_of_its_last_day()
+    {
+        string Asked(string source) => (string)ShippedDefinitions.Payload("data-source", source)["parameters"]!["where"]!["$expr"]!;
+        (string, object?)[] Until(int days) => [("start-date", Now.AddDays(-30)), ("end-date", Now.Date.AddDays(days))];
+        Assert.True(Holds(Asked("employee-primary-position"), Until(0)));
+        Assert.False(Holds(Asked("employee-primary-position"), Until(-1)));
+        Assert.False(Holds(Asked("organization-issue-assignment-expired"), Until(0)));
+        Assert.True(Holds(Asked("organization-issue-assignment-expired"), Until(-1)));
+    }
+
+    [Fact]
+    public void A_button_of_a_row_hands_over_the_record_its_action_works_on()
+    {
+        var grants = (JsonObject)Model("core.definition-grant")["list"]!["definition-grants"]!;
+        Assert.True(((JsonObject)grants["rows"]!["as"]!).ContainsKey((string)grants["args"]!["idField"]!));   // the letters count
+        var read = ShippedDefinitions.Payload("action", "table-extraction-stage")["parameters"]!["steps"]!.AsArray().Single(s => (string?)s!["as"] == "f")!;
+        Assert.Equal("field:id", (string?)read["values"]!["id"]);
     }
 
     [Fact]
