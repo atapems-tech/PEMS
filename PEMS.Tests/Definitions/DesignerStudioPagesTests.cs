@@ -47,7 +47,7 @@ public sealed class DesignerStudioPagesTests
     {
         const string page = "definition-studio";
         var world = await DefinitionStudioTests.NewAsync(definitions);
-        IGridDataProvider[] providers = [new DefinitionStateProvider(world.Scopes), new FlowDiagramProvider(world.Scopes), new DefinitionCardsProvider(world.Scopes), new DefinitionLinesProvider(world.Scopes),
+        IGridDataProvider[] providers = [new DefinitionStateProvider(world.Scopes), new FlowDiagramProvider(world.Scopes), new DefinitionCardsProvider(world.Scopes), new DefinitionLinesProvider(world.Scopes), new ProductLinesProvider(world.Scopes),
             new OperationGridProvider(new OperationReader(world.Scopes, OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly)))];
         var renderer = new PageRenderer(_ui.GetRequiredService<IPemsComponentRenderer>(), _catalog, Files, new DataSourceExecutor(Files, new Allow(), providers), access: new Allow());
         var published = (await Files.GetPublishedAsync("page", page))!;
@@ -74,6 +74,22 @@ public sealed class DesignerStudioPagesTests
         Assert.Contains("data-pems-side-panel=", html);
         Assert.Contains("Not published yet", html);
         Assert.DoesNotContain("id=\"studio-effects\"", html);
+    }
+
+    [Theory]
+    [InlineData("fields", "studio-fields")]
+    [InlineData("views", "studio-list-lines")]
+    [InlineData("workflow", "studio-statuses")]
+    [InlineData("rules", "studio-rules")]
+    public async Task Every_list_that_has_an_order_is_moved_by_the_grip_and_by_buttons(string part, string list)
+    {
+        var several = Model.Replace("\"columns\": [ \"code\" ]", "\"columns\": [ \"code\", \"amount\" ]", StringComparison.Ordinal).Replace("{ \"fields\"",
+            "{ \"rules\": { \"validation\": [ { \"when\": \"record.amount > 1\", \"message\": \"One\" }, { \"when\": \"record.amount > 2\", \"message\": \"Two\" } ] }, \"fields\"", StringComparison.Ordinal);
+        var html = await DrawAsync(Asked(part), ("model", several), ("flow", Life));
+        Assert.Matches($"id=\"{list}\"[^>]*data-pems-card-list=\"/a/[a-z-]+\"", html);
+        var cards = html[html.IndexOf($"id=\"{list}\"", StringComparison.Ordinal)..];
+        Assert.Contains("pems-cards__grip", cards[..cards.IndexOf("</section>", StringComparison.Ordinal)]);
+        Assert.Contains("data-card-to=\"1\"", cards[..cards.IndexOf("</section>", StringComparison.Ordinal)]);
     }
 
     [Fact]
@@ -110,6 +126,7 @@ public sealed class DesignerStudioPagesTests
     [InlineData("rules", "Who may do what", "id=\"studio-fields\"")]
     [InlineData("texts", "The model is not in the menu", "id=\"studio-fields\"")]
     [InlineData("advanced", "Where the model is used", "id=\"studio-fields\"")]
+    [InlineData("advanced", "it is as the product ships it", "id=\"studio-fields\"")]
     public async Task Every_tab_of_a_model_shows_its_part_alone(string? part, string shown, string other)
     {
         var html = await DrawAsync(Asked(part), ("model", Model));
@@ -181,6 +198,7 @@ public sealed class DesignerStudioPagesTests
 
     [Theory]
     [InlineData("designer-publish")]
+    [InlineData("designer-reset")]
     [InlineData("designer-remove")]
     [InlineData("designer-next-status")]
     [InlineData("designer-workflow-status")]

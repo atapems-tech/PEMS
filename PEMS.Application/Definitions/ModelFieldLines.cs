@@ -135,13 +135,6 @@ public sealed class ModelFieldLines
             write["map"] = map;
     }
 
-    /// <summary>The same for every write of an entry as it is stored, for the designer that adds a field to it or takes one away.</summary>
-    public void WriteMaps(JsonNode? entry)
-    {
-        WriteMap(entry as JsonObject);
-        foreach (var part in entry is JsonObject parts ? parts.Select(p => p.Value) : entry as JsonArray ?? []) WriteMaps(part);
-    }
-
     /// <summary>Writes out what a source reads: a name in camel case in <c>fields</c> reads its field under that name (<c>as</c>), <c>as</c> itself
     /// may be a list of names, and the stages may be written short (<see cref="StageShapes"/>).</summary>
     public void WriteNames(JsonObject asked, string? provider)

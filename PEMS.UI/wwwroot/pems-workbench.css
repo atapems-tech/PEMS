@@ -4,7 +4,7 @@
 .pems-side[aria-busy="true"] .pems-side__body { opacity: .6; }
 .pems-side__head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .pems-side__title { margin: 0; font-size: 1.05rem; font-weight: 600; }
-.pems-side__title:focus { outline: none; }
+.pems-side__title:focus:not(:focus-visible) { outline: none; }
 .pems-side__status { margin-block: .5rem 0; color: var(--pems-text-muted); }
 .pems-side__status:empty { display: none; }
 .pems-side__empty { margin-block: .75rem 0; color: var(--pems-text-muted); }
@@ -35,6 +35,10 @@ a.pems-cards__title::before { content: ""; position: absolute; inset: 0; }
 /* the whole card opens its item; the grip and the buttons stay above it */
 .pems-cards__grip, .pems-cards__tools { position: relative; z-index: 1; }
 a.pems-cards__title:hover, a.pems-cards__title:focus-visible { text-decoration: underline; }
+/* the keyboard: the whole card, or the button of it, is framed */
+a.pems-cards__title:focus-visible { outline: none; }
+a.pems-cards__title:focus-visible::before { outline: 2px solid var(--pems-primary); outline-offset: 2px; border-radius: .5rem; }
+.pems-cards__tools :focus-visible, summary.pems-cards__heading:focus-visible { outline: 2px solid var(--pems-primary); outline-offset: 1px; }
 .pems-cards__subtitle { font-size: .8125rem; color: var(--pems-text-muted); overflow-wrap: anywhere; }
 .pems-cards__problem { font-size: .8125rem; color: var(--bs-danger-text-emphasis); }
 .pems-cards__marks { display: flex; flex-wrap: wrap; gap: .3rem; justify-content: flex-end; }
