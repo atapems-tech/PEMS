@@ -1072,3 +1072,26 @@ Words that changed (page or form: before → now):
 | LP34 | Limitation | A second page listed the tags (/p/tags), without a link to it | Tags have one page | Letter tags |
 | LP35 | Improvement | The colours of the risk map and the scorecard were fixed | They follow the limits of the settings | Risk dashboard, strategy scorecard |
 | LP36 | Improvement | A failed row of a bulk run, a data feed or an import gave no reason | Each row is told with its reason | Bulk actions, data feeds, imports |
+| LP37 | Improvement | Administrator lists (versions, differences, texts, usages) could not be sorted or filtered, and differences stopped at 500 rows | Every header sorts and filters, and all rows can be reached | Definition history, migrator history |
+| LP38 | Improvement | A refused upload said only that it failed | The reason is said, with the limit in MB | Any upload field |
+| LP39 | Improvement | A long document was read by the AI to its first 6,000 characters without a word | The summary says that only the first part was read, and the limit is a value of the AI settings | A file after its analysis, AI settings |
+| LP40 | Improvement | Without an AI engine a search by meaning said "no result", and the analysis of relationships said "finished" | Both say that nothing was searched | Knowledge base, relationships of a document |
+| LP41 | Improvement | The search page did not say that it shows only the first hits of a type | It says how many there are | Search page |
+| LP42 | Improvement | The diagnosis of a responsibility showed program codes | It shows words in both languages | Diagnosis of the part catalogue |
+| LP43 | Improvement | The History tab repeated its first ten rows | Each page shows older changes, back to the first | History of a task, of a help article |
+| LP44 | Improvement | A rule of separation of duties that was switched off came back with the next version | It stays off | Separation of duties |
+| LP45 | Improvement | A refusal over a line of a record named the line by an inner number | It names the line by its title | Store requisition, reserve and issue |
+| LP46 | Improvement | A history showed inner names and numbers ("AssignedToEmployeeId: 4 -> 9") | It shows the titles of the fields and the names | History of tasks, letters, strategies |
+| LP47 | Improvement | When the session had ended, a save could look done | "Sign in again" is shown | Any form or list |
+| LP48 | Improvement | The text editor lost tables and rewrote a text nobody had changed | Tables stay, and an untouched text stays as it is stored | Help articles, letters |
+| LP49 | Improvement | A list lost the focus and the open menu when it was drawn again; columns moved only by mouse | Both stay; columns move and get a width by the keyboard | Any list |
+| LP50 | Improvement | A refused view of a role looked saved | The reason is shown, and a replaced or deleted view of a role asks first | Saved views of a list |
+| LP51 | Limitation | The top search box opened when the Tab key reached it | It opens on a click, on typing or on Enter | Top search box |
+| LP52 | Improvement | Charts, dates and counts showed English words, Gregorian months and Latin digits on Persian pages | They follow the language and the calendar of the reader | Charts, histories, conversations |
+| LP53 | Improvement | A bar chart left out rows after the twentieth without a word | It says that only the first 20 are drawn | Any bar chart |
+| LP54 | Improvement | The arrows of "Back" and between two states pointed the wrong way in Persian | They follow the direction of the page | Any page with "Back", history of a record |
+| LP55 | Improvement | An empty required field in a closed part of a form stopped the save without a word | The part opens and the field is named | Long forms |
+| LP56 | Limitation | A word that a component does not know (a tone, a kind) was accepted and gave an empty place | It is refused when the page is saved | Definition editor |
+| LP57 | Improvement | A step of a flow copied a moment without its time | The time is kept. A condition of an own flow that compares a moment with today() may answer otherwise on that very day | Steps of a flow |
+| LP58 | Limitation | A discipline could take a code or name that another one holds as an import alias | It is refused with a text | Discipline master data |
+| LP59 | Limitation | A rollback over the REST API could publish a version whose targets are gone | It is refused with the reasons | POST /api/v1/definitions/{id}/actions/rollback |
