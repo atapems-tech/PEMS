@@ -298,10 +298,10 @@ public static partial class FormEngine
             if ((f.Kind != FieldKind.Text && !onFirstLine) || f.Hidden)
                 errors.Misplaced(at, "suggest belongs to a shown text field, or to a text area (without item rows) with firstLine.");
             WatchSource(suggest.Source, at + "/source");
-            if (suggest.Fill is not { Count: > 0 }) errors.Required(at + "/fill", "suggest fills at least one field.");
+            if (suggest.Fill?.Keys.All(k => k == f.Name) ?? true) errors.Required(at + "/fill", "suggest fills at least one other field.");
             foreach (var (target, itemValue) in suggest.Fill ?? new Dictionary<string, string>())
-                if (!names.Contains(target) || target == f.Name || !ItemName.IsMatch(itemValue ?? ""))
-                    errors.UnknownField(at + "/fill", $"fill maps another field of the form ('{target}') to a value of the item.");
+                if (!names.Contains(target) || !ItemName.IsMatch(itemValue ?? ""))
+                    errors.UnknownField(at + "/fill", $"fill maps a field of the form ('{target}') to a value of the item.");
             ItemValue(suggest.LabelField, at + "/labelField", "an item");
             Text(suggest.Ambiguous, at + "/ambiguous");
         }

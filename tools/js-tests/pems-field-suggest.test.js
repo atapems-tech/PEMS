@@ -11,11 +11,15 @@ const target = control('mine'), input = Object.assign(control(''), {
     getAttribute: () => JSON.stringify({ suggest: { source: '/d/classes?text={value}', fill: { cls: 'id' }, ambiguous: '{0} fit' }, failed: 'No answer' }),
     parentNode: { insertBefore: (box) => { input.box = box; } }, form: { elements: { namedItem: (name) => (name === 'cls' ? target : null) } }
 });
+const name = control(''), code = Object.assign(control(''), {
+    name: 'code', getAttribute: () => JSON.stringify({ suggest: { source: '/d/parts?q={value}', fill: { code: 'id', title: 'id' }, ambiguous: 'Parts' } }),
+    parentNode: { insertBefore: (box) => { code.box = box; } }, form: { elements: { namedItem: (n) => ({ code, title: name })[n] || null } }
+});
 const waiting = [], timers = [];
 page.run({
     window: { PemsTemplate: { clone: () => part(), fill: (el, values) => Object.assign(el, { values }) } }, Event: function () {}, MutationObserver: function () { this.observe = () => {}; },
     setTimeout: (run) => timers.push(run), clearTimeout() { timers.length = 0; },
-    document: { readyState: 'complete', documentElement: { lang: 'en' }, body: {}, querySelectorAll: () => [input] },
+    document: { readyState: 'complete', documentElement: { lang: 'en' }, body: {}, querySelectorAll: () => [input, code] },
     fetch: () => new Promise((give) => waiting.push(give))
 }, 'pems-field-watch.js');
 
@@ -40,5 +44,14 @@ const answer = async (items) => { waiting.shift()(items ? { ok: true, json: () =
     assert.strictEqual(target.value, 's2');
     type('VALVE STEM 2'); ask(); await answer(null);
     assert.deepStrictEqual([target.value, input.box.kids.map((k) => k.values.text)], ['s2', ['No answer']]);
+
+    // a code that is filled too: a part of it only offers its rows, the whole code fills the rest, and a pick writes the code
+    const write = (text) => { code.value = text; code.runs.input(); };
+    write('P-1'); ask(); await answer(['P-10']);
+    assert.deepStrictEqual([code.value, name.value, code.box.kids.length], ['P-1', '', 1]);
+    code.box.kids[0].kids[0].runs.click();
+    assert.deepStrictEqual([code.value, name.value], ['P-10', 'P-10']);
+    write('p-1'); ask(); await answer(['P-1', 'P-10']);
+    assert.deepStrictEqual([name.value, code.box.hidden], ['P-1', true]);
     console.log('field watch: ok');
 })().catch((e) => { console.error(e); process.exit(1); });

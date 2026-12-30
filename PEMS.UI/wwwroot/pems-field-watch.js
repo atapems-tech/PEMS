@@ -3,7 +3,8 @@
 // stops typing (450 ms), reads the data sources (local /d/ addresses; {value} is the field's text, {name} another field of the form) and shows the answer
 // in a box under the field. A late answer for older text is dropped, and no answer at all is said (failed).
 //  - suggest: one item fills the fields named in fill (field name to a value of the item); several are shown as candidates under the ambiguous note, a pick
-//    fills. A newer text without its one item takes back what an older one filled.
+//    fills. A newer text without its one item takes back what an older one filled. With the field itself in fill, only the item whose text stands there
+//    fills on its own; every other one is a candidate, and a pick writes that text too.
 //  - check: read only; the items are lines of the named columns in the tone of their toneField value, under the found text ({0} the count, "20+" when there are
 //    more than the answer holds) or the empty text.
 //    It also runs again when a field named in its source changes, and at once for a field that already has a value.
@@ -63,8 +64,11 @@
     }
 
     function showSuggestion(w, found) {
-        if (found.length === 1) fillTargets(w, found[0]); else takeBack(w);
-        if (found.length < 2) return;
+        var own = (w.suggest.fill || {})[w.input.name], typed = typedText(w).trim().toLowerCase();
+        var sure = own ? found.filter(function (item) { return text(valueOf(item, own)).toLowerCase() === typed; }) : found;
+        if (sure.length === 1) { fillTargets(w, sure[0]); return; }
+        takeBack(w);
+        if (!found.length) return;
         var part = tpl('fw-suggest', { note: Dom.fmt(w.suggest.ambiguous, found.length) }), list = Dom.slot(part, 'list');
         var label = w.suggest.labelField || Object.values(w.suggest.fill || {})[0];
         found.slice(0, 10).forEach(function (item) {
@@ -72,6 +76,7 @@
             pick.addEventListener('click', function () {
                 fillTargets(w, item);
                 w.filled = [];   // chosen by the user: it stays
+                if (own) put(w.input, text(valueOf(item, own)));
                 part.remove();
                 w.box.hidden = !w.box.firstChild;
             });
