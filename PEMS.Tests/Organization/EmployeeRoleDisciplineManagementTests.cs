@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Application.Organization;
@@ -286,6 +287,28 @@ public class EmployeeRoleDisciplineManagementTests
 
         res = await c.Edit(new UserForm { Id = u.Id, UserName = "editme", Email = "e@t.io", FullName = "editme", IsActive = true, ExistingEmployeeId = emp.EmployeeId, SelectedRoles = new() });
         Assert.False(await Allowed(e, u.Id, "ResB2", "View"));                                      // no roles
+    }
+
+    [Fact]
+    public async Task An_edit_or_a_switch_that_the_account_rules_refuse_is_told_and_changes_nothing()
+    {
+        var e = NewEnv(); var (dept, disc) = await Org(e.Ctx);
+        e.Sp.GetRequiredService<IOptions<IdentityOptions>>().Value.User.RequireUniqueEmail = true;
+        var emp = new Employee { FirstName = "E", LastName = "E", DepartmentId = dept, DisciplineId = disc, IsActive = true }; e.Ctx.Employees.Add(emp); await e.Ctx.SaveChangesAsync();
+        var other = await User(e, "other"); other.Email = "taken@t.io"; other.NormalizedEmail = "TAKEN@T.IO"; await e.Ctx.SaveChangesAsync();
+        var u = await User(e, "editme", emp.EmployeeId);                                            // an older account without an address
+
+        var edit = await NewUsersController(e).Edit(new UserForm { Id = u.Id, UserName = "editme", Email = "taken@t.io", FullName = "New Name", IsActive = false, ExistingEmployeeId = emp.EmployeeId });
+        var toggle = await NewUsersController(e).ToggleActive(u.Id);
+
+        foreach (var refused in new[] { edit, toggle })
+        {
+            UsersFacade.Refused(refused);
+            Assert.Equal("The user could not be saved: {0}", refused.Error);
+            Assert.False(string.IsNullOrWhiteSpace(refused.Detail));
+        }
+        var stored = await e.Ctx.Users.AsNoTracking().SingleAsync(x => x.Id == u.Id);
+        Assert.Equal(("editme", (string?)null, true), (stored.FullName, stored.Email, stored.IsActive));
     }
 
     // ------------------------------------------------------------------ Discipline master data
