@@ -26,7 +26,7 @@ What holds for the record stands in the model, not in each save.
 - **Worked out from the record:** `compute`. **From its child rows:** `rollup` (`sum`, `count`, `min`, `max`, `avg`, `latest`). Only the engine writes them.
 - **A limit an administrator may change** is a field of a settings model (a `singleton` with a `default` on every field), read as `settings['field']` in a rule or a computed field that names the model in `settings`, and as `settings['m.x']['field']` in a source or an action. Never a number in an expression.
 - **Refusals:** `rules` with `when` and `message`. `when` true refuses. They read `values` (what is saved), `row` (what is stored), `lookups`, `counts` and `settings`. A rule in a `set` is asked only by a write that names the set.
-- **No two alike:** `unique` on the field, or a `unique` rule over several fields.
+- **No two alike:** `unique` on the field, or a `unique` rule over several fields. When one of the fields holds a list in one text (`"normalize": [{ "list": "," }]`), a rule on one field with `separator` and `against` compares its entries, either way round: the list with the codes, or a code with the lists.
 - **Is the value one of the choices:** `values.kind in choices['shop.order.kind']`, never a list of your own.
 
 ## 3. The number of a record
