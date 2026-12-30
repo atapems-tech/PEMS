@@ -6,18 +6,23 @@ namespace PEMS.Web.Definitions;
 
 /// <summary><c>definition-state</c>: how a definition stands, ONE row in the words of the state bar (<c>bindings.fill</c>): <c>trail</c> (the way to it),
 /// <c>title</c>, <c>marks</c> (published or not, how many changes and problems the draft holds, a model with its workflows), <c>settled</c>
-/// (nothing to publish) and <c>notice</c>.</summary>
+/// (nothing to publish) and <c>notice</c>; a product update that the own copy does not have yet is a mark too.</summary>
 public sealed class DefinitionStateProvider(IServiceScopeFactory scopes) : StudioProvider(scopes, "definition-state")
 {
     protected override async Task<IReadOnlyList<JsonObject>> RowsAsync(IServiceProvider services, StudioView view, GridDataRequest request,
         CancellationToken ct)
     {
         var module = await ModuleAsync(services, view, ct);
-        var changes = (await DefinitionDesigner.ChangesAsync(services.GetRequiredService<IDefinitionService>(), view.Served, view.Culture, ct)).Count;
+        var definitions = services.GetRequiredService<IDefinitionService>();
+        var changes = (await DefinitionDesigner.ChangesAsync(definitions, view.Served, view.Culture, ct)).Count;
+        var marks = Marks(view, module, request, changes);
+        if ((await DefinitionDesigner.ProductLinesAsync(definitions, view.Served, view.Culture, ct)).Count(line => line.Updated) is > 0 and var updated)
+            marks.Add(StudioView.Mark(view.Say(EngineText("studio.productUpdate", updated)), "info",
+                view.Fill(request.Parameters.GetValueOrDefault("productUrl") ?? "", Uri.EscapeDataString)));
         var row = new JsonObject
         {
             ["trail"] = Trail(view, module, request), ["title"] = TitleOf(view, view.Served.Row),
-            ["marks"] = Marks(view, module, request, changes), ["settled"] = changes == 0 && view.Served.Row.PublishedVersion is not null,
+            ["marks"] = marks, ["settled"] = changes == 0 && view.Served.Row.PublishedVersion is not null,
         };
         if (view.Older)
             row["notice"] = Notice(view.Say(EngineText("definition.modelWrittenOlderFormYou")),

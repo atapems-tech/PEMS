@@ -707,7 +707,10 @@
                       "action": "definition-reset-shipped",
                       "label": { "en": "Reset to shipped", "fa": "بازگشت به نسخه عرضه‌شده" },
                       "values": { "id": "{{params.ref}}" },
-                      "confirm": { "en": "Replace your changes with the version the product ships?", "fa": "تغییرات شما با نسخه عرضه‌شده محصول جایگزین شود؟" }
+                      "confirm": {
+                        "en": "Replace your changes, with those of the open draft, by the version the product ships?",
+                        "fa": "تغییرات شما، همراه پیش‌نویس باز، با نسخه عرضه‌شده محصول جایگزین شود؟"
+                      }
                     }
                   },
                   {
@@ -1208,10 +1211,26 @@
                     "label": { "en": "Open in the definition editor", "fa": "باز کردن در ویرایشگر تعریف" },
                     "icon": "bi-braces",
                     "href": "/p/definition-editor?ref={shown}|url}}&pointer=%2F"
+                  },
+                  {
+                    "label": { "en": "Reset to the product's version", "fa": "بازگشت به نسخه‌ی محصول" },
+                    "icon": "bi-arrow-repeat",
+                    "href": "/f/designer-reset?ref={shown}|url}}@stored"
                   }
                 ]
               },
               "bindings": { "fill": { "source": "/d/{state}?f.ref=eq:{shown}|url}}@stored&f.done=eq:{{params.done|url}}" } }
+            },
+            "product": {
+              "id": "product",
+              "component": "card-list",
+              "settings": { "showHeader": true },
+              "inputs": {
+                "id": "studio-product",
+                "label": { "en": "What differs from the product", "fa": "آنچه با محصول فرق دارد" },
+                "empty": { "en": "Nothing: it is as the product ships it.", "fa": "هیچ: همان نسخه‌ی محصول است." }
+              },
+              "bindings": { "fill": { "source": "/d/designer-product?f.ref=eq:{shown}|url}}@stored", "into": "items" } }
             },
             "fixed": {
               "id": "fixed",
@@ -1520,6 +1539,12 @@
                     "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'access'"
                   },
                   { "use": "rights", "id": "module-rights", "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'access'" },
+                  {
+                    "use": "product",
+                    "id": "module-product",
+                    "with": { "shown": "core:module:{{params.module" },
+                    "visible": "isEmpty(params.key) && !isEmpty(params.module) && params.part == 'advanced'"
+                  },
                   {
                     "use": "fixed",
                     "id": "module-fixed",
@@ -1981,6 +2006,7 @@
                     "texts": { "empty": { "en": "Not used by another definition", "fa": "تعریف دیگری از آن استفاده نمی‌کند" } },
                     "visible": "!isEmpty(params.key) && params.part == 'advanced'"
                   },
+                  { "use": "product", "id": "model-product", "with": { "shown": "core:model:{{params.key" }, "visible": "!isEmpty(params.key) && params.part == 'advanced'" },
                   { "use": "fixed", "id": "model-fixed", "with": { "shown": "core:model:{{params.key" }, "visible": "!isEmpty(params.key) && params.part == 'advanced'" },
                   {
                     "id": "parts-title",
@@ -2038,6 +2064,7 @@
                       "stay": true,
                       "forms": [
                         "designer-publish",
+                        "designer-reset",
                         "designer-remove",
                         "designer-name",
                         "designer-model-field",
@@ -2071,6 +2098,7 @@
                         "studio-rights",
                         "studio-name",
                         "studio-places",
+                        "studio-product",
                         "studio-settings",
                         "studio-menu-head",
                         "studio-menu-items",
@@ -2144,6 +2172,7 @@
               "permission": "Definitions.View",
               "provider": "definition-state",
               "problemsUrl": "/p/definition-studio?module={module}&part=advanced",
+              "productUrl": "/p/definition-studio?module={module}&part=advanced",
               "homeUrl": "/p/definition-studio"
             },
             "designer-model-state": {
@@ -2155,6 +2184,7 @@
               "permission": "Definitions.View",
               "provider": "definition-state",
               "problemsUrl": "/p/definition-studio?module={module}&key={module}.{model}&part=advanced",
+              "productUrl": "/p/definition-studio?module={module}&key={module}.{model}&part=advanced",
               "olderUrl": "/p/definition-editor?ref={ref}&pointer=%2F",
               "page": "core:model:{module}.{model}@stored",
               "homeUrl": "/p/definition-studio",
@@ -2179,6 +2209,16 @@
               "provider": "definition-cards",
               "url": "/f/designer-part?ref={ref}&pointer={pointer}&back=%2F",
               "icon": "bi-signpost"
+            },
+            "designer-product": {
+              "title": { "en": "Designer: what differs from the product", "fa": "طراح: آنچه با محصول فرق دارد" },
+              "description": {
+                "en": "The lines in which an own copy of a definition differs from the version the product ships, each to be taken over (f.ref=...@stored).",
+                "fa": "خط‌هایی که نسخه‌ی خودی یک تعریف با نسخه‌ی محصول فرق دارد؛ هرکدام را می‌توان گرفت (f.ref=...@stored)."
+              },
+              "permission": "Definitions.View",
+              "provider": "definition-product",
+              "buttons": [{ "label": { "en": "Take the product's", "fa": "گرفتن از محصول" }, "action": "designer-take-over", "icon": "bi-box-arrow-in-down" }]
             },
             "designer-read-only": {
               "title": { "en": "Designer: what cannot be changed", "fa": "طراح: آنچه تغییر نمی‌کند" },
@@ -2388,6 +2428,16 @@
               "service": "Designer",
               "action": "AddLine",
               "args": { "reference": "field:reference", "pointer": "field:pointer", "field": "field:field", "actor": "context:userName" }
+            },
+            "designer-take-over": {
+              "title": { "en": "Take a line of the product over", "fa": "گرفتن یک خط از محصول" },
+              "description": { "en": "Put one line of the product's version into the draft of an own copy", "fa": "گذاشتن یک خط از نسخه‌ی محصول در پیش‌نویس نسخه‌ی خودی" },
+              "success": { "en": "The draft has the product's version of it now.", "fa": "پیش‌نویس اکنون نسخه‌ی محصول را از آن دارد." },
+              "redirect": "/p/definition-workbench",
+              "handler": "operation.invoke",
+              "service": "Designer",
+              "action": "TakeOver",
+              "args": { "rowId": "field:rowId", "actor": "context:userName" }
             },
             "designer-remove-line": {
               "title": { "en": "Hide a field of a list or form", "fa": "نشان ندادن فیلد در فهرست یا فرم" },

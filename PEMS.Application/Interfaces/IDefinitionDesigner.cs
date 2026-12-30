@@ -191,6 +191,15 @@ public interface IDefinitionDesigner
     [PemsOperation("Designer", "SaveTypeChange", "Definitions.Edit")]
     Task<(bool Success, string? Error)> SaveTypeChangeAsync(string reference, string field, string to, string values, string actor, string? target = null);
 
+    /// <summary>Takes one line of the product's version (<c>rowId</c>: <c>reference|pointer|name</c>, see <see cref="ProductLines"/>) into the draft of an
+    /// installation's own copy.</summary>
+    [PemsOperation("Designer", "TakeOver", "Definitions.Edit")]
+    Task<(bool Success, string? Error)> TakeOverAsync(string rowId, string actor);
+
+    /// <summary>What a reset to the product's version takes away: the own changes, with those of an open draft, in the words of the publish form.</summary>
+    [PemsOperation("Designer", "ResetSummary", "Definitions.View")]
+    Task<List<PublishSummary>> ResetSummaryAsync(string reference, string? culture = null);
+
     /// <summary>What nobody changes in the definition (<see cref="ReadOnlyParts"/>), each with its value and the reason;
     /// <paramref name="pointer"/>: only at or under that place.</summary>
     [PemsOperation("Designer", "ReadOnlyParts", "Definitions.View")]

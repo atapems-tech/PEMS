@@ -19,21 +19,23 @@ public sealed partial class DefinitionService
 
         var basedOn = ProductIn(def, published)?.VersionNumber;
         var upstreamChanged = def.IsCustomized && basedOn != null && basedOn != shipped.VersionNumber;
-        return Upstream(def.IsCustomized, upstreamChanged, shipped.VersionNumber, basedOn, published.VersionNumber, published.PayloadJson, shipped.PayloadJson);
+        return Upstream(def.IsCustomized, upstreamChanged, shipped.VersionNumber, basedOn, published.VersionNumber, published.PayloadJson, shipped.PayloadJson,
+            ProductIn(def, published, merged: false)?.VersionNumber);
     }
 
     private static DefinitionOutcome<DefinitionUpstream> Upstream(bool customized, bool upstreamChanged, int shippedVersion, int? basedOn, int publishedVersion,
-        string publishedJson, string shippedJson)
+        string publishedJson, string shippedJson, int? madeFrom = null)
     {
         var diff = new List<DefinitionDiffEntry>();
         if (customized) DiffNode("", JsonNode.Parse(publishedJson), JsonNode.Parse(shippedJson), diff, MaxDiffEntries);
         return DefinitionOutcome<DefinitionUpstream>.Ok(new DefinitionUpstream(customized, upstreamChanged, shippedVersion, basedOn, publishedVersion, diff,
-            diff.Count >= MaxDiffEntries));
+            diff.Count >= MaxDiffEntries, madeFrom));
     }
 
     /// <summary>The product's version whose changes <paramref name="from"/> already has: the shipped one it descends from, or for a merged product update the
-    /// one shipped just before it. Not always the last shipped one: an update that did not fit is missing.</summary>
-    private static DefinitionVersion? ProductIn(Definition def, DefinitionVersion? from)
+    /// one shipped just before it. Not always the last shipped one: an update that did not fit is missing. Without
+    /// <paramref name="merged"/> it is the one the own changes were made on.</summary>
+    private static DefinitionVersion? ProductIn(Definition def, DefinitionVersion? from, bool merged = true)
     {
         static bool Says(DefinitionVersion v, string summary) => v.ChangeSummary?.StartsWith(summary, StringComparison.Ordinal) == true;
         static bool Ships(DefinitionVersion v) => v.IsShipped || Says(v, ShippedSummary);   // the summary: an older version
@@ -42,7 +44,7 @@ public sealed partial class DefinitionService
             v = v.ClonedFromVersionId is { } id ? def.Versions.FirstOrDefault(x => x.DefinitionVersionId == id) : null)
         {
             if (Ships(v)) return v;
-            if (Says(v, UpdateSummary)) return def.Versions.Where(x => Ships(x) && x.VersionNumber < v.VersionNumber).MaxBy(x => x.VersionNumber);
+            if (merged && Says(v, UpdateSummary)) return def.Versions.Where(x => Ships(x) && x.VersionNumber < v.VersionNumber).MaxBy(x => x.VersionNumber);
         }
         return null;
     }

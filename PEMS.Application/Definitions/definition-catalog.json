@@ -2442,8 +2442,12 @@
       "url": { "type": "string", "description": { "en": "The address a line or a list opens, with {ref}, {row}, {pointer} and {view}.", "fa": "نشانی‌ای که یک خط یا یک فهرست باز می‌کند، با {ref}، {row}، {pointer} و {view}." } },
       "buttons": { "type": "array", "description": { "en": "The buttons of a card; their values may hold {field} and {lines}.", "fa": "دکمه‌های کارت؛ مقدارهایشان می‌تواند {field} و {lines} داشته باشد." } }
     } },
+    "source:definition-product": { "type": "object", "description": { "en": "The lines in which an own copy of a definition differs from the product's, as cards of the editor.", "fa": "خط‌هایی که نسخه‌ی خودی یک تعریف با نسخه‌ی محصول فرق دارد، به شکل کارت‌های ویرایشگر." }, "properties": {
+      "buttons": { "type": "array", "description": { "en": "The buttons of a line: label, action, icon and confirm; the action gets the line as rowId.", "fa": "دکمه‌های یک خط: label، action، icon و confirm؛ کنش آن خط را به نام rowId می‌گیرد." } }
+    } },
     "source:definition-state": { "type": "object", "description": { "en": "The bar on top of the editor: the way here, published or not, number of changes and problems.", "fa": "نوارِ بالای ویرایشگر: مسیر، منتشرشده یا نه، تعدادِ تغییرها و ایرادها." }, "properties": {
       "problemsUrl": { "type": "string", "description": { "en": "Where the mark with the number of problems leads.", "fa": "جایی که نشانِ تعداد اشکال‌ها به آن می‌رود." } },
+      "productUrl": { "type": "string", "description": { "en": "Where the mark of a product update leads: the lines that differ from the product.", "fa": "جایی که نشان به‌روزرسانی محصول به آن می‌رود: خط‌هایی که با محصول فرق دارند." } },
       "homeUrl": { "type": "string", "description": { "en": "Where the first step of the way to the definition leads: all modules.", "fa": "جایی که نخستین گام مسیر به آن می‌رود: همه‌ی ماژول‌ها." } },
       "moduleUrl": { "type": "string", "description": { "en": "Where the module of a model opens, with {module}.", "fa": "جایی که ماژول مدل باز می‌شود، با {module}." } },
       "olderUrl": { "type": "string", "description": { "en": "Where a model of the older form is edited.", "fa": "جایی که مدلِ شکل قدیمی ویرایش می‌شود." } },

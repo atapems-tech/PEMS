@@ -47,7 +47,7 @@ public sealed class DesignerStudioPagesTests
     {
         const string page = "definition-studio";
         var world = await DefinitionStudioTests.NewAsync(definitions);
-        IGridDataProvider[] providers = [new DefinitionStateProvider(world.Scopes), new FlowDiagramProvider(world.Scopes), new DefinitionCardsProvider(world.Scopes), new DefinitionLinesProvider(world.Scopes),
+        IGridDataProvider[] providers = [new DefinitionStateProvider(world.Scopes), new FlowDiagramProvider(world.Scopes), new DefinitionCardsProvider(world.Scopes), new DefinitionLinesProvider(world.Scopes), new ProductLinesProvider(world.Scopes),
             new OperationGridProvider(new OperationReader(world.Scopes, OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly)))];
         var renderer = new PageRenderer(_ui.GetRequiredService<IPemsComponentRenderer>(), _catalog, Files, new DataSourceExecutor(Files, new Allow(), providers), access: new Allow());
         var published = (await Files.GetPublishedAsync("page", page))!;
@@ -110,6 +110,7 @@ public sealed class DesignerStudioPagesTests
     [InlineData("rules", "Who may do what", "id=\"studio-fields\"")]
     [InlineData("texts", "The model is not in the menu", "id=\"studio-fields\"")]
     [InlineData("advanced", "Where the model is used", "id=\"studio-fields\"")]
+    [InlineData("advanced", "it is as the product ships it", "id=\"studio-fields\"")]
     public async Task Every_tab_of_a_model_shows_its_part_alone(string? part, string shown, string other)
     {
         var html = await DrawAsync(Asked(part), ("model", Model));
@@ -181,6 +182,7 @@ public sealed class DesignerStudioPagesTests
 
     [Theory]
     [InlineData("designer-publish")]
+    [InlineData("designer-reset")]
     [InlineData("designer-remove")]
     [InlineData("designer-next-status")]
     [InlineData("designer-workflow-status")]

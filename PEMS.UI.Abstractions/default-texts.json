@@ -532,6 +532,11 @@
       "en": "The {0} {1} is already in the {2} {3}. A definition has one place: change it there, or take it out there in the same change set.",
       "fa": "{0} {1} از پیش در {2} {3} است. هر تعریف یک جا دارد: همان‌جا تغییرش دهید، یا در همین بستهٔ تغییر از آن‌جا بیرونش بیاورید."
     },
+    "workbench.noProductVersion": {
+      "en": "The product ships no version of this definition: it was made here.",
+      "fa": "محصول نسخه‌ای از این تعریف ندارد؛ این تعریف همین‌جا ساخته شده است."
+    },
+    "workbench.alreadyShipped": { "en": "It already is as the product ships it.", "fa": "هم‌اکنون همان نسخه‌ی محصول است." },
     "workbench.containerDraft": {
       "en": "The {0} {1} that holds this definition has an open draft; publish or discard it first.",
       "fa": "{0} {1} که این تعریف در آن است پیش‌نویس باز دارد؛ نخست آن را منتشر کنید یا کنار بگذارید."
@@ -1528,6 +1533,12 @@
     "stagedImport.youDoNotHavePermissionSee": { "en": "You do not have permission to see this import.", "fa": "اجازه‌ی دیدن این ایمپورت را ندارید." },
     "stagedImport.youMayNotFillSome": { "en": "You may not fill some of the imported fields.", "fa": "اجازه‌ی پر کردن برخی از فیلدهای ایمپورت را ندارید." },
     "stagedImport.youMayNotReadList": { "en": "You may not read the list of the field {0}.", "fa": "اجازه‌ی خواندن فهرست فیلد {0} را ندارید." },
+    "studio.productChanged": { "en": "New in the product", "fa": "تازه در محصول" },
+    "studio.productOnly": { "en": "Only in the product: {0}", "fa": "فقط در محصول: {0}" },
+    "studio.ownOnly": { "en": "Only here: {0}", "fa": "فقط اینجا: {0}" },
+    "studio.ownAndProduct": { "en": "Here: {0} · In the product: {1}", "fa": "اینجا: {0} · در محصول: {1}" },
+    "studio.productOrder": { "en": "The order is another one in the product.", "fa": "ترتیب در محصول فرق دارد." },
+    "studio.productUpdate": { "en": "Product update: {0} to look at", "fa": "به‌روزرسانی محصول: {0} مورد برای بررسی" },
     "studio.changedHere": { "en": "Changed here", "fa": "تغییر کرده" },
     "studio.newlyAdded": { "en": "Newly added", "fa": "تازه" },
     "studio.allModules": { "en": "All modules", "fa": "همه‌ی ماژول‌ها" },
