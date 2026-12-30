@@ -10,7 +10,7 @@
             @foreach (var item in items)
             {
                 <li class="kpi-popover__item">
-                    @if (SafeHref(item.Href) is { } itemHref)
+                    @if (LocalAddress.OrNull(item.Href) is { } itemHref)
                     {
                         <a href="@itemHref">@Locale.Text(item.Label)</a>
                     }
@@ -50,9 +50,6 @@ else
         }
     }
     private string LabelText => Locale.Text(Options.Label);
-    /// <summary>A row links to a path of this site only.</summary>
-    private static string? SafeHref(string? href) => !string.IsNullOrWhiteSpace(href) && href.StartsWith('/')
-        && !href.StartsWith("//", StringComparison.Ordinal) && !href.Contains('\\') ? href : null;
     private string SubText => Options.Sub is null ? "" : Locale.Text(Options.Sub);
     private string HintText => Options.Hint is null ? "" : Locale.Text(Options.Hint);
     /// <summary>The stored value in its format, or the empty text (a dash by default).</summary>

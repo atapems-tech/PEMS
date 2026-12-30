@@ -73,7 +73,7 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : DefinitionHandler
             else DataSourceDefinitionPart.CheckLabel(answer[name], "/answer/" + name, errors);
         if (answer["note"] is { } note) DataSourceDefinitionPart.CheckLabel(note, "/answer/note", errors);
         foreach (var name in new[] { "back", "backNone" })
-            if (answer[name] is { } back && (Str(back) is not { } path || !path.StartsWith('/') || path.StartsWith("//")))
+            if (answer[name] is { } back && !IsLocalPath(back))
                 errors.Add(new("/answer/" + name, "invalid-redirect", "Def_Err_Redirect", name + " is a path of this site."));
     }
 

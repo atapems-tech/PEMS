@@ -5,7 +5,7 @@
     data-action="@("/a/" + Options.Action)" data-field="@Options.Field" data-empty="@Locale.Text(Options.EmptyText)"
     data-saved="@Locale.Text(Options.SavedText)" data-error="@Locale.Text(Options.ErrorText)">
     @if (Options.Hint is not null) { <p class="text-muted small">@Locale.Text(Options.Hint)</p> }
-    @if (HasCurrent) { <div class="mb-3"><div class="text-muted small mb-1">@(Options.CurrentLabel is null ? "" : Locale.Text(Options.CurrentLabel))</div><img
+    @if (LocalAddress.Is(Options.CurrentUrl)) { <div class="mb-3"><div class="text-muted small mb-1">@(Options.CurrentLabel is null ? "" : Locale.Text(Options.CurrentLabel))</div><img
         class="pems-signature-view" src="@Options.CurrentUrl" alt="" /></div> }
     <canvas class="pems-signature-pad" width="@Options.Width" height="@Options.Height" data-pems-signature-canvas=""></canvas>
     <div class="d-flex gap-2 mt-2">
@@ -18,5 +18,4 @@
 </div>
 @code {
     [Parameter, EditorRequired] public SignaturePadOptions Options { get; set; } = default!;
-    private bool HasCurrent => !string.IsNullOrEmpty(Options.CurrentUrl) && Options.CurrentUrl.StartsWith('/') && !Options.CurrentUrl.StartsWith("//");
 }

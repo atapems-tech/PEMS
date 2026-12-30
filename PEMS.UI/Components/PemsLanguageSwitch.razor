@@ -38,5 +38,5 @@ else
     private bool Active(LanguageChoice choice) => Locale.Culture.TwoLetterISOLanguageName == choice.Culture;
     private string Address(LanguageChoice choice)
         => "/Culture/SetCulture?culture=" + Uri.EscapeDataString(choice.Culture) + "&returnUrl="
-            + Uri.EscapeDataString(PemsContentBlocks.SafeHref(Options.ReturnUrl) ?? "/");
+            + Uri.EscapeDataString(LocalAddress.OrNull(Options.ReturnUrl) ?? "/");
 }

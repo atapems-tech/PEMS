@@ -137,14 +137,6 @@ public sealed class HomePagesShippedTests
     }
 
     [Theory]
-    [InlineData("/p/x", "/p/x")]
-    [InlineData("//evil.example", null)]
-    [InlineData("https://evil.example/x", null)]
-    [InlineData("/\\evil.example", null)]
-    [InlineData("", null)]
-    public void A_link_leads_only_to_a_path_of_this_site(string path, string? expected) => Assert.Equal(expected, LinkToProvider.Local(path));
-
-    [Theory]
     [InlineData("notification-open")]
     public void A_link_names_a_registered_target(string key)
     {

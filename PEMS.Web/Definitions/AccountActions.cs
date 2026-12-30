@@ -32,7 +32,7 @@ public sealed class AccountCreateAction(IServiceScopeFactory scopes) : Definitio
         if (parameters?["secret"] is not JsonObject secret)
             { errors.Required("/secret", "secret holds the texts of the page that shows the one-time password."); return; }
         foreach (var name in Texts) if (Text(secret, name) is null) errors.Required("/secret/" + name, $"{name} is a text in fa and en.");
-        if (secret["backUrl"] is { } back && Str(back)?.StartsWith('/') != true) errors.WrongType("/secret/backUrl", "backUrl is an address of this site.");
+        if (secret["backUrl"] is { } back && !IsLocalPath(back)) errors.WrongType("/secret/backUrl", "backUrl is an address of this site.");
     }
 
     private static TranslatableText? Text(JsonObject secret, string name)

@@ -40,8 +40,8 @@ public partial class PemsRecordView
         {
             // R2 of the Typed Baseline: the field's own empty text, and a link to fill it (the baseline "No preview yet. Upload a file")
             b.AddContent(0, Locale.Text(f.EmptyText ?? Options.Texts.Empty));
-            if (f.EmptyLabel is not null && !string.IsNullOrWhiteSpace(f.EmptyHref) && Merge(f.EmptyHref) is { Length: > 0 } emptyHref
-                && emptyHref.StartsWith('/') && !emptyHref.StartsWith("//", StringComparison.Ordinal) && !emptyHref.EndsWith('='))
+            if (f.EmptyLabel is not null && !string.IsNullOrWhiteSpace(f.EmptyHref) && Merge(f.EmptyHref) is { } emptyHref
+                && LocalAddress.Is(emptyHref) && !emptyHref.EndsWith('='))
             {
                 b.AddContent(17, " ");
                 b.OpenElement(18, "a");
@@ -82,7 +82,7 @@ public partial class PemsRecordView
                 // a table in it scrolls by itself, the page never does
                 b.AddMarkupContent(12, clean.Contains("<table", StringComparison.OrdinalIgnoreCase) ? $"<div class=\"table-responsive\">{clean}</div>" : clean);
                 break;
-            case "image" when raw.StartsWith("/", StringComparison.Ordinal) && !raw.StartsWith("//", StringComparison.Ordinal):
+            case "image" when LocalAddress.Is(raw):
                 b.OpenElement(13, "img");
                 b.AddAttribute(14, "class", "pems-ws-preview-img");
                 b.AddAttribute(15, "src", raw);

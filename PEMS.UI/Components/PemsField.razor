@@ -56,7 +56,7 @@ else
                    disabled="@Descriptor.ReadOnly" aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)" />
             @label
         </label>
-        @if (PemsContentBlocks.SafeHref(Descriptor.Link?.Href) is { } linked)
+        @if (LocalAddress.OrNull(Descriptor.Link?.Href) is { } linked)
         {
             <a class="pems-field__link" href="@linked">@Locale.Text(Descriptor.Link!.Label)</a>
         }

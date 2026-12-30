@@ -100,9 +100,7 @@ public static partial class RecordReminders
         foreach (var k in new[] { "title", "message" })
             if (o[k] is null) errors.Required($"{at}/{k}", $"A reminder has a {k} in fa and en.");
             else DataSourceDefinitionPart.CheckLabel(o[k], $"{at}/{k}", errors);
-        if (o["url"] is not null   // without one it leads to the record
-            && (Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\')
-            || url.Length > 300))
+        if (o["url"] is { } url && !IsAddress(url))   // without one it leads to the record
             errors.Required($"{at}/url", "url is a local address; {field} is the row's value, for example /p/x-details?id={id}.");
         MessageValues.Validate(o[MessageValues.Property], at, Roots, errors);
         foreach (var k in new[] { "title", "message", "url" })

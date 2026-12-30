@@ -5,7 +5,7 @@
 @code {
     [Parameter, EditorRequired] public LinkOptions Options { get; set; } = default!;
     [Parameter] public RenderFragment? ChildContent { get; set; }
-    private IReadOnlyDictionary<string, object>? Attributes => PemsContentBlocks.SafeHref(Options.Href) is { } href
+    private IReadOnlyDictionary<string, object>? Attributes => LocalAddress.OrNull(Options.Href) is { } href
         ? new Dictionary<string, object>(Options.Attributes ?? new Dictionary<string, object>()) { ["href"] = href }
         : Options.Attributes;
 }
