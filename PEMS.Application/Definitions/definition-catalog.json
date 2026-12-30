@@ -76,7 +76,7 @@
       "label": { "$ref": "#/definitions/texts", "description": { "en": "Its label; left out, the title of the field.", "fa": "برچسب آن؛ بدون آن، عنوان فیلد." } },
       "type": { "type": "string", "description": { "en": "How the value is shown; left out, as the field says.", "fa": "شیوه نمایش مقدار؛ بدون آن، همان که فیلد می‌گوید." } },
       "wide": { "type": "boolean", "description": { "en": "True: it takes the whole width.", "fa": "true: همه پهنا را می‌گیرد." } },
-      "labels": { "type": "object", "additionalProperties": { "$ref": "#/definitions/texts" }, "description": { "en": "The text of a value: a value to its text in fa and en.", "fa": "متن هر مقدار: مقدار به متن فارسی و انگلیسی آن." } },
+      "labels": { "type": ["object", "string"], "additionalProperties": { "$ref": "#/definitions/texts" }, "description": { "en": "The text of each value: a value to its text; or the choice field (module.model.field) whose texts are taken.", "fa": "متن هر مقدار: مقدار به متن آن؛ یا فیلد انتخابی (module.model.field) که متن‌هایش گرفته می‌شود." } },
       "mono": { "type": "boolean", "description": { "en": "True: it is written in letters of equal width.", "fa": "true: با حروف هم‌عرض نوشته می‌شود." } },
       "template": { "type": "string", "description": { "en": "A text made of several values; {name} is a value of the record.", "fa": "متنی از چند مقدار؛ {name} مقداری از رکورد است." } },
       "hrefTemplate": { "type": "string", "description": { "en": "The local address the value opens; {name} is a value of the record.", "fa": "نشانی محلی که مقدار باز می‌کند؛ {name} مقداری از رکورد است." } },
@@ -475,7 +475,7 @@
       "links": { "type": "object", "description": { "en": "A link list to the keys of its rows; missing links are added, none is taken away.", "fa": "یک فهرستِ پیوند به کلیدِ ردیف‌هایش؛ پیوندهای نبوده اضافه و هیچ‌کدام حذف نمی‌شوند." }, "additionalProperties": { "type": "array", "items": { "type": "string" } } }
     } },
     "menu.place": { "type": "object", "description": { "en": "The place in the side menu: { in, order }, or links with several places. Who sees it follows the rights of the page.", "fa": "جایگاه در منوی کناری: ‎{ in, order }‎ یا links با چند جایگاه. اینکه چه کسی آن را می‌بیند از حق‌های صفحه می‌آید." }, "properties": {
-      "in": { "type": "string", "description": { "en": "The key of the submenu the link stands in; without it the link stands at the top.", "fa": "کلید زیرمنویی که پیوند در آن می‌نشیند؛ بدون آن پیوند در بالاترین سطح است." } },
+      "in": { "type": "string", "description": { "en": "The key of the submenu the link stands in; without it the link stands at the top.", "fa": "کلید زیرمنویی که پیوند در آن می‌نشیند؛ بدون آن پیوند در بالاترین سطح است." }, "of": "menus" },
       "order": { "type": "integer", "description": { "en": "The place among the entries of the submenu.", "fa": "جایگاه میان آیتم‌های همان زیرمنو." } },
       "key": { "type": "string", "description": { "en": "The key of the entry; default the key of what it opens.", "fa": "کلید آیتم؛ پیش‌فرض کلید چیزی است که باز می‌کند." } },
       "title": { "$ref": "#/definitions/texts", "description": { "en": "Another title than the page's or the model's.", "fa": "عنوانی جز عنوان صفحه یا مدل." } },
@@ -701,7 +701,7 @@
     } },
     "component": { "type": "object", "description": { "en": "A component made of other components, used as def:<key>.", "fa": "جزئی ساخته‌شده از اجزای دیگر که با def:<key> به کار می‌رود." }, "properties": {
       "parameters": { "type": "object", "additionalProperties": { "$ref": "#/inputs/component.parameter" }, "description": { "en": "The parameters of the part, as its handler, provider or component declares them.", "fa": "پارامترهای این بخش، همان‌گونه که هندلر، فراهم‌کننده یا مؤلفه آن اعلام می‌کند." } },
-      "regions": { "type": "object", "description": { "en": "The regions of the layout, each with its list of component instances.", "fa": "ناحیه‌های چیدمان، هرکدام با فهرست نمونه‌های مؤلفه." }, "additionalProperties": { "type": "array", "items": { "$ref": "#/inputs/component.instance" } } },
+      "regions": { "type": "object", "description": { "en": "The regions of the layout, each with its list of component instances.", "fa": "ناحیه‌های چیدمان، هرکدام با فهرست نمونه‌های مؤلفه." }, "additionalProperties": { "type": "array", "items": { "$ref": "#/inputs/component.instance" } }, "names": { "en": "A region of the page's layout, mostly content; a dashboard has main instead. Others, as the layout has them: header, messages, kpis, filters, toolbar, side, footer.", "fa": "یک ناحیه از چیدمان صفحه، بیشتر content؛ داشبورد به‌جای آن main دارد. ناحیه‌های دیگر، اگر چیدمان داشته باشد: header، messages، kpis، filters، toolbar، side، footer." } },
       "instances": { "type": "array", "items": { "$ref": "#/inputs/component.instance" }, "description": { "en": "The component instances this component is made of.", "fa": "نمونه‌های مؤلفه‌ای که این مؤلفه از آن‌ها ساخته شده است." } }
     } },
     "component.instance": { "type": "object", "description": { "en": "A component inside another one.", "fa": "یک جزء درونِ جزئی دیگر." }, "properties": {
@@ -753,7 +753,7 @@
     } },
     "page": { "type": "object", "description": { "en": "A page: its layout and the parts that stand in it.", "fa": "یک صفحه: چیدمان و بخش‌هایی که در آن است." }, "properties": {
       "layout": { "type": "string", "description": { "en": "The key of the layout the page or document uses.", "fa": "کلید چیدمانی که صفحه یا سند به‌کار می‌برد." } },
-      "regions": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/inputs/page.instance" } }, "description": { "en": "The regions of the layout, each with its list of component instances.", "fa": "ناحیه‌های چیدمان، هرکدام با فهرست نمونه‌های مؤلفه." } },
+      "regions": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/inputs/page.instance" } }, "description": { "en": "The regions of the layout, each with its list of component instances.", "fa": "ناحیه‌های چیدمان، هرکدام با فهرست نمونه‌های مؤلفه." }, "names": { "en": "A region of the page's layout, mostly content; a dashboard has main instead. Others, as the layout has them: header, messages, kpis, filters, toolbar, side, footer.", "fa": "یک ناحیه از چیدمان صفحه، بیشتر content؛ داشبورد به‌جای آن main دارد. ناحیه‌های دیگر، اگر چیدمان داشته باشد: header، messages، kpis، filters، toolbar، side، footer." } },
       "permission": { "type": "string", "of": "permissions", "description": { "en": "The right (Module.Action) to open the page, several with a bar between them: one is enough. The menu follows it.", "fa": "مجوزِ (Module.Action) باز کردنِ صفحه؛ چند مجوز با خطِ عمودی میانشان: یکی کافی است. منو از آن پیروی می‌کند." } },
       "template": { "type": "string", "description": { "en": "The template this part is made from.", "fa": "الگویی که این بخش از آن ساخته می‌شود." } },
       "args": { "type": "object", "description": { "en": "The arguments passed on: name to value or source.", "fa": "آرگومان‌هایی که فرستاده می‌شوند: نام به مقدار یا منبع." }, "additionalProperties": { "$ref": "#/inputs/any.value" } },
@@ -932,7 +932,7 @@
       "table": { "type": "string", "enum": ["def:related-table", "data-grid", "def:entity-list"], "description": { "en": "The list is no page of its own: a page shows it with the component def:{key of the list}, and this component draws it. A page of one record hands over the question in the input asked.", "fa": "این فهرست صفحه‌ی خودش را ندارد: هر صفحه با مؤلفه‌ی ‎def:{کلید فهرست}‎ آن را نشان می‌دهد و همین مؤلفه آن را رسم می‌کند. صفحه‌ی یک رکورد پرسش خود را در ورودی asked می‌دهد." } },
       "settings": { "type": "object", "description": { "en": "The settings of the component of a table: page size, height, look.", "fa": "تنظیمات مؤلفه‌ی یک جدول: اندازه‌ی صفحه، ارتفاع، ظاهر." }, "select": { "by": "table", "in": "component:" } },
       "record": { "type": "array", "short": "key", "items": { "$ref": "#/definitions/shownValue" }, "description": { "en": "The fields a details page shows of one row of the list, each a name or an object.", "fa": "فیلدهایی که صفحه جزئیات از یک ردیف فهرست نشان می‌دهد؛ هرکدام یک نام یا یک شیء." } },
-      "parts": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/inputs/model.part" } }, "description": { "en": "The regions of any other page, each with its list of component instances.", "fa": "ناحیه‌های هر صفحه دیگر، هرکدام با فهرست نمونه‌های مؤلفه." } },
+      "parts": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/inputs/model.part" } }, "description": { "en": "The regions of any other page, each with its list of component instances.", "fa": "ناحیه‌های هر صفحه دیگر، هرکدام با فهرست نمونه‌های مؤلفه." }, "names": { "en": "A region of the page's layout, mostly content; a dashboard has main instead. Others, as the layout has them: header, messages, kpis, filters, toolbar, side, footer.", "fa": "یک ناحیه از چیدمان صفحه، بیشتر content؛ داشبورد به‌جای آن main دارد. ناحیه‌های دیگر، اگر چیدمان داشته باشد: header، messages، kpis، filters، toolbar، side، footer." } },
       "details": { "$ref": "#/inputs/model.page.details", "description": { "en": "The details page of the page.", "fa": "صفحه‌ی جزئیات صفحه." } }
     } },
     "model.part": { "type": "object", "include": ["page.instance"], "description": { "en": "A part of a page of a model.", "fa": "یک بخش از صفحه مدل." }, "properties": {
@@ -3543,7 +3543,7 @@
       "appKey": { "type": "string", "description": { "en": "The app of a definition held for another app.", "fa": "برنامه‌ی تعریفی که برای برنامه‌ی دیگری نگه داشته می‌شود." } }
     } },
     "page.payload": { "type": "object", "include": ["page"], "description": { "en": "A page written out in full.", "fa": "صفحه‌ای که کامل نوشته شده." }, "properties": {
-      "regions": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/inputs/page.instance" } }, "description": { "en": "The regions of the layout, each with its list of component instances.", "fa": "ناحیه‌های چیدمان، هر کدام با فهرست نمونه‌های مؤلفه." } }
+      "regions": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/inputs/page.instance" } }, "description": { "en": "The regions of the layout, each with its list of component instances.", "fa": "ناحیه‌های چیدمان، هر کدام با فهرست نمونه‌های مؤلفه." }, "names": { "en": "A region of the page's layout, mostly content; a dashboard has main instead. Others, as the layout has them: header, messages, kpis, filters, toolbar, side, footer.", "fa": "یک ناحیه از چیدمان صفحه، بیشتر content؛ داشبورد به‌جای آن main دارد. ناحیه‌های دیگر، اگر چیدمان داشته باشد: header، messages، kpis، filters، toolbar، side، footer." } }
     } },
     "form.payload": { "type": "object", "include": ["form"], "description": { "en": "A form written out in full.", "fa": "فرمی که کامل نوشته شده." }, "properties": {
       "fields": { "type": "array", "items": { "$ref": "#/definitions/formField" }, "description": { "en": "The fields of the form, in their order.", "fa": "فیلدهای فرم، به ترتیب." } },
@@ -3906,7 +3906,7 @@
     } },
     "module.menu.item": { "type": "object", "description": { "en": "A submenu or a link in the menu of a module.", "fa": "یک زیرمنو یا پیوند در منوی ماژول." }, "properties": {
       "key": { "type": "string", "description": { "en": "Its key.", "fa": "کلید آن." } },
-      "parent": { "type": "string", "description": { "en": "The key of the submenu it stands in.", "fa": "کلید زیرمنویی که در آن می‌ایستد." } },
+      "parent": { "type": "string", "description": { "en": "The key of the submenu it stands in.", "fa": "کلید زیرمنویی که در آن می‌ایستد." }, "of": "menus" },
       "kind": { "type": "string", "description": { "en": "What it is: section, submenu or link.", "fa": "نوع آن: بخش، زیرمنو یا پیوند." } },
       "order": { "type": "integer", "description": { "en": "The place among the entries beside it.", "fa": "جایگاه میان ورودی‌های کنارش." } },
       "title": { "$ref": "#/definitions/texts", "description": { "en": "Its text in the menu.", "fa": "متن آن در منو." } },
@@ -3923,7 +3923,7 @@
       "roles": { "type": "array", "items": { "type": "string", "of": "roles" }, "description": { "en": "Only users in one of these roles see it.", "fa": "فقط کاربران یکی از این نقش‌ها آن را می‌بینند." } }
     } },
     "menu.place.other": { "type": "object", "description": { "en": "One of several places in the menu.", "fa": "یکی از چند جایگاه در منو." }, "properties": {
-      "in": { "type": "string", "description": { "en": "The key of the submenu the link stands in.", "fa": "کلید زیرمنویی که پیوند در آن می‌ایستد." } },
+      "in": { "type": "string", "description": { "en": "The key of the submenu the link stands in.", "fa": "کلید زیرمنویی که پیوند در آن می‌ایستد." }, "of": "menus" },
       "key": { "type": "string", "description": { "en": "The key of the entry.", "fa": "کلید ورودی." } },
       "order": { "type": "integer", "description": { "en": "The place among the entries beside it.", "fa": "جایگاه میان ورودی‌های کنارش." } },
       "title": { "$ref": "#/definitions/texts", "description": { "en": "Its text in the menu.", "fa": "متن آن در منو." } },
@@ -3947,7 +3947,7 @@
     } },
     "component.written": { "type": "object", "include": ["component"], "description": { "en": "A component as its container holds it; its parts may stand in the short form.", "fa": "مؤلفه آن‌گونه که ظرفش نگه می‌دارد؛ بخش‌هایش می‌توانند کوتاه نوشته شوند." }, "properties": {
       "instances": { "type": "array", "items": { "$ref": "#/inputs/component.instance.written" }, "description": { "en": "The parts the component is made of.", "fa": "بخش‌هایی که مؤلفه از آن‌ها ساخته شده." } },
-      "regions": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/inputs/component.instance.written" } }, "description": { "en": "The regions of its layout, each with its parts.", "fa": "ناحیه‌های چیدمان آن، هر کدام با بخش‌هایش." } }
+      "regions": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/inputs/component.instance.written" } }, "description": { "en": "The regions of its layout, each with its parts.", "fa": "ناحیه‌های چیدمان آن، هر کدام با بخش‌هایش." }, "names": { "en": "A region of the page's layout, mostly content; a dashboard has main instead. Others, as the layout has them: header, messages, kpis, filters, toolbar, side, footer.", "fa": "یک ناحیه از چیدمان صفحه، بیشتر content؛ داشبورد به‌جای آن main دارد. ناحیه‌های دیگر، اگر چیدمان داشته باشد: header، messages، kpis، filters، toolbar، side، footer." } }
     } },
     "component.instance.written": { "type": "object", "include": ["component.instance", "model.part"], "inline": { "by": "component", "in": "component:" }, "description": { "en": "A part of a component, whole or in the short form.", "fa": "بخشی از یک مؤلفه، کامل یا کوتاه." }, "properties": {
       "component": { "type": "string", "description": { "en": "The key of the registered component, or def:key of a component definition; left out in the short form.", "fa": "کلید مؤلفه‌ی ثبت‌شده، یا def:key تعریف یک مؤلفه؛ در شکل کوتاه نوشته نمی‌شود." } }

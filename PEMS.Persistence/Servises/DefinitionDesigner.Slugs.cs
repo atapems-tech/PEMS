@@ -90,11 +90,12 @@ public sealed partial class DefinitionDesigner
         => flows.Find(f => f == reference) ?? (JsonPointer.Segments(pointer) is [var section, var key, ..] && NestedDefinitions.IsSection(SlugKinds.Model, section)
             ? flows.Find(f => f.Split(':', 3)[^1] == key) : null) ?? flows.FirstOrDefault();
 
-    public async Task<List<SlugOption>> FlowsAsync(string reference, string? culture = null)
+    public async Task<List<FlowOption>> FlowsAsync(string reference, string? culture = null, string? open = null)
     {
         var flows = await FlowsOfModel.OfAsync(definitions, reference);
-        return (await AllAsync(SlugKinds.Flow)).Select(f => new SlugOption($"{f.AppKey}:{SlugKinds.Flow}:{f.Key}",
-            TitleOr(f.Key, ParseOrNull(f.TitleJson), culture))).Where(f => flows.Contains(f.Value)).OrderBy(f => flows.IndexOf(f.Value)).ToList();
+        var shown = flows.Find(f => f == open) ?? flows.FirstOrDefault();
+        return (await AllAsync(SlugKinds.Flow)).Select(f => (Reference: $"{f.AppKey}:{SlugKinds.Flow}:{f.Key}", Row: f))
+            .Select(f => new FlowOption(f.Reference, TitleOr(f.Row.Key, ParseOrNull(f.Row.TitleJson), culture), f.Reference == shown)).Where(f => flows.Contains(f.Value)).OrderBy(f => flows.IndexOf(f.Value)).ToList();
     }
 
     public async Task<List<SlugOption>> ModelOptionsAsync(string? culture = null)

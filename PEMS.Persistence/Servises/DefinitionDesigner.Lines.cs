@@ -11,8 +11,11 @@ public sealed partial class DefinitionDesigner
     public Task<(bool Success, string? Error)> AddLineAsync(string reference, string pointer, string field, string? step, string actor)
         => EditAsync(reference, actor, $"Designer: {field} in {pointer}", (root, _) =>
         {
-            if (JsonPointer.Resolve(root, pointer) is not JsonArray lines || JsonPointer.Resolve(root, JsonPointer.Parent(pointer)) is not JsonObject owner)
-                return Gone;
+            if (JsonPointer.Resolve(root, JsonPointer.Parent(pointer)) is not JsonObject owner) return Gone;
+            // a list or a form that was just added has no lines yet
+            var last = JsonPointer.Segments(pointer) switch { ["list", _, "columns"] => "columns", ["form", _, "fields"] => "fields", _ => null };
+            if (last is not null && owner[last] is null) owner[last] = new JsonArray();
+            if (JsonPointer.Resolve(root, pointer) is not JsonArray lines) return Gone;
             if (FieldOf(root, field) is null) return Say("designer.noField", field);
             if (lines.Any(l => NameOf(l) == field || Str((l as JsonObject)?[ModelFieldLines.Fills]) == field)) return Say("designer.alreadyShown", field);
             JsonNode? line = field;

@@ -51,7 +51,7 @@
     function panelParts(panel) {
         var heading = panel.querySelector('.pems-side__title');
         return {
-            panel: panel, heading: heading, restingTitle: heading.textContent, opened: '', asked: { form: 0, parts: 0 },
+            panel: panel, heading: heading, restingTitle: heading.textContent, opened: '', asked: { form: 0, parts: 0 }, saving: Promise.resolve(),
             stay: panel.hasAttribute('data-stay'), forms: wordsOf(panel.getAttribute('data-pems-side-panel')), partIds: wordsOf(panel.getAttribute('data-refresh')),
             body: panel.querySelector('[data-pems-side-body]'), empty: panel.querySelector('[data-pems-side-empty]'),
             status: panel.querySelector('[data-pems-side-status]'), close: panel.querySelector('[data-pems-side-close]')
@@ -151,7 +151,7 @@
     }
 
     function openInPanel(p, href) {
-        return mayLeave(p).then(function (yes) { return yes ? requestPage(p, href) : null; }).then(function (a) {
+        return p.saving.then(function () { return mayLeave(p); }).then(function (yes) { return yes ? requestPage(p, href) : null; }).then(function (a) {
             if (!a) return;
             var form = a.ok && a.doc.querySelector('form.pems-form');
             if (!form) { location.assign(href); return; }   // signed out, refused or no form: the page itself says why
@@ -223,7 +223,7 @@
             var said = (toast && toast.textContent.trim()) || panelText(p, 'saved'), again = pageAfter(a.url, location.href);
             var elsewhere = new URL(a.url, location.href).pathname !== location.pathname;
             if (elsewhere && p.stay) again = location.href;
-            if (again) { rest(p); return reloadPage(p, said, again).then(function () { if (!p.opened) backTo(p, from); }); }   // not out of a form opened meanwhile
+            if (again) { rest(p); reloadPage(p, said, again).then(function () { if (!p.opened) backTo(p, from); }); return; }   // not out of a form opened meanwhile
             if (!elsewhere || !p.partIds.some(function (id) { return a.doc.getElementById(id); })) { location.assign(a.url); return; }   // the save leads to another page
             rest(p);
             refreshParts(p, a.doc);
@@ -264,7 +264,8 @@
             var inPart = (form.getAttribute('action') || '').indexOf('/a/') === 0 && partsOf(p).some(function (part) { return part.contains(form); });
             if (!inPanel && !inPart) return;
             e.preventDefault();
-            if (inPanel) saveForm(p, form, e.submitter); else postAction(p, form);
+            if (!inPanel) { postAction(p, form); return; }
+            p.saving = saveForm(p, form, e.submitter).catch(function () { sayPanel(p, 'failed'); });   // another form opens after its answer
         });
 
         p.close.addEventListener('click', function () {

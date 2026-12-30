@@ -189,7 +189,8 @@ public sealed class DefinitionStudioTests
         // a name the key cannot be made from is refused at once, not at publishing
         foreach (var name in new[] { "تأیید", "other.approval", "shop." })
             Assert.False((await world.Designer.SavePartAsync(Stored, "/workflows", $$"""{ "part-shape": "entry", "part-name": "{{name}}", "part-fa-title": "تأیید" }""", User)).Success, name);
-        Assert.Equal([Flow, second], await FlowsOfModel.OfAsync(world.Definitions, Model));
+        Assert.Equal([(Flow, true), (second, false)], (await world.Designer.FlowsAsync(Model, "en")).Select(f => (f.Value, f.Open)));
+        Assert.Equal([(Flow, false), (second, true)], (await world.Designer.FlowsAsync(Model, "en", second)).Select(f => (f.Value, f.Open)));
         Done(await world.Designer.SaveWorkflowStatusAsync(second, new WorkflowStatusInput("", "", "Waiting", "منتظر"), User));
         async Task<IEnumerable<string>> StatusesAsync(string reference, string? pointer = null)
             => (await world.Designer.SlugOptionsAsync(reference, "statuses", "en", pointer)).Select(s => s.Value);
@@ -483,6 +484,21 @@ public sealed class DefinitionStudioTests
         Done(await world.Designer.SetScalarAsync(Stored, "/shared/values/columns/1", "code", "text", User));   // the piece itself: every place that uses it follows
         Assert.Equal(["Code", "Code"], await ColumnsAsync("order-old"));
         Assert.Equal("""{"use":"values"}""", (await world.DraftAsync("model"))["list"]!["order-old"]!.ToJsonString());
+    }
+
+    [Fact]
+    public async Task A_list_that_was_just_added_takes_its_first_column()
+    {
+        var world = await NewAsync(("model", """
+            { "model": { "module": "shop", "slug": "order" }, "fields": [ { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" } } ],
+              "list": { "order": { "title": { "en": "Orders", "fa": "سفارش‌ها" } } } }
+            """));
+        Task<List<JsonObject>> ShownAsync(string show) => world.RowsAsync(new DefinitionLinesProvider(world.Scopes), new(), ("ref", Stored), ("section", "list"), ("show", show));
+        Assert.Empty(await ShownAsync("lines"));
+        Assert.Equal("Code", (string?)Assert.Single(await ShownAsync("rest"))["title"]);
+        Done(await world.Designer.AddLineAsync(Stored, "/list/order/columns", "code", null, User));
+        Assert.Equal("Code", (string?)Assert.Single(await ShownAsync("lines"))["title"]);
+        Assert.False((await world.Designer.AddLineAsync(Stored, "/list/order/other", "code", null, User)).Success);
     }
 
     [Fact]

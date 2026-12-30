@@ -161,14 +161,8 @@ public static class DefinitionEditorProblems
     {
         var problems = (served.IsMember ? await OfAsync(services, served.Summary, document, ct)
             : await OfAsync(services, served.Row, version.RowPayload, ct, stored: true)).ToList();
-        // what nothing reads in a container, as validate and publish tell it (against the published version, so a row already stored shows nothing new)
-        if (!served.IsMember)
-        {
-            var published = (await ServedDefinitions.PublishedAsync(definitions, served.Row, ct))?.PayloadJson;
-            problems.AddRange(PEMS.Persistence.Services.DefinitionService.UnreadErrors(served.Row.Kind, version.RowPayload, published));
-            if (published is not null) problems.AddRange(ReadOnlyParts.Changed(served.Row.Kind, published, version.RowPayload));
-        }
-        return problems;
+        // and what only a draft is refused for: what nothing reads in it, what it loses, changes or takes from another definition
+        return served.IsMember ? problems : problems.Union((await definitions.CheckDraftAsync(served.Row.Id, ct: ct)).Errors ?? []).ToList();
     }
 
     /// <summary>A pointer of a finding as the editor shows it: an empty pointer is the root.</summary>

@@ -62,9 +62,9 @@ public interface IDefinitionDesigner
     [PemsOperation("Designer", "SlugOptions", "Definitions.View")]
     Task<List<SlugOption>> SlugOptionsAsync(string reference, string list, string? culture = null, string? pointer = null);
 
-    /// <summary>The workflows of a model: their references and names, its own first.</summary>
+    /// <summary>The workflows of a model: their references and names, its own first; the one that is <paramref name="open"/> is marked, else the first.</summary>
     [PemsOperation("Designer", "Flows", "Definitions.View")]
-    Task<List<SlugOption>> FlowsAsync(string reference, string? culture = null);
+    Task<List<FlowOption>> FlowsAsync(string reference, string? culture = null, string? open = null);
 
     /// <summary>Every model as a choice for a lookup (value = its address <c>m.x</c>).</summary>
     [PemsOperation("Designer", "ModelOptions", "Definitions.View")]
@@ -296,6 +296,9 @@ public sealed record DefinitionName(string Ref, string Key, string Module, strin
 
 /// <summary>A choice of a designer select.</summary>
 public sealed record SlugOption(string Value, string Label);
+
+/// <summary>A workflow of a model as a choice; <paramref name="Open"/> for the one that is shown.</summary>
+public sealed record FlowOption(string Value, string Label, bool Open);
 
 /// <summary>A part that is only read, as a card of a card list: <c>Key</c> is its pointer or slug, <c>Title</c> its name and value, <c>Subtitle</c> the
 /// reason.</summary>

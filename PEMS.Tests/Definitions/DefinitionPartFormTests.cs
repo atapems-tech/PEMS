@@ -154,6 +154,22 @@ public sealed class DefinitionPartFormTests
             new PipelineRequest("form", "designer-part", "core", "en", [], User, new Dictionary<string, string?> { ["ref"] = "core:model:no.such" }), CancellationToken.None));
     }
 
+    [Fact]
+    public async Task A_region_begins_as_an_empty_list_that_takes_parts()
+    {
+        const string parts = "/list/desk-tasks/parts";
+        var world = await HeldMemberWorld.ShippedAsync();
+        foreach (var region in new[] { "content", "side" })
+        {
+            var fields = await FieldsAsync(world.New(), parts, "yes");
+            Assert.Equal([DefinitionParts.ShapeField, DefinitionParts.NameField], fields.Select(f => f.Name));
+            var saved = await world.New().Designer.SavePartAsync(Stored, parts, $$"""{ "part-shape": "{{fields[0].Default}}", "part-name": "{{region}}" }""", User);
+            Assert.True(saved.Success, saved.Error);
+        }
+        Assert.Equal("""{"content":[],"side":[]}""", Texts((await world.New().DraftAsync("model", "desk.task"))!["list"]!["desk-tasks"]!["parts"]));
+        Assert.Equal(DefinitionParts.Item, (await FieldsAsync(world.New(), parts + "/content"))[0].Default);
+    }
+
     private sealed class OneField : IFormFieldsSource
     {
         public string Key => "one";

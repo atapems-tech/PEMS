@@ -34,6 +34,9 @@ public sealed record PartSchema(JsonNode? Node, string Type, IReadOnlyList<Schem
     /// model of the definition itself; null when the names are free.</summary>
     public string? FieldsOf { get; init; }
 
+    /// <summary>What an entry can be called, when the catalog says it (<c>names</c> as a text).</summary>
+    public string? NameHelp { get; init; }
+
     /// <summary>What nobody changes in the definition of this part.</summary>
     public ReadOnlyPlaces Fixed { get; init; } = ReadOnlyPlaces.None;
 
@@ -122,6 +125,7 @@ public sealed class PartSchemaReader
         var type = node is not null ? DefinitionValueTypes.Of(node) : TypeOf(pointer, schema);
         var part = new PartSchema(node, type, properties) { Short = DefinitionParts.ShortOf(_kind, _current, pointer, _stored), Fixed = _fixed,
             Description = DefinitionCatalog.Text((schema?["additionalProperties"] as JsonObject)?["description"] ?? schema?["description"], _culture),
+            NameHelp = DefinitionCatalog.Text(schema?["names"] as JsonObject, _culture),
             FieldsOf = Str(schema?["names"]) != "fields" ? null : Str((JsonPointer.Resolve(_current, JsonPointer.Parent(pointer)) as JsonObject)?["model"]) ?? "",
         };
         // what a component is given has the names of its manifest, no free ones
@@ -138,8 +142,8 @@ public sealed class PartSchemaReader
         IReadOnlyList<SchemaProperty> named)
     {
         if (Most(beside.Select(DefinitionValueTypes.Of)) is { } held) return held;
-        if (entries.Count > 0) return DefinitionValueTypes.Object;
         var declared = DefinitionValueTypes.OfSchema(schema?["additionalProperties"]);
+        if (entries.Count > 0 && declared != DefinitionValueTypes.List) return DefinitionValueTypes.Object;
         return declared != DefinitionValueTypes.Empty ? declared : Most(named.Select(p => p.Type)) ?? DefinitionValueTypes.Text;
     }
 
