@@ -112,8 +112,10 @@ public static partial class LostParts
         _ => [],
     };
 
-    // the inputs whose own names are those of fields
-    private static readonly HashSet<string> KeyedByField = new(StringComparer.Ordinal) { "values", "set", "match", "map", "fields" };
+    // the inputs whose own names are those of fields, and those whose word is one of the engine
+    private static readonly HashSet<string> KeyedByField = new(StringComparer.Ordinal)
+        { "values", "set", "match", "map", "fields", "where", "defaults", "compute", "as", "lookups", "add" };
+    private static readonly HashSet<string> OfTheEngine = new(StringComparer.Ordinal) { "type", "kind", "icon", "format" };
 
     /// <summary>Every name the parts of a model use as a value, also inside their expressions. The inputs themselves, types, texts for people and addresses in
     /// <paramref name="module"/> name no field.</summary>
@@ -129,9 +131,9 @@ public static partial class LostParts
             else if (part is JsonObject o)
             {
                 if (o.ContainsKey("en") || o.ContainsKey("fa")) return;
-                if (keyed) words.UnionWith(o.Select(p => p.Key));
+                if (keyed) foreach (var key in o.Select(p => p.Key)) words.UnionWith(Word().Matches(key).Select(m => m.Value));
                 foreach (var (name, value) in o)
-                    if (keyed || name != "type") Read(value, KeyedByField.Contains(name));
+                    if (keyed || !OfTheEngine.Contains(name)) Read(value, KeyedByField.Contains(name));
             }
             else if (Str(part) is { } text && !text.StartsWith(module + ".", StringComparison.Ordinal)) Words(part, words);
         }

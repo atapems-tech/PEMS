@@ -120,6 +120,7 @@ public sealed partial class DefinitionDesigner
             try { ExpressionCompiler.Compile(expression, ConditionRoots); }
             catch (ExpressionException e) { return (false, Say("designer.conditionNotValid", Finding(IsPersian, e.Code, e.Message))); }
         }
+        if (Clean(input.Self) is { } own && await IsUsedAsync(reference, "transitions", own)) input = input with { Slug = null };   // its roles would lose it
         return await EditAsync(reference, actor, "Designer: transition " + (Clean(input.Self) ?? Clean(input.Slug) ?? Slug.FromName(input.TitleEn)), (root, published) =>
         {
             var known = Slug.SlugsIn(root["statuses"]).ToHashSet(StringComparer.Ordinal);

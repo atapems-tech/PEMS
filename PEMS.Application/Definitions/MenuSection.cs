@@ -86,6 +86,17 @@ public static class MenuSection
             null, null, own is null ? $"{At}/{list}" : At);
     }
 
+    /// <summary>One place and a list of places never stand side by side: the place becomes one of the list, the last one when it was just written at
+    /// <paramref name="pointer"/>.</summary>
+    public static void Join(JsonObject container, string pointer)
+    {
+        if (container[Name] is not JsonObject section || section[Links] is not JsonArray links) return;
+        var place = new JsonObject(section.Where(p => p.Key != Links).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone())));
+        if (place.Count == 0) return;
+        foreach (var name in place.Select(p => p.Key)) section.Remove(name);
+        links.Insert(pointer == At ? links.Count : 0, place);
+    }
+
     private static JsonObject? OwnItem(string module, JsonObject section)
     {
         if (section["title"] is null && section["titleKey"] is null) return null;

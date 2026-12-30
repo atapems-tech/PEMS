@@ -521,6 +521,7 @@ public sealed class DefinitionStudioTests
 
     [Theory]
     [InlineData("""[ "date" ]""", "date", "true")]
+    [InlineData("""[ { "name": "code", "where": { "date.year": 2 } } ]""", "date", "true")]
     [InlineData("""[ { "name": "code", "type": "date" } ]""", "due-date", "")]
     public async Task A_field_that_a_list_names_keeps_its_slug_when_its_name_changes(string columns, string expected, string named)
     {
@@ -531,6 +532,7 @@ public sealed class DefinitionStudioTests
         Assert.Equal(named, ((FieldItemValues)(await world.Designer.SlugItemAsync(Model, "fields", "date"))[0]).Named);
         Done(await world.Designer.SaveModelFieldAsync(Model, new ModelFieldInput("date", "due-date", "Due date", "سررسید", Type: "date"), User));
         Assert.Equal(["code", expected], Slug.SlugsIn((await world.DraftAsync("model"))["fields"]));
+        Assert.Equal(named.Length == 0, (await world.Designer.RemoveItemAsync(Model, "fields", expected, User)).Success);
     }
 
     [Fact]

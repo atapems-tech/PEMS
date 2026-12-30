@@ -521,7 +521,7 @@
         "fieldsFrom": {
           "source": "definition-part",
           "rest": { "en": "More settings", "fa": "تنظیمات بیشتر" },
-          "names": { "fields": "designer-field-options", "models": "designer-model-options", "statuses": "designer-status-options", "permissions": "designer-right-options", "roles": "designer-role-options", "menus": "navigation-menu-parents", "layouts": "designer-layout-options", "components": "designer-component-options", "rows": "designer-row-options", "pages": "designer-page-options", "forms": "designer-form-options", "screens": "designer-screen-options" },
+          "names": { "fields": "designer-field-options", "models": "designer-model-options", "statuses": "designer-status-options", "permissions": "designer-right-options", "roles": "designer-role-options", "menus": "designer-menu-options", "layouts": "designer-layout-options", "components": "designer-component-options", "rows": "designer-row-options", "pages": "designer-page-options", "forms": "designer-form-options", "screens": "designer-screen-options" },
           "nameArgs": { "ref": "ref", "pointer": "pointer" }
         },
         "links": [{ "label": { "en": "As JSON", "fa": "به شکل JSON" }, "href": "/f/designer-set-value?ref={ref}&pointer={pointer}&back={back}" }],
@@ -1299,13 +1299,14 @@
         ],
         "name": { "en": "Workflow transition", "fa": "گذار گردش‌کار" },
         "description": { "en": "Add or edit a transition of a workflow (workflow designer)", "fa": "افزودن یا ویرایش گذار یک گردش‌کار (طراح گردش‌کار)" },
-        "edit": { "title": { "en": "Step", "fa": "گام" }, "fields": { "slug": { "slugFrozenWhen": "values.published == 'true'" } }, "actionKey": null },
+        "edit": { "title": { "en": "Step", "fa": "گام" }, "fields": { "slug": { "slugFrozenWhen": "values.published == 'true' || values.named == 'true'" } }, "actionKey": null },
         "fields": [
           { "use": "reference" },
           { "name": "module", "hidden": true, "maxLength": 60 },
           { "name": "model", "label": { "en": "Model slug", "fa": "شناسه‌ی مدل" }, "hidden": true, "maxLength": 60 },
           { "name": "self", "label": { "en": "Transition being edited", "fa": "گذار در حال ویرایش" }, "hidden": true, "maxLength": 60 },
           { "name": "published", "hidden": true, "maxLength": 5 },
+          { "name": "named", "hidden": true, "maxLength": 5 },
           { "name": "taken", "label": { "en": "Slugs of the other transitions", "fa": "شناسه‌ی گذارهای دیگر" }, "hidden": true, "maxLength": 4000 },
           { "use": "names" },
           {
@@ -1411,8 +1412,8 @@
             "label": { "en": "Slug", "fa": "شناسه" },
             "maxLength": 60,
             "helpText": {
-              "en": "Made from the English name; unique among the transitions of this workflow. It names the permission module.model.transition, so it is fixed once published.",
-              "fa": "از نام انگلیسی ساخته می‌شود و در میان گذارهای همین گردش‌کار یکتاست. نام مجوز ماژول.مدل.گذار است، پس پس از انتشار ثابت می‌ماند."
+              "en": "Made from the English name; unique among the transitions of this workflow. It names the permission module.model.transition, so it is fixed once published or once a role has this permission.",
+              "fa": "از نام انگلیسی ساخته می‌شود و در میان گذارهای همین گردش‌کار یکتاست. نام مجوز ماژول.مدل.گذار است، پس همین‌که منتشر شود یا نقشی این مجوز را بگیرد ثابت می‌ماند."
             },
             "slugFrom": "titleEn",
             "slugCheck": { "url": "/d/slug-available?f.kind=eq:transition", "scope": { "module": "module", "model": "model", "taken": "taken" } }
@@ -1660,6 +1661,18 @@
         "service": "Designer",
         "action": "KeyOptions",
         "args": { "kind": "literal:model", "prefix": "literal:/d/", "culture": "context:culture" },
+        "value": "value",
+        "label": "label"
+      },
+      "designer-menu-options": {
+        "title": { "en": "Designer: submenus a place can stand in", "fa": "طراح: زیرمنوهایی که یک جا در آن می‌نشیند" },
+        "description": { "en": "The submenus of the open drafts, then those of the menu (value: the key).", "fa": "زیرمنوهای پیش‌نویس‌های باز و سپس زیرمنوهای منو (مقدار: کلید)." },
+        "permission": "Definitions.View",
+        "kind": "provider",
+        "provider": "operation-options",
+        "service": "Designer",
+        "action": "MenuOptions",
+        "args": { "culture": "context:culture" },
         "value": "value",
         "label": "label"
       },

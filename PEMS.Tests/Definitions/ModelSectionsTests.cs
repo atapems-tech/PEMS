@@ -269,6 +269,19 @@ public sealed class ModelSectionsTests
     }
 
     [Fact]
+    public void The_parts_of_a_details_page_stand_after_its_record()
+    {
+        var model = (JsonObject)JsonNode.Parse("""
+            { "model": { "module": "shop", "slug": "order" }, "fields": [ { "slug": "code", "type": "text" } ],
+              "detail": { "shop-order-details": { "record": [ "code" ],
+                "parts": { "content": [ { "id": "note", "component": "content-blocks" } ], "side": [ { "id": "more", "component": "content-blocks" } ] } } } }
+            """)!;
+        var page = JsonNode.Parse(ModelSections.Read(model, []).Single(d => d.Kind == "page").PayloadJson)!;
+        string Ids(string region) => string.Join(",", ((JsonArray)page["regions"]![region]!).Select(p => (string?)p!["id"]));
+        Assert.Equal(("record,actions,note", "more"), (Ids("content"), Ids("side")));
+    }
+
+    [Fact]
     public void A_menu_place_opens_the_only_page_beside_its_details_page()
     {
         var payload = Model();

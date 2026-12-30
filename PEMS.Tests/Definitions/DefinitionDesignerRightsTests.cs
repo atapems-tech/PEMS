@@ -37,12 +37,23 @@ public sealed class DefinitionDesignerRightsTests
     }
 
     [Fact]
+    public async Task A_submenu_of_a_draft_can_be_chosen_at_once()
+    {
+        var (designer, _) = await WorldAsync("""
+            { "module": { "enabled": true }, "menu": { "title": { "en": "Help desk", "fa": "میز کمک" },
+              "items": [ { "key": "help-more", "kind": "subheading", "title": { "en": "More", "fa": "بیشتر" } }, { "key": "help-link", "url": "/x", "title": { "en": "A link", "fa": "پیوند" } } ] } }
+            """);
+        Assert.Equal(["help-desk", "help-more"], (await designer.MenuOptionsAsync("en")).Select(o => o.Value));
+    }
+
+    [Fact]
     public async Task A_right_is_given_changed_and_taken_out_in_the_draft_and_the_settings_stay()
     {
         var (designer, service) = await WorldAsync("""{ "module": { "enabled": true, "order": 7 } }""");
         Assert.True((await designer.SaveRightAsync("help-desk", "help-desk.ticket.read", "Agent, Lead", User)).Success);
         Assert.True((await designer.SaveRightAsync("help-desk", "help-desk.ticket.approve", "Lead", User)).Success);
         Assert.Equal("Agent, Lead", Assert.Single(await designer.ModuleRightsAsync("help-desk", "help-desk.ticket.read")).Roles);
+        Assert.Equal("true", Assert.Single(await designer.SlugItemAsync("core:flow:help-desk.ticket", "transitions", "approve")).Named);   // another slug would lose the right
 
         var draft = await DraftAsync(service);
         Assert.Equal(7, (int)draft["module"]!["order"]!);

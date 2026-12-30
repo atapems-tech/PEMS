@@ -59,10 +59,9 @@ public abstract class RankAction(IServiceScopeFactory scopes, string key) : Reco
         // a named gate is the model's own gate SQL (the type is bound to the user by the action's gate), the same the actions and the grid columns ask
         var condition = spec.GateName is { } named ? RecordGates.Sql(type, named, userName, Param)
             : RecordRowAccess.ExistsCondition(type, spec.Gate!["exists"] as JsonObject, userName, Param);
-        var found = await RecordDb.CountAsync(db,
+        return await RecordDb.CountAsync(db,
             $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, "id")} = @p0 AND {condition};",
             parameters, ct) > 0;
-        return spec.GateName is not null ? found : RecordRanks.Gate(true, spec, _ => found);
     }
 
     /// <summary>The new ranks, in one transaction (with the stamps of the change).</summary>
