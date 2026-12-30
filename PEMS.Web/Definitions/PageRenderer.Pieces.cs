@@ -41,9 +41,6 @@ public sealed partial class PageRenderer
         Observe(render.Id, instance, options, null);
         if (!filled) yield break;
         var manifest = catalog.Get(component);
-        // a legacy type is the variant
-        if (options.ContainsKey(ComponentLook.LegacyVariant))
-            ComponentLook.ReadLegacy(options, ComponentManifestCatalog.Declares(manifest, ComponentLook.LegacyVariant));
         if (options["antiforgery"] is null && ComponentManifestCatalog.Declares(manifest, "antiforgery") && AntiforgeryField() is { } token)
             options["antiforgery"] = token;
         var bindings = instance["bindings"] as JsonObject ?? [];

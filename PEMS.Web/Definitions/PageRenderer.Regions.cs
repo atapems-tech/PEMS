@@ -62,8 +62,7 @@ public sealed partial class PageRenderer
             if (tabs.Find(t => t.Key == key) is not { } tab)
                 tabs.Add(tab = new Tab(key, (JsonObject)instances.OfType<JsonObject>().First(i => TabOf(i) == key)["tab"]!));
             tab.Instances.Add(instance);
-            if (look is null && ComponentLook.Named(ComponentLook.Of(settings, ComponentLook.Variant)
-                ?? ComponentLook.Of(settings, ComponentLook.LegacyVariant)) is { } named && ComponentLook.IsValid(named)) look = named;
+            if (look is null && ComponentLook.Named(ComponentLook.Of(settings, ComponentLook.Variant)) is { } named && ComponentLook.IsValid(named)) look = named;
         }
         await WriteInstanceListAsync(plain, render, html);
         if (tabs.Count == 0) return;

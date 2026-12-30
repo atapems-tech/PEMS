@@ -34,9 +34,6 @@ public static partial class ComponentLook
     /// <summary>The base variant: the baseline look, the same as no variant.</summary>
     public const string Default = "default";
 
-    /// <summary>The name the look input had at first, still read as the variant of a component that gives <c>type</c> no meaning of its own.</summary>
-    public const string LegacyVariant = "type";
-
     /// <summary>The attribute an option is written as on the component's root.</summary>
     public static string AttributeOf(string option) => "data-pems-" + option;
 
@@ -62,19 +59,6 @@ public static partial class ComponentLook
 
     /// <summary>A variant as a component reads it: the base variant <c>default</c> is the same as none (null).</summary>
     public static string? Named(string? variant) => variant == Default ? null : variant;
-
-    /// <summary>
-    /// Moves a legacy <c>type</c> of the options to <c>variant</c> when the component gives <c>type</c> no meaning of its own and the
-    /// options set no variant, so a definition written before the rename keeps its look. Returns whether it moved.
-    /// </summary>
-    public static bool ReadLegacy(JsonObject? options, bool declaresType)
-    {
-        if (options is null || declaresType || !options.ContainsKey(LegacyVariant) || options.ContainsKey(Variant)) return false;
-        var value = options[LegacyVariant];
-        options.Remove(LegacyVariant);
-        options[Variant] = value;
-        return true;
-    }
 
     /// <summary>The value of a look option when it is text; anything else is null.</summary>
     public static string? Of(JsonObject? options, string option) =>

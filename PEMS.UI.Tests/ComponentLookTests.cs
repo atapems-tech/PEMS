@@ -80,21 +80,6 @@ public sealed class ComponentLookTests
     }
 
     [Fact]
-    public void A_legacy_type_is_read_as_the_variant_unless_the_component_gives_type_its_own_meaning()   // SCRUM-1024
-    {
-        Assert.True(Catalog.Validate("badge", """{"label":"Active","type":"outline"}""").IsValid);
-        Assert.Contains(Catalog.Validate("badge", """{"label":"Active","type":"Strategy List"}""").Errors, e => e.Pointer == "/variant" && e.Code == "pattern");
-        var grid = Catalog.ToParameters("data-grid", """{"id":"g","url":"/d/x","idField":"id","columns":[],"type":"minimal"}""");
-        Assert.Equal("minimal", Assert.IsType<PEMS.UI.Components.DataGridOptions>(grid.Values.Single()).Variant);
-        Assert.True(ComponentManifestCatalog.Declares(Catalog.Get("button"), ComponentLook.LegacyVariant));   // the HTML type of a button stays its own
-        var options = new System.Text.Json.Nodes.JsonObject { ["type"] = "minimal" };
-        Assert.False(ComponentLook.ReadLegacy(options, declaresType: true));
-        Assert.True(ComponentLook.ReadLegacy(options, declaresType: false));
-        Assert.Equal("minimal", (string?)options["variant"]);
-        Assert.False(options.ContainsKey("type"));
-    }
-
-    [Fact]
     public async Task A_form_with_a_variant_carries_it_on_its_root_and_one_without_writes_nothing()
     {
         static PEMS.UI.Abstractions.FormDefinition Form(string? variant, string? size) => new()

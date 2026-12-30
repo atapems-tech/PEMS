@@ -369,6 +369,19 @@ public class StartConversionTests
         Assert.Contains("Code", Assert.Single(lost), StringComparison.Ordinal);
     }
 
+    /// <summary>SCRUM-1469: the first words of the components are read once, at the start, and no more at every request.</summary>
+    [Theory]
+    [InlineData("""{"component":"button","settings":{"type":"submit","opens":"d1"},"inputs":{"label":"Go","skin":"x"}}""", """{"component":"button","settings":{"type":"submit"},"inputs":{"label":"Go"}}""")]
+    [InlineData("""{"component":"badge","settings":{"type":"outline"}}""", """{"component":"badge","settings":{"variant":"outline"}}""")]
+    [InlineData("""{"component":"badge","settings":{"type":"a","variant":"b"}}""", """{"component":"badge","settings":{"type":"a","variant":"b"}}""")]
+    [InlineData("""{"component":"def:mine","inputs":{"type":"minimal"}}""", """{"component":"def:mine","inputs":{"type":"minimal"}}""")]
+    [InlineData("""{"component":"def:entity-list","inputs":{"type":"minimal"}}""", """{"component":"def:entity-list","inputs":{"variant":"minimal"}}""")]
+    [InlineData("""{"component":"alert","tab":{"key":"a","type":"minimal"}}""", """{"component":"alert","tab":{"key":"a","variant":"minimal"}}""")]
+    [InlineData("""{"component":"data-grid","inputs":{"dockLinks":{"to":"x","icons":["plus","","bi-eye","excel"]}}}""", """{"component":"data-grid","inputs":{"dockLinks":{"icons":["bi-plus-lg","","bi-eye","bi-file-earmark-excel"]}}}""")]
+    [InlineData("""{"fields":[{"name":"code","owner":"platform"},{"slug":"owner","type":"user"}]}""", """{"fields":[{"name":"code"},{"slug":"owner","type":"user"}]}""")]
+    public void The_first_words_of_the_components_become_the_words_of_today(string stored, string read)
+        => Assert.Equal(read, MovedWord.Read(O(stored), MovedWordsStep.Words.Single(w => w.Key == "first-words-of-the-components").Value, null, []).ToJsonString());
+
     [Fact]
     public void Every_word_that_moved_reads_what_has_no_old_word_as_it_is()
         => Assert.Equal("""{"a":{"component":"tabs"}}""",

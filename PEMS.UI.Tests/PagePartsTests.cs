@@ -96,7 +96,7 @@ public sealed class PagePartsTests
     public async Task The_named_links_stand_in_the_toolbar_with_their_icons_wherever_the_page_has_them()
     {
         var html = await PageAsync(("content-blocks", Links("actions", null, "/p/one", "/p/two"), Main),
-            ("data-grid", List(null, new GridDockLinks { From = "actions, exports", Icons = ["bi-plus-lg", "", "excel"] }), Main),
+            ("data-grid", List(null, new GridDockLinks { From = "actions, exports", Icons = ["bi-plus-lg", "", "bi-file-earmark-excel"] }), Main),
             ("content-blocks", Links("exports", null, "/a/export"), "1footer/"));
         Assert.StartsWith("<section></section>", html);
         Assert.EndsWith("<section></section>", html);

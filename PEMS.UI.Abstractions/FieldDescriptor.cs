@@ -50,8 +50,6 @@ public sealed record FieldDescriptor
     public FieldKind Kind { get; init; } = FieldKind.Text;
     public bool Required { get; init; }
     public bool ReadOnly { get; init; }
-    /// <summary>Not read any more (nothing is locked in a definition): only a form that a customer changed before 2026-12-26 may still hold it.</summary>
-    public string? Owner { get; init; }
     public TranslatableText? HelpText { get; init; }
     public int? MaxLength { get; init; }
     public IReadOnlyList<FieldOption>? Options { get; init; }

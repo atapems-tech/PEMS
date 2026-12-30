@@ -153,12 +153,6 @@
                 "readOnly": {
                   "type": "boolean"
                 },
-                "owner": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
                 "helpText": {
                   "oneOf": [
                     {

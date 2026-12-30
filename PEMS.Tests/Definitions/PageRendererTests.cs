@@ -226,11 +226,9 @@ public sealed class PageRendererTests
         var screenName = await _renderer.RenderAsync(Page(Tabs(",\"variant\":\"Eng Doc Details\"", "")), Request(), En);
         Assert.DoesNotContain("data-pems-variant", screenName.Html);
 
-        // SCRUM-1024: the base variant default is the baseline group; a tab written before the rename (type) keeps its look
+        // SCRUM-1024: the base variant default is the baseline group
         var baseVariant = await _renderer.RenderAsync(Page(Tabs(",\"variant\":\"default\"", "")), Request(), En);
         Assert.Contains("id=\"region-tabs-content\" data-pems-tabs>", baseVariant.Html);
-        var legacy = await _renderer.RenderAsync(Page(Tabs(",\"type\":\"minimal\"", "")), Request(), En);
-        Assert.Contains("id=\"region-tabs-content\" data-pems-tabs data-pems-variant=\"minimal\">", legacy.Html);
     }
 
     private sealed class OneDefinition(PublishedDefinition? d) : IDefinitionStore
