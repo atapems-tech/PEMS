@@ -122,6 +122,23 @@ public class DefinitionGuardTests
         });
     }
 
+    /// <summary>SCRUM-1469: a form that writes every field it shows onto a stored record opens with what the record holds, or a save empties the rest.</summary>
+    [Theory]
+    [InlineData("po-update-line", "lineId")]
+    [InlineData("equipment-assign-foundation", "equipmentId")]
+    [InlineData("criticality-assessment-set-scores", "id")]
+    public void A_form_that_changes_a_record_opens_with_its_values(string key, string address)
+    {
+        var form = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("form", key);
+        var load = form["load"]!;
+        var read = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("data-source", (string)load["source"]!)["parameters"]!;
+        var names = read["fields"]!.AsArray().Select(f => (string?)(f as JsonObject)?["name"] ?? f!.ToString()).Concat(read["as"]?.AsObject().Select(a => a.Key) ?? []).ToHashSet();
+
+        Assert.Equal("param:" + address, (string?)load["args"]!["id"]);
+        Assert.Equal("param:id", (string?)read["where"]!["id"]);
+        Assert.All(form["fields"]!.AsArray().Where(f => (bool?)f!["hidden"] != true).Select(f => (string)f!["name"]!), name => Assert.Contains(name, names));
+    }
+
     /// <summary>The shipped definition files as a store (payload and title of each file), for the model engine's derived definitions.</summary>
     /// <summary>The model a form or a page stands in.</summary>
     private static readonly Lazy<Dictionary<(string, string), string>> ModelOf = new(() => PEMS.Tests.TestSupport.ShippedDefinitions.All(DefinitionSections.Model)

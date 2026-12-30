@@ -554,6 +554,7 @@
           ]
         },
         "record": "equipmentId",
+        "load": { "source": "equipment-for-edit", "args": { "id": "param:equipmentId" } },
         "fields": [
           { "field": "functional-location", "optionsFrom": "asset-location-options", "searched": true },
           { "field": "parent-equipment", "optionsFrom": "equipment-options", "searched": true },
