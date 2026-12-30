@@ -77,7 +77,7 @@
               "id": "new-offer",
               "component": "button",
               "settings": {},
-              "inputs": { "label": { "fa": "ثبت پیشنهاد", "en": "Record an offer" }, "href": "/f/supply-opening-envelope" }
+              "inputs": { "label": { "fa": "ثبت پیشنهاد", "en": "Record an offer" }, "href": "/f/supply-opening-envelope?minutes={{params.id|url}}" }
             },
             { "id": "offers", "component": "def:supply-opening-envelope-grid", "inputs": { "asked": "?f.minutesId={{params.id|url}}" } },
             { "id": "back", "blocks": [{ "href": "/p/supply-openings", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }] }

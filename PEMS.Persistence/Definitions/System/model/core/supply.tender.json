@@ -348,8 +348,28 @@
           "redirect": "/p/tenders",
           "steps": [{ "as": "tender", "handler": "record.create", "gate": "create", "map": ["*", { "procurementPackageId": "package" }] }]
         },
-        "record": "procurementPackageId",
+        "reads": {
+          "tender-package-options": {
+            "title": { "fa": "بسته‌های خرید", "en": "Procurement packages" },
+            "kind": "provider",
+            "provider": "record-options",
+            "model": "supply.procurement-package",
+            "permission": "Tender.Create",
+            "label": "package-number",
+            "fieldOf": "supply.tender",
+            "field": "package",
+            "order": "-created-at"
+          }
+        },
         "fields": [
+          {
+            "name": "procurementPackageId",
+            "kind": "select",
+            "label": { "en": "Procurement package", "fa": "بسته‌ی خرید" },
+            "required": true,
+            "optionsFrom": "tender-package-options",
+            "searched": true
+          },
           "title",
           { "field": "issue-date", "kind": "date" },
           { "field": "response-deadline", "kind": "date" },
@@ -553,7 +573,14 @@
         "description": { "en": "One tender with its vendors, bids, clarifications and next steps", "fa": "یک مناقصه با فروشندگان، پیشنهادها، شفاف‌سازی‌ها و گام‌های بعدی" },
         "version": 2,
         "parts": {
-          "header": [{ "id": "back", "component": "button", "settings": { "tone": "neutral" }, "inputs": { "label": { "en": "Back to list", "fa": "بازگشت به فهرست" }, "icon": "bi-arrow-left", "href": "/p/tenders" } }],
+          "header": [
+            {
+              "id": "back",
+              "component": "button",
+              "settings": { "tone": "neutral" },
+              "inputs": { "label": { "en": "Back to list", "fa": "بازگشت به فهرست" }, "icon": "bi-arrow-left", "href": "/p/tenders" }
+            }
+          ],
           "content": [
             {
               "id": "head",

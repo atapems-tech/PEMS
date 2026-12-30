@@ -74,7 +74,7 @@
               "id": "new-finding",
               "component": "button",
               "settings": {},
-              "inputs": { "label": { "fa": "یافته‌ی جدید", "en": "New finding" }, "href": "/f/supply-audit-finding" }
+              "inputs": { "label": { "fa": "یافته‌ی جدید", "en": "New finding" }, "href": "/f/supply-audit-finding?audit={{params.id|url}}" }
             },
             { "id": "findings", "component": "def:supply-audit-finding-grid", "inputs": { "asked": "?f.auditId={{params.id|url}}" } },
             { "id": "back", "blocks": [{ "href": "/p/supply-audits", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }] }
