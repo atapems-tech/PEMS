@@ -37,6 +37,36 @@ public sealed class PageBlocksTests
         Assert.DoesNotContain("Order.Close", one.ToJsonString());
     }
 
+    [Theory]
+    [InlineData("close", "/f/order-close /p/orders")]
+    [InlineData("hold-running", "/f/order-hold /p/orders")]
+    [InlineData("", "/p/orders")]
+    public async Task A_link_of_a_step_stays_only_while_the_reader_may_take_that_step(string open, string links)
+    {
+        var options = (JsonObject)JsonNode.Parse("""
+            { "blocks": [ { "href": "/f/order-close", "step": "close" }, { "href": "/f/order-hold", "step": "hold,hold-running" }, { "href": "/p/orders" } ] }
+            """)!;
+
+        await PageBlocks.KeepShownAsync(options, new ExpressionContext(new Dictionary<string, object?>(), DateTime.Now), (_, _) => Task.FromResult(true), new HashSet<string> { open });
+
+        Assert.Equal(links, string.Join(" ", ((JsonArray)options["blocks"]!).Select(b => (string)b!["href"]!)));
+        Assert.DoesNotContain("step", options.ToJsonString());
+    }
+
+    [Fact]
+    public void A_step_is_refused_in_a_part_that_does_not_read_the_open_steps()
+    {
+        List<string> Pointers(bool readsSteps)
+        {
+            var errors = new List<DefinitionFieldError>();
+            PageBlocks.Check(JsonNode.Parse("""{ "blocks": [ { "step": "close" }, { "step": 3 } ] }"""), "/b", errors, readsSteps);
+            return errors.Select(e => e.Pointer).ToList();
+        }
+
+        Assert.Equal(["/b/0/step", "/b/1/step"], Pointers(false));
+        Assert.Equal(["/b/1/step"], Pointers(true));
+    }
+
     [Fact]
     public void A_wrong_condition_is_refused_when_the_definition_is_loaded()
     {
