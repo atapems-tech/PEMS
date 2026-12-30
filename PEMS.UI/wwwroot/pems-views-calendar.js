@@ -174,7 +174,7 @@
 
     function showCalendar(v) {
         var range = rangeOf(v), query = {}, laned = v.cfg.lanes && v.F.group && v.span !== 'month';
-        query['f.' + v.F.date] = 'range:' + Views.iso(range.start) + '..' + Views.iso(Views.addDays(range.start, range.days));
+        query['f.' + v.F.date] = 'range:' + Views.iso(range.start) + '..' + Views.iso(Views.addDays(range.start, range.days - 1));   // the last day counts whole
         v.el.title.textContent = range.title;
         Views.loadAll(v, query, function (items) {
             var byDay = {};

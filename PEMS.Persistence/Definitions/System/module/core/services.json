@@ -1390,7 +1390,7 @@
                     "id": "period",
                     "filters": [
                       { "name": "fromDate", "label": { "fa": "از تاریخ", "en": "From" }, "kind": "date" },
-                      { "name": "toDate", "label": { "fa": "تا (خود آن روز شامل نمی‌شود)", "en": "Until (that day not included)" }, "kind": "date" }
+                      { "name": "toDate", "label": { "fa": "تا تاریخ", "en": "To" }, "kind": "date" }
                     ],
                     "inputId": "services-report-period",
                     "resetUrl": "/services/report"

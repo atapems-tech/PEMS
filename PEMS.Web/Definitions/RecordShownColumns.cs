@@ -123,9 +123,11 @@ public static class RecordShownColumns
             return param(column.Of is { } of ? RecordFields.Stored(of, column.Field.Name, value) : value);
         }
         var sql = column.Sql;
+        if (f.Op is "") f = f with { Op = "eq" };
+        if (column.Field.ClrType == typeof(DateTime?)) f = WhereDays.Whole(f);
         switch (f.Op)
         {
-            case "" or "eq": return $"{sql} = {Value(f.Value)}";
+            case "eq": return $"{sql} = {Value(f.Value)}";
             case "ne": return $"({sql} IS NULL OR {sql} <> {Value(f.Value)})";
             case "gt": return $"{sql} > {Value(f.Value)}";
             case "gte": return $"{sql} >= {Value(f.Value)}";
