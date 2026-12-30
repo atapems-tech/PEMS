@@ -19,6 +19,7 @@ public sealed record TreeSelectOptions : FrameOptions
     public string? SearchLabel { get; init; }
     public string? LoadingText { get; init; }
     public string? NoResultsText { get; init; }
+    public string? ErrorText { get; init; }
     public string? MoreText { get; init; }
     public string? ClearText { get; init; }
     public bool Disabled { get; init; }

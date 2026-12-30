@@ -91,8 +91,8 @@
       data-pems-confirm-title="@T("confirm.title")" data-pems-confirm-ok="@T("confirm.ok")"
       data-pems-confirm-cancel="@T("confirm.cancel")" data-pems-confirm-discard="@T("confirm.discardChanges")"
       data-pems-dialog-forms="@(await PEMS.Web.Definitions.FormOpenTargets.DialogFormsAsync(DefinitionStore))"
-      data-pems-select-no-results="@T("select.noResults")" data-pems-select-loading="@T("select.loading")"
-      data-pems-select-placeholder="@T("select.placeholder")" data-pems-skeleton-label="@T("shell.loading")"
+      data-pems-select-no-results="@T("select.noResults")" data-pems-select-error="@T("select.error")"
+      data-pems-select-loading="@T("select.loading")" data-pems-select-placeholder="@T("select.placeholder")" data-pems-skeleton-label="@T("shell.loading")"
       data-pems-rte-texts="@PEMS.Web.Helpers.ScriptTexts.Json(Words, "richText.")" data-pems-rte-lib="@Url.Content("~/lib/quill/")"
       data-pems-passkey-texts="@PEMS.Web.Helpers.ScriptTexts.Json(Words, "passkey.")">
     <pems-link class="pems-skip-link" href="#pemsMainContent">@T("shell.skipToContent")</pems-link>

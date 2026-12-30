@@ -61,7 +61,8 @@ public partial class PemsField
             Name = Descriptor.Name, Id = state.Id, Value = Value, SelectedText = chosen, Url = tree.Source,
             Placeholder = placeholderAttr ?? Locale.Text(TreeChoose), SearchLabel = Locale.Text(tree.Search ?? TreeSearch),
             LoadingText = Locale.Text(tree.Loading ?? TreeLoading),
-            NoResultsText = Locale.Text(tree.NoResults ?? TreeNoResults), MoreText = Locale.Text(tree.More ?? TreeMore),
+            NoResultsText = Locale.Text(tree.NoResults ?? TreeNoResults), ErrorText = Locale.Text(DefaultTexts.Text("select.error")),
+            MoreText = Locale.Text(tree.More ?? TreeMore),
             ClearText = Locale.Text(tree.Clear ?? TreeClear),
             Disabled = Descriptor.ReadOnly, Required = Descriptor.Required, LabelledBy = state.Id + "-label", DescribedBy = state.DescribedBy
         };

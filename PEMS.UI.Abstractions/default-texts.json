@@ -1242,8 +1242,8 @@
     },
     "record.computedValueCouldNotWorked": { "en": "The computed value '{0}' could not be worked out.", "fa": "مقدار محاسبه‌ای «{0}» به دست نیامد." },
     "record.doneDoneFailedFailedFailedlabels": {
-      "en": "{done} done, {failed} failed: {failedLabels}",
-      "fa": "{done} انجام شد، {failed} ناموفق: {failedLabels}"
+      "en": "{done} done, {failed} failed: {reasons}",
+      "fa": "{done} انجام شد، {failed} ناموفق: {reasons}"
     },
     "record.earlierRequestKeyDidNot": { "en": "The earlier request with this key did not finish.", "fa": "درخواست قبلی با همین کلید کامل نشده است." },
     "record.edgeLineRefersInvalidNode": {
@@ -3026,6 +3026,10 @@
       "en": "No matching item",
       "fa": "موردی پیدا نشد"
     },
+    "select.error": {
+      "en": "The list could not be loaded. Try again.",
+      "fa": "فهرست بارگذاری نشد. دوباره تلاش کنید."
+    },
     "select.loading": {
       "en": "Searching…",
       "fa": "در حال جستجو…"
@@ -3481,6 +3485,8 @@
       "en": "The type \"{0}\" is not searchable. The types are: {1}",
       "fa": "نوع «{0}» در جستجو تعریف نشده است. نوع‌های موجود: {1}"
     },
+    "navigation.show": { "en": "Show", "fa": "نمایش" },
+    "navigation.hide": { "en": "Hide", "fa": "پنهان" },
     "navigation.roleDoesNotExist": { "en": "The role does not exist.", "fa": "این نقش وجود ندارد." },
     "permission.roleRequired": { "en": "The role is required.", "fa": "نقش الزامی است." },
     "permission.noSuchRole": { "en": "There is no such role.", "fa": "این نقش پیدا نشد." },

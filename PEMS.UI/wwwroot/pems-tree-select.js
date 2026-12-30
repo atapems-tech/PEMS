@@ -5,7 +5,7 @@
 //   tree.
 // Keyboard (WAI-ARIA tree): Down/Up move, Right opens or enters a node, Left closes or goes to the parent, Home/End, Enter or Space picks, Escape closes.
 // The picked id goes to the hidden input (a "change" event bubbles) and its text to the button. Texts are the page's own (data-loading, data-no-results,
-// data-more, data-placeholder).
+// data-error, data-more, data-placeholder).
 (function () {
     'use strict';
 
@@ -74,7 +74,13 @@
             sayTree(s, list.querySelector('[role="treeitem"]') ? '' : treeText(s, 'no-results'));
             var first = visibleNodes(s)[0];
             if (first && !s.tree.querySelector('[tabindex="0"]')) first.setAttribute('tabindex', '0');
-        }).catch(function () { if (mine === list.pemsAsked) sayTree(s, treeText(s, 'no-results')); });
+        }).catch(function () {
+            if (mine !== list.pemsAsked) return;
+            sayTree(s, treeText(s, 'error'));
+            if (page > 1) return;
+            list.removeAttribute('data-loaded');   // opened again, the branch or the whole tree is asked again
+            if (list === s.tree) s.loaded = false;
+        });
     }
 
     function drawTree(s) {
