@@ -171,7 +171,7 @@
         "rows": {
           "key": "km-lesson-grid",
           "title": { "fa": "ردیف‌های درس‌آموخته", "en": "Lesson learned rows" },
-          "fields": ["code", "subject", "kind", "sourceKind", "isGroup", "impact", "repeatability", "rank", "speed", "categoryId", "unit", "followUpOwner", "status", "isActive"],
+          "fields": ["code", "subject", "experience", "lesson", "kind", "sourceKind", "isGroup", "impact", "repeatability", "rank", "speed", "categoryId", "unit", "followUpOwner", "status", "isActive"],
           "search": ["code", "subject", "unit"],
           "sort": ["-code"],
           "lookups": { "categoryLabel": "category.title" }

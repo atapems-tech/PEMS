@@ -194,12 +194,13 @@
             "sort": ["-created-at"],
             "permission": "MaintenanceMasterData.View",
             "where": { "status": { "byParam": "status", "missing": "PENDING" } },
-            "lookups": {
-              "tagNumber": "equipment.tag-number",
-              "equipmentName": "equipment.name",
-              "equipmentType": "equipment.equipment-type",
-              "suggestedClass": "suggested-class.name"
-            },
+            "lookups": [
+              { "name": "tagNumber", "field": "equipment", "label": "tag-number" },
+              { "name": "equipmentName", "field": "equipment", "label": "name" },
+              { "name": "equipmentType", "field": "equipment", "label": "equipment-type" },
+              { "name": "discipline", "via": "equipment", "field": "discipline", "label": "name" },
+              { "name": "suggestedClass", "field": "suggested-class", "label": "name" }
+            ],
             "as": ["reviewedBy", "reviewedAt", { "createdDate": "created-at" }]
           }
         },

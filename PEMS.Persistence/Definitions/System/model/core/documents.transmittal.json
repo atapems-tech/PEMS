@@ -544,7 +544,7 @@
                 { "key": "responseDue", "type": "date" },
                 { "key": "responseOverdue", "label": { "en": "Response overdue", "fa": "پاسخ معوق" }, "type": "bool" },
                 { "key": "responseReceived", "type": "date" },
-                { "key": "responseNote", "wide": true }
+                { "key": "response-note", "wide": true }
               ]
             },
             { "id": "h-recipients", "blocks": [{ "level": 6, "text": { "en": "Recipients", "fa": "گیرندگان" } }] },

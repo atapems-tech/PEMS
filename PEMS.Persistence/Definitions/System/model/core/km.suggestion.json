@@ -213,6 +213,9 @@
             "externalName",
             "unit",
             "title",
+            "currentSituation",
+            "proposal",
+            "expectedBenefit",
             "quantitative",
             "costBefore",
             "costAfter",
@@ -234,6 +237,7 @@
             "dueDate",
             "realSaving",
             "sentToHrOn",
+            "hrAnswer",
             "status",
             "isActive"
           ],

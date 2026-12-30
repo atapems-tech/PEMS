@@ -49,7 +49,6 @@
         { "key": "nodeType", "header": { "en": "Type", "fa": "نوع" } },
         { "key": "label", "header": { "en": "Label", "fa": "عنوان" }, "width": 220 },
         { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 220 },
-        { "key": "relationshipType", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
         { "key": "isAIProposed", "header": { "en": "AI proposed", "fa": "پیشنهاد هوشمند" }, "width": 120, "type": "bool" },
         { "key": "isConfirmed", "type": "bool" },
         { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
