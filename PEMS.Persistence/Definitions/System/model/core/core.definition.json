@@ -966,7 +966,7 @@
           { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "hidden": true, "maxLength": 60 },
           { "name": "model", "label": { "en": "Model", "fa": "مدل" }, "hidden": true, "maxLength": 120 },
           { "name": "part", "label": { "en": "Part", "fa": "بخش" }, "hidden": true, "maxLength": 20 },
-          { "name": "view", "label": { "en": "List or form", "fa": "فهرست یا فرم" }, "hidden": true, "maxLength": 120 },
+          { "name": "view", "label": { "en": "List or form", "fa": "فهرست یا فرم" }, "hidden": true, "maxLength": 400 },
           {
             "name": "titleEn",
             "label": { "en": "Its name here (English)", "fa": "نام آن اینجا (انگلیسی)" },
@@ -987,6 +987,44 @@
             "kind": "switch",
             "label": { "en": "Takes the whole width of the form", "fa": "همه‌ی پهنای فرم را می‌گیرد" },
             "visible": "values.part == 'form'"
+          }
+        ]
+      },
+      "designer-new-line": {
+        "columns": 1,
+        "title": { "en": "Where is the field saved?", "fa": "این فیلد کجا ذخیره شود؟" },
+        "submitLabel": { "en": "Show it in the form", "fa": "نشان دادن در فرم" },
+        "permission": "Definitions.Edit",
+        "name": { "en": "A field for a form with several steps", "fa": "فیلدی برای فرمی با چند گام" },
+        "description": {
+          "en": "Asks which step of a form saves the field it shows from now on (model designer)",
+          "fa": "می‌پرسد کدام گام فرم فیلدی را ذخیره کند که از این پس نشان داده می‌شود (طراح مدل)"
+        },
+        "actionKey": "designer-add-line-to-step",
+        "save": {
+          "title": { "en": "Show a field in a form with several steps", "fa": "نشان دادن فیلد در فرمی با چند گام" },
+          "description": { "en": "Add a form field to the draft of a model, saved by the chosen step", "fa": "افزودن فیلد فرم به پیش‌نویس مدل که گام انتخاب‌شده آن را ذخیره می‌کند" },
+          "success": { "en": "The field is shown in the draft.", "fa": "فیلد در پیش‌نویس نشان داده می‌شود." },
+          "redirect": "/p/definition-studio?module={module}&key={module}.{model}&part=views&form={form}",
+          "handler": "operation.invoke",
+          "service": "Designer",
+          "action": "AddLine",
+          "args": { "reference": "field:ref", "pointer": "field:lines", "field": "field:field", "step": "field:step", "actor": "context:userName" }
+        },
+        "fields": [
+          { "use": "reference" },
+          { "name": "module", "hidden": true, "maxLength": 60 },
+          { "name": "model", "hidden": true, "maxLength": 120 },
+          { "name": "form", "label": { "en": "Form", "fa": "فرم" }, "hidden": true, "maxLength": 120 },
+          { "name": "lines", "label": { "en": "Fields of the form", "fa": "فیلدهای فرم" }, "hidden": true, "maxLength": 300 },
+          { "name": "field", "label": { "en": "Field", "fa": "فیلد" }, "hidden": true, "maxLength": 60 },
+          {
+            "name": "step",
+            "kind": "radio",
+            "label": { "en": "The form saves in several steps. Which one keeps this field?", "fa": "فرم در چند گام ذخیره می‌کند. کدام یک این فیلد را نگه دارد؟" },
+            "required": true,
+            "optionsFrom": "designer-save-steps",
+            "optionsArgs": { "ref": "ref", "lines": "lines" }
           }
         ]
       },

@@ -1619,7 +1619,7 @@
                     "visible": "!isEmpty(params.key) && params.part == 'views'",
                     "blocks": [
                       { "level": 2, "text": { "en": "What the lists show", "fa": "فهرست‌ها چه نشان می‌دهند" } },
-                      { "text": { "en": "The columns in the order the users see them.", "fa": "ستون‌ها به ترتیبی که کاربران می‌بینند." } }
+                      { "text": { "en": "The columns in the order the users see them, of each list and of each table inside a page.", "fa": "ستون‌ها به ترتیبی که کاربران می‌بینند، برای هر فهرست و هر جدول درون صفحه‌ها." } }
                     ]
                   },
                   {
@@ -2104,6 +2104,7 @@
                         "designer-field-type",
                         "designer-field-type-values",
                         "designer-line",
+                        "designer-new-line",
                         "designer-part",
                         "designer-set-scalar",
                         "designer-set-text",
@@ -2354,7 +2355,8 @@
                   "icon": "bi-plus-lg",
                   "values": { "reference": "{ref}", "pointer": "{lines}", "field": "{field}" }
                 }
-              ]
+              ],
+              "url": "/f/designer-new-line?ref={ref}&lines={lines}&field={field}&module={module}&model={model}&form={form}"
             },
             "designer-flows": {
               "title": { "en": "Designer: workflows of a model", "fa": "طراح: گردش‌کارهای یک مدل" },
@@ -2399,6 +2401,17 @@
               "joinUrl": "/f/designer-workflow-transition?ref={ref}&from={from}&to={to}",
               "firstUrl": "/f/designer-workflow-status?ref={ref}&initial=true",
               "missingUrl": "/f/designer-workflow-create?ref=core:model:{module}.{model}"
+            },
+            "designer-save-steps": {
+              "title": { "en": "Designer: steps of a form that could save a field", "fa": "طراح: گام‌های یک فرم که می‌توانند فیلدی را ذخیره کنند" },
+              "description": { "en": "The steps of a form as choices, in plain words (the form passes ref and lines).", "fa": "گام‌های یک فرم به‌عنوان گزینه، به زبان ساده (فرم ref و lines را می‌فرستد)." },
+              "kind": "provider",
+              "provider": "operation-options",
+              "service": "Designer",
+              "action": "SaveSteps",
+              "args": { "reference": "param:ref", "pointer": "param:lines", "culture": "context:culture" },
+              "value": "value",
+              "label": "label"
             },
             "designer-status-options": {
               "title": { "en": "Designer: statuses of a workflow", "fa": "طراح: وضعیت‌های یک گردش‌کار" },
@@ -2472,7 +2485,7 @@
               "handler": "operation.invoke",
               "service": "Designer",
               "action": "AddLine",
-              "args": { "reference": "field:reference", "pointer": "field:pointer", "field": "field:field", "actor": "context:userName" }
+              "args": { "reference": "field:reference", "pointer": "field:pointer", "field": "field:field", "step": "field:step", "actor": "context:userName" }
             },
             "designer-take-over": {
               "title": { "en": "Take a line of the product over", "fa": "گرفتن یک خط از محصول" },

@@ -160,9 +160,14 @@ public interface IDefinitionDesigner
     Task<(bool Success, string? Error)> SaveNextStatusAsync(string reference, NextStatusInput input, string actor);
 
     /// <summary>Shows a field of the model in its list or form (<paramref name="pointer"/>: the list of columns or fields), at the end (before the buttons of a
-    /// row); what the rows read and what the form saves follow.</summary>
+    /// row); what the rows read and what the form saves follow. <paramref name="step"/>: the step of the form that saves it, one of <see
+    /// cref="SaveStepsAsync"/>, when more than one could.</summary>
     [PemsOperation("Designer", "AddLine", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> AddLineAsync(string reference, string pointer, string field, string actor);
+    Task<(bool Success, string? Error)> AddLineAsync(string reference, string pointer, string field, string? step, string actor);
+
+    /// <summary>The steps of a form that could save one more field, in plain words, when it is not clear which one does; none when it is.</summary>
+    [PemsOperation("Designer", "SaveSteps", "Definitions.View")]
+    Task<List<SlugOption>> SaveStepsAsync(string reference, string pointer, string? culture = null);
 
     /// <summary>How a column or a form field (<paramref name="row"/>: <c>reference|pointer|index</c>) is shown: the values of its form; an empty name is the
     /// name of the field.</summary>
