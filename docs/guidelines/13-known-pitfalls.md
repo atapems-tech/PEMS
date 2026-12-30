@@ -63,6 +63,7 @@ Read it before every push. Each fault happened here. **The numbers stay**; a mis
 - **118.** A property a kind no longer takes still stands in what a customer changed, and the next save is refused. Give it a block in `moved-words.json` and check the update rule for its place (`DefinitionMembers.Upgrade`).
 - **115.** A new section of a model is read in five places; change all in one commit: `DefinitionSections` (`Sections`, `Heads`, `Unread`), `ModelDefinitionKind`, `tools/unify/convert.py` (`SECTION_ORDER`, `HEAD_MAP`), `definition-catalog.json` with chapter 14, and a test. A generator takes the model from `model.module` and `model.slug`, never from the key.
 - **37.** The knowledge-base entry (`index`) comes after the write and never fails it. A missing entry is no fault of the write.
+- **123.** A line of a form written short posts the slug (`valid-from`); one with `field` posts `validFrom`. A step that still reads `field:validFrom` then gets nothing, and its check passes in silence. Run `python tools/definitions/faults.py --class 6` after a change of a form line.
 
 ## Imports
 
