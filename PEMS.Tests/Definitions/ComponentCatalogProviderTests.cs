@@ -29,6 +29,16 @@ public sealed class ComponentCatalogProviderTests
     }
 
     [Fact]
+    public async Task Every_component_with_a_name_is_registered()
+    {
+        var (items, _) = await Provider().QueryAsync(Request(), default);
+        var registered = items.Select(i => "component." + ((Dictionary<string, object?>)i)["key"]).ToHashSet();
+        var named = PEMS.UI.Abstractions.DefaultTexts.Keys.Where(k => k.StartsWith("component.", StringComparison.Ordinal)).ToList();
+        Assert.NotEmpty(named);
+        Assert.Empty(named.Where(k => !registered.Contains(k)));
+    }
+
+    [Fact]
     public async Task Search_filter_and_paging_work_and_one_key_is_one_row()
     {
         var provider = Provider();

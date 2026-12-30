@@ -11,8 +11,16 @@ public sealed partial class DefinitionDesigner
     public Task<(bool Success, string? Error)> AddLineAsync(string reference, string pointer, string field, string? step, string actor)
         => EditAsync(reference, actor, $"Designer: {field} in {pointer}", (root, _) =>
         {
-            if (JsonPointer.Resolve(root, pointer) is not JsonArray lines || JsonPointer.Resolve(root, JsonPointer.Parent(pointer)) is not JsonObject owner)
-                return Gone;
+            if (JsonPointer.Resolve(root, JsonPointer.Parent(pointer)) is not JsonObject owner) return Gone;
+            // a list or a form that was just added has no lines yet
+            var last = JsonPointer.Segments(pointer) switch { ["list", _, "columns"] => "columns", ["form", _, "fields"] => "fields", _ => null };
+            if (last is not null && owner[last] is null)
+            {
+                owner[last] = new JsonArray();
+                if (last == "fields") FormSaves.Begin(owner);
+            }
+            BeginRows(root, pointer);
+            if (JsonPointer.Resolve(root, pointer) is not JsonArray lines) return Gone;
             if (FieldOf(root, field) is null) return Say("designer.noField", field);
             if (lines.Any(l => NameOf(l) == field || Str((l as JsonObject)?[ModelFieldLines.Fills]) == field)) return Say("designer.alreadyShown", field);
             JsonNode? line = field;
@@ -29,6 +37,15 @@ public sealed partial class DefinitionDesigner
             lines.Insert(lines.Count - (IsButtons(lines.LastOrDefault()) ? 1 : 0), line);   // the buttons of a row stay at its end
             return null;
         });
+
+    // a list with columns at an address of its own needs the source of its rows; without a word it gives those of the model
+    private static void BeginRows(JsonObject root, string pointer)
+    {
+        if (JsonPointer.Segments(pointer) is ["list", var key, ..] && !ModelArrangements.Is(root, pointer) && root["list"]?[key] is JsonObject { } list
+            && list["columns"] is JsonArray && !RowsElsewhere.Any(list.ContainsKey) && root["sources"]?[key + "-grid"] is null) list["rows"] = new JsonObject();
+    }
+
+    private static readonly string[] RowsElsewhere = ["rows", "args", "parts", "use", "with", "payload", "reads", "table"];
 
     public async Task<List<SlugOption>> SaveStepsAsync(string reference, string pointer, string? culture = null)
     {
@@ -77,20 +94,22 @@ public sealed partial class DefinitionDesigner
             line?["span"]?.ToString() == "2" ? "true" : "")];
     }
 
-    public Task<(bool Success, string? Error)> SaveLineAsync(string row, string? titleEn, string? titleFa, int? width, string? wide, string actor)
+    public Task<(bool Success, string? Error)> SaveLineAsync(string row, string? titleEn, string? titleFa, int? width, string? wide, string actor,
+        string? name = null)
     {
         if (Row(row) is not { Index: { } index } at) return Refuse(Gone);
         if (Halved(titleEn, titleFa) is { } halved) return Refuse(halved);
         if (width is < 40 or > 1000) return Refuse(Say("designer.widthRange"));
         return EditAsync(at.Reference, actor, "Designer: a line of " + at.Pointer, (root, _) =>
         {
-            if (JsonPointer.Resolve(root, at.Pointer) is not JsonArray lines || index >= lines.Count || NameOf(lines[index]) is not { } name) return Gone;
+            if (JsonPointer.Resolve(root, at.Pointer) is not JsonArray lines || index >= lines.Count || NameOf(lines[index]) is not { } own) return Gone;
+            if (Clean(name) is { } asked && asked != own) return Say("designer.lineMoved", asked);   // moved or taken out since the form was opened
             var section = JsonPointer.Segments(at.Pointer)[0];
             var isPart = PartTable.At(root, at.Pointer) is not null;   // a column of a part keeps the type of its field by naming it
-            var line = lines[index] as JsonObject ?? new JsonObject { [section == "form" ? "name" : isPart ? ModelFieldLines.Fills : "key"] = name };
+            var line = lines[index] as JsonObject ?? new JsonObject { [section == "form" ? "name" : isPart ? ModelFieldLines.Fills : "key"] = own };
             Keep(line, TitleIn(section), Clean(titleEn) is { } en ? InBoth(en, titleFa!) : null);
             if (section == "form") Keep(line, "span", IsOn(wide) ? 2 : null); else Keep(line, "width", width);
-            lines[index] = line.Count == 1 && (isPart || !line.ContainsKey(ModelFieldLines.Fills)) ? name : line.DeepClone();
+            lines[index] = line.Count == 1 && (isPart || !line.ContainsKey(ModelFieldLines.Fills)) ? own : line.DeepClone();
             return null;
         });
     }

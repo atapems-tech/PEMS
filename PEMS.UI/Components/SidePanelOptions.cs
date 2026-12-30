@@ -29,5 +29,7 @@ public sealed record SidePanelTexts
     public TranslatableText Discard { get; init; } = DefaultTexts.Text("ui.sidePanel.discard");
     public TranslatableText Loading { get; init; } = DefaultTexts.Text("ui.sidePanel.loading");
     public TranslatableText Saved { get; init; } = DefaultTexts.Text("ui.sidePanel.saved");
+    /// <summary>Said when a part of the page would change while a changed form stands open.</summary>
+    public TranslatableText Unsaved { get; init; } = DefaultTexts.Text("ui.sidePanel.unsaved");
     public TranslatableText Failed { get; init; } = DefaultTexts.Text("ui.sidePanel.failed");
 }

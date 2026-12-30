@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.Application.Interfaces;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Persistence.Services;
 
@@ -53,7 +54,7 @@ public sealed partial class DefinitionDesigner
             ReadRoles = Join(o?["read"]), WriteRoles = Join(o?["write"]), HelpEn = helpEn, HelpFa = helpFa,
             Choices = ChoiceLines(o?["choices"], retired: false),
             RetiredChoices = ChoiceLines(o?["choices"], retired: true),
-            Chosen = Word(o?["choices"] is not null), FixedType = reason is null ? "" : Str(o?["type"]) ?? "", FixedReason = reason ?? "",
+            Named = Word(Str(o?["slug"]) is { } own && await IsNamedAsync(reference, own)), Chosen = Word(o?["choices"] is not null), FixedType = reason is null ? "" : Str(o?["type"]) ?? "", FixedReason = reason ?? "",
             ChoicesOf = Str(o?["choices"]) ?? "", ChoicesModule = choicesModule, ChoicesModel = choicesModel, ChoicesField = choicesField,
         };
     }
@@ -77,7 +78,7 @@ public sealed partial class DefinitionDesigner
     public async Task<List<SlugOption>> SlugOptionsAsync(string reference, string list, string? culture = null, string? pointer = null)
     {
         // the fields a workflow names are its model's, the statuses a model names its workflow's
-        reference = (list ?? "").Trim() == "fields" ? await FlowsOfModel.ModelOfAsync(definitions, reference)
+        reference = (list ?? "").Trim() == "fields" ? await NewRecordAsync(reference, pointer) ?? await FlowsOfModel.ModelOfAsync(definitions, reference)
             : FlowAt(await FlowsOfModel.OfAsync(definitions, reference), ServedDefinitions.Plain(reference), pointer) ?? reference;
         var (_, current, _) = await ReadAsync(reference);
         var (_, items, _) = current is null ? default : ListOf(current, list, null);
@@ -85,16 +86,40 @@ public sealed partial class DefinitionDesigner
             .Select(o => new SlugOption(Str(o["slug"])!, Label(Str(o["slug"])!, o["title"], culture))).ToList();
     }
 
+    // the model an effect makes a record of: the field it names is the link there
+    private async Task<string?> NewRecordAsync(string reference, string? pointer)
+        => !string.IsNullOrEmpty(pointer) && JsonPointer.Resolve((await ReadAsync(reference)).Current, pointer) is JsonObject effect
+            && Str(effect["kind"]) == "create-record" && Str(effect["model"]) is { } model ? $"{reference.Split(':')[0]}:{SlugKinds.Model}:{model}" : null;
+
     // the workflow itself, or the one a place of its model stands in, else the first
     private static string? FlowAt(List<string> flows, string reference, string? pointer)
         => flows.Find(f => f == reference) ?? (JsonPointer.Segments(pointer) is [var section, var key, ..] && NestedDefinitions.IsSection(SlugKinds.Model, section)
             ? flows.Find(f => f.Split(':', 3)[^1] == key) : null) ?? flows.FirstOrDefault();
 
-    public async Task<List<SlugOption>> FlowsAsync(string reference, string? culture = null)
+    public async Task<List<FlowOption>> FlowsAsync(string reference, string? culture = null, string? open = null)
     {
         var flows = await FlowsOfModel.OfAsync(definitions, reference);
-        return (await AllAsync(SlugKinds.Flow)).Select(f => new SlugOption($"{f.AppKey}:{SlugKinds.Flow}:{f.Key}",
-            TitleOr(f.Key, ParseOrNull(f.TitleJson), culture))).Where(f => flows.Contains(f.Value)).OrderBy(f => flows.IndexOf(f.Value)).ToList();
+        var shown = flows.Find(f => f == open) ?? flows.FirstOrDefault();
+        return (await AllAsync(SlugKinds.Flow)).Select(f => (Reference: $"{f.AppKey}:{SlugKinds.Flow}:{f.Key}", Row: f))
+            .Select(f => new FlowOption(f.Reference, TitleOr(f.Row.Key, ParseOrNull(f.Row.TitleJson), culture), f.Reference == shown)).Where(f => flows.Contains(f.Value)).OrderBy(f => flows.IndexOf(f.Value)).ToList();
+    }
+
+    public async Task<List<SlugOption>> KeyOptionsAsync(string kind, string? prefix = null, string? culture = null, string? reference = null)
+    {
+        var (found, current, _) = reference is null ? default : await ReadAsync(reference);
+        var own = found is null || current is null ? [] : DefinitionSections.Expand(found.Kind, found.Key, current).Definitions
+            .Where(d => d.Kind == kind).Select(d => (d.Key, d.TitleJson));
+        var published = store is null ? [] : (await store.ListPublishedAsync(kind)).Select(d => (d.Key, d.TitleJson));
+        return own.OrderBy(d => d.Key, StringComparer.Ordinal).Concat(published.OrderBy(d => d.Key, StringComparer.Ordinal)).DistinctBy(d => d.Key)
+            .Select(d => new SlugOption(prefix + d.Key, Label(d.Key, ParseOrNull(d.TitleJson), culture))).ToList();
+    }
+
+    public async Task<List<SlugOption>> ComponentOptionsAsync(string? culture = null, string? reference = null)
+    {
+        const string named = "component.";
+        return DefaultTexts.Keys.Where(k => k.StartsWith(named, StringComparison.Ordinal)).Select(k => k[named.Length..])
+            .Select(k => new SlugOption(k, Label(k, DefaultTexts.Json(DefaultTexts.Text(named + k)), culture))).OrderBy(o => o.Label, StringComparer.Ordinal)
+            .Concat(await KeyOptionsAsync("component", "def:", culture, reference)).ToList();
     }
 
     public async Task<List<SlugOption>> ModelOptionsAsync(string? culture = null)
@@ -188,6 +213,19 @@ public sealed partial class DefinitionDesigner
             if (index["fields"] is JsonArray fields)
                 for (var i = 0; i < fields.Count; i++)
                     if (Str(fields[i]) == old) fields[i] = now;
+    }
+
+    // whether a list, a form, a workflow, a rule or a formula of the model names the field; its title field and its indexes follow a new slug
+    private async Task<bool> IsNamedAsync(string model, string field)
+    {
+        if ((await ReadAsync(ServedDefinitions.Plain(model) + ServedDefinitions.StoredMark)).Current?.DeepClone() is not JsonObject root) return false;
+        var filled = new ModelFieldLines(root).Filled(field);
+        if (root["fields"] is JsonArray fields && BySlug(fields, field) is { } own) fields.Remove(own);
+        foreach (var other in Items(root, "fields")) other.Remove("slug");
+        root.Remove("model");
+        (root["storage"] as JsonObject)?.Remove("indexes");
+        var names = LostParts.NamesIn(root, Address(KeyIn(model)).Module);
+        return new[] { field, filled, ModelFieldLines.LabelColumn(field) }.Any(names.Contains);
     }
 
     internal static string Refusal(SlugCheck check) => check.Problem switch

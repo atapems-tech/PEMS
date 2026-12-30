@@ -19,9 +19,9 @@ public static partial class DefinitionParts
     /// <summary>A list of plain texts that name something (<see cref="SchemaProperty.Of"/>): chosen from those names, posted with commas between them.</summary>
     public const string Names = "names";
 
-    /// <summary>What the form writes: an object at the pointer, a new item of the list there, a new named entry of the object there, or the whole list of plain
-    /// texts there.</summary>
-    public const string Whole = "whole", Item = "item", Entry = "entry", Values = "values";
+    /// <summary>What the form writes: an object at the pointer, a new item of the list there, a new named entry of the object there (one that
+    /// is a list begins empty), or the whole list of plain texts there.</summary>
+    public const string Whole = "whole", Item = "item", Entry = "entry", ListEntry = "list-entry", Values = "values";
 
     /// <summary>The names of the fields of the form: the shape, the name of a new entry, and <c>part-{type}-{property}</c> for an input.</summary>
     public const string Prefix = "part-", ShapeField = Prefix + "shape", NameField = Prefix + "name";
@@ -95,7 +95,7 @@ public static partial class DefinitionParts
     public static OperationAnswer? Write(JsonObject root, string pointer, IReadOnlyDictionary<string, string?> posted, string? shortName)
     {
         var shape = posted.GetValueOrDefault(ShapeField);
-        if (shape is not (Whole or Item or Entry or Values)) return Refuse("part.formOutOfDate");
+        if (shape is not (Whole or Item or Entry or ListEntry or Values)) return Refuse("part.formOutOfDate");
         var current = shape is Whole or Values ? JsonPointer.Resolve(root, pointer) : null;
         var part = current as JsonObject ?? new JsonObject();
         if (current is JsonValue && shortName is not null) part[shortName] = current.DeepClone();
@@ -104,12 +104,13 @@ public static partial class DefinitionParts
 
         JsonNode? written = part;
         if (part.ContainsKey("") || shape == Values) written = part[""]?.DeepClone();   // the value itself, not an object
+        else if (shape == ListEntry) written = new JsonArray();
         else if (shape != Entry && shortName is not null && part.Count == 1 && part[shortName] is JsonValue only) written = only.DeepClone();
         if (ReferenceEquals(written, current)) return null;
         return shape switch
         {
             Item => Append(root, pointer, written),
-            Entry => AddEntry(root, pointer, posted.GetValueOrDefault(NameField)?.Trim() ?? "", written),
+            Entry or ListEntry => AddEntry(root, pointer, posted.GetValueOrDefault(NameField)?.Trim() ?? "", written),
             _ => Put(root, pointer, written),
         };
     }
@@ -179,6 +180,14 @@ public static partial class DefinitionParts
         if (JsonPointer.Resolve(root, pointer) is JsonArray list) { list.Add(item); return null; }
         return Put(root, pointer, new JsonArray(item));
     }
+
+    /// <summary>The address of a new entry by the name typed for it, or by its English title when the name has no Latin letter; null when neither gives
+    /// one.</summary>
+    public static string? AddressOf(string name, string? title)
+        => Address().IsMatch(name) ? name : new[] { Slug.FromName(name), Slug.FromName(title) }.FirstOrDefault(s => s.Length > 0);
+
+    [GeneratedRegex("^[a-z0-9][a-z0-9._-]{0,80}$")]
+    private static partial Regex Address();
 
     private static OperationAnswer? AddEntry(JsonObject root, string pointer, string name, JsonNode? entry)
     {

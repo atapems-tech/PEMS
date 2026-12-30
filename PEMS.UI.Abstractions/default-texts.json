@@ -515,6 +515,42 @@
     "designer.noItem": { "en": "There is no '{0}' here.", "fa": "«{0}» اینجا وجود ندارد." },
     "designer.noTransition": { "en": "The workflow has no transition '{0}'.", "fa": "گردش‌کار گذار «{0}» را ندارد." },
     "designer.notADesignerList": { "en": "'{0}' is not a designer list.", "fa": "«{0}» از فهرست‌های طراح نیست." },
+    "workflow.noStatusField": {
+      "en": "The model {0} has no field of the type Status, which keeps the status of a record. Add one to its fields.",
+      "fa": "مدل {0} فیلدی از نوع وضعیت ندارد که وضعیت رکورد را نگه دارد. یکی به فیلدهایش بیفزایید."
+    },
+    "workflow.statusByStep": {
+      "en": "No effect writes a status: it changes only by a step of its own workflow.",
+      "fa": "هیچ اثری وضعیت را نمی‌نویسد: وضعیت فقط با یک گام از گردش کار خودش تغییر می‌کند."
+    },
+    "workflow.notALink": {
+      "en": "Choose a field of {0} that links to {1}: the new record keeps this one there.",
+      "fa": "فیلدی از {0} را انتخاب کنید که به {1} پیوند دارد: رکورد تازه این رکورد را آنجا نگه می‌دارد."
+    },
+    "workflow.oneInitial": {
+      "en": "Only one status can be where records start; without one it is the first.",
+      "fa": "فقط یک وضعیت می‌تواند آغاز رکوردها باشد؛ بدون آن، نخستین وضعیت است."
+    },
+    "workflow.responsibleOrVote": {
+      "en": "A status has either a responsible person or a vote, not both.",
+      "fa": "یک وضعیت یا مسئول دارد یا رأی‌گیری، نه هر دو."
+    },
+    "workflow.mixedOwners": {
+      "en": "A step leaves either statuses with a responsible person or statuses without one, not both: make one step for each kind.",
+      "fa": "یک گام یا از وضعیت‌های دارای مسئول بیرون می‌رود یا از وضعیت‌های بدون مسئول، نه هر دو: برای هر نوع یک گام بسازید."
+    },
+    "workflow.onlyResponsible": {
+      "en": "A step that leaves a status with a responsible person names no roles: only that person takes it.",
+      "fa": "گامی که از وضعیت دارای مسئول بیرون می‌رود نقشی نام نمی‌برد: فقط همان مسئول آن را انجام می‌دهد."
+    },
+    "workflow.newRecordNeeds": {
+      "en": "The new record of {0} cannot be saved without: {1}. Give them a value here.",
+      "fa": "رکورد تازه‌ی {0} بدون این‌ها ذخیره نمی‌شود: {1}. اینجا به آن‌ها مقدار بدهید."
+    },
+    "designer.lineMoved": {
+      "en": "'{0}' is not at this place any more: it was moved or taken out. Open it again.",
+      "fa": "«{0}» دیگر در این جا نیست: جابه‌جا یا برداشته شده است. دوباره بازش کنید."
+    },
     "designer.slugEmpty": {
       "en": "The slug is made from the English name: give a name with Latin letters or digits.",
       "fa": "شناسه از نام انگلیسی ساخته می‌شود؛ نامی با حرف لاتین یا رقم بنویسید."
@@ -1718,6 +1754,24 @@
       "fa": "گزینه‌های این فیلد از ماژولی می‌آید که خاموش است."
     },
     "form.noAction": { "en": "This form has no action.", "fa": "این فرم کنشی ندارد." },
+    "page.needsLayout": { "en": "A page needs a layout.", "fa": "صفحه به یک چیدمان نیاز دارد." },
+    "page.needsRegions": {
+      "en": "A page needs regions, each with its parts, or a template.",
+      "fa": "صفحه به ناحیه‌هایی با بخش‌هایشان، یا به یک الگو نیاز دارد."
+    },
+    "page.partNeedsId": { "en": "A part needs an id.", "fa": "بخش صفحه به یک شناسه نیاز دارد." },
+    "page.partNeedsComponent": {
+      "en": "A part needs a component, or says table, grid, record, tiles or blocks.",
+      "fa": "بخش صفحه به یک مؤلفه نیاز دارد، یا باید table، grid، record، tiles یا blocks بگوید."
+    },
+    "screen.needsPermission": {
+      "en": "Say who may open this screen: choose a right.",
+      "fa": "بگویید چه کسی این صفحه را باز می‌کند: یک مجوز برگزینید."
+    },
+    "screen.empty": {
+      "en": "A screen holds a whole page or form with at least one part; without it there is nothing to show at its address.",
+      "fa": "صفحه‌ی ماژول یک صفحه یا فرم کامل با دست‌کم یک بخش دارد؛ بدون آن چیزی در نشانی‌اش دیده نمی‌شود."
+    },
     "page.unknownRegion": {
       "en": "The layout '{0}' has no region '{1}', so its parts are not shown. It has: {2}.",
       "fa": "چیدمان «{0}» ناحیه‌ی «{1}» ندارد و بخش‌های آن دیده نمی‌شود. ناحیه‌های آن: {2}."
@@ -1756,8 +1810,8 @@
       "fa": "این نسخه وجود ندارد یا هرگز منتشر نشده است."
     },
     "impact.referenceNotPublished": {
-      "en": "The {0} '{1}' ({2}) does not exist or is not published.",
-      "fa": "{0} «{1}» ({2}) وجود ندارد یا منتشر نشده است."
+      "en": "{0} '{1}' does not exist or is not published.",
+      "fa": "{0} «{1}» وجود ندارد یا منتشر نشده است."
     },
     "part.valueMissing": { "en": "Give the new part a value.", "fa": "برای بخش تازه مقداری بنویسید." },
     "part.formOutOfDate": { "en": "The form is out of date. Open it again.", "fa": "فرم قدیمی است. دوباره آن را باز کنید." },
@@ -1848,6 +1902,33 @@
     "definitionChange.changedIn": { "en": "{0} changed: {1}.", "fa": "{0} تغییر کرد: {1}." },
     "definitionChange.removed": { "en": "{0} is removed.", "fa": "{0} حذف می‌شود." },
     "definitionChange.moved": { "en": "The order changed: {0}.", "fa": "ترتیب تغییر کرد: {0}." },
+    "component.action-button": { "en": "Button that runs an action", "fa": "دکمه‌ای که کنشی اجرا می‌کند" },
+    "component.alert": { "en": "Notice", "fa": "اعلان کوتاه" },
+    "component.button": { "en": "Button", "fa": "دکمه" },
+    "component.card-list": { "en": "List of cards", "fa": "فهرست کارت‌ها" },
+    "component.chart": "texts.inputName.chart",
+    "component.chat-panel": { "en": "Conversation with the assistant", "fa": "گفت‌وگو با دستیار" },
+    "component.comments-thread": { "en": "Thread of comments", "fa": "رشته‌ی دیدگاه‌ها" },
+    "component.content-blocks": { "en": "Headings, texts and links", "fa": "سرعنوان‌ها، متن‌ها و پیوندها" },
+    "component.data-grid": { "en": "Table of rows", "fa": "جدول ردیف‌ها" },
+    "component.data-view": { "en": "Board, calendar or cards", "fa": "تابلو، تقویم یا کارت‌ها" },
+    "component.file-preview": { "en": "Preview of a file", "fa": "پیش‌نمایش پرونده" },
+    "component.heading": { "en": "Heading", "fa": "سرعنوان" },
+    "component.image": "texts.choiceName.image",
+    "component.kpi-tile": { "en": "Figure", "fa": "عدد شاخص" },
+    "component.layered-diagram": { "en": "Diagram of linked boxes", "fa": "نمودار جعبه‌های پیوسته" },
+    "component.matrix": { "en": "Matrix", "fa": "ماتریس" },
+    "component.notification-list": { "en": "List of notifications", "fa": "فهرست اعلان‌ها" },
+    "component.page-filters": { "en": "Filters of the page", "fa": "فیلترهای صفحه" },
+    "component.pems-org-chart": { "en": "Organization chart", "fa": "چارت سازمانی" },
+    "component.record-view": { "en": "Fields of one record", "fa": "فیلدهای یک رکورد" },
+    "component.side-panel-nav": { "en": "List of links at the side", "fa": "فهرست پیوندها در کنار صفحه" },
+    "component.signature-pad": { "en": "Place to sign", "fa": "جای امضا" },
+    "component.status-panel": { "en": "Panel with the state", "fa": "پنل وضعیت" },
+    "component.step-diagram": { "en": "Diagram of steps", "fa": "نمودار گام‌ها" },
+    "component.stepper": { "en": "Row of steps", "fa": "ردیف گام‌ها" },
+    "component.workflow-action-bar": "texts.inputName.workflowActions",
+    "component.workflow-history": "texts.inputName.workflowHistory",
     "effect.set-field": { "en": "Sets {0} to {1}", "fa": "{0} را برابر {1} می‌گذارد" },
     "effect.create-record": { "en": "Makes a new record of {0}", "fa": "یک رکورد تازه از {0} می‌سازد" },
     "effect.update-records": { "en": "Changes the matching records of {0}", "fa": "رکوردهای مربوط در {0} را تغییر می‌دهد" },
@@ -2017,6 +2098,7 @@
     "inputName.model": "columns.model",
     "inputName.models": { "en": "Models", "fa": "مدل‌ها" },
     "inputName.access": "texts.basics.access",
+    "inputName.reference-data": { "en": "List of values", "fa": "فهرست مقدارها" },
     "inputName.permissions": { "en": "Rights", "fa": "مجوزها" },
     "inputName.permission": { "en": "Right", "fa": "مجوز" },
     "inputName.rights": { "en": "Rights", "fa": "حق‌ها" },
@@ -2083,8 +2165,8 @@
     "inputName.unique": { "en": "May not repeat", "fa": "بدون تکرار" },
     "inputName.numbering": { "en": "Numbering", "fa": "شماره‌گذاری" },
     "inputName.read": { "en": "Who may read", "fa": "چه کسی می‌خواند" },
-    "inputName.create": { "en": "Who may create", "fa": "چه کسی می‌سازد" },
-    "inputName.edit": { "en": "Who may change", "fa": "چه کسی تغییر می‌دهد" },
+    "inputName.create": { "en": "Making a record", "fa": "ساختن رکورد" },
+    "inputName.edit": { "en": "Changing a record", "fa": "تغییر رکورد" },
     "inputName.delete": { "en": "Who may delete", "fa": "چه کسی حذف می‌کند" },
     "inputName.write": { "en": "Who may write", "fa": "چه کسی می‌نویسد" },
     "inputName.rowAccess": { "en": "Which rows", "fa": "کدام ردیف‌ها" },
@@ -3816,6 +3898,10 @@
     },
     "ui.sidePanel.loading": "texts.ui.field.treeLoading",
     "ui.sidePanel.saved": "texts.success.saved",
+    "ui.sidePanel.unsaved": {
+      "en": "Save or close the open form first.",
+      "fa": "نخست فرم باز را ذخیره کنید یا ببندید."
+    },
     "ui.sidePanel.failed": {
       "en": "That failed. Try again, or reload the page.",
       "fa": "انجام نشد. دوباره تلاش کنید یا صفحه را تازه کنید."
@@ -4392,7 +4478,7 @@
       "en": "The type \"{0}\" is not searchable. The types are: {1}",
       "fa": "نوع «{0}» در جستجو تعریف نشده است. نوع‌های موجود: {1}"
     },
-    "navigation.show": { "en": "Show", "fa": "نمایش" },
+    "navigation.show": "texts.ui.pageFilters.submit",
     "navigation.hide": { "en": "Hide", "fa": "پنهان" },
     "navigation.roleDoesNotExist": { "en": "The role does not exist.", "fa": "این نقش وجود ندارد." },
     "permission.roleRequired": { "en": "The role is required.", "fa": "نقش الزامی است." },

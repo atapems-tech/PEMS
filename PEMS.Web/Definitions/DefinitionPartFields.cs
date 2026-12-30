@@ -25,8 +25,9 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
         var (shape, inputs) = Shape(schema, request.Parameters?.GetValueOrDefault("add") == "yes");
         var fields = new List<FieldDescriptor> { new() { Name = DefinitionParts.ShapeField, Label = TranslatableText.Literal("shape"), Hidden = true,
             Default = shape } };
-        if (shape == DefinitionParts.Entry)
-            fields.Add(new() { Name = DefinitionParts.NameField, Label = EntryName, HelpText = EntryHelp, Required = true, MaxLength = 200, Dir = "ltr",
+        if (shape is DefinitionParts.Entry or DefinitionParts.ListEntry)
+            fields.Add(new() { Name = DefinitionParts.NameField, Label = EntryName, Required = true, MaxLength = 200, Dir = "ltr",
+                HelpText = schema.NameHelp is { } said ? TranslatableText.Literal(said) : EntryHelp,
                 Options = await NamesAsync(scope.ServiceProvider, schema, request) });
         fields.AddRange(inputs.SelectMany(i => Fixed(Fields(i, from, shape == DefinitionParts.Entry && i.Property.Required), schema.Fixed.At(
             shape == DefinitionParts.Whole && i.Name.Length > 0 ? JsonPointer.Append(pointer, i.Name) : pointer))));
@@ -75,9 +76,12 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
             return (DefinitionParts.Item, schema.Properties.Count > 0 ? DefinitionParts.Inputs(null, schema.Properties)
                 : [Own(DefinitionValueTypes.Text, schema)]);
         }
+        // a list of parts gets them one by one, after its name
+        if (add && schema is { Keyed: true, EntryType: DefinitionValueTypes.List })
+            return (DefinitionParts.ListEntry, schema.Entries.Count > 0 ? [] : [Own(DefinitionParts.Lines, schema)]);
         if (add && schema.Keyed)
             return (DefinitionParts.Entry, schema.EntryType == DefinitionValueTypes.Object ? DefinitionParts.Inputs(null, schema.Entries)
-                : [Own(schema.EntryType == DefinitionValueTypes.List ? DefinitionParts.Lines : schema.EntryType, schema)]);
+                : [Own(schema.EntryType, schema)]);
         var part = schema.Node as JsonObject
             ?? (schema.Short is { } name && schema.Node is JsonValue plain ? new JsonObject { [name] = plain.DeepClone() } : null);
         return (DefinitionParts.Whole, DefinitionParts.Inputs(part, schema.Properties));

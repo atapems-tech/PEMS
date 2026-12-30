@@ -521,7 +521,7 @@
         "fieldsFrom": {
           "source": "definition-part",
           "rest": { "en": "More settings", "fa": "تنظیمات بیشتر" },
-          "names": { "fields": "designer-field-options", "models": "designer-model-options", "statuses": "designer-status-options", "permissions": "navigation-menu-permissions", "roles": "designer-role-options" },
+          "names": { "fields": "designer-field-options", "models": "designer-model-options", "statuses": "designer-status-options", "permissions": "designer-right-options", "roles": "designer-role-options", "menus": "navigation-menu-parents", "layouts": "designer-layout-options", "components": "designer-component-options", "rows": "designer-row-options", "pages": "designer-page-options", "forms": "designer-form-options", "screens": "designer-screen-options" },
           "nameArgs": { "ref": "ref", "pointer": "pointer" }
         },
         "links": [{ "label": { "en": "As JSON", "fa": "به شکل JSON" }, "href": "/f/designer-set-value?ref={ref}&pointer={pointer}&back={back}" }],
@@ -551,7 +551,7 @@
             "provider": "operation-options",
             "service": "Designer",
             "action": "SlugOptions",
-            "args": { "reference": "param:ref", "list": "literal:fields", "culture": "context:culture" },
+            "args": { "reference": "param:ref", "list": "literal:fields", "culture": "context:culture", "pointer": "param:pointer" },
             "value": "value",
             "label": "label"
           }
@@ -782,7 +782,7 @@
         ],
         "name": { "en": "Model field", "fa": "فیلد مدل" },
         "description": { "en": "Add or edit a field of a model (model designer)", "fa": "افزودن یا ویرایش فیلد یک مدل (طراح مدل)" },
-        "edit": { "title": { "en": "Field", "fa": "فیلد" }, "fields": { "slug": { "slugFrozenWhen": "values.published == 'true'" } }, "actionKey": null },
+        "edit": { "title": { "en": "Field", "fa": "فیلد" }, "fields": { "slug": { "slugFrozenWhen": "values.published == 'true' || values.named == 'true'" } }, "actionKey": null },
         "fields": [
           { "name": "ref", "label": { "en": "Model", "fa": "مدل" }, "hidden": true, "maxLength": 300 },
           { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "hidden": true, "maxLength": 60 },
@@ -790,6 +790,7 @@
           { "name": "chosen", "label": { "en": "Has choices", "fa": "گزینه دارد" }, "hidden": true, "maxLength": 5 },
           { "name": "self", "label": { "en": "Field being edited", "fa": "فیلد در حال ویرایش" }, "hidden": true, "maxLength": 60 },
           { "name": "published", "label": { "en": "Published", "fa": "منتشرشده" }, "hidden": true, "maxLength": 5 },
+          { "name": "named", "label": { "en": "Used in the model", "fa": "به‌کاررفته در مدل" }, "hidden": true, "maxLength": 5 },
           { "name": "taken", "label": { "en": "Slugs of the other fields", "fa": "شناسه‌ی فیلدهای دیگر" }, "hidden": true, "maxLength": 4000 },
           { "name": "fixedType", "label": { "en": "Fixed type", "fa": "نوع ثابت" }, "hidden": true, "maxLength": 60 },
           { "name": "choicesModule", "label": { "en": "Module of the choices", "fa": "ماژول گزینه‌ها" }, "hidden": true, "maxLength": 60 },
@@ -948,8 +949,8 @@
             "label": { "en": "Slug", "fa": "شناسه" },
             "maxLength": 60,
             "helpText": {
-              "en": "Made from the English name; unique among the fields of this model. It names the column, so it is fixed once the field is published.",
-              "fa": "از نام انگلیسی ساخته می‌شود و در میان فیلدهای همین مدل یکتاست. نام ستون است، پس پس از انتشار فیلد ثابت می‌ماند."
+              "en": "Made from the English name; unique among the fields of this model. It names the column, so it is fixed once the field is published or a list, a form or a workflow uses it.",
+              "fa": "از نام انگلیسی ساخته می‌شود و در میان فیلدهای همین مدل یکتاست. نام ستون است، پس همین‌که فیلد منتشر شود یا فهرست، فرم یا گردش‌کاری آن را به کار ببرد ثابت می‌ماند."
             },
             "slugFrom": "titleEn",
             "slugCheck": { "url": "/d/slug-available?f.kind=eq:field", "scope": { "module": "module", "model": "model", "taken": "taken" } }
@@ -989,7 +990,7 @@
           "handler": "operation.invoke",
           "service": "Designer",
           "action": "SaveLine",
-          "args": { "row": "field:row", "titleEn": "field:titleEn", "titleFa": "field:titleFa", "width": "field:width", "wide": "field:wide", "actor": "context:userName" }
+          "args": { "row": "field:row", "titleEn": "field:titleEn", "titleFa": "field:titleFa", "width": "field:width", "wide": "field:wide", "name": "field:name", "actor": "context:userName" }
         },
         "fields": [
           { "name": "row", "label": { "en": "Line", "fa": "خط" }, "hidden": true, "maxLength": 400 },
@@ -997,6 +998,7 @@
           { "name": "model", "label": { "en": "Model", "fa": "مدل" }, "hidden": true, "maxLength": 120 },
           { "name": "part", "label": { "en": "Part", "fa": "بخش" }, "hidden": true, "maxLength": 20 },
           { "name": "view", "label": { "en": "List or form", "fa": "فهرست یا فرم" }, "hidden": true, "maxLength": 400 },
+          { "name": "name", "label": { "en": "Field", "fa": "فیلد" }, "hidden": true, "maxLength": 200 },
           {
             "name": "titleEn",
             "label": { "en": "Its name here (English)", "fa": "نام آن اینجا (انگلیسی)" },
@@ -1637,6 +1639,90 @@
         "value": "value",
         "label": "label"
       },
+      "designer-layout-options": {
+        "title": { "en": "Designer: layouts of a page", "fa": "طراح: چیدمان‌های صفحه" },
+        "description": { "en": "Every layout as a choice (value: its key).", "fa": "همه‌ی چیدمان‌ها به‌عنوان گزینه (مقدار: کلید آن)." },
+        "permission": "Definitions.View",
+        "kind": "provider",
+        "provider": "operation-options",
+        "service": "Designer",
+        "action": "KeyOptions",
+        "args": { "kind": "literal:layout", "culture": "context:culture" },
+        "value": "value",
+        "label": "label"
+      },
+      "designer-row-options": {
+        "title": { "en": "Designer: rows a part can show", "fa": "طراح: ردیف‌هایی که یک بخش نشان می‌دهد" },
+        "description": { "en": "The rows of every model as a choice (value: their address /d/module.model).", "fa": "ردیف‌های هر مدل به‌عنوان گزینه (مقدار: نشانی آن‌ها /d/module.model)." },
+        "permission": "Definitions.View",
+        "kind": "provider",
+        "provider": "operation-options",
+        "service": "Designer",
+        "action": "KeyOptions",
+        "args": { "kind": "literal:model", "prefix": "literal:/d/", "culture": "context:culture" },
+        "value": "value",
+        "label": "label"
+      },
+      "designer-right-options": {
+        "title": { "en": "Designer: rights a part may ask", "fa": "طراح: مجوزهایی که یک بخش می‌خواهد" },
+        "description": { "en": "The rights of the module, then those to see a page (value: the right).", "fa": "مجوزهای ماژول و سپس مجوزهای دیدن صفحه‌ها (مقدار: خود مجوز)." },
+        "permission": "Definitions.View",
+        "kind": "provider",
+        "provider": "operation-options",
+        "service": "Designer",
+        "action": "RightOptions",
+        "args": { "reference": "param:ref", "culture": "context:culture" },
+        "value": "value",
+        "label": "label"
+      },
+      "designer-page-options": {
+        "title": { "en": "Designer: pages to open", "fa": "طراح: صفحه‌ها برای باز کردن" },
+        "description": { "en": "The pages of the open definition, then every published one (value: its key).", "fa": "صفحه‌های تعریف باز و سپس همه‌ی منتشرشده‌ها (مقدار: کلید آن)." },
+        "permission": "Definitions.View",
+        "kind": "provider",
+        "provider": "operation-options",
+        "service": "Designer",
+        "action": "KeyOptions",
+        "args": { "kind": "literal:page", "reference": "param:ref", "culture": "context:culture" },
+        "value": "value",
+        "label": "label"
+      },
+      "designer-form-options": {
+        "title": { "en": "Designer: forms to open", "fa": "طراح: فرم‌ها برای باز کردن" },
+        "description": { "en": "The forms of the open definition, then every published one (value: its key).", "fa": "فرم‌های تعریف باز و سپس همه‌ی منتشرشده‌ها (مقدار: کلید آن)." },
+        "permission": "Definitions.View",
+        "kind": "provider",
+        "provider": "operation-options",
+        "service": "Designer",
+        "action": "KeyOptions",
+        "args": { "kind": "literal:form", "reference": "param:ref", "culture": "context:culture" },
+        "value": "value",
+        "label": "label"
+      },
+      "designer-screen-options": {
+        "title": { "en": "Designer: screens to open", "fa": "طراح: صفحه‌نماها برای باز کردن" },
+        "description": { "en": "The screens of the open definition, then every published one (value: its key).", "fa": "صفحه‌نماهای تعریف باز و سپس همه‌ی منتشرشده‌ها (مقدار: کلید آن)." },
+        "permission": "Definitions.View",
+        "kind": "provider",
+        "provider": "operation-options",
+        "service": "Designer",
+        "action": "KeyOptions",
+        "args": { "kind": "literal:screen", "reference": "param:ref", "culture": "context:culture" },
+        "value": "value",
+        "label": "label"
+      },
+      "designer-component-options": {
+        "title": { "en": "Designer: components", "fa": "طراح: مؤلفه‌ها" },
+        "description": { "en": "What a page can show, by its name, then the components that are definitions (value: its key).", "fa": "آنچه یک صفحه نشان می‌دهد با نامش، سپس مؤلفه‌هایی که خود تعریف‌اند (مقدار: کلید آن)." },
+        "permission": "Definitions.View",
+        "kind": "provider",
+        "provider": "operation-options",
+        "service": "Designer",
+        "action": "ComponentOptions",
+        "args": { "reference": "param:ref", "culture": "context:culture" },
+        "value": "value",
+        "label": "label"
+      },
       "designer-role-options": {
         "title": { "en": "Designer: roles", "fa": "طراح: نقش‌ها" },
         "description": { "en": "Every role as a choice (value: its name).", "fa": "همه‌ی نقش‌ها به‌عنوان گزینه (مقدار: نام نقش)." },
@@ -1665,7 +1751,7 @@
         "provider": "operation",
         "service": "Designer",
         "action": "SlugOptions",
-        "args": { "reference": "param:ref", "list": "literal:fields", "culture": "context:culture" }
+        "args": { "reference": "param:ref", "list": "literal:fields", "culture": "context:culture", "pointer": "param:pointer" }
       }
     },
     "actions": {

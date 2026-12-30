@@ -66,7 +66,7 @@ public static partial class ModelSections
         {
             var page = Lines.Over(new() { ["layout"] = layout }, entry.Where(p => !PageOwn.Contains(p.Key)));
             if (entry["details"] is JsonObject block && !block.ContainsKey("payload")) page["details"] = Details(layout, block);
-            var parts = Whole(entry["parts"]);
+            var parts = entry["parts"] is { } regions ? PartShapes.WholeRegions(regions) : null;
             if (entry["columns"] is not { } columns) page["args"] = entry["args"]?.DeepClone();
             else if (PartsOf(parts).FirstOrDefault(p => p.ContainsKey(List)) is { } place) Put(place, ListArgs(entry, columns, place));
             else (page["template"], page["args"]) = ("entity-list", ListArgs(entry, columns, null));
@@ -85,32 +85,6 @@ public static partial class ModelSections
             inner._names = inner.Names(block);
             return Lines.Over(new() { ["description"] = block["title"]?.DeepClone() },
                 block.Where(p => p.Key is "title" or "description").Append(KeyValuePair.Create("payload", (JsonNode?)inner.Page(layout, block))));
-        }
-
-        // the regions with their short parts written out
-        private static JsonNode? Whole(JsonNode? regions)
-            => (regions is null ? null : FilteredParts.Whole(regions)) is not JsonObject named ? regions?.DeepClone()
-                : new JsonObject(named.Select(r => KeyValuePair.Create(r.Key, r.Value is JsonArray parts ? new JsonArray(parts.SelectMany(WholePart).ToArray())
-                    : r.Value?.DeepClone())));
-
-        private static IEnumerable<JsonNode?> WholePart(JsonNode? written)
-        {
-            if (written is not JsonObject part || part.ContainsKey("component") || !(part[Blocks] is JsonArray || part[Tiles] is JsonArray))
-                return [PartShapes.Whole(written)];
-            if (part[Blocks] is { } blocks)
-                return [Lines.Over(new() { ["component"] = "content-blocks",
-                    ["inputs"] = new JsonObject { ["id"] = part["id"]?.DeepClone(), [Blocks] = blocks.DeepClone() } }, part.Where(p => p.Key != Blocks))];
-            return ((JsonArray)part[Tiles]!).OfType<JsonObject>().Select(tile => (JsonNode?)Lines.Over(new()
-            {
-                ["component"] = "kpi-tile",
-                ["inputs"] = new JsonObject(tile.Where(p => !PartOwn.Contains(p.Key) && p.Key != "value")
-                    .Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))),
-                ["bindings"] = new JsonObject
-                {
-                    ["record"] = new JsonObject { ["source"] = part["source"]?.DeepClone(), ["first"] = true,
-                        ["map"] = new JsonObject { ["value"] = tile["value"]?.DeepClone() } },
-                },
-            }, part.Where(p => p.Key is not (Tiles or "source")).Concat(tile.Where(p => PartOwn.Contains(p.Key)))));
         }
 
         // a list that is no page: a component the pages name, with what they ask of its rows

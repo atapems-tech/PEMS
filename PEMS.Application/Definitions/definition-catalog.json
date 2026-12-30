@@ -76,7 +76,7 @@
       "label": { "$ref": "#/definitions/texts", "description": { "en": "Its label; left out, the title of the field.", "fa": "برچسب آن؛ بدون آن، عنوان فیلد." } },
       "type": { "type": "string", "description": { "en": "How the value is shown; left out, as the field says.", "fa": "شیوه نمایش مقدار؛ بدون آن، همان که فیلد می‌گوید." } },
       "wide": { "type": "boolean", "description": { "en": "True: it takes the whole width.", "fa": "true: همه پهنا را می‌گیرد." } },
-      "labels": { "type": "object", "additionalProperties": { "$ref": "#/definitions/texts" }, "description": { "en": "The text of a value: a value to its text in fa and en.", "fa": "متن هر مقدار: مقدار به متن فارسی و انگلیسی آن." } },
+      "labels": { "type": ["object", "string"], "additionalProperties": { "$ref": "#/definitions/texts" }, "description": { "en": "The text of each value: a value to its text; or the choice field (module.model.field) whose texts are taken.", "fa": "متن هر مقدار: مقدار به متن آن؛ یا فیلد انتخابی (module.model.field) که متن‌هایش گرفته می‌شود." } },
       "mono": { "type": "boolean", "description": { "en": "True: it is written in letters of equal width.", "fa": "true: با حروف هم‌عرض نوشته می‌شود." } },
       "template": { "type": "string", "description": { "en": "A text made of several values; {name} is a value of the record.", "fa": "متنی از چند مقدار؛ {name} مقداری از رکورد است." } },
       "hrefTemplate": { "type": "string", "description": { "en": "The local address the value opens; {name} is a value of the record.", "fa": "نشانی محلی که مقدار باز می‌کند؛ {name} مقداری از رکورد است." } },
@@ -162,12 +162,12 @@
       "slugFrozenWhen": { "type": "string", "description": { "en": "An expression: the short name can no longer change when it holds.", "fa": "عبارت: وقتی درست باشد نام کوتاه دیگر عوض نمی‌شود." } }
     } },
     "texts": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string" } },
-    "pageMembers": { "type": "object", "additionalProperties": { "$ref": "#/inputs/member.page" } },
-    "formMembers": { "type": "object", "additionalProperties": { "$ref": "#/inputs/member.form" } },
-    "sourceMembers": { "type": "object", "additionalProperties": { "$ref": "#/inputs/member.source" } },
-    "actionMembers": { "type": "object", "additionalProperties": { "$ref": "#/inputs/member.action" } },
+    "pageMembers": { "type": "object", "additionalProperties": { "$ref": "#/inputs/member.page" }, "names": "address" },
+    "formMembers": { "type": "object", "additionalProperties": { "$ref": "#/inputs/member.form" }, "names": "address" },
+    "sourceMembers": { "type": "object", "additionalProperties": { "$ref": "#/inputs/member.source" }, "names": "address" },
+    "actionMembers": { "type": "object", "additionalProperties": { "$ref": "#/inputs/member.action" }, "names": "address" },
     "seedMembers": { "type": "object", "additionalProperties": { "$ref": "#/inputs/member.seed" } },
-    "componentMembers": { "type": "object", "additionalProperties": { "$ref": "#/inputs/member.component" } },
+    "componentMembers": { "type": "object", "additionalProperties": { "$ref": "#/inputs/member.component" }, "names": "address" },
     "permissionMembers": { "type": "object", "additionalProperties": { "$ref": "#/inputs/member.permission-set" } },
     "layoutMembers": { "type": "object", "additionalProperties": { "$ref": "#/inputs/member.layout" } }
   },
@@ -238,17 +238,19 @@
           "description": { "en": "The list pages of the model by address, each written without what the fields already say.", "fa": "صفحه‌های فهرست مدل به تفکیک نشانی؛ هرکدام بدون آنچه فیلدها از پیش می‌گویند." },
           "additionalProperties": { "$ref": "#/inputs/model.page.entry" },
           "tab": "views",
-          "properties": { "page": { "type": "string", "description": { "en": "The page that shows the list when it is not here.", "fa": "صفحه‌ای که فهرست را نشان می‌دهد، وقتی خود آن اینجا نیست." } } }
+          "properties": { "page": { "type": "string", "description": { "en": "The page that shows the list when it is not here.", "fa": "صفحه‌ای که فهرست را نشان می‌دهد، وقتی خود آن اینجا نیست." } } },
+          "names": "address"
         },
-        "form": { "type": "object", "description": { "en": "The forms of the model by key, each with what it saves with.", "fa": "فرم‌های مدل به تفکیک کلید؛ هرکدام همراه با کنشی که با آن ذخیره می‌شود." }, "additionalProperties": { "$ref": "#/inputs/model.form.entry" }, "tab": "views" },
+        "form": { "type": "object", "description": { "en": "The forms of the model by key, each with what it saves with.", "fa": "فرم‌های مدل به تفکیک کلید؛ هرکدام همراه با کنشی که با آن ذخیره می‌شود." }, "additionalProperties": { "$ref": "#/inputs/model.form.entry" }, "tab": "views", "names": "address" },
         "detail": {
           "type": "object",
           "description": { "en": "The pages of one record of the model, by address.", "fa": "صفحه‌های یک رکورد مدل، به تفکیک نشانی." },
           "additionalProperties": { "$ref": "#/inputs/model.page.entry" },
           "tab": "views",
-          "properties": { "page": { "type": "string", "description": { "en": "The address with {id} a record's links open.", "fa": "نشانی‌ای با {id} که پیوندهای رکورد باز می‌کنند." } } }
+          "properties": { "page": { "type": "string", "description": { "en": "The address with {id} a record's links open.", "fa": "نشانی‌ای با {id} که پیوندهای رکورد باز می‌کنند." } } },
+          "names": "address"
         },
-        "views": { "type": "object", "description": { "en": "The other pages of the model by address: boards, calendars, reports.", "fa": "صفحه‌های دیگر مدل به تفکیک نشانی: تابلوها، تقویم‌ها، گزارش‌ها." }, "additionalProperties": { "$ref": "#/inputs/model.page" }, "tab": "views" },
+        "views": { "type": "object", "description": { "en": "The other pages of the model by address: boards, calendars, reports.", "fa": "صفحه‌های دیگر مدل به تفکیک نشانی: تابلوها، تقویم‌ها، گزارش‌ها." }, "additionalProperties": { "$ref": "#/inputs/model.page" }, "tab": "views", "names": "address" },
         "pdf": { "description": { "en": "Reserved: the print template of a record.", "fa": "رزرو: قالب چاپ رکورد." }, "type": "object", "asText": { "en": "Reserved: nothing reads it yet.", "fa": "رزرو: هنوز چیزی آن را نمی‌خواند." }, "tab": "views" },
         "reminders": { "type": "array", "description": { "en": "Reminders sent for a record by a date field.", "fa": "یادآورهایی که بر پایه یک فیلد تاریخ برای رکورد فرستاده می‌شوند." }, "items": { "$ref": "#/inputs/reminder" }, "tab": "workflow" },
         "search": { "$ref": "#/inputs/search", "description": { "en": "How a record appears in the global search: fields, title, label, url, weights.", "fa": "نمایش رکورد در جست‌وجوی سراسری: fields، title، label، url، weights." }, "tab": "views" },
@@ -365,7 +367,7 @@
   },
   "inputs": {
     "binding.navItems": { "type": "object", "description": { "en": "The rows of a navigation rail.", "fa": "ردیف‌های ستون پیمایش." }, "properties": {
-      "source": { "type": "string", "required": true, "description": { "en": "The key of the grid data source.", "fa": "کلید منبع داده‌ی جدولی." } },
+      "source": { "type": "string", "required": true, "description": { "en": "The address of the rows: /d/ and their key, with a filter after ? when only some are wanted.", "fa": "نشانی ردیف‌ها: /d/ و کلید آن‌ها؛ پس از ? می‌توان آن‌ها را محدود کرد." }, "of": "rows" },
       "labelField": { "type": "string", "required": true, "description": { "en": "The row property of the label.", "fa": "ویژگی ردیف که برچسب است." } },
       "href": { "type": "string", "required": true, "description": { "en": "A path of this site; {field} is a value of the row.", "fa": "مسیری از همین سایت؛ {field} مقداری از ردیف است." } },
       "countField": { "type": "string", "description": { "en": "The row property of the number beside the label.", "fa": "ویژگی ردیف که عدد کنار برچسب است." } },
@@ -379,7 +381,7 @@
       "iconField": { "type": "string", "description": { "en": "The row property of the icon before the label.", "fa": "ویژگی ردیف که نماد پیش از برچسب است." } }
     } },
     "binding.threadItems": { "type": "object", "description": { "en": "The rows of a conversation.", "fa": "ردیف‌های یک گفت‌وگو." }, "properties": {
-      "source": { "type": "string", "required": true, "description": { "en": "The key of the grid data source.", "fa": "کلید منبع داده‌ی جدولی." } },
+      "source": { "type": "string", "required": true, "description": { "en": "The address of the rows: /d/ and their key, with a filter after ? when only some are wanted.", "fa": "نشانی ردیف‌ها: /d/ و کلید آن‌ها؛ پس از ? می‌توان آن‌ها را محدود کرد." }, "of": "rows" },
       "authorField": { "type": "string", "required": true, "description": { "en": "The row property of the author.", "fa": "ویژگی ردیف که نویسنده است." } },
       "textField": { "type": "string", "required": true, "description": { "en": "The row property of the text.", "fa": "ویژگی ردیف که متن است." } },
       "whenField": { "type": "string", "required": true, "description": { "en": "The row property of the time.", "fa": "ویژگی ردیف که زمان است." } },
@@ -395,13 +397,13 @@
       "source": { "type": "string", "description": { "en": "The key of the grid data source.", "fa": "کلید منبع داده‌ی جدولی." } }
     } },
     "binding.each": { "type": "object", "description": { "en": "The part once per row.", "fa": "بخش، یک بار برای هر ردیف." }, "properties": {
-      "source": { "type": "string", "required": true, "description": { "en": "The key of the grid data source.", "fa": "کلید منبع داده‌ی جدولی." } },
+      "source": { "type": "string", "required": true, "description": { "en": "The address of the rows: /d/ and their key, with a filter after ? when only some are wanted.", "fa": "نشانی ردیف‌ها: /d/ و کلید آن‌ها؛ پس از ? می‌توان آن‌ها را محدود کرد." }, "of": "rows" },
       "map": { "type": "object", "required": true, "description": { "en": "Option of the component to a property of the row, or a text with {field}.", "fa": "گزینه‌ی مؤلفه به ویژگی ردیف، یا متنی با {field}." }, "additionalProperties": { "type": "string" } },
       "top": { "type": "integer", "description": { "en": "The most rows, 1 to 200.", "fa": "بیشترین ردیف، ۱ تا ۲۰۰." } },
       "sort": { "type": "string", "description": { "en": "The order of the rows.", "fa": "ترتیب ردیف‌ها." } }
     } },
     "binding.record": { "type": "object", "description": { "en": "One row of a source for a part.", "fa": "یک ردیف از منبع برای یک بخش." }, "properties": {
-      "source": { "type": "string", "required": true, "description": { "en": "The key of the grid data source.", "fa": "کلید منبع داده‌ی جدولی." } },
+      "source": { "type": "string", "required": true, "description": { "en": "The address of the rows: /d/ and their key, with a filter after ? when only some are wanted.", "fa": "نشانی ردیف‌ها: /d/ و کلید آن‌ها؛ پس از ? می‌توان آن‌ها را محدود کرد." }, "of": "rows" },
       "idField": { "type": "string", "description": { "en": "The row property of the id.", "fa": "ویژگی ردیف که شناسه است." } },
       "id": { "type": "string", "description": { "en": "The id, usually {{params.id}}.", "fa": "شناسه، معمولاً {{params.id}}." } },
       "first": { "type": "boolean", "description": { "en": "true: the first row of the source, without an id.", "fa": "true: نخستین ردیف منبع، بدون شناسه." } },
@@ -475,7 +477,7 @@
       "links": { "type": "object", "description": { "en": "A link list to the keys of its rows; missing links are added, none is taken away.", "fa": "یک فهرستِ پیوند به کلیدِ ردیف‌هایش؛ پیوندهای نبوده اضافه و هیچ‌کدام حذف نمی‌شوند." }, "additionalProperties": { "type": "array", "items": { "type": "string" } } }
     } },
     "menu.place": { "type": "object", "description": { "en": "The place in the side menu: { in, order }, or links with several places. Who sees it follows the rights of the page.", "fa": "جایگاه در منوی کناری: ‎{ in, order }‎ یا links با چند جایگاه. اینکه چه کسی آن را می‌بیند از حق‌های صفحه می‌آید." }, "properties": {
-      "in": { "type": "string", "description": { "en": "The key of the submenu the link stands in; without it the link stands at the top.", "fa": "کلید زیرمنویی که پیوند در آن می‌نشیند؛ بدون آن پیوند در بالاترین سطح است." } },
+      "in": { "type": "string", "description": { "en": "The key of the submenu the link stands in; without it the link stands at the top.", "fa": "کلید زیرمنویی که پیوند در آن می‌نشیند؛ بدون آن پیوند در بالاترین سطح است." }, "of": "menus" },
       "order": { "type": "integer", "description": { "en": "The place among the entries of the submenu.", "fa": "جایگاه میان آیتم‌های همان زیرمنو." } },
       "key": { "type": "string", "description": { "en": "The key of the entry; default the key of what it opens.", "fa": "کلید آیتم؛ پیش‌فرض کلید چیزی است که باز می‌کند." } },
       "title": { "$ref": "#/definitions/texts", "description": { "en": "Another title than the page's or the model's.", "fa": "عنوانی جز عنوان صفحه یا مدل." } },
@@ -483,10 +485,10 @@
       "hidden": { "type": "boolean", "description": { "en": "Shipped switched off; an administrator shows it.", "fa": "خاموش عرضه می‌شود؛ مدیر سیستم آن را نشان می‌دهد." } },
       "badge": { "type": "string", "description": { "en": "The number beside the title: a badge of the user or source:<data source>.", "fa": "عدد کنار عنوان: نشان خود کاربر یا source:<منبع داده>." } },
       "newTab": { "type": "boolean", "description": { "en": "The link opens in a new tab.", "fa": "پیوند در برگه‌ی تازه باز می‌شود." } },
-      "page": { "type": "string", "description": { "en": "The page it opens, when it is not the only page of the container.", "fa": "صفحه‌ای که باز می‌کند، وقتی تنها صفحه ظرف نیست." } },
-      "form": { "type": "string", "description": { "en": "The form it opens in place of a page.", "fa": "فرمی که به جای صفحه باز می‌کند." } },
+      "page": { "type": "string", "description": { "en": "The page it opens, when it is not the only page of the container.", "fa": "صفحه‌ای که باز می‌کند، وقتی تنها صفحه ظرف نیست." }, "of": "pages" },
+      "form": { "type": "string", "description": { "en": "The form it opens in place of a page.", "fa": "فرمی که به جای صفحه باز می‌کند." }, "of": "forms" },
       "model": { "of": "models", "type": "string", "description": { "en": "The model whose address it opens.", "fa": "مدلی که نشانی آن را باز می‌کند." } },
-      "screen": { "type": "string", "description": { "en": "The screen whose address it opens.", "fa": "صفحه‌نمایی که نشانی آن را باز می‌کند." } },
+      "screen": { "type": "string", "description": { "en": "The screen whose address it opens.", "fa": "صفحه‌نمایی که نشانی آن را باز می‌کند." }, "of": "screens" },
       "url": { "type": "string", "description": { "en": "A path of this site it opens.", "fa": "مسیری از همین سایت که باز می‌کند." } },
       "permission": { "of": "permissions", "type": "string", "description": { "en": "Only for what the page cannot know: the right that shows the link (several with |).", "fa": "فقط برای چیزی که صفحه نمی‌داند: مجوزی که پیوند را نشان می‌دهد (چند تا با |)." } },
       "roles": { "type": "array", "items": { "type": "string", "of": "roles" }, "description": { "en": "Only for what the page cannot know: the roles that see the link.", "fa": "فقط برای چیزی که صفحه نمی‌داند: نقش‌هایی که پیوند را می‌بینند." } },
@@ -701,12 +703,12 @@
     } },
     "component": { "type": "object", "description": { "en": "A component made of other components, used as def:<key>.", "fa": "جزئی ساخته‌شده از اجزای دیگر که با def:<key> به کار می‌رود." }, "properties": {
       "parameters": { "type": "object", "additionalProperties": { "$ref": "#/inputs/component.parameter" }, "description": { "en": "The parameters of the part, as its handler, provider or component declares them.", "fa": "پارامترهای این بخش، همان‌گونه که هندلر، فراهم‌کننده یا مؤلفه آن اعلام می‌کند." } },
-      "regions": { "type": "object", "description": { "en": "The regions of the layout, each with its list of component instances.", "fa": "ناحیه‌های چیدمان، هرکدام با فهرست نمونه‌های مؤلفه." }, "additionalProperties": { "type": "array", "items": { "$ref": "#/inputs/component.instance" } } },
+      "regions": { "type": "object", "description": { "en": "The regions of the layout, each with its list of component instances.", "fa": "ناحیه‌های چیدمان، هرکدام با فهرست نمونه‌های مؤلفه." }, "additionalProperties": { "type": "array", "items": { "$ref": "#/inputs/component.instance" } }, "names": { "en": "A region of the page's layout, mostly content; a dashboard has main instead. Others, as the layout has them: header, middle, messages, kpis, filters, toolbar, side, footer.", "fa": "یک ناحیه از چیدمان صفحه، بیشتر content؛ داشبورد به‌جای آن main دارد. ناحیه‌های دیگر، اگر چیدمان داشته باشد: header، middle، messages، kpis، filters، toolbar، side، footer." } },
       "instances": { "type": "array", "items": { "$ref": "#/inputs/component.instance" }, "description": { "en": "The component instances this component is made of.", "fa": "نمونه‌های مؤلفه‌ای که این مؤلفه از آن‌ها ساخته شده است." } }
     } },
     "component.instance": { "type": "object", "description": { "en": "A component inside another one.", "fa": "یک جزء درونِ جزئی دیگر." }, "properties": {
       "id": { "type": "string", "description": { "en": "The id of the row or of the instance; often a value such as {{params.id}}.", "fa": "شناسه ردیف یا نمونه؛ اغلب مقداری مانند {{params.id}}." } },
-      "component": { "type": "string", "description": { "en": "The key of the registered component, or def:<key> of a component definition.", "fa": "کلید مؤلفه ثبت‌شده، یا def:<key> برای یک تعریف مؤلفه." } },
+      "component": { "type": "string", "description": { "en": "The key of the registered component, or def:<key> of a component definition.", "fa": "کلید مؤلفه ثبت‌شده، یا def:<key> برای یک تعریف مؤلفه." }, "of": "components" },
       "settings": { "type": "object", "description": { "en": "Settings of the component, fixed for this place.", "fa": "تنظیماتِ جزء، ثابت برای همین‌جا." }, "select": { "by": "component", "in": "component:" } },
       "inputs": { "type": "object", "description": { "en": "Values given to the component, fixed or bound.", "fa": "مقدارهایی که به مؤلفه داده می‌شود، ثابت یا مقیدشده." }, "select": { "by": "component", "in": "component:" } },
       "visible": { "type": "string", "description": { "en": "An expression: the part is shown only when it holds.", "fa": "یک عبارت: این بخش فقط وقتی برقرار باشد نشان داده می‌شود." } },
@@ -752,8 +754,8 @@
       "action": { "type": "string", "description": { "en": "The action this part names or runs.", "fa": "کنشی که این بخش نام می‌برد یا اجرا می‌کند." } }
     } },
     "page": { "type": "object", "description": { "en": "A page: its layout and the parts that stand in it.", "fa": "یک صفحه: چیدمان و بخش‌هایی که در آن است." }, "properties": {
-      "layout": { "type": "string", "description": { "en": "The key of the layout the page or document uses.", "fa": "کلید چیدمانی که صفحه یا سند به‌کار می‌برد." } },
-      "regions": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/inputs/page.instance" } }, "description": { "en": "The regions of the layout, each with its list of component instances.", "fa": "ناحیه‌های چیدمان، هرکدام با فهرست نمونه‌های مؤلفه." } },
+      "layout": { "type": "string", "description": { "en": "The key of the layout the page or document uses.", "fa": "کلید چیدمانی که صفحه یا سند به‌کار می‌برد." }, "of": "layouts" },
+      "regions": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/inputs/page.instance" } }, "description": { "en": "The regions of the layout, each with its list of component instances.", "fa": "ناحیه‌های چیدمان، هرکدام با فهرست نمونه‌های مؤلفه." }, "names": { "en": "A region of the page's layout, mostly content; a dashboard has main instead. Others, as the layout has them: header, middle, messages, kpis, filters, toolbar, side, footer.", "fa": "یک ناحیه از چیدمان صفحه، بیشتر content؛ داشبورد به‌جای آن main دارد. ناحیه‌های دیگر، اگر چیدمان داشته باشد: header، middle، messages، kpis، filters، toolbar، side، footer." } },
       "permission": { "type": "string", "of": "permissions", "description": { "en": "The right (Module.Action) to open the page, several with a bar between them: one is enough. The menu follows it.", "fa": "مجوزِ (Module.Action) باز کردنِ صفحه؛ چند مجوز با خطِ عمودی میانشان: یکی کافی است. منو از آن پیروی می‌کند." } },
       "template": { "type": "string", "description": { "en": "The template this part is made from.", "fa": "الگویی که این بخش از آن ساخته می‌شود." } },
       "args": { "type": "object", "description": { "en": "The arguments passed on: name to value or source.", "fa": "آرگومان‌هایی که فرستاده می‌شوند: نام به مقدار یا منبع." }, "additionalProperties": { "$ref": "#/inputs/any.value" } },
@@ -767,7 +769,7 @@
     } },
     "page.instance": { "type": "object", "description": { "en": "A component at a place of the page, with its inputs and what it reads.", "fa": "یک جزء در جایی از صفحه، با ورودی‌هایش و آنچه می‌خواند." }, "inline": { "by": "component", "in": "component:" }, "properties": {
       "id": { "type": "string", "description": { "en": "The id of the row or of the instance; often a value such as {{params.id}}.", "fa": "شناسه ردیف یا نمونه؛ اغلب مقداری مانند {{params.id}}." } },
-      "component": { "type": "string", "description": { "en": "The key of the registered component, or def:<key> of a component definition.", "fa": "کلید مؤلفه ثبت‌شده، یا def:<key> برای یک تعریف مؤلفه." } },
+      "component": { "type": "string", "description": { "en": "The key of the registered component, or def:<key> of a component definition.", "fa": "کلید مؤلفه ثبت‌شده، یا def:<key> برای یک تعریف مؤلفه." }, "of": "components" },
       "settings": { "type": "object", "description": { "en": "Settings of the component, fixed for this place.", "fa": "تنظیماتِ جزء، ثابت برای همین‌جا." }, "select": { "by": "component", "in": "component:" } },
       "inputs": { "type": "object", "description": { "en": "Values given to the component, fixed or bound.", "fa": "مقدارهایی که به مؤلفه داده می‌شود، ثابت یا مقیدشده." }, "select": { "by": "component", "in": "component:" } },
       "visible": { "type": "string", "description": { "en": "An expression: the part is shown only when it holds.", "fa": "یک عبارت: این بخش فقط وقتی برقرار باشد نشان داده می‌شود." } },
@@ -932,7 +934,7 @@
       "table": { "type": "string", "enum": ["def:related-table", "data-grid", "def:entity-list"], "description": { "en": "The list is no page of its own: a page shows it with the component def:{key of the list}, and this component draws it. A page of one record hands over the question in the input asked.", "fa": "این فهرست صفحه‌ی خودش را ندارد: هر صفحه با مؤلفه‌ی ‎def:{کلید فهرست}‎ آن را نشان می‌دهد و همین مؤلفه آن را رسم می‌کند. صفحه‌ی یک رکورد پرسش خود را در ورودی asked می‌دهد." } },
       "settings": { "type": "object", "description": { "en": "The settings of the component of a table: page size, height, look.", "fa": "تنظیمات مؤلفه‌ی یک جدول: اندازه‌ی صفحه، ارتفاع، ظاهر." }, "select": { "by": "table", "in": "component:" } },
       "record": { "type": "array", "short": "key", "items": { "$ref": "#/definitions/shownValue" }, "description": { "en": "The fields a details page shows of one row of the list, each a name or an object.", "fa": "فیلدهایی که صفحه جزئیات از یک ردیف فهرست نشان می‌دهد؛ هرکدام یک نام یا یک شیء." } },
-      "parts": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/inputs/model.part" } }, "description": { "en": "The regions of any other page, each with its list of component instances.", "fa": "ناحیه‌های هر صفحه دیگر، هرکدام با فهرست نمونه‌های مؤلفه." } },
+      "parts": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/inputs/model.part" } }, "description": { "en": "The regions of any other page, each with its list of component instances.", "fa": "ناحیه‌های هر صفحه دیگر، هرکدام با فهرست نمونه‌های مؤلفه." }, "names": { "en": "A region of the page's layout, mostly content; a dashboard has main instead. Others, as the layout has them: header, middle, messages, kpis, filters, toolbar, side, footer.", "fa": "یک ناحیه از چیدمان صفحه، بیشتر content؛ داشبورد به‌جای آن main دارد. ناحیه‌های دیگر، اگر چیدمان داشته باشد: header، middle، messages، kpis، filters، toolbar، side، footer." } },
       "details": { "$ref": "#/inputs/model.page.details", "description": { "en": "The details page of the page.", "fa": "صفحه‌ی جزئیات صفحه." } }
     } },
     "model.part": { "type": "object", "include": ["page.instance"], "description": { "en": "A part of a page of a model.", "fa": "یک بخش از صفحه مدل." }, "properties": {
@@ -940,11 +942,11 @@
       "list": { "type": "string", "description": { "en": "The list of this entry (columns, buttons, rows) stands here, shown with this component: def:entity-list or data-grid.", "fa": "فهرست همین بخش (ستون‌ها، دکمه‌ها، ردیف‌ها) اینجا می‌آید و با این مؤلفه نشان داده می‌شود: def:entity-list یا data-grid." } },
       "blocks": { "type": "array", "description": { "en": "The headings, texts and links of a part that names no component.", "fa": "عنوان‌ها، متن‌ها و پیوندهای بخشی که مؤلفه‌ای نام نمی‌برد." }, "items": { "$ref": "#/inputs/model.part.block" } },
       "tiles": { "type": "array", "items": { "$ref": "#/inputs/model.part.tile" }, "description": { "en": "The figures of a part that names no component, all read from the first row of its source.", "fa": "عددهای بخشی که مؤلفه‌ای نام نمی‌برد؛ همه از ردیف نخست source خوانده می‌شوند." } },
-      "source": { "type": "string", "description": { "en": "The address of the row the tiles show.", "fa": "نشانی ردیفی که کاشی‌ها نشان می‌دهند." } },
+      "source": { "type": "string", "description": { "en": "The address of the row the tiles show.", "fa": "نشانی ردیفی که کاشی‌ها نشان می‌دهند." }, "of": "rows" },
       "inputId": { "type": "string", "description": { "en": "The id the component is given, when it is not the id of the part.", "fa": "شناسه‌ای که به اجزا داده می‌شود، وقتی با شناسه بخش یکی نیست." } },
-      "table": { "type": "string", "description": { "en": "The part is a table of the rows of this address, such as /d/order-lines; any other property is an input of it.", "fa": "این بخش جدولی از ردیف‌های این نشانی است، مانند /d/order-lines؛ هر ویژگی دیگر ورودی آن است." } },
-      "grid": { "type": "string", "description": { "en": "The part is a compact grid of the rows of this address; any other property is an input of it.", "fa": "این بخش شبکه‌ای فشرده از ردیف‌های این نشانی است؛ هر ویژگی دیگر ورودی آن است." } },
-      "record": { "type": "string", "description": { "en": "The part shows the row of this address that the page is opened for (id); any other property is an input of it.", "fa": "این بخش ردیفی از این نشانی را نشان می‌دهد که صفحه برای آن باز شده است (id)؛ هر ویژگی دیگر ورودی آن است." } },
+      "table": { "type": "string", "description": { "en": "The part is a table of the rows of this address, such as /d/order-lines; any other property is an input of it.", "fa": "این بخش جدولی از ردیف‌های این نشانی است، مانند /d/order-lines؛ هر ویژگی دیگر ورودی آن است." }, "of": "rows" },
+      "grid": { "type": "string", "description": { "en": "The part is a compact grid of the rows of this address; any other property is an input of it.", "fa": "این بخش شبکه‌ای فشرده از ردیف‌های این نشانی است؛ هر ویژگی دیگر ورودی آن است." }, "of": "rows" },
+      "record": { "type": "string", "description": { "en": "The part shows the row of this address that the page is opened for (id); any other property is an input of it.", "fa": "این بخش ردیفی از این نشانی را نشان می‌دهد که صفحه برای آن باز شده است (id)؛ هر ویژگی دیگر ورودی آن است." }, "of": "rows" },
       "columns": { "type": "array", "description": { "en": "The columns of a table or grid: a field name, or an object with what differs.", "fa": "ستون‌های جدول یا شبکه: نام یک فیلد، یا شیئی با آنچه فرق دارد." }, "short": "key", "items": { "$ref": "#/definitions/listColumn" } },
       "fields": { "type": "array", "description": { "en": "The fields of a record: a field name, or an object with what differs.", "fa": "فیلدهای رکورد: نام یک فیلد، یا شیئی با آنچه فرق دارد." }, "short": "key", "items": { "$ref": "#/definitions/shownValue" } },
       "buttons": { "type": "array", "description": { "en": "The buttons of a row of a table or grid: key, url, label. One without a method runs an action (/a/) or opens anything else.", "fa": "دکمه‌های هر ردیف جدول یا شبکه: key، url و label. دکمه بدون method کنشی را اجرا می‌کند (‎/a/) یا هر نشانی دیگری را باز می‌کند." }, "short": "key", "items": { "$ref": "#/definitions/rowButton" } },
@@ -2080,7 +2082,7 @@
     } },
     "flow.effect": { "type": "object", "description": { "en": "What a move does besides the status: write a field, make or change rows, copy a record, post balances, tell people. Every written value is an expression over record, user, posted, step and row; a fixed text stands in single quotes.", "fa": "کاری که گذار جز تغییرِ وضعیت می‌کند: نوشتنِ فیلد، ساختن یا تغییرِ ردیف‌ها، رونوشت، ثبتِ مانده، خبر دادن. هر مقدارِ نوشته‌شده عبارتی روی record، user، posted، step و row است؛ متنِ ثابت میان نشانِ تکی می‌آید." }, "include": ["notify.extended", "allocation"], "properties": {
       "kind": { "type": "string", "enum": ["set-field", "create-record", "update-records", "clone-record", "notify", "resolve-notifications", "personal-rules", "post", "allocate", "consume", "release", "settle"], "description": { "en": "What the effect does; its other inputs follow it.", "fa": "کاری که اثر می‌کند؛ ورودی‌های دیگرش از همین پیروی می‌کنند." } },
-      "field": { "of": "fields", "type": "string", "description": { "en": "set-field: the field that is written.", "fa": "set-field: فیلدی که نوشته می‌شود." }, "for": { "kind": ["set-field", "create-record"] } },
+      "field": { "of": "fields", "type": "string", "description": { "en": "set-field: the field that is written. create-record: the field of the new record that links back to this one; left out, the first link to this model.", "fa": "set-field: فیلدی که نوشته می‌شود. create-record: فیلدی از رکورد تازه که به این رکورد پیوند دارد؛ اگر خالی بماند، نخستین پیوند به این مدل." }, "for": { "kind": ["set-field", "create-record"] } },
       "value": { "type": "string", "description": { "en": "set-field: the value, as an expression; now() is the time of the move.", "fa": "set-field: مقدار، به شکلِ عبارت؛ now()‎ زمانِ گذار است." }, "for": { "kind": ["set-field"] } },
       "model": { "of": "models", "type": "string", "description": { "en": "The model (module.slug) the effect writes to.", "fa": "مدلی (module.slug) که اثر در آن می‌نویسد." }, "for": { "kind": ["create-record", "update-records", "personal-rules"] } },
       "roles": { "type": "array", "description": { "en": "The roles: declared, or allowed for this part.", "fa": "نقش‌ها: اعلام‌شده، یا مجاز برای این بخش." }, "items": { "type": "string", "of": "roles" }, "for": { "kind": ["notify"] } },
@@ -3543,7 +3545,7 @@
       "appKey": { "type": "string", "description": { "en": "The app of a definition held for another app.", "fa": "برنامه‌ی تعریفی که برای برنامه‌ی دیگری نگه داشته می‌شود." } }
     } },
     "page.payload": { "type": "object", "include": ["page"], "description": { "en": "A page written out in full.", "fa": "صفحه‌ای که کامل نوشته شده." }, "properties": {
-      "regions": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/inputs/page.instance" } }, "description": { "en": "The regions of the layout, each with its list of component instances.", "fa": "ناحیه‌های چیدمان، هر کدام با فهرست نمونه‌های مؤلفه." } }
+      "regions": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/inputs/page.instance" } }, "description": { "en": "The regions of the layout, each with its list of component instances.", "fa": "ناحیه‌های چیدمان، هر کدام با فهرست نمونه‌های مؤلفه." }, "names": { "en": "A region of the page's layout, mostly content; a dashboard has main instead. Others, as the layout has them: header, middle, messages, kpis, filters, toolbar, side, footer.", "fa": "یک ناحیه از چیدمان صفحه، بیشتر content؛ داشبورد به‌جای آن main دارد. ناحیه‌های دیگر، اگر چیدمان داشته باشد: header، middle، messages، kpis، filters، toolbar، side، footer." } }
     } },
     "form.payload": { "type": "object", "include": ["form"], "description": { "en": "A form written out in full.", "fa": "فرمی که کامل نوشته شده." }, "properties": {
       "fields": { "type": "array", "items": { "$ref": "#/definitions/formField" }, "description": { "en": "The fields of the form, in their order.", "fa": "فیلدهای فرم، به ترتیب." } },
@@ -3638,7 +3640,7 @@
       "source": { "type": "string", "description": { "en": "The local address or the key of the rows.", "fa": "نشانی محلی یا کلید ردیف‌ها." } }
     } },
     "binding.chart": { "type": "object", "required": ["source"], "description": { "en": "The figures of a chart.", "fa": "عددهای یک نمودار." }, "properties": {
-      "source": { "type": "string", "description": { "en": "The local address or the key of the rows.", "fa": "نشانی محلی یا کلید ردیف‌ها." } },
+      "source": { "type": "string", "description": { "en": "The address of the rows: /d/ and their key, with a filter after ? when only some are wanted.", "fa": "نشانی ردیف‌ها: /d/ و کلید آن‌ها؛ پس از ? می‌توان آن‌ها را محدود کرد." }, "of": "rows" },
       "kind": { "type": "string", "description": { "en": "How it is drawn: bar, line, donut and so on.", "fa": "شکل نمودار: bar، line، donut و مانند آن." } },
       "labelField": { "type": "string", "description": { "en": "The value of a row that names it.", "fa": "مقداری از ردیف که نامش است." } },
       "series": { "type": ["array", "string"], "items": { "$ref": "#/inputs/binding.chart.series" }, "description": { "en": "The figures of a row that are drawn, each with its field, name and colour.", "fa": "عددهایی از ردیف که کشیده می‌شوند، هر کدام با فیلد، نام و رنگ." } },
@@ -3661,14 +3663,14 @@
       "color": { "type": "string", "description": { "en": "Its colour name, such as primary or negative.", "fa": "نام رنگ آن، مانند primary یا negative." } }
     } },
     "binding.steps": { "type": "object", "required": ["source", "labelField", "stateField"], "description": { "en": "The rows of a line of steps.", "fa": "ردیف‌های یک خط از گام‌ها." }, "properties": {
-      "source": { "type": "string", "description": { "en": "The local address or the key of the rows.", "fa": "نشانی محلی یا کلید ردیف‌ها." } },
+      "source": { "type": "string", "description": { "en": "The address of the rows: /d/ and their key, with a filter after ? when only some are wanted.", "fa": "نشانی ردیف‌ها: /d/ و کلید آن‌ها؛ پس از ? می‌توان آن‌ها را محدود کرد." }, "of": "rows" },
       "labelField": { "type": "string", "description": { "en": "The value of a row that names the step.", "fa": "مقداری از ردیف که نام گام است." } },
       "stateField": { "type": "string", "description": { "en": "The value that says how far the step is.", "fa": "مقداری که وضعیت گام را می‌گوید." } },
       "detailField": { "type": "string", "description": { "en": "The value shown under the name.", "fa": "مقداری که زیر نام نمایش داده می‌شود." } },
       "sort": { "type": "string", "description": { "en": "The order of the rows.", "fa": "ترتیب ردیف‌ها." } }
     } },
     "binding.matrix": { "type": "object", "required": ["source", "rowField", "columnField", "valueField"], "description": { "en": "The cells of a table with rows and columns from one source.", "fa": "خانه‌های جدولی که ردیف و ستونش از یک منبع است." }, "properties": {
-      "source": { "type": "string", "description": { "en": "The local address or the key of the rows.", "fa": "نشانی محلی یا کلید ردیف‌ها." } },
+      "source": { "type": "string", "description": { "en": "The address of the rows: /d/ and their key, with a filter after ? when only some are wanted.", "fa": "نشانی ردیف‌ها: /d/ و کلید آن‌ها؛ پس از ? می‌توان آن‌ها را محدود کرد." }, "of": "rows" },
       "rowField": { "type": "string", "description": { "en": "The value that names the row of a cell.", "fa": "مقداری که ردیف خانه را می‌گوید." } },
       "columnField": { "type": "string", "description": { "en": "The value that names its column.", "fa": "مقداری که ستونش را می‌گوید." } },
       "valueField": { "type": "string", "description": { "en": "The value of the cell.", "fa": "مقدار خانه." } },
@@ -3680,7 +3682,7 @@
     } },
     "binding.filterOption": { "type": "object", "required": ["field", "source", "valueField"], "description": { "en": "The choices of one filter.", "fa": "گزینه‌های یک فیلتر." }, "properties": {
       "field": { "type": "string", "description": { "en": "The name of the filter.", "fa": "نام فیلتر." } },
-      "source": { "type": "string", "description": { "en": "The local address or the key of the rows.", "fa": "نشانی محلی یا کلید ردیف‌ها." } },
+      "source": { "type": "string", "description": { "en": "The address of the rows: /d/ and their key, with a filter after ? when only some are wanted.", "fa": "نشانی ردیف‌ها: /d/ و کلید آن‌ها؛ پس از ? می‌توان آن‌ها را محدود کرد." }, "of": "rows" },
       "valueField": { "type": "string", "description": { "en": "The value of a row that is kept.", "fa": "مقداری از ردیف که نگه داشته می‌شود." } },
       "labelField": { "type": "string", "description": { "en": "The value of a row that is shown.", "fa": "مقداری از ردیف که نمایش داده می‌شود." } },
       "searched": { "type": "boolean", "description": { "en": "True: the choices are searched while the user types.", "fa": "true: گزینه‌ها هنگام نوشتن کاربر جست‌وجو می‌شوند." } }
@@ -3690,7 +3692,7 @@
       "links": { "$ref": "#/inputs/binding.diagram.links", "description": { "en": "The rows that are the lines.", "fa": "ردیف‌هایی که خط‌اند." } }
     } },
     "binding.diagram.nodes": { "type": "object", "required": ["source"], "description": { "en": "The boxes of a diagram.", "fa": "جعبه‌های یک نمودار." }, "properties": {
-      "source": { "type": "string", "description": { "en": "The local address or the key of the rows.", "fa": "نشانی محلی یا کلید ردیف‌ها." } },
+      "source": { "type": "string", "description": { "en": "The address of the rows: /d/ and their key, with a filter after ? when only some are wanted.", "fa": "نشانی ردیف‌ها: /d/ و کلید آن‌ها؛ پس از ? می‌توان آن‌ها را محدود کرد." }, "of": "rows" },
       "idField": { "type": "string", "description": { "en": "The id of a box.", "fa": "شناسه‌ی جعبه." } },
       "layerField": { "type": "string", "description": { "en": "The value that names its column.", "fa": "مقداری که ستونش را می‌گوید." } },
       "labelField": { "type": "string", "description": { "en": "Its text.", "fa": "متن آن." } },
@@ -3701,7 +3703,7 @@
       "sort": { "type": "string", "description": { "en": "The order of the rows.", "fa": "ترتیب ردیف‌ها." } }
     } },
     "binding.diagram.links": { "type": "object", "description": { "en": "The lines of a diagram.", "fa": "خط‌های یک نمودار." }, "properties": {
-      "source": { "type": "string", "description": { "en": "The local address or the key of the rows.", "fa": "نشانی محلی یا کلید ردیف‌ها." } },
+      "source": { "type": "string", "description": { "en": "The address of the rows: /d/ and their key, with a filter after ? when only some are wanted.", "fa": "نشانی ردیف‌ها: /d/ و کلید آن‌ها؛ پس از ? می‌توان آن‌ها را محدود کرد." }, "of": "rows" },
       "fromField": { "type": "string", "description": { "en": "The id of the box a line starts at.", "fa": "شناسه‌ی جعبه‌ای که خط از آن شروع می‌شود." } },
       "toField": { "type": "string", "description": { "en": "The id of the box it ends at.", "fa": "شناسه‌ی جعبه‌ای که به آن می‌رسد." } },
       "labelField": { "type": "string", "description": { "en": "The text of a line.", "fa": "متن خط." } },
@@ -3770,13 +3772,14 @@
       "allText": { "$ref": "#/definitions/texts", "description": { "en": "The text of the empty choice.", "fa": "متن گزینه‌ی خالی." } },
       "hidden": { "type": "boolean", "description": { "en": "True: it is kept in the address and not shown.", "fa": "true: در نشانی می‌ماند و دیده نمی‌شود." } },
       "value": { "type": "string", "description": { "en": "Its value now, when it is not the one of the same name.", "fa": "مقدار کنونی آن، وقتی مقدار هم‌نام نیست." } },
-      "source": { "type": "string", "description": { "en": "The address of its choices.", "fa": "نشانی گزینه‌های آن." } },
+      "source": { "type": "string", "description": { "en": "The address of its choices.", "fa": "نشانی گزینه‌های آن." }, "of": "rows" },
       "valueField": { "type": "string", "description": { "en": "The value of a row that is kept; left out, value.", "fa": "مقداری از ردیف که نگه داشته می‌شود؛ بدون آن، value." } },
       "labelField": { "type": "string", "description": { "en": "The value of a row that is shown.", "fa": "مقداری از ردیف که نمایش داده می‌شود." } },
       "searched": { "type": "boolean", "description": { "en": "True: the choices are searched while the user types.", "fa": "true: گزینه‌ها هنگام نوشتن کاربر جست‌وجو می‌شوند." } }
     } },
     "screen.page": { "type": ["object", "string"], "include": ["page"], "description": { "en": "The page of a screen: the key of a page, or the page itself.", "fa": "صفحه‌ی یک صفحه‌نما: کلید یک صفحه، یا خود صفحه." }, "properties": {
-      "permission": { "type": "string", "of": "permissions", "description": { "en": "The right (Module.Action) to open the page, several with a bar between them: one is enough.", "fa": "مجوز (Module.Action) باز کردن صفحه؛ چند مجوز با خط عمودی میانشان: یکی کافی است." } }
+      "permission": { "type": "string", "of": "permissions", "description": { "en": "The right (Module.Action) to open the page, several with a bar between them: one is enough.", "fa": "مجوز (Module.Action) باز کردن صفحه؛ چند مجوز با خط عمودی میانشان: یکی کافی است." } },
+      "regions": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/inputs/model.part" } }, "description": { "en": "The regions of the layout, each with its parts: a table, a grid, figures, texts or any component.", "fa": "ناحیه‌های چیدمان، هرکدام با بخش‌هایش: جدول، شبکه، عددها، متن‌ها یا هر مؤلفه‌ی دیگر." }, "names": { "en": "A region of the page's layout, mostly content; a dashboard has main instead. Others, as the layout has them: header, middle, messages, kpis, filters, toolbar, side, footer.", "fa": "یک ناحیه از چیدمان صفحه، بیشتر content؛ داشبورد به‌جای آن main دارد. ناحیه‌های دیگر، اگر چیدمان داشته باشد: header، middle، messages، kpis، filters، toolbar، side، footer." } }
     } },
     "screen.form": { "type": ["object", "string"], "include": ["form.payload"], "description": { "en": "The form of a screen: the key of a form, or the form itself.", "fa": "فرم یک صفحه‌نما: کلید یک فرم، یا خود فرم." }, "properties": {
       "title": { "$ref": "#/definitions/texts", "description": { "en": "The heading of the form.", "fa": "سرعنوان فرم." } }
@@ -3906,34 +3909,34 @@
     } },
     "module.menu.item": { "type": "object", "description": { "en": "A submenu or a link in the menu of a module.", "fa": "یک زیرمنو یا پیوند در منوی ماژول." }, "properties": {
       "key": { "type": "string", "description": { "en": "Its key.", "fa": "کلید آن." } },
-      "parent": { "type": "string", "description": { "en": "The key of the submenu it stands in.", "fa": "کلید زیرمنویی که در آن می‌ایستد." } },
+      "parent": { "type": "string", "description": { "en": "The key of the submenu it stands in.", "fa": "کلید زیرمنویی که در آن می‌ایستد." }, "of": "menus" },
       "kind": { "type": "string", "description": { "en": "What it is: section, submenu or link.", "fa": "نوع آن: بخش، زیرمنو یا پیوند." } },
       "order": { "type": "integer", "description": { "en": "The place among the entries beside it.", "fa": "جایگاه میان ورودی‌های کنارش." } },
       "title": { "$ref": "#/definitions/texts", "description": { "en": "Its text in the menu.", "fa": "متن آن در منو." } },
       "icon": { "type": "string", "description": { "en": "The class of its icon (bi-...).", "fa": "کلاس نماد آن (bi-...)." } },
       "hidden": { "type": "boolean", "description": { "en": "Shipped switched off; an administrator can show it.", "fa": "خاموش عرضه می‌شود؛ مدیر می‌تواند نشانش دهد." } },
       "badge": { "type": "string", "description": { "en": "The key of the number beside the title.", "fa": "کلید عددی که کنار عنوان می‌آید." } },
-      "page": { "type": "string", "description": { "en": "The page it opens.", "fa": "صفحه‌ای که باز می‌کند." } },
-      "form": { "type": "string", "description": { "en": "The form it opens.", "fa": "فرمی که باز می‌کند." } },
+      "page": { "type": "string", "description": { "en": "The page it opens.", "fa": "صفحه‌ای که باز می‌کند." }, "of": "pages" },
+      "form": { "type": "string", "description": { "en": "The form it opens.", "fa": "فرمی که باز می‌کند." }, "of": "forms" },
       "model": { "type": "string", "of": "models", "description": { "en": "The model whose address it opens.", "fa": "مدلی که نشانی‌اش را باز می‌کند." } },
-      "screen": { "type": "string", "description": { "en": "The screen whose address it opens.", "fa": "صفحه‌نمایی که نشانی‌اش را باز می‌کند." } },
+      "screen": { "type": "string", "description": { "en": "The screen whose address it opens.", "fa": "صفحه‌نمایی که نشانی‌اش را باز می‌کند." }, "of": "screens" },
       "url": { "type": "string", "description": { "en": "A path of this site it opens.", "fa": "نشانی‌ای از همین سایت که باز می‌کند." } },
       "newTab": { "type": "boolean", "description": { "en": "It opens in a new tab.", "fa": "در زبانه‌ی تازه باز می‌شود." } },
       "permission": { "type": "string", "of": "permissions", "description": { "en": "Only a user with this permission sees it.", "fa": "فقط کاربر دارای این مجوز آن را می‌بیند." } },
       "roles": { "type": "array", "items": { "type": "string", "of": "roles" }, "description": { "en": "Only users in one of these roles see it.", "fa": "فقط کاربران یکی از این نقش‌ها آن را می‌بینند." } }
     } },
     "menu.place.other": { "type": "object", "description": { "en": "One of several places in the menu.", "fa": "یکی از چند جایگاه در منو." }, "properties": {
-      "in": { "type": "string", "description": { "en": "The key of the submenu the link stands in.", "fa": "کلید زیرمنویی که پیوند در آن می‌ایستد." } },
+      "in": { "type": "string", "description": { "en": "The key of the submenu the link stands in.", "fa": "کلید زیرمنویی که پیوند در آن می‌ایستد." }, "of": "menus" },
       "key": { "type": "string", "description": { "en": "The key of the entry.", "fa": "کلید ورودی." } },
       "order": { "type": "integer", "description": { "en": "The place among the entries beside it.", "fa": "جایگاه میان ورودی‌های کنارش." } },
       "title": { "$ref": "#/definitions/texts", "description": { "en": "Its text in the menu.", "fa": "متن آن در منو." } },
       "icon": { "type": "string", "description": { "en": "The class of its icon (bi-...).", "fa": "کلاس نماد آن (bi-...)." } },
       "hidden": { "type": "boolean", "description": { "en": "Shipped switched off; an administrator can show it.", "fa": "خاموش عرضه می‌شود؛ مدیر می‌تواند نشانش دهد." } },
       "badge": { "type": "string", "description": { "en": "The key of the number beside the title.", "fa": "کلید عددی که کنار عنوان می‌آید." } },
-      "page": { "type": "string", "description": { "en": "The page it opens.", "fa": "صفحه‌ای که باز می‌کند." } },
-      "form": { "type": "string", "description": { "en": "The form it opens.", "fa": "فرمی که باز می‌کند." } },
+      "page": { "type": "string", "description": { "en": "The page it opens.", "fa": "صفحه‌ای که باز می‌کند." }, "of": "pages" },
+      "form": { "type": "string", "description": { "en": "The form it opens.", "fa": "فرمی که باز می‌کند." }, "of": "forms" },
       "model": { "type": "string", "of": "models", "description": { "en": "The model whose address it opens.", "fa": "مدلی که نشانی‌اش را باز می‌کند." } },
-      "screen": { "type": "string", "description": { "en": "The screen whose address it opens.", "fa": "صفحه‌نمایی که نشانی‌اش را باز می‌کند." } },
+      "screen": { "type": "string", "description": { "en": "The screen whose address it opens.", "fa": "صفحه‌نمایی که نشانی‌اش را باز می‌کند." }, "of": "screens" },
       "url": { "type": "string", "description": { "en": "A path of this site it opens.", "fa": "نشانی‌ای از همین سایت که باز می‌کند." } },
       "newTab": { "type": "boolean", "description": { "en": "It opens in a new tab.", "fa": "در زبانه‌ی تازه باز می‌شود." } },
       "permission": { "type": "string", "of": "permissions", "description": { "en": "Only a user with this permission sees it.", "fa": "فقط کاربر دارای این مجوز آن را می‌بیند." } },
@@ -3947,7 +3950,7 @@
     } },
     "component.written": { "type": "object", "include": ["component"], "description": { "en": "A component as its container holds it; its parts may stand in the short form.", "fa": "مؤلفه آن‌گونه که ظرفش نگه می‌دارد؛ بخش‌هایش می‌توانند کوتاه نوشته شوند." }, "properties": {
       "instances": { "type": "array", "items": { "$ref": "#/inputs/component.instance.written" }, "description": { "en": "The parts the component is made of.", "fa": "بخش‌هایی که مؤلفه از آن‌ها ساخته شده." } },
-      "regions": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/inputs/component.instance.written" } }, "description": { "en": "The regions of its layout, each with its parts.", "fa": "ناحیه‌های چیدمان آن، هر کدام با بخش‌هایش." } }
+      "regions": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/inputs/component.instance.written" } }, "description": { "en": "The regions of its layout, each with its parts.", "fa": "ناحیه‌های چیدمان آن، هر کدام با بخش‌هایش." }, "names": { "en": "A region of the page's layout, mostly content; a dashboard has main instead. Others, as the layout has them: header, middle, messages, kpis, filters, toolbar, side, footer.", "fa": "یک ناحیه از چیدمان صفحه، بیشتر content؛ داشبورد به‌جای آن main دارد. ناحیه‌های دیگر، اگر چیدمان داشته باشد: header، middle، messages، kpis، filters، toolbar، side، footer." } }
     } },
     "component.instance.written": { "type": "object", "include": ["component.instance", "model.part"], "inline": { "by": "component", "in": "component:" }, "description": { "en": "A part of a component, whole or in the short form.", "fa": "بخشی از یک مؤلفه، کامل یا کوتاه." }, "properties": {
       "component": { "type": "string", "description": { "en": "The key of the registered component, or def:key of a component definition; left out in the short form.", "fa": "کلید مؤلفه‌ی ثبت‌شده، یا def:key تعریف یک مؤلفه؛ در شکل کوتاه نوشته نمی‌شود." } }

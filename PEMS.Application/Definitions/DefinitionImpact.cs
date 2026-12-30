@@ -17,10 +17,10 @@ public sealed record ImpactReport(string Verdict, IReadOnlyList<ImpactItem> Item
         => new(items.Any(i => i.Severity == "blocked") ? "blocked" : items.Any(i => i.Severity == "warning") ? "warnings" : "allowed", items);
 
     /// <summary>The report as one line per finding, for a message to a person.</summary>
-    public string Text() => string.Join(" ", Items.Where(i => i.Severity != "safe").Select(i => $"[{i.Severity}] {i.Path}: {i.Message}"));
+    public string Text() => string.Join(" ", Items.Where(i => i.Severity != "safe").Select(i => i.Message));
 
     /// <summary>The same with the Persian message of each finding that has one.</summary>
-    public string TextFa() => string.Join(" ", Items.Where(i => i.Severity != "safe").Select(i => $"[{i.Severity}] {i.Path}: {i.MessageFa ?? i.Message}"));
+    public string TextFa() => string.Join(" ", Items.Where(i => i.Severity != "safe").Select(i => i.MessageFa ?? i.Message));
 }
 
 /// <summary>What a definition points at: the <c>Kind</c> and <c>Key</c> of the target, the <c>Role</c> of the reference and whether the target <c>Exists</c> as

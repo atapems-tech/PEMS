@@ -238,7 +238,8 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
             var storeKind = r.ToKind == "component-definition" ? "component" : r.ToKind;
             if (!_kinds.ContainsKey(storeKind)) continue;
             var published = await PublishedAsync(storeKind, r.ToKey, drafts, ct);
-            if (!published) items.Add(Finding("blocked", $"/references/{storeKind}/{r.ToKey}", "impact.referenceNotPublished", storeKind, r.ToKey, r.Role));
+            if (!published) items.Add(Finding("blocked", $"/references/{storeKind}/{r.ToKey}", "impact.referenceNotPublished",
+                EngineWords.InputName(storeKind == "data-source" ? "source" : storeKind), r.ToKey));
         }
         // Against what is served now, part by part
         if (Published(def) is { } current)

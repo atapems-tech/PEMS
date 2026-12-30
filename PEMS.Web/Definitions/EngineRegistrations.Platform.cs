@@ -50,6 +50,7 @@ public static partial class EngineRegistrations
         services.AddScoped<IDefinitionKeyedCheck, OpenWriteCheck>();
         services.AddScoped<IDefinitionKeyedCheck, BorrowedPartsCheck>();
         services.AddScoped<IDefinitionKeyedCheck, ModulePieceCheck>();
+        services.AddScoped<IDefinitionKeyedCheck, ScreenPartCheck>();
         services.AddScoped<IFieldTypeChanges, FieldTypeChanges>();
         foreach (var kind in FixedPartCheck.Kinds)
             services.AddScoped<IDefinitionKeyedCheck>(sp => new FixedPartCheck(kind, sp.GetRequiredService<FixedModels>()));

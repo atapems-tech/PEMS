@@ -62,9 +62,18 @@ public interface IDefinitionDesigner
     [PemsOperation("Designer", "SlugOptions", "Definitions.View")]
     Task<List<SlugOption>> SlugOptionsAsync(string reference, string list, string? culture = null, string? pointer = null);
 
-    /// <summary>The workflows of a model: their references and names, its own first.</summary>
+    /// <summary>The definitions of a kind as choices: those the open definition holds, then the published ones; the key, with <paramref name="prefix"/> in
+    /// front, and the name.</summary>
+    [PemsOperation("Designer", "KeyOptions", "Definitions.View")]
+    Task<List<SlugOption>> KeyOptionsAsync(string kind, string? prefix = null, string? culture = null, string? reference = null);
+
+    /// <summary>What a page can show as choices: the components with a name (the texts <c>component.*</c>), then those that are definitions.</summary>
+    [PemsOperation("Designer", "ComponentOptions", "Definitions.View")]
+    Task<List<SlugOption>> ComponentOptionsAsync(string? culture = null, string? reference = null);
+
+    /// <summary>The workflows of a model: their references and names, its own first; the one that is <paramref name="open"/> is marked, else the first.</summary>
     [PemsOperation("Designer", "Flows", "Definitions.View")]
-    Task<List<SlugOption>> FlowsAsync(string reference, string? culture = null);
+    Task<List<FlowOption>> FlowsAsync(string reference, string? culture = null, string? open = null);
 
     /// <summary>Every model as a choice for a lookup (value = its address <c>m.x</c>).</summary>
     [PemsOperation("Designer", "ModelOptions", "Definitions.View")]
@@ -140,6 +149,10 @@ public interface IDefinitionDesigner
     [PemsOperation("Designer", "ModuleRights", "Definitions.View")]
     Task<List<RightRow>> ModuleRightsAsync(string module, string? permission = null, string? culture = null, string? model = null);
 
+    /// <summary>The rights a part may ask, as choices: those of the module of <paramref name="reference"/>, then the ones to see a page.</summary>
+    [PemsOperation("Designer", "RightOptions", "Definitions.View")]
+    Task<List<SlugOption>> RightOptionsAsync(string reference, string? culture = null);
+
     /// <summary>Gives a right of the module to the roles of a comma separated list, in the draft of the module; an empty list takes it out of the
     /// module.</summary>
     [PemsOperation("Designer", "SaveRight", "Definitions.Edit")]
@@ -177,7 +190,7 @@ public interface IDefinitionDesigner
     /// <summary>Saves the heading and the width (a column) or the label and whether it is wide (a form field); a line with nothing of its own is the name of
     /// the field again.</summary>
     [PemsOperation("Designer", "SaveLine", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> SaveLineAsync(string row, string? titleEn, string? titleFa, int? width, string? wide, string actor);
+    Task<(bool Success, string? Error)> SaveLineAsync(string row, string? titleEn, string? titleFa, int? width, string? wide, string actor, string? name = null);
 
     /// <summary>Takes a column or a form field (<c>rowId</c>) away; the field of the model and its data stay.</summary>
     [PemsOperation("Designer", "RemoveLine", "Definitions.Edit")]
@@ -273,6 +286,8 @@ public sealed record FieldItemValues : SlugItemValues
     public string HelpFa { get; init; } = "";
     public string Choices { get; init; } = "";
     public string Chosen { get; init; } = "";
+    /// <summary>"true" when a list, a form, a workflow or a formula of the model names the field, so its slug stays.</summary>
+    public string Named { get; init; } = "";
     public string FixedType { get; init; } = "";
     public string FixedReason { get; init; } = "";
     /// <summary>The published choices that are no longer offered, as lines like <c>Choices</c>.</summary>
@@ -296,6 +311,9 @@ public sealed record DefinitionName(string Ref, string Key, string Module, strin
 
 /// <summary>A choice of a designer select.</summary>
 public sealed record SlugOption(string Value, string Label);
+
+/// <summary>A workflow of a model as a choice; <paramref name="Open"/> for the one that is shown.</summary>
+public sealed record FlowOption(string Value, string Label, bool Open);
 
 /// <summary>A part that is only read, as a card of a card list: <c>Key</c> is its pointer or slug, <c>Title</c> its name and value, <c>Subtitle</c> the
 /// reason.</summary>

@@ -85,7 +85,9 @@ public static class NestedDefinitions
     /// <summary>The payload a new definition of a kind inside another one begins with.</summary>
     public static JsonObject New(string kind, string slug)
     {
-        var payload = new JsonObject { [kind] = new JsonObject { ["slug"] = slug } };
+        var head = new JsonObject { ["slug"] = slug };
+        var payload = new JsonObject { [kind] = head };
+        if (kind == DefinitionSections.Screen) head["page"] = new JsonObject { ["layout"] = "dashboard-page" };   // the usual one; another can be chosen
         if (kind == DefinitionSections.Flow) (payload["statuses"], payload["transitions"]) = (new JsonArray(), new JsonArray());
         return payload;
     }
@@ -104,7 +106,12 @@ public static class NestedDefinitions
     {
         if (!Sections.TryGetValue(kind, out var own) || payload[own.Section] is not JsonObject entries) return;
         foreach (var (key, value) in entries)
-            if (value is JsonObject entry && entry["payload"] is null) entry["payload"] = New(own.Kind, key[(key.IndexOf('.') + 1)..]);
+        {
+            if (value is not JsonObject entry || entry["payload"] is not null) continue;
+            var begun = New(own.Kind, key[(key.IndexOf('.') + 1)..]);
+            if (begun[DefinitionSections.Screen]?["page"] is JsonObject page) page["permission"] = key + ".read";   // its own right, which the module gives to roles
+            entry["payload"] = begun;
+        }
     }
 
     /// <summary>Takes the entry out, and the section with its last one.</summary>

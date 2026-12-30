@@ -46,7 +46,7 @@ public static partial class LostParts
         var held = DefinitionSections.Expand(kind, key, payload).Definitions;
         var own = held.Where(d => d.Kind == "action").GroupBy(d => d.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().PayloadJson);
         var found = new List<Place>();
-        foreach (var d in held.Where(d => d.Kind is "form" or "page")) found.AddRange(await PlacesAsync(d, own, served));
+        foreach (var d in held.Where(d => d.Kind is "form" or "page" or DefinitionSections.Screen)) found.AddRange(await PlacesAsync(d, own, served));
         return found;
     }
 
@@ -55,7 +55,8 @@ public static partial class LostParts
         Func<string, string, Task<string?>> served)
     {
         if (JsonNode.Parse(d.PayloadJson) is not JsonObject root) return [];
-        if (d.Kind == "page") return Regions(d, root, await served("layout", Str(root["layout"]) ?? "")).ToList();
+        var (page, at) = d.Kind == DefinitionSections.Screen ? (root["page"] as JsonObject ?? [], "/page") : (root, "");
+        if (d.Kind != "form") return Regions(d, page, at, page["regions"] is null ? null : await served("layout", Str(page["layout"]) ?? "")).ToList();
         var fields = (root["fields"] as JsonArray ?? []).OfType<JsonObject>().ToList();
         var filled = fields.Where(IsFilled).ToList();
         if (filled.Count == 0 || await ReadAsync(root, async k => own.GetValueOrDefault(k) ?? await served("action", k)) is not { } read) return [];
@@ -111,6 +112,31 @@ public static partial class LostParts
         _ => [],
     };
 
+    // the inputs whose own names are those of fields
+    private static readonly HashSet<string> KeyedByField = new(StringComparer.Ordinal) { "values", "set", "match", "map", "fields" };
+
+    /// <summary>Every name the parts of a model use as a value, also inside their expressions. The inputs themselves, types, texts for people and addresses in
+    /// <paramref name="module"/> name no field.</summary>
+    public static IReadOnlySet<string> NamesIn(JsonNode? node, string module)
+    {
+        var words = new HashSet<string>(StringComparer.Ordinal);
+        Read(node, false);
+        return words;
+
+        void Read(JsonNode? part, bool keyed)
+        {
+            if (part is JsonArray list) foreach (var item in list) Read(item, false);
+            else if (part is JsonObject o)
+            {
+                if (o.ContainsKey("en") || o.ContainsKey("fa")) return;
+                if (keyed) words.UnionWith(o.Select(p => p.Key));
+                foreach (var (name, value) in o)
+                    if (keyed || name != "type") Read(value, KeyedByField.Contains(name));
+            }
+            else if (Str(part) is { } text && !text.StartsWith(module + ".", StringComparison.Ordinal)) Words(part, words);
+        }
+    }
+
     // the words of the names and texts of a node, without what is written for people
     private static void Words(JsonNode? node, HashSet<string> into)
     {
@@ -125,13 +151,13 @@ public static partial class LostParts
         void Take(string text) { foreach (Match word in Word().Matches(text)) into.Add(word.Value); }
     }
 
-    private static IEnumerable<Place> Regions(SectionedDefinition page, JsonObject root, string? layout)
+    private static IEnumerable<Place> Regions(SectionedDefinition page, JsonObject root, string at, string? layout)
     {
         if (layout is null || root["regions"] is not JsonObject filled) yield break;
         var regions = RegionsOf(JsonNode.Parse(layout)).ToHashSet(StringComparer.Ordinal);
         foreach (var name in filled.Where(r => !regions.Contains(r.Key) && r.Value is JsonArray { Count: > 0 }).Select(r => r.Key))
         {
-            yield return new(page.Kind, page.Key, name, DefinitionFieldError.Told(page.At("/regions/" + DefinitionSections.Escape(name)), "unknown-region",
+            yield return new(page.Kind, page.Key, name, DefinitionFieldError.Told(page.At(at + "/regions/" + DefinitionSections.Escape(name)), "unknown-region",
                 "Def_Err_UnknownField", InBoth("page.unknownRegion", Str(root["layout"]), name, Joined(regions))));
         }
     }

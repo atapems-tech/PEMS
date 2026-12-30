@@ -1740,8 +1740,8 @@
                       "id": "studio-list-lines",
                       "label": { "en": "Columns", "fa": "ستون‌ها" },
                       "empty": {
-                        "en": "The list of this model is not kept in the model: it stands on a page of its own. Advanced shows where the model is used.",
-                        "fa": "فهرست این مدل در خود مدل نیست و در صفحه‌ای جداگانه است. بخش پیشرفته نشان می‌دهد مدل کجا به کار رفته است."
+                        "en": "No columns are chosen here: users see a list made from the fields of the model, unless a page of its own shows it (Advanced says where). To choose the columns, add a list under Everything this tab can say, then a field below.",
+                        "fa": "ستونی اینجا انتخاب نشده است: کاربران فهرستی را می‌بینند که از فیلدهای مدل ساخته می‌شود، مگر صفحه‌ای جداگانه آن را نشان دهد (بخش پیشرفته می‌گوید کجا). برای انتخاب ستون‌ها، در «همه‌ی آنچه این زبانه می‌تواند بگوید» یک فهرست و سپس فیلدی از پایین بیفزایید."
                       },
                       "moveUrl": "/a/designer-move-to"
                     },
@@ -1802,8 +1802,8 @@
                       "id": "studio-form-lines",
                       "label": { "en": "Fields of the form", "fa": "فیلدهای فرم" },
                       "empty": {
-                        "en": "The form of this model is not kept in the model: it stands on a page of its own. Advanced shows where the model is used.",
-                        "fa": "فرم این مدل در خود مدل نیست و در صفحه‌ای جداگانه است. بخش پیشرفته نشان می‌دهد مدل کجا به کار رفته است."
+                        "en": "No fields are chosen here: users see a form made from the fields of the model, unless a page of its own shows it (Advanced says where). To choose the fields, add a form under Everything this tab can say, then a field below: it makes a new record, unless its part Changing a record is filled.",
+                        "fa": "فیلدی اینجا انتخاب نشده است: کاربران فرمی را می‌بینند که از فیلدهای مدل ساخته می‌شود، مگر صفحه‌ای جداگانه آن را نشان دهد (بخش پیشرفته می‌گوید کجا). برای انتخاب فیلدها، در «همه‌ی آنچه این زبانه می‌تواند بگوید» یک فرم و سپس فیلدی از پایین بیفزایید: رکورد تازه می‌سازد، مگر آن‌که بخش «تغییر رکورد» آن پر باشد."
                       },
                       "moveUrl": "/a/designer-move-to"
                     },
@@ -1842,12 +1842,13 @@
                     "id": "flows",
                     "component": "side-panel-nav",
                     "settings": { "variant": "toolbar-strip" },
-                    "inputs": { "id": "studio-flows", "label": { "en": "Workflows of the model", "fa": "گردش‌کارهای مدل" }, "current": "{{params.flow}}" },
+                    "inputs": { "id": "studio-flows", "label": { "en": "Workflows of the model", "fa": "گردش‌کارهای مدل" } },
                     "visible": "!isEmpty(params.key) && params.part == 'workflow'",
                     "bindings": {
                       "navItems": {
-                        "source": "/d/designer-flows?f.ref=eq:core:model:{{params.key|url}}",
+                        "source": "/d/designer-flows?f.ref=eq:core:model:{{params.key|url}}&f.flow=eq:{{params.flow|url}}",
                         "labelField": "label",
+                        "activeField": "open",
                         "keyField": "value",
                         "href": "/p/definition-studio?module={{params.module|url}}&key={{params.key|url}}&part=workflow&flow={value}"
                       }
@@ -2531,12 +2532,12 @@
             },
             "designer-flows": {
               "title": { "en": "Designer: workflows of a model", "fa": "طراح: گردش‌کارهای یک مدل" },
-              "description": { "en": "The workflows of a model, its own first (f.ref: the model).", "fa": "گردش‌کارهای یک مدل، نخست آنِ خودش (f.ref: مدل)." },
+              "description": { "en": "The workflows of a model, its own first (f.ref: the model, f.flow: the open one, else the first).", "fa": "گردش‌کارهای یک مدل، نخست آنِ خودش (f.ref: مدل)." },
               "permission": "Definitions.View",
               "provider": "operation",
               "service": "Designer",
               "action": "Flows",
-              "args": { "reference": "param:ref", "culture": "context:culture" }
+              "args": { "reference": "param:ref", "culture": "context:culture", "open": "param:flow" }
             },
             "designer-steps": {
               "title": { "en": "Designer: steps of a workflow", "fa": "طراح: گام‌های یک گردش‌کار" },

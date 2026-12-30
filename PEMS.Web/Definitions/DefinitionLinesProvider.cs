@@ -41,12 +41,15 @@ public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes)
     /// <summary>A list, a table or a form: what it is called, where its lines stand, and the source of its rows.</summary>
     private sealed record Shown(string Title, string Pointer, JsonArray Lines, JsonObject? Rows, PartTable? Table = null);
 
+    // a list or a form without lines is still to be filled, unless it says one of these: then its lines come from there, or from the whole model
+    private static readonly string[] Elsewhere = ["parts", "regions", "record", "template", "args", "step", "use", "with", "payload", "modes", "afterSave"];
+
     private static Dictionary<string, Shown> Views(StudioView view, string section)
     {
         var property = section == "form" ? "fields" : "columns";
-        var views = (view.Current[section] as JsonObject ?? []).Where(v => v.Value is JsonObject o && o[property] is JsonArray)
+        var views = (view.Current[section] as JsonObject ?? []).Where(v => v.Value is JsonObject o && (o[property] is JsonArray || !Elsewhere.Any(o.ContainsKey)))
             .OrderBy(v => ModelSections.IsTable(v.Value))
-            .ToDictionary(v => v.Key, v => new Shown(TitleOf(view, v.Value!, v.Key), JsonPointer.Of([section, v.Key, property]), (JsonArray)v.Value![property]!,
+            .ToDictionary(v => v.Key, v => new Shown(TitleOf(view, v.Value!, v.Key), JsonPointer.Of([section, v.Key, property]), v.Value![property] as JsonArray ?? [],
                 v.Value["rows"] as JsonObject), StringComparer.Ordinal);
         if (section != "list") return views;
         foreach (var table in PartTable.Of(view.Current))
