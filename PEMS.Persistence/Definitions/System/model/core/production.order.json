@@ -513,14 +513,15 @@
             },
             {
               "id": "actions",
+              "bindings": { "openSteps": { "source": "/d/production.order.workflow?f.id={{params.id|url}}&f.part=actions" } },
               "blocks": [
-                { "href": "/f/production-order-plan?id={{params.id}}", "text": { "en": "Plan", "fa": "برنامه‌ریزی" } },
-                { "href": "/f/production-order-release?id={{params.id}}", "text": { "en": "Release", "fa": "آزادسازی" } },
-                { "href": "/f/production-order-hold?id={{params.id}}", "text": { "en": "Hold", "fa": "تعلیق" } },
-                { "href": "/f/production-order-resume?id={{params.id}}", "text": { "en": "Resume", "fa": "ازسرگیری" } },
-                { "href": "/f/production-order-complete?id={{params.id}}", "text": { "en": "Complete", "fa": "تکمیل" } },
-                { "href": "/f/production-order-close?id={{params.id}}", "text": { "en": "Close", "fa": "بستن" } },
-                { "href": "/f/production-order-cancel?id={{params.id}}", "text": { "en": "Cancel", "fa": "لغو" } },
+                { "href": "/f/production-order-plan?id={{params.id}}", "text": { "en": "Plan", "fa": "برنامه‌ریزی" }, "step": "plan" },
+                { "href": "/f/production-order-release?id={{params.id}}", "text": { "en": "Release", "fa": "آزادسازی" }, "step": "release" },
+                { "href": "/f/production-order-hold?id={{params.id}}", "text": { "en": "Hold", "fa": "تعلیق" }, "step": "hold,hold-running" },
+                { "href": "/f/production-order-resume?id={{params.id}}", "text": { "en": "Resume", "fa": "ازسرگیری" }, "step": "resume,resume-running" },
+                { "href": "/f/production-order-complete?id={{params.id}}", "text": { "en": "Complete", "fa": "تکمیل" }, "step": "complete" },
+                { "href": "/f/production-order-close?id={{params.id}}", "text": { "en": "Close", "fa": "بستن" }, "step": "close" },
+                { "href": "/f/production-order-cancel?id={{params.id}}", "text": { "en": "Cancel", "fa": "لغو" }, "step": "cancel" },
                 { "href": "/f/production-run-create?productionOrderId={{params.id}}", "text": { "en": "New run", "fa": "اجرای جدید" } },
                 { "href": "/p/production-orders", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]

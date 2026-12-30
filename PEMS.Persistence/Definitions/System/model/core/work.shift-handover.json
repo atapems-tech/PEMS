@@ -439,10 +439,26 @@
             },
             {
               "id": "actions",
+              "bindings": { "record": { "source": "/d/shift-handover-head" } },
               "blocks": [
-                { "href": "/f/shift-handover-prepare?id={{params.id}}", "text": { "en": "Prepare", "fa": "آماده‌سازی" } },
-                { "href": "/f/shift-handover-acknowledge?id={{params.id}}", "text": { "en": "Acknowledge", "fa": "تأیید" } },
-                { "href": "/f/shift-handover-complete?id={{params.id}}", "text": { "en": "Complete", "fa": "نهایی‌سازی" } },
+                {
+                  "href": "/f/shift-handover-prepare?id={{params.id}}",
+                  "text": { "en": "Prepare", "fa": "آماده‌سازی" },
+                  "permission": "ShiftHandover.Prepare",
+                  "showWhen": "lower(record.status) == 'draft'"
+                },
+                {
+                  "href": "/f/shift-handover-acknowledge?id={{params.id}}",
+                  "text": { "en": "Acknowledge", "fa": "تأیید" },
+                  "permission": "ShiftHandover.Acknowledge",
+                  "showWhen": "lower(record.status) == 'prepared'"
+                },
+                {
+                  "href": "/f/shift-handover-complete?id={{params.id}}",
+                  "text": { "en": "Complete", "fa": "نهایی‌سازی" },
+                  "permission": "ShiftHandover.Complete",
+                  "showWhen": "lower(record.status) == 'acknowledged'"
+                },
                 { "href": "/p/shift-handovers", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },

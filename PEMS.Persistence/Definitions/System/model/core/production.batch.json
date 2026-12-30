@@ -190,12 +190,13 @@
             },
             {
               "id": "actions",
+              "bindings": { "openSteps": { "source": "/d/production.batch.workflow?f.id={{params.id|url}}&f.part=actions" } },
               "blocks": [
-                { "href": "/f/production-batch-submit-qc?id={{params.id}}", "text": { "en": "Submit for QC", "fa": "ارسال برای QC" } },
-                { "href": "/f/production-batch-release?id={{params.id}}", "text": { "en": "Release", "fa": "آزادسازی" } },
-                { "href": "/f/production-batch-block?id={{params.id}}", "text": { "en": "Block", "fa": "توقف" } },
-                { "href": "/f/production-batch-unblock?id={{params.id}}", "text": { "en": "Unblock", "fa": "رفع توقف" } },
-                { "href": "/f/production-batch-reject?id={{params.id}}", "text": { "en": "Reject", "fa": "رد" } }
+                { "href": "/f/production-batch-submit-qc?id={{params.id}}", "text": { "en": "Submit for QC", "fa": "ارسال برای QC" }, "step": "submit" },
+                { "href": "/f/production-batch-release?id={{params.id}}", "text": { "en": "Release", "fa": "آزادسازی" }, "step": "release" },
+                { "href": "/f/production-batch-block?id={{params.id}}", "text": { "en": "Block", "fa": "توقف" }, "step": "block" },
+                { "href": "/f/production-batch-unblock?id={{params.id}}", "text": { "en": "Unblock", "fa": "رفع توقف" }, "step": "unblock" },
+                { "href": "/f/production-batch-reject?id={{params.id}}", "text": { "en": "Reject", "fa": "رد" }, "step": "reject" }
               ]
             }
           ]

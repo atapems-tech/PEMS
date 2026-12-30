@@ -557,12 +557,38 @@
             },
             {
               "id": "actions",
+              "bindings": { "record": { "source": "/d/criticality-assessment-head" } },
               "blocks": [
-                { "href": "/f/criticality-assessment-set-scores?id={{params.id}}", "text": { "en": "Set dimension scores", "fa": "ثبت امتیازها" } },
-                { "href": "/f/criticality-assessment-add-evidence?id={{params.id}}", "text": { "en": "Add evidence", "fa": "افزودن شاهد" } },
-                { "href": "/f/criticality-assessment-submit?id={{params.id}}", "text": { "en": "Submit for review", "fa": "ارسال برای بازبینی" } },
-                { "href": "/f/criticality-assessment-approve?id={{params.id}}", "text": { "en": "Approve and publish", "fa": "تأیید و انتشار" } },
-                { "href": "/f/criticality-assessment-reject?id={{params.id}}", "text": { "en": "Reject to draft", "fa": "بازگشت به پیش‌نویس" } },
+                {
+                  "href": "/f/criticality-assessment-set-scores?id={{params.id}}",
+                  "text": { "en": "Set dimension scores", "fa": "ثبت امتیازها" },
+                  "permission": "CriticalityAssessment.Edit",
+                  "showWhen": "record.state == 'draft'"
+                },
+                {
+                  "href": "/f/criticality-assessment-add-evidence?id={{params.id}}",
+                  "text": { "en": "Add evidence", "fa": "افزودن شاهد" },
+                  "permission": "CriticalityAssessment.Edit",
+                  "showWhen": "record.state in ['draft', 'under-review']"
+                },
+                {
+                  "href": "/f/criticality-assessment-submit?id={{params.id}}",
+                  "text": { "en": "Submit for review", "fa": "ارسال برای بازبینی" },
+                  "permission": "CriticalityAssessment.Edit",
+                  "showWhen": "record.state == 'draft'"
+                },
+                {
+                  "href": "/f/criticality-assessment-approve?id={{params.id}}",
+                  "text": { "en": "Approve and publish", "fa": "تأیید و انتشار" },
+                  "permission": "CriticalityAssessment.Approve",
+                  "showWhen": "record.state == 'under-review'"
+                },
+                {
+                  "href": "/f/criticality-assessment-reject?id={{params.id}}",
+                  "text": { "en": "Reject to draft", "fa": "بازگشت به پیش‌نویس" },
+                  "permission": "CriticalityAssessment.Approve",
+                  "showWhen": "record.state == 'under-review'"
+                },
                 { "href": "/p/criticality-assessments", "text": { "en": "Back to the queue", "fa": "بازگشت به صف" } }
               ]
             },

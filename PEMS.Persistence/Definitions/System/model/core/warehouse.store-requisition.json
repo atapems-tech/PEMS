@@ -533,15 +533,28 @@
             },
             {
               "id": "actions",
+              "bindings": {
+                "record": { "source": "/d/store-requisition-detail" },
+                "openSteps": { "source": "/d/warehouse.store-requisition.workflow?f.id={{params.id|url}}&f.part=actions" }
+              },
               "blocks": [
-                { "href": "/f/store-requisition-advance?id={{params.id}}", "text": { "en": "Move to the next status", "fa": "رفتن به وضعیت بعدی" } },
-                { "href": "/f/store-requisition-issue-all?id={{params.id}}", "text": { "en": "Issue everything that is reserved", "fa": "تحویل همه‌ی رزرو" } },
-                { "href": "/f/store-requisition-close-short?id={{params.id}}", "text": { "en": "Close with a shortage", "fa": "بستن با کسری" } },
-                { "href": "/f/store-requisition-reject?id={{params.id}}", "text": { "en": "Reject", "fa": "رد" } },
-                { "href": "/f/store-requisition-cancel?id={{params.id}}", "text": { "en": "Cancel", "fa": "لغو" } },
+                {
+                  "href": "/f/store-requisition-advance?id={{params.id}}",
+                  "text": { "en": "Move to the next status", "fa": "رفتن به وضعیت بعدی" },
+                  "step": "submit,approve,reserve,issue,close"
+                },
+                {
+                  "href": "/f/store-requisition-issue-all?id={{params.id}}",
+                  "text": { "en": "Issue everything that is reserved", "fa": "تحویل همه‌ی رزرو" },
+                  "step": "issue"
+                },
+                { "href": "/f/store-requisition-close-short?id={{params.id}}", "text": { "en": "Close with a shortage", "fa": "بستن با کسری" }, "step": "close-short" },
+                { "href": "/f/store-requisition-reject?id={{params.id}}", "text": { "en": "Reject", "fa": "رد" }, "step": "reject" },
+                { "href": "/f/store-requisition-cancel?id={{params.id}}", "text": { "en": "Cancel", "fa": "لغو" }, "step": "cancel" },
                 {
                   "href": "/f/store-requisition-add-line?storeRequisitionId={{params.id}}",
-                  "text": { "en": "Add a line (Draft only)", "fa": "افزودن قلم (فقط پیش‌نویس)" }
+                  "text": { "en": "Add a line (Draft only)", "fa": "افزودن قلم (فقط پیش‌نویس)" },
+                  "showWhen": "record.isDraft == true"
                 },
                 { "href": "/p/store-requisitions", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
@@ -562,7 +575,8 @@
                 {
                   "name": "nextStatus",
                   "expression": "pick(row.state, 'draft', 'Submitted', 'submitted', 'Approved', 'approved', 'Reserved', 'reserved', 'Issued', 'partially-issued', 'Issued', 'issued', 'Closed', '')"
-                }
+                },
+                { "name": "isDraft", "expression": "row.state == 'draft'" }
               ]
             }
           }

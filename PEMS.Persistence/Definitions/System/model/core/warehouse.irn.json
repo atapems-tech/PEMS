@@ -321,20 +321,35 @@
             {
               "id": "actions",
               "settings": { "variant": "buttons" },
+              "bindings": { "record": { "source": "/d/irn-detail" }, "openSteps": { "source": "/d/warehouse.irn.workflow?f.id={{params.id|url}}&f.part=actions" } },
               "blocks": [
-                { "href": "/f/irn-add-line?irnReceiptId={{params.id}}", "text": { "en": "Add a line (Draft only)", "fa": "افزودن قلم (فقط پیش‌نویس)" } },
-                { "href": "/f/irn-submit?id={{params.id}}", "text": { "en": "Submit for inspection", "fa": "ارسال برای بازرسی" } },
-                { "href": "/f/irn-cancel?id={{params.id}}", "text": { "en": "Cancel the IRN", "fa": "لغو IRN" } },
-                { "href": "/f/irn-disposition?id={{params.id}}", "text": { "en": "Record the disposition (every line)", "fa": "ثبت تعیین تکلیف (همه‌ی اقلام)" } },
+                {
+                  "href": "/f/irn-add-line?irnReceiptId={{params.id}}",
+                  "text": { "en": "Add a line (Draft only)", "fa": "افزودن قلم (فقط پیش‌نویس)" },
+                  "showWhen": "record.isDraft == true"
+                },
+                { "href": "/f/irn-submit?id={{params.id}}", "text": { "en": "Submit for inspection", "fa": "ارسال برای بازرسی" }, "step": "submit" },
+                { "href": "/f/irn-cancel?id={{params.id}}", "text": { "en": "Cancel the IRN", "fa": "لغو IRN" }, "step": "cancel" },
+                {
+                  "href": "/f/irn-disposition?id={{params.id}}",
+                  "text": { "en": "Record the disposition (every line)", "fa": "ثبت تعیین تکلیف (همه‌ی اقلام)" },
+                  "step": "disposition"
+                },
                 {
                   "href": "/f/irn-disposition-lines?id={{params.id}}",
-                  "text": { "fa": "ارسال تعیین تکلیف ثبت‌شده‌ی اقلام", "en": "Send the disposition recorded line by line" }
+                  "text": { "fa": "ارسال تعیین تکلیف ثبت‌شده‌ی اقلام", "en": "Send the disposition recorded line by line" },
+                  "step": "disposition-recorded,disposition-given"
                 },
                 {
                   "href": "/f/irn-approve?id={{params.id}}",
-                  "text": { "en": "QA decision (approve or reject the disposition)", "fa": "تصمیم QA (تأیید یا رد تعیین تکلیف)" }
+                  "text": { "en": "QA decision (approve or reject the disposition)", "fa": "تصمیم QA (تأیید یا رد تعیین تکلیف)" },
+                  "step": "approve,reject"
                 },
-                { "href": "/f/irn-receive-from-po?id={{params.id}}", "text": { "en": "Receive against an order line", "fa": "دریافت از خط سفارش" } },
+                {
+                  "href": "/f/irn-receive-from-po?id={{params.id}}",
+                  "text": { "en": "Receive against an order line", "fa": "دریافت از خط سفارش" },
+                  "showWhen": "record.isDraft == true"
+                },
                 { "href": "/p/irn-osd?id={{params.id}}", "text": { "en": "OS&D report", "fa": "گزارش OS&D" } },
                 { "href": "/p/irn-receipts", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
@@ -350,7 +365,7 @@
             "use": "row",
             "where": { "id": "param:id" },
             "lookups": { "poNumber": "purchase-order.po-number" },
-            "more": { "fields": ["notes", { "name": "purchase-order", "hidden": true }] }
+            "more": { "fields": ["notes", { "name": "purchase-order", "hidden": true }], "computed": [{ "name": "isDraft", "expression": "row.state == 'draft'" }] }
           }
         }
       },

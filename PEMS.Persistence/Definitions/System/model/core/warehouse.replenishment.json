@@ -468,13 +468,18 @@
             },
             {
               "id": "actions",
+              "bindings": {
+                "record": { "source": "/d/replenishment-detail" },
+                "openSteps": { "source": "/d/warehouse.replenishment.workflow?f.id={{params.id|url}}&f.part=actions" }
+              },
               "blocks": [
                 {
                   "href": "/f/pre-procurement-send-recommendation?recommendationId={{params.id}}",
-                  "text": { "en": "Send the shortage to procurement (open and definitive only)", "fa": "ارسال کمبود به خرید (فقط باز و قطعی)" }
+                  "text": { "en": "Send the shortage to procurement (open and definitive only)", "fa": "ارسال کمبود به خرید (فقط باز و قطعی)" },
+                  "showWhen": "record.canSend == true"
                 },
-                { "href": "/f/replenishment-dismiss?id={{params.id}}", "text": { "en": "Dismiss", "fa": "رد کردن" } },
-                { "href": "/f/replenishment-reopen?id={{params.id}}", "text": { "en": "Reopen", "fa": "بازگشایی" } },
+                { "href": "/f/replenishment-dismiss?id={{params.id}}", "text": { "en": "Dismiss", "fa": "رد کردن" }, "step": "dismiss" },
+                { "href": "/f/replenishment-reopen?id={{params.id}}", "text": { "en": "Reopen", "fa": "بازگشایی" }, "step": "reopen" },
                 { "href": "/p/replenishment", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
