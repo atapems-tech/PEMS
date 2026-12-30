@@ -2344,7 +2344,7 @@
             "rcm-class-equipment": {
               "title": { "en": "Active equipment per class", "fa": "شمار تجهیزهای فعال هر کلاس" },
               "model": "assets.equipment",
-              "byGrant": true,
+              "permission": "MaintenanceMasterData.View",
               "groupBy": "equipment-class",
               "as": { "equipmentClassId": "equipment-class" },
               "where": { "is-active": true },

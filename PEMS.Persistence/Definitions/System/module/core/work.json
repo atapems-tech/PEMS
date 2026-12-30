@@ -538,7 +538,7 @@
                       { "key": "strategyReadyCount", "header": { "en": "Strategy", "fa": "راهبرد" }, "width": 90, "type": "number" },
                       { "key": "pmPlanReadyCount", "header": { "en": "PM plan", "fa": "برنامه PM" }, "width": 90, "type": "number" },
                       { "key": "executionReadyCount", "header": { "en": "Execution ready", "fa": "آماده اجرا" }, "width": 115, "type": "number" },
-                      { "key": "missing", "header": { "en": "Missing requirements", "fa": "نیازهای ناقص" }, "width": 330 }
+                      { "key": "missing", "header": { "en": "Missing requirements", "fa": "نیازهای ناقص" }, "width": 305 }
                     ]
                   }
                 ]
