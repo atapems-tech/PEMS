@@ -21,7 +21,7 @@ public sealed class WorkflowVersionConfiguration() : Mapping<WorkflowVersion>(bu
     builder.Length(30, x => x.Status);
     builder.Property(x => x.RowVersion).IsRowVersion();
 
-    // هر تعریف فقط یک نسخه‌ی N دارد
+    // a definition has version N only once
     builder.HasIndex(x => new { x.WorkflowDefinitionId, x.VersionNumber }).IsUnique();
 
     builder.HasMany(x => x.Stages)
@@ -49,8 +49,8 @@ public sealed class WorkflowTransitionConfiguration() : Mapping<WorkflowTransiti
 {
     builder.Length(50, x => x.ActionType);
 
-    // WorkflowTransition دو FK جداگانه به همان جدول WorkflowStage دارد (FromStage و ToStage). SQL Server اجازه‌ی چند مسیر Cascade Delete به یک جدول را
-    // نمی‌دهد - باید صریحاً Restrict تنظیم شود، وگرنه Migration با خطای "may cause cycles or multiple cascade paths" رد می‌شود.
+    // Two keys lead to WorkflowStage (FromStage and ToStage), and SQL Server allows only one cascade path to a table: without Restrict the migration fails with
+    // "may cause cycles or multiple cascade paths".
     builder.RowOf(x => x.FromStage, x => x.OutgoingTransitions);
 
     builder.RowOf(x => x.ToStage, x => x.IncomingTransitions);
@@ -65,9 +65,8 @@ public sealed class WorkflowInstanceConfiguration() : Mapping<WorkflowInstance>(
     builder.Length(250, x => x.EntityKey);
     builder.HasIndex(x => x.EntityKey);
 
-    // Concurrency Gate: «حداکثر یک Instance در حال اجرا برای هر موجودیت» برای Instance هایی که با Binding صریح شروع شده‌اند (همان قاعده‌ای که Runtime در سطح
-    // برنامه دارد) به‌صورت فیزیکی در دیتابیس تضمین می‌شود، نه فقط با زمان‌بندی/RowVersion موجودیت. Instance های Legacy (بدون Binding یا بدون EntityKey) و
-    // Instance های پایان‌یافته در این Index نیستند؛ رفتار ماژول‌های مهاجرت‌نشده تغییری نمی‌کند.
+    // At most one running instance for each record, held by the database and not only by timing or the row version of the record. This counts for instances
+    // started with a binding; old ones (without a binding or an EntityKey) and finished ones are not in this index.
     builder.HasIndex(x => x.EntityKey, "UX_WorkflowInstances_Binding_EntityKey_Running")
         .IsUnique()
         .HasFilter("[EntityKey] IS NOT NULL AND [WorkflowBindingId] IS NOT NULL AND [Status] = N'Running'");
@@ -100,7 +99,7 @@ public sealed class WorkflowInstanceStageConfiguration() : Mapping<WorkflowInsta
 
     builder.RestrictBy(x => x.Stage, x => x.WorkflowStageId);
 
-    // مهم‌ترین ایندکس برای «کارهای در انتظار من» و جلوگیری از Race Condition در بازبینی موازی
+    // the most important index for "waiting for me"; it also guards parallel reviews against a race
     builder.HasIndex(x => new { x.AssignedToEmployeeId, x.Status });
 });
 

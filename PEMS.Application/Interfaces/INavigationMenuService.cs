@@ -2,7 +2,7 @@ using PEMS.Application.DTOs;
 
 namespace PEMS.Application.Interfaces;
 
-/// <summary>سایدبار داده‌محور.</summary>
+/// <summary>The sidebar, built from data.</summary>
 public interface INavigationMenuService
 {
     Task<IReadOnlyList<NavigationMenuItemDto>> GetMenuAsync(CancellationToken ct = default);
@@ -16,8 +16,8 @@ public interface INavigationMenuService
 
     Task<NavigationMenuResult> MoveAsync(string key, bool up, CancellationToken ct = default);
 
-    /// <param name="permissionExists">اعتبارسنجی «Resource.Action» در کاتالوگ مجوزها.</param>
-    /// <param name="routeExists">اعتبارسنجی وجود Area/Controller/Action در برنامه (لایه‌ی Web).</param>
+    /// <param name="permissionExists">Whether "Resource.Action" is in the permission catalogue.</param>
+    /// <param name="routeExists">Whether the program has this Area/Controller/Action (the Web layer knows).</param>
     Task<NavigationMenuResult> AddCustomLinkAsync(NavigationMenuCustomLinkInput input,
         Func<string, Task<bool>> permissionExists, Func<string?, string, string, bool> routeExists, CancellationToken ct = default);
 

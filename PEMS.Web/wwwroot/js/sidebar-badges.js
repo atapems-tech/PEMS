@@ -1,5 +1,5 @@
-// شمارنده‌های زنده‌ی سایدبار داده‌محور: بارگذاری اولیه، هر ۶۰ ثانیه، و فوراً پس از هر رویداد اعلان SignalR (notifications-hub.js).
-// فقط کلیدهایی که در سایدبار همین کاربر رندر شده‌اند درخواست می‌شوند؛ سرور هم دوباره مجوز هر شمارنده را می‌سنجد.
+// The live counters of the sidebar: read at the start, every 60 seconds and at once after each notification of SignalR (notifications-hub.js).
+// Only the keys drawn in this user's sidebar are asked for; the server checks the permission of each counter again.
 (function () {
     var badges = document.querySelectorAll('.pems-sidebar [data-nav-badge]');
     if (!badges.length) return;
@@ -15,7 +15,7 @@
             var link = b.closest('.nav-link');
             if (link) {
                 var label = link.querySelector('.nav-label');
-                // صفحه‌خوان: «عنوان، ۵ مورد» (بدون تکیه بر رنگ)
+                // a screen reader hears "title: 5", so the colour is not needed
                 b.setAttribute('aria-label', n > 0 ? (label ? label.textContent.trim() + ': ' : '') + n : '');
             }
         });
@@ -28,7 +28,7 @@
         fetch('/NavigationBadge/Counts?' + qs, { cache: 'no-store', credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (d) { if (d) showCounts(d); })
-            .catch(function () { /* شمارنده اختیاری است؛ خطای شبکه نباید صفحه را مختل کند */ })
+            .catch(function () { /* a counter is optional: a network error must not disturb the page */ })
             .finally(function () { inFlight = false; });
     }
 

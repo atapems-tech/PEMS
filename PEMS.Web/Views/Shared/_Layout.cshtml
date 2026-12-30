@@ -106,7 +106,7 @@
         }
         <script src="~/_content/PEMS.UI/pems-sidebar.js" asp-append-version="true"></script>
         <main class="pems-content" id="pemsMainContent" tabindex="-1">
-            @* هدر عمومی صفحه (عنوان + برچسب ماژول) حذف شده است: عنوان صفحه در تب مرورگر و منوی کناری می‌آید و صفحه‌ها فضای بیشتری برای کار دارند. *@
+            @* No page header here: the title is in the browser tab and the side menu, and the page has more room for work. *@
             @(framedBody is null ? RenderBody() : Html.Raw(framedBody))
         </main>
     </div>

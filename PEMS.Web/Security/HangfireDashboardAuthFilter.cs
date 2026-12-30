@@ -3,8 +3,7 @@ using PEMS.Persistence.Identity;
 
 namespace PEMS.Web.Security;
 
-/// <summary>دسترسی به Hangfire Dashboard (/hangfire) فقط برای SystemAdmin - رصد صف پردازش‌های AI (Intake Queue, OCR, VDR/MDR Import) و Background Job های
-/// دیگر.</summary>
+/// <summary>The Hangfire dashboard (/hangfire) is only for SystemAdmin: it shows the queues of the AI work and the other background jobs.</summary>
 public class HangfireDashboardAuthFilter : IDashboardAuthorizationFilter
 {
     public bool Authorize(DashboardContext context)

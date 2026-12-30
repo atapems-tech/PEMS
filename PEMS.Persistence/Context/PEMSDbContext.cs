@@ -91,10 +91,10 @@ public partial class PEMSDbContext
     public DbSet<Letter> Letters { get; set; }
     public DbSet<Notification> Notifications { get; set; }
 
-    /// <summary>رویدادهای امنیتی بازیابی حساب مدیر؛ فقط‌افزودنی.</summary>
+    /// <summary>The security events of administrator recovery; rows are only added.</summary>
     public DbSet<SecurityEvent> SecurityEvents { get; set; }
 
-    /// <summary>کدهای بازیابی یکبارمصرف حساب مدیر؛ فقط هش، فقط‌افزودنی.</summary>
+    /// <summary>The one-time recovery codes of administrators; only hashes, rows are only added.</summary>
     public DbSet<AdminRecoveryCode> AdminRecoveryCodes { get; set; }
 
     /// <summary>Replaced password hashes for the password-history rule; hashes only.</summary>

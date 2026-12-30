@@ -20,9 +20,7 @@
                 toggleBtn.addEventListener('click', function () {
                     if (window.innerWidth >= 992) {
                         sidebar.classList.toggle('pems-collapsed');
-                        // طبق «PEMS — Hover-Expandable Sidebar Navigation»: وقتی نوار کاملاً
-                        // پنهان می‌شود (نه فقط جمع به حالت Icon Rail)، محتوا دیگر فضایی برای
-                        // آن رزرو نمی‌کند - این کلاس روی body برای همین تصمیم در CSS استفاده می‌شود.
+                        // a side bar that is fully hidden (not only a rail of icons) needs no room: the styles read this class of the body
                         document.body.classList.toggle('pems-sidebar-fully-hidden', sidebar.classList.contains('pems-collapsed'));
                     } else {
                         sidebar.classList.toggle('pems-opened');

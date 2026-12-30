@@ -6,9 +6,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>افزایش شماره با یک UPDATE...OUTPUT اتمیک روی دیتابیس انجام می‌شود - نه با خواندن Count() در حافظه و نوشتن دوباره (که چون EnableRetryOnFailure
-/// روشن است، مثل الگوی موجود در MDRImportService.CommitBatchAsync داخل یک تراکنش صریح با CreateExecutionStrategy اجرا می‌شود تا در صورت Retry، عملیات
-/// غیر-Idempotent دوبار اجرا نشود).</summary>
+/// <summary>A number is raised by one atomic UPDATE...OUTPUT in the database, never by reading a count and writing it back. Because EnableRetryOnFailure is on,
+/// this runs in its own transaction inside CreateExecutionStrategy, so a retry does not raise the number twice.</summary>
 public class NumberingService : INumberingService
 {
     private readonly PEMSDbContext _context;
@@ -43,10 +42,10 @@ public class NumberingService : INumberingService
     {
         var scheme = await ActiveSchemeAsync(documentType);
         var entered = enteredNumber?.Trim() ?? string.Empty;
-        // بدون الگوی فعال همان رفتار قبلی می‌ماند: شماره‌ی تایپ‌شده (خالی‌اش را خود سرویس رد می‌کند، فرم هم آن را الزامی نشان می‌دهد)
+        // without an active scheme the typed number counts (the caller refuses an empty one, and the form marks the field as required)
         if (scheme == null)
             return entered;
-        // الگوی فعال بدون اجازه‌ی ورود دستی: شماره‌ی تایپ‌شده (مثلاً از فرم قدیمی یا دست‌کاری درخواست) نادیده گرفته می‌شود
+        // an active scheme without manual entry ignores a typed number, such as one from an old form or a changed request
         if (entered.Length > 0 && scheme.AllowManualEntry)
             return entered;
         return await NextFromSchemeAsync(scheme, await ContextForAsync(projectId, disciplineId));
@@ -64,7 +63,7 @@ public class NumberingService : INumberingService
         return new NextNumber(NumberingPattern.Format(scheme, now, NumberingContext.Empty, last + 1), scheme.AllowManualEntry);
     }
 
-    /// <summary>کدهای پروژه و دیسیپلین برای توکن‌های الگو.</summary>
+    /// <summary>The codes of the project and the discipline for the tokens of a scheme.</summary>
     public async Task<NumberingContext> ContextForAsync(int? projectId, int? disciplineId)
     {
         var project = projectId is int p ? await _context.Projects.AsNoTracking().Where(x => x.ProjectId == p).Select(x => x.ProjectCode)
@@ -92,9 +91,9 @@ public class NumberingService : INumberingService
         int value;
         if (_context.Database.CurrentTransaction != null)
         {
-            // A7 (بدون حفره): فراخوان یک تراکنش بازِ مشترک با ثبت خودِ سند دارد؛ افزایش شمارنده در همان تراکنش انجام می‌شود، پس اگر ثبت سند شکست بخورد
-            // (Rollback) شماره هم برمی‌گردد و حفره‌ای ایجاد نمی‌شود. ردیف شمارنده تا Commit قفل می‌ماند، پس ثبت‌های هم‌زمان سریالی و بدون تکرار هستند.
-            // (فراخوان باید خودش داخل CreateExecutionStrategy().ExecuteAsync باشد؛ اینجا Retry/Commit نمی‌کنیم.)
+            // A7 (no gaps): the caller has an open transaction that also saves the document. The counter is raised in it, so when the save fails the number
+            // goes back too. The counter row stays locked until the commit, so saves at the same time wait for each other and never get the same number. The
+            // caller itself must run inside CreateExecutionStrategy().ExecuteAsync: nothing is retried or committed here.
             value = await IncrementAsync(documentType, scope, config, ambient: true);
         }
         else

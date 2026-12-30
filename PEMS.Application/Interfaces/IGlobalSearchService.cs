@@ -2,14 +2,13 @@
 
 namespace PEMS.Application.Interfaces;
 
-/// <summary>سرویس مشترک Global Search - طبق درخواست: "یک سرویس مشترک ایجاد شود تا همه ماژول‌ها از همان سرویس استفاده کنند و هیچ پیاده‌سازی تکراری وجود نداشته
-/// باشد."</summary>
+/// <summary>The one search service all modules use.</summary>
 public interface IGlobalSearchService
 {
     Task<GlobalSearchResponseDto> SearchAsync(
         string entityType, string query, int page = 1, int pageSize = 20, int? projectId = null);
 
-    // فهرست تمام موجودیت‌هایی که تا این لحظه در سیستم ثبت شده‌اند (برای UI/مستندسازی/تست)
+    // every kind of record that can be searched
     Task<IReadOnlyList<SearchEntityTypeDto>> TypesAsync(CancellationToken ct = default);
 
     // Searches every navigable provider whose access rule the current user passes, page 1 each, and keeps only results that open a page.

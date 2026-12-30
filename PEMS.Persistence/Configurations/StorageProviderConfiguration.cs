@@ -3,8 +3,7 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-/// <summary>حداکثر یک Provider می‌تواند IsDefault=true باشد - با Unique Index فیلترشده (همان الگوی EquipmentCriticalityConfiguration) در سطح دیتابیس تضمین
-/// می‌شود، نه فقط اعتبارسنجی UI.</summary>
+/// <summary>At most one provider is the default: a filtered unique index holds that in the database, not only a check on the page.</summary>
 public sealed class StorageProviderConfiguration() : Mapping<StorageProvider>(builder =>
 {
     builder.HasIndex(x => x.Code)
@@ -18,8 +17,7 @@ public sealed class StorageProviderConfiguration() : Mapping<StorageProvider>(bu
 
 public sealed class StorageRouteConfiguration() : Mapping<StorageRoute>(builder =>
 {
-    // Restrict عمدی - حذف یک StorageProvider هرگز نباید Route های وابسته را زنجیره‌ای حذف کند؛ بند ۱۳ سند صریحاً حذف Provider دارای Route فعال را ممنوع
-    // می‌کند (در سرویس بررسی می‌شود).
+    // Restrict on purpose: deleting a provider never deletes its routes with it; the service refuses to delete one with an active route
     builder.RowOf(x => x.StorageProvider, x => x.Routes);
 
     builder.HasIndex(x => new { x.Module, x.DocumentType })

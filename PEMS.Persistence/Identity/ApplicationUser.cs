@@ -3,8 +3,8 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Persistence.Identity;
 
-/// <summary>کاربر سیستم بر پایه‌ی ASP.NET Core Identity (جدول AspNetUsers). این کلاس مستقل از Entity قدیمی PEMS.Domain.Entities.User است و آن را جایگزین
-/// نمی‌کند؛ جدول قدیمی دست‌نخورده باقی می‌ماند تا Migration های موجود خراب نشوند.</summary>
+/// <summary>A user of the system, on ASP.NET Core Identity (table AspNetUsers). It does not replace the old PEMS.Domain.Entities.User: that table stays as it
+/// is, so the existing migrations keep working.</summary>
 public class ApplicationUser : IdentityUser<int>
 {
     public string FullName { get; set; } = string.Empty;
@@ -26,14 +26,14 @@ public class ApplicationUser : IdentityUser<int>
 
     public DateTime? LastLoginDate { get; set; }
 
-    // کاربرانی که با رمز پیش‌فرض ساخته می‌شوند (مثلاً هنگام ساخت خودکار از Employee) باید در اولین ورود مجبور به تغییر رمز شوند.
+    // a user made with a default password (such as one made from an employee) must change it at the first sign-in
     public bool MustChangePassword { get; set; } = false;
 
-    /// <summary>انقضای رمز موقتِ صادرشده در ریست حساب مدیر (UTC). فقط وقتی با MustChangePassword=true همراه باشد معنا دارد؛ بعد از این زمان ورود با همان رمز
-    /// موقت رد می‌شود و باید مدیر دیگری دوباره ریست کند. null = رمز موقت ندارد (یا قبلاً تغییر داده شده).</summary>
+    /// <summary>When the temporary password of an administrator reset ends (UTC). It counts only together with MustChangePassword; after it a sign-in with that
+    /// password is refused and another administrator must reset again. null: no temporary password, or it was changed.</summary>
     public DateTime? TemporaryPasswordExpiresAt { get; set; }
 
-    /// <summary>بعد از ریست حساب مدیر، passkeyها و کلید authenticator پاک شده‌اند و کاربر باید MFA را دوباره ثبت کند. اجبار واقعی ثبت‌نام در ورود با MFA
-    /// اعمال می‌شود؛ تا آن زمان این پرچم فقط وضعیت را نگه می‌دارد.</summary>
+    /// <summary>After an administrator reset the passkeys and the authenticator key are gone and the user must set up MFA again. The sign-in with MFA enforces
+    /// that; until then this flag only keeps the state.</summary>
     public bool MfaEnrollmentRequired { get; set; }
 }

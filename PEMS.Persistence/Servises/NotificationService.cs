@@ -65,7 +65,7 @@ public class NotificationService : INotificationService
             }
             catch
             {
-                // پخش زنده اختیاری است - شکستش نباید ثبت اعلان را خراب کند
+                // the live message is optional: its failure must not undo the notification
             }
         }
     }

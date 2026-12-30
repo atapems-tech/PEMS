@@ -49,7 +49,7 @@ public static class ReportingPeriod
                 if (to.Value.Date < anchorOrFrom.Value.Date)
                     throw new ArgumentException("The last day of a custom range is before its first.");
 
-                // طبق قرارداد End انحصاری بالا - تاریخ پایانِ کاربر شامل خودش می‌شود، پس یک روز جلوتر می‌رویم تا کل آن روز را در بر بگیرد.
+                // the end is exclusive, and the day the user gave counts as a whole: so one day later
                 return new Range(anchorOrFrom.Value.Date, to.Value.Date.AddDays(1));
             }
 

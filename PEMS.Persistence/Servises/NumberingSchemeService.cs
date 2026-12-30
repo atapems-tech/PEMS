@@ -7,8 +7,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>مدیریت الگوهای شماره‌گذاری اسناد تدارکات. تخصیص خود شماره در NumberingService است؛ این‌جا فقط الگو ذخیره، اعتبارسنجی و پیش‌نمایش می‌شود
-/// (پیش‌نمایش شمارنده را مصرف نمی‌کند).</summary>
+/// <summary>Manages the numbering schemes: saves, checks and previews a scheme (a preview uses no number). NumberingService gives out the numbers.</summary>
 public sealed class NumberingSchemeService(PEMSDbContext db, IDefinitionStore definitions) : INumberingSchemeService
 {
     private Task<IReadOnlyDictionary<string, string>> TypesAsync() => ModuleSettings.MapAsync(definitions, ModuleSettings.NumberingTypes);

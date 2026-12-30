@@ -4,8 +4,7 @@ using PEMS.Persistence.Identity;
 
 namespace PEMS.Persistence.Configurations;
 
-/// <summary>پیکربندی چهار Entity جدید (Permission, RolePermissionGrant, RoleAssignment, AuthorizationAuditLog) در یک فایل - هم‌الگو با
-/// DocumentCoreConfigurations.cs (یک فایل برای یک خانواده‌ی به‌هم‌مرتبط).</summary>
+/// <summary>The tables of access control (Permission, RolePermissionGrant, RoleAssignment, AuthorizationAuditLog), one family in one file.</summary>
 public sealed class PermissionConfiguration() : Mapping<Permission>(builder =>
 {
     builder.HasIndex(x => x.Name).IsUnique();
@@ -18,7 +17,7 @@ public sealed class RolePermissionGrantConfiguration() : Mapping<RolePermissionG
 {
     builder.HasIndex(x => new { x.RoleId, x.PermissionId }).IsUnique();
 
-    // Domain نباید به Persistence.Identity وابسته شود - پیوند FK این‌جا (لایه‌ی Persistence) برقرار می‌شود
+    // the domain may not know Persistence.Identity, so the foreign key is set here
     builder.HasOne<ApplicationRole>()
         .WithMany()
         .HasForeignKey(x => x.RoleId)
@@ -45,15 +44,14 @@ public sealed class RoleAssignmentConfiguration() : Mapping<RoleAssignment>(buil
         .HasForeignKey(x => x.RoleId)
         .OnDelete(DeleteBehavior.Restrict);
 
-    // FK اختیاری به کاربری که تفویض کرده - Restrict تا حذف تفویض‌کننده زنجیره‌ی تفویض‌های تاریخی را پاک نکند
+    // optional key to the user who delegated; Restrict, so deleting that user does not wipe old delegations
     builder.HasOne<ApplicationUser>()
         .WithMany()
         .HasForeignKey(x => x.DelegatedByUserId)
         .OnDelete(DeleteBehavior.Restrict);
 });
 
-/// <summary>«PermissionA CONFLICTS WITH PermissionB» - دو FK مستقل به Permission (نه یک رابطه‌ی خودارجاع)، هرکدام نام محدودیت جداگانه‌ی خودکار EF Core را
-/// می‌گیرند.</summary>
+/// <summary>"PermissionA conflicts with PermissionB": two separate keys to Permission, each with the constraint name EF Core gives it.</summary>
 public sealed class SoDPolicyConfiguration() : Mapping<SoDPolicy>(builder =>
 {
     builder.Length(500, x => x.Description);
@@ -75,6 +73,5 @@ public sealed class AuthorizationAuditLogConfiguration() : Mapping<Authorization
     builder.Length(500, x => x.Reason);
     builder.Length(64, x => x.IpAddress);
 
-    // عمداً بدون FK به ApplicationUser (نه Domain nav نه Persistence Configuration) -
-    // ثبت Audit هرگز نباید به خاطر محدودیت ارجاعی شکست بخورد، دقیقاً هم‌الگو با AuditLog.UserId
+    // no foreign key to ApplicationUser on purpose, as with AuditLog.UserId: writing the audit must never fail on a reference
 });

@@ -1,6 +1,6 @@
 namespace PEMS.Application.Common;
 
-/// <summary>روش‌های بازیابی حساب مدیر.</summary>
+/// <summary>The ways to recover an administrator account.</summary>
 public static class RecoveryMethods
 {
     public const string SecondAdminReset = "SecondAdminReset";
@@ -36,7 +36,7 @@ public static class RecoveryResults
     public const string Failure = "Failure";
 }
 
-/// <summary>کدهای ثابت دلیل شکست.</summary>
+/// <summary>The fixed codes of why a recovery failed.</summary>
 public static class RecoveryFailureReasons
 {
     public const string InvalidCode = "InvalidCode";
@@ -61,7 +61,7 @@ public static class RecoveryFailureReasons
     public static string Normalize(string? reason) => reason != null && Known.Contains(reason) ? reason : Other;
 }
 
-/// <summary>قواعد خالص ثبت رویداد بازیابی: کوتاه‌سازی فیلدها و نرمال‌سازی IP.</summary>
+/// <summary>Rules for recording a recovery event: shortened fields and one spelling of an IP address.</summary>
 public static class RecoveryEventRules
 {
     public const int MaxNameLength = 256;

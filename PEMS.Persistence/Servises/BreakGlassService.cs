@@ -10,10 +10,10 @@ using PEMS.Persistence.Identity;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>پیاده‌سازی <see cref="IBreakGlassService"/>: پنجره‌ی ۱۵ دقیقه‌ای فایل درخواست + توکن اختیاری فروشنده.</summary>
+/// <summary><see cref="IBreakGlassService"/>: the 15 minutes of the request file and the optional token of the vendor.</summary>
 public class BreakGlassService : IBreakGlassService
 {
-    /// <summary>نام نمایشی انجام‌دهنده در ممیزی: اپراتوری که به سیستم فایل سرور دسترسی دارد (کاربر واردشده‌ای وجود ندارد).</summary>
+    /// <summary>Who the audit log names: an operator with access to the server's file system, as nobody is signed in.</summary>
     public const string ServerOperatorActor = "server-operator";
     public const string VendorTokenActor = "vendor-token";
 
@@ -47,7 +47,7 @@ public class BreakGlassService : IBreakGlassService
         if (BreakGlassRules.IsWithinWindow(start, Clock.UtcNow, _options.WindowMinutes))
             return new BreakGlassWindow { IsOpen = true, ExpiresAtUtc = start.AddMinutes(_options.WindowMinutes), VendorTokenAccepted = VendorTokenAccepted };
 
-        // منقضی: فایل حذف می‌شود تا پنجره با همان فایل دوباره باز نشود
+        // too old: the file is deleted, so it cannot open the window again
         DeleteRequestFile("expired");
         return new BreakGlassWindow { VendorTokenAccepted = VendorTokenAccepted };
     }
@@ -68,7 +68,7 @@ public class BreakGlassService : IBreakGlassService
         var target = await _users.FindByIdAsync(targetUserId.ToString());
         var window = GetWindow();
 
-        // مسیر: فایل درخواست باز => فایل؛ وگرنه توکن فروشنده (اگر روشن و معتبر)
+        // the way in: an open request file, else the vendor's token (when switched on and valid)
         var byToken = !window.IsOpen && !string.IsNullOrWhiteSpace(vendorToken) && window.VendorTokenAccepted;
         var method = byToken ? RecoveryMethods.VendorToken : RecoveryMethods.BreakGlass;
         var attempt = Attempt(method, targetUserId, target, ipAddress);
@@ -85,7 +85,7 @@ public class BreakGlassService : IBreakGlassService
         if (!await _users.IsInRoleAsync(target, SystemRoles.SystemAdmin))
             return await Refused(RecoveryFailureReasons.TargetNotAdmin, BreakGlassResetStatus.TargetNotAdmin, target.UserName);
 
-        // یک بار مصرف: پیش از تغییر رمز علامت مصرف گذاشته می‌شود تا دو درخواست هم‌زمان هر دو موفق نشوند
+        // once only: marked as used before the password changes, so two requests at once cannot both succeed
         if (!ConsumeOnce(method, token)) return await Refused(RecoveryFailureReasons.WindowClosed, BreakGlassResetStatus.WindowClosed);
 
         var temporaryPassword = AdminAccountRules.GenerateTemporaryPassword();
@@ -145,7 +145,7 @@ public class BreakGlassService : IBreakGlassService
             catch (IOException) { return false; }
         }
 
-        // حذف فایل درخواست = بستن پنجره؛ فقط اولین درخواست موفق به حذف می‌رسد
+        // deleting the request file closes the window; only the first request that succeeds gets to delete it
         try
         {
             var claimed = RequestFilePath + "." + Guid.NewGuid().ToString("N") + ".used";

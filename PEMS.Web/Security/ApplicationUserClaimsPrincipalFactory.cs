@@ -4,8 +4,7 @@ using PEMS.Persistence.Identity;
 
 namespace PEMS.Web.Security;
 
-/// <summary>هنگام ورود کاربر، یک Claim اضافی برای نام کامل به هویت کاربر اضافه می‌کند تا در Layout (سربرگ سایت) بدون کوئری اضافه به دیتابیس قابل نمایش
-/// باشد.</summary>
+/// <summary>Adds a claim with the full name at sign-in, so the header of the site shows it without a database query.</summary>
 public class ApplicationUserClaimsPrincipalFactory
     : UserClaimsPrincipalFactory<ApplicationUser, ApplicationRole>
 {
@@ -27,8 +26,8 @@ public class ApplicationUserClaimsPrincipalFactory
             "FullName",
             string.IsNullOrWhiteSpace(user.FullName) ? user.UserName ?? "" : user.FullName));
 
-        // این Claim توسط PasswordChangeGateFilter در هر درخواست بررسی می‌شود، نه فقط لحظه‌ی Login. چون ChangePassword موفق باعث RefreshSignInAsync می‌شود،
-        // این Claim خودش تازه می‌ماند - نیازی به کد اضافه نیست.
+        // PasswordChangeGateFilter checks this claim at every request, not only at sign-in. A changed password calls RefreshSignInAsync, which renews the
+        // claim.
         identity.AddClaim(new Claim("MustChangePassword", user.MustChangePassword ? "true" : "false"));
 
         return identity;

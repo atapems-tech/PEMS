@@ -4,8 +4,8 @@ using PEMS.Persistence.Identity;
 
 namespace PEMS.Persistence.Configurations;
 
-/// <summary>عمداً در فایلی جدا از AccessControlConfigurations.cs - این جدول بخشی از موتور Authorization نیست (Visibility یک نگرانی Presentation/Navigation
-/// است)، فقط از همان الگوی FK-بدون-Navigation-Property به ApplicationRole پیروی می‌کند (هم‌الگو با RolePermissionGrant).</summary>
+/// <summary>Apart from AccessControlConfigurations.cs on purpose: what is seen in the menu is no part of authorization. The key to ApplicationRole has no
+/// navigation property, as in RolePermissionGrant.</summary>
 public sealed class NavigationVisibilityOverrideConfiguration() : Mapping<NavigationVisibilityOverride>(builder =>
 {
     builder.HasIndex(x => new { x.RoleId, x.ModuleKey, x.ItemKey }).IsUnique();

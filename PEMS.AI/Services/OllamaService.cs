@@ -46,7 +46,7 @@ public class OllamaService : IOllamaService
 
     public async Task<float[]> GenerateEmbeddingAsync(string text)
     {
-        // متن‌های خیلی طولانی را کوتاه می‌کنیم چون هدف Semantic Search است، نه بازتولید کامل متن
+        // a very long text is cut: it is read for a search by meaning, not to give the whole text back
         var trimmed = text.Length > 4000 ? text[..4000] : text;
 
         var request = new OllamaEmbeddingRequest

@@ -31,8 +31,7 @@
         .ToDictionary(t => t.Key, t => PEMS.UI.Abstractions.TranslatableText.Of(
             ("fa", ModuleSettings.Text(t.Value, "fa")), ("en", ModuleSettings.Text(t.Value, "en")))));
 
-    // طبق PEMS-UI-01 (UI01-007): بج اعلان قبلاً فقط با رویدادهای زنده‌ی SignalR افزایش می‌یافت،
-    // هرگز با تعداد واقعی خوانده‌نشده در بارگذاری اولیه‌ی صفحه مقداردهی نمی‌شد.
+    // the badge starts with the real number of unread notifications; the live events of SignalR only add to it
     var unreadCount = CurrentUser.IsAuthenticated && CurrentUser.UserId.HasValue
         ? await NotificationService.GetUnreadCountAsync(CurrentUser.UserId.Value)
         : 0;
@@ -74,7 +73,7 @@
                     <pems-icon name="bi-palette-fill" css="fs-5" />
                 </pems-link>
                 <pems-dropdown-menu end="true">
-                    @* طبق «PEMS Global Three-Theme Design System»: محصول دقیقاً سه تم قابل‌انتخاب دارد *@
+                    @* the themes a user can choose *@
                     @foreach (var theme in PEMS.Web.Controllers.ThemeController.Themes)
                     {
                         <pems-bullet>
@@ -149,7 +148,7 @@
         </pems-flex>
     </header>
 
-    @* پنل راهنما باید بیرون از <header> باشد (Stacking Context هدر z-index:1030 است؛ در RTL پنل زیر نوار کناری می‌رفت) *@
+    @* The help panel must be outside <header>: that is a stacking context with z-index 1030, and right to left the panel would go under the side bar *@
     @if (contextSettings is not null)
     {
         <pems-context-drawer context-url="@contextUrl" article-url="@contextArticleUrl" index-url="@contextIndexUrl" icon="@contextIcon"

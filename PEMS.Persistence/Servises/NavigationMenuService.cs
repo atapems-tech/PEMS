@@ -8,14 +8,14 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>سایدبار داده‌محور. منو برای همه‌ی کاربران یکسان است (قاعده‌ی نمایش برای هر کاربر جدا در Web ارزیابی می‌شود)، پس یک کش سراسری کافی است و با هر
-/// تغییر مدیر باطل می‌شود. همگام‌سازی کاتالوگ کد فقط افزایشی است و فیلدهای مدیر را بازنویسی نمی‌کند.</summary>
+/// <summary>The sidebar, built from data. The menu is the same for all users (Web decides what each user sees), so one cache is enough; every change by an
+/// administrator empties it. Items from the code are only added: the fields of the administrator are never overwritten.</summary>
 public class NavigationMenuService : INavigationMenuService
 {
     public const string CacheKey = "nav-menu:v1";
     public const string CustomKeyPrefix = "custom.";
 
-    // آیکون Bootstrap Icons: فقط حروف کوچک/رقم/خط تیره (از تزریق کلاس/HTML جلوگیری می‌کند)
+    // a Bootstrap icon: only small letters, digits and dashes, so no class or HTML gets in
     private static readonly Regex IconPattern = new(@"^bi-[a-z0-9-]{1,50}$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
     private static readonly Regex PermissionPattern = new(@"^[A-Za-z][A-Za-z0-9]{0,79}\.[A-Za-z][A-Za-z0-9]{0,39}$",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
@@ -72,7 +72,7 @@ public class NavigationMenuService : INavigationMenuService
                 continue;
             }
 
-            if (!row.IsSystem) continue;   // کلید سفارشی هم‌نام هرگز تصاحب نمی‌شود
+            if (!row.IsSystem) continue;   // a custom item with the same key is never taken over
 
             if (TakeShipped(row, d, earlier.GetValueOrDefault(d.Key), ordered)) changed++;   // no ModifiedDate: the sync is not an administrator
         }
@@ -153,7 +153,7 @@ public class NavigationMenuService : INavigationMenuService
         if (!string.Equals(row.ParentKey, Trim(input.ParentKey), StringComparison.Ordinal))
         {
             row.ParentKey = Trim(input.ParentKey);
-            row.SortOrder = await NextSortOrderAsync(row.ParentKey, ct);   // انتقال به انتهای والد تازه
+            row.SortOrder = await NextSortOrderAsync(row.ParentKey, ct);   // to the end of its new parent
         }
         row.TitleEn = Trim(input.TitleEn);
         row.TitleFa = Trim(input.TitleFa);
@@ -174,9 +174,9 @@ public class NavigationMenuService : INavigationMenuService
             .OrderBy(x => x.SortOrder).ThenBy(x => x.NavigationMenuItemId).ToListAsync(ct);
         var index = siblings.FindIndex(x => x.NavigationMenuItemId == row.NavigationMenuItemId);
         var target = up ? index - 1 : index + 1;
-        if (target < 0 || target >= siblings.Count) return NavigationMenuResult.Ok();   // ابتدای/انتهای فهرست: بدون تغییر
+        if (target < 0 || target >= siblings.Count) return NavigationMenuResult.Ok();   // at the start or the end already: no change
 
-        // شماره‌گذاری دوباره‌ی هم‌والدها (ترتیب‌های تکراری قدیمی هم یکتا می‌شوند)، سپس جابه‌جایی
+        // the items of the parent are numbered anew (old equal numbers become different), then the two change places
         (siblings[index], siblings[target]) = (siblings[target], siblings[index]);
         for (var i = 0; i < siblings.Count; i++)
         {
@@ -254,14 +254,14 @@ public class NavigationMenuService : INavigationMenuService
     {
         parentKey = Trim(parentKey);
         if (parentKey == null)
-            // سطح بالا: بخش‌ها و پیوندها مجازند؛ زیرتیتر فقط داخل بخش معنا دارد
+            // at the top level sections and links are allowed; a subheading makes sense only inside a section
             return row.Kind == NavigationMenuItemKinds.Subheading ? NavigationMenuResult.Fail("Nav_Err_Parent") : null;
 
         if (string.Equals(parentKey, row.Key, StringComparison.OrdinalIgnoreCase)) return NavigationMenuResult.Fail("Nav_Err_Parent");
         var parent = await _ctx.NavigationMenuItems.AsNoTracking().FirstOrDefaultAsync(x => x.Key == parentKey, ct);
         if (parent == null) return NavigationMenuResult.Fail("Nav_Err_Parent");
 
-        // بخش فقط سطح بالا؛ زیرتیتر فقط زیر بخش؛ پیوند زیر بخش یا زیرتیتر
+        // a section only at the top; a subheading only under a section; a link under a section or a subheading
         var ok = row.Kind switch
         {
             NavigationMenuItemKinds.Section => false,

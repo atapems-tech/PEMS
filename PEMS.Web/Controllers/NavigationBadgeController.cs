@@ -5,8 +5,8 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Controllers;
 
-/// <summary>شمارنده‌های سایدبار داده‌محور (JSON). هویت فقط از کوکی؛ هیچ userId/employeeId از ورودی پذیرفته نمی‌شود. شمارش‌های ماژولی فقط برای دارنده‌ی مجوز
-/// همان شمارنده محاسبه می‌شوند (NavigationBadgeService)؛ کلید ناشناخته نادیده گرفته می‌شود.</summary>
+/// <summary>The counters of the sidebar (JSON). The user comes only from the cookie, never from a parameter. A counter of a module is computed only for who has
+/// its permission (NavigationBadgeService); an unknown key is ignored.</summary>
 [Authorize]
 public class NavigationBadgeController : Controller
 {

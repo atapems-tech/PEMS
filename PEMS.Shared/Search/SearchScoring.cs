@@ -13,8 +13,7 @@ public static class SearchScoring
     public const int ScoreFuzzy = 30;
 
     /// <summary>
-    /// امتیاز تطبیق یک مقدار فیلد در برابر عبارت جستجو. هرچه بیشتر، مرتبط‌تر.
-    /// ۰ یعنی هیچ تطبیقی (نه حتی Fuzzy) پیدا نشد.
+    /// How well the value of a field matches the search text; more is better, 0 is no match, not even a fuzzy one.
     /// </summary>
     public static int ComputeFieldScore(string? fieldValue, string query)
     {
@@ -33,8 +32,7 @@ public static class SearchScoring
         if (value.Contains(q, StringComparison.OrdinalIgnoreCase))
             return ScoreContains;
 
-        // Fuzzy: فقط برای عبارات کوتاه (زیر ۲۵ کاراکتر) و وقتی فاصله‌ی ویرایشی کوچک است -
-        // وگرنه محاسبه‌ی Levenshtein روی رشته‌های بلند برای هر ردیف پرهزینه می‌شود
+        // fuzzy only for a short text (up to 25 characters) with few edits: Levenshtein over long texts for every row is too slow
         if (q.Length is >= 2 and <= 25 && value.Length <= 60)
         {
             var maxAllowedDistance = q.Length <= 4 ? 1 : 2;
@@ -46,9 +44,8 @@ public static class SearchScoring
     }
 
     /// <summary>
-    /// بهترین امتیاز وزن‌دار بین چند فیلد (مثلاً TagNumber وزن ۱.۰، Description وزن ۰.۶) -
-    /// یعنی تطبیق روی فیلد مهم‌تر حتی با نوع تطبیق ضعیف‌تر، می‌تواند از تطبیق قوی روی فیلد
-    /// کم‌اهمیت‌تر جلو بزند.
+    /// The best weighted score over several fields (such as TagNumber 1.0 and Description 0.6): a weaker match on an important field can win over a strong
+    /// match on a less important one.
     /// </summary>
     public static int ComputeWeightedScore(string query, params (string? Value, double Weight)[] fields)
     {
@@ -63,8 +60,7 @@ public static class SearchScoring
     }
 
     /// <summary>
-    /// عبارت جستجو را داخل متن با &lt;mark&gt; هایلایت می‌کند (Case Insensitive). اگر تطبیق
-    /// پیدا نشد (مثلاً چون فقط Fuzzy بود)، متن اصلی بدون تغییر برگردانده می‌شود.
+    /// Marks the search text inside the text with &lt;mark&gt;, without regard to case. Without a match (such as a fuzzy one) the text comes back unchanged.
     /// </summary>
     public static string Highlight(string? text, string query)
     {

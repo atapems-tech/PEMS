@@ -152,8 +152,7 @@ public class AccountController(
         var user = await userManager.GetUserAsync(User);
         if (user == null) return RedirectToAction(nameof(Login));
 
-        // اگه مجبور به تغییر رمز هست (رمز پیش‌فرض)، رمز فعلی رو نمی‌دونه لازم باشه بپرسیم؟
-        // چرا، هنوز باید رمز فعلی (همون پیش‌فرض) رو وارد کنه - امنیتی درسته حتی برای رمز پیش‌فرض
+        // a user who must change a default password also gives the current one: that is safer even for a default password
         var result = await userManager.ChangePasswordAsync(user, posted["CurrentPassword"]!, posted["NewPassword"]!);
 
         if (!result.Succeeded)

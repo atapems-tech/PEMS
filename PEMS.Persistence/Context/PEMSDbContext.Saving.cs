@@ -10,8 +10,7 @@ namespace PEMS.Persistence.Context;
 /// row in the audit log.</summary>
 public partial class PEMSDbContext
 {
-    // این دو مقدار توسط یک Middleware ساده در PEMS.Web ابتدای هر Request از روی کاربر لاگین‌شده پر می‌شوند (نه از طریق IHttpContextAccessor داخل خود
-    // Persistence، تا وابستگی اضافه به پکیج‌های ASP.NET Core در این لایه اضافه نشود).
+    // A middleware of PEMS.Web fills these two from the signed-in user at the start of each request, so this layer needs no ASP.NET Core package.
     public int? CurrentUserId { get; set; }
     public string? CurrentUserName { get; set; }
 
@@ -56,7 +55,7 @@ public partial class PEMSDbContext
         return PrepareAuditEntries();
     }
 
-    /// <summary>SecurityEvent فقط‌افزودنی است: ویرایش یا حذف رد می‌شود. تنها فیلد قابل تغییر ForwardedToSiemAt است (علامت تحویل به SIEM).</summary>
+    /// <summary>Security events are only added: an edit or a delete is refused. Only ForwardedToSiemAt may change (the mark that the SIEM got it).</summary>
     private void EnforceSecurityEventAppendOnly()
     {
         foreach (var entry in ChangeTracker.Entries<SecurityEvent>())
@@ -69,7 +68,7 @@ public partial class PEMSDbContext
                 throw new InvalidOperationException("SecurityEvent records are append-only and cannot be modified.");
         }
 
-        // کد بازیابی حذف نمی‌شود و هش/نمک/مالک آن عوض نمی‌شود؛ فقط مصرف یا ابطال (یک بار، از null) ثبت می‌شود.
+        // a recovery code is never deleted and its hash, salt and owner never change; only its use or withdrawal is saved, once, from null
         foreach (var entry in ChangeTracker.Entries<AdminRecoveryCode>())
         {
             if (entry.State == EntityState.Deleted)
@@ -112,7 +111,7 @@ public partial class PEMSDbContext
                     break;
                 case EntityState.Modified:
                     var (changes, afterSave) = Changes(entry);
-                    if (changes.Count + afterSave.Count > 0)   // چیزی واقعاً تغییر نکرده، نیازی به ثبت نیست
+                    if (changes.Count + afterSave.Count > 0)   // nothing really changed: nothing to write
                     {
                         // whose right it is: the role and the permission of a grant that is switched on or off
                         if (IsSensitive(entry)) changes.AddRange(References(entry));
@@ -151,7 +150,7 @@ public partial class PEMSDbContext
     {
         var changes = new List<string>();
         var afterSave = new List<(string Name, string Old)>();
-        // E24: مقادیر محرمانه/فنی هرگز در ممیزی ذخیره نمی‌شوند (قبلاً هش رمز قبل→بعد در ChangedFieldsSummary می‌ماند)
+        // E24: secret and technical values never go into the audit log
         foreach (var property in entry.Properties.Where(p => p.IsModified && !NeverAuditedProperties.Contains(p.Metadata.Name)))
         {
             var name = property.Metadata.Name;
@@ -163,7 +162,7 @@ public partial class PEMSDbContext
         return (changes, afterSave);
     }
 
-    // E24: ایجاد/حذف موجودیت‌های امنیتی (کاربر، نقش کاربر، تخصیص نقش، مجوز نقش) مقدار فیلدهای غیرمحرمانه را هم ثبت می‌کند (چه کسی/چه چیزی/چه زمانی)
+    // E24: adding or deleting a security record (user, role of a user, role assignment, permission of a role) also writes its values that are not secret
     private static bool IsSensitive(EntityEntry entry) => IsSensitive(entry.Entity.GetType().Name);
 
     /// <summary>Whether the audit log says the values of a new row of this entity, and whose right a change of it is.</summary>

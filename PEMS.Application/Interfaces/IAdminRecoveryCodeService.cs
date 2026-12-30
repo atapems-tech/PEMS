@@ -2,7 +2,7 @@ using PEMS.Application.DTOs;
 
 namespace PEMS.Application.Interfaces;
 
-/// <summary>کدهای بازیابی یکبارمصرف حساب مدیر.</summary>
+/// <summary>The one-time recovery codes of an administrator.</summary>
 public interface IAdminRecoveryCodeService
 {
     Task<RecoveryCodeSetResult> GenerateAsync(int userId, CancellationToken ct = default);

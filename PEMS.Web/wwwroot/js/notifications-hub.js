@@ -1,10 +1,10 @@
-// اعلان‌های لحظه‌ای (SignalR) + همگام‌سازی شمارنده با دیتابیس + اکشن‌های Dismiss/MarkAll
+// Live notifications (SignalR), a counter that follows the database, and the actions dismiss and mark all
 (function () {
     var userId = document.body.getAttribute('data-user-id');
     if (!userId) return;
 
     function setBadge(count) {
-        // شمارنده‌های سایدبار داده‌محور (sidebar-badges.js) هم با هر تغییر اعلان دوباره از سرور خوانده شوند
+        // the counters of the sidebar (sidebar-badges.js) are read again at every change of a notification
         document.dispatchEvent(new CustomEvent('pems:notifications-changed'));
         var badge = document.getElementById('notifBadge');
         if (!badge) return;
@@ -13,7 +13,7 @@
         badge.classList.toggle('d-none', count <= 0);
     }
 
-    // شمارنده‌ی مرجع همیشه از سرور (دیتابیس) می‌آید؛ شمارش محلی (+1) قابل اتکا نیست
+    // the number always comes from the server; counting here (+1) is not reliable
     function refreshCount() {
         return fetch('/x/notification-unread-count', { cache: 'no-store', credentials: 'same-origin' })
             .then(function (r) { return r.ok ? r.json() : null; })
@@ -42,7 +42,7 @@
         var btn = e.target.closest('#notifDropdownBody [data-notif-action]');
         if (!btn) return;
         e.preventDefault();
-        e.stopPropagation(); // منوی کشویی باز بماند
+        e.stopPropagation(); // the menu stays open
 
         var action = btn.getAttribute('data-notif-action');
         if (action === 'dismiss') {
@@ -64,7 +64,7 @@
 
     if (typeof signalR === 'undefined') { refreshCount(); return; }
 
-    // هویت از کوکی احراز هویت در سرور استخراج می‌شود؛ هیچ userId ای از کلاینت فرستاده نمی‌شود
+    // the server takes the user from the sign-in cookie; no user id is sent from here
     var connection = new signalR.HubConnectionBuilder()
         .withUrl('/hubs/notifications')
         .withAutomaticReconnect()
@@ -77,10 +77,10 @@
 
     connection.on('UnreadCountChanged', setBadge);
 
-    // اعلان‌هایی که هنگام قطع بودن اتصال رسیده‌اند: بعد از Reconnect شمارنده از سرور بازیابی می‌شود
+    // for notifications that came while the connection was lost
     connection.onreconnected(refreshCount);
 
     connection.start()
         .then(refreshCount)
-        .catch(function () { /* اتصال زنده اختیاری است - نبودش نباید کار کاربر را مختل کند */ });
+        .catch(function () { /* the live connection is optional: the page works without it */ });
 })();

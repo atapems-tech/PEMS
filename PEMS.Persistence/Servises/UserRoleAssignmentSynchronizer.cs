@@ -5,8 +5,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>هر ردیف AspNetUserRoles یک RoleAssignment(Direct, Global, بدون تاریخ) متناظر دارد («آینه»). این سرویس همان قرارداد را در زمان تغییر نقش‌ها (و نه
-/// فقط در Startup) حفظ می‌کند. هیچ جدول/سیستم مجوز تازه‌ای نیست.</summary>
+/// <summary>Every row of AspNetUserRoles has a mirror: a role assignment that is direct, global and without dates. This service keeps that true whenever roles
+/// change, not only at start.</summary>
 public class UserRoleAssignmentSynchronizer : IUserRoleAssignmentSynchronizer
 {
     public const string MirrorReason = "IdentityRoleMirror";
@@ -14,7 +14,7 @@ public class UserRoleAssignmentSynchronizer : IUserRoleAssignmentSynchronizer
 
     public UserRoleAssignmentSynchronizer(PEMSDbContext ctx) => _ctx = ctx;
 
-    /// <summary>تخصیص «آینه‌ای»: Direct + Global + بدون ScopeValue + بدون بازه‌ی زمانی (Reason خالی = ساخته‌ی Seeder قدیمی، یا IdentityRoleMirror).</summary>
+    /// <summary>A mirror: direct, global, without ScopeValue and dates (an empty Reason is from the old seeder, else IdentityRoleMirror).</summary>
     private static bool IsMirror(RoleAssignment a) =>
         a.AssignmentType == "Direct" && a.ScopeType == "Global" && a.ScopeValue == null
         && a.EffectiveFrom == null && a.EffectiveTo == null && a.DelegatedByUserId == null
@@ -28,7 +28,7 @@ public class UserRoleAssignmentSynchronizer : IUserRoleAssignmentSynchronizer
 
         foreach (var a in assignments.Where(a => a.IsActive && IsMirror(a) && !roleIds.Contains(a.RoleId)))
         {
-            a.IsActive = false;                     // غیرفعال‌سازی، نه حذف (تاریخچه حفظ می‌شود)
+            a.IsActive = false;                     // switched off, not deleted: the history stays
             a.EffectiveTo = Clock.Now;
             a.Reason = MirrorReason;
             changes++;

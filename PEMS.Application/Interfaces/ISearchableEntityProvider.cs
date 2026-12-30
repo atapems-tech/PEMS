@@ -5,10 +5,10 @@ namespace PEMS.Application.Interfaces;
 /// <summary>An entity the global search can find: implement this and register it (AddScoped&lt;ISearchableEntityProvider, XProvider&gt;).</summary>
 public interface ISearchableEntityProvider
 {
-    // شناسه‌ی یکتای نوع موجودیت - همونی که Frontend توی data-search-type="..." می‌فرسته
+    // the unique id of the kind of record, which the page sends in data-search-type="..."
     string EntityType { get; }
 
-    // نام قابل‌نمایش برای فهرست انواع موجودیت‌های قابل‌جستجو (مثلاً برای UI انتخاب دامنه‌ی جستجو)
+    // the name shown in the list of kinds that can be searched
     string DisplayName { get; }
 
     // The security contract - the rule of the page the results open.

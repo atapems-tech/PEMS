@@ -33,7 +33,7 @@ public static class IdentitySeeder
             EmailConfirmed = true,
             FullName = "System Administrator",
             IsActive = true,
-            // رمز پیش‌فرض مستندشده باید اجبار به تغییر داشته باشه - دقیقاً همون الگویی که برای کاربران ساخته‌شده از Employee داریم
+            // the documented default password must be changed, as for users made from an employee
             MustChangePassword = true
         };
 

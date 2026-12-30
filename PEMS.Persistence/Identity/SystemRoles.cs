@@ -1,7 +1,7 @@
 namespace PEMS.Persistence.Identity;
 
-/// <summary>نام‌های ثابت نقش‌هایی که خود پلتفرم به نام می‌پرسد؛ به جای رشته‌ی خام در کد استفاده شود. فهرست نقش‌های پایه با عنوان و توضیح در تعریف
-/// platform-roles (مجموعه‌مجوز ماژول admin) است، نه اینجا.</summary>
+/// <summary>The names of the roles the platform itself asks for. The list of the basic roles, with titles and descriptions, is in the definition platform-roles
+/// (the permission set of the module admin), not here.</summary>
 public static class SystemRoles
 {
     public const string SystemAdmin = "SystemAdmin";

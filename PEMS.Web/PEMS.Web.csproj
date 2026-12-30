@@ -18,12 +18,12 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
 
-    <!-- Background Jobs: طبق سند - جایگزین Task.Run بدون Persistence/Retry برای پردازش AI -->
+    <!-- Background jobs that are stored and tried again, for the work of the AI -->
     <PackageReference Include="Hangfire.AspNetCore" Version="1.8.14" />
     <PackageReference Include="QuestPDF" Version="2025.7.0" />
     <PackageReference Include="Hangfire.SqlServer" Version="1.8.14" />
 
-    <!-- Structured Logging: طبق سند - جایگزین Logging پیش‌فرض برای عیب‌یابی و ممیزی بهتر در Production -->
+    <!-- Structured logs, for finding faults and for audits in production -->
     <PackageReference Include="Serilog.AspNetCore" Version="9.0.0" />
     <PackageReference Include="Serilog.Sinks.File" Version="6.0.0" />
   </ItemGroup>
