@@ -376,7 +376,8 @@
                     "label": { "en": "Recalculate risk", "fa": "محاسبه‌ی دوباره‌ی ریسک" },
                     "href": "/f/vendor-recalculate-risk?id={{vendorId}}",
                     "icon": "bi-arrow-repeat",
-                    "modal": true
+                    "modal": true,
+                    "permission": "Vendors.Edit"
                   },
                   {
                     "label": { "en": "Set qualification", "fa": "تعیین صلاحیت" },
@@ -385,7 +386,13 @@
                     "modal": true,
                     "permission": "Vendors.Edit"
                   },
-                  { "label": { "en": "Edit vendor", "fa": "ویرایش فروشنده" }, "href": "/f/vendor/{{vendorId}}", "icon": "bi-pencil", "primary": true }
+                  {
+                    "label": { "en": "Edit vendor", "fa": "ویرایش فروشنده" },
+                    "href": "/f/vendor/{{vendorId}}",
+                    "icon": "bi-pencil",
+                    "primary": true,
+                    "permission": "Vendors.Edit"
+                  }
                 ]
               }
             },
