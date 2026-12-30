@@ -133,7 +133,17 @@
         { "slug": "under-review", "title": { "en": "Under review", "fa": "در حال بازبینی" } },
         { "slug": "approved", "title": { "en": "Approved", "fa": "تأییدشده" } },
         { "slug": "superseded", "title": { "en": "Superseded", "fa": "جایگزین‌شده" }, "final": true }
-      ]
+      ],
+      "data-words": {
+        "READY": { "en": "Ready", "fa": "آماده" },
+        "PARTIAL": { "en": "Partial", "fa": "ناقص" },
+        "PARTIALLY_READY": { "en": "Partly ready", "fa": "تا حدی آماده" },
+        "NOT_READY": { "en": "Not ready", "fa": "آماده نیست" },
+        "INSUFFICIENT_DATA": { "en": "Not enough data", "fa": "داده ناکافی" },
+        "NOT_APPLICABLE": { "en": "Not applicable", "fa": "کاربرد ندارد" },
+        "CALCULATED": { "en": "Calculated", "fa": "محاسبه‌شده" },
+        "SIMULATED": { "en": "Simulated", "fa": "شبیه‌سازی‌شده" }
+      }
     },
     "access": {
       "functions-of-an-asset": {
@@ -352,7 +362,7 @@
                       { "key": "cancelledCount", "header": { "en": "Cancelled", "fa": "لغوشده" }, "width": 100, "type": "number" },
                       { "key": "insufficientDataCount", "header": { "en": "Insufficient data", "fa": "داده ناکافی" }, "width": 120, "type": "number" },
                       { "key": "compliancePercent", "header": { "en": "Compliance (%)", "fa": "انطباق (٪)" }, "width": 120, "type": "number" },
-                      { "key": "dataStatus", "width": 120 },
+                      { "key": "dataStatus", "width": 120, "labels": { "use": "reliability.data-words" } },
                       { "key": "dataStatusReason", "header": { "en": "Reason", "fa": "دلیل" }, "width": 260 }
                     ]
                   },
@@ -374,7 +384,7 @@
                       { "key": "totalWorkOrdersInPeriod", "header": { "en": "Work orders in the period", "fa": "دستور کار در دوره" }, "width": 170, "type": "number" },
                       { "key": "emergencyWorkRatioPercent", "header": { "en": "Emergency ratio (%)", "fa": "نسبت اضطراری (٪)" }, "width": 150, "type": "number" },
                       { "key": "emergencyWorkOrderCount", "header": { "en": "Emergency work orders", "fa": "دستور کار اضطراری" }, "width": 160, "type": "number" },
-                      { "key": "dataStatus", "width": 120 }
+                      { "key": "dataStatus", "width": 120, "labels": { "use": "reliability.data-words" } }
                     ]
                   },
                   {
@@ -444,8 +454,13 @@
                     "settings": { "variant": "minimal", "pageSize": 5 },
                     "idField": "foundationStatus",
                     "columns": [
-                      { "key": "foundationStatus", "header": { "en": "Foundation", "fa": "زیرساخت" } },
-                      { "key": "liveTelemetryStatus", "header": { "en": "Live telemetry", "fa": "تله‌متری زنده" }, "width": 160 },
+                      { "key": "foundationStatus", "header": { "en": "Foundation", "fa": "زیرساخت" }, "labels": { "use": "reliability.data-words" } },
+                      {
+                        "key": "liveTelemetryStatus",
+                        "header": { "en": "Live telemetry", "fa": "تله‌متری زنده" },
+                        "width": 160,
+                        "labels": { "use": "reliability.data-words" }
+                      },
                       { "key": "monitoringPointCount", "header": { "en": "Points", "fa": "نقاط" }, "width": 90, "type": "number" },
                       { "key": "readingCount", "header": { "en": "Readings", "fa": "قرائت‌ها" }, "width": 100, "type": "number" }
                     ]
@@ -457,8 +472,13 @@
                     "settings": { "variant": "minimal", "pageSize": 5 },
                     "idField": "engineStatus",
                     "columns": [
-                      { "key": "engineStatus", "header": { "en": "Engine", "fa": "موتور" } },
-                      { "key": "productionModelStatus", "header": { "en": "Production model", "fa": "مدل تولید" }, "width": 160 },
+                      { "key": "engineStatus", "header": { "en": "Engine", "fa": "موتور" }, "labels": { "use": "reliability.data-words" } },
+                      {
+                        "key": "productionModelStatus",
+                        "header": { "en": "Production model", "fa": "مدل تولید" },
+                        "width": 160,
+                        "labels": { "use": "reliability.data-words" }
+                      },
                       { "key": "modelCount", "header": { "en": "Models", "fa": "مدل‌ها" }, "width": 90, "type": "number" },
                       { "key": "validatedModelCount", "header": { "en": "Validated", "fa": "اعتبارسنجی‌شده" }, "width": 130, "type": "number" },
                       { "key": "resultCount", "header": { "en": "Results", "fa": "نتایج" }, "width": 90, "type": "number" },
@@ -1487,7 +1507,8 @@
                       "source": "kpi-document-totals",
                       "columns": { "documents": "documents", "documentsInReview": "documentsInReview", "documentsRejected": "documentsRejected" }
                     }
-                  }
+                  },
+                  { "compute": { "repeatDays": "settings['reliability.settings']['repeat-gap-days']" } }
                 ]
               }
             },
@@ -1693,6 +1714,7 @@
                   "availabilityCount": { "source": "kpi-period-totals", "column": "availabilityCount", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
                   "availability": { "source": "kpi-period-totals", "column": "availability", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
                   "repeatGroups": { "source": "kpi-period-totals", "column": "repeatGroups", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
+                  "repeatDays": { "source": "kpi-period-totals", "column": "repeatDays", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
                   "criticalEquipment": { "source": "kpi-period-totals", "column": "criticalEquipment", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
                   "criticalUncovered": { "source": "kpi-period-totals", "column": "criticalUncovered", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
                   "equipment": { "source": "kpi-period-totals", "column": "equipment", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" } },
@@ -1817,7 +1839,9 @@
                       "detail": [{ "when": "figures.fleetEquipment > 0", "en": "all-time, active failure records", "fa": "از ابتدا، رکوردهای خرابی فعال" }]
                     }
                   },
-                  { "columns": { "key": "'repeat_failure_groups'", "number": "figures.repeatGroups", "detail": { "en": "90-day window", "fa": "پنجره ۹۰ روزه" } } },
+                  {
+                    "columns": { "key": "'repeat_failure_groups'", "number": "figures.repeatGroups", "detail": { "en": "{repeatDays}-day window", "fa": "پنجره {repeatDays} روزه" } }
+                  },
                   {
                     "columns": {
                       "key": "'uncovered_critical_equipment'",
@@ -2006,8 +2030,8 @@
                       { "key": "name", "label": { "en": "Equipment class", "fa": "کلاس تجهیز" } },
                       "code",
                       { "key": "equipmentCount", "label": { "en": "Equipment", "fa": "تجهیز" } },
-                      { "key": "fmeaReadiness", "label": { "en": "FMEA readiness", "fa": "آمادگی FMEA" } },
-                      { "key": "rcmReadiness", "label": { "en": "RCM readiness", "fa": "آمادگی RCM" } },
+                      { "key": "fmeaReadiness", "label": { "en": "FMEA readiness", "fa": "آمادگی FMEA" }, "labels": { "use": "reliability.data-words" } },
+                      { "key": "rcmReadiness", "label": { "en": "RCM readiness", "fa": "آمادگی RCM" }, "labels": { "use": "reliability.data-words" } },
                       { "key": "strategyTypeCount", "label": { "en": "Strategy types", "fa": "انواع استراتژی" } },
                       { "key": "approvedFMEACount", "label": { "en": "Approved FMEAs", "fa": "FMEA تأییدشده" } },
                       { "key": "draftFMEACount", "label": { "en": "Draft FMEAs", "fa": "FMEA پیش‌نویس" } },
@@ -2130,7 +2154,6 @@
                     "idField": "rcmAnalysisId",
                     "title": { "en": "RCM analyses", "fa": "تحلیل‌های RCM" },
                     "columns": [
-                      { "key": "rcmAnalysisId", "header": { "en": "RCM", "fa": "RCM" }, "width": 80, "type": "number" },
                       { "key": "revision", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70, "type": "number" },
                       { "field": "statusText", "width": 120 },
                       { "key": "preparedBy", "width": 130 },
@@ -2318,9 +2341,9 @@
                         { "key": "failureEffectCount", "header": { "en": "Effects", "fa": "اثرات" }, "width": 90, "type": "number" },
                         { "key": "failureConsequenceCount", "header": { "en": "Consequences", "fa": "پیامدها" }, "width": 110, "type": "number" },
                         { "key": "strategyTypeCount", "header": { "en": "Strategy types", "fa": "انواع استراتژی" }, "width": 110, "type": "number" },
-                        { "key": "fmeaReadiness", "header": { "en": "FMEA", "fa": "FMEA" }, "width": 130 },
+                        { "key": "fmeaReadiness", "header": { "en": "FMEA", "fa": "FMEA" }, "width": 130, "labels": { "use": "reliability.data-words" } },
                         { "key": "approvedFMEACount", "header": { "en": "Approved FMEAs", "fa": "FMEA تأییدشده" }, "width": 120, "type": "number" },
-                        { "key": "rcmReadiness", "header": { "en": "RCM", "fa": "RCM" }, "width": 130 },
+                        { "key": "rcmReadiness", "header": { "en": "RCM", "fa": "RCM" }, "width": 130, "labels": { "use": "reliability.data-words" } },
                         { "key": "approvedRCMCount", "header": { "en": "Approved RCMs", "fa": "RCM تأییدشده" }, "width": 120, "type": "number" },
                         { "width": 100, "actions": [{ "key": "open", "url": "/p/rcm-fmea-class?id={id}" }] }
                       ]

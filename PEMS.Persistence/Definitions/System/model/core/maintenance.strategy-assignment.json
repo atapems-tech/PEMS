@@ -264,20 +264,37 @@
         "width": 90,
         "buttons": [
           { "key": "open", "url": "/p/strategy-details?id={raw.maintenanceStrategyId}" },
-          { "key": "create-plan", "url": "/f/maintenance-plan-create/{id}", "label": { "en": "Create maintenance plan", "fa": "ایجاد برنامه نگهداری" } }
+          {
+            "key": "create-plan",
+            "url": "/f/maintenance-plan-create/{id}",
+            "label": { "en": "Create maintenance plan", "fa": "ایجاد برنامه نگهداری" },
+            "showWhen": "row.canPlan == true"
+          }
         ],
         "buttonsWidth": 120,
         "args": { "id": "strategy-tag-assignments", "title": null },
         "rows": {
           "permission": "MaintenanceStrategy.View",
-          "fields": ["strategy", "overrideStatus", { "name": "equipment", "hidden": true }],
+          "fields": ["strategy", "overrideStatus", { "name": "equipment", "hidden": true }, { "name": "status", "hidden": true }],
           "where": { "equipment": "param:equipmentId", "is-active": true },
           "sort": ["strategy"],
           "lookups": [
             { "name": "strategyType", "field": "strategy", "label": "strategy-type", "labelAccess": "grid" },
-            { "name": "strategyVersion", "field": "strategy", "label": "version-number", "labelAccess": "grid" }
+            {
+              "name": "strategyVersion",
+              "field": "strategy",
+              "label": "version-number",
+              "labelAccess": "grid",
+              "columns": { "strategyKind": "strategy-type", "strategyStatus": "status", "strategyActive": "is-active" }
+            }
           ],
           "counts": { "use": "counts" },
+          "computed": [
+            {
+              "name": "canPlan",
+              "expression": "row.status == 'Active' and row.strategyActive == true and row.strategyStatus in ['Approved', 'Active'] and row.strategyKind in ['Preventive', 'Predictive', 'CBM', 'FailureFinding']"
+            }
+          ],
           "as": { "maintenanceStrategyId": "strategy" }
         }
       },
@@ -289,7 +306,19 @@
           { "key": "name", "width": 240 },
           { "key": "class", "width": 180, "header": { "en": "Class", "fa": "کلاس" } },
           { "key": "criticality", "header": { "en": "Criticality", "fa": "بحرانی بودن" } },
-          { "key": "conflict", "width": 200, "header": { "en": "Conflict", "fa": "تداخل" } },
+          {
+            "key": "conflict",
+            "width": 200,
+            "header": { "en": "Conflict", "fa": "تداخل" },
+            "labels": {
+              "None": { "en": "No conflict", "fa": "بدون تداخل" },
+              "AlreadyAssigned": { "en": "Already assigned", "fa": "از قبل تخصیص یافته" },
+              "ConflictingStrategy": { "en": "Another strategy is assigned", "fa": "استراتژی دیگری تخصیص یافته" },
+              "CriticalityBlocks": { "en": "Criticality does not allow it", "fa": "بحرانیت اجازه نمی‌دهد" },
+              "NotFound": { "en": "Not found", "fa": "یافت نشد" },
+              "TagClassMismatch": { "en": "Class differs", "fa": "کلاس متفاوت است" }
+            }
+          },
           { "key": "willReceive", "type": "bool", "header": { "en": "Will Receive", "fa": "دریافت خواهد کرد" } }
         ],
         "width": 110,
@@ -641,7 +670,7 @@
                 "name",
                 { "key": "equipmentClassName", "label": { "en": "Class", "fa": "کلاس" } },
                 { "key": "areaUnit", "label": { "en": "Area / unit", "fa": "ناحیه / واحد" } },
-                { "key": "criticalityClass", "label": { "en": "Criticality", "fa": "بحرانیت" } }
+                { "key": "criticalityClass", "label": { "en": "Criticality", "fa": "بحرانیت" }, "labels": { "Unrated": { "en": "Unrated", "fa": "ارزیابی‌نشده" } } }
               ]
             },
             { "id": "strategy-tag-assignments", "component": "def:strategy-tag-assignments", "inputs": { "asked": "?f.equipmentId={{params.equipmentId|url}}" } },

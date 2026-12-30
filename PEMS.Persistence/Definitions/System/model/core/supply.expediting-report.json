@@ -23,7 +23,7 @@
         "precision": 5,
         "slug": "before-order-pct",
         "type": "decimal",
-        "title": { "fa": "پیشرفت پیش از سفارش (۲۰٪)", "en": "Before order progress (20%)" },
+        "title": { "fa": "پیشرفت پیش از سفارش", "en": "Before order progress" },
         "min": 0,
         "max": 100,
         "required": true
@@ -32,7 +32,7 @@
         "precision": 5,
         "slug": "after-order-pct",
         "type": "decimal",
-        "title": { "fa": "پیشرفت پس از سفارش (۷۰٪)", "en": "After order progress (70%)" },
+        "title": { "fa": "پیشرفت پس از سفارش", "en": "After order progress" },
         "min": 0,
         "max": 100,
         "required": true
@@ -41,7 +41,7 @@
         "precision": 5,
         "slug": "completion-pct",
         "type": "decimal",
-        "title": { "fa": "پیشرفت تکمیلی (۱۰٪)", "en": "Completion progress (10%)" },
+        "title": { "fa": "پیشرفت تکمیلی", "en": "Completion progress" },
         "min": 0,
         "max": 100,
         "required": true

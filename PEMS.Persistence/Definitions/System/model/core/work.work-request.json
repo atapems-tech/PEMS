@@ -19,7 +19,7 @@
           { "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
           { "name": "statusName", "field": "status" }
         ],
-        "as": { "status": "statusName" }
+        "as": { "state": "status", "status": "statusName" }
       },
       "request-notice": {
         "kind": "notify",
@@ -275,13 +275,14 @@
         "columns": [
           { "key": "requestNumber", "header": { "en": "Request", "fa": "درخواست" }, "width": 155, "href": "/p/work-request-details?id={id}" },
           { "key": "title", "width": 340 },
-          { "key": "status", "width": 125, "type": "badge", "tones": { "Submitted": "info", "Approved": "success", "Rejected": "danger", "Converted": "primary" } },
           {
-            "key": "priority",
-            "width": 105,
+            "key": "status",
+            "width": 125,
             "type": "badge",
-            "tones": { "Low": "neutral", "Normal": "info", "High": "warning", "Urgent": "danger", "Critical": "danger" }
+            "toneField": "state",
+            "tones": { "submitted": "info", "approved": "success", "rejected": "danger", "converted": "primary" }
           },
+          { "key": "priority", "width": 105, "type": "badge", "tones": { "Low": "neutral", "Medium": "info", "High": "warning", "Critical": "danger" } },
           { "key": "requestedBy", "header": { "en": "Requested by", "fa": "درخواست‌دهنده" }, "width": 180 },
           { "key": "requestedDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 130, "type": "date" },
           { "key": "equipmentTag", "width": 145 }
@@ -348,7 +349,7 @@
           { "key": "title", "width": 260 },
           { "key": "status", "width": 110 },
           { "key": "priority", "width": 100 },
-          { "key": "requestedDate", "header": { "en": "Requested", "fa": "درخواست" }, "width": 120, "type": "date" },
+          { "key": "requestedDate", "header": { "en": "Requested", "fa": "تاریخ درخواست" }, "width": 120, "type": "date" },
           { "key": "linkedWorkOrderNo", "header": { "en": "Work order", "fa": "دستور کار" } }
         ],
         "args": { "id": "work-requests", "idField": "workRequestId" },

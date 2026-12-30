@@ -109,7 +109,8 @@
         "title": { "fa": "تحویل شیفت‌هایی که مجوز در آن‌هاست", "en": "Shift handovers that name the permit" },
         "table": "data-grid",
         "columns": [
-          { "key": "handoverId", "header": { "en": "Shift handover", "fa": "تحویل شیفت" }, "sortable": false, "filterable": false },
+          { "key": "handoverDate", "header": { "en": "Shift handover", "fa": "تحویل شیفت" }, "width": 140, "sortable": false, "filterable": false, "type": "date" },
+          { "key": "shiftLabel", "sortable": false, "filterable": false },
           { "key": "status", "width": 120, "sortable": false, "filterable": false },
           { "key": "preparedDate", "header": { "en": "Prepared", "fa": "تاریخ آماده‌سازی" }, "width": 170, "sortable": false, "filterable": false, "type": "datetime" }
         ],
@@ -153,13 +154,7 @@
           { "field": "outgoing-employee", "optionsFrom": "production-employees", "searched": true },
           { "field": "incoming-employee", "optionsFrom": "production-employees", "searched": true },
           { "field": "shift-label", "kind": "text", "maxLength": 100 },
-          {
-            "field": "handover-date",
-            "kind": "text",
-            "messages": { "use": "core.date-and-time" },
-            "placeholder": { "en": "YYYY-MM-DD HH:mm", "fa": "YYYY-MM-DD HH:mm" },
-            "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?"
-          },
+          "handover-date",
           { "field": "notes", "kind": "text", "maxLength": 2000 }
         ]
       },
@@ -474,10 +469,9 @@
         "title": { "fa": "تحویل شیفت‌هایی که مجوز در آن‌هاست", "en": "Shift handovers that name the permit" },
         "permission": "Permit.View",
         "opensRows": true,
-        "fields": ["id", "status", "preparedDate"],
+        "fields": ["id", "handoverDate", "shiftLabel", "status", "preparedDate"],
         "where": { "exists": { "model": "work.shift-handover-item", "match": { "handover": "id" }, "where": { "reference-type": "Permit", "reference": "param:id" } } },
-        "sort": ["id"],
-        "computed": [{ "name": "handoverId", "expression": "row.id" }]
+        "sort": ["id"]
       }
     }
   }

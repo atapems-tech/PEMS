@@ -151,19 +151,17 @@
           {
             "key": "status",
             "type": "badge",
+            "toneField": "state",
             "tones": {
-              "Signed": "success",
-              "Effective": "success",
-              "Completed": "info",
-              "Closed": "info",
-              "UnderReview": "warning",
-              "Terminated": "danger",
-              "Cancelled": "danger",
-              "Draft": "neutral",
-              "Approved": "neutral",
-              "Rejected": "neutral",
-              "Pending": "neutral",
-              "Active": "success"
+              "signed": "success",
+              "effective": "success",
+              "completed": "info",
+              "under-review": "warning",
+              "terminated": "danger",
+              "draft": "neutral",
+              "approved": "neutral",
+              "rejected": "neutral",
+              "active": "success"
             }
           },
           { "key": "purchaseOrdersCount", "header": { "en": "POs", "fa": "سفارش" }, "width": 70, "type": "number" },
@@ -510,14 +508,7 @@
           "success": { "en": "The kick-off meeting was scheduled.", "fa": "جلسه‌ی آغاز به کار برنامه‌ریزی شد." }
         },
         "fields": [
-          {
-            "name": "meetingDate",
-            "label": { "en": "Date and time", "fa": "تاریخ و ساعت" },
-            "required": true,
-            "messages": { "use": "core.date-and-time" },
-            "placeholder": { "en": "YYYY-MM-DD HH:mm", "fa": "YYYY-MM-DD HH:mm" },
-            "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?"
-          },
+          { "name": "meetingDate", "kind": "dateTime", "label": { "en": "Date and time", "fa": "تاریخ و ساعت" }, "required": true },
           { "name": "location", "label": { "en": "Location", "fa": "محل" }, "maxLength": 200 },
           { "name": "agenda", "label": { "en": "Agenda", "fa": "دستور جلسه" }, "maxLength": 2000 }
         ]
@@ -547,15 +538,16 @@
                   {
                     "key": "status",
                     "tone": "neutral",
+                    "toneField": "state",
                     "tones": {
-                      "Draft": "neutral",
-                      "UnderReview": "info",
-                      "Approved": "info",
-                      "Signed": "warning",
-                      "Effective": "success",
-                      "Completed": "neutral",
-                      "Terminated": "danger",
-                      "Rejected": "danger"
+                      "draft": "neutral",
+                      "under-review": "info",
+                      "approved": "info",
+                      "signed": "warning",
+                      "effective": "success",
+                      "completed": "neutral",
+                      "terminated": "danger",
+                      "rejected": "danger"
                     }
                   }
                 ],

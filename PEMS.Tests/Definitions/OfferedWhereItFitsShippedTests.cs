@@ -3,6 +3,7 @@ using PEMS.Application.Common;
 using PEMS.Application.Expressions;
 using PEMS.Application.Numbering;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
@@ -37,6 +38,70 @@ public sealed class OfferedWhereItFitsShippedTests
         Assert.False(Offered(model, url, (field, state)));
         Assert.True(Offered(model, url, (field, "Another")));
     }
+
+    [Theory]
+    [InlineData("quality.itp-line", "/a/qc-itp-notify-hold-point", "state", "pending", "notified")]
+    [InlineData("quality.itp-line", "/a/qc-itp-notify-hold-point", "state", "pending", "passed")]
+    [InlineData("part-catalogue.request", "/f/pc-request-edit?id={id}", "canEdit", true, false)]
+    [InlineData("maintenance.strategy-assignment", "/f/maintenance-plan-create/{id}", "canPlan", true, false)]
+    [InlineData("reliability.condition-point", "/f/reliability-cbm-strategy-create?conditionMonitoringPointId={id}", "cbmStrategyCount", 0, 1)]
+    public void A_button_stands_only_where_its_action_is_accepted(string model, string url, string field, object accepted, object refused)
+    {
+        bool Shown(object value) => Holds((string)Objects(Model(model)["list"]).First(o => (string?)o["url"] == url && o["showWhen"] is not null)["showWhen"]!, (field, value));
+        Assert.True(Shown(accepted));
+        Assert.False(Shown(refused));
+    }
+
+    [Theory]
+    [InlineData("Active", "Approved", "CBM", true, true)]
+    [InlineData("Active", "Draft", "CBM", true, false)]
+    [InlineData("Active", "Active", "Corrective", true, false)]
+    [InlineData("Active", "Active", "CBM", false, false)]
+    [InlineData("Superseded", "Active", "CBM", true, false)]
+    public void A_plan_is_offered_for_an_active_assignment_of_a_usable_strategy(string status, string strategy, string kind, bool active, bool offered)
+    {
+        var asked = (string)Objects(Model("maintenance.strategy-assignment")["list"]).First(o => (string?)(o["name"] as JsonValue) == "canPlan")["expression"]!;
+        Assert.Equal(offered, Holds(asked, ("status", status), ("strategyStatus", strategy), ("strategyKind", kind), ("strategyActive", active)));
+    }
+
+    [Theory]
+    [InlineData("pending", null)]
+    [InlineData("notified", "This line item was already notified.")]
+    [InlineData("passed", "The inspection of this line item is recorded; it is not notified any more.")]
+    [InlineData("failed", "The inspection of this line item is recorded; it is not notified any more.")]
+    public void A_hold_point_is_notified_once_and_not_after_its_inspection(string status, string? refusal)
+    {
+        var deny = Objects(ShippedDefinitions.Payload("action", "qc-itp-notify-hold-point")).First(o => o["deny"] is JsonArray)["deny"];
+        var said = EntityJson.Denied(deny, new Dictionary<string, object?> { ["status"] = status }, new Dictionary<string, string?>(), "sara", []);
+        Assert.Equal(refusal, said?.En);
+        Assert.Equal(refusal is null, string.IsNullOrEmpty(said?.Fa));
+    }
+
+    [Theory]
+    [InlineData("permit-create", "validFrom")]
+    [InlineData("permit-create", "validTo")]
+    [InlineData("contract-schedule-kickoff", "meetingDate")]
+    [InlineData("shift-handover-create", "handoverDate")]
+    [InlineData("gas-test-create", "testedAt")]
+    [InlineData("mmd-create-evaluation-profile", "effectiveFrom")]
+    public void A_date_and_time_is_chosen_from_the_calendar(string form, string field)
+        => Assert.Equal("dateTime", (string?)ShippedDefinitions.Payload("form", form)["fields"]!.AsArray().Single(f => (string?)f!["name"] == field)!["kind"]);
+
+    [Fact]
+    public void No_form_asks_for_a_date_typed_after_a_pattern()
+        => Assert.Empty(ShippedDefinitions.All("form").SelectMany(f => Objects(f.Payload["fields"]).Where(o => ((string?)(o["pattern"] as JsonValue))?.Contains("{4}-") == true)
+            .Select(o => $"{f.Key}: {o["name"]}")));
+
+    [Fact]
+    public void No_two_columns_of_a_list_have_the_same_title()
+        => Assert.Empty(ShippedDefinitions.All("component").Concat(ShippedDefinitions.All("page")).SelectMany(d => Objects(d.Payload).Select(o => o["columns"]).OfType<JsonArray>()
+            .SelectMany(columns => new[] { "en", "fa" }.SelectMany(language => columns.OfType<JsonObject>().Select(c => (string?)((c["header"] as JsonObject)?[language] as JsonValue))
+                .Where(title => !string.IsNullOrWhiteSpace(title)).GroupBy(title => title).Where(g => g.Count() > 1).Select(g => $"{d.Key}: {g.Key}")))).Distinct());
+
+    [Fact]
+    public void No_title_of_a_field_repeats_a_share_of_the_settings()
+        => Assert.Empty(ShippedDefinitions.All("model").SelectMany(m => (m.Payload["fields"] as JsonArray ?? []).OfType<JsonObject>().Select(f => $"{m.Key}: {(f["title"] as JsonObject)?["en"]} {(f["title"] as JsonObject)?["fa"]}"))
+            .Where(title => System.Text.RegularExpressions.Regex.IsMatch(title, @"\([0-9۰-۹.]+ ?[%٪]\)")));
 
     [Fact]
     public void A_frozen_document_is_not_offered_for_edit()

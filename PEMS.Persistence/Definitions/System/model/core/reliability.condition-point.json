@@ -115,8 +115,8 @@
         "layout": "detail-page",
         "permission": "Reliability.View",
         "columns": [
-          { "key": "foundationStatus", "header": { "en": "Foundation", "fa": "زیرساخت" } },
-          { "key": "liveTelemetryStatus", "header": { "en": "Live telemetry", "fa": "تله‌متری زنده" }, "width": 160 },
+          { "key": "foundationStatus", "header": { "en": "Foundation", "fa": "زیرساخت" }, "labels": { "use": "reliability.data-words" } },
+          { "key": "liveTelemetryStatus", "header": { "en": "Live telemetry", "fa": "تله‌متری زنده" }, "width": 160, "labels": { "use": "reliability.data-words" } },
           { "key": "monitoringPointCount", "header": { "en": "Points", "fa": "نقاط" }, "width": 90, "type": "number" },
           { "key": "readingCount", "header": { "en": "Readings", "fa": "قرائت‌ها" }, "width": 100, "type": "number" }
         ],
@@ -193,6 +193,7 @@
             "key": "cbm",
             "label": { "en": "Create CBM strategy", "fa": "ایجاد استراتژی CBM" },
             "url": "/f/reliability-cbm-strategy-create?conditionMonitoringPointId={id}",
+            "showWhen": "row.cbmStrategyCount == 0",
             "method": null
           },
           { "key": "profile", "label": { "en": "Assign profile", "fa": "تخصیص پروفایل" }, "url": "/f/reliability-cm-profile-assign?pointId={id}", "method": null },

@@ -388,7 +388,7 @@
             "width": 120,
             "type": "badge",
             "toneField": "permitType",
-            "tones": { "HotWork": "danger", "ConfinedSpace": "warning", "Electrical": "warning", "Excavation": "info", "WorkingAtHeight": "warning", "General": "neutral" }
+            "tones": { "Hot Work": "danger", "Confined Space": "warning", "Electrical": "warning", "Excavation": "info", "Working at Height": "warning", "Other": "neutral" }
           },
           { "key": "title", "width": 200 },
           {
@@ -419,7 +419,7 @@
             "width": 95,
             "type": "badge",
             "toneField": "priority",
-            "tones": { "Critical": "danger", "High": "warning", "Medium": "info", "Low": "neutral" }
+            "tones": { "Urgent": "danger", "High": "warning", "Medium": "info", "Low": "neutral" }
           },
           { "key": "equipment", "width": 120 },
           { "key": "workOrder", "width": 115 },
@@ -627,20 +627,8 @@
           { "field": "functional-location", "optionsFrom": "permit-locations", "searched": true },
           { "field": "work-order", "optionsFrom": "permit-work-orders", "searched": true },
           { "name": "permitReceiverEmployeeId", "kind": "select", "label": { "en": "Receiver", "fa": "دریافت‌کننده" }, "optionsFrom": "permit-receivers" },
-          {
-            "field": "valid-from",
-            "kind": "text",
-            "placeholder": { "en": "YYYY-MM-DD HH:mm", "fa": "YYYY-MM-DD HH:mm" },
-            "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
-            "messages": { "use": "core.date-and-time" }
-          },
-          {
-            "field": "valid-to",
-            "kind": "text",
-            "placeholder": { "en": "YYYY-MM-DD HH:mm", "fa": "YYYY-MM-DD HH:mm" },
-            "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
-            "messages": { "use": "core.date-and-time" }
-          }
+          "valid-from",
+          "valid-to"
         ]
       },
       "execution-gate-emergency-override": {

@@ -271,7 +271,7 @@
         "record": "permit",
         "fields": [
           { "field": "location" },
-          { "field": "tested-at", "label": { "en": "Tested at (yyyy-MM-dd HH:mm)", "fa": "زمان تست (yyyy-MM-dd HH:mm)" }, "kind": "text", "maxLength": 20 },
+          "tested-at",
           { "field": "instrument-tag", "maxLength": 100 },
           { "name": "instrumentCalibrationDueDate", "kind": "date", "label": { "en": "Instrument calibration due", "fa": "سررسید کالیبراسیون ابزار" } },
           { "name": "o2", "kind": "number", "label": { "en": "O2", "fa": "O2" }, "required": true },
