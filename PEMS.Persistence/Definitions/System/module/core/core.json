@@ -2004,8 +2004,7 @@
                     "inputs": {
                       "id": "studio-places",
                       "label": { "en": "Place in the menu", "fa": "جای مدل در منو" },
-                      "empty": { "en": "The model is not in the menu: its records are reached from other pages.", "fa": "مدل در منو نیست: از صفحه‌های دیگر به رکوردهایش می‌رسند." },
-                      "moveUrl": "/a/designer-move-to"
+                      "empty": { "en": "The model is not in the menu: its records are reached from other pages.", "fa": "مدل در منو نیست: از صفحه‌های دیگر به رکوردهایش می‌رسند." }
                     },
                     "visible": "!isEmpty(params.key) && params.part == 'texts'",
                     "bindings": { "fill": { "source": "/d/designer-menu-cards?f.ref=eq:core:model:{{params.key|url}}@stored&f.list=eq:menu", "into": "items" } }
