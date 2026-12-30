@@ -42,6 +42,7 @@
         "default": 120
       }
     ],
+    "rules": { "validation": [{ "use": "core.in-order", "with": { "low": "matrix-average-from", "high": "matrix-strong-from" } }] },
     "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" } }
   }
 }

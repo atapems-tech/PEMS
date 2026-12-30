@@ -189,6 +189,18 @@
         "max": 1000000,
         "default": 8760
       }
-    ]
+    ],
+    "rules": {
+      "validation": [
+        {
+          "each": [
+            { "low": "criticality-b-from", "high": "criticality-a-from" },
+            { "low": "weibull-intervals-min", "high": "weibull-intervals-ready" },
+            { "low": "weibull-early-below", "high": "weibull-wear-above" }
+          ],
+          "part": { "use": "core.in-order", "with": { "low": "{low}", "high": "{high}" } }
+        }
+      ]
+    }
   }
 }

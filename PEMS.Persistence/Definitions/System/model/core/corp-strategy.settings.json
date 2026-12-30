@@ -63,6 +63,7 @@
         "default": 50
       }
     ],
+    "rules": { "validation": [{ "use": "core.in-order", "with": { "low": "near-threshold", "high": "achieved-threshold" } }] },
     "list": {
       "corp-strategy-settings": {
         "columns": ["title", "titleFa", "mandatoryTotal", "mandatoryShare", "watchTotal", "achievedThreshold", "nearThreshold", "swotAlpha", { "key": "isActive", "width": 90 }],

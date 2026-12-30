@@ -103,6 +103,7 @@
       },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true, "maxLength": 4000 }
     ],
+    "rules": { "validation": [{ "use": "core.in-order", "with": { "low": "alarm-low", "high": "alarm-high" }, "on": "create" }] },
     "access": {
       "everyone": ["read", "create", "edit"],
       "derived": "read",

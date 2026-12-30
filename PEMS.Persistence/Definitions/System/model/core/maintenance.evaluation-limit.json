@@ -26,6 +26,7 @@
       { "slug": "low-inclusive", "type": "bool", "title": { "en": "Low value included", "fa": "شامل مقدار پایین" }, "default": false },
       { "slug": "high-inclusive", "type": "bool", "title": { "en": "High value included", "fa": "شامل مقدار بالا" }, "default": false }
     ],
+    "rules": { "validation": [{ "use": "core.in-order", "with": { "low": "low-value", "high": "high-value" }, "on": "create" }] },
     "list": {
       "mmd-evaluation-limits": {
         "use": "maintenance.tab-list",

@@ -19,6 +19,7 @@
       { "slug": "approved-on", "type": "date", "title": { "fa": "تاریخ تصویب", "en": "Approved on" } },
       { "slug": "status", "type": "status" }
     ],
+    "rules": { "validation": [{ "use": "core.in-order", "with": { "low": "medium-from", "high": "high-from" } }] },
     "list": {
       "erm-criteria": {
         "columns": [{ "key": "title", "width": 280 }, "mediumFrom", "highFrom", "approvedOn", "status"],
