@@ -125,6 +125,26 @@
         return all.length === 1 ? all[0] : null;
     }
 
+    // ---- the focus in a part that is written again
+
+    var USED = 'a[href], button:not([disabled]), summary, input:not([type="hidden"]), select, textarea';
+
+    function linksTo(part, href) {
+        return Array.prototype.filter.call(part.querySelectorAll('a[href]'), function (a) { return a.getAttribute('href') === href; });
+    }
+
+    /** Where the focus is in a part: the address of a link, and its place among what can be used there; null when it is elsewhere. */
+    function focusIn(part) {
+        var active = document.activeElement;
+        return part.contains(active) ? { href: active.getAttribute('href'), at: Array.prototype.indexOf.call(part.querySelectorAll(USED), active) } : null;
+    }
+
+    /** Puts the focus there again; on what took the place of a thing that is gone. */
+    function focusAgain(part, was, options) {
+        var all = part.querySelectorAll(USED), next = (was.href && linksTo(part, was.href)[0]) || all[Math.min(was.at, all.length - 1)];
+        if (next) next.focus(options);
+    }
+
     // ---- start-up
 
     function ready(run) {
@@ -166,6 +186,7 @@
     window.PemsDom = {
         tpl: tpl, slot: slot, text: text, number: number, fmt: fmt, normalize: normalize, linkLabel: linkLabel, markBadge: markBadge, isFa: isFa,
         isRtl: isRtl, valueOf: valueOf, isLocal: isLocal, withQuery: withQuery, token: token, getJson: getJson, getItems: getItems, getPage: getPage,
-        getAll: getAll, postJson: postJson, control: control, controls: controls, ready: ready, mount: mount
+        getAll: getAll, postJson: postJson, control: control, controls: controls, linksTo: linksTo, focusIn: focusIn,
+        focusAgain: focusAgain, ready: ready, mount: mount
     };
 })();

@@ -8,6 +8,7 @@
 
     var FILTER_DELAY = 350;
     // the least width of a flexible column when the grid fits its columns to the window
+    var LEAST_WIDTH = 60;   // what a user can make of a column
     var LEAST = { icon: 42, number: 56, bool: 56, boolean: 56, badge: 92, date: 98, 'due-date': 98 };
 
     function columnOf(c, cfg) {
@@ -162,7 +163,7 @@
     function startResize(g, e, c) {
         e.preventDefault();
         var startX = e.clientX, startWidth = c.width, direction = Dom.isRtl(g.root) ? -1 : 1;
-        function resizeTo(ev) { c.width = Math.max(60, startWidth + (ev.clientX - startX) * direction); redrawColumns(g); }
+        function resizeTo(ev) { setWidth(c, startWidth + (ev.clientX - startX) * direction); redrawColumns(g); }
         function up() { document.removeEventListener('pointermove', resizeTo); document.removeEventListener('pointerup', up); rememberLayout(g); }
         document.addEventListener('pointermove', resizeTo);
         document.addEventListener('pointerup', up);
@@ -179,6 +180,10 @@
         rebuild(g);
         rememberLayout(g);
     }
+
+    function isMovable(g, c) { return !g.singleRow && !keepsWidth(c); }
+
+    function setWidth(c, width) { c.width = Math.max(LEAST_WIDTH, width); }
 
     function makeMovable(g, cell, c, resizer) {
         cell.setAttribute('draggable', 'true');
@@ -225,7 +230,7 @@
         if (!c.sortable) label.disabled = true;
         else label.addEventListener('click', function (e) { toggleSort(g, c.key, e.shiftKey); });
         resizer.addEventListener('pointerdown', function (e) { startResize(g, e, c); });
-        if (!g.singleRow && !keepsWidth(c)) makeMovable(g, cell, c, resizer);
+        if (isMovable(g, c)) makeMovable(g, cell, c, resizer);
         return cell;
     }
 
@@ -251,7 +256,7 @@
         filters.textContent = '';
         if (g.cfg.selectable) {
             var cell = checkCell('dg-hcheck'), box = slot(cell, 'check');
-            box.setAttribute('aria-label', g.T.selectAllMatching || g.T.selected || 'Select all');
+            box.setAttribute('aria-label', g.T.selectLoaded);
             box.addEventListener('change', function () { Grid.selectLoaded(g, box.checked); });
             head.appendChild(cell);
             filters.appendChild(checkCell('dg-fblank'));
@@ -277,7 +282,7 @@
     }
 
     Object.assign(Grid, {
-        FILTER_DELAY: FILTER_DELAY, columnOf: columnOf, layoutOf: layoutOf, snapshot: snapshot, remember: rememberLayout, presentKeys: presentKeys,
+        isMovable: isMovable, setWidth: setWidth, reorder: reorder, FILTER_DELAY: FILTER_DELAY, columnOf: columnOf, layoutOf: layoutOf, snapshot: snapshot, remember: rememberLayout, presentKeys: presentKeys,
         applyView: applyView, resetColumns: resetColumns, visibleCols: visibleCols, rowHeight: rowHeight, layoutColumns: layoutColumns,
         redraw: redrawColumns, rebuild: rebuild, setDensity: setDensity, alignOf: alignOf, pinCell: pinCell, checkCell: checkCell, buildHeader: buildHeader,
         syncHeader: syncHeader, showFilter: showFilter

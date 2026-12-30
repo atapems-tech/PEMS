@@ -44,7 +44,9 @@ aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__cell:empty
 @media (max-width: 48rem) {
     .pems-grid__body.has-pane { grid-template-columns: minmax(0, 1fr); }
 }
-.pems-grid__pin { border: 0; background: transparent; color: var(--pems-text-muted); padding: 0 .35rem; line-height: 1; }
+.pems-grid__pin, .pems-grid__move { border: 0; background: transparent; color: var(--pems-text-muted); padding: 0 .35rem; line-height: 1; }
+.pems-grid__move:disabled { opacity: .35; }
+.pems-grid__width { inline-size: 5rem; }
 .pems-grid__pin::before { content: "\00B7"; }
 .pems-grid__pin[data-pin="start"]::before { content: "\21E4"; color: var(--pems-primary); }
 .pems-grid__pin[data-pin="end"]::before { content: "\21E5"; color: var(--pems-primary); }

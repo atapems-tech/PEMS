@@ -1068,6 +1068,10 @@
       "en": "The automatic stage-skip loop exceeded its limit.",
       "fa": "حلقه‌ی رد شدن خودکار مراحل گردش‌کار از حد مجاز گذشت."
     },
+    "model.changesofModelOnTextField": {
+      "en": "changesOf is a model (module.slug), on a text field that keeps its changes.",
+      "fa": "changesOf یک مدل (module.slug) است، روی فیلد متنی‌ای که تغییرهای آن را نگه می‌دارد."
+    },
     "model.choiceNumberFieldNumberAs": { "en": "A choice of a number field has the number as its value.", "fa": "گزینهٔ یک فیلد عددی، عدد را در value دارد." },
     "model.newValuesTextWithChoices": {
       "en": "newValues, and choices \"used\", are for a text field; newValues stands beside its choices.",
@@ -1390,6 +1394,7 @@
       "fa": "قاعده‌ی یکتایی { fields, message, ignoreEmpty, whenChanged, where } است، با یک فیلد یا بیشتر."
     },
     "record.uniqueTrueOrFalse": { "en": "unique is true or false.", "fa": "unique درست یا نادرست است." },
+    "record.valueChanged": { "en": "changed", "fa": "تغییر کرد" },
     "record.valueCouldNotWorkedOut": { "en": "The value of '{0}' could not be worked out for the record.", "fa": "مقدار «{0}» برای رکورد قابل محاسبه نبود." },
     "record.valueSelectsTemplateRowsNot": {
       "en": "The value that selects the template rows is not valid.",
@@ -1491,7 +1496,7 @@
     "stagedImport.differsFromRecord": { "en": "Differs from the record", "fa": "متفاوت با رکورد موجود" },
     "stagedImport.hasAnotherValue": { "en": "Already has another value", "fa": "از قبل مقدار دیگری دارد" },
     "stagedImport.moreThanOneMatch": { "en": "More than one match", "fa": "بیش از یک مورد منطبق" },
-    "stagedImport.new": { "en": "New", "fa": "جدید" },
+    "stagedImport.new": "texts.new",
     "stagedImport.noChange": { "en": "No change", "fa": "بدون تغییر" },
     "stagedImport.notFound": { "en": "Not found", "fa": "پیدا نشد" },
     "stagedImport.committedBatchImmutableCannotDiscarded": {
@@ -2395,6 +2400,7 @@
     "inputName.cell": { "en": "Cell to look up", "fa": "خانه‌ی مورد جست‌وجو" },
     "inputName.cells": { "en": "Cells of a line", "fa": "خانه‌های سطر" },
     "inputName.changes": { "en": "List of changes", "fa": "فهرست تغییرها" },
+    "inputName.changesOf": { "en": "Changes of records of", "fa": "تغییرهای رکوردهای" },
     "inputName.chars": { "en": "Characters per question", "fa": "تعداد نویسه در هر پرسش" },
     "inputName.check": { "en": "Check", "fa": "بررسی" },
     "inputName.checks": { "en": "Checks", "fa": "بررسی‌ها" },
@@ -3538,6 +3544,17 @@
       "en": "{0} days left",
       "fa": "{0} روز مانده"
     },
+    "ui.grid.selectRow": { "en": "Select row {0}", "fa": "انتخاب ردیف {0}" },
+    "ui.grid.selectLoaded": { "en": "Select the loaded rows", "fa": "انتخاب ردیف‌های بارگذاری‌شده" },
+    "ui.grid.columnBack": { "en": "Move \"{0}\" back by one place", "fa": "بردن «{0}» یک جا به عقب" },
+    "ui.grid.columnOn": { "en": "Move \"{0}\" on by one place", "fa": "بردن «{0}» یک جا به جلو" },
+    "ui.grid.columnWidth": { "en": "Width of \"{0}\"", "fa": "پهنای «{0}»" },
+    "ui.grid.pinColumn": { "en": "Keep \"{0}\" in view: at the start, at the end or not", "fa": "ثابت ماندن «{0}» در دید: در آغاز، در پایان یا هیچ‌کدام" },
+    "ui.grid.viewNotSaved": { "en": "The view was not saved.", "fa": "نما ذخیره نشد." },
+    "ui.grid.viewNotDeleted": { "en": "The view was not deleted.", "fa": "نما حذف نشد." },
+    "ui.grid.viewKeptHere": { "en": "It is kept only in this browser.", "fa": "فقط در همین مرورگر نگه داشته شد." },
+    "ui.grid.replaceRoleView": { "en": "The view \"{0}\" belongs to a role. Replace it for everybody who has the role?", "fa": "نمای «{0}» متعلق به یک نقش است. برای همه‌ی دارندگان این نقش جایگزین شود؟" },
+    "ui.grid.deleteRoleView": { "en": "The view \"{0}\" belongs to a role. Delete it for everybody who has the role?", "fa": "نمای «{0}» متعلق به یک نقش است. برای همه‌ی دارندگان این نقش حذف شود؟" },
     "ui.gridSettings.settings": {
       "en": "Settings",
       "fa": "تنظیمات"

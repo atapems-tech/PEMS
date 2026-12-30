@@ -73,6 +73,11 @@ assert.ok(Grid.isKey('j', { key: 'J' }) && Grid.isKey('j', { key: 'ت', code: 'K
 assert.ok(Grid.isKey('/', { key: '/', code: 'Slash', shiftKey: false }) && !Grid.isKey('/', { key: '؟', code: 'Slash', shiftKey: true }));
 assert.ok(Grid.isKey('?', { key: '؟', code: 'Slash', shiftKey: true }));
 
+// a focused field takes every key, a focused link or button Enter and Space, so a shortcut never presses for it
+const focused = (kind) => ({ closest: (selector) => selector.split(', ').includes(kind) });
+assert.deepStrictEqual([['input', 'j'], ['button', 'Enter'], ['a[href]', ' '], ['button', 'j'], ['div', 'Enter']].map(([kind, key]) => Grid.takesKey(focused(kind), key)),
+    [true, true, true, false, false]);
+
 // a day and its time follow the calendar and the digits of the page
 assert.strictEqual(Grid.plainText({ type: 'datetime' }, '2026-12-29T08:05:00'), '2026-12-29 08:05');
 

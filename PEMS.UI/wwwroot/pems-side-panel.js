@@ -63,18 +63,15 @@
 
     /** The parts of the page that show what the forms change. */
     function partsOf(p) { return p.partIds.map(function (id) { return document.getElementById(id); }).filter(Boolean); }
-    function linksTo(part, href) {
-        return Array.prototype.filter.call(part.querySelectorAll('a[href]'), function (a) { return a.getAttribute('href') === href; });
-    }
 
     /** Marks the links that open the form in the panel. */
     function markCurrent(p) {
         document.querySelectorAll('[data-pems-side-current]').forEach(function (a) { a.removeAttribute('data-pems-side-current'); });
-        if (p.opened) partsOf(p).forEach(function (part) { linksTo(part, p.opened).forEach(function (a) { a.setAttribute('data-pems-side-current', ''); }); });
+        if (p.opened) partsOf(p).forEach(function (part) { window.PemsDom.linksTo(part, p.opened).forEach(function (a) { a.setAttribute('data-pems-side-current', ''); }); });
     }
 
     function focusOn(part, href) {
-        var link = linksTo(part, href)[0];
+        var link = window.PemsDom.linksTo(part, href)[0];
         if (link) link.focus();
         return !!link;
     }
@@ -160,20 +157,7 @@
         });
     }
 
-    var USED = 'a[href], button:not([disabled]), summary, input:not([type="hidden"]), select, textarea', SCROLLED = 'ol, ul';
-
-    /** Where the focus is in a part: the address of a link, and its place among what can be used there; null when it is elsewhere. */
-    function focusIn(part) {
-        var active = document.activeElement;
-        return part.contains(active) ? { href: active.getAttribute('href'), at: Array.prototype.indexOf.call(part.querySelectorAll(USED), active) } : null;
-    }
-
-    /** Puts the focus there again; on what took the place of a thing that is gone. */
-    function focusAgain(part, was) {
-        if (was.href && focusOn(part, was.href)) return;
-        var all = part.querySelectorAll(USED), next = all[Math.min(was.at, all.length - 1)];
-        if (next) next.focus();
-    }
+    var SCROLLED = 'ol, ul';
 
     function keepScroll(old, now) {
         var lists = now.querySelectorAll(SCROLLED);
@@ -189,7 +173,7 @@
     /** Takes the parts of the page from a newer copy of it; the focus stays on the same thing when it is still there. */
     function refreshParts(p, doc) {
         partsOf(p).forEach(function (old) {
-            var now = doc.getElementById(old.id), focused = focusIn(old);
+            var now = doc.getElementById(old.id), focused = window.PemsDom.focusIn(old);
             if (!now) return;
             if (old.pemsGrid) { old.pemsGrid.reload(); return; }   // a grid reads its rows itself
             now = document.importNode(now, true);
@@ -198,7 +182,7 @@
             keepOpen(old, now);
             old.remove();
             if (window.PemsOverlay) window.PemsOverlay.init(now);   // its menus close on Escape again
-            if (focused) focusAgain(now, focused);
+            if (focused) window.PemsDom.focusAgain(now, focused);
         });
         markCurrent(p);
     }
@@ -293,5 +277,5 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scanPanels); else scanPanels();
     }
 
-    return { formKey: formKey, next: nextStep, pageAfter: pageAfter, focusIn: focusIn, focusAgain: focusAgain, attach: attachPanel, start: startPanels };
+    return { formKey: formKey, next: nextStep, pageAfter: pageAfter, attach: attachPanel, start: startPanels };
 });

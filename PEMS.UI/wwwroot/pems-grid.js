@@ -30,7 +30,7 @@
             cols: cfg.columns.map(function (c) { return Grid.columnOf(c, cfg); }), offsets: {},
             state: { sort: [], filters: {}, search: '', density: cfg.density || 'comfortable' },
             pages: {}, inflight: {}, total: null, failed: false, generation: 0, abort: null, logicalPage: 1, small: null,
-            selection: {}, allMatching: false, cursor: -1, paneItem: null, server: { views: [], roles: [], loaded: false }
+            selection: {}, allMatching: false, cursor: -1, awaited: null, paneItem: null, server: { views: [], roles: [], loaded: false }
         };
         PARTS.forEach(function (name) { g.el[name] = slot(g.shell, name); });
         g.pane = g.el.pane;
@@ -67,7 +67,8 @@
             if (ACTS[kind]) ACTS[kind](g, button, kind);
         });
         document.addEventListener('click', function (e) {
-            if (!g.shell.contains(e.target) && !window.PemsDate.inPicker(e)) Grid.closePopovers(g);
+            var outside = e.composedPath().indexOf(g.shell) < 0 && !e.target.closest('dialog');   // the path: a button that redraws its panel is gone by now
+            if (outside && !window.PemsDate.inPicker(e)) Grid.closePopovers(g);
             g.shell.querySelectorAll('.pems-grid__more[open]').forEach(function (d) { if (!d.contains(e.target)) d.removeAttribute('open'); });
         });
         Grid.followScroll(g);

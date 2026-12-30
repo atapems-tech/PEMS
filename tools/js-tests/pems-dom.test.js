@@ -35,6 +35,19 @@ assert.deepStrictEqual(['//host/x', '/\\host', '/a\\b', '/\t/host', '/a\n', 'htt
 assert.strictEqual(Dom.withQuery('/d/x', 'q=1'), '/d/x?q=1');
 assert.strictEqual(Dom.withQuery('/d/x?a=2', 'q=1'), '/d/x?a=2&q=1');
 
+// a part that is read again gives the focus back: to the same link, else to what stands at its place
+const thing = (href) => ({ focused: 0, focus() { this.focused += 1; }, getAttribute: () => href });
+const part = (things) => ({ contains: (x) => things.includes(x), querySelectorAll: (what) => (what === 'a[href]' ? things.filter((t) => t.getAttribute()) : things) });
+const [link, undo, last] = [thing('/f/a'), thing(null), thing(null)];
+context.document.activeElement = undo;
+const was = Dom.focusIn(part([link, undo, last]));
+assert.deepStrictEqual({ ...was }, { href: null, at: 1 });
+const again = [thing('/f/a'), thing(null)];
+Dom.focusAgain(part(again), was);
+Dom.focusAgain(part(again), { href: '/f/a', at: 5 });
+Dom.focusAgain(part(again), { href: '/f/gone', at: 5 });
+assert.deepStrictEqual(again.map((t) => t.focused), [1, 2]);
+assert.strictEqual(Dom.focusIn(part([link])), null);
 (async () => {
     assert.deepStrictEqual((await Dom.getJson('/d/x', { cache: 'no-store' })).items, [1]);
     assert.strictEqual(asked[0].options.cache, 'no-store');

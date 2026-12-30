@@ -215,9 +215,14 @@
                 selectRows = T(t.SelectRows), selectAllMatching = T(t.SelectAllMatching), filter = T(t.Filter), delete = T(t.Delete), more = T(t.More),
                 viewScopeMe = T(t.ViewScopeMe), page = T(t.Page), pageSize = T(t.PageSize), all = T(t.All), resetColumns = T(t.ResetColumns),
                 showing = T(t.Showing), dayOverdue = T(t.DayOverdue), daysOverdue = T(t.DaysOverdue), dueToday = T(t.DueToday), dayLeft = T(t.DayLeft),
-                daysLeft = T(t.DaysLeft), tooMany = T(t.TooMany)
+                daysLeft = T(t.DaysLeft), tooMany = T(t.TooMany),
+                // what no page words itself: names for a screen reader, and what is said about saved views
+                selectRow = Own("selectRow"), selectLoaded = Own("selectLoaded"), columnBack = Own("columnBack"), columnOn = Own("columnOn"),
+                columnWidth = Own("columnWidth"), pinColumn = Own("pinColumn"), viewNotSaved = Own("viewNotSaved"), viewNotDeleted = Own("viewNotDeleted"),
+                viewKeptHere = Own("viewKeptHere"), replaceRoleView = Own("replaceRoleView"), deleteRoleView = Own("deleteRoleView")
             }
         };
         return JsonSerializer.Serialize(config, ConfigJsonOptions);
+        string Own(string name) => T(PEMS.UI.Abstractions.DefaultTexts.Text("ui.grid." + name));
     }
 }

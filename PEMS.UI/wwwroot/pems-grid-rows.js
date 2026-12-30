@@ -80,7 +80,7 @@
 
     function checkBox(g, item, at) {
         var cell = Grid.checkCell('dg-check'), box = slot(cell, 'check');
-        box.setAttribute('aria-label', g.T.selected ? fmt(g.T.selected, at + 1) : 'Row ' + (at + 1));
+        box.setAttribute('aria-label', fmt(g.T.selectRow, at + 1));
         if (!item) { box.disabled = true; return cell; }
         box.checked = !!g.selection[Grid.idOf(g, item)] || g.allMatching;
         box.addEventListener('change', function () { Grid.select(g, Grid.idOf(g, item), box.checked); });
@@ -99,8 +99,29 @@
         return row;
     }
 
+    function rowPlace(row) { return row.getAttribute('aria-rowindex'); }
+
+    /** What the user has in hand in the rows, which a draw writes anew: the control with the focus and the unfolded menu. */
+    function inHand(g) {
+        var rows = Array.prototype.slice.call(g.el.rows.children), active = document.activeElement;
+        var row = rows.filter(function (r) { return r.contains(active); })[0], unfolded = rows.filter(function (r) { return r.querySelector('details[open]'); })[0];
+        return { unfolded: unfolded ? rowPlace(unfolded) : '', focus: row ? { row: rowPlace(row), was: Dom.focusIn(row) } : active === g.el.scroller ? g.awaited : null };
+    }
+
+    /** Gives it back. Without its row the list itself has the focus, never the page; a row that is still read gets it when it comes. */
+    function handBack(g, had) {
+        g.awaited = null;
+        Array.prototype.forEach.call(g.el.rows.children, function (row) {
+            if (rowPlace(row) === had.unfolded && row.querySelector('details')) row.querySelector('details').open = true;
+            if (had.focus && rowPlace(row) === had.focus.row) Dom.focusAgain(row, had.focus.was, { preventScroll: true });
+        });
+        if (!had.focus || g.el.rows.contains(document.activeElement)) return;
+        g.el.scroller.focus({ preventScroll: true });
+        if (g.total === null || Object.keys(g.inflight).length) g.awaited = had.focus;
+    }
+
     function drawRows(g, count) {
-        var height = Grid.rowHeight(g), columns = Grid.visibleCols(g), box = g.el.rows, part = windowOf(g, count, height);
+        var had = inHand(g), height = Grid.rowHeight(g), columns = Grid.visibleCols(g), box = g.el.rows, part = windowOf(g, count, height);
         g.el.spacer.style.blockSize = count * height + 'px';
         box.textContent = '';
         box.style.transform = 'translateY(' + part.first * height + 'px)';
@@ -108,6 +129,7 @@
             var item = Grid.rowAt(g, i);
             box.appendChild(gridRow(g, item, i, columns, height));
         }
+        handBack(g, had);
         g.el.scroller.setAttribute('aria-rowcount', String(count + 1));
         g.el.scroller.setAttribute('aria-colcount', String(columns.length + (g.cfg.selectable ? 1 : 0)));
     }

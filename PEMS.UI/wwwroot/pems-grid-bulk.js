@@ -128,12 +128,16 @@
     function drawBulk(g) {
         var bar = g.el.bulk, count = g.allMatching ? g.total : Object.keys(g.selection).length;
         var actions = g.cfg.bulkActions.filter(function (a) { return fitsPage(a.whenParam); });
+        var holder = slot(bar, 'bulkActions'), had = Dom.focusIn(bar), unfolded = !!holder.querySelector('details[open]');
         bar.hidden = !g.cfg.selectable || (g.bulkBottom ? !actions.length : !count);
-        if (bar.hidden) return;
-        var holder = slot(bar, 'bulkActions');
+        if (bar.hidden) { if (had) g.el.scroller.focus({ preventScroll: true }); return; }
         slot(bar, 'bulkText').textContent = count ? fmt(g.T.selected, count) : g.T.selectRows || 'Select rows to act on them';
         holder.textContent = '';
         (g.bulkBottom ? drawBottom : drawTop)(g, holder, actions, count);
+        if (unfolded && count && holder.querySelector('details')) holder.querySelector('details').open = true;
+        if (!had) return;
+        Dom.focusAgain(bar, had, { preventScroll: true });
+        if (!bar.contains(document.activeElement)) g.el.scroller.focus({ preventScroll: true });
     }
 
     Object.assign(Grid, {
