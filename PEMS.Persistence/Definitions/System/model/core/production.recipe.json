@@ -196,7 +196,7 @@
             "lookups": { "catalogProduct": "production-product.{code} - {name}" },
             "more": { "fields": ["productionProductId", "notes"] }
           },
-          "production-recipe-history": { "title": { "en": "Changes of a production recipe", "fa": "تغییرهای یک فرمول تولید" }, "provider": "record-audit", "also": ["ProductionRecipe"] }
+          "production-recipe-history": { "title": { "en": "Changes of a production recipe", "fa": "تغییرهای یک فرمول تولید" }, "provider": "record-audit", "also": ["ProductionRecipe"], "limit": 500 }
         }
       }
     }
