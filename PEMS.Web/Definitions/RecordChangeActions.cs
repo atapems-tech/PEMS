@@ -218,6 +218,9 @@ public sealed class RecordToggleAction(IServiceScopeFactory scopes) : RecordWrit
         if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return type.NotFound();
         if (await RecordGates.RefusalAsync(services, db, type, p, id, invocation, ct) is { } gated) return gated;
         if (await RefusalTexts.DeniedAsync(services, db, type, p["deny"], current, invocation, ct) is { } denied) return ActionOutcome.Refused(denied);
+        var on = new Dictionary<string, object?>(current, StringComparer.Ordinal) { [name] = true };   // a row that comes back may repeat an active one
+        if (current.GetValueOrDefault(name) is false
+            && await RecordWrites.CheckUniqueAsync(services, db, type, p, on, id, invocation.UserName, ct) is { } taken) return taken;
         var column = RecordSql.Column(type, name);
         await RecordAudit.UpdateAsync(db, type, $"{column} = CASE WHEN {column} = 1 THEN 0 ELSE 1 END{ModelAdoptions.Stamp(type, "@p0")}",
             $"{RecordSql.Column(type, "id")} = @p1", [PEMS.Application.Common.ActorName.Resolve(invocation.UserName), id],

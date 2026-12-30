@@ -126,6 +126,20 @@ public sealed class ModelUniqueSqlTests
             .Any(e => e.Pointer == "/unique/0/own"));
 
     [Fact]
+    public async Task A_row_is_not_switched_on_again_beside_an_active_one_of_the_same_name()
+    {
+        await using var h = await ModelSqlHarness.StartAsync(("ticket", Ticket.Replace("\"ignoreEmpty\": true,", "\"where\": { \"is-active\": true }, \"set\": \"form\",", StringComparison.Ordinal)));
+        async Task<ActionOutcome> Switch(string? id) => await h.RunAsync(new RecordToggleAction(h.Scopes), new JsonObject { ["model"] = h.Key("ticket"), ["rules"] = "form" },
+            new Dictionary<string, string?>(StringComparer.Ordinal) { ["id"] = id });
+        var first = (await h.CreateAsync("ticket", Map, Values("hardware", "A1", "Printer"))).Returned!["id"];
+        Assert.True((await Switch(first)).Ok);
+        var second = (await h.CreateAsync("ticket", Map, Values("hardware", "A2", "Printer"))).Returned!["id"];
+        Assert.False((await Switch(first)).Ok);
+        Assert.True((await Switch(second)).Ok);
+        Assert.True((await Switch(first)).Ok);
+    }
+
+    [Fact]
     public async Task CreateFrom_checks_unique_per_row()
     {
         await using var h = await ModelSqlHarness.StartAsync(("ticket", Ticket), ("template", Template));

@@ -2640,6 +2640,7 @@
       "model": { "type": "string", "description": { "en": "The model (module.slug) this part works on.", "fa": "مدلی (module.slug) که این بخش روی آن کار می‌کند." } },
       "gate": { "type": "string", "description": { "en": "The named row gate of the model (access.gates) the actor must pass.", "fa": "دروازه ردیفی نام‌دار مدل (access.gates) که کنشگر باید از آن بگذرد." } },
       "deny": { "type": "array", "description": { "en": "Rules that refuse the action, each with its message.", "fa": "قاعده‌هایی که کنش را رد می‌کنند، هرکدام با پیام خود." }, "items": { "$ref": "#/inputs/posting.refusal" } },
+      "rules": { "type": "string", "description": { "en": "The rule set of the model whose unique rules a row that becomes active is held to, after the rules without a set.", "fa": "مجموعه قاعده‌ی مدل که قاعده‌های یکتایی آن برای ردیفی که دوباره فعال می‌شود، پس از قاعده‌های بدون مجموعه، بررسی می‌شود." } },
       "note": { "description": { "en": "A note: a text shown beside the result, or one more audit row.", "fa": "یادداشت: متنی کنار نتیجه یا یک ردیف ممیزی دیگر." }, "$ref": "#/inputs/note" }
     } },
     "action:record.update": { "type": "object", "description": { "en": "Changes a record: only the posted fields of map are written. Returns the readable fields of the saved row for the next step.", "fa": "رکورد را ویرایش می‌کند: فقط فیلدهای فرستاده‌شدهٔ map نوشته می‌شوند. فیلدهای خواندنیِ ردیفِ ذخیره‌شده را به گامِ بعد می‌دهد." }, "properties": {

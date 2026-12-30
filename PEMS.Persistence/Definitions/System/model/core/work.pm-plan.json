@@ -282,6 +282,7 @@
             "redirect": "/p/maintenance-plans",
             "handler": "record.toggle",
             "gate": "edit",
+            "rules": "form",
             "deny": [{ "when": "row['is-active'] == true", "message": { "fa": "این برنامه از قبل فعال است.", "en": "This plan is already active." } }]
           }
         }
