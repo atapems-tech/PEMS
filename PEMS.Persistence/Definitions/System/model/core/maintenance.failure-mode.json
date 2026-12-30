@@ -247,6 +247,21 @@
         "title": { "en": "Activate or deactivate failure mode", "fa": "فعال یا غیرفعال کردن حالت خرابی" },
         "save": { "success": { "en": "Failure mode status updated.", "fa": "وضعیت حالت خرابی به‌روزرسانی شد." } }
       }
+    },
+    "sources": {
+      "rcm-mode-rows": {
+        "title": { "en": "Failure modes with their class, causes, effect and consequence", "fa": "حالت‌های خرابی با کلاس، علل، اثر و پیامد" },
+        "fields": [
+          { "name": "equipment-class", "hidden": true },
+          { "name": "causes", "hidden": true },
+          { "name": "effect", "hidden": true },
+          { "name": "consequence", "hidden": true },
+          "id"
+        ],
+        "where": { "is-active": true, "equipment-class": { "null": false } },
+        "sort": ["id"],
+        "as": { "classId": "equipment-class", "causeIds": "causes", "effectId": "effect", "consequenceId": "consequence" }
+      }
     }
   }
 }

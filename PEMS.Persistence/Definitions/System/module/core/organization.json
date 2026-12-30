@@ -100,16 +100,13 @@
         "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
         "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
       },
+      "in-force": { "is-active": true, "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= today())" },
+      "held-now": { "use": "organization.in-force", "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } } },
       "held-now-by": {
         "model": "organization.assignment",
         "match": { "position": "id" },
         "where": { "is-active": true },
-        "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
-      },
-      "held-now": {
-        "is-active": true,
-        "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-        "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
+        "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= today())"
       }
     },
     "access": {
@@ -342,14 +339,7 @@
         "title": { "en": "Organization issues", "fa": "مشکلات ساختار سازمانی" },
         "payload": {
           "screen": { "module": "organization", "slug": "issues" },
-          "shared": {
-            "primary-now": {
-              "is-active": true,
-              "is-primary": true,
-              "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-              "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
-            }
-          },
+          "shared": { "primary-now": { "use": "organization.held-now", "is-primary": true } },
           "pages": {
             "organization-issues": {
               "parts": {
@@ -575,7 +565,7 @@
                       "on": "id",
                       "measure": "list",
                       "field": "position",
-                      "where": { "is-active": true, "is-primary": true, "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())" }
+                      "where": { "use": "organization.in-force", "is-primary": true }
                     },
                     {
                       "name": "primaryPositionTitle",
@@ -584,7 +574,7 @@
                       "on": "id",
                       "measure": "list",
                       "text": "{position.title}",
-                      "where": { "is-active": true, "is-primary": true, "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())" }
+                      "where": { "use": "organization.in-force", "is-primary": true }
                     }
                   ],
                   "computed": [
@@ -639,14 +629,7 @@
                     {
                       "name": "activeEmployeesWithPrimaryPosition",
                       "fn": "count",
-                      "where": {
-                        "exists": {
-                          "model": "organization.assignment",
-                          "match": { "employee": "id" },
-                          "where": { "is-active": true, "is-primary": true },
-                          "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
-                        }
-                      }
+                      "where": { "exists": { "use": "organization.held-now-by", "match": { "position": null, "employee": "id" }, "where": { "is-primary": true } } }
                     },
                     { "name": "activeEmployeesWithoutPersonnelCode", "fn": "count", "where": { "$expr": "isEmpty(row['personnel-code'])" } },
                     {
@@ -654,12 +637,7 @@
                       "fn": "count",
                       "where": {
                         "exists": { "model": "core.user", "match": { "employee-id": "id" }, "where": { "is-active": true } },
-                        "notExists": {
-                          "model": "organization.assignment",
-                          "match": { "employee": "id" },
-                          "where": { "is-active": true, "is-primary": true },
-                          "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
-                        }
+                        "notExists": { "use": "organization.held-now-by", "match": { "position": null, "employee": "id" }, "where": { "is-primary": true } }
                       }
                     }
                   ]

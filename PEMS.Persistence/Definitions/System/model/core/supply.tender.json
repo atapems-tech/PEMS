@@ -186,7 +186,16 @@
           "content": [
             {
               "id": "filters",
-              "filters": [{ "name": "procurementPackageId", "label": { "en": "Package id", "fa": "شناسه‌ی پکیج" }, "kind": "text" }],
+              "filters": [
+                {
+                  "name": "procurementPackageId",
+                  "label": { "en": "Package", "fa": "پکیج" },
+                  "kind": "select",
+                  "source": "/d/tenders-packages-filter",
+                  "labelField": "label",
+                  "searched": true
+                }
+              ],
               "inputId": "tender-filters",
               "resetUrl": "/p/tenders"
             },
@@ -200,6 +209,20 @@
           "sort": ["-id"],
           "counts": [{ "name": "bidCount", "model": "supply.bid", "parent": "tender" }],
           "more": { "fields": ["issueDate"], "lookups": [{ "name": "contractNo", "field": "contract", "label": "contract-no", "labelAccess": "grid" }] }
+        },
+        "reads": {
+          "tenders-packages-filter": {
+            "title": { "en": "Packages of the tenders", "fa": "پکیج‌های مناقصه‌ها" },
+            "permission": "Tender.View",
+            "source": "tender-list",
+            "maxRows": 50000,
+            "stages": [
+              { "group": { "by": ["package"], "measures": { "label": { "calc": "first", "of": "packageNumber" } } } },
+              { "compute": { "value": "text(row.package)" } },
+              { "sort": ["label"] },
+              { "select": { "value": "value", "label": "label" } }
+            ]
+          }
         }
       },
       "procurement-package-tenders": {

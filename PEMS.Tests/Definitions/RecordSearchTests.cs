@@ -56,6 +56,27 @@ public sealed class RecordSearchTests
     public void A_bad_search_input_is_refused_at_its_pointer(string search, string pointer)
         => Assert.Contains(Validate(search), e => e.Pointer == pointer);
 
+    /// <summary>SCRUM-1469: fifty newer rows that hold the word somewhere do not hide the row whose number is the word.</summary>
+    [Fact]
+    public void The_rows_that_are_the_word_come_first_then_those_that_start_with_it()
+    {
+        var asked = new List<object?>();
+        var order = RecordSearch.Closest(["[code]", "[title]"], "P_1", v => { asked.Add(v); return "@p" + (asked.Count - 1); });
+        Assert.Equal(@"CASE WHEN [code] = @p0 OR [title] = @p0 THEN 0 WHEN [code] LIKE @p1 ESCAPE '\' OR [title] LIKE @p1 ESCAPE '\' THEN 1 ELSE 2 END ASC", order);
+        Assert.Equal(new object?[] { "P_1", @"P\_1%" }, asked);
+    }
+
+    [Theory]
+    [InlineData("maintenance.failure-mode")]
+    [InlineData("maintenance.strategy")]
+    public async Task The_name_of_a_looked_up_row_is_found_in_both_languages(string model)
+    {
+        using var services = new ServiceCollection().AddSingleton<IDefinitionStore>(TestSupport.ShippedFiles.Store).AddSingleton<RecordModelRegistry>().BuildServiceProvider();
+        var type = (await services.GetRequiredService<RecordModelRegistry>().GetAsync(model, default))!;
+        var searched = await RecordGridProvider.SearchViaSqlAsync(services, type, "equipment-class", "name", ["Reader"], default);
+        Assert.Equal(2, searched.Distinct().Count());   // the name and its Persian twin, as a Persian reader sees it
+    }
+
     [Fact]
     public void The_provider_lets_any_signed_in_user_ask_and_filters_inside_and_is_registered()
     {

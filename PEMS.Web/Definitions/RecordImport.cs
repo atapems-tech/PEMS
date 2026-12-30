@@ -200,7 +200,7 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
                 var text = EntityJson.Show(expression.Evaluate(context));
                 var field = RecordFields.Of(type, name)!;
                 var value = RecordValues.Convert(field, text.Length == 0 ? null : text, userName);
-                if (value is EntityJson.NotConvertible) return EngineText("stagedImport.invalidValue", Msg(field.Named("en"), field.Named("fa")), text);
+                if (value is EntityJson.NotConvertible) return EngineText("stagedImport.invalidValue", field.Named(), text);
                 values[name] = value;
             }
             return null;

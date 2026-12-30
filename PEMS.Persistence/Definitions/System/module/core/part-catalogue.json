@@ -66,6 +66,42 @@
         "Return": { "en": "Return", "fa": "برگشت" },
         "Cancel": { "en": "Cancel", "fa": "لغو" },
         "OrgResolutionRequired": { "en": "Approver not found", "fa": "تأییدکننده پیدا نشد" }
+      },
+      "reference-list": {
+        "title": { "en": "{en}", "fa": "{fa}" },
+        "permission": "PartCatalogue.Admin",
+        "buttons": ["edit", "toggle"],
+        "buttonsWidth": 280,
+        "new": { "en": "New {one}", "fa": "{oneFa} جدید" },
+        "rows": { "title": { "en": "{en}, all rows", "fa": "{fa}، همه‌ی ردیف‌ها" }, "permission": "PartCatalogue.Admin" },
+        "actions": {
+          "{page}-toggle": {
+            "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
+            "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
+            "redirect": "/p/{page}",
+            "permission": "PartCatalogue.Admin",
+            "handler": "record.toggle"
+          }
+        }
+      },
+      "reference-form": {
+        "name": { "en": "New {one}", "fa": "{fa} جدید" },
+        "warnOnLeave": true,
+        "create": {
+          "title": { "en": "New {one}", "fa": "{fa} جدید" },
+          "submitLabel": { "en": "Create", "fa": "ایجاد" },
+          "save": { "success": { "en": "{en} created.", "fa": "{fa} ایجاد شد." }, "redirect": "/p/{page}", "permission": "PartCatalogue.Admin", "handler": "record.create" }
+        },
+        "edit": {
+          "title": { "en": "Edit {one}", "fa": "ویرایش {fa}" },
+          "save": {
+            "title": { "en": "Edit {one}", "fa": "ویرایش {fa}" },
+            "success": { "en": "{en} saved.", "fa": "{fa} ذخیره شد." },
+            "redirect": "/p/{page}",
+            "permission": "PartCatalogue.Admin",
+            "handler": "record.update"
+          }
+        }
       }
     },
     "permissions": {
@@ -544,15 +580,6 @@
                   "label": "{personnel-code} - {first-name} {last-name}",
                   "order": ["last-name", "first-name"]
                 },
-                "pc-admin-group-choices": {
-                  "title": { "en": "Part Catalogue: commodity groups", "fa": "کاتالوگ قطعه: گروه‌های کالایی" },
-                  "permission": "PartCatalogue.Admin",
-                  "kind": "provider",
-                  "provider": "record-options",
-                  "model": "part-catalogue.commodity-group",
-                  "label": "{code} - {description}",
-                  "order": "code"
-                },
                 "pc-admin-preview-lines": {
                   "title": { "en": "Part Catalogue: resolver diagnosis", "fa": "کاتالوگ قطعه: تشخیص تعیین‌کننده" },
                   "permission": "PartCatalogue.Admin",
@@ -636,6 +663,21 @@
                     "source": "/d/pc-admin-count-supplier",
                     "settings": { "compact": true },
                     "tiles": [{ "id": "count-supplier", "value": "count", "label": { "en": "Suppliers", "fa": "تأمین‌کنندگان" }, "icon": "bi-collection" }]
+                  },
+                  {
+                    "id": "reference-lists",
+                    "settings": { "variant": "buttons" },
+                    "blocks": [
+                      { "level": 6, "text": { "en": "Reference lists", "fa": "فهرست‌های مرجع" } },
+                      { "href": "/p/pc-admin-technical-classes", "text": { "en": "Technical classes", "fa": "کلاس‌های فنی" } },
+                      { "href": "/p/pc-admin-commodity-groups", "text": { "en": "Commodity groups", "fa": "گروه‌های کالا" } },
+                      { "href": "/p/pc-admin-product-families", "text": { "en": "Product families", "fa": "خانواده‌های محصول" } },
+                      { "href": "/p/pc-admin-manufacturers", "text": { "en": "Manufacturers", "fa": "سازندگان" } },
+                      { "href": "/p/pc-admin-type-designations", "text": { "en": "Type designations", "fa": "نوع‌های قطعه" } },
+                      { "href": "/p/pc-admin-planning-methods", "text": { "en": "Planning methods", "fa": "روش‌های برنامه‌ریزی" } },
+                      { "href": "/p/pc-admin-stock-grades", "text": { "en": "Stock grades", "fa": "درجه‌های موجودی" } },
+                      { "href": "/p/pc-admin-currencies", "text": { "en": "Currencies", "fa": "ارزها" } }
+                    ]
                   },
                   {
                     "id": "h-settings",
@@ -893,7 +935,14 @@
                       { "name": "requestType", "label": { "en": "Type", "fa": "نوع" }, "kind": "select" },
                       { "name": "status", "kind": "text" },
                       { "name": "employeeId", "label": { "en": "Person", "fa": "فرد" }, "kind": "select", "options": [] },
-                      { "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "kind": "text" }
+                      {
+                        "name": "equipmentId",
+                        "label": { "en": "Equipment", "fa": "تجهیز" },
+                        "kind": "select",
+                        "source": "/d/pc-report-equipment-filter",
+                        "labelField": "label",
+                        "searched": true
+                      }
                     ],
                     "inputId": "pc-report-filters",
                     "bindings": {
@@ -1239,6 +1288,22 @@
                     { "join": { "source": "pc-report-reader", "columns": ["may"] } },
                     { "where": "row.may == true" },
                     { "compute": { "label": "if(isEmpty(row.label), '#' + text(row.employeeId), row.label)", "value": "text(row.employeeId)" } },
+                    { "sort": ["label"] },
+                    { "select": { "value": "value", "label": "label" } }
+                  ]
+                },
+                "pc-report-equipment-filter": {
+                  "title": { "en": "Equipment of the requests", "fa": "تجهیزهای درخواست‌ها" },
+                  "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
+                  "source": "pc-report-lines",
+                  "maxRows": 50000,
+                  "stages": [
+                    { "join": { "source": "pc-report-reader", "columns": ["may"] } },
+                    { "where": "row.may == true and not isEmpty(row.equipmentId)" },
+                    {
+                      "group": { "by": ["equipmentId"], "measures": { "tag": { "calc": "first", "of": "tagNumber" }, "name": { "calc": "first", "of": "equipmentName" } } }
+                    },
+                    { "compute": { "value": "text(row.equipmentId)", "label": "if(isEmpty(row.name), row.tag, row.tag + ' - ' + row.name)" } },
                     { "sort": ["label"] },
                     { "select": { "value": "value", "label": "label" } }
                   ]

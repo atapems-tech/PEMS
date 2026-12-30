@@ -422,7 +422,12 @@
                 { "name": "requestType", "label": { "en": "Type", "fa": "نوع" }, "kind": "select", "source": "/d/part-catalogue.request.request-type.options" },
                 { "name": "sectionId", "kind": "select", "options": [], "source": "/d/pc-report-sections-filter", "valueField": "id", "labelField": "code" },
                 { "name": "search", "kind": "text" },
-                { "name": "urgent", "label": { "en": "Urgent only (true)", "fa": "فقط فوری (true)" }, "kind": "text" }
+                {
+                  "name": "urgent",
+                  "label": { "en": "Urgent only", "fa": "فقط فوری" },
+                  "kind": "select",
+                  "options": [{ "value": "true", "label": { "en": "Yes", "fa": "بله" } }]
+                }
               ],
               "inputId": "pc-request-filters",
               "resetUrl": "/p/pc-requests"
@@ -1497,11 +1502,24 @@
             {
               "id": "edit-tools",
               "settings": { "variant": "buttons" },
+              "bindings": { "record": { "source": "/d/pc-request-head" } },
               "blocks": [
-                { "href": "/f/pc-request-generate-number?id={{params.id}}", "text": { "en": "Generate the request number", "fa": "تولید شماره درخواست" } },
-                { "href": "/f/pc-request-load-part?id={{params.id}}", "text": { "en": "Load an existing part", "fa": "بارگذاری قطعه موجود" } },
-                { "href": "/f/pc-request-add-equipment?id={{params.id}}", "text": { "en": "Add equipment", "fa": "افزودن تجهیز" } },
-                { "href": "/f/pc-request-upload-attachment?id={{params.id}}", "text": { "en": "Upload an attachment", "fa": "بارگذاری پیوست" } }
+                {
+                  "href": "/f/pc-request-generate-number?id={{params.id}}",
+                  "text": { "en": "Generate the request number", "fa": "تولید شماره درخواست" },
+                  "showWhen": "record.canEdit == true and isEmpty(record.requestNumber)"
+                },
+                {
+                  "href": "/f/pc-request-load-part?id={{params.id}}",
+                  "text": { "en": "Load an existing part", "fa": "بارگذاری قطعه موجود" },
+                  "showWhen": "record.canEdit == true and record.requestType == 'Change'"
+                },
+                { "href": "/f/pc-request-add-equipment?id={{params.id}}", "text": { "en": "Add equipment", "fa": "افزودن تجهیز" }, "showWhen": "record.canEdit == true" },
+                {
+                  "href": "/f/pc-request-upload-attachment?id={{params.id}}",
+                  "text": { "en": "Upload an attachment", "fa": "بارگذاری پیوست" },
+                  "showWhen": "record.canEdit == true"
+                }
               ]
             },
             {

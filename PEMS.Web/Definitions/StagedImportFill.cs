@@ -76,7 +76,7 @@ public static class StagedImportFill
             if (RecordFields.Of(target, name) is not { } field || Str(node) is not { } source) continue;
             object? result;
             try { result = Evaluate(source, Roots(row, read), now); }
-            catch (ExpressionException ex) { BrokenConditions.Told(ex); return EngineText("stagedImport.valueCouldNotWorkedOut", name); }
+            catch (ExpressionException ex) { BrokenConditions.Told(ex); return EngineText("stagedImport.valueCouldNotWorkedOut", field.Named()); }
             var text = result switch
             {
                 null => null,
@@ -87,7 +87,7 @@ public static class StagedImportFill
             };
             var value = RecordValues.Convert(field, text, userName);
             if (value is EntityJson.NotConvertible)
-                return EngineText("stagedImport.valueWorkedOutDoesNot", name);
+                return EngineText("stagedImport.valueWorkedOutDoesNot", field.Named());
             row[field.Name] = value;
         }
         return null;

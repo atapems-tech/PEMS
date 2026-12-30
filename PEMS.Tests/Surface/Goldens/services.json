@@ -46492,8 +46492,8 @@
             "toDate": {
               "kind": "date",
               "label": {
-                "en": "Until (that day not included)",
-                "fa": "تا (خود آن روز شامل نمی‌شود)"
+                "en": "To",
+                "fa": "تا تاریخ"
               },
               "name": "toDate",
               "value": "{{params.toDate}}"

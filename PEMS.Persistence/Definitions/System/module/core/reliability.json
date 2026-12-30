@@ -39,7 +39,18 @@
         { "key": "primaryFailureCause", "header": { "en": "Main cause", "fa": "علت اصلی" }, "width": 180 }
       ],
       "columns-maintenance-types": [
-        { "field": "typeName", "width": 160 },
+        {
+          "field": "typeName",
+          "width": 160,
+          "labels": {
+            "Preventive": { "en": "Preventive", "fa": "پیشگیرانه" },
+            "Corrective": { "en": "Corrective", "fa": "اصلاحی" },
+            "Emergency": { "en": "Emergency", "fa": "اضطراری" },
+            "Predictive": { "en": "Predictive", "fa": "پیش‌بینانه" },
+            "Inspection": { "en": "Inspection", "fa": "بازرسی" },
+            "Other": { "en": "Other", "fa": "سایر" }
+          }
+        },
         { "key": "count", "width": 90, "type": "number" },
         { "key": "percent", "header": { "en": "Percent", "fa": "درصد" }, "width": 90, "type": "number" },
         { "key": "totalHours", "header": { "en": "Hours", "fa": "ساعت" }, "width": 100, "type": "number" },
@@ -143,6 +154,12 @@
         "NOT_APPLICABLE": { "en": "Not applicable", "fa": "کاربرد ندارد" },
         "CALCULATED": { "en": "Calculated", "fa": "محاسبه‌شده" },
         "SIMULATED": { "en": "Simulated", "fa": "شبیه‌سازی‌شده" }
+      },
+      "trend-words": {
+        "IMPROVING": { "en": "Improving", "fa": "رو به بهبود" },
+        "STABLE": { "en": "Stable", "fa": "پایدار" },
+        "WORSENING": { "en": "Worsening", "fa": "رو به بدتر شدن" },
+        "INSUFFICIENT_DATA": { "en": "Not enough data", "fa": "داده ناکافی" }
       }
     },
     "access": {
@@ -2080,7 +2097,7 @@
                     "id": "fmea",
                     "table": "/d/rcm-fmea-analyses?f.id={{params.id|url}}",
                     "tab": { "key": "fmea" },
-                    "idField": "fmeaAnalysisId",
+                    "idField": "id",
                     "title": { "en": "FMEA analyses", "fa": "تحلیل‌های FMEA" },
                     "columns": [
                       { "key": "title", "header": { "en": "FMEA", "fa": "FMEA" }, "width": 240 },
@@ -2364,15 +2381,6 @@
               "sort": ["name"],
               "asStored": true
             },
-            "rcm-class-equipment": {
-              "title": { "en": "Active equipment per class", "fa": "شمار تجهیزهای فعال هر کلاس" },
-              "model": "assets.equipment",
-              "permission": "MaintenanceMasterData.View",
-              "groupBy": "equipment-class",
-              "as": { "equipmentClassId": "equipment-class" },
-              "where": { "is-active": true },
-              "measures": [{ "name": "count", "fn": "count" }]
-            },
             "rcm-class-functions": {
               "groupBy": "equipment-class",
               "as": { "equipmentClassId": "equipment-class" },
@@ -2380,20 +2388,6 @@
               "measures": [{ "name": "count", "fn": "count" }],
               "title": { "en": "Functional requirements per class", "fa": "شمار الزامات کارکردی هر کلاس" },
               "model": "reliability.functional-requirement"
-            },
-            "rcm-mode-rows": {
-              "title": { "en": "Failure modes with their class, causes, effect and consequence", "fa": "حالت‌های خرابی با کلاس، علل، اثر و پیامد" },
-              "model": "maintenance.failure-mode",
-              "fields": [
-                { "name": "equipment-class", "hidden": true },
-                { "name": "causes", "hidden": true },
-                { "name": "effect", "hidden": true },
-                { "name": "consequence", "hidden": true },
-                "id"
-              ],
-              "where": { "is-active": true, "equipment-class": { "null": false } },
-              "sort": ["id"],
-              "as": { "classId": "equipment-class", "causeIds": "causes", "effectId": "effect", "consequenceId": "consequence" }
             },
             "rcm-class-modes": {
               "title": { "en": "Failure modes, effects and consequences per class", "fa": "شمار حالت، اثر و پیامد خرابی هر کلاس" },
@@ -2418,14 +2412,6 @@
                 { "split": { "column": "causeIds", "as": "causeId" } },
                 { "group": { "by": ["classId"], "measures": { "causes": { "calc": "countDistinct", "of": "causeId" } } } }
               ]
-            },
-            "rcm-activity-rows": {
-              "title": { "en": "Active maintenance activities with their classes", "fa": "فعالیت‌های نگهداری فعال با کلاس‌هایشان" },
-              "model": "maintenance.activity",
-              "fields": [{ "name": "strategy-types", "hidden": true }, { "name": "standards", "hidden": true }, { "name": "classes", "hidden": true }, "id"],
-              "where": { "is-active": true },
-              "sort": ["id"],
-              "as": { "classIds": "classes", "standardIds": "standards", "strategyTypeIds": "strategy-types" }
             },
             "rcm-class-activities": {
               "title": { "en": "Maintenance activities per class", "fa": "شمار فعالیت‌های نگهداری هر کلاس" },

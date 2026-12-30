@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Wide classes of faults over all shipped definitions, one function for each (faults_opened.py, faults_shown.py). A repaired class cannot come back: a hit
+without a reason in ACCEPTED answers 1, and so does a reason nothing needs any more.
+
+    python tools/definitions/faults.py                  # the count of each class, then the hits
+    python tools/definitions/faults.py --check
+    python tools/definitions/faults.py --class 3 --accepted
+
+A hit is told as `<file> <address in the definition>: <what>`. Held by others and not looked for here: colours on pages (BadgeTonesShippedTests), labels of
+choice columns (ChoiceTitlesTests), `{name}` in addresses (RowAddressesTests), rights of buttons (OfferedButtonsTests), sources and actions nobody names
+(LostLinksShippedTests), form fields no step reads (tools/unify/lost_parts.py). Standard library only."""
+from __future__ import annotations
+
+import argparse
+import sys
+from collections import Counter
+
+import faults_opened as opened
+import faults_shown as shown
+from shipped import Shipped
+
+CLASSES = {
+    1: ("a button where its action refuses", opened.offered_where_refused),
+    2: ("a form that hides what is stored", opened.edits_without_load),
+    3: ("the number of a record for its name", shown.numbers_of_records),
+    4: ("a word without texts", shown.words_without_texts),
+    5: ("a link and its target do not agree", opened.unread_parameters),
+    6: ("a posted value nobody sends", opened.values_nobody_sends),
+    7: ("a text box for another kind of value", shown.texts_for_values),
+    8: ("a word that is no choice of its field", shown.words_no_choice_has),
+    9: ("a name the rows do not have", shown.names_no_source_gives),
+    10: ("late a day early", shown.late_a_day_early),
+    11: ("a number of the settings in a text", shown.numbers_of_settings),
+    12: ("nothing leads to it", opened.nobody_reaches),
+    13: ("two limits for one thing", shown.limits_that_differ),
+    14: ("rows of the customer without a place", shown.rows_without_a_place),
+}
+
+# (class, the reason): the address of each accepted hit, without its file when no other file has it. The reason counts for these places only.
+ACCEPTED = {
+    (1, "a test is judged in the same save that records it, so no test stays in this state"): ["components/permit-gas-tests"],
+    (2, "the reason or note of this step, written once with it"): [
+        "forms/letter-complete-referral", "forms/letter-sign", "forms/eng-doc-freeze", "forms/eng-doc-unfreeze", "forms/transmittal-acknowledge",
+        "forms/transmittal-cancel", "forms/transmittal-record-response", "forms/production-batch-block", "forms/production-batch-reject",
+        "forms/production-order-hold", "forms/production-order-cancel", "forms/production-run-hold", "forms/production-run-cancel"],
+    (2, "the first text or number of this step, which runs once"): [
+        "forms/mdb-hard-copy-shipped", "forms/moc-assess-risk", "forms/moc-record-implementation", "forms/po-add-lines"],
+    (2, "the answer of the other side, given once"): [
+        "forms/eng-doc-comment-reply", "forms/vdr-comment-reply", "forms/eng-intel-comment-response"],
+    (2, "one value is chosen anew, the page beside it shows the old one"): [
+        "forms/eng-doc-comment-action", "forms/vdr-comment-action", "forms/eng-intel-comment-action", "forms/procurement-package-communication-status",
+        "forms/procurement-package-advance", "forms/reliability-cm-profile-assign", "forms/work-order-set-supply-code", "forms/work-order-legacy-assign",
+        "forms/team-position-move", "forms/team-node-move"],
+    (3, "the number of the installation is its name"): ["pages/license args/installId"],
+    (3, "a log names its own entry, and records of every kind, by number"): [
+        "pages/audit-log args/auditLogId", "pages/authorization-audit args/authorizationAuditLogId",
+        "pages/users-details regions/content/audit/inputs/resourceId"],
+    (3, "a record of any kind may be meant, so no one list can offer it"): [
+        "pages/users-details regions/content/simulator-filters/inputs/resourceId", "pages/authorization-simulate regions/content/list/inputs/resourceId",
+        "pages/authorization-simulate regions/content/filters/inputs/resourceId", "forms/barcode-generate targetId"],
+    (4, "the name and version of a method, the same in every language"): [
+        "pages/criticality-assessment-dashboard regions/content/counts/inputs/frameworkVersion",
+        "pages/reliability-ram regions/content/weibull/inputs/methodologyVersion"],
+    (7, "the editor of the definitions shows the words a definition stores"): [
+        "forms/designer-set-scalar", "forms/designer-workflow-transition"],
+    (12, "only the vendor's own installation signs a package, every other one refuses; docs/deployment/SCRUM-767-rehearsal names the addresses"): [
+        "forms/packager-definitions", "forms/packager-feed", "forms/packager-feed-preview", "forms/packager-install", "forms/packager-update"],
+    (14, "links between two lists, chosen in the form of a failure mode or a failure cause"): [
+        "seed/maintenance-cause-mechanisms", "seed/maintenance-mode-causes"],
+    (14, "no right exists yet for who may keep these rows: a question to the owner"): [
+        "seed/permits-execution-requirement", "seed/permits-gas-limit", "seed/permits-gas-validity", "seed/permits-simops-rule"],
+}
+
+
+def reason(number: int, at: str) -> str | None:
+    """Why a hit is accepted; `at` is its file and address."""
+    address = at.partition(" ")[2]
+    return next((why for (of, why), places in ACCEPTED.items() if of == number and any(address == p or address.startswith(p + " ") for p in places)), None)
+
+
+def hits(shipped: Shipped, numbers=CLASSES) -> dict[int, list[tuple[str, str]]]:
+    return {n: list(dict.fromkeys(CLASSES[n][1](shipped))) for n in numbers}
+
+
+def unused(found: dict[int, list[tuple[str, str]]]) -> list[str]:
+    """The accepted places no hit stands at any more."""
+    there = {n: [at.partition(" ")[2] for at, _ in of] for n, of in found.items()}
+    return [f"{n}: {p}" for (n, _), places in ACCEPTED.items() if n in there for p in places
+        if not any(a == p or a.startswith(p + " ") for a in there[n])]
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--check", action="store_true", help="answer 1 when a hit has no reason or a reason has no hit")
+    parser.add_argument("--class", dest="number", type=int, choices=CLASSES, action="append", help="only this class")
+    parser.add_argument("--accepted", action="store_true", help="tell the accepted hits too")
+    args = parser.parse_args(argv)
+    found, left = hits(Shipped(), args.number or CLASSES), Counter()
+    lines = []
+    for n, of in found.items():
+        for at, what in of:
+            why = reason(n, at)
+            left[n] += why is None
+            if why is None or args.accepted:
+                lines.append(f"{n} {at}: {what}" + (f" (accepted: {why})" if why else ""))
+    for n, of in found.items():
+        print(f"{n:2} {left[n]:4}  {CLASSES[n][0]}" + (f" ({len(of) - left[n]} accepted)" if len(of) > left[n] else ""))
+    gone = unused(found)
+    print("", *lines, *(f"accepted, but not found any more: {g}" for g in gone), f"\n{sum(left.values())} faults", sep="\n")
+    return int(args.check and bool(sum(left.values()) or gone))
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.exit(main())

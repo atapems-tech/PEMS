@@ -170,6 +170,28 @@ public sealed class DefinitionActionsTests
         Assert.Equal(0, guarded.Loads);   // the provider was never asked
     }
 
+    private sealed class EndlessProvider : IDataSourceProvider
+    {
+        public string Key => "endless";
+        public IReadOnlyCollection<string>? AllowedRoles => null;
+        public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct)
+            => throw new PEMS.Application.Grids.GridQueryException("The data source 'many' has more than 5000 rows; narrow the request.");
+    }
+
+    [Fact]
+    public async Task A_field_with_more_choices_than_its_limit_says_so_and_the_form_opens()
+    {
+        var hydrator = new FormOptionsHydrator(new Store(), new Access((p, _) => p is null), [new EndlessProvider(), new Provider("deps", "7")]);
+        var form = new ResolvedDefinition(Def("form", "f", "{}"), System.Text.Json.Nodes.JsonNode.Parse(
+            """{"fields":[{"name":"many","optionsSource":{"kind":"provider","provider":"endless"}},{"name":"few","optionsSource":{"kind":"provider","provider":"deps"}}]}""")!);
+        await hydrator.HydrateAsync(form, Req("Admin"));
+        var options = (IReadOnlyDictionary<string, IReadOnlyList<FieldOption>>)form.Hydrated[FormOptionsHydrator.OptionsKey]!;
+        Assert.Empty(options["many"]);   // no cut list
+        Assert.Equal("7", Assert.Single(options["few"]).Value);
+        Assert.Contains("too many", (string)form.Payload["fields"]![0]!["helpText"]!["en"]!);
+        Assert.Null(form.Payload["fields"]![1]!["helpText"]);
+    }
+
     private sealed class GuardedProvider : IDataSourceProvider
     {
         public int Loads;

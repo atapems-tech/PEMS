@@ -135,6 +135,16 @@ public sealed class ModelInboxTests
         Assert.Equal("/desk/request/7", Of("en")["recordPath"]);
     }
 
+    [Theory]   // a reader sees the title of the record; without a title (or the right to it) its number
+    [InlineData("title", "Request 7")]
+    [InlineData(null, "7")]
+    public void A_task_is_named_by_the_title_of_its_record(string? titleField, string shown)
+    {
+        var item = Assert.Single(ModelInbox.Items(Type with { TitleField = titleField }, Flow, [Row(7, "draft", 70)], AllOpen, Me, (_, _) => true, "Help desk", "میز خدمت", Now));
+
+        Assert.Equal(shown, FlowTasksProvider.Row(item, null, "en", (key, _) => key)["record"]);
+    }
+
     [Theory]
     [InlineData("desk", "desk.request", 7, "/desk/request/7")]
     [InlineData("services", "services.taxi-request", 12, "/services/taxi-request/12")]

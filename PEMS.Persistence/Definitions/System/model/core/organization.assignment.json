@@ -305,7 +305,7 @@
       "organization-issue-assignment-expired": {
         "use": "issue-row",
         "title": { "en": "Organization check: assignment-expired", "fa": "کنترل سازمان: انتصاب پایان‌یافته" },
-        "where": { "$expr": "row['end-date'] != null and row['end-date'] < now()" },
+        "where": { "$expr": "row['end-date'] != null and row['end-date'] < today()" },
         "computed": [
           { "name": "severity", "expression": "'P2'" },
           { "name": "code", "expression": "'ASSIGNMENT_EXPIRED'" },
@@ -320,7 +320,7 @@
       "organization-issue-assignment-early": {
         "use": "issue-row",
         "title": { "en": "Organization check: assignment-early", "fa": "کنترل سازمان: انتصاب زودهنگام" },
-        "where": { "$expr": "row['start-date'] > now() and (row['end-date'] == null or row['end-date'] >= now())" },
+        "where": { "$expr": "row['start-date'] > now() and (row['end-date'] == null or row['end-date'] >= today())" },
         "computed": [
           { "name": "severity", "expression": "'P3'" },
           { "name": "code", "expression": "'ASSIGNMENT_NOT_YET_EFFECTIVE'" },
@@ -340,12 +340,7 @@
           "code": "PRIMARY_POSITION_INACTIVE",
           "message": { "en": "Primary position of {holder} is inactive.", "fa": "سمت اصلی {holder} غیرفعال است." }
         },
-        "where": {
-          "is-active": true,
-          "is-primary": true,
-          "position.is-active": false,
-          "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
-        }
+        "where": { "use": "organization.in-force", "is-primary": true, "position.is-active": false }
       },
       "team-assignment-history-base": {
         "title": { "en": "Assignment history of a team, all rows", "fa": "تاریخچه‌ی تخصیص تیم، همه‌ی ردیف‌ها" },
@@ -361,7 +356,7 @@
         "title": { "en": "The primary position of an employee", "fa": "سمت اصلی یک کارمند" },
         "roles": ["SystemAdmin", "EngineeringManager"],
         "fields": ["position"],
-        "where": { "employee": "param:id", "is-active": true, "is-primary": true, "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())" },
+        "where": { "use": "organization.in-force", "employee": "param:id", "is-primary": true },
         "sort": ["id"],
         "lookups": [{ "name": "positionTitle", "field": "position", "label": "title", "columns": { "parentPosition": "parent-position", "positionActive": "is-active" } }]
       }

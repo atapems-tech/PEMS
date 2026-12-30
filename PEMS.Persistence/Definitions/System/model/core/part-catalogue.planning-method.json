@@ -16,6 +16,21 @@
       }
     },
     "fields": [{ "slug": "code", "maxLength": 5, "required": true, "unique": true }, { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 200 }],
-    "access": { "everyone": ["read"], "derived": "none" }
+    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
+    "list": {
+      "pc-admin-planning-methods": {
+        "use": "part-catalogue.reference-list",
+        "with": { "page": "pc-admin-planning-methods", "one": "planning method", "oneFa": "روش برنامه‌ریزی", "en": "Planning methods", "fa": "روش‌های برنامه‌ریزی" },
+        "columns": [{ "key": "code", "width": 120 }, { "key": "description", "width": 360 }, { "key": "isActive", "width": 90 }],
+        "rows": { "fields": ["code", "description", "isActive"], "search": ["code", "description"], "sort": ["code"] }
+      }
+    },
+    "form": {
+      "pc-admin-planning-methods": {
+        "use": "part-catalogue.reference-form",
+        "with": { "page": "pc-admin-planning-methods", "one": "planning method", "en": "Planning method", "fa": "روش برنامه‌ریزی" },
+        "fields": ["code", "description"]
+      }
+    }
   }
 }

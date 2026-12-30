@@ -121,7 +121,7 @@ public sealed class FieldInputsWave2Tests
 
     // ---------- P15: the codec ----------
 
-    private const string Lines = "NODE|start|Start|شروع|bi-play\n\n  node|end|End|پایان  \nNOTE|ignored\nEDGE|start|end|Go|برو|flow\nEDGE|end||Out|خروج|exit";
+    private const string Lines = "NODE|start|Start|شروع|bi-play\n\n  node|end|End|پایان  \nEDGE|start|end|Go|برو|flow\nEDGE|end||Out|خروج|exit";
 
     [Fact]
     public void The_graph_codec_stores_json_and_gives_the_lines_back()
@@ -150,6 +150,17 @@ public sealed class FieldInputsWave2Tests
         var dangling = codec.Encode("NODE|a|A|ا\nEDGE|a|zz|x|y|k");
         Assert.Null(dangling.Stored);
         Assert.Contains("a -> zz", dangling.Refusal!.Texts["en"]);
+    }
+
+    [Theory]
+    [InlineData("NODE|b|B")]
+    [InlineData("EDGE|a|a|x|y")]
+    [InlineData("NOTE|a|A|ا")]
+    public void The_graph_codec_names_a_line_it_cannot_read_and_loses_none(string line)
+    {
+        var (stored, refusal) = new NodeEdgeLinesCodec().Encode("NODE|a|A|ا\n" + line);
+        Assert.Null(stored);
+        Assert.All(new[] { "en", "fa" }, language => Assert.Contains(line, refusal!.Texts[language]));
     }
 
     [Fact]

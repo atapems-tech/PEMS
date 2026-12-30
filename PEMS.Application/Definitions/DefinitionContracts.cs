@@ -183,6 +183,10 @@ public interface IDefinitionStore
     /// nothing.</summary>
     Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
         => Task.FromResult<IReadOnlyList<PublishedDefinition>>([]);
+
+    /// <summary>The modules this store leaves out because they are switched off; null for a store that knows of none. So a reader tells what is switched off
+    /// from what does not exist.</summary>
+    ModuleSwitch? Switch => null;
 }
 
 /// <summary>Where the definition files live and how they are read (settings Definitions:Files:* in env/*.env).</summary>

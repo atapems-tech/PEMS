@@ -85,7 +85,7 @@ public static partial class StagedImportClassifier
             foreach (var spec in _run.LookupSpecs.Where(l => l.Agree is not null))   // cells that must say the same as the row the lookup found
                 if (_values.GetValueOrDefault(spec.Field) is int id
                     && _run.Data.Lookups?.GetValueOrDefault(spec.Field)?.FirstOrDefault(c => c.Id == id) is { } found)
-                    _messages.AddRange(StagedImportConfirm.Disagreements(spec.Field, spec.Agree!, found, _piece.Values));
+                    _messages.AddRange(StagedImportConfirm.Disagreements(_run.Target, spec.Field, spec.Agree!, found, _piece.Values));
             ReadGroups();
             foreach (var rule in _run.WarnWhen) Warn(rule);
             Complete();

@@ -9,6 +9,11 @@ public static class GridFilterMatch
     public static bool Holds(object? value, GridFilter f)
     {
         var text = value is null or DBNull ? "" : Convert.ToString(value, CultureInfo.InvariantCulture) ?? "";
+        // a moment that was already written as text (RecordValues.Shown) is compared as the moment
+        if (value is string { Length: 19 } && DateTime.TryParseExact(text, "s", CultureInfo.InvariantCulture, DateTimeStyles.None, out var moment))
+            value = moment;
+        if (f.Op is "" && value is not (null or DBNull or string)) f = f with { Op = "eq" };
+        if (value is DateTime) f = WhereDays.Whole(f);
         var asked = f.Value ?? "";
         switch (f.Op)
         {

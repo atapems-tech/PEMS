@@ -1,0 +1,149 @@
+"""python -m unittest discover -s tools/definitions"""
+import re
+import unittest
+
+import faults
+from expression_tree import names_in, parsed, results, value
+from shipped import Shipped, address
+
+STATUS = {"slug": "status", "type": "text", "title": {"en": "Status"},
+    "choices": [{"slug": "open", "value": "Open", "title": {"en": "Open"}}, {"slug": "closed", "value": "Closed", "title": {"en": "Closed"}}]}
+FIELDS = [STATUS, {"slug": "name", "type": "text", "maxLength": 20, "title": {"en": "Name"}}, {"slug": "is-late", "type": "bool", "title": {"en": "Late"}},
+    {"slug": "due-date", "type": "date", "title": {"en": "Due"}}, {"slug": "owner", "type": "lookup", "target": "shop.person", "title": {"en": "Owner"}}]
+
+
+def held(payload: dict) -> dict:
+    return {"title": {"en": "x"}, "payload": payload}
+
+
+def steps(*of: dict) -> dict:
+    return {"kind": "handler", "handler": "action.steps", "parameters": {"steps": list(of)}}
+
+
+def shop(fields=(), columns=(), rows=None, form=None, action=None, button=None, **payload) -> Shipped:
+    """A module with one model: a list of its rows with one button, the form the button opens and the action the form posts to."""
+    button = {"key": "do", "url": "/f/order-do?id={id}", **(button or {})}
+    table = {"url": "/d/orders", "columns": [*columns, {"key": "_actions", "actions": [button]}]}
+    source = {"provider": "record", "kind": "grid", "parameters": {"model": "shop.order", "fields": ["id", "status", "name", "due-date"], **(rows or {})}}
+    step = {"handler": "record.update", "values": {"id": "field:id"}, "parameters": {"model": "shop.order", "map": {"name": "name"}}}
+    model = {"model": {"module": "shop", "slug": "order"}, "menu": {"in": "shop", "page": "orders"}, "fields": [*FIELDS, *fields],
+        "pages": {"orders": held({"regions": {"content": [{"id": "t", "inputs": table}]}})},
+        "forms": {"order-do": held({"actionKey": "order-do", "load": {"source": "orders"}, "fields": [
+            {"name": "id", "hidden": True, "required": True}, {"name": "name", "kind": "text", "maxLength": 20}], **(form or {})})},
+        "sources": {"orders": held(source)}, "actions": {"order-do": held(action or steps(step))}, **payload}
+    return Shipped({"model/core/shop.order.json": {"kind": "model", "key": "shop.order", "title": {"en": "Order"}, "payload": model}})
+
+
+def found(number: int, shipped: Shipped) -> str:
+    return "\n".join(f"{at}: {what}" for at, what in faults.hits(shipped, [number])[number])
+
+
+class ExpressionTests(unittest.TestCase):
+    def test_an_expression_is_read_and_worked_out_with_what_is_known(self):
+        self.assertLessEqual({("row", "on-hand"), ("values", "in")}, names_in("row['on-hand'] > 0 && !isEmpty(values.in)"))
+        self.assertEqual({"Late", "Open"}, results(parsed("if(row.due < today(), 'Late', row.x == 'y' ? 'Open' : null)")))
+        self.assertTrue(value(parsed("row.status == 'Open' or row.other"), {("row", "status"): "Open"}))
+
+    def test_an_address_says_what_it_hands_over(self):
+        self.assertEqual(("forms", "order-do", {"id": "{id}", "kind": "a"}), address("/f/order-do?id={id}&f.kind=a"))
+        self.assertEqual(("forms", "order-do", {"/id": "{id}"}), address("/f/order-do/{id}"))
+
+
+class ClassTests(unittest.TestCase):
+    def test_a_whole_module_has_no_fault(self):
+        for number in faults.CLASSES:
+            self.assertEqual("", found(number, shop()), faults.CLASSES[number][0])
+
+    def test_1_a_button_is_hidden_where_its_action_refuses(self):
+        refuses = steps({"handler": "record.update", "values": {"id": "field:id"}, "parameters": {"model": "shop.order", "map": {"name": "name"},
+            "deny": [{"when": "row.status != 'Open'", "message": {"en": "Closed."}}]}})
+        self.assertIn("in status closed", found(1, shop(action=refuses)))
+        self.assertEqual("", found(1, shop(action=refuses, button={"showWhen": "row.status == 'Open'"})))
+        self.assertEqual("", found(1, shop(action=refuses, rows={"where": {"status": "Open"}})))
+
+    def test_2_a_form_shows_what_is_stored(self):
+        self.assertIn("writes name of a stored record", found(2, shop(form={"load": None})))
+        self.assertEqual("", found(2, shop(form={"load": None}, button={"url": "/f/order-do/{id}"})))
+
+    def test_3_a_record_is_told_by_its_name(self):
+        self.assertIn("shows the number of a record (shop.person)", found(3, shop(columns=[{"key": "owner"}])))
+        self.assertIn("asks the number", found(3, shop(form={"fields": [{"name": "ownerId", "kind": "text"}]})))
+        self.assertEqual("", found(3, shop(form={"fields": [{"name": "ownerId", "kind": "select", "optionsFrom": "people"}]})))
+
+    def test_4_a_worked_out_word_has_texts(self):
+        rows = {"computed": [{"name": "state", "expression": "if(row.status == 'Open', 'Waiting', null)"}]}
+        self.assertIn("'Waiting'", found(4, shop(columns=[{"key": "state"}], rows=rows)))
+        self.assertEqual("", found(4, shop(columns=[{"key": "state", "labels": {"Waiting": {"en": "Waiting"}}}], rows=rows)))
+
+    def test_5_a_link_and_its_target_agree(self):
+        told = found(5, shop(form={"load": None}, button={"url": "/f/order-do?order={id}"}))
+        self.assertIn("hands over 'order'", told)
+        self.assertIn("does not hand over 'id'", told)
+        opens = {"id": "t", "inputs": {"url": "/d/orders", "columns": [{"key": "_actions", "actions": [{"key": "do", "url": "/p/details?id={id}"}]}]}}
+        pages = {"orders": held({"regions": {"content": [opens]}}), "details": held({"template": "one-record"})}
+        shape = held({"regions": {"content": [{"id": "r", "bindings": {"record": {"source": "${url}", "id": "{{params.id}}"}}}]}})
+        self.assertIn("page details does not read", found(5, shop(pages=pages)))
+        self.assertNotIn("page details does not read", found(5, shop(pages=pages, components={"one-record": shape})))
+
+    def test_6_an_action_reads_what_is_sent(self):
+        reads = steps({"handler": "record.update", "values": {"id": "field:id", "name": "field:title"}, "parameters": {"model": "shop.order"}})
+        self.assertIn("reads field:title", found(6, shop(action=reads)))
+
+    def test_7_a_value_has_the_box_of_its_kind(self):
+        late = steps({"handler": "record.update", "values": {"id": "field:id"}, "parameters": {"model": "shop.order", "map": {"late": "is-late"}}})
+        self.assertIn("where a switch belongs", found(7, shop(action=late, form={"fields": [{"name": "late", "kind": "text"}]})))
+        self.assertIn("asks to type a code", found(7, shop(form={"fields": [{"name": "name", "kind": "text", "placeholder": {"en": "true or false"}}]})))
+
+    def test_8_a_word_is_a_choice_of_its_field(self):
+        self.assertIn("status is never 'Opened'", found(8, shop(rows={"where": {"status": {"in": ["Opened", "Closed"]}}})))
+        self.assertIn("is never 'Done'", found(8, shop(button={"showWhen": "row.status == 'Done'"})))
+
+    def test_9_the_rows_have_the_name(self):
+        self.assertIn("reads 'lines', no name of /d/orders", found(9, shop(button={"showWhen": "row.lines > 0"})))
+
+    def test_10_what_is_due_today_is_not_late(self):
+        def late(text):
+            return found(10, shop(rows={"computed": [{"name": "late", "expression": text}]}))
+        self.assertIn("compared with now()", late("row['due-date'] < now()"))
+        self.assertIn("diffDays", late("diffDays(today(), row['due-date']) <= 0") + late("diffDays(row['due-date'], today()) <= 0"))
+        self.assertEqual("", late("row['due-date'] < today()") + late("row['due-date'] <= now()"))
+        self.assertIn("compared with $now", found(10, shop(rows={"where": {"due-date": {"lt": "$now"}}})))
+
+    def test_11_a_text_says_no_number_of_the_settings(self):
+        rows = {"computed": [{"name": "s", "expression": "settings['shop.settings']['reminder-days']"}]}
+        shipped = shop(rows=rows, button={"label": {"en": "Reminder (30 days)"}})
+        limit = {"slug": "reminder-days", "type": "number", "default": 30, "title": {"en": "x"}}
+        settings = {"model": {"module": "shop", "slug": "settings"}, "fields": [limit]}
+        docs = {**shipped.docs, "model/core/shop.settings.json": {"kind": "model", "key": "shop.settings", "title": {"en": "x"}, "payload": settings}}
+        self.assertIn("says 30, the setting reminder-days", found(11, Shipped(docs)))
+
+    def test_12_something_leads_to_a_page(self):
+        self.assertIn("pages/orders", found(12, shop(menu={})))
+
+    def test_13_a_field_takes_what_the_model_holds(self):
+        self.assertIn("takes 90 letters, shop.order.name holds 20", found(13, shop(form={"fields": [{"name": "name", "kind": "text", "maxLength": 90}]})))
+        upload = steps({"handler": "file.upload", "parameters": {"field": "file", "maxFileMb": 50}})
+        self.assertIn("25 MB", found(13, shop(action=upload, form={"fields": [{"name": "file", "kind": "file", "upload": {"maxMb": 25}}]})))
+
+    def test_14_the_rows_of_the_customer_have_a_list_and_a_form(self):
+        seed = {"seed": {"first": held({"list": "first", "model": "shop.rate", "rows": []})}}
+        docs = {**shop().docs, "module/core/shop.json": {"kind": "module", "key": "shop", "title": {"en": "Shop"}, "payload": seed}}
+        self.assertIn("shop.rate has no list and form", found(14, Shipped(docs)))
+
+
+class AcceptedTests(unittest.TestCase):
+    def test_a_reason_counts_for_its_own_place_and_class_only(self):
+        self.assertIsNotNone(faults.reason(2, "a.json forms/letter-sign"))
+        self.assertIsNone(faults.reason(2, "a.json forms/letter-sign-again"))
+        self.assertIsNone(faults.reason(3, "a.json forms/letter-sign"))
+
+    def test_every_accepted_hit_is_still_there_and_every_hit_has_an_address(self):
+        found_ = faults.hits(Shipped())
+        self.assertEqual([], faults.unused(found_))
+        for at, what in (h for of in found_.values() for h in of):
+            self.assertRegex(at, re.compile(r"^[\w.-]+\.json \S"))
+            self.assertTrue(what)
+
+
+if __name__ == "__main__":
+    unittest.main()

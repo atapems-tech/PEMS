@@ -20,6 +20,21 @@
       { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 400, "required": true, "twin": "description-fa" },
       { "slug": "description-fa", "title": { "fa": "شرح فارسی", "en": "Persian description" }, "maxLength": 400 }
     ],
-    "access": { "everyone": ["read"], "derived": "none" }
+    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
+    "list": {
+      "pc-admin-stock-grades": {
+        "use": "part-catalogue.reference-list",
+        "with": { "page": "pc-admin-stock-grades", "one": "stock grade", "oneFa": "درجه‌ی موجودی", "en": "Stock grades", "fa": "درجه‌های موجودی" },
+        "columns": [{ "key": "grade", "width": 100 }, { "key": "description", "width": 320 }, { "key": "descriptionFa", "width": 320 }, { "key": "isActive", "width": 90 }],
+        "rows": { "fields": ["grade", "description", "descriptionFa", "isActive"], "search": ["description", "description-fa"], "sort": ["grade"] }
+      }
+    },
+    "form": {
+      "pc-admin-stock-grades": {
+        "use": "part-catalogue.reference-form",
+        "with": { "page": "pc-admin-stock-grades", "one": "stock grade", "en": "Stock grade", "fa": "درجه‌ی موجودی" },
+        "fields": ["grade", "description", { "field": "description-fa" }]
+      }
+    }
   }
 }

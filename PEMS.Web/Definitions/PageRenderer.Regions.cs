@@ -55,11 +55,12 @@ public sealed partial class PageRenderer
         var tabs = new List<Tab>();
         var plain = new List<JsonObject>();
         string? look = null;
-        foreach (var instance in instances.OfType<JsonObject>())
+        foreach (var instance in await LiveAsync(instances, render.Ct))
         {
             if (instance["tab"] is not JsonObject settings || Str(settings["key"]) is not { } key || string.IsNullOrWhiteSpace(key))
                 { plain.Add(instance); continue; }
-            if (tabs.Find(t => t.Key == key) is not { } tab) tabs.Add(tab = new Tab(key, settings));
+            if (tabs.Find(t => t.Key == key) is not { } tab)
+                tabs.Add(tab = new Tab(key, (JsonObject)instances.OfType<JsonObject>().First(i => TabOf(i) == key)["tab"]!));
             tab.Instances.Add(instance);
             if (look is null && ComponentLook.Named(ComponentLook.Of(settings, ComponentLook.Variant)
                 ?? ComponentLook.Of(settings, ComponentLook.LegacyVariant)) is { } named && ComponentLook.IsValid(named)) look = named;

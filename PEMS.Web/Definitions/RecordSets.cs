@@ -152,6 +152,7 @@ public sealed partial class RecordSets(IServiceProvider services, PEMSDbContext 
     private async Task<List<Dictionary<string, object?>>> ModelRowsAsync(string model, List<string> fields, JsonObject where, string? by,
         IReadOnlyList<int>? ids, CancellationToken ct)
     {
+        if (services.GetRequiredService<RecordModelRegistry>().IsOff(model)) return [];
         var reader = new RecordRows(services);
         if (by is not null) return (await reader.RowsByAsync(model, fields, by, ids!, where, ct)).OrderBy(r => RecordLookups.Id(r["id"])).ToList();
         var rows = new List<Dictionary<string, object?>>();

@@ -1001,7 +1001,7 @@
         "fields": [
           { "field": "sequence-no", "label": { "en": "Seq No", "fa": "ردیف" } },
           { "field": "project", "optionsFrom": "report-projects" },
-          { "field": "vendor", "optionsFrom": "mdb-vendor-options", "searched": true },
+          { "field": "vendor", "searched": true },
           {
             "name": "disciplineCodeRaw",
             "label": { "en": "Discipline code", "fa": "کد دیسیپلین" },
@@ -1010,7 +1010,6 @@
           {
             "field": "equipment",
             "label": { "en": "Related equipment (optional)", "fa": "تجهیز مرتبط (اختیاری)" },
-            "optionsFrom": "mdb-equipment-options",
             "searched": true
           },
           { "field": "document-type-code", "placeholder": { "en": "DWG / DSH / PRC ...", "fa": "DWG / DSH / PRC ..." } },

@@ -8,6 +8,9 @@ public class MyApprovalItemDto
     public string Module { get; set; } = "";
     public string BusinessObjectType { get; set; } = "";
     public int BusinessObjectId { get; set; }
+
+    /// <summary>The title of the record; null when its model has none or the user may not read it.</summary>
+    public string? RecordTitle { get; set; }
     public string StageName { get; set; } = "";
     public string? StageNameFa { get; set; }
     public DateTime AssignedDate { get; set; }

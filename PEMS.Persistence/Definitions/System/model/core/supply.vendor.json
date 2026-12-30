@@ -472,7 +472,8 @@
         "kind": "provider",
         "provider": "record-options",
         "label": "name"
-      }
+      },
+      "irn-vendors": { "title": { "en": "Vendors", "fa": "فروشندگان" }, "version": 2, "permission": "IRN.Create", "kind": "provider", "provider": "record-options", "label": "name" }
     }
   }
 }

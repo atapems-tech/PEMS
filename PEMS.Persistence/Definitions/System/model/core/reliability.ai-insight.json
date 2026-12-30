@@ -34,8 +34,8 @@
             "id": "step:r.id",
             "gate": "review",
             "permission": "Reliability.Approve",
-            "map": { "status": "status", "employee": "reviewer", "at": "reviewed-at", "notes": "review-comment" },
-            "values": { "status": "step:c.status", "by": "context:userName", "employee": "context:employeeId", "at": "step:c.now", "notes": "field:notes" }
+            "map": { "status": "status", "employee": "reviewer", "at": "reviewed-at" },
+            "values": { "status": "step:c.status", "by": "context:userName", "employee": "context:employeeId", "at": "step:c.now" }
           }
         ]
       }

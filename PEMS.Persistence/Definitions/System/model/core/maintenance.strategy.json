@@ -596,7 +596,7 @@
           { "key": "justification", "width": 280 }
         ],
         "width": 130,
-        "buttons": [{ "key": "open", "url": "/p/strategy-details?id={id}" }, { "key": "edit", "url": "/f/strategy/{id}", "showWhen": "row.status != 'Retired'" }],
+        "buttons": [{ "key": "open", "url": "/p/strategy-details?id={id}" }, { "key": "edit", "url": "/f/strategy/{id}", "showWhen": "row.canEdit == true" }],
         "buttonsWidth": 180,
         "args": { "id": "strategy-list", "newUrl": "/f/strategy", "newLabel": { "en": "New strategy", "fa": "استراتژی جدید" } },
         "parts": {
@@ -679,7 +679,8 @@
               "name": "failureMode",
               "expression": "not isEmpty(row.modeShown) ? row.modeShown : (not isEmpty(row.modeName) ? row.modeName : (isEmpty(row['failure-mode-code']) ? row.noMode : row['failure-mode-code'] + ' (' + row.noMode + ')'))"
             },
-            { "name": "reviewOverdue", "expression": "row['review-date'] != null and row['review-date'] < now() and row.status == 'Active'" }
+            { "name": "reviewOverdue", "expression": "row['review-date'] != null and row['review-date'] < now() and row.status == 'Active'" },
+            { "name": "canEdit", "gate": "edit" }
           ],
           "as": { "consequence": "consequence-category", "version": "version-number" }
         }
@@ -721,7 +722,6 @@
           { "key": "approve", "url": "/f/strategy-review-approve?id={id}", "showWhen": "row.canReview == true" },
           { "key": "reject", "url": "/f/strategy-review-reject?id={id}", "showWhen": "row.canReview == true", "tone": "danger" },
           { "key": "activate", "url": "/f/strategy-activate?id={id}", "showWhen": "row.canActivate == true", "label": { "en": "Activate", "fa": "فعال‌سازی" } },
-          { "key": "assign", "url": "/f/strategy-assign?strategyId={id}", "showWhen": "row.canAssign == true", "label": { "en": "Assign", "fa": "تخصیص" } },
           {
             "key": "bulk-assign",
             "url": "/p/strategy-bulk-assign?strategyId={id}",

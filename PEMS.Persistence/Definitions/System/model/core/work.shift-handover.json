@@ -154,7 +154,7 @@
           { "field": "outgoing-employee", "optionsFrom": "production-employees", "searched": true },
           { "field": "incoming-employee", "optionsFrom": "production-employees", "searched": true },
           { "field": "shift-label", "kind": "text", "maxLength": 100 },
-          "handover-date",
+          { "field": "handover-date" },
           { "field": "notes", "kind": "text", "maxLength": 2000 }
         ]
       },

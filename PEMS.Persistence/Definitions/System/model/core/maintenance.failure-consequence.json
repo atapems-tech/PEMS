@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "en": "Failure consequence", "fa": "پیامد خرابی" },
   "description": {
-    "en": "The failure consequences of the ISO 14224 catalogue on the FailureConsequences table (read only for users; the shipped rows arrive by the seed list of the module).",
-    "fa": "پیامدهای خرابی کاتالوگ ISO 14224 روی جدول FailureConsequences (برای کاربر فقط خواندنی؛ ردیف‌های پیش‌فرض با فهرست seed ماژول می‌آیند)."
+    "en": "The failure consequences of the ISO 14224 catalogue on the FailureConsequences table; the shipped rows arrive by the seed list of the module.",
+    "fa": "پیامدهای خرابی کاتالوگ ISO 14224 روی جدول FailureConsequences؛ ردیف‌های پیش‌فرض با فهرست seed ماژول می‌آیند."
   },
   "payload": {
     "model": { "module": "maintenance", "slug": "failure-consequence", "titleField": "name" },
@@ -19,10 +19,10 @@
       }
     },
     "fields": [
-      { "slug": "code", "maxLength": 50 },
-      { "slug": "name", "maxLength": 200, "twin": "name-fa" },
+      { "slug": "code", "maxLength": 50, "required": true },
+      { "slug": "name", "maxLength": 200, "twin": "name-fa", "required": true },
       { "slug": "name-fa", "maxLength": 200 },
-      { "slug": "display-order", "type": "number" },
+      { "slug": "display-order", "type": "number", "default": 0 },
       { "slug": "system-default", "type": "bool", "title": { "en": "Shipped row", "fa": "ردیف پیش‌فرض سامانه" }, "default": false },
       {
         "slug": "category",
@@ -37,6 +37,25 @@
         "maxLength": 50
       }
     ],
-    "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] } }
+    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code is already used.", "fa": "این کد قبلاً استفاده شده است." } }] },
+    "access": {
+      "everyone": ["read", "create", "edit"],
+      "derived": "read",
+      "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
+      "gates": { "use": "maintenance.master-data-gates" }
+    },
+    "list": {
+      "failure-consequences": {
+        "use": "maintenance.catalogue-list",
+        "with": { "page": "failure-consequences", "one": "failure consequence", "oneFa": "پیامد خرابی", "en": "Failure consequences", "fa": "پیامدهای خرابی" }
+      }
+    },
+    "form": {
+      "failure-consequences": {
+        "use": "maintenance.catalogue-form",
+        "with": { "page": "failure-consequences", "one": "failure consequence", "en": "Failure consequence", "fa": "پیامد خرابی" },
+        "fields": [{ "use": "maintenance.catalogue-fields" }, { "field": "category" }]
+      }
+    }
   }
 }

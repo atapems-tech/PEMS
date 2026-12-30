@@ -217,7 +217,7 @@
               "gate": "create",
               "values": { "location": "step:input.location", "requiredState": "field:requiredIsolationState", "method": "field:isolationMethod" },
               "map": ["location", "requiredState", "method"],
-              "writes": ["permit", "energy-type", "normal-state", "equipment"]
+              "writes": ["permit", "energy-type", "normal-state"]
             }
           ]
         },

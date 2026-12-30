@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
+using PEMS.Application.Grids;
 using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
@@ -31,9 +32,15 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
             // optionsSource is the same source written in the field, named after the form and the field
             var inline = field["optionsSource"] as JsonObject;
             if (name is null || (from is null && inline is null)) continue;
-            options[name] = oneField || On(field["searched"]) ? []
-                : await LoadAsync(from ?? InlineKey(definition.Source.Key, name), request,
+            if (await store.IsOffSourceAsync(from, inline?["parameters"] as JsonObject, ct)) { TellOff(field); continue; }
+            options[name] = [];
+            if (oneField || On(field["searched"])) continue;
+            try
+            {
+                options[name] = await LoadAsync(from ?? InlineKey(definition.Source.Key, name), request,
                     QueryOf(field["optionsArgs"].Deserialize<Dictionary<string, string>>(), request), problems, ct, inline);
+            }
+            catch (GridQueryException unread) { BrokenConditions.Told(unread); Tell(field, "form.choicesNotRead"); }   // more than its limit: no cut list
         }
         definition.Hydrated[OptionsKey] = options;
         definition.Hydrated[ProblemsKey] = problems;
@@ -41,6 +48,18 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
         definition.Counts["options"] = options.Values.Sum(o => o.Count);
         if (cache is not null) { definition.Counts["cacheHits"] = (int)cache.Hits; definition.Counts["cacheMisses"] = (int)cache.Misses; }   // running totals
     }
+
+    /// <summary>A field whose choices belong to a module that is switched off is not drawn and keeps the value it holds; one that must be filled stays and says
+    /// why it has no choices.</summary>
+    private static void TellOff(JsonObject field)
+    {
+        foreach (var source in new[] { "optionsFrom", "optionsSource", "optionsArgs", "searched" }) field.Remove(source);
+        if (On(field["required"]) || field["requiredWhen"] is not null)
+            Tell(field, "form.moduleIsOff");
+        else field["hidden"] = true;
+    }
+
+    private static void Tell(JsonObject field, string text) => field["helpText"] = JsonSerializer.SerializeToNode(EngineText(text), PemsJson.Options);
 
     /// <summary>The options of a searched field the search finds, from its own source and with the rights of the user.</summary>
     public Task<IReadOnlyList<FieldOption>> SearchAsync(string form, FieldDescriptor field, PipelineRequest request, OptionSearch search, CancellationToken ct)

@@ -46,13 +46,21 @@
         { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
       ],
       "columns-of-a-relationship": [
-        { "key": "nodeType", "header": { "en": "Type", "fa": "نوع" } },
+        {
+          "key": "nodeType",
+          "header": { "en": "Type", "fa": "نوع" },
+          "labels": {
+            "MOC": { "en": "Change", "fa": "تغییر" },
+            "NCR": { "en": "Non-conformance", "fa": "عدم انطباق" },
+            "TechnicalQuery": { "en": "Technical query", "fa": "پرسش فنی" }
+          }
+        },
         { "key": "label", "header": { "en": "Label", "fa": "عنوان" }, "width": 220 },
         { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 220 },
         { "key": "isAIProposed", "header": { "en": "AI proposed", "fa": "پیشنهاد هوشمند" }, "width": 120, "type": "bool" },
         { "key": "isConfirmed", "type": "bool" },
         { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-        "priority"
+        { "key": "priority", "labels": { "High": { "en": "High", "fa": "زیاد" }, "Urgent": { "en": "Urgent", "fa": "فوری" } } }
       ],
       "states-of-a-file": [
         { "slug": "pending", "value": "Pending", "title": { "fa": "در انتظار", "en": "Pending" } },
@@ -811,10 +819,29 @@
             "knowledge-base": {
               "columns": [
                 { "key": "similarityScore", "header": { "en": "Relevance", "fa": "ارتباط" }, "width": 120, "type": "number" },
-                { "key": "sourceType", "header": { "en": "Source", "fa": "منبع" }, "width": 180, "type": "badge" },
-                { "key": "sourceId", "header": { "en": "Id", "fa": "شناسه" }, "width": 100, "type": "number" },
+                {
+                  "key": "sourceType",
+                  "header": { "en": "Source", "fa": "منبع" },
+                  "width": 180,
+                  "type": "badge",
+                  "labels": {
+                    "Letter": { "en": "Letter", "fa": "نامه" },
+                    "EngineeringDocument": { "en": "Engineering document", "fa": "مدرک مهندسی" },
+                    "Attachment": { "en": "Attachment", "fa": "پیوست" }
+                  }
+                },
                 { "key": "content", "header": { "en": "Content", "fa": "محتوا" }, "width": 640 }
               ],
+              "buttons": [
+                { "key": "letter", "label": { "en": "Open", "fa": "باز کردن" }, "url": "/p/letter-details?id={id}", "showWhen": "row.sourceType == 'Letter'" },
+                {
+                  "key": "document",
+                  "label": { "en": "Open", "fa": "باز کردن" },
+                  "url": "/p/eng-doc-details?id={id}",
+                  "showWhen": "row.sourceType == 'EngineeringDocument'"
+                }
+              ],
+              "buttonsWidth": 120,
               "args": { "url": "/d/knowledge-base-grid", "idField": "sourceId", "viewsKey": null, "filtered": true },
               "parts": {
                 "filters": [
@@ -983,7 +1010,17 @@
                     "inputId": "relationship-record",
                     "bindings": { "record": { "source": "/d/relationship-head", "first": true } },
                     "fields": [
-                      { "key": "rootType", "label": { "en": "Type", "fa": "نوع" } },
+                      {
+                        "key": "rootType",
+                        "label": { "en": "Type", "fa": "نوع" },
+                        "labels": {
+                          "Document": { "en": "Document", "fa": "مدرک" },
+                          "Equipment": { "en": "Equipment", "fa": "تجهیز" },
+                          "Vendor": { "en": "Vendor", "fa": "فروشنده" },
+                          "ProcurementPackage": { "en": "Procurement package", "fa": "بسته خرید" },
+                          "Contract": { "en": "Contract", "fa": "قرارداد" }
+                        }
+                      },
                       { "key": "rootLabel", "label": { "en": "Item", "fa": "مورد" } },
                       { "key": "rootArea", "label": { "en": "Area", "fa": "ناحیه" } },
                       { "key": "rootIsActive", "label": { "en": "Active", "fa": "فعال" }, "type": "bool" }
@@ -1010,7 +1047,12 @@
                     "columns": [
                       { "key": "label", "header": { "en": "Suggestion", "fa": "پیشنهاد" }, "width": 260 },
                       { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                      { "key": "nodeType", "header": { "en": "Type", "fa": "نوع" }, "width": 80 },
+                      {
+                        "key": "nodeType",
+                        "header": { "en": "Type", "fa": "نوع" },
+                        "width": 140,
+                        "labels": { "MR": { "en": "Material requisition", "fa": "درخواست خرید کالا" }, "VDR": { "en": "Vendor document", "fa": "مدرک فروشنده" } }
+                      },
                       {
                         "width": 160,
                         "actions": [

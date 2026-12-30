@@ -43,11 +43,14 @@ public static partial class StagedImportClassifier
             bool IsSplitParent, string? ParentKey,
         IReadOnlyDictionary<string, IReadOnlyList<ChildRow>>? Groups = null, IReadOnlyDictionary<string, string>? Creates = null, bool Use = false)
     {
-        /// <summary>The error messages in <paramref name="culture"/> joined by "; ", or null when the row has none.</summary>
+        /// <summary>What stands between two messages in <see cref="ErrorText"/>: a message may hold "; " itself, but no line break.</summary>
+        public const string Between = ";\n";
+
+        /// <summary>The error messages in <paramref name="culture"/> joined by <see cref="Between"/>, or null when the row has none.</summary>
         public string? ErrorText(CultureInfo culture)
         {
             var errors = Messages.Where(m => m.Level == Levels.Error).Select(m => m.Text.Resolve(culture)).ToList();
-            return errors.Count == 0 ? null : string.Join("; ", errors);
+            return errors.Count == 0 ? null : string.Join(Between, errors);
         }
     }
 

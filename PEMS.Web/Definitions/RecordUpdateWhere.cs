@@ -87,10 +87,14 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
         {
             object? result;
             try { result = ExpressionCompiler.Compile(Str(node) ?? "", Roots).Evaluate(context); }
-            catch (ExpressionException broken) { BrokenConditions.Told(broken); return (null, EngineText("engine.valueCouldNotWorkedOut", name)); }
+            catch (ExpressionException broken)
+            {
+                BrokenConditions.Told(broken);
+                return (null, EngineText("engine.valueCouldNotWorkedOut", RecordFields.Label(type, name)));
+            }
             if (name == "is-active")
             {
-                if (result is not bool flag) return (null, EngineText("engine.valueDoesNotFitIts", name));
+                if (result is not bool flag) return (null, EngineText("engine.valueDoesNotFitIts", RecordFields.Label(type, name)));
                 changes[name] = flag;
                 continue;
             }
@@ -99,7 +103,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
                 : "false", IFormattable f => f.ToString(null, CultureInfo.InvariantCulture), _ => result.ToString() };
             var value = RecordValues.Convert(field, text, userName);
             if (value is EntityJson.NotConvertible)
-                return (null, EngineText("engine.valueDoesNotFitIts", name));
+                return (null, EngineText("engine.valueDoesNotFitIts", RecordFields.Label(type, name)));
             changes[name] = value;
         }
         return (changes, null);

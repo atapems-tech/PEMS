@@ -102,7 +102,7 @@ public static partial class ModelFlows
             var number = await RecordNumbers.NextFreeAsync(() => Task.FromResult(RecordNumbers.Counted(row.GetValueOrDefault(field) as string, ending, ++count)),
                 next => RecordNumbers.TakenAsync(db, type, field, next, null, invocation.UserName, ct));
             copy[field] = RecordValues.Convert(type.Field(field)!, number, invocation.UserName);
-            if (copy[field] is EntityJson.NotConvertible) return ActionOutcome.Refused(EngineText("engine.valueDoesNotFitIts", field));
+            if (copy[field] is EntityJson.NotConvertible) return ActionOutcome.Refused(EngineText("engine.valueDoesNotFitIts", RecordFields.Label(type, field)));
         }
         if (await RecordWrites.CreateAsync(services, db, type, copy, invocation.UserName, invocation.Roles, null, ct) is { } refused) return refused;
         var copyId = Convert.ToInt32(copy["id"], CultureInfo.InvariantCulture);

@@ -972,6 +972,17 @@
         }
       }
     },
+    "sources": {
+      "irn-purchase-orders": {
+        "title": { "fa": "سفارش‌های خرید صادرشده", "en": "Issued purchase orders" },
+        "permission": "IRN.Create",
+        "kind": "provider",
+        "provider": "record-options",
+        "label": "{po-number} - {vendor-id.name}",
+        "order": "-id",
+        "where": { "state": "issued" }
+      }
+    },
     "actions": {
       "po-update-line": {
         "title": { "en": "Edit a line", "fa": "ویرایش ردیف" },

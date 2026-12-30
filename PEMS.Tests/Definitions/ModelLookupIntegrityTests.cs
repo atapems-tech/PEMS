@@ -32,7 +32,20 @@ public sealed class ModelLookupIntegrityTests
 
     [Fact]
     public void A_new_value_pointing_to_a_missing_row_breaks_it()
-        => Assert.Equal("The row chosen for 'group' does not exist.", RecordWrites.LookupProblem(Group(), 7, null, null)?.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")));
+    {
+        var why = RecordWrites.LookupProblem(Group(), 7, null, null)!;
+        Assert.Equal("The row chosen for 'Group' does not exist.", why.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")));
+        Assert.Contains("گروه", why.Resolve(System.Globalization.CultureInfo.GetCultureInfo("fa")));   // the title of the field in the reader's language
+    }
+
+    [Fact]
+    public void A_refused_line_of_an_import_names_the_field_by_its_title()
+    {
+        var refused = PEMS.Application.Definitions.ActionOutcome.Refused("group", "Not known.");
+        var type = ModelRecords.Parse("desk", "line", Line);
+        Assert.Equal("گروه: Not known.", StagedImportRuns.Reason(refused, type).Resolve(System.Globalization.CultureInfo.GetCultureInfo("fa")));
+        Assert.StartsWith("group: ", StagedImportRuns.Reason(refused).Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")));   // of another action, by its name
+    }
 
     [Fact]
     public void An_inactive_parent_is_refused_for_a_new_value()

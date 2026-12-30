@@ -659,7 +659,14 @@
               "filters": [
                 { "name": "from", "label": { "en": "From", "fa": "از" }, "kind": "date" },
                 { "name": "to", "label": { "en": "To", "fa": "تا" }, "kind": "date" },
-                { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "text" }
+                {
+                  "name": "equipmentClassId",
+                  "label": { "en": "Equipment class", "fa": "کلاس تجهیز" },
+                  "kind": "select",
+                  "source": "/d/reliability-classes-filter",
+                  "labelField": "label",
+                  "searched": true
+                }
               ],
               "inputId": "intel-filters",
               "resetUrl": "/p/reliability-intelligence"
@@ -776,13 +783,13 @@
                 { "key": "repeatFailureGroupCount", "header": { "en": "Repeat groups", "fa": "گروه تکرار" }, "width": 120, "type": "number" },
                 { "key": "currentPeriodFailureCount", "header": { "en": "Failures now", "fa": "خرابی فعلی" }, "width": 110, "type": "number" },
                 { "key": "priorPeriodFailureCount", "header": { "en": "Failures before", "fa": "خرابی قبلی" }, "width": 110, "type": "number" },
-                { "key": "failureFrequencyTrend", "header": { "en": "Failure trend", "fa": "روند خرابی" }, "width": 120 },
+                { "key": "failureFrequencyTrend", "header": { "en": "Failure trend", "fa": "روند خرابی" }, "width": 120, "labels": { "use": "reliability.trend-words" } },
                 { "key": "currentPeriodAverageMTTRHours", "header": { "en": "MTTR now (h)", "fa": "MTTR فعلی" }, "width": 110, "type": "number" },
                 { "key": "priorPeriodAverageMTTRHours", "header": { "en": "MTTR before (h)", "fa": "MTTR قبلی" }, "width": 120, "type": "number" },
-                { "key": "mttrTrend", "header": { "en": "MTTR trend", "fa": "روند MTTR" }, "width": 110 },
+                { "key": "mttrTrend", "header": { "en": "MTTR trend", "fa": "روند MTTR" }, "width": 110, "labels": { "use": "reliability.trend-words" } },
                 { "key": "currentPeriodDowntimeHours", "header": { "en": "Downtime now (h)", "fa": "توقف فعلی" }, "width": 120, "type": "number" },
                 { "key": "priorPeriodDowntimeHours", "header": { "en": "Downtime before (h)", "fa": "توقف قبلی" }, "width": 130, "type": "number" },
-                { "key": "downtimeTrend", "header": { "en": "Downtime trend", "fa": "روند توقف" }, "width": 120 },
+                { "key": "downtimeTrend", "header": { "en": "Downtime trend", "fa": "روند توقف" }, "width": 120, "labels": { "use": "reliability.trend-words" } },
                 { "key": "correctiveWorkloadPercent", "header": { "en": "Corrective workload (%)", "fa": "بار اصلاحی" }, "width": 150, "type": "number" },
                 { "key": "emergencyWorkloadPercent", "header": { "en": "Emergency workload (%)", "fa": "بار اضطراری" }, "width": 150, "type": "number" }
               ]
@@ -1364,7 +1371,6 @@
         }
       },
       "equipment-figures-base": { "title": { "en": "Equipment with its class", "fa": "تجهیزها با کلاس" }, "parameters": { "use": "equipment-with-class", "where": { "is-active": true } } },
-      "equipment-one": { "title": { "en": "One equipment", "fa": "یک تجهیز" }, "parameters": { "use": "equipment-with-class", "where": { "id": "param:id" } } },
       "failure-steps": {
         "title": { "en": "Failures with the time since the one before and the repair time", "fa": "خرابی‌ها با فاصله از خرابی پیشین و زمان تعمیر" },
         "source": "failure-rows",
@@ -1505,14 +1511,6 @@
         "where": { "is-active": true },
         "groupBy": ["equipment"],
         "measures": [{ "name": "count", "fn": "count" }]
-      },
-      "equipment-published-criticality": {
-        "title": { "en": "Published criticality per equipment", "fa": "بحرانیت منتشرشده‌ی هر تجهیز" },
-        "model": "assets.equipment-criticality",
-        "fields": ["id", { "name": "equipment", "hidden": true }, { "name": "criticalityClass", "hidden": true }, { "name": "riskLevel", "hidden": true }],
-        "where": { "is-active": true },
-        "sort": ["id"],
-        "as": { "equipmentId": "equipment" }
       },
       "rel-bad-actors": {
         "title": { "en": "Equipment that fails most", "fa": "پرخرابی‌ترین تجهیزها" },
@@ -1956,6 +1954,13 @@
             "where": "(isEmpty(param.from) or row.rowDate >= param.from) and (isEmpty(param.to) or row.rowDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to))"
           }
         ]
+      },
+      "reliability-classes-filter": {
+        "title": { "en": "Equipment classes to choose in the reports", "fa": "کلاس‌های تجهیز برای انتخاب در گزارش‌ها" },
+        "permission": "Reliability.View",
+        "source": "class-all-rows",
+        "maxRows": 50000,
+        "stages": [{ "select": { "value": "id", "label": "name" } }, { "sort": ["label"] }]
       }
     }
   }

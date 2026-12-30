@@ -59,8 +59,7 @@
           "into": ["item-key"],
           "pattern": "{field:work-space.key}-{counter:WorkItem:{field:work-space.key}}"
         },
-        { "use": "watcher-added" },
-        { "use": "watcher-added", "values": { "employeeId": "field:assigneeEmployeeId" }, "when": "not isEmpty(values.assigneeEmployeeId)" }
+        { "use": "watcher-added" }
       ],
       "employees-of-the-space": {
         "$when": [
@@ -897,7 +896,10 @@
           "title": { "en": "The task was created.", "fa": "وظیفه ایجاد شد." },
           "success": { "en": "The task was created.", "fa": "وظیفه ایجاد شد." },
           "redirect": "/p/task-details?id={item.id}",
-          "steps": [{ "use": "new-task-of-a-space", "with": { "space": "field:workSpaceId", "given": "values.workSpaceId" } }]
+          "steps": [
+            { "use": "new-task-of-a-space", "with": { "space": "field:workSpaceId", "given": "values.workSpaceId" } },
+            { "use": "watcher-added", "values": { "employeeId": "field:assigneeEmployeeId" }, "when": "not isEmpty(values.assigneeEmployeeId)" }
+          ]
         },
         "reads": {
           "tm-assignee-options-opts": {

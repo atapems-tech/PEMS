@@ -21,6 +21,27 @@
       { "slug": "name-fa", "maxLength": 60 },
       { "slug": "sort-order", "type": "number", "title": { "fa": "ترتیب", "en": "Sort order" }, "default": 0 }
     ],
-    "access": { "everyone": ["read"], "derived": "none" }
+    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
+    "list": {
+      "pc-admin-currencies": {
+        "use": "part-catalogue.reference-list",
+        "with": { "page": "pc-admin-currencies", "one": "currency", "oneFa": "ارز", "en": "Currencies", "fa": "ارزها" },
+        "columns": [
+          { "key": "code", "width": 120 },
+          { "key": "name", "width": 220 },
+          { "key": "nameFa", "width": 220 },
+          { "key": "sortOrder", "width": 100 },
+          { "key": "isActive", "width": 90 }
+        ],
+        "rows": { "fields": ["code", "name", "nameFa", "sortOrder", "isActive"], "search": ["code", "name", "name-fa"], "sort": ["sort-order", "code"] }
+      }
+    },
+    "form": {
+      "pc-admin-currencies": {
+        "use": "part-catalogue.reference-form",
+        "with": { "page": "pc-admin-currencies", "one": "currency", "en": "Currency", "fa": "ارز" },
+        "fields": ["code", "name", { "field": "name-fa" }, { "field": "sort-order", "required": true, "default": 0 }]
+      }
+    }
   }
 }

@@ -151,16 +151,20 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : Definition
         => $"(SELECT TOP (1) t.[v] FROM (SELECT {RecordSql.Column(target, "id")} AS [k], {RecordFields.Shown(target, field, culture)} AS [v] FROM "
             + $"{RecordSql.Quoted(target.Key)}) t WHERE t.[k] = {RecordSql.Column(type, lookup)})";
 
-    /// <summary>The SQL value of <paramref name="field"/> of the row a lookup field points to (a text field of the target model that the reader may read), for
-    /// a search over <c>lookup.property</c>.</summary>
-    public static async Task<string?> SearchViaSqlAsync(IServiceProvider services, RecordModel type, string lookup, string field,
+    /// <summary>The SQL values a search over <c>lookup.property</c> looks in: <paramref name="field"/> of the row the lookup points to (a text field of the
+    /// target model that the reader may read) and its Persian twin, so what the reader sees is found in either language.</summary>
+    public static async Task<IReadOnlyList<string>> SearchViaSqlAsync(IServiceProvider services, RecordModel type, string lookup, string field,
         IReadOnlyCollection<string> roles, CancellationToken ct)
-    {
-        return type.Field(lookup) is { Type: "lookup", Target: { } viaKey } && RecordSql.IsModel(viaKey)
-            && await services.GetRequiredService<RecordModelRegistry>().GetAsync(viaKey, ct) is { } viaTarget
-                && RecordFields.Of(viaTarget, field) is { IsText: true } && !viaTarget.HiddenFrom(roles).Contains(field)
-            ? LabelOrderSql(type, lookup, viaTarget, field, null) : null;
-    }
+        => await SearchTargetAsync(services, type, lookup, field, roles, ct) is not { } target ? []
+            : new[] { field, target.Twin(field)?.Name }.OfType<string>().Where(name => !target.HiddenFrom(roles).Contains(name))
+                .Select(name => LabelOrderSql(type, lookup, target, name, null)).ToList();
+
+    /// <summary>The model a lookup field points to when the reader may read its text field <paramref name="field"/>, else null.</summary>
+    public static async Task<RecordModel?> SearchTargetAsync(IServiceProvider services, RecordModel type, string lookup, string field,
+        IReadOnlyCollection<string> roles, CancellationToken ct)
+        => type.Field(lookup) is { Type: "lookup", Target: { } key } && RecordSql.IsModel(key)
+            && await services.GetRequiredService<RecordModelRegistry>().GetAsync(key, ct) is { } target
+            && RecordFields.Of(target, field) is { IsText: true } && !target.HiddenFrom(roles).Contains(field) ? target : null;
 
     /// <summary>The order with the id last, once: SQL Server refuses a column that stands twice in an ORDER BY (error 169), so a sort that names the id keeps
     /// its own place and direction. Pure.</summary>

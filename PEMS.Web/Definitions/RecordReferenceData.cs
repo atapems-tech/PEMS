@@ -23,15 +23,9 @@ public static partial class RecordReferenceDataApplier
     public const string KeyPrefix = "key:";
 
     /// <summary>A list that writes into a model of another module (its key does not start with the model's module prefix, as <c>erm-risk-indicators</c> writing
-    /// into <c>indicators-indicator</c>) is applied after the lists of that module, so the option lists its rows name exist first.</summary>
+    /// into <c>indicators.indicator</c>) is applied after the lists of that module, so the option lists its rows name exist first.</summary>
     public static bool IsForeign(string listKey, string recordModelKey)
-    {
-        // a model's module
-        if (RecordSql.IsModelKey(recordModelKey, out var module, out _)) return !listKey.StartsWith(module + "-", StringComparison.Ordinal);
-        var dash = recordModelKey.IndexOf('-');
-        var prefix = dash > 0 ? recordModelKey[..(dash + 1)] : recordModelKey + "-";
-        return !listKey.StartsWith(prefix, StringComparison.Ordinal);
-    }
+        => RecordSql.IsModelKey(recordModelKey, out var module, out _) && !listKey.StartsWith(module + "-", StringComparison.Ordinal);
 
     private static string? Unfit(RecordModel type, string? key, IReadOnlyList<ShippedRow> rows, SeedOptions options)
     {

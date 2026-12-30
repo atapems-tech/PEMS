@@ -89,7 +89,7 @@
         "title": { "en": "Roles", "fa": "نقش‌ها" },
         "description": { "en": "Roles list (page definition)", "fa": "فهرست نقش‌ها (تعریف صفحه)" },
         "columns": [
-          { "key": "name", "width": 180 },
+          { "key": "name", "width": 180, "href": "/p/roles-details?id={id}" },
           { "key": "displayName", "width": 200 },
           { "key": "description", "width": 280 },
           { "key": "category", "width": 120 },

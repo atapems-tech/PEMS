@@ -15,8 +15,8 @@ public sealed record RankedRow(int Id, decimal Rank, bool Active, string Scope);
 /// <summary>A rank to write: the row <see cref="Id"/> gets <see cref="Rank"/>.</summary>
 public sealed record RankWrite(int Id, decimal Rank);
 
-/// <summary>A refusal: a stable code, the message key of the task backlog it replaces (parity), and the text in fa and en.</summary>
-public sealed record RankRefusal(string Code, string MessageKey, TranslatableText Message);
+/// <summary>A refusal: a stable code and the text in fa and en.</summary>
+public sealed record RankRefusal(string Code, TranslatableText Message);
 
 /// <summary>The answer of a rank operation: a refusal, or the ranks to write (empty when nothing changes, which is an OK answer).</summary>
 public sealed record RankOutcome(RankRefusal? Refusal, IReadOnlyList<RankWrite> Writes)
@@ -55,16 +55,14 @@ public static class RecordRanks
     private static readonly CatalogInputs TargetProperties = CatalogInputs.Of("rank.target");
     private static readonly HashSet<string> WhereOperators = new(StringComparer.Ordinal) { "in", "notIn", "ne", "not" };
 
-    private static RankOutcome Refused(string code, string key, TranslatableText message) => new(new RankRefusal(code, key, message), []);
+    private static RankOutcome Refused(string code, TranslatableText message) => new(new RankRefusal(code, message), []);
 
-    private static RankOutcome Refused(string code) => code switch
+    private static RankOutcome Refused(string code) => Refused(code, EngineText(code switch
     {
-        StaleOrder => Refused(StaleOrder, "Tm_Err_StaleOrder",
-            EngineText("record.listChangedMeanwhileReloadTry")),
-        InvalidScope => Refused(InvalidScope, "Tm_Err_InvalidSprint",
-            EngineText("record.chosenTargetClosedOrBelongs")),
-        _ => Refused(NotAuthorized, "Tm_Err_NotAuthorized", EngineText("record.youNotAllowedDo")),
-    };
+        StaleOrder => "record.listChangedMeanwhileReloadTry",
+        InvalidScope => "record.chosenTargetClosedOrBelongs",
+        _ => "record.youNotAllowedDo",
+    }));
 
     private static readonly RankOutcome Unchanged = new(null, []);
 
@@ -142,13 +140,6 @@ public static class RecordRanks
         }
     }
 
-    // ---------- the gate ----------
-
-    /// <summary>Whether the user may rank in a row's scope: the edit permission first, then, when the field has a gate, the membership answer for it (A10's
-    /// exists, asked by the caller for the row's scope).</summary>
-    public static bool Gate(bool canWrite, RankSpec spec, Func<JsonObject, bool> member)
-        => canWrite && (spec.Gate is null || member(spec.Gate));
-
     // ---------- scopes ----------
 
     /// <summary>The scope key of a row from its scope values, in the order of <see cref="RankSpec.Scope"/>; values that read the same (7 and "7") give the same
@@ -208,7 +199,7 @@ public static class RecordRanks
     public static RankOutcome MoveScope(bool mayRank, IReadOnlyList<RankedRow> rows, int id, string scope, bool targetHolds, RankTarget? target = null)
     {
         if (!mayRank || rows.FirstOrDefault(r => r.Id == id) is not { Active: true } row) return Refused(NotAuthorized);
-        if (!targetHolds) return target?.Message is { IsEmpty: false } own ? Refused(InvalidScope, "Tm_Err_InvalidSprint", own) : Refused(InvalidScope);
+        if (!targetHolds) return target?.Message is { IsEmpty: false } own ? Refused(InvalidScope, own) : Refused(InvalidScope);
         if (row.Scope == scope) return Unchanged;
         return new RankOutcome(null, [new RankWrite(id, Place(rows.Where(r => r.Id != id).ToList(), scope))]);
     }

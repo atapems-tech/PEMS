@@ -228,7 +228,8 @@
         "sort": ["name"],
         "lookups": { "disciplineName": "discipline.name" },
         "as": { "maintenanceGroupId": "id" }
-      }
+      },
+      "mmd-groups-choices": { "title": { "en": "Groups", "fa": "گروه‌های تعمیراتی" }, "kind": "provider", "provider": "record-options", "label": "name" }
     }
   }
 }

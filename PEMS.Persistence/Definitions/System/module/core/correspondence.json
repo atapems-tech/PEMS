@@ -151,13 +151,6 @@
       }
     },
     "sources": {
-      "letter-compose-disciplines-opts": {
-        "title": { "en": "Disciplines (letter compose)", "fa": "دیسیپلین‌ها (نگارش نامه)" },
-        "kind": "provider",
-        "provider": "record-options",
-        "model": "organization.discipline",
-        "label": "name"
-      },
       "letter-compose-employees-opts": {
         "title": { "en": "Employees (letter compose)", "fa": "کارکنان (نگارش نامه)" },
         "kind": "provider",

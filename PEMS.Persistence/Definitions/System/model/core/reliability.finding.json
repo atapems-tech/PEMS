@@ -98,7 +98,14 @@
             {
               "id": "filters",
               "filters": [
-                { "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "kind": "text" },
+                {
+                  "name": "equipmentId",
+                  "label": { "en": "Equipment", "fa": "تجهیز" },
+                  "kind": "select",
+                  "source": "/d/equipment-options",
+                  "labelField": "label",
+                  "searched": true
+                },
                 { "name": "status", "kind": "select", "source": "/d/reliability.finding.status.options" }
               ],
               "inputId": "finding-filters",

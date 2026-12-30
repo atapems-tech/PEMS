@@ -24,6 +24,27 @@
       { "slug": "is-capital", "type": "bool", "title": { "fa": "سرمایه‌ای", "en": "Capital" }, "default": false },
       { "slug": "sort-order", "type": "number", "title": { "fa": "ترتیب", "en": "Sort order" }, "default": 0 }
     ],
-    "access": { "everyone": ["read"], "derived": "none" }
+    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
+    "list": {
+      "pc-admin-type-designations": {
+        "use": "part-catalogue.reference-list",
+        "with": { "page": "pc-admin-type-designations", "one": "type designation", "oneFa": "نوع قطعه", "en": "Type designations", "fa": "نوع‌های قطعه" },
+        "columns": [
+          { "key": "code", "width": 260 },
+          { "key": "isCritical", "width": 120 },
+          { "key": "isCapital", "width": 120 },
+          { "key": "sortOrder", "width": 100 },
+          { "key": "isActive", "width": 90 }
+        ],
+        "rows": { "fields": ["code", "isCritical", "isCapital", "sortOrder", "isActive"], "search": ["code"], "sort": ["sort-order", "code"] }
+      }
+    },
+    "form": {
+      "pc-admin-type-designations": {
+        "use": "part-catalogue.reference-form",
+        "with": { "page": "pc-admin-type-designations", "one": "type designation", "en": "Type designation", "fa": "نوع قطعه" },
+        "fields": ["code", { "field": "is-critical", "kind": "switch" }, { "field": "is-capital", "kind": "switch" }, { "field": "sort-order", "required": true, "default": 0 }]
+      }
+    }
   }
 }

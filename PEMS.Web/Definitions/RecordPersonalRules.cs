@@ -98,7 +98,6 @@ public static class RecordPersonalRules
         if (spec["rules"] is not JsonObject rules || await registry.GetAsync(Str(spec["model"]), ct) is not { } ruleType
             || ruleType.Field(Str(rules["owner"])) is not { } owner) return;
         var people = await RecordNotify.FindAsync(services, db, type, id, record, (rules["to"] as JsonArray ?? []).OfType<JsonObject>(), ct);
-        var bound = await RecordRowAccess.BindAsync(services, type, [], ct);
         foreach (var (personId, name) in people.DistinctBy(p => p.Id))
         {
             if (name is null) continue;
@@ -112,16 +111,14 @@ public static class RecordPersonalRules
                 parameters, ["id"], ct)).Select(r => RecordLookups.Id(r["id"])).OfType<int>().ToList();
             if (ids.Count == 0) continue;
 
-            // what the owner may not see is not touched by the owner's rules
+            var roles = await FlowUser.RolesAsync(db, personId, ct);
             var seenBy = new List<object?>();
-            var seen = new RecordFilter(bound, seenBy);
-            RecordRowAccess.Apply(seen, bound, [], name);
-            seen.Add($"{RecordSql.Column(type, "id")} = {seen.Param(id)}");
-            if (await RecordDb.CountAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)}{seen.Sql};", seenBy, ct) == 0) continue;
+            if (await SeenSqlAsync(services, type, id, name, roles, seenBy, ct) is not { } seen
+                || await RecordDb.CountAsync(db, seen, seenBy, ct) == 0) continue;
 
-            var person = await FlowUser.WithNameAsync(db, await FlowUser.OfAsync(db, name, [], ct), ct);
+            var person = await FlowUser.WithNameAsync(db, await FlowUser.OfAsync(db, name, roles, ct), ct);
             IReadOnlySet<int>? staff = null;
-            var asOwner = invocation with { UserName = name, Roles = [] };
+            var asOwner = invocation with { UserName = name, Roles = roles };
             async Task<IReadOnlySet<int>> BelowAsync() => staff ??= person.Employee is { } boss
                 && services.GetService<PEMS.Application.Organization.IOrganizationSubordinateResolver>() is { } chart
                 ? (await chart.GetSubordinatesAsync(boss, ct: ct)).Select(s => s.EmployeeId).ToHashSet() : [];
@@ -129,6 +126,19 @@ public static class RecordPersonalRules
                 await AloneAsync(services, db, $"the personal rule {one} of {ruleType.Key} on {type.Key}", id,
                     () => OneAsync(services, db, registry, type, ruleType, one, record, rules, person, name, BelowAsync, effect, asOwner, ct), ct);
         }
+    }
+
+    /// <summary>The count of the record for the owner of the rules, under exactly the rights the owner has: what the owner may not see is not touched by the
+    /// owner's rules. Null when the owner may not read the model at all.</summary>
+    public static async Task<string?> SeenSqlAsync(IServiceProvider services, RecordModel type, int id, string name, IReadOnlyCollection<string> roles,
+        List<object?> parameters, CancellationToken ct)
+    {
+        if (!await RecordAccess.CanReadAsync(services, type, roles, ct)) return null;
+        type = await RecordRowAccess.BindAsync(services, type, roles, ct);
+        var seen = new RecordFilter(type, parameters);
+        RecordRowAccess.Apply(seen, type, roles, name);
+        seen.Add($"{RecordSql.Column(type, "id")} = {seen.Param(id)}");
+        return $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)}{seen.Sql};";
     }
 
     private static async Task OneAsync(IServiceProvider services, PEMSDbContext db, RecordModelRegistry registry, RecordModel type, RecordModel ruleType,
@@ -162,7 +172,7 @@ public static class RecordPersonalRules
         }
         if (rules["set"] is not JsonObject set) return;
         var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
-        if (ModelFlows.Worked(set, record, ruleType, changes, name, [], person, asOwner.Values, null, rule) is { } problem)
+        if (ModelFlows.Worked(set, record, ruleType, changes, name, person.Roles, person, asOwner.Values, null, rule) is { } problem)
             throw new InvalidOperationException(problem.Texts.Select(t => t.Value).FirstOrDefault());
         await RecordWrites.UpdateAsync(services, db, ruleType, one, rule, changes, name, ct);
     }

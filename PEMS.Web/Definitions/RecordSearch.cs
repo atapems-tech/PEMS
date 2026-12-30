@@ -51,6 +51,15 @@ public static class RecordSearch
     public const string SubLabelJoin = " — ";
     public const int MaxRowsPerType = 50;
 
+    /// <summary>The order that puts the rows first that are the word in one of the columns, then those that start with it, so the newest
+    /// <see cref="MaxRowsPerType"/> never push out the one that was asked for by its number. Pure.</summary>
+    public static string Closest(IEnumerable<string> columns, string term, Func<object?, string> param)
+    {
+        string whole = param(term), start = param(RecordSql.Like(term, false, true));
+        string Any(string test) => string.Join(" OR ", columns.Select(c => $"{c} {test}"));
+        return $"CASE WHEN {Any("= " + whole)} THEN 0 WHEN {Any($"LIKE {start} ESCAPE '\\'")} THEN 1 ELSE 2 END ASC";
+    }
+
     /// <summary>The search input of a valid payload; null when the model declares none.</summary>
     public static RecordSearchSpec? Parse(JsonNode? node, string? titleField, string? defaultUrl = null)
     {

@@ -197,8 +197,8 @@ public static class RowsPipelineStages
         {
             "avg" => values.Select(Number).OfType<double>().ToList() is { Count: > 0 } numbers ? numbers.Average() : null,
             "median" => Median(values.Select(Number).OfType<double>().ToList()),
-            "min" => values.Order(ByValue).First(),
-            "max" => values.Order(ByValue).Last(),
+            "min" => values.Order(GridRows.ByValue).First(),
+            "max" => values.Order(GridRows.ByValue).Last(),
             "first" => values[0],
             "last" => values[^1],
             "join" => string.Join(Str(measure["separator"]) ?? ", ", values.Select(Text)),   // the texts of the rows as one text, in their order
@@ -218,7 +218,7 @@ public static class RowsPipelineStages
                 // read before the column is written, so a column may take the name of the one it reads
                 var values = ordered.Select(r => r.GetValueOrDefault(of)).ToList();
                 var total = fn == "sum" ? values.Sum(v => Number(v) ?? 0) : 0;
-                var ends = fn is "min" or "max" ? values.Where(v => v is not null && !(v is string { Length: 0 })).Order(ByValue).ToList() : [];
+                var ends = fn is "min" or "max" ? values.Where(v => v is not null && !(v is string { Length: 0 })).Order(GridRows.ByValue).ToList() : [];
                 var running = 0d;
                 for (var i = 0; i < ordered.Count; i++)
                     ordered[i][name] = fn switch
@@ -248,10 +248,10 @@ public static class RowsPipelineStages
             object? Value(Dictionary<string, object?> r) => r.GetValueOrDefault(name);
             sorted = (sorted, descending) switch
             {
-                (null, false) => rows.OrderBy(Value, ByValue),
-                (null, true) => rows.OrderByDescending(Value, ByValue),
-                (_, false) => sorted!.ThenBy(Value, ByValue),
-                _ => sorted!.ThenByDescending(Value, ByValue),
+                (null, false) => rows.OrderBy(Value, GridRows.ByValue),
+                (null, true) => rows.OrderByDescending(Value, GridRows.ByValue),
+                (_, false) => sorted!.ThenBy(Value, GridRows.ByValue),
+                _ => sorted!.ThenByDescending(Value, GridRows.ByValue),
             };
         }
         return sorted?.ToList() ?? rows;
@@ -261,12 +261,6 @@ public static class RowsPipelineStages
     public static List<Dictionary<string, object?>> Shown(IEnumerable<Dictionary<string, object?>> rows)
         => rows.Select(r => r.ToDictionary(c => c.Key, c => c.Value is double n ? n == Math.Floor(n) && Math.Abs(n) < 1e15 ? (long)n : Math.Abs(n) < 1e20
             ? Math.Round((decimal)n, 6) : n : c.Value, StringComparer.Ordinal)).ToList();
-
-    private static readonly Comparer<object?> ByValue = Comparer<object?>.Create((a, b) =>
-        a is null || b is null ? (a is null ? 0 : 1) - (b is null ? 0 : 1)
-        : a is DateTime da && b is DateTime db ? da.CompareTo(db)
-        : a is not string && b is not string && Number(a) is { } na && Number(b) is { } nb ? na.CompareTo(nb)
-        : string.Compare(Text(a), Text(b), StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Whether the request needs the source of a stage: its <c>when</c> over <c>param</c>.</summary>
     internal static bool Needed(string when, IReadOnlyDictionary<string, object?> param, DateTime now)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The one home of every source and action (chapter 10, section 0.2a): what one container uses stands there; what several use in the model of its module
 whose rows it reads; what several use and reads others in one that uses it, and in the module when it stands in none of them. A member never goes to another
-module than its only user's: with a module switched off its members go too.
+module than its only user's: with a module switched off its members go too. So what several modules use never stands in one of them, only with its rows.
 
     python tools/unify/homes.py --check                 # every source and action outside its home; answers 1 when there is one
     python tools/unify/homes.py --move core.bid erm     # moves those that stand in, or go to, these modules (or models); each only when it stays the same
@@ -60,10 +60,12 @@ class Homes:
                 by = {self.held[u][0] if isinstance(u, tuple) else u for u in self.users.get(what, ()) if not isinstance(u, tuple) or u in self.held}
                 if by == {path} or what in program:
                     continue
-                reads = {t for t in mu.texts(self.held[what][1]) if t in self.path}
+                payload = self.held[what][1]
+                asked = (payload.get("parameters") or {}).get("fieldOf")   # the choices of one field are read by the right of its model
+                reads = {asked} & {*self.path} or {t for t in mu.texts(payload) if t in self.path}
                 model = self.path[next(iter(reads))] if len(reads) == 1 else None
-                if model and self.module_of(model) != self.module_of(path):
-                    model = None
+                if model and self.module_of(model) != self.module_of(path) and {self.module_of(p) for p in by} <= {self.module_of(path)}:
+                    model = None   # only its own module asks: it goes with that module; one that others ask too goes with its rows
                 if not by:
                     reason, home = NOBODY, ""
                 elif model and (model in by | {path} or len(by) > 1):

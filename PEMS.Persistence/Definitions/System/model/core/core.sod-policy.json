@@ -28,7 +28,12 @@
       "sod-policies": {
         "title": { "en": "Separation of duties", "fa": "تفکیک وظایف" },
         "description": { "en": "Separation of duties list (page definition)", "fa": "فهرست تفکیک وظایف (تعریف صفحه)" },
-        "columns": ["permissionA", "permissionB", { "key": "description", "width": 320 }, { "key": "isActive", "width": 100 }],
+        "columns": [
+          { "key": "permissionA", "href": "/p/sod-policies-details?id={id}" },
+          "permissionB",
+          { "key": "description", "width": 320 },
+          { "key": "isActive", "width": 100 }
+        ],
         "width": 260,
         "buttons": ["toggle"],
         "buttonsWidth": 280,

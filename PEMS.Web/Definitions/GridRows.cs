@@ -4,8 +4,7 @@ using PEMS.Application.Grids;
 namespace PEMS.Web.Definitions;
 
 /// <summary>The standard grid query over rows that are already in memory (the answer of an operation, the rows of a pipeline): the quick search over the text
-/// columns, equality or contained-text filters, one sort and the page. Taken out of <see cref="OperationGridProvider"/>, unchanged, so every provider with
-/// finished rows answers the grid the same way.</summary>
+/// columns, the filters, the sorts and the page, the same way for every provider with finished rows.</summary>
 public static class GridRows
 {
     /// <summary>A row a grid provider answered, as columns by name (an object that is not a dictionary: its properties, first letter lower-case).</summary>
@@ -38,40 +37,10 @@ public static class GridRows
     public static (IReadOnlyList<object> Items, int Total) Page(IEnumerable<IDictionary<string, object?>> rows, GridRequest grid, IReadOnlySet<string> taken,
         bool search = true)
     {
-        var query = rows;
-        if (search && !string.IsNullOrWhiteSpace(grid.Search))
-        {
-            var q = grid.Search.Trim();
-            query = query.Where(r => r.Values.Any(v => v is string s && s.Contains(q, StringComparison.OrdinalIgnoreCase)));
-        }
-        foreach (var f in grid.Filters.Where(f => !taken.Contains(f.Field)))
-        {
-            var field = f.Field; var value = f.Value;
-            if (f.Op == "in")   // as the database lists take it
-            {
-                var listed = value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
-                query = query.Where(r => Text(r, field) is { } held && listed.Contains(held));
-                continue;
-            }
-            query = f.Op == "eq" ? query.Where(r => string.Equals(Text(r, field), value, StringComparison.OrdinalIgnoreCase))
-                : query.Where(r => (Text(r, field) ?? "").Contains(value, StringComparison.OrdinalIgnoreCase));
-        }
-        var list = query.ToList();
-        if (grid.Sort.FirstOrDefault(s => list.Count > 0 && list[0].ContainsKey(s.Field)) is { } sort)
-            list = (sort.Descending ? list.OrderByDescending(r => r[sort.Field], Comparer<object?>.Create(Compare))
-                : list.OrderBy(r => r[sort.Field], Comparer<object?>.Create(Compare))).ToList();
-        var page = Math.Max(1, grid.Page);
-        return (list.Skip((page - 1) * grid.PageSize).Take(grid.PageSize).Cast<object>().ToList(), list.Count);
+        var all = rows.Select(r => r as IReadOnlyDictionary<string, object?> ?? new Dictionary<string, object?>(r, StringComparer.Ordinal)).ToList();
+        var kept = Narrow(all, search ? grid.Search : null, grid.Filters.Where(f => !taken.Contains(f.Field)));
+        return (Page(kept, grid).Cast<object>().ToList(), kept.Count);
     }
-
-    private static string? Text(IDictionary<string, object?> row, string field) => row.TryGetValue(field, out var v)
-        ? Convert.ToString(v, CultureInfo.InvariantCulture) : null;
-
-    private static int Compare(object? a, object? b)
-        => a is IComparable ca && b is not null && a.GetType() == b.GetType() ? ca.CompareTo(b)
-            : string.Compare(Convert.ToString(a, CultureInfo.InvariantCulture), Convert.ToString(b, CultureInfo.InvariantCulture),
-            StringComparison.CurrentCultureIgnoreCase);
 
     /// <summary>The rows with a text that contains the quick search (case ignored) and whose columns meet the filters
     /// (<see cref="GridFilterMatch"/>).</summary>
@@ -88,8 +57,7 @@ public static class GridRows
         return query.ToList();
     }
 
-    /// <summary>The rows sorted by the grid's sort (empty values first, numbers as numbers, dates as dates, text by the invariant culture) and cut to its
-    /// page.</summary>
+    /// <summary>The rows sorted by the grid's sort (<see cref="ByValue"/>) and cut to its page.</summary>
     public static IReadOnlyList<IReadOnlyDictionary<string, object?>> Page(IReadOnlyList<IReadOnlyDictionary<string, object?>> rows, GridRequest grid)
     {
         IEnumerable<IReadOnlyDictionary<string, object?>> sorted = rows;
@@ -98,28 +66,17 @@ public static class GridRows
         {
             Func<IReadOnlyDictionary<string, object?>, object?> key = r => r.GetValueOrDefault(sort.Field);
             ordered = ordered is null
-                ? sort.Descending ? sorted.OrderByDescending(key, ValueOrder.Instance) : sorted.OrderBy(key, ValueOrder.Instance)
-                : sort.Descending ? ordered.ThenByDescending(key, ValueOrder.Instance) : ordered.ThenBy(key, ValueOrder.Instance);
+                ? sort.Descending ? sorted.OrderByDescending(key, ByValue) : sorted.OrderBy(key, ByValue)
+                : sort.Descending ? ordered.ThenByDescending(key, ByValue) : ordered.ThenBy(key, ByValue);
         }
         var size = Math.Clamp(grid.PageSize, 1, GridRequest.MaxPageSize);
         return (ordered ?? sorted).Skip((Math.Max(grid.Page, 1) - 1) * size).Take(size).ToList();
     }
 
-    private sealed class ValueOrder : IComparer<object?>
-    {
-        public static readonly ValueOrder Instance = new();
-
-        public int Compare(object? x, object? y)
-        {
-            if (x is null or DBNull) return y is null or DBNull ? 0 : -1;
-            if (y is null or DBNull) return 1;
-            if (IsNumber(x) && IsNumber(y))
-                return Convert.ToDecimal(x, CultureInfo.InvariantCulture).CompareTo(Convert.ToDecimal(y, CultureInfo.InvariantCulture));
-            if (x is DateTime dx && y is DateTime dy) return dx.CompareTo(dy);
-            return string.Compare(Convert.ToString(x, CultureInfo.InvariantCulture), Convert.ToString(y, CultureInfo.InvariantCulture),
-                StringComparison.InvariantCulture);
-        }
-
-        private static bool IsNumber(object v) => v is byte or short or int or long or decimal or double or float;
-    }
+    /// <summary>The order of two values: an empty one first, numbers and dates as such, a text by the alphabet of the reader, its case ignored.</summary>
+    public static readonly Comparer<object?> ByValue = Comparer<object?>.Create((a, b) =>
+        a is null or DBNull || b is null or DBNull ? (a is null or DBNull ? 0 : 1) - (b is null or DBNull ? 0 : 1)
+        : a is DateTime da && b is DateTime db ? da.CompareTo(db)
+        : a is not string && b is not string && RowsPipelineStages.Number(a) is { } na && RowsPipelineStages.Number(b) is { } nb ? na.CompareTo(nb)
+        : string.Compare(RowsPipelineStages.Text(a), RowsPipelineStages.Text(b), StringComparison.CurrentCultureIgnoreCase));
 }

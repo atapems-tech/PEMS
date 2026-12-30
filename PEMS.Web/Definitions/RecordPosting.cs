@@ -147,6 +147,9 @@ public static partial class RecordPosting
         _ => result.ToString(),
     };
 
+    /// <summary><see cref="Text"/>, where an empty text is no value.</summary>
+    public static string? Filled(object? result) => Text(result) is { Length: > 0 } text ? text : null;
+
     /// <summary>The change of one leg: the fields of <c>add</c> (the stored number plus the value) and <c>set</c> (the value) that differ from
     /// <paramref name="balance"/> (the row before; empty when there is none), and their numeric differences.</summary>
     public static (Dictionary<string, object?>? Changes, Dictionary<string, object?> Delta, string? Problem) Change(JsonObject leg, RecordModel type,

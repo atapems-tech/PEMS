@@ -54,26 +54,6 @@
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [{ "field": "high", "name": "highThreshold" }, { "field": "medium", "name": "mediumThreshold" }]
       }
-    },
-    "detail": {
-      "routing-confidence-details": {
-        "title": { "en": "AI confidence thresholds details", "fa": "جزئیات آستانه‌های اطمینان هوش مصنوعی" },
-        "template": "entity-details",
-        "args": {
-          "id": "routing-confidence-record",
-          "url": "/d/routing-confidence-grid",
-          "idField": "aIConfidenceSettingsId",
-          "fields": [
-            { "key": "highThreshold", "type": "number" },
-            { "key": "mediumThreshold", "type": "number" },
-            { "key": "modifiedDate", "label": { "en": "Modified", "fa": "آخرین تغییر" }, "type": "datetime" }
-          ],
-          "backUrl": "/p/routing-confidence",
-          "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
-          "editUrl": "/f/routing-confidence-edit",
-          "editLabel": { "en": "Edit", "fa": "ویرایش" }
-        }
-      }
     }
   }
 }

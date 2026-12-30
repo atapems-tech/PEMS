@@ -208,6 +208,10 @@ public sealed class StagedImportSqlTests
         Assert.True(commit.Ok);
         Assert.Equal(("2", "1"), (commit.Returned!["committed"], commit.Returned["skipped"]));
         Assert.Equal(["Same", "Other"], await h.ColumnAsync("name"));
+        var told = await h.StagedAsync(batch, "validation-errors");
+        Assert.Null(told[0]);
+        Assert.Null(told[2]);
+        Assert.False(string.IsNullOrEmpty(told[1]));   // the refused row says why, in the error report too
         Assert.Equal(["General", "General"], await h.ColumnAsync("type"));
         Assert.Equal("Committed", await h.BatchAsync(batch, "status"));
     }

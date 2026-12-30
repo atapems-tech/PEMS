@@ -1390,7 +1390,7 @@
                     "id": "period",
                     "filters": [
                       { "name": "fromDate", "label": { "fa": "از تاریخ", "en": "From" }, "kind": "date" },
-                      { "name": "toDate", "label": { "fa": "تا (خود آن روز شامل نمی‌شود)", "en": "Until (that day not included)" }, "kind": "date" }
+                      { "name": "toDate", "label": { "fa": "تا تاریخ", "en": "To" }, "kind": "date" }
                     ],
                     "inputId": "services-report-period",
                     "resetUrl": "/services/report"
@@ -1770,6 +1770,72 @@
             }
           },
           "menu": { "in": "services", "order": 9, "key": "services-travel-dashboard", "icon": "bi-speedometer2" }
+        }
+      },
+      "services.value-lists": {
+        "title": { "fa": "فهرست‌های مقادیر", "en": "Value lists" },
+        "description": {
+          "fa": "فهرست‌هایی که چک‌لیست‌ها، ارزیابی‌ها و درخواست‌های خدمات از آن‌ها پر می‌شود. کد هر مقدار را پس از استفاده تغییر ندهید.",
+          "en": "The lists the checklists, evaluations and requests of the services are filled from. Do not change the code of a value that is in use."
+        },
+        "payload": {
+          "screen": { "module": "services", "slug": "value-lists" },
+          "menu": { "in": "services", "order": 92, "key": "services-value-lists-link", "icon": "bi-card-list" },
+          "pages": {
+            "services-value-lists": {
+              "parts": {
+                "main": [
+                  {
+                    "id": "lists",
+                    "component": "content-blocks",
+                    "inputs": {
+                      "id": "services-value-lists",
+                      "blocks": [
+                        {
+                          "text": {
+                            "fa": "فهرست‌هایی که چک‌لیست‌ها، ارزیابی‌ها و درخواست‌های خدمات از آن‌ها پر می‌شود. کد هر مقدار را پس از استفاده تغییر ندهید.",
+                            "en": "The lists the checklists, evaluations and requests of the services are filled from. Do not change the code of a value that is in use."
+                          }
+                        },
+                        {
+                          "type": "cards",
+                          "columns": 3,
+                          "cards": [
+                            {
+                              "title": { "fa": "اقلام بازرسی اسکان", "en": "Accommodation inspection items" },
+                              "links": [{ "href": "/services/accommodation-item", "label": { "fa": "مقدارها", "en": "Values" } }]
+                            },
+                            {
+                              "title": { "fa": "اقلام خدمات نظافت", "en": "Cleaning service items" },
+                              "links": [{ "href": "/services/cleaning-item", "label": { "fa": "مقدارها", "en": "Values" } }]
+                            },
+                            {
+                              "title": { "fa": "اقلام چک‌لیست آشپزخانه و سالن", "en": "Kitchen and dining-hall checklist items" },
+                              "links": [{ "href": "/services/kitchen-item", "label": { "fa": "مقدارها", "en": "Values" } }]
+                            },
+                            {
+                              "title": { "fa": "اقلام خدمات آبدارخانه", "en": "Pantry service items" },
+                              "links": [{ "href": "/services/pantry-item", "label": { "fa": "مقدارها", "en": "Values" } }]
+                            },
+                            {
+                              "title": { "fa": "معیارهای ارزیابی نیروی خدماتی", "en": "Service-staff evaluation criteria" },
+                              "links": [{ "href": "/services/staff-criterion", "label": { "fa": "مقدارها", "en": "Values" } }]
+                            },
+                            {
+                              "title": { "fa": "زمان کار و نرخ دستمزد", "en": "Work times and wage rates" },
+                              "links": [{ "href": "/services/work-time", "label": { "fa": "مقدارها", "en": "Values" } }]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "layout": "dashboard-page",
+              "permission": "services.settings.write"
+            }
+          }
         }
       }
     }

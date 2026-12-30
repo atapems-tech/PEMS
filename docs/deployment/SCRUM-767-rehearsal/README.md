@@ -25,6 +25,8 @@ files on the vendor instance and then run on demo.
 - **Vendor instance**: the deployment that holds the signing key (the packager forms refuse without it: "This installation has
   no vendor signing key"). Sign in as **SystemAdmin** (the package builder runs for that role only; the forms also need
   `Definitions.Create`, and publishing in the workbench needs `Definitions.Approve`).
+  No menu shows these forms, because only this deployment can sign: `/f/packager-definitions`, `/f/packager-feed`,
+  `/f/packager-feed-preview`, `/f/packager-install` and `/f/packager-update`.
 - **Demo**: `Migrator:TrustedKeys` holds the public key of that signing key; you are signed in as SystemAdmin.
 - **No version is named**: the packages are built with `/f/packager-definitions` (SCRUM-1224), a signed feed with only
   definitions. It changes no schema, fits any installed site, and can be run again.

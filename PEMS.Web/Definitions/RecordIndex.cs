@@ -119,13 +119,12 @@ public static class RecordIndex
 /// <summary>One knowledge-base entry to make: the type and id of the record and the text of its entry.</summary>
 public sealed record RecordIndexEntry(string Type, int Id, string Content);
 
-/// <summary>The hand-over from the write pipeline to the background indexer: a bounded queue shared by the whole host. When it is full the oldest waiting entry
-/// is dropped (a bulk import never slows or blocks the write; the entry of a record is made again by its next write).</summary>
+/// <summary>The hand-over from the write pipeline to the background indexer: a queue shared by the whole host. A write never waits for it, and it keeps every
+/// entry: a dropped one would leave its record out of the search by meaning, and nobody would know.</summary>
 public sealed class RecordIndexQueue
 {
     private readonly System.Threading.Channels.Channel<RecordIndexEntry> _channel =
-        System.Threading.Channels.Channel.CreateBounded<RecordIndexEntry>(new System.Threading.Channels.BoundedChannelOptions(2000)
-            { FullMode = System.Threading.Channels.BoundedChannelFullMode.DropOldest, SingleReader = true });
+        System.Threading.Channels.Channel.CreateUnbounded<RecordIndexEntry>(new System.Threading.Channels.UnboundedChannelOptions { SingleReader = true });
 
     public bool Publish(RecordIndexEntry entry) => _channel.Writer.TryWrite(entry);
 

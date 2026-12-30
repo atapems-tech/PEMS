@@ -212,6 +212,7 @@ public sealed partial class RecordCodeMatchProvider(IServiceScopeFactory scopes)
     private static async Task SourceAsync(IServiceProvider services, PEMSDbContext db, GridDataRequest request, JsonObject s, Look look,
         List<Dictionary<string, object?>> rows, HashSet<string> seen, CancellationToken ct)
     {
+        if (services.GetRequiredService<RecordModelRegistry>().IsOff(Str(s["model"]))) return;
         var gateParameters = new Dictionary<string, string?>(StringComparer.Ordinal) { ["model"] = Str(s["model"]), ["allRows"] = On(s["allRows"])
             ? "true" : null };
         var (type, may) = await RecordAccess.ReadGateAsync(services, gateParameters, request.Roles, ct);

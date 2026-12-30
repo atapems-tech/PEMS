@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
-using PEMS.Application.Imports;
 using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
@@ -188,14 +187,13 @@ public static class StagedImportCommit
     }
 
     /// <summary>What a commit did: rows created and updated, rows skipped (already in the target, or gone) and refused (compute or rules), the reasons, or a
-    /// refusal with the step's row errors.</summary>
-    public sealed record Result(int Created, int Updated, int SkippedRows, int RefusedRows, IReadOnlyList<TranslatableText> Reasons, TranslatableText? Refusal,
-        IReadOnlyList<ImportStepError> StepErrors)
+    /// refusal of the whole.</summary>
+    public sealed record Result(int Created, int Updated, int SkippedRows, int RefusedRows, IReadOnlyList<TranslatableText> Reasons, TranslatableText? Refusal)
     {
         public int Committed => Created + Updated;
         public int Skipped => SkippedRows + RefusedRows;
 
-        public static Result Refused(TranslatableText refusal, IReadOnlyList<ImportStepError>? errors = null) => new(0, 0, 0, 0, [], refusal, errors ?? []);
+        public static Result Refused(TranslatableText refusal) => new(0, 0, 0, 0, [], refusal);
     }
 
     public static TranslatableText RowReason(IReadOnlyDictionary<string, object?> stagedRow, TranslatableText reason)
@@ -209,10 +207,13 @@ public static class StagedImportCommit
     public sealed class Unit(string? savepoint)
     {
         public string? Savepoint { get; } = savepoint;
-        public int Rows, Created, Updated, Skipped, Refused;
-        public bool Failed;
+        public int Created, Updated, Skipped;
+        /// <summary>Why the whole unit was undone; null while it was not.</summary>
         public TranslatableText? Reason;
-        public List<TranslatableText> Reasons { get; } = [];
+        /// <summary>The staged rows of the unit, by id.</summary>
+        public List<int> Rows { get; } = [];
+        /// <summary>The staged rows that were refused, each with its reason: every row of a group that was undone has the reason of the group.</summary>
+        public Dictionary<int, TranslatableText> Refused { get; } = [];
         public List<IReadOnlyDictionary<string, object?>> Written { get; } = [];
         public List<string> Keys { get; } = [];
         /// <summary>The written records with a field that names another line of the file, set when every line is written.</summary>
@@ -227,18 +228,16 @@ public static class StagedImportCommit
         public void Close(Unit group, HashSet<string> liveKeys)
         {
             if (ReferenceEquals(group, this)) return;
-            if (group.Failed)
+            if (group.Reason is { } reason)
             {
-                Refused += group.Rows;
-                if (group.Reason is not null) Reasons.Add(group.Reason);
+                foreach (var row in group.Rows) Refused[row] = reason;
                 foreach (var k in group.Keys) liveKeys.Remove(k);
                 return;
             }
             Created += group.Created;
             Updated += group.Updated;
             Skipped += group.Skipped;
-            Refused += group.Refused;
-            Reasons.AddRange(group.Reasons);
+            foreach (var (row, why) in group.Refused) Refused[row] = why;
             Written.AddRange(group.Written);
             Lines.AddRange(group.Lines);
             foreach (var (staged, target) in group.Ids) Ids[staged] = target;

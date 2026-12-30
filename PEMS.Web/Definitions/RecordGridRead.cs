@@ -157,8 +157,8 @@ internal sealed class RecordGridRead
             ?? _request.Queried(named) : _request.Grid.Search;
         var via = new List<string>();
         foreach (var dotted in _searched.Where(n => n.Contains('.')))
-            if (RecordGridProvider.LabelSort(dotted) is { } label && _open.Contains(label.Lookup)
-                && await RecordGridProvider.SearchViaSqlAsync(_services, _type, label.Lookup, label.Field, _request.Roles, _ct) is { } sql) via.Add(sql);
+            if (RecordGridProvider.LabelSort(dotted) is { } label && _open.Contains(label.Lookup))
+                via.AddRange(await RecordGridProvider.SearchViaSqlAsync(_services, _type, label.Lookup, label.Field, _request.Roles, _ct));
         _filter.Search(text, _searched.Where(s => !s.Contains('.') && !_hidden.Contains(s) && RecordFields.Of(_type, s)!.IsText).ToList(), via,
             RecordSearchWords.On(Text(RecordSearchWords.Key)));
     }
@@ -239,8 +239,10 @@ internal sealed class RecordGridRead
     {
         if (_open.Contains(lookup))
         {
+            var registry = _services.GetRequiredService<RecordModelRegistry>();
+            if (registry.IsOff(_type.Field(lookup)?.Target)) return null;
             if (_type.Field(lookup) is { Type: "lookup", Target: { } key } && RecordSql.IsModel(key)
-                && await _services.GetRequiredService<RecordModelRegistry>().GetAsync(key, _ct) is { } target && RecordFields.Of(target, field) is not null)
+                && await registry.GetAsync(key, _ct) is { } target && RecordFields.Of(target, field) is not null)
                 return target.HiddenFrom(_request.Roles).Contains(field) ? null
                     : RecordGridProvider.LabelOrderSql(_type, lookup, target, field, _request.Culture);
         }

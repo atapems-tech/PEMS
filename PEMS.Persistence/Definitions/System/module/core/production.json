@@ -300,14 +300,6 @@
       }
     },
     "sources": {
-      "production-employees": {
-        "title": { "en": "People", "fa": "افراد" },
-        "kind": "provider",
-        "provider": "record-options",
-        "model": "organization.employee",
-        "label": "{first-name} {last-name}",
-        "order": "first-name"
-      },
       "production-materials": {
         "title": { "en": "Materials", "fa": "مواد" },
         "kind": "provider",

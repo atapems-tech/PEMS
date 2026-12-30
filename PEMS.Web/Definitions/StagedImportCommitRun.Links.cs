@@ -1,6 +1,5 @@
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore.Storage;
-using PEMS.Application.Imports;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
 
@@ -67,7 +66,7 @@ internal sealed partial class StagedImportCommitRun
                         _user) is var value and not EntityJson.NotConvertible)
                     values[field.Name] = value;
             if (await RecordWrites.CreateRowAsync(services, _db, type, values, _user, invocation.Roles, null, flow, rules, rollups: false, ct) is { } refused)
-                return StagedImportRuns.Reason(refused);
+                return StagedImportRuns.Reason(refused, type);
             foreach (var made in Objects(group["links"]))
                 if ((await _others.LinkAsync(made, n => values.TryGetValue(n, out var v) ? v : Outer(n), ct)).Refusal is { } notLinked) return notLinked;
         }
@@ -81,7 +80,7 @@ internal sealed partial class StagedImportCommitRun
             return StagedImportRelations.Refused(new JsonArray(new JsonObject { ["when"] = "true", ["message"] = existing["message"]?.DeepClone() }),
                 ("values", values)) ?? EngineText("stagedImport.recordAlreadyAnotherRow");
         return changes.Count > 0 && await RecordWrites.UpdateAsync(services, _db, type, Number(saved[0]["id"]), saved[0], changes,
-            _user, ct, rules) is { } refused ? StagedImportRuns.Reason(refused) : null;
+            _user, ct, rules) is { } refused ? StagedImportRuns.Reason(refused, type) : null;
     }
 
     /// <summary>What the links of one block or row have made so far: the key of each name, whether it made a new row, and the row each link made for the block

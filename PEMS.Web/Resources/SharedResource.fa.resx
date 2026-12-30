@@ -871,8 +871,6 @@
   <data name="Nav_Badge_MyWorkOverdue" xml:space="preserve"><value>کارهای من: عقب‌افتاده</value></data>
   <data name="Nav_Badge_NotificationsUnread" xml:space="preserve"><value>اعلان‌های خوانده‌نشده</value></data>
   <data name="Tm_Err_NotAuthorized" xml:space="preserve"><value>شما مجاز به انجام این کار نیستید.</value></data>
-  <data name="Tm_Err_InvalidSprint" xml:space="preserve"><value>اسپرینت نامعتبر است.</value></data>
-  <data name="Tm_Err_StaleOrder" xml:space="preserve"><value>فهرست در این فاصله تغییر کرده است. بارگذاری مجدد کنید و دوباره تلاش کنید.</value></data>
   <data name="Nav_TaskManager" xml:space="preserve"><value>مدیریت وظایف</value></data>
   <data name="جستجوی دیسیپلین..." xml:space="preserve"><value>جستجوی دیسیپلین...</value></data>
   <data name="هیچ دیسیپلینی یافت نشد" xml:space="preserve"><value>هیچ دیسیپلینی یافت نشد</value></data>

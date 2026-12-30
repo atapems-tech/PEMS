@@ -173,6 +173,8 @@ public sealed class ModuleSwitch
 /// 404) and is left out of every list, so the menu, starting rows, permissions, flows and models do not ship it.</summary>
 public sealed class ModuleSwitchDefinitionStore(IDefinitionStore inner, ModuleSwitch modules) : IDefinitionStore
 {
+    public ModuleSwitch? Switch => modules;
+
     public async Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
     {
         await modules.RefreshAsync(inner, ct);

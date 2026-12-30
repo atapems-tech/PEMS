@@ -85,7 +85,7 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
         {
             var columns = await ColumnsAsync(type, spec, ct);
             if (columns.Searched.Count == 0) return [];
-            Task<List<Dictionary<string, object?>>> Read(Action<RecordFilter>? narrow) => ReadAsync(type, spec, columns, open, projectId, narrow, ct);
+            Task<List<Dictionary<string, object?>>> Read(Action<RecordFilter>? narrow) => ReadAsync(type, spec, columns, term, open, projectId, narrow, ct);
 
             var rows = await Read(filter => Matches(filter, spec, columns, term));
             var matched = rows.Select(RecordDb.IdOf).ToHashSet();
@@ -117,15 +117,23 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
     {
         var culture = CultureInfo.CurrentUICulture.Name;
         var hidden = type.HiddenFrom(currentUser.Roles);
-        async Task<string?> ViaAsync(string name) => RecordGridProvider.LabelSort(name) is { } via && !hidden.Contains(via.Lookup)
-            ? await RecordGridProvider.SearchViaSqlAsync(services, type, via.Lookup, via.Field, currentUser.Roles, ct) : null;
         async Task<string> ShownAsync(string? name)
-            => name is null || hidden.Contains(name) ? "NULL" : await ViaAsync(name)
-                ?? (RecordGridProvider.LabelSort(name) is null ? RecordFields.Shown(type, name, culture) : "NULL");
+        {
+            if (name is null || hidden.Contains(name)) return "NULL";
+            if (RecordGridProvider.LabelSort(name) is not { } via) return RecordFields.Shown(type, name, culture);
+            return !hidden.Contains(via.Lookup)
+                && await RecordGridProvider.SearchTargetAsync(services, type, via.Lookup, via.Field, currentUser.Roles, ct) is { } target
+                ? RecordGridProvider.LabelOrderSql(type, via.Lookup, target, via.Field, culture) : "NULL";
+        }
 
         var searched = new List<(string, double, string)>();
         for (var i = 0; i < spec.Fields.Count; i++)
-            if (await ViaAsync(spec.Fields[i]) is { } via) searched.Add((spec.Fields[i], spec.Weights?[i] ?? 1, via));
+            if (RecordGridProvider.LabelSort(spec.Fields[i]) is { } via)
+            {
+                if (!hidden.Contains(via.Lookup))
+                    searched.AddRange((await RecordGridProvider.SearchViaSqlAsync(services, type, via.Lookup, via.Field, currentUser.Roles, ct))
+                        .Select(sql => (spec.Fields[i], spec.Weights?[i] ?? 1, sql)));
+            }
             else if (!hidden.Contains(spec.Fields[i]) && RecordFields.Of(type, spec.Fields[i]) is { IsText: true })
                 searched.Add((spec.Fields[i], spec.Weights?[i] ?? 1, RecordSql.Column(type, spec.Fields[i])));
 
@@ -165,8 +173,8 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
     private static bool IsCode(RecordSearchSpec spec, string field) => spec.Typed?.Codes.Contains(field) == true;
     private static string Bare(string text) => string.Concat(RecordSearchWords.Split(text));
 
-    private async Task<List<Dictionary<string, object?>>> ReadAsync(RecordModel type, RecordSearchSpec spec, Columns columns, bool open, int? projectId,
-        Action<RecordFilter>? narrow, CancellationToken ct)
+    private async Task<List<Dictionary<string, object?>>> ReadAsync(RecordModel type, RecordSearchSpec spec, Columns columns, string term, bool open,
+        int? projectId, Action<RecordFilter>? narrow, CancellationToken ct)
     {
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
@@ -182,7 +190,8 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
         select.AddRange(columns.Searched.Select((c, i) => ("text" + i.ToString(CultureInfo.InvariantCulture), c.Sql)));
         select.AddRange(columns.Address.Select((c, i) => ("url" + i.ToString(CultureInfo.InvariantCulture), c.Sql)));
         if (columns.Mark is { } mark) select.Add((Mark, mark));
-        var order = spec.Typed is not { } typed ? [] : typed.Order.Count > 0
+        var order = spec.Typed is not { } typed
+            ? [RecordSearch.Closest(columns.Searched.Select(c => c.Sql), term, filter.Param)] : typed.Order.Count > 0
             ? typed.Order.Select(f => RecordSql.Column(type, f.TrimStart('-')) + (f.StartsWith('-') ? " DESC" : " ASC")).ToList()
             : columns.Label == "NULL" ? [] : new List<string> { columns.Label + " ASC" };
         order.Add(id + " DESC");

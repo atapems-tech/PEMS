@@ -83,7 +83,7 @@
           { "field": "standard-reference", "optionsFrom": "mmd-standards-choices" },
           { "field": "equipment-class", "optionsFrom": "mmd-equipment-classes-choices" },
           { "field": "operating-condition", "kind": "text", "maxLength": 500 },
-          "effective-from"
+          { "field": "effective-from" }
         ],
         "reads": {
           "mmd-equipment-classes-choices": {

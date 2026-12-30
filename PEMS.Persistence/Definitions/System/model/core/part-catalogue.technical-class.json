@@ -23,6 +23,21 @@
       { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 200, "required": true },
       { "slug": "long-description", "title": { "fa": "شرح کامل", "en": "Long description" }, "multiline": true }
     ],
-    "access": { "everyone": ["read", "create"], "derived": "none" }
+    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
+    "list": {
+      "pc-admin-technical-classes": {
+        "use": "part-catalogue.reference-list",
+        "with": { "page": "pc-admin-technical-classes", "one": "technical class", "oneFa": "کلاس فنی", "en": "Technical classes", "fa": "کلاس‌های فنی" },
+        "columns": [{ "key": "code", "width": 160 }, { "key": "description", "width": 360 }, { "key": "isActive", "width": 90 }],
+        "rows": { "fields": ["code", "description", "isActive"], "search": ["code", "description"], "sort": ["code"] }
+      }
+    },
+    "form": {
+      "pc-admin-technical-classes": {
+        "use": "part-catalogue.reference-form",
+        "with": { "page": "pc-admin-technical-classes", "one": "technical class", "en": "Technical class", "fa": "کلاس فنی" },
+        "fields": ["code", "description", { "field": "long-description", "kind": "textArea" }]
+      }
+    }
   }
 }

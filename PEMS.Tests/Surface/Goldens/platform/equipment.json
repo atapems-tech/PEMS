@@ -130,6 +130,10 @@
         "tiers": [
           {
             "do": "fill",
+            "label": {
+              "en": "EXACT (same type)",
+              "fa": "قطعی (نوع یکسان)"
+            },
             "match": {
               "equipment-type": "equals"
             },
@@ -152,7 +156,10 @@
           },
           {
             "do": "fill",
-            "label": "HIGH (exact Type+Name)",
+            "label": {
+              "en": "HIGH (exact Type+Name)",
+              "fa": "زیاد (نوع و نام یکسان)"
+            },
             "match": {
               "equipment-type": "equals",
               "name": "equals"
@@ -177,7 +184,10 @@
           },
           {
             "do": "fill",
-            "label": "HIGH (Type+Name prefix)",
+            "label": {
+              "en": "HIGH (Type+Name prefix)",
+              "fa": "زیاد (نوع یکسان و آغاز نام)"
+            },
             "match": {
               "equipment-type": "equals",
               "name": "starts"
@@ -202,7 +212,10 @@
           },
           {
             "do": "suggest",
-            "label": "MEDIUM (review queue only)",
+            "label": {
+              "en": "MEDIUM (review queue only)",
+              "fa": "متوسط (فقط برای بازبینی)"
+            },
             "match": {
               "equipment-type": "equals",
               "name": "equals"

@@ -137,6 +137,15 @@
         "title": { "en": "Activate or deactivate maintenance activity", "fa": "فعال یا غیرفعال کردن فعالیت تعمیراتی" },
         "save": { "success": { "en": "Maintenance activity status updated.", "fa": "وضعیت فعالیت تعمیراتی به‌روزرسانی شد." } }
       }
+    },
+    "sources": {
+      "rcm-activity-rows": {
+        "title": { "en": "Active maintenance activities with their classes", "fa": "فعالیت‌های نگهداری فعال با کلاس‌هایشان" },
+        "fields": [{ "name": "strategy-types", "hidden": true }, { "name": "standards", "hidden": true }, { "name": "classes", "hidden": true }, "id"],
+        "where": { "is-active": true },
+        "sort": ["id"],
+        "as": { "classIds": "classes", "standardIds": "standards", "strategyTypeIds": "strategy-types" }
+      }
     }
   }
 }

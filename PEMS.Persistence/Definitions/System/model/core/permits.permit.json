@@ -351,7 +351,7 @@
         "table": "data-grid",
         "columns": [
           { "key": "stage", "header": { "en": "Current stage", "fa": "مرحله‌ی جاری" }, "width": 200, "sortable": false, "filterable": false },
-          { "key": "status", "width": 120, "sortable": false, "filterable": false },
+          { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 120, "sortable": false, "filterable": false },
           { "key": "owner", "header": { "en": "Waiting for", "fa": "در انتظار" }, "width": 260, "sortable": false, "filterable": false },
           { "key": "started", "header": { "en": "Started", "fa": "شروع" }, "sortable": false, "filterable": false, "type": "datetime" },
           { "key": "completed", "header": { "en": "Completed", "fa": "پایان" }, "sortable": false, "filterable": false, "type": "datetime" }
@@ -444,7 +444,12 @@
               "id": "filters",
               "filters": [
                 { "name": "status", "kind": "select", "source": "/d/permits.permit.state.options" },
-                { "name": "pendingMyApproval", "label": { "en": "Waiting for my approval (true)", "fa": "منتظر تأیید من (true)" }, "kind": "text" }
+                {
+                  "name": "pendingMyApproval",
+                  "label": { "en": "Waiting for my approval", "fa": "منتظر تأیید من" },
+                  "kind": "select",
+                  "options": [{ "value": "true", "label": { "en": "Yes", "fa": "بله" } }]
+                }
               ],
               "inputId": "permit-filters",
               "resetUrl": "/p/permits"
@@ -627,8 +632,8 @@
           { "field": "functional-location", "optionsFrom": "permit-locations", "searched": true },
           { "field": "work-order", "optionsFrom": "permit-work-orders", "searched": true },
           { "name": "permitReceiverEmployeeId", "kind": "select", "label": { "en": "Receiver", "fa": "دریافت‌کننده" }, "optionsFrom": "permit-receivers" },
-          "valid-from",
-          "valid-to"
+          { "field": "valid-from" },
+          { "field": "valid-to" }
         ]
       },
       "execution-gate-emergency-override": {
@@ -1331,12 +1336,7 @@
                 ],
                 "values": { "state": "step:permit.state" }
               },
-              {
-                "as": "submit",
-                "handler": "workflow.transition",
-                "when": "steps.permit.state == 'draft'",
-                "values": { "transition": "literal:submit", "reason": "field:reason" }
-              },
+              { "as": "submit", "handler": "workflow.transition", "when": "steps.permit.state == 'draft'", "values": { "transition": "literal:submit" } },
               {
                 "handler": "access.check",
                 "resource": "Permit",
@@ -1346,7 +1346,7 @@
                 "values": { "resourceId": "step:permit.id" }
               }
             ],
-            "step": { "take": "issue", "as": "issue", "when": "steps.permit.state == 'approved'", "values": { "reason": "field:reason" } }
+            "step": { "take": "issue", "as": "issue", "when": "steps.permit.state == 'approved'" }
           },
           "permit-submit-for-approval": {
             "title": { "en": "Submit permit for approval", "fa": "ارسال مجوز برای تأیید" },

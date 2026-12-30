@@ -688,7 +688,7 @@
                 "model": "organization.assignment",
                 "parent": "employee",
                 "on": "id",
-                "where": { "is-active": true, "is-primary": true, "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())" }
+                "where": { "use": "organization.in-force", "is-primary": true }
               }
             ],
             "computed": [
@@ -789,7 +789,8 @@
         "label": "{title} [{position-code}]",
         "where": { "is-active": true, "notExists": { "model": "organization.assignment", "match": { "position": "id" }, "where": { "is-active": true } } },
         "model": "organization.position"
-      }
+      },
+      "production-employees": { "title": { "en": "People", "fa": "افراد" }, "kind": "provider", "provider": "record-options", "label": "{first-name} {last-name}", "order": "first-name" }
     }
   }
 }

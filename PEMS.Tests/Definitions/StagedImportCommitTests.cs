@@ -360,7 +360,7 @@ public sealed class StagedImportCommitTests
         var total = new C.Unit(null);
         C.Unit Group(int id, bool failed)
         {
-            var group = new C.Unit("imp" + id) { Failed = failed, Rows = 1 };
+            var group = new C.Unit("imp" + id) { Reason = failed ? TranslatableText.Literal("The code is not known.") : null, Rows = { id, id + 10 } };
             group.Lines.Add((id, "parent", "10"));
             return group;
         }
@@ -369,6 +369,7 @@ public sealed class StagedImportCommitTests
         total.Close(Group(2, failed: true), []);
 
         Assert.Equal([(1, "parent", "10")], total.Lines);
-        Assert.Equal(1, total.Refused);
+        Assert.Equal([2, 12], total.Refused.Keys.Order());                                    // each line of the group says why, not only the one that failed
+        Assert.All(total.Refused.Values, why => Assert.Equal("The code is not known.", why.Resolve(En)));
     }
 }
