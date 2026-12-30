@@ -73,7 +73,6 @@
           "fields": ["code", "title", "organization", "standardNumber", "isActive"],
           "search": ["code", "title", "organization", "standard-number"],
           "sort": ["organization", "standard-number"],
-          "where": { "is-active": true },
           "asStored": true,
           "as": { "standardReferenceId": "id" }
         }
@@ -96,7 +95,7 @@
           { "field": "organization" },
           { "field": "standard-number" },
           { "field": "title" },
-          { "field": "category", "maxLength": 500 },
+          { "field": "category" },
           { "field": "description", "kind": "text", "maxLength": 500 }
         ]
       },

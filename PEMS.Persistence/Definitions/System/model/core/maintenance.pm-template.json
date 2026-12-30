@@ -62,7 +62,6 @@
           "fields": ["code", "name", "equipmentClassId", "maintenanceStrategyTypeId", "isActive", "displayOrder"],
           "search": ["code", "name"],
           "sort": ["equipment-class", "display-order", "name"],
-          "where": { "is-active": true },
           "lookups": [
             { "name": "equipmentClass", "field": "equipment-class", "label": "name" },
             { "name": "maintenanceStrategyType", "field": "maintenance-strategy-type", "label": "name", "byGrant": true }

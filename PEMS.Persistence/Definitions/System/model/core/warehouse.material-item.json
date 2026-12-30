@@ -128,7 +128,8 @@
                   "label": { "en": "Critical only", "fa": "فقط بحرانی" },
                   "kind": "select",
                   "options": [{ "value": "true", "label": { "en": "Yes", "fa": "بله" } }]
-                }
+                },
+                { "name": "onlyActive", "label": { "en": "Only active", "fa": "فقط فعال" }, "kind": "switch" }
               ],
               "inputId": "material-filters",
               "resetUrl": "/p/material-items"
@@ -148,7 +149,7 @@
           "permission": "MaterialItem.View",
           "fields": ["id", "materialCode", "description", "category", "discipline", "uom", "vendor", "manufacturer", "isStockItem", "isCritical", "isActive"],
           "where": {
-            "is-active": true,
+            "is-active": { "in": ["param:onlyActive?", true] },
             "category": "param:categoryId?",
             "$when": [
               {

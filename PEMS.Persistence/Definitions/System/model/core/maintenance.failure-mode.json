@@ -187,7 +187,6 @@
           "asStored": true,
           "search": ["code", "name"],
           "sort": ["equipment-class", "display-order", "name"],
-          "where": { "is-active": true },
           "lookups": { "equipmentClass": "equipment-class.name", "failureEffect": "effect.name", "failureConsequence": "consequence.name" },
           "as": { "failureModeId": "id" }
         }
