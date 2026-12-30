@@ -73,8 +73,8 @@ public sealed class OfferedWhereItFitsShippedTests
     {
         var deny = Objects(ShippedDefinitions.Payload("action", "qc-itp-notify-hold-point")).First(o => o["deny"] is JsonArray)["deny"];
         var said = EntityJson.Denied(deny, new Dictionary<string, object?> { ["status"] = status }, new Dictionary<string, string?>(), "sara", []);
-        Assert.Equal(refusal, said?.En);
-        Assert.Equal(refusal is null, string.IsNullOrEmpty(said?.Fa));
+        Assert.Equal(refusal, said?.Texts["en"]);
+        Assert.Equal(refusal is null, string.IsNullOrEmpty(said?.Texts["fa"]));
     }
 
     [Theory]
