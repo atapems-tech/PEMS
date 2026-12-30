@@ -7,15 +7,16 @@ process.env.TZ = 'Asia/Tehran';   // one o'clock at night of the 27th there, sti
 class Clock extends Date { constructor(...at) { super(...(at.length ? at : ['2026-12-26T21:30:00Z'])); } }
 
 const window = {};
-let total = 0, asked = [];
+let total = 0, asked = [], online = true;
 /** A data source of so many rows that serves the page it is asked for. */
 function fetch(url) {
     const q = new URL(url, 'http://localhost').searchParams, from = (q.get('page') - 1) * q.get('pageSize');
     asked.push(url);
+    if (!online) return Promise.reject(new Error('offline'));
     const items = Array.from({ length: Math.max(0, Math.min(+q.get('pageSize'), total - from)) }, (_, i) => ({ id: from + i }));
     return Promise.resolve({ ok: true, json: () => Promise.resolve({ items, total }) });
 }
-page.run({ window, Intl, Date: Clock, URLSearchParams, fetch, document: { documentElement: { lang: 'en' } } }, 'pems-views-base.js', 'pems-views-gantt.js', 'pems-views-calendar.js');
+page.run({ window, Intl, Date: Clock, URLSearchParams, fetch, document: { documentElement: { lang: 'en' } } }, 'pems-views-base.js', 'pems-views-cards.js', 'pems-views-gantt.js', 'pems-views-calendar.js');
 const Views = window.PemsViewParts;
 const plain = (v) => JSON.parse(JSON.stringify(v));   // objects of the page have other prototypes
 
@@ -80,12 +81,31 @@ async function readsAllRows() {
     assert.strictEqual(asked.length, 1);
 }
 
+// "more" after a failed request asks the same page again, so no page is passed over
+async function asksAFailedPageAgain() {
+    const nodes = {};
+    window.PemsTemplate = { clone: (name) => name, fill: (name) => nodes[name] = Object.assign(element(name), { remove() {} }) };
+    total = 25;
+    asked = [];
+    const v = view({ generation: 0, el: { status: {}, body: element() }, T: { error: 'failed' }, cfg: { url: '/d/rows', pageSize: 10 } });
+    Views.showCards(v);
+    const settled = () => new Promise((done) => setTimeout(done, 20));
+    const more = async (on) => { online = on; nodes['dv-more'].querySelector('[data-slot="button"]').run(); await settled(); };
+    await settled();
+    await more(false);
+    assert.strictEqual(v.el.status.textContent, 'failed');
+    await more(true);
+    await more(true);
+    assert.deepStrictEqual(asked, [1, 2, 2, 3].map((n) => '/d/rows?page=' + n + '&pageSize=10'));
+}
+
 // the day marked as today is the day of the user, in the days of a month and in the lanes of a week
 function element(name, values) {
     const slots = {}, el = {
-        name, values, attributes: {}, classes: new Set(), style: { setProperty() {} }, matches: () => false, addEventListener() {}, appendChild() {},
+        name, values, attributes: {}, classes: new Set(), style: { setProperty() {} }, matches: () => false, addEventListener: (_, run) => { el.run = run; }, appendChild() {},
         querySelector: (s) => slots[s] = slots[s] || element(), setAttribute: (k, x) => { el.attributes[k] = x; },
-        classList: { add() {}, toggle: (c, on) => { if (on) el.classes.add(c); } }
+        classList: { add() {}, toggle: (c, on) => { if (on) el.classes.add(c); } },
+        insertBefore() {}, removeAttribute() {}
     };
     return el;
 }
@@ -105,4 +125,4 @@ async function marksTheDayOfTheUser() {
     assert.deepStrictEqual(await markedDays({ span: 'week', cfg: lanes }), ['dv-cal-wd 27 Sun', 'dv-cal-day 2026-12-27']);
 }
 
-readsAllRows().then(marksTheDayOfTheUser).then(() => console.log('views ok')).catch((e) => { console.error(e); process.exitCode = 1; });
+readsAllRows().then(asksAFailedPageAgain).then(marksTheDayOfTheUser).then(() => console.log('views ok')).catch((e) => { console.error(e); process.exitCode = 1; });

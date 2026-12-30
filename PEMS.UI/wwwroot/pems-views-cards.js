@@ -7,8 +7,8 @@
 
     /** Reads page after page with a "more" button; add gets the rows of each page. */
     function paged(v, holder, sort, add) {
-        var page = 1, more = null;
-        function nextPage() {
+        var more = null;
+        function readPage(page) {
             var query = { page: String(page), pageSize: String(v.cfg.pageSize) };
             if (sort) query.sort = sort;
             Views.load(v, query, function (items, total) {
@@ -18,12 +18,12 @@
                 Views.say(v, total === 0 ? v.T.empty : '');
                 if (page * v.cfg.pageSize >= total) return;
                 more = tpl('dv-more', { button: v.T.more });
-                slot(more, 'button').addEventListener('click', function () { page++; nextPage(); });
+                slot(more, 'button').addEventListener('click', function () { readPage(page + 1); });
                 v.el.body.appendChild(more);
             });
         }
         v.el.body.textContent = '';
-        nextPage();
+        readPage(1);
     }
 
     function showCards(v) {
