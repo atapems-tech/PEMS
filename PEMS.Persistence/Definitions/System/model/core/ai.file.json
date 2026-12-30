@@ -1164,14 +1164,14 @@
               {
                 "as": "f",
                 "handler": "record.read",
-                "id": "field:attachmentId",
+                "id": "field:id",
                 "permission": "TableExtraction.Create",
                 "missing": { "en": "The file was not found.", "fa": "فایل پیدا نشد." }
               },
               {
                 "as": "h",
                 "handler": "rows.read",
-                "id": "field:attachmentId",
+                "id": "field:id",
                 "source": "table-extraction-read-head",
                 "args": { "id": "param:id", "mode": "param:mode" },
                 "first": { "success": "success", "error": "error", "rows": "rowsCount" },
@@ -1187,12 +1187,12 @@
                 "handler": "record.create",
                 "model": "ai.table-batch",
                 "map": { "file": "file", "name": "file-name", "rows": "total-rows" },
-                "values": { "file": "field:attachmentId", "name": "step:f.file-name", "rows": "step:h.rows" }
+                "values": { "file": "field:id", "name": "step:f.file-name", "rows": "step:h.rows" }
               },
               {
                 "handler": "record.create-rows",
                 "model": "ai.table-row",
-                "id": "field:attachmentId",
+                "id": "field:id",
                 "source": "table-extraction-staged-rows",
                 "args": { "id": "param:id", "mode": "param:mode" },
                 "maxRows": 5000,

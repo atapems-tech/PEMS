@@ -75,7 +75,7 @@
         ],
         "buttons": [{ "key": "remove", "method": "post", "url": "/a/definition-grant-delete", "confirm": { "en": "Remove this grant?", "fa": "این مجوز حذف شود؟" } }],
         "buttonsWidth": 120,
-        "args": { "idField": "DefinitionGrantId", "newUrl": "/f/definition-grant-create", "newLabel": { "en": "Grant a role", "fa": "مجوز برای نقش" }, "viewsKey": null },
+        "args": { "idField": "definitionGrantId", "newUrl": "/f/definition-grant-create", "newLabel": { "en": "Grant a role", "fa": "مجوز برای نقش" }, "viewsKey": null },
         "rows": {
           "description": { "en": "Which role may or may not open which definition", "fa": "کدام نقش کدام تعریف را باز کند" },
           "permission": "Definitions.View",
