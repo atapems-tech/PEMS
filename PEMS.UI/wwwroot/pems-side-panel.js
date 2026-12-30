@@ -5,7 +5,8 @@
 //  - The form is posted in the background. A form in the answer (a refusal with its errors, or the next step) is shown in the panel; any other answer is the
 //    page after the save: the parts named in data-refresh are taken from it, the message is said in the panel, and the focus goes back to the link that
 //    opened the form. With data-stay a save that leads to another page leaves the user here and the parts are read again.
-//  - An action button (a form to /a/) inside such a part runs in place too, and window "pems:changed" reads the parts again (a card was moved).
+//  - An action button (a form to /a/) inside such a part runs in place too, and window "pems:changed" reads the parts again (a card was moved); its
+//    detail may say what follows (then). The focus stays where it was in a part that is read again, and a list stays scrolled as it was.
 // Without script, and for every other link, nothing changes. Texts are inputs on the panel.
 (function (root, factory) {
     var api = factory();
@@ -159,15 +160,38 @@
         });
     }
 
+    var USED = 'a[href], button:not([disabled]), summary, input:not([type="hidden"]), select, textarea', SCROLLED = 'ol, ul';
+
+    /** Where the focus is in a part: the address of a link, and its place among what can be used there; null when it is elsewhere. */
+    function focusIn(part) {
+        var active = document.activeElement;
+        return part.contains(active) ? { href: active.getAttribute('href'), at: Array.prototype.indexOf.call(part.querySelectorAll(USED), active) } : null;
+    }
+
+    /** Puts the focus there again; on what took the place of a thing that is gone. */
+    function focusAgain(part, was) {
+        if (was.href && focusOn(part, was.href)) return;
+        var all = part.querySelectorAll(USED), next = all[Math.min(was.at, all.length - 1)];
+        if (next) next.focus();
+    }
+
+    function keepScroll(old, now) {
+        var lists = now.querySelectorAll(SCROLLED);
+        old.querySelectorAll(SCROLLED).forEach(function (list, i) { if (list.scrollLeft && lists[i]) lists[i].scrollLeft = list.scrollLeft; });
+    }
+
     /** Takes the parts of the page from a newer copy of it; the focus stays on the same thing when it is still there. */
     function refreshParts(p, doc) {
         partsOf(p).forEach(function (old) {
-            var now = doc.getElementById(old.id), href = old.contains(document.activeElement) ? document.activeElement.getAttribute('href') : null;
+            var now = doc.getElementById(old.id), focused = focusIn(old);
             if (!now) return;
             if (old.pemsGrid) { old.pemsGrid.reload(); return; }   // a grid reads its rows itself
             now = document.importNode(now, true);
-            old.replaceWith(now);
-            if (href) focusOn(now, href);
+            old.after(now);
+            keepScroll(old, now);
+            old.remove();
+            if (window.PemsOverlay) window.PemsOverlay.init(now);   // its menus close on Escape again
+            if (focused) focusAgain(now, focused);
         });
         markCurrent(p);
     }
@@ -241,7 +265,10 @@
             mayLeave(p).then(function (yes) { if (yes) { rest(p); backTo(p, from); } });
         });
         panel.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !p.close.hidden && !e.defaultPrevented) p.close.click(); });
-        window.addEventListener('pems:changed', function (e) { reloadPage(p, e.detail && e.detail.message); });
+        window.addEventListener('pems:changed', function (e) {
+            var detail = e.detail || {};
+            reloadPage(p, detail.message).then(function () { if (detail.then) detail.then(); });
+        });
     }
 
     function startPanels() {
@@ -249,5 +276,5 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scanPanels); else scanPanels();
     }
 
-    return { formKey: formKey, next: nextStep, pageAfter: pageAfter, attach: attachPanel, start: startPanels };
+    return { formKey: formKey, next: nextStep, pageAfter: pageAfter, focusIn: focusIn, focusAgain: focusAgain, attach: attachPanel, start: startPanels };
 });

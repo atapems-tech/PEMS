@@ -112,6 +112,24 @@ public sealed class DefinitionStudioTests
     }
 
     [Fact]
+    public async Task A_name_and_an_order_of_statuses_are_undone_in_the_order_they_were_made()
+    {
+        var world = await NewAsync(("model", WithLife));
+        Assert.True((await world.Workbench.PublishAsync(Model, User)).Success);
+        var cards = await world.RowsAsync(new DefinitionCardsProvider(world.Scopes), [], ("ref", Model), ("list", "statuses"));
+        Assert.Equal(["Draft", "Done"], cards.Select(c => (string)c["title"]!));
+        Done(await world.Designer.MoveToAsync((string)cards[1]["key"]!, 0, User));
+        Done(await world.Designer.SaveNameAsync(Model, "Purchase", "خرید", User));
+        async Task<(string? First, string Name)> NowAsync() => ((string?)(await world.RowsAsync(new DefinitionCardsProvider(world.Scopes), [], ("ref", Model), ("list", "statuses")))[0]["title"],
+            Assert.Single(await world.Designer.NameAsync(Model)).TitleEn);
+        Assert.Equal(("Done", "Purchase"), await NowAsync());
+        Done(await world.Designer.UndoDraftAsync(Model, User));
+        Assert.Equal(("Done", "Order"), await NowAsync());
+        Done(await world.Designer.UndoDraftAsync(Model, User));
+        Assert.Equal(("Draft", "Order"), await NowAsync());
+    }
+
+    [Fact]
     public async Task The_publish_form_tells_the_changes_of_the_draft()
     {
         var world = await NewAsync(("model", Order));

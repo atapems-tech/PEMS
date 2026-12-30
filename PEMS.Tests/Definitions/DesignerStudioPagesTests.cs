@@ -76,6 +76,22 @@ public sealed class DesignerStudioPagesTests
         Assert.DoesNotContain("id=\"studio-effects\"", html);
     }
 
+    [Theory]
+    [InlineData("fields", "studio-fields")]
+    [InlineData("views", "studio-list-lines")]
+    [InlineData("workflow", "studio-statuses")]
+    [InlineData("rules", "studio-rules")]
+    public async Task Every_list_that_has_an_order_is_moved_by_the_grip_and_by_buttons(string part, string list)
+    {
+        var several = Model.Replace("\"columns\": [ \"code\" ]", "\"columns\": [ \"code\", \"amount\" ]", StringComparison.Ordinal).Replace("{ \"fields\"",
+            "{ \"rules\": { \"validation\": [ { \"when\": \"record.amount > 1\", \"message\": \"One\" }, { \"when\": \"record.amount > 2\", \"message\": \"Two\" } ] }, \"fields\"", StringComparison.Ordinal);
+        var html = await DrawAsync(Asked(part), ("model", several), ("flow", Life));
+        Assert.Matches($"id=\"{list}\"[^>]*data-pems-card-list=\"/a/[a-z-]+\"", html);
+        var cards = html[html.IndexOf($"id=\"{list}\"", StringComparison.Ordinal)..];
+        Assert.Contains("pems-cards__grip", cards[..cards.IndexOf("</section>", StringComparison.Ordinal)]);
+        Assert.Contains("data-card-to=\"1\"", cards[..cards.IndexOf("</section>", StringComparison.Ordinal)]);
+    }
+
     [Fact]
     public async Task What_a_step_does_stands_over_the_picture_once_it_is_asked_for()
     {

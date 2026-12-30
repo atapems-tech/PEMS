@@ -1850,6 +1850,24 @@
                     "visible": "!isEmpty(params.key) && params.part == 'workflow'"
                   },
                   {
+                    "id": "statuses",
+                    "component": "card-list",
+                    "settings": { "layout": "row", "showHeader": true },
+                    "inputs": {
+                      "id": "studio-statuses",
+                      "label": { "en": "Order of the statuses", "fa": "ترتیب وضعیت‌ها" },
+                      "empty": { "en": "There is no status yet.", "fa": "هنوز وضعیتی نیست." },
+                      "moveUrl": "/a/designer-move-to"
+                    },
+                    "bindings": {
+                      "fill": {
+                        "source": "/d/designer-status-cards?f.ref=eq:core:model:{{params.key|url}}&f.flow=eq:{{params.flow|url}}&f.list=eq:statuses",
+                        "into": "items"
+                      }
+                    },
+                    "visible": "!isEmpty(params.key) && params.part == 'workflow' && isEmpty(params.step)"
+                  },
+                  {
                     "id": "rules-title",
                     "blocks": [
                       { "level": 2, "text": { "en": "What must be right before a record is saved", "fa": "پیش از ذخیره‌ی رکورد چه باید درست باشد" } },
@@ -1868,7 +1886,8 @@
                     "inputs": {
                       "id": "studio-rules",
                       "label": { "en": "Rules", "fa": "قاعده‌ها" },
-                      "empty": { "en": "No rule yet: only required fields and types are checked.", "fa": "هنوز قاعده‌ای نیست: فقط فیلدهای الزامی و نوع‌ها بررسی می‌شوند." }
+                      "empty": { "en": "No rule yet: only required fields and types are checked.", "fa": "هنوز قاعده‌ای نیست: فقط فیلدهای الزامی و نوع‌ها بررسی می‌شوند." },
+                      "moveUrl": "/a/designer-move-to"
                     },
                     "bindings": { "fill": { "source": "/d/designer-rule-cards?f.ref=eq:core:model:{{params.key|url}}@stored&f.pointer=eq:/rules/validation", "into": "items" } },
                     "visible": "!isEmpty(params.key) && params.part == 'rules'"
@@ -1891,7 +1910,8 @@
                     "inputs": {
                       "id": "studio-unique-rules",
                       "label": { "en": "What may not repeat", "fa": "آنچه نباید تکرار شود" },
-                      "empty": { "en": "Every value may repeat.", "fa": "هر مقداری می‌تواند تکرار شود." }
+                      "empty": { "en": "Every value may repeat.", "fa": "هر مقداری می‌تواند تکرار شود." },
+                      "moveUrl": "/a/designer-move-to"
                     },
                     "bindings": { "fill": { "source": "/d/designer-rule-cards?f.ref=eq:core:model:{{params.key|url}}@stored&f.pointer=eq:/rules/unique", "into": "items" } },
                     "visible": "!isEmpty(params.key) && params.part == 'rules'"
@@ -1945,6 +1965,18 @@
                     "bindings": { "fill": { "source": "/d/designer-read-only?f.ref=eq:core:model:{{params.key|url}}@stored&f.pointer=eq:/access", "into": "items" } },
                     "visible": "!isEmpty(params.key) && params.part == 'rules'"
                   },
+                  {
+                    "id": "rights-undo",
+                    "component": "action-button",
+                    "settings": { "tone": "neutral" },
+                    "inputs": {
+                      "action": "designer-undo",
+                      "label": { "en": "Undo the last change of the access", "fa": "واگرد آخرین تغییر دسترسی" },
+                      "icon": "bi-arrow-counterclockwise",
+                      "values": { "id": "core:module:{{params.module}}", "module": "{{params.module}}", "key": "{{params.key}}", "part": "rules" }
+                    },
+                    "visible": "!isEmpty(params.key) && params.part == 'rules'"
+                  },
                   { "use": "rights", "id": "model-rights", "visible": "!isEmpty(params.key) && params.part == 'rules'" },
                   {
                     "id": "name",
@@ -1972,7 +2004,8 @@
                     "inputs": {
                       "id": "studio-places",
                       "label": { "en": "Place in the menu", "fa": "جای مدل در منو" },
-                      "empty": { "en": "The model is not in the menu: its records are reached from other pages.", "fa": "مدل در منو نیست: از صفحه‌های دیگر به رکوردهایش می‌رسند." }
+                      "empty": { "en": "The model is not in the menu: its records are reached from other pages.", "fa": "مدل در منو نیست: از صفحه‌های دیگر به رکوردهایش می‌رسند." },
+                      "moveUrl": "/a/designer-move-to"
                     },
                     "visible": "!isEmpty(params.key) && params.part == 'texts'",
                     "bindings": { "fill": { "source": "/d/designer-menu-cards?f.ref=eq:core:model:{{params.key|url}}@stored&f.list=eq:menu", "into": "items" } }
@@ -2092,6 +2125,7 @@
                         "studio-form-lines",
                         "studio-form-rest",
                         "studio-flow",
+                        "studio-statuses",
                         "studio-effects",
                         "studio-rules",
                         "studio-unique-rules",
@@ -2339,6 +2373,17 @@
               "service": "Designer",
               "action": "SlugOptions",
               "args": { "reference": "param:ref", "list": "literal:transitions", "culture": "context:culture" }
+            },
+            "designer-status-cards": {
+              "title": { "en": "Designer: statuses of a workflow as cards", "fa": "طراح: وضعیت‌های گردش‌کار به‌صورت کارت" },
+              "description": {
+                "en": "The statuses of a workflow draft in their order (f.ref: the model, f.flow, f.list=statuses).",
+                "fa": "وضعیت‌های پیش‌نویس گردش‌کار به ترتیبشان (f.ref: مدل، f.flow، f.list=statuses)."
+              },
+              "permission": "Definitions.View",
+              "provider": "definition-cards",
+              "url": "/f/designer-workflow-status?ref={ref}&slug={slug}&formMode=edit",
+              "icon": "bi-circle"
             },
             "designer-flow-diagram": {
               "title": { "en": "Designer: picture of a workflow", "fa": "طراح: تصویر یک گردش‌کار" },
