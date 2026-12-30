@@ -162,6 +162,7 @@ class Shipped:
             names |= before
         return frozenset(names)
 
+    @lru_cache(maxsize=None)
     def field_of(self, key: str, name: str) -> tuple[str, str] | None:
         """The field (model, slug) whose stored word stands under a name of the rows of a source; None for anything worked out or unknown."""
         for _ in range(6):
@@ -193,6 +194,7 @@ class Shipped:
             found += [(n, e) for n, e in (stage.get("compute") or {}).items() if isinstance(e, str)] if isinstance(stage, dict) else []
         return found
 
+    @lru_cache(maxsize=None)
     def said_words(self, key: str, name: str) -> set[str]:
         """The words an expression of a source writes under a name; none for a name with `texts`."""
         said_ = (self.get("sources", key) or {}).get("parameters") or {}
