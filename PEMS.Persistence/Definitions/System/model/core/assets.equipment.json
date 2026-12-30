@@ -1226,27 +1226,28 @@
             "tiers": [
               {
                 "name": "EXACT",
+                "label": { "en": "EXACT (same type)", "fa": "قطعی (نوع یکسان)" },
                 "do": "fill",
                 "match": { "equipment-type": "equals" },
                 "rules": { "use": "assets.classification-rules", "with": { "tier": "type" }, "when": ["equipment-type"] }
               },
               {
                 "name": "HIGH",
-                "label": "HIGH (exact Type+Name)",
+                "label": { "en": "HIGH (exact Type+Name)", "fa": "زیاد (نوع و نام یکسان)" },
                 "do": "fill",
                 "match": { "equipment-type": "equals", "name": "equals" },
                 "rules": { "use": "assets.classification-rules", "with": { "tier": "type-and-name" }, "when": ["equipment-type", "name-text"] }
               },
               {
                 "name": "HIGH",
-                "label": "HIGH (Type+Name prefix)",
+                "label": { "en": "HIGH (Type+Name prefix)", "fa": "زیاد (نوع یکسان و آغاز نام)" },
                 "do": "fill",
                 "match": { "equipment-type": "equals", "name": "starts" },
                 "rules": { "use": "assets.classification-rules", "with": { "tier": "name-start" }, "when": ["equipment-type", "name-text"] }
               },
               {
                 "name": "MEDIUM",
-                "label": "MEDIUM (review queue only)",
+                "label": { "en": "MEDIUM (review queue only)", "fa": "متوسط (فقط برای بازبینی)" },
                 "do": "suggest",
                 "match": { "equipment-type": "equals", "name": "equals" },
                 "rules": { "use": "assets.classification-rules", "with": { "tier": "review" }, "when": ["equipment-type", "name-text"] }

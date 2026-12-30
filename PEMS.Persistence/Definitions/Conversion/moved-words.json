@@ -85,8 +85,8 @@
   "rules-are-rows": [
     {"with": {"do": "*", "match": "*", "rules": "*"}, "word": "rules"},
     {"with": {"do": "*", "rules": null, "name": "EXACT"}, "shipped": {"do": "*", "rules": "*", "name": "EXACT"}},
-    {"with": {"do": "*", "rules": null, "name": "HIGH", "label": "HIGH (exact Type+Name)"}, "shipped": {"do": "*", "rules": "*", "name": "HIGH", "label": "HIGH (exact Type+Name)"}},
-    {"with": {"do": "*", "rules": null, "name": "HIGH", "label": "HIGH (Type+Name prefix)"}, "shipped": {"do": "*", "rules": "*", "name": "HIGH", "label": "HIGH (Type+Name prefix)"}},
+    {"with": {"do": "*", "rules": null, "name": "HIGH", "label": "HIGH (exact Type+Name)"}, "shipped": {"do": "*", "rules": "*", "name": "HIGH", "label": {"en": "HIGH (exact Type+Name)"}}},
+    {"with": {"do": "*", "rules": null, "name": "HIGH", "label": "HIGH (Type+Name prefix)"}, "shipped": {"do": "*", "rules": "*", "name": "HIGH", "label": {"en": "HIGH (Type+Name prefix)"}}},
     {"with": {"do": "*", "rules": null, "name": "MEDIUM"}, "shipped": {"do": "*", "rules": "*", "name": "MEDIUM"}},
     {"with": {"recordType": "assets.classification-suggestion", "set": {"reason": "reason"}}, "shipped": {"recordType": "assets.classification-suggestion", "set": "*"}}
   ],

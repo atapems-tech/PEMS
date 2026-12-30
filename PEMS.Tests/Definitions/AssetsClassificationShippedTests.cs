@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Interfaces;
@@ -44,7 +45,7 @@ public sealed class AssetsClassificationShippedTests
     {
         var rows = new FakeRecordRows();
         var id = 100;
-        foreach (var code in Table.Tiers.SelectMany(t => t.Rules).Select(r => r.Result).Distinct()) rows.Add(Class, id++, ("code", code));
+        foreach (var code in Table.Tiers.SelectMany(t => t.Rules).Select(r => r.Result).Distinct()) rows.Add(Class, id++, ("code", code), ("is-active", true));
         foreach (var e in equipment) rows.Add(Equipment, e.Id, ("equipment-type", e.Type), ("name", e.Name), ("equipment-class", e.Class), ("is-active", true));
         return rows;
     }
@@ -63,15 +64,16 @@ public sealed class AssetsClassificationShippedTests
         => Assert.True(ModelAdoption.Parse(ShippedDefinitions.Payload("model", "assets.classification-suggestion")["adopt"])!.IsOwn("reason-fa"));
 
     [Theory]
-    [InlineData("pummp", "Anything", "EXACT", "PUMP")]
-    [InlineData(" PUMP ", null, "EXACT", "PUMP")]
+    [InlineData("pummp", "Anything", "EXACT (same type)", "PUMP")]
+    [InlineData(" PUMP ", null, "EXACT (same type)", "PUMP")]
     [InlineData("DEVICE", "pressure gauge", "HIGH (exact Type+Name)", "PRESSURE_GAUGE")]
     [InlineData("F&G DEVICE", "TOXIC GAS DETECTOR\n( HVAC ROOM )", "HIGH (Type+Name prefix)", "GAS_DETECTOR")]
     [InlineData("DEVICE", "CUMULATIVE ALARM", "MEDIUM (review queue only)", "FIRE_ALARM_PANEL")]
     public void The_first_rule_that_fits_names_its_tier_and_class(string type, string? name, string tier, string code)
     {
         var match = Table.Find(Texts(type, name));
-        Assert.Equal((tier, code), (match!.Value.Tier.Label, match.Value.Rule.Result));
+        Assert.Equal((tier, code), (match!.Value.Tier.Label.Resolve(CultureInfo.GetCultureInfo("en")), match.Value.Rule.Result));
+        Assert.Contains(match.Value.Tier.Label.Resolve(CultureInfo.GetCultureInfo("fa")), c => c > '\u0600' && c < '\u0700');
         Assert.DoesNotContain(match.Value.Rule.ReasonIn(false)!, c => c > '\u0600' && c < '\u0700');   // each reader in the own language
         Assert.Contains(match.Value.Rule.ReasonIn(true)!, c => c > '\u0600' && c < '\u0700');
     }
@@ -121,6 +123,16 @@ public sealed class AssetsClassificationShippedTests
         var rows = World((1, "pump", "P-1", null));
         rows.Rows[Class].RemoveAll(r => (string)r["code"]! == "PUMP");
         Assert.Equal(0, (await RunAsync(rows)).Filled);
+    }
+
+    [Fact]
+    public async Task A_class_that_was_switched_off_is_given_to_no_equipment_and_named_on_no_page()
+    {
+        var rows = World((1, "pump", "P-1", null));
+        rows.Rows[Class].Single(r => (string)r["code"]! == "PUMP")["is-active"] = false;
+
+        Assert.Equal(0, (await RunAsync(rows)).Filled);
+        Assert.Null(Table.Find(Texts("pump", "P-1"), await Table.CodesAsync(rows, default)));   // the page asks with the same codes
     }
 
     [Fact]

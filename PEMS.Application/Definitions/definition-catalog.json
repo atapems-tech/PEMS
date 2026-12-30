@@ -3000,7 +3000,7 @@
     } },
     "action:record.apply-rules.tier": { "type": "object", "description": { "en": "One group of rules that compare the same fields.", "fa": "یک گروه قاعده که فیلدهای یکسانی را مقایسه می‌کنند." }, "properties": {
       "name": { "type": "string", "description": { "en": "The name of the tier, as a match may write it.", "fa": "نام گروه، همان‌گونه که تطابق آن را می‌نویسد." } },
-      "label": { "type": "string", "description": { "en": "The name of the tier in an explanation (its name when left out).", "fa": "نام گروه در توضیح (اگر نباشد، همان name)." } },
+      "label": { "$ref": "#/definitions/texts", "description": { "en": "The name of the tier in an explanation (its name when left out).", "fa": "نام گروه در توضیح (اگر نباشد، همان name)." } },
       "do": { "type": "string", "enum": ["fill", "suggest"], "description": { "en": "fill writes the record; suggest only makes a suggestion a person decides on.", "fa": "fill رکورد را پر می‌کند؛ suggest فقط پیشنهادی می‌سازد که یک نفر درباره‌اش تصمیم می‌گیرد." } },
       "match": { "type": "object", "description": { "en": "The compared fields: field to equals or starts.", "fa": "فیلدهای مقایسه‌شده: فیلد به equals یا starts." }, "additionalProperties": { "type": "string", "enum": ["equals", "starts"] } },
       "rules": { "$ref": "#/inputs/action:record.apply-rules.rows", "description": { "en": "The model whose active rows are the rules of the tier.", "fa": "مدلی که ردیف‌های فعالش قاعده‌های این گروه هستند." } }
