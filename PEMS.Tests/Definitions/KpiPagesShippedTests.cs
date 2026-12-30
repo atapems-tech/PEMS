@@ -102,6 +102,12 @@ public sealed class KpiPagesShippedTests
         var off = Over(fleet, ("kpi-target-rows", [Saved(false)]));
         Assert.Equal(("NoTarget", ""), ((string)Tile(off, "fleet_mttr")["statusKey"]!, (string)Tile(off, "fleet_mttr")["target"]!));
 
+        // the form of a target opens with what is in force for the chosen KPI, and empty before one is chosen
+        Dictionary<string, object?> Opens(ShippedRows rows) => Assert.Single(rows.Read("kpi-target-now", ("key", "fleet_mttr")), t => (string)t["key"]! == "fleet_mttr");
+        Assert.Equal(6d, Number(Opens(Over(fleet, ("kpi-target-rows", [Saved(true)])))["target"]));
+        Assert.Null(Opens(off)["target"]);
+        Assert.Empty(off.Read("kpi-target-now"));
+
         var listed = off.Read("kpi-targets-grid");
         Assert.Equal(Kpis.Count, listed.Count);
         Assert.Equal(("Custom", ""), ((string)Assert.Single(listed, t => (string)t["source"]! == "Custom")["source"]!, (string)Assert.Single(listed, t => (string)t["source"]! == "Custom")["target"]!));
