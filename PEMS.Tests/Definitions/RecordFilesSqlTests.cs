@@ -35,16 +35,16 @@ public sealed class RecordFilesSqlTests
         }
     }
 
-    private sealed class Allow : IDefinitionAccess
+    private sealed class Allow(bool may = true) : IDefinitionAccess
     {
-        public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(true);
+        public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(may);
     }
 
     private sealed class Files : IFileStorageService
     {
         public Task<string> SaveAsync(string logicalFolder, string originalFileName, Stream content) => throw new NotSupportedException();
         public Task<Stream> OpenReadAsync(string key) => Task.FromResult<Stream>(new MemoryStream("%PDF-1.4"u8.ToArray()));
-        public Task<bool> ExistsAsync(string key) => Task.FromResult(key.StartsWith("m/desk/ticket/", StringComparison.Ordinal));
+        public Task<bool> ExistsAsync(string key) => Task.FromResult(key.StartsWith("m/desk/ticket/", StringComparison.Ordinal) || key == "desk/old.pdf");
         public Task DeleteAsync(string key) => Task.CompletedTask;
     }
 
@@ -87,6 +87,46 @@ public sealed class RecordFilesSqlTests
         Assert.Equal(SafeFileHeadersPdfPolicy, own.Response.Headers.ContentSecurityPolicy.ToString());
 
         Assert.IsType<NotFoundResult>(await Route(theirs).Show("desk.ticket.file", default));     // a row the user may not read: the same answer as no file
+    }
+
+    /// <summary>SCRUM-1469: the action <c>m.x.file</c> the engine gives the model itself.</summary>
+    [Fact]
+    public async Task The_file_of_a_record_opens_for_who_reads_the_record_and_for_nobody_else()
+    {
+        await using var sql = await DisposableSqlDatabase.CreateAsync();
+        await using (var db = sql.NewContext())
+        {
+            await db.Database.ExecuteSqlRawAsync(ModelSql.EnsureSchema("desk"));
+            await db.Database.ExecuteSqlRawAsync(ModelSql.CreateTable(ModelTable.Parse("desk", "ticket", JsonNode.Parse(TypeJson)!.AsObject())));
+            foreach (var (title, key, owner) in new[] { ("Mine", "m/desk/ticket/mine.pdf", "hamid"), ("Theirs", "m/desk/ticket/theirs.pdf", "sara"), ("Old", "desk/old.pdf", "hamid"), ("Empty", "", "hamid") })
+                await db.Database.ExecuteSqlRawAsync($"INSERT INTO {RecordSql.Quoted("desk.ticket")} ([title], [evidence], [owner]) VALUES ({{0}}, NULLIF({{1}}, N''), {{2}})", title, key, owner);
+        }
+
+        async Task<IActionResult> Show(string query, bool may = true)
+        {
+            var store = new DerivedModelStore(new Store(("model", "desk.ticket", TypeJson)));
+            var access = new Allow(may);
+            var services = new ServiceCollection();
+            services.AddScoped<PEMSDbContext>(_ => sql.NewContext());
+            services.AddSingleton<IDefinitionStore>(store);
+            services.AddSingleton<IDefinitionAccess>(access);
+            services.AddScoped<RecordModelRegistry>();
+            services.AddSingleton<IFileStorageService>(new Files());
+            var actions = new ActionExecutor(store, access, [new FileDownloadAction(services.BuildServiceProvider().GetRequiredService<IServiceScopeFactory>())]);
+            var http = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Role, "Staff")], "test")) };
+            http.Request.Method = "GET";
+            http.Request.QueryString = new QueryString(query);
+            return await new ActionHostController(actions, new FakeCurrentUserService { UserName = "hamid" }) { ControllerContext = new ControllerContext { HttpContext = http } }.Show("desk.ticket.file", default);
+        }
+
+        Assert.IsType<FileStreamResult>(await Show("?id=1&field=evidence"));
+        Assert.IsType<FileStreamResult>(await Show("?id=1&key=m/desk/ticket/mine.pdf"));
+        Assert.IsType<FileStreamResult>(await Show("?id=3"));                                 // stored by a form in another folder
+        Assert.IsType<ForbidResult>(await Show("?id=1", may: false));                         // without the read right
+        Assert.IsType<NotFoundResult>(await Show("?id=2"));                                   // a row of someone else
+        Assert.IsType<NotFoundResult>(await Show("?id=1&key=m/desk/ticket/theirs.pdf"));      // the key of another row
+        Assert.IsType<NotFoundResult>(await Show("?key=m/desk/ticket/mine.pdf"));             // no record named
+        Assert.IsType<NotFoundResult>(await Show("?id=4"));                                   // no file
     }
 
     private static string SafeFileHeadersPdfPolicy => PEMS.Web.Security.Uploads.SafeFileHeaders.PdfPolicy;

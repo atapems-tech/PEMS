@@ -39,7 +39,7 @@
         "new": { "fa": "جدید: گزارش ریسک", "en": "New: Risk report" },
         "rows": {
           "title": { "fa": "فهرست گزارش‌های ریسک", "en": "Risk report register list" },
-          "fields": ["code", "title", "titleFa", "reportDate", "author", "framework", "validity", "remark", "lineCount", "highCount", "isActive"],
+          "fields": ["code", "title", "titleFa", "reportDate", "author", "framework", "validity", "remark", "file", "lineCount", "highCount", "isActive"],
           "search": ["code", "title", "framework", "title-fa"],
           "sort": ["code"]
         }
@@ -56,13 +56,11 @@
             "success": { "fa": "ذخیره شد.", "en": "Saved." },
             "redirect": "/p/erm-report",
             "steps": [
-              { "as": "file", "handler": "file.upload", "field": "file", "profile": "attachment", "folder": "erm" },
               {
                 "as": "row",
                 "handler": "record.create",
                 "unique": [{ "use": "erm.unique-code" }],
-                "values": { "fileKey": "step:file.key" },
-                "map": ["code", "title", "title-fa", "report-date", "author", "framework", "validity", "remark", { "fileKey": "file" }]
+                "map": ["code", "title", "title-fa", "report-date", "author", "framework", "validity", "remark", "file"]
               },
               {
                 "as": "lines",
@@ -109,6 +107,7 @@
                 "framework",
                 "validity",
                 "remark",
+                "file",
                 { "key": "lineCount", "type": null },
                 { "key": "highCount", "type": null }
               ]

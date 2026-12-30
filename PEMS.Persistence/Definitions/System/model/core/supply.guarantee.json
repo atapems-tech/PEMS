@@ -50,14 +50,32 @@
           { "key": "isActive", "width": 90 }
         ],
         "width": 200,
-        "buttons": [{ "key": "edit", "url": "/f/supply-guarantee/{id}" }, { "key": "toggle", "url": "/a/supply-guarantee-toggle" }],
+        "buttons": [
+          { "key": "edit", "url": "/f/supply-guarantee/{id}" },
+          { "key": "file", "url": "/a/supply.guarantee.file?id={id}", "showWhen": "!isEmpty(row.document)" },
+          { "key": "toggle", "url": "/a/supply-guarantee-toggle" }
+        ],
         "buttonsWidth": 240,
         "args": { "newUrl": "/f/supply-guarantee", "newLabel": { "fa": "جدید", "en": "New" } },
         "rows": {
           "key": "supply-guarantee-grid",
           "title": { "fa": "فهرست ضمانت‌نامه", "en": "Guarantee list" },
           "description": null,
-          "fields": ["code", "typeId", "vendorId", "purchaseOrderId", "routeId", "issuer", "guaranteeNumber", "amount", "issueDate", "expiryDate", "stateId", "isActive"],
+          "fields": [
+            "code",
+            "typeId",
+            "vendorId",
+            "purchaseOrderId",
+            "routeId",
+            "issuer",
+            "guaranteeNumber",
+            "amount",
+            "issueDate",
+            "expiryDate",
+            "document",
+            "stateId",
+            "isActive"
+          ],
           "search": ["code", "issuer", "guarantee-number"],
           "sort": ["-code"],
           "lookups": {

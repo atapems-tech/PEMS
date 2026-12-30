@@ -259,6 +259,20 @@ public sealed class RebaseliningOptionsTests
         Assert.Contains("<img", await Render("record-view", options with { Values = new Dictionary<string, string?> { ["id"] = "7", ["preview"] = "/files/p.png" } }));
     }
 
+    [Fact]
+    public async Task A_file_field_is_a_link_in_words_only_while_the_record_has_a_file()   // SCRUM-1469
+    {
+        var options = new RecordViewOptions
+        {
+            Fields = [new RecordField { Key = "evidence", Label = "Evidence", Type = "file", HrefTemplate = "/a/desk.ticket.file?id={{id}}&field=evidence" }],
+            Values = new Dictionary<string, string?> { ["id"] = "7", ["evidence"] = "m/desk/ticket/a1.pdf" }
+        };
+        var html = await Render("record-view", options);
+        Assert.Contains("<a href=\"/a/desk.ticket.file?id=7&amp;field=evidence\" class=\"pems-ws-link\">Download the file</a>", html);
+        Assert.DoesNotContain("a1.pdf", html);
+        Assert.DoesNotContain("<a ", await Render("record-view", options with { Values = new Dictionary<string, string?> { ["id"] = "7", ["evidence"] = null } }));
+    }
+
     [Theory]
     [InlineData("/p/order?id=7", true)]
     [InlineData("https://example.org/", false)]

@@ -122,6 +122,34 @@ public class DefinitionGuardTests
         });
     }
 
+    /// <summary>SCRUM-1469: a file somebody uploaded to a record is kept in the record, and a page of the record gives it back.</summary>
+    [Fact]
+    public async Task The_file_of_a_record_is_kept_and_a_page_offers_it()
+    {
+        var all = All();
+        var store = new DerivedModelStore(new ShippedStore(all));
+        var files = all.Where(x => x.Kind == "model").SelectMany(x => (JsonNode.Parse(x.Text)!["payload"]!["fields"] as JsonArray ?? []).OfType<JsonObject>()
+            .Where(f => (string?)f["type"] == RecordFiles.FileType).Select(f => (Model: x.Key, Field: (string)f["slug"]!))).ToHashSet();
+        var pages = string.Join('\n', all.Where(x => x.Kind == "page").Select(x => x.Text));
+
+        Assert.NotEmpty(files);
+        foreach (var model in files.Select(f => f.Model).Distinct())
+            if (await store.GetPublishedAsync("action", model + "." + RecordFiles.ActionSlug) is not null) Assert.Contains($"/a/{model}.file?id=", pages);
+
+        // the write of a record stores the file of its own file field, so the key an earlier step gives would be lost
+        foreach (var step in all.Where(x => x.Kind == "action").SelectMany(x => Objects(JsonNode.Parse(x.Text))))
+            if (((step["parameters"] as JsonObject) ?? step) is { } written && written["map"] is JsonObject map && step["handler"]?.ToString() is "record.create" or "record.update")
+                Assert.All(map.Where(m => m.Value is JsonValue && files.Contains((written["model"]?.ToString() ?? "", m.Value.ToString()))),
+                    m => Assert.DoesNotContain("step:", step["values"]?[m.Key]?.ToString() ?? ""));
+    }
+
+    private static IEnumerable<JsonObject> Objects(JsonNode? node) => node switch
+    {
+        JsonObject o => o.SelectMany(p => Objects(p.Value)).Prepend(o),
+        JsonArray a => a.SelectMany(n => Objects(n)),
+        _ => [],
+    };
+
     /// <summary>SCRUM-1469: a form that writes every field it shows onto a stored record opens with what the record holds, or a save empties the rest.</summary>
     [Theory]
     [InlineData("po-update-line", "lineId")]

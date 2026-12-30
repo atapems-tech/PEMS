@@ -25,6 +25,8 @@ public sealed partial class DerivedModelStore
             case ModelDefaults.TransitionSuffix:   // not served when the model turns it off (derivedOff transition)
                 return (!model.DerivedOff.Contains(ModelDerivedOff.Transition) && await FlowAsync(model, appKey, ct) is not null
                     ? ModelDefaults.TransitionAction(model) : null, null);
+            case RecordFiles.ActionSlug when model.Fields.Any(f => f.Type == RecordFiles.FileType) && !model.DerivedOff.Contains(ModelDerivedOff.Read):
+                return (ModelDefaults.FileAction(model), null);
             case "save" when !model.System:   // only the fields and modes the forms of the model offer; A mode the model turns off is not saved
                 var (exposure, formsHash) = await ExposureAsync(model, appKey, ct);
                 return (ModelDefaults.SaveAction(model, ModelDerivedOff.Apply(model, exposure)), formsHash);
