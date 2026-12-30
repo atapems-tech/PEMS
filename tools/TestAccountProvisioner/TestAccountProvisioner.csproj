@@ -5,8 +5,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <!-- ابزار مجزای توسعه/تست (مثل tools/LoadTestSeed): هیچ کدی از محصول تغییر نمی‌کند و به PEMS.slnx اضافه نشده است.
-         کارمند/کاربر/نقش/سمت/Pool تست «TEST-PCAT» را از مسیر همان سرویس‌ها و ASP.NET Identity واقعی می‌سازد. -->
+    <!-- A tool for development and tests, not in the solution: it makes the "TEST-PCAT" employees, users, roles, positions and pools
+    by the services of the program and the real ASP.NET Identity. -->
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
