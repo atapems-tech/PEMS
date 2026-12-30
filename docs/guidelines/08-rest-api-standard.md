@@ -24,6 +24,8 @@ Accepted 2026-10-28; the reasons stand in [ADR-0009](../../plan/adr/0009-rest-ap
 | 16 | Version in the path; adding optional fields is not breaking; a breaking change is a new major served next to the old with `Deprecation` and `Sunset` headers | `/api/v1` and `/api/v2` side by side | renaming a field in v1 |
 | 17 | The OpenAPI 3.1 document is generated from the code, served offline at `/api/v1/openapi.json`, and a CI snapshot fails on an unapproved change | change the code, update the approved snapshot in the same PR | edit the document by hand |
 
+Rule 7 today: only `POST /api/v1/disciplines` does it. An action that keeps its first response carries `[ReplaysFirstResponse]`, and only there the API document names the header. The store is in the memory of the server, so a restart forgets the keys. Any other create is judged by its own rules when it is sent twice.
+
 Display is not data: digits and calendars shown to a user are formatted by the page (ADR-0008, `IPemsLocale`); the API always sends canonical values.
 
 When a rule does not fit, change the ADR first (a new ADR if it reverses a decision), then this chapter, then the code.

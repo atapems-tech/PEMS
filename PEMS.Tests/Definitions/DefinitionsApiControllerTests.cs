@@ -160,6 +160,29 @@ public class DefinitionsApiControllerTests
         Assert.Contains(Problem(await Api(ETag(c)).Rollback(id, new RollbackInput(null), default), 422).Errors, e => e.Pointer == "/toVersion");
         Problem(await Api().Rollback(id, new RollbackInput(1), default), 428);
         Problem(await Api("\"stale\"").Rollback(id, new RollbackInput(1), default), 412);
+        Assert.Equal("urn:pems:problem:version-not-found", Problem(await Api(ETag(c)).Rollback(id, new RollbackInput(7), default), 409).Type);
+    }
+
+    [Fact]
+    public async Task Rollback_to_a_version_that_drops_a_field_is_422_with_the_pointer_and_nothing_changes()
+    {
+        var id = await CreateAsync();
+        var c = Api(); await c.GetDraft(id, default);
+        Assert.IsType<OkObjectResult>(await Api(ETag(c)).Publish(id, false, default));
+        c = Api(); await c.Get(id, default);
+        var draft = Api(ETag(c));
+        Assert.IsType<CreatedResult>(await draft.CreateDraft(id, null, default));
+        var tag = """{"name":"tag","label":{"en":"Tag","fa":"تگ"}}""";
+        var more = DefinitionTestWorld.Form.Replace(tag, tag + ",{\"name\":\"other\",\"label\":{\"en\":\"Other\",\"fa\":\"دیگر\"}}");
+        var saved = Api(ETag(draft));
+        Assert.IsType<OkObjectResult>(await saved.SaveDraft(id, new DefinitionDraftInput(Screen(more), "one more field"), default));
+        Assert.IsType<OkObjectResult>(await Api(ETag(saved)).Publish(id, false, default));
+
+        c = Api(); await c.Get(id, default);
+        var refused = Problem(await Api(ETag(c)).Rollback(id, new RollbackInput(1), default), 422);
+        Assert.Contains(refused.Errors, e => e.Code == "impact-blocked" && e.Pointer.EndsWith("/fields/other", StringComparison.Ordinal));
+        var now = Assert.IsType<DefinitionResource>(Assert.IsType<OkObjectResult>(await Api().Get(id, default)).Value);
+        Assert.Equal(2, now.PublishedVersion);
     }
 
     [Fact]

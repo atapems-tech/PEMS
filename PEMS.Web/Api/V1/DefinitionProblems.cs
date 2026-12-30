@@ -17,11 +17,14 @@ internal static class DefinitionProblems
         _ => ApiProblem.Server(),
     };
 
+    /// <summary>What stops a publish or a rollback, each with its pointer.</summary>
+    public static IActionResult Of(ImpactReport blocked) => ApiProblem.Validation(blocked.Items.Where(i => i.Severity == "blocked")
+        .Select(i => new ApiFieldError(i.Path, "impact-blocked", "Def_Err_Impact", i.Message)).ToList());
+
     /// <summary>Null when the draft was published.</summary>
     public static IActionResult? Of(GuardedPublish result) => result.Stage switch
     {
-        PublishStages.Blocked => ApiProblem.Validation(result.Report.Items.Where(i => i.Severity == "blocked")
-            .Select(i => new ApiFieldError(i.Path, "impact-blocked", "Def_Err_Impact", i.Message)).ToList()),
+        PublishStages.Blocked => Of(result.Report),
         PublishStages.NeedsSecondApprover => ApiProblem.Build(409, "second-approver-required", "A second approver is required.", detail: result.Reason),
         PublishStages.NeedsAcknowledgement => ApiProblem.Build(409, "breaking-changes-not-acknowledged", "The change has warnings.",
             detail: result.Reason + " Publish again with acknowledge=true to go on."),
