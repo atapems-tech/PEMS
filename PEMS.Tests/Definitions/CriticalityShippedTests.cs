@@ -76,8 +76,8 @@ public sealed class CriticalityShippedTests
     {
         var approved = Approve(environment: "1", safety: top).Returned!;
         Assert.Equal(top, approved["top"]);
-        Assert.Equal($"Score {top}/5 (Framework PEMS-CRIT-1.0)", approved["safety"]);
-        Assert.StartsWith("Published from approved Criticality Assessment #7 (approved by sara on ", approved["note"]);
+        Assert.Equal($"Score {top} of 5 (framework PEMS-CRIT-1.0)", approved["safety"]);
+        Assert.StartsWith("From the criticality assessment approved by sara on ", approved["note"]);
 
         var published = Compute("criticality-assessment-approve", "k", ("top", approved["top"])).Returned!;
         Assert.Equal(expected, published["class"]);

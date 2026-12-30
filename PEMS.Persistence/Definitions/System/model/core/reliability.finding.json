@@ -147,10 +147,7 @@
             {
               "name": "source",
               "expression": "isEmpty(row['condition-reading']) ? (isEmpty(row['inspection-record']) ? '' : 'inspection') : 'reading'",
-              "texts": {
-                "inspection": { "en": "Inspection", "fa": "بازرسی" },
-                "reading": { "en": "Condition reading", "fa": "قرائت پایش وضعیت" }
-              }
+              "texts": { "inspection": { "en": "Inspection", "fa": "بازرسی" }, "reading": { "en": "Condition reading", "fa": "قرائت پایش وضعیت" } }
             },
             { "name": "statusText", "expression": "row.status", "texts": "reliability.finding.status" }
           ],
@@ -187,6 +184,7 @@
           "redirect": "/p/findings?f.equipmentId={equipmentId}",
           "steps": [
             { "as": "f", "handler": "record.read", "id": "field:findingId", "permission": "WorkRequest.Create" },
+            { "as": "e", "handler": "record.read", "model": "assets.equipment", "id": "step:f.equipment", "permission": "WorkRequest.Create", "optional": true },
             {
               "as": "fTexts",
               "handler": "values.compute",
@@ -199,7 +197,7 @@
                 { "when": "isEmpty(values.employeeId)", "message": { "fa": "کارمند مرتبط با این کاربر پیدا نشد.", "en": "No employee is linked to this user." } }
               ],
               "texts": {
-                "titleText": { "en": "Finding - {{condition}} - Equipment #{{equipment}}", "fa": "یافته - {{condition}} - تجهیز شماره {{equipment}}" },
+                "titleText": { "en": "Finding - {{condition}} - {{equipment}}", "fa": "یافته - {{condition}} - {{equipment}}" },
                 "reportedText": { "en": "Finding ({{condition}}) on {{date}}: {{description}}", "fa": "یافته ({{condition}}) در تاریخ {{date}}: {{description}}" }
               },
               "compute": {
@@ -210,7 +208,7 @@
               "values": {
                 "condition": "step:f.condition",
                 "description": "step:f.description",
-                "equipment": "step:f.equipment",
+                "equipment": "step:e.tag-number",
                 "observedAt": "step:f.observed-at",
                 "workRequest": "step:f.work-request",
                 "employeeId": "context:employeeId"

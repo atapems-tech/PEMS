@@ -19,12 +19,7 @@
           {
             "as": "c",
             "handler": "values.compute",
-            "refuse": [
-              {
-                "when": "values.status != 'Draft'",
-                "message": { "en": "Only Draft insights can be reviewed (current status: {status}).", "fa": "فقط بینش‌های پیش‌نویس قابل‌بازبینی هستند (وضعیت فعلی: {status})." }
-              }
-            ],
+            "refuse": [{ "when": "values.status != 'Draft'", "message": { "en": "This insight was already reviewed.", "fa": "این بینش از قبل بازبینی شده است." } }],
             "compute": { "status": "{verdict}", "now": "now()" },
             "values": { "status": "step:r.status" }
           },

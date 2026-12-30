@@ -185,7 +185,7 @@ public sealed class PermitModelsShippedTests
     public void An_emergency_override_is_shown_as_one_with_the_conditions_it_bypassed()
     {
         var shown = ShippedDefinitions.Payload("data-source", "permit-gate-decisions")["parameters"]!["computed"]!.AsArray().ToDictionary(c => (string)c!["name"]!, c => (string)c!["expression"]!);
-        object? Of(string name, bool over) => ExpressionCompiler.Compile(shown[name]).Evaluate(new ExpressionContext(new Dictionary<string, object?>
+        string? Of(string name, bool over) => (string?)ExpressionCompiler.Compile(shown[name], ["row"]).Evaluate(new ExpressionContext(new Dictionary<string, object?>
             { ["row"] = ShippedRows.Row(("is-override", over), ("result", "Eligible"), ("reasons", "No gas test"), ("override-reason", "Fire")) }, new DateTime(2026, 12, 23)));
 
         Assert.Equal(("Override", "No gas test", "Fire"), (Of("resultText", true), Of("bypassed", true), Of("reasonText", true)));

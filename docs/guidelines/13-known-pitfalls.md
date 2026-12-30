@@ -64,6 +64,9 @@ Read it before every push. Each fault happened here. **The numbers stay**; a mis
 - **115.** A new section of a model is read in five places; change all in one commit: `DefinitionSections` (`Sections`, `Heads`, `Unread`), `ModelDefinitionKind`, `tools/unify/convert.py` (`SECTION_ORDER`, `HEAD_MAP`), `definition-catalog.json` with chapter 14, and a test. A generator takes the model from `model.module` and `model.slug`, never from the key.
 - **37.** The knowledge-base entry (`index`) comes after the write and never fails it. A missing entry is no fault of the write.
 - **123.** A line of a form written short posts the slug (`valid-from`); one with `field` posts `validFrom`. A step that still reads `field:validFrom` then gets nothing, and its check passes in silence. Run `python tools/definitions/faults.py --class 6` after a change of a form line.
+- **124.** `notExists` in a gate refuses everybody under row access. Read the record in a step (`optional`) and refuse on what it found.
+- **125.** `optionsArgs` takes only what the address gives when the form opens. Choices that follow another field use `dependsOn` and `dependsArg`.
+- **126.** A stored word (`{status}`) or an inner number in a message is English for every reader. Say the rule in words, or give the step `texts`.
 
 ## Imports
 
