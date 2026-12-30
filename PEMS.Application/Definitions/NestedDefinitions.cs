@@ -82,6 +82,26 @@ public static class NestedDefinitions
 
     public static JsonObject? PayloadIn(JsonObject payload, Nest nest) => EntryIn(payload, nest)?["payload"] as JsonObject;
 
+    /// <summary>The payload a new definition of a kind inside another one begins with.</summary>
+    public static JsonObject New(string kind, string slug)
+    {
+        var payload = new JsonObject { [kind] = new JsonObject { ["slug"] = slug } };
+        if (kind == DefinitionSections.Flow) (payload["statuses"], payload["transitions"]) = (new JsonArray(), new JsonArray());
+        return payload;
+    }
+
+    /// <summary>The key a new entry gets by the name typed for it: under the module of <paramref name="holderKey"/> when it says none.</summary>
+    public static string KeyOf(string holderKey, string name)
+        => name.Length == 0 || name.Contains('.') ? name : $"{holderKey.Split('.')[0]}.{Slug.FromName(name)}";
+
+    /// <summary>Gives each entry without a payload the one it begins with, so it can be opened at once.</summary>
+    public static void Begin(string kind, JsonObject payload)
+    {
+        if (!Sections.TryGetValue(kind, out var own) || payload[own.Section] is not JsonObject entries) return;
+        foreach (var (key, value) in entries)
+            if (value is JsonObject entry && entry["payload"] is null) entry["payload"] = New(own.Kind, key[(key.IndexOf('.') + 1)..]);
+    }
+
     /// <summary>Takes the entry out, and the section with its last one.</summary>
     public static void Remove(JsonObject payload, Nest nest)
     {

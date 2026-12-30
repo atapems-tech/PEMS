@@ -1288,7 +1288,7 @@
                   ]
                 }
               ],
-              "texts": { "empty": { "en": "The module has no model, flow or page yet", "fa": "ماژول هنوز مدل، گردش‌کار یا صفحه‌ای ندارد" } }
+              "texts": { "empty": { "en": "No right to give here. A model that names its own rights has them on the Access tab of its module.", "fa": "اینجا حقی برای دادن نیست. مدلی که حق‌هایش را خودش نام می‌برد، آن‌ها را در زبانه‌ی دسترسی ماژولش دارد." } }
             }
           },
           "menu": { "in": "definition-studio", "order": 10, "key": "definition-studio.home", "icon": "bi-boxes" },
@@ -1942,7 +1942,7 @@
                   {
                     "id": "rules-title",
                     "blocks": [
-                      { "level": 2, "text": { "en": "What must be right before a record is saved", "fa": "پیش از ذخیره‌ی رکورد چه باید درست باشد" } },
+                      { "level": 2, "text": { "en": "When a save is refused", "fa": "چه وقت ذخیره رد می‌شود" } },
                       {
                         "text": {
                           "en": "Each rule with the message the users see. Required fields, sizes, choices and types are checked at the field itself; a check of one form stands in that form.",

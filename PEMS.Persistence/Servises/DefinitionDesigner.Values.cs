@@ -79,12 +79,17 @@ public sealed partial class DefinitionDesigner
     {
         if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served) return (false, ServedDefinitions.Missing(reference));
         var posted = JsonSerializer.Deserialize<Dictionary<string, string?>>(valuesJson) ?? [];
+        // a workflow or a screen that is added stands under the module of its home
+        var nested = served.Held is null && JsonPointer.Segments(pointer) is [var section] && NestedDefinitions.IsSection(served.Row.Kind, section);
+        if (nested && posted.GetValueOrDefault(DefinitionParts.NameField)?.Trim() is { } name)
+            posted[DefinitionParts.NameField] = NestedDefinitions.KeyOf(served.Row.Key, name);
         OperationAnswer? refused = null;
         OperationAnswer saved = await EditAsync(reference, actor, "Designer: part " + pointer, root =>
         {
             var (kind, stored) = (served.Summary.Kind, served.Held is null);
             DefinitionParts.Grow(kind, root, pointer, stored);
             refused = DefinitionParts.Write(root, pointer, posted, DefinitionParts.ShortOf(kind, root, pointer, stored));
+            if (nested && refused is null) NestedDefinitions.Begin(kind, root);
             return refused?.Error;
         });
         return refused ?? saved;

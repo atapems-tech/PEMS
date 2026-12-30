@@ -74,16 +74,21 @@ public sealed partial class DefinitionDesigner
         return string.Join("\n", effects.OfType<JsonObject>().Select(words.Of));
     }
 
-    public async Task<List<SlugOption>> SlugOptionsAsync(string reference, string list, string? culture = null)
+    public async Task<List<SlugOption>> SlugOptionsAsync(string reference, string list, string? culture = null, string? pointer = null)
     {
         // the fields a workflow names are its model's, the statuses a model names its workflow's
         reference = (list ?? "").Trim() == "fields" ? await FlowsOfModel.ModelOfAsync(definitions, reference)
-            : (await FlowsOfModel.OfAsync(definitions, reference)).FirstOrDefault() ?? reference;
+            : FlowAt(await FlowsOfModel.OfAsync(definitions, reference), ServedDefinitions.Plain(reference), pointer) ?? reference;
         var (_, current, _) = await ReadAsync(reference);
         var (_, items, _) = current is null ? default : ListOf(current, list, null);
         return (items ?? []).OfType<JsonObject>().Where(o => Slug.IsValid(Str(o["slug"])))
             .Select(o => new SlugOption(Str(o["slug"])!, Label(Str(o["slug"])!, o["title"], culture))).ToList();
     }
+
+    // the workflow itself, or the one a place of its model stands in, else the first
+    private static string? FlowAt(List<string> flows, string reference, string? pointer)
+        => flows.Find(f => f == reference) ?? (JsonPointer.Segments(pointer) is [var section, var key, ..] && NestedDefinitions.IsSection(SlugKinds.Model, section)
+            ? flows.Find(f => f.Split(':', 3)[^1] == key) : null) ?? flows.FirstOrDefault();
 
     public async Task<List<SlugOption>> FlowsAsync(string reference, string? culture = null)
     {

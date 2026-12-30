@@ -521,8 +521,8 @@
         "fieldsFrom": {
           "source": "definition-part",
           "rest": { "en": "More settings", "fa": "تنظیمات بیشتر" },
-          "names": { "fields": "designer-field-options", "models": "designer-model-options", "statuses": "designer-status-options", "permissions": "navigation-menu-permissions" },
-          "nameArgs": { "ref": "ref" }
+          "names": { "fields": "designer-field-options", "models": "designer-model-options", "statuses": "designer-status-options", "permissions": "navigation-menu-permissions", "roles": "designer-role-options" },
+          "nameArgs": { "ref": "ref", "pointer": "pointer" }
         },
         "links": [{ "label": { "en": "As JSON", "fa": "به شکل JSON" }, "href": "/f/designer-set-value?ref={ref}&pointer={pointer}&back={back}" }],
         "description": { "en": "The inputs of one part of a definition, from the definition catalog", "fa": "ورودی‌های یک بخش از تعریف، از کاتالوگ تعریف‌ها" },
@@ -732,11 +732,13 @@
           { "name": "right", "label": { "en": "Right", "fa": "حق" }, "readOnly": true },
           {
             "name": "roles",
-            "kind": "tags",
+            "kind": "multiSelect",
+            "searchable": true,
+            "optionsFrom": "designer-role-options",
             "maxLength": 4000,
             "helpText": {
-              "en": "Type the role names. They get the right when the module is published. Without a role the module gives it to nobody; a role that has it already keeps it until it is taken back on the page of roles.",
-              "fa": "نام نقش‌ها را بنویسید. با انتشار ماژول این حق را می‌گیرند. بدون نقش، ماژول آن را به کسی نمی‌دهد؛ نقشی که از پیش آن را دارد نگهش می‌دارد تا در صفحه‌ی نقش‌ها پس گرفته شود."
+              "en": "Choose the roles. They get the right when the module is published. Without a role the module gives it to nobody; a role that has it already keeps it until it is taken back on the page of roles.",
+              "fa": "نقش‌ها را انتخاب کنید. با انتشار ماژول این حق را می‌گیرند. بدون نقش، ماژول آن را به کسی نمی‌دهد؛ نقشی که از پیش آن را دارد نگهش می‌دارد تا در صفحه‌ی نقش‌ها پس گرفته شود."
             }
           }
         ]
@@ -923,14 +925,18 @@
           },
           {
             "name": "readRoles",
-            "kind": "tags",
+            "kind": "multiSelect",
+            "searchable": true,
+            "optionsFrom": "designer-role-options",
             "label": { "en": "Roles that may read it", "fa": "نقش‌هایی که می‌توانند بخوانند" },
             "maxLength": 4000,
             "helpText": { "en": "Empty: whoever may read the model.", "fa": "خالی: هر کس که مدل را می‌خواند." }
           },
           {
             "name": "writeRoles",
-            "kind": "tags",
+            "kind": "multiSelect",
+            "searchable": true,
+            "optionsFrom": "designer-role-options",
             "label": { "en": "Roles that may write it", "fa": "نقش‌هایی که می‌توانند بنویسند" },
             "maxLength": 4000,
             "helpText": { "en": "Empty: whoever may write the model.", "fa": "خالی: هر کس که مدل را می‌نویسد." }
@@ -1201,8 +1207,8 @@
             "label": { "en": "Slug", "fa": "شناسه" },
             "maxLength": 60,
             "helpText": {
-              "en": "Made from the English name. A model has one workflow; its statuses are the values of the model's status.",
-              "fa": "از نام انگلیسی ساخته می‌شود. هر مدل یک گردش‌کار دارد و وضعیت‌هایش مقدارهای وضعیت مدل‌اند."
+              "en": "Made from the English name. Its statuses are the values of the model's status.",
+              "fa": "از نام انگلیسی ساخته می‌شود. وضعیت‌هایش مقدارهای وضعیت مدل‌اند."
             },
             "slugFrom": "titleEn",
             "slugCheck": { "url": "/d/slug-available?f.kind=eq:flow", "scope": { "module": "module", "model": "model" } }
@@ -1319,7 +1325,9 @@
           {
             "name": "roles",
             "label": { "en": "Who may do it (roles)", "fa": "چه کسی انجام می‌دهد (نقش‌ها)" },
-            "kind": "tags",
+            "kind": "multiSelect",
+            "searchable": true,
+            "optionsFrom": "designer-role-options",
             "maxLength": 4000,
             "helpText": { "en": "Empty: whoever has the right of this step.", "fa": "خالی: هر کس که حق این گام را دارد." }
           },
@@ -1462,7 +1470,9 @@
           {
             "name": "roles",
             "label": { "en": "Who may do it (roles)", "fa": "چه کسی انجام می‌دهد (نقش‌ها)" },
-            "kind": "tags",
+            "kind": "multiSelect",
+            "searchable": true,
+            "optionsFrom": "designer-role-options",
             "maxLength": 4000,
             "helpText": { "en": "Empty: whoever has the right of this step.", "fa": "خالی: هر کس که حق این گام را دارد." }
           }
@@ -1596,7 +1606,9 @@
           {
             "name": "roles",
             "label": { "en": "Roles to notify", "fa": "نقش‌هایی که آگاه می‌شوند" },
-            "kind": "tags",
+            "kind": "multiSelect",
+            "searchable": true,
+            "optionsFrom": "designer-role-options",
             "maxLength": 4000,
             "span": 2,
             "visible": "values.kind == 'notify'",
@@ -1619,6 +1631,13 @@
         "value": "value",
         "label": "label"
       },
+      "designer-role-options": {
+        "title": { "en": "Designer: roles", "fa": "طراح: نقش‌ها" },
+        "description": { "en": "Every role as a choice (value: its name).", "fa": "همه‌ی نقش‌ها به‌عنوان گزینه (مقدار: نام نقش)." },
+        "permission": "Definitions.Edit",
+        "kind": "provider",
+        "provider": "role-options"
+      },
       "designer-status-options": {
         "title": { "en": "Designer: statuses of a workflow", "fa": "طراح: وضعیت‌های یک گردش‌کار" },
         "description": { "en": "The statuses of a workflow draft as choices (the form passes ref).", "fa": "وضعیت‌های پیش‌نویس یک گردش‌کار به‌عنوان گزینه (فرم ref را می‌فرستد)." },
@@ -1626,7 +1645,7 @@
         "provider": "operation-options",
         "service": "Designer",
         "action": "SlugOptions",
-        "args": { "reference": "param:ref", "list": "literal:statuses", "culture": "context:culture" },
+        "args": { "reference": "param:ref", "list": "literal:statuses", "culture": "context:culture", "pointer": "param:pointer" },
         "value": "value",
         "label": "label"
       },

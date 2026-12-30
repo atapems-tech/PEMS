@@ -183,9 +183,16 @@ public sealed class DefinitionStudioTests
         var world = await NewAsync(("module", """{ "module": { "slug": "shop" } }"""), ("model", WithLife));
         Assert.True((await world.Workbench.PublishAsync(Model, User)).Success);
         const string second = "core:flow:shop.order-approval", places = "/workflows/shop.order-approval";
-        Done(await world.Designer.SetValueAsync(Stored, places,
-            """{ "title": { "en": "Approval", "fa": "تأیید" }, "payload": { "flow": { "slug": "approval" } } }""", User));
+        // added in the form of the section: a name and a title are enough
+        var added = await world.Designer.SavePartAsync(Stored, "/workflows", """{ "part-shape": "entry", "part-name": "Order approval", "part-en-title": "Approval", "part-fa-title": "تأیید" }""", User);
+        Assert.True(added.Success, added.Error);
         Assert.Equal([Flow, second], await FlowsOfModel.OfAsync(world.Definitions, Model));
+        Done(await world.Designer.SaveWorkflowStatusAsync(second, new WorkflowStatusInput("", "", "Waiting", "منتظر"), User));
+        async Task<IEnumerable<string>> StatusesAsync(string reference, string? pointer = null)
+            => (await world.Designer.SlugOptionsAsync(reference, "statuses", "en", pointer)).Select(s => s.Value);
+        Assert.Equal(["waiting"], await StatusesAsync(second));
+        Assert.Equal(["waiting"], await StatusesAsync(Stored, places + "/payload/transitions"));
+        Assert.Equal(["draft", "done"], await StatusesAsync(Model));
         Assert.Equal(Model, await FlowsOfModel.ModelOfAsync(world.Definitions, second));
 
         var served = (await ServedDefinitions.FindAsync(world.Definitions, Stored))!;
