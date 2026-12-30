@@ -20,7 +20,7 @@ public partial class PemsRecordView
         if (!string.IsNullOrWhiteSpace(f.HrefTemplate) && !string.IsNullOrWhiteSpace(raw))
         {
             var href = Merge(f.HrefTemplate);
-            if (!string.IsNullOrWhiteSpace(href) && !href.EndsWith("=", StringComparison.Ordinal))
+            if (LocalAddress.Is(href) && !href.EndsWith('='))
             {
                 b.OpenElement(0, "a");
                 b.AddAttribute(1, "href", href);

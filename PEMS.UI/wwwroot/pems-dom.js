@@ -58,9 +58,9 @@
         return found === undefined ? '' : row[found];
     }
 
-    /** True for an address of this site ("//host" and "/\host" lead away from it). */
+    /** True for an address of this site: the rule of LocalAddress.cs. */
     function isLocal(href) {
-        return typeof href === 'string' && href.charAt(0) === '/' && href.charAt(1) !== '/' && href.charAt(1) !== '\\';
+        return typeof href === 'string' && /^\/(?!\/)[^\\\u0000-\u001f\u007f-\u009f]*$/.test(href);
     }
 
     function withQuery(url, query) { return url + (url.indexOf('?') < 0 ? '?' : '&') + query; }

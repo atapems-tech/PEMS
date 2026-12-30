@@ -258,4 +258,19 @@ public sealed class RebaseliningOptionsTests
         Assert.Contains("<a href=\"/f/upload?id=7\" class=\"pems-ws-link\">Upload a file</a>", html);
         Assert.Contains("<img", await Render("record-view", options with { Values = new Dictionary<string, string?> { ["id"] = "7", ["preview"] = "/files/p.png" } }));
     }
+
+    [Theory]
+    [InlineData("/p/order?id=7", true)]
+    [InlineData("https://example.org/", false)]
+    public async Task A_field_and_an_action_link_only_to_a_page_of_this_site(string address, bool linked)
+    {
+        var html = await Render("record-view", new RecordViewOptions
+        {
+            Hero = new RecordHeroOptions { TitleKey = "name", Actions = [new RecordHeroAction { Label = "Open", Href = "{{page}}" }] },
+            Fields = [new RecordField { Key = "name", Label = "Name", HrefTemplate = "{{page}}" }],
+            Values = new Dictionary<string, string?> { ["name"] = "Pump", ["page"] = address }
+        });
+        Assert.Contains("Pump", html);
+        Assert.Equal(linked ? 2 : 0, System.Text.RegularExpressions.Regex.Matches(html, "<a href=\"").Count);
+    }
 }
