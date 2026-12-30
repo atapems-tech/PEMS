@@ -703,8 +703,8 @@
               "label": { "column": "plan-number" },
               "result": { "en": "The due work orders were generated.", "fa": "دستور کارهای سررسید ساخته شدند." },
               "partial": {
-                "fa": "{done} دستور کار سررسید ساخته شد؛ برای {failed} برنامه ساخته نشد: {failedLabels}",
-                "en": "{done} due work orders were generated; {failed} plans got none: {failedLabels}"
+                "fa": "{done} دستور کار سررسید ساخته شد؛ برای {failed} برنامه ساخته نشد: {reasons}",
+                "en": "{done} due work orders were generated; {failed} plans got none: {reasons}"
               }
             }
           ]

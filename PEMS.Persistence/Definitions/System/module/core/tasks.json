@@ -31,10 +31,7 @@
             "actions": { "{change}": "{action}" },
             "pass": { "{input}": "value" },
             "label": { "model": "tasks.item", "field": "item-key" },
-            "result": {
-              "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
-              "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
-            },
+            "result": { "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {reasons}", "en": "{done} task(s) updated, {failed} task(s) were not changed: {reasons}" },
             "values": { "ids": "field:ids", "bulkAction": "literal:{change}", "value": "field:value" }
           }
         ]
