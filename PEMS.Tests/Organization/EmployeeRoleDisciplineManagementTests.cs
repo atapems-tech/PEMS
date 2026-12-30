@@ -345,6 +345,8 @@ public class EmployeeRoleDisciplineManagementTests
         Assert.Equal("Disc_Err_DuplicateName", (await svc.CreateAsync(new("NEW", "mechanical eng", null, null, null))).ErrorKey);
         Assert.Equal("Disc_Err_AliasConflict", (await svc.CreateAsync(new("ELE", "Electrical", null, "me", null))).ErrorKey);       // alias clashes with another alias
         Assert.Equal("Disc_Err_AliasConflict", (await svc.CreateAsync(new("ELE", "Electrical", null, "MEC", null))).ErrorKey);      // alias clashes with another code
+        Assert.Equal("Disc_Err_DuplicateCode", (await svc.CreateAsync(new("mech", "Other name", null, null, null))).ErrorKey);     // a code that is an alias of another
+        Assert.Equal("Disc_Err_DuplicateName", (await svc.CreateAsync(new("NEW", "me", null, null, null))).ErrorKey);              // a name that is one
         Assert.Equal("Disc_Err_Required", (await svc.CreateAsync(new("", "x", null, null, null))).ErrorKey);
         Assert.Equal("Disc_Err_TransmittalCode", (await svc.CreateAsync(new("TTT", "Tx", null, null, "12"))).ErrorKey);
 

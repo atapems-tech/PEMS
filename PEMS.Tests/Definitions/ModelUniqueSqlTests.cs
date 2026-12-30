@@ -73,6 +73,24 @@ public sealed class ModelUniqueSqlTests
     }
 
     [Fact]
+    public async Task A_code_another_row_has_in_its_list_is_refused_and_a_value_with_the_separator_is_compared_as_a_whole()
+    {
+        await using var h = await ModelSqlHarness.StartAsync(("ticket", """
+            { "fields": [
+                { "slug": "code", "type": "text", "maxLength": 30, "title": { "fa": "کد", "en": "Code" } },
+                { "slug": "name", "type": "text", "maxLength": 200, "normalize": [ { "list": "," } ], "title": { "fa": "نام‌های دیگر", "en": "Other names" } } ],
+              "unique": [ { "fields": [ "code" ], "separator": ",", "against": [ "code", "name" ], "whenChanged": true } ] }
+            """));
+        var map = new JsonObject { ["code"] = "code", ["name"] = "name" };
+        Dictionary<string, string?> Of(string code, string? name) => new(StringComparer.Ordinal) { ["code"] = code, ["name"] = name };
+        Assert.True((await h.CreateAsync("ticket", map, Of("ME", "Mech, Pipe work"))).Ok);
+        Assert.False((await h.CreateAsync("ticket", map, Of("mech", null))).Ok);
+        Assert.False((await h.CreateAsync("ticket", map, Of(" me ", null))).Ok);
+        Assert.True((await h.CreateAsync("ticket", map, Of("Pipe", null))).Ok);          // a part of an entry is not the entry
+        Assert.True((await h.CreateAsync("ticket", map, Of("Mech, Civil", null))).Ok);   // a code is no list, whatever stands in it
+    }
+
+    [Fact]
     public async Task Empty_values_are_not_compared()
     {
         await using var h = await ModelSqlHarness.StartAsync(("ticket", Ticket));

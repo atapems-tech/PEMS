@@ -34,8 +34,8 @@
   <data name="Disc_Err_Required" xml:space="preserve"><value>Code and name are required.</value></data>
   <data name="Disc_Err_TooLong" xml:space="preserve"><value>Code or name is too long.</value></data>
   <data name="Disc_Err_TransmittalCode" xml:space="preserve"><value>Transmittal code must be a single letter.</value></data>
-  <data name="Disc_Err_DuplicateCode" xml:space="preserve"><value>Another discipline already uses this code.</value></data>
-  <data name="Disc_Err_DuplicateName" xml:space="preserve"><value>Another discipline already uses this name.</value></data>
+  <data name="Disc_Err_DuplicateCode" xml:space="preserve"><value>Another discipline already uses this code, or has it among its names in imports.</value></data>
+  <data name="Disc_Err_DuplicateName" xml:space="preserve"><value>Another discipline already uses this name, or has it among its names in imports.</value></data>
   <data name="Disc_Err_AliasConflict" xml:space="preserve"><value>An import alias clashes with another discipline code, name or alias.</value></data>
   <data name="Disc_Err_Generic" xml:space="preserve"><value>The change was rejected.</value></data>
   <data name="Disc_Err_Concurrency" xml:space="preserve"><value>The discipline was changed by someone else; read it again.</value></data>
