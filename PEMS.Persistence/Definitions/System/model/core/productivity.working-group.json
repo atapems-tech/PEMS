@@ -33,7 +33,7 @@
         "cancelUrl": "/productivity/working-group",
         "create": { "title": { "en": "New excellence working group", "fa": "کارگروه تعالی جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
         "edit": { "title": { "en": "Edit excellence working group", "fa": "ویرایش کارگروه تعالی" }, "warnOnLeave": true },
-        "fields": ["code", "name", "name-fa", "criterion", "secretary", "member-units"]
+        "fields": ["code", "name", "name-fa", "criterion", { "name": "secretary", "optionsFrom": "erm-user-options" }, "member-units"]
       }
     }
   }

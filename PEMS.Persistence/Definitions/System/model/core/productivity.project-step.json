@@ -31,7 +31,7 @@
         "cancelUrl": "/productivity/project-step",
         "create": { "title": { "en": "New project activity", "fa": "فعالیت پروژه جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
         "edit": { "title": { "en": "Edit project activity", "fa": "ویرایش فعالیت پروژه" }, "warnOnLeave": true },
-        "fields": ["project", "activity", "owner", "start-date", "end-date", "step-status"]
+        "fields": ["project", "activity", { "name": "owner", "optionsFrom": "erm-user-options" }, "start-date", "end-date", "step-status"]
       }
     }
   }

@@ -43,7 +43,7 @@
         "cancelUrl": "/productivity/project-member",
         "create": { "title": { "en": "New project member", "fa": "عضو پروژه جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
         "edit": { "title": { "en": "Edit project member", "fa": "ویرایش عضو پروژه" }, "warnOnLeave": true },
-        "fields": ["project", "member", "role", "unit", "tool-choice"]
+        "fields": ["project", { "name": "member", "optionsFrom": "erm-user-options" }, "role", "unit", "tool-choice"]
       }
     }
   }

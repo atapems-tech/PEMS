@@ -142,7 +142,7 @@
           "contractual-delivery",
           "forecast-delivery",
           "inspection-notice-date",
-          { "name": "expeditor", "kind": "text" },
+          { "name": "expeditor", "optionsFrom": "erm-user-options" },
           { "name": "note", "kind": "textArea" }
         ]
       }

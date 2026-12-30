@@ -49,7 +49,7 @@
         "cancelUrl": "/productivity/program",
         "create": { "title": { "en": "New transformation program", "fa": "برنامه‌ی تحول جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
         "edit": { "title": { "en": "Edit transformation program", "fa": "ویرایش برنامه‌ی تحول" }, "warnOnLeave": true },
-        "fields": ["program-title", "owner", "members", "program-type", "from-date", "to-date", "need-goal", "risks", "progress"]
+        "fields": ["program-title", { "name": "owner", "optionsFrom": "erm-user-options" }, "members", "program-type", "from-date", "to-date", "need-goal", "risks", "progress"]
       }
     },
     "detail": {

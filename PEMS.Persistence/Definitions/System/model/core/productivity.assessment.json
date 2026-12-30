@@ -150,7 +150,26 @@
         "cancelUrl": "/productivity/assessment",
         "create": { "title": { "en": "New criterion self-assessment", "fa": "خودارزیابی معیار جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
         "edit": { "title": { "en": "Edit criterion self-assessment", "fa": "ویرایش خودارزیابی معیار" }, "warnOnLeave": true },
-        "fields": ["period", "criterion", "working-group", "scoring-date", "assessor1", "assessor2", "s1", "e1", "s2", "e2", "s3", "e3", "s4", "e4", "s5", "e5", "s6", "e6"]
+        "fields": [
+          "period",
+          "criterion",
+          "working-group",
+          "scoring-date",
+          { "name": "assessor1", "optionsFrom": "erm-user-options" },
+          { "name": "assessor2", "optionsFrom": "erm-user-options" },
+          "s1",
+          "e1",
+          "s2",
+          "e2",
+          "s3",
+          "e3",
+          "s4",
+          "e4",
+          "s5",
+          "e5",
+          "s6",
+          "e6"
+        ]
       }
     },
     "detail": {

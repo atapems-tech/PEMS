@@ -93,7 +93,7 @@
           "estimated-value",
           "split-suspected",
           { "name": "split-note", "kind": "textArea" },
-          { "name": "buyer", "kind": "text" }
+          { "name": "buyer", "optionsFrom": "erm-user-options" }
         ]
       }
     },

@@ -50,7 +50,7 @@
         "fields": [
           { "name": "vendor-id", "optionsFrom": "po-vendors", "searched": true },
           "audit-date",
-          { "name": "lead-auditor", "kind": "text" },
+          { "name": "lead-auditor", "optionsFrom": "erm-user-options" },
           { "name": "scope", "kind": "textArea" },
           "result-score",
           { "name": "conclusion", "kind": "textArea" }

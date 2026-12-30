@@ -56,10 +56,8 @@
           {
             "name": "receiver",
             "label": { "fa": "کاربر تحویل‌گیرنده (تأیید دریافت)", "en": "Receiver user (confirms the receipt)" },
-            "kind": "select",
             "optionsFrom": "erm-user-options",
-            "required": true,
-            "maxLength": null
+            "required": true
           },
           { "name": "note", "span": 2 }
         ]

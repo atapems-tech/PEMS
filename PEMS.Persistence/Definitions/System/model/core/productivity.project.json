@@ -89,7 +89,7 @@
         "fields": [
           "project-title",
           "unit",
-          "leader",
+          { "name": "leader", "optionsFrom": "erm-user-options" },
           "input",
           "approach",
           { "name": "stage", "dependsOn": "approach", "dependsSource": "productivity.stage.options-grid", "dependsArg": "approach" },

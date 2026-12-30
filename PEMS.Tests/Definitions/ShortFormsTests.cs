@@ -133,6 +133,17 @@ public class ShortFormsTests
             Assert.Equal(listed, lines.FormLine(O($"{{ \"{name}\": \"item\", {said} }}"), null).ContainsKey("optionsFrom"));
     }
 
+    [Theory]
+    [InlineData("name", "", "text", 256)]
+    [InlineData("name", ", \"optionsFrom\": \"users\"", "select", null)]
+    [InlineData("field", ", \"optionsFrom\": \"users\"", "select", null)]
+    public void At_the_address_of_the_model_a_user_is_chosen_when_the_line_names_the_users(string named, string said, string kind, int? size)   // SCRUM-1469
+    {
+        var line = new ModelFieldLines(O("""{ "fields": [ { "slug": "owner", "type": "user" } ] }"""))
+            .FormLine(O($"{{ \"{named}\": \"owner\"{said} }}"), null, ofModel: true);
+        Assert.Equal((kind, size), ((string?)line["kind"], (int?)line["maxLength"]));
+    }
+
     private const string Filters = """{ "id": "find", "filters": [ { "name": "state" }, { "name": "site" } ] }""";
 
     [Theory]

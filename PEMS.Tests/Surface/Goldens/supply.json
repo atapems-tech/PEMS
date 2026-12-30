@@ -5850,7 +5850,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Action owner",
             "fa": "مسئول اقدام"
@@ -5858,6 +5858,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "action-owner",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -6043,7 +6044,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Action owner",
             "fa": "مسئول اقدام"
@@ -6051,6 +6052,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "action-owner",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -8391,7 +8393,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Expeditor",
             "fa": "کارشناس پیگیری"
@@ -8399,6 +8401,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "expeditor",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -8715,7 +8718,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Expeditor",
             "fa": "کارشناس پیگیری"
@@ -8723,6 +8726,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "expeditor",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -10015,7 +10019,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Secretary",
             "fa": "دبیر"
@@ -10023,6 +10027,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "secretary",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -10183,7 +10188,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Secretary",
             "fa": "دبیر"
@@ -10191,6 +10196,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "secretary",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -10357,7 +10363,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Owner",
             "fa": "مسئول"
@@ -10365,6 +10371,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "owner",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -10681,7 +10688,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Owner",
             "fa": "مسئول"
@@ -10689,6 +10696,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "owner",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -11685,7 +11693,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Buyer",
             "fa": "کارشناس خرید"
@@ -11693,6 +11701,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "buyer",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -11879,7 +11888,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Buyer",
             "fa": "کارشناس خرید"
@@ -11887,6 +11896,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "buyer",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -12121,7 +12131,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Lead auditor",
             "fa": "سرممیز"
@@ -12129,6 +12139,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "lead-auditor",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -12290,7 +12301,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Lead auditor",
             "fa": "سرممیز"
@@ -12298,6 +12309,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "lead-auditor",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -12520,7 +12532,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Evaluator",
             "fa": "ارزیاب"
@@ -12528,6 +12540,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "evaluator",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -12903,7 +12916,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Evaluator",
             "fa": "ارزیاب"
@@ -12911,6 +12924,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "evaluator",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -13177,7 +13191,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Decided by",
             "fa": "تصمیم‌گیرنده"
@@ -13185,6 +13199,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "decided-by",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,
@@ -13371,7 +13386,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Decided by",
             "fa": "تصمیم‌گیرنده"
@@ -13379,6 +13394,7 @@
           "labelHidden": false,
           "multiple": false,
           "name": "decided-by",
+          "optionsFrom": "erm-user-options",
           "ordered": false,
           "readOnly": false,
           "reload": false,

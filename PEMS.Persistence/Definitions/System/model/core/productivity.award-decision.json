@@ -41,7 +41,7 @@
         "cancelUrl": "/productivity/award-decision",
         "create": { "title": { "en": "New award decision", "fa": "تصمیم جایزه جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
         "edit": { "title": { "en": "Edit award decision", "fa": "ویرایش تصمیم جایزه" }, "warnOnLeave": true },
-        "fields": ["period", "target-level", "basis", "decision-choice", "decided-by", "decision-date"]
+        "fields": ["period", "target-level", "basis", "decision-choice", { "name": "decided-by", "optionsFrom": "erm-user-options" }, "decision-date"]
       }
     }
   }

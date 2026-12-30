@@ -98,7 +98,7 @@
           }
         },
         "edit": { "title": { "en": "Edit maturity assessment", "fa": "ویرایش ارزیابی بلوغ" }, "warnOnLeave": true },
-        "fields": ["process", "period", "assess-date", "assessor", "approver"]
+        "fields": ["process", "period", "assess-date", { "name": "assessor", "optionsFrom": "erm-user-options" }, { "name": "approver", "optionsFrom": "erm-user-options" }]
       }
     },
     "detail": {

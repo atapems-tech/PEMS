@@ -60,7 +60,7 @@
           "effective-from",
           { "name": "reason", "optionsFrom": "supply-code-level-reason-options" },
           "evaluation",
-          { "name": "decided-by", "kind": "text" },
+          { "name": "decided-by", "optionsFrom": "erm-user-options" },
           { "name": "note", "kind": "textArea" }
         ]
       }

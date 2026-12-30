@@ -30,7 +30,7 @@
         "cancelUrl": "/productivity/standardization",
         "create": { "title": { "en": "New standardization action", "fa": "اقدام استانداردسازی جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
         "edit": { "title": { "en": "Edit standardization action", "fa": "ویرایش اقدام استانداردسازی" }, "warnOnLeave": true },
-        "fields": ["project", "action", "owner", "due-date", "step-status"]
+        "fields": ["project", "action", { "name": "owner", "optionsFrom": "erm-user-options" }, "due-date", "step-status"]
       }
     }
   }

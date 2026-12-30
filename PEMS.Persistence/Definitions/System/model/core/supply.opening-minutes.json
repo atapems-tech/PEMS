@@ -52,7 +52,7 @@
           "tender-reference",
           "route",
           "opening-date",
-          { "name": "secretary", "kind": "text" },
+          { "name": "secretary", "optionsFrom": "erm-user-options" },
           { "name": "members", "kind": "textArea" },
           { "name": "notes", "kind": "textArea" }
         ]

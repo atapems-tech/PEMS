@@ -97,7 +97,20 @@
         "cancelUrl": "/indicators/indicator",
         "create": { "title": { "en": "New indicator", "fa": "شاخص جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
         "edit": { "title": { "en": "Edit indicator", "fa": "ویرایش شاخص" }, "warnOnLeave": true },
-        "fields": ["code", "process", "name", "name-fa", "formula", "uom", "direction-choice", "owner", "period-choice", "target", "source-choice", "approval-choice"]
+        "fields": [
+          "code",
+          "process",
+          "name",
+          "name-fa",
+          "formula",
+          "uom",
+          "direction-choice",
+          { "name": "owner", "optionsFrom": "erm-user-options" },
+          "period-choice",
+          "target",
+          "source-choice",
+          "approval-choice"
+        ]
       }
     },
     "detail": {

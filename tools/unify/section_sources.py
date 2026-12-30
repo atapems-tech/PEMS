@@ -253,6 +253,7 @@ class Model:
         alone is the record the form works on."""
         if written == RECORD and RECORD not in self.fields:
             return dict(RECORD_LINE)
+        of_model = of_model and not (isinstance(written, dict) and "optionsFrom" in written)   # a line that names its choices is chosen, also a user
         if isinstance(written, dict) and FIELD in written:
             slug = written[FIELD]
             out = own_choices(over({**self.form_field(slug, of_model), "name": self.filled(slug)}, {k: v for k, v in written.items() if k != FIELD}), written)

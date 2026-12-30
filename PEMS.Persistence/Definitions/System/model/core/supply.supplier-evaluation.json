@@ -162,7 +162,7 @@
           { "name": "purchase-order-id", "optionsFrom": "irn-purchase-orders", "searched": true },
           { "name": "kind", "optionsFrom": "supply-code-evaluation-kind-options" },
           "evaluation-date",
-          { "name": "evaluator", "kind": "text" },
+          { "name": "evaluator", "optionsFrom": "erm-user-options" },
           "quality-score",
           "delivery-score",
           "commercial-score",

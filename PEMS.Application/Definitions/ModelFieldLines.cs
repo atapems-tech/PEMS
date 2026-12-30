@@ -85,6 +85,7 @@ public sealed class ModelFieldLines
     public JsonObject FormLine(JsonNode? written, JsonObject? requiredText, bool ofModel = false)
     {
         if (Word(written) == Record && !_fields.ContainsKey(Record)) return RecordLine(Record);
+        ofModel &= (written as JsonObject)?["optionsFrom"] is null;   // a line that names its choices is chosen, also a user
         var line = written is JsonObject o && Word(o[Fills]) is { } slug
             ? OwnChoices(Over(FormField(slug, ofModel), o.Where(p => p.Key != Fills).Prepend(KeyValuePair.Create("name", (JsonNode?)Filled(slug)))), o)
             : Line(written, name => FormField(name, ofModel), "name");

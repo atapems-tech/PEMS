@@ -40,7 +40,7 @@
         "cancelUrl": "/indicators/value",
         "create": { "title": { "en": "New indicator value", "fa": "مقدار شاخص جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
         "edit": { "title": { "en": "Edit indicator value", "fa": "ویرایش مقدار شاخص" }, "warnOnLeave": true },
-        "fields": ["indicator", "period", "value", "entered-by", "note"]
+        "fields": ["indicator", "period", "value", { "name": "entered-by", "optionsFrom": "erm-user-options" }, "note"]
       }
     },
     "sources": {
