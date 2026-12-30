@@ -4974,7 +4974,7 @@
         "approval.table": {
           "columnOrder": [
             "stage",
-            "status",
+            "statusText",
             "owner",
             "started",
             "completed"
@@ -5048,7 +5048,7 @@
               "type": "datetime",
               "width": 170
             },
-            "status": {
+            "statusText": {
               "actions": [],
               "filterable": false,
               "header": {
@@ -5058,7 +5058,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "status",
+              "key": "statusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": false,

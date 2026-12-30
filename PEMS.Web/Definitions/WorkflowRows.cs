@@ -7,7 +7,8 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 // Workflow-rows, the flow of the records of a model as plain rows, for a pipeline or a page grid (model-workflow gives the parts of the workflow components
-// instead). The names of the statuses are the English ones. rows: instance the flow of the record of the filter id.
+// instead). Texts are in the language of the reader; step and status are the words a definition compares with.
+// rows: instance the flow of the record of the filter id.
 public sealed class WorkflowRowsProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey), IGridDataProvider, IAccessGate<GridDataRequest>,
     IReadsUnderPermission
 {
@@ -49,21 +50,21 @@ public sealed class WorkflowRowsProvider(IServiceScopeFactory scopes) : Definiti
         if (!int.TryParse(asked, NumberStyles.None, CultureInfo.InvariantCulture, out var id)
             || !await RecordRowAccess.CanSeeAsync(db, type, id, request.Roles, request.UserName, ct)) return ([], 0);
         var history = SinceStart(await ModelFlows.HistoryAsync(db, type, id, ct));
-        if (request.Parameters.GetValueOrDefault("rows") == History) return Page(HistoryRows(flow, history), "id");
+        if (request.Parameters.GetValueOrDefault("rows") == History) return Page(HistoryRows(flow, history, request.Culture), "id");
         if (await ModelFlowActors.OpenTaskAsync(db, type, id, ct) is not { } task) return ([], 0);
         var slots = flow.Status(task.Status)?.Vote is null ? null : await ModelFlowActors.SlotsAsync(db, type, id, task.Status, ct);
-        return Page([InstanceRow(flow, id, task, history.Count > 0 ? history[0].GetValueOrDefault("created-at") as DateTime? : null, slots, request.Roles)],
+        return Page([InstanceRow(flow, id, task, history.Count > 0 ? history[0].GetValueOrDefault("created-at") as DateTime? : null, slots, request.Roles, request.Culture)],
             "id");
     }
 
     private static DateTime? Local(DateTime? utc) => utc is { } at ? Clock.Local(at) : null;
 
-    private static string Name(ModelFlow flow, object? slug) => slug is string s ? flow.Status(s)?.Title("en") ?? s : "";
+    private static string Name(ModelFlow flow, object? slug, string culture) => slug is string s ? flow.Status(s)?.Title(culture) ?? s : "";
 
     /// <summary>The row of the flow of a record that stands in <paramref name="task"/>; <paramref name="slots"/> are the votes of a status with a vote.
     /// Pure.</summary>
     public static Dictionary<string, object?> InstanceRow(ModelFlow flow, int id, FlowTask task, DateTime? started, IReadOnlyList<VoteSlot>? slots,
-        IReadOnlyCollection<string> roles)
+        IReadOnlyCollection<string> roles, string culture)
     {
         var ended = flow.Idle(task.Status);
         var asked = ended ? [] : slots is null
@@ -71,9 +72,9 @@ public sealed class WorkflowRowsProvider(IServiceScopeFactory scopes) : Definiti
             : slots.Where(s => s.Decision == "Pending").Select(s => s.Participant[(s.Participant.IndexOf(':') + 1)..]).ToList();
         return new(StringComparer.Ordinal)
         {
-            ["id"] = id, ["recordId"] = id, ["stage"] = ended ? "" : Name(flow, task.Status),
-                ["step"] = ended ? "" : task.Status, ["status"] = ended ? Name(flow, task.Status)
-                : Running, ["owner"] = string.Join(" / ", asked),
+            ["id"] = id, ["recordId"] = id, ["stage"] = ended ? "" : Name(flow, task.Status, culture),
+                ["step"] = ended ? "" : task.Status, ["status"] = ended ? Name(flow, task.Status, "en") : Running,
+            ["statusText"] = ended ? Name(flow, task.Status, culture) : EngineText("workflow.running").Resolve(CultureInfo.GetCultureInfo(culture)), ["owner"] = string.Join(" / ", asked),
             ["started"] = Local(started), ["completed"] = ended ? Local(task.EnteredAt)
                 : null, ["mine"] = asked.Any(r => roles.Contains(r, StringComparer.Ordinal)),
         };
@@ -89,18 +90,19 @@ public sealed class WorkflowRowsProvider(IServiceScopeFactory scopes) : Definiti
 
     private const string StartAct = "Start";
 
-    public static IEnumerable<Dictionary<string, object?>> HistoryRows(ModelFlow flow, IReadOnlyList<Dictionary<string, object?>> history)
+    public static IEnumerable<Dictionary<string, object?>> HistoryRows(ModelFlow flow, IReadOnlyList<Dictionary<string, object?>> history, string culture)
         => history.Select((h, i) =>
     {
-        var transition = h.GetValueOrDefault("transition") as string;
-        var act = h.GetValueOrDefault("action") as string
-            ?? (transition is null ? StartAct : flow.Transitions.FirstOrDefault(t => t.Slug == transition)?.Action ?? transition);
+        var step = h.GetValueOrDefault("transition") is string slug ? flow.Transitions.FirstOrDefault(t => t.Slug == slug) : null;
+        var act = h.GetValueOrDefault("action") as string ?? step?.Action ?? h.GetValueOrDefault("transition") as string ?? StartAct;
+        var said = DefaultTexts.FlowAct(act) is { } known ? DefaultTexts.Text("flowAct." + known.Key).Resolve(CultureInfo.GetCultureInfo(culture))
+            : step?.Title(culture) ?? act;
         return new Dictionary<string, object?>(StringComparer.Ordinal)
         {
-            ["id"] = i + 1, ["actionDate"] = Local(h.GetValueOrDefault("created-at") as DateTime?), ["actionType"] = act,
-                ["fromStage"] = Name(flow, h.GetValueOrDefault("from-status")),
+            ["id"] = i + 1, ["actionDate"] = Local(h.GetValueOrDefault("created-at") as DateTime?), ["actionType"] = said,
+                ["fromStage"] = Name(flow, h.GetValueOrDefault("from-status"), culture),
             ["toStage"] = flow.Idle(h.GetValueOrDefault("to-status") as string) ? ""
-                : Name(flow, h.GetValueOrDefault("to-status")), ["decision"] = act == StartAct ? "" : act,
+                : Name(flow, h.GetValueOrDefault("to-status"), culture), ["decision"] = act == StartAct ? "" : said,
             ["role"] = h.GetValueOrDefault("role") as string ?? "", ["comment"] = h.GetValueOrDefault("comment") as string ?? "",
         };
     });

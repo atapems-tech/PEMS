@@ -351,7 +351,7 @@
         "table": "data-grid",
         "columns": [
           { "key": "stage", "header": { "en": "Current stage", "fa": "مرحله‌ی جاری" }, "width": 200, "sortable": false, "filterable": false },
-          { "key": "status", "width": 120, "sortable": false, "filterable": false },
+          { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 120, "sortable": false, "filterable": false },
           { "key": "owner", "header": { "en": "Waiting for", "fa": "در انتظار" }, "width": 260, "sortable": false, "filterable": false },
           { "key": "started", "header": { "en": "Started", "fa": "شروع" }, "sortable": false, "filterable": false, "type": "datetime" },
           { "key": "completed", "header": { "en": "Completed", "fa": "پایان" }, "sortable": false, "filterable": false, "type": "datetime" }

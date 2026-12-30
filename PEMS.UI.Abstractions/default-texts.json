@@ -243,6 +243,7 @@
     "success.delete": { "en": "Row deleted.", "fa": "ردیف حذف شد." },
     "success.saved": { "en": "Saved.", "fa": "ذخیره شد." },
     "success.created": { "en": "{0} saved.", "fa": "{0} ثبت شد." },
+    "workflow.running": { "en": "Running", "fa": "در جریان" },
     "workflow.started": { "en": "Started", "fa": "شروع شد" },
     "flowAct.Approve": { "en": "Approved", "fa": "تأیید شد" },
     "flowAct.Reject": { "en": "Rejected", "fa": "رد شد" },
