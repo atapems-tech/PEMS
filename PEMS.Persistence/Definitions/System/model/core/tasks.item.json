@@ -173,7 +173,17 @@
           { "name": "note", "label": { "en": "Completion note (optional)", "fa": "یادداشت پایان (اختیاری)" }, "maxLength": 2000, "span": 2 }
         ]
       },
-      "space-key": { "name": "spaceKey", "label": { "en": "Space key (needed for status, assignee and sprint)", "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)" } },
+      "space-of-the-tasks": {
+        "name": "spaceKey",
+        "label": { "en": "Space of the tasks", "fa": "فضای وظایف" },
+        "kind": "select",
+        "optionsSource": {
+          "kind": "provider",
+          "provider": "record-options",
+          "permission": "Task.View",
+          "parameters": { "model": "tasks.work-space", "value": "key", "label": "{key} - {name}" }
+        }
+      },
       "overdue": { "name": "overdue", "expression": "row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'" }
     },
     "menu": {
@@ -964,7 +974,7 @@
         },
         "fields": [
           { "use": "tasks.task-ids" },
-          { "use": "space-key" },
+          { "name": "spaceKey", "hidden": true },
           {
             "name": "value",
             "label": { "en": "Archive or restore", "fa": "بایگانی یا بازگردانی" },
@@ -984,7 +994,7 @@
         },
         "fields": [
           { "use": "tasks.task-ids" },
-          { "use": "space-key" },
+          { "use": "space-of-the-tasks" },
           { "field": "assigned-to", "name": "value", "optionsFrom": "tm-assignee-key-options-opts", "optionsArgs": { "key": "spaceKey" } }
         ]
       },
@@ -998,7 +1008,7 @@
         },
         "fields": [
           { "use": "tasks.task-ids" },
-          { "use": "space-key" },
+          { "use": "space-of-the-tasks" },
           { "field": "sprint", "name": "value", "required": true, "optionsFrom": "tm-sprint-key-options-opts", "optionsArgs": { "key": "spaceKey" } }
         ]
       },
@@ -1012,7 +1022,7 @@
         },
         "fields": [
           { "use": "tasks.task-ids" },
-          { "use": "space-key" },
+          { "use": "space-of-the-tasks" },
           { "field": "work-item-status", "name": "value", "required": true, "optionsFrom": "tm-status-options-opts", "optionsArgs": { "key": "spaceKey" } }
         ]
       },

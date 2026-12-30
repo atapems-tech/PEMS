@@ -34,7 +34,7 @@
         "where": { "is-active": true, "status": { "notIn": ["completed", "cancelled"] } },
         "everyRow": true
       },
-      "space-key": { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "maxLength": null }
+      "space-key": { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "hidden": true, "maxLength": null }
     },
     "menu": { "in": "sec.projctrl", "order": 15, "key": "proj.taskmanager", "page": "task-manager", "title": { "en": "Task Manager", "fa": "مدیریت وظایف" }, "icon": "bi-kanban" },
     "storage": {

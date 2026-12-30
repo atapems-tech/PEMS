@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Definitions;
@@ -30,7 +31,29 @@ public sealed class AskedByChoiceShippedTests
     [InlineData("work-order-workflow-action", "actionType")]
     [InlineData("work-order-complete", "actionType")]
     [InlineData("work-request-workflow-action", "actionType")]
+    [InlineData("tm-start-sprint", "key")]
+    [InlineData("tm-bulk-status", "key")]
+    [InlineData("tm-all-bulk-archive", "spaceKey")]
     public void What_the_button_gives_is_not_asked_again(string form, string field) => Assert.True((bool?)Line(form, field)["hidden"]);
+
+    [Theory]
+    [InlineData("tm-all-bulk-status")]
+    [InlineData("tm-all-bulk-assign")]
+    [InlineData("tm-all-bulk-sprint")]
+    public void The_space_of_the_selected_tasks_is_chosen_where_no_filter_gave_it(string form) => Assert.Equal("select", (string?)Line(form, "spaceKey")["kind"]);
+
+    [Theory]
+    [InlineData("services.pantry-checklist.form", "1404-01", "1404-13")]
+    [InlineData("services.quota-delivery.form", "2030-12", "1404/1")]
+    [InlineData("services.staff-evaluation.form", "1404-10", "Farvardin")]
+    [InlineData("erm-kri-value", "2025-Q1", "2025-Q5")]
+    [InlineData("erm-kri-value", "2025", "January")]
+    public void A_period_is_written_in_the_shape_its_lists_are_ordered_by(string form, string fits, string other)
+    {
+        var asked = new Regex("^(?:" + (string)Line(form, "period")["pattern"]! + ")$");
+        Assert.Matches(asked, fits);
+        Assert.DoesNotMatch(asked, other);
+    }
 
     [Theory]
     [InlineData("erm-report-line-create")]

@@ -40,7 +40,7 @@
           "map": { "id": "item", "frequency": "frequency", "display-order": "item-order" }
         },
         "create": { "title": { "fa": "چک‌لیست آبدارخانه‌ی جدید", "en": "New pantry checklist" } },
-        "fields": ["period", "staff-name", { "name": "pantry", "span": 2 }, { "name": "note", "span": 2 }]
+        "fields": [{ "use": "services.month" }, "staff-name", { "name": "pantry", "span": 2 }, { "name": "note", "span": 2 }]
       }
     },
     "detail": {

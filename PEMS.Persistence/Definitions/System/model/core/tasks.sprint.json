@@ -11,7 +11,7 @@
   "payload": {
     "model": { "module": "tasks", "slug": "sprint", "titleField": "name" },
     "shared": {
-      "space-key": { "name": "key", "label": { "fa": "کلید فضا", "en": "Space key" }, "required": true },
+      "space-key": { "name": "key", "label": { "fa": "کلید فضا", "en": "Space key" }, "required": true, "hidden": true },
       "step-of-the-sprint": { "step": { "take": "{take}", "id": "sprintId" }, "redirect": "/p/task-backlog?key={key}", "redirectBack": true, "columns": 2, "fields": [{ "use": "space-key" }] }
     },
     "storage": {

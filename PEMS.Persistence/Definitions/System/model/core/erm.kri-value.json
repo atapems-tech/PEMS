@@ -40,7 +40,21 @@
         "warnOnLeave": true,
         "create": { "title": { "fa": "جدید: مقدار شاخص", "en": "New: KRI value" } },
         "edit": { "title": { "fa": "ویرایش: مقدار شاخص", "en": "Edit: KRI value" }, "actionKey": "erm-kri-value-update" },
-        "fields": ["kri", "period", "value", "verified"]
+        "fields": [
+          "kri",
+          {
+            "name": "period",
+            "pattern": "[0-9]{4}(-(0[1-9]|1[0-2]|Q[1-4]))?",
+            "messages": {
+              "pattern": {
+                "fa": "دوره را با رقم انگلیسی بنویسید: ماه مانند 1404-01، فصل مانند 1404-Q1 یا سال مانند 1404. متن قدیمی خوانا می‌ماند، ولی برای ذخیره باید به این شکل نوشته شود.",
+                "en": "Write the period as a month like 1404-01, a quarter like 1404-Q1 or a year like 1404. An older text stays readable, but must be written like this to save."
+              }
+            }
+          },
+          "value",
+          "verified"
+        ]
       }
     }
   }

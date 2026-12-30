@@ -49,7 +49,7 @@
         },
         "edit": { "title": { "fa": "ویرایش: تحویل سهمیه‌ی ماهانه", "en": "Edit: monthly quota delivery" }, "actionKey": "services.quota-delivery.edit" },
         "fields": [
-          "period",
+          { "use": "services.month" },
           "delivery-date",
           "location",
           "receiver-name",

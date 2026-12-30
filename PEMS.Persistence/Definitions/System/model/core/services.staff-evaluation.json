@@ -56,7 +56,7 @@
             }
           }
         },
-        "fields": ["period", "staff-name", "position", { "name": "note", "span": 2 }]
+        "fields": [{ "use": "services.month" }, "staff-name", "position", { "name": "note", "span": 2 }]
       }
     },
     "detail": {

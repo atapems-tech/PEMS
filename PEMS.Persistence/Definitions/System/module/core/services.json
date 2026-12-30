@@ -11,6 +11,16 @@
   "payload": {
     "module": { "slug": "services", "enabled": true },
     "shared": {
+      "month": {
+        "name": "period",
+        "pattern": "[0-9]{4}-(0[1-9]|1[0-2])",
+        "messages": {
+          "pattern": {
+            "fa": "ماه را به شکل سال و ماه با رقم انگلیسی بنویسید، مانند 1404-01. متن قدیمی خوانا می‌ماند، ولی برای ذخیره باید به این شکل نوشته شود.",
+            "en": "Write the month as year and month, for example 1404-01. An older text stays readable, but must be written like this to save."
+          }
+        }
+      },
       "saved-with-rows": {
         "fa": "ثبت شد. ردیف‌ها از فهرست اقلام اضافه شد؛ از «ردیف‌ها و جمع» تکمیل کنید.",
         "en": "Saved. The rows were added from the item list; fill them in from Rows and totals."
