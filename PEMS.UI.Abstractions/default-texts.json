@@ -1020,6 +1020,7 @@
     "file.imageLargerThanMb": { "en": "The image is larger than {0} MB.", "fa": "حجم تصویر بیش از {0} مگابایت است." },
     "file.noPageTableKnownHeading": { "en": "No page has a table with a known heading.", "fa": "هیچ صفحه‌ای جدولی با سرستون شناخته‌شده ندارد." },
     "file.noRecordYoursFoundSave": { "en": "No record of yours was found to save the image on.", "fa": "رکوردی از شما برای ذخیره‌ی تصویر یافت نشد." },
+    "search.firstOfAll": { "en": "{0}: the first {1} of {2}", "fa": "{0}: {1} مورد نخست از {2}" },
     "search.notByMeaning": {
       "en": "Nothing was searched: the AI engine is not set up or does not answer.",
       "fa": "جستجو انجام نشد: موتور هوش مصنوعی تنظیم نشده است یا پاسخ نمی‌دهد."

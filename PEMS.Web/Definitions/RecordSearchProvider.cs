@@ -14,7 +14,9 @@ namespace PEMS.Web.Definitions;
 public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUserService currentUser,
     IHttpContextAccessor? http = null, ILogger<RecordSearchProvider>? log = null) : ISearchableEntityProvider, ITypedSearch
 {
-    private const int MaxTypedRows = 500, FewRows = 5, MaxMeant = 15, MaxSubLabel = 120;
+    /// <summary>The most rows a search of one type reads; as many mean that there may be more.</summary>
+    public const int MaxTypedRows = 500;
+    private const int FewRows = 5, MaxMeant = 15, MaxSubLabel = 120;
     private const string Mark = "mark";
     private const double Alike = 0.55;
 
