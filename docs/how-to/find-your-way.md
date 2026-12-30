@@ -44,10 +44,14 @@ What no file says is derived from the model: lists, forms and pages by `ModelDef
 | Who may do what | `ModelPermissions.cs`; a page, form or action names a permission |
 | Not there, or only switched off | `SwitchedOff.cs` (`store.IsOff...`): both read as null from the store |
 | A value that is refused | `rules` of the model, read by `RecordRules.cs` |
-| The text of a stored value | `RecordLookups.Texts.cs` for rows, `StandardTexts.cs` for a common word |
+| The text of a stored value | `RecordLookups.Texts.cs` for rows (`WordsAsync` for one value outside a list), `StandardTexts.cs` for a common word |
+| The words of a kept change ("Name: old -> new") | `RecordChangeTexts.cs`: column `changesText` of `record-audit`, `changesOf` on a text field; `changes` stays as kept, definitions read it |
 | What a message calls a field | `RecordFields.Label`, or `Named()` of the field: its title in both languages, never the slug |
 | A day without a time in a filter ("to" counts the whole day) | `WhereDays.Whole` |
 | The order of two values of any type in rows worked out in memory | `GridRows.ByValue` |
+| A source whose rows are ready in memory: search, header filters, order and page | `GridRows.Answer` |
+| A list that is not read, with the reason for the user | `new GridQueryException(text, forUser: true)`: the list shows it, a step refuses with it |
+| Why an uploaded file was refused | `FileUploadAction.Reason` |
 | A text of a definition in the language of the reader | `TextIn` of `JsonText.cs`, known everywhere without a prefix, as `Str` and `Word` are |
 | A stored text read as a definition (null when it is none) | `ServedDefinitions.Parse` |
 | A place inside a definition | `JsonPointer` |

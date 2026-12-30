@@ -92,6 +92,7 @@ public sealed class FileAnalysisTests
         Assert.True(FileAsk.IsCut("ab\ncd\nef", FileAsk.Pieces("ab\ncd\nef", 6, all: false)));
         Assert.False(FileAsk.IsCut("ab\ncd\nef", FileAsk.Pieces("ab\ncd\nef", 6, all: true)));
         Assert.False(FileAsk.IsCut("short\n", FileAsk.Pieces("short\n", 6, all: false)));
+        Assert.Equal(6000, FileReadingSetup.Chars(Document["ask"]!["chars"]));   // from the AI settings
         var read = Answered(Document, """{ "documentInfo": { "title": "Pump list" } }""");
         Assert.Equal("Pump list", Head(Document, read)["summary"]);
         Assert.StartsWith("Pump list (", (string)Head(Document, read with { Cut = true })["summary"]!);

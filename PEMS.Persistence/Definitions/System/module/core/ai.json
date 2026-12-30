@@ -176,7 +176,7 @@
         "read": "ask",
         "ask": {
           "prompt": "You are an assistant that extracts structured engineering data from technical documents\n(drawings, datasheets, procedures, reports) used in an industrial plant.\n\nRead the document text below and return ONLY a single valid JSON object, with no explanation,\nno markdown code fences, and no extra text before or after it. If a field is unknown, use null.\nIf there are no equipment tags or specifications in the text, return empty arrays for them.\n\nThe JSON must follow exactly this shape:\n\n{shape}\n\nDocument text (between the ---START--- and ---END--- markers):\n---START---\n{text}\n---END---\n\nReturn only the JSON object now.\n",
-          "chars": 6000
+          "chars": "settings['ai.settings']['read-chars']"
         },
         "answer": {
           "about": {

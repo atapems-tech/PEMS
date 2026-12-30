@@ -19,7 +19,7 @@ public static class FileAsk
         if (!text.HasContent)
             return FileReading.Failed(EngineText("file.noTextFoundFilePoor")) with { UsedOcr = text.UsedOcr };
 
-        var pieces = Pieces(text.FullText, (int)ask["chars"]!, (bool?)ask["pieces"] == true);
+        var pieces = Pieces(text.FullText, FileReadingSetup.Chars(ask["chars"]), (bool?)ask["pieces"] == true);
         var cut = IsCut(text.FullText, pieces);
         var (answers, warnings) = (new List<JsonElement>(), new List<string>());
         for (var i = 0; i < pieces.Count; i++)

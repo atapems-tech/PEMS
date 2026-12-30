@@ -1142,7 +1142,7 @@
     } },
     "file-analysis.ask": { "type": "object", "description": { "en": "What the AI is asked about the text of a file.", "fa": "آنچه درباره متن یک فایل از هوش مصنوعی پرسیده می‌شود." }, "properties": {
       "prompt": { "type": "string", "description": { "en": "The question, with the places {text}, {shape} and {hint}; a line with {hint} is left out without a hint.", "fa": "پرسش، با جاهای {text}، {shape} و {hint}؛ سطر دارای {hint} بدون راهنما حذف می‌شود." } },
-      "chars": { "type": "number", "description": { "en": "How many characters of the text one question holds.", "fa": "تعداد نویسه‌های متن در هر پرسش." } },
+      "chars": { "type": ["number", "string"], "description": { "en": "How many characters of the text one question holds, or a setting: settings['shop.settings']['read-chars'].", "fa": "تعداد نویسه‌های متن در هر پرسش، یا یک تنظیم: settings['shop.settings']['read-chars']." } },
       "pieces": { "type": "boolean", "description": { "en": "A longer text is asked piece by piece; without it only the first piece is read.", "fa": "متن بلندتر تکه‌تکه پرسیده می‌شود؛ بدون آن فقط تکه نخست خوانده می‌شود." } }
     } },
     "file-analysis.answer": { "type": "object", "description": { "en": "What is read in a file.", "fa": "آنچه در یک فایل خوانده می‌شود." }, "properties": {
