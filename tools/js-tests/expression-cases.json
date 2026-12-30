@@ -841,6 +841,18 @@
    "expect": null
   },
   {
+   "expr": "alphanumeric('AB-12/x 3')",
+   "expect": "AB12x3"
+  },
+  {
+   "expr": "alphanumeric('پمپ ۱۲-é_😀')",
+   "expect": "پمپ۱۲é"
+  },
+  {
+   "expr": "alphanumeric(null)",
+   "expect": null
+  },
+  {
    "expr": "collapse('  ISO   9001 :  2015 ')",
    "expect": "ISO 9001 : 2015"
   },
