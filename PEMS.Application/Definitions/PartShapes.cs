@@ -11,6 +11,7 @@ public static class PartShapes
         Id = "id", Columns = "columns",
         Method = "method";
     private const string Buttons = "buttons", ButtonsWidth = "buttonsWidth", InputId = "inputId";
+    private const string Blocks = "blocks", Tiles = "tiles", Value = "value";
     private const string Filters = "filters", Name = "name", Source = "source", ValueField = "valueField";
     private const int Wide = 260;   // the column of the buttons, as in a list
 
@@ -19,13 +20,13 @@ public static class PartShapes
 
     // what a part says itself; everything else is what its component is given
     private static readonly CatalogInputs PartOwn = CatalogInputs.Of("page.instance");
-    private static readonly HashSet<string> Own = [.. PartOwn, "table", "grid", "record", "list", "blocks", "tiles", FilteredParts.Filtered, Source, Filters,
+    private static readonly HashSet<string> Own = [.. PartOwn, "table", "grid", "record", "list", Blocks, Tiles, FilteredParts.Filtered, Source, Filters,
         Buttons, ButtonsWidth, InputId];
 
     /// <summary>The regions of a page with every part written out; <paramref name="regions"/> itself is not changed.</summary>
     public static JsonNode WholeRegions(JsonNode regions)
         => FilteredParts.Whole(regions) is not JsonObject named ? regions.DeepClone()
-            : new JsonObject(named.Select(r => KeyValuePair.Create(r.Key, r.Value is JsonArray parts ? new JsonArray(parts.Select(Whole).ToArray())
+            : new JsonObject(named.Select(r => KeyValuePair.Create(r.Key, r.Value is JsonArray parts ? new JsonArray(parts.SelectMany(Written).ToArray())
                 : r.Value?.DeepClone())));
 
     /// <summary>The sections of a container with the parts of its components and of the page of its screen written out; the given sections are not
@@ -43,12 +44,30 @@ public static class PartShapes
     private static void WriteOut(JsonObject holder)
     {
         if (holder["regions"] is JsonObject regions) holder["regions"] = WholeRegions(regions);
-        if (holder["instances"] is JsonArray parts) holder["instances"] = new JsonArray(parts.Select(Whole).ToArray());
+        if (holder["instances"] is JsonArray parts) holder["instances"] = new JsonArray(parts.SelectMany(Written).ToArray());
+    }
+
+    // what a part gives when it is written out: itself, its texts, or one component for each of its figures
+    private static IEnumerable<JsonNode?> Written(JsonNode? written)
+    {
+        if (written is not JsonObject part || part.ContainsKey(Component)) return [Whole(written)];
+        if (part[Blocks] is JsonArray blocks)
+            return [Lines.Over(new() { [Component] = "content-blocks", [Inputs] = new JsonObject { [Id] = part[Id]?.DeepClone(), [Blocks] = blocks.DeepClone() } },
+                part.Where(p => p.Key != Blocks))];
+        return part[Tiles] is not JsonArray tiles ? [Whole(written)] : tiles.OfType<JsonObject>().Select(tile => (JsonNode?)Lines.Over(new()
+        {
+            [Component] = "kpi-tile",
+            [Inputs] = new JsonObject(tile.Where(p => !PartOwn.Contains(p.Key) && p.Key != Value).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))),
+            [Bindings] = new JsonObject
+            {
+                ["record"] = new JsonObject { [Source] = part[Source]?.DeepClone(), ["first"] = true, ["map"] = new JsonObject { [Value] = tile[Value]?.DeepClone() } },
+            },
+        }, part.Where(p => p.Key is not (Tiles or Source)).Concat(tile.Where(p => PartOwn.Contains(p.Key)))));
     }
 
     /// <summary>The component the part at this place has when it is written out; null for a place that holds no part.</summary>
     public static string? ComponentAt(JsonNode regions, string region, int index)
-        => WholeRegions(regions)[region] is JsonArray parts && index >= 0 && index < parts.Count ? Word((parts[index] as JsonObject)?[Component]) : null;
+        => regions[region] is JsonArray parts && index >= 0 && index < parts.Count ? Word((Whole(parts[index]) as JsonObject)?[Component]) : null;
 
     /// <summary>Whether a property that stands on a short part is given to its component.</summary>
     public static bool IsInput(string name) => !Own.Contains(name);

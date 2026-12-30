@@ -367,7 +367,7 @@
   },
   "inputs": {
     "binding.navItems": { "type": "object", "description": { "en": "The rows of a navigation rail.", "fa": "ردیف‌های ستون پیمایش." }, "properties": {
-      "source": { "type": "string", "required": true, "description": { "en": "The key of the grid data source.", "fa": "کلید منبع داده‌ی جدولی." } },
+      "source": { "type": "string", "required": true, "description": { "en": "The address of the rows: /d/ and their key, with a filter after ? when only some are wanted.", "fa": "نشانی ردیف‌ها: /d/ و کلید آن‌ها؛ پس از ? می‌توان آن‌ها را محدود کرد." }, "of": "rows" },
       "labelField": { "type": "string", "required": true, "description": { "en": "The row property of the label.", "fa": "ویژگی ردیف که برچسب است." } },
       "href": { "type": "string", "required": true, "description": { "en": "A path of this site; {field} is a value of the row.", "fa": "مسیری از همین سایت؛ {field} مقداری از ردیف است." } },
       "countField": { "type": "string", "description": { "en": "The row property of the number beside the label.", "fa": "ویژگی ردیف که عدد کنار برچسب است." } },
@@ -381,7 +381,7 @@
       "iconField": { "type": "string", "description": { "en": "The row property of the icon before the label.", "fa": "ویژگی ردیف که نماد پیش از برچسب است." } }
     } },
     "binding.threadItems": { "type": "object", "description": { "en": "The rows of a conversation.", "fa": "ردیف‌های یک گفت‌وگو." }, "properties": {
-      "source": { "type": "string", "required": true, "description": { "en": "The key of the grid data source.", "fa": "کلید منبع داده‌ی جدولی." } },
+      "source": { "type": "string", "required": true, "description": { "en": "The address of the rows: /d/ and their key, with a filter after ? when only some are wanted.", "fa": "نشانی ردیف‌ها: /d/ و کلید آن‌ها؛ پس از ? می‌توان آن‌ها را محدود کرد." }, "of": "rows" },
       "authorField": { "type": "string", "required": true, "description": { "en": "The row property of the author.", "fa": "ویژگی ردیف که نویسنده است." } },
       "textField": { "type": "string", "required": true, "description": { "en": "The row property of the text.", "fa": "ویژگی ردیف که متن است." } },
       "whenField": { "type": "string", "required": true, "description": { "en": "The row property of the time.", "fa": "ویژگی ردیف که زمان است." } },
@@ -397,13 +397,13 @@
       "source": { "type": "string", "description": { "en": "The key of the grid data source.", "fa": "کلید منبع داده‌ی جدولی." } }
     } },
     "binding.each": { "type": "object", "description": { "en": "The part once per row.", "fa": "بخش، یک بار برای هر ردیف." }, "properties": {
-      "source": { "type": "string", "required": true, "description": { "en": "The key of the grid data source.", "fa": "کلید منبع داده‌ی جدولی." } },
+      "source": { "type": "string", "required": true, "description": { "en": "The address of the rows: /d/ and their key, with a filter after ? when only some are wanted.", "fa": "نشانی ردیف‌ها: /d/ و کلید آن‌ها؛ پس از ? می‌توان آن‌ها را محدود کرد." }, "of": "rows" },
       "map": { "type": "object", "required": true, "description": { "en": "Option of the component to a property of the row, or a text with {field}.", "fa": "گزینه‌ی مؤلفه به ویژگی ردیف، یا متنی با {field}." }, "additionalProperties": { "type": "string" } },
       "top": { "type": "integer", "description": { "en": "The most rows, 1 to 200.", "fa": "بیشترین ردیف، ۱ تا ۲۰۰." } },
       "sort": { "type": "string", "description": { "en": "The order of the rows.", "fa": "ترتیب ردیف‌ها." } }
     } },
     "binding.record": { "type": "object", "description": { "en": "One row of a source for a part.", "fa": "یک ردیف از منبع برای یک بخش." }, "properties": {
-      "source": { "type": "string", "required": true, "description": { "en": "The key of the grid data source.", "fa": "کلید منبع داده‌ی جدولی." } },
+      "source": { "type": "string", "required": true, "description": { "en": "The address of the rows: /d/ and their key, with a filter after ? when only some are wanted.", "fa": "نشانی ردیف‌ها: /d/ و کلید آن‌ها؛ پس از ? می‌توان آن‌ها را محدود کرد." }, "of": "rows" },
       "idField": { "type": "string", "description": { "en": "The row property of the id.", "fa": "ویژگی ردیف که شناسه است." } },
       "id": { "type": "string", "description": { "en": "The id, usually {{params.id}}.", "fa": "شناسه، معمولاً {{params.id}}." } },
       "first": { "type": "boolean", "description": { "en": "true: the first row of the source, without an id.", "fa": "true: نخستین ردیف منبع، بدون شناسه." } },
@@ -485,10 +485,10 @@
       "hidden": { "type": "boolean", "description": { "en": "Shipped switched off; an administrator shows it.", "fa": "خاموش عرضه می‌شود؛ مدیر سیستم آن را نشان می‌دهد." } },
       "badge": { "type": "string", "description": { "en": "The number beside the title: a badge of the user or source:<data source>.", "fa": "عدد کنار عنوان: نشان خود کاربر یا source:<منبع داده>." } },
       "newTab": { "type": "boolean", "description": { "en": "The link opens in a new tab.", "fa": "پیوند در برگه‌ی تازه باز می‌شود." } },
-      "page": { "type": "string", "description": { "en": "The page it opens, when it is not the only page of the container.", "fa": "صفحه‌ای که باز می‌کند، وقتی تنها صفحه ظرف نیست." } },
-      "form": { "type": "string", "description": { "en": "The form it opens in place of a page.", "fa": "فرمی که به جای صفحه باز می‌کند." } },
+      "page": { "type": "string", "description": { "en": "The page it opens, when it is not the only page of the container.", "fa": "صفحه‌ای که باز می‌کند، وقتی تنها صفحه ظرف نیست." }, "of": "pages" },
+      "form": { "type": "string", "description": { "en": "The form it opens in place of a page.", "fa": "فرمی که به جای صفحه باز می‌کند." }, "of": "forms" },
       "model": { "of": "models", "type": "string", "description": { "en": "The model whose address it opens.", "fa": "مدلی که نشانی آن را باز می‌کند." } },
-      "screen": { "type": "string", "description": { "en": "The screen whose address it opens.", "fa": "صفحه‌نمایی که نشانی آن را باز می‌کند." } },
+      "screen": { "type": "string", "description": { "en": "The screen whose address it opens.", "fa": "صفحه‌نمایی که نشانی آن را باز می‌کند." }, "of": "screens" },
       "url": { "type": "string", "description": { "en": "A path of this site it opens.", "fa": "مسیری از همین سایت که باز می‌کند." } },
       "permission": { "of": "permissions", "type": "string", "description": { "en": "Only for what the page cannot know: the right that shows the link (several with |).", "fa": "فقط برای چیزی که صفحه نمی‌داند: مجوزی که پیوند را نشان می‌دهد (چند تا با |)." } },
       "roles": { "type": "array", "items": { "type": "string", "of": "roles" }, "description": { "en": "Only for what the page cannot know: the roles that see the link.", "fa": "فقط برای چیزی که صفحه نمی‌داند: نقش‌هایی که پیوند را می‌بینند." } },
@@ -942,7 +942,7 @@
       "list": { "type": "string", "description": { "en": "The list of this entry (columns, buttons, rows) stands here, shown with this component: def:entity-list or data-grid.", "fa": "فهرست همین بخش (ستون‌ها، دکمه‌ها، ردیف‌ها) اینجا می‌آید و با این مؤلفه نشان داده می‌شود: def:entity-list یا data-grid." } },
       "blocks": { "type": "array", "description": { "en": "The headings, texts and links of a part that names no component.", "fa": "عنوان‌ها، متن‌ها و پیوندهای بخشی که مؤلفه‌ای نام نمی‌برد." }, "items": { "$ref": "#/inputs/model.part.block" } },
       "tiles": { "type": "array", "items": { "$ref": "#/inputs/model.part.tile" }, "description": { "en": "The figures of a part that names no component, all read from the first row of its source.", "fa": "عددهای بخشی که مؤلفه‌ای نام نمی‌برد؛ همه از ردیف نخست source خوانده می‌شوند." } },
-      "source": { "type": "string", "description": { "en": "The address of the row the tiles show.", "fa": "نشانی ردیفی که کاشی‌ها نشان می‌دهند." } },
+      "source": { "type": "string", "description": { "en": "The address of the row the tiles show.", "fa": "نشانی ردیفی که کاشی‌ها نشان می‌دهند." }, "of": "rows" },
       "inputId": { "type": "string", "description": { "en": "The id the component is given, when it is not the id of the part.", "fa": "شناسه‌ای که به اجزا داده می‌شود، وقتی با شناسه بخش یکی نیست." } },
       "table": { "type": "string", "description": { "en": "The part is a table of the rows of this address, such as /d/order-lines; any other property is an input of it.", "fa": "این بخش جدولی از ردیف‌های این نشانی است، مانند /d/order-lines؛ هر ویژگی دیگر ورودی آن است." }, "of": "rows" },
       "grid": { "type": "string", "description": { "en": "The part is a compact grid of the rows of this address; any other property is an input of it.", "fa": "این بخش شبکه‌ای فشرده از ردیف‌های این نشانی است؛ هر ویژگی دیگر ورودی آن است." }, "of": "rows" },
@@ -3640,7 +3640,7 @@
       "source": { "type": "string", "description": { "en": "The local address or the key of the rows.", "fa": "نشانی محلی یا کلید ردیف‌ها." } }
     } },
     "binding.chart": { "type": "object", "required": ["source"], "description": { "en": "The figures of a chart.", "fa": "عددهای یک نمودار." }, "properties": {
-      "source": { "type": "string", "description": { "en": "The local address or the key of the rows.", "fa": "نشانی محلی یا کلید ردیف‌ها." } },
+      "source": { "type": "string", "description": { "en": "The address of the rows: /d/ and their key, with a filter after ? when only some are wanted.", "fa": "نشانی ردیف‌ها: /d/ و کلید آن‌ها؛ پس از ? می‌توان آن‌ها را محدود کرد." }, "of": "rows" },
       "kind": { "type": "string", "description": { "en": "How it is drawn: bar, line, donut and so on.", "fa": "شکل نمودار: bar، line، donut و مانند آن." } },
       "labelField": { "type": "string", "description": { "en": "The value of a row that names it.", "fa": "مقداری از ردیف که نامش است." } },
       "series": { "type": ["array", "string"], "items": { "$ref": "#/inputs/binding.chart.series" }, "description": { "en": "The figures of a row that are drawn, each with its field, name and colour.", "fa": "عددهایی از ردیف که کشیده می‌شوند، هر کدام با فیلد، نام و رنگ." } },
@@ -3663,14 +3663,14 @@
       "color": { "type": "string", "description": { "en": "Its colour name, such as primary or negative.", "fa": "نام رنگ آن، مانند primary یا negative." } }
     } },
     "binding.steps": { "type": "object", "required": ["source", "labelField", "stateField"], "description": { "en": "The rows of a line of steps.", "fa": "ردیف‌های یک خط از گام‌ها." }, "properties": {
-      "source": { "type": "string", "description": { "en": "The local address or the key of the rows.", "fa": "نشانی محلی یا کلید ردیف‌ها." } },
+      "source": { "type": "string", "description": { "en": "The address of the rows: /d/ and their key, with a filter after ? when only some are wanted.", "fa": "نشانی ردیف‌ها: /d/ و کلید آن‌ها؛ پس از ? می‌توان آن‌ها را محدود کرد." }, "of": "rows" },
       "labelField": { "type": "string", "description": { "en": "The value of a row that names the step.", "fa": "مقداری از ردیف که نام گام است." } },
       "stateField": { "type": "string", "description": { "en": "The value that says how far the step is.", "fa": "مقداری که وضعیت گام را می‌گوید." } },
       "detailField": { "type": "string", "description": { "en": "The value shown under the name.", "fa": "مقداری که زیر نام نمایش داده می‌شود." } },
       "sort": { "type": "string", "description": { "en": "The order of the rows.", "fa": "ترتیب ردیف‌ها." } }
     } },
     "binding.matrix": { "type": "object", "required": ["source", "rowField", "columnField", "valueField"], "description": { "en": "The cells of a table with rows and columns from one source.", "fa": "خانه‌های جدولی که ردیف و ستونش از یک منبع است." }, "properties": {
-      "source": { "type": "string", "description": { "en": "The local address or the key of the rows.", "fa": "نشانی محلی یا کلید ردیف‌ها." } },
+      "source": { "type": "string", "description": { "en": "The address of the rows: /d/ and their key, with a filter after ? when only some are wanted.", "fa": "نشانی ردیف‌ها: /d/ و کلید آن‌ها؛ پس از ? می‌توان آن‌ها را محدود کرد." }, "of": "rows" },
       "rowField": { "type": "string", "description": { "en": "The value that names the row of a cell.", "fa": "مقداری که ردیف خانه را می‌گوید." } },
       "columnField": { "type": "string", "description": { "en": "The value that names its column.", "fa": "مقداری که ستونش را می‌گوید." } },
       "valueField": { "type": "string", "description": { "en": "The value of the cell.", "fa": "مقدار خانه." } },
@@ -3682,7 +3682,7 @@
     } },
     "binding.filterOption": { "type": "object", "required": ["field", "source", "valueField"], "description": { "en": "The choices of one filter.", "fa": "گزینه‌های یک فیلتر." }, "properties": {
       "field": { "type": "string", "description": { "en": "The name of the filter.", "fa": "نام فیلتر." } },
-      "source": { "type": "string", "description": { "en": "The local address or the key of the rows.", "fa": "نشانی محلی یا کلید ردیف‌ها." } },
+      "source": { "type": "string", "description": { "en": "The address of the rows: /d/ and their key, with a filter after ? when only some are wanted.", "fa": "نشانی ردیف‌ها: /d/ و کلید آن‌ها؛ پس از ? می‌توان آن‌ها را محدود کرد." }, "of": "rows" },
       "valueField": { "type": "string", "description": { "en": "The value of a row that is kept.", "fa": "مقداری از ردیف که نگه داشته می‌شود." } },
       "labelField": { "type": "string", "description": { "en": "The value of a row that is shown.", "fa": "مقداری از ردیف که نمایش داده می‌شود." } },
       "searched": { "type": "boolean", "description": { "en": "True: the choices are searched while the user types.", "fa": "true: گزینه‌ها هنگام نوشتن کاربر جست‌وجو می‌شوند." } }
@@ -3692,7 +3692,7 @@
       "links": { "$ref": "#/inputs/binding.diagram.links", "description": { "en": "The rows that are the lines.", "fa": "ردیف‌هایی که خط‌اند." } }
     } },
     "binding.diagram.nodes": { "type": "object", "required": ["source"], "description": { "en": "The boxes of a diagram.", "fa": "جعبه‌های یک نمودار." }, "properties": {
-      "source": { "type": "string", "description": { "en": "The local address or the key of the rows.", "fa": "نشانی محلی یا کلید ردیف‌ها." } },
+      "source": { "type": "string", "description": { "en": "The address of the rows: /d/ and their key, with a filter after ? when only some are wanted.", "fa": "نشانی ردیف‌ها: /d/ و کلید آن‌ها؛ پس از ? می‌توان آن‌ها را محدود کرد." }, "of": "rows" },
       "idField": { "type": "string", "description": { "en": "The id of a box.", "fa": "شناسه‌ی جعبه." } },
       "layerField": { "type": "string", "description": { "en": "The value that names its column.", "fa": "مقداری که ستونش را می‌گوید." } },
       "labelField": { "type": "string", "description": { "en": "Its text.", "fa": "متن آن." } },
@@ -3703,7 +3703,7 @@
       "sort": { "type": "string", "description": { "en": "The order of the rows.", "fa": "ترتیب ردیف‌ها." } }
     } },
     "binding.diagram.links": { "type": "object", "description": { "en": "The lines of a diagram.", "fa": "خط‌های یک نمودار." }, "properties": {
-      "source": { "type": "string", "description": { "en": "The local address or the key of the rows.", "fa": "نشانی محلی یا کلید ردیف‌ها." } },
+      "source": { "type": "string", "description": { "en": "The address of the rows: /d/ and their key, with a filter after ? when only some are wanted.", "fa": "نشانی ردیف‌ها: /d/ و کلید آن‌ها؛ پس از ? می‌توان آن‌ها را محدود کرد." }, "of": "rows" },
       "fromField": { "type": "string", "description": { "en": "The id of the box a line starts at.", "fa": "شناسه‌ی جعبه‌ای که خط از آن شروع می‌شود." } },
       "toField": { "type": "string", "description": { "en": "The id of the box it ends at.", "fa": "شناسه‌ی جعبه‌ای که به آن می‌رسد." } },
       "labelField": { "type": "string", "description": { "en": "The text of a line.", "fa": "متن خط." } },
@@ -3772,13 +3772,14 @@
       "allText": { "$ref": "#/definitions/texts", "description": { "en": "The text of the empty choice.", "fa": "متن گزینه‌ی خالی." } },
       "hidden": { "type": "boolean", "description": { "en": "True: it is kept in the address and not shown.", "fa": "true: در نشانی می‌ماند و دیده نمی‌شود." } },
       "value": { "type": "string", "description": { "en": "Its value now, when it is not the one of the same name.", "fa": "مقدار کنونی آن، وقتی مقدار هم‌نام نیست." } },
-      "source": { "type": "string", "description": { "en": "The address of its choices.", "fa": "نشانی گزینه‌های آن." } },
+      "source": { "type": "string", "description": { "en": "The address of its choices.", "fa": "نشانی گزینه‌های آن." }, "of": "rows" },
       "valueField": { "type": "string", "description": { "en": "The value of a row that is kept; left out, value.", "fa": "مقداری از ردیف که نگه داشته می‌شود؛ بدون آن، value." } },
       "labelField": { "type": "string", "description": { "en": "The value of a row that is shown.", "fa": "مقداری از ردیف که نمایش داده می‌شود." } },
       "searched": { "type": "boolean", "description": { "en": "True: the choices are searched while the user types.", "fa": "true: گزینه‌ها هنگام نوشتن کاربر جست‌وجو می‌شوند." } }
     } },
     "screen.page": { "type": ["object", "string"], "include": ["page"], "description": { "en": "The page of a screen: the key of a page, or the page itself.", "fa": "صفحه‌ی یک صفحه‌نما: کلید یک صفحه، یا خود صفحه." }, "properties": {
-      "permission": { "type": "string", "of": "permissions", "description": { "en": "The right (Module.Action) to open the page, several with a bar between them: one is enough.", "fa": "مجوز (Module.Action) باز کردن صفحه؛ چند مجوز با خط عمودی میانشان: یکی کافی است." } }
+      "permission": { "type": "string", "of": "permissions", "description": { "en": "The right (Module.Action) to open the page, several with a bar between them: one is enough.", "fa": "مجوز (Module.Action) باز کردن صفحه؛ چند مجوز با خط عمودی میانشان: یکی کافی است." } },
+      "regions": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/inputs/model.part" } }, "description": { "en": "The regions of the layout, each with its parts: a table, a grid, figures, texts or any component.", "fa": "ناحیه‌های چیدمان، هرکدام با بخش‌هایش: جدول، شبکه، عددها، متن‌ها یا هر مؤلفه‌ی دیگر." } }
     } },
     "screen.form": { "type": ["object", "string"], "include": ["form.payload"], "description": { "en": "The form of a screen: the key of a form, or the form itself.", "fa": "فرم یک صفحه‌نما: کلید یک فرم، یا خود فرم." }, "properties": {
       "title": { "$ref": "#/definitions/texts", "description": { "en": "The heading of the form.", "fa": "سرعنوان فرم." } }
@@ -3915,10 +3916,10 @@
       "icon": { "type": "string", "description": { "en": "The class of its icon (bi-...).", "fa": "کلاس نماد آن (bi-...)." } },
       "hidden": { "type": "boolean", "description": { "en": "Shipped switched off; an administrator can show it.", "fa": "خاموش عرضه می‌شود؛ مدیر می‌تواند نشانش دهد." } },
       "badge": { "type": "string", "description": { "en": "The key of the number beside the title.", "fa": "کلید عددی که کنار عنوان می‌آید." } },
-      "page": { "type": "string", "description": { "en": "The page it opens.", "fa": "صفحه‌ای که باز می‌کند." } },
-      "form": { "type": "string", "description": { "en": "The form it opens.", "fa": "فرمی که باز می‌کند." } },
+      "page": { "type": "string", "description": { "en": "The page it opens.", "fa": "صفحه‌ای که باز می‌کند." }, "of": "pages" },
+      "form": { "type": "string", "description": { "en": "The form it opens.", "fa": "فرمی که باز می‌کند." }, "of": "forms" },
       "model": { "type": "string", "of": "models", "description": { "en": "The model whose address it opens.", "fa": "مدلی که نشانی‌اش را باز می‌کند." } },
-      "screen": { "type": "string", "description": { "en": "The screen whose address it opens.", "fa": "صفحه‌نمایی که نشانی‌اش را باز می‌کند." } },
+      "screen": { "type": "string", "description": { "en": "The screen whose address it opens.", "fa": "صفحه‌نمایی که نشانی‌اش را باز می‌کند." }, "of": "screens" },
       "url": { "type": "string", "description": { "en": "A path of this site it opens.", "fa": "نشانی‌ای از همین سایت که باز می‌کند." } },
       "newTab": { "type": "boolean", "description": { "en": "It opens in a new tab.", "fa": "در زبانه‌ی تازه باز می‌شود." } },
       "permission": { "type": "string", "of": "permissions", "description": { "en": "Only a user with this permission sees it.", "fa": "فقط کاربر دارای این مجوز آن را می‌بیند." } },
@@ -3932,10 +3933,10 @@
       "icon": { "type": "string", "description": { "en": "The class of its icon (bi-...).", "fa": "کلاس نماد آن (bi-...)." } },
       "hidden": { "type": "boolean", "description": { "en": "Shipped switched off; an administrator can show it.", "fa": "خاموش عرضه می‌شود؛ مدیر می‌تواند نشانش دهد." } },
       "badge": { "type": "string", "description": { "en": "The key of the number beside the title.", "fa": "کلید عددی که کنار عنوان می‌آید." } },
-      "page": { "type": "string", "description": { "en": "The page it opens.", "fa": "صفحه‌ای که باز می‌کند." } },
-      "form": { "type": "string", "description": { "en": "The form it opens.", "fa": "فرمی که باز می‌کند." } },
+      "page": { "type": "string", "description": { "en": "The page it opens.", "fa": "صفحه‌ای که باز می‌کند." }, "of": "pages" },
+      "form": { "type": "string", "description": { "en": "The form it opens.", "fa": "فرمی که باز می‌کند." }, "of": "forms" },
       "model": { "type": "string", "of": "models", "description": { "en": "The model whose address it opens.", "fa": "مدلی که نشانی‌اش را باز می‌کند." } },
-      "screen": { "type": "string", "description": { "en": "The screen whose address it opens.", "fa": "صفحه‌نمایی که نشانی‌اش را باز می‌کند." } },
+      "screen": { "type": "string", "description": { "en": "The screen whose address it opens.", "fa": "صفحه‌نمایی که نشانی‌اش را باز می‌کند." }, "of": "screens" },
       "url": { "type": "string", "description": { "en": "A path of this site it opens.", "fa": "نشانی‌ای از همین سایت که باز می‌کند." } },
       "newTab": { "type": "boolean", "description": { "en": "It opens in a new tab.", "fa": "در زبانه‌ی تازه باز می‌شود." } },
       "permission": { "type": "string", "of": "permissions", "description": { "en": "Only a user with this permission sees it.", "fa": "فقط کاربر دارای این مجوز آن را می‌بیند." } },

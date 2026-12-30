@@ -521,7 +521,7 @@
         "fieldsFrom": {
           "source": "definition-part",
           "rest": { "en": "More settings", "fa": "تنظیمات بیشتر" },
-          "names": { "fields": "designer-field-options", "models": "designer-model-options", "statuses": "designer-status-options", "permissions": "navigation-menu-permissions", "roles": "designer-role-options", "menus": "navigation-menu-parents", "layouts": "designer-layout-options", "components": "designer-component-options", "rows": "designer-row-options" },
+          "names": { "fields": "designer-field-options", "models": "designer-model-options", "statuses": "designer-status-options", "permissions": "navigation-menu-permissions", "roles": "designer-role-options", "menus": "navigation-menu-parents", "layouts": "designer-layout-options", "components": "designer-component-options", "rows": "designer-row-options", "pages": "designer-page-options", "forms": "designer-form-options", "screens": "designer-screen-options" },
           "nameArgs": { "ref": "ref", "pointer": "pointer" }
         },
         "links": [{ "label": { "en": "As JSON", "fa": "به شکل JSON" }, "href": "/f/designer-set-value?ref={ref}&pointer={pointer}&back={back}" }],
@@ -1662,15 +1662,53 @@
         "value": "value",
         "label": "label"
       },
-      "designer-component-options": {
-        "title": { "en": "Designer: components", "fa": "طراح: مؤلفه‌ها" },
-        "description": { "en": "Every registered component as a choice (value: its key).", "fa": "همه‌ی مؤلفه‌های ثبت‌شده به‌عنوان گزینه (مقدار: کلید آن)." },
+      "designer-page-options": {
+        "title": { "en": "Designer: pages to open", "fa": "طراح: صفحه‌ها برای باز کردن" },
+        "description": { "en": "The pages of the open definition, then every published one (value: its key).", "fa": "صفحه‌های تعریف باز و سپس همه‌ی منتشرشده‌ها (مقدار: کلید آن)." },
         "permission": "Definitions.View",
         "kind": "provider",
-        "provider": "rows-options",
-        "source": "component-catalog-grid",
-        "value": "key",
-        "label": "key"
+        "provider": "operation-options",
+        "service": "Designer",
+        "action": "KeyOptions",
+        "args": { "kind": "literal:page", "reference": "param:ref", "culture": "context:culture" },
+        "value": "value",
+        "label": "label"
+      },
+      "designer-form-options": {
+        "title": { "en": "Designer: forms to open", "fa": "طراح: فرم‌ها برای باز کردن" },
+        "description": { "en": "The forms of the open definition, then every published one (value: its key).", "fa": "فرم‌های تعریف باز و سپس همه‌ی منتشرشده‌ها (مقدار: کلید آن)." },
+        "permission": "Definitions.View",
+        "kind": "provider",
+        "provider": "operation-options",
+        "service": "Designer",
+        "action": "KeyOptions",
+        "args": { "kind": "literal:form", "reference": "param:ref", "culture": "context:culture" },
+        "value": "value",
+        "label": "label"
+      },
+      "designer-screen-options": {
+        "title": { "en": "Designer: screens to open", "fa": "طراح: صفحه‌نماها برای باز کردن" },
+        "description": { "en": "The screens of the open definition, then every published one (value: its key).", "fa": "صفحه‌نماهای تعریف باز و سپس همه‌ی منتشرشده‌ها (مقدار: کلید آن)." },
+        "permission": "Definitions.View",
+        "kind": "provider",
+        "provider": "operation-options",
+        "service": "Designer",
+        "action": "KeyOptions",
+        "args": { "kind": "literal:screen", "reference": "param:ref", "culture": "context:culture" },
+        "value": "value",
+        "label": "label"
+      },
+      "designer-component-options": {
+        "title": { "en": "Designer: components", "fa": "طراح: مؤلفه‌ها" },
+        "description": { "en": "What a page can show, by its name, then the components that are definitions (value: its key).", "fa": "آنچه یک صفحه نشان می‌دهد با نامش، سپس مؤلفه‌هایی که خود تعریف‌اند (مقدار: کلید آن)." },
+        "permission": "Definitions.View",
+        "kind": "provider",
+        "provider": "operation-options",
+        "service": "Designer",
+        "action": "ComponentOptions",
+        "args": { "reference": "param:ref", "culture": "context:culture" },
+        "value": "value",
+        "label": "label"
       },
       "designer-role-options": {
         "title": { "en": "Designer: roles", "fa": "طراح: نقش‌ها" },

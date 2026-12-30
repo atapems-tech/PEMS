@@ -488,6 +488,20 @@ public sealed class DefinitionStudioTests
     }
 
     [Fact]
+    public async Task A_form_that_was_just_added_takes_its_first_field_and_makes_a_new_record()
+    {
+        var world = await NewAsync(("model", """
+            { "model": { "module": "shop", "slug": "order" }, "fields": [ { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" } } ],
+              "form": { "orders": { "title": { "en": "Order", "fa": "سفارش" } }, "change": { "edit": {}, "name": { "en": "Change", "fa": "تغییر" } } } }
+            """));
+        foreach (var form in new[] { "orders", "change" }) Done(await world.Designer.AddLineAsync(Stored, $"/form/{form}/fields", "code", null, User));
+        var forms = (await world.DraftAsync("model"))["form"]!;
+        Assert.Equal("code", (string?)forms["orders"]!["fields"]![0]);
+        Assert.NotNull(forms["orders"]!["create"]);
+        Assert.Null(forms["change"]!["create"]);
+    }
+
+    [Fact]
     public async Task A_list_that_was_just_added_takes_its_first_column()
     {
         var world = await NewAsync(("model", """
@@ -500,6 +514,8 @@ public sealed class DefinitionStudioTests
         Done(await world.Designer.AddLineAsync(Stored, "/list/order/columns", "code", null, User));
         Assert.Equal("Code", (string?)Assert.Single(await ShownAsync("lines"))["title"]);
         Assert.False((await world.Designer.AddLineAsync(Stored, "/list/order/other", "code", null, User)).Success);
+        Assert.Contains("order", (await world.Designer.KeyOptionsAsync("page", reference: Stored)).Select(o => o.Value));   // a place of the menu may open it at once
+        Assert.Contains("kpi-tile", (await world.Designer.ComponentOptionsAsync("en")).Select(o => o.Value));
     }
 
     [Fact]

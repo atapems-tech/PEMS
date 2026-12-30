@@ -74,6 +74,16 @@ public class PartShapesTests
     }
 
     [Fact]
+    public void The_figures_of_a_part_are_written_out_in_a_screen_too()
+    {
+        var written = O("""{ "screen": { "page": { "regions": { "main": [ { "source": "/d/shop.order.totals", "tiles": [ { "id": "all", "label": "All", "value": "all" } ] } ] } } } }""");
+        Same("""
+            { "main": [ { "id": "all", "component": "kpi-tile", "inputs": { "label": "All" },
+              "bindings": { "record": { "source": "/d/shop.order.totals", "first": true, "map": { "value": "all" } } } } ] }
+            """, PartShapes.WholeSections(written)["screen"]!["page"]!["regions"]);
+    }
+
+    [Fact]
     public void A_page_gives_the_whole_part_with_the_columns_of_the_model()
     {
         var page = DefinitionSections.Expand("model", "shop.order", O("""

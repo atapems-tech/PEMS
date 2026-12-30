@@ -188,9 +188,9 @@ public sealed class DefinitionPartFormTests
         var registry = new PEMS.UI.Rendering.PemsComponentRegistry();
         var check = new ScreenPartCheck([new PageDefinitionPart(registry, new PEMS.UI.Manifest.ComponentManifestCatalog(registry))], new DefinitionLimits());
         async Task<IEnumerable<string>> FoundAsync(string page) => (await check.CheckAsync("core", "desk.wall", $$"""{ "page": {{page}} }""")).Select(e => e.Pointer);
-        Assert.Equal(["/page/regions"], await FoundAsync("""{ "layout": "dashboard-page" }"""));
-        Assert.Equal(["/page/regions"], await FoundAsync("""{ "layout": "dashboard-page", "regions": { "main": [] } }"""));
-        Assert.Equal(["/page/layout", "/page/regions/main/0/component"], await FoundAsync("""{ "regions": { "main": [ { "id": "a", "component": "no-such" } ] } }"""));
+        Assert.Equal(["/page/regions", "/page/permission"], await FoundAsync("""{ "layout": "dashboard-page" }"""));
+        Assert.Equal(["/page/regions"], await FoundAsync("""{ "layout": "dashboard-page", "permission": "desk.wall.read", "regions": { "main": [] } }"""));
+        Assert.Equal(["/page/layout", "/page/regions/main/0/component"], await FoundAsync("""{ "permission": "desk.wall.read", "regions": { "main": [ { "id": "a", "component": "no-such" } ] } }"""));
     }
 
     private sealed class OneField : IFormFieldsSource

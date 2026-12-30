@@ -3,7 +3,8 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>The page or form a module screen holds is checked as every other page or form before it is published, and it shows at least one part.</summary>
+/// <summary>The page or form a module screen holds is checked as every other page or form before it is published; it says
+/// who may open it, and it shows at least one part.</summary>
 public sealed class ScreenPartCheck(IEnumerable<IDefinitionPart> parts, DefinitionLimits limits) : IDefinitionKeyedCheck
 {
     private const string Page = "page", Form = "form";
@@ -25,6 +26,8 @@ public sealed class ScreenPartCheck(IEnumerable<IDefinitionPart> parts, Definiti
         var found = part.Validate(held.ToJsonString(), limits).Select(e => e with { Pointer = "/" + part.Key + e.Pointer });
         var isEmpty = part.Key == Page && held["regions"] is JsonObject regions && held["template"] is null
             && regions.All(r => r.Value is JsonArray { Count: 0 });
-        return isEmpty ? found.Append(ScreenFields.Empty("/" + Page + "/regions")) : found;
+        if (isEmpty) found = found.Append(ScreenFields.Empty("/" + Page + "/regions"));
+        return !string.IsNullOrWhiteSpace(Str(held["permission"])) ? found
+            : found.Append(DefinitionFieldError.Told($"/{part.Key}/permission", "required", "Def_Err_Required", EngineWords.InBoth("screen.needsPermission")));
     }
 }

@@ -14,7 +14,11 @@ public sealed partial class DefinitionDesigner
             if (JsonPointer.Resolve(root, JsonPointer.Parent(pointer)) is not JsonObject owner) return Gone;
             // a list or a form that was just added has no lines yet
             var last = JsonPointer.Segments(pointer) switch { ["list", _, "columns"] => "columns", ["form", _, "fields"] => "fields", _ => null };
-            if (last is not null && owner[last] is null) owner[last] = new JsonArray();
+            if (last is not null && owner[last] is null)
+            {
+                owner[last] = new JsonArray();
+                if (last == "fields") FormSaves.Begin(owner);
+            }
             if (JsonPointer.Resolve(root, pointer) is not JsonArray lines) return Gone;
             if (FieldOf(root, field) is null) return Say("designer.noField", field);
             if (lines.Any(l => NameOf(l) == field || Str((l as JsonObject)?[ModelFieldLines.Fills]) == field)) return Say("designer.alreadyShown", field);

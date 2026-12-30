@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.Application.Interfaces;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Persistence.Services;
 
@@ -98,9 +99,23 @@ public sealed partial class DefinitionDesigner
             .Select(f => new FlowOption(f.Reference, TitleOr(f.Row.Key, ParseOrNull(f.Row.TitleJson), culture), f.Reference == shown)).Where(f => flows.Contains(f.Value)).OrderBy(f => flows.IndexOf(f.Value)).ToList();
     }
 
-    public async Task<List<SlugOption>> KeyOptionsAsync(string kind, string? prefix = null, string? culture = null)
-        => store is null ? [] : (await store.ListPublishedAsync(kind)).OrderBy(d => d.Key, StringComparer.Ordinal)
+    public async Task<List<SlugOption>> KeyOptionsAsync(string kind, string? prefix = null, string? culture = null, string? reference = null)
+    {
+        var (found, current, _) = reference is null ? default : await ReadAsync(reference);
+        var own = found is null || current is null ? [] : DefinitionSections.Expand(found.Kind, found.Key, current).Definitions
+            .Where(d => d.Kind == kind).Select(d => (d.Key, d.TitleJson));
+        var published = store is null ? [] : (await store.ListPublishedAsync(kind)).Select(d => (d.Key, d.TitleJson));
+        return own.OrderBy(d => d.Key, StringComparer.Ordinal).Concat(published.OrderBy(d => d.Key, StringComparer.Ordinal)).DistinctBy(d => d.Key)
             .Select(d => new SlugOption(prefix + d.Key, Label(d.Key, ParseOrNull(d.TitleJson), culture))).ToList();
+    }
+
+    public async Task<List<SlugOption>> ComponentOptionsAsync(string? culture = null, string? reference = null)
+    {
+        const string named = "component.";
+        return DefaultTexts.Keys.Where(k => k.StartsWith(named, StringComparison.Ordinal)).Select(k => k[named.Length..])
+            .Select(k => new SlugOption(k, Label(k, DefaultTexts.Json(DefaultTexts.Text(named + k)), culture))).OrderBy(o => o.Label, StringComparer.Ordinal)
+            .Concat(await KeyOptionsAsync("component", "def:", culture, reference)).ToList();
+    }
 
     public async Task<List<SlugOption>> ModelOptionsAsync(string? culture = null)
     {

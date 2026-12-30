@@ -42,7 +42,7 @@ public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes)
     private sealed record Shown(string Title, string Pointer, JsonArray Lines, JsonObject? Rows, PartTable? Table = null);
 
     // a list or a form that says no more than this was just added: its lines are still to be chosen
-    private static readonly string[] Heading = ["title", "name", "description", "icon", "permission"];
+    private static readonly string[] Heading = ["title", "name", "description", "icon", "permission", "create", "edit", "save"];
 
     private static Dictionary<string, Shown> Views(StudioView view, string section)
     {

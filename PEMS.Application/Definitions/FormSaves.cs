@@ -19,6 +19,7 @@ public sealed class FormSaves
     // the handlers whose map says which values of the form a record gets; a save without one works by the name of its action
     private static readonly string?[] Mapping = [null, Create, "record.createFrom", "record.update", "record.save"];
     private static readonly string[] Modes = ["create", "edit"], Usual = ["create", "edit", "update"];
+    private static readonly string[] Saving = [.. Modes, Save, ActionKey, FormSteps.Step, SharedPieces.Use];   // what says how a form saves
 
     /// <summary>A step that writes a record of the model: <paramref name="At"/> is its place among what the way saves with.</summary>
     public sealed record Write(int At, JsonObject Step)
@@ -102,6 +103,12 @@ public sealed class FormSaves
             if ((step["values"] as JsonObject)?.ContainsKey(posted) != true) (InputsOf(step)[Map] as JsonObject)?.Remove(posted);
             if (step["writes"] is JsonArray slugs && slugs.FirstOrDefault(s => Word(s) == (filled ?? posted)) is { } gone) slugs.Remove(gone);
         }
+    }
+
+    /// <summary>A form that was just added and says nothing of its saving makes a new record, as the model saves one.</summary>
+    public static void Begin(JsonObject form)
+    {
+        if (!Saving.Any(form.ContainsKey)) form[Modes[0]] = new JsonObject();
     }
 
     private Way Read(JsonObject block, string action)

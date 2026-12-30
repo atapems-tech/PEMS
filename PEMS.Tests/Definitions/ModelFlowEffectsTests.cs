@@ -72,12 +72,13 @@ public sealed class ModelFlowEffectsTests
         => Assert.Equal(pointer, SlugWorkflowShape.SetFieldsAgainstModel(WithEffect(effect), Instrument()).SingleOrDefault()?.Pointer);
 
     [Theory]   // SCRUM-1266
-    [InlineData("""{ "kind": "create-record", "model": "work.work-order", "field": "instrument" }""", null)]
-    [InlineData("""{ "kind": "create-record", "model": "work.work-order" }""", null)]
+    [InlineData("""{ "kind": "create-record", "model": "work.work-order", "field": "instrument", "values": { "title": "'Check'" } }""", null)]
+    [InlineData("""{ "kind": "create-record", "model": "work.work-order", "field": "instrument" }""", "/transitions/0/effects/0/values")]   // its title is required
+    [InlineData("""{ "kind": "create-record", "model": "work.work-order", "values": { "title": "'Check'" } }""", null)]
     [InlineData("""{ "kind": "create-record", "model": "work.work-order", "field": "title" }""", "/transitions/0/effects/0/field")]
     [InlineData("""{ "kind": "create-record", "model": "work.work-order", "field": "asset" }""", "/transitions/0/effects/0/field")]
     [InlineData("""{ "kind": "create-record", "model": "work.job", "field": "instrument" }""", "/transitions/0/effects/0/model")]
-    [InlineData("""{ "kind": "create-record", "model": "work.work-order", "each": { "model": "work.job" } }""", "/transitions/0/effects/0/each/model")]
+    [InlineData("""{ "kind": "create-record", "model": "work.work-order", "each": { "model": "work.job" }, "values": { "title": "'Check'" } }""", "/transitions/0/effects/0/each/model")]
     public void Create_record_names_a_model_and_its_lookup_back_to_this_one(string effect, string? pointer)
     {
         var models = new Dictionary<string, RecordModel> { ["work.work-order"] = WorkOrder() };

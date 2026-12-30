@@ -232,13 +232,13 @@
         });
     }
 
-    /** An action button of a refreshed part: posted as the page would post it, the answer read as JSON. */
     /** A part of the page may change only while no changed form stands open: the form is of a place the change could move. */
     function mayChange(p) {
         if (isChanged(p)) sayPanel(p, 'unsaved');
         return !isChanged(p);
     }
 
+    /** An action button of a refreshed part: posted as the page would post it, the answer read as JSON. */
     function postAction(p, form) {
         if (!mayChange(p)) return;
         fetch(form.getAttribute('action'), { method: 'POST', body: new FormData(form), credentials: 'same-origin', headers: { 'Accept': 'application/json' } })

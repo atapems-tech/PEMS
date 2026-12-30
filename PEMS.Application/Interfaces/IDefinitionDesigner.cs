@@ -62,9 +62,14 @@ public interface IDefinitionDesigner
     [PemsOperation("Designer", "SlugOptions", "Definitions.View")]
     Task<List<SlugOption>> SlugOptionsAsync(string reference, string list, string? culture = null, string? pointer = null);
 
-    /// <summary>The published definitions of a kind as choices: the key, with <paramref name="prefix"/> in front, and the name.</summary>
+    /// <summary>The definitions of a kind as choices: those the open definition holds, then the published ones; the key, with <paramref name="prefix"/> in
+    /// front, and the name.</summary>
     [PemsOperation("Designer", "KeyOptions", "Definitions.View")]
-    Task<List<SlugOption>> KeyOptionsAsync(string kind, string? prefix = null, string? culture = null);
+    Task<List<SlugOption>> KeyOptionsAsync(string kind, string? prefix = null, string? culture = null, string? reference = null);
+
+    /// <summary>What a page can show as choices: the components with a name (the texts <c>component.*</c>), then those that are definitions.</summary>
+    [PemsOperation("Designer", "ComponentOptions", "Definitions.View")]
+    Task<List<SlugOption>> ComponentOptionsAsync(string? culture = null, string? reference = null);
 
     /// <summary>The workflows of a model: their references and names, its own first; the one that is <paramref name="open"/> is marked, else the first.</summary>
     [PemsOperation("Designer", "Flows", "Definitions.View")]
