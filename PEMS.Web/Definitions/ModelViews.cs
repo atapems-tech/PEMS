@@ -91,7 +91,7 @@ public static class ModelViews
         {
             var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
             {
-                ["record"] = row.ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal),
+                ["record"] = RecordValues.InFlow(row),
                 ["user"] = user,
             }, now);
             return expression.EvaluateCondition(context);

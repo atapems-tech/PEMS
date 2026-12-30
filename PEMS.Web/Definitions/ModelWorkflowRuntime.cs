@@ -195,7 +195,7 @@ public static partial class ModelFlows
         {
             var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
             {
-                ["record"] = row.ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal),
+                ["record"] = RecordValues.InFlow(row),
                 ["user"] = user.Root(),
             }, Clock.Now);
             return ExpressionCompiler.Compile(condition, SlugWorkflowShape.ConditionRoots).EvaluateCondition(context)

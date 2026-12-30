@@ -63,7 +63,7 @@ public static class ModelInbox
             if (transition.Condition is not { Length: > 0 } condition) return true;
             var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
             {
-                ["record"] = record.ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal),
+                ["record"] = RecordValues.InFlow(record),
                 ["user"] = user.Root(),
             }, Clock.Now);
             return ExpressionCompiler.Compile(condition, SlugWorkflowShape.ConditionRoots).EvaluateCondition(context);

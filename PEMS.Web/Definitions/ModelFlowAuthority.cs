@@ -88,8 +88,8 @@ public static class ModelFlowAuthority
     public static decimal? ValueOf(FlowAuthority authority, IReadOnlyDictionary<string, object?> record)
     {
         if (authority.Value is null) return null;
-        var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal) { ["record"] = record.ToDictionary(r => r.Key, r => r.Value,
-            StringComparer.Ordinal) }, Clock.Now);
+        var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal) { ["record"] = RecordValues.InFlow(record) },
+            Clock.Now);
         return Number(ExpressionCompiler.Compile(authority.Value, ValueRoots).Evaluate(context));
     }
 

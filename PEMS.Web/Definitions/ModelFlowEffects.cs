@@ -116,7 +116,7 @@ public static partial class ModelFlows
         IReadOnlyDictionary<string, object?> step, DateTime? now = null)
         => new(new Dictionary<string, object?>(StringComparer.Ordinal)
         {
-            ["record"] = row.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal), ["user"] = user.Root(),
+            ["record"] = RecordValues.InFlow(row), ["user"] = user.Root(),
             ["posted"] = posted.ToDictionary(p => p.Key, p => (object?)p.Value, StringComparer.Ordinal),
             ["step"] = step.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal),
         }, now ?? Clock.Now) { Permissions = user.Permissions };
@@ -149,23 +149,23 @@ public static partial class ModelFlows
         if (values is null) return null;
         var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
         {
-            ["record"] = record.ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal),
+            ["record"] = RecordValues.InFlow(record),
             ["user"] = (user ?? FlowUser.Of(userName, roles)).Root(),   // one user root for every flow expression
             // the values the step's request posted
             ["posted"] = (posted ?? new Dictionary<string, string?>()).ToDictionary(p => p.Key, p => (object?)p.Value, StringComparer.Ordinal),
-            // the step itself (StepRoot) and, for update-records, the matched row being changed (its own values, a DBNull read as nothing)
+            // the step itself (StepRoot) and, for update-records, the matched row being changed
             ["step"] = step?.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal),
-            ["row"] = matched?.ToDictionary(p => p.Key, p => p.Value is DBNull ? null : p.Value, StringComparer.Ordinal),
+            ["row"] = matched is null ? null : RecordValues.InFlow(matched),
         }, Clock.Now) { Permissions = user?.Permissions };
         foreach (var (slug, node) in values)
         {
             if (target.Field(slug) is not { } field || Str(node) is not { } expression) return NotSetUpText;
             string? text;
-            try { text = Written(ExpressionCompiler.Compile(expression, SlugWorkflowShape.ValueRoots).Evaluate(context), field); }
+            try { text = Written(ExpressionCompiler.Compile(expression, SlugWorkflowShape.ValueRoots).Evaluate(context)); }
             catch (ExpressionException broken) { BrokenConditions.Told(broken); return EngineText("engine.valueCouldNotWorkedOut", slug); }
             var value = RecordValues.Convert(field, text, userName);
             if (value is EntityJson.NotConvertible) return EngineText("engine.valueDoesNotFitIts", slug);
-            into[slug] = value;
+            into[slug] = field.Type == "date" && value is DateTime moment ? moment.Date : value;
         }
         return null;
     }
@@ -176,20 +176,12 @@ public static partial class ModelFlows
     {
         value = null;
         if (!ExpressionCompiler.TryCompile(expression, out var fixedValue, out _, [])) return false;
-        try { value = RecordValues.Convert(field, Written(fixedValue!.Evaluate(new(new Dictionary<string, object?>(), Clock.Now)), field), null); }
+        try { value = RecordValues.Convert(field, Written(fixedValue!.Evaluate(new(new Dictionary<string, object?>(), Clock.Now))), null); }
         catch (ExpressionException) { return false; }
         return true;
     }
 
-    private static string? Written(object? result, RecordField field) => result switch
-    {
-        null => null,
-        DateTime day when field.Type == "date" => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-        DateTime moment when field.Type == "datetime" => moment.ToString("yyyy-MM-ddTHH:mm:ss.fffffff", CultureInfo.InvariantCulture),
-        DateTime moment => moment.ToString("s", CultureInfo.InvariantCulture),
-        IFormattable number => number.ToString(null, CultureInfo.InvariantCulture),
-        _ => result.ToString(),
-    };
+    private static string? Written(object? result) => result is IFormattable number ? number.ToString(null, CultureInfo.InvariantCulture) : result?.ToString();
 
     /// <summary>The new row of a create-record effect: the target's defaults, its lookup back to this record (the effect's <c>field</c>, else its first lookup
     /// to this model) with this record's id, then the effect's <c>values</c> worked out over <paramref name="record"/> and the user. Pure, so it is tested

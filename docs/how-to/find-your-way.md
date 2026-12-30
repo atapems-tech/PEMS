@@ -48,6 +48,10 @@ What no file says is derived from the model: lists, forms and pages by `ModelDef
 | What a message calls a field | `RecordFields.Label`, or `Named()` of the field: its title in both languages, never the slug |
 | A day without a time in a filter ("to" counts the whole day) | `WhereDays.Whole` |
 | The order of two values of any type in rows worked out in memory | `GridRows.ByValue` |
+| A text of a definition in the language of the reader | `TextIn` of `JsonText.cs`, known everywhere without a prefix, as `Str` and `Word` are |
+| A stored text read as a definition (null when it is none) | `ServedDefinitions.Parse` |
+| A place inside a definition | `JsonPointer` |
+| A record as the conditions and values of a flow read it | `RecordValues.InFlow` |
 | The approval of a record as rows | `WorkflowRows.cs`: a condition compares `status`, a page shows `statusText` |
 | What a list says about a column | `ModelFieldLines.cs`, from the field |
 | Rows a module ships once and the customer keeps | a list and a form of their model, linked from the page of the module: the pieces `maintenance.catalogue-list` and `part-catalogue.reference-list` show how; `faults.py --class 14` finds one without |
