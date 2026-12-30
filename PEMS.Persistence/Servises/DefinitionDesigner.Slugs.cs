@@ -118,15 +118,16 @@ public sealed partial class DefinitionDesigner
 
     public async Task<List<SlugOption>> MenuOptionsAsync(string? culture = null)
     {
+        var shown = (menu is null ? [] : await menu.GetAllForAdminAsync()).Where(i => i.Kind != NavigationMenuItemKinds.Link)
+            .Select(i => new SlugOption(i.Key, Label(i.Key, i.TitleEn is { } en ? InBoth(en, i.TitleFa ?? en) : null, culture))).ToList();
+        var known = shown.Select(o => o.Value).ToHashSet(StringComparer.Ordinal);
         var options = new List<SlugOption>();
         foreach (var module in (await AllAsync(SlugKinds.Module)).Where(m => m.HasDraft))
             if ((await ReadAsync(Stored(module.Key))).Current is { } root && MenuSection.Read(SlugKinds.Module, module.Key, root, [])?.PayloadJson is { } payload)
-                options.AddRange(Items(ParseOrNull(payload), "items").Where(i => Str(i["kind"]) != "link" && Str(i["key"]) is not null)
-                    .Select(i => new SlugOption(Str(i["key"])!, Label(Str(i["key"])!, i["title"], culture))));
-        if (menu is not null)
-            options.AddRange((await menu.GetAllForAdminAsync()).Where(i => i.Kind != NavigationMenuItemKinds.Link)
-                .Select(i => new SlugOption(i.Key, Label(i.Key, i.TitleEn is { } en ? InBoth(en, i.TitleFa ?? en) : null, culture))));
-        return options.DistinctBy(o => o.Value).ToList();
+                options.AddRange(Items(ParseOrNull(payload), "items").Where(i => Str(i["kind"]) != "link" && Str(i["key"]) is { } key && !known.Contains(key))
+                    .Select(i => new SlugOption(Str(i["key"])!,
+                        EngineWords.Say(DefinitionChanges.IsPersian(culture), "designer.submenuOfDraft", Label(Str(i["key"])!, i["title"], culture)))));
+        return options.Concat(shown).DistinctBy(o => o.Value).ToList();
     }
 
     public async Task<List<SlugOption>> ComponentOptionsAsync(string? culture = null, string? reference = null)

@@ -499,6 +499,7 @@
       "en": "A list, a form, a workflow or a formula of this model still uses the field '{0}'. Take it out there first.",
       "fa": "فهرست، فرم، گردش‌کار یا فرمولی در این مدل هنوز فیلد «{0}» را به کار می‌برد. نخست آن را از آنجا بردارید."
     },
+    "designer.submenuOfDraft": { "en": "{0}, shown once its module is published", "fa": "{0}، پس از انتشار ماژولش نمایش داده می‌شود" },
     "designer.alreadyShown": { "en": "'{0}' is already shown.", "fa": "«{0}» هم‌اکنون نمایش داده می‌شود." },
     "designer.lastLineStays": {
       "en": "The last one stays: a list or a form shows at least one field.",
