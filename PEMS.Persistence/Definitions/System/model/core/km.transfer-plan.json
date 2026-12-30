@@ -79,8 +79,12 @@
             {
               "id": "actions",
               "blocks": [
-                { "href": "/f/km-transfer-plan/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                { "href": "/f/km-transfer-step", "text": { "fa": "افزودن گام انتقال", "en": "Add a transfer step" } },
+                { "href": "/f/km-transfer-plan/{{params.id}}", "permission": "Knowledge.Edit", "text": { "fa": "ویرایش", "en": "Edit" } },
+                {
+                  "href": "/f/km-transfer-step?plan={{params.id|url}}",
+                  "permission": "Knowledge.Edit",
+                  "text": { "fa": "افزودن گام انتقال", "en": "Add a transfer step" }
+                },
                 { "href": "/p/km-transfer-plans", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },

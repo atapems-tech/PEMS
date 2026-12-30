@@ -80,7 +80,7 @@
             {
               "id": "actions",
               "blocks": [
-                { "href": "/f/km-round/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "href": "/f/km-round/{{params.id}}", "permission": "Knowledge.Edit", "text": { "fa": "ویرایش", "en": "Edit" } },
                 { "href": "/p/km-rounds", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             }
