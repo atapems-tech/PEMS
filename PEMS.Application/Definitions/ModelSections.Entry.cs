@@ -73,9 +73,18 @@ public static partial class ModelSections
             if (page["args"] is null) page.Remove("args");
             else if (page["args"] is JsonObject args && args["fields"] is JsonArray labelled)
                 args["fields"] = Lines.Lines(labelled, n => fields.Labelled(n, _names), "key");
-            if (entry["record"] is { } shown) page["regions"] = RecordRegions(Lines.Lines(shown, n => fields.DetailField(n, _names), "key"));
+            if (entry["record"] is { } shown) page["regions"] = Joined(RecordRegions(Lines.Lines(shown, n => fields.DetailField(n, _names), "key")), parts);
             else if (parts is not null) page["regions"] = Shown(parts);
             return page;
+        }
+
+        // the parts an entry adds to its record stand after it
+        private JsonObject Joined(JsonObject regions, JsonNode? parts)
+        {
+            foreach (var (region, added) in (parts is null ? null : Shown(parts)) as JsonObject ?? [])
+                if (added is JsonArray list)
+                    regions[region] = new JsonArray([.. (regions[region] as JsonArray ?? []).Concat(list).Select(p => p?.DeepClone())]);
+            return regions;
         }
 
         // the details page of a page, written as an entry too

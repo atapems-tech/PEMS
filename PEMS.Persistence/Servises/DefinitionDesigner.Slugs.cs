@@ -35,6 +35,7 @@ public sealed partial class DefinitionDesigner
             {
                 Ref = reference, Module = module, Model = model, Item = (item ?? "").Trim(), Self = o is null ? "" : self,
                 Slug = o is null ? "" : self, TitleEn = en, TitleFa = fa, Taken = string.Join(",", siblings),
+                Named = Word(o is not null && await IsUsedAsync(reference, (list ?? "").Trim(), self)),
                 Published = Word(o is not null && Slug.SlugsIn(publishedItems).Contains(self, StringComparer.Ordinal)),
             },
         ];
@@ -54,7 +55,7 @@ public sealed partial class DefinitionDesigner
             ReadRoles = Join(o?["read"]), WriteRoles = Join(o?["write"]), HelpEn = helpEn, HelpFa = helpFa,
             Choices = ChoiceLines(o?["choices"], retired: false),
             RetiredChoices = ChoiceLines(o?["choices"], retired: true),
-            Named = Word(Str(o?["slug"]) is { } own && await IsNamedAsync(reference, own)), Chosen = Word(o?["choices"] is not null), FixedType = reason is null ? "" : Str(o?["type"]) ?? "", FixedReason = reason ?? "",
+            Chosen = Word(o?["choices"] is not null), FixedType = reason is null ? "" : Str(o?["type"]) ?? "", FixedReason = reason ?? "",
             ChoicesOf = Str(o?["choices"]) ?? "", ChoicesModule = choicesModule, ChoicesModel = choicesModel, ChoicesField = choicesField,
         };
     }
@@ -134,8 +135,10 @@ public sealed partial class DefinitionDesigner
         return options;
     }
 
-    public Task<(bool Success, string? Error)> RemoveItemAsync(string reference, string list, string slug, string actor)
-        => EditAsync(reference, actor, $"Designer: remove {slug}", (root, published) =>
+    public async Task<(bool Success, string? Error)> RemoveItemAsync(string reference, string list, string slug, string actor)
+    {
+        var used = list == "fields" && await IsUsedAsync(reference, list, slug);
+        return await EditAsync(reference, actor, $"Designer: remove {slug}", (root, published) =>
         {
             if (ListOf(root, list, null).Items is not { } items || BySlug(items, slug) is not { } item) return Gone;
             if (published is not null && Slug.SlugsIn(ListOf(published, list, null).Items).Contains(slug, StringComparer.Ordinal))
@@ -143,10 +146,12 @@ public sealed partial class DefinitionDesigner
                 if (On(item["retired"])) item.Remove("retired"); else item["retired"] = true;
                 return null;
             }
+            if (used) return Say("designer.fieldInUse", slug);   // a column or an input of it would show nothing
             items.Remove(item);
             if (list == "statuses") Forget(root["transitions"] as JsonArray ?? [], slug);
             return null;
         });
+    }
 
     /// <summary>Steps no longer leave or reach a status that is gone; one that has no other end goes with it.</summary>
     private static void Forget(JsonArray steps, string status)
@@ -214,6 +219,14 @@ public sealed partial class DefinitionDesigner
                 for (var i = 0; i < fields.Count; i++)
                     if (Str(fields[i]) == old) fields[i] = now;
     }
+
+    // whether something would lose an item with another slug: what names the field, or the roles that have the right of the step
+    private Task<bool> IsUsedAsync(string reference, string list, string slug) => list switch
+    {
+        "fields" => IsNamedAsync(reference, slug),
+        "transitions" => IsGrantedAsync($"{KeyIn(reference)}.{slug}"),
+        _ => Task.FromResult(false),
+    };
 
     // whether a list, a form, a workflow, a rule or a formula of the model names the field; its title field and its indexes follow a new slug
     private async Task<bool> IsNamedAsync(string model, string field)

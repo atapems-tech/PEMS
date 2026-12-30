@@ -23,7 +23,7 @@ public sealed partial class DefinitionDesigner
         if (Clean(input.Values) is not (null or "convert" or "empty"))
             return (false, Twice("designer.convertOrEmpty"));
         var publishedFields = Items(published, "fields").ToList();
-        if (Clean(input.Self) is { } own && await IsNamedAsync(reference, own)) input = input with { Slug = null };   // what names it would lose it
+        if (Clean(input.Self) is { } own && await IsUsedAsync(reference, "fields", own)) input = input with { Slug = null };   // what names it would lose it
 
         return await EditAsync(reference, actor, "Designer: field " + (Clean(input.Self) ?? Clean(input.Slug) ?? Slug.FromName(input.TitleEn)), root =>
         {

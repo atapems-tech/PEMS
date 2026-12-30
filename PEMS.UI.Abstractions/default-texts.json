@@ -321,8 +321,8 @@
       "fa": "{0} «{1}» حذف شده، اما هنوز به کار رفته است در: {2}."
     },
     "impact.formRemoved": {
-      "en": "The form '{0}' was removed; values stored under it would be lost.",
-      "fa": "فرم «{0}» حذف شده است؛ مقدارهای ذخیره‌شدهٔ آن از دست می‌رود."
+      "en": "The form '{0}' was removed; values stored under it would be lost. Undo this, or keep the form and only take it off its pages.",
+      "fa": "فرم «{0}» حذف شده است؛ مقدارهای ذخیره‌شدهٔ آن از دست می‌رود. آن را واگرد کنید، یا فرم را نگه دارید و فقط از صفحه‌هایش بردارید."
     },
     "impact.memberRemoved": {
       "en": "The {0} '{1}' was removed; nothing published uses it.",
@@ -494,6 +494,10 @@
       "fa": "ردیف‌های این جدول از منبع دیگری می‌آیند که «{0}» را نمی‌دهد."
     },
     "designer.noField": { "en": "The model has no field '{0}'.", "fa": "مدل فیلد «{0}» را ندارد." },
+    "designer.fieldInUse": {
+      "en": "A list, a form, a workflow or a formula of this model still uses the field '{0}'. Take it out there first.",
+      "fa": "فهرست، فرم، گردش‌کار یا فرمولی در این مدل هنوز فیلد «{0}» را به کار می‌برد. نخست آن را از آنجا بردارید."
+    },
     "designer.alreadyShown": { "en": "'{0}' is already shown.", "fa": "«{0}» هم‌اکنون نمایش داده می‌شود." },
     "designer.lastLineStays": {
       "en": "The last one stays: a list or a form shows at least one field.",
@@ -2079,6 +2083,7 @@
     "inputName.model": "columns.model",
     "inputName.models": { "en": "Models", "fa": "مدل‌ها" },
     "inputName.access": "texts.basics.access",
+    "inputName.permission-set": "texts.inputName.permissions",
     "inputName.reference-data": { "en": "List of values", "fa": "فهرست مقدارها" },
     "inputName.permissions": { "en": "Rights", "fa": "مجوزها" },
     "inputName.permission": { "en": "Right", "fa": "مجوز" },

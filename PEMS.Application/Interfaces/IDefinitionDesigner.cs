@@ -266,6 +266,8 @@ public record SlugItemValues
     public string TitleFa { get; init; } = "";
     public string Taken { get; init; } = "";
     public string Published { get; init; } = "";
+    /// <summary>"true" when something names the item, so its slug stays: a part of the model for a field, a role with its right for a step.</summary>
+    public string Named { get; init; } = "";
 }
 
 /// <summary>A field of a model for its form. <c>FixedReason</c> says why its type cannot change here; <c>ChoicesOf</c> names the field its choices come
@@ -286,8 +288,6 @@ public sealed record FieldItemValues : SlugItemValues
     public string HelpFa { get; init; } = "";
     public string Choices { get; init; } = "";
     public string Chosen { get; init; } = "";
-    /// <summary>"true" when a list, a form, a workflow or a formula of the model names the field, so its slug stays.</summary>
-    public string Named { get; init; } = "";
     public string FixedType { get; init; } = "";
     public string FixedReason { get; init; } = "";
     /// <summary>The published choices that are no longer offered, as lines like <c>Choices</c>.</summary>

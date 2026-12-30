@@ -2051,7 +2051,7 @@
                     "settings": { "tone": "neutral" },
                     "inputs": {
                       "action": "designer-undo",
-                      "label": { "en": "Undo the last change of the access", "fa": "واگرد آخرین تغییر دسترسی" },
+                      "label": { "en": "Undo the last change of the module", "fa": "واگرد آخرین تغییر ماژول" },
                       "icon": "bi-arrow-counterclockwise",
                       "values": { "id": "core:module:{{params.module}}", "module": "{{params.module}}", "key": "{{params.key}}", "part": "rules" }
                     },

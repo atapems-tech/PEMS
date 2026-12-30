@@ -43,6 +43,7 @@ public sealed class DefinitionDesignerRightsTests
         Assert.True((await designer.SaveRightAsync("help-desk", "help-desk.ticket.read", "Agent, Lead", User)).Success);
         Assert.True((await designer.SaveRightAsync("help-desk", "help-desk.ticket.approve", "Lead", User)).Success);
         Assert.Equal("Agent, Lead", Assert.Single(await designer.ModuleRightsAsync("help-desk", "help-desk.ticket.read")).Roles);
+        Assert.Equal("true", Assert.Single(await designer.SlugItemAsync("core:flow:help-desk.ticket", "transitions", "approve")).Named);   // another slug would lose the right
 
         var draft = await DraftAsync(service);
         Assert.Equal(7, (int)draft["module"]!["order"]!);

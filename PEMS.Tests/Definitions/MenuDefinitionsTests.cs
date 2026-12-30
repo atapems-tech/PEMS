@@ -8,6 +8,18 @@ namespace PEMS.Tests.Definitions;
 /// <summary>SCRUM-590: the menu as a definition: the feed is validated when it is loaded and becomes the records the sidebar sync takes; no code and no controller for a new page in the menu.</summary>
 public sealed class MenuDefinitionsTests
 {
+    [Theory]
+    [InlineData("/menu", "b,a")]
+    [InlineData("/menu/links/0", "a,b")]
+    public void A_place_beside_a_list_of_places_becomes_one_of_them(string pointer, string expected)
+    {
+        var model = (JsonObject)JsonNode.Parse("""{ "menu": { "in": "a", "order": 5, "links": [ { "in": "b" } ] } }""")!;
+        MenuSection.Join(model, pointer);
+        var section = (JsonObject)model["menu"]!;
+        Assert.Equal("links", Assert.Single(section).Key);
+        Assert.Equal(expected, string.Join(",", ((JsonArray)section["links"]!).Select(l => (string?)l!["in"])));
+    }
+
     private static readonly MenuDefinitionPart Kind = new();
 
     private const string Feed = """

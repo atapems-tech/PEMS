@@ -69,6 +69,10 @@ public sealed partial class DefinitionDesigner
         return await EditAsync(Stored(m), actor, "Designer: right " + right, root => SetGrant(m, root, right, roles));
     }
 
+    // whether the module gives the right to a role
+    private async Task<bool> IsGrantedAsync(string permission) => (await ReadAsync(Stored(Address(permission).Module))).Current is { } root
+        && Sets(GrantShapes.Whole(root)).SelectMany(GrantsOf).Any(g => Str(g["permission"]) == permission);
+
     private static string Stored(string module) => $"core:{SlugKinds.Module}:{module}{ServedDefinitions.StoredMark}";
 
     private static bool InModule(string kind, string key, string module) => Slug.TryParseKey(kind, key, out var m, out _, out _) && m == module;
