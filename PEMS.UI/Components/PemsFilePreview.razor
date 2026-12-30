@@ -4,7 +4,7 @@
 @* A file shown inline in the page. The source is a same-site preview URL (Files/Preview/{id}), which
    serves PDF, images and text inline under its own Content-Security-Policy and downloads every other type. No source: the
    empty text. Styles: pems-ui.css (pems-file-preview*). *@
-@if (LocalAddress.OrNull(Src) is not { } src)
+@if (string.IsNullOrWhiteSpace(Src))
 {
     @if (Locale.Text(EmptyText) is { Length: > 0 } empty)
     {
@@ -15,7 +15,7 @@ else
 {
     <div class="pems-file-preview" id="@Id" data-pems-annotate="@AnnotateConfig()"
         data-pems-open="@Locale.Text((Texts ?? new()).Open)">
-        <iframe class="pems-file-preview__frame" src="@src" title="@FrameTitle" loading="lazy" referrerpolicy="same-origin"></iframe>
+        <iframe class="pems-file-preview__frame" src="@Src" title="@FrameTitle" loading="lazy" referrerpolicy="same-origin"></iframe>
     </div>
 }
 @code {

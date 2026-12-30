@@ -88,10 +88,10 @@
 
     private RenderFragment TitleOf(CardItem card) => b =>
     {
-        var link = LocalAddress.OrNull(card.Url);
-        b.OpenElement(0, link is null ? "span" : "a");
+        var link = card.Url is { Length: > 0 };
+        b.OpenElement(0, link ? "a" : "span");
         b.AddAttribute(1, "class", "pems-cards__title");
-        if (link is not null) b.AddAttribute(2, "href", link);
+        if (link) b.AddAttribute(2, "href", card.Url);
         b.AddContent(3, Locale.Text(card.Title));
         b.CloseElement();
     };

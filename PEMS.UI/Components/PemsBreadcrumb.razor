@@ -6,13 +6,13 @@
         @foreach (var (item, last) in Entries)
         {
             <li class="@(last ? "breadcrumb-item active" : "breadcrumb-item")" aria-current="@(last ? "page" : null)">
-                @if (last || LocalAddress.OrNull(item.Href) is not { } href)
+                @if (last || item.Href is null)
                 {
                     <span>@Locale.Text(item.Label)</span>
                 }
                 else
                 {
-                    <a href="@href">@Locale.Text(item.Label)</a>
+                    <a href="@item.Href">@Locale.Text(item.Label)</a>
                 }
             </li>
         }
