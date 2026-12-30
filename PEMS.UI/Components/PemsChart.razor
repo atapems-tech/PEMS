@@ -4,13 +4,24 @@
 @inject IPemsLocale Locale
 @if (Spec is not null){<div class="bk-scope bk-chart min-w-0" data-bk-chart="@Spec.ToJson()" role="img"
     aria-label="@Spec.AriaLabel"></div>@if (Spec.Kind == "gauge"){@if (Spec.Value.HasValue){<span
-    class="visually-hidden">@(Spec.AriaLabel + ": " + Spec.Value.Value.ToString("0.#", Culture) + Spec.Unit)</span>}}else if (Spec.Labels.Count > 0){<table
+    class="visually-hidden">@(Spec.AriaLabel + ": " + Locale.Format(Math.Round(Spec.Value.Value, 1)) + Spec.Unit)</span>}}else if (Spec.Labels.Count > 0){@if (Spec.Kind
+    is "bar" or "hbar" && Spec.Labels.Count > BkChartSpec.MostBars){<p class="small text-body-secondary mb-0">@Locale.Text(DefaultTexts.Format("ui.view.limited",
+    Locale.Format(BkChartSpec.MostBars), Locale.Format(Spec.Labels.Count)))</p>}<table
     class="visually-hidden"><caption>@Spec.AriaLabel</caption><thead><tr><th
     scope="col"></th>@foreach (var s in Spec.Series){<th scope="col">@s.Name</th>}</tr></thead><tbody>@foreach (var row in Enumerable.Range(0,
-    Spec.Labels.Count)){<tr><th scope="row">@Locale.Stored(Spec.Labels[row])</th>@foreach (var s in Spec.Series){<td>@(row < s.Values.Count
-    ? s.Values[row].ToString("0.##", Culture) : "")</td>}</tr>}</tbody></table>}}
+    Spec.Labels.Count)){<tr><th scope="row">@Named(Spec.Labels[row])</th>@foreach (var s in Spec.Series){<td>@(row < s.Values.Count
+    ? Locale.Format(Math.Round(s.Values[row], 2)) : "")</td>}</tr>}</tbody></table>}}
 @code {
     [Parameter, EditorRequired] public ChartOptions Options { get; set; } = default!;
-    private BkChartSpec? Spec => Options.Spec;
-    private static System.Globalization.CultureInfo Culture => System.Globalization.CultureInfo.CurrentCulture;
+
+    // a stored value is drawn with its word; the browser writes the months and the moments of an axis itself
+    private BkChartSpec? Spec { get; set; }
+
+    protected override void OnParametersSet()
+        => Spec = Options.Spec is { } given ? given with { Labels = given.Labels.ConvertAll(l => Locale.Stored(l)) } : null;
+
+    private string Named(string label)
+        => Spec!.Monthly ? PemsDates.Month(label)
+            : Spec.Kind == "line" && label.Contains('T') && DateTime.TryParse(label, System.Globalization.CultureInfo.InvariantCulture, out var at)
+                ? PemsDates.DateTime(at)! : label;
 }

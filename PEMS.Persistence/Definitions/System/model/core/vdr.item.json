@@ -451,7 +451,7 @@
               "component": "def:entity-chart",
               "inputs": {
                 "url": "/d/report-vdr-chart-by-workflow-status",
-                "labelField": "workflow-status",
+                "labelField": "statusName",
                 "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
                 "kind": "donut",
                 "ariaLabel": { "en": "By workflow status", "fa": "بر اساس وضعیت گردش" },
@@ -474,7 +474,7 @@
               "component": "def:entity-chart",
               "inputs": {
                 "url": "/d/report-vdr-chart-by-review-category",
-                "labelField": "review-category",
+                "labelField": "categoryName",
                 "series": [{ "field": "number", "name": { "en": "Submissions", "fa": "ارسال‌ها" } }],
                 "kind": "hbar",
                 "ariaLabel": { "en": "Submissions by review category", "fa": "ارسال‌ها به تفکیک دسته بازبینی" },
@@ -563,6 +563,7 @@
             "permission": "VDR.View",
             "where": { "use": "core.of-the-period" },
             "groupBy": "workflow-status",
+            "lookups": [{ "name": "statusName", "field": "workflow-status" }],
             "measures": [{ "name": "number", "fn": "count" }],
             "sort": ["-number"]
           },
@@ -578,6 +579,7 @@
               "vdr-item.created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" },
               "$expr": "not isEmpty(row['review-category'])"
             },
+            "lookups": [{ "name": "categoryName", "field": "review-category" }],
             "measures": [{ "name": "number", "fn": "count" }],
             "sort": ["-number"]
           }

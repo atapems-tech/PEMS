@@ -34,8 +34,35 @@ public class ChartComponentTests
     public void AZeroReading_IsAValue_NotAGap()
     {
         var html = ChartMarkup(new BkChartSpec { Kind = "line", Labels = ["2026-04-01T08:30", "2026-04-02T09:05"], Series = [new BkSeries("mm/s", [1.25, 0])] });
-        Assert.Contains("<th scope=\"row\">2026-04-01T08:30</th>", html);
+        Assert.Contains("<th scope=\"row\">2026-04-01 08:30</th>", html);
         Assert.Contains("<td>0</td>", html);
+    }
+
+    [Fact]
+    public void A_stored_value_is_drawn_and_told_with_its_word()
+    {
+        var words = new ServiceCollection().AddPemsUi().AddSingleton<PEMS.UI.Abstractions.IStoredWords>(new UrgentOnly());
+        var html = words.BuildServiceProvider().CreateScope().ServiceProvider.GetRequiredService<IPemsComponentRenderer>().RenderAsync<PemsChart>(
+            new Dictionary<string, object?> { ["Options"] = new ChartOptions { Spec = new() { Labels = ["Urgent", "Pump"], Series = [new("n", [1, 2])] } } }).GetAwaiter().GetResult();
+        Assert.Contains("[\"Very soon\",\"Pump\"]", System.Net.WebUtility.HtmlDecode(html));
+        Assert.Contains("<th scope=\"row\">Very soon</th>", html);
+    }
+
+    private sealed class UrgentOnly : PEMS.UI.Abstractions.IStoredWords
+    {
+        public string? Of(string stored) => stored == "Urgent" ? "Very soon" : null;
+    }
+
+    [Theory]
+    [InlineData("bar", 21, true)]
+    [InlineData("hbar", 20, false)]
+    [InlineData("donut", 21, false)]
+    public void A_chart_says_when_it_draws_only_the_first_bars(string kind, int bars, bool says)
+    {
+        var html = ChartMarkup(new BkChartSpec { Kind = kind, Labels = Enumerable.Range(1, bars).Select(i => "b" + i).ToList(), Series = [new BkSeries("n", [1])] });
+        Assert.Equal(says, html.Contains("Only the first 20 of 21 rows are shown."));
+        var island = File.ReadAllText(Path.Combine(RepoRoot(), "frontend", "dashboards", "src", "islands", "ChartIsland.tsx"));
+        Assert.Contains($"const MAX_ROWS = {BkChartSpec.MostBars};", island);
     }
 
     [Fact]

@@ -22,6 +22,11 @@ public static class PemsDates
     /// <summary>A time to the minute: <c>09:30</c>.</summary>
     public static string? Time(object? value) => Moment(value) is { } at ? Shown(Clock(at)) : value?.ToString();
 
+    /// <summary>A month given as <c>2026-04</c>: the month of its first day, in Persian <c>۱۴۰۵/۰۱</c>; another text stays.</summary>
+    public static string Month(string month)
+        => !System.DateTime.TryParseExact(month, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out var at) ? month
+            : Persian ? Shown(Day(at, persian: true)[..7]) : month;
+
     /// <summary>The day in Latin digits, <c>yyyy/MM/dd</c> of the Persian calendar or <c>yyyy-MM-dd</c>; a day the Persian calendar does not know is ISO.</summary>
     internal static string Day(System.DateTime at, bool persian)
         => persian && at >= Calendar.MinSupportedDateTime && at <= Calendar.MaxSupportedDateTime

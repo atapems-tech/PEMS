@@ -11,15 +11,26 @@ public sealed class PemsDatesTests
     [InlineData("en", "2026-11-05", "09:07")]
     [InlineData("", "2026-11-05", "09:07")]
     [InlineData("fa", "۱۴۰۵/۰۸/۱۴", "۰۹:۰۷")]
-    public void A_date_is_written_in_the_calendar_and_the_digits_of_the_reader(string culture, string day, string time)
+    public void A_date_is_written_in_the_calendar_and_the_digits_of_the_reader(string culture, string day, string time) => In(culture, () =>
+    {
+        Assert.Equal(day, PemsDates.Date(Sample));
+        Assert.Equal(day + " " + time, PemsDates.DateTime(Sample));
+        Assert.Equal(time, PemsDates.Time(Sample));
+    });
+
+    [Theory]
+    [InlineData("en", "2026-04", "2026-04")]
+    [InlineData("fa", "2026-04", "۱۴۰۵/۰۱")]
+    [InlineData("fa", "Q1", "Q1")]
+    public void A_month_is_the_month_of_its_first_day(string culture, string month, string shown) => In(culture, () => Assert.Equal(shown, PemsDates.Month(month)));
+
+    private static void In(string culture, Action check)
     {
         var old = CultureInfo.CurrentUICulture;
         try
         {
             CultureInfo.CurrentUICulture = new CultureInfo(culture);
-            Assert.Equal(day, PemsDates.Date(Sample));
-            Assert.Equal(day + " " + time, PemsDates.DateTime(Sample));
-            Assert.Equal(time, PemsDates.Time(Sample));
+            check();
         }
         finally { CultureInfo.CurrentUICulture = old; }
     }

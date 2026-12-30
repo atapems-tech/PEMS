@@ -199,7 +199,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
             spec["labels"] = new JsonArray();
             spec["series"] = new JsonArray();
             spec["centerLabel"] = Say("centerLabel") ?? "";
-            spec["unit"] = Str(chart["unit"]) ?? "%";
+            spec["unit"] = Say("unit") ?? "%";
             if (WholeNumber(chart["decimals"]) is { } decimals) spec["decimals"] = Math.Clamp(decimals, 0, 4);
             if (gauge.Count > 0 && double.TryParse(Cell(gauge[0], valueField), NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
                 spec["value"] = value;
