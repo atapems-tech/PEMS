@@ -24,13 +24,17 @@ public sealed class RecordIndexQueueTests
     }
 
     [Fact]
-    public async Task The_queue_hands_entries_over_in_order_and_drops_the_oldest_when_it_is_full()
+    public async Task The_queue_hands_over_every_entry_of_a_large_import_in_order()
     {
         var queue = new RecordIndexQueue();
-        for (var i = 1; i <= 2005; i++) Assert.True(queue.Publish(new RecordIndexEntry("Letter", i, "t" + i)));   // never blocks, never refuses
+        for (var i = 1; i <= 20000; i++) Assert.True(queue.Publish(new RecordIndexEntry("Letter", i, "t" + i)));   // never blocks, never refuses
         using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        var first = await queue.ReadAllAsync(stop.Token).FirstAsync(stop.Token);
-        Assert.Equal(6, first.Id);   // the capacity is 2000: the five oldest were dropped
+        var next = 0;
+        await foreach (var entry in queue.ReadAllAsync(stop.Token))
+        {
+            Assert.Equal(++next, entry.Id);
+            if (next == 20000) break;
+        }
     }
 
     [Fact]
