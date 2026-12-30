@@ -24,11 +24,14 @@
         "where": { "is-active": true },
         "words": {
           "employee": "AssignmentPool",
-          "none": "The assignment pool is empty.",
+          "none": { "en": "The assignment pool is empty.", "fa": "مخزن تأییدکنندگان خالی است." },
           "emptyCode": "POOL_EMPTY",
-          "empty": "The assignment pool is empty.",
+          "empty": { "en": "The assignment pool is empty.", "fa": "مخزن تأییدکنندگان خالی است." },
           "fewCode": "POOL_SINGLE_PERSON",
-          "few": "Only one person is in the pool; separation of duties blocks them from their own requests."
+          "few": {
+            "en": "Only one person is in the pool; separation of duties blocks them from their own requests.",
+            "fa": "فقط یک نفر در مخزن است و به‌دلیل تفکیک وظایف نمی‌تواند درخواست‌های خودش را بررسی کند."
+          }
         }
       }
     },

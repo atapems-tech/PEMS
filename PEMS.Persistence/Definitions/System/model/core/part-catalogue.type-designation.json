@@ -20,7 +20,7 @@
     },
     "fields": [
       { "slug": "code", "maxLength": 60, "required": true, "unique": true },
-      { "slug": "is-critical", "type": "bool", "title": { "fa": "حیاتی", "en": "Critical" }, "default": false },
+      { "slug": "is-critical", "type": "bool", "title": { "fa": "بحرانی", "en": "Critical" }, "default": false },
       { "slug": "is-capital", "type": "bool", "title": { "fa": "سرمایه‌ای", "en": "Capital" }, "default": false },
       { "slug": "sort-order", "type": "number", "title": { "fa": "ترتیب", "en": "Sort order" }, "default": 0 }
     ],

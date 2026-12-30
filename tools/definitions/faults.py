@@ -69,6 +69,7 @@ ACCEPTED = {
         "seed/maintenance-cause-mechanisms", "seed/maintenance-mode-causes"],
     (14, "no right exists yet for who may keep these rows: a question to the owner"): [
         "seed/permits-execution-requirement", "seed/permits-gas-limit", "seed/permits-gas-validity", "seed/permits-simops-rule"],
+    (14, "the steps of a process that is fixed; the rows only give each step its name and who may be added to it"): ["seed/part-catalogue-reference-data"],
 }
 
 

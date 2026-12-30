@@ -422,8 +422,11 @@
                       "url": "/d/organization-issues-rows",
                       "idField": "code",
                       "columns": [
-                        { "field": "severity", "width": 90 },
-                        { "key": "code", "width": 240 },
+                        {
+                          "field": "severity",
+                          "width": 120,
+                          "labels": { "P1": { "en": "Urgent", "fa": "فوری" }, "P2": { "en": "Important", "fa": "مهم" }, "P3": { "en": "To review", "fa": "نیازمند بررسی" } }
+                        },
                         { "field": "subject", "width": 240 },
                         { "field": "message", "width": 480 }
                       ]

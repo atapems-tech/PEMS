@@ -22,6 +22,27 @@
       { "slug": "name", "maxLength": 300, "required": true },
       { "slug": "normalized-name", "title": { "fa": "نام نرمال‌شده", "en": "Compared name" }, "maxLength": 300, "normalize": ["alphanumeric", "upper"] }
     ],
-    "access": { "everyone": ["read", "create"], "derived": "none" }
+    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
+    "list": {
+      "pc-admin-suppliers": {
+        "use": "part-catalogue.reference-list",
+        "with": { "page": "pc-admin-suppliers", "one": "supplier", "oneFa": "تأمین‌کننده", "en": "Suppliers", "fa": "تأمین‌کنندگان" },
+        "columns": [{ "key": "name", "width": 420 }, { "key": "isActive", "width": 90 }],
+        "rows": { "fields": ["name", "isActive"], "search": ["name"], "sort": ["name"] }
+      }
+    },
+    "form": {
+      "pc-admin-suppliers": {
+        "use": "part-catalogue.reference-form",
+        "with": { "page": "pc-admin-suppliers", "one": "supplier", "en": "Supplier", "fa": "تأمین‌کننده" },
+        "create": {
+          "save": { "handler": null, "steps": [{ "handler": "record.create", "map": ["*", { "compared": "normalized-name" }], "values": { "compared": "field:name" } }] }
+        },
+        "edit": {
+          "save": { "handler": null, "steps": [{ "handler": "record.update", "map": ["*", { "compared": "normalized-name" }], "values": { "compared": "field:name" } }] }
+        },
+        "fields": ["name"]
+      }
+    }
   }
 }

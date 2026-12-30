@@ -16,7 +16,7 @@ public sealed record GridColumn
     /// else the key.</summary>
     public TranslatableText Header { get => _header ?? DefaultTexts.ColumnHeader(Key, Type) ?? DefaultTexts.Fallback(Key); init => _header = value; }
     private readonly TranslatableText? _header;
-    [KnownWords("text number date datetime due-date bool badge icon actions")]
+    [KnownWords("text number date datetime due-date month bool badge icon actions")]
     public string Type { get; init; } = "text";
     public int Width { get; init; } = 140;
     public bool Sortable { get; init; } = true;

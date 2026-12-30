@@ -88,6 +88,7 @@
         if (c.type === 'bool') return v ? '✓' : '';
         if (c.type === 'date' || c.type === 'due-date') return Dom.day(v);
         if (c.type === 'datetime') return Dom.moment(v);
+        if (c.type === 'month') return Dom.day(v + '-01').slice(0, 7);   // 2026-04: the month of its first day, as PemsDates.Month
         if (c.type === 'number' && typeof v === 'number') return c.hideZero && v === 0 ? '—' : Dom.number(v);
         return valueLabel(c, v);
     }

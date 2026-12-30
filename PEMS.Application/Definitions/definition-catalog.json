@@ -3084,15 +3084,15 @@
     "model.persons.words": { "type": "object", "description": { "en": "The codes and texts of an answer, kept in its snapshot.", "fa": "کدها و متن‌های پاسخ که در تصویرِ آن می‌مانند." }, "properties": {
       "employee": { "type": "string", "description": { "en": "Why an employee of a row was found.", "fa": "دلیل پیدا شدن کارمند یک ردیف." } },
       "position": { "type": "string", "description": { "en": "The words before the position of a row.", "fa": "متن پیش از سمت یک ردیف." } },
-      "none": { "type": "string", "description": { "en": "No row for the responsibility.", "fa": "ردیفی برای مسئولیت نیست." } },
-      "noGroup": { "type": "string", "description": { "en": "The record has no group.", "fa": "رکورد گروه ندارد." } },
+      "none": { "$ref": "#/definitions/texts", "description": { "en": "No row for the responsibility.", "fa": "ردیفی برای مسئولیت نیست." } },
+      "noGroup": { "$ref": "#/definitions/texts", "description": { "en": "The record has no group.", "fa": "رکورد گروه ندارد." } },
       "otherState": { "type": "string", "description": { "en": "The state when only other groups have a person.", "fa": "وضعیت وقتی فقط گروه‌های دیگر شخص دارند." } },
-      "notCovered": { "type": "string", "description": { "en": "No valid row covers the group.", "fa": "هیچ ردیف معتبری گروه را پوشش نمی‌دهد." } },
-      "other": { "type": "string", "description": { "en": "Why a person of another group is left out; {group} is its id.", "fa": "دلیل کنار گذاشتن شخص گروه دیگر؛ {group} شناسه‌ی آن است." } },
+      "notCovered": { "$ref": "#/definitions/texts", "description": { "en": "No valid row covers the group.", "fa": "هیچ ردیف معتبری گروه را پوشش نمی‌دهد." } },
+      "other": { "$ref": "#/definitions/texts", "description": { "en": "Why a person of another group is left out; {group} is its id.", "fa": "دلیل کنار گذاشتن شخص گروه دیگر؛ {group} شناسه‌ی آن است." } },
       "emptyCode": { "type": "string", "description": { "en": "The code of the finding: no row at all.", "fa": "کد یافته: هیچ ردیفی نیست." } },
-      "empty": { "type": "string", "description": { "en": "The text of the finding: no row at all.", "fa": "متن یافته: هیچ ردیفی نیست." } },
+      "empty": { "$ref": "#/definitions/texts", "description": { "en": "The text of the finding: no row at all.", "fa": "متن یافته: هیچ ردیفی نیست." } },
       "fewCode": { "type": "string", "description": { "en": "The code of the finding: groups without a person, or only one person.", "fa": "کد یافته: گروه بدون شخص، یا فقط یک شخص." } },
-      "few": { "type": "string", "description": { "en": "The text of that finding; {missing} and {total} count the groups.", "fa": "متن همان یافته؛ {missing} و {total} شمار گروه‌ها هستند." } }
+      "few": { "$ref": "#/definitions/texts", "description": { "en": "The text of that finding; {missing} and {total} count the groups.", "fa": "متن همان یافته؛ {missing} و {total} شمار گروه‌ها هستند." } }
     } },
     "model.follows": { "type": "object", "description": { "en": "A row of this model for every active row of a platform table, added when the application starts.", "fa": "برای هر ردیفِ فعالِ یک جدولِ سکو یک ردیف از این مدل، که هنگامِ شروعِ برنامه اضافه می‌شود." }, "properties": {
       "field": { "type": "string", "description": { "en": "The lookup of the model to the one it follows.", "fa": "فیلد ارجاع مدل به مدلی که دنبال می‌کند." } },

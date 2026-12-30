@@ -29,7 +29,7 @@
       "pc-admin-manufacturers": {
         "use": "part-catalogue.reference-list",
         "with": { "page": "pc-admin-manufacturers", "one": "manufacturer", "oneFa": "سازنده", "en": "Manufacturers", "fa": "سازندگان" },
-        "columns": [{ "key": "name", "width": 320 }, { "key": "isLocal", "width": 140 }, { "key": "isWrong", "width": 120 }, { "key": "isActive", "width": 90 }],
+        "columns": [{ "key": "name", "width": 320 }, { "key": "isLocal" }, { "key": "isWrong", "width": 120 }, { "key": "isActive", "width": 90 }],
         "rows": { "fields": ["name", "isLocal", "isWrong", "isActive"], "search": ["name"], "sort": ["name"] }
       }
     },

@@ -16,7 +16,7 @@ public sealed record PersonSource(string Model, string? Kind, string? Scope, IRe
 
     public JsonObject? Where { get; init; }
     public IReadOnlyList<string> Facts { get; init; } = [];
-    public IReadOnlyDictionary<string, string> Words { get; init; } = new Dictionary<string, string>();
+    public IReadOnlyDictionary<string, (string En, string Fa)> Words { get; init; } = new Dictionary<string, (string En, string Fa)>();
 
     public string? GroupModel { get; init; }
 
@@ -25,7 +25,8 @@ public sealed record PersonSource(string Model, string? Kind, string? Scope, IRe
 
     public bool Grouped => Fields.ContainsKey("group");
 
-    public string Word(string name) => Words.GetValueOrDefault(name) ?? "";
+    /// <summary>A word in the language of the person who is signed in; a code is the same in both.</summary>
+    public string Word(string name) => !Words.TryGetValue(name, out var word) ? "" : EngineWords.IsPersian ? word.Fa : word.En;
 
     public static PersonSource? Parse(string model, JsonObject root)
     {
@@ -37,11 +38,15 @@ public sealed record PersonSource(string Model, string? Kind, string? Scope, IRe
         {
             Where = persons["where"]?.DeepClone() as JsonObject,
             Facts = (persons["facts"] as JsonArray ?? []).Select(Str).OfType<string>().ToList(),
-            Words = (persons["words"] as JsonObject ?? []).ToDictionary(w => w.Key, w => Str(w.Value) ?? "", StringComparer.Ordinal),
+            Words = (persons["words"] as JsonObject ?? []).ToDictionary(w => w.Key, w => Both(w.Value), StringComparer.Ordinal),
             GroupModel = named.GetValueOrDefault("group") is { } group ? Str(fields.FirstOrDefault(f => Str(f["slug"]) == group)?["target"]) : null,
             Tree = Str(fields.FirstOrDefault(f => On(f["tree"]))?["slug"]),
         };
     }
+
+    /// <summary>A word as it is written: { "en", "fa" }, or one text for both languages.</summary>
+    private static (string En, string Fa) Both(JsonNode? word)
+        => word is JsonObject both ? (Str(both["en"]) ?? "", Str(both["fa"]) ?? Str(both["en"]) ?? "") : (Str(word) ?? "", Str(word) ?? "");
 }
 
 /// <summary>One row of a source; a field the source does not name is null.</summary>

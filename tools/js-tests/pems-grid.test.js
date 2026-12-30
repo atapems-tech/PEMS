@@ -80,6 +80,7 @@ assert.deepStrictEqual([['input', 'j'], ['button', 'Enter'], ['a[href]', ' '], [
 
 // a day and its time follow the calendar and the digits of the page
 assert.strictEqual(Grid.plainText({ type: 'datetime' }, '2026-12-29T08:05:00'), '2026-12-29 08:05');
+assert.strictEqual(Grid.plainText({ type: 'month' }, '2026-12'), '2026-12');
 
 // "select all" reads every page of the query; the ids are posted in parts, and the first refusal stops the rest with its reason
 (async () => {

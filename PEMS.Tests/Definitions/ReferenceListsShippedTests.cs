@@ -14,6 +14,7 @@ public sealed class ReferenceListsShippedTests
     [InlineData("pc-admin-technical-classes", "part-catalogue.technical-class", "pc-admin", "PartCatalogue.Admin", "PartCatalogue.Admin")]
     [InlineData("pc-admin-commodity-groups", "part-catalogue.commodity-group", "pc-admin", "PartCatalogue.Admin", "PartCatalogue.Admin")]
     [InlineData("pc-admin-product-families", "part-catalogue.product-family", "pc-admin", "PartCatalogue.Admin", "PartCatalogue.Admin")]
+    [InlineData("pc-admin-suppliers", "part-catalogue.supplier", "pc-admin", "PartCatalogue.Admin", "PartCatalogue.Admin")]
     [InlineData("pc-admin-type-designations", "part-catalogue.type-designation", "pc-admin", "PartCatalogue.Admin", "PartCatalogue.Admin")]
     [InlineData("pc-admin-planning-methods", "part-catalogue.planning-method", "pc-admin", "PartCatalogue.Admin", "PartCatalogue.Admin")]
     [InlineData("pc-admin-stock-grades", "part-catalogue.stock-grade", "pc-admin", "PartCatalogue.Admin", "PartCatalogue.Admin")]
@@ -32,11 +33,13 @@ public sealed class ReferenceListsShippedTests
     }
 
     [Theory]
-    [InlineData("create")]
-    [InlineData("edit")]
-    public void The_compared_name_of_a_manufacturer_follows_its_name(string action)
+    [InlineData("pc-admin-manufacturers-create")]
+    [InlineData("pc-admin-manufacturers-edit")]
+    [InlineData("pc-admin-suppliers-create")]
+    [InlineData("pc-admin-suppliers-edit")]
+    public void The_compared_name_follows_the_name(string action)
     {
-        var save = ShippedDefinitions.Payload("action", $"pc-admin-manufacturers-{action}");
+        var save = ShippedDefinitions.Payload("action", action);
         var step = Assert.Single(save["parameters"]!["steps"]!.AsArray())!;
         Assert.Equal("PartCatalogue.Admin", (string?)save["permission"]);
         Assert.Equal(("field:name", "normalized-name"), ((string?)step["values"]!["compared"], (string?)step["parameters"]!["map"]!["compared"]));

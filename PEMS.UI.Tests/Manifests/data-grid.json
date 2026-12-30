@@ -48,6 +48,7 @@
                 "date",
                 "datetime",
                 "due-date",
+                "month",
                 "bool",
                 "badge",
                 "icon",

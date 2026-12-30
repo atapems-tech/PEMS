@@ -46,7 +46,20 @@
         ]
       },
       { "slug": "required-module", "title": { "fa": "ماژول مجوز", "en": "Permission module" }, "maxLength": 60 },
-      { "slug": "required-action", "title": { "fa": "مجوز لازم", "en": "Required permission" }, "maxLength": 60, "normalize": ["trim", "emptyNull"] },
+      {
+        "slug": "required-action",
+        "title": { "fa": "مجوز لازم", "en": "Required permission" },
+        "maxLength": 60,
+        "normalize": ["trim", "emptyNull"],
+        "choices": [
+          { "slug": "view", "value": "View", "title": { "en": "View", "fa": "مشاهده" } },
+          { "slug": "create", "value": "Create", "title": { "en": "Create", "fa": "ثبت" } },
+          { "slug": "review", "value": "Review", "title": { "en": "Review", "fa": "بررسی" } },
+          { "slug": "approve", "value": "Approve" },
+          { "slug": "admin", "value": "Admin", "title": { "en": "Administer", "fa": "مدیریت" } }
+        ],
+        "newValues": false
+      },
       { "slug": "role-name", "maxLength": 100, "normalize": ["trim", "emptyNull"] },
       {
         "slug": "scope-type",
@@ -73,7 +86,7 @@
           { "slug": "single-actor", "value": "SingleActor", "title": { "fa": "یک نفر", "en": "One person" } }
         ]
       },
-      { "slug": "positions", "title": { "en": "Positions", "fa": "پست‌ها" }, "maxLength": 500 }
+      { "slug": "positions", "title": { "en": "Positions", "fa": "سمت‌ها" }, "maxLength": 500 }
     ],
     "rules": {
       "validation": [
@@ -126,7 +139,7 @@
           { "key": "scopeValue", "width": 130 },
           "managerLevel",
           { "key": "strategy", "header": { "en": "Strategy", "fa": "روش انتخاب" } },
-          { "key": "positionNames", "header": { "en": "Positions", "fa": "پست‌ها" }, "width": 240 },
+          { "key": "positionNames", "header": { "en": "Positions", "fa": "سمت‌ها" }, "width": 240 },
           { "key": "isActive", "width": 90 }
         ],
         "width": 110,
@@ -135,7 +148,8 @@
           {
             "key": "cr",
             "label": { "en": "Add commodity responsible", "fa": "افزودن مسئول گروه" },
-            "url": "/f/pc-admin-add-commodity-responsible?responsibilityKey={raw.key}"
+            "url": "/f/pc-admin-add-commodity-responsible?responsibilityKey={raw.key}",
+            "showWhen": "row.kind == 'CommodityPosition'"
           }
         ],
         "buttonsWidth": 240,
@@ -220,7 +234,8 @@
             "where": { "id": "param:id" },
             "limit": 1,
             "as": { "positionIds": "positions" }
-          }
+          },
+          "pc-admin-role-choices": { "title": { "en": "Roles", "fa": "نقش‌ها" }, "permission": "PartCatalogue.Admin", "kind": "provider", "provider": "role-options" }
         },
         "fields": [
           {
@@ -232,8 +247,14 @@
             "reload": true
           },
           { "field": "kind", "maxLength": 50 },
-          { "field": "required-action", "maxLength": 50 },
-          { "field": "role-name", "label": { "en": "Role (optional)", "fa": "نقش (اختیاری)" } },
+          { "field": "required-action" },
+          {
+            "field": "role-name",
+            "label": { "en": "Role (optional)", "fa": "نقش (اختیاری)" },
+            "kind": "select",
+            "optionsFrom": "pc-admin-role-choices",
+            "searched": true
+          },
           { "field": "scope-type", "maxLength": 50 },
           { "field": "scope-value", "maxLength": 100, "placeholder": { "en": "comma separated ids", "fa": "شناسه‌ها با کاما" } },
           { "field": "manager-level" },
@@ -242,7 +263,7 @@
           {
             "name": "positionIds",
             "kind": "multiSelect",
-            "label": { "en": "Positions (first = highest priority)", "fa": "پست‌ها (اولی بالاترین اولویت)" },
+            "label": { "en": "Positions (first = highest priority)", "fa": "سمت‌ها (اولی بالاترین اولویت)" },
             "optionsFrom": "pc-admin-position-choices",
             "ordered": true
           }

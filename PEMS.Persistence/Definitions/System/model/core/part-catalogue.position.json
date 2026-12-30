@@ -19,7 +19,7 @@
     "access": { "everyone": ["read"], "rowAccess": { "default": "none", "rules": [{ "permission": "PartCatalogue.Admin" }] }, "derived": "none" },
     "sources": {
       "pc-admin-position-choices": {
-        "title": { "en": "Positions", "fa": "پست‌ها" },
+        "title": { "en": "Positions", "fa": "سمت‌ها" },
         "permission": "PartCatalogue.Admin",
         "kind": "provider",
         "provider": "record-options",
