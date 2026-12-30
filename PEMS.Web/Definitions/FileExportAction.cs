@@ -82,7 +82,7 @@ public sealed partial class FileExportAction(IServiceScopeFactory scopes) : Defi
     {
         null => "",
         JsonValue v when v.TryGetValue<string>(out var s) => (format is null ? DateText(s, culture) : FormattedDate(s, format)) ?? s,
-        JsonValue v when v.TryGetValue<bool>(out var b) => b ? "true" : "false",
+        JsonValue v when v.TryGetValue<bool>(out var b) => DefaultTexts.In(DefaultTexts.Text(b ? "engine.yes" : "engine.no"), culture.TwoLetterISOLanguageName),
         _ => value.ToJsonString().Trim('"'),
     };
 
