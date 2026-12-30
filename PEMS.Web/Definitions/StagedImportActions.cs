@@ -107,6 +107,20 @@ public abstract class StagedImportAction(IServiceScopeFactory scopes, string key
                 + $"({staged["decision"]} IS NULL OR {staged["decision"]} <> 'Rejected');",
             [batchId], ct) ?? 0, CultureInfo.InvariantCulture) > 0;
 
+    /// <summary>The status of the batch, read under a lock that the open transaction keeps: a commit, a reject and a discard of one batch wait for each other
+    /// and then see what the other did.</summary>
+    internal static async Task<string?> HeldStatusAsync(PEMSDbContext db, StagedImportTable batches, int batchId, CancellationToken ct)
+        => await RecordDb.ScalarAsync(db,
+            $"SELECT {batches["status"]} FROM {batches.Name} WITH (UPDLOCK) WHERE {batches["id"]} = @p0;", [batchId], ct) as string;
+
+    /// <summary>Runs <paramref name="work"/> with the held status (<see cref="HeldStatusAsync"/>) in one transaction.</summary>
+    protected static async Task<ActionOutcome> HeldAsync(IServiceProvider services, int batchId, Func<string?, Task<ActionOutcome>> work, CancellationToken ct)
+    {
+        var db = services.GetRequiredService<PEMSDbContext>();
+        var batches = await StagedImportTable.OfAsync(services.GetRequiredService<RecordModelRegistry>(), StagedImportStageAction.BatchRecordModel, ct);
+        return await RecordTransaction.RunAsync(db, async () => await work(await HeldStatusAsync(db, batches, batchId, ct)), ct);
+    }
+
     protected static async Task CloseAsync(IServiceProvider services, int batchId, string status, string? userName, CancellationToken ct)
     {
         var batches = await StagedImportTable.OfAsync(services.GetRequiredService<RecordModelRegistry>(), StagedImportStageAction.BatchRecordModel, ct);
@@ -181,16 +195,15 @@ public sealed class StagedImportDiscardAction(IServiceScopeFactory scopes) : Sta
         if (invocation.Parameters is not { } p) return ActionOutcome.Refused(EngineText("stagedImport.discardActionNotSetUp"));
         if (BatchId(invocation) is not { } batchId) return ActionOutcome.Refused(NoBatchId);
         using var scope = ActionScope.Open(Scopes);
-        var (batch, refusal) = await OpenBatchAsync(scope.ServiceProvider, invocation, batchId,
-            EngineText("stagedImport.youDoNotHavePermissionDiscard"), ct, StagedImportStageAction.BatchRecordModel);
-        if (refusal is not null) return ActionOutcome.Refused(refusal);
-        if (batch!.Is("Committed"))
-            return ActionOutcome.Refused(EngineText("stagedImport.committedBatchImmutableCannotDiscarded"));
-        if (batch.Is(StagedImportCommit.InReview))
-            return ActionOutcome.Refused(EngineText("stagedImport.someRowsBatchCommittedSo"));
-
-        await CloseAsync(scope.ServiceProvider, batchId, "Discarded", invocation.UserName, ct);
-        return Done(EngineText("stagedImport.importBatchDiscarded"), p, new() { ["id"] = Text(batchId) });
+        if ((await OpenBatchAsync(scope.ServiceProvider, invocation, batchId, EngineText("stagedImport.youDoNotHavePermissionDiscard"), ct,
+            StagedImportStageAction.BatchRecordModel)).Refusal is { } refusal) return ActionOutcome.Refused(refusal);
+        return await HeldAsync(scope.ServiceProvider, batchId, async status =>
+        {
+            if (status is "Committed") return ActionOutcome.Refused(EngineText("stagedImport.committedBatchImmutableCannotDiscarded"));
+            if (status is StagedImportCommit.InReview) return ActionOutcome.Refused(EngineText("stagedImport.someRowsBatchCommittedSo"));
+            await CloseAsync(scope.ServiceProvider, batchId, "Discarded", invocation.UserName, ct);
+            return Done(EngineText("stagedImport.importBatchDiscarded"), p, new() { ["id"] = Text(batchId) });
+        }, ct);
     }
 }
 
@@ -211,25 +224,28 @@ public sealed class StagedImportRejectAction(IServiceScopeFactory scopes) : Stag
             return ActionOutcome.Refused(EngineText("stagedImport.chooseAtMostRowsOr", MaxRows));
 
         using var scope = ActionScope.Open(Scopes);
-        var (batch, refusal) = await OpenBatchAsync(scope.ServiceProvider, invocation, batchId,
-            EngineText("stagedImport.youDoNotHavePermissionReject"), ct,
-            StagedImportStageAction.RowRecordModel);
-        if (refusal is not null) return ActionOutcome.Refused(refusal);
-        if (batch!.Status is "Committed" or "Discarded")
-            return ActionOutcome.Refused(EngineText("stagedImport.rowsCommittedOrDiscardedBatch"));
+        if ((await OpenBatchAsync(scope.ServiceProvider, invocation, batchId, EngineText("stagedImport.youDoNotHavePermissionReject"), ct,
+            StagedImportStageAction.RowRecordModel)).Refusal is { } refusal) return ActionOutcome.Refused(refusal);
+        return await HeldAsync(scope.ServiceProvider, batchId, status => status is "Committed" or "Discarded"
+            ? Task.FromResult(ActionOutcome.Refused(EngineText("stagedImport.rowsCommittedOrDiscardedBatch")))
+            : RejectAsync(scope.ServiceProvider, p, invocation.UserName, batchId, status, selection, ct), ct);
+    }
 
-        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        var staged = await StagedImportTable.OfAsync(scope.ServiceProvider.GetRequiredService<RecordModelRegistry>(), StagedImportStageAction.RowRecordModel,
+    private static async Task<ActionOutcome> RejectAsync(IServiceProvider services, JsonObject p, string? userName, int batchId, string? status,
+        StagedImportCommit.Selection selection, CancellationToken ct)
+    {
+        var db = services.GetRequiredService<PEMSDbContext>();
+        var staged = await StagedImportTable.OfAsync(services.GetRequiredService<RecordModelRegistry>(), StagedImportStageAction.RowRecordModel,
             ct);
-        var parameters = new List<object?> { invocation.UserName, batchId };
+        var parameters = new List<object?> { userName, batchId };
         var which = selection.Ids.Count > 0 ? $"{staged["id"]} IN ({string.Join(", ", selection.Ids.Select(i => RecordDb.Param(parameters, i)))})"
             : $"{staged["row-status"]} = {RecordDb.Param(parameters, selection.Status)}";
         var count = await RecordDb.ExecuteAsync(db,
             $"UPDATE {staged.Name} SET {staged["decision"]} = 'Rejected', {staged["row-action"]} = 'Reject', {staged["reviewed-by"]} = @p0, "
                 + $"{staged["reviewed-at"]} = SYSUTCDATETIME(), {staged.Stamp("@p0")} "
                 + $"WHERE {staged["batch"]} = @p1 AND {staged["committed-record-id"]} IS NULL AND {which};", parameters, ct);
-        if (batch.Is(StagedImportCommit.InReview) && !await PendingAsync(db, staged, batchId, ct))
-            await CloseAsync(scope.ServiceProvider, batchId, "Committed", invocation.UserName, ct);
+        if (status is StagedImportCommit.InReview && !await PendingAsync(db, staged, batchId, ct))
+            await CloseAsync(services, batchId, "Committed", userName, ct);
         return Done(EngineText("stagedImport.rowsRejected", count), p, new() { ["id"] = Text(batchId), ["rejected"] = Text(count) });
     }
 }

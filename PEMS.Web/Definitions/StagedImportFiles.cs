@@ -88,7 +88,7 @@ public static class StagedImportFiles
     {
         /// <summary>The staged-import-row fields <see cref="FromStaged"/> needs; all are on the shipped model today.</summary>
         public static readonly IReadOnlyList<string> StagedFields = ["row-number", "identity-key", "classification", "decision", "validation-errors",
-            "validation-errors-fa", "preview-title"];
+            "validation-errors-fa", "preview-title", "resolved-json"];
 
         /// <summary>A row of <c>staged-import-row</c>. The source row number and sheet are read from <c>source-row-number</c> and <c>sheet-name</c> when the
         /// row has them (IA3 adds those fields), else <c>row-number</c>.</summary>
@@ -96,15 +96,18 @@ public static class StagedImportFiles
         {
             static string? S(object? v) => v is null ? null : Convert.ToString(v, CultureInfo.InvariantCulture) is { Length: > 0 } s ? s : null;
             var number = S(row.GetValueOrDefault("source-row-number")) ?? S(row.GetValueOrDefault("row-number"));
-            string[] Texts(string field) => (S(row.GetValueOrDefault(field)) ?? "")
-                .Split("; ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            var (english, persian) = (Texts("validation-errors"), Texts("validation-errors-fa"));
-            var messages = english.Select((en, i) => Msg(en, persian.Length == english.Length ? persian[i] : en)).ToList();
+            var (inEnglish, inPersian) = (S(row.GetValueOrDefault("validation-errors")) ?? "", S(row.GetValueOrDefault("validation-errors-fa")) ?? "");
+            // a row staged before the line break has "; " between its messages, and so may one message have: then the counts of the two texts differ
+            static string[] Parts(string text) => text.Split(text.Contains(StagedImportClassifier.ClassifiedRow.Between, StringComparison.Ordinal)
+                ? StagedImportClassifier.ClassifiedRow.Between : "; ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            var (english, persian) = (Parts(inEnglish), Parts(inPersian));
+            var messages = persian.Length == 0 ? english.Select(en => Msg(en, en)).ToList()
+                : persian.Length == english.Length ? english.Zip(persian, (en, fa) => Msg(en, fa)).ToList() : [Msg(inEnglish, inPersian)];
             return new ReportRow(
                 int.TryParse(number, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) ? n : 0,
                 S(row.GetValueOrDefault("sheet-name")),
                 S(row.GetValueOrDefault("preview-title")) ?? S(row.GetValueOrDefault("identity-key")),
-                S(row.GetValueOrDefault("classification")) ?? "",
+                StagedImportCommit.StagedRow.FromStaged(row).Outcome,   // what the stage found; the classification is the word the profile gives it
                 string.Equals(S(row.GetValueOrDefault("decision")), "Include", StringComparison.OrdinalIgnoreCase),
                 messages);
         }
@@ -149,14 +152,21 @@ public static class StagedImportFiles
 
     private static Dictionary<string, TranslatableText> Statuses => new(StringComparer.OrdinalIgnoreCase)
     {
-        ["Valid"] = EngineText("stagedImport.valid"),
-        ["Invalid"] = EngineText("stagedImport.invalid"),
-        ["DuplicateInFile"] = EngineText("stagedImport.duplicateFile"),
-        ["DuplicateExisting"] = EngineText("stagedImport.alreadyExists"),
-        ["Committed"] = EngineText("stagedImport.committed2"),
+        [StagedImportClassifier.Outcomes.New] = EngineText("stagedImport.new"),
+        [StagedImportClassifier.Outcomes.Invalid] = EngineText("stagedImport.invalid"),
+        [StagedImportClassifier.Outcomes.Unresolved] = EngineText("stagedImport.notFound"),
+        [StagedImportClassifier.Outcomes.Ambiguous] = EngineText("stagedImport.moreThanOneMatch"),
+        [StagedImportClassifier.Outcomes.DuplicateInFile] = EngineText("stagedImport.duplicateFile"),
+        [StagedImportClassifier.Outcomes.Contradiction] = EngineText("stagedImport.contradictsAnotherRow"),
+        [StagedImportClassifier.Outcomes.DuplicateExisting] = EngineText("stagedImport.alreadyExists"),
+        [StagedImportClassifier.Outcomes.Existing] = EngineText("stagedImport.alreadyExists"),
+        [StagedImportClassifier.Outcomes.Conflict] = EngineText("stagedImport.differsFromRecord"),
+        [StagedImportClassifier.Outcomes.Update] = EngineText("stagedImport.changesRecord"),
+        [StagedImportClassifier.Outcomes.NoChange] = EngineText("stagedImport.noChange"),
+        [StagedImportClassifier.Outcomes.AlreadyAssigned] = EngineText("stagedImport.hasAnotherValue"),
     };
 
-    /// <summary>The fa+en text of a staged row status of the stage action; any other status (a profile's own) is shown as given.</summary>
+    /// <summary>The fa+en text of an outcome of the stage (<see cref="StagedImportClassifier.Outcomes"/>); any other word is shown as given.</summary>
     public static TranslatableText StatusText(string status) => Statuses.TryGetValue(status, out var t) ? t : TranslatableText.Literal(status);
 
     private static int HeaderRow(JsonObject p)

@@ -1436,7 +1436,14 @@
     "stagedImport.chooseRowsReject": { "en": "Choose the rows to reject.", "fa": "ردیف‌هایی را که رد می‌شوند انتخاب کنید." },
     "stagedImport.chooseXlsxOrCsvFile": { "en": "Choose an .xlsx or .csv file.", "fa": "یک فایل اکسل (.xlsx) یا CSV انتخاب کنید." },
     "stagedImport.commitActionNotSetUp": { "en": "The commit action is not set up.", "fa": "کنش ثبت نهایی درست تنظیم نشده است." },
-    "stagedImport.committed2": { "en": "Committed", "fa": "ثبت‌شده" },
+    "stagedImport.changesRecord": { "en": "Changes the record", "fa": "رکورد را تغییر می‌دهد" },
+    "stagedImport.contradictsAnotherRow": { "en": "Contradicts another row", "fa": "ناسازگار با ردیفی دیگر" },
+    "stagedImport.differsFromRecord": { "en": "Differs from the record", "fa": "متفاوت با رکورد موجود" },
+    "stagedImport.hasAnotherValue": { "en": "Already has another value", "fa": "از قبل مقدار دیگری دارد" },
+    "stagedImport.moreThanOneMatch": { "en": "More than one match", "fa": "بیش از یک مورد منطبق" },
+    "stagedImport.new": { "en": "New", "fa": "جدید" },
+    "stagedImport.noChange": { "en": "No change", "fa": "بدون تغییر" },
+    "stagedImport.notFound": { "en": "Not found", "fa": "پیدا نشد" },
     "stagedImport.committedBatchImmutableCannotDiscarded": {
       "en": "A committed batch is immutable and cannot be discarded.",
       "fa": "دسته‌ی ثبت‌نهایی‌شده تغییرناپذیر است و قابل لغو نیست."
@@ -1544,7 +1551,6 @@
       "en": "The uploaded file failed security validation.",
       "fa": "فایل بارگذاری‌شده در بررسی امنیتی رد شد."
     },
-    "stagedImport.valid": { "en": "Valid", "fa": "معتبر" },
     "stagedImport.valueCouldNotWorkedOut": { "en": "The value of '{0}' could not be worked out.", "fa": "مقدار «{0}» به دست نیامد." },
     "stagedImport.valueDoesNotFit": { "en": "The value of '{0}' does not fit.", "fa": "مقدار «{0}» معتبر نیست." },
     "stagedImport.valueWorkedOutDoesNot": {

@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore.Storage;
-using PEMS.Application.Imports;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
 
@@ -56,23 +55,20 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
     {
         _staged = await StagedImportTable.OfAsync(_registry, StagedImportStageAction.RowRecordModel, ct);
         _batches = await StagedImportTable.OfAsync(_registry, StagedImportStageAction.BatchRecordModel, ct);
-        var owned = _db.Database.CurrentTransaction is null;
-        var result = await RecordTransaction.RunAsync(_db, () => FollowAsync(selection), _ => _done, ct);
-        if (owned && result.StepErrors.Count > 0)
-        {
-            await StampErrorsAsync("validation-errors", "en", result.StepErrors);
-            // a customer's own definition may not have the field yet
-            if (_staged.Has("validation-errors-fa")) await StampErrorsAsync("validation-errors-fa", "fa", result.StepErrors);
-        }
-        return result;
+        return await RecordTransaction.RunAsync(_db, () => FollowAsync(selection), _ => _done, ct);
     }
 
-    private Task StampErrorsAsync(string field, string language, IReadOnlyList<ImportStepError> errors)
+    // the text fields of a staged row that say what is wrong with it; a customer's own definition may not have the Persian one yet
+    private IEnumerable<(string Column, string Language)> ErrorColumns
+        => new[] { ("validation-errors", "en"), ("validation-errors-fa", "fa") }.Where(f => _staged.Has(f.Item1)).Select(f => (_staged[f.Item1], f.Item2));
+
+    /// <summary>Every refused row keeps its reason, for the error report; its level stays, so it may be committed again when the cause is gone.</summary>
+    private async Task StampRefusedAsync()
     {
-        string Text(ImportStepError e)
-            => (e.Field is null ? "" : (RecordFields.Of(target, e.Field)?.Named(language) ?? e.Field) + ": ") + (language == "fa" ? e.Fa : e.En);
-        return StampAsync($"{_staged["level"]} = 'Error', {_staged[field]} = w.[value]",
-            errors.GroupBy(e => e.StagedRowId, Text).ToDictionary(g => g.Key, g => g.Last()));
+        if (_total.Refused.Count == 0) return;
+        foreach (var (column, language) in ErrorColumns)
+            await StampAsync(column + " = w.[value]",
+                _total.Refused.ToDictionary(r => r.Key, r => r.Value.Resolve(CultureInfo.GetCultureInfo(language))));
     }
 
     private Task StampAsync<T>(string set, IReadOnlyDictionary<int, T> values)
@@ -84,9 +80,7 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
     private async Task<StagedImportCommit.Result> FollowAsync(StagedImportCommit.Selection? selection)
     {
         // the batch is held first: a second commit of it waits here and then reads that it is done
-        if (await RecordDb.ScalarAsync(_db,
-            $"SELECT {_batches["status"]} FROM {_batches.Name} WITH (UPDLOCK) WHERE {_batches["id"]} = @p0;", [batchId],
-            ct) is "Committed" or "Discarded")
+        if (await StagedImportAction.HeldStatusAsync(_db, _batches, batchId, ct) is "Committed" or "Discarded")
             return StagedImportCommit.Result.Refused(EngineText("stagedImport.batchClosedByAnotherRequest"));
         var staged = await RecordDb.RowsAsync(_db,
             $"SELECT {_staged.Columns(StagedNames)} FROM {_staged.Name} WHERE {_staged["batch"]} = @p0 AND {_staged["committed-record-id"]} IS NULL ORDER BY "
@@ -102,7 +96,7 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
         foreach (var step in plan.Steps)
             if (await StepAsync(step, plan.UndoAllOnRefusal) is { } refused) return refused;
         _done = true;
-        return new(_total.Created, _total.Updated, _total.Skipped, _total.Refused, _total.Reasons, null, []);
+        return new(_total.Created, _total.Updated, _total.Skipped, _total.Refused.Count, _total.Refused.Values.Distinct().ToList(), null);
     }
 
     private async Task<TranslatableText?> PrepareAsync(StagedImportCommit.Planned plan)
@@ -151,6 +145,7 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
                 await CloseAsync();
                 if (await LinesAsync() is { } notLinked) return StagedImportCommit.Result.Refused(notLinked);
                 await FinishAsync();
+                await StampRefusedAsync();
                 await BatchAsync();
                 return null;
             default:
@@ -160,19 +155,15 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
 
     private async Task<TranslatableText?> RowAsync(StagedImportCommit.Step step, bool undoAll)
     {
-        _unit.Rows++;
-        if (_unit.Failed) return null;
         var row = _rows[step.RowId!.Value];
+        _unit.Rows.Add(row.Id);
+        if (_unit.Reason is not null) return null;
         if ((step.Kind == StagedImportCommit.Steps.Create ? await CreateAsync(row, step.ParentRowId)
             : await UpdateAsync(row, RecordLookups.Id(row.Stored["target-record-id"]))) is not { } reason) return null;
         reason = StagedImportCommit.RowReason(row.Stored, reason);
         if (undoAll) return reason;
         if (_unit.Savepoint is not null) await UndoUnitAsync(reason);
-        else
-        {
-            _unit.Refused++;
-            _unit.Reasons.Add(reason);
-        }
+        else _unit.Refused[row.Id] = reason;
         return null;
     }
 
@@ -180,13 +171,12 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
     {
         await Transaction.RollbackToSavepointAsync(_unit.Savepoint!, ct);
         _others.Forget(_unitMark);
-        _unit.Failed = true;
         _unit.Reason = reason;
     }
 
     private async Task CloseAsync()
     {
-        if (_unit.Waiting.Count > 0 && !_unit.Failed && await ActAsync(_unit.Waiting) is { } refused)
+        if (_unit.Waiting.Count > 0 && _unit.Reason is null && await ActAsync(_unit.Waiting) is { } refused)
             await UndoUnitAsync(StagedImportCommit.RowReason(_rows[_unit.Waiting[0].StagedId].Stored, refused));
         _total.Close(_unit, _keys);
         _unit = _total;
@@ -209,7 +199,9 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
     {
         if (_finished) return;
         _finished = true;
-        if (_total.Ids.Count > 0) await StampAsync(_staged["committed-record-id"] + " = CAST(w.[value] AS int)", _total.Ids);
+        if (_total.Ids.Count > 0)
+            await StampAsync(string.Concat(ErrorColumns.Select(e => e.Column + " = NULL, "))   // what refused it before is no longer true
+                + _staged["committed-record-id"] + " = CAST(w.[value] AS int)", _total.Ids);
         if (_total.Written.Count > 0) await RecordRollups.RefreshAsync(services, _db, target, _total.Written, _user, ct);
     }
 
@@ -223,7 +215,7 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
                 + $"{Added("skipped-rows", "@p4")}, {_batches["committed-by"]} = @p5, {_batches["committed-at"]} = SYSUTCDATETIME(), {_batches.Stamp("@p5")}",
             $"{_batches["id"]} = @p6",
             [pending ? StagedImportCommit.InReview
-                : "Committed", _total.Created + _total.Updated, _total.Created, _total.Updated, _total.Skipped + _total.Refused, _user, batchId],
+                : "Committed", _total.Created + _total.Updated, _total.Created, _total.Updated, _total.Skipped + _total.Refused.Count, _user, batchId],
             written.ToDictionary(n => n, _ => (object?)RecordAudit.AsStored, StringComparer.Ordinal),
             _user, ct);
     }
