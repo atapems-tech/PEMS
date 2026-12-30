@@ -1,3 +1,5 @@
+using PEMS.UI.Abstractions;
+
 namespace PEMS.Application.Migration;
 
 // The dry run of a data feed. The apply step runs the plan through the entity write actions (same writable fields, permissions and audit as the screens), so no
@@ -5,7 +7,7 @@ namespace PEMS.Application.Migration;
 
 public enum FeedRowAction { Add, Skip, Change, Refuse }
 
-public sealed record FeedRowPlan(int Row, string Key, FeedRowAction Action, IReadOnlyList<string> ChangedFields, string? Error);
+public sealed record FeedRowPlan(int Row, string Key, FeedRowAction Action, IReadOnlyList<string> ChangedFields, TranslatableText? Error);
 
 public sealed record FeedPlan(string Entity, string Mode, IReadOnlyList<FeedRowPlan> Rows)
 {
@@ -17,7 +19,7 @@ public static class FeedPlanner
     /// <summary>Modes: <c>append</c> adds rows whose key is new and skips the rest; <c>overwrite</c> replaces the values of a row with the same key (a row that
     /// already equals the package is skipped).</summary>
     public static FeedPlan Plan(string entity, string mode, IReadOnlyList<IReadOnlyDictionary<string, string?>> rows, IReadOnlyList<string> keyFields,
-        IReadOnlyDictionary<string, IReadOnlyDictionary<string, string?>> existing, Func<IReadOnlyDictionary<string, string?>, string?>? validate = null)
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, string?>> existing, Func<IReadOnlyDictionary<string, string?>, TranslatableText?>? validate = null)
     {
         if (mode is not ("append" or "overwrite" or "merge")) throw new ArgumentException($"Unknown feed mode '{mode}'.", nameof(mode));
         var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -27,8 +29,8 @@ public static class FeedPlanner
             var row = rows[i];
             var key = KeyOf(row, keyFields);
             if (key.Length == 0)
-                { plans.Add(new(i + 1, "", FeedRowAction.Refuse, [], "The row has no value for the key (" + string.Join(", ", keyFields) + ").")); continue; }
-            if (!seen.Add(key)) { plans.Add(new(i + 1, key, FeedRowAction.Refuse, [], "The key appears twice in the file.")); continue; }
+                { plans.Add(new(i + 1, "", FeedRowAction.Refuse, [], DefaultTexts.Format("package.rowNoKey", Joined(keyFields)))); continue; }
+            if (!seen.Add(key)) { plans.Add(new(i + 1, key, FeedRowAction.Refuse, [], DefaultTexts.Text("package.rowKeyTwice"))); continue; }
             if (validate?.Invoke(row) is { } error) { plans.Add(new(i + 1, key, FeedRowAction.Refuse, [], error)); continue; }
 
             if (!existing.TryGetValue(key, out var current)) { plans.Add(new(i + 1, key, FeedRowAction.Add, row.Keys.ToList(), null)); continue; }

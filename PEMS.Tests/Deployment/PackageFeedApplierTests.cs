@@ -5,6 +5,7 @@ using PEMS.Application.Definitions;
 using PEMS.Application.Migration;
 using PEMS.Domain.Entities;
 using PEMS.Tests.TestSupport;
+using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
 using PEMS.Web.Services;
 
@@ -54,18 +55,37 @@ public sealed class PackageFeedApplierTests
     private static Task<FeedApplyResult> Apply(PackageFeedApplier a, (PackageManifest Manifest, IReadOnlyDictionary<string, byte[]> Files) p, bool dryRun = false)
         => a.ApplyAsync(p.Manifest, p.Files, ["SystemAdmin"], dryRun);
 
+    private static (string En, string Fa) InBoth(TranslatableText text) => (DefaultTexts.In(text, "en"), DefaultTexts.In(text, "fa"));
+
     [Fact]
     public async Task A_feed_adds_its_rows_and_a_second_run_of_the_same_package_changes_nothing()
     {
         var package = Package("append", """[ { "Code": "D1", "Name": "One" }, { "Code": "D2", "Name": "Two" } ]""");
         var first = await Apply(Applier(), package);
-        Assert.True(first.Ok, first.Summary);
+        Assert.True(first.Ok, first.Summary.ToString());
         Assert.True(first.Written);
         Assert.Equal([("D1", "One"), ("D2", "Two")], await Rows());
         var again = await Apply(Applier(), package);
         Assert.True(again.Ok);
         Assert.Equal(2, again.DataSets[0].Skipped);                 // idempotent: both rows exist, nothing is added
         Assert.Equal(2, (await Rows()).Count);
+    }
+
+    [Fact]
+    public async Task The_result_and_the_refused_rows_are_told_in_both_languages()
+    {
+        var fed = await Apply(Applier(), Package("append", """[ { "Code": "D1", "Name": "One" } ]"""));
+        Assert.Equal(("Department (append): 1 added, 0 changed, 0 skipped, 0 refused.",
+            "Department (append): 1 ردیف افزوده شد، 0 ردیف تغییر کرد، 0 ردیف کنار گذاشته شد، 0 ردیف پذیرفته نشد."), InBoth(fed.Summary));
+
+        var refused = await Apply(Applier(), Package("append", """[ { "Code": "", "Name": "No key" }, { "Code": "D2", "Name": "Two", "Secret": "x" }, { "Code": "D2", "Name": "Again" } ]"""));
+        foreach (var why in refused.DataSets[0].Refused.Select(r => r.Error!).Append(refused.Error!))
+        {
+            var (en, fa) = InBoth(why);
+            Assert.DoesNotMatch("[؀-ۿ]", en);
+            Assert.Matches("[؀-ۿ]", fa);
+        }
+        Assert.Equal(3, refused.DataSets[0].Refused.Count);
     }
 
     [Fact]
@@ -87,8 +107,8 @@ public sealed class PackageFeedApplierTests
         Assert.False(result.Written);
         Assert.Empty(await Rows());                                                              // nothing was written
         var refused = result.DataSets[0].Refused;
-        Assert.Contains(refused, r => r.Row == 2 && r.Error!.Contains("'Secret'"));              // not a field a feed may write
-        Assert.Contains(refused, r => r.Row == 3 && r.Error!.Contains("twice"));                 // the key twice in the file
+        Assert.Contains(refused, r => r.Row == 2 && r.Error!.ToString().Contains("'Secret'"));   // not a field a feed may write
+        Assert.Contains(refused, r => r.Row == 3 && r.Error!.ToString().Contains("twice"));      // the key twice in the file
     }
 
     [Fact]
@@ -111,11 +131,11 @@ public sealed class PackageFeedApplierTests
         var add = Package("append", """[ { "Code": "D1", "Name": "One" } ]""");
         var denied = await Apply(Applier(create: false), add);
         Assert.False(denied.Ok);
-        Assert.Contains("may not add", denied.Error);
+        Assert.Equal(("You may not add Department rows.", "شما اجازه‌ی افزودن ردیف به Department را ندارید."), InBoth(denied.Error!));
         Assert.Empty(await Rows());
         await Apply(Applier(), add);
         var change = Package("overwrite", """[ { "Code": "D1", "Name": "Uno" } ]""");
-        Assert.Contains("may not change", (await Apply(Applier(edit: false), change)).Error);
+        Assert.Contains("may not change", (await Apply(Applier(edit: false), change)).Error!.ToString());
     }
 
     [Fact]
@@ -124,7 +144,7 @@ public sealed class PackageFeedApplierTests
         var manifest = new PackageManifest(1, PackageKind.Feed, null, "1.1.0", null, [], [new PackageDataSet("Users", "append", "data/Users.json", 1)], new Dictionary<string, string>(), "vendor-1", "sig");
         var result = await Applier().ApplyAsync(manifest, new Dictionary<string, byte[]> { ["data/Users.json"] = Encoding.UTF8.GetBytes("""{ "keyFields": ["Id"], "rows": [ { "Id": "1" } ] }""") }, ["SystemAdmin"]);
         Assert.False(result.Ok);
-        Assert.Contains("not one a feed may write", result.Error);
+        Assert.Contains("not an entity a feed may write", result.Error!.ToString());
     }
 
     [Theory]

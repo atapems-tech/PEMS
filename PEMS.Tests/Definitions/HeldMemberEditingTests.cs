@@ -291,7 +291,12 @@ public sealed class HeldMemberEditingTests
         var target = await HeldMemberWorld.ShippedAsync();
         var t = target.New();
         var alone = new DefinitionPackage(DefinitionPackage.CurrentFormat, DateTime.UtcNow, [item with { Kind = partKind, Key = partKey }]);
-        Assert.Contains((await t.Definitions.ImportAsync(alone, User)).Errors!, e => (e.Pointer, e.Code) == ("/items/0/kind", "unknown-kind"));
+        var problem = Assert.Single((await t.Definitions.ImportAsync(alone, User)).Errors!, e => (e.Pointer, e.Code) == ("/items/0/kind", "unknown-kind"));
+        var refused = await new PEMS.Web.Services.DefinitionPackages(new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build(), t.Definitions, t.Db)
+            .ImportAsync(new PEMS.Application.Migration.DefinitionPackageFile(null, null, new Dictionary<string, byte[]>(), alone.Items, null), User);
+        Assert.False(refused.Ok);
+        Assert.Contains(problem.In(persian: false), refused.Message.En, StringComparison.Ordinal);   // the reason stands in each language
+        Assert.Contains(problem.In(persian: true), refused.Message.Fa, StringComparison.Ordinal);
         var whole = await reader.Definitions.ExportAsync((await reader.RowAsync(kind, key)).Id, null);
         var imported = await t.Definitions.ImportAsync(whole.Value!, User);
         Assert.True(imported.Success, imported.Errors?.FirstOrDefault()?.Message ?? imported.Code);

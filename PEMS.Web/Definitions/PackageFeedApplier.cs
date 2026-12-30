@@ -11,11 +11,10 @@ namespace PEMS.Web.Definitions;
 /// <summary>What a feed run did, per data set: the plan (counts per action, rows with errors) and whether anything was written.</summary>
 public sealed record FeedDataSetResult(string Entity, string Mode, int Added, int Changed, int Skipped, IReadOnlyList<FeedRowPlan> Refused);
 
-public sealed record FeedApplyResult(bool Ok, bool Written, IReadOnlyList<FeedDataSetResult> DataSets, string? Error)
+public sealed record FeedApplyResult(bool Ok, bool Written, IReadOnlyList<FeedDataSetResult> DataSets, TranslatableText? Error)
 {
-    public string Summary => Error
-        ?? string.Join("; ", DataSets.Select(d => $"{d.Entity} ({d.Mode}): {d.Added} added, {d.Changed} changed, {d.Skipped} skipped"
-        + (d.Refused.Count > 0 ? $", {d.Refused.Count} refused" : "")));
+    public TranslatableText Summary => Error ?? Joined(" ", DataSets.Select(d =>
+        DefaultTexts.Format("package.fed", d.Entity, d.Mode, d.Added, d.Changed, d.Skipped, d.Refused.Count)));
 }
 
 public sealed class PackageFeedApplier(IServiceScopeFactory scopes, EntityCatalog catalog, IActionTransaction transaction)
@@ -51,28 +50,28 @@ public sealed class PackageFeedApplier(IServiceScopeFactory scopes, EntityCatalo
         foreach (var set in manifest.DataSets)
         {
             var entity = catalog.Get(set.Entity);
-            if (entity is not { IsWritten: true }) return new FeedApplyResult(false, false, results, $"The entity '{set.Entity}' is not one a feed may write.");
+            if (entity is not { IsWritten: true }) return new FeedApplyResult(false, false, results, DefaultTexts.Format("package.entityNotFed", set.Entity));
             (IReadOnlyList<string> keys, IReadOnlyList<IReadOnlyDictionary<string, string?>> rows) data;
             try { data = ReadDataFile(files[set.File]); }
-            catch (PackageRefusedException ex) { return new FeedApplyResult(false, false, results, $"{set.File}: {ex.Message}"); }
+            catch (PackageRefusedException ex) { return new FeedApplyResult(false, false, results, Joined(": ", [set.File, ex.Reason])); }
 
             if (await db.TableAsync(entity.Name, ct) is not { } table)
-                return new FeedApplyResult(false, false, results, $"The database has no table '{entity.Name}'.");
+                return new FeedApplyResult(false, false, results, DefaultTexts.Format("package.noTable", entity.Name));
             var planned = await PlanAsync(table, entity, set.Mode, data.keys, data.rows, ct);
             results.Add(new FeedDataSetResult(entity.Name, set.Mode, planned.Plan.Count(FeedRowAction.Add), planned.Plan.Count(FeedRowAction.Change),
                 planned.Plan.Count(FeedRowAction.Skip), planned.Plan.Rows.Where(r => r.Action == FeedRowAction.Refuse).ToList()));
             if (planned.Plan.Count(FeedRowAction.Add) > 0
                 && !await entity.MayWriteAsync(scope.ServiceProvider, entity.CreatePermission, roles, ct))
-                return new FeedApplyResult(false, false, results, $"You may not add {entity.Name} rows.");
+                return new FeedApplyResult(false, false, results, DefaultTexts.Format("package.mayNotAdd", entity.Name));
             if (planned.Plan.Count(FeedRowAction.Change) > 0
                 && !await entity.MayWriteAsync(scope.ServiceProvider, entity.EditPermission, roles, ct))
-                return new FeedApplyResult(false, false, results, $"You may not change {entity.Name} rows.");
+                return new FeedApplyResult(false, false, results, DefaultTexts.Format("package.mayNotChange", entity.Name));
             steps.Add(planned.Write);
         }
 
         var refused = results.Sum(r => r.Refused.Count);
         if (dryRun || (allOrNothing && refused > 0))
-            return new FeedApplyResult(refused == 0, false, results, refused > 0 && !dryRun ? $"{refused} row(s) were refused; nothing was written." : null);
+            return new FeedApplyResult(refused == 0, false, results, refused > 0 && !dryRun ? DefaultTexts.Format("package.nothingFed", refused) : null);
 
         var outcome = await transaction.RunAsync(async () =>
         {
@@ -80,7 +79,7 @@ public sealed class PackageFeedApplier(IServiceScopeFactory scopes, EntityCatalo
             return ActionOutcome.Done();
         }, ct);
         return outcome.Ok ? new FeedApplyResult(true, true, results, null)
-            : new FeedApplyResult(false, false, results, "The feed could not be written; nothing was changed.");
+            : new FeedApplyResult(false, false, results, DefaultTexts.Text("package.feedNotWritten"));
     }
 
     private static async Task<(FeedPlan Plan, Func<Task> Write)> PlanAsync(TableRows table, EntityRegistration entity, string mode,
@@ -96,8 +95,8 @@ public sealed class PackageFeedApplier(IServiceScopeFactory scopes, EntityCatalo
             c => (string?)EntityJson.Show(c.Value), StringComparer.Ordinal), StringComparer.Ordinal);
 
         var plan = FeedPlanner.Plan(entity.Name, mode, rows, keyFields, existing, row => row.Select(f =>
-            !entity.Writable.Contains(f.Key) && !keyFields.Contains(f.Key) ? $"'{f.Key}' is not a field a feed may write."
-                : !table.Columns.TryGetValue(f.Key, out var column) ? $"'{f.Key}' is not a field of {entity.Name}."
+            !entity.Writable.Contains(f.Key) && !keyFields.Contains(f.Key) ? DefaultTexts.Format("package.fieldNotFed", f.Key)
+                : !table.Columns.TryGetValue(f.Key, out var column) ? DefaultTexts.Format("package.fieldUnknown", f.Key, entity.Name)
                 : Refusal(column, f.Value)).FirstOrDefault(e => e is not null));
         async Task Write()
         {
@@ -113,12 +112,12 @@ public sealed class PackageFeedApplier(IServiceScopeFactory scopes, EntityCatalo
     }
 
     /// <summary>Why a column does not take a text; null when it does.</summary>
-    private static string? Refusal(TableColumn column, string? text)
+    private static TranslatableText? Refusal(TableColumn column, string? text)
         => EntityJson.Convert(column.Type, text) switch
         {
-            EntityJson.NotConvertible => $"'{column.Name}' has a value that does not fit.",
-            null when column is { IsRequired: true, IsText: true } => $"'{column.Name}' needs a value.",
-            string value when value.Length > column.MaxLength => $"'{column.Name}' is longer than {column.MaxLength} characters.",
+            EntityJson.NotConvertible => DefaultTexts.Format("package.valueDoesNotFit", column.Name),
+            null when column is { IsRequired: true, IsText: true } => DefaultTexts.Format("package.fieldNeedsValue", column.Name),
+            string value when value.Length > column.MaxLength => DefaultTexts.Format("package.valueTooLong", column.Name, column.MaxLength),
             _ => null,
         };
 

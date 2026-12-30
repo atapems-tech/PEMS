@@ -67,7 +67,7 @@ public static class MigrationPackage
     {
         var entries = Unzip(package);
 
-        if (!entries.TryGetValue(ManifestName, out var manifestBytes)) throw new PackageRefusedException("The package has no manifest.json.");
+        if (!entries.TryGetValue(ManifestName, out var manifestBytes)) throw new PackageRefusedException(DefaultTexts.Text("packageProblem.noManifest"));
         var manifestJson = Encoding.UTF8.GetString(manifestBytes);
         var manifest = ParseManifest(manifestJson);
 

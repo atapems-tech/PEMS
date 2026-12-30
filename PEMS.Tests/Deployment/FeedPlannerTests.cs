@@ -1,4 +1,5 @@
 using PEMS.Application.Migration;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Tests.Deployment;
 
@@ -37,10 +38,10 @@ public sealed class FeedPlannerTests
     public void A_missing_key_a_duplicate_key_and_a_failed_validation_are_refused_with_a_reason()
     {
         var plan = FeedPlanner.Plan("Department", "append", [Row(""), Row("D1", "A"), Row("d1", "B"), Row("D3", "bad")], ["Code"], Existing(),
-            r => r["Name"] == "bad" ? "The name is not allowed." : null);
+            r => r["Name"] == "bad" ? TranslatableText.Literal("The name is not allowed.") : null);
         Assert.Equal(new[] { FeedRowAction.Refuse, FeedRowAction.Add, FeedRowAction.Refuse, FeedRowAction.Refuse }, plan.Rows.Select(r => r.Action));
-        Assert.Contains("twice", plan.Rows[2].Error);
-        Assert.Equal("The name is not allowed.", plan.Rows[3].Error);
+        Assert.Contains("twice", plan.Rows[2].Error!.ToString());
+        Assert.Equal("The name is not allowed.", plan.Rows[3].Error!.ToString());
         Assert.True(plan.Count(FeedRowAction.Refuse) > 0);
     }
 
