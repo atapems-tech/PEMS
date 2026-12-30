@@ -567,14 +567,16 @@
                     "icon": "bi-send",
                     "primary": true,
                     "modal": true,
-                    "when": "canSubmit"
+                    "when": "canSubmit",
+                    "permission": "Contracts.Edit"
                   },
                   {
                     "label": { "en": "Record a discipline review", "fa": "ثبت بررسی دیسیپلین" },
                     "href": "/f/contract-record-discipline-review?contractId={{contractId}}",
                     "icon": "bi-ui-checks",
                     "modal": true,
-                    "when": "canDecide"
+                    "when": "canDecide",
+                    "permission": "Contracts.Edit"
                   },
                   {
                     "label": { "en": "Final approve", "fa": "تأیید نهایی" },
@@ -582,14 +584,16 @@
                     "icon": "bi-check2-circle",
                     "primary": true,
                     "modal": true,
-                    "when": "canDecide"
+                    "when": "canDecide",
+                    "permission": "Contracts.Approve"
                   },
                   {
                     "label": { "en": "Reject (back to draft)", "fa": "رد (بازگشت به پیش‌نویس)" },
                     "href": "/f/contract-reject?contractId={{contractId}}",
                     "icon": "bi-x-circle",
                     "modal": true,
-                    "when": "canDecide"
+                    "when": "canDecide",
+                    "permission": "Contracts.Approve"
                   },
                   {
                     "label": { "en": "Sign contract", "fa": "امضای قرارداد" },
@@ -597,7 +601,8 @@
                     "icon": "bi-pen",
                     "primary": true,
                     "modal": true,
-                    "when": "canSign"
+                    "when": "canSign",
+                    "permission": "Contracts.Approve"
                   },
                   {
                     "label": { "en": "Mark effective", "fa": "اجراپذیر کردن" },
@@ -605,7 +610,8 @@
                     "icon": "bi-play-circle",
                     "primary": true,
                     "modal": true,
-                    "when": "canMarkEffective"
+                    "when": "canMarkEffective",
+                    "permission": "Contracts.Approve"
                   },
                   {
                     "label": { "en": "Complete contract", "fa": "تکمیل قرارداد" },
@@ -613,28 +619,32 @@
                     "icon": "bi-flag",
                     "primary": true,
                     "modal": true,
-                    "when": "canComplete"
+                    "when": "canComplete",
+                    "permission": "Contracts.Approve"
                   },
                   {
                     "label": { "en": "Request a value change", "fa": "درخواست تغییر مبلغ" },
                     "href": "/f/contract-request-revision?contractId={{contractId}}",
                     "icon": "bi-arrow-left-right",
                     "modal": true,
-                    "when": "canExecute"
+                    "when": "canExecute",
+                    "permission": "Contracts.Edit"
                   },
                   {
                     "label": { "en": "Issue NTP", "fa": "صدور NTP" },
                     "href": "/f/contract-issue-ntp?contractId={{contractId}}",
                     "icon": "bi-megaphone",
                     "modal": true,
-                    "when": "canExecute"
+                    "when": "canExecute",
+                    "permission": "Contracts.Approve"
                   },
                   {
                     "label": { "en": "Schedule kick-off", "fa": "برنامه‌ریزی آغاز به کار" },
                     "href": "/f/contract-schedule-kickoff?contractId={{contractId}}",
                     "icon": "bi-calendar-event",
                     "modal": true,
-                    "when": "canExecute"
+                    "when": "canExecute",
+                    "permission": "Contracts.Edit"
                   },
                   {
                     "label": { "en": "New ITP", "fa": "ITP جدید" },
@@ -648,14 +658,16 @@
                     "label": { "en": "Add document", "fa": "افزودن سند" },
                     "href": "/f/contract-add-document?contractId={{contractId}}",
                     "icon": "bi-paperclip",
-                    "modal": true
+                    "modal": true,
+                    "permission": "Contracts.Edit"
                   },
                   {
                     "label": { "en": "Terminate contract", "fa": "فسخ قرارداد" },
                     "href": "/f/contract-terminate?contractId={{contractId}}",
                     "icon": "bi-slash-circle",
                     "modal": true,
-                    "when": "canTerminate"
+                    "when": "canTerminate",
+                    "permission": "Contracts.Approve"
                   }
                 ]
               }

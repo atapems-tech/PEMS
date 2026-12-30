@@ -564,12 +564,19 @@
                   }
                 ],
                 "actions": [
-                  { "label": { "en": "Change status", "fa": "تغییر وضعیت" }, "href": "/f/mr-change-status?mrId={{mrId}}", "icon": "bi-arrow-repeat", "modal": true },
+                  {
+                    "label": { "en": "Change status", "fa": "تغییر وضعیت" },
+                    "href": "/f/mr-change-status?mrId={{mrId}}",
+                    "icon": "bi-arrow-repeat",
+                    "modal": true,
+                    "permission": "MaterialRequisition.Edit"
+                  },
                   {
                     "label": { "en": "Add quotation (MRQ)", "fa": "افزودن استعلام (MRQ)" },
                     "href": "/f/mr-add-quotation?mrId={{mrId}}",
                     "icon": "bi-plus-lg",
-                    "modal": true
+                    "modal": true,
+                    "permission": "MaterialRequisition.Edit"
                   },
                   {
                     "label": { "en": "Create PO", "fa": "ایجاد سفارش خرید" },

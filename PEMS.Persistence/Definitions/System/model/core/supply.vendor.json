@@ -382,7 +382,8 @@
                     "label": { "en": "Set qualification", "fa": "تعیین صلاحیت" },
                     "href": "/f/vendor-qualification?id={{vendorId}}",
                     "icon": "bi-patch-check",
-                    "modal": true
+                    "modal": true,
+                    "permission": "Vendors.Edit"
                   },
                   { "label": { "en": "Edit vendor", "fa": "ویرایش فروشنده" }, "href": "/f/vendor/{{vendorId}}", "icon": "bi-pencil", "primary": true }
                 ]
