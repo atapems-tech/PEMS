@@ -91,8 +91,25 @@ public static partial class RecordAllocations
             ["posted"] = Invocation.Values.AsRoot(), ["step"] = Step,
         };
 
-        public ActionOutcome Refuse(string key, params (string Name, object? Value)[] fill)
-            => ActionOutcome.Refused(Text(Effect, key, fill.ToDictionary(f => f.Name, f => Shown(f.Value), StringComparer.Ordinal)));
+        /// <summary>The refusal <paramref name="key"/>; <c>line</c>, the id of a line, is said by the title of the line.</summary>
+        public async Task<ActionOutcome> RefuseAsync(string key, params (string Name, object? Value)[] fill)
+        {
+            var said = fill.ToDictionary(f => f.Name, f => Shown(f.Value), StringComparer.Ordinal);
+            if (fill.FirstOrDefault(f => f.Name == "line").Value is int line) said["line"] = await TitleAsync(line);
+            return ActionOutcome.Refused(Text(Effect, key, said));
+        }
+
+        private async Task<string?> TitleAsync(int line)
+            => await ModelAsync(this, Effect["lines"]) is { } model && await RecordFields.RowAsync(Db, model, line, Ct) is { } row
+                && await WordAsync(model, model.TitleField, row.GetValueOrDefault(model.TitleField ?? "")) is { Length: > 0 } title ? title : Shown(line);
+
+        /// <summary>A value of a field as the user of the step reads it; null for a row that user may not see.</summary>
+        public async Task<string?> WordAsync(RecordModel model, string? field, object? value)
+        {
+            var text = Shown(value is DBNull ? null : value);
+            return text is null ? null : (await RecordLookups.WordsAsync(Services, Db, model, field, [text], Invocation.Roles, Invocation.UserName,
+                Invocation.Culture, Ct)).GetValueOrDefault(text) ?? (model.Field(field)?.Type == "lookup" ? null : text);
+        }
     }
 
     private static ActionOutcome NotSetUp => ActionOutcome.Refused(EngineText("engine.workflowNotSetUp"));
@@ -209,7 +226,7 @@ public static partial class RecordAllocations
             filter.Equal(name, converted);
         }
         var rows = await RowsAsync(run, model, filter.Sql, parameters, 20);
-        if (rows.Count > 1) return (model, null, run.Refuse("ambiguous", ("line", lineId), ("ids", string.Join(", ", rows.Select(r => Shown(r["id"]))))));
-        return (model, rows.FirstOrDefault(), null);
+        return rows.Count <= 1 ? (model, rows.FirstOrDefault(), null)
+            : (model, null, await run.RefuseAsync("ambiguous", ("line", lineId), ("ids", string.Join(", ", rows.Select(r => Shown(r["id"]))))));
     }
 }

@@ -10,6 +10,33 @@ namespace PEMS.Web.Definitions;
 /// <summary>The texts of the rows a lookup points to: titles, choices and the values of a label.</summary>
 public static partial class RecordLookups
 {
+    /// <summary>What the reader sees for values of a field: the title of a choice, a status or the row a lookup points to. A value of another field, or of a
+    /// row the reader may not see, has no word.</summary>
+    internal static async Task<IReadOnlyDictionary<string, string>> WordsAsync(IServiceProvider services, PEMSDbContext db, RecordModel type, string? name,
+        IEnumerable<string> values, IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
+    {
+        const string word = ":word";
+        var field = type.Field(name);
+        var rows = values.Distinct(StringComparer.Ordinal).Select(v => new Dictionary<string, object?>(StringComparer.Ordinal) { [name ?? ""] = v }).ToList();
+        if (field?.Choices is not null)
+        {
+            var titles = await TitlesAsync(services, db, type, field, "", rows, roles, culture, ct);
+            foreach (var row in rows) row[word] = Labelled(row[field.Name], titles);
+        }
+        else if (field?.Type is "choice" or "status" or "lookup")
+        {
+            var lookup = new JsonObject { ["name"] = word, ["field"] = field.Name };
+            if (field.Type == "lookup")
+            {
+                if (await services.GetRequiredService<RecordModelRegistry>().GetAsync(field.Target, ct) is not { } target) return new Dictionary<string, string>();
+                lookup["label"] = field.TargetLabel ?? target.TitleField ?? "id";
+            }
+            await ApplyOneAsync(services, db, type, lookup, rows, roles, userName, culture, ct);
+        }
+        return rows.Where(r => EntityJson.Show(r.GetValueOrDefault(word)).Length > 0)
+            .ToDictionary(r => (string)r[field!.Name]!, r => EntityJson.Show(r[word]), StringComparer.Ordinal);
+    }
+
     private static async Task<IReadOnlyDictionary<string, object?>> TitlesAsync(IServiceProvider services, PEMSDbContext db, RecordModel type,
         RecordField source, string label,
         IReadOnlyList<Dictionary<string, object?>> rows, IReadOnlyCollection<string> roles, string culture, CancellationToken ct)

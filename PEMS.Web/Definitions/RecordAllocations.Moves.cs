@@ -126,7 +126,7 @@ public static partial class RecordAllocations
             var (balanceModel, balance, refused) = await BalanceAsync(run, run.Context(line, null, null, needed), lineId);
             if (refused is not null) return refused;
             if (balance is null || !await MoveAsync(run, balanceModel!, balance, 0m, needed, false))
-                return run.Refuse("short", ("line", lineId), ("quantity", needed));
+                return await run.RefuseAsync("short", ("line", lineId), ("quantity", needed));
 
             var context = run.Context(line, null, balance, needed);
             if (Written(run, spec.Model, spec.Values, context) is not { } allocation) return NotSetUp;
