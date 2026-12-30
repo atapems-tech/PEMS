@@ -79,9 +79,9 @@ public sealed class RecordWritesTests
             Fields = [.. withRollup.Fields, new RecordField("lines", "number", Required: true) { Rollup = new RecordRollup("desk.line", "ticket", "count", null, null) }],
         };
         Assert.Null(RecordWrites.CheckRequired(withRollup, null, new Dictionary<string, object?> { ["subject"] = "Printer", ["priority"] = 2 }, onlyMapped: false));
-        // no map (a flow effect): the refusal names the field for the form
+        // no map (a flow effect): the refusal names the field by its title
         var missing = RecordWrites.CheckRequired(withRollup, null, new Dictionary<string, object?> { ["subject"] = "Printer" }, onlyMapped: false);
-        Assert.Equal("'priority' is required.", missing!.FormError!.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")));
+        Assert.Equal("'Priority' is required.", missing!.FormError!.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")));
     }
 
     [Fact]

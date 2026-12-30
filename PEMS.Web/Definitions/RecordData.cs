@@ -6,6 +6,7 @@ using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Definitions;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
@@ -203,6 +204,18 @@ public static class RecordFields
     };
 
     public static RecordField? Of(RecordModel type, string? name) => name is null ? null : type.Field(name) ?? SystemOf(type).GetValueOrDefault(name);
+
+    /// <summary>What a message calls the field <paramref name="name"/> of a model: its title, never its slug while it has one.</summary>
+    public static TranslatableText Label(RecordModel type, string name) => Of(type, name)?.Named() ?? TranslatableText.Literal(name);
+
+    /// <summary><see cref="Label"/> of a field or of <c>lookup.field</c>, which is said as "Project (Code)".</summary>
+    public static async Task<TranslatableText> LabelAsync(IServiceProvider services, RecordModel type, string path, CancellationToken ct)
+    {
+        var parts = path.Split('.');
+        if (parts.Length != 2 || type.Field(parts[0]) is not { } lookup) return Label(type, path);
+        return await services.GetRequiredService<RecordModelRegistry>().GetAsync(lookup.Target, ct) is { } target && Of(target, parts[1]) is { } field
+            ? Msg($"{lookup.Named("en")} ({field.Named("en")})", $"{lookup.Named("fa")} ({field.Named("fa")})") : lookup.Named();
+    }
 
     /// <summary>Every column of a row: the system columns, then the fields.</summary>
     public static IReadOnlyList<string> All(RecordModel type) => SystemOf(type).Keys.Concat(type.Fields.Select(f => f.Name)).ToList();

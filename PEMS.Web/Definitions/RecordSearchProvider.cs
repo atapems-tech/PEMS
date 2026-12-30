@@ -173,8 +173,8 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
     private static bool IsCode(RecordSearchSpec spec, string field) => spec.Typed?.Codes.Contains(field) == true;
     private static string Bare(string text) => string.Concat(RecordSearchWords.Split(text));
 
-    private async Task<List<Dictionary<string, object?>>> ReadAsync(RecordModel type, RecordSearchSpec spec, Columns columns, string term, bool open, int? projectId,
-        Action<RecordFilter>? narrow, CancellationToken ct)
+    private async Task<List<Dictionary<string, object?>>> ReadAsync(RecordModel type, RecordSearchSpec spec, Columns columns, string term, bool open,
+        int? projectId, Action<RecordFilter>? narrow, CancellationToken ct)
     {
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);

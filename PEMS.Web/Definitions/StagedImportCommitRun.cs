@@ -187,10 +187,10 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
         foreach (var (id, field, text) in _total.Lines)
         {
             if (await StagedImportRelations.LineIdAsync(_db, target, _lookups, field, text, ct) is not { } named)
-                return EngineText("stagedImport.notWrittenSoNothingCommitted", field, text);
+                return EngineText("stagedImport.notWrittenSoNothingCommitted", RecordFields.Label(target, field), text);
             if (await RecordFields.RowAsync(_db, target, id, ct) is not { } current) continue;
             if (await RecordWrites.UpdateAsync(services, _db, target, id, current, new(StringComparer.Ordinal) { [field] = named }, _user, ct) is { } refused)
-                return StagedImportRuns.Reason(refused);
+                return StagedImportRuns.Reason(refused, target);
         }
         return null;
     }

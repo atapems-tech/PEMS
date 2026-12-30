@@ -16,6 +16,9 @@ public sealed record RecordField(string Name, string Type, int? MaxLength = null
     /// <summary>What a message calls the field in a language (<c>en</c>, <c>fa</c>); its name when it has no title.</summary>
     public string Named(string language) => Str((Title as JsonObject)?[language]) is { Length: > 0 } title ? title : Name;
 
+    /// <summary>What a message calls the field, in both languages.</summary>
+    public TranslatableText Named() => Msg(Named("en"), Named("fa"));
+
     /// <summary>The CLR type a posted value is converted to (the same conversion as the entity handlers).</summary>
     public System.Type ClrType => Type switch
     {

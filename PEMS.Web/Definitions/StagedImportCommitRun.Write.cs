@@ -51,7 +51,7 @@ internal sealed partial class StagedImportCommitRun
         // The record write pipeline of a form (defaults, compute, required, rules, unique, numbering, history), in this commit's transaction; the rollups
         // once at the end
         if (await RecordWrites.CreateRowAsync(services, _db, target, values, _user, invocation.Roles, null, _flow, StagedImportRuns.RuleSet(p),
-            rollups: false, ct) is { } refused) return StagedImportRuns.Reason(refused);
+            rollups: false, ct) is { } refused) return StagedImportRuns.Reason(refused, target);
         var id = Number(values["id"]);
         if (await WriteGroupsAsync(payload, id, values, update: false) is { } notWritten) return notWritten;
         if (await PostAsync(row, payload, id, values) is { } notPosted) return notPosted;
@@ -93,7 +93,7 @@ internal sealed partial class StagedImportCommitRun
             foreach (var name in creates?.Keys ?? []) if (merged.TryGetValue(name, out var made)) changes[name] = made;
             // the update pipeline of a form (required of the changed fields, compute, rules, unique, rollups), in this commit's transaction
             if (changes.Count > 0 && await RecordWrites.UpdateAsync(services, _db, target, id, current, changes, _user, ct) is { } refused)
-                return StagedImportRuns.Reason(refused);
+                return StagedImportRuns.Reason(refused, target);
             if (row.Payload is not null && (await WriteGroupsAsync(row.Payload, id, merged, update: true)
                 ?? await PostAsync(row, row.Payload, id, merged)) is { } notWritten) return notWritten;
             Written(row, id, lines);

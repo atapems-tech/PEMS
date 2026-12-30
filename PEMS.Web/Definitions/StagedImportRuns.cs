@@ -287,9 +287,12 @@ public static class StagedImportRuns
         return (id, Math.Clamp(Returned(run.Done) ?? rows.Count, 0, rows.Count), null);
     }
 
-    /// <summary>The reason of a refused write: its form error, then its field errors, each with its field.</summary>
-    internal static TranslatableText Reason(ActionOutcome refused)
-        => RefusalTexts.Join([refused.FormError, .. (refused.FieldErrors ?? new Dictionary<string, TranslatableText>())
-            .Select(e => Msg(e.Key + ": " + e.Value.Resolve(CultureInfo.GetCultureInfo("en")),
-                e.Key + ": " + e.Value.Resolve(CultureInfo.GetCultureInfo("fa"))))]) ?? EngineText("stagedImport.rowNotWritten");
+    /// <summary>The reason of a refused write: its form error, then its field errors, each with the title of its field in <paramref name="type"/>.</summary>
+    public static TranslatableText Reason(ActionOutcome refused, RecordModel? type = null)
+    {
+        string Said(string field, TranslatableText why, string language)
+            => ((type is null ? null : RecordFields.Of(type, field)?.Named(language)) ?? field) + ": " + why.Resolve(CultureInfo.GetCultureInfo(language));
+        return RefusalTexts.Join([refused.FormError, .. (refused.FieldErrors ?? new Dictionary<string, TranslatableText>())
+            .Select(e => Msg(Said(e.Key, e.Value, "en"), Said(e.Key, e.Value, "fa")))]) ?? EngineText("stagedImport.rowNotWritten");
+    }
 }

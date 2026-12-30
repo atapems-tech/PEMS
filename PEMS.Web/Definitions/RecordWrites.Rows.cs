@@ -127,7 +127,7 @@ public static partial class RecordWrites
             var parts = path.Split('.');
             values[path] = await TokenAsync(services, db, type, row, parts[0], parts[1], ct);
             if (values[path].Length > 0) continue;
-            var text = EngineText("record.numberNeedsValueWhichEmpty", path);
+            var text = await RecordNumbers.EmptyAsync(services, type, path, ct);
             return (Refusal(parameters, parts[0], text), null);
         }
         return (null, values);

@@ -28,11 +28,11 @@ public static partial class RecordWrites
         if (!field.RequireActive || newValue is null or "" || RecordWriteAction.Same(newValue, oldValue)) return null;
         if (targetRow is null) return NoSuchRow(field);
         return targetRow.GetValueOrDefault("is-active") is false
-            ? EngineText("record.rowChosenNotActive", field.Name) : null;
+            ? EngineText("record.rowChosenNotActive", field.Named()) : null;
     }
 
     private static TranslatableText NoSuchRow(RecordField field)
-        => EngineText("record.rowChosenDoesNotExist", field.Name);
+        => EngineText("record.rowChosenDoesNotExist", field.Named());
 
     /// <summary>The <see cref="LookupsExist"/> step: each lookup of <paramref name="row"/> that requires an active row and changed from
     /// <paramref name="current"/> (null on create) is read from its target (<see cref="RecordFields.RowAsync"/>, as the rules' lookups).</summary>
@@ -94,7 +94,7 @@ public static partial class RecordWrites
             if (onlyMapped && !row.ContainsKey(name) && !named.Contains(name)) continue;
             if (row.GetValueOrDefault(name) is not (null or "")) continue;
             var formField = FormField(parameters, name);
-            missing.Add((formField, formField is null ? EngineText("engine.required", name) : RefusalTexts.Required));
+            missing.Add((formField, formField is null ? EngineText("engine.required", RecordFields.Label(type, name)) : RefusalTexts.Required));
         }
         return ActionOutcome.RefusedAll(missing);
     }
@@ -109,7 +109,7 @@ public static partial class RecordWrites
     {
         var settings = await ComputedSettings.ReadAsync(services, db, type, row, ct);   // computed fields that read settings
         return RecordComputed.Apply(type, row, userName, Clock.Today, settings) is { } field
-            ? ActionOutcome.Refused(EngineText("record.computedValueCouldNotWorked", field))
+            ? ActionOutcome.Refused(EngineText("record.computedValueCouldNotWorked", RecordFields.Label(type, field)))
             : null;
     }
 
