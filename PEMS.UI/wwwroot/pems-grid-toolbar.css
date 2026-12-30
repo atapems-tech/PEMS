@@ -77,7 +77,6 @@
 .pems-grid__pager[hidden] { display: none; }
 .pems-grid__pg-btn { inline-size: 1.75rem; block-size: 1.75rem; padding: 0; display: inline-flex; align-items: center; justify-content: center;
     border-radius: 6px; }
-[dir="rtl"] .pems-grid__pg-btn > i { display: inline-block; transform: scaleX(-1); }
 .pems-grid__pg-info { font-variant-numeric: tabular-nums; min-inline-size: 3rem; text-align: center; }
 .pems-grid__pg-label { white-space: nowrap; margin-inline-start: 0.5rem; }
 .pems-grid__pg-size { inline-size: auto; min-inline-size: 4.5rem; block-size: 1.75rem; padding-block: 0.1rem; padding-inline-start: 0.55rem;

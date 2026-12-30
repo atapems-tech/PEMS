@@ -3965,6 +3965,9 @@
       "en": "Reference",
       "fa": "شناسه‌ی پیگیری"
     },
+    "ui.sidebar.label": { "en": "Main menu", "fa": "منوی اصلی" },
+    "ui.stepper.done": { "en": "Done", "fa": "انجام‌شده" },
+    "ui.stepper.rejected": "states.rejected",
     "ui.stepDiagram.add": {
       "en": "Add what comes after",
       "fa": "افزودن آنچه پس از این می‌آید"

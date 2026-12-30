@@ -90,11 +90,6 @@ main.pems-content:focus { outline: none; }
 [data-theme="dark"] .pems-search input::placeholder { color: var(--pems-text-faint); }
 .pems-text-xs { font-size: 11px; }
 .pems-toasts { z-index: 1080; }
-/* an arrow points the other way from right to left */
-[dir="rtl"] .bi-chevron-right::before { content: "\f284"; }
-[dir="rtl"] .bi-chevron-left::before { content: "\f285"; }
-[dir="rtl"] .bi-arrow-right::before { content: "\f12f"; }
-[dir="rtl"] .bi-arrow-left::before { content: "\f130"; }
 [dir="rtl"] .pems-search input, [dir="rtl"] .form-control[type="search"] { text-align: start; }
 /* a page in a dialog or a pane: its content alone. The layout says it, or the dialog where the browser does not tell the server */
 [data-framed="true"] :is(.pems-topbar, .pems-sidebar) { display: none !important; }

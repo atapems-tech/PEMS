@@ -100,6 +100,7 @@ public sealed class DefinedPageInputsTests
         var html = Render("language-switch", "{" + languages + ",\"returnUrl\":\"/p/home?a=1\"}", "fa");
         Assert.Matches("active\"[^>]*culture=fa&returnUrl=%2Fp%2Fhome%3Fa%3D1", html);
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "aria-current"));
+        Assert.Matches("active\"[^>]*culture=fa[^>]* aria-current=\"true\"", Render("language-switch", "{" + languages + ",\"variant\":\"menu\",\"label\":\"L\"}", "fa"));
         Assert.DoesNotContain("evil", Render("language-switch", "{" + languages + ",\"returnUrl\":\"https://evil.example\"}"));
     }
 }

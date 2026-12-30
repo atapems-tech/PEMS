@@ -33,7 +33,6 @@
         var rail = box.querySelector(':scope > .pems-mailbox__rail');
         if (!rail || rail.querySelector('.pems-mailbox__rail-toggle') || !window.PemsTemplate) return;
         var btn = window.PemsTemplate.clone('mailbox-rail-toggle'), icon = btn.querySelector('[data-slot="icon"]');
-        var isRtl = document.documentElement.dir.toLowerCase() === 'rtl';
 
         function applyRail(collapsed) {
             box.classList.toggle('is-rail-collapsed', collapsed);
@@ -41,7 +40,7 @@
             var tip = btn.getAttribute(collapsed ? 'data-label-expand' : 'data-label-collapse');
             btn.setAttribute('aria-label', tip);
             btn.setAttribute('title', tip);
-            icon.className = 'bi bi-chevron-double-' + (collapsed === isRtl ? 'left' : 'right');
+            icon.className = 'bi bi-chevron-double-' + (collapsed ? 'right' : 'left');
         }
 
         rail.querySelectorAll('.pems-sidenav__item:not([title])').forEach(function (a) {

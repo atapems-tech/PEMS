@@ -197,6 +197,10 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, .form-control:focus-v
 /* danger on white a little darker for 4.5:1 */
 [data-theme="light"] .btn-outline-danger { --bs-btn-color: var(--pems-danger-fill); --bs-btn-border-color: var(--pems-danger-fill);
     --bs-btn-hover-bg: var(--pems-danger-fill); --bs-btn-hover-color: var(--pems-text-on-color); }
+/* an icon that points along the line points the other way from right to left; a script or a component names it as from left to right */
+[dir="rtl"] :is(.bi-chevron-left, .bi-chevron-right, .bi-chevron-double-left, .bi-chevron-double-right, .bi-arrow-left, .bi-arrow-right,
+    .bi-arrow-left-short, .bi-arrow-right-short, .bi-arrow-left-circle, .bi-arrow-right-circle, .bi-arrow-return-left, .bi-arrow-return-right,
+    .bi-box-arrow-left, .bi-box-arrow-right, .bi-box-arrow-in-left, .bi-box-arrow-in-right)::before { transform: scaleX(-1); }
 /* the one large button of a page, over a glow (--glow-*); its icon stands after the label and points to the end of the line in both directions */
 .btn.btn-glow { --bs-btn-active-color: var(--glow-text, var(--pems-text-on-color)); display: flex; align-items: center; justify-content: center;
     inline-size: 100%; min-block-size: 48px; padding: 10px 0; border: 0; border-radius: 14px; color: var(--glow-text, var(--pems-text-on-color));
@@ -207,6 +211,5 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, .form-control:focus-v
 .btn.btn-glow:active { transform: none; }
 .btn-glow .pems-btn__face { display: inline-flex; align-items: center; }
 .btn-glow .pems-btn__icon { order: 1; margin-inline: 8px 0; font-size: 18px; }
-[dir="rtl"] .btn-glow .pems-btn__icon { transform: scaleX(-1); }
 .btn-glow .pems-inline-progress { color: inherit; font-size: inherit; }
 .btn-glow .pems-dot { background: currentColor; }

@@ -41,6 +41,15 @@ public class MainLayoutAssetsTests
     }
 
     [Fact]
+    public void An_arrow_points_the_other_way_from_right_to_left_by_one_rule_of_both_frames()
+    {
+        foreach (var layout in new[] { "_AuthLayout.cshtml", "_Layout.cshtml" })
+            Assert.Contains("pems-bootstrap.css", File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.Web", "Views", "Shared", layout)));
+        Assert.Matches(@"\[dir=""rtl""\] :is\([^)]*\.bi-arrow-left,[^)]*\)::before \{ transform: scaleX\(-1\); \}", StyleSheets.Text("pems-bootstrap.css"));
+        foreach (var file in new[] { "pems-shell.css", "pems-grid-toolbar.css" }) Assert.DoesNotMatch(@"\[dir=""rtl""\][^{]*(\.bi-|> i\b)", StyleSheets.Text(file));   // twice mirrored is not mirrored
+    }
+
+    [Fact]
     public void Both_frames_load_the_scripts_and_styles_a_defined_page_needs()
     {
         // SCRUM-1370: a page the engines draw brings no script section of its own

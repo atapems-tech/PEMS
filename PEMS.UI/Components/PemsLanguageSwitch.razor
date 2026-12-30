@@ -11,7 +11,7 @@
             @foreach (var choice in Options.Languages)
             {
                 <li><a class="@FrameMarkup.Join("dropdown-item culture-switch", Active(choice) ? "active" : null)"
-                    href="@Address(choice)">@Locale.Text(choice.Text)</a></li>
+                    href="@Address(choice)" aria-current="@(Active(choice) ? "true" : null)">@Locale.Text(choice.Text)</a></li>
             }
         </ul>
     </div>

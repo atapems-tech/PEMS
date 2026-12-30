@@ -18,7 +18,7 @@
         <div class="d-flex align-items-center gap-2 flex-wrap">
             @if (LocalAddress.Is(Options.BackUrl))
             {
-                <a class="btn btn-sm btn-outline-secondary" href="@Options.BackUrl"><i class="@BackIcon" aria-hidden="true"></i> @X(t.Back)</a>
+                <a class="btn btn-sm btn-outline-secondary" href="@Options.BackUrl"><i class="bi bi-arrow-return-left" aria-hidden="true"></i> @X(t.Back)</a>
             }
             <input class="form-control form-control-sm pems-w-170" type="search" data-org="filterSearch" hidden="@noFilter"
                    placeholder="@X(t.FilterSearch)" aria-label="@X(t.FilterSearch)" autocomplete="off" />
@@ -133,7 +133,6 @@
     [Parameter, EditorRequired] public OrgChartOptions Options { get; set; } = default!;
 
     private string X(PEMS.UI.Abstractions.TranslatableText text) => Locale.Text(text);
-    private string BackIcon => "bi bi-arrow-return-" + (Locale.IsRightToLeft ? "right" : "left");
 
     /// <summary>A button of the toolbar; one that is on or off says so.</summary>
     private RenderFragment Tool(string name, string icon, TranslatableText label, bool? pressed = null) =>

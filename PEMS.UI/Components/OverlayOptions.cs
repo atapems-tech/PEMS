@@ -78,13 +78,13 @@ public sealed record StepperOptions
 public static class StepperVariants
 {
     /// <summary>The settings of a variant. <c>Marks</c>: a check, an arrow or a cross in each stage mark, the stage name with its detail in a column under
-    /// it, one row of equal stages (the baseline stage tracker).</summary>
-    public sealed record Look(bool Marks);
+    /// it, one row of equal stages (the baseline stage tracker). <c>Opens</c>: the names of the other stages show under the pointer or the focus.</summary>
+    public sealed record Look(bool Marks, bool Opens = false);
 
     public static readonly IReadOnlyDictionary<string, Look> All = new Dictionary<string, Look>(StringComparer.Ordinal)
     {
         ["icons"] = new(Marks: true),
-        ["floating"] = new(Marks: true),
+        ["floating"] = new(Marks: true, Opens: true),
     };
 
     private static readonly Look Plain = new(Marks: false);

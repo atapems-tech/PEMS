@@ -1,8 +1,10 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("sidebar", Category = "navigation", Icon = "bi-layout-sidebar-inset")]
+@inject IPemsLocale Locale
 @* B12: the product sidebar; the markup of the former _DynamicSidebarMenu.cshtml. pems-sidebar.js turns the chevrons, opens a section with Enter
     or Space and gives every entry its title for the icon rail. *@
-<nav class="@Join("pems-sidebar", Options.Css)" id="@Options.Id" data-dynamic-sidebar="true" @attributes="Attributes">
+<nav class="@Join("pems-sidebar", Options.Css)" id="@Options.Id" data-dynamic-sidebar="true"
+    aria-label="@Locale.Text(DefaultTexts.Text("ui.sidebar.label"))" @attributes="Attributes">
     @foreach (var node in Options.Items)
     {
         @Node(node)
@@ -61,6 +63,7 @@
         var attrs = new Dictionary<string, object>();
         if (node.Href is not null) attrs["href"] = node.Href;
         attrs["data-nav-key"] = node.Key;
+        if (node.Active) attrs["aria-current"] = "page";
         if (node.NewTab) { attrs["target"] = "_blank"; attrs["rel"] = "noopener"; }
         <PemsNavLink Options="@(new NavLinkOptions { Item = false, Sub = sub, Active = node.Active, Attributes = attrs })">
             <PemsIcon Options="@(new IconOptions { Css = node.Icon })" /><span class="nav-label">@node.Title</span>@if (!string.IsNullOrEmpty(node.Badge))
