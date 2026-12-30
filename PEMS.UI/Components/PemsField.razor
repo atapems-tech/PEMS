@@ -29,7 +29,8 @@
         suggest = Descriptor.Suggest is { } sg ? new { source = sg.Source, fill = sg.Fill, labelField = sg.LabelField,
             ambiguous = Locale.Text(sg.Ambiguous ?? FieldWatchTexts.Ambiguous), firstLine = sg.FirstLine ? true : (bool?)null } : null,
         check = Descriptor.Check is { } ck ? new { source = ck.Source, columns = ck.Columns, toneField = ck.ToneField, tones = ck.Tones,
-        found = ck.Found is null ? null : Locale.Text(ck.Found), empty = ck.Empty is null ? null : Locale.Text(ck.Empty) } : null
+        found = ck.Found is null ? null : Locale.Text(ck.Found), empty = ck.Empty is null ? null : Locale.Text(ck.Empty) } : null,
+        failed = Locale.Text(FieldWatchTexts.Failed)
     }, new System.Text.Json.JsonSerializerOptions { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull });
     // A slug field. Frozen (published): the fixed-slug hint joins the help and nothing follows. A draft: the source field and the
     // check as JSON for pems-slug.js.

@@ -3590,6 +3590,10 @@
       "en": "Expand",
       "fa": "باز کردن"
     },
+    "ui.fieldWatch.failed": {
+      "en": "No answer came, so this text was not checked. Change it to try again.",
+      "fa": "پاسخی نرسید و این متن بررسی نشد. برای تلاش دوباره متن را تغییر دهید."
+    },
     "ui.fieldWatch.ambiguous": {
       "en": "{0} matches: choose one",
       "fa": "{0} مورد پیدا شد: یکی را انتخاب کنید"

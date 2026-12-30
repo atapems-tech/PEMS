@@ -258,6 +258,7 @@ public sealed class FormEngineRenderTests
         Assert.Matches("name=\"partName\"[^>]*data-pems-watch", html);
         Assert.Contains("\"fill\":{\"classCode\":\"code\"}", html);
         Assert.Contains("\"ambiguous\":\"{0} matches: choose one\"", html);
+        Assert.Contains("\"failed\":\"No answer came", html);
         Assert.Contains("\"tones\":{\"exact\":\"danger\"}", html);
         Assert.DoesNotContain("data-pems-watch", Render(Form(1, F("partName"))));   // a field without them is unchanged
         var js = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-field-watch.js"));
