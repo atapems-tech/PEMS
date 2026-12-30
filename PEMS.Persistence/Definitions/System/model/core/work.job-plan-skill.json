@@ -78,7 +78,7 @@
         "fields": [
           { "field": "skill", "optionsFrom": "job-plan-skills" },
           { "field": "minimum-level", "name": "minimumProficiencyLevel", "label": { "en": "Minimum proficiency", "fa": "حداقل تسلط" } },
-          { "field": "planned-hours" }
+          { "field": "planned-hours", "min": 0.01 }
         ]
       }
     }

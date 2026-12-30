@@ -101,7 +101,7 @@
         "record": "work-order",
         "fields": [
           { "field": "material-item", "optionsFrom": "work-order-material-item-options-opts", "searched": true, "optionsArgs": { "id": "workOrderId" } },
-          { "field": "required-quantity", "label": { "en": "Quantity", "fa": "تعداد" }, "step": "0.001" }
+          { "field": "required-quantity", "label": { "en": "Quantity", "fa": "تعداد" }, "step": "0.001", "min": 0.001 }
         ]
       },
       "work-order-set-supply-code": {

@@ -20,7 +20,7 @@
         "required": true,
         "requireActive": true
       },
-      { "slug": "status", "multiline": true, "required": true, "choices": "used" },
+      { "slug": "status", "multiline": true, "required": true, "choices": "reliability.condition-reading.evaluation-status", "newValues": false },
       { "slug": "low-value", "type": "decimal", "title": { "en": "Low value", "fa": "مقدار پایین" } },
       { "slug": "high-value", "type": "decimal", "title": { "en": "High value", "fa": "مقدار بالا" } },
       { "slug": "low-inclusive", "type": "bool", "title": { "en": "Low value included", "fa": "شامل مقدار پایین" }, "default": false },
@@ -61,7 +61,6 @@
           "handler": "record.create",
           "gate": "create",
           "deny": [
-            { "when": "isEmpty(trim(values.status))", "message": { "en": "The status is required.", "fa": "وضعیت الزامی است." } },
             {
               "when": "isEmpty(values.lowValue) and isEmpty(values.highValue)",
               "message": {
@@ -74,7 +73,7 @@
         "columns": 1,
         "fields": [
           { "field": "evaluation-profile", "optionsFrom": "mmd-profiles-choices" },
-          { "field": "status", "maxLength": 500 },
+          { "field": "status", "options": { "of": "maintenance.evaluation-limit.status", "only": ["normal", "warning", "alarm", "critical"] } },
           { "field": "low-value" },
           { "field": "high-value" },
           { "field": "low-inclusive" },

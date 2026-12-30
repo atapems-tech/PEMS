@@ -18,7 +18,14 @@
       }
     },
     "fields": [
-      { "slug": "condition", "title": { "en": "Condition", "fa": "وضعیت تجهیز" }, "maxLength": 50, "required": true },
+      {
+        "slug": "condition",
+        "title": { "en": "Condition", "fa": "وضعیت تجهیز" },
+        "maxLength": 50,
+        "required": true,
+        "choices": "reliability.condition-reading.evaluation-status",
+        "newValues": false
+      },
       { "slug": "priority", "maxLength": 20, "default": "Medium", "choices": [{ "use": "work.low-to-critical" }] },
       { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false }
     ],

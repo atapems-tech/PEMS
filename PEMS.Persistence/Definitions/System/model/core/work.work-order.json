@@ -2016,7 +2016,7 @@
           { "field": "failure-effect", "visible": "values.typeCode == 'Corrective' or values.typeCode == 'Emergency'" },
           { "name": "correctiveAction", "maxLength": 1000, "visible": "values.typeCode == 'Corrective' or values.typeCode == 'Emergency'" },
           { "field": "contractor-name" },
-          { "field": "contractor-cost", "step": "0.01" }
+          { "field": "contractor-cost", "step": "0.01", "min": 0 }
         ],
         "reads": {
           "work-order-failure-cause-options-opts": {

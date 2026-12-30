@@ -18,7 +18,13 @@
       { "slug": "observed-at", "type": "datetime", "title": { "en": "Observed on", "fa": "تاریخ مشاهده" }, "default": "$now" },
       { "slug": "description", "title": { "en": "Description", "fa": "توضیح" }, "multiline": true, "required": true },
       { "slug": "recommended-action", "title": { "en": "Recommended action", "fa": "اقدام پیشنهادی" }, "multiline": true },
-      { "slug": "condition", "title": { "en": "Condition", "fa": "وضعیت" }, "multiline": true, "required": true },
+      {
+        "slug": "condition",
+        "title": { "en": "Condition", "fa": "وضعیت" },
+        "multiline": true,
+        "required": true,
+        "choices": "reliability.condition-reading.evaluation-status"
+      },
       { "slug": "failure-mode", "type": "lookup", "target": "maintenance.failure-mode" },
       { "slug": "failure-cause", "type": "lookup", "target": "maintenance.failure-cause" },
       { "slug": "work-request", "type": "lookup", "title": { "en": "Work request", "fa": "درخواست کار" }, "target": "work.work-request" },

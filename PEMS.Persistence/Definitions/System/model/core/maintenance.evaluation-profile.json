@@ -45,11 +45,10 @@
         "width": 120,
         "rows": {
           "fields": ["code", "name", "variableType", "standardReferenceId", "equipmentClassId", "isActive"],
-          "search": ["code", "name", "variable-type"],
+          "search": ["code", "name", "name-fa", "variable-type"],
           "sort": ["variable-type", "code"],
           "lookups": { "standardReference": "standard-reference.code", "equipmentClass": "equipment-class.name" },
           "counts": [{ "name": "limitCount", "model": "maintenance.evaluation-limit", "parent": "evaluation-profile" }],
-          "asStored": true,
           "as": { "evaluationProfileId": "id" }
         }
       }

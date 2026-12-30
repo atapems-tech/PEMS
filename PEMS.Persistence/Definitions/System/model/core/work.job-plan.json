@@ -140,7 +140,7 @@
         "fields": [
           "title",
           { "field": "scope", "kind": "text", "span": null },
-          { "field": "estimated-duration-hours" },
+          { "field": "estimated-duration-hours", "min": 0.01 },
           { "field": "safety-requirements", "kind": "text", "span": null },
           { "field": "equipment-class", "optionsFrom": "job-plan-equipment-classes" },
           { "field": "permit-required" },

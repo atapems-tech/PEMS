@@ -69,10 +69,10 @@
         "columns": 1,
         "record": "job-plan",
         "fields": [
-          { "field": "task-number", "label": { "en": "Task number", "fa": "شماره‌ی مرحله" } },
+          { "field": "task-number", "label": { "en": "Task number", "fa": "شماره‌ی مرحله" }, "min": 1 },
           { "field": "title", "kind": "text", "maxLength": 200 },
           { "field": "description", "kind": "text", "maxLength": 2000 },
-          { "field": "estimated-duration-minutes" }
+          { "field": "estimated-duration-minutes", "min": 1 }
         ]
       }
     }

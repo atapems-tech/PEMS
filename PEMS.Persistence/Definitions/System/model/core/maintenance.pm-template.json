@@ -61,13 +61,12 @@
         "width": 150,
         "rows": {
           "fields": ["code", "name", "equipmentClassId", "maintenanceStrategyTypeId", "isActive", "displayOrder"],
-          "search": ["code", "name"],
+          "search": ["code", "name", "name-fa"],
           "sort": ["equipment-class", "display-order", "name"],
           "lookups": [
             { "name": "equipmentClass", "field": "equipment-class", "label": "name" },
             { "name": "maintenanceStrategyType", "field": "maintenance-strategy-type", "label": "name", "byGrant": true }
           ],
-          "asStored": true,
           "as": { "pMTemplateId": "id" }
         },
         "buttons": [

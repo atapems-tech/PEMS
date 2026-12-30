@@ -42,6 +42,15 @@
           "when": "values.tier == 'type' and not isEmpty(values['name-text'])",
           "field": "name-text",
           "message": { "en": "A rule for the type alone has no name.", "fa": "قاعده‌ی «نوع» نام ندارد." }
+        },
+        {
+          "when": "counts.known == 0 and text(values['class-code']) != text(row['class-code'])",
+          "field": "class-code",
+          "message": {
+            "en": "No active equipment class has this code, so the rule would never work. The codes stand in Maintenance master data, under Equipment classes.",
+            "fa": "هیچ کلاس تجهیز فعالی این کد را ندارد و قاعده هرگز کار نمی‌کند. کدها در «داده‌های پایه‌ی نگهداری»، بخش «کلاس‌های تجهیز» هستند."
+          },
+          "counts": { "known": { "model": "assets.equipment-class", "match": { "code": "class-code" }, "where": { "is-active": true } } }
         }
       ]
     }

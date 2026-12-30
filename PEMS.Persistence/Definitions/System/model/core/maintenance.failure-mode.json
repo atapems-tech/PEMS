@@ -10,7 +10,7 @@
   },
   "payload": {
     "model": { "module": "maintenance", "slug": "failure-mode", "titleField": "name" },
-    "shared": { "columns": ["code", "name", "nameFa", "description", "isActive", { "equipmentClassId": "equipment-class", "causeIds": "causes" }] },
+    "shared": { "columns": ["code", "name", "nameFa", "description", "isActive", { "equipmentClassId": "equipment-class", "causeIds": "causes", "effectId": "effect", "consequenceId": "consequence" }] },
     "storage": {
       "adopt": {
         "table": { "name": "FailureModes", "key": "FailureModeId" },
@@ -184,8 +184,7 @@
             { "name": "consequence", "hidden": true },
             { "name": "display-order", "hidden": true }
           ],
-          "asStored": true,
-          "search": ["code", "name"],
+          "search": ["code", "name", "name-fa"],
           "sort": ["equipment-class", "display-order", "name"],
           "lookups": { "equipmentClass": "equipment-class.name", "failureEffect": "effect.name", "failureConsequence": "consequence.name" },
           "as": { "failureModeId": "id" }
@@ -238,6 +237,8 @@
             "optionsFrom": "strategy-bulk-classes"
           },
           { "field": "causes", "name": "causeIds", "kind": "multiSelect", "optionsFrom": "failure-mode-cause-options", "maxLength": null },
+          { "field": "effect" },
+          { "field": "consequence" },
           { "field": "description", "kind": "textArea", "span": null },
           { "name": "isActive", "kind": "switch" }
         ]

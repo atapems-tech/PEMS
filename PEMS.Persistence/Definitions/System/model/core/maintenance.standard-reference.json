@@ -71,9 +71,8 @@
         "width": 150,
         "rows": {
           "fields": ["code", "title", "organization", "standardNumber", "isActive"],
-          "search": ["code", "title", "organization", "standard-number"],
+          "search": ["code", "title", "title-fa", "organization", "standard-number"],
           "sort": ["organization", "standard-number"],
-          "asStored": true,
           "as": { "standardReferenceId": "id" }
         }
       }

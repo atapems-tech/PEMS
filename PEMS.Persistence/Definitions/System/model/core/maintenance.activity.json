@@ -81,10 +81,9 @@
         "width": 150,
         "rows": {
           "fields": ["code", "name", "group", "maintenanceTypeId", "isActive", "displayOrder"],
-          "search": ["code", "name"],
+          "search": ["code", "name", "name-fa"],
           "sort": ["group", "display-order", "name"],
           "lookups": { "maintenanceGroup": "group.name", "maintenanceType": "maintenance-type.name" },
-          "asStored": true,
           "as": { "maintenanceGroupId": "group", "maintenanceActivityId": "id" }
         }
       }
