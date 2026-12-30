@@ -362,7 +362,7 @@ else
     {
         if (IsJalaliDate) return @<PemsDate Options="@JalaliOptions(state, placeholderAttr, watchAttr)" />;
         return @<input type="@InputType" id="@state.Id" name="@Descriptor.Name" class="@state.InputCss"
-               value="@(Descriptor.Kind == FieldKind.DateTime ? DateTimeText.Iso(Value) : Written)"
+               value="@(Descriptor.Kind is FieldKind.Date or FieldKind.DateTime ? DateTimeText.Iso(Value, Descriptor.Kind == FieldKind.DateTime) : Written)"
                inputmode="@(Descriptor.InputMode ?? (Descriptor.Kind == FieldKind.Money ? "decimal" : null))"
                dir="@(Descriptor.Dir ?? (Descriptor.Kind == FieldKind.Money || IsSlug ? "ltr" : null))"
                autocomplete="@(Descriptor.AutoComplete ?? (Descriptor.Kind == FieldKind.Password ? "new-password" : null))" autofocus="@Descriptor.AutoFocus"

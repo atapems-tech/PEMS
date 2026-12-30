@@ -64,13 +64,13 @@ public sealed class DateFieldTests
 
     /// <summary>SCRUM-1469: a date, with or without its time, has a label, the Jalali picker on a Persian page and the browser's control on an English one.</summary>
     [Theory]
-    [InlineData(FieldKind.Date, "2025-03-20", "1403/12/30", "date", "data-jdp-only-date")]
-    [InlineData(FieldKind.DateTime, "2025-03-20T14:30", "1403/12/30 14:30", "datetime-local", "data-pems-date-time")]
-    public void A_date_field_is_labelled_and_follows_the_calendar_of_the_page(FieldKind kind, string iso, string jalali, string native, string picker)
+    [InlineData(FieldKind.Date, "2025-03-20T09:15:00", "2025-03-20", "1403/12/30", "date", "data-jdp-only-date")]
+    [InlineData(FieldKind.DateTime, "2025-03-20 14:30", "2025-03-20T14:30", "1403/12/30 14:30", "datetime-local", "data-pems-date-time")]
+    public void A_date_field_is_labelled_and_follows_the_calendar_of_the_page(FieldKind kind, string value, string iso, string jalali, string native, string picker)
     {
         var field = new FieldDescriptor { Name = "due", Label = "Due", Kind = kind, Required = true, ReadOnly = true };
         string Draw(string culture) => System.Net.WebUtility.HtmlDecode(UiTestRenderer.Instance.RenderAsync<PemsField>(new Dictionary<string, object?>
-            { [nameof(PemsField.Descriptor)] = field, [nameof(PemsField.Value)] = iso }, new System.Globalization.CultureInfo(culture)).GetAwaiter().GetResult());
+            { [nameof(PemsField.Descriptor)] = field, [nameof(PemsField.Value)] = value }, new System.Globalization.CultureInfo(culture)).GetAwaiter().GetResult());
         var (fa, en) = (Draw("fa"), Draw("en"));
         var shown = Regex.Match(fa, "<input[^>]*data-jdp[^>]*>").Value;
 
