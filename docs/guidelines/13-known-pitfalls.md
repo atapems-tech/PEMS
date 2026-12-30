@@ -1,112 +1,107 @@
-# 13 - Known pitfalls (check every line before you push; owner 2026-12-12, SCRUM-1250)
+# 13. Known pitfalls
 
-Known bugs and gaps from earlier rounds. Each line cost at least one fix round already. The numbers are stable: briefs cite "pitfall N". After every train failure or review finding the main session adds a line ([chapter 12 section 4](12-redesign-working-method.md)); it is not renumbered.
+Read it before every push. Each fault happened here. **The numbers stay**; a missing number is a rule that has its home in another chapter now. A new fault gets the next free number, at the end of its group ([chapter 06](06-knowledge-and-guideline-maintenance.md)); better is a check that finds it.
 
-## Compile and merge
+## Code and merge
 
-1. Code written without a build had compile errors (6 in 35 PRs). Before you use any type, method, property or constructor, `git grep` it and read its exact signature, namespace and usings. No guessing names.
-2. In C#, a pattern or out variable in an if-condition stays in scope for the rest of the block. Do not reuse the same name later in the method (CS0136).
-3. Re-read every edit to a shared list line by line (PR 995 broke `main` with a missing `))`).
-4. Two streams editing the same method conflict (B1 against the surface test in `ModelWorkflowRuntime.CheckAsync`). Stay inside your stream's files. If you must touch a shared method, add a small new method and call it, instead of rewriting the body.
-5. Never edit `Program.cs` or `PEMSDbContext.cs` directly. A new public action handler, grid provider or data source provider is registered by itself (`EngineRegistrations.cs`); a service behind it gets one line in `EngineRegistrations.Platform.cs`. A table a model uses is not registered at all: the model names it in `storage.adopt.table` (chapter 14 section 11).
+- **1.** A name written from memory does not compile. `git grep` the type, method or constructor and read its real signature and namespace first (the folder `Servises` has the namespace `PEMS.Persistence.Services`).
+- **2.** A pattern or `out` variable of an `if` stays in scope for the rest of the block. Do not use its name again.
+- **3.** An edit in a shared list lost its closing brackets and broke `main`. Read each edited line of a list or registry again, also after a merge.
+- **4.** Two jobs edited one method. Only one job changes a shared method ([chapter 12](12-redesign-working-method.md) section 1).
+- **5.** `Program.cs` only lists the start steps and `PEMSDbContext.cs` gets no table of a module. A public handler or provider registers itself; another service gets its line in `EngineRegistrations*.cs` or `Configuration/Start*.cs`.
+- **33.** A script that changes line ends rewrites the whole file: many files are CRLF, some with a BOM. Read and write with `newline=""` and look at `git diff --stat`.
+- **117.** A search for `Name(` does not prove that a method is dead: `Select(X.Of)` calls it without brackets. Compile before you hand over deletions, or say that you did not.
+- **119.** A required member left out, or a changed signature, breaks its callers. Set every required member, search code and tests for callers, and give a new parameter a default.
+- **120.** A second enum or constant for one meaning splits it. Search before you add one.
+- **121.** A dump or temporary file came into a commit. Stage only your paths after `git status`. A script with quotes or `$` is a file, not an inline text.
 
 ## Access and security
 
-6. Never catch `DbException` or `Exception` broadly inside an access or flow check: that fails open. Catch only the specific "not made yet" codes (SqlException 207, 208) and let everything else fail the action.
-7. A gate must call the same check the run calls (one code path). Never copy a rule into a second place, and never re-derive product rules inside a test.
-8. Widening access is a loss. That covers a new role, a role reaching more, a missing permission on a page or form, and a nonexistent role name ("Admin": map it to `SystemAdmin`).
-9. Role and permission names: in-memory comparison is case-sensitive, SQL Server's is not. Use the exact spelling.
-10. An admin-editable table that feeds an authorization decision (for example workflow history feeding separation of duties) is a security gap. Flag it in the PR.
-11. Keep the old order of checks exactly (section guard, then lifecycle, status, discipline, actor, dates, then deny, guards, check, write), including the refusal logs.
+- **6.** A broad `catch` in an access or workflow check lets people in. Catch only "not made yet" (SqlException 207, 208); everything else fails the action.
+- **7.** A copied rule drifts. A gate calls the same check as the run, and a test does not work the rule out again.
+- **8.** Wider access is a loss: a new role, a page without a permission, a role name that does not exist (`Admin`; it is `SystemAdmin`).
+- **9.** Names of roles and permissions compare with case in memory and without in SQL Server. Write the exact spelling.
+- **10.** A table that an administrator edits and a right depends on is a security gap. Name it in the pull request.
+- **11.** Another order of checks changes who sees which refusal. Keep it: section, life cycle, status, discipline, actor, dates, deny, guards, check, write; keep the log of refusals.
+- **47.** `record.measure` asks no right of its own. An action with only a measure step gets its own `permission`; a text of only spaces counts as filled.
+- **49.** Changing or removing a grant of a permission set does not reach an installed copy: the start only adds a grant the role has no row for, so what an administrator switched off stays. Tell the customer, or change it on the page. A permission that replaces another names it in `replaces`; then the grants follow.
+- **52.** `allRows` leaves out the row rules. Bind the source with `param:` or `$user`, and give it the right of its reader.
+- **54.** `resolve` with `create` makes the lookup row before the record is saved. Use it inside `action.steps` (one transaction), with the create right of that table as `permission`.
+- **56.** `IRecordRows` asks no right and no row rule. Use it only where the reader needs none; its `where` names field slugs, and a wrong one fails at the first call.
+- **58.** A count over a model (`counts[].model`) leaves out its row rules. Give the source its own permission.
+- **59.** A status that a workflow drives cannot be written through the rows. Take the step of the workflow.
 
-## Parity (nothing lost)
+## Models and tables
 
-12. Reuse the old engine's rules before writing new ones. Example: `ActionConventions` derives an action only if a screen offers it; re-making that rule lost it once.
-13. Every user-visible text is fa and en. Reuse the old texts word for word when porting.
-14. Before adding a route, check the existing routes: `/f/{key}` belongs to `FormHostController`, so record files use `/rf/`.
-15. Legacy and carried-over rows must not change new behaviour (ruling 2: only `ActionType Start` rows are start rows; unmatched rows get `legacy:true`).
-16. In-memory test worlds skip SQL-only start-up steps. List each skipped step with its reason; never mark a step as run when it did not run.
+- **34.** A month bucket made from the text of a date groups nothing. A group that needs the raw value says so in `QueryAsync`.
+- **35.** A count over child rows without the filters of the parent is another number. Filter through the path (`parent.field`).
+- **36.** A wrong column name of an adopted table fails at the first read, not at the start. After a change of `columns` open one record and create one. Never let a migration drop an adopted table: its rows are the module's data.
+- **57.** A table that a model adopted may have lost its own class. Read its rows through the model, not through the class of the base table.
+- **65.** A table without a class has no default values. A create names every column that must be filled, in `defaults`; run each create once. With several running mains on one database the last start wins: start yours again before you test.
+- **110.** A number typed or imported above the counter was given again. `RecordNumbers.ComposeAsync` is the one place that gives numbers and lifts the counter; never build a number beside it.
+- **39.** A counter that continues an old one starts at its highest number, brought over once. The `unique` rule of the field refuses a number typed twice.
+- **41.** A misspelt counter type starts a new counter at 1, silently. Copy the type from the model that uses it.
+- **112.** A slow or outside call, or `SaveChanges` of the request, inside the user's save writes half a row. Queue the work (`RecordIndexQueue`) and do it after the commit. A number for each parent is `numberingScope`, never a count.
+- **113.** A second module on one table opened or lost rows. It adds its own row rule and named gates to the one model that adopts the table, and uses the same steps.
+- **114.** A write without a user left the actor empty. Every stamp goes through `ActorName.Resolve` (`system` when there is no user); map the actor columns the table has. Hours are added with `addHours`; `addDays` keeps only the date.
 
-## UI
+## Definitions
 
-17. No hand-built DOM in JS (`createElement`, `appendChild`, `innerHTML`); the AdoptionRatchet test fails on it. Put the markup in a server template and clone it with `PemsTemplate.clone` (SCRUM-1280, SCRUM-1291).
+- **60.** A model key equal to a module and one of its actions (`vdr.hold` and `VDR.Hold`) is the same permission name. Choose another slug.
+- **38.** `takes` drops a value the user may not set, without a word. Show the field only to who may set it.
+- **40.** A `fill` or `addMissing` list retires no row, and a unique column may refuse one: it is named as a problem of the list, not as a crash.
+- **42.** A field of a lookup in a search (`lookup.property`) that the reader may not read finds nothing, silently. Name a field of a lookup of the same model and open one hit.
+- **43.** `search.weights` needs one number above 0 (up to 10) for each search field; else nothing is weighted. Change both together.
+- **44.** The search finds only the words in its fields, and only rows the user may see. Put the words into the field list.
+- **45.** A raw `{field}` in an address can lead to another site. Write `{field|url}`, after a fixed first part.
+- **46.** A badge counts only for a menu entry that names exactly that key. After a rename correct the entry an administrator changed.
+- **50.** Two modules that give one type in `settings.linkTargets` keep only the first address, silently. One type has one target; a new type needs its entry.
+- **53.** A wrong entity or property in `settings.codeMatchers` is not refused at load: the pattern says "not set up", an import finds nothing. Try it once; never point it at a large table.
+- **55.** `paletteActions` always stand after the built-in ones.
+- **64.** An action that only makes a text from a row needs no code: `values` of a row action take `{raw.field}`.
+- **111.** A key that changes without a block in `moved-keys.json` leaves the customer's change under the old name.
+- **118.** A property a kind no longer takes still stands in what a customer changed, and the next save is refused. Give it a block in `moved-words.json` and check the update rule for its place (`DefinitionMembers.Upgrade`).
+- **115.** A new section of a model is read in five places; change all in one commit: `DefinitionSections` (`Sections`, `Heads`, `Unread`), `ModelDefinitionKind`, `tools/unify/convert.py` (`SECTION_ORDER`, `HEAD_MAP`), `definition-catalog.json` with chapter 14, and a test. A generator takes the model from `model.module` and `model.slug`, never from the key.
+- **37.** The knowledge-base entry (`index`) comes after the write and never fails it. A missing entry is no fault of the write.
 
-## Registries and tests
+## Imports
 
-18. A new handler, provider, controller or test class updates, in the same commit: `ShippedKinds`, `plan/migration-classification.csv`, the rest-inventory classification, ratchet baselines and `OPTIMISED_TESTS.md` when the tiers change.
-19. Never loosen an existing assertion. Heavy (SQL) tests are written but not run until after R17.
-20. A test step longer than about 5 minutes gets its own timeout in `Run-OptimisedTests.ps1`.
-21. Tests assert behaviour (input, then the expected output); they do not restate the implementation or build the expected value with the code under test.
+- **31.** An import that makes a missing lookup row writes another table: only with the import's own commit right, and only the writable properties.
+- **32.** A refused line must take its new rows with it: a savepoint for each line, and the cache forgets them (`StagedImportRows.Forget`).
+- **66.** A migration that would drop unfinished work of users stops and says so, and carries a record of it.
+- **67.** Repeated or blank headers and a key column in the middle of a block break a layout that passed a simple test. Use `header.fillBlank`, `header.repeated: "last"`, `bounds: "midpoint"`, `pick: "nearest"`, and test with a real layout.
+- **68.** Rows of a block are written only for the revision that was made (`ifMade`), and the chain to the older one once (`chain`). A known document with a new revision counts as changed.
+- **69.** A cell is text: a derived value needs a case for every spelling, one for blank and an `else`, or the old value stays.
+- **70.** Repairing old data in a migration is safe only where the old words belong to the old writer alone; never do it at every start.
+- **72.** A column that only rules read is `transient`, or it is dropped before the rules run. A value of a block never falls back to a field of the row with the same name.
 
-## Definitions (owner 2026-12-18)
+## Pages and texts
 
-22. An engine input built for a conversion that did not happen stays unused (about 30 inputs in main on 2026-12-18). Merge a new input only together with the shipped definition that uses it.
-23. Moving module code into `PEMS.Web/Functions` or a named function is not progress (waves W1-W5 deleted 0 lines). A conversion counts only when the old C# is deleted in the same train.
-24. A definition that calls module C# (`operation.invoke`, `operation`, `function.call`, `computed` ...) is module code in JSON. New definitions never do it; the lock refuses it.
-25. A fifth definition kind or a list kept in C# (menus, shipped data, reference lists) splits the truth. Everything is one of the four kinds of [chapter 14](14-four-kinds-structure.md) and lives in the database.
-26. Old-style members (`pages`, `forms`, `sources`, `actions`) inside a model are a step, not the target. New work fills `list`, `form` and `detail`.
-27. The same engine file was reworked in many rounds (fix rounds, waves, trains). Plan a module's engine changes once and make them together; never rewrite a part another module just finished, extend it.
-28. A golden re-record is read, never trusted. Diff every role set, row and address change: each one is fixed or gets an `Accepted` entry with its reason. A blind re-record hid 36 write actions that suddenly showed for all 83 roles (wave 2 audit, 2026-12-20).
-29. Before a service is deleted, list every check in it (eligibility, row filters, validation, refusals, normalize, limits) and map each to a definition rule or an engine input. A check that is not mapped is lost behaviour, not a simplification.
-30. A deleted test is replaced by a spec test on the shipped definition (at least: a user without rights is refused, and the row is not visible). Deleting tests of a deleted service without a replacement removes the authorization and IDOR checks with it.
-31. Creating a missing lookup row in an import commit is a write to another module's table. It runs under the profile's commit right and only through the catalog's Writable properties; never add a Writable property for an import without checking who else can write the entity (an entity with no create permission is not reachable by a generic form).
-32. An import that makes rows while committing must undo them with the row: the commit takes a savepoint per row and forgets the rows it cached when the row is refused (`StagedImportRows.Forget`). A cache that outlives a rolled-back row points to a row that is not there.
-33. Editing definition or C# files in this repo: many are CRLF (some with a BOM). A script that reads and writes text with newline translation rewrites every line. Use a byte-preserving edit and check `git diff --stat` shows only the lines you meant.
-34. A month bucket cuts the date itself, not its text: `RecordValues.Shown` turns a date into text before grouping, so the bucket path hands the first column over as read. A new group kind that needs the raw value must say so in `QueryAsync`, or it silently groups nothing.
-35. A dashboard or report figure that is a count over a child model must carry the filters of its parent through a path where (`parent.field`), not copy them as own fields: the old report counted only the submissions of active, filtered items, and a count of all submissions is a different (wrong) number.
-36. A table-only adoption (`adopt.table`) trusts the definition's column names: a misspelt column fails when the first record is read or written, not at start, and a base column that takes no null and has no database default but is not mapped makes every insert fail. After changing `columns`, open one record and create one in a test copy. Never forget an entity (empty migration) while a service or the row scope still reads its class, and never let the scaffolded migration drop the tables: the rows of an adopted table are the module's data.
-37. The `index` step of a model runs after the rollups and inside the open transaction when there is one; it swallows every failure of the knowledge base. A test that expects an index entry must run with a real `IKnowledgeBaseService`, and an entry that is missing is never a reason for a write to fail.
-38. `takes` drops a value silently (no message): a user without the permission posts a letter number and gets a generated one. When a screen must tell the user why, show the field only to holders of the permission (a `hidden` or `when` on the form field) instead of relying on the refusal.
-39. A number counter shared by old C# and a model must be seeded from the old table once (migration `Scrum1250LetterCounters`); a model that starts its counter at 1 next to a table that is still counting repeats numbers. A number typed by hand can still collide with a generated one: the model's `unique` rule on the number field refuses it.
-40. A `fill` or `addMissing` list has no ownership state, so a removed row is never retired, and a unique column (a standard's identifier) can refuse a fill: it shows as a list problem, not a crash.
-41. A counter type that has no entry in `NumberingService.Defaults` is made on first use (SCRUM-1250): a definition's `{counter:type:scope}` needs no code. The price: a typo in the type string silently starts a new counter that restarts at 1, and nothing flags it. Copy the type from the model that already uses the counter, and look in the counters table after the first save.
-42. `lookup.property` in `search.fields` and `search.subLabel` (and in a grid's `search`) is checked at load against the lookup field and the property it names; a model target is read by its own text fields, so a property the reader may not read finds nothing, silently. Name the property of a lookup field of the same model, and open one hit in the running app.
-43. `search.weights` must have exactly one number above 0 (up to 10) per entry of `fields`. Validate reports a wrong count, but `Parse` then returns no weights, so a skipped load check means unweighted scores. Change `fields` and `weights` together.
-44. The record search is a plain LIKE over the declared fields: the old full-text CONTAINS path and the fuzzy fallback pool are gone, and a hit is limited by the model's row access (a model with default row access `none` shows nothing to a user without its view permission). A search that used to find "near" matches now needs the field list to carry the words.
-45. A raw `{field}` slot in `search.url` is not escaped, so a value that starts with `/` could turn the address into `//host`. Validate refuses an address whose first part is a raw slot other than `{id}`; use `{field|url}` for text, and keep the slot after a fixed path part.
-46. A navigation badge `source:<slug>` is counted only when an active menu item declares that exact key (`NavigationBadgeService`); the endpoint no longer counts any source a client names. A badge key set by hand on an item that an administrator edited keeps the old key after a rename and its badge disappears silently: re-point it in the menu editor.
-47. `record.measure` counts without a rights check of its own: the rights are those of the write step of the same action. An action with only a measure step must carry its own gate (`permission`) in the definition, and the whitespace-only text counts as filled in a `"null": false, "ne": ""` measure (the old C# trimmed it).
-48. Engines and components name no module (owner 2026-12-20): the module-code lock (`engine-names`) refuses a new module slug (`vdr.item`, `help-article-view`), a module table name or a module entity type inside a string or identifier of an engine or component C# file, and the count of existing ones may only go down. A slug, table, column or type is an input of the definition; a permission name or menu text of a module belongs to its module definition. A generic example in a comment or a test uses `example.*` or `shop.*`.
-49. A permission set `matrix` row is added only when the role has no row for that module: changing a role's flags in the definition later does not change an installed copy (the administrator's matrix wins). Change the flags in the screen, or ship a new set under a new key for a new module.
-50. `settings.linkTargets` entries are merged across modules and the first module key wins, so two modules naming the same business object type silently keep one address. A type with no entry opens nothing in My Work; add the entry when a flow starts producing a new business object type.
-51. A service that reads through `IDefinedReads` takes it as an optional argument (`= null`) for callers without the definitions: with none, the value is 0 or empty and nothing says so. Register the service in `Program.cs` and pass it in the test that checks the value.
-52. An `allRows` source skips the model's row access: it must stay bound by `param:` or `$user` (the load check refuses it otherwise) and carry the permission its old reader had (none for the overdue count of an employee, as before).
-53. A `settings.codeMatchers` entry whose entity or property does not exist is not an error at load: the matcher is "not defined" (a number pattern with `{code:key}` is "not set up", an import matches no row). The shipped test `The_shipped_matchers_name_entities_and_properties_of_the_product` guards the shipped ones; a customer's own entry is checked only by its first use. A code list is a table of the product: it is read whole once per scope, so do not point a matcher at a large table.
-54. `resolve` with `create` makes the row before the record is written: if the record is then refused, the new lookup row stays unless the action runs in `action.steps` (one transaction). Give a creating entry the `permission` of the entity's own create right when the action's right is lower than it, as `vdr-intake-create` does with `Vendors.Create`.
-55. `paletteActions` appear after the built-in actions, not at a fixed place.
+- **13.** A text in one language stops the start ([chapter 10](10-module-development-pattern.md) section 7a). When old code goes, take its texts word for word.
+- **14.** `/f/{key}` belongs to forms. Files of records use `/rf/`; look at the existing addresses first.
+- **17.** Markup built in a script (`createElement`, `innerHTML`) is refused by `AdoptionRatchetTests`. Use a server template and `PemsTemplate.clone`.
+- **62.** A style class without a user is dead. A rule for one component belongs to that component.
 
-56. `IRecordRows` is trusted: it asks no permission and no row access. Use it only where the old code read the table without them; a reader that must follow the user's access reads a data source (`IDefinedReads`) or a grid. Its `where` names the model's field slugs (`vendor`, `is-active`), not the old column names (`VendorId`); a wrong name throws at the first call, not at load.
-57. A row of a table adopted by a model is read as the plain `Document` by EF (its subtype entity is gone): never test `is VDRItem` or ask `Documents` for a vendor document; find it by `DocumentKind` or read the model.
-58. `counts[].model` counts the rows of a model without the model's row access: bind the source with its own permission, as an entity count did with its read grant. A `where` of a model count names slugs, an entity count names properties; one count is one or the other.
-59. `IRecordRows.UpdateAsync` runs the model's write steps: a status field that a workflow drives is refused (as for a form); change such a field through the flow, not through the rows.
+## Conversion and tests
 
-60. A model key is also a permission resource name (`m.x`), and the surface test `Every_role_and_permission_name_has_one_spelling` compares resource names with the `module.action` of the permission matrix without case: a model `vdr.hold` met the matrix row `VDR` + action `Hold` ("VDR.Hold / vdr.hold"). Name a model so that no `module.slug` equals a module and one of its actions (`vdr.hold-cycle`).
-61. A shipped test that reads the access of an action's `model` finds a model by its key. Never skip a name the lookup does not know.
-62. A style rule for a component of one module (a help step list, a tree edge label) belongs to that module's own definition or to the component, not to a shared sheet: a class with no emitter is dead.
+- **12.** A rule of the engine written a second time lost a condition. Find the engine's rule and use it.
+- **15.** Rows carried over from an old life cycle must not change what new rows do; they are marked `legacy`.
+- **16.** A test in memory leaves out the start steps that need SQL Server. Name each with its reason; never mark a step as run that did not run.
+- **18.** A new handler or provider without its line in `ShippedKinds` and the ratchet baselines turns the tests red. Change them in the same commit.
+- **19.** A test loosened to become green hides the fault. A test of the past is removed on purpose, with its reason.
+- **21.** A test that builds the expected value with the code under test proves nothing. Give an input and compare the outcome.
+- **22.** About 30 engine inputs came without a user and stayed unused. An input comes with the definition that uses it.
+- **23.** Module code moved to another place is no progress. It counts when it is deleted.
+- **24.** A definition that names module C# is module code in JSON. The lock refuses it.
+- **25.** A list kept in C#, or a fifth kind, splits the truth. Everything stands in one of the four kinds.
+- **27.** One engine file was reworked again and again. Plan its changes once for the batch.
+- **28.** A snapshot recorded without reading it hid 36 write actions shown to every role. Read each changed line: it is meant, or it is a fault.
+- **29.** A deleted service took checks with it. List every check, filter, limit and refusal before, and map each to a rule or an input.
+- **30.** Deleting the tests of a service took the tests of its rights with it. The refusal without a right and the hidden row are checked over all definitions; make sure the new definition is among them.
+- **48.** The name of a module in an engine is refused (`engine-names`). Examples in comments and tests are `shop.*` or `example.*`.
+- **61.** A test that skips a name it cannot find is green for nothing. An unknown name fails.
+- **63.** The key of a definition as a literal in a service breaks when the module is switched off. The definition gives it as an input.
+- **116.** `ShippedDefinitions.Payload("model", key)` gives only the head. For another section read the container, for a generated action ask `Payload("action", key)`.
+- **122.** An assertion that compares other types (`int` with `long`, a bare `null`) is red or proves nothing. Compare the same types; `with` works on records only.
 
-
-63. Code outside the engines must not carry a module key (a model, a data source or an action) as a literal, and no list of role names stands for one any more (`settings.roles` is gone, SCRUM-766): what needs the key is itself a definition, or an input the module fills. A literal key in a service is a line the lock counts, and it breaks when the module is switched off.
-
-64. A grid row action `values` can template the row (`{raw.field}`), so a button can pass the texts of the row to an existing operation: an action that only formats a text from a row needs no function of its own.
-
-65. A model that adopts a table without an entity (`adopt.table`) has no class that gives the not-null columns their initial value, so a create action must state every not-null column of the table in `defaults` (found on a running main: the vendor document intake was refused with a null `SequenceNo` and `IsMultiDiscipline`). Run each create action once on a running main after an adoption. A permission named by an action input (`resolve ... create.permission`) is asked of the permission service directly: the bound permissions of a model hold only those of its own rules and gates, so checking the set refused every user (found on a running main). Several builders sharing one database each publish their own file of a definition at start: the last one to start wins, so re-start your main just before you test a changed definition.
-
-66. A staged batch left in status Staged by an import service that is replaced cannot be carried row by row when its rows hold names (not platform keys), derived values are not in them, and the workbook was not kept. Carry it as a batch record (status Discarded, file name, project, counts, a note that says to upload again) inside the migration, and make the migration stop (THROW) when Staged batches exist but `[mod].[staged_import_batch]` is not created yet (the model engine creates it at start); never drop the old tables over a batch that nobody was told about.
-67. A repeated column header in a workbook (two columns called "Comment Date", one blank under a merged cell) is not a single column: the blank header takes the previous one (`header.fillBlank`), and an alias that names several columns reads the last filled one (`header.repeated: "last"`); a group block whose key column sits in the middle of the block needs `bounds: "midpoint"` and `pick: "nearest"` (the key column is not its first column). A layout that puts the key first passes a test that a real workbook fails: test with the key in the middle.
-68. An import that writes rows of other tables per block (revision, workflow rows, transmittal) writes the workflow rows only for the revision that was made (`ifMade`), not for one that was already there, and the chain "the older revision names the newer" is set once (`chain`). A document found again by number must still get its new revisions when no field of it changed: a group that writes rows by `key` or `links` counts as changed.
-69. A workbook cell is text; a value derived from a block (a status from the comment status) must have a case for each spelling the file uses (`WFC` and `W.F.C`), a blank case and an `else` case, or a row keeps the old value silently.
-70. The old one-off buttons of an import (fix the statuses, match the disciplines again) are not carried: a data fix that is safe once (status words that only the old import wrote) is not safe to run at every start (the same words are real workflow statuses now). State the fix in the migration only when the words are unique to the old writer.
-71. `dotnet test PEMS.Tests` run alone, or with the project path or `--project`, can exit 0 and print nothing (or an MSBuild "Unknown switch"); the working form is `dotnet build PEMS.Tests -c Debug --nologo -v q`, then `dotnet test PEMS.Tests --no-build --nologo -v q --filter "..." *> file.log` (the log is UTF-16: read it with `iconv -f utf-16 -t utf-8`). Through the build lock the filter's double quotes are escaped (`\"`) and the redirect is inside the command string. The tests named `...SqlTests` need SQL Server and fail without it: that is not a regression.
-72. A column of an import that only the rules read (the requisition number, the frozen text) is `transient`: without it the column is not a field of the model, so its text is dropped before the rules run. A block value that a link reads must never fall through to a field of the row with the same name (a block with no comment status read the document's): a link token that names a field the block declares is empty when the block has no value.
-
-110. A counter pattern (`{counter:Type:scope}`) never gives a taken number: after record.create or record.number composes the number, the engine asks the numbered field (its unique rule, or the whole table) and, when it is taken (typed by hand above the counter, imported), lifts every counter of the pattern once to the highest value the field holds (`NumberTokens.CounterMax`, `INumberingService.RaiseValueAsync`) and asks again. The rule is in `RecordNumbers.ComposeAsync` only; the model declares nothing extra, and `LetterNumberingService` reads the maximum with the same `CounterMax`. Found on a running main: counter at 5, manual ENG-2026-00006, the next automatic registration got 00006 again.
-111. A screen, a page or a model whose key changes needs a block in `moved-keys.json` (chapter 10 section 0.2a). Without it a customer's change of the old key stays behind under a name nothing asks for.
-112. A step of the write pipeline never awaits something slow or outside the database (an embedding service, a mail server) and never calls `SaveChanges` of the request's context: it runs inside the user's save and, with a shared context, it saves the half-written row. Queue the work (`RecordIndexQueue`) and let a background service do it in its own scope after the commit. A number that is counted per parent (`C-001` per document) is `numberingScope` in the model, never a count in C#: the count is racy and repeats after a delete.
-
-113. Two modules that write one table (the engineering document and the vendor document share the hold rows and the comment rows) do it through one model each way: the second module adds its own row-access rule (`EngineeringDocuments.View`) and its own named gates (`engHold`, `engEdit`) to the model that adopts the table, and its screen actions run the same steps. The lookup of such a row names the first module's model but is not checked for existence (only a lookup that `requires` an active row is), so the other module's ids are written. What this does not carry is a discipline scope: a reader of the second module sees those rows by the permission only until the documents model has a discipline row rule.
-
-114. A write that names no user must not leave the actor empty: a flow effect, a job, an import or a system action ran with no user name, so `CreatedBy`, `ModifiedBy` and the audit user were NULL (work requests raised from an inspection; every row of `Documents`, whose model mapped created-by and updated-by to null). Every stamp goes through `ActorName.Resolve` (the user, else `system`); a new place that stamps must too, and an adopted model maps the actor columns the table has instead of null. A field computed from `now()` plus hours needs `addHours` (`addDays` keeps the date only).
-115. A new section of a model is read in five places in one commit: `DefinitionSections` (`Sections`, `Heads` or a generating reader, `FlatModel`, and the `Unread` skip for a section read whole), `ModelDefinitionKind` (`Properties` and its validation), `tools/unify/convert.py` (`SECTION_ORDER`, `HEAD_MAP`), chapter 14 and a spec test. A section with a row in `Heads` is a flat model property for the engines; one that generates definitions (`import`) is not, and a held definition of the same key is a duplicate. `Expand` is also called with an empty key, so a generator takes the model from `model.module` and `model.slug`, never from the key.
-116. A shipped test that reads a sectioned model with `ShippedDefinitions.Payload("model", key)` gets the head (the flat model): the flat properties and the head sections (`link`, `palette`), not `import`; read the container file (`model/core/<key>.json`) for a section that is not part of the head, and an action a section generates with `Payload("action", key)`.
-117. A search for `Name(` does not prove that a method is dead: `Select(GridRows.Of)` calls it without brackets, a second overload of the same name hides it, and a property can carry an access rule of the caller. Before a dead-code commit is handed over, compile; a job that cannot compile searches for the bare name and says that it was not compiled (SCRUM-766: 19 errors in the web project from three deleted methods).
-118. A property that a kind no longer takes is still in the containers an administrator changed, and the next save of such a container is refused. The product update takes the new section where the customer changed nothing in it (`DefinitionMembers.Upgrade`; for a module section by section): when you delete a property, check that rule for the place it stood in.
+How to run tests: [chapter 05](05-environment-and-commands.md), "Tests".

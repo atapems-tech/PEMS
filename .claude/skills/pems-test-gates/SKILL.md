@@ -1,27 +1,22 @@
 ---
 name: pems-test-gates
-description: Choose and run the tests for a PEMS change (tools/test-gates/gates.py), keep to the time budget, and list what was skipped as QA lines.
+description: Choose, write and run the tests of a PEMS change: what a test is for, the light run of a batch, the heavy run at the end. Use before writing or running any test or build.
 ---
 
-# PEMS test gates (guideline 05 "Test budget", 07 section 2b)
+# PEMS tests and builds (home of the rules: guideline 05 "Tests")
 
-**In a batch (10 to 30 issues): only light checks while building** (a compile of the changed project, the exact new test classes when the machine is quiet). **Heavy tests (full suites, SQL, render suites, browser) are deferred to the end of the batch or the sprint** and QA line 1 says "written, not run" until then (guideline 05, owner decision 2026-11-19).
+**Write**
+- A test runs something and checks the outcome. It never compares a definition with the same words; the surface snapshots hold the content.
+- A rule every definition keeps is **one** check over all definitions. An engine is tested with a small made-up definition. A module gets a test only for its own money, stock, number, calculation or step.
+- Keep tests of access and refusals, secrets and uploads, stored data and its conversion, money, stock, numbering, and the upgrade of an installed database.
+- No test of the past: nothing about a deleted class or an old service, not in a name either.
+- Every fixed bug gets the check that would have found it.
 
-Run every test that fits; leave the very large suites to the end-of-sprint QA. Each task keeps its own QA line, nothing is combined or "covered by" another task.
+**Run**
+- A job runs the Python checks and the node tests, and names its test classes. It does not build.
+- The batch runs `python tools/test-gates/gates.py --run` once before the merge, in the background: it waits for the lock of the machine, builds once and runs the chosen classes in two lanes. No question is needed for it. Without `--run` it only prints the choice.
+- The heavy run, `gates.py --all --run`, comes once, at the end of the whole work or before a release.
+- One build or test run at a time on the machine; no edit of a compiled file while it runs; exact class names in the filter.
+- A changed snapshot: read each line, then record it (`PEMS_GOLDEN_RECORD=1`) and run again without the variable.
 
-1. `python tools/test-gates/gates.py` prints, from your changed files: the build of the test project (`dotnet build PEMS.Tests`; the classes run with `--no-build`, so a stale test dll would hide a test that does not compile), `PEMS.UI.Tests`, the guard classes (Persian keys, themes, list pages, API, error handling) and the exact test classes that mention your files. `--run` executes them and stops at the first failure.
-1b. **In a batch** use `python tools/test-gates/gates.py --slice --run` after each finished slice (LIGHT: only what changed since the last green run, the exact classes and guard classes, no whole namespace, no API suite) and plain `python tools/test-gates/gates.py --run` ONCE at the end of the batch (HEAVY, tier 2); the very large suites (whole `PEMS.Tests.Web`, `dotnet test PEMS.slnx`, SQL families) only at the end of the SPRINT (tier 3): the gates never run them, list them as end-of-sprint QA lines; one quiet build, one combined test invocation; do not edit compiled files while it runs (guideline 05 "Batch rhythm"). Merge the slice and move its issues to In Review as soon as it is green.
-1d. **Minimum tests for the hand-over**: the issue's own new tests and the exact classes that mention the changed files, nothing more; every other check is an unchecked QA line with its command. At the end of the batch merge nearly repeated tests (chapter 00 section 0.5).
-1f. **No full build or heavy test without the owner's input** (owner decision 2026-11-19): after the batch is written, report and ask; run the end-of-batch build and tier 2 or 3 only when the owner says so, possibly for several batches in one pass (guideline 05 test budget).
-1e. **Build once, at the end of the batch**: no per-slice build; read the slice for compile errors, build only a small project alone when the change lives in it, merge, and list the tests that could not run as `not done - end-of-batch build and run` lines; the end-of-batch build is mandatory and its fixes go first (guideline 00 section 0.3).
-1c. **No time: tier 1 only.** Stop a heavy run you started by mistake and write the deferred runs as `not done - end-of-batch run` or `not done - end-of-sprint QA` lines.
-1g. **Touched pieces only, always** (owner 2026-12-09, SCRUM-1211): the end-of-batch run and a final build use `python tools/test-gates/gates.py --base <commit before the batch> --run`, never a whole namespace, SQL family or `PEMS.slnx` unless the owner names it. Guard: one test process at a time, SQL classes at most 5 per invocation, stop when free RAM < 1.5 GB (`(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory`) or an invocation passes 20 minutes; the rest become `not done` QA lines.
-2. Budget: about two minutes per command. Filters name exact classes, `FullyQualifiedName~.Class.`; never a word or a namespace (`~Letter` pulls in SQL tests, `~PEMS.Tests.Web` is 7 to 11 minutes).
-3. After a layout, view text or resource change the Persian-key test is mandatory: a missing Persian entry for a `Localizer["..."]` key fails `LocalizationKeyCoverageTests`.
-4. A failure in markup, a component or a guard is always fixed. A failure that needs SQL Server (names with Sql, LiveDb, Concurrency, Migration, Numbering, Atomicity, Retry, RealSql) is `not run - no SQL Server`; `DynamicSidebarSqlTests` is the known red on main.
-5. Write what you did not run on the issue's QA checklist: line d2, `not done - end-of-sprint QA`, with the exact command (`dotnet test PEMS.Tests --filter "FullyQualifiedName~PEMS.Tests.Web"`, `dotnet test PEMS.slnx`, the SQL families, the browser check).
-6. Do not wait for what you cannot run: merge, then In Review (skill `pems-jira-handover`).
-
-Recording flags: `PEMS_RATCHET_RECORD=1 dotnet test PEMS.UI.Tests --filter AdoptionRatchet` rewrites the baseline (re-record after merging main). Build once, then `--no-build`.
-
-**Builds of the test projects and test runs happen after the end of the batch with the owner's input**, never on the agent's own initiative (guideline 05, owner decision 2026-11-19).
+**Report** the counts and what failed as they are. What did not run is an open line with its command on the QA checklist.

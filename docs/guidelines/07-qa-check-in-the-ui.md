@@ -1,232 +1,146 @@
-# 07 - QA check in the UI (after the merge, while the task is In Review)
+# 07 - QA check in the UI
 
-Owner decision 2026-10-26. Read it when you move a task to In Review, when you are asked to QA a task, and when you review a pull request.
+Read this when an issue moves to In Review, when you check an issue, and when a sprint is reviewed.
 
-**In Review = conditional done**: the author verified the work as far as the session allows, the PR is **merged into `main`**, and the tests are either green or listed as not run (section 2a) ([chapter 00](00-task-lifecycle.md) section 4). **QA check = an independent
-person confirms it in the real user interface of what is now on `main`, before Done.** Automated tests (chapter 01) and this check complement each other; **for now they are one step** (section 2a): the test run is line 1 of the checklist.
-Instructions rules 13 (no Done without evidence) and 14 (a row whose Test Plan status is "Needs QA" is not trustworthy) are what it serves.
+- **In Review** (conditional done): the work is in `main`, checked as far as the session allows, and every open check is a line of its checklist.
+- **Done:** a person other than the author saw it work in the real program. Tests and this check are one step; Done needs both.
 
 ## 1. Flow
 
-`In Progress` -> author finishes, runs the tests if the session can, PR open -> **merge into `main`** -> **`In Review` + label `qa-pending`** (right after the merge) -> QA check (this chapter) ->
-`qa-passed`: `Done` | `qa-failed`: back to **`To Do`** with the defects listed (owner decision 2026-10-26); whoever takes it up moves it to In Progress, the fix goes through a new branch and PR to `main`, then In Review again.
+`In Progress` -> merge into `main` -> **`In Review`, `qa-pending`** -> check -> `qa-passed` and **`Done`**, or `qa-failed` and back to **`To Do`**.
 
-**Timing (owner decision 2026-10-27):** the author does not wait for this check. The author hands over with `In Review` + `qa-pending` and a test note ("Tests: passed" with counts, or "Tests: not run / not done" with the reason), then continues with the next task. The QA checks are run by someone else, as a block at the end of the sprint once all sprint tasks are In Review; Done comes only from that verdict.
-
-Labels: `qa-pending`, `qa-passed`, `qa-failed` (one at a time; the author sets `qa-pending` when moving to In Review after the merge, the tester replaces it).
+- **The author does not wait** and goes on with the next issue (2026-10-27). Whoever checks takes issues from In Review at any time.
+- One label at a time: `qa-pending`, `qa-passed` or `qa-failed`. The author sets the first, the tester replaces it.
+- A failed issue is repaired forward: new branch, new pull request, In Review again. Nothing is reverted on `main` for it.
 
 ## 1a. Entering and re-entering In Review (author's duty)
 
-Whoever moves the issue to In Review - the first time **and every time after a failed QA** - checks, in this order, and says so in the move comment:
+1. **A comment "QA checklist"** (section 5): first the light run of the batch, then one line for each *Done when*, then the standard lines that fit, with links to steps that already stand somewhere (section 5a).
+2. **An honest test note:** what ran with its counts, and what did not run with its command and reason. For documents only: "n/a (docs only)" and the read-through of section 6.
+3. **"Try it:"** page, click and what you see (2026-12-27).
+4. A new manual check stands in its README (section 5a).
+5. **After `qa-failed`:** a new comment "QA checklist - round N" with the failed lines, one line for each Bug, the areas the repair touched and two neighbours. The old comment stays.
 
-1. **QA checklist present.** The issue has a Jira comment "QA checklist" (template in section 5) with line 1 = local tests, one line per *Done when* item, the standard lines, and the **how to test** as references to the README sections of section 5a (never copied steps). The author drafts it; the tester completes and runs it.
-2. **Test note present, and the test lines marked.** The checklist contains the task's automated tests as lines and the author's results are posted as "QA checklist - author results" (section 5): `Pass (author, date)` for what ran, the rest left unchecked (a short reason may follow; section 1c: tests only, never gaps). The move comment has a "Tests" paragraph: the commands that were run with their counts, or the exact commands that were **not** run and why (section 2a). Docs-only tasks say "n/a (docs only)" and name the read-through of section 6.
-2a. **Not-run lines present** (section 1b): the SQL Server tests, the HTTP smoke tests and the browser check appear as lines marked `not done - <reason>` whenever the author did not run them.
-3. **README up to date.** Any new manual check or local test of this task is already in the right existing README (section 5a) and the checklist refers to it.
-4. **Re-entry after `qa-failed`** (the issue came back through To Do): do not edit or delete the earlier checklist. Re-check it against the new commit and add a new comment "QA checklist - round N" with: every failed line to retest, one regression line per defect (Bug keys), lines for the areas the fix touched, and two neighbouring checks; update the Tests paragraph with the new commit and counts; replace `qa-failed` by `qa-pending`.
-5. If one of these is missing the issue is not ready: the tester starts nothing, marks the checklist line "Blocked: no QA/test note" and asks the author (the issue does not count as In Review for planning until fixed).
+If one of these is missing, the tester says so and asks the author.
 
-## 1b. Nothing that was not run lives only in a message (owner decision 2026-10-27)
+## 1b. Nothing that was not run lives only in a message (2026-10-27)
 
-Since 2026-11-19 the author hands an issue over with the minimum tests that are really needed (chapter 00 section 0.3, chapter 05): everything else, the heavy end-of-batch run, the tier 3 suites and every extra check, is a line of this checklist.
+- **Everything that did not run is an open line** with its reason and its command or steps. Jira is the only place every tester can read; a sentence in the chat or the pull request is lost.
+- Usual open lines: SQL Server tests when the machine cannot run them, the browser check, manual checks of the README. The heavy run is one step at the end of the work ([chapter 05](05-environment-and-commands.md), "Tests"), not a line of each issue.
+- The author marks only what really ran: `Pass (author, <date>)` with the counts.
 
-Jira is the only place a tester, or an agent that has no access to the chat, can read. Therefore:
+## 1c. A checklist holds checks only; gaps are issues (2026-11-20)
 
-- **Every test, check or step the author did not run is a line of the QA checklist** with the result `not done - <reason>` (never a sentence only in the move comment, the PR or the chat). The line names the exact command or the README check ID, so it can be run without asking.
-- **The standard "not run" lines** a cloud-session author adds unless they really ran them: (a) the tests that need SQL Server: `dotnet test PEMS.slnx` (full suite), with the known failures of README.md "Local tests"; (b) the HTTP smoke tests (`FileSecurityHttpTests` and the other tests that start the application); (c) the browser check: golden path, fa and en, desktop and 375 px, console and network clean; (d) any manual check ID (M-n) the task added or touched; (d2) the very large suites left to the end-of-sprint QA: the broad render suite `dotnet test PEMS.Tests --filter "FullyQualifiedName~PEMS.Tests.Web"` (7 to 11 minutes, 640+ tests, only the SQL test `DynamicSidebarSqlTests` red on `main`), the full `dotnet test PEMS.slnx` and the SQL families, written as `not done - end-of-sprint QA` on this task's own checklist and, when the change touched a shared layout, resource file or stylesheet, the guard classes of [chapter 05](05-environment-and-commands.md) "Test budget" that the session did not run; (e) for a docs-only or design task, the human read-through of section 6.
-- **Open owner decisions are lines too** (`open - owner decides: <question>, default <value>`).
-- **A gap is never a QA line** (owner decision 2026-11-20, section 1c): a part of the *Done when* that is not delivered is its own issue, not an `open - <what is missing>` line.
-
-## 1c. QA checklists hold tests only; gaps are issues (owner decision 2026-11-20)
-
-- **A QA checklist lists tests and checks, nothing else.** A line is a command, a check ID or a browser step with its expected result. Ticked (`[x]`, with `Pass (author, date)`) when it ran and passed; **left unchecked and untouched** when it did not run yet (a short reason is optional, never a replacement for the line). A line that describes work (`open - X is missing`, `not delivered`, `needs a designer`, `follow-up: ...`) is wrong: that is a gap.
-- **"Differences from before" is a part of its own on the checklist** (owner, 2026-12-24), after the tests. Every change a user can see against the version before is one line: `[ ] <id> Improvement|Limitation: before ... / now ... / how to see it`. QA writes accepted or not accepted; not accepted becomes an issue. Differences never hold In Review. Limitations are the last way out: first use, extend or build the generic engine part. Seeing or doing more than before because of a conversion is a defect, not a difference. The rows on main are in [docs/qa/DIFFERENCES_FROM_BEFORE.md](../qa/DIFFERENCES_FROM_BEFORE.md).
-- **A gap is a separate issue in the same batch and the same sprint**, created before the original issue goes to In Review: Task in the same parent epic, `area-*`, `doer-*`, `effort-*`, `plan-<n>` and the title `[#<n>]` ([chapter 0 section 5d](00-task-lifecycle.md)), sprint set explicitly and assigned like the original, a plan row (`plan_sync.py new`), the text names the original (`Gap of SCRUM-<m>: ...`), and the original issue links it (`is split into`) and says in its move comment which issue took the rest. Search for an existing issue first (rule 28). An issue whose own *Done when* is not met by what it delivers is not moved to In Review: either its gap is split out and the rest is truly done, or it stays In Progress.
-- **There is no QA issue** (owner decision 2026-11-20): testing and browser checking is never an issue of its own ("browser QA of X", "regression suite for Y", "QA pass for batch Z"). Every check is a line of the checklist of the issue that delivers the change, and a check that spans many issues is a line on the engine issue they use (for example the generic hosts) plus a section in `plan/sheets/batch-test-plan.md`. The combined run of the batches is a step of the batch test plan, not an issue. An automated suite that must be written is part of the issue whose behaviour it guards (a gap issue if it was left out). A QA issue found in the backlog is cancelled after its lines are moved into the checklists of the proper issues.
-- **Gap batches are named by letter**: the gaps of batch 3 are batch 3b, a later round 3c; they are listed in `plan/sheets/sprint-batches.md` ("Gap batches"), stay To Do in the sprint, and a gap that belongs to no batch goes to the backlog (no sprint) instead.
-- **A gap is claimed with its batch**: it starts In Progress only when somebody works on it; otherwise it is To Do in the sprint and counted in the batch list (`plan/sheets/sprint-batches.md`), so the batch is complete only when it is Done or In Review.
-- **Audit**: at every freeze and whenever the owner asks, list the In Review issues of the last days and open their latest QA checklist: a line that is not a test is moved out (the gap becomes an issue) and the line deleted from the checklist comment, with a one-line note in a new comment.
-- **A Done issue has no open checklist line** (owner decision 2026-11-20). A line still unchecked when an issue is closed, or a test line found on a Done or Cancelled issue (including an issue cancelled because only QA was left), is moved to the closest open issue (To Do, In Progress or In Review) that delivers the same behaviour or uses the same engine, and a one-line comment on the closed issue says where it went. Never create a test or QA issue for it, and never leave it where nobody will run it. When the owner closes an issue with lines still open, move them in the same step.
-- **The issue is self-contained.** From the Jira issue alone a reader must see: what was merged (PR, commit), what was run (counts), every line still open and why, and which follow-up issues exist. If the issue stays In Progress because only a first step is merged, post the same checklist as a draft and say which lines belong to which step.
-- A checklist with a line marked `not done` is complete; a checklist that omits what the author could not run is incomplete (section 1a, point 5).
+- A line is a command, a check ID or a step in the browser with its expected result. Missing work is an issue; a decision for the owner is an issue or a word in chat.
+- **A gap** gets its own issue before the first one goes to In Review, by [chapter 00](00-task-lifecycle.md) section 1. *Done when* not met means: not In Review.
+- **"Differences from before" is a part of its own** after the checks (2026-12-24): `[ ] <id> Improvement|Limitation: before ... / now ... / how to see it`. The one list on `main` is [DIFFERENCES_FROM_BEFORE.md](../qa/DIFFERENCES_FROM_BEFORE.md).
+  - A difference is also a Jira issue (before, now, recommendation); it never holds In Review (2026-12-25). Differences are as few and small as possible; a limitation is the last way out, after use, extend and create.
+  - Someone sees or may do more than before: that is a defect, not a difference.
+- **No QA, review or test issues** (2026-11-28): a check is a line on the issue that made the change; a check of many issues is a line on the issue of the engine they use.
+- **A Done issue has no open line.** Lines that are still open move to the nearest open issue, and a comment says where.
+- **The issue tells it alone:** what was merged, what ran, what is open, and which issues follow.
 
 ## 2. Who and where
 
-- **Who:** a person other than the author: the owner, the other member, or a named tester. An AI agent may write the checklist and drive a browser to collect evidence, but the verdict
-  on work an agent produced is given by a person.
-- **Where:** `main` at the merge commit, run locally (`PEMS_ENV=local`, [chapter 05](05-environment-and-commands.md)), or `staging` when the owner has promoted `main` to it (a push to `staging` deploys: only on the owner's request).
-  Record the commit hash and the environment in the report.
-- **Accounts:** one per role the task touches (`tools/TestAccountProvisioner`), never the real administrator.
+- **Who:** a person other than the author. An agent may write the checklist and collect evidence in a browser; the verdict comes from a person.
+- **Where:** `main` at a commit you write down, on a test database, or `staging` when the owner has promoted it.
+- **Accounts:** one for each role the change touches (`tools/TestAccountProvisioner`), never the real administrator. Only made-up data.
 
-## 2a. Tests and review are one step (for now)
+## 2a. Tests and the check
 
-Owner decision 2026-10-26, until a CI gate exists (plan row #7): the local test run is **line 1 of every QA checklist** ([README.md](../../README.md) "Local tests"), done by the tester together with the UI checks.
-- An author who can run the tests does so before the merge and writes the counts in the report; the tester repeats the run (line 1).
-- An author in a cloud session installs the SDK first ([chapter 05](05-environment-and-commands.md) "Cloud sessions") and runs everything that does not need SQL Server (build, database-free tests, drift gate). Only the tests that need SQL Server may be reported as not run: the author lists their exact commands and the failure reason, merges, and moves the issue to In Review; line 1 then carries the first SQL run.
-- **Done needs both**: line 1 green (only the known failures of README.md "Local tests" may stay red) and all other lines Pass. A red test is a defect like any other: `qa-failed`, back to To Do, fix by a new PR.
-- When CI runs the tests on every merge, line 1 becomes "CI run on the merge commit is green" and this section is removed.
+- The rules of tests and builds stand in [chapter 05](05-environment-and-commands.md), "Tests". Done needs green tests and the check on the screen.
+- A failure from a missing server is no result. A failure from the code is repaired, never skipped or listed away. Read the message to tell them apart.
 
-## 2a. Batch handover: minimum tests, the rest on the checklist (owner decision 2026-11-19)
-An issue of a batch of 10 to 30 issues is handed to In Review with the minimum tests that are really needed (one per rule or branch that could silently break). Every other check goes onto the QA checklist as an unchecked line: "Local: the exact classes of the batch run (deferred to the batch or sprint end)", the second-language and edge cases, the broad suites, and the browser checks. The nearly repeated tests of the batch are merged into theories and shared fixtures at the end of the batch (guideline 05 test budget).
+## 2b. What a session cannot run
 
-## 2b. Time-boxed tests in a session (owner decision 2026-11-03)
-
-An author runs what is quick and meaningful and does not wait for what is slow or impossible; the rest goes to the checklist (section 1b), never silently dropped.
-
-- **Run before the merge (minutes):** `dotnet build PEMS.Web` (Razor compiles every view), `dotnet test PEMS.UI.Tests` (components, tag helpers, golden manifests, script contracts, the adoption ratchet, the guideline registry test), and the page and render tests of the views the change touched (recipes in [chapter 05](05-environment-and-commands.md) "Test recipes"). Fix every failure that is not on the known list.
-- **Run every test you can; leave the very large ones to the end-of-sprint QA (owner decision 2026-11-04).** Do not skip a test because it is tedious: run the build, the UI tests, the guard classes and the exact classes of what you touched (`python tools/test-gates/gates.py` picks them from your changed files), every one that fits the budget below, and report the counts. A **very large suite** (the whole `PEMS.Tests.Web` namespace, the full `PEMS.Tests` / `PEMS.slnx`, the SQL Server families) is **not run by you**: the QA of the sprint runs them once at the end for all the tasks that are In Review, so a session never spends minutes on them per task. **Checks are not combined between tasks:** every task keeps its own checklist line d2 with the exact command, marked `not done - end-of-sprint QA`, and its own result; no task is marked as "covered by" another.
-- **Test budget: two minutes per command (owner decision 2026-11-04, learned on 2026-11-04 when a "page tests" run took 11 minutes and another 4 minutes for six SQL failures).** A command a session starts must be expected to finish in about two minutes. Use **exact class names** in the filter (`FullyQualifiedName~ListPageComponentTests`), never a word or a namespace: `~Letter` also runs `LetterConcurrencyTests` (SQL Server, each case fails after a 15-second connection timeout), `~PEMS.Tests.Web` is 640+ rendering tests (7 to 11 minutes), `~Api` is fine (about 15 seconds) only as the namespace `PEMS.Tests.Api`. Measured costs and the safe classes are in [chapter 05](05-environment-and-commands.md) "Test budget". If a run needs more than the budget, do not start it: it is a line of the QA checklist (below).
-- **A merge never waits for a test the session cannot run (owner decision 2026-11-03).** Run the quick gates, merge, move the issue to In Review with `qa-pending`, and put every test or check that was not run as an unchecked line of the QA checklist; the tester runs them after the merge and the issue goes to Done or back to To Do with `qa-failed` (section 1a, section 4). Nobody holds a pull request "until the browser check" or "until the SQL tests"; a failing check found later is a defect of the issue, fixed by a new pull request.
-- **Browser checks are part of the QA checklist, always (owner decision 2026-11-06).** Every issue whose change can be seen in the UI (a view, a component, a script, a stylesheet, a resource text) has, in its Jira QA checklist, a **browser-check section**: one unchecked line per page or flow, each saying **which page (route or menu path), what to do, and what must be seen** (for example "Letter details: open the Return dialog; the header shows the title and a close button, the footer shows Cancel and Return"). Rules: (1) the author writes these lines even when an AI agent will never open a browser, and never leaves them out because the change is "mechanical" or "output unchanged"; (2) when the session did run a browser check, the line is checked and carries the evidence (screenshot name or URL); when it did not, the line stays unchecked and says `not run - <reason>`; (3) an issue delivered in several slices keeps **one consolidated browser-check list** (slice number in front of each line) in the last QA comment, so the tester opens one list; (4) the issue does not move to Done while a browser line is unchecked, and a failed line becomes a `qa-failed` finding (section 5a of guideline 00). A pull request description repeats the list in one line ("Not run: browser check of ...").
-- **Test tiers (owner question 2026-11-06, SCRUM-393):** (1) every task: build, UI tests, the guard classes and the exact classes of the files you touch (`gates.py` picks them); (2) a cross-cutting batch (changes `PEMS.UI`, `wwwroot` or more than about 20 views, because the Web tests pin view and script source text): also the whole `PEMS.Tests.Web` family, once per PR, in the background, without `DynamicSidebarSqlTests` (about 1 minute); (3) end of sprint: the SQL families, the full solution and the browser checks. Every test file is classified by what it needs (free, source-scan, in-memory, host, sql) in `tools/test-gates/test-classes.md`, generated by `python tools/test-gates/classify.py` (SCRUM-393); the source-scanning classes read views and scripts through `SourceTree` (read once per run). Measure before optimising: `dotnet test ... --logger "trx;LogFileName=x.trx"` gives a time per test; the first run found one class holding 82% of the minutes.
-- **Do not run, and list as `not done - <reason>`:** the SQL Server tests (names with Sql, LiveDb, Concurrency, Migration, Numbering, Atomicity, Retry, RealSql), the whole `PEMS.Tests.Web` namespace unless the change is cross-cutting (see "Test tiers" below; 53 s since 2026-11-06, was 8 minutes), the full `dotnet test PEMS.Tests` run (without SQL Server it stalls for more than ten minutes: do not start it), the HTTP smoke tests, and every browser check (themes, fa and en, dialogs, forms posting). Each line names the exact command or the page and the expected result, so the tester runs it without asking.
-- **A failing test that needs SQL Server is not a result:** report it as `not run - no SQL Server`, and check that none of the failures is in a view, layout or component test. A failing test in markup is always fixed, never listed away.
-- **Only a test the session cannot run, or that is very slow, waits for the end-of-sprint bulk review (owner decision 2026-11-05, clarified the same day).** A test that cannot be run by the author on this machine (no SQL Server, a missing tool, a service that is down) or that takes too long for the time budget is not retried, not pulled in through a wide filter and not run again hoping it flips: write it as an unchecked QA line with the exact command and the reason (`not run - no SQL Server`) on every task it concerns, so the tester runs all of them in bulk after the doing tasks of the sprint are finished, and run it again before that only if it is seen to pass elsewhere or the owner says it is fixed. **This never covers a test that fails because of a bug or bad code:** such a failure (a view, a component, a tag helper, a service, a wrong expectation caused by the change) is fixed in the same task and the test stays in the run; it is never excluded, skipped, listed away or left for the bulk review. When unsure whether a failure is environmental, read its message: a connection timeout or a missing file is environmental, a wrong value or markup is a bug. Use exact class names so a wide filter does not drag environment tests in; if a wide run was unavoidable, name the environment failures in the recap and treat every other failure as yours.
-- **Check first whether a test is doable, then decide (owner decision 2026-11-05).** Never start a test to find out that it cannot run. `python tools/test-gates/gates.py` runs a preflight before it lists anything: it asks the machine whether the SQL Server tests can run (a local SQLEXPRESS instance, Integrated Security, as the disposable-database guard demands) and prints `CAN` or `CANNOT` with the reason. `CAN`: the slow and SQL classes that mention your files run in a step of their own, with the others. `CANNOT`: they are written at once as unchecked QA lines `not run - <reason>`, with the exact command. The same rule holds for any other environment need (a tool, a service, a browser): check it in a second, then run or list. The guard itself is never loosened to make a test run (it protects the real databases); that is an owner decision.
-- **Only SQL-safe changes without SQL Server:** a session that cannot run the SQL tests changes views, components, scripts, documents and plan rows only. A change to the schema, a migration, a query, a transaction or a service that touches the database waits for a session with SQL Server, or is split into its own task whose line 1 is the SQL test run.
-- **A stalled or slow tool is not a failed job:** a command moved to the background keeps running; read its result before retrying, and check the state of a merge or push before repeating it (GitHub API timeouts can hide a command that succeeded).
+- A merge never waits for a test the session cannot run; `python tools/test-gates/gates.py` prints before the run what stays open here.
+- **A visible change always has browser lines:** page, action, what must be seen. One list for the batch, kept also when "nothing changed on the screen" is expected.
+- A slow tool is not a failed one: read its state before you repeat the call.
 
 ## 3. "Fully in the UI"
 
-Every step is done through the browser exactly as an end user or administrator would: no SQL, no command line, no API calls, no reading of code.
-Set-up that has a screen (users, roles, settings) is done on that screen. If a step can only be done outside the UI, that is a finding (Instructions rule 20 requires licensing, installation,
-update and version operations to be UI-completable) and is recorded as a defect or, for infrastructure work, as a named exception.
+Every step is done in the browser, as a user or administrator would: no SQL, no command line, no API call. Set-up that has a screen is done there. A step that needs more is a finding [R20], or a named exception for infrastructure.
 
 ## 4. Procedure
 
-1. **Prepare (10 min).** Read the issue (*Done when*), the PR description and the Test Plan rows of the backlog row. Fresh browser profile; open the console and network tab.
-2. **Complete the checklist** the author drafted when moving to In Review (section 1a; write it yourself if it is missing, and tell the author): one line per *Done when* item, plus the standard lines below.
-   **Do not copy steps that already exist: refer to them** (section 5a). If the task introduces a manual check or a local test, add it to the right existing README (never a new file) and refer to it from the checklist.
-3. **Execute in the browser** and mark each line Pass / Fail / Blocked with evidence (screenshot file name, Test Plan case id, or the URL of the rendered page).
-   Line 1 is always the local test run (section 2a). Standard lines for any UI change: golden path; one edge case and one invalid input; every role that must be allowed and one that must be denied; **fa (RTL) and en**;
-   **desktop and 375 px**; reload and back-button state; console and network free of errors; two neighbouring screens still work; keyboard focus and Escape on dialogs.
-4. **Defects.** Each failure becomes a Jira issue of type Bug (or a one-line comment if trivial) that goes through the normal task flow ([chapter 00](00-task-lifecycle.md) section 3a), linked to the task; set `qa-failed` (replacing `qa-pending`), add the defect list as a comment and move the task **back to To Do**; it keeps its assignee and all QA comments. The fix is a new PR to `main` and the task returns to In Review. Retest only the failed lines and their neighbours.
-5. **Pass.** Set `qa-passed`, add the result comment, update the Test Plan row (`Needs QA` -> `Passed` with date and tester) in a small PR to `main`, and move the issue to Done.
-6. **Time-box.** Effort S: 15-30 minutes; M: about 1 hour; L: split into sessions. QA that finds the checklist cannot be executed is a defect in the task description.
+1. **Prepare:** read the issue, the pull request and the test plan rows. Fresh browser profile, console and network open.
+2. **Complete the checklist** with the standard lines.
+3. **Go through it** and mark each line Pass, Fail or Blocked with evidence (screenshot, case, address). Standard lines:
+   - the golden path, one edge case, one invalid input: send the form, look at the stored record, open it again;
+   - a role that may, a role that may not, and the person who made the record;
+   - `fa` and `en`, both directions; desktop and 375 px; both themes;
+   - reload and back button; keyboard and Escape in dialogs; console, network and log without errors;
+   - two neighbouring screens;
+   - for a definition: change one field in the editor, publish, refresh, see it, take it back.
+4. **Fail:** each fault becomes a Bug ([chapter 00](00-task-lifecycle.md) section 3a) that is linked to the issue; `qa-failed`, back to To Do. Later test the failed lines and their neighbours again.
+5. **Pass:** `qa-passed`, a comment with the result, the test plan row by pull request, then Done.
+6. A check that cannot be carried out is a fault of the checklist. Set yourself a time: about half an hour for a small issue, an hour for a middle one.
 
 ## 5. Templates
 
-**QA checklist comment**
 ```
-QA checklist - <issue key> - commit <hash> - environment <local|staging> - tester <name> - <date>
-| # | Check (from Done when / standard) | Result | Evidence |
-| 1 | Local tests green; only the known failures stay red (README.md "Local tests") | Pass/Fail/Blocked | <counts, console output file> |
-| 2 | <Done when item 1, as a user action and expected result; refer to README steps> | | <screenshot / case id> |
-| 3 | Golden path fa + en | | |
-| 4 | Role allowed / role denied | | |
-| 5 | 375 px and desktop | | |
-| 6 | Console and network clean | | |
-Verdict: qa-passed | qa-failed - defects: <keys>
+QA checklist - <issue key> - commit <hash> - environment <local|staging> - <date>
+| # | Check | Result | Evidence |
+| 1 | Light run of the batch | Pass (author, <date>) | <counts> |
+| 2 | <Done when 1: page, action, expected result> | | <screenshot or case> |
+| 3 | Golden path fa and en | | |
+| 4 | Role allowed, role denied | | |
+| 5 | Desktop and 375 px; console and network clean | | |
+| 6 | <did not run: command or steps> | not done - <reason> | |
+Differences from before
+[ ] <id> Improvement|Limitation: before ... / now ... / how to see it
+Try it: <page> - <click> - <what you see>
+Verdict: qa-passed | qa-failed - Bugs: <keys>
 ```
 
-**Tests are lines of the checklist, and the author pre-marks what was run** (owner decision 2026-10-27). Every automated test that proves a *Done when* item gets its own line (class or filter, expected count) next to line 1, and a mechanical proof (a green and a red pipeline run, a mutation run) gets a line too. The author fills the `Result` column only for lines the author really ran, in the form `Pass (author, <date>)` or `Fail (author)` with the evidence (counts, run link, commit); every line not run says `not done - <reason>`. The tester re-runs the pre-marked lines that are cheap (line 1 always) and records `Pass (tester, <date>)`; a line the author could not run stays open until a tester runs it. Because a posted checklist is never edited (section 7), the author adds the marks as a new comment "QA checklist - author results" that repeats the table with the results filled in, and later rounds repeat it again.
+A test that proves a *Done when*, or a proof by a green and a red run, has its own line. The tester runs the cheap ones again.
 
-## 5a. Where the checks and local tests live (refer, do not copy)
+## 5a. Where the checks live (refer, do not copy)
 
-| What | Where (existing files only) |
+| What | Where |
 |---|---|
-| Local tests before the merge (build, database-free subset, full suite, known failures) | [README.md](../../README.md) section "Local tests"; commands also in [chapter 05](05-environment-and-commands.md) |
-| Manual UI checks of product behaviour (M-1 ... M-7: one-time password, password policy, tools, Docker ports, exposure report) | [README.md](../../README.md) section "Manual checks in the UI" |
-| Settings and policy checks (key parity, bad value, password policy, cookie, HSTS, migration timeout) | [env/README.md](../../env/README.md) section "Verifying settings (manual checks)" |
-| A deployed environment (health, sign-in, HSTS header, Database Update page, smoke in fa/en, 375 px) | [docs/deployment/DEPLOYMENT_README.md](../deployment/DEPLOYMENT_README.md) section 8 |
-| Credential rotation and exposure report | [docs/deployment/CREDENTIAL_ROTATION_RUNBOOK.md](../deployment/CREDENTIAL_ROTATION_RUNBOOK.md) |
-| Standard UI lines (RTL/LTR, widths, console) | [chapter 02](02-ui-and-components.md) section 5 "Verifying UI work" and section 4 of this chapter |
+| Tests | [chapter 05](05-environment-and-commands.md), "Tests" |
+| Screens (M-1, M-2 ...) | [README.md](../../README.md), "Manual checks in the UI" |
+| Settings and policies | [env/README.md](../../env/README.md), "Verifying settings (manual checks)" |
+| A deployed site | [DEPLOYMENT_README.md](../deployment/DEPLOYMENT_README.md) section 8 |
+| Passwords and keys that were exposed | [CREDENTIAL_ROTATION_RUNBOOK.md](../deployment/CREDENTIAL_ROTATION_RUNBOOK.md) |
 
-In the checklist write "M-2 (README.md, Manual checks in the UI)" or "env/README.md, Verifying settings, HSTS" instead of repeating the steps. A new check gets the next free ID in the
-README table it belongs to.
+Write "M-2 (README.md)" in the checklist, not the steps. A new check gets the next free ID in the table it belongs to.
 
-## 6. Tasks without a screen (docs, plan, CI, design)
+## 6. Issues without a screen (documents, plan, CI, design)
 
-The check is a read-through **in the UI that shows the result**: the rendered Markdown in the PR "Files changed" view, the Jira issue, the workflow run page, the board.
-Checklist lines: each *Done when* item found; links and tables render; no secret value, internal address or personal data; the text agrees with the guideline and the plan row;
-numbers and names are consistent between documents. Record it in the same template.
+Read the result where it is shown: the rendered file in the pull request, the Jira issue, the run of the workflow. Each *Done when* is found; links and tables work; no secret, internal address or personal data; numbers and names agree with the guideline and between documents.
 
-## 6a. Screen check beside the reference (conversion audits; owner decision 2026-11-28)
+## 6a. Screen check beside the old version
 
-**Exception, not the rule:** review and test tasks are not created in Jira (section 1c: checklists hold tests, gaps are issues). The six major screen-test Tasks SCRUM-845 to 850 exist only because the owner allowed it once, for this audit (2026-11-28), unassigned. Do not create further review tasks without the owner saying so; defects found are always Bugs.
+An issue with a section `## Rebaselining baseline` follows the skill [pems-rebaselining](../../.claude/skills/pems-rebaselining/SKILL.md). For every comparison:
 
-### Rebaselining contract (owner decision 2026-11-29)
-
-The procedure below becomes a blocking implementation procedure only for an issue whose description contains `## Rebaselining baseline`; it does not add baseline work to ordinary issues. Read `.claude/skills/pems-rebaselining/SKILL.md`. The description owns the specific reference hash/environment, screen and state scope, allowed improvements and evidence matrix. Rebaselining is a specialized recovery skill for the current large refactor (and another project after a comparable refactor); the permanent development method is **Robust Flexible DEC** (chapter 10 section 0), whose ladder is **robust flexibility** (chapter 04 section 7). Translate the reference through reusable engines, registered components and their controlled inputs/settings, but do not restore the old implementation or add a screen exception. The target is complete functional parity and the smallest practicable material layout/visual distance. A materially different result is an improvement only when every old capability and information relationship remains and the owner approves it.
-
-### Capability foundations before screen integration (owner decision 2026-11-30)
-
-Rebaselining uses a two-layer dependency backlog. The first layer is organized by reusable capability, not by screen:
-
-1. A read-only portfolio audit creates a **capability matrix** before further screen implementation. Every baseline region, control, action, state, layout relationship, responsive behavior and external-library use maps to its closest registered component, engine, interface, input or setting. The matrix records every consuming screen/workflow, current capability, gap, proposed owner, dependency, collision surface and evidence ID.
-2. A missing or inadequate shared capability becomes one **foundation issue** for the component, engine, interface or external-library wrapper that owns it. The issue covers all known consumers and exposes backward-compatible inputs/settings; it is not named or scoped as a single-screen repair. Search for and extend an existing foundation issue before creating another.
-3. Foundation slices are implemented and merged in dependency order before the screen rows that need them. Issues that touch the same engine, registry, schema, shared component, definition contract or generated manifest must not run concurrently. Their Jira `blocks` links and plan dependencies are real scheduling gates, not description-only notes.
-4. A **screen/workflow rebaselining issue** is blocked **row by row** (owner decision 2026-12-01): rows whose translation already exists ([translation map](../../.claude/skills/pems-rebaselining/references/translation-map.md), existing inputs) are integrated at once; a row that needs a missing foundation waits for that foundation's merged slice. Screen work configures definitions, inputs and settings and proves integrated parity; a shared change it needs is delivered as its own generic, tested foundation slice, never hidden inside the screen change.
-5. If screen integration exposes a new shared gap, add it to the manifest, deliver it as a foundation slice (or a foundation issue when it is large) forward from current `main`, and continue the other rows meanwhile. Never hide the gap in a route, key, consumer, stylesheet or screen-specific engine branch.
-
-Existing valid generic work is preserved: classify it in the capability matrix and test it as a foundation candidate. Do not roll it back merely because it was originally delivered under a screen issue.
-
-A portfolio audit may identify and create both foundation and screen rebaselining Tasks after the normal duplicate search. Audit work may cover the portfolio together, but implementation does not: foundation issues follow their dependency/collision order, and screen issues are **never batched, claimed together or implemented concurrently**. At the start of every issue, pull `main` and re-audit its declared capability or screen scope against the reference; do not implement from a stale portfolio audit.
-
-### Owner gates are exception gates (owner decisions 2026-11-29, 2026-12-01)
-
-The standing owner decision is: **bring back every baseline feature and capability, except where the current product is already better, by translating it into the current engines, registered components, inputs and settings.** Create a parity manifest with one row per reference region/control/action/state and stable difference IDs, then:
-
-1. **Default disposition `Parity required`.** A row that restores baseline behaviour, information or layout is approved by the standing decision and implemented without waiting. Only these rows wait for an explicit owner answer: a proposed improvement that changes behaviour or information hierarchy, an exception that drops a baseline capability (with reason and date), and a row with missing evidence (`Not comparable` until rechecked). Silence never approves an improvement or an exception.
-2. **Default solution: the translation map.** A solution that uses a row of the translation map or adds an optional backward-compatible input to the closest existing capability is approved. Only a new capability that changes the architecture, an external-library restoration or a change with a material side effect on other consumers waits for the owner; a new generic input that fits the architecture is reported in the Jira comment.
-3. **Typed Baseline, no side effects (owner decision 2026-12-02).** Audit every change between the baseline commit and current `main`, minor or major, in components, engines and screens, including fixes made before the rebaselining concept (re-audit them). Keep the improvements and list them; bring back every loss, downgrade and layout change. A component's default goes back to its baseline look; a screen that showed it differently sets the component's `variant` (general name: `minimal`, `outline`, `solid`, `toolbar`, ...; `default` or none is the baseline) and `size` (`sm`, `md`, `lg`) in its definition (guideline 02 section 1). Missing tabs, sections and actions come back through the engines, not variants. Every slice that changes a component ends with the side-effect check: the other consumers render as their baseline (manifest/golden output and one browser spot-check).
-4. **Priority without asking:** lost functions and data first, then lost information relationships (tabs, related tables, KPIs), then layout and visual distance.
-5. **Progress is visible.** The issue description keeps a `## Rebaselining progress` line (manifest rows, restored, in work, waiting for the owner, not comparable; merged slices with their code effect; open blockers), updated with every merged slice. A rebaselining Task is not an audit-only issue: after its first audit slice, every slice merges a definition, component, engine, input or setting change that closes manifest rows.
-
-A new difference is added to the manifest with the same defaults; only an improvement, an exception, missing evidence or an architecture change waits for the owner, and the rows already approved keep moving.
-
-The parity manifest records: reference evidence, semantic/layout behavior, current evidence, engine/component/input mapping, owner disposition, approved solution/priority, verdict (`Equivalent`, `Approved improvement`, `Owner-approved exception`, `Loss`, `Not comparable`), issue/PR and after evidence. A `Loss` blocks handoff; `Not comparable` requires matching data and another comparison. A linked Bug only records the reusable work: its merge or In Review status never replaces the integrated recheck.
-
-Use two reusable, isolated environments when the issue declares them. Keep the reference source and build immutable and reuse that build while its hash is unchanged; its database is never migrated by current code. Rebuild the mutable current application for every relevant slice. Its dedicated seeded rebaseline database may be reused across tasks while schema and fixture integrity are known; record the current migration/version and recreate it from the recorded seed when uncertain. Keep ports, databases, fixtures, roles, languages and viewports stable, and never store credentials in the repository or Jira.
-
-Work from a bounded corner first, following the approved priority: inventory -> capability map -> external-library recovery check -> use an existing registered component when it fits -> add a controlling input and extend the closest reusable component/engine when it almost fits -> create a new registered generic component only when the capability has no coherent existing home -> component tests/sample -> input/definition -> integrated side-by-side check. A first caller that looks specific does not justify a screen-specific component: represent its condition with a named input and keep the default backward-compatible. Record why creation was necessary; never fork a near-fit component. Merge safe generic slices immediately and pull `main`, but keep the rebaselining issue In Progress until its whole declared matrix contains only `Equivalent`, `Approved improvement` or documented `Owner-approved exception`. The normal permission to defer browser checks does not apply to this acceptance matrix.
-
-When screens are converted (controllers and views become definitions and engines), every converted screen is checked **beside the old one**, not only against its own tests: the file check and unit tests cannot see a table that is not drawn, a filter that shows ids, or a button that became a plain link (batch 10 of 2026-11 found all three after 600 green tests).
-
-1. **Reference.** The reference is staging, or `main` as it was before the whole series of conversion batches started (for the 2026-11 definition-only series: `1cb3670a`, PR 328, the commit before PR 329 began the conversions; if the owner wants batch 1 inside the reference, the commit before batch 1), never the state before only the batch under review: a defect introduced by an earlier batch must show up too. Keep it as a build in a worktree (for example `wt-old`) or use staging as it was. It runs on its own database and port; the new application runs on a separate fresh database. Never touch `PEMSDB`.
-2. **Smoke first.** Open every page, form and action of the new application once and read the host log: each `Page definition X: Instance Y: ...` warning is a defect (the host hides a part that does not validate). The definition file check does not look inside component definitions; `ShippedPageExpansionTests` does, and a new class of hidden defect gets a test of that kind.
-3. **Side by side, by priority.** Work screen by screen in the owner's priority order: open the same screen in both applications, same user and language, compare structure (parts, filters, toolbar and buttons, tabs, columns, row actions), text and behaviour. Data-filled screens need a seeded database; an empty one proves only the structure.
-3a. **Compare function and layout, not only content (owner decision 2026-11-28).** For each screen go through the same list against the reference: (a) every button, toolbar item, tab and menu entry of the old screen exists; (b) a click on a row opens its details like before, a number or name column links where it linked; (c) the actions at the end of a table are compact icon buttons with a tooltip, not text buttons; (d) columns: the same columns in the same order, sensible widths, dates and badges formatted, nothing cut; (e) the layout: toolbar, filter dropdown, KPI chips, sub-navigation tabs, page title and spacing; (f) the empty, loading and error states; (g) both languages and RTL. A feature the new application does better than the reference (it improved after the reference was cut) is not a defect: note it in the Bug comment and keep it. Each evidenced loss against the reference, or proven direct regression introduced by a recovery patch, is a `[Rebaselining]` Bug under the classification in [chapter 00 section 3a](00-task-lifecycle.md#3a-a-reported-bug-is-a-bug-issue-that-goes-through-the-normal-flow-owner-decisions-2026-10-27-and-2026-11-07). An already-broken reference behaviour is a `[Pre-Refactor]` Bug, not a parity loss. If the current defect is real but origin is unproved, use `[Origin TBD]`; a `Not comparable` row still requires evidence before handoff.
-4. **Snapshots are kept.** Save a reference snapshot and a new snapshot (before the fix and after it) in `docs/audit-snapshots/<issue>/` (`<screen>-old.jpg`, `<screen>-new-before.jpg`, `<screen>-new-after.jpg`), and name the files in the Jira comment of the Bug. Snapshots hold no real data and no credentials.
-5. **One Bug per class of defect, in Jira.** Type Bug, parent SCRUM-7, active sprint, plan row at creation, title `[#N] [<origin>] <area>: <symptom>` using chapter 00 section 3a; the description records the evidence and the QA lines not yet run. Many screens with the same cause are one Bug. Create or reuse the Bug and link the relevant parity row. Implement verified parity losses and attributable recovery-patch regressions as part of the rebaselining work; record pre-refactor defects separately and do not count their repair as parity restoration. Reporting a loss is not progress toward parity by itself.
-6. **Fix in the engine or the component, never in the screen.** If a definition needs a special case, the engine lacks a feature: add the feature (an option, a component, a binding) and keep the definition plain. A fix that exists only for one screen is rejected in review.
-7. **Close the loop.** After the merge, comment on the Bug with the PR link and the old, before and after snapshots. For an ordinary audit, move the verified Bug to In Review and continue. For rebaselining, first repeat its acceptance in the integrated screen: only a passing result lets the Bug move/remain In Review, and the parent stays In Progress until the full parity manifest passes. Differences that are not fixed in the same PR go to `plan/sheets/audit-known-gaps.md` and become their own issue, but they still block the declared rebaselining scope.
-8. **Practical traps.** Stop the running audit applications before building (a locked DLL gives a silent failed build and a stale test run); check the build exit code; definitions are shipped to the database by content hash, so restart the application after a definition change; keep local test credentials out of messages and files.
+- **Same user, language and data in both.** Two separate environments, each with its own database and port; the old one is never migrated, a working database is never used. Without data a comparison proves only the structure.
+- **Open every page, form and action once first,** and read the log: a warning that a part of a page was hidden is a defect.
+- **Compare function and layout, not only content:** buttons, tabs and menu; what a click on a row opens; columns, their order and format; filters and counters; empty, loading and error states; both languages.
+- **One Bug for one cause**, with every place it touches. The repair is made in the shared engine or component, never hidden in an address, a key or a style of one screen.
+- Stop the running program before you build, and check the exit code of the build. Restart after a changed definition file. Snapshots hold no real data.
 
 ## 7. Keep the record
 
-The "QA checklist" and the QA result comments stay on the Jira issue **after Done** (and after the issue is closed): they are organisational knowledge for the next release, the next tester and audits.
-Never delete, overwrite or collapse them; correct a mistake with a new comment that says what changed. The PR description keeps the same text. Re-run an old checklist when the area changes again.
+Checklists and results stay on the issue after Done. **A posted checklist is never edited or deleted** (2026-10-27); a correction is a new comment that repeats the open lines. Use an old checklist again when its area changes.
 
-## 7a. Sprint review procedure (owner decision 2026-11-06)
+## 7a. Sprint review procedure: freeze, audit, sort
 
-A sprint is closed by one review of everything that is In Review, not by closing issues one by one. The words are those of guideline 00 section 0.0 (sprint, issue, slice, follow-up). The first review is `docs/qa/SPRINT_1_REVIEW_QA.md`. This section (7a) is the procedure of the **first** sprint and stays as it was run; the sprints after it follow section 7b.
+1. **Freeze:** what is finished is merged and In Review. Nothing new starts in the sprint.
+2. **Audit:** one query lists the issues of the sprint; write down every open line and every "not run". Look at the issues In Review and Done a second time.
+3. **Sort:** missing work and other findings become issues by [chapter 00](00-task-lifecycle.md) section 1 (search first); a check goes to its issue; a question goes to the owner.
+4. **Close:** an issue is Done when its lines passed or are `N/A` with reason and name. What is not Done moves on with a reason. Lasting lessons go into the guideline.
 
-1. **Freeze (the day before the end).** All work of the sprint is merged; every issue that is merged is In Review with `qa-pending` and a QA checklist (section 1a). An issue that is merged but still To Do or In Progress is moved to In Review now. Nothing new is started in the sprint.
-2. **Audit (the agent, one query).** List the issues of the sprint (`sprint = <id>`) with their comments. Per issue write down: status, label, the last QA checklist, every unchecked line, every sentence that says "not run", "not done", "needs a browser" or "owner decision". Search the other open issues before creating anything (rule 28).
-3. **Sort what was found.** (a) **Work that is not done** (code, a missing component, a decision that needs a build) becomes a **technical debt issue in the next sprint**: Jira issue with the epic, labels `area-*`, `doer-*`, `effort-*`, `plan-<n>`, the title `[#n] ...`, a plan row (`plan_sync.py new`), and a link to the issue it came from; an open issue that already covers it is commented instead of duplicated. (b) **Checks that were not run or never defined** go into the two QA tasks (step 4). (c) **Owner decisions** go into the section "Owner decisions" of the QA tasks. (d) **Re-audit rule (owner decision 2026-11-06).** After the audit, re-audit the sprint once more, looking only at the issues that are really In Review or Done. A gap becomes a technical debt issue in the next sprint **only if** it is truly new: it was found in the work of those issues AND no open issue (backlog or sprint) already covers it (search first, rule 28; an overlapping issue is commented and linked, never duplicated). A gap that is not technical debt of the closed sprint (a wish, a future feature, something noticed in passing) is defined **only in the backlog**, with no sprint. Each new issue says which of the two it is.
-4. **Two identical QA tasks in the closing sprint**, one for each tester (Hamid and Saber), both assigned, both in the sprint, with the same body: the step-by-step checklist, written from step 2 and from the README "Manual checks in the UI" (reuse the M-numbers; a check that was needed but not defined gets a new M-number in the README). Sections: A prepare the environment, B automated runs that need SQL Server, C live infrastructure and process, D browser checks by area (each line: page, action, expected result; the matrix of languages, themes and widths is stated once), E owner decisions, F documents to read, G close. Each issue's own checklist stays as it is; the QA tasks do not replace it, they run it.
-5. **Run it.** Each tester goes through every line and writes `Pass`, `Fail (SCRUM-n)`, `Blocked (reason)` or `N/A (reason)` with the evidence. A line that needs access the tester does not have is `N/A (no access)`, never skipped silently. Both testers do the whole list (two pairs of eyes), the agent may drive a browser to collect evidence but never gives the verdict (section 2).
-6. **Failures are Bugs in the active sprint** (owner decision 2026-11-08, replacing the decision of Saber of the same day that sent them to the next sprint; confirmed 2026-11-10). Each `Fail` becomes an issue of type **Bug** (guideline 00 section 3a) in the **active sprint**, with the epic, the area label, `qa-failed`, the steps and the expected result, a plan row made at creation (guideline 00 section 5d), and a link from the QA tasks. In Sprint 1 the closing sprint is still the active sprint until step 7, so the Sprint 1 review Bugs live in Sprint 1; for later sprints see section 7b. The issue whose line failed is not Done until its Bug is fixed and the tester who found it has re-checked the line. The fix goes through the normal flow (PR, merge, In Review).
-7. **Close.** When both QA tasks have no `Fail` or `Blocked` line left (`Pass` or `N/A` with a reason and an owner): every issue of the sprint becomes **Done**, its checklist is marked checked with a comment "Checked by sprint review QA SCRUM-<keys>", `qa-pending` is removed, the QA tasks are Done last, and the sprint is completed in Jira (issues that are not Done move to the next sprint with a reason). A `Blocked` line that cannot be resolved moves to a named issue of the next sprint before the sprint can be completed.
-8. **Rules.** Every known Bug belongs to the active sprint (chapter 00 section 3a step 2); none is left in the backlog. Nobody marks an issue of the sprint Done before step 7. An `N/A` always has a reason and a name. The review result (commit under test, counts of automated runs, number of lines Pass, Fail, Blocked, N/A) is a comment on each QA task. After the review, update the guideline with anything durable (chapter 6).
+## 7b. How the check is carried out
 
-9. **Sprint goals now (owner decisions 2026-11-06 and 2026-11-14).** Sprint 2 (2026-11-14 to 2026-11-28): finish the componentization and the component library (adoption of every hand-written piece, page templates, library features, migration waves W1 to W5), build the form engine, the page engine and the other engines on top of it, and move the data layer to JSON files; Bugs and the technical debt of Sprint 1 come first. Order of priority in the sprint: Bugs (Highest), adoption and waves W1 to W3 (High), engine bridge (Medium; page templates, BPMS integration, descriptors from the database, translations), library features (Low), waves W4 and W5 (Medium). Quality and documentation issues of the component library (accessibility, responsive matrix, gallery and catalog, visual regression, browser QA pass, naming and titles) are in the backlog for Sprint 3. Sprint 3: the JSON files move to database tables. Keep the sprint goal in Jira in step with this line.
-
-## 7b. Sprint review procedure for the sprints after the first (owner request 2026-11-10)
-
-The Sprint 1 review was one 84-line task run in full by two people (2 h 35 m of tests, 26 Bugs, a description at Jira's size limit, evidence spread over 13 comments). It was right for a first sprint with 98 issues that nobody but their author had checked. From Sprint 2 on, the review is smaller, split and mostly generated. Steps 1 to 3 of 7a (freeze, audit, sort, re-audit rule) stay; steps 4 to 7 change as follows.
-
-1. **Per-issue QA is the main check.** Each issue is checked by someone other than its author when it is merged (sections 2 and 4), not at the end of the sprint. The review at the end covers only what is still unchecked, plus a smoke list. The target at freeze is: no In Review issue without a checker and a date.
-2. **The tests run once, on a machine that is not in use.** Tier 3 (section 6) runs after the freeze on a clean checkout, family by family (UI tests, Web family, each SQL family, the rest), by the agent or CI, once; the counts and failures go in one comment. Testers do not repeat it. Timing tests that fail under load are re-run alone before they are called red (guideline 00 section 3b class 8). The commands of the checklist are tried on a second machine before the sprint (for example `sqlcmd` needs `-C` with ODBC Driver 18, and the SQL instance may be `.` or `.\SQLEXPRESS`).
-3. **One review task per tester, with different lines** (not two identical copies): the lines are split by area so each area is checked once, and each tester also re-checks a sample of about 20% of the other's passed lines and every security, permission and money flow. The two tasks share one checklist file under `docs/qa/` and one results table.
-4. **The checklist is generated, not written.** `docs/qa/SPRINT_<n>_REVIEW_QA.md` is built from (a) the unchecked lines of the QA comments of the In Review issues (the audit, step 2 of 7a), grouped by area, and (b) the **smoke list**: the 20 to 30 flows that must always work (sign in, change password, open each sidebar module, create and save one record per module, the notification bell, the search palette, one Excel export, one upload and preview, language and theme switch, the 375 px shell), kept in the README "Manual checks in the UI" and extended whenever a Bug shows a flow that was missing. The Sprint 1 sections A (environment), E (owner decisions) and F (documents) become short: the environment is five checked lines, owner decisions go in the sprint planning note, documents are read when they change.
-5. **The environment is prepared once and written down.** A copy of `PEMSDB` restored from a COPY_ONLY backup as `PEMSDB_QA<n>` (never the working database), the test users per default role created by a script (their passwords stay with the tester, not in Jira), an SMTP sink on 127.0.0.1, the commit under test. The first line of the task is "environment ready" with these facts.
-6. **The matrix is sampled, as decided on 2026-11-07:** every browser line is run in Persian, Light, desktop; English, Dark, Turquoise and 375 px are run on a sample of pages (the shell, one list, one form, one details page, one modal), named in the task.
-7. **Evidence goes in comments, one comment per section, never in the description.** The description holds the checklist (kept small); each result is `Pass`, `Fail (SCRUM-n)`, `Blocked (reason)` or `N/A (reason)`. The summary table (counts per section) is the last comment.
-8. **Bugs are in the active sprint and each has its plan row at creation** (7a step 6, guideline 00 sections 3a and 5d). The review runs in the **last three days** of the sprint so the active sprint can still absorb the fixes; a sprint is completed at its end date. An issue whose line failed stays In Review and moves with its Bug to the next sprint, which is then the active sprint; every other issue of the sprint becomes Done with the comment "Checked by sprint review QA SCRUM-<keys>".
-9. **After the review, update the guideline once**: add the new defect classes to guideline 00 section 3b and the new smoke lines to the README, and say in the review comment what was added.
+- **Each issue is checked for itself;** the review covers what is still open, and the smoke list.
+- **The checklist of a review is generated** from the open lines, sorted by area: `docs/qa/SPRINT_<n>_REVIEW_QA.md`. Each area is checked once; a second person repeats a sample, and every line of security, rights and money.
+- **Smoke list:** 20 to 30 flows that must always work, in the README "Manual checks in the UI". A Bug in a flow that was missing there adds it.
+- **One prepared environment:** a database from a copy, users made by script, mail caught, commit written down. Passwords stay with the tester.
+- **Every line in Persian, light, desktop;** English, dark and 375 px on a sample.
+- Evidence stands in comments, not in the text of the issue. The heavy run is done once, by one session.
 
 ## 8. Related
 
-Test Plan page `plan/sheets/test-plan.md` (cases and QA status), #200 UAT scripts per epic and role (they reuse these checklists), #376-#377 (automated test review and maintenance, the other half of verification).
+The test plan page `plan/sheets/test-plan.md` holds the cases and their QA status. What makes an issue ready for this check: [chapter 01](01-engineering-standards.md) section 8.

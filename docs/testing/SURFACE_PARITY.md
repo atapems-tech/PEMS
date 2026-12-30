@@ -140,14 +140,14 @@ When a difference is intended, for example a field renamed by a decision or an a
 Re-record only on purpose: after a conversion is done and reviewed, the accepted changes are folded into the golden.
 
 ```powershell
-dotnet build PEMS.slnx -c Release -v q -m:2 -nodeReuse:false
+# after the build of the light run (guideline 05 "Tests")
 $env:PEMS_GOLDEN_RECORD = '1'; $env:PEMS_SURFACE_MODULES = 'survey,platform/pc'   # leave PEMS_SURFACE_MODULES out to record every group
-dotnet test PEMS.Tests -c Release --no-build --filter "FullyQualifiedName~PEMS.Tests.Surface.SurfaceParityTests.The_surface_of_the_group"
+dotnet test PEMS.Tests --no-build --filter "FullyQualifiedName~PEMS.Tests.Surface.SurfaceParityTests.The_surface_of_the_group"
 Remove-Item Env:PEMS_GOLDEN_RECORD, Env:PEMS_SURFACE_MODULES
 ```
 
 Recording writes `Goldens/<group>.json`, clears `Accepted/<group>.json` to `[]` and **fails** with "goldens re-recorded; run again without PEMS_GOLDEN_RECORD", so a recording never
-passes as a check. `tools/tests/Run-OptimisedTests.ps1` refuses to run while `PEMS_GOLDEN_RECORD` is set. Review the golden diff in the pull request: every line removed there is a loss.
+passes as a check. `tools/test-gates/gates.py` never records. Review the golden diff in the pull request: every line removed there is a loss.
 
 A new group gets its golden the same way. A golden or accepted file whose group no longer exists fails `Every_golden_and_accepted_file_belongs_to_a_group`.
 
