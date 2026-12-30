@@ -820,7 +820,7 @@
         }
       },
       "cmms-ops-types": {
-        "title": { "en": "Maintenance type breakdown", "fa": "تفکیک نوع تعمیرات" },
+        "title": { "en": "Maintenance type breakdown", "fa": "تفکیک نوع نگهداری" },
         "table": "data-grid",
         "settings": { "pageSize": 20, "height": 280 },
         "columns": [{ "key": "name", "header": { "en": "Type", "fa": "نوع" }, "width": 240 }, { "key": "count", "width": 120, "type": "number" }],

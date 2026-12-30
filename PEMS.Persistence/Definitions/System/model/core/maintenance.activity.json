@@ -54,7 +54,7 @@
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "display-order", "type": "number", "default": 0 },
       { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false },
-      { "slug": "maintenance-type", "type": "lookup", "title": { "en": "Maintenance type", "fa": "نوع تعمیرات" }, "target": "maintenance.type" },
+      { "slug": "maintenance-type", "type": "lookup", "title": { "en": "Maintenance type", "fa": "نوع نگهداری" }, "target": "maintenance.type" },
       { "slug": "name-fa", "maxLength": 200 }
     ],
     "rules": {

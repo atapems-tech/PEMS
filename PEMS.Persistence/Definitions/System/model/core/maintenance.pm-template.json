@@ -15,7 +15,7 @@
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "equipment-class", "type": "lookup", "target": "assets.equipment-class" },
       { "slug": "maintenance-strategy-type", "type": "lookup", "title": { "en": "Strategy type", "fa": "نوع استراتژی" }, "target": "maintenance.strategy-type" },
-      { "slug": "maintenance-type", "type": "lookup", "title": { "en": "Maintenance type", "fa": "نوع تعمیرات" }, "target": "maintenance.type" },
+      { "slug": "maintenance-type", "type": "lookup", "title": { "en": "Maintenance type", "fa": "نوع نگهداری" }, "target": "maintenance.type" },
       { "slug": "job-plan", "type": "lookup", "target": "work.job-plan" },
       {
         "slug": "trigger-type",

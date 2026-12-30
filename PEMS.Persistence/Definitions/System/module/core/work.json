@@ -277,7 +277,7 @@
     "screens": {
       "work.cmms-operations": {
         "title": { "en": "CMMS operations dashboard", "fa": "داشبورد عملیات CMMS" },
-        "description": { "en": "Work requests, work orders, PM compliance and maintenance types", "fa": "درخواست‌ها، دستور کارها، تطابق PM و نوع تعمیرات" },
+        "description": { "en": "Work requests, work orders, PM compliance and maintenance types", "fa": "درخواست‌ها، دستور کارها، تطابق PM و نوع نگهداری" },
         "payload": {
           "screen": { "module": "work", "slug": "cmms-operations" },
           "menu": { "in": "sec.cmms", "order": 150, "key": "cmms.operations", "title": { "en": "CMMS Operations", "fa": "عملیات CMMS" }, "icon": "bi-speedometer2" },
@@ -372,7 +372,7 @@
                   },
                   {
                     "id": "type-summary",
-                    "tab": { "key": "types", "label": { "en": "Maintenance types", "fa": "نوع تعمیرات" }, "icon": "bi-pie-chart" },
+                    "tab": { "key": "types", "label": { "en": "Maintenance types", "fa": "نوع نگهداری" }, "icon": "bi-pie-chart" },
                     "record": "/d/cmms-ops-type-summary",
                     "bindings": { "record": { "source": "/d/cmms-ops-type-summary", "first": true } },
                     "fields": ["dataStatus", { "key": "emergencyWorkRatio", "label": { "en": "Emergency work ratio", "fa": "نسبت کار اضطراری" } }]
@@ -423,7 +423,7 @@
                   "maxRows": 200000
                 },
                 "cmms-ops-type-summary": {
-                  "title": { "en": "Maintenance type summary", "fa": "خلاصه‌ی نوع تعمیرات" },
+                  "title": { "en": "Maintenance type summary", "fa": "خلاصه‌ی نوع نگهداری" },
                   "model": "work.work-order",
                   "measures": [
                     { "name": "total", "fn": "count" },
