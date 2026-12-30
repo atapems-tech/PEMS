@@ -35,7 +35,6 @@ public sealed class PemsComponentRegistry : IPemsComponentRegistry
         Register(UiKeys.SidePanelNav, typeof(PemsSidePanelNav));
         Register(UiKeys.Card, typeof(PemsCard));
         Register(UiKeys.KpiTile, typeof(PemsKpiTile));
-        Register(UiKeys.Calendar, typeof(PemsCalendar));
         Register(UiKeys.Chart, typeof(PemsChart));
         Register(UiKeys.Date, typeof(PemsDate));
         Register(UiKeys.ButtonFrame, typeof(PemsButtonFrame));
@@ -58,7 +57,6 @@ public sealed class PemsComponentRegistry : IPemsComponentRegistry
         Register(UiKeys.ActionButton, typeof(PemsActionButton));
         Register(UiKeys.SignaturePad, typeof(PemsSignaturePad));
         Register(UiKeys.ChatPanel, typeof(PemsChatPanel));
-        Register(UiKeys.ChecklistCard, typeof(PemsChecklistCard));
         Register(UiKeys.OrgChart, typeof(PemsOrgChart));
         Register(UiKeys.StatusPanel, typeof(PemsStatusPanel));
         Register(UiKeys.NotificationList, typeof(PemsNotificationList));

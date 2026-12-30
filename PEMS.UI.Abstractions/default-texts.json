@@ -2827,14 +2827,6 @@
       "fa": "نمایش"
     },
     "ui.pageFilters.all": "texts.ui.grid.all",
-    "ui.calendar.previous": {
-      "en": "Previous month",
-      "fa": "ماه قبل"
-    },
-    "ui.calendar.next": {
-      "en": "Next month",
-      "fa": "ماه بعد"
-    },
     "ui.commentsThread.expandAll": "texts.ui.orgChart.expandAll",
     "ui.commentsThread.collapseAll": "texts.ui.orgChart.collapseAll",
     "ui.contextDrawer.loading": "texts.ui.chatPanel.loading",

@@ -129,6 +129,15 @@ public sealed class PageRendererTests
     }
 
     [Fact]
+    public async Task A_part_whose_component_the_program_does_not_have_is_left_out_and_reported()
+    {
+        var page = Page("{\"content\":[{\"id\":\"old\",\"component\":\"no-such\",\"inputs\":{}}," + Alert("b", "Rest", "x") + "]}");
+        var result = await _renderer.RenderAsync(page, Request(), En);
+        Assert.Contains("Rest", result.Html);
+        Assert.Contains(result.Problems, p => p.Contains("no-such"));
+    }
+
+    [Fact]
     public async Task A_tab_marked_default_opens_first_and_without_one_the_first_tab_opens()
     {
         string Tabs(string extra) => "{\"content\":["

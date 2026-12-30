@@ -228,7 +228,7 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
             }
         }
         catch (ExpressionException ex) { render.Problem($"{ex.Code}: {ex.Message}"); }
-        catch (Exception ex) when (ex is ComponentTemplateException or ArgumentException) { render.Problem(ex.Message); }
+        catch (Exception ex) when (ex is ComponentTemplateException or ArgumentException or KeyNotFoundException) { render.Problem(ex.Message); }
     }
 
     /// <summary>The roots a record binding's <c>showWhen</c> may read: the page's and <c>record</c>.</summary>
