@@ -306,6 +306,7 @@
       },
       "class-coverage": {
         "title": { "en": "Master data that covers each equipment class", "fa": "داده‌ی پایه‌ای که هر کلاس تجهیز را می‌پوشاند" },
+        "permission": "MaintenanceMasterData.View",
         "source": "class-rows",
         "maxRows": 50000,
         "stages": [

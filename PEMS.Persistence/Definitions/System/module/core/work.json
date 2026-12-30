@@ -528,17 +528,17 @@
                   {
                     "id": "classes",
                     "grid": "/d/cmms-readiness-classes",
-                    "settings": { "pageSize": 20, "variant": "minimal" },
+                    "settings": { "pageSize": 20, "variant": "minimal", "fit": "viewport" },
                     "idField": "equipmentClassId",
                     "columns": [
-                      { "key": "name", "header": { "en": "Class", "fa": "کلاس" }, "width": 240, "href": "/p/cmms-readiness-equipment?classId={id}" },
-                      { "key": "code", "width": 110 },
-                      { "key": "equipmentCount", "header": { "en": "Equipment", "fa": "تجهیزات" }, "width": 110, "type": "number" },
-                      { "key": "criticalityReadyCount", "header": { "en": "Criticality", "fa": "بحرانیت" }, "width": 110, "type": "number" },
-                      { "key": "strategyReadyCount", "header": { "en": "Strategy", "fa": "راهبرد" }, "width": 100, "type": "number" },
-                      { "key": "pmPlanReadyCount", "header": { "en": "PM plan", "fa": "برنامه PM" }, "width": 100, "type": "number" },
-                      { "key": "executionReadyCount", "header": { "en": "Execution ready", "fa": "آماده اجرا" }, "width": 130, "type": "number" },
-                      { "key": "missing", "header": { "en": "Missing requirements", "fa": "نیازهای ناقص" }, "width": 420 }
+                      { "key": "name", "header": { "en": "Class", "fa": "کلاس" }, "width": 200, "href": "/p/cmms-readiness-equipment?classId={id}" },
+                      { "key": "code", "width": 95 },
+                      { "key": "equipmentCount", "header": { "en": "Equipment", "fa": "تجهیزات" }, "width": 95, "type": "number" },
+                      { "key": "criticalityReadyCount", "header": { "en": "Criticality", "fa": "بحرانیت" }, "width": 95, "type": "number" },
+                      { "key": "strategyReadyCount", "header": { "en": "Strategy", "fa": "راهبرد" }, "width": 90, "type": "number" },
+                      { "key": "pmPlanReadyCount", "header": { "en": "PM plan", "fa": "برنامه PM" }, "width": 90, "type": "number" },
+                      { "key": "executionReadyCount", "header": { "en": "Execution ready", "fa": "آماده اجرا" }, "width": 115, "type": "number" },
+                      { "key": "missing", "header": { "en": "Missing requirements", "fa": "نیازهای ناقص" }, "width": 305 }
                     ]
                   }
                 ]
