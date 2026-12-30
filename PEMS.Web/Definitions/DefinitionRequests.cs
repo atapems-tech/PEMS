@@ -158,9 +158,10 @@ public enum DataStatus { Ok, NotFound, Forbidden, Invalid }
 /// <summary>What <see cref="FormOptionsHydrator.AccessAsync"/> decided about a data source of options.</summary>
 public enum OptionsAccess { Allowed, Missing, Forbidden, NotOptions, NoProvider, ProviderForbidden, Denied }
 
-/// <summary><paramref name="HasMore"/> is true when rows follow the page (a tree picker asks the next page then).</summary>
+/// <summary><paramref name="HasMore"/> is true when rows follow the page (a tree picker asks the next page then); <paramref name="Told"/> says to the user
+/// why the list was not read.</summary>
 public sealed record DataResult(DataStatus Status, IReadOnlyList<object>? Items = null, int Total = 0, string? Error = null, bool HasMore = false,
-    string? Opened = null);
+    string? Opened = null, string? Told = null);
 
 /// <summary>A provider that asks the <c>permission</c> of its parameters itself (<see cref="RecordAccess.Permission"/>), so a source that reads it may hand its
 /// own on.</summary>

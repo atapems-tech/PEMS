@@ -109,6 +109,7 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
     {
         try { return (await read(), null); }
         catch (UnauthorizedAccessException) { return ([], ActionOutcome.NotPermitted); }
+        catch (GridQueryException ex) when (ex.ForUser) { return ([], ActionOutcome.Refused(TranslatableText.Literal(ex.Message))); }
         catch (GridQueryException ex)
         {
             BrokenConditions.Told(ex);

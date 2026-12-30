@@ -118,7 +118,7 @@
 
     function drawStatus(g) {
         var T = g.T;
-        g.el.status.textContent = g.failed ? T.error : g.told ? g.told : g.total === null ? T.loading : g.total === 0 ? T.empty : fmt(T.rows, g.total);
+        g.el.status.textContent = g.told ? g.told : g.failed ? T.error : g.total === null ? T.loading : g.total === 0 ? T.empty : fmt(T.rows, g.total);
     }
 
     function drawPager(g) {

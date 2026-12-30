@@ -185,7 +185,7 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
             var (items, total) = await provider.QueryAsync(new GridDataRequest(grid, culture, roles, userName, parameters, values), ct);
             return new DataResult(DataStatus.Ok, items, total, HasMore: (long)grid.Page * grid.PageSize < total, Opened: Str(root[OpenedAction.Property]));
         }
-        catch (GridQueryException ex) { return new DataResult(DataStatus.Invalid, Error: ex.Message); }
+        catch (GridQueryException ex) { return new DataResult(DataStatus.Invalid, Error: ex.Message, Told: ex.ForUser ? ex.Message : null); }
         catch (UnauthorizedAccessException) { return new DataResult(DataStatus.Forbidden); }
     }
 }

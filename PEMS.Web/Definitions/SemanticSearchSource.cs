@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.DTOs;
+using PEMS.Application.Grids;
 using PEMS.Application.Interfaces;
 
 namespace PEMS.Web.Definitions;
@@ -35,7 +36,8 @@ public sealed class SemanticSearchProvider(IServiceScopeFactory scopes) : Defini
         var least = double.TryParse(p.GetValueOrDefault("least"), NumberStyles.Float, CultureInfo.InvariantCulture, out var share) ? share : -1;
         var question = new KnowledgeBaseQuestion(text, top, request.Roles,
             request.UserName) { Types = EntityJson.Names(JsonNode.Parse(p.GetValueOrDefault("types") ?? "[]")), Least = least };
-        var found = await scope.ServiceProvider.GetRequiredService<IKnowledgeBaseService>().SearchAsync(question, ct);
+        var found = await scope.ServiceProvider.GetRequiredService<IKnowledgeBaseService>().SearchAsync(question, ct)
+            ?? throw new GridQueryException(FileReading.Say(EngineText("search.notByMeaning")), forUser: true);
         return GridRows.Page(Rows(found), request.Grid, new HashSet<string>(StringComparer.OrdinalIgnoreCase) { named }, search: false);
     }
 

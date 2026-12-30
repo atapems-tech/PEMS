@@ -18,7 +18,7 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
     private const string Mark = "mark";
     private const double Alike = 0.55;
 
-    private (string Term, Task<List<KnowledgeBaseSearchResultDto>> Found)? _meant;
+    private (string Term, Task<List<KnowledgeBaseSearchResultDto>?> Found)? _meant;
 
     private static string Language => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 
@@ -259,9 +259,12 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
         try
         {
             if (_meant is not { } asked || asked.Term != term)
-                _meant = asked = (term, knowledge.SearchAsync(new KnowledgeBaseQuestion(term, MaxMeant, Finder.Roles, Finder.UserName) { Least = Alike },
-                    Aborted));
-            return (await asked.Found).Where(r => r.SourceType == source).Select(r => r.SourceId).ToHashSet();
+            {
+                var types = (await SearchedAsync(Aborted)).Select(t => t.Search?.Typed?.Meaning).OfType<string>().ToHashSet(StringComparer.Ordinal);
+                _meant = asked = (term, knowledge.SearchAsync(new KnowledgeBaseQuestion(term, MaxMeant, Finder.Roles, Finder.UserName)
+                    { Types = types, Least = Alike }, Aborted));
+            }
+            return (await asked.Found ?? []).Where(r => r.SourceType == source).Select(r => r.SourceId).ToHashSet();
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

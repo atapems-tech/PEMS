@@ -102,5 +102,15 @@ assert.strictEqual(Grid.plainText({ type: 'datetime' }, '2026-12-29T08:05:00'), 
     const form = many();
     await Grid.runBulk(form, { key: 'assign', formUrl: '/f/x' });
     assert.strictEqual(form.el.status.textContent, 'max 500', 'an address holds only so many ids');
+
+    // a refusal that tells the user why stands in the status line; any other one is the common word
+    for (const [body, said] of [[{ error: 'x', told: 'not searched' }, 'not searched'], [{ error: 'Unknown field' }, 'failed']]) {
+        world.fetch = () => answer(false, body);
+        const one = Object.assign(many(), { pages: {}, inflight: {}, generation: 1 });
+        one.el.scroller = { setAttribute: () => { } };
+        Grid.fetchPage(one, 1);
+        await new Promise((r) => setTimeout(r, 0));
+        assert.strictEqual(one.el.status.textContent, said);
+    }
     console.log('pems-grid: ok');
 })().catch((e) => { console.error(e); process.exit(1); });

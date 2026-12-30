@@ -27,7 +27,7 @@ public sealed class DataHostController(DataSourceExecutor executor, ICurrentUser
         {
             DataStatus.Ok => Json(new { items = result.Items, total = result.Total, hasMore = result.HasMore }),
             DataStatus.Forbidden => Forbid(),
-            DataStatus.Invalid => BadRequest(new { error = result.Error }),
+            DataStatus.Invalid => BadRequest(new { error = result.Error, told = result.Told }),
             _ => NotFound()
         };
     }
