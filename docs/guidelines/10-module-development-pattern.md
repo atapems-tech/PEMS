@@ -103,7 +103,7 @@ Database (definitions + records) -> Engines (page, form, data, action, workflow,
 |---|---|---|
 | Employee, Department, Position, Project, Discipline and the user | actors, access scopes, reminders, number tokens, org chart | the organization the platform itself stands on |
 | The roles and permissions the platform's own admin pages ask for | `SystemRoles`, `[PemsOperation]` of the admin pages | they serve no module |
-| Permissions a system administrator never has by role alone | `AccessControlService.RequiresExplicitGrant` | a safety rule nobody may change in a page |
+| Permissions a system administrator never has by role alone | `AccessRule.RequiresExplicitGrant` (four approvals and the emergency override) | a safety rule nobody may change in a page; it holds also for a right without a stored row |
 | Discipline | `DisciplinesApiController`, `DisciplineMasterService` | the published address `/api/v1/disciplines`; moving its callers is the owner's decision |
 
 ### 0.3 Where a need goes

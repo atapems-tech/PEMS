@@ -12,6 +12,7 @@ public sealed record HeldRole(int? Id, string Name, string? Scope = null, string
 /// cookie have no scope, those of a known user do.</summary>
 public static class AccessRule
 {
+    // Names in code on purpose, not a flag of the definition: the rule holds also for a right with no stored row, and nobody may switch it off by an edit.
     private static readonly string[] IndependentApprovals = ["ProcurementPackage", "Tender", "PurchaseOrder", "Contracts"];
 
     /// <summary>The rights even the administrator holds only by a grant of their own: the emergency override, and the approvals another person has to
